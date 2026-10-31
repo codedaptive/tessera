@@ -5,16 +5,20 @@
 
 mod build_file_record;
 mod cfnptr_sweep;
+mod commonjs;
 mod content;
+mod cppmacro;
 mod decode;
 mod discover;
 mod extract_file;
 mod extraction_version;
 mod generated;
+mod js;
 mod kernel_error;
 mod kernel_languages;
 mod language;
 mod limits;
+mod preparse;
 mod ts_side_languages;
 
 pub use build_file_record::build_file_record;

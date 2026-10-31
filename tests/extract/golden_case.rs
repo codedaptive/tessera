@@ -9,9 +9,8 @@ use tessera::shared::{ExtractionResult, Language, NodeKind};
 /// (language, fixture file under `fixtures/`). The fixtures are the fork's `__tests__/fixtures/kernel-parity`
 /// files at f2b04c92, except TypeScript (`factory-closure-ts/src/services/metric-service.ts`: the kernel-parity
 /// set has no `.ts`) and JSX (`torture.jsx` is a copy of `torture.js`: the fork has no `.jsx` fixture, and the
-/// kernel reads both with the same grammar and walker). C and C++ use the macro torture files: `torture.c`,
-/// `torture.cpp` and `torture.hpp` parse clean only after the fork's TypeScript-side `preParse` blanking, which
-/// `extract_file` does not apply, so they defer (`kernel_fixtures::torture_files_needing_preparse_defer`).
+/// kernel reads both with the same grammar and walker). C and C++ use the macro torture files here; the general C
+/// and C++ torture files are `PREPARSE_CASES`.
 pub const CASES: [(Language, &str); 20] = [
     (Language::Typescript, "metric-service.ts"),
     (Language::Tsx, "torture.tsx"),
@@ -35,13 +34,18 @@ pub const CASES: [(Language, &str); 20] = [
     (Language::Dart, "torture.dart"),
 ];
 
+/// The fork's kernel-parity torture files for C and C++ (f2b04c92), which parse clean only after the `preParse`
+/// blanking `extract_file` applies: without it the kernel defers them. Their goldens are this crate's own output
+/// (the fork's test compares its kernel with its wasm extractor and pins no file of expected output).
+pub const PREPARSE_CASES: [(Language, &str); 3] =
+    [(Language::C, "torture.c"), (Language::Cpp, "torture.cpp"), (Language::Cpp, "torture.hpp")];
+
 fn dir(sub: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/extract").join(sub)
 }
 
-/// The fixture for `language`, extracted with its file name as the path; panics on a kernel error.
-pub fn extract_case(language: Language) -> (String, ExtractionResult) {
-    let (_, fixture) = CASES.iter().find(|(l, _)| *l == language).expect("a case for the language");
+/// The fixture `fixture`, extracted as `language` with its file name as the path; panics on a kernel error.
+pub fn extract_case(language: Language, fixture: &str) -> (String, ExtractionResult) {
     let content = std::fs::read_to_string(dir("fixtures").join(fixture)).expect("fixture");
     let result = extract_file(fixture, &content, language).unwrap_or_else(|e| panic!("{fixture}: {e}"));
     (fixture.to_string(), result)
@@ -110,8 +114,8 @@ pub fn golden_path(fixture: &str) -> PathBuf {
 }
 
 /// The fixture's extraction compared with its golden, after the shape checks.
-pub fn assert_matches_golden(language: Language) {
-    let (fixture, result) = extract_case(language);
+pub fn assert_matches_golden(language: Language, fixture: &str) {
+    let (fixture, result) = extract_case(language, fixture);
     check_shape(&fixture, language, &result);
     let golden = std::fs::read_to_string(golden_path(&fixture)).unwrap_or_else(|e| panic!("{fixture} golden: {e}"));
     let want: Value = serde_json::from_str(&golden).expect("golden JSON");
