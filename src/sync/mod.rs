@@ -11,6 +11,8 @@
 //! - `search`: where the builder calls the search sidecar, through the `SearchSink` seam.
 //! - `git_state`: the commit the index was brought up to date at and the uncommitted paths it holds.
 //! - `engine`: the incremental sync of an index with its tree, whole or by named paths.
+//! - `watch_sync`: the live watcher joined to the engine: change sets run syncs, pending files for the stale-result
+//!   banners, retry and degrade on contention or failure, re-arm after contention.
 
 mod engine;
 mod git;
@@ -19,6 +21,7 @@ mod hooks;
 mod index;
 mod policy;
 mod search;
+mod watch_sync;
 mod watcher;
 mod worktree;
 
@@ -29,5 +32,6 @@ pub use hooks::*;
 pub use index::*;
 pub use policy::*;
 pub use search::*;
+pub use watch_sync::*;
 pub use watcher::*;
 pub use worktree::*;

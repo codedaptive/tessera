@@ -134,7 +134,7 @@ fn named_paths_sync_only_what_changed_and_an_unchanged_one_costs_no_work() {
     };
     let later = IndexOptions { indexed_at: Some(2_000), ..options() };
     let mut sink = RecordingSearchSink::default();
-    let result = sync_paths(&root, &store, &changes, &later, &mut sink, &mut |_| {}, None).unwrap();
+    let result = sync_paths(&root, &store, &changes, &later, None, &mut sink, &mut |_| {}, None).unwrap();
 
     assert!(result.success, "{result:?}");
     assert_eq!((result.files_checked, result.unchanged), (4, 1));
