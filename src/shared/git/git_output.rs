@@ -1,21 +1,25 @@
 //! One bounded git call: stdout of `git <args>` run in a directory, or nothing.
 
-use super::{git_env_removes, GitEnvPolicy};
+use super::{git_env_removes, wait_bounded, GitEnvPolicy};
 use std::io::Read;
 use std::path::Path;
 use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-/// Bound on every git call. A tool call waits on these, and a hung git must not hold it indefinitely (the
-/// fork bounds the same calls at 5 s).
-const GIT_TIMEOUT: Duration = Duration::from_secs(5);
+/// How long a git call may stay stuck (waiting on something, not ready to run, using no CPU) before it is
+/// taken as hung and killed. A tool call waits on these, and a hung git must not hold it indefinitely (the
+/// fork bounds the same calls at 5 s of wall time; 10 s of no progress is a hung git, and leaves room for a kernel
+/// wait under extreme load).
+const GIT_STALL: Duration = Duration::from_secs(10);
 
-/// How often a running git is checked for exit. Short against the usual few milliseconds of `rev-parse`.
-const POLL: Duration = Duration::from_millis(2);
+/// Bound on a git call that keeps working: generous, since a starved machine (a test run reniced under a
+/// full load) can stretch a 30 ms `rev-parse` to seconds, yet a git spinning in a loop still ends.
+const GIT_CAP: Duration = Duration::from_secs(60);
 
 /// stdout of `git <args>` run in `cwd`, trimmed, with the variables `policy` names removed from the inherited
 /// environment. None on any failure: git missing, `cwd` not a directory, a non-zero exit, output that is not
-/// UTF-8, or no exit within the bound (the process is then killed). Empty output is `Some("")`.
+/// UTF-8, or a git given up on by `wait_bounded` (stalled `GIT_STALL`, or running past `GIT_CAP`; it is then
+/// killed). Empty output is `Some("")`.
 pub fn git_output(cwd: &Path, args: &[&str], policy: GitEnvPolicy) -> Option<String> {
     let mut command = Command::new("git");
     command
@@ -38,17 +42,16 @@ pub fn git_output(cwd: &Path, args: &[&str], policy: GitEnvPolicy) -> Option<Str
         let mut bytes = Vec::new();
         stdout.read_to_end(&mut bytes).map(|_| bytes)
     });
-    let started = Instant::now();
-    let status = loop {
-        match child.try_wait() {
-            Ok(Some(status)) => break status,
-            Ok(None) if started.elapsed() < GIT_TIMEOUT => std::thread::sleep(POLL),
-            _ => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return None;
-            }
-        }
+    let Some(status) = wait_bounded(&mut child, GIT_STALL, GIT_CAP) else {
+        // Said on stderr (the server's log), since the caller can only read the missing answer as "not in git".
+        eprintln!(
+            "[CodeGraph MCP] git {} in {} was stopped: stuck for {} s or running for {} s.",
+            args.join(" "),
+            cwd.display(),
+            GIT_STALL.as_secs(),
+            GIT_CAP.as_secs()
+        );
+        return None;
     };
     let bytes = reader.join().ok()?.ok()?;
     if !status.success() {
