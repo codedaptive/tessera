@@ -1,0 +1,58 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "astro/Contained.astro",
+      "id": "component:082deb33fb4891ce18952b058134f415",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "Contained",
+      "qualifiedName": "astro/Contained.astro::Contained",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "astro/Contained.astro",
+      "id": "file:astro/Contained.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "Contained.astro",
+      "qualifiedName": "astro/Contained.astro",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 16,
+      "endLine": 2,
+      "filePath": "astro/Contained.astro",
+      "id": "constant:d1e49934a552b24c4dccb8d51fee6839",
+      "isExported": false,
+      "kind": "constant",
+      "language": "astro",
+      "name": "value",
+      "qualifiedName": "value",
+      "signature": "= 42",
+      "startColumn": 6,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:082deb33fb4891ce18952b058134f415",
+      "target": "constant:d1e49934a552b24c4dccb8d51fee6839"
+    },
+    {
+      "kind": "contains",
+      "source": "file:astro/Contained.astro",
+      "target": "component:082deb33fb4891ce18952b058134f415"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

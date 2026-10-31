@@ -17,6 +17,3 @@ pub mod protocol;
 pub mod proxy;
 pub mod supervise;
 pub mod writer;
-
-#[cfg(test)]
-pub(crate) mod test_pids;

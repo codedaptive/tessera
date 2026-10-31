@@ -1,0 +1,12 @@
+{% liquid
+  assign heading = 'x'
+  render 'card'
+  include 'legacy'
+  section 'footer'
+  comment
+  render 'ghost'
+  endcomment
+%}
+{% raw %}
+{% render 'ghost' %}
+{% endraw %}

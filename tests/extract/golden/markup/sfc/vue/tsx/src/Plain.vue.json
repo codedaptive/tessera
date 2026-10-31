@@ -1,0 +1,124 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "vue/tsx/src/Plain.vue",
+      "id": "component:e641226cab912009654a11f12ef8ed4a",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Plain",
+      "qualifiedName": "vue/tsx/src/Plain.vue::Plain",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "vue/tsx/src/Plain.vue",
+      "id": "file:vue/tsx/src/Plain.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Plain.vue",
+      "qualifiedName": "vue/tsx/src/Plain.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 17,
+      "endLine": 5,
+      "filePath": "vue/tsx/src/Plain.vue",
+      "id": "constant:efc8a77edb030c45f3d314565bafc6d0",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "n",
+      "qualifiedName": "n",
+      "signature": "= count.n",
+      "startColumn": 6,
+      "startLine": 5
+    },
+    {
+      "endColumn": 27,
+      "endLine": 3,
+      "filePath": "vue/tsx/src/Plain.vue",
+      "id": "property:1f6c6247f19ac1195508afc131b58df0",
+      "isStatic": false,
+      "kind": "property",
+      "language": "vue",
+      "name": "n",
+      "qualifiedName": "Count::n",
+      "signature": "number n",
+      "startColumn": 18,
+      "startLine": 3
+    },
+    {
+      "endColumn": 29,
+      "endLine": 3,
+      "filePath": "vue/tsx/src/Plain.vue",
+      "id": "interface:6ec1e48dfcb434c3949063a0cc3a74c1",
+      "isExported": false,
+      "kind": "interface",
+      "language": "vue",
+      "name": "Count",
+      "qualifiedName": "Count",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 29,
+      "endLine": 4,
+      "filePath": "vue/tsx/src/Plain.vue",
+      "id": "constant:183279cdc5afb1c9be98019224122e0c",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "count",
+      "qualifiedName": "count",
+      "signature": "= { n: 1 }",
+      "startColumn": 6,
+      "startLine": 4
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:e641226cab912009654a11f12ef8ed4a",
+      "target": "constant:183279cdc5afb1c9be98019224122e0c"
+    },
+    {
+      "kind": "contains",
+      "source": "component:e641226cab912009654a11f12ef8ed4a",
+      "target": "constant:efc8a77edb030c45f3d314565bafc6d0"
+    },
+    {
+      "kind": "contains",
+      "source": "component:e641226cab912009654a11f12ef8ed4a",
+      "target": "interface:6ec1e48dfcb434c3949063a0cc3a74c1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/tsx/src/Plain.vue",
+      "target": "component:e641226cab912009654a11f12ef8ed4a"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:6ec1e48dfcb434c3949063a0cc3a74c1",
+      "target": "property:1f6c6247f19ac1195508afc131b58df0"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 13,
+      "filePath": "vue/tsx/src/Plain.vue",
+      "fromNodeId": "component:e641226cab912009654a11f12ef8ed4a",
+      "language": "vue",
+      "line": 4,
+      "referenceKind": "references",
+      "referenceName": "Count"
+    }
+  ],
+  "errors": []
+}

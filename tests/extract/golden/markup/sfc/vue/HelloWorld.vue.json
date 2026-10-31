@@ -1,0 +1,56 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "vue/HelloWorld.vue",
+      "id": "method:1e6c625c082e69cd190f122c12e4805d",
+      "kind": "method",
+      "language": "vue",
+      "name": "data",
+      "qualifiedName": "HelloWorld::data",
+      "startColumn": 2,
+      "startLine": 7
+    },
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "vue/HelloWorld.vue",
+      "id": "component:e204ec05a7c97412a3c25de3d3f8af81",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "HelloWorld",
+      "qualifiedName": "vue/HelloWorld.vue::HelloWorld",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "vue/HelloWorld.vue",
+      "id": "file:vue/HelloWorld.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "HelloWorld.vue",
+      "qualifiedName": "vue/HelloWorld.vue",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:e204ec05a7c97412a3c25de3d3f8af81",
+      "target": "method:1e6c625c082e69cd190f122c12e4805d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/HelloWorld.vue",
+      "target": "component:e204ec05a7c97412a3c25de3d3f8af81"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

@@ -1,0 +1,97 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 11,
+      "filePath": "astro/navs.astro",
+      "id": "component:123cbac5a8d9847321c88a1e31c201de",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "navs",
+      "qualifiedName": "astro/navs.astro::navs",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 11,
+      "filePath": "astro/navs.astro",
+      "id": "file:astro/navs.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "navs.astro",
+      "qualifiedName": "astro/navs.astro",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 6,
+      "filePath": "astro/navs.astro",
+      "id": "function:08dd97db6f0a2d82cbcb9647910dad54",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "astro",
+      "name": "getIconNode",
+      "qualifiedName": "getIconNode",
+      "signature": "(name: string): string",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 45,
+      "endLine": 2,
+      "filePath": "astro/navs.astro",
+      "id": "import:399ab0030ac1ef78b686244d34c960ae",
+      "kind": "import",
+      "language": "astro",
+      "name": "../utils/format",
+      "qualifiedName": "../utils/format",
+      "signature": "import { formatDate } from '../utils/format';",
+      "startColumn": 0,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:123cbac5a8d9847321c88a1e31c201de",
+      "target": "function:08dd97db6f0a2d82cbcb9647910dad54"
+    },
+    {
+      "kind": "contains",
+      "source": "component:123cbac5a8d9847321c88a1e31c201de",
+      "target": "import:399ab0030ac1ef78b686244d34c960ae"
+    },
+    {
+      "kind": "contains",
+      "source": "file:astro/navs.astro",
+      "target": "component:123cbac5a8d9847321c88a1e31c201de"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "astro/navs.astro",
+      "fromNodeId": "file:astro/navs.astro",
+      "language": "astro",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "../utils/format"
+    },
+    {
+      "column": 9,
+      "filePath": "astro/navs.astro",
+      "fromNodeId": "file:astro/navs.astro",
+      "language": "astro",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "formatDate"
+    }
+  ],
+  "errors": []
+}

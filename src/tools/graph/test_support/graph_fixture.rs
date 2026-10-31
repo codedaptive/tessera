@@ -3,13 +3,19 @@
 //! members, the cross-file `extends`, `implements`, `calls` and `instantiates` edges, and each file's `imports`
 //! edges onto its own import declarations.
 
-use crate::shared::{EdgeKind as E, Language, NodeKind as K};
+use crate::shared::{Edge, EdgeKind as E, FileRecord, Language, Node, NodeKind as K};
 use crate::tools::graph::reader::InMemoryGraph;
 
 use super::{edge, file, node};
 
 /// The graph.test.ts project. Node ids are readable (`fn:main`, `method:DerivedClass.print`).
 pub(crate) fn graph_fixture() -> InMemoryGraph {
+    let (nodes, edges, files) = graph_fixture_rows();
+    InMemoryGraph::new(nodes, edges, files)
+}
+
+/// The rows of `graph_fixture`, for a reader other than `InMemoryGraph` to hold the same graph.
+pub(crate) fn graph_fixture_rows() -> (Vec<Node>, Vec<Edge>, Vec<FileRecord>) {
     let ts = Language::Typescript;
     let n = |id: &str, kind, name: &str, qn: &str, path: &str, line| {
         let mut node = node(id, kind, name, qn, path, ts, line);
@@ -255,5 +261,5 @@ pub(crate) fn graph_fixture() -> InMemoryGraph {
     .iter()
     .map(|p| file(p, ts))
     .collect();
-    InMemoryGraph::new(nodes, edges, files)
+    (nodes, edges, files)
 }

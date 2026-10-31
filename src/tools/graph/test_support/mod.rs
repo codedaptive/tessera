@@ -1,13 +1,14 @@
 //! Fixtures for the graph unit tests: nodes, edges and files with the fields a test does not care about filled in,
-//! and the hand-built graphs of the fork's test projects: `graph_fixture` (`__tests__/graph.test.ts`),
-//! `hierarchy_fixture` and `stub_fan` (`__tests__/type-hierarchy.test.ts`); and `FakeLookupHost`, a symbol lookup host.
+//! and the hand-built graphs of the fork's test projects: `graph_fixture` (`__tests__/graph.test.ts`; its rows,
+//! `graph_fixture_rows`, for other readers), `hierarchy_fixture` and `stub_fan` (`__tests__/type-hierarchy.test.ts`);
+//! and `FakeLookupHost`, a symbol lookup host.
 
 mod fake_lookup_host;
 mod graph_fixture;
 mod hierarchy_fixture;
 
 pub(crate) use fake_lookup_host::FakeLookupHost;
-pub(crate) use graph_fixture::graph_fixture;
+pub(crate) use graph_fixture::{graph_fixture, graph_fixture_rows};
 pub(crate) use hierarchy_fixture::{hierarchy_fixture, stub_fan};
 
 use crate::shared::{Edge, EdgeKind, FileRecord, Language, Node, NodeKind, Provenance};

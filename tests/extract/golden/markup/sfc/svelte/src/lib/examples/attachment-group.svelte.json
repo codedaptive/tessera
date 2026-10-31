@@ -1,0 +1,104 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "svelte/src/lib/examples/attachment-group.svelte",
+      "id": "component:16109133b037d316b94a2fa2436913ec",
+      "isExported": true,
+      "kind": "component",
+      "language": "svelte",
+      "name": "attachment-group",
+      "qualifiedName": "svelte/src/lib/examples/attachment-group.svelte::attachment-group",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "svelte/src/lib/examples/attachment-group.svelte",
+      "id": "file:svelte/src/lib/examples/attachment-group.svelte",
+      "isExported": false,
+      "kind": "file",
+      "language": "svelte",
+      "name": "attachment-group.svelte",
+      "qualifiedName": "svelte/src/lib/examples/attachment-group.svelte",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 14,
+      "endLine": 3,
+      "filePath": "svelte/src/lib/examples/attachment-group.svelte",
+      "id": "property:60a8f861ba55417f68cdb1079c6bbf4e",
+      "kind": "property",
+      "language": "svelte",
+      "name": "name",
+      "qualifiedName": "Item::name",
+      "signature": "name: string",
+      "startColumn": 2,
+      "startLine": 3
+    },
+    {
+      "endColumn": 25,
+      "endLine": 5,
+      "filePath": "svelte/src/lib/examples/attachment-group.svelte",
+      "id": "constant:3c5609f86dae493d86a2a16afd2d5973",
+      "isExported": false,
+      "kind": "constant",
+      "language": "svelte",
+      "name": "items",
+      "qualifiedName": "items",
+      "signature": "= []",
+      "startColumn": 7,
+      "startLine": 5
+    },
+    {
+      "endColumn": 3,
+      "endLine": 4,
+      "filePath": "svelte/src/lib/examples/attachment-group.svelte",
+      "id": "type_alias:bd366c5e5b703cf0c282f584d818316b",
+      "isExported": false,
+      "kind": "type_alias",
+      "language": "svelte",
+      "name": "Item",
+      "qualifiedName": "Item",
+      "startColumn": 1,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:16109133b037d316b94a2fa2436913ec",
+      "target": "constant:3c5609f86dae493d86a2a16afd2d5973"
+    },
+    {
+      "kind": "contains",
+      "source": "component:16109133b037d316b94a2fa2436913ec",
+      "target": "type_alias:bd366c5e5b703cf0c282f584d818316b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:svelte/src/lib/examples/attachment-group.svelte",
+      "target": "component:16109133b037d316b94a2fa2436913ec"
+    },
+    {
+      "kind": "contains",
+      "source": "type_alias:bd366c5e5b703cf0c282f584d818316b",
+      "target": "property:60a8f861ba55417f68cdb1079c6bbf4e"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 14,
+      "filePath": "svelte/src/lib/examples/attachment-group.svelte",
+      "fromNodeId": "component:16109133b037d316b94a2fa2436913ec",
+      "language": "svelte",
+      "line": 5,
+      "referenceKind": "references",
+      "referenceName": "Item"
+    }
+  ],
+  "errors": []
+}

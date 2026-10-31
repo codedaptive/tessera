@@ -5,7 +5,7 @@ use std::sync::atomic::Ordering;
 use std::sync::{mpsc, Arc};
 
 use super::classify_watch_error::classify_watch_error;
-use super::degrade_reasons::EXHAUSTION_REASON;
+use super::degrade_reasons::exhaustion_reason;
 use super::run_worker::run_worker;
 use super::shared_status::SharedStatus;
 use super::watch_error_kind::WatchErrorKind;
@@ -42,8 +42,9 @@ impl FileWatcher {
         }) {
             Ok(watcher) => state.watcher = Some(Box::new(watcher)),
             Err(error) if classify_watch_error(&error) == WatchErrorKind::Exhausted => {
-                state.degrade(EXHAUSTION_REASON);
-                return Err(WatchStartError::Degraded(EXHAUSTION_REASON.to_string()));
+                let reason = exhaustion_reason();
+                state.degrade(&reason);
+                return Err(WatchStartError::Degraded(reason));
             }
             Err(error) => return Err(WatchStartError::Failed(error.to_string())),
         }

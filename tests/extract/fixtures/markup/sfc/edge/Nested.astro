@@ -1,0 +1,12 @@
+
+---
+import Layout from './Layout.astro';
+const items = await load();
+---
+<Layout>
+  {items.map((item) => <Card item={item} onSelect={() => pick(item)} />)}
+  <Code code={src} /> {/* {skipped(1)} */}
+</Layout>
+<script>
+  document.addEventListener('click', () => track('x'));
+</script>
