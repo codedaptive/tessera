@@ -12,6 +12,7 @@ mod session_dispatch;
 mod session_handle_line;
 mod session_new;
 mod session_tools_call;
+mod session_with_allowlist;
 mod tool;
 mod tool_call;
 mod tool_content;
@@ -19,6 +20,7 @@ mod tool_registry;
 mod tool_registry_default;
 mod tool_registry_definitions;
 mod tool_registry_get;
+mod tool_registry_listed_definitions;
 mod tool_registry_new;
 mod tool_registry_register;
 mod tool_result;
@@ -64,6 +66,8 @@ mod session_tests;
 #[cfg(test)]
 mod session_tools_call_tests;
 #[cfg(test)]
+mod session_with_allowlist_tests;
+#[cfg(test)]
 mod tool_call_tests;
 #[cfg(test)]
 mod tool_content_tests;
@@ -73,6 +77,8 @@ mod tool_registry_default_tests;
 mod tool_registry_definitions_tests;
 #[cfg(test)]
 mod tool_registry_get_tests;
+#[cfg(test)]
+mod tool_registry_listed_definitions_tests;
 #[cfg(test)]
 mod tool_registry_new_tests;
 #[cfg(test)]
