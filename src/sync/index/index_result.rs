@@ -35,4 +35,6 @@ pub struct IndexResult {
     pub resolution: ResolutionOutcome,
     /// Where the time went.
     pub timings: IndexTimings,
+    /// What went wrong outside the store without failing the build: a search sidecar call that failed.
+    pub warnings: Vec<String>,
 }

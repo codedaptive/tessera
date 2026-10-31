@@ -3,6 +3,6 @@
 use std::time::Duration;
 
 /// `elapsed` in milliseconds, with the fraction kept.
-pub(super) fn elapsed_ms(elapsed: Duration) -> f64 {
+pub(in crate::sync) fn elapsed_ms(elapsed: Duration) -> f64 {
     elapsed.as_secs_f64() * 1000.0
 }
