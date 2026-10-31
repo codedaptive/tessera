@@ -1,0 +1,2024 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:0eb19db87d2d3627533601b89d35a295",
+      "target": "method:97fe4405609271da122eda720a7ebc33"
+    },
+    {
+      "kind": "contains",
+      "source": "class:0eb19db87d2d3627533601b89d35a295",
+      "target": "method:a7c6471a8b4b69c770e6366cb2b6f2bb"
+    },
+    {
+      "kind": "contains",
+      "source": "class:1d0256477d1f6afcc95bae5017a7b7e6",
+      "target": "method:afca03b4aca12c9f04530a20d67acad7"
+    },
+    {
+      "kind": "contains",
+      "source": "class:2ef57923495772247bd7f8df0d6d33ba",
+      "target": "method:1222ebcd8f2431e190edf0d7dab2dbe4"
+    },
+    {
+      "kind": "contains",
+      "source": "class:81a046214bf50fa8d6506ac1a7dc2c91",
+      "target": "method:e13588704c75e83833678ebaf5efcf3a"
+    },
+    {
+      "kind": "contains",
+      "source": "class:81ee1b2cdeb2121d2614530ace0fcadd",
+      "target": "method:d840051992cfe8a5f4fd8c8e0c68e4ca"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8241dc097d47a42a01a081d78728aece",
+      "target": "method:96159d15da3a7aeeec277f326ae082c4"
+    },
+    {
+      "kind": "contains",
+      "source": "class:eff354b462890a050c18d4864aa003d6",
+      "target": "method:17a50ac15273395d815f92781e5e4dad"
+    },
+    {
+      "kind": "contains",
+      "source": "class:eff354b462890a050c18d4864aa003d6",
+      "target": "method:3e0eaf75fa55d6bb243377f25e7b18b2"
+    },
+    {
+      "kind": "contains",
+      "source": "class:eff354b462890a050c18d4864aa003d6",
+      "target": "method:92a8713561f12be598ec1528262af25b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "class:077603f09b5491f4ce4dac6ac7844595"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "class:0eb19db87d2d3627533601b89d35a295"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "class:2ef57923495772247bd7f8df0d6d33ba"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "class:40ba5f950ab3c448fb944e41327f6130"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "class:6102c8b473241681845cf59e9629c28a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "class:81a046214bf50fa8d6506ac1a7dc2c91"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "class:81ee1b2cdeb2121d2614530ace0fcadd"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "class:8241dc097d47a42a01a081d78728aece"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "class:a3135617416a7d51f8ef08aca5a444fa"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "class:de59a05b2fceb529c23ac18aff565340"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "class:eff354b462890a050c18d4864aa003d6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "constant:328d7d9dc18366338bbbc21b302f4616"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "constant:d1cf0b3084a3fce687e6d043ee49a78d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "constant:ec24d039bb267681525532f26234a347"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:0c1d3ee54fb89c70227c258f88e42210"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:1003795ce01f45de4377d5de08061ef2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:11a82b95798d6c5b56144b4bddbf88a6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:178c6f5073dbe3085b9a39b8c2723861"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:3837aa2b3854571c305f1f95df883277"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:41b11ed8c88957320d6c274f434f17d5"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:50887fc196113b991912647e10d8fd13"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:55cede4db3e8d5f75ad247fc3ca8d566"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:5dc6386ba18e3f1f04ce01163a8dd750"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:63d9de443c4037dc8b215d1a36090856"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:73203a90b26e8ff84e2e21e9aac1bab7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:98bf96b561ade91813110052d434ed31"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:a115cbc1056e4c2b609bc8d94095850a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:aa19335691696f0f1d72ddc2c8dec6cb"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:d7ebb916ae66e13e77338ceabd2ccfb1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:d7ebb916ae66e13e77338ceabd2ccfb1:25"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:dab52c2b772d941b5ea5314b8ae2a808"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:dbc89ca6d073acfa5c157e47ff9a2120"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:e71969717a9764da87ff383090317232"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:fac4d747e7bfe94874857ba3f93e7af2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:fb8312846250d746fd56bec28f8f7313"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "function:fc39ac9d6fa99fdcacbc414210e777d6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "import:3a2b101b1ce6198fe7edad7f2397cf5a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "import:58f3b3331d99daf62d6e4669d246856b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "import:622816c5529a08fc6127300bd533a604"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "import:7482407d0bb3f532348ba2810418d399"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "import:7bf33d6d9598744a30748b6a056daaf4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "import:a4b3ed7af293a0f20c153f8c7fd99bab"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "import:ac852c302301c2a49a5af58f160c405c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "import:d13b67c9a812b89db4986d418972216c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "import:ed1e22d28109246775e4a1378f8d1a21"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:0ed0b2f1feb1a982c7ebed5a22b8d476"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:0ff6cd368cd1ddfae64b93148b605965"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:44b8cdf20251aeab9a6795a0a453f9a2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:4627722fec2f831716ee04123b389529"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:492d4d4a06af0bc54cb851af1c42c421"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:533018efedb8f077960a6df1eff5dac2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:5c2476d778ac4e63728eb013a773fbac"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:77566c526117770dc1684a86bced6e68"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:a65b93dcc6eb903cc15613a8ae87c378"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:a811f3247c619993a74bd06169ef8003"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:a811f3247c619993a74bd06169ef8003:14"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:b2213338e7f6b0c3bef9ff3bf3a681a8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:b34170d53b880e257e51d8c3941edba1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:c82f8b71ef680df0fd17cb09af4e970b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:dbc613381e28e1df4546b4ebea616589"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:ed0f6849f3707109c6ff9afba21baed1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:f151a47c40a2ea5929850df0150dba2e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.R",
+      "target": "variable:f5c91b5d428fbf38125a7649d47f4de6"
+    },
+    {
+      "kind": "contains",
+      "source": "function:1003795ce01f45de4377d5de08061ef2",
+      "target": "class:1d0256477d1f6afcc95bae5017a7b7e6"
+    },
+    {
+      "kind": "contains",
+      "source": "function:1ff8eb433358524f81c9fa301bb39b42",
+      "target": "function:df2774b45646f4acb1867fa96cb169c6"
+    },
+    {
+      "kind": "contains",
+      "source": "function:63d9de443c4037dc8b215d1a36090856",
+      "target": "import:45a9713638e09bad6f7c9947b6689b11"
+    },
+    {
+      "kind": "contains",
+      "source": "function:dab52c2b772d941b5ea5314b8ae2a808",
+      "target": "function:1ff8eb433358524f81c9fa301bb39b42"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 205,
+      "filePath": "torture.R",
+      "id": "file:torture.R",
+      "isExported": false,
+      "kind": "file",
+      "language": "r",
+      "name": "torture.R",
+      "qualifiedName": "torture.R",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 10,
+      "filePath": "torture.R",
+      "id": "function:11a82b95798d6c5b56144b4bddbf88a6",
+      "kind": "function",
+      "language": "r",
+      "name": "top_fn",
+      "qualifiedName": "top_fn",
+      "signature": "(a, b = 2, ...)",
+      "startColumn": 0,
+      "startLine": 8
+    },
+    {
+      "endColumn": 1,
+      "endLine": 116,
+      "filePath": "torture.R",
+      "id": "class:81ee1b2cdeb2121d2614530ace0fcadd",
+      "kind": "class",
+      "language": "r",
+      "name": "GeomX",
+      "qualifiedName": "GeomX",
+      "startColumn": 9,
+      "startLine": 111
+    },
+    {
+      "endColumn": 1,
+      "endLine": 126,
+      "filePath": "torture.R",
+      "id": "function:1003795ce01f45de4377d5de08061ef2",
+      "kind": "function",
+      "language": "r",
+      "name": "factory",
+      "qualifiedName": "factory",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 123
+    },
+    {
+      "endColumn": 1,
+      "endLine": 132,
+      "filePath": "torture.R",
+      "id": "function:e71969717a9764da87ff383090317232",
+      "kind": "function",
+      "language": "r",
+      "name": "print.data.frame2",
+      "qualifiedName": "print.data.frame2",
+      "signature": "(x, ...)",
+      "startColumn": 0,
+      "startLine": 130
+    },
+    {
+      "endColumn": 1,
+      "endLine": 183,
+      "filePath": "torture.R",
+      "id": "function:73203a90b26e8ff84e2e21e9aac1bab7",
+      "kind": "function",
+      "language": "r",
+      "name": "f",
+      "qualifiedName": "f",
+      "signature": "(x)",
+      "startColumn": 0,
+      "startLine": 180
+    },
+    {
+      "endColumn": 1,
+      "endLine": 192,
+      "filePath": "torture.R",
+      "id": "function:50887fc196113b991912647e10d8fd13",
+      "kind": "function",
+      "language": "r",
+      "name": "runner",
+      "qualifiedName": "runner",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 189
+    },
+    {
+      "endColumn": 1,
+      "endLine": 42,
+      "filePath": "torture.R",
+      "id": "function:dab52c2b772d941b5ea5314b8ae2a808",
+      "kind": "function",
+      "language": "r",
+      "name": "nester",
+      "qualifiedName": "nester",
+      "signature": "(x)",
+      "startColumn": 0,
+      "startLine": 33
+    },
+    {
+      "endColumn": 1,
+      "endLine": 73,
+      "filePath": "torture.R",
+      "id": "function:63d9de443c4037dc8b215d1a36090856",
+      "kind": "function",
+      "language": "r",
+      "name": "use_it",
+      "qualifiedName": "use_it",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 70
+    },
+    {
+      "endColumn": 12,
+      "endLine": 188,
+      "filePath": "torture.R",
+      "id": "variable:a811f3247c619993a74bd06169ef8003",
+      "kind": "variable",
+      "language": "r",
+      "name": "dup_var",
+      "qualifiedName": "dup_var",
+      "startColumn": 0,
+      "startLine": 188
+    },
+    {
+      "endColumn": 13,
+      "endLine": 25,
+      "filePath": "torture.R",
+      "id": "constant:328d7d9dc18366338bbbc21b302f4616",
+      "kind": "constant",
+      "language": "r",
+      "name": "A.CONST",
+      "qualifiedName": "A.CONST",
+      "startColumn": 0,
+      "startLine": 25
+    },
+    {
+      "endColumn": 14,
+      "endLine": 29,
+      "filePath": "torture.R",
+      "id": "variable:77566c526117770dc1684a86bced6e68",
+      "kind": "variable",
+      "language": "r",
+      "name": "right_var",
+      "qualifiedName": "right_var",
+      "startColumn": 0,
+      "startLine": 29
+    },
+    {
+      "endColumn": 14,
+      "endLine": 56,
+      "filePath": "torture.R",
+      "id": "import:ac852c302301c2a49a5af58f160c405c",
+      "kind": "import",
+      "language": "r",
+      "name": "dplyr",
+      "qualifiedName": "dplyr",
+      "signature": "library(dplyr)",
+      "startColumn": 0,
+      "startLine": 56
+    },
+    {
+      "endColumn": 14,
+      "endLine": 57,
+      "filePath": "torture.R",
+      "id": "import:622816c5529a08fc6127300bd533a604",
+      "kind": "import",
+      "language": "r",
+      "name": "stats",
+      "qualifiedName": "stats",
+      "signature": "require(stats)",
+      "startColumn": 0,
+      "startLine": 57
+    },
+    {
+      "endColumn": 15,
+      "endLine": 27,
+      "filePath": "torture.R",
+      "id": "variable:f5c91b5d428fbf38125a7649d47f4de6",
+      "kind": "variable",
+      "language": "r",
+      "name": "dotted.var",
+      "qualifiedName": "dotted.var",
+      "startColumn": 0,
+      "startLine": 27
+    },
+    {
+      "endColumn": 16,
+      "endLine": 199,
+      "filePath": "torture.R",
+      "id": "variable:0ff6cd368cd1ddfae64b93148b605965",
+      "kind": "variable",
+      "language": "r",
+      "name": "sliced",
+      "qualifiedName": "sliced",
+      "startColumn": 0,
+      "startLine": 199
+    },
+    {
+      "endColumn": 17,
+      "endLine": 16,
+      "filePath": "torture.R",
+      "id": "function:41b11ed8c88957320d6c274f434f17d5",
+      "kind": "function",
+      "language": "r",
+      "name": "lam",
+      "qualifiedName": "lam",
+      "signature": "(x)",
+      "startColumn": 0,
+      "startLine": 16
+    },
+    {
+      "endColumn": 17,
+      "endLine": 184,
+      "filePath": "torture.R",
+      "id": "variable:533018efedb8f077960a6df1eff5dac2",
+      "kind": "variable",
+      "language": "r",
+      "name": "ret_val",
+      "qualifiedName": "ret_val",
+      "startColumn": 0,
+      "startLine": 184
+    },
+    {
+      "endColumn": 17,
+      "endLine": 203,
+      "filePath": "torture.R",
+      "id": "variable:b34170d53b880e257e51d8c3941edba1",
+      "kind": "variable",
+      "language": "r",
+      "name": "msg",
+      "qualifiedName": "msg",
+      "startColumn": 0,
+      "startLine": 203
+    },
+    {
+      "endColumn": 17,
+      "endLine": 24,
+      "filePath": "torture.R",
+      "id": "constant:ec24d039bb267681525532f26234a347",
+      "kind": "constant",
+      "language": "r",
+      "name": "MAX_RETRIES",
+      "qualifiedName": "MAX_RETRIES",
+      "startColumn": 0,
+      "startLine": 24
+    },
+    {
+      "endColumn": 18,
+      "endLine": 136,
+      "filePath": "torture.R",
+      "id": "function:55cede4db3e8d5f75ad247fc3ca8d566",
+      "kind": "function",
+      "language": "r",
+      "name": "area",
+      "qualifiedName": "area",
+      "startColumn": 0,
+      "startLine": 136
+    },
+    {
+      "endColumn": 18,
+      "endLine": 159,
+      "filePath": "torture.R",
+      "id": "variable:492d4d4a06af0bc54cb851af1c42c421",
+      "kind": "variable",
+      "language": "r",
+      "name": "`weird name`",
+      "qualifiedName": "`weird name`",
+      "startColumn": 0,
+      "startLine": 159
+    },
+    {
+      "endColumn": 18,
+      "endLine": 30,
+      "filePath": "torture.R",
+      "id": "constant:d1cf0b3084a3fce687e6d043ee49a78d",
+      "kind": "constant",
+      "language": "r",
+      "name": "RIGHT.CONST",
+      "qualifiedName": "RIGHT.CONST",
+      "startColumn": 0,
+      "startLine": 30
+    },
+    {
+      "endColumn": 19,
+      "endLine": 60,
+      "filePath": "torture.R",
+      "id": "import:3a2b101b1ce6198fe7edad7f2397cf5a",
+      "kind": "import",
+      "language": "r",
+      "name": "helpers.R",
+      "qualifiedName": "helpers.R",
+      "signature": "source(\"helpers.R\")",
+      "startColumn": 0,
+      "startLine": 60
+    },
+    {
+      "endColumn": 2,
+      "endLine": 82,
+      "filePath": "torture.R",
+      "id": "function:a115cbc1056e4c2b609bc8d94095850a",
+      "kind": "function",
+      "language": "r",
+      "name": "describe",
+      "qualifiedName": "describe",
+      "signature": "(obj)",
+      "startColumn": 0,
+      "startLine": 80
+    },
+    {
+      "endColumn": 20,
+      "endLine": 26,
+      "filePath": "torture.R",
+      "id": "variable:b2213338e7f6b0c3bef9ff3bf3a681a8",
+      "kind": "variable",
+      "language": "r",
+      "name": "lower_var",
+      "qualifiedName": "lower_var",
+      "startColumn": 0,
+      "startLine": 26
+    },
+    {
+      "endColumn": 20,
+      "endLine": 71,
+      "filePath": "torture.R",
+      "id": "import:45a9713638e09bad6f7c9947b6689b11",
+      "kind": "import",
+      "language": "r",
+      "name": "inside_fn",
+      "qualifiedName": "use_it::inside_fn",
+      "signature": "library(inside_fn)",
+      "startColumn": 2,
+      "startLine": 71
+    },
+    {
+      "endColumn": 21,
+      "endLine": 140,
+      "filePath": "torture.R",
+      "id": "class:81a046214bf50fa8d6506ac1a7dc2c91",
+      "kind": "class",
+      "language": "r",
+      "name": "Late",
+      "qualifiedName": "Late",
+      "startColumn": 8,
+      "startLine": 138
+    },
+    {
+      "endColumn": 21,
+      "endLine": 18,
+      "filePath": "torture.R",
+      "id": "function:dbc89ca6d073acfa5c157e47ff9a2120",
+      "kind": "function",
+      "language": "r",
+      "name": "gfun",
+      "qualifiedName": "gfun",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 18
+    },
+    {
+      "endColumn": 22,
+      "endLine": 59,
+      "filePath": "torture.R",
+      "id": "import:ed1e22d28109246775e4a1378f8d1a21",
+      "kind": "import",
+      "language": "r",
+      "name": "tools",
+      "qualifiedName": "tools",
+      "signature": "loadNamespace(\"tools\")",
+      "startColumn": 0,
+      "startLine": 59
+    },
+    {
+      "endColumn": 22,
+      "endLine": 65,
+      "filePath": "torture.R",
+      "id": "import:7482407d0bb3f532348ba2810418d399",
+      "kind": "import",
+      "language": "r",
+      "name": "docpkg",
+      "qualifiedName": "docpkg",
+      "signature": "library(help = docpkg)",
+      "startColumn": 0,
+      "startLine": 65
+    },
+    {
+      "endColumn": 23,
+      "endLine": 187,
+      "filePath": "torture.R",
+      "id": "function:d7ebb916ae66e13e77338ceabd2ccfb1",
+      "kind": "function",
+      "language": "r",
+      "name": "dupline",
+      "qualifiedName": "dupline",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 187
+    },
+    {
+      "endColumn": 23,
+      "endLine": 31,
+      "filePath": "torture.R",
+      "id": "variable:4627722fec2f831716ee04123b389529",
+      "kind": "variable",
+      "language": "r",
+      "name": "chain_a",
+      "qualifiedName": "chain_a",
+      "startColumn": 0,
+      "startLine": 31
+    },
+    {
+      "endColumn": 23,
+      "endLine": 64,
+      "filePath": "torture.R",
+      "id": "import:d13b67c9a812b89db4986d418972216c",
+      "kind": "import",
+      "language": "r",
+      "name": "magrittr",
+      "qualifiedName": "magrittr",
+      "signature": "base::library(magrittr)",
+      "startColumn": 0,
+      "startLine": 64
+    },
+    {
+      "endColumn": 24,
+      "endLine": 53,
+      "filePath": "torture.R",
+      "id": "variable:f151a47c40a2ea5929850df0150dba2e",
+      "kind": "variable",
+      "language": "r",
+      "name": "res",
+      "qualifiedName": "res",
+      "startColumn": 0,
+      "startLine": 53
+    },
+    {
+      "endColumn": 25,
+      "endLine": 14,
+      "filePath": "torture.R",
+      "id": "function:3837aa2b3854571c305f1f95df883277",
+      "kind": "function",
+      "language": "r",
+      "name": "eq_fn",
+      "qualifiedName": "eq_fn",
+      "signature": "(x)",
+      "startColumn": 0,
+      "startLine": 14
+    },
+    {
+      "endColumn": 25,
+      "endLine": 200,
+      "filePath": "torture.R",
+      "id": "variable:c82f8b71ef680df0fd17cb09af4e970b",
+      "kind": "variable",
+      "language": "r",
+      "name": "piped",
+      "qualifiedName": "piped",
+      "startColumn": 0,
+      "startLine": 200
+    },
+    {
+      "endColumn": 26,
+      "endLine": 188,
+      "filePath": "torture.R",
+      "id": "variable:a811f3247c619993a74bd06169ef8003:14",
+      "kind": "variable",
+      "language": "r",
+      "name": "dup_var",
+      "qualifiedName": "dup_var",
+      "startColumn": 14,
+      "startLine": 188
+    },
+    {
+      "endColumn": 26,
+      "endLine": 196,
+      "filePath": "torture.R",
+      "id": "variable:a65b93dcc6eb903cc15613a8ae87c378",
+      "kind": "variable",
+      "language": "r",
+      "name": "rs",
+      "qualifiedName": "rs",
+      "startColumn": 0,
+      "startLine": 196
+    },
+    {
+      "endColumn": 27,
+      "endLine": 167,
+      "filePath": "torture.R",
+      "id": "function:0c1d3ee54fb89c70227c258f88e42210",
+      "kind": "function",
+      "language": "r",
+      "name": "local_fn",
+      "qualifiedName": "local_fn",
+      "signature": "()",
+      "startColumn": 2,
+      "startLine": 167
+    },
+    {
+      "endColumn": 27,
+      "endLine": 20,
+      "filePath": "torture.R",
+      "id": "variable:44b8cdf20251aeab9a6795a0a453f9a2",
+      "kind": "variable",
+      "language": "r",
+      "name": "trpl",
+      "qualifiedName": "trpl",
+      "startColumn": 0,
+      "startLine": 20
+    },
+    {
+      "endColumn": 27,
+      "endLine": 47,
+      "filePath": "torture.R",
+      "id": "function:aa19335691696f0f1d72ddc2c8dec6cb",
+      "kind": "function",
+      "language": "r",
+      "name": "braced_fn",
+      "qualifiedName": "braced_fn",
+      "signature": "()",
+      "startColumn": 2,
+      "startLine": 47
+    },
+    {
+      "endColumn": 28,
+      "endLine": 58,
+      "filePath": "torture.R",
+      "id": "import:a4b3ed7af293a0f20c153f8c7fd99bab",
+      "kind": "import",
+      "language": "r",
+      "name": "jsonlite",
+      "qualifiedName": "jsonlite",
+      "signature": "requireNamespace(\"jsonlite\")",
+      "startColumn": 0,
+      "startLine": 58
+    },
+    {
+      "endColumn": 29,
+      "endLine": 186,
+      "filePath": "torture.R",
+      "id": "import:7bf33d6d9598744a30748b6a056daaf4",
+      "kind": "import",
+      "language": "r",
+      "name": "pkg2",
+      "qualifiedName": "pkg2",
+      "signature": "require(pkg2, quietly = TRUE)",
+      "startColumn": 0,
+      "startLine": 186
+    },
+    {
+      "endColumn": 3,
+      "endLine": 115,
+      "filePath": "torture.R",
+      "id": "method:d840051992cfe8a5f4fd8c8e0c68e4ca",
+      "kind": "method",
+      "language": "r",
+      "name": "draw_panel",
+      "qualifiedName": "GeomX::draw_panel",
+      "signature": "(data, panel)",
+      "startColumn": 2,
+      "startLine": 113
+    },
+    {
+      "endColumn": 3,
+      "endLine": 37,
+      "filePath": "torture.R",
+      "id": "function:1ff8eb433358524f81c9fa301bb39b42",
+      "kind": "function",
+      "language": "r",
+      "name": "inner",
+      "qualifiedName": "nester::inner",
+      "signature": "(y)",
+      "startColumn": 2,
+      "startLine": 34
+    },
+    {
+      "endColumn": 33,
+      "endLine": 105,
+      "filePath": "torture.R",
+      "id": "method:17a50ac15273395d815f92781e5e4dad",
+      "kind": "method",
+      "language": "r",
+      "name": "validate_it",
+      "qualifiedName": "Stack::validate_it",
+      "signature": "()",
+      "startColumn": 4,
+      "startLine": 105
+    },
+    {
+      "endColumn": 33,
+      "endLine": 44,
+      "filePath": "torture.R",
+      "id": "function:fc39ac9d6fa99fdcacbc414210e777d6",
+      "kind": "function",
+      "language": "r",
+      "name": "f_in_if",
+      "qualifiedName": "f_in_if",
+      "signature": "()",
+      "startColumn": 10,
+      "startLine": 44
+    },
+    {
+      "endColumn": 34,
+      "endLine": 129,
+      "filePath": "torture.R",
+      "id": "variable:0ed0b2f1feb1a982c7ebed5a22b8d476",
+      "kind": "variable",
+      "language": "r",
+      "name": "s3.method",
+      "qualifiedName": "s3.method",
+      "startColumn": 0,
+      "startLine": 129
+    },
+    {
+      "endColumn": 34,
+      "endLine": 185,
+      "filePath": "torture.R",
+      "id": "function:98bf96b561ade91813110052d434ed31",
+      "kind": "function",
+      "language": "r",
+      "name": "area",
+      "qualifiedName": "area",
+      "startColumn": 0,
+      "startLine": 185
+    },
+    {
+      "endColumn": 34,
+      "endLine": 35,
+      "filePath": "torture.R",
+      "id": "function:df2774b45646f4acb1867fa96cb169c6",
+      "kind": "function",
+      "language": "r",
+      "name": "innermost",
+      "qualifiedName": "nester::inner::innermost",
+      "signature": "(z)",
+      "startColumn": 4,
+      "startLine": 35
+    },
+    {
+      "endColumn": 35,
+      "endLine": 160,
+      "filePath": "torture.R",
+      "id": "function:fb8312846250d746fd56bec28f8f7313",
+      "kind": "function",
+      "language": "r",
+      "name": "`%+%`",
+      "qualifiedName": "`%+%`",
+      "signature": "(a, b)",
+      "startColumn": 0,
+      "startLine": 160
+    },
+    {
+      "endColumn": 39,
+      "endLine": 161,
+      "filePath": "torture.R",
+      "id": "variable:dbc613381e28e1df4546b4ebea616589",
+      "kind": "variable",
+      "language": "r",
+      "name": "result",
+      "qualifiedName": "result",
+      "startColumn": 0,
+      "startLine": 161
+    },
+    {
+      "endColumn": 4,
+      "endLine": 109,
+      "filePath": "torture.R",
+      "id": "class:eff354b462890a050c18d4864aa003d6",
+      "kind": "class",
+      "language": "r",
+      "name": "Stack",
+      "qualifiedName": "Stack",
+      "startColumn": 9,
+      "startLine": 95
+    },
+    {
+      "endColumn": 4,
+      "endLine": 93,
+      "filePath": "torture.R",
+      "id": "class:0eb19db87d2d3627533601b89d35a295",
+      "kind": "class",
+      "language": "r",
+      "name": "Account",
+      "qualifiedName": "Account",
+      "startColumn": 11,
+      "startLine": 84
+    },
+    {
+      "endColumn": 40,
+      "endLine": 139,
+      "filePath": "torture.R",
+      "id": "method:e13588704c75e83833678ebaf5efcf3a",
+      "kind": "method",
+      "language": "r",
+      "name": "pm",
+      "qualifiedName": "Late::pm",
+      "signature": "()",
+      "startColumn": 16,
+      "startLine": 139
+    },
+    {
+      "endColumn": 42,
+      "endLine": 127,
+      "filePath": "torture.R",
+      "id": "class:6102c8b473241681845cf59e9629c28a",
+      "kind": "class",
+      "language": "r",
+      "name": "Empty",
+      "qualifiedName": "Empty",
+      "startColumn": 9,
+      "startLine": 127
+    },
+    {
+      "endColumn": 43,
+      "endLine": 108,
+      "filePath": "torture.R",
+      "id": "method:3e0eaf75fa55d6bb243377f25e7b18b2",
+      "kind": "method",
+      "language": "r",
+      "name": "size",
+      "qualifiedName": "Stack::size",
+      "signature": "()",
+      "startColumn": 4,
+      "startLine": 108
+    },
+    {
+      "endColumn": 48,
+      "endLine": 187,
+      "filePath": "torture.R",
+      "id": "function:d7ebb916ae66e13e77338ceabd2ccfb1:25",
+      "kind": "function",
+      "language": "r",
+      "name": "dupline",
+      "qualifiedName": "dupline",
+      "signature": "()",
+      "startColumn": 25,
+      "startLine": 187
+    },
+    {
+      "endColumn": 48,
+      "endLine": 63,
+      "filePath": "torture.R",
+      "id": "import:58f3b3331d99daf62d6e4669d246856b",
+      "kind": "import",
+      "language": "r",
+      "name": "quietpkg",
+      "qualifiedName": "quietpkg",
+      "signature": "library(quietpkg)",
+      "startColumn": 31,
+      "startLine": 63
+    },
+    {
+      "endColumn": 5,
+      "endLine": 102,
+      "filePath": "torture.R",
+      "id": "method:92a8713561f12be598ec1528262af25b",
+      "kind": "method",
+      "language": "r",
+      "name": "push",
+      "qualifiedName": "Stack::push",
+      "signature": "(x)",
+      "startColumn": 4,
+      "startLine": 99
+    },
+    {
+      "endColumn": 5,
+      "endLine": 91,
+      "filePath": "torture.R",
+      "id": "method:a7c6471a8b4b69c770e6366cb2b6f2bb",
+      "kind": "method",
+      "language": "r",
+      "name": "deposit",
+      "qualifiedName": "Account::deposit",
+      "signature": "(x)",
+      "startColumn": 4,
+      "startLine": 88
+    },
+    {
+      "endColumn": 50,
+      "endLine": 118,
+      "filePath": "torture.R",
+      "id": "class:40ba5f950ab3c448fb944e41327f6130",
+      "kind": "class",
+      "language": "r",
+      "name": "QualClass",
+      "qualifiedName": "QualClass",
+      "startColumn": 0,
+      "startLine": 118
+    },
+    {
+      "endColumn": 50,
+      "endLine": 92,
+      "filePath": "torture.R",
+      "id": "method:97fe4405609271da122eda720a7ebc33",
+      "kind": "method",
+      "language": "r",
+      "name": "withdraw",
+      "qualifiedName": "Account::withdraw",
+      "signature": "(x)",
+      "startColumn": 4,
+      "startLine": 92
+    },
+    {
+      "endColumn": 55,
+      "endLine": 120,
+      "filePath": "torture.R",
+      "id": "method:96159d15da3a7aeeec277f326ae082c4",
+      "kind": "method",
+      "language": "r",
+      "name": "gm",
+      "qualifiedName": "GenName::gm",
+      "signature": "()",
+      "startColumn": 38,
+      "startLine": 120
+    },
+    {
+      "endColumn": 56,
+      "endLine": 122,
+      "filePath": "torture.R",
+      "id": "class:a3135617416a7d51f8ef08aca5a444fa",
+      "kind": "class",
+      "language": "r",
+      "name": "NoInherit",
+      "qualifiedName": "NoInherit",
+      "startColumn": 13,
+      "startLine": 122
+    },
+    {
+      "endColumn": 57,
+      "endLine": 120,
+      "filePath": "torture.R",
+      "id": "class:8241dc097d47a42a01a081d78728aece",
+      "kind": "class",
+      "language": "r",
+      "name": "GenName",
+      "qualifiedName": "GenName",
+      "startColumn": 7,
+      "startLine": 120
+    },
+    {
+      "endColumn": 58,
+      "endLine": 119,
+      "filePath": "torture.R",
+      "id": "method:1222ebcd8f2431e190edf0d7dab2dbe4",
+      "kind": "method",
+      "language": "r",
+      "name": "qm",
+      "qualifiedName": "QualR6::qm",
+      "signature": "()",
+      "startColumn": 36,
+      "startLine": 119
+    },
+    {
+      "endColumn": 58,
+      "endLine": 128,
+      "filePath": "torture.R",
+      "id": "class:077603f09b5491f4ce4dac6ac7844595",
+      "kind": "class",
+      "language": "r",
+      "name": "PosCls",
+      "qualifiedName": "PosCls",
+      "startColumn": 7,
+      "startLine": 128
+    },
+    {
+      "endColumn": 59,
+      "endLine": 204,
+      "filePath": "torture.R",
+      "id": "function:5dc6386ba18e3f1f04ce01163a8dd750",
+      "kind": "function",
+      "language": "r",
+      "name": "emoji_caller",
+      "qualifiedName": "emoji_caller",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 204
+    },
+    {
+      "endColumn": 60,
+      "endLine": 119,
+      "filePath": "torture.R",
+      "id": "class:2ef57923495772247bd7f8df0d6d33ba",
+      "kind": "class",
+      "language": "r",
+      "name": "QualR6",
+      "qualifiedName": "QualR6",
+      "startColumn": 0,
+      "startLine": 119
+    },
+    {
+      "endColumn": 65,
+      "endLine": 78,
+      "filePath": "torture.R",
+      "id": "function:178c6f5073dbe3085b9a39b8c2723861",
+      "kind": "function",
+      "language": "r",
+      "name": "describe",
+      "qualifiedName": "describe",
+      "signature": "(obj)",
+      "startColumn": 0,
+      "startLine": 78
+    },
+    {
+      "endColumn": 68,
+      "endLine": 135,
+      "filePath": "torture.R",
+      "id": "function:fac4d747e7bfe94874857ba3f93e7af2",
+      "kind": "function",
+      "language": "r",
+      "name": "show",
+      "qualifiedName": "show",
+      "signature": "(object)",
+      "startColumn": 0,
+      "startLine": 135
+    },
+    {
+      "endColumn": 73,
+      "endLine": 124,
+      "filePath": "torture.R",
+      "id": "method:afca03b4aca12c9f04530a20d67acad7",
+      "kind": "method",
+      "language": "r",
+      "name": "lm",
+      "qualifiedName": "factory::LocalCls::lm",
+      "signature": "()",
+      "startColumn": 50,
+      "startLine": 124
+    },
+    {
+      "endColumn": 75,
+      "endLine": 124,
+      "filePath": "torture.R",
+      "id": "class:1d0256477d1f6afcc95bae5017a7b7e6",
+      "kind": "class",
+      "language": "r",
+      "name": "LocalCls",
+      "qualifiedName": "factory::LocalCls",
+      "startColumn": 11,
+      "startLine": 124
+    },
+    {
+      "endColumn": 76,
+      "endLine": 76,
+      "filePath": "torture.R",
+      "id": "class:de59a05b2fceb529c23ac18aff565340",
+      "kind": "class",
+      "language": "r",
+      "name": "Patient",
+      "qualifiedName": "Patient",
+      "startColumn": 0,
+      "startLine": 76
+    },
+    {
+      "endColumn": 8,
+      "endLine": 197,
+      "filePath": "torture.R",
+      "id": "variable:ed0f6849f3707109c6ff9afba21baed1",
+      "kind": "variable",
+      "language": "r",
+      "name": "rs2",
+      "qualifiedName": "rs2",
+      "startColumn": 0,
+      "startLine": 197
+    },
+    {
+      "endColumn": 8,
+      "endLine": 28,
+      "filePath": "torture.R",
+      "id": "variable:5c2476d778ac4e63728eb013a773fbac",
+      "kind": "variable",
+      "language": "r",
+      "name": "x2",
+      "qualifiedName": "x2",
+      "startColumn": 0,
+      "startLine": 28
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 137,
+      "referenceKind": "calls",
+      "referenceName": "setValidity"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 145,
+      "referenceKind": "calls",
+      "referenceName": "attr"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 146,
+      "referenceKind": "calls",
+      "referenceName": "names"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 149,
+      "referenceKind": "calls",
+      "referenceName": "assign"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 150,
+      "referenceKind": "calls",
+      "referenceName": "delayedAssign"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 151,
+      "referenceKind": "calls",
+      "referenceName": "makeActiveBinding"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 152,
+      "referenceKind": "calls",
+      "referenceName": "obj$meth"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 153,
+      "referenceKind": "calls",
+      "referenceName": "lst$a$b"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 154,
+      "referenceKind": "calls",
+      "referenceName": "o@s$m"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 155,
+      "referenceKind": "calls",
+      "referenceName": "Negate"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 155,
+      "referenceKind": "calls",
+      "referenceName": "Negate(`%in%`)"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 156,
+      "referenceKind": "calls",
+      "referenceName": "\"strfn\""
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 157,
+      "referenceKind": "calls",
+      "referenceName": "handler"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 158,
+      "referenceKind": "calls",
+      "referenceName": "lst[[1]]"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 165,
+      "referenceKind": "calls",
+      "referenceName": "local"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 169,
+      "referenceKind": "calls",
+      "referenceName": "try"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 170,
+      "referenceKind": "calls",
+      "referenceName": "Recall"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 171,
+      "referenceKind": "calls",
+      "referenceName": "UseMethod"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 172,
+      "referenceKind": "calls",
+      "referenceName": "do.call"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 173,
+      "referenceKind": "calls",
+      "referenceName": "do.call"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 174,
+      "referenceKind": "calls",
+      "referenceName": "match.fun"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 174,
+      "referenceKind": "calls",
+      "referenceName": "match.fun(\"fun_by_name\")"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 175,
+      "referenceKind": "calls",
+      "referenceName": "stopifnot"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 176,
+      "referenceKind": "calls",
+      "referenceName": "on.exit"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 177,
+      "referenceKind": "calls",
+      "referenceName": "invisible"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 186,
+      "referenceKind": "imports",
+      "referenceName": "pkg2"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 198,
+      "referenceKind": "calls",
+      "referenceName": "plot"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 50,
+      "referenceKind": "calls",
+      "referenceName": "top_call"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 56,
+      "referenceKind": "imports",
+      "referenceName": "dplyr"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 57,
+      "referenceKind": "imports",
+      "referenceName": "stats"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 58,
+      "referenceKind": "imports",
+      "referenceName": "jsonlite"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 59,
+      "referenceKind": "imports",
+      "referenceName": "tools"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 60,
+      "referenceKind": "imports",
+      "referenceName": "helpers.R"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 63,
+      "referenceKind": "calls",
+      "referenceName": "suppressPackageStartupMessages"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 64,
+      "referenceKind": "imports",
+      "referenceName": "magrittr"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 65,
+      "referenceKind": "imports",
+      "referenceName": "docpkg"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 68,
+      "referenceKind": "calls",
+      "referenceName": "pkg::fn_q"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.R",
+      "line": 69,
+      "referenceKind": "calls",
+      "referenceName": "pkg:::fn_h"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "file:torture.R",
+      "line": 162,
+      "referenceKind": "calls",
+      "referenceName": "seq_len"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "file:torture.R",
+      "line": 175,
+      "referenceKind": "calls",
+      "referenceName": "is_ok"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "file:torture.R",
+      "line": 193,
+      "referenceKind": "calls",
+      "referenceName": "compute_b"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "class:81a046214bf50fa8d6506ac1a7dc2c91",
+      "line": 140,
+      "referenceKind": "extends",
+      "referenceName": "LateBase"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "class:eff354b462890a050c18d4864aa003d6",
+      "line": 96,
+      "referenceKind": "extends",
+      "referenceName": "AbstractCollection"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "file:torture.R",
+      "line": 146,
+      "referenceKind": "calls",
+      "referenceName": "c"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "class:0eb19db87d2d3627533601b89d35a295",
+      "line": 86,
+      "referenceKind": "extends",
+      "referenceName": "BaseAccount"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:73203a90b26e8ff84e2e21e9aac1bab7",
+      "line": 181,
+      "referenceKind": "calls",
+      "referenceName": "return"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "file:torture.R",
+      "line": 200,
+      "referenceKind": "calls",
+      "referenceName": "f_ph"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "file:torture.R",
+      "line": 53,
+      "referenceKind": "calls",
+      "referenceName": "p_four"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "file:torture.R",
+      "line": 51,
+      "referenceKind": "calls",
+      "referenceName": "p_two"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:50887fc196113b991912647e10d8fd13",
+      "line": 190,
+      "referenceKind": "calls",
+      "referenceName": "fetch"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:63d9de443c4037dc8b215d1a36090856",
+      "line": 71,
+      "referenceKind": "imports",
+      "referenceName": "inside_fn"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:63d9de443c4037dc8b215d1a36090856",
+      "line": 72,
+      "referenceKind": "calls",
+      "referenceName": "fn_q"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:73203a90b26e8ff84e2e21e9aac1bab7",
+      "line": 182,
+      "referenceKind": "calls",
+      "referenceName": "h"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a115cbc1056e4c2b609bc8d94095850a",
+      "line": 81,
+      "referenceKind": "calls",
+      "referenceName": "fmt"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:dab52c2b772d941b5ea5314b8ae2a808",
+      "line": 40,
+      "referenceKind": "calls",
+      "referenceName": "log_it"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:e71969717a9764da87ff383090317232",
+      "line": 131,
+      "referenceKind": "calls",
+      "referenceName": "format_it"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "file:torture.R",
+      "line": 161,
+      "referenceKind": "calls",
+      "referenceName": "f_yes"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "function:73203a90b26e8ff84e2e21e9aac1bab7",
+      "line": 181,
+      "referenceKind": "calls",
+      "referenceName": "g"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:92a8713561f12be598ec1528262af25b",
+      "line": 100,
+      "referenceKind": "calls",
+      "referenceName": "c"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "file:torture.R",
+      "line": 163,
+      "referenceKind": "calls",
+      "referenceName": "step_once"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "file:torture.R",
+      "line": 173,
+      "referenceKind": "calls",
+      "referenceName": "list"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "file:torture.R",
+      "line": 172,
+      "referenceKind": "calls",
+      "referenceName": "list"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "method:3e0eaf75fa55d6bb243377f25e7b18b2",
+      "line": 108,
+      "referenceKind": "calls",
+      "referenceName": "length"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "file:torture.R",
+      "line": 162,
+      "referenceKind": "calls",
+      "referenceName": "body_call"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "function:fb8312846250d746fd56bec28f8f7313",
+      "line": 160,
+      "referenceKind": "calls",
+      "referenceName": "paste"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "class:81ee1b2cdeb2121d2614530ace0fcadd",
+      "line": 111,
+      "referenceKind": "extends",
+      "referenceName": "Geom"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "file:torture.R",
+      "line": 150,
+      "referenceKind": "calls",
+      "referenceName": "compute_it"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "function:5dc6386ba18e3f1f04ce01163a8dd750",
+      "line": 204,
+      "referenceKind": "calls",
+      "referenceName": "after_emoji"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "file:torture.R",
+      "line": 133,
+      "referenceKind": "calls",
+      "referenceName": "side_call"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "file:torture.R",
+      "line": 63,
+      "referenceKind": "imports",
+      "referenceName": "quietpkg"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "method:e13588704c75e83833678ebaf5efcf3a",
+      "line": 139,
+      "referenceKind": "calls",
+      "referenceName": "p_call"
+    },
+    {
+      "column": 33,
+      "fromNodeId": "file:torture.R",
+      "line": 161,
+      "referenceKind": "calls",
+      "referenceName": "f_no"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "function:178c6f5073dbe3085b9a39b8c2723861",
+      "line": 78,
+      "referenceKind": "calls",
+      "referenceName": "standardGeneric"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "file:torture.R",
+      "line": 169,
+      "referenceKind": "calls",
+      "referenceName": "risky_call"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:1ff8eb433358524f81c9fa301bb39b42",
+      "line": 36,
+      "referenceKind": "calls",
+      "referenceName": "innermost"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:d840051992cfe8a5f4fd8c8e0c68e4ca",
+      "line": 114,
+      "referenceKind": "calls",
+      "referenceName": "render_geom"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "class:40ba5f950ab3c448fb944e41327f6130",
+      "line": 118,
+      "referenceKind": "extends",
+      "referenceName": "QBase"
+    },
+    {
+      "column": 46,
+      "fromNodeId": "file:torture.R",
+      "line": 151,
+      "referenceKind": "calls",
+      "referenceName": "environment"
+    },
+    {
+      "column": 47,
+      "fromNodeId": "function:5dc6386ba18e3f1f04ce01163a8dd750",
+      "line": 204,
+      "referenceKind": "calls",
+      "referenceName": "target_fn"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "file:torture.R",
+      "line": 52,
+      "referenceKind": "calls",
+      "referenceName": "p_three"
+    },
+    {
+      "column": 52,
+      "fromNodeId": "file:torture.R",
+      "line": 121,
+      "referenceKind": "calls",
+      "referenceName": "render_key"
+    },
+    {
+      "column": 52,
+      "fromNodeId": "method:1222ebcd8f2431e190edf0d7dab2dbe4",
+      "line": 119,
+      "referenceKind": "calls",
+      "referenceName": "do_q"
+    },
+    {
+      "column": 53,
+      "fromNodeId": "function:fac4d747e7bfe94874857ba3f93e7af2",
+      "line": 135,
+      "referenceKind": "calls",
+      "referenceName": "cat_it"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "file:torture.R",
+      "line": 51,
+      "referenceKind": "calls",
+      "referenceName": "p_one"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:92a8713561f12be598ec1528262af25b",
+      "line": 101,
+      "referenceKind": "calls",
+      "referenceName": "invisible"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:a7c6471a8b4b69c770e6366cb2b6f2bb",
+      "line": 90,
+      "referenceKind": "calls",
+      "referenceName": "audit"
+    },
+    {
+      "column": 66,
+      "fromNodeId": "method:afca03b4aca12c9f04530a20d67acad7",
+      "line": 124,
+      "referenceKind": "calls",
+      "referenceName": "lcall"
+    },
+    {
+      "column": 67,
+      "fromNodeId": "class:de59a05b2fceb529c23ac18aff565340",
+      "line": 76,
+      "referenceKind": "extends",
+      "referenceName": "Person"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "file:torture.R",
+      "line": 163,
+      "referenceKind": "calls",
+      "referenceName": "keep_going"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "function:dab52c2b772d941b5ea5314b8ae2a808",
+      "line": 39,
+      "referenceKind": "calls",
+      "referenceName": "inner"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "file:torture.R",
+      "line": 176,
+      "referenceKind": "calls",
+      "referenceName": "cleanup_fn"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "file:torture.R",
+      "line": 121,
+      "referenceKind": "calls",
+      "referenceName": "ggproto"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "file:torture.R",
+      "line": 50,
+      "referenceKind": "calls",
+      "referenceName": "nested_call"
+    }
+  ]
+}

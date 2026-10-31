@@ -1,0 +1,154 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:torture-macros.c",
+      "target": "constant:2c48f6f3a5726cefa826b5facff31ae5"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros.c",
+      "target": "constant:38ff4361a0ae094e720d67addf493513"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros.c",
+      "target": "function:8ef17fc7ab851d661ec413afc221d7b8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros.c",
+      "target": "function:d748cd0b58e5e4b510fa32d428851b25"
+    },
+    {
+      "kind": "contains",
+      "source": "function:8ef17fc7ab851d661ec413afc221d7b8",
+      "target": "constant:ab7b4a6ea42aff1d165d6ebef3d51632"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:8ef17fc7ab851d661ec413afc221d7b8",
+      "target": "constant:2c48f6f3a5726cefa826b5facff31ae5"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:8ef17fc7ab851d661ec413afc221d7b8",
+      "target": "constant:38ff4361a0ae094e720d67addf493513"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 13,
+      "filePath": "torture-macros.c",
+      "id": "constant:ab7b4a6ea42aff1d165d6ebef3d51632",
+      "kind": "constant",
+      "language": "c",
+      "name": "LOCAL_TRACE",
+      "qualifiedName": "exercise::LOCAL_TRACE",
+      "signature": "#define LOCAL_TRACE(v) ((void)(v))",
+      "startColumn": 0,
+      "startLine": 12
+    },
+    {
+      "endColumn": 0,
+      "endLine": 16,
+      "filePath": "torture-macros.c",
+      "id": "file:torture-macros.c",
+      "isExported": false,
+      "kind": "file",
+      "language": "c",
+      "name": "torture-macros.c",
+      "qualifiedName": "torture-macros.c",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "torture-macros.c",
+      "id": "constant:2c48f6f3a5726cefa826b5facff31ae5",
+      "kind": "constant",
+      "language": "c",
+      "name": "TRACE_POINT",
+      "qualifiedName": "TRACE_POINT",
+      "signature": "#define TRACE_POINT(value) ((void)(value))",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "torture-macros.c",
+      "id": "constant:38ff4361a0ae094e720d67addf493513",
+      "kind": "constant",
+      "language": "c",
+      "name": "MAX",
+      "qualifiedName": "MAX",
+      "signature": "#define MAX(a, b) ((a) > (b) ? (a) : (b))",
+      "startColumn": 0,
+      "startLine": 6
+    },
+    {
+      "endColumn": 1,
+      "endLine": 15,
+      "filePath": "torture-macros.c",
+      "id": "function:8ef17fc7ab851d661ec413afc221d7b8",
+      "kind": "function",
+      "language": "c",
+      "name": "exercise",
+      "qualifiedName": "exercise",
+      "startColumn": 0,
+      "startLine": 10
+    },
+    {
+      "endColumn": 38,
+      "endLine": 8,
+      "filePath": "torture-macros.c",
+      "id": "function:d748cd0b58e5e4b510fa32d428851b25",
+      "kind": "function",
+      "language": "c",
+      "name": "helper",
+      "qualifiedName": "helper",
+      "startColumn": 0,
+      "startLine": 8
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 13,
+      "fromNodeId": "function:8ef17fc7ab851d661ec413afc221d7b8",
+      "line": 14,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:8ef17fc7ab851d661ec413afc221d7b8",
+      "line": 11,
+      "referenceKind": "calls",
+      "referenceName": "TRACE_POINT"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:8ef17fc7ab851d661ec413afc221d7b8",
+      "line": 13,
+      "referenceKind": "calls",
+      "referenceName": "LOCAL_TRACE"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:8ef17fc7ab851d661ec413afc221d7b8",
+      "line": 14,
+      "referenceKind": "calls",
+      "referenceName": "MAX"
+    }
+  ]
+}
