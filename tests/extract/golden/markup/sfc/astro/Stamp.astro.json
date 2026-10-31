@@ -1,0 +1,113 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 6,
+      "filePath": "astro/Stamp.astro",
+      "id": "component:1da82da7a283b0c9d7316ec09e603b43",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "Stamp",
+      "qualifiedName": "astro/Stamp.astro::Stamp",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 6,
+      "filePath": "astro/Stamp.astro",
+      "id": "file:astro/Stamp.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "Stamp.astro",
+      "qualifiedName": "astro/Stamp.astro",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 23,
+      "endLine": 3,
+      "filePath": "astro/Stamp.astro",
+      "id": "constant:dae14bcc004c0584c95a41e7c78d72b2",
+      "isExported": false,
+      "kind": "constant",
+      "language": "astro",
+      "name": "date",
+      "qualifiedName": "date",
+      "signature": "= new Date()",
+      "startColumn": 6,
+      "startLine": 3
+    },
+    {
+      "endColumn": 45,
+      "endLine": 2,
+      "filePath": "astro/Stamp.astro",
+      "id": "import:a723c422d34aa9a7a38ea9c6a7df7d2c",
+      "kind": "import",
+      "language": "astro",
+      "name": "../utils/format",
+      "qualifiedName": "../utils/format",
+      "signature": "import { formatDate } from '../utils/format';",
+      "startColumn": 0,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:1da82da7a283b0c9d7316ec09e603b43",
+      "target": "constant:dae14bcc004c0584c95a41e7c78d72b2"
+    },
+    {
+      "kind": "contains",
+      "source": "component:1da82da7a283b0c9d7316ec09e603b43",
+      "target": "import:a723c422d34aa9a7a38ea9c6a7df7d2c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:astro/Stamp.astro",
+      "target": "component:1da82da7a283b0c9d7316ec09e603b43"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "astro/Stamp.astro",
+      "fromNodeId": "file:astro/Stamp.astro",
+      "language": "astro",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "../utils/format"
+    },
+    {
+      "column": 13,
+      "filePath": "astro/Stamp.astro",
+      "fromNodeId": "component:1da82da7a283b0c9d7316ec09e603b43",
+      "language": "astro",
+      "line": 3,
+      "referenceKind": "instantiates",
+      "referenceName": "Date"
+    },
+    {
+      "column": 6,
+      "filePath": "astro/Stamp.astro",
+      "fromNodeId": "component:1da82da7a283b0c9d7316ec09e603b43",
+      "language": "astro",
+      "line": 5,
+      "referenceKind": "calls",
+      "referenceName": "formatDate"
+    },
+    {
+      "column": 9,
+      "filePath": "astro/Stamp.astro",
+      "fromNodeId": "file:astro/Stamp.astro",
+      "language": "astro",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "formatDate"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,135 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "edge/runes.svelte",
+      "id": "component:64a17247681855ed06b416f081312197",
+      "isExported": true,
+      "kind": "component",
+      "language": "svelte",
+      "name": "runes",
+      "qualifiedName": "edge/runes.svelte::runes",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "edge/runes.svelte",
+      "id": "file:edge/runes.svelte",
+      "isExported": false,
+      "kind": "file",
+      "language": "svelte",
+      "name": "runes.svelte",
+      "qualifiedName": "edge/runes.svelte",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 23,
+      "endLine": 2,
+      "filePath": "edge/runes.svelte",
+      "id": "variable:22b0d3ed972df1436a910a4a29003006",
+      "isExported": false,
+      "kind": "variable",
+      "language": "svelte",
+      "name": "count",
+      "qualifiedName": "count",
+      "signature": "= $state(0)",
+      "startColumn": 6,
+      "startLine": 2
+    },
+    {
+      "endColumn": 34,
+      "endLine": 3,
+      "filePath": "edge/runes.svelte",
+      "id": "variable:4fad0b13880478c63371ba83db519834",
+      "isExported": false,
+      "kind": "variable",
+      "language": "svelte",
+      "name": "double",
+      "qualifiedName": "double",
+      "signature": "= $derived(count * 2)",
+      "startColumn": 6,
+      "startLine": 3
+    },
+    {
+      "endColumn": 35,
+      "endLine": 5,
+      "filePath": "edge/runes.svelte",
+      "id": "function:659b7fd8ddb447746fe306f108e8e2af",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "svelte",
+      "name": "inc",
+      "qualifiedName": "inc",
+      "signature": "(): void",
+      "startColumn": 2,
+      "startLine": 5
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:64a17247681855ed06b416f081312197",
+      "target": "function:659b7fd8ddb447746fe306f108e8e2af"
+    },
+    {
+      "kind": "contains",
+      "source": "component:64a17247681855ed06b416f081312197",
+      "target": "variable:22b0d3ed972df1436a910a4a29003006"
+    },
+    {
+      "kind": "contains",
+      "source": "component:64a17247681855ed06b416f081312197",
+      "target": "variable:4fad0b13880478c63371ba83db519834"
+    },
+    {
+      "kind": "contains",
+      "source": "file:edge/runes.svelte",
+      "target": "component:64a17247681855ed06b416f081312197"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 1,
+      "filePath": "edge/runes.svelte",
+      "fromNodeId": "component:64a17247681855ed06b416f081312197",
+      "language": "svelte",
+      "line": 8,
+      "referenceKind": "references",
+      "referenceName": "Button"
+    },
+    {
+      "column": 16,
+      "filePath": "edge/runes.svelte",
+      "fromNodeId": "component:64a17247681855ed06b416f081312197",
+      "language": "svelte",
+      "line": 4,
+      "referenceKind": "calls",
+      "referenceName": "log"
+    },
+    {
+      "column": 22,
+      "filePath": "edge/runes.svelte",
+      "fromNodeId": "component:64a17247681855ed06b416f081312197",
+      "language": "svelte",
+      "line": 8,
+      "referenceKind": "calls",
+      "referenceName": "format"
+    },
+    {
+      "column": 55,
+      "filePath": "edge/runes.svelte",
+      "fromNodeId": "component:64a17247681855ed06b416f081312197",
+      "language": "svelte",
+      "line": 8,
+      "referenceKind": "references",
+      "referenceName": "Icon"
+    }
+  ],
+  "errors": []
+}

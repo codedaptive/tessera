@@ -1,5 +1,5 @@
 use super::with_takeover_guard;
-use crate::server::test_pids::dead_pid;
+use crate::shared::test_pids::dead_pid;
 use crate::shared::test_repo::TempDir;
 use std::time::{Duration, SystemTime};
 

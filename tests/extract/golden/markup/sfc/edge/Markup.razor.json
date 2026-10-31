@@ -1,0 +1,55 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "edge/Markup.razor",
+      "id": "component:c9b1f423b99fbb2068dd68f508a592fb",
+      "isExported": true,
+      "kind": "component",
+      "language": "razor",
+      "name": "Markup",
+      "qualifiedName": "edge/Markup.razor::Markup",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "edge/Markup.razor",
+      "fromNodeId": "component:c9b1f423b99fbb2068dd68f508a592fb",
+      "language": "razor",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "OrderViewModel"
+    },
+    {
+      "column": 12,
+      "filePath": "edge/Markup.razor",
+      "fromNodeId": "component:c9b1f423b99fbb2068dd68f508a592fb",
+      "language": "razor",
+      "line": 8,
+      "referenceKind": "references",
+      "referenceName": "OrderService"
+    },
+    {
+      "column": 32,
+      "filePath": "edge/Markup.razor",
+      "fromNodeId": "component:c9b1f423b99fbb2068dd68f508a592fb",
+      "language": "razor",
+      "line": 8,
+      "referenceKind": "instantiates",
+      "referenceName": "OrderService"
+    }
+  ],
+  "errors": [
+    {
+      "filePath": "edge/Markup.razor",
+      "line": 3,
+      "message": "the kernel gave no result for a csharp code block: defer: parse tree contains errors — wasm recovery is canonical",
+      "severity": "warning"
+    }
+  ]
+}

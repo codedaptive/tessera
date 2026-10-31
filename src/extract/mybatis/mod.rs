@@ -8,9 +8,6 @@ mod extract_mybatis;
 mod find_mapper_root;
 mod include_refids;
 mod include_target;
-mod index_of;
-mod line_number;
-mod line_starts;
 mod mapper_root;
 mod preview_sql;
 mod qualify_statement;
@@ -26,9 +23,6 @@ pub(crate) use extract_mybatis::extract_mybatis;
 pub(crate) use find_mapper_root::find_mapper_root;
 pub(crate) use include_refids::include_refids;
 pub(crate) use include_target::include_target;
-pub(crate) use index_of::index_of;
-pub(crate) use line_number::line_number;
-pub(crate) use line_starts::line_starts;
 pub(crate) use mapper_root::MapperRoot;
 pub(crate) use preview_sql::preview_sql;
 pub(crate) use qualify_statement::qualify_statement;
@@ -49,12 +43,6 @@ mod find_mapper_root_tests;
 mod include_refids_tests;
 #[cfg(test)]
 mod include_target_tests;
-#[cfg(test)]
-mod index_of_tests;
-#[cfg(test)]
-mod line_number_tests;
-#[cfg(test)]
-mod line_starts_tests;
 #[cfg(test)]
 mod mapper_root_tests;
 #[cfg(test)]

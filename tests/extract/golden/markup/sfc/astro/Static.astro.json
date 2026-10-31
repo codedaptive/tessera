@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "astro/Static.astro",
+      "id": "component:7f84107da2c1a2d3302b3bb8b079c2cf",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "Static",
+      "qualifiedName": "astro/Static.astro::Static",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "astro/Static.astro",
+      "id": "file:astro/Static.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "Static.astro",
+      "qualifiedName": "astro/Static.astro",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:astro/Static.astro",
+      "target": "component:7f84107da2c1a2d3302b3bb8b079c2cf"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}
