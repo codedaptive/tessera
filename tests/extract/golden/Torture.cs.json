@@ -1,0 +1,2174 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "constant:4a0b7790c9fba6576175a4b086629695"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "constant:878468d73ab3a497f0c85659f296475e"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "constant:b80ad042b76cc2c5a15bf2e1a5d743c8"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "field:1c2a880a9a9f3a515a296919af3f2481"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "field:5647962eb80030599906960055107839"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "field:63efd3049c9d8a720d0c035263fb373c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "field:78d8cc553206429281fd4109577b6259"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "field:896a63ba897801cffda189cce8832371"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "field:e5613c00cb35efd9b622f0dbf92f5ce9"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "field:f55a20c13201bd32369db7de5edde8d0"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "field:faf90fce276ed30dcf57d6e8339fd2d3"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:05563fecbba1c0b56629243e3dde6355"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:05b6a33a3511f833cbd800ed60548813"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:11f54f87528456445af4a2f406ad49ef"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:14fb931f9d612796f38d84c71078c9ae"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:17ac8db0ba1778f6220a4bdc41c15ef2"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:2d1cac9e976876e98e7c71daeee35f13"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:32e91b4121fae0263b157656a430a0f2"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:34b4e9bac4041d23f63cf97d551751a3"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:36c81904b74b19113dbe39b7eeb9dfdb"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:3b1cb571f833b38e29e2b07a5203ff27"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:49582b3391af850e6cbf9949cb271324"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:4ded2dad46105109fea4dc9008086e45"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:50795ff0a13bebd8320c09d5fe8e2698"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:51d6ebbeee95e3c8b19527e13c10be19"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:6d1eec9ae656dd2a0648d3d0fab88219"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:7d23fed280253ae0540584261ccad3be"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:80200e91146fd1e5e21c07e28e5de064"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:9145cc4f52147e39c58d87e7c518e545"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:aff4cbff9ff5e0d8d44b76d6b40cb120"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:b02eab5f6eaac34cea7b2d8b5f76f0bf"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:b0857dfe91cdb9b6241e743372a66cdf"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:c258a0b05b483c359d1bcdc264fb10b8"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:c95640784c29e17ce4cab5df21da11a4"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:e3a8fd81bee3f156fa7af9c4f66a1329"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "method:f27c30fce457488b067159ae25346818"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "property:20f555c9e314ec2302940348c2df150c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "property:2eba142ae17bb518a27a2345a0cc2620"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "property:355bfbff7594fa646780de75c18f2cfd"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "property:42cbcdbb0dffcc35a50326fe730508ab"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "property:65b1321e5f5780223e85efa4869b2dc1"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "property:89ba9c99acdc22d8540e5b4d3d113086"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "target": "property:b907b8e69e94f2fd52096df43b482b7b"
+    },
+    {
+      "kind": "contains",
+      "source": "class:d03ce40ee45fad42a1eeb846a26a89e4",
+      "target": "method:07e6a92ad9d19f32ab4670af6bc88385"
+    },
+    {
+      "kind": "contains",
+      "source": "class:dbc3425390c5ba58f46fa64ab4a2e9db",
+      "target": "method:a1313e7ea1fe77c22e0a4180b3236586"
+    },
+    {
+      "kind": "contains",
+      "source": "class:ec87d23895be154168673f5fb94c15d3",
+      "target": "method:88bfea3c2c3d7faeeffc2b9cb2cba9f9"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:d04eb96f4adcd7f03628e1fe8ae2194d",
+      "target": "enum_member:5f556dd72ea4cd0eac5364d96bdf6cc9"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:d04eb96f4adcd7f03628e1fe8ae2194d",
+      "target": "enum_member:6597bbf92369786a5610908b8125f640"
+    },
+    {
+      "kind": "contains",
+      "source": "file:Torture.cs",
+      "target": "class:d03ce40ee45fad42a1eeb846a26a89e4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:Torture.cs",
+      "target": "import:7fe90ca7cf093f7c8655550bbf9f3ccf"
+    },
+    {
+      "kind": "contains",
+      "source": "file:Torture.cs",
+      "target": "import:8108c6ecab6fda1a7de7085619d710c8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:Torture.cs",
+      "target": "import:aeddd14ab4777235295a81589c6cfd38"
+    },
+    {
+      "kind": "contains",
+      "source": "file:Torture.cs",
+      "target": "import:f91114ba6491a30860394195df156032"
+    },
+    {
+      "kind": "contains",
+      "source": "file:Torture.cs",
+      "target": "namespace:001b1b802b654b8b87b9c7d202a0b8ff"
+    },
+    {
+      "kind": "contains",
+      "source": "file:Torture.cs",
+      "target": "namespace:046ffc3c202aa6130a498705b4301ca0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:Torture.cs",
+      "target": "namespace:2884451169a5c2bf8d7be8ea335c7694"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:ac832273445e5a59ca5679d25afdcdc1",
+      "target": "method:51810ede1fad470204b7d4bcfe7f1dca"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:ac832273445e5a59ca5679d25afdcdc1",
+      "target": "method:b428c051b0ed88967ff56fb804fe450a"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:ac832273445e5a59ca5679d25afdcdc1",
+      "target": "property:41c90a4508dcf7006081c68981b6ae80"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:001b1b802b654b8b87b9c7d202a0b8ff",
+      "target": "class:2962f71edd3e8a7955a291e014192feb"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:046ffc3c202aa6130a498705b4301ca0",
+      "target": "class:06e4921c695628f0cdb67d431f40fde0"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:046ffc3c202aa6130a498705b4301ca0",
+      "target": "class:6abadfb3feabfa2bc619c95501055033"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:046ffc3c202aa6130a498705b4301ca0",
+      "target": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:046ffc3c202aa6130a498705b4301ca0",
+      "target": "class:dbc3425390c5ba58f46fa64ab4a2e9db"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:046ffc3c202aa6130a498705b4301ca0",
+      "target": "class:ec87d23895be154168673f5fb94c15d3"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:046ffc3c202aa6130a498705b4301ca0",
+      "target": "enum:d04eb96f4adcd7f03628e1fe8ae2194d"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:046ffc3c202aa6130a498705b4301ca0",
+      "target": "import:ad771b0bcbc2ff6d7e01c9c23b88c166"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:046ffc3c202aa6130a498705b4301ca0",
+      "target": "interface:ac832273445e5a59ca5679d25afdcdc1"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:046ffc3c202aa6130a498705b4301ca0",
+      "target": "struct:68ba8bd4bb0864aeb77213901028683d"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:2884451169a5c2bf8d7be8ea335c7694",
+      "target": "class:9c70f6436e739a6a0595526a52b5d065"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:68ba8bd4bb0864aeb77213901028683d",
+      "target": "field:67881ece80318447542caf9c533fa2c9"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:3b1cb571f833b38e29e2b07a5203ff27",
+      "target": "constant:b80ad042b76cc2c5a15bf2e1a5d743c8"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:b02eab5f6eaac34cea7b2d8b5f76f0bf",
+      "target": "constant:878468d73ab3a497f0c85659f296475e"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "<summary>Doc line.</summary>\n<remarks>Second doc line over an attribute.</remarks>",
+      "endColumn": 5,
+      "endLine": 151,
+      "filePath": "Torture.cs",
+      "id": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "kind": "class",
+      "language": "csharp",
+      "name": "TortureClass",
+      "qualifiedName": "Torture.Alpha::TortureClass",
+      "startColumn": 4,
+      "startLine": 18,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 0,
+      "endLine": 187,
+      "filePath": "Torture.cs",
+      "id": "file:Torture.cs",
+      "isExported": false,
+      "kind": "file",
+      "language": "csharp",
+      "name": "Torture.cs",
+      "qualifiedName": "Torture.cs",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 176,
+      "filePath": "Torture.cs",
+      "id": "namespace:046ffc3c202aa6130a498705b4301ca0",
+      "kind": "namespace",
+      "language": "csharp",
+      "name": "Torture.Alpha",
+      "qualifiedName": "Torture.Alpha",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 1,
+      "endLine": 181,
+      "filePath": "Torture.cs",
+      "id": "namespace:2884451169a5c2bf8d7be8ea335c7694",
+      "kind": "namespace",
+      "language": "csharp",
+      "name": "Torture.Beta",
+      "qualifiedName": "Torture.Beta",
+      "startColumn": 0,
+      "startLine": 178
+    },
+    {
+      "endColumn": 1,
+      "endLine": 186,
+      "filePath": "Torture.cs",
+      "id": "class:d03ce40ee45fad42a1eeb846a26a89e4",
+      "kind": "class",
+      "language": "csharp",
+      "name": "TopLevelGuard",
+      "qualifiedName": "TopLevelGuard",
+      "startColumn": 0,
+      "startLine": 183,
+      "visibility": "internal"
+    },
+    {
+      "endColumn": 13,
+      "endLine": 3,
+      "filePath": "Torture.cs",
+      "id": "import:f91114ba6491a30860394195df156032",
+      "kind": "import",
+      "language": "csharp",
+      "name": "System",
+      "qualifiedName": "System",
+      "signature": "using System;",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 186,
+      "endLine": 140,
+      "filePath": "Torture.cs",
+      "id": "method:b0857dfe91cdb9b6241e743372a66cdf",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Fetch",
+      "qualifiedName": "Torture.Alpha::TortureClass::Fetch",
+      "startColumn": 8,
+      "startLine": 140,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 20,
+      "endLine": 168,
+      "filePath": "Torture.cs",
+      "id": "enum_member:5f556dd72ea4cd0eac5364d96bdf6cc9",
+      "kind": "enum_member",
+      "language": "csharp",
+      "name": "ReadAsDouble",
+      "qualifiedName": "Torture.Alpha::ReadType::ReadAsDouble",
+      "startColumn": 8,
+      "startLine": 168
+    },
+    {
+      "endColumn": 22,
+      "endLine": 9,
+      "filePath": "Torture.cs",
+      "id": "import:ad771b0bcbc2ff6d7e01c9c23b88c166",
+      "kind": "import",
+      "language": "csharp",
+      "name": "System.Text",
+      "qualifiedName": "Torture.Alpha::System.Text",
+      "signature": "using System.Text;",
+      "startColumn": 4,
+      "startLine": 9
+    },
+    {
+      "endColumn": 24,
+      "endLine": 25,
+      "filePath": "Torture.cs",
+      "id": "field:896a63ba897801cffda189cce8832371",
+      "isStatic": false,
+      "kind": "field",
+      "language": "csharp",
+      "name": "A",
+      "qualifiedName": "Torture.Alpha::TortureClass::A",
+      "signature": "Widget A",
+      "startColumn": 23,
+      "startLine": 25,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 25,
+      "endLine": 5,
+      "filePath": "Torture.cs",
+      "id": "import:8108c6ecab6fda1a7de7085619d710c8",
+      "kind": "import",
+      "language": "csharp",
+      "name": "System.Math",
+      "qualifiedName": "System.Math",
+      "signature": "using static System.Math;",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "endColumn": 26,
+      "endLine": 180,
+      "filePath": "Torture.cs",
+      "id": "class:9c70f6436e739a6a0595526a52b5d065",
+      "kind": "class",
+      "language": "csharp",
+      "name": "Other",
+      "qualifiedName": "Torture.Beta::Other",
+      "startColumn": 4,
+      "startLine": 180,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 30,
+      "filePath": "Torture.cs",
+      "id": "field:e5613c00cb35efd9b622f0dbf92f5ce9",
+      "isStatic": false,
+      "kind": "field",
+      "language": "csharp",
+      "name": "status",
+      "qualifiedName": "Torture.Alpha::TortureClass::status",
+      "signature": "int status",
+      "startColumn": 20,
+      "startLine": 30,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 27,
+      "endLine": 25,
+      "filePath": "Torture.cs",
+      "id": "field:63efd3049c9d8a720d0c035263fb373c",
+      "isStatic": false,
+      "kind": "field",
+      "language": "csharp",
+      "name": "B",
+      "qualifiedName": "Torture.Alpha::TortureClass::B",
+      "signature": "Widget B",
+      "startColumn": 26,
+      "startLine": 25,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 27,
+      "endLine": 28,
+      "filePath": "Torture.cs",
+      "id": "field:1c2a880a9a9f3a515a296919af3f2481",
+      "isStatic": false,
+      "kind": "field",
+      "language": "csharp",
+      "name": "_repo",
+      "qualifiedName": "Torture.Alpha::TortureClass::_repo",
+      "signature": "IRepo _repo",
+      "startColumn": 22,
+      "startLine": 28,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 28,
+      "endLine": 160,
+      "filePath": "Torture.cs",
+      "id": "method:51810ede1fad470204b7d4bcfe7f1dca",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Get",
+      "qualifiedName": "Torture.Alpha::IWidgetRepo::Get",
+      "returnType": "Task",
+      "startColumn": 8,
+      "startLine": 160,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 28,
+      "endLine": 174,
+      "filePath": "Torture.cs",
+      "id": "class:6abadfb3feabfa2bc619c95501055033",
+      "kind": "class",
+      "language": "csharp",
+      "name": "Grouped",
+      "qualifiedName": "Torture.Alpha::Grouped",
+      "startColumn": 4,
+      "startLine": 174,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 28,
+      "endLine": 2,
+      "filePath": "Torture.cs",
+      "id": "import:7fe90ca7cf093f7c8655550bbf9f3ccf",
+      "kind": "import",
+      "language": "csharp",
+      "name": "GlobalNs.Thing",
+      "qualifiedName": "GlobalNs.Thing",
+      "signature": "global using GlobalNs.Thing;",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 29,
+      "endLine": 13,
+      "filePath": "Torture.cs",
+      "id": "class:2962f71edd3e8a7955a291e014192feb",
+      "kind": "class",
+      "language": "csharp",
+      "name": "Deep",
+      "qualifiedName": "Torture.Alpha.Inner::Deep",
+      "startColumn": 8,
+      "startLine": 13,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 29,
+      "endLine": 161,
+      "filePath": "Torture.cs",
+      "id": "property:41c90a4508dcf7006081c68981b6ae80",
+      "isStatic": false,
+      "kind": "property",
+      "language": "csharp",
+      "name": "Label",
+      "qualifiedName": "Torture.Alpha::IWidgetRepo::Label",
+      "signature": "string Label",
+      "startColumn": 8,
+      "startLine": 161,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 32,
+      "endLine": 167,
+      "filePath": "Torture.cs",
+      "id": "enum_member:6597bbf92369786a5610908b8125f640",
+      "kind": "enum_member",
+      "language": "csharp",
+      "name": "ReadAsInt",
+      "qualifiedName": "Torture.Alpha::ReadType::ReadAsInt",
+      "startColumn": 8,
+      "startLine": 167
+    },
+    {
+      "endColumn": 33,
+      "endLine": 4,
+      "filePath": "Torture.cs",
+      "id": "import:aeddd14ab4777235295a81589c6cfd38",
+      "kind": "import",
+      "language": "csharp",
+      "name": "System.Collections.Generic",
+      "qualifiedName": "System.Collections.Generic",
+      "signature": "using System.Collections.Generic;",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 34,
+      "endLine": 27,
+      "filePath": "Torture.cs",
+      "id": "field:78d8cc553206429281fd4109577b6259",
+      "isStatic": true,
+      "kind": "field",
+      "language": "csharp",
+      "name": "counter",
+      "qualifiedName": "Torture.Alpha::TortureClass::counter",
+      "signature": "int counter",
+      "startColumn": 27,
+      "startLine": 27,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 34,
+      "endLine": 68,
+      "filePath": "Torture.cs",
+      "id": "method:2d1cac9e976876e98e7c71daeee35f13",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "OnClick",
+      "qualifiedName": "Torture.Alpha::TortureClass::OnClick",
+      "startColumn": 8,
+      "startLine": 68,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 34,
+      "endLine": 69,
+      "filePath": "Torture.cs",
+      "id": "method:f27c30fce457488b067159ae25346818",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Handler",
+      "qualifiedName": "Torture.Alpha::TortureClass::Handler",
+      "startColumn": 8,
+      "startLine": 69,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 35,
+      "endLine": 26,
+      "filePath": "Torture.cs",
+      "id": "field:faf90fce276ed30dcf57d6e8339fd2d3",
+      "isStatic": false,
+      "kind": "field",
+      "language": "csharp",
+      "name": "_count",
+      "qualifiedName": "Torture.Alpha::TortureClass::_count",
+      "signature": "int _count",
+      "startColumn": 29,
+      "startLine": 26,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 36,
+      "endLine": 162,
+      "filePath": "Torture.cs",
+      "id": "method:b428c051b0ed88967ff56fb804fe450a",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Compute",
+      "qualifiedName": "Torture.Alpha::IWidgetRepo::Compute",
+      "startColumn": 8,
+      "startLine": 162,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 38,
+      "endLine": 22,
+      "filePath": "Torture.cs",
+      "id": "constant:878468d73ab3a497f0c85659f296475e",
+      "isStatic": false,
+      "kind": "constant",
+      "language": "csharp",
+      "name": "MaxItems",
+      "qualifiedName": "Torture.Alpha::TortureClass::MaxItems",
+      "signature": "int MaxItems",
+      "startColumn": 25,
+      "startLine": 22,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 39,
+      "endLine": 171,
+      "filePath": "Torture.cs",
+      "id": "field:67881ece80318447542caf9c533fa2c9",
+      "isStatic": false,
+      "kind": "field",
+      "language": "csharp",
+      "name": "X",
+      "qualifiedName": "Torture.Alpha::Point3::X",
+      "signature": "int X",
+      "startColumn": 38,
+      "startLine": 171,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 39,
+      "endLine": 60,
+      "filePath": "Torture.cs",
+      "id": "method:7d23fed280253ae0540584261ccad3be",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "PP",
+      "qualifiedName": "Torture.Alpha::TortureClass::PP",
+      "startColumn": 8,
+      "startLine": 60,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 40,
+      "endLine": 34,
+      "filePath": "Torture.cs",
+      "id": "property:65b1321e5f5780223e85efa4869b2dc1",
+      "isStatic": false,
+      "kind": "property",
+      "language": "csharp",
+      "name": "Name",
+      "qualifiedName": "Torture.Alpha::TortureClass::Name",
+      "signature": "string Name",
+      "startColumn": 8,
+      "startLine": 34,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 40,
+      "endLine": 59,
+      "filePath": "Torture.cs",
+      "id": "method:32e91b4121fae0263b157656a430a0f2",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "PI",
+      "qualifiedName": "Torture.Alpha::TortureClass::PI",
+      "startColumn": 8,
+      "startLine": 59,
+      "visibility": "protected"
+    },
+    {
+      "endColumn": 41,
+      "endLine": 29,
+      "filePath": "Torture.cs",
+      "id": "field:5647962eb80030599906960055107839",
+      "isStatic": false,
+      "kind": "field",
+      "language": "csharp",
+      "name": "builder",
+      "qualifiedName": "Torture.Alpha::TortureClass::builder",
+      "signature": "ServiceCollection builder",
+      "startColumn": 34,
+      "startLine": 29,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 41,
+      "endLine": 55,
+      "filePath": "Torture.cs",
+      "id": "method:05b6a33a3511f833cbd800ed60548813",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "TortureClass",
+      "qualifiedName": "Torture.Alpha::TortureClass::TortureClass",
+      "startColumn": 8,
+      "startLine": 55,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 42,
+      "endLine": 171,
+      "filePath": "Torture.cs",
+      "id": "struct:68ba8bd4bb0864aeb77213901028683d",
+      "kind": "struct",
+      "language": "csharp",
+      "name": "Point3",
+      "qualifiedName": "Torture.Alpha::Point3",
+      "startColumn": 4,
+      "startLine": 171,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 42,
+      "endLine": 36,
+      "filePath": "Torture.cs",
+      "id": "property:b907b8e69e94f2fd52096df43b482b7b",
+      "isStatic": false,
+      "kind": "property",
+      "language": "csharp",
+      "name": "Items",
+      "qualifiedName": "Torture.Alpha::TortureClass::Items",
+      "signature": "List<Widget> Items",
+      "startColumn": 8,
+      "startLine": 36,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 43,
+      "endLine": 35,
+      "filePath": "Torture.cs",
+      "id": "property:89ba9c99acdc22d8540e5b4d3d113086",
+      "isStatic": false,
+      "kind": "property",
+      "language": "csharp",
+      "name": "Parent",
+      "qualifiedName": "Torture.Alpha::TortureClass::Parent",
+      "signature": "Parent",
+      "startColumn": 8,
+      "startLine": 35,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 43,
+      "endLine": 64,
+      "filePath": "Torture.cs",
+      "id": "method:49582b3391af850e6cbf9949cb271324",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Sum",
+      "qualifiedName": "Torture.Alpha::TortureClass::Sum",
+      "startColumn": 8,
+      "startLine": 64,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 43,
+      "endLine": 66,
+      "filePath": "Torture.cs",
+      "id": "method:e3a8fd81bee3f156fa7af9c4f66a1329",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "HandleThing",
+      "qualifiedName": "Torture.Alpha::TortureClass::HandleThing",
+      "startColumn": 8,
+      "startLine": 66,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 44,
+      "endLine": 24,
+      "filePath": "Torture.cs",
+      "id": "constant:4a0b7790c9fba6576175a4b086629695",
+      "isStatic": false,
+      "kind": "constant",
+      "language": "csharp",
+      "name": "LOCAL_SHADOWED",
+      "qualifiedName": "Torture.Alpha::TortureClass::LOCAL_SHADOWED",
+      "signature": "int LOCAL_SHADOWED",
+      "startColumn": 26,
+      "startLine": 24,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 44,
+      "endLine": 37,
+      "filePath": "Torture.cs",
+      "id": "property:355bfbff7594fa646780de75c18f2cfd",
+      "isStatic": false,
+      "kind": "property",
+      "language": "csharp",
+      "name": "Computed",
+      "qualifiedName": "Torture.Alpha::TortureClass::Computed",
+      "signature": "int Computed",
+      "startColumn": 8,
+      "startLine": 37,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 44,
+      "endLine": 38,
+      "filePath": "Torture.cs",
+      "id": "property:42cbcdbb0dffcc35a50326fe730508ab",
+      "isStatic": false,
+      "kind": "property",
+      "language": "csharp",
+      "name": "Made",
+      "qualifiedName": "Torture.Alpha::TortureClass::Made",
+      "signature": "new() Made",
+      "startColumn": 8,
+      "startLine": 38,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 45,
+      "endLine": 142,
+      "filePath": "Torture.cs",
+      "id": "method:c95640784c29e17ce4cab5df21da11a4",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Qual",
+      "qualifiedName": "Torture.Alpha::TortureClass::Qual",
+      "returnType": "Foo",
+      "startColumn": 8,
+      "startLine": 142,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 47,
+      "endLine": 67,
+      "filePath": "Torture.cs",
+      "id": "method:6d1eec9ae656dd2a0648d3d0fab88219",
+      "isAsync": false,
+      "isStatic": true,
+      "kind": "method",
+      "language": "csharp",
+      "name": "StaticHandler",
+      "qualifiedName": "Torture.Alpha::TortureClass::StaticHandler",
+      "startColumn": 8,
+      "startLine": 67,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 47,
+      "endLine": 70,
+      "filePath": "Torture.cs",
+      "id": "method:c258a0b05b483c359d1bcdc264fb10b8",
+      "isAsync": false,
+      "isStatic": true,
+      "kind": "method",
+      "language": "csharp",
+      "name": "TargetCb",
+      "qualifiedName": "Torture.Alpha::TortureClass::TargetCb",
+      "startColumn": 8,
+      "startLine": 70,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 49,
+      "endLine": 57,
+      "filePath": "Torture.cs",
+      "id": "method:14fb931f9d612796f38d84c71078c9ae",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Dispose",
+      "qualifiedName": "Torture.Alpha::TortureClass::Dispose",
+      "startColumn": 8,
+      "startLine": 57,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 14,
+      "filePath": "Torture.cs",
+      "id": "namespace:001b1b802b654b8b87b9c7d202a0b8ff",
+      "kind": "namespace",
+      "language": "csharp",
+      "name": "Torture.Alpha.Inner",
+      "qualifiedName": "Torture.Alpha.Inner",
+      "startColumn": 4,
+      "startLine": 11
+    },
+    {
+      "endColumn": 5,
+      "endLine": 163,
+      "filePath": "Torture.cs",
+      "id": "interface:ac832273445e5a59ca5679d25afdcdc1",
+      "kind": "interface",
+      "language": "csharp",
+      "name": "IWidgetRepo",
+      "qualifiedName": "Torture.Alpha::IWidgetRepo",
+      "startColumn": 4,
+      "startLine": 158
+    },
+    {
+      "endColumn": 5,
+      "endLine": 169,
+      "filePath": "Torture.cs",
+      "id": "enum:d04eb96f4adcd7f03628e1fe8ae2194d",
+      "kind": "enum",
+      "language": "csharp",
+      "name": "ReadType",
+      "qualifiedName": "Torture.Alpha::ReadType",
+      "startColumn": 4,
+      "startLine": 165,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 51,
+      "endLine": 72,
+      "filePath": "Torture.cs",
+      "id": "method:9145cc4f52147e39c58d87e7c518e545",
+      "isAsync": false,
+      "isStatic": true,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Mk",
+      "qualifiedName": "Torture.Alpha::TortureClass::Mk",
+      "returnType": "Widget",
+      "startColumn": 8,
+      "startLine": 72,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 53,
+      "endLine": 141,
+      "filePath": "Torture.cs",
+      "id": "method:4ded2dad46105109fea4dc9008086e45",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Single",
+      "qualifiedName": "Torture.Alpha::TortureClass::Single",
+      "returnType": "Task",
+      "startColumn": 8,
+      "startLine": 141,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 54,
+      "endLine": 150,
+      "filePath": "Torture.cs",
+      "id": "method:3b1cb571f833b38e29e2b07a5203ff27",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Reader2",
+      "qualifiedName": "Torture.Alpha::TortureClass::Reader2",
+      "startColumn": 8,
+      "startLine": 150,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 55,
+      "endLine": 23,
+      "filePath": "Torture.cs",
+      "id": "constant:b80ad042b76cc2c5a15bf2e1a5d743c8",
+      "isStatic": true,
+      "kind": "constant",
+      "language": "csharp",
+      "name": "DefaultName",
+      "qualifiedName": "Torture.Alpha::TortureClass::DefaultName",
+      "signature": "string DefaultName",
+      "startColumn": 38,
+      "startLine": 23,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 55,
+      "endLine": 71,
+      "filePath": "Torture.cs",
+      "id": "method:50795ff0a13bebd8320c09d5fe8e2698",
+      "isAsync": false,
+      "isStatic": true,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Compute",
+      "qualifiedName": "Torture.Alpha::TortureClass::Compute",
+      "startColumn": 8,
+      "startLine": 71,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 58,
+      "endLine": 62,
+      "filePath": "Torture.cs",
+      "id": "method:17ac8db0ba1778f6220a4bdc41c15ef2",
+      "isAsync": true,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Waity",
+      "qualifiedName": "Torture.Alpha::TortureClass::Waity",
+      "returnType": "Task",
+      "startColumn": 8,
+      "startLine": 62,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 59,
+      "endLine": 155,
+      "filePath": "Torture.cs",
+      "id": "method:a1313e7ea1fe77c22e0a4180b3236586",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Hook",
+      "qualifiedName": "Torture.Alpha::PartialHost::Hook",
+      "startColumn": 39,
+      "startLine": 155,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 60,
+      "endLine": 31,
+      "filePath": "Torture.cs",
+      "id": "field:f55a20c13201bd32369db7de5edde8d0",
+      "isStatic": false,
+      "kind": "field",
+      "language": "csharp",
+      "name": "Table",
+      "qualifiedName": "Torture.Alpha::TortureClass::Table",
+      "signature": "List<Action<int>> Table",
+      "startColumn": 34,
+      "startLine": 31,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 61,
+      "endLine": 155,
+      "filePath": "Torture.cs",
+      "id": "class:dbc3425390c5ba58f46fa64ab4a2e9db",
+      "kind": "class",
+      "language": "csharp",
+      "name": "PartialHost",
+      "qualifiedName": "Torture.Alpha::PartialHost",
+      "startColumn": 4,
+      "startLine": 155,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 62,
+      "endLine": 156,
+      "filePath": "Torture.cs",
+      "id": "method:88bfea3c2c3d7faeeffc2b9cb2cba9f9",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Hook",
+      "qualifiedName": "Torture.Alpha::PartialHost::Hook",
+      "startColumn": 39,
+      "startLine": 156,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 64,
+      "endLine": 156,
+      "filePath": "Torture.cs",
+      "id": "class:ec87d23895be154168673f5fb94c15d3",
+      "kind": "class",
+      "language": "csharp",
+      "name": "PartialHost",
+      "qualifiedName": "Torture.Alpha::PartialHost",
+      "startColumn": 4,
+      "startLine": 156,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 64,
+      "endLine": 40,
+      "filePath": "Torture.cs",
+      "id": "property:20f555c9e314ec2302940348c2df150c",
+      "isStatic": false,
+      "kind": "property",
+      "language": "csharp",
+      "name": "A2",
+      "qualifiedName": "Torture.Alpha::TortureClass::A2",
+      "signature": "() => Register(HandleThing) A2",
+      "startColumn": 8,
+      "startLine": 40,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 69,
+      "endLine": 185,
+      "filePath": "Torture.cs",
+      "id": "method:07e6a92ad9d19f32ab4670af6bc88385",
+      "isAsync": false,
+      "isStatic": true,
+      "kind": "method",
+      "language": "csharp",
+      "name": "AgainstNull",
+      "qualifiedName": "TopLevelGuard::AgainstNull",
+      "returnType": "T",
+      "startColumn": 4,
+      "startLine": 185,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 72,
+      "endLine": 153,
+      "filePath": "Torture.cs",
+      "id": "class:06e4921c695628f0cdb67d431f40fde0",
+      "kind": "class",
+      "language": "csharp",
+      "name": "Client",
+      "qualifiedName": "Torture.Alpha::Client",
+      "startColumn": 4,
+      "startLine": 153,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 75,
+      "endLine": 54,
+      "filePath": "Torture.cs",
+      "id": "method:80200e91146fd1e5e21c07e28e5de064",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "TortureClass",
+      "qualifiedName": "Torture.Alpha::TortureClass::TortureClass",
+      "startColumn": 8,
+      "startLine": 54,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 81,
+      "endLine": 39,
+      "filePath": "Torture.cs",
+      "id": "property:2eba142ae17bb518a27a2345a0cc2620",
+      "isStatic": false,
+      "kind": "property",
+      "language": "csharp",
+      "name": "Accessored",
+      "qualifiedName": "Torture.Alpha::TortureClass::Accessored",
+      "signature": "int Accessored",
+      "startColumn": 8,
+      "startLine": 39,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 9,
+      "endLine": 102,
+      "filePath": "Torture.cs",
+      "id": "method:05563fecbba1c0b56629243e3dde6355",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "CallsZoo",
+      "qualifiedName": "Torture.Alpha::TortureClass::CallsZoo",
+      "startColumn": 8,
+      "startLine": 85,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 9,
+      "endLine": 111,
+      "filePath": "Torture.cs",
+      "id": "method:51d6ebbeee95e3c8b19527e13c10be19",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Reads",
+      "qualifiedName": "Torture.Alpha::TortureClass::Reads",
+      "startColumn": 8,
+      "startLine": 104,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 9,
+      "endLine": 121,
+      "filePath": "Torture.cs",
+      "id": "method:11f54f87528456445af4a2f406ad49ef",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "News",
+      "qualifiedName": "Torture.Alpha::TortureClass::News",
+      "startColumn": 8,
+      "startLine": 113,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 9,
+      "endLine": 132,
+      "filePath": "Torture.cs",
+      "id": "method:36c81904b74b19113dbe39b7eeb9dfdb",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Query",
+      "qualifiedName": "Torture.Alpha::TortureClass::Query",
+      "returnType": "IEnumerable",
+      "startColumn": 8,
+      "startLine": 123,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 9,
+      "endLine": 138,
+      "filePath": "Torture.cs",
+      "id": "method:aff4cbff9ff5e0d8d44b76d6b40cb120",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "WithLocal",
+      "qualifiedName": "Torture.Alpha::TortureClass::WithLocal",
+      "startColumn": 8,
+      "startLine": 134,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 9,
+      "endLine": 148,
+      "filePath": "Torture.cs",
+      "id": "method:b02eab5f6eaac34cea7b2d8b5f76f0bf",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Reader",
+      "qualifiedName": "Torture.Alpha::TortureClass::Reader",
+      "startColumn": 8,
+      "startLine": 144,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 9,
+      "endLine": 83,
+      "filePath": "Torture.cs",
+      "id": "method:34b4e9bac4041d23f63cf97d551751a3",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "csharp",
+      "name": "Wire",
+      "qualifiedName": "Torture.Alpha::TortureClass::Wire",
+      "startColumn": 8,
+      "startLine": 74,
+      "visibility": "public"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:Torture.cs",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "GlobalNs.Thing"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:Torture.cs",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "System"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:Torture.cs",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "System.Collections.Generic"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:Torture.cs",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "System.Math"
+    },
+    {
+      "column": 102,
+      "fromNodeId": "method:b0857dfe91cdb9b6241e743372a66cdf",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "List"
+    },
+    {
+      "column": 107,
+      "fromNodeId": "method:b0857dfe91cdb9b6241e743372a66cdf",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 100,
+      "referenceKind": "calls",
+      "referenceName": "myDel"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 87,
+      "referenceKind": "calls",
+      "referenceName": "Helper"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 88,
+      "referenceKind": "calls",
+      "referenceName": "Generic<int>"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 89,
+      "referenceKind": "calls",
+      "referenceName": "this.Run"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 90,
+      "referenceKind": "calls",
+      "referenceName": "base.Method"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 91,
+      "referenceKind": "calls",
+      "referenceName": "_repo.Save"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 95,
+      "referenceKind": "calls",
+      "referenceName": "\"lit\".ToUpper"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 96,
+      "referenceKind": "calls",
+      "referenceName": "request?.Method"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 97,
+      "referenceKind": "calls",
+      "referenceName": "p!.Force"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 98,
+      "referenceKind": "calls",
+      "referenceName": "Foo.Create"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 98,
+      "referenceKind": "calls",
+      "referenceName": "Foo.Create().Bar"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 99,
+      "referenceKind": "calls",
+      "referenceName": "GetThing"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 99,
+      "referenceKind": "calls",
+      "referenceName": "GetThing().Bar"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:34b4e9bac4041d23f63cf97d551751a3",
+      "line": 76,
+      "referenceKind": "calls",
+      "referenceName": "Register"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:34b4e9bac4041d23f63cf97d551751a3",
+      "line": 77,
+      "referenceKind": "calls",
+      "referenceName": "Register"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:34b4e9bac4041d23f63cf97d551751a3",
+      "line": 78,
+      "referenceKind": "calls",
+      "referenceName": "Register"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:51d6ebbeee95e3c8b19527e13c10be19",
+      "line": 106,
+      "referenceKind": "calls",
+      "referenceName": "DoThing"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:51d6ebbeee95e3c8b19527e13c10be19",
+      "line": 110,
+      "referenceKind": "calls",
+      "referenceName": "Console.WriteLine"
+    },
+    {
+      "column": 121,
+      "fromNodeId": "method:b0857dfe91cdb9b6241e743372a66cdf",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "ICloneable"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "method:51810ede1fad470204b7d4bcfe7f1dca",
+      "line": 160,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 139,
+      "fromNodeId": "method:b0857dfe91cdb9b6241e743372a66cdf",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "dynamic"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:36c81904b74b19113dbe39b7eeb9dfdb",
+      "line": 123,
+      "referenceKind": "references",
+      "referenceName": "IEnumerable"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:4ded2dad46105109fea4dc9008086e45",
+      "line": 141,
+      "referenceKind": "references",
+      "referenceName": "Task"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:b0857dfe91cdb9b6241e743372a66cdf",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "Task"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:c95640784c29e17ce4cab5df21da11a4",
+      "line": 142,
+      "referenceKind": "references",
+      "referenceName": "Foo"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "property:20f555c9e314ec2302940348c2df150c",
+      "line": 40,
+      "referenceKind": "references",
+      "referenceName": "Action"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "property:42cbcdbb0dffcc35a50326fe730508ab",
+      "line": 38,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "property:89ba9c99acdc22d8540e5b4d3d113086",
+      "line": 35,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "property:b907b8e69e94f2fd52096df43b482b7b",
+      "line": 36,
+      "referenceKind": "references",
+      "referenceName": "List"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "field:1c2a880a9a9f3a515a296919af3f2481",
+      "line": 28,
+      "referenceKind": "references",
+      "referenceName": "IRepo"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "field:5647962eb80030599906960055107839",
+      "line": 29,
+      "referenceKind": "references",
+      "referenceName": "ServiceCollection"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "field:63efd3049c9d8a720d0c035263fb373c",
+      "line": 25,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "field:896a63ba897801cffda189cce8832371",
+      "line": 25,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "field:f55a20c13201bd32369db7de5edde8d0",
+      "line": 31,
+      "referenceKind": "references",
+      "referenceName": "List"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "line": 45,
+      "referenceKind": "calls",
+      "referenceName": "Register"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "method:07e6a92ad9d19f32ab4670af6bc88385",
+      "line": 185,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "method:aff4cbff9ff5e0d8d44b76d6b40cb120",
+      "line": 137,
+      "referenceKind": "calls",
+      "referenceName": "Local"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 101,
+      "referenceKind": "calls",
+      "referenceName": "nameof"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:11f54f87528456445af4a2f406ad49ef",
+      "line": 115,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:11f54f87528456445af4a2f406ad49ef",
+      "line": 116,
+      "referenceKind": "instantiates",
+      "referenceName": "Foo"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:34b4e9bac4041d23f63cf97d551751a3",
+      "line": 81,
+      "referenceKind": "function_ref",
+      "referenceName": "Handler"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:4ded2dad46105109fea4dc9008086e45",
+      "line": 141,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:51d6ebbeee95e3c8b19527e13c10be19",
+      "line": 106,
+      "referenceKind": "references",
+      "referenceName": "Constants"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:51d6ebbeee95e3c8b19527e13c10be19",
+      "line": 107,
+      "referenceKind": "references",
+      "referenceName": "ReadType"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:51d6ebbeee95e3c8b19527e13c10be19",
+      "line": 108,
+      "referenceKind": "references",
+      "referenceName": "Outer"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:b0857dfe91cdb9b6241e743372a66cdf",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "List"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "property:b907b8e69e94f2fd52096df43b482b7b",
+      "line": 36,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "line": 46,
+      "referenceKind": "calls",
+      "referenceName": "Unregister"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "field:f55a20c13201bd32369db7de5edde8d0",
+      "line": 31,
+      "referenceKind": "references",
+      "referenceName": "Action"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "method:17ac8db0ba1778f6220a4bdc41c15ef2",
+      "line": 62,
+      "referenceKind": "references",
+      "referenceName": "Task"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "method:34b4e9bac4041d23f63cf97d551751a3",
+      "line": 76,
+      "referenceKind": "function_ref",
+      "referenceName": "HandleThing"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "method:34b4e9bac4041d23f63cf97d551751a3",
+      "line": 78,
+      "referenceKind": "references",
+      "referenceName": "C"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 92,
+      "referenceKind": "calls",
+      "referenceName": "builder\n                .Services\n                .AddSingleton<IRepo, Repo>"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "method:9145cc4f52147e39c58d87e7c518e545",
+      "line": 72,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "method:34b4e9bac4041d23f63cf97d551751a3",
+      "line": 74,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "method:b0857dfe91cdb9b6241e743372a66cdf",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "class:06e4921c695628f0cdb67d431f40fde0",
+      "line": 153,
+      "referenceKind": "extends",
+      "referenceName": "ClientBase"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "line": 52,
+      "referenceKind": "calls",
+      "referenceName": "Cleanup"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "method:36c81904b74b19113dbe39b7eeb9dfdb",
+      "line": 130,
+      "referenceKind": "calls",
+      "referenceName": "First"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "method:51d6ebbeee95e3c8b19527e13c10be19",
+      "line": 104,
+      "referenceKind": "references",
+      "referenceName": "User"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "line": 45,
+      "referenceKind": "function_ref",
+      "referenceName": "HandleThing"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "enum:d04eb96f4adcd7f03628e1fe8ae2194d",
+      "line": 165,
+      "referenceKind": "extends",
+      "referenceName": "byte"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "method:11f54f87528456445af4a2f406ad49ef",
+      "line": 120,
+      "referenceKind": "calls",
+      "referenceName": "Mk"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "method:34b4e9bac4041d23f63cf97d551751a3",
+      "line": 79,
+      "referenceKind": "function_ref",
+      "referenceName": "OnClick"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "method:49582b3391af850e6cbf9949cb271324",
+      "line": 64,
+      "referenceKind": "calls",
+      "referenceName": "Compute"
+    },
+    {
+      "column": 29,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 85,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 29,
+      "fromNodeId": "method:34b4e9bac4041d23f63cf97d551751a3",
+      "line": 82,
+      "referenceKind": "calls",
+      "referenceName": "Register"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "method:36c81904b74b19113dbe39b7eeb9dfdb",
+      "line": 127,
+      "referenceKind": "calls",
+      "referenceName": "NameOf"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "line": 19,
+      "referenceKind": "extends",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 33,
+      "fromNodeId": "method:05b6a33a3511f833cbd800ed60548813",
+      "line": 55,
+      "referenceKind": "calls",
+      "referenceName": "Init"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "method:07e6a92ad9d19f32ab4670af6bc88385",
+      "line": 185,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "method:36c81904b74b19113dbe39b7eeb9dfdb",
+      "line": 130,
+      "referenceKind": "calls",
+      "referenceName": "Second"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "method:3b1cb571f833b38e29e2b07a5203ff27",
+      "line": 150,
+      "referenceKind": "calls",
+      "referenceName": "DefaultName.Trim"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "method:14fb931f9d612796f38d84c71078c9ae",
+      "line": 57,
+      "referenceKind": "calls",
+      "referenceName": "Cleanup"
+    },
+    {
+      "column": 38,
+      "fromNodeId": "method:36c81904b74b19113dbe39b7eeb9dfdb",
+      "line": 123,
+      "referenceKind": "references",
+      "referenceName": "List"
+    },
+    {
+      "column": 38,
+      "fromNodeId": "method:aff4cbff9ff5e0d8d44b76d6b40cb120",
+      "line": 136,
+      "referenceKind": "calls",
+      "referenceName": "Compute"
+    },
+    {
+      "column": 38,
+      "fromNodeId": "property:42cbcdbb0dffcc35a50326fe730508ab",
+      "line": 38,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 39,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 85,
+      "referenceKind": "references",
+      "referenceName": "MyDel"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "namespace:046ffc3c202aa6130a498705b4301ca0",
+      "line": 9,
+      "referenceKind": "imports",
+      "referenceName": "System.Text"
+    },
+    {
+      "column": 40,
+      "fromNodeId": "method:b0857dfe91cdb9b6241e743372a66cdf",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "field:f55a20c13201bd32369db7de5edde8d0",
+      "line": 31,
+      "referenceKind": "instantiates",
+      "referenceName": "List"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "method:17ac8db0ba1778f6220a4bdc41c15ef2",
+      "line": 62,
+      "referenceKind": "calls",
+      "referenceName": "Task.Delay"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "method:36c81904b74b19113dbe39b7eeb9dfdb",
+      "line": 125,
+      "referenceKind": "calls",
+      "referenceName": "Check"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "property:20f555c9e314ec2302940348c2df150c",
+      "line": 40,
+      "referenceKind": "calls",
+      "referenceName": "Register"
+    },
+    {
+      "column": 43,
+      "fromNodeId": "method:11f54f87528456445af4a2f406ad49ef",
+      "line": 115,
+      "referenceKind": "calls",
+      "referenceName": "Mk"
+    },
+    {
+      "column": 45,
+      "fromNodeId": "property:2eba142ae17bb518a27a2345a0cc2620",
+      "line": 39,
+      "referenceKind": "calls",
+      "referenceName": "Lookup"
+    },
+    {
+      "column": 46,
+      "fromNodeId": "class:06e4921c695628f0cdb67d431f40fde0",
+      "line": 153,
+      "referenceKind": "extends",
+      "referenceName": "Sys.ICloneable"
+    },
+    {
+      "column": 46,
+      "fromNodeId": "method:36c81904b74b19113dbe39b7eeb9dfdb",
+      "line": 126,
+      "referenceKind": "calls",
+      "referenceName": "One"
+    },
+    {
+      "column": 48,
+      "fromNodeId": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "line": 51,
+      "referenceKind": "calls",
+      "referenceName": "Lookup"
+    },
+    {
+      "column": 50,
+      "fromNodeId": "field:f55a20c13201bd32369db7de5edde8d0",
+      "line": 31,
+      "referenceKind": "function_ref",
+      "referenceName": "TargetCb"
+    },
+    {
+      "column": 51,
+      "fromNodeId": "property:20f555c9e314ec2302940348c2df150c",
+      "line": 40,
+      "referenceKind": "function_ref",
+      "referenceName": "HandleThing"
+    },
+    {
+      "column": 52,
+      "fromNodeId": "method:05563fecbba1c0b56629243e3dde6355",
+      "line": 85,
+      "referenceKind": "references",
+      "referenceName": "HttpRequest"
+    },
+    {
+      "column": 55,
+      "fromNodeId": "method:b0857dfe91cdb9b6241e743372a66cdf",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 58,
+      "fromNodeId": "method:36c81904b74b19113dbe39b7eeb9dfdb",
+      "line": 125,
+      "referenceKind": "calls",
+      "referenceName": "Map"
+    },
+    {
+      "column": 58,
+      "fromNodeId": "method:36c81904b74b19113dbe39b7eeb9dfdb",
+      "line": 126,
+      "referenceKind": "calls",
+      "referenceName": "Other"
+    },
+    {
+      "column": 62,
+      "fromNodeId": "class:06e4921c695628f0cdb67d431f40fde0",
+      "line": 153,
+      "referenceKind": "extends",
+      "referenceName": "IThing"
+    },
+    {
+      "column": 62,
+      "fromNodeId": "method:80200e91146fd1e5e21c07e28e5de064",
+      "line": 54,
+      "referenceKind": "calls",
+      "referenceName": "Init"
+    },
+    {
+      "column": 64,
+      "fromNodeId": "property:2eba142ae17bb518a27a2345a0cc2620",
+      "line": 39,
+      "referenceKind": "calls",
+      "referenceName": "Store"
+    },
+    {
+      "column": 69,
+      "fromNodeId": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "line": 50,
+      "referenceKind": "calls",
+      "referenceName": "Score"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:51810ede1fad470204b7d4bcfe7f1dca",
+      "line": 160,
+      "referenceKind": "references",
+      "referenceName": "Task"
+    },
+    {
+      "column": 80,
+      "fromNodeId": "method:b0857dfe91cdb9b6241e743372a66cdf",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 87,
+      "fromNodeId": "class:c5612d8a0e4cc01ff1ebb6299d21d6b3",
+      "line": 49,
+      "referenceKind": "calls",
+      "referenceName": "Combine"
+    }
+  ]
+}

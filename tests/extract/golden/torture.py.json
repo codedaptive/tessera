@@ -1,0 +1,813 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:066eb79e83cf3105cebd14593747068f",
+      "target": "method:3ac9d03b2b42036d5064669684b96d97"
+    },
+    {
+      "kind": "contains",
+      "source": "class:066eb79e83cf3105cebd14593747068f",
+      "target": "method:8b33f99493ca56b33c661cb49cf02640"
+    },
+    {
+      "kind": "contains",
+      "source": "class:066eb79e83cf3105cebd14593747068f",
+      "target": "method:ea9d3d2b24e0b1e6559d12766186eb52"
+    },
+    {
+      "kind": "contains",
+      "source": "class:066eb79e83cf3105cebd14593747068f",
+      "target": "method:fbe990aa0f9630ab6f709c19c88d51da"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "class:066eb79e83cf3105cebd14593747068f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "function:401cee81900ccc20ec60b28121564cd9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "function:692077921d04b315880bc35a0bc872a9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "function:f66e04344be6aab3cf448175c414d5ed"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "function:fdace61258b1ce2e795b000effa9d472"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "import:0dc560d291ced9a60dcfc92b3d1517c1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "import:1d1d85b7f18e49012c7ebda155ba360b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "import:2ee5c0c674cdd86640a278af131eb539"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "import:3dfa953a218bdfb127cccc4a7430c101"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "import:74ce565919ddb6e46e4a742337a7feb1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "import:95e073d27b0a05dee53bd4f2dd337996"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "variable:0560d6516d21bba56151a91b46a3458f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "variable:36e608fb368763b7f8a74a69f477cec7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "variable:459f624660c51fd045cc765047a12ec3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "variable:6d8fcb43a5a4a11e8f006f6392c905eb"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "variable:788d75a828c79f9847e0be0e2b73a196"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "variable:8fef25ea8abe486ee94190ed47c3644b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "variable:9b11e2d2271460cf5d5c12d00f607ca1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.py",
+      "target": "variable:fb450996c12f335b36201ead67a34f64"
+    },
+    {
+      "kind": "contains",
+      "source": "function:692077921d04b315880bc35a0bc872a9",
+      "target": "function:d2fae347c5c9176a3642fc94640462a6"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:ea9d3d2b24e0b1e6559d12766186eb52",
+      "target": "variable:8fef25ea8abe486ee94190ed47c3644b"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "variable:788d75a828c79f9847e0be0e2b73a196",
+      "target": "variable:8fef25ea8abe486ee94190ed47c3644b"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "--- call receivers (#1683) ---------------------------------------------------",
+      "endColumn": 28,
+      "endLine": 63,
+      "filePath": "torture.py",
+      "id": "function:fdace61258b1ce2e795b000effa9d472",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "python",
+      "name": "bucket_chains",
+      "qualifiedName": "bucket_chains",
+      "signature": "(d, k, v)",
+      "startColumn": 0,
+      "startLine": 58
+    },
+    {
+      "docstring": "--- non-call, non-identifier receivers (#66) ---------------------------------",
+      "endColumn": 23,
+      "endLine": 76,
+      "filePath": "torture.py",
+      "id": "function:401cee81900ccc20ec60b28121564cd9",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "python",
+      "name": "fabrication_shapes",
+      "qualifiedName": "fabrication_shapes",
+      "signature": "(rows_by_file, key)",
+      "startColumn": 0,
+      "startLine": 67
+    },
+    {
+      "docstring": "Class docs.",
+      "endColumn": 12,
+      "endLine": 33,
+      "filePath": "torture.py",
+      "id": "class:066eb79e83cf3105cebd14593747068f",
+      "kind": "class",
+      "language": "python",
+      "name": "Service",
+      "qualifiedName": "Service",
+      "startColumn": 0,
+      "startLine": 13
+    },
+    {
+      "docstring": "Python torture fixture — decorators, self fn-refs, imports, shadowing.",
+      "endColumn": 0,
+      "endLine": 77,
+      "filePath": "torture.py",
+      "id": "file:torture.py",
+      "isExported": false,
+      "kind": "file",
+      "language": "python",
+      "name": "torture.py",
+      "qualifiedName": "torture.py",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 12,
+      "endLine": 33,
+      "filePath": "torture.py",
+      "id": "method:8b33f99493ca56b33c661cb49cf02640",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "python",
+      "name": "on_event",
+      "qualifiedName": "Service::on_event",
+      "signature": "(self)",
+      "startColumn": 4,
+      "startLine": 32
+    },
+    {
+      "endColumn": 14,
+      "endLine": 2,
+      "filePath": "torture.py",
+      "id": "import:0dc560d291ced9a60dcfc92b3d1517c1",
+      "kind": "import",
+      "language": "python",
+      "name": "os",
+      "qualifiedName": "os",
+      "signature": "import os, sys",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 14,
+      "endLine": 2,
+      "filePath": "torture.py",
+      "id": "import:95e073d27b0a05dee53bd4f2dd337996",
+      "kind": "import",
+      "language": "python",
+      "name": "sys",
+      "qualifiedName": "sys",
+      "signature": "import os, sys",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 18,
+      "endLine": 40,
+      "filePath": "torture.py",
+      "id": "function:692077921d04b315880bc35a0bc872a9",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "python",
+      "name": "view",
+      "qualifiedName": "view",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 37
+    },
+    {
+      "endColumn": 19,
+      "endLine": 45,
+      "filePath": "torture.py",
+      "id": "function:f66e04344be6aab3cf448175c414d5ed",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "python",
+      "name": "shadowed",
+      "qualifiedName": "shadowed",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 43
+    },
+    {
+      "endColumn": 21,
+      "endLine": 3,
+      "filePath": "torture.py",
+      "id": "import:74ce565919ddb6e46e4a742337a7feb1",
+      "kind": "import",
+      "language": "python",
+      "name": "os.path",
+      "qualifiedName": "os.path",
+      "signature": "import os.path as osp",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 21,
+      "endLine": 52,
+      "filePath": "torture.py",
+      "id": "variable:9b11e2d2271460cf5d5c12d00f607ca1",
+      "kind": "variable",
+      "language": "python",
+      "name": "INIT_EAGER",
+      "qualifiedName": "INIT_EAGER",
+      "signature": "= helper()",
+      "startColumn": 0,
+      "startLine": 52
+    },
+    {
+      "endColumn": 23,
+      "endLine": 39,
+      "filePath": "torture.py",
+      "id": "function:d2fae347c5c9176a3642fc94640462a6",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "python",
+      "name": "inner",
+      "qualifiedName": "view::inner",
+      "signature": "()",
+      "startColumn": 4,
+      "startLine": 38
+    },
+    {
+      "endColumn": 23,
+      "endLine": 8,
+      "filePath": "torture.py",
+      "id": "variable:8fef25ea8abe486ee94190ed47c3644b",
+      "kind": "variable",
+      "language": "python",
+      "name": "RETRY_LIMITS",
+      "qualifiedName": "RETRY_LIMITS",
+      "signature": "= {\"a\": 1}",
+      "startColumn": 0,
+      "startLine": 8
+    },
+    {
+      "endColumn": 24,
+      "endLine": 19,
+      "filePath": "torture.py",
+      "id": "method:fbe990aa0f9630ab6f709c19c88d51da",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "python",
+      "name": "__init__",
+      "qualifiedName": "Service::__init__",
+      "signature": "(self, registry)",
+      "startColumn": 4,
+      "startLine": 16
+    },
+    {
+      "endColumn": 25,
+      "endLine": 10,
+      "filePath": "torture.py",
+      "id": "variable:788d75a828c79f9847e0be0e2b73a196",
+      "kind": "variable",
+      "language": "python",
+      "name": "x",
+      "qualifiedName": "x",
+      "signature": "= compute(RETRY_LIMITS)",
+      "startColumn": 0,
+      "startLine": 10
+    },
+    {
+      "endColumn": 26,
+      "endLine": 54,
+      "filePath": "torture.py",
+      "id": "variable:fb450996c12f335b36201ead67a34f64",
+      "kind": "variable",
+      "language": "python",
+      "name": "INIT_MAP",
+      "qualifiedName": "INIT_MAP",
+      "signature": "= {\"a\": helper()}",
+      "startColumn": 0,
+      "startLine": 54
+    },
+    {
+      "endColumn": 27,
+      "endLine": 5,
+      "filePath": "torture.py",
+      "id": "import:3dfa953a218bdfb127cccc4a7430c101",
+      "kind": "import",
+      "language": "python",
+      "name": ".relative",
+      "qualifiedName": ".relative",
+      "signature": "from .relative import thing",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "endColumn": 29,
+      "endLine": 23,
+      "filePath": "torture.py",
+      "id": "method:3ac9d03b2b42036d5064669684b96d97",
+      "isAsync": false,
+      "isStatic": true,
+      "kind": "method",
+      "language": "python",
+      "name": "helper",
+      "qualifiedName": "Service::helper",
+      "signature": "(arg)",
+      "startColumn": 4,
+      "startLine": 22
+    },
+    {
+      "endColumn": 29,
+      "endLine": 49,
+      "filePath": "torture.py",
+      "id": "variable:36e608fb368763b7f8a74a69f477cec7",
+      "kind": "variable",
+      "language": "python",
+      "name": "callbacks",
+      "qualifiedName": "callbacks",
+      "signature": "= [target_cb, view]",
+      "startColumn": 0,
+      "startLine": 49
+    },
+    {
+      "endColumn": 30,
+      "endLine": 48,
+      "filePath": "torture.py",
+      "id": "variable:0560d6516d21bba56151a91b46a3458f",
+      "kind": "variable",
+      "language": "python",
+      "name": "handlers",
+      "qualifiedName": "handlers",
+      "signature": "= {\"recv\": target_cb}",
+      "startColumn": 0,
+      "startLine": 48
+    },
+    {
+      "endColumn": 33,
+      "endLine": 53,
+      "filePath": "torture.py",
+      "id": "variable:459f624660c51fd045cc765047a12ec3",
+      "kind": "variable",
+      "language": "python",
+      "name": "INIT_LAMBDA",
+      "qualifiedName": "INIT_LAMBDA",
+      "signature": "= lambda: target_cb()",
+      "startColumn": 0,
+      "startLine": 53
+    },
+    {
+      "endColumn": 33,
+      "endLine": 9,
+      "filePath": "torture.py",
+      "id": "variable:6d8fcb43a5a4a11e8f006f6392c905eb",
+      "kind": "variable",
+      "language": "python",
+      "name": "API_BASE",
+      "qualifiedName": "API_BASE",
+      "signature": "= \"https://example.test\"",
+      "startColumn": 0,
+      "startLine": 9
+    },
+    {
+      "endColumn": 36,
+      "endLine": 30,
+      "filePath": "torture.py",
+      "id": "method:ea9d3d2b24e0b1e6559d12766186eb52",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "python",
+      "name": "run",
+      "qualifiedName": "Service::run",
+      "signature": "(self)",
+      "startColumn": 4,
+      "startLine": 25
+    },
+    {
+      "endColumn": 36,
+      "endLine": 6,
+      "filePath": "torture.py",
+      "id": "import:2ee5c0c674cdd86640a278af131eb539",
+      "kind": "import",
+      "language": "python",
+      "name": "mypkg.handlers",
+      "qualifiedName": "mypkg.handlers",
+      "signature": "from mypkg.handlers import target_cb",
+      "startColumn": 0,
+      "startLine": 6
+    },
+    {
+      "endColumn": 48,
+      "endLine": 4,
+      "filePath": "torture.py",
+      "id": "import:1d1d85b7f18e49012c7ebda155ba360b",
+      "kind": "import",
+      "language": "python",
+      "name": "collections",
+      "qualifiedName": "collections",
+      "signature": "from collections import OrderedDict, defaultdict",
+      "startColumn": 0,
+      "startLine": 4
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.py",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "collections"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.py",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": ".relative"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.py",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "mypkg.handlers"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "file:torture.py",
+      "line": 36,
+      "referenceKind": "calls",
+      "referenceName": "app.route"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "file:torture.py",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "sys"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:692077921d04b315880bc35a0bc872a9",
+      "line": 40,
+      "referenceKind": "calls",
+      "referenceName": "inner"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "variable:36e608fb368763b7f8a74a69f477cec7",
+      "line": 49,
+      "referenceKind": "function_ref",
+      "referenceName": "target_cb"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "variable:9b11e2d2271460cf5d5c12d00f607ca1",
+      "line": 52,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "class:066eb79e83cf3105cebd14593747068f",
+      "line": 13,
+      "referenceKind": "extends",
+      "referenceName": "BaseService"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "method:ea9d3d2b24e0b1e6559d12766186eb52",
+      "line": 26,
+      "referenceKind": "calls",
+      "referenceName": "self.registry.lookup"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "method:fbe990aa0f9630ab6f709c19c88d51da",
+      "line": 19,
+      "referenceKind": "function_ref",
+      "referenceName": "target_cb"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:3ac9d03b2b42036d5064669684b96d97",
+      "line": 23,
+      "referenceKind": "calls",
+      "referenceName": "transform"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "file:torture.py",
+      "line": 55,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "variable:fb450996c12f335b36201ead67a34f64",
+      "line": 54,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "variable:0560d6516d21bba56151a91b46a3458f",
+      "line": 48,
+      "referenceKind": "function_ref",
+      "referenceName": "target_cb"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "method:ea9d3d2b24e0b1e6559d12766186eb52",
+      "line": 30,
+      "referenceKind": "calls",
+      "referenceName": "fetch"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "file:torture.py",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "thing"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "method:fbe990aa0f9630ab6f709c19c88d51da",
+      "line": 18,
+      "referenceKind": "function_ref",
+      "referenceName": "self.on_event"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "variable:459f624660c51fd045cc765047a12ec3",
+      "line": 53,
+      "referenceKind": "calls",
+      "referenceName": "target_cb"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "file:torture.py",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "OrderedDict"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "variable:36e608fb368763b7f8a74a69f477cec7",
+      "line": 49,
+      "referenceKind": "function_ref",
+      "referenceName": "view"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "class:066eb79e83cf3105cebd14593747068f",
+      "line": 13,
+      "referenceKind": "extends",
+      "referenceName": "mixins.LoggerMixin"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "file:torture.py",
+      "line": 55,
+      "referenceKind": "calls",
+      "referenceName": "view"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "file:torture.py",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "target_cb"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "file:torture.py",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "defaultdict"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:401cee81900ccc20ec60b28121564cd9",
+      "line": 73,
+      "referenceKind": "calls",
+      "referenceName": "self_like.rows.append"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:401cee81900ccc20ec60b28121564cd9",
+      "line": 74,
+      "referenceKind": "calls",
+      "referenceName": "rows_by_file[key].append"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:401cee81900ccc20ec60b28121564cd9",
+      "line": 75,
+      "referenceKind": "calls",
+      "referenceName": "rows_by_file[key].get"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:fdace61258b1ce2e795b000effa9d472",
+      "line": 59,
+      "referenceKind": "calls",
+      "referenceName": "d.setdefault"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:fdace61258b1ce2e795b000effa9d472",
+      "line": 59,
+      "referenceKind": "calls",
+      "referenceName": "d.setdefault().append"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:fdace61258b1ce2e795b000effa9d472",
+      "line": 60,
+      "referenceKind": "calls",
+      "referenceName": "d.items"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:fdace61258b1ce2e795b000effa9d472",
+      "line": 60,
+      "referenceKind": "calls",
+      "referenceName": "d.items().get"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:fdace61258b1ce2e795b000effa9d472",
+      "line": 61,
+      "referenceKind": "calls",
+      "referenceName": "make"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:fdace61258b1ce2e795b000effa9d472",
+      "line": 61,
+      "referenceKind": "calls",
+      "referenceName": "make().run"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:fdace61258b1ce2e795b000effa9d472",
+      "line": 62,
+      "referenceKind": "calls",
+      "referenceName": "(lambda: make)"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:fdace61258b1ce2e795b000effa9d472",
+      "line": 62,
+      "referenceKind": "calls",
+      "referenceName": "(lambda: make)()"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:fdace61258b1ce2e795b000effa9d472",
+      "line": 63,
+      "referenceKind": "calls",
+      "referenceName": "obj.make"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:fdace61258b1ce2e795b000effa9d472",
+      "line": 63,
+      "referenceKind": "calls",
+      "referenceName": "obj.make().run"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:3ac9d03b2b42036d5064669684b96d97",
+      "line": 21,
+      "referenceKind": "decorates",
+      "referenceName": "staticmethod"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "variable:788d75a828c79f9847e0be0e2b73a196",
+      "line": 10,
+      "referenceKind": "calls",
+      "referenceName": "compute"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "file:torture.py",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "os"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "file:torture.py",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "os.path"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:ea9d3d2b24e0b1e6559d12766186eb52",
+      "line": 28,
+      "referenceKind": "calls",
+      "referenceName": "obj.method_chain"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:ea9d3d2b24e0b1e6559d12766186eb52",
+      "line": 28,
+      "referenceKind": "calls",
+      "referenceName": "obj.method_chain().deep"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:fbe990aa0f9630ab6f709c19c88d51da",
+      "line": 18,
+      "referenceKind": "calls",
+      "referenceName": "register"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:fbe990aa0f9630ab6f709c19c88d51da",
+      "line": 19,
+      "referenceKind": "calls",
+      "referenceName": "queue"
+    }
+  ]
+}

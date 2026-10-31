@@ -1,0 +1,1801 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:2569530b05ad7b76a90c8344a700cb28",
+      "target": "constant:32876d815d54303433349c7e035668af"
+    },
+    {
+      "kind": "contains",
+      "source": "class:2569530b05ad7b76a90c8344a700cb28",
+      "target": "method:a718dbc13c2e00a42febe0fbdce991be"
+    },
+    {
+      "kind": "contains",
+      "source": "class:27e3e57d8686543cf7435d75096d2c90",
+      "target": "method:72cb204a2502f0fc52da51fc83084ef6"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "constant:5292c335a70f2276a90410702d11de02"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "constant:982828f7063851da1daed05dd9ce6fb8"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "constant:b2683a0639a19afdb0ab67a998fe223f"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "field:2c5169014fcafe68bb23d18b5975bf30"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "field:4c7392b1611a12202e8bde94eee5a571"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "field:6a6573ddc7048c1ac0e0b040e3aabd05"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "field:a66fed9dd017e05df3a3c5a7fb23da2c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "field:d0559487d0cc404bd15f014e7a5a0e5d"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "field:dd287f8abbeb14c6b00aa747df3aa271"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "field:fc6ff929767306b7b944dd6d0dc8f6e7"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "method:24f4495de2244cb913781f4fb1a18226"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "method:25e274d9c7802c2b22b557764145e15f"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "method:261cf5d3288538e27e14129aabbdd8dc"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "method:37155702b538615b6c9464a514ed2165"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "method:428993208ba5fed0978e8f14b3570982"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "method:657476865c1d18e13cef7d2249fab0e5"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "method:82adb1cbfc3c80610480c9b3b622adf3"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "method:9929f3843a6ba7abd6ea209fd32f08c6"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8748345347c1e156f8dd97f354442ad9",
+      "target": "method:f3482e937ba1d2aedef0d9ec82048058"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:68abcec6794081694e2afa25188c8bb2",
+      "target": "enum_member:0305b32b224c43e7b4bf3a48f3c1ad37"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:68abcec6794081694e2afa25188c8bb2",
+      "target": "enum_member:0940adadd7b43e314e860b65bb589a62"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:f20e15cb271bf122063fc98641681a0b",
+      "target": "constant:7182a108948c92de692a2bf09a40b807"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:f20e15cb271bf122063fc98641681a0b",
+      "target": "enum_member:17ebaae6b442c2923863fae61642f931"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:f20e15cb271bf122063fc98641681a0b",
+      "target": "enum_member:70e27729e1009948e20e3d59b9f582f7"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:f20e15cb271bf122063fc98641681a0b",
+      "target": "method:c226448f9903a610ae764b0916837387"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.php",
+      "target": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:24159e084fc50d320c624ae5b6655041",
+      "target": "constant:fb9e37e5fcc4a7b9c8eb331327e95331"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:24159e084fc50d320c624ae5b6655041",
+      "target": "method:def1d5aea454ef9901acfcaf7964e646"
+    },
+    {
+      "kind": "contains",
+      "source": "method:428993208ba5fed0978e8f14b3570982",
+      "target": "class:2569530b05ad7b76a90c8344a700cb28"
+    },
+    {
+      "kind": "contains",
+      "source": "method:428993208ba5fed0978e8f14b3570982",
+      "target": "function:4bf4951461e55d75b34a7d6cab1ffd46"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "class:27e3e57d8686543cf7435d75096d2c90"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "class:8748345347c1e156f8dd97f354442ad9"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "constant:a548f766c7e42019978350d86e05f0bf"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "enum:68abcec6794081694e2afa25188c8bb2"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "enum:f20e15cb271bf122063fc98641681a0b"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "function:aee1461f73c1e2bb71b7e5bdc23fefb5"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:07f3b1eb833afe5e3b5bc05c26b2a67a"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:5ead781c4f0afe780e9020b43b85a201"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:665b4f8cb3e48b037ba5706a043c8437"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:793625dbf9ddecb677dd0b9b5ccdef89"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:87559b992adcbc8c4e75e7af9a36b7d1"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:90939c1411d263592bb7839786897d5e"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:91e3564cef5807a03e1eab31b5f907cc"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:b7e98607645a4c99fd55ec50bd8e2b20"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:b9ff610e03df9a920aee3ea37414fa5a"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:c3d526b9bc42c3eefafcdd6dad4898e6"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "import:fc6fa417c9423804655dd03cff293bec"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "interface:24159e084fc50d320c624ae5b6655041"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "target": "trait:d6d080de82c3c4e169209dc75843f8c8"
+    },
+    {
+      "kind": "contains",
+      "source": "trait:d6d080de82c3c4e169209dc75843f8c8",
+      "target": "constant:a9c4dc9c4a3ffd46b6dad2e5f1db2d56"
+    },
+    {
+      "kind": "contains",
+      "source": "trait:d6d080de82c3c4e169209dc75843f8c8",
+      "target": "method:fde5b2ebc8acca19e2a337eb83fb7678"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:25e274d9c7802c2b22b557764145e15f",
+      "target": "constant:982828f7063851da1daed05dd9ce6fb8"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:25e274d9c7802c2b22b557764145e15f",
+      "target": "constant:b2683a0639a19afdb0ab67a998fe223f"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:428993208ba5fed0978e8f14b3570982",
+      "target": "constant:32876d815d54303433349c7e035668af"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "Doc for Documented.",
+      "endColumn": 1,
+      "endLine": 178,
+      "filePath": "torture.php",
+      "id": "class:8748345347c1e156f8dd97f354442ad9",
+      "kind": "class",
+      "language": "php",
+      "name": "Documented",
+      "qualifiedName": "App\\Services::Documented",
+      "startColumn": 0,
+      "startLine": 30,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Doc over attribute.",
+      "endColumn": 5,
+      "endLine": 57,
+      "filePath": "torture.php",
+      "id": "method:261cf5d3288538e27e14129aabbdd8dc",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "withAttr",
+      "qualifiedName": "App\\Services::Documented::withAttr",
+      "startColumn": 4,
+      "startLine": 54,
+      "visibility": "public"
+    },
+    {
+      "docstring": "non-ASCII before a symbol: café ünïcode line",
+      "endColumn": 1,
+      "endLine": 27,
+      "filePath": "torture.php",
+      "id": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "isStatic": false,
+      "kind": "function",
+      "language": "php",
+      "name": "top_helper",
+      "qualifiedName": "App\\Services::top_helper",
+      "returnType": "UserModel",
+      "startColumn": 0,
+      "startLine": 23,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 0,
+      "endLine": 220,
+      "filePath": "torture.php",
+      "id": "file:torture.php",
+      "isExported": false,
+      "kind": "file",
+      "language": "php",
+      "name": "torture.php",
+      "qualifiedName": "torture.php",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 185,
+      "filePath": "torture.php",
+      "id": "interface:24159e084fc50d320c624ae5b6655041",
+      "kind": "interface",
+      "language": "php",
+      "name": "Shape",
+      "qualifiedName": "App\\Services::Shape",
+      "startColumn": 0,
+      "startLine": 180
+    },
+    {
+      "endColumn": 1,
+      "endLine": 195,
+      "filePath": "torture.php",
+      "id": "trait:d6d080de82c3c4e169209dc75843f8c8",
+      "kind": "trait",
+      "language": "php",
+      "name": "SoftDeletes",
+      "qualifiedName": "App\\Services::SoftDeletes",
+      "startColumn": 0,
+      "startLine": 187,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 208,
+      "filePath": "torture.php",
+      "id": "enum:f20e15cb271bf122063fc98641681a0b",
+      "kind": "enum",
+      "language": "php",
+      "name": "Suit",
+      "qualifiedName": "App\\Services::Suit",
+      "startColumn": 0,
+      "startLine": 197,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 214,
+      "filePath": "torture.php",
+      "id": "enum:68abcec6794081694e2afa25188c8bb2",
+      "kind": "enum",
+      "language": "php",
+      "name": "Pure",
+      "qualifiedName": "App\\Services::Pure",
+      "startColumn": 0,
+      "startLine": 210,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 219,
+      "filePath": "torture.php",
+      "id": "class:27e3e57d8686543cf7435d75096d2c90",
+      "kind": "class",
+      "language": "php",
+      "name": "AbstractBase",
+      "qualifiedName": "App\\Services::AbstractBase",
+      "startColumn": 0,
+      "startLine": 216,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 11,
+      "endLine": 212,
+      "filePath": "torture.php",
+      "id": "enum_member:0940adadd7b43e314e860b65bb589a62",
+      "kind": "enum_member",
+      "language": "php",
+      "name": "A",
+      "qualifiedName": "App\\Services::Pure::A",
+      "startColumn": 4,
+      "startLine": 212
+    },
+    {
+      "endColumn": 11,
+      "endLine": 213,
+      "filePath": "torture.php",
+      "id": "enum_member:0305b32b224c43e7b4bf3a48f3c1ad37",
+      "kind": "enum_member",
+      "language": "php",
+      "name": "B",
+      "qualifiedName": "App\\Services::Pure::B",
+      "startColumn": 4,
+      "startLine": 213
+    },
+    {
+      "endColumn": 13,
+      "endLine": 155,
+      "filePath": "torture.php",
+      "id": "class:2569530b05ad7b76a90c8344a700cb28",
+      "kind": "class",
+      "language": "php",
+      "name": "Poly",
+      "qualifiedName": "App\\Services::Documented::nester::Poly",
+      "startColumn": 12,
+      "startLine": 147,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 14,
+      "endLine": 9,
+      "filePath": "torture.php",
+      "id": "import:87559b992adcbc8c4e75e7af9a36b7d1",
+      "kind": "import",
+      "language": "php",
+      "name": "Countable",
+      "qualifiedName": "App\\Services::Countable",
+      "signature": "use Countable;",
+      "startColumn": 0,
+      "startLine": 9
+    },
+    {
+      "endColumn": 15,
+      "endLine": 46,
+      "filePath": "torture.php",
+      "id": "field:2c5169014fcafe68bb23d18b5975bf30",
+      "isStatic": false,
+      "kind": "field",
+      "language": "php",
+      "name": "legacy",
+      "qualifiedName": "App\\Services::Documented::legacy",
+      "signature": "$legacy",
+      "startColumn": 8,
+      "startLine": 46,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 17,
+      "endLine": 154,
+      "filePath": "torture.php",
+      "id": "method:a718dbc13c2e00a42febe0fbdce991be",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "pm",
+      "qualifiedName": "App\\Services::Documented::nester::Poly::pm",
+      "startColumn": 16,
+      "startLine": 151,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 21,
+      "endLine": 16,
+      "filePath": "torture.php",
+      "id": "import:5ead781c4f0afe780e9020b43b85a201",
+      "kind": "import",
+      "language": "php",
+      "name": "lib/inc.php",
+      "qualifiedName": "App\\Services::lib/inc.php",
+      "signature": "include 'lib/inc.php'",
+      "startColumn": 0,
+      "startLine": 16
+    },
+    {
+      "endColumn": 21,
+      "endLine": 39,
+      "filePath": "torture.php",
+      "id": "constant:982828f7063851da1daed05dd9ce6fb8",
+      "kind": "constant",
+      "language": "php",
+      "name": "MULTI_A",
+      "qualifiedName": "App\\Services::Documented::MULTI_A",
+      "startColumn": 10,
+      "startLine": 39
+    },
+    {
+      "endColumn": 22,
+      "endLine": 199,
+      "filePath": "torture.php",
+      "id": "enum_member:70e27729e1009948e20e3d59b9f582f7",
+      "kind": "enum_member",
+      "language": "php",
+      "name": "Hearts",
+      "qualifiedName": "App\\Services::Suit::Hearts",
+      "startColumn": 4,
+      "startLine": 199
+    },
+    {
+      "endColumn": 22,
+      "endLine": 200,
+      "filePath": "torture.php",
+      "id": "enum_member:17ebaae6b442c2923863fae61642f931",
+      "kind": "enum_member",
+      "language": "php",
+      "name": "Spades",
+      "qualifiedName": "App\\Services::Suit::Spades",
+      "startColumn": 4,
+      "startLine": 200
+    },
+    {
+      "endColumn": 22,
+      "endLine": 202,
+      "filePath": "torture.php",
+      "id": "constant:7182a108948c92de692a2bf09a40b807",
+      "kind": "constant",
+      "language": "php",
+      "name": "ENUM_MAX",
+      "qualifiedName": "App\\Services::Suit::ENUM_MAX",
+      "startColumn": 10,
+      "startLine": 202
+    },
+    {
+      "endColumn": 23,
+      "endLine": 14,
+      "filePath": "torture.php",
+      "id": "import:c3d526b9bc42c3eefafcdd6dad4898e6",
+      "kind": "import",
+      "language": "php",
+      "name": "lib/plain.php",
+      "qualifiedName": "App\\Services::lib/plain.php",
+      "signature": "require 'lib/plain.php'",
+      "startColumn": 0,
+      "startLine": 14
+    },
+    {
+      "endColumn": 23,
+      "endLine": 5,
+      "filePath": "torture.php",
+      "id": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "kind": "namespace",
+      "language": "php",
+      "name": "App\\Services",
+      "qualifiedName": "App\\Services",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "endColumn": 24,
+      "endLine": 20,
+      "filePath": "torture.php",
+      "id": "constant:a548f766c7e42019978350d86e05f0bf",
+      "kind": "constant",
+      "language": "php",
+      "name": "TOP_LEVEL_MAX",
+      "qualifiedName": "App\\Services::TOP_LEVEL_MAX",
+      "startColumn": 6,
+      "startLine": 20
+    },
+    {
+      "endColumn": 25,
+      "endLine": 189,
+      "filePath": "torture.php",
+      "id": "constant:a9c4dc9c4a3ffd46b6dad2e5f1db2d56",
+      "kind": "constant",
+      "language": "php",
+      "name": "TRAIT_CONST",
+      "qualifiedName": "App\\Services::SoftDeletes::TRAIT_CONST",
+      "startColumn": 10,
+      "startLine": 189
+    },
+    {
+      "endColumn": 25,
+      "endLine": 7,
+      "filePath": "torture.php",
+      "id": "import:90939c1411d263592bb7839786897d5e",
+      "kind": "import",
+      "language": "php",
+      "name": "App\\Contracts\\Logger",
+      "qualifiedName": "App\\Services::App\\Contracts\\Logger",
+      "signature": "use App\\Contracts\\Logger;",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 26,
+      "endLine": 42,
+      "filePath": "torture.php",
+      "id": "field:6a6573ddc7048c1ac0e0b040e3aabd05",
+      "isStatic": false,
+      "kind": "field",
+      "language": "php",
+      "name": "logger",
+      "qualifiedName": "App\\Services::Documented::logger",
+      "signature": "?Logger $logger",
+      "startColumn": 19,
+      "startLine": 42,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 28,
+      "endLine": 184,
+      "filePath": "torture.php",
+      "id": "constant:fb9e37e5fcc4a7b9c8eb331327e95331",
+      "kind": "constant",
+      "language": "php",
+      "name": "SHAPE_KIND",
+      "qualifiedName": "App\\Services::Shape::SHAPE_KIND",
+      "startColumn": 10,
+      "startLine": 184
+    },
+    {
+      "endColumn": 30,
+      "endLine": 15,
+      "filePath": "torture.php",
+      "id": "import:fc6fa417c9423804655dd03cff293bec",
+      "kind": "import",
+      "language": "php",
+      "name": "lib/parens.php",
+      "qualifiedName": "App\\Services::lib/parens.php",
+      "signature": "require_once('lib/parens.php')",
+      "startColumn": 0,
+      "startLine": 15
+    },
+    {
+      "endColumn": 30,
+      "endLine": 45,
+      "filePath": "torture.php",
+      "id": "field:d0559487d0cc404bd15f014e7a5a0e5d",
+      "isStatic": false,
+      "kind": "field",
+      "language": "php",
+      "name": "count",
+      "qualifiedName": "App\\Services::Documented::count",
+      "signature": "int $count",
+      "startColumn": 24,
+      "startLine": 45,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 31,
+      "endLine": 11,
+      "filePath": "torture.php",
+      "id": "import:91e3564cef5807a03e1eab31b5f907cc",
+      "kind": "import",
+      "language": "php",
+      "name": "App\\Config\\MAX_TRIES",
+      "qualifiedName": "App\\Services::App\\Config\\MAX_TRIES",
+      "signature": "use const App\\Config\\MAX_TRIES;",
+      "startColumn": 0,
+      "startLine": 11
+    },
+    {
+      "endColumn": 31,
+      "endLine": 17,
+      "filePath": "torture.php",
+      "id": "import:b7e98607645a4c99fd55ec50bd8e2b20",
+      "kind": "import",
+      "language": "php",
+      "name": "lib/inc_once.php",
+      "qualifiedName": "App\\Services::lib/inc_once.php",
+      "signature": "include_once 'lib/inc_once.php'",
+      "startColumn": 0,
+      "startLine": 17
+    },
+    {
+      "endColumn": 32,
+      "endLine": 47,
+      "filePath": "torture.php",
+      "id": "field:dd287f8abbeb14c6b00aa747df3aa271",
+      "isStatic": false,
+      "kind": "field",
+      "language": "php",
+      "name": "finalTyped",
+      "qualifiedName": "App\\Services::Documented::finalTyped",
+      "signature": "final $finalTyped",
+      "startColumn": 21,
+      "startLine": 47,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 34,
+      "endLine": 149,
+      "filePath": "torture.php",
+      "id": "constant:32876d815d54303433349c7e035668af",
+      "kind": "constant",
+      "language": "php",
+      "name": "POLY_MAX",
+      "qualifiedName": "App\\Services::Documented::nester::Poly::POLY_MAX",
+      "startColumn": 22,
+      "startLine": 149
+    },
+    {
+      "endColumn": 34,
+      "endLine": 182,
+      "filePath": "torture.php",
+      "id": "method:def1d5aea454ef9901acfcaf7964e646",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "area",
+      "qualifiedName": "App\\Services::Shape::area",
+      "startColumn": 4,
+      "startLine": 182,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 34,
+      "endLine": 39,
+      "filePath": "torture.php",
+      "id": "constant:5292c335a70f2276a90410702d11de02",
+      "kind": "constant",
+      "language": "php",
+      "name": "MULTI_B",
+      "qualifiedName": "App\\Services::Documented::MULTI_B",
+      "startColumn": 23,
+      "startLine": 39
+    },
+    {
+      "endColumn": 35,
+      "endLine": 10,
+      "filePath": "torture.php",
+      "id": "import:665b4f8cb3e48b037ba5706a043c8437",
+      "kind": "import",
+      "language": "php",
+      "name": "App\\Helpers\\format_id",
+      "qualifiedName": "App\\Services::App\\Helpers\\format_id",
+      "signature": "use function App\\Helpers\\format_id;",
+      "startColumn": 0,
+      "startLine": 10
+    },
+    {
+      "endColumn": 36,
+      "endLine": 43,
+      "filePath": "torture.php",
+      "id": "field:a66fed9dd017e05df3a3c5a7fb23da2c",
+      "isStatic": false,
+      "kind": "field",
+      "language": "php",
+      "name": "union",
+      "qualifiedName": "App\\Services::Documented::union",
+      "signature": "CacheAlias|string $union",
+      "startColumn": 30,
+      "startLine": 43,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 37,
+      "endLine": 42,
+      "filePath": "torture.php",
+      "id": "field:fc6ff929767306b7b944dd6d0dc8f6e7",
+      "isStatic": false,
+      "kind": "field",
+      "language": "php",
+      "name": "fallback",
+      "qualifiedName": "App\\Services::Documented::fallback",
+      "signature": "?Logger $fallback",
+      "startColumn": 28,
+      "startLine": 42,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 38,
+      "endLine": 8,
+      "filePath": "torture.php",
+      "id": "import:b9ff610e03df9a920aee3ea37414fa5a",
+      "kind": "import",
+      "language": "php",
+      "name": "App\\Contracts\\Cache",
+      "qualifiedName": "App\\Services::App\\Contracts\\Cache",
+      "signature": "use App\\Contracts\\Cache as CacheAlias;",
+      "startColumn": 0,
+      "startLine": 8
+    },
+    {
+      "endColumn": 39,
+      "endLine": 44,
+      "filePath": "torture.php",
+      "id": "field:4c7392b1611a12202e8bde94eee5a571",
+      "isStatic": true,
+      "kind": "field",
+      "language": "php",
+      "name": "registry",
+      "qualifiedName": "App\\Services::Documented::registry",
+      "signature": "iterable $registry",
+      "startColumn": 30,
+      "startLine": 44,
+      "visibility": "protected"
+    },
+    {
+      "endColumn": 40,
+      "endLine": 40,
+      "filePath": "torture.php",
+      "id": "constant:b2683a0639a19afdb0ab67a998fe223f",
+      "kind": "constant",
+      "language": "php",
+      "name": "TYPED_MAX",
+      "qualifiedName": "App\\Services::Documented::TYPED_MAX",
+      "startColumn": 27,
+      "startLine": 40
+    },
+    {
+      "endColumn": 45,
+      "endLine": 218,
+      "filePath": "torture.php",
+      "id": "method:72cb204a2502f0fc52da51fc83084ef6",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "hook",
+      "qualifiedName": "App\\Services::AbstractBase::hook",
+      "startColumn": 4,
+      "startLine": 218,
+      "visibility": "protected"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 138,
+      "filePath": "torture.php",
+      "id": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "callsZoo",
+      "qualifiedName": "App\\Services::Documented::callsZoo",
+      "startColumn": 4,
+      "startLine": 79,
+      "visibility": "protected"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 169,
+      "filePath": "torture.php",
+      "id": "method:428993208ba5fed0978e8f14b3570982",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "nester",
+      "qualifiedName": "App\\Services::Documented::nester",
+      "startColumn": 4,
+      "startLine": 140,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 177,
+      "filePath": "torture.php",
+      "id": "method:25e274d9c7802c2b22b557764145e15f",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "reader",
+      "qualifiedName": "App\\Services::Documented::reader",
+      "startColumn": 4,
+      "startLine": 171,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 194,
+      "filePath": "torture.php",
+      "id": "method:fde5b2ebc8acca19e2a337eb83fb7678",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "restore",
+      "qualifiedName": "App\\Services::SoftDeletes::restore",
+      "startColumn": 4,
+      "startLine": 191,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 207,
+      "filePath": "torture.php",
+      "id": "method:c226448f9903a610ae764b0916837387",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "color",
+      "qualifiedName": "App\\Services::Suit::color",
+      "startColumn": 4,
+      "startLine": 204,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 51,
+      "filePath": "torture.php",
+      "id": "method:657476865c1d18e13cef7d2249fab0e5",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "__construct",
+      "qualifiedName": "App\\Services::Documented::__construct",
+      "startColumn": 4,
+      "startLine": 49,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 62,
+      "filePath": "torture.php",
+      "id": "method:37155702b538615b6c9464a514ed2165",
+      "isStatic": true,
+      "kind": "method",
+      "language": "php",
+      "name": "make",
+      "qualifiedName": "App\\Services::Documented::make",
+      "returnType": "self",
+      "startColumn": 4,
+      "startLine": 59,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 67,
+      "filePath": "torture.php",
+      "id": "method:24f4495de2244cb913781f4fb1a18226",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "selfRet",
+      "qualifiedName": "App\\Services::Documented::selfRet",
+      "returnType": "self",
+      "startColumn": 4,
+      "startLine": 64,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 72,
+      "filePath": "torture.php",
+      "id": "method:82adb1cbfc3c80610480c9b3b622adf3",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "nullableRet",
+      "qualifiedName": "App\\Services::Documented::nullableRet",
+      "returnType": "Logger",
+      "startColumn": 4,
+      "startLine": 69,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 77,
+      "filePath": "torture.php",
+      "id": "method:f3482e937ba1d2aedef0d9ec82048058",
+      "isStatic": false,
+      "kind": "method",
+      "language": "php",
+      "name": "unionRet",
+      "qualifiedName": "App\\Services::Documented::unionRet",
+      "startColumn": 4,
+      "startLine": 74,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 51,
+      "endLine": 12,
+      "filePath": "torture.php",
+      "id": "import:07f3b1eb833afe5e3b5bc05c26b2a67a",
+      "kind": "import",
+      "language": "php",
+      "name": "App\\Models\\User",
+      "qualifiedName": "App\\Services::App\\Models\\User",
+      "signature": "use App\\Models\\{User, Post as PostAlias, Sub\\Deep};",
+      "startColumn": 0,
+      "startLine": 12
+    },
+    {
+      "endColumn": 51,
+      "endLine": 12,
+      "filePath": "torture.php",
+      "id": "import:793625dbf9ddecb677dd0b9b5ccdef89",
+      "kind": "import",
+      "language": "php",
+      "name": "App\\Models\\Post",
+      "qualifiedName": "App\\Services::App\\Models\\Post",
+      "signature": "use App\\Models\\{User, Post as PostAlias, Sub\\Deep};",
+      "startColumn": 0,
+      "startLine": 12
+    },
+    {
+      "endColumn": 9,
+      "endLine": 145,
+      "filePath": "torture.php",
+      "id": "function:4bf4951461e55d75b34a7d6cab1ffd46",
+      "isStatic": false,
+      "kind": "function",
+      "language": "php",
+      "name": "innerNamed",
+      "qualifiedName": "App\\Services::Documented::nester::innerNamed",
+      "startColumn": 8,
+      "startLine": 142,
+      "visibility": "public"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 10,
+      "referenceKind": "imports",
+      "referenceName": "App\\Helpers::format_id"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 10,
+      "referenceKind": "imports",
+      "referenceName": "App\\Helpers\\format_id"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 11,
+      "referenceKind": "imports",
+      "referenceName": "App\\Config::MAX_TRIES"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 11,
+      "referenceKind": "imports",
+      "referenceName": "App\\Config\\MAX_TRIES"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 12,
+      "referenceKind": "imports",
+      "referenceName": "App\\Models::Post"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 12,
+      "referenceKind": "imports",
+      "referenceName": "App\\Models::User"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 14,
+      "referenceKind": "imports",
+      "referenceName": "lib/plain.php"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 15,
+      "referenceKind": "imports",
+      "referenceName": "lib/parens.php"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 16,
+      "referenceKind": "imports",
+      "referenceName": "lib/inc.php"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 17,
+      "referenceKind": "imports",
+      "referenceName": "lib/inc_once.php"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "App\\Contracts::Logger"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "App\\Contracts\\Logger"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "App\\Contracts::Cache"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "App\\Contracts\\Cache"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:3baf9c91466e4a5e6aba9db27cf8a1fd",
+      "line": 9,
+      "referenceKind": "imports",
+      "referenceName": "Countable"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 26,
+      "referenceKind": "instantiates",
+      "referenceName": "UserModel"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:4bf4951461e55d75b34a7d6cab1ffd46",
+      "line": 144,
+      "referenceKind": "calls",
+      "referenceName": "inner_call"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 158,
+      "referenceKind": "calls",
+      "referenceName": "closure_call"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 146,
+      "referenceKind": "calls",
+      "referenceName": "class_exists"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 132,
+      "referenceKind": "references",
+      "referenceName": "SomeCls"
+    },
+    {
+      "column": 145,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 23,
+      "referenceKind": "references",
+      "referenceName": "UserModel"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:37155702b538615b6c9464a514ed2165",
+      "line": 61,
+      "referenceKind": "instantiates",
+      "referenceName": "static"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:c226448f9903a610ae764b0916837387",
+      "line": 206,
+      "referenceKind": "calls",
+      "referenceName": "enum_color"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:f3482e937ba1d2aedef0d9ec82048058",
+      "line": 76,
+      "referenceKind": "instantiates",
+      "referenceName": "Foo"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 113,
+      "referenceKind": "instantiates",
+      "referenceName": "class extends BaseAnon implements IAnon {\n            public function anonMethod(): void\n            {\n                inner_anon_call();\n            }\n        }"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 116,
+      "referenceKind": "calls",
+      "referenceName": "inner_anon_call"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 137,
+      "referenceKind": "references",
+      "referenceName": "Suit"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 121,
+      "referenceKind": "calls",
+      "referenceName": "one_case"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 119,
+      "referenceKind": "calls",
+      "referenceName": "make_arg"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 133,
+      "referenceKind": "references",
+      "referenceName": "UserModel"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 161,
+      "referenceKind": "function_ref",
+      "referenceName": "cmp_items"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 134,
+      "referenceKind": "references",
+      "referenceName": "UserModel"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:a718dbc13c2e00a42febe0fbdce991be",
+      "line": 153,
+      "referenceKind": "calls",
+      "referenceName": "poly_call"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 23,
+      "referenceKind": "references",
+      "referenceName": "Logger"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 122,
+      "referenceKind": "calls",
+      "referenceName": "other_case"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "interface:24159e084fc50d320c624ae5b6655041",
+      "line": 180,
+      "referenceKind": "extends",
+      "referenceName": "Base1"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 160,
+      "referenceKind": "calls",
+      "referenceName": "arrow_call"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 164,
+      "referenceKind": "references",
+      "referenceName": "UserModel"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "class:8748345347c1e156f8dd97f354442ad9",
+      "line": 31,
+      "referenceKind": "extends",
+      "referenceName": "BaseThing"
+    },
+    {
+      "column": 29,
+      "fromNodeId": "enum:f20e15cb271bf122063fc98641681a0b",
+      "line": 197,
+      "referenceKind": "implements",
+      "referenceName": "HasColor"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 163,
+      "referenceKind": "function_ref",
+      "referenceName": "this.m2"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "method:f3482e937ba1d2aedef0d9ec82048058",
+      "line": 74,
+      "referenceKind": "references",
+      "referenceName": "Foo"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 23,
+      "referenceKind": "references",
+      "referenceName": "User"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 166,
+      "referenceKind": "function_ref",
+      "referenceName": "Cls::shutdown"
+    },
+    {
+      "column": 36,
+      "fromNodeId": "method:82adb1cbfc3c80610480c9b3b622adf3",
+      "line": 69,
+      "referenceKind": "references",
+      "referenceName": "Logger"
+    },
+    {
+      "column": 36,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 79,
+      "referenceKind": "references",
+      "referenceName": "User"
+    },
+    {
+      "column": 36,
+      "fromNodeId": "method:f3482e937ba1d2aedef0d9ec82048058",
+      "line": 74,
+      "referenceKind": "references",
+      "referenceName": "Bar"
+    },
+    {
+      "column": 39,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 23,
+      "referenceKind": "references",
+      "referenceName": "PostAlias"
+    },
+    {
+      "column": 4,
+      "filePath": "torture.php",
+      "fromNodeId": "class:8748345347c1e156f8dd97f354442ad9",
+      "line": 33,
+      "referenceKind": "implements",
+      "referenceName": "Notify\\Deeper"
+    },
+    {
+      "column": 4,
+      "filePath": "torture.php",
+      "fromNodeId": "class:8748345347c1e156f8dd97f354442ad9",
+      "line": 33,
+      "referenceKind": "implements",
+      "referenceName": "SoftDeletes"
+    },
+    {
+      "column": 4,
+      "filePath": "torture.php",
+      "fromNodeId": "class:8748345347c1e156f8dd97f354442ad9",
+      "line": 34,
+      "referenceKind": "implements",
+      "referenceName": "ConflictA"
+    },
+    {
+      "column": 4,
+      "filePath": "torture.php",
+      "fromNodeId": "class:8748345347c1e156f8dd97f354442ad9",
+      "line": 34,
+      "referenceKind": "implements",
+      "referenceName": "ConflictB"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 25,
+      "referenceKind": "calls",
+      "referenceName": "top_body_call"
+    },
+    {
+      "column": 40,
+      "fromNodeId": "method:657476865c1d18e13cef7d2249fab0e5",
+      "line": 49,
+      "referenceKind": "references",
+      "referenceName": "Logger"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 164,
+      "referenceKind": "function_ref",
+      "referenceName": "UserModel::sm"
+    },
+    {
+      "column": 46,
+      "fromNodeId": "class:8748345347c1e156f8dd97f354442ad9",
+      "line": 31,
+      "referenceKind": "implements",
+      "referenceName": "HasColor"
+    },
+    {
+      "column": 53,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 23,
+      "referenceKind": "references",
+      "referenceName": "Logger"
+    },
+    {
+      "column": 56,
+      "fromNodeId": "class:8748345347c1e156f8dd97f354442ad9",
+      "line": 31,
+      "referenceKind": "implements",
+      "referenceName": "\\JsonSerializable"
+    },
+    {
+      "column": 60,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 23,
+      "referenceKind": "references",
+      "referenceName": "Countable"
+    },
+    {
+      "column": 76,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 23,
+      "referenceKind": "references",
+      "referenceName": "Foo"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 161,
+      "referenceKind": "calls",
+      "referenceName": "usort"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 162,
+      "referenceKind": "calls",
+      "referenceName": "array_map"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 163,
+      "referenceKind": "calls",
+      "referenceName": "call_user_func"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 164,
+      "referenceKind": "calls",
+      "referenceName": "call_user_func"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 165,
+      "referenceKind": "calls",
+      "referenceName": "call_user_func"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 166,
+      "referenceKind": "calls",
+      "referenceName": "register_shutdown_function"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 167,
+      "referenceKind": "calls",
+      "referenceName": "x.map"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:428993208ba5fed0978e8f14b3570982",
+      "line": 168,
+      "referenceKind": "calls",
+      "referenceName": "plain_call"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 101,
+      "referenceKind": "calls",
+      "referenceName": "$fn"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 102,
+      "referenceKind": "calls",
+      "referenceName": "($x)"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 103,
+      "referenceKind": "calls",
+      "referenceName": "strlen"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 104,
+      "referenceKind": "calls",
+      "referenceName": "m2"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 105,
+      "referenceKind": "calls",
+      "referenceName": "Cls.sm"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 106,
+      "referenceKind": "instantiates",
+      "referenceName": "UserModel"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 107,
+      "referenceKind": "instantiates",
+      "referenceName": "\\App\\Models\\User"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 108,
+      "referenceKind": "instantiates",
+      "referenceName": "Models\\User"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 109,
+      "referenceKind": "instantiates",
+      "referenceName": "static"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 110,
+      "referenceKind": "instantiates",
+      "referenceName": "self"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 111,
+      "referenceKind": "instantiates",
+      "referenceName": "parent"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 112,
+      "referenceKind": "instantiates",
+      "referenceName": "$cls"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 119,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 81,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 82,
+      "referenceKind": "calls",
+      "referenceName": "\\App\\Helpers\\format_id"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 83,
+      "referenceKind": "calls",
+      "referenceName": "App\\Helpers\\other"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 84,
+      "referenceKind": "calls",
+      "referenceName": "x.m1"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 85,
+      "referenceKind": "calls",
+      "referenceName": "m2"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 86,
+      "referenceKind": "calls",
+      "referenceName": "this->prop.m3"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 87,
+      "referenceKind": "calls",
+      "referenceName": "this->a->b.m4"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 88,
+      "referenceKind": "calls",
+      "referenceName": "obj->prop.m5"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 89,
+      "referenceKind": "calls",
+      "referenceName": "UserModel.query"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 90,
+      "referenceKind": "calls",
+      "referenceName": "sHelper"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 91,
+      "referenceKind": "calls",
+      "referenceName": "sHelper"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 92,
+      "referenceKind": "calls",
+      "referenceName": "pHelper"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 93,
+      "referenceKind": "calls",
+      "referenceName": "var.vm"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 94,
+      "referenceKind": "calls",
+      "referenceName": "\\Qual\\Cls.qm"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 95,
+      "referenceKind": "calls",
+      "referenceName": "UserModel.factory"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 95,
+      "referenceKind": "calls",
+      "referenceName": "UserModel::factory().where"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 96,
+      "referenceKind": "calls",
+      "referenceName": "factory"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 96,
+      "referenceKind": "calls",
+      "referenceName": "this->factory($x).go"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 97,
+      "referenceKind": "calls",
+      "referenceName": "foo"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 97,
+      "referenceKind": "calls",
+      "referenceName": "foo().fluent"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 98,
+      "referenceKind": "calls",
+      "referenceName": "a?->maybe().chained"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:9929f3843a6ba7abd6ea209fd32f08c6",
+      "line": 99,
+      "referenceKind": "calls",
+      "referenceName": "\"chain\".upper"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:fde5b2ebc8acca19e2a337eb83fb7678",
+      "line": 193,
+      "referenceKind": "calls",
+      "referenceName": "doRestore"
+    },
+    {
+      "column": 80,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 23,
+      "referenceKind": "references",
+      "referenceName": "Bar"
+    },
+    {
+      "column": 85,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 23,
+      "referenceKind": "references",
+      "referenceName": "Baz"
+    },
+    {
+      "column": 88,
+      "fromNodeId": "method:657476865c1d18e13cef7d2249fab0e5",
+      "line": 49,
+      "referenceKind": "references",
+      "referenceName": "ICache"
+    },
+    {
+      "column": 95,
+      "fromNodeId": "function:aee1461f73c1e2bb71b7e5bdc23fefb5",
+      "line": 23,
+      "referenceKind": "references",
+      "referenceName": "User"
+    }
+  ]
+}

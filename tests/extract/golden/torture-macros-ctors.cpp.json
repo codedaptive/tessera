@@ -1,0 +1,443 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
+      "target": "method:2ea1f4137a11a0863dc001320a6553d4"
+    },
+    {
+      "kind": "contains",
+      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
+      "target": "method:56abbc29e06f18840ab8e081a5955345"
+    },
+    {
+      "kind": "contains",
+      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
+      "target": "method:7e714128b5b3c81a4e4f571a142197ba"
+    },
+    {
+      "kind": "contains",
+      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
+      "target": "method:b217696d4c9200c72b43c9cfd0aa2b03"
+    },
+    {
+      "kind": "contains",
+      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
+      "target": "method:f73f31bd6cc45134433935ad6eaae9f9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "class:185f6260a8d5b738c53be0accb2a4e19"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "constant:1663b3dde4815fdb3539bc603e4d8688"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "constant:aed73ca408a5e718204187385ca24747"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "function:b3507638f9afee3fde16cc943fd670cf"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "function:c2971e4b1912de92c9c1e02416630c6b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "method:2ea1f4137a11a0863dc001320a6553d4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "method:7e714128b5b3c81a4e4f571a142197ba"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "struct:dc1fb066a6c08cc705216a045fa93a24"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "struct:dcb8897c9696246c318260fb9188d7fb"
+    },
+    {
+      "kind": "contains",
+      "source": "function:b3507638f9afee3fde16cc943fd670cf",
+      "target": "constant:f91b4dd2faf508ed32bf113beb9f745e"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:dc1fb066a6c08cc705216a045fa93a24",
+      "target": "method:36b2c35b96abd233c6449d02d9c4ef2f"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "constant:1663b3dde4815fdb3539bc603e4d8688",
+      "kind": "constant",
+      "language": "cpp",
+      "name": "APP_LOG",
+      "qualifiedName": "app::APP_LOG",
+      "signature": "#define APP_LOG(fmt, ...) log_impl(fmt, __VA_ARGS__)",
+      "startColumn": 0,
+      "startLine": 11
+    },
+    {
+      "endColumn": 0,
+      "endLine": 50,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "constant:f91b4dd2faf508ed32bf113beb9f745e",
+      "kind": "constant",
+      "language": "cpp",
+      "name": "LOCAL_TRACE",
+      "qualifiedName": "app::constructions::LOCAL_TRACE",
+      "signature": "#define LOCAL_TRACE(v) ((void)(v))",
+      "startColumn": 0,
+      "startLine": 49
+    },
+    {
+      "endColumn": 0,
+      "endLine": 67,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "file:torture-macros-ctors.cpp",
+      "isExported": false,
+      "kind": "file",
+      "language": "cpp",
+      "name": "torture-macros-ctors.cpp",
+      "qualifiedName": "torture-macros-ctors.cpp",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 8,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "constant:aed73ca408a5e718204187385ca24747",
+      "kind": "constant",
+      "language": "cpp",
+      "name": "TRACE_POINT",
+      "qualifiedName": "TRACE_POINT",
+      "signature": "#define TRACE_POINT(value) ((void)(value))",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 1,
+      "endLine": 15,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "struct:dcb8897c9696246c318260fb9188d7fb",
+      "kind": "struct",
+      "language": "cpp",
+      "name": "Aggregate",
+      "qualifiedName": "app::Aggregate",
+      "startColumn": 0,
+      "startLine": 13
+    },
+    {
+      "endColumn": 1,
+      "endLine": 26,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "class:185f6260a8d5b738c53be0accb2a4e19",
+      "kind": "class",
+      "language": "cpp",
+      "name": "Widget",
+      "qualifiedName": "app::Widget",
+      "startColumn": 0,
+      "startLine": 17
+    },
+    {
+      "endColumn": 1,
+      "endLine": 35,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "struct:dc1fb066a6c08cc705216a045fa93a24",
+      "kind": "struct",
+      "language": "cpp",
+      "name": "Box",
+      "qualifiedName": "app::Box",
+      "startColumn": 0,
+      "startLine": 32
+    },
+    {
+      "endColumn": 1,
+      "endLine": 51,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "function:b3507638f9afee3fde16cc943fd670cf",
+      "kind": "function",
+      "language": "cpp",
+      "name": "constructions",
+      "qualifiedName": "app::constructions",
+      "startColumn": 0,
+      "startLine": 37
+    },
+    {
+      "endColumn": 1,
+      "endLine": 65,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "function:c2971e4b1912de92c9c1e02416630c6b",
+      "kind": "function",
+      "language": "cpp",
+      "name": "non_constructions",
+      "qualifiedName": "app::non_constructions",
+      "startColumn": 0,
+      "startLine": 53
+    },
+    {
+      "endColumn": 11,
+      "endLine": 19,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "method:b217696d4c9200c72b43c9cfd0aa2b03",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Widget",
+      "qualifiedName": "app::Widget::Widget",
+      "signature": "();",
+      "startColumn": 2,
+      "startLine": 19,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 29,
+      "endLine": 20,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "method:56abbc29e06f18840ab8e081a5955345",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Widget",
+      "qualifiedName": "app::Widget::Widget",
+      "signature": "(int value);",
+      "startColumn": 2,
+      "startLine": 20,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 32,
+      "endLine": 33,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "method:36b2c35b96abd233c6449d02d9c4ef2f",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Box",
+      "qualifiedName": "app::Box::Box",
+      "signature": "(T inner)",
+      "startColumn": 2,
+      "startLine": 33
+    },
+    {
+      "endColumn": 41,
+      "endLine": 28,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "method:7e714128b5b3c81a4e4f571a142197ba",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Widget",
+      "qualifiedName": "app::Widget::Widget",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 28
+    },
+    {
+      "endColumn": 51,
+      "endLine": 21,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "method:f73f31bd6cc45134433935ad6eaae9f9",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Widget",
+      "qualifiedName": "app::Widget::Widget",
+      "signature": "(int a, int b = 2)",
+      "startColumn": 2,
+      "startLine": 21,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 54,
+      "endLine": 29,
+      "filePath": "torture-macros-ctors.cpp",
+      "id": "method:2ea1f4137a11a0863dc001320a6553d4",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Widget",
+      "qualifiedName": "app::Widget::Widget",
+      "signature": "(int value)",
+      "startColumn": 0,
+      "startLine": 29
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 38,
+      "referenceKind": "calls",
+      "referenceName": "Aggregate::Aggregate/0"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 38,
+      "referenceKind": "instantiates",
+      "referenceName": "Aggregate"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 39,
+      "referenceKind": "calls",
+      "referenceName": "Widget::Widget/0"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 40,
+      "referenceKind": "calls",
+      "referenceName": "Widget::Widget/0"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 40,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 41,
+      "referenceKind": "calls",
+      "referenceName": "Widget::Widget/1"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 41,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 42,
+      "referenceKind": "calls",
+      "referenceName": "Widget::Widget/2"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 42,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 43,
+      "referenceKind": "calls",
+      "referenceName": "Widget::Widget/0"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 43,
+      "referenceKind": "calls",
+      "referenceName": "Widget::Widget/1"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 43,
+      "referenceKind": "calls",
+      "referenceName": "Widget::Widget/2"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 43,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 44,
+      "referenceKind": "calls",
+      "referenceName": "app::Widget::Widget/1"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 44,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 45,
+      "referenceKind": "calls",
+      "referenceName": "Box::Box/1"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 45,
+      "referenceKind": "instantiates",
+      "referenceName": "Box"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 46,
+      "referenceKind": "calls",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 47,
+      "referenceKind": "calls",
+      "referenceName": "TRACE_POINT"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 48,
+      "referenceKind": "calls",
+      "referenceName": "APP_LOG"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b3507638f9afee3fde16cc943fd670cf",
+      "line": 50,
+      "referenceKind": "calls",
+      "referenceName": "LOCAL_TRACE"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:c2971e4b1912de92c9c1e02416630c6b",
+      "line": 59,
+      "referenceKind": "calls",
+      "referenceName": "Widget::Widget/0"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:c2971e4b1912de92c9c1e02416630c6b",
+      "line": 59,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    }
+  ]
+}

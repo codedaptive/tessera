@@ -1,0 +1,588 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:metric-service.ts",
+      "target": "constant:571a344059a01a5cbbfa09d134013e54"
+    },
+    {
+      "kind": "contains",
+      "source": "file:metric-service.ts",
+      "target": "function:250a342ee62019ed08bfd83ffbe67e63"
+    },
+    {
+      "kind": "contains",
+      "source": "file:metric-service.ts",
+      "target": "function:6447eda883b100b5fe6d5a67a1ac9d12"
+    },
+    {
+      "kind": "contains",
+      "source": "file:metric-service.ts",
+      "target": "function:862227a8e0a14c1246e76d3e53fdb8a5"
+    },
+    {
+      "kind": "contains",
+      "source": "file:metric-service.ts",
+      "target": "function:ef5332b7c2cdaebf67a56d32dfcc65c4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:metric-service.ts",
+      "target": "import:be9686b420fb216a0c3d9d8ad5a7bc36"
+    },
+    {
+      "kind": "contains",
+      "source": "file:metric-service.ts",
+      "target": "import:e370f6ba41126cea657f6a1ad8f105c9"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:862227a8e0a14c1246e76d3e53fdb8a5",
+      "target": "constant:571a344059a01a5cbbfa09d134013e54"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "target": "constant:571a344059a01a5cbbfa09d134013e54"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "Apply a filter spec set to raw samples rather than to widgets.",
+      "endColumn": 1,
+      "endLine": 56,
+      "filePath": "metric-service.ts",
+      "id": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "typescript",
+      "name": "filterMetrics",
+      "qualifiedName": "filterMetrics",
+      "signature": "(\n  samples: readonly MetricSample[],\n  specs: readonly FilterSpec[],\n): MetricSample[]",
+      "startColumn": 7,
+      "startLine": 37
+    },
+    {
+      "docstring": "Per-widget rollup used by the server-rendered summary card.",
+      "endColumn": 1,
+      "endLine": 83,
+      "filePath": "metric-service.ts",
+      "id": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "typescript",
+      "name": "rollupByWidget",
+      "qualifiedName": "rollupByWidget",
+      "signature": "(\n  samples: readonly MetricSample[],\n  widgets: readonly Widget[],\n): Array<{ widgetId: string; title: string; mean: number; slope: number; hours: number }>",
+      "startColumn": 7,
+      "startLine": 59
+    },
+    {
+      "docstring": "Refresh a cached metric map in place, returning the widgets that changed.",
+      "endColumn": 1,
+      "endLine": 34,
+      "filePath": "metric-service.ts",
+      "id": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "typescript",
+      "name": "refreshMetricCache",
+      "qualifiedName": "refreshMetricCache",
+      "signature": "(\n  cache: Map<string, MetricSample[]>,\n  incoming: readonly MetricSample[],\n  now: number,\n): string[]",
+      "startColumn": 7,
+      "startLine": 13
+    },
+    {
+      "docstring": "Stateless metric helpers — the server-shaped half of the same domain. These\nare ordinary top-level functions, not closures, so they are the control the\nfactory-closure file is measured against.",
+      "endColumn": 37,
+      "endLine": 10,
+      "filePath": "metric-service.ts",
+      "id": "constant:571a344059a01a5cbbfa09d134013e54",
+      "isExported": false,
+      "kind": "constant",
+      "language": "typescript",
+      "name": "STALE_AFTER_MS",
+      "qualifiedName": "STALE_AFTER_MS",
+      "signature": "= 15 * 60 * 1000",
+      "startColumn": 6,
+      "startLine": 10
+    },
+    {
+      "docstring": "Which widgets have not reported inside the staleness window.",
+      "endColumn": 1,
+      "endLine": 101,
+      "filePath": "metric-service.ts",
+      "id": "function:862227a8e0a14c1246e76d3e53fdb8a5",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "typescript",
+      "name": "staleWidgets",
+      "qualifiedName": "staleWidgets",
+      "signature": "(\n  samples: readonly MetricSample[],\n  widgets: readonly Widget[],\n  now: number,\n): string[]",
+      "startColumn": 7,
+      "startLine": 86
+    },
+    {
+      "endColumn": 0,
+      "endLine": 102,
+      "filePath": "metric-service.ts",
+      "id": "file:metric-service.ts",
+      "isExported": false,
+      "kind": "file",
+      "language": "typescript",
+      "name": "metric-service.ts",
+      "qualifiedName": "metric-service.ts",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 68,
+      "endLine": 2,
+      "filePath": "metric-service.ts",
+      "id": "import:be9686b420fb216a0c3d9d8ad5a7bc36",
+      "kind": "import",
+      "language": "typescript",
+      "name": "../lib/metrics",
+      "qualifiedName": "../lib/metrics",
+      "signature": "import { bucketByHour, meanOf, rateOfChange } from '../lib/metrics';",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 72,
+      "endLine": 1,
+      "filePath": "metric-service.ts",
+      "id": "import:e370f6ba41126cea657f6a1ad8f105c9",
+      "kind": "import",
+      "language": "typescript",
+      "name": "../stores/types",
+      "qualifiedName": "../stores/types",
+      "signature": "import type { FilterSpec, MetricSample, Widget } from '../stores/types';",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:metric-service.ts",
+      "line": 1,
+      "referenceKind": "imports",
+      "referenceName": "../stores/types"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:metric-service.ts",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "../lib/metrics"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 47,
+      "referenceKind": "calls",
+      "referenceName": "String"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 76,
+      "referenceKind": "calls",
+      "referenceName": "meanOf"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 71,
+      "referenceKind": "references",
+      "referenceName": "Array"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 75,
+      "referenceKind": "calls",
+      "referenceName": "titles.get"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 77,
+      "referenceKind": "calls",
+      "referenceName": "rateOfChange"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 78,
+      "referenceKind": "calls",
+      "referenceName": "bucketByHour"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "file:metric-service.ts",
+      "line": 1,
+      "referenceKind": "imports",
+      "referenceName": "FilterSpec"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 67,
+      "referenceKind": "calls",
+      "referenceName": "bucket.push"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 22,
+      "referenceKind": "calls",
+      "referenceName": "bucket.push"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 63,
+      "referenceKind": "instantiates",
+      "referenceName": "Map"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "function:862227a8e0a14c1246e76d3e53fdb8a5",
+      "line": 91,
+      "referenceKind": "instantiates",
+      "referenceName": "Map"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "function:862227a8e0a14c1246e76d3e53fdb8a5",
+      "line": 93,
+      "referenceKind": "calls",
+      "referenceName": "newest.get"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 39,
+      "referenceKind": "references",
+      "referenceName": "FilterSpec"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 64,
+      "referenceKind": "instantiates",
+      "referenceName": "Map"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 18,
+      "referenceKind": "instantiates",
+      "referenceName": "Set"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 27,
+      "referenceKind": "calls",
+      "referenceName": "bucket.filter"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 66,
+      "referenceKind": "calls",
+      "referenceName": "grouped.get"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 21,
+      "referenceKind": "calls",
+      "referenceName": "cache.get"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 81,
+      "referenceKind": "calls",
+      "referenceName": "out.sort"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 38,
+      "referenceKind": "references",
+      "referenceName": "MetricSample"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 60,
+      "referenceKind": "references",
+      "referenceName": "MetricSample"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 61,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "function:862227a8e0a14c1246e76d3e53fdb8a5",
+      "line": 87,
+      "referenceKind": "references",
+      "referenceName": "MetricSample"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "function:862227a8e0a14c1246e76d3e53fdb8a5",
+      "line": 88,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 14,
+      "referenceKind": "references",
+      "referenceName": "MetricSample"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 15,
+      "referenceKind": "references",
+      "referenceName": "MetricSample"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "file:metric-service.ts",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "meanOf"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 51,
+      "referenceKind": "calls",
+      "referenceName": "Number"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 52,
+      "referenceKind": "calls",
+      "referenceName": "Number"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 63,
+      "referenceKind": "calls",
+      "referenceName": "widgets.map"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "file:metric-service.ts",
+      "line": 1,
+      "referenceKind": "imports",
+      "referenceName": "MetricSample"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "function:862227a8e0a14c1246e76d3e53fdb8a5",
+      "line": 94,
+      "referenceKind": "calls",
+      "referenceName": "newest.set"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "function:862227a8e0a14c1246e76d3e53fdb8a5",
+      "line": 98,
+      "referenceKind": "calls",
+      "referenceName": "newest.get"
+    },
+    {
+      "column": 3,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 40,
+      "referenceKind": "references",
+      "referenceName": "MetricSample"
+    },
+    {
+      "column": 3,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 40,
+      "referenceKind": "references",
+      "referenceName": "MetricSample"
+    },
+    {
+      "column": 3,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 62,
+      "referenceKind": "references",
+      "referenceName": "Array"
+    },
+    {
+      "column": 3,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 62,
+      "referenceKind": "references",
+      "referenceName": "Array"
+    },
+    {
+      "column": 30,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 50,
+      "referenceKind": "calls",
+      "referenceName": "field.includes"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "file:metric-service.ts",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "rateOfChange"
+    },
+    {
+      "column": 33,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 41,
+      "referenceKind": "calls",
+      "referenceName": "samples.slice"
+    },
+    {
+      "column": 36,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 42,
+      "referenceKind": "calls",
+      "referenceName": "specs.every"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 73,
+      "referenceKind": "calls",
+      "referenceName": "out.push"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 24,
+      "referenceKind": "calls",
+      "referenceName": "touched.add"
+    },
+    {
+      "column": 40,
+      "fromNodeId": "file:metric-service.ts",
+      "line": 1,
+      "referenceKind": "imports",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 40,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 51,
+      "referenceKind": "calls",
+      "referenceName": "Number"
+    },
+    {
+      "column": 40,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 52,
+      "referenceKind": "calls",
+      "referenceName": "Number"
+    },
+    {
+      "column": 44,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 20,
+      "referenceKind": "calls",
+      "referenceName": "Number.isNaN"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 29,
+      "referenceKind": "calls",
+      "referenceName": "cache.set"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 30,
+      "referenceKind": "calls",
+      "referenceName": "touched.add"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "file:metric-service.ts",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "bucketByHour"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:250a342ee62019ed08bfd83ffbe67e63",
+      "line": 42,
+      "referenceKind": "calls",
+      "referenceName": "samples.filter"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:6447eda883b100b5fe6d5a67a1ac9d12",
+      "line": 68,
+      "referenceKind": "calls",
+      "referenceName": "grouped.set"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:862227a8e0a14c1246e76d3e53fdb8a5",
+      "line": 96,
+      "referenceKind": "calls",
+      "referenceName": "widgets.filter"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:862227a8e0a14c1246e76d3e53fdb8a5",
+      "line": 96,
+      "referenceKind": "calls",
+      "referenceName": "widgets.filter().filter"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 14,
+      "referenceKind": "references",
+      "referenceName": "Map"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:ef5332b7c2cdaebf67a56d32dfcc65c4",
+      "line": 23,
+      "referenceKind": "calls",
+      "referenceName": "cache.set"
+    }
+  ]
+}
