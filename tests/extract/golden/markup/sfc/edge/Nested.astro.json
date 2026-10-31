@@ -1,0 +1,167 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 13,
+      "filePath": "edge/Nested.astro",
+      "id": "component:51304b6ed9b473eb040aa19a7cc4abed",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "Nested",
+      "qualifiedName": "edge/Nested.astro::Nested",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 13,
+      "filePath": "edge/Nested.astro",
+      "id": "file:edge/Nested.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "Nested.astro",
+      "qualifiedName": "edge/Nested.astro",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 26,
+      "endLine": 4,
+      "filePath": "edge/Nested.astro",
+      "id": "constant:b5180c54be25d51c4276682d9436fb78",
+      "isExported": false,
+      "kind": "constant",
+      "language": "astro",
+      "name": "items",
+      "qualifiedName": "items",
+      "signature": "= await load()",
+      "startColumn": 6,
+      "startLine": 4
+    },
+    {
+      "endColumn": 36,
+      "endLine": 3,
+      "filePath": "edge/Nested.astro",
+      "id": "import:7d57e4ab32576e5219ba4cd1d4395099",
+      "kind": "import",
+      "language": "astro",
+      "name": "./Layout.astro",
+      "qualifiedName": "./Layout.astro",
+      "signature": "import Layout from './Layout.astro';",
+      "startColumn": 0,
+      "startLine": 3
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:51304b6ed9b473eb040aa19a7cc4abed",
+      "target": "constant:b5180c54be25d51c4276682d9436fb78"
+    },
+    {
+      "kind": "contains",
+      "source": "component:51304b6ed9b473eb040aa19a7cc4abed",
+      "target": "import:7d57e4ab32576e5219ba4cd1d4395099"
+    },
+    {
+      "kind": "contains",
+      "source": "file:edge/Nested.astro",
+      "target": "component:51304b6ed9b473eb040aa19a7cc4abed"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "edge/Nested.astro",
+      "fromNodeId": "file:edge/Nested.astro",
+      "language": "astro",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "./Layout.astro"
+    },
+    {
+      "column": 1,
+      "filePath": "edge/Nested.astro",
+      "fromNodeId": "component:51304b6ed9b473eb040aa19a7cc4abed",
+      "language": "astro",
+      "line": 6,
+      "referenceKind": "references",
+      "referenceName": "Layout"
+    },
+    {
+      "column": 2,
+      "filePath": "edge/Nested.astro",
+      "fromNodeId": "component:51304b6ed9b473eb040aa19a7cc4abed",
+      "language": "astro",
+      "line": 11,
+      "referenceKind": "calls",
+      "referenceName": "document.addEventListener"
+    },
+    {
+      "column": 2,
+      "filePath": "edge/Nested.astro",
+      "fromNodeId": "component:51304b6ed9b473eb040aa19a7cc4abed",
+      "language": "astro",
+      "line": 7,
+      "referenceKind": "calls",
+      "referenceName": "items.map"
+    },
+    {
+      "column": 20,
+      "filePath": "edge/Nested.astro",
+      "fromNodeId": "component:51304b6ed9b473eb040aa19a7cc4abed",
+      "language": "astro",
+      "line": 4,
+      "referenceKind": "calls",
+      "referenceName": "load"
+    },
+    {
+      "column": 24,
+      "filePath": "edge/Nested.astro",
+      "fromNodeId": "component:51304b6ed9b473eb040aa19a7cc4abed",
+      "language": "astro",
+      "line": 7,
+      "referenceKind": "references",
+      "referenceName": "Card"
+    },
+    {
+      "column": 26,
+      "filePath": "edge/Nested.astro",
+      "fromNodeId": "component:51304b6ed9b473eb040aa19a7cc4abed",
+      "language": "astro",
+      "line": 8,
+      "referenceKind": "calls",
+      "referenceName": "skipped"
+    },
+    {
+      "column": 43,
+      "filePath": "edge/Nested.astro",
+      "fromNodeId": "component:51304b6ed9b473eb040aa19a7cc4abed",
+      "language": "astro",
+      "line": 11,
+      "referenceKind": "calls",
+      "referenceName": "track"
+    },
+    {
+      "column": 56,
+      "filePath": "edge/Nested.astro",
+      "fromNodeId": "component:51304b6ed9b473eb040aa19a7cc4abed",
+      "language": "astro",
+      "line": 7,
+      "referenceKind": "calls",
+      "referenceName": "pick"
+    },
+    {
+      "column": 7,
+      "filePath": "edge/Nested.astro",
+      "fromNodeId": "file:edge/Nested.astro",
+      "language": "astro",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "Layout"
+    }
+  ],
+  "errors": []
+}

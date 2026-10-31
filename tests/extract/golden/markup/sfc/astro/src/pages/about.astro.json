@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "astro/src/pages/about.astro",
+      "id": "component:7c51c22f4667652f9e3ded0b4c051516",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "about",
+      "qualifiedName": "astro/src/pages/about.astro::about",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "astro/src/pages/about.astro",
+      "id": "file:astro/src/pages/about.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "about.astro",
+      "qualifiedName": "astro/src/pages/about.astro",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:astro/src/pages/about.astro",
+      "target": "component:7c51c22f4667652f9e3ded0b4c051516"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

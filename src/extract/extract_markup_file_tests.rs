@@ -1,6 +1,9 @@
 use super::{extract_markup_file, KernelError, FILE_LEVEL_LANGUAGES, KERNEL_LANGUAGES, TS_SIDE_LANGUAGES};
 use crate::shared::{ExtractionResult, Language, NodeKind};
 
+/// The languages with a hand-written extractor here.
+const HANDLED: [Language; 5] = [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Xml];
+
 #[test]
 fn file_level_languages_give_an_empty_result() {
     // The fork's file-level branch: no nodes (not even a file node), no edges, references or errors, duration 0.
@@ -23,10 +26,10 @@ fn xml_goes_through_the_mybatis_extractor() {
 }
 
 #[test]
-fn the_languages_not_handled_here_are_unsupported() {
-    let handled = |l: &Language| *l == Language::Xml || FILE_LEVEL_LANGUAGES.contains(l);
+fn the_languages_not_handled_here_are_not_markup() {
+    let handled = |l: &Language| HANDLED.contains(l) || FILE_LEVEL_LANGUAGES.contains(l);
     let others = TS_SIDE_LANGUAGES.iter().filter(|l| !handled(l)).chain(KERNEL_LANGUAGES.iter()).copied();
     for language in others.chain([Language::Unknown]) {
-        assert_eq!(extract_markup_file("a.x", "x", language), Err(KernelError::Unsupported(language)));
+        assert_eq!(extract_markup_file("a.x", "x", language), Err(KernelError::NotMarkup(language)));
     }
 }

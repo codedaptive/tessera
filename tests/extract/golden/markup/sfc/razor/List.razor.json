@@ -1,0 +1,48 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "razor/List.razor",
+      "id": "component:6649aebfa2507f756b9dc6ae23bc1e8e",
+      "isExported": true,
+      "kind": "component",
+      "language": "razor",
+      "name": "List",
+      "qualifiedName": "razor/List.razor::List",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 10,
+      "filePath": "razor/List.razor",
+      "fromNodeId": "component:6649aebfa2507f756b9dc6ae23bc1e8e",
+      "language": "razor",
+      "line": 4,
+      "referenceKind": "references",
+      "referenceName": "CatalogService"
+    },
+    {
+      "column": 19,
+      "filePath": "razor/List.razor",
+      "fromNodeId": "component:6649aebfa2507f756b9dc6ae23bc1e8e",
+      "language": "razor",
+      "line": 5,
+      "referenceKind": "calls",
+      "referenceName": "_svc.Load"
+    },
+    {
+      "column": 32,
+      "filePath": "razor/List.razor",
+      "fromNodeId": "component:6649aebfa2507f756b9dc6ae23bc1e8e",
+      "language": "razor",
+      "line": 4,
+      "referenceKind": "instantiates",
+      "referenceName": "CatalogService"
+    }
+  ],
+  "errors": []
+}

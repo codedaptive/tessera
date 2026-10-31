@@ -1,0 +1,89 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "vue/Button.vue",
+      "id": "component:144174d55a8152ddd816edd63832133d",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Button",
+      "qualifiedName": "vue/Button.vue::Button",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "vue/Button.vue",
+      "id": "file:vue/Button.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Button.vue",
+      "qualifiedName": "vue/Button.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 8,
+      "filePath": "vue/Button.vue",
+      "id": "function:fc93acd8c9f3b0ceb7ec05b31342edbc",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "vue",
+      "name": "handleClick",
+      "qualifiedName": "handleClick",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 6
+    },
+    {
+      "endColumn": 15,
+      "endLine": 10,
+      "filePath": "vue/Button.vue",
+      "id": "constant:9363fde707d60f5fbce857d76641450a",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "count",
+      "qualifiedName": "count",
+      "signature": "= 0",
+      "startColumn": 6,
+      "startLine": 10
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:144174d55a8152ddd816edd63832133d",
+      "target": "constant:9363fde707d60f5fbce857d76641450a"
+    },
+    {
+      "kind": "contains",
+      "source": "component:144174d55a8152ddd816edd63832133d",
+      "target": "function:fc93acd8c9f3b0ceb7ec05b31342edbc"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/Button.vue",
+      "target": "component:144174d55a8152ddd816edd63832133d"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 2,
+      "filePath": "vue/Button.vue",
+      "fromNodeId": "function:fc93acd8c9f3b0ceb7ec05b31342edbc",
+      "language": "vue",
+      "line": 7,
+      "referenceKind": "calls",
+      "referenceName": "console.log"
+    }
+  ],
+  "errors": []
+}
