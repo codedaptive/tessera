@@ -1,0 +1,50 @@
+# The per-language values lang-queries.tsv's placeholders take, chosen from each sample (samples.tsv) by indexing
+# it with the fork and reading the source: {TYPE} a container defined in the sample's language where it has one,
+# {FUNC} a function or method with callers, {FILE} the file defining {FUNC}, {DIR} a folder of the sample.
+# indexed_as is the language the index must list for the run to pass (judge_lang_run): the language itself, or the
+# file language that carries it (cfquery lives in cfml files). Languages the fork tracks at file level only (yaml,
+# twig) take {TYPE}, {FUNC} and {FILE} from the sample's PHP and point {DIR} at their own files; those without
+# functions of their own take the nodes the fork makes for them (liquid: rendered sections and snippets; terraform:
+# resources and locals; xml: MyBatis statements) or, for properties, the sample's Java.
+# Tab-separated: language, indexed_as, type, func, file, dir.
+typescript	typescript	HTTPError	replaceOption	source/utils/merge.ts	source
+javascript	javascript	View	createApplication	lib/express.js	lib
+tsx	tsx	BearSlice	getNamedConnectionApis	tests/devtools.test.tsx	tests
+jsx	jsx	CodePreview	CopyButton	examples/demo/src/components/CopyButton.jsx	examples/demo/src
+arkts	arkts	AccountTypeModel	fontBasicStyle	entry/src/main/ets/views/stats.ets	entry/src/main/ets
+python	python	Signer	want_bytes	src/itsdangerous/encoding.py	src/itsdangerous
+go	go	Mux	InsertRoute	tree.go	middleware
+rust	rust	Version	numeric_identifier	src/parse.rs	src
+java	java	TypeName	checkArgument	src/main/java/com/squareup/javapoet/Util.java	src/main/java/com/squareup/javapoet
+c	c	cJSON_Hooks	cJSON_Delete	cJSON.c	tests
+cpp	cpp	ArgumentParser	add_subparser	include/argparse/argparse.hpp	include
+csharp	csharp	Guard	NullOrWhiteSpace	src/GuardClauses/GuardAgainstNullExtensions.cs	src/GuardClauses
+razor	razor	BlazoredToasts	ShowInfo	src/Blazored.Toast/Services/ToastService.cs	src/Blazored.Toast
+php	php	Dotenv	createMutable	src/Dotenv.php	src
+ruby	ruby	Request	perform_request	lib/httparty.rb	lib
+swift	swift	SyntaxHighlighter	highlight	Sources/Splash/Syntax/SyntaxHighlighter.swift	Sources/Splash
+kotlin	kotlin	Result	asErr	kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Result.kt	kotlin-result/src/commonMain
+dart	dart	Context	driveLetterEnd	lib/src/utils.dart	lib/src
+svelte	svelte	ListErrors	send	src/lib/api.js	src/lib
+vue	vue	ItemList	loadItems	src/views/ItemList.vue	src
+astro	astro	Header	isActive	src/components/Header.astro	src/components
+liquid	liquid	header-group	meta-tags	layout/theme.liquid	sections
+pascal	pascal	TJOSEConsumer	NewConsumer	Source/JOSE/JOSE.Consumer.pas	Source/JOSE
+scala	scala	OptionParser	sequence	shared/src/main/scala/scopt/OParser.scala	shared/src/main
+lua	lua	Emitter	emit	deps/core.lua	deps/path
+luau	luau	Concur	spawn	modules/concur/init.luau	modules/concur
+objc	objc	FMDatabaseQueue	executeUpdate:	src/fmdb/FMDatabase.m	src/fmdb
+r	r	glue_data	as_glue	R/glue.R	R
+solidity	solidity	SD1x18	mulDivSigned	src/Common.sol	src
+nix	nix	forAllSystems	exposeConfig	all-formats.nix	formats
+yaml	yaml	PostRepository	findBySearchQuery	src/Repository/PostRepository.php	config
+twig	twig	Post	getTitle	src/Entity/Post.php	templates
+xml	xml	AccountMapper	getAccountByUsername	src/main/resources/org/mybatis/jpetstore/mapper/AccountMapper.xml	src/main/resources
+properties	properties	Owner	findById	src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java	src/main/resources
+cfml	cfml	one	buildURL	framework/one.cfc	framework
+cfscript	cfscript	BaseModule	out	src/main/resources/modules/BaseModule.cfc	src/main/resources/script_engine
+cfquery	cfml	SpeakerFeedbackDAO	getPunctuality	core/beans/SpeakerFeedback.cfc	core/dao
+cobol	cobol	COTRN02C	SEND-TRNADD-SCREEN	app/cbl/COTRN02C.cbl	app/cbl
+vbnet	vbnet	MSAA	GetStateText	TaskbarX/TaskbarX/MSAA.vb	TaskbarX/TaskbarX
+erlang	erlang	cow_multipart	parse_body	src/cow_multipart.erl	src
+terraform	terraform	aws_vpc.this	create_public_subnets	main.tf	examples/simple
