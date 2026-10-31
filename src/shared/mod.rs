@@ -24,6 +24,8 @@ mod visibility;
 
 pub mod git;
 #[cfg(test)]
+pub mod test_pids;
+#[cfg(test)]
 pub mod test_repo;
 
 pub use edge::Edge;
