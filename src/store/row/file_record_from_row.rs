@@ -6,7 +6,7 @@ use super::row_error::RowError;
 use crate::shared::FileRecord;
 
 /// The `FileRecord` a `files` row holds. `generated` reads as `Some(true)` only for 1. A row without the column
-/// (a database before schema v9) reads as `Some(false)`, as the fork reads it. `errors` reads as `None` when NULL,
+/// reads as `Some(false)`, as the fork reads it. `errors` reads as `None` when NULL,
 /// empty or not a JSON list of extraction errors.
 pub fn file_record_from_row<R: ColumnSource + ?Sized>(row: &R) -> Result<FileRecord, RowError> {
     Ok(FileRecord {

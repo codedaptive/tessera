@@ -1,0 +1,75 @@
+//! Rows for the integration tests: nodes, edges, references and file records with predictable values.
+
+use tessera::shared::{
+    Edge, EdgeKind, FileRecord, Language, Node, NodeKind, ReferenceKind, UnresolvedReference,
+};
+
+/// A method node `id` named `name` in `file` at `line`.
+pub fn node(id: &str, name: &str, file: &str, line: u32) -> Node {
+    Node {
+        id: id.into(),
+        kind: NodeKind::Method,
+        name: name.into(),
+        qualified_name: format!("{file}::{name}"),
+        file_path: file.into(),
+        language: Language::Rust,
+        start_line: line,
+        end_line: line + 3,
+        start_column: 4,
+        end_column: 5,
+        docstring: Some("docs".into()),
+        signature: Some(format!("fn {name}()")),
+        visibility: None,
+        is_exported: Some(true),
+        is_async: Some(false),
+        is_static: Some(false),
+        is_abstract: Some(false),
+        decorators: Some(vec!["#[inline]".into()]),
+        type_parameters: None,
+        return_type: None,
+        updated_at: 1_700_000_000_000,
+    }
+}
+
+/// A `calls` edge from `source` to `target` at `line`.
+pub fn call(source: &str, target: &str, line: Option<u32>) -> Edge {
+    Edge {
+        source: source.into(),
+        target: target.into(),
+        kind: EdgeKind::Calls,
+        metadata: None,
+        line,
+        column: line.map(|_| 8),
+        provenance: None,
+    }
+}
+
+/// A pending `calls` reference from `from` to `name` in `file`.
+pub fn reference(from: &str, name: &str, file: &str) -> UnresolvedReference {
+    UnresolvedReference {
+        from_node_id: from.into(),
+        reference_name: name.into(),
+        reference_kind: ReferenceKind::Edge(EdgeKind::Calls),
+        line: 3,
+        column: 1,
+        file_path: Some(file.into()),
+        language: Some(Language::Rust),
+        candidates: Some(vec!["x".into()]),
+        row_id: None,
+    }
+}
+
+/// The record of `path` with hash `hash`.
+pub fn file(path: &str, hash: &str) -> FileRecord {
+    FileRecord {
+        path: path.into(),
+        content_hash: hash.into(),
+        language: Language::Rust,
+        size: 100,
+        modified_at: 5,
+        indexed_at: 6,
+        node_count: 2,
+        errors: None,
+        generated: Some(false),
+    }
+}

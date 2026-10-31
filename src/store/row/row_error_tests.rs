@@ -19,6 +19,10 @@ fn each_error_names_its_column() {
             column: "kind",
             value: "gizmo".into(),
         },
+        RowError::Unsupported {
+            column: "id".into(),
+            found: "blob",
+        },
         RowError::Unencodable {
             column: "errors",
             reason: "key must be a string".into(),
@@ -32,6 +36,7 @@ fn each_error_names_its_column() {
             "column name holds Null, expected text",
             "column line holds -1, out of range",
             "column kind holds unknown value \"gizmo\"",
+            "column id holds a blob value, which no store column holds",
             "column errors cannot be encoded as JSON: key must be a string",
         ]
     );

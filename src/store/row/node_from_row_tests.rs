@@ -87,7 +87,7 @@ fn bad_json_reads_as_no_list() {
 }
 
 #[test]
-fn a_migrated_row_without_return_type_reads_it_as_none() {
+fn a_row_selected_without_return_type_reads_it_as_none() {
     let mut columns = node_to_columns(&bare_node()).expect("encodes");
     columns.retain(|(name, _)| *name != "return_type");
     assert_eq!(

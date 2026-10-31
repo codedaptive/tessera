@@ -2,9 +2,8 @@
 
 use super::sql_value::SqlValue;
 
-/// A row, by column name. The `*_from_row` functions look columns up by name, not position, because the column
-/// order differs between a database created from the schema text and one migrated to it: `nodes.return_type` is
-/// added last by migration 5 but sits before `updated_at` in the schema text.
+/// A row, by column name. The `*_from_row` functions look columns up by name, never by position: a query may
+/// select any subset of a table's columns, in any order.
 pub trait ColumnSource {
     /// The value of `name`, or `None` when the row has no such column.
     fn column(&self, name: &str) -> Option<&SqlValue>;
@@ -16,5 +15,12 @@ impl<'a> ColumnSource for [(&'a str, SqlValue)] {
         self.iter()
             .find(|(column, _)| *column == name)
             .map(|(_, value)| value)
+    }
+}
+
+/// A row the store read through PersistenceKit, converted by `sql_row`.
+impl ColumnSource for std::collections::BTreeMap<String, SqlValue> {
+    fn column(&self, name: &str) -> Option<&SqlValue> {
+        self.get(name)
     }
 }
