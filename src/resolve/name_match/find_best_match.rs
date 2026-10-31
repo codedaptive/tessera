@@ -1,0 +1,79 @@
+//! `find_best_match`: the best of several same-named candidates.
+
+use super::closest_copy::closest_copy;
+use super::dir_segments::dir_segments;
+use super::path_proximity_from_dirs::path_proximity_from_dirs;
+use crate::resolve::types::UnresolvedRef;
+use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+
+fn kind_bonus(r: &UnresolvedRef, n: &Node) -> f64 {
+    let callable = matches!(n.kind, NodeKind::Function | NodeKind::Method);
+    let class_like = matches!(
+        n.kind,
+        NodeKind::Class | NodeKind::Struct | NodeKind::Union | NodeKind::Interface
+    );
+    match r.reference_kind {
+        ReferenceKind::Edge(EdgeKind::Calls) if callable => 25.0,
+        ReferenceKind::Edge(EdgeKind::Instantiates) if class_like => 25.0,
+        ReferenceKind::Edge(EdgeKind::Decorates) if callable => 25.0,
+        ReferenceKind::Edge(EdgeKind::Decorates)
+            if matches!(n.kind, NodeKind::Class | NodeKind::Interface) =>
+        {
+            15.0
+        }
+        _ => 0.0,
+    }
+}
+
+fn score(r: &UnresolvedRef, dirs: &[&str], c: &Node) -> f64 {
+    let mut score = 0.0;
+    if c.file_path == r.file_path {
+        score += 100.0;
+    }
+    score += path_proximity_from_dirs(dirs, &c.file_path) as f64;
+    score += if c.language == r.language {
+        50.0
+    } else {
+        -80.0
+    };
+    score += kind_bonus(r, c);
+    if c.is_exported == Some(true) {
+        score += 10.0;
+    }
+    if c.file_path == r.file_path && c.start_line != 0 {
+        let distance = (f64::from(c.start_line) - f64::from(r.line)).abs();
+        score += (20.0 - distance / 10.0).max(0.0);
+    }
+    score
+}
+
+/// Picks the best of several candidates: same file (+100), directory proximity (up to +80), same language (+50, else
+/// -80), a kind that suits the reference (+25, +15 for a decorated class), exported (+10), and the line distance in
+/// the same file (up to +20). A same-language candidate always outscores a cross-language one, so those are skipped
+/// when any same-language candidate exists. A tie between copies of one symbol goes to the caller's own copy.
+pub(crate) fn find_best_match<'a>(r: &UnresolvedRef, candidates: &[&'a Node]) -> Option<&'a Node> {
+    let dirs = dir_segments(&r.file_path);
+    let has_same_language = candidates.iter().any(|c| c.language == r.language);
+    let mut best_score = -1.0;
+    let mut best: Option<&'a Node> = None;
+    let mut tied: Vec<&'a Node> = Vec::new();
+    for &c in candidates {
+        if has_same_language && c.language != r.language {
+            continue;
+        }
+        let s = score(r, &dirs, c);
+        if s > best_score {
+            best_score = s;
+            best = Some(c);
+            tied = vec![c];
+        } else if s == best_score {
+            tied.push(c);
+        }
+    }
+    if tied.len() > 1 {
+        if let Some(copy) = closest_copy(r, &tied) {
+            return Some(copy);
+        }
+    }
+    best
+}

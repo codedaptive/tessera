@@ -1,0 +1,14 @@
+//! The read interface the resolvers call, and its in-memory implementation.
+
+mod memory_context;
+mod memory_context_add_disk_file;
+mod memory_context_add_file;
+mod memory_context_add_node;
+mod memory_context_resolution;
+mod resolution_context;
+
+pub use memory_context::MemoryContext;
+pub use resolution_context::ResolutionContext;
+
+#[cfg(test)]
+mod memory_context_resolution_tests;
