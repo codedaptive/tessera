@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "suspects": [
+    {
+      "targetId": "method:31d74d8db3832ce697afcbcbc232ed09",
+      "targetName": "append",
+      "targetQualifiedName": "InMemoryAuditLog::append",
+      "targetKind": "method",
+      "targetFile": "packages/kits/PersistenceKit/Sources/PersistenceKitInMemory/InMemoryAuditLog.swift",
+      "targetLine": 27,
+      "language": "swift",
+      "flags": [
+        "std-collision",
+        "missing-import",
+        "several-definitions",
+        "low-confidence"
+      ],
+      "definitions": 24,
+      "score": 10,
+      "edgeCount": 41,
+      "edges": [
+        {
+          "callerId": "method:bd4dbb243354af9856be22a2045d4076",
+          "callerName": "appendSensitivityAuditEntry",
+          "callerFile": "packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/Verbs/SensitivityAuditVerbs.swift",
+          "line": 215,
+          "refName": "append",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:9fb8c57661ecf37a727d6f31a0b9a731",
+          "callerName": "appendGrantAuditEntry",
+          "callerFile": "packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/Verbs/VerbSurface.swift",
+          "line": 2080,
+          "refName": "append",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "function:2acd60c828cb3f9515ffb095444343a4",
+          "callerName": "gatedCaptureBody",
+          "callerFile": "packages/kits/LocusKit/Sources/LocusKit/DrawerStore.swift",
+          "line": 971,
+          "refName": "append",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "function:a33a49284c3c3b468b6b3728037f1a23",
+          "callerName": "insertFreshBatch",
+          "callerFile": "packages/kits/LocusKit/Sources/LocusKit/DrawerStore.swift",
+          "line": 1045,
+          "refName": "append",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "function:7a1a7a544850f7b4622a577a6df447c2",
+          "callerName": "mutateState",
+          "callerFile": "packages/kits/LocusKit/Sources/LocusKit/DrawerStore.swift",
+          "line": 1186,
+          "refName": "append",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        }
+      ]
+    },
+    {
+      "targetId": "method:78eebcef8aee9f34f1e46d10be180c3f",
+      "targetName": "insert",
+      "targetQualifiedName": "SecretSyncKeychainHandleStore::insert",
+      "targetKind": "method",
+      "targetFile": "packages/kits/ConvergenceKit/Sources/ConvergenceKitAppleSecurity/SecretSyncKeychainHandleStore.swift",
+      "targetLine": 204,
+      "language": "swift",
+      "flags": [
+        "std-collision",
+        "missing-import",
+        "several-definitions",
+        "low-confidence"
+      ],
+      "definitions": 16,
+      "score": 10,
+      "edgeCount": 37,
+      "edges": [
+        {
+          "callerId": "method:3c4330af3da1dfbda071f9ae5f493e67",
+          "callerName": "seedRow",
+          "callerFile": "packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationInboundEventTests.swift",
+          "line": 77,
+          "refName": "insert",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:3a95aa58089658b4a7f02cbf551b944b",
+          "callerName": "inProcessPairingPushPull",
+          "callerFile": "packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationPairingTests.swift",
+          "line": 81,
+          "refName": "insert",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:dccdc5993f3e5e8030bd8a45e103fb99",
+          "callerName": "pairingPersistenceAcrossReopen",
+          "callerFile": "packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationPairingTests.swift",
+          "line": 267,
+          "refName": "insert",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:dccdc5993f3e5e8030bd8a45e103fb99",
+          "callerName": "pairingPersistenceAcrossReopen",
+          "callerFile": "packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationPairingTests.swift",
+          "line": 289,
+          "refName": "insert",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:4b91cff1fa1b69cd79ef6079cb7571ab",
+          "callerName": "pushEmitsSyncRecordsForAllEventTypes",
+          "callerFile": "packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationStubTests.swift",
+          "line": 69,
+          "refName": "insert",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        }
+      ]
+    },
+    {
+      "targetId": "method:930b96b519081284db75c9219cf293df",
+      "targetName": "insert",
+      "targetQualifiedName": "SensitivityFilteredRowStore::insert",
+      "targetKind": "method",
+      "targetFile": "apps/Mootx01-App/Sources/MootGateway/Sync/SensitivityFilteredStorage.swift",
+      "targetLine": 284,
+      "language": "swift",
+      "flags": [
+        "std-collision",
+        "missing-import",
+        "several-definitions",
+        "low-confidence"
+      ],
+      "definitions": 16,
+      "score": 10,
+      "edgeCount": 35,
+      "edges": [
+        {
+          "callerId": "method:71f9105c1002587da1581670b9a0be97",
+          "callerName": "insertEntry",
+          "callerFile": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+          "line": 481,
+          "refName": "rowStore.insert",
+          "resolvedBy": "instance-method",
+          "confidence": 0.65,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:8e438b5557d0cde293f948b3ca2a03c2",
+          "callerName": "insertEntry",
+          "callerFile": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+          "line": 353,
+          "refName": "rowStore.insert",
+          "resolvedBy": "instance-method",
+          "confidence": 0.65,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:66f0b620df9088422ed47dabc78f867f",
+          "callerName": "writePartsInto",
+          "callerFile": "packages/kits/CorpusKit/Sources/CorpusKit/BasisStore.swift",
+          "line": 394,
+          "refName": "rowStore.insert",
+          "resolvedBy": "instance-method",
+          "confidence": 0.65,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:04676d469fd49acca575b9bfd52bbcb2",
+          "callerName": "insertAndGet",
+          "callerFile": "packages/kits/CorpusKit/Tests/CorpusKitTests/BundleStoreTests.swift",
+          "line": 57,
+          "refName": "store.insert",
+          "resolvedBy": "instance-method",
+          "confidence": 0.65,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:7765bbabc36f29f65136502a611760c6",
+          "callerName": "getMany",
+          "callerFile": "packages/kits/CorpusKit/Tests/CorpusKitTests/BundleStoreTests.swift",
+          "line": 68,
+          "refName": "store.insert",
+          "resolvedBy": "instance-method",
+          "confidence": 0.65,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        }
+      ]
+    },
+    {
+      "targetId": "method:d047c9203317076cf7914de40cf54556",
+      "targetName": "append",
+      "targetQualifiedName": "QueueLatencyWindow::append",
+      "targetKind": "method",
+      "targetFile": "packages/kits/QueueKit/Sources/QueueKit/QueueKitTelemetry.swift",
+      "targetLine": 37,
+      "language": "swift",
+      "flags": [
+        "std-collision",
+        "missing-import",
+        "several-definitions",
+        "low-confidence"
+      ],
+      "definitions": 24,
+      "score": 10,
+      "edgeCount": 8,
+      "edges": [
+        {
+          "callerId": "function:4498f57424ab9f49e80a22fc26cdcf52",
+          "callerName": "measureAnomaly",
+          "callerFile": "apps/moot-math-benchmark/swift-bench/Sources/MLBench/main.swift",
+          "line": 111,
+          "refName": "window.append",
+          "resolvedBy": "instance-method",
+          "confidence": 0.65,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:4ae8225fd8f73410df3474c8ca789a10",
+          "callerName": "generate",
+          "callerFile": "docs/validation/substrate_math_performance/test-harness/swift/Sources/Harness/Primitives/AnomalyPrimitive.swift",
+          "line": 45,
+          "refName": "window.append",
+          "resolvedBy": "instance-method",
+          "confidence": 0.65,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:a24a598b624b1a8f46d440c7ccdc9857",
+          "callerName": "validateCase",
+          "callerFile": "docs/validation/substrate_math_performance/test-harness/swift/Sources/Harness/Primitives/AnomalyPrimitive.swift",
+          "line": 110,
+          "refName": "window.append",
+          "resolvedBy": "instance-method",
+          "confidence": 0.65,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:5d266e208e8ca546f8792f6237d2f1dd",
+          "callerName": "anomalyEncodeCase",
+          "callerFile": "docs/validation/substrate_math_performance/validation-app/swift-app/Sources/SubstrateValidator/Lib_anomaly.swift",
+          "line": 53,
+          "refName": "window.append",
+          "resolvedBy": "instance-method",
+          "confidence": 0.65,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:4bf001e031a0d8875cb61a3b51bdd2aa",
+          "callerName": "collectAllEdges",
+          "callerFile": "packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/NodeTopology/SubstrateNodeTopologyProvider.swift",
+          "line": 137,
+          "refName": "queue.append",
+          "resolvedBy": "instance-method",
+          "confidence": 0.65,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        }
+      ]
+    },
+    {
+      "targetId": "method:671bdde3e4e798cd345eae32510592c5",
+      "targetName": "contains",
+      "targetQualifiedName": "SurfacedRecallLedger::contains",
+      "targetKind": "method",
+      "targetFile": "packages/kits/AriaMcpKit/Sources/AriaMCP/SurfacedRecallLedger.swift",
+      "targetLine": 75,
+      "language": "swift",
+      "flags": [
+        "std-collision",
+        "missing-import",
+        "several-definitions",
+        "low-confidence"
+      ],
+      "definitions": 7,
+      "score": 10,
+      "edgeCount": 7,
+      "edges": [
+        {
+          "callerId": "method:54cf2b1bcc3560cd022dd7151ef0f02b",
+          "callerName": "materializeCommittedAudit",
+          "callerFile": "packages/kits/ConvergenceKit/Tests/ConvergenceKitSecretSyncConformanceTests/SecretSyncLiveCloudKitProofConfiguration.swift",
+          "line": 1692,
+          "refName": "contains",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:e767cca57babdc07638a22c5c30cbd07",
+          "callerName": "policyEntriesRetainCommits",
+          "callerFile": "packages/kits/ConvergenceKit/Tests/ConvergenceKitTests/SecretSyncProtocolContractTests.swift",
+          "line": 46,
+          "refName": "contains",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:c942c3d0b33e3e1bd42fb19c74dcba20",
+          "callerName": "hasDenseProvenance",
+          "callerFile": "packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/RecallShapeAntiSimilarTests.swift",
+          "line": 169,
+          "refName": "contains",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "function:4b879e99bcc0187871f8330eac99c899",
+          "callerName": "mpnetInProvenance",
+          "callerFile": "packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/RecallShapeUnionBestTests.swift",
+          "line": 221,
+          "refName": "contains",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "missing-import",
+            "several-definitions",
+            "low-confidence"
+          ]
+        },
+        {
+          "callerId": "method:77af9921a102b603f61ff10c224f07a2",
+          "callerName": "dispatch",
+          "callerFile": "packages/kits/AriaMcpKit/Sources/AriaMCP/LensTools.swift",
+          "line": 669,
+          "refName": "contains",
+          "resolvedBy": "exact-match",
+          "confidence": 0.7,
+          "flags": [
+            "std-collision",
+            "several-definitions",
+            "low-confidence"
+          ]
+        }
+      ]
+    }
+  ]
+}
+--- exit 0 ---

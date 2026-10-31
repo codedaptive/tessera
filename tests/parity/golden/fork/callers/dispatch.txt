@@ -1,0 +1,8 @@
+
+Callers of "dispatch" (1):
+
+function dispatch (rust) — apps/mootx01/rust/src/commands/mod.rs:31
+function    main
+  apps/mootx01/rust/src/main.rs:15
+
+--- exit 0 ---

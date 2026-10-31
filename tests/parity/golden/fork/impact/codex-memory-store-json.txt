@@ -1,0 +1,979 @@
+{
+  "symbol": "CodexMemoryStore",
+  "depth": 2,
+  "targets": [
+    {
+      "name": "CodexMemoryStore",
+      "kind": "enum",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 110,
+      "id": "enum:75f73c5ba4ecb20b68e48966cec21121",
+      "qualifiedName": "CodexMemoryStore",
+      "language": "swift"
+    }
+  ],
+  "ambiguous": false,
+  "aggregation": "definition",
+  "filteredOut": false,
+  "definitions": [
+    {
+      "definition": {
+        "name": "CodexMemoryStore",
+        "kind": "enum",
+        "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+        "startLine": 110,
+        "id": "enum:75f73c5ba4ecb20b68e48966cec21121",
+        "qualifiedName": "CodexMemoryStore",
+        "language": "swift"
+      },
+      "roots": [
+        "enum:75f73c5ba4ecb20b68e48966cec21121"
+      ],
+      "nodeCount": 33,
+      "edgeCount": 41,
+      "affected": [
+        {
+          "id": "enum:75f73c5ba4ecb20b68e48966cec21121",
+          "name": "CodexMemoryStore",
+          "kind": "enum",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 110
+        },
+        {
+          "id": "method:0b5d7b342f83172431ebcf29c8f4a832",
+          "name": "secureWrite",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 140
+        },
+        {
+          "id": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "name": "save",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 117
+        },
+        {
+          "id": "method:16860999229e9bf58dc3978ae3eae1dd",
+          "name": "enableCodexMemory",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+          "startLine": 73
+        },
+        {
+          "id": "method:383729297cdf62af02ff110a8d66ce08",
+          "name": "disableCodexMemory",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+          "startLine": 337
+        },
+        {
+          "id": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "name": "secureState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift",
+          "startLine": 41
+        },
+        {
+          "id": "method:8dcde157f5e2a02daee194311a3af592",
+          "name": "reenroll",
+          "kind": "method",
+          "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+          "startLine": 648
+        },
+        {
+          "id": "method:eb25dfdbc3c8188db449be7d165df8f0",
+          "name": "seedSampleCalendarEvents",
+          "kind": "method",
+          "filePath": "examples/MootCalendarIngest/App/CalendarIngestModel.swift",
+          "startLine": 213
+        },
+        {
+          "id": "method:ce4aca441643dc0128cb15efed94f1b5",
+          "name": "saveState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 130
+        },
+        {
+          "id": "method:55712149fbc06397c9c9f20344dfe096",
+          "name": "run",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+          "startLine": 15
+        },
+        {
+          "id": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "name": "removeState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 135
+        },
+        {
+          "id": "method:454c8afffdb1f03bef830aff11662143",
+          "name": "loadState",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 122
+        },
+        {
+          "id": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "name": "load",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+          "startLine": 111
+        },
+        {
+          "id": "method:6019cb098202d17f1725b7e4aeb9d1fb",
+          "name": "run",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+          "startLine": 53
+        },
+        {
+          "id": "method:60ec72c6cb39f8c05e6611d548682dd6",
+          "name": "run",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+          "startLine": 319
+        },
+        {
+          "id": "method:44e3c6bf68ff7213420a946e916964a3",
+          "name": "upgradedEstateAcceptsMultiPartWrites",
+          "kind": "method",
+          "filePath": "packages/kits/CorpusKit/Tests/CorpusKitTests/BasisChunkedPersistenceTests.swift",
+          "startLine": 485
+        },
+        {
+          "id": "method:53a4330c37170a3b5224cb00e566cd0a",
+          "name": "run",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+          "startLine": 128
+        },
+        {
+          "id": "method:9fa69d0c5107c43eb94019b617800636",
+          "name": "_ensureIndexBuilt",
+          "kind": "method",
+          "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+          "startLine": 1958
+        },
+        {
+          "id": "method:2ca4f857907f6e364870dbd129edb5ae",
+          "name": "addPayload",
+          "kind": "method",
+          "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+          "startLine": 551
+        },
+        {
+          "id": "method:2ee7451edbdf313d6999e6a1a6d7f944",
+          "name": "findNearest",
+          "kind": "method",
+          "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+          "startLine": 1248
+        },
+        {
+          "id": "method:34e91189942a0ef25f57399c0f9b862f",
+          "name": "addPayloads",
+          "kind": "method",
+          "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+          "startLine": 724
+        },
+        {
+          "id": "method:c21ab1dd4457839ee828985decf90a44",
+          "name": "beginDeferredIndex",
+          "kind": "method",
+          "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+          "startLine": 940
+        },
+        {
+          "id": "method:bf5919e123aee39d807ffedc23449302",
+          "name": "rebuildDerivedAccelerators",
+          "kind": "method",
+          "filePath": "packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateHydration.swift",
+          "startLine": 193
+        },
+        {
+          "id": "method:16c628979b6cff53ca50d783364d70d5",
+          "name": "vectorSidecarPersistsOnDerivedAcceleratorFlush",
+          "kind": "method",
+          "filePath": "packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/HydrateRoundTripTests.swift",
+          "startLine": 385
+        },
+        {
+          "id": "method:1733b89cd1631346d6220e4fe82a2fb0",
+          "name": "runDream",
+          "kind": "method",
+          "filePath": "packages/kits/AriaMcpKit/Sources/AriaMCP/RecipeTools.swift",
+          "startLine": 1582
+        },
+        {
+          "id": "method:17f595bdeebf58b5ecabd8b1eda241bd",
+          "name": "rebuildAfterPhysicalRemoval",
+          "kind": "method",
+          "filePath": "packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateMaintenance.swift",
+          "startLine": 158
+        },
+        {
+          "id": "method:421aad16f4d22ab3e5d13e489d3495de",
+          "name": "hydrateRoundTripMatrixTierEquivalence",
+          "kind": "method",
+          "filePath": "packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/HydrateRoundTripTests.swift",
+          "startLine": 265
+        },
+        {
+          "id": "method:4de0d522e581f6c21663b39919736085",
+          "name": "open",
+          "kind": "method",
+          "filePath": "packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateHydration.swift",
+          "startLine": 101
+        },
+        {
+          "id": "method:5fbac7dcb0a777b715827d319ba52bf0",
+          "name": "run",
+          "kind": "method",
+          "filePath": "apps/mootx01/Sources/mootx01/Commands/ServeCommand.swift",
+          "startLine": 45
+        },
+        {
+          "id": "method:7b014f14f2d26a4fc3046574c0d62d92",
+          "name": "rebuildPersistsSnapshotAndLoadsForward",
+          "kind": "method",
+          "filePath": "packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/HydrateRoundTripTests.swift",
+          "startLine": 440
+        },
+        {
+          "id": "method:83e482273a8d6e905060ae184c78b919",
+          "name": "run",
+          "kind": "method",
+          "filePath": "apps/aria-mcp-server/Sources/aria-mcp/AriaMCPMain.swift",
+          "startLine": 66
+        },
+        {
+          "id": "method:0b6b97f2320916b71a215ca7a901d070",
+          "name": "push",
+          "kind": "method",
+          "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/PushCycle.swift",
+          "startLine": 38
+        },
+        {
+          "id": "property:3264100d56df432ce665d301bb11676f",
+          "name": "body",
+          "kind": "property",
+          "filePath": "examples/MootCalendarIngest/App/ContentView.swift",
+          "startLine": 23
+        }
+      ],
+      "edges": [
+        {
+          "source": "enum:75f73c5ba4ecb20b68e48966cec21121",
+          "target": "method:0b5d7b342f83172431ebcf29c8f4a832",
+          "kind": "contains",
+          "provenance": null
+        },
+        {
+          "source": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "target": "method:0b5d7b342f83172431ebcf29c8f4a832",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "secureWrite"
+          },
+          "line": 119,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "method:16860999229e9bf58dc3978ae3eae1dd",
+          "target": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.save"
+          },
+          "line": 144,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "method:383729297cdf62af02ff110a8d66ce08",
+          "target": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.save"
+          },
+          "line": 355,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.save"
+          },
+          "line": 45,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "method:8dcde157f5e2a02daee194311a3af592",
+          "target": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.65,
+            "resolvedBy": "instance-method",
+            "refName": "iStore.save"
+          },
+          "line": 680,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:eb25dfdbc3c8188db449be7d165df8f0",
+          "target": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.65,
+            "resolvedBy": "instance-method",
+            "refName": "eventStore.save"
+          },
+          "line": 244,
+          "column": 20,
+          "provenance": null
+        },
+        {
+          "source": "method:ce4aca441643dc0128cb15efed94f1b5",
+          "target": "method:0b5d7b342f83172431ebcf29c8f4a832",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "secureWrite"
+          },
+          "line": 131,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:ce4aca441643dc0128cb15efed94f1b5",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.saveState"
+          },
+          "line": 48,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "method:55712149fbc06397c9c9f20344dfe096",
+          "target": "method:ce4aca441643dc0128cb15efed94f1b5",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.saveState"
+          },
+          "line": 88,
+          "column": 17,
+          "provenance": null
+        },
+        {
+          "source": "enum:75f73c5ba4ecb20b68e48966cec21121",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "contains",
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 55,
+          "column": 8,
+          "provenance": null
+        },
+        {
+          "source": "method:55712149fbc06397c9c9f20344dfe096",
+          "target": "method:138aca5b65efe736cdcb3bc7921f0c59",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.removeState"
+          },
+          "line": 96,
+          "column": 12,
+          "provenance": null
+        },
+        {
+          "source": "enum:75f73c5ba4ecb20b68e48966cec21121",
+          "target": "method:454c8afffdb1f03bef830aff11662143",
+          "kind": "contains",
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:454c8afffdb1f03bef830aff11662143",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.loadState"
+          },
+          "line": 50,
+          "column": 16,
+          "provenance": null
+        },
+        {
+          "source": "method:55712149fbc06397c9c9f20344dfe096",
+          "target": "method:454c8afffdb1f03bef830aff11662143",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.loadState"
+          },
+          "line": 22,
+          "column": 20,
+          "provenance": null
+        },
+        {
+          "source": "enum:75f73c5ba4ecb20b68e48966cec21121",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "contains",
+          "provenance": null
+        },
+        {
+          "source": "method:16860999229e9bf58dc3978ae3eae1dd",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.load"
+          },
+          "line": 89,
+          "column": 23,
+          "provenance": null
+        },
+        {
+          "source": "method:6019cb098202d17f1725b7e4aeb9d1fb",
+          "target": "method:16860999229e9bf58dc3978ae3eae1dd",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "enableCodexMemory"
+          },
+          "line": 62,
+          "column": 22,
+          "provenance": null
+        },
+        {
+          "source": "method:383729297cdf62af02ff110a8d66ce08",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.load"
+          },
+          "line": 340,
+          "column": 28,
+          "provenance": null
+        },
+        {
+          "source": "method:60ec72c6cb39f8c05e6611d548682dd6",
+          "target": "method:383729297cdf62af02ff110a8d66ce08",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "disableCodexMemory"
+          },
+          "line": 328,
+          "column": 16,
+          "provenance": null
+        },
+        {
+          "source": "method:3a38ad9b87238bdcf2a7b52845354e9e",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.load"
+          },
+          "line": 49,
+          "column": 16,
+          "provenance": null
+        },
+        {
+          "source": "method:44e3c6bf68ff7213420a946e916964a3",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.65,
+            "resolvedBy": "instance-method",
+            "refName": "legacyStore.load"
+          },
+          "line": 509,
+          "column": 31,
+          "provenance": null
+        },
+        {
+          "source": "method:53a4330c37170a3b5224cb00e566cd0a",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.load"
+          },
+          "line": 133,
+          "column": 22,
+          "provenance": null
+        },
+        {
+          "source": "method:55712149fbc06397c9c9f20344dfe096",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "qualified-name",
+            "refName": "CodexMemoryStore.load"
+          },
+          "line": 64,
+          "column": 31,
+          "provenance": null
+        },
+        {
+          "source": "method:9fa69d0c5107c43eb94019b617800636",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.65,
+            "resolvedBy": "instance-method",
+            "refName": "store.load"
+          },
+          "line": 1965,
+          "column": 22,
+          "provenance": null
+        },
+        {
+          "source": "method:2ca4f857907f6e364870dbd129edb5ae",
+          "target": "method:9fa69d0c5107c43eb94019b617800636",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "_ensureIndexBuilt"
+          },
+          "line": 597,
+          "column": 22,
+          "provenance": null
+        },
+        {
+          "source": "method:2ee7451edbdf313d6999e6a1a6d7f944",
+          "target": "method:9fa69d0c5107c43eb94019b617800636",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "_ensureIndexBuilt"
+          },
+          "line": 1256,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:34e91189942a0ef25f57399c0f9b862f",
+          "target": "method:9fa69d0c5107c43eb94019b617800636",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "_ensureIndexBuilt"
+          },
+          "line": 776,
+          "column": 22,
+          "provenance": null
+        },
+        {
+          "source": "method:c21ab1dd4457839ee828985decf90a44",
+          "target": "method:9fa69d0c5107c43eb94019b617800636",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "_ensureIndexBuilt"
+          },
+          "line": 942,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:bf5919e123aee39d807ffedc23449302",
+          "target": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.65,
+            "resolvedBy": "instance-method",
+            "refName": "store.load"
+          },
+          "line": 224,
+          "column": 36,
+          "provenance": null
+        },
+        {
+          "source": "method:16c628979b6cff53ca50d783364d70d5",
+          "target": "method:bf5919e123aee39d807ffedc23449302",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "instance-method",
+            "refName": "kit.rebuildDerivedAccelerators"
+          },
+          "line": 418,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:1733b89cd1631346d6220e4fe82a2fb0",
+          "target": "method:bf5919e123aee39d807ffedc23449302",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "instance-method",
+            "refName": "kit.rebuildDerivedAccelerators"
+          },
+          "line": 1617,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:17f595bdeebf58b5ecabd8b1eda241bd",
+          "target": "method:bf5919e123aee39d807ffedc23449302",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "rebuildDerivedAccelerators"
+          },
+          "line": 189,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:421aad16f4d22ab3e5d13e489d3495de",
+          "target": "method:bf5919e123aee39d807ffedc23449302",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "instance-method",
+            "refName": "sourceKit.rebuildDerivedAccelerators"
+          },
+          "line": 291,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:4de0d522e581f6c21663b39919736085",
+          "target": "method:bf5919e123aee39d807ffedc23449302",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "rebuildDerivedAccelerators"
+          },
+          "line": 155,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:5fbac7dcb0a777b715827d319ba52bf0",
+          "target": "method:bf5919e123aee39d807ffedc23449302",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "instance-method",
+            "refName": "kit.rebuildDerivedAccelerators"
+          },
+          "line": 310,
+          "column": 34,
+          "provenance": null
+        },
+        {
+          "source": "method:7b014f14f2d26a4fc3046574c0d62d92",
+          "target": "method:bf5919e123aee39d807ffedc23449302",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "instance-method",
+            "refName": "kit.rebuildDerivedAccelerators"
+          },
+          "line": 488,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:83e482273a8d6e905060ae184c78b919",
+          "target": "method:bf5919e123aee39d807ffedc23449302",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "instance-method",
+            "refName": "kit.rebuildDerivedAccelerators"
+          },
+          "line": 353,
+          "column": 26,
+          "provenance": null
+        },
+        {
+          "source": "method:0b6b97f2320916b71a215ca7a901d070",
+          "target": "method:8dcde157f5e2a02daee194311a3af592",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "exact-match",
+            "refName": "reenroll"
+          },
+          "line": 63,
+          "column": 26,
+          "provenance": null
+        },
+        {
+          "source": "property:3264100d56df432ce665d301bb11676f",
+          "target": "method:eb25dfdbc3c8188db449be7d165df8f0",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.9,
+            "resolvedBy": "instance-method",
+            "refName": "model.seedSampleCalendarEvents"
+          },
+          "line": 44,
+          "column": 24,
+          "provenance": null
+        }
+      ]
+    }
+  ],
+  "nodeCount": 33,
+  "edgeCount": 41,
+  "affected": [
+    {
+      "name": "CodexMemoryStore",
+      "kind": "enum",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 110
+    },
+    {
+      "name": "secureWrite",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 140
+    },
+    {
+      "name": "save",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 117
+    },
+    {
+      "name": "enableCodexMemory",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+      "startLine": 73
+    },
+    {
+      "name": "disableCodexMemory",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+      "startLine": 337
+    },
+    {
+      "name": "secureState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift",
+      "startLine": 41
+    },
+    {
+      "name": "reenroll",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift",
+      "startLine": 648
+    },
+    {
+      "name": "seedSampleCalendarEvents",
+      "kind": "method",
+      "filePath": "examples/MootCalendarIngest/App/CalendarIngestModel.swift",
+      "startLine": 213
+    },
+    {
+      "name": "saveState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 130
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+      "startLine": 15
+    },
+    {
+      "name": "removeState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 135
+    },
+    {
+      "name": "loadState",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 122
+    },
+    {
+      "name": "load",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "startLine": 111
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+      "startLine": 53
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift",
+      "startLine": 319
+    },
+    {
+      "name": "upgradedEstateAcceptsMultiPartWrites",
+      "kind": "method",
+      "filePath": "packages/kits/CorpusKit/Tests/CorpusKitTests/BasisChunkedPersistenceTests.swift",
+      "startLine": 485
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift",
+      "startLine": 128
+    },
+    {
+      "name": "_ensureIndexBuilt",
+      "kind": "method",
+      "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+      "startLine": 1958
+    },
+    {
+      "name": "addPayload",
+      "kind": "method",
+      "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+      "startLine": 551
+    },
+    {
+      "name": "findNearest",
+      "kind": "method",
+      "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+      "startLine": 1248
+    },
+    {
+      "name": "addPayloads",
+      "kind": "method",
+      "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+      "startLine": 724
+    },
+    {
+      "name": "beginDeferredIndex",
+      "kind": "method",
+      "filePath": "packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift",
+      "startLine": 940
+    },
+    {
+      "name": "rebuildDerivedAccelerators",
+      "kind": "method",
+      "filePath": "packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateHydration.swift",
+      "startLine": 193
+    },
+    {
+      "name": "vectorSidecarPersistsOnDerivedAcceleratorFlush",
+      "kind": "method",
+      "filePath": "packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/HydrateRoundTripTests.swift",
+      "startLine": 385
+    },
+    {
+      "name": "runDream",
+      "kind": "method",
+      "filePath": "packages/kits/AriaMcpKit/Sources/AriaMCP/RecipeTools.swift",
+      "startLine": 1582
+    },
+    {
+      "name": "rebuildAfterPhysicalRemoval",
+      "kind": "method",
+      "filePath": "packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateMaintenance.swift",
+      "startLine": 158
+    },
+    {
+      "name": "hydrateRoundTripMatrixTierEquivalence",
+      "kind": "method",
+      "filePath": "packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/HydrateRoundTripTests.swift",
+      "startLine": 265
+    },
+    {
+      "name": "open",
+      "kind": "method",
+      "filePath": "packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateHydration.swift",
+      "startLine": 101
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "filePath": "apps/mootx01/Sources/mootx01/Commands/ServeCommand.swift",
+      "startLine": 45
+    },
+    {
+      "name": "rebuildPersistsSnapshotAndLoadsForward",
+      "kind": "method",
+      "filePath": "packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/HydrateRoundTripTests.swift",
+      "startLine": 440
+    },
+    {
+      "name": "run",
+      "kind": "method",
+      "filePath": "apps/aria-mcp-server/Sources/aria-mcp/AriaMCPMain.swift",
+      "startLine": 66
+    },
+    {
+      "name": "push",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/PushCycle.swift",
+      "startLine": 38
+    },
+    {
+      "name": "body",
+      "kind": "property",
+      "filePath": "examples/MootCalendarIngest/App/ContentView.swift",
+      "startLine": 23
+    }
+  ]
+}
+--- exit 0 ---

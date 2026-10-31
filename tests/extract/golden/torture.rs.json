@@ -1,0 +1,2545 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "enum:17acc88a5112f35e068a0eed30bf9761",
+      "target": "enum_member:0e3904a0b597a2bc7b7c817ce48fd3ec"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:17acc88a5112f35e068a0eed30bf9761",
+      "target": "enum_member:1bda4bbb176b36d0d3af0f4179f51dde"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:17acc88a5112f35e068a0eed30bf9761",
+      "target": "enum_member:cfbac78df5628da4b4b0bd8697397ba3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "enum:17acc88a5112f35e068a0eed30bf9761"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:00f78633c1d7188ab6d16e2e73d1fc63"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:02cfacca44da619a726b3d6598667357"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:0ef98dd37c57016b7f1a486029b0d425"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:0fd52cd79135f673b22b732e22626389"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:15e65e06a66b48be74da4de7cc2f2a99"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:198d7df136a39a740591d0a31094b02d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:2c6dbf5da8ca38ee9504bbe941435687"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:3dc78b6a98fe429bf47bce2ae5721a61"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:54ce1322eb82d876d2324d1a1e50a65d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:6b41d1f030d08725e63e9e5da3a3db7e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:6f633832ff3f38466a7aa48927e3a7ce"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:9b6443d4c37bde42b8401a18f5bcc622"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:b951abb9eb66b92ce671266642a2a7f4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:ba49d8dd538cbcb208019e76452ba1ff"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:c89db2b8bd7990221c2657b473194a5f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:cfb5ca20af121b51d5f232a13022b1f8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:d4f2d47c764ecc01cc68245d713ac47f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:e236b03480d5c55d9e587dfa12ffb095"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "function:fc210af8aa00263fb2391959c24fc36f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "import:0c1b73471235c7fdd7de97f568ceb0a6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "import:103483ce64b82685f7994d8932ab4c4f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "import:4413f5e46241edba8bd7755ce1bb78c8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "import:d13779f3960b67fd9fe1bb7a1d6a676e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "import:e1b4746e9dd972ef6759c8bc7e229474"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:04a53200fc347c7f6addb793e5b4a417"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:0843076b0b3cc6a4287f1bbbb3ec931d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:126fc37c11f8a7d4489e67e45639fdb1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:1ae04d31ad28c2d9a9c63e5a2c13123d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:33b9ee32f8b91f95c3f3d82418b043d8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:35091377684dd9ce1422bc199925f095"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:6109ec2817c2c7669710ba0ccf46bdd9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:64996a1706443006da9f4a15b38abbe2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:9a4701fe7bce9185f36a98800bd3d323"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:ac9d754fee3741f21584a0086c577453"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:b739f420ee12a433408dfb1f4a2911de"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:bf79e82e64a3df305e219d034086b2b0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:c19898b8b84cce6cc2b80007d1b6f588"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:d1706b96ad652479726d12914762760d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:ebf2f082376e23dff7ba2531c9a9d71f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:ee9f186763c4ce9337ce728d7b8c54e9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "method:fc93d61b2caa73e9feea003464e6332d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:0817bec85383d0bce329cdea6a6d811b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:0c309a8ed6f33456724d94ba73599e04"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:22cb841d7a3265379018f5b56364e98c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:3b633d6cf7010af6dd2be4be8fef802f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:4ea1b361173ba3f6b1b2e8dfe74e13d3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:5fcea532f9aedc459fa2d53ba939f3c3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:859551f67d25ee29443e3b1a081f823c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:8af466b07dba0b708a3b1922902ab00a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:8dd22c4fc56baeba045e9bf82329d7eb"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:b97b5a91d1f5ae0e21e54f50f25e66e9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:cdc86f83240a9f3baf6ad1f9d721de85"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "struct:edcb8b15c67daf532c1057d9efe8ac3d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "trait:36abc0be91b35b7b2663de83c007b572"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "trait:43a05f33dc47873c975e3feb8f75cbf8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "trait:7cbd29a1473d80a74da70be5024bc1d6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "trait:a58fd1ab5cf02f43676433b760728c37"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "trait:dcec472700533c7d65fd2f90ea3c6830"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "type_alias:58bcebb7feaaca7a0be3c251dfa21bd7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "type_alias:7a1b0c01cd33baa93c6bd5ba3bd9f219"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "type_alias:bcf57e2140cad83d0079a53db2e033c1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "type_alias:feafa08c2035b9892203463ba89e6d20"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "union:a4828fb8d4664b074121306cd46febf2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:1d5461b9378e4003878b0586826b4116"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:30d0c68cab215c0946992ff919d5ce40"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:310ea25f00cdedf700c98d061e499dc8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:31249bc011f855bd69a703f19dbd4657"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:5a64382aeacc964670b1d51112ad2fa7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:5b7fa5259fcb37da98c6153f240f8506"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:900304bc0ffb05323c4047e7616934d9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:926d7d90e778bc9136772a8a8321c9af"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:ab49f513cdd71ff8ee7aa0e0b43174cd"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:b5c7b8633a304233212e0af8f98ee3db"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:c2d3d943f2960fb15f2898cc181e908f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:cabd4a7519a3567d8d02d7fd898ec9b5"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rs",
+      "target": "variable:f26d5ec570544c3e0d460e35306c9f2a"
+    },
+    {
+      "kind": "contains",
+      "source": "method:33b9ee32f8b91f95c3f3d82418b043d8",
+      "target": "method:1ecca3d16e2cdc41ee916d22153359c2"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:04a53200fc347c7f6addb793e5b4a417"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:126fc37c11f8a7d4489e67e45639fdb1"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:1ae04d31ad28c2d9a9c63e5a2c13123d"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:1ecca3d16e2cdc41ee916d22153359c2"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:33b9ee32f8b91f95c3f3d82418b043d8"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:6109ec2817c2c7669710ba0ccf46bdd9"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:ac9d754fee3741f21584a0086c577453"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "target": "method:fc93d61b2caa73e9feea003464e6332d"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:22cb841d7a3265379018f5b56364e98c",
+      "target": "method:ebf2f082376e23dff7ba2531c9a9d71f"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:22cb841d7a3265379018f5b56364e98c",
+      "target": "method:ee9f186763c4ce9337ce728d7b8c54e9"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:4ea1b361173ba3f6b1b2e8dfe74e13d3",
+      "target": "method:b739f420ee12a433408dfb1f4a2911de"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:8af466b07dba0b708a3b1922902ab00a",
+      "target": "method:35091377684dd9ce1422bc199925f095"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:8af466b07dba0b708a3b1922902ab00a",
+      "target": "method:c19898b8b84cce6cc2b80007d1b6f588"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:edcb8b15c67daf532c1057d9efe8ac3d",
+      "target": "method:0843076b0b3cc6a4287f1bbbb3ec931d"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:edcb8b15c67daf532c1057d9efe8ac3d",
+      "target": "method:64996a1706443006da9f4a15b38abbe2"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:edcb8b15c67daf532c1057d9efe8ac3d",
+      "target": "method:bf79e82e64a3df305e219d034086b2b0"
+    },
+    {
+      "kind": "contains",
+      "source": "trait:7cbd29a1473d80a74da70be5024bc1d6",
+      "target": "method:5f23af2b373950fe2a4c01962e426926"
+    },
+    {
+      "kind": "contains",
+      "source": "trait:a58fd1ab5cf02f43676433b760728c37",
+      "target": "method:1edca63b63663ee826e2349f6d040e1c"
+    },
+    {
+      "kind": "contains",
+      "source": "trait:a58fd1ab5cf02f43676433b760728c37",
+      "target": "method:7fe7437d650d086d067a7cc00ec38cca"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:6b41d1f030d08725e63e9e5da3a3db7e",
+      "target": "variable:5b7fa5259fcb37da98c6153f240f8506"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "A table the walk above takes for its symbol, and the scan no longer for the file.",
+      "endColumn": 17,
+      "endLine": 309,
+      "filePath": "torture.rs",
+      "id": "variable:ab49f513cdd71ff8ee7aa0e0b43174cd",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "INIT_TABLE",
+      "qualifiedName": "INIT_TABLE",
+      "startColumn": 7,
+      "startLine": 309
+    },
+    {
+      "docstring": "Block-doc for an async fn — isAsync must stay FALSE (dead-code hook).",
+      "endColumn": 1,
+      "endLine": 214,
+      "filePath": "torture.rs",
+      "id": "function:e236b03480d5c55d9e587dfa12ffb095",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "fetch_data",
+      "qualifiedName": "fetch_data",
+      "returnType": "Result",
+      "signature": "(url: &str) -> Result<Response, Error>",
+      "startColumn": 0,
+      "startLine": 210,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Initializer walks attributed to the declared symbol (#693).",
+      "endColumn": 16,
+      "endLine": 305,
+      "filePath": "torture.rs",
+      "id": "variable:cabd4a7519a3567d8d02d7fd898ec9b5",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "INIT_CONST",
+      "qualifiedName": "INIT_CONST",
+      "startColumn": 6,
+      "startLine": 305
+    },
+    {
+      "docstring": "Receiver = the impl_item's `type` field (#1588): generic, lifetime,\nreference, scoped, and generic-trait impls all qualify by the TYPE.",
+      "endColumn": 1,
+      "endLine": 124,
+      "filePath": "torture.rs",
+      "id": "trait:7cbd29a1473d80a74da70be5024bc1d6",
+      "kind": "trait",
+      "language": "rust",
+      "name": "Source",
+      "qualifiedName": "Source",
+      "startColumn": 0,
+      "startLine": 122
+    },
+    {
+      "docstring": "Receiver shapes (#1585): only `self.<field>.<method>()` keeps the\nowner-field prefix; deeper / parenthesized / call / bare-self collapse.",
+      "endColumn": 5,
+      "endLine": 83,
+      "filePath": "torture.rs",
+      "id": "method:126fc37c11f8a7d4489e67e45639fdb1",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "via_field",
+      "qualifiedName": "Widget::via_field",
+      "signature": "(&self) -> u32",
+      "startColumn": 4,
+      "startLine": 77,
+      "visibility": "private"
+    },
+    {
+      "docstring": "Render trait docs.",
+      "endColumn": 1,
+      "endLine": 48,
+      "filePath": "torture.rs",
+      "id": "trait:a58fd1ab5cf02f43676433b760728c37",
+      "kind": "trait",
+      "language": "rust",
+      "name": "Render",
+      "qualifiedName": "Render",
+      "startColumn": 0,
+      "startLine": 41
+    },
+    {
+      "docstring": "Turbofish calls name the function they wrap: `s.get::<u32>()` is `s.get`,\nand a path's type arguments drop (`TfPool::<u8>::new` is `TfPool::new`),\nnested ones and a `->` inside them included.",
+      "endColumn": 1,
+      "endLine": 330,
+      "filePath": "torture.rs",
+      "id": "function:fc210af8aa00263fb2391959c24fc36f",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "turbofish_calls",
+      "qualifiedName": "turbofish_calls",
+      "signature": "(s: &TfStore, items: &[u8])",
+      "startColumn": 0,
+      "startLine": 321,
+      "visibility": "private"
+    },
+    {
+      "docstring": "Widget docs.",
+      "endColumn": 1,
+      "endLine": 16,
+      "filePath": "torture.rs",
+      "id": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "kind": "struct",
+      "language": "rust",
+      "name": "Widget",
+      "qualifiedName": "Widget",
+      "startColumn": 0,
+      "startLine": 12,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 0,
+      "endLine": 338,
+      "filePath": "torture.rs",
+      "id": "file:torture.rs",
+      "isExported": false,
+      "kind": "file",
+      "language": "rust",
+      "name": "torture.rs",
+      "qualifiedName": "torture.rs",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 108,
+      "filePath": "torture.rs",
+      "id": "struct:edcb8b15c67daf532c1057d9efe8ac3d",
+      "kind": "struct",
+      "language": "rust",
+      "name": "Container",
+      "qualifiedName": "Container",
+      "startColumn": 0,
+      "startLine": 106,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 128,
+      "filePath": "torture.rs",
+      "id": "struct:8af466b07dba0b708a3b1922902ab00a",
+      "kind": "struct",
+      "language": "rust",
+      "name": "FileSource",
+      "qualifiedName": "FileSource",
+      "startColumn": 0,
+      "startLine": 126,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 138,
+      "filePath": "torture.rs",
+      "id": "struct:22cb841d7a3265379018f5b56364e98c",
+      "kind": "struct",
+      "language": "rust",
+      "name": "BufSource",
+      "qualifiedName": "BufSource",
+      "startColumn": 0,
+      "startLine": 136,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 148,
+      "filePath": "torture.rs",
+      "id": "struct:4ea1b361173ba3f6b1b2e8dfe74e13d3",
+      "kind": "struct",
+      "language": "rust",
+      "name": "Parents",
+      "qualifiedName": "Parents",
+      "startColumn": 0,
+      "startLine": 146,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 207,
+      "filePath": "torture.rs",
+      "id": "struct:3b633d6cf7010af6dd2be4be8fef802f",
+      "kind": "struct",
+      "language": "rust",
+      "name": "Later",
+      "qualifiedName": "Later",
+      "startColumn": 0,
+      "startLine": 205,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 218,
+      "filePath": "torture.rs",
+      "id": "function:02cfacca44da619a726b3d6598667357",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "nested_ret",
+      "qualifiedName": "nested_ret",
+      "signature": "() -> Result<Vec<Widget>, Error>",
+      "startColumn": 0,
+      "startLine": 216,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 222,
+      "filePath": "torture.rs",
+      "id": "function:ba49d8dd538cbcb208019e76452ba1ff",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "vec_ret",
+      "qualifiedName": "vec_ret",
+      "returnType": "Vec",
+      "signature": "(w: &Widget) -> Vec<Widget>",
+      "startColumn": 0,
+      "startLine": 220,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 247,
+      "filePath": "torture.rs",
+      "id": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "caller",
+      "qualifiedName": "caller",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 226,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 257,
+      "filePath": "torture.rs",
+      "id": "function:6f633832ff3f38466a7aa48927e3a7ce",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "register",
+      "qualifiedName": "register",
+      "signature": "(f: fn())",
+      "startColumn": 0,
+      "startLine": 255,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 26,
+      "filePath": "torture.rs",
+      "id": "struct:859551f67d25ee29443e3b1a081f823c",
+      "kind": "struct",
+      "language": "rust",
+      "name": "Doc",
+      "qualifiedName": "Doc",
+      "startColumn": 0,
+      "startLine": 24,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 261,
+      "filePath": "torture.rs",
+      "id": "struct:b97b5a91d1f5ae0e21e54f50f25e66e9",
+      "kind": "struct",
+      "language": "rust",
+      "name": "Holder",
+      "qualifiedName": "Holder",
+      "startColumn": 0,
+      "startLine": 259,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 272,
+      "filePath": "torture.rs",
+      "id": "function:9b6443d4c37bde42b8401a18f5bcc622",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "wiring",
+      "qualifiedName": "wiring",
+      "signature": "(mut o: Holder)",
+      "startColumn": 0,
+      "startLine": 263,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 281,
+      "filePath": "torture.rs",
+      "id": "function:6b41d1f030d08725e63e9e5da3a3db7e",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "reads_limits",
+      "qualifiedName": "reads_limits",
+      "signature": "() -> u32",
+      "startColumn": 0,
+      "startLine": 279,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 286,
+      "filePath": "torture.rs",
+      "id": "function:3dc78b6a98fe429bf47bce2ae5721a61",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "shadowed_read",
+      "qualifiedName": "shadowed_read",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 283,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 30,
+      "filePath": "torture.rs",
+      "id": "struct:8dd22c4fc56baeba045e9bf82329d7eb",
+      "kind": "struct",
+      "language": "rust",
+      "name": "Deep",
+      "qualifiedName": "Deep",
+      "startColumn": 0,
+      "startLine": 28,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 300,
+      "filePath": "torture.rs",
+      "id": "function:d4f2d47c764ecc01cc68245d713ac47f",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "mount",
+      "qualifiedName": "mount",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 296,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 314,
+      "filePath": "torture.rs",
+      "id": "union:a4828fb8d4664b074121306cd46febf2",
+      "kind": "union",
+      "language": "rust",
+      "name": "Reg",
+      "qualifiedName": "Reg",
+      "startColumn": 0,
+      "startLine": 311,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 36,
+      "filePath": "torture.rs",
+      "id": "enum:17acc88a5112f35e068a0eed30bf9761",
+      "kind": "enum",
+      "language": "rust",
+      "name": "Shape",
+      "qualifiedName": "Shape",
+      "startColumn": 0,
+      "startLine": 32,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 12,
+      "endLine": 251,
+      "filePath": "torture.rs",
+      "id": "function:0fd52cd79135f673b22b732e22626389",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "cb_a",
+      "qualifiedName": "cb_a",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 251,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 12,
+      "endLine": 252,
+      "filePath": "torture.rs",
+      "id": "function:00f78633c1d7188ab6d16e2e73d1fc63",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "cb_b",
+      "qualifiedName": "cb_b",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 252,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 13,
+      "endLine": 4,
+      "filePath": "torture.rs",
+      "id": "import:0c1b73471235c7fdd7de97f568ceb0a6",
+      "kind": "import",
+      "language": "rust",
+      "name": "std",
+      "qualifiedName": "std",
+      "signature": "use std::fmt;",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 14,
+      "endLine": 190,
+      "filePath": "torture.rs",
+      "id": "variable:c2d3d943f2960fb15f2898cc181e908f",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "PAIR",
+      "qualifiedName": "(u32, u32)::PAIR",
+      "startColumn": 10,
+      "startLine": 190
+    },
+    {
+      "endColumn": 15,
+      "endLine": 198,
+      "filePath": "torture.rs",
+      "id": "variable:f26d5ec570544c3e0d460e35306c9f2a",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "WIDTH",
+      "qualifiedName": "u64::WIDTH",
+      "startColumn": 10,
+      "startLine": 198
+    },
+    {
+      "endColumn": 15,
+      "endLine": 249,
+      "filePath": "torture.rs",
+      "id": "function:198d7df136a39a740591d0a31094b02d",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "handler",
+      "qualifiedName": "handler",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 249,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 15,
+      "endLine": 276,
+      "filePath": "torture.rs",
+      "id": "variable:30d0c68cab215c0946992ff919d5ce40",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "MAX_LIMIT",
+      "qualifiedName": "MAX_LIMIT",
+      "startColumn": 6,
+      "startLine": 276
+    },
+    {
+      "endColumn": 15,
+      "endLine": 33,
+      "filePath": "torture.rs",
+      "id": "enum_member:0e3904a0b597a2bc7b7c817ce48fd3ec",
+      "kind": "enum_member",
+      "language": "rust",
+      "name": "Circle",
+      "qualifiedName": "Shape::Circle",
+      "startColumn": 4,
+      "startLine": 33
+    },
+    {
+      "endColumn": 15,
+      "endLine": 69,
+      "filePath": "torture.rs",
+      "id": "variable:b5c7b8633a304233212e0af8f98ee3db",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "SCALE",
+      "qualifiedName": "Widget::SCALE",
+      "startColumn": 10,
+      "startLine": 69
+    },
+    {
+      "endColumn": 15,
+      "endLine": 8,
+      "filePath": "torture.rs",
+      "id": "import:e1b4746e9dd972ef6759c8bc7e229474",
+      "kind": "import",
+      "language": "rust",
+      "name": "foo_single",
+      "qualifiedName": "foo_single",
+      "signature": "use foo_single;",
+      "startColumn": 0,
+      "startLine": 8
+    },
+    {
+      "endColumn": 16,
+      "endLine": 18,
+      "filePath": "torture.rs",
+      "id": "struct:0817bec85383d0bce329cdea6a6d811b",
+      "kind": "struct",
+      "language": "rust",
+      "name": "Unit",
+      "qualifiedName": "Unit",
+      "startColumn": 0,
+      "startLine": 18,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 16,
+      "endLine": 250,
+      "filePath": "torture.rs",
+      "id": "function:c89db2b8bd7990221c2657b473194a5f",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "handler2",
+      "qualifiedName": "handler2",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 250,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 16,
+      "endLine": 306,
+      "filePath": "torture.rs",
+      "id": "variable:900304bc0ffb05323c4047e7616934d9",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "INIT_LAZY",
+      "qualifiedName": "INIT_LAZY",
+      "startColumn": 7,
+      "startLine": 306
+    },
+    {
+      "endColumn": 17,
+      "endLine": 277,
+      "filePath": "torture.rs",
+      "id": "variable:5b7fa5259fcb37da98c6153f240f8506",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "OTHER_LIMIT",
+      "qualifiedName": "OTHER_LIMIT",
+      "startColumn": 6,
+      "startLine": 277
+    },
+    {
+      "endColumn": 17,
+      "endLine": 307,
+      "filePath": "torture.rs",
+      "id": "variable:310ea25f00cdedf700c98d061e499dc8",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "INIT_ALIAS",
+      "qualifiedName": "INIT_ALIAS",
+      "startColumn": 7,
+      "startLine": 307
+    },
+    {
+      "endColumn": 17,
+      "endLine": 50,
+      "filePath": "torture.rs",
+      "id": "trait:dcec472700533c7d65fd2f90ea3c6830",
+      "kind": "trait",
+      "language": "rust",
+      "name": "Base",
+      "qualifiedName": "Base",
+      "startColumn": 0,
+      "startLine": 50
+    },
+    {
+      "endColumn": 18,
+      "endLine": 189,
+      "filePath": "torture.rs",
+      "id": "type_alias:bcf57e2140cad83d0079a53db2e033c1",
+      "kind": "type_alias",
+      "language": "rust",
+      "name": "Out",
+      "qualifiedName": "(u32, u32)::Out",
+      "startColumn": 4,
+      "startLine": 189,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 18,
+      "endLine": 290,
+      "filePath": "torture.rs",
+      "id": "function:cfb5ca20af121b51d5f232a13022b1f8",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "hidden",
+      "qualifiedName": "hidden",
+      "signature": "()",
+      "startColumn": 4,
+      "startLine": 290,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 19,
+      "endLine": 194,
+      "filePath": "torture.rs",
+      "id": "type_alias:7a1b0c01cd33baa93c6bd5ba3bd9f219",
+      "kind": "type_alias",
+      "language": "rust",
+      "name": "Out",
+      "qualifiedName": "[u8]::Out",
+      "startColumn": 4,
+      "startLine": 194,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 19,
+      "endLine": 7,
+      "filePath": "torture.rs",
+      "id": "import:4413f5e46241edba8bd7755ce1bb78c8",
+      "kind": "import",
+      "language": "rust",
+      "name": "a",
+      "qualifiedName": "a",
+      "signature": "use a::{b::{c, d}};",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 20,
+      "endLine": 151,
+      "filePath": "torture.rs",
+      "id": "type_alias:58bcebb7feaaca7a0be3c251dfa21bd7",
+      "kind": "type_alias",
+      "language": "rust",
+      "name": "Item",
+      "qualifiedName": "Parents::Item",
+      "startColumn": 4,
+      "startLine": 151,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 21,
+      "endLine": 42,
+      "filePath": "torture.rs",
+      "id": "method:1edca63b63663ee826e2349f6d040e1c",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "render",
+      "qualifiedName": "Render::render",
+      "signature": "(&self)",
+      "startColumn": 4,
+      "startLine": 42,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 22,
+      "endLine": 202,
+      "filePath": "torture.rs",
+      "id": "method:9a4701fe7bce9185f36a98800bd3d323",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "touch",
+      "qualifiedName": "Later::touch",
+      "signature": "(&self)",
+      "startColumn": 4,
+      "startLine": 202,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 23,
+      "endLine": 117,
+      "filePath": "torture.rs",
+      "id": "method:64996a1706443006da9f4a15b38abbe2",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "render",
+      "qualifiedName": "Container::render",
+      "signature": "(&self)",
+      "startColumn": 4,
+      "startLine": 117,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 23,
+      "endLine": 166,
+      "filePath": "torture.rs",
+      "id": "method:ee9f186763c4ce9337ce728d7b8c54e9",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "render",
+      "qualifiedName": "BufSource::render",
+      "signature": "(&self)",
+      "startColumn": 4,
+      "startLine": 166,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 23,
+      "endLine": 180,
+      "filePath": "torture.rs",
+      "id": "function:b951abb9eb66b92ce671266642a2a7f4",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "render",
+      "qualifiedName": "render",
+      "signature": "(&self)",
+      "startColumn": 4,
+      "startLine": 180,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 23,
+      "endLine": 5,
+      "filePath": "torture.rs",
+      "id": "import:103483ce64b82685f7994d8932ab4c4f",
+      "kind": "import",
+      "language": "rust",
+      "name": "crate",
+      "qualifiedName": "crate",
+      "signature": "use crate::mod_a::Item;",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "endColumn": 25,
+      "endLine": 274,
+      "filePath": "torture.rs",
+      "id": "variable:1d5461b9378e4003878b0586826b4116",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "handler",
+      "qualifiedName": "handler",
+      "startColumn": 18,
+      "startLine": 274
+    },
+    {
+      "endColumn": 26,
+      "endLine": 20,
+      "filePath": "torture.rs",
+      "id": "struct:5fcea532f9aedc459fa2d53ba939f3c3",
+      "kind": "struct",
+      "language": "rust",
+      "name": "Pair",
+      "qualifiedName": "Pair",
+      "startColumn": 0,
+      "startLine": 20,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 289,
+      "filePath": "torture.rs",
+      "id": "function:0ef98dd37c57016b7f1a486029b0d425",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "helper_pub",
+      "qualifiedName": "helper_pub",
+      "signature": "()",
+      "startColumn": 4,
+      "startLine": 289,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 27,
+      "endLine": 224,
+      "filePath": "torture.rs",
+      "id": "function:15e65e06a66b48be74da4de7cc2f2a99",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "crate_fn",
+      "qualifiedName": "crate_fn",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 224,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 27,
+      "endLine": 34,
+      "filePath": "torture.rs",
+      "id": "enum_member:1bda4bbb176b36d0d3af0f4179f51dde",
+      "kind": "enum_member",
+      "language": "rust",
+      "name": "Rect",
+      "qualifiedName": "Shape::Rect",
+      "startColumn": 4,
+      "startLine": 34
+    },
+    {
+      "endColumn": 29,
+      "endLine": 38,
+      "filePath": "torture.rs",
+      "id": "type_alias:feafa08c2035b9892203463ba89e6d20",
+      "kind": "type_alias",
+      "language": "rust",
+      "name": "Alias",
+      "qualifiedName": "Alias",
+      "startColumn": 0,
+      "startLine": 38,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 32,
+      "endLine": 123,
+      "filePath": "torture.rs",
+      "id": "method:5f23af2b373950fe2a4c01962e426926",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "read",
+      "qualifiedName": "Source::read",
+      "signature": "(&mut self) -> usize",
+      "startColumn": 4,
+      "startLine": 123,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 32,
+      "endLine": 253,
+      "filePath": "torture.rs",
+      "id": "function:2c6dbf5da8ca38ee9504bbe941435687",
+      "isAsync": false,
+      "kind": "function",
+      "language": "rust",
+      "name": "invoke_all",
+      "qualifiedName": "invoke_all",
+      "signature": "(fns: [fn(); 2])",
+      "startColumn": 0,
+      "startLine": 253,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 33,
+      "endLine": 307,
+      "filePath": "torture.rs",
+      "id": "variable:5a64382aeacc964670b1d51112ad2fa7",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "free_fn",
+      "qualifiedName": "free_fn",
+      "startColumn": 26,
+      "startLine": 307
+    },
+    {
+      "endColumn": 34,
+      "endLine": 276,
+      "filePath": "torture.rs",
+      "id": "variable:926d7d90e778bc9136772a8a8321c9af",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "OTHER_LIMIT",
+      "qualifiedName": "OTHER_LIMIT",
+      "startColumn": 23,
+      "startLine": 276
+    },
+    {
+      "endColumn": 34,
+      "endLine": 52,
+      "filePath": "torture.rs",
+      "id": "trait:36abc0be91b35b7b2663de83c007b572",
+      "kind": "trait",
+      "language": "rust",
+      "name": "Super2",
+      "qualifiedName": "Super2",
+      "startColumn": 0,
+      "startLine": 52
+    },
+    {
+      "endColumn": 38,
+      "endLine": 6,
+      "filePath": "torture.rs",
+      "id": "import:d13779f3960b67fd9fe1bb7a1d6a676e",
+      "kind": "import",
+      "language": "rust",
+      "name": "crate",
+      "qualifiedName": "crate",
+      "signature": "use crate::mod_b::{A, B as C, sub::D};",
+      "startColumn": 0,
+      "startLine": 6
+    },
+    {
+      "endColumn": 45,
+      "endLine": 54,
+      "filePath": "torture.rs",
+      "id": "trait:43a05f33dc47873c975e3feb8f75cbf8",
+      "kind": "trait",
+      "language": "rust",
+      "name": "Owned",
+      "qualifiedName": "Owned",
+      "startColumn": 0,
+      "startLine": 54
+    },
+    {
+      "endColumn": 5,
+      "endLine": 103,
+      "filePath": "torture.rs",
+      "id": "method:33b9ee32f8b91f95c3f3d82418b043d8",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "outer",
+      "qualifiedName": "Widget::outer",
+      "signature": "(&self) -> u32",
+      "startColumn": 4,
+      "startLine": 98,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 113,
+      "filePath": "torture.rs",
+      "id": "method:bf79e82e64a3df305e219d034086b2b0",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "unwrap",
+      "qualifiedName": "Container::unwrap",
+      "returnType": "T",
+      "signature": "(self) -> T",
+      "startColumn": 4,
+      "startLine": 111,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 133,
+      "filePath": "torture.rs",
+      "id": "method:35091377684dd9ce1422bc199925f095",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "read",
+      "qualifiedName": "FileSource::read",
+      "signature": "(&mut self) -> usize",
+      "startColumn": 4,
+      "startLine": 131,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 143,
+      "filePath": "torture.rs",
+      "id": "method:ebf2f082376e23dff7ba2531c9a9d71f",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "read",
+      "qualifiedName": "BufSource::read",
+      "signature": "(&mut self) -> usize",
+      "startColumn": 4,
+      "startLine": 141,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 154,
+      "filePath": "torture.rs",
+      "id": "method:b739f420ee12a433408dfb1f4a2911de",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "next",
+      "qualifiedName": "Parents::next",
+      "returnType": "Option",
+      "signature": "(&mut self) -> Option<u32>",
+      "startColumn": 4,
+      "startLine": 152,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 160,
+      "filePath": "torture.rs",
+      "id": "method:0843076b0b3cc6a4287f1bbbb3ec931d",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "dup",
+      "qualifiedName": "Container::dup",
+      "returnType": "T",
+      "signature": "(&self) -> T",
+      "startColumn": 4,
+      "startLine": 158,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 174,
+      "filePath": "torture.rs",
+      "id": "method:c19898b8b84cce6cc2b80007d1b6f588",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "from",
+      "qualifiedName": "FileSource::from",
+      "returnType": "self",
+      "signature": "(n: u32) -> Self",
+      "startColumn": 4,
+      "startLine": 172,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 293,
+      "filePath": "torture.rs",
+      "id": "struct:cdc86f83240a9f3baf6ad1f9d721de85",
+      "kind": "struct",
+      "language": "rust",
+      "name": "Item2",
+      "qualifiedName": "Item2",
+      "startColumn": 4,
+      "startLine": 291,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 336,
+      "filePath": "torture.rs",
+      "id": "method:d1706b96ad652479726d12914762760d",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "turbofish_self",
+      "qualifiedName": "TfStore::turbofish_self",
+      "signature": "(&self)",
+      "startColumn": 4,
+      "startLine": 333,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 45,
+      "filePath": "torture.rs",
+      "id": "method:7fe7437d650d086d067a7cc00ec38cca",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "hint",
+      "qualifiedName": "Render::hint",
+      "returnType": "Size",
+      "signature": "(&self) -> Size",
+      "startColumn": 4,
+      "startLine": 43,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 59,
+      "filePath": "torture.rs",
+      "id": "method:fc93d61b2caa73e9feea003464e6332d",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "render",
+      "qualifiedName": "Widget::render",
+      "signature": "(&self)",
+      "startColumn": 4,
+      "startLine": 57,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 65,
+      "filePath": "torture.rs",
+      "id": "method:6109ec2817c2c7669710ba0ccf46bdd9",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "fmt",
+      "qualifiedName": "Widget::fmt",
+      "returnType": "Result",
+      "signature": "(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result",
+      "startColumn": 4,
+      "startLine": 63,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 73,
+      "filePath": "torture.rs",
+      "id": "method:1ae04d31ad28c2d9a9c63e5a2c13123d",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "area",
+      "qualifiedName": "Widget::area",
+      "signature": "(&self) -> u32",
+      "startColumn": 4,
+      "startLine": 71,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 92,
+      "filePath": "torture.rs",
+      "id": "method:ac9d754fee3741f21584a0086c577453",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "clone_self",
+      "qualifiedName": "Widget::clone_self",
+      "returnType": "self",
+      "signature": "(&self) -> Self",
+      "startColumn": 4,
+      "startLine": 85,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 96,
+      "filePath": "torture.rs",
+      "id": "method:04a53200fc347c7f6addb793e5b4a417",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "borrow_widget",
+      "qualifiedName": "Widget::borrow_widget",
+      "returnType": "Widget",
+      "signature": "(&self) -> &Widget",
+      "startColumn": 4,
+      "startLine": 94,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 9,
+      "endLine": 101,
+      "filePath": "torture.rs",
+      "id": "method:1ecca3d16e2cdc41ee916d22153359c2",
+      "isAsync": false,
+      "kind": "method",
+      "language": "rust",
+      "name": "inner_helper",
+      "qualifiedName": "Widget::inner_helper",
+      "signature": "(v: u32) -> u32",
+      "startColumn": 8,
+      "startLine": 99,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 9,
+      "endLine": 274,
+      "filePath": "torture.rs",
+      "id": "variable:31249bc011f855bd69a703f19dbd4657",
+      "isExported": false,
+      "kind": "variable",
+      "language": "rust",
+      "name": "CB",
+      "qualifiedName": "CB",
+      "startColumn": 7,
+      "startLine": 274
+    },
+    {
+      "endColumn": 9,
+      "endLine": 35,
+      "filePath": "torture.rs",
+      "id": "enum_member:cfbac78df5628da4b4b0bd8697397ba3",
+      "kind": "enum_member",
+      "language": "rust",
+      "name": "Empty",
+      "qualifiedName": "Shape::Empty",
+      "startColumn": 4,
+      "startLine": 35
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rs",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "std"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rs",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "crate"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rs",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "crate"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rs",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "a"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rs",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "foo_single"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 242,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:9b6443d4c37bde42b8401a18f5bcc622",
+      "line": 265,
+      "referenceKind": "function_ref",
+      "referenceName": "handler2"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:9b6443d4c37bde42b8401a18f5bcc622",
+      "line": 271,
+      "referenceKind": "function_ref",
+      "referenceName": "foo_single"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "file:torture.rs",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "a::b::c"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 227,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 232,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 233,
+      "referenceKind": "calls",
+      "referenceName": "Foo::new"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 233,
+      "referenceKind": "calls",
+      "referenceName": "Foo::new().bar"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 234,
+      "referenceKind": "calls",
+      "referenceName": "w.method_a"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 234,
+      "referenceKind": "calls",
+      "referenceName": "w.method_a().chain_b"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 235,
+      "referenceKind": "calls",
+      "referenceName": "w.field.deep_call"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 240,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:9b6443d4c37bde42b8401a18f5bcc622",
+      "line": 266,
+      "referenceKind": "instantiates",
+      "referenceName": "Holder"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:9b6443d4c37bde42b8401a18f5bcc622",
+      "line": 264,
+      "referenceKind": "function_ref",
+      "referenceName": "handler"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 322,
+      "referenceKind": "calls",
+      "referenceName": "s.get"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 323,
+      "referenceKind": "calls",
+      "referenceName": "tf_free"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 324,
+      "referenceKind": "calls",
+      "referenceName": "TfPool::new"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 325,
+      "referenceKind": "calls",
+      "referenceName": "TfPool::with_capacity"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 326,
+      "referenceKind": "calls",
+      "referenceName": "TfPool::new"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 326,
+      "referenceKind": "calls",
+      "referenceName": "TfPool::new().len"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 327,
+      "referenceKind": "calls",
+      "referenceName": "TfPool::create"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 327,
+      "referenceKind": "calls",
+      "referenceName": "TfPool::create().len"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 328,
+      "referenceKind": "calls",
+      "referenceName": "tf_run"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 329,
+      "referenceKind": "calls",
+      "referenceName": "items.iter"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 329,
+      "referenceKind": "calls",
+      "referenceName": "items.iter().collect"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 229,
+      "referenceKind": "calls",
+      "referenceName": "make_name"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 244,
+      "referenceKind": "calls",
+      "referenceName": "n2"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "file:torture.rs",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "a::b::d"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 230,
+      "referenceKind": "instantiates",
+      "referenceName": "Deep"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 245,
+      "referenceKind": "instantiates",
+      "referenceName": "Deep"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "function:e236b03480d5c55d9e587dfa12ffb095",
+      "line": 211,
+      "referenceKind": "calls",
+      "referenceName": "get"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "function:9b6443d4c37bde42b8401a18f5bcc622",
+      "line": 263,
+      "referenceKind": "references",
+      "referenceName": "Holder"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "method:1ae04d31ad28c2d9a9c63e5a2c13123d",
+      "line": 72,
+      "referenceKind": "calls",
+      "referenceName": "mul"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "file:torture.rs",
+      "line": 274,
+      "referenceKind": "function_ref",
+      "referenceName": "handler"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "method:ac9d754fee3741f21584a0086c577453",
+      "line": 89,
+      "referenceKind": "calls",
+      "referenceName": "String::new"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "trait:36abc0be91b35b7b2663de83c007b572",
+      "line": 52,
+      "referenceKind": "extends",
+      "referenceName": "Producer"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "trait:a58fd1ab5cf02f43676433b760728c37",
+      "line": 41,
+      "referenceKind": "extends",
+      "referenceName": "Base"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "file:torture.rs",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "crate::mod_b::A"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "function:ba49d8dd538cbcb208019e76452ba1ff",
+      "line": 220,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "method:ac9d754fee3741f21584a0086c577453",
+      "line": 90,
+      "referenceKind": "instantiates",
+      "referenceName": "Deep"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "function:d4f2d47c764ecc01cc68245d713ac47f",
+      "line": 297,
+      "referenceKind": "references",
+      "referenceName": "a::b::index_h"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "function:9b6443d4c37bde42b8401a18f5bcc622",
+      "line": 267,
+      "referenceKind": "function_ref",
+      "referenceName": "cb_b"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "method:0843076b0b3cc6a4287f1bbbb3ec931d",
+      "line": 158,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "file:torture.rs",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "crate::mod_b::B"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "function:d4f2d47c764ecc01cc68245d713ac47f",
+      "line": 298,
+      "referenceKind": "references",
+      "referenceName": "not_found_h"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "method:7fe7437d650d086d067a7cc00ec38cca",
+      "line": 43,
+      "referenceKind": "references",
+      "referenceName": "Size"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "function:02cfacca44da619a726b3d6598667357",
+      "line": 216,
+      "referenceKind": "references",
+      "referenceName": "Result"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "function:fc210af8aa00263fb2391959c24fc36f",
+      "line": 321,
+      "referenceKind": "references",
+      "referenceName": "TfStore"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "method:bf79e82e64a3df305e219d034086b2b0",
+      "line": 111,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "method:c19898b8b84cce6cc2b80007d1b6f588",
+      "line": 172,
+      "referenceKind": "references",
+      "referenceName": "Self"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "trait:a58fd1ab5cf02f43676433b760728c37",
+      "line": 46,
+      "referenceKind": "calls",
+      "referenceName": "init_cap"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "function:9b6443d4c37bde42b8401a18f5bcc622",
+      "line": 266,
+      "referenceKind": "function_ref",
+      "referenceName": "cb_a"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "method:b739f420ee12a433408dfb1f4a2911de",
+      "line": 152,
+      "referenceKind": "references",
+      "referenceName": "Option"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "trait:43a05f33dc47873c975e3feb8f75cbf8",
+      "line": 54,
+      "referenceKind": "extends",
+      "referenceName": "Deserialize"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "variable:cabd4a7519a3567d8d02d7fd898ec9b5",
+      "line": 305,
+      "referenceKind": "calls",
+      "referenceName": "compute_len"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "method:ac9d754fee3741f21584a0086c577453",
+      "line": 85,
+      "referenceKind": "references",
+      "referenceName": "Self"
+    },
+    {
+      "column": 30,
+      "fromNodeId": "file:torture.rs",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "crate::mod_b::sub::D"
+    },
+    {
+      "column": 30,
+      "fromNodeId": "function:02cfacca44da619a726b3d6598667357",
+      "line": 216,
+      "referenceKind": "references",
+      "referenceName": "Vec"
+    },
+    {
+      "column": 30,
+      "fromNodeId": "function:ba49d8dd538cbcb208019e76452ba1ff",
+      "line": 220,
+      "referenceKind": "references",
+      "referenceName": "Vec"
+    },
+    {
+      "column": 30,
+      "fromNodeId": "variable:900304bc0ffb05323c4047e7616934d9",
+      "line": 306,
+      "referenceKind": "calls",
+      "referenceName": "Lazy::new"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "method:6109ec2817c2c7669710ba0ccf46bdd9",
+      "line": 63,
+      "referenceKind": "references",
+      "referenceName": "Formatter"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "variable:ab49f513cdd71ff8ee7aa0e0b43174cd",
+      "line": 309,
+      "referenceKind": "function_ref",
+      "referenceName": "handler"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "method:04a53200fc347c7f6addb793e5b4a417",
+      "line": 94,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "function:02cfacca44da619a726b3d6598667357",
+      "line": 216,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "function:ba49d8dd538cbcb208019e76452ba1ff",
+      "line": 220,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "function:d4f2d47c764ecc01cc68245d713ac47f",
+      "line": 297,
+      "referenceKind": "references",
+      "referenceName": "health_h"
+    },
+    {
+      "column": 38,
+      "fromNodeId": "function:e236b03480d5c55d9e587dfa12ffb095",
+      "line": 210,
+      "referenceKind": "references",
+      "referenceName": "Result"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "file:torture.rs",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "std::fmt"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "file:torture.rs",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "crate::mod_a::Item"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "file:torture.rs",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "foo_single"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:02cfacca44da619a726b3d6598667357",
+      "line": 217,
+      "referenceKind": "calls",
+      "referenceName": "make_result"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 238,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 239,
+      "referenceKind": "calls",
+      "referenceName": "m::helper2"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 241,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:54ce1322eb82d876d2324d1a1e50a65d",
+      "line": 242,
+      "referenceKind": "calls",
+      "referenceName": "takes"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:6f633832ff3f38466a7aa48927e3a7ce",
+      "line": 256,
+      "referenceKind": "calls",
+      "referenceName": "f"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:9b6443d4c37bde42b8401a18f5bcc622",
+      "line": 264,
+      "referenceKind": "calls",
+      "referenceName": "register"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:9b6443d4c37bde42b8401a18f5bcc622",
+      "line": 270,
+      "referenceKind": "calls",
+      "referenceName": "invoke_all"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:9b6443d4c37bde42b8401a18f5bcc622",
+      "line": 271,
+      "referenceKind": "calls",
+      "referenceName": "invoke"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:ba49d8dd538cbcb208019e76452ba1ff",
+      "line": 221,
+      "referenceKind": "calls",
+      "referenceName": "build_list"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:e236b03480d5c55d9e587dfa12ffb095",
+      "line": 212,
+      "referenceKind": "calls",
+      "referenceName": "client.request"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:e236b03480d5c55d9e587dfa12ffb095",
+      "line": 212,
+      "referenceKind": "calls",
+      "referenceName": "send"
+    },
+    {
+      "column": 40,
+      "fromNodeId": "variable:ab49f513cdd71ff8ee7aa0e0b43174cd",
+      "line": 309,
+      "referenceKind": "function_ref",
+      "referenceName": "handler2"
+    },
+    {
+      "column": 43,
+      "fromNodeId": "function:02cfacca44da619a726b3d6598667357",
+      "line": 216,
+      "referenceKind": "references",
+      "referenceName": "Error"
+    },
+    {
+      "column": 43,
+      "fromNodeId": "variable:900304bc0ffb05323c4047e7616934d9",
+      "line": 306,
+      "referenceKind": "calls",
+      "referenceName": "build_cfg"
+    },
+    {
+      "column": 45,
+      "fromNodeId": "function:e236b03480d5c55d9e587dfa12ffb095",
+      "line": 210,
+      "referenceKind": "references",
+      "referenceName": "Response"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "line": 163,
+      "referenceKind": "implements",
+      "referenceName": "Base"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "line": 56,
+      "referenceKind": "implements",
+      "referenceName": "Render"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "struct:0c309a8ed6f33456724d94ba73599e04",
+      "line": 62,
+      "referenceKind": "implements",
+      "referenceName": "fmt::Display"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "struct:8af466b07dba0b708a3b1922902ab00a",
+      "line": 130,
+      "referenceKind": "implements",
+      "referenceName": "Source"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "struct:8af466b07dba0b708a3b1922902ab00a",
+      "line": 171,
+      "referenceKind": "implements",
+      "referenceName": "From<u32>"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "struct:8dd22c4fc56baeba045e9bf82329d7eb",
+      "line": 169,
+      "referenceKind": "implements",
+      "referenceName": "Base"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "struct:edcb8b15c67daf532c1057d9efe8ac3d",
+      "line": 116,
+      "referenceKind": "implements",
+      "referenceName": "Render"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "union:a4828fb8d4664b074121306cd46febf2",
+      "line": 316,
+      "referenceKind": "implements",
+      "referenceName": "Base"
+    },
+    {
+      "column": 54,
+      "fromNodeId": "method:6109ec2817c2c7669710ba0ccf46bdd9",
+      "line": 63,
+      "referenceKind": "references",
+      "referenceName": "Result"
+    },
+    {
+      "column": 55,
+      "fromNodeId": "function:e236b03480d5c55d9e587dfa12ffb095",
+      "line": 210,
+      "referenceKind": "references",
+      "referenceName": "Error"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:0843076b0b3cc6a4287f1bbbb3ec931d",
+      "line": 159,
+      "referenceKind": "calls",
+      "referenceName": "self.item.clone"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:126fc37c11f8a7d4489e67e45639fdb1",
+      "line": 78,
+      "referenceKind": "calls",
+      "referenceName": "self.field.deep_call"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:126fc37c11f8a7d4489e67e45639fdb1",
+      "line": 79,
+      "referenceKind": "calls",
+      "referenceName": "self.field.z.clone"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:126fc37c11f8a7d4489e67e45639fdb1",
+      "line": 80,
+      "referenceKind": "calls",
+      "referenceName": "self.method_a"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:126fc37c11f8a7d4489e67e45639fdb1",
+      "line": 80,
+      "referenceKind": "calls",
+      "referenceName": "self.method_a().chain_b"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:126fc37c11f8a7d4489e67e45639fdb1",
+      "line": 81,
+      "referenceKind": "calls",
+      "referenceName": "deep_call"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:126fc37c11f8a7d4489e67e45639fdb1",
+      "line": 82,
+      "referenceKind": "calls",
+      "referenceName": "self.area"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:33b9ee32f8b91f95c3f3d82418b043d8",
+      "line": 102,
+      "referenceKind": "calls",
+      "referenceName": "inner_helper"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:7fe7437d650d086d067a7cc00ec38cca",
+      "line": 44,
+      "referenceKind": "calls",
+      "referenceName": "Size::default"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:ac9d754fee3741f21584a0086c577453",
+      "line": 86,
+      "referenceKind": "calls",
+      "referenceName": "Self::assoc"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:ac9d754fee3741f21584a0086c577453",
+      "line": 87,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:c19898b8b84cce6cc2b80007d1b6f588",
+      "line": 173,
+      "referenceKind": "instantiates",
+      "referenceName": "FileSource"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:d1706b96ad652479726d12914762760d",
+      "line": 334,
+      "referenceKind": "calls",
+      "referenceName": "self.get"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:d1706b96ad652479726d12914762760d",
+      "line": 335,
+      "referenceKind": "calls",
+      "referenceName": "self.cache.load"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:fc93d61b2caa73e9feea003464e6332d",
+      "line": 58,
+      "referenceKind": "calls",
+      "referenceName": "draw"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "struct:22cb841d7a3265379018f5b56364e98c",
+      "line": 140,
+      "referenceKind": "implements",
+      "referenceName": "Source"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "struct:22cb841d7a3265379018f5b56364e98c",
+      "line": 165,
+      "referenceKind": "implements",
+      "referenceName": "Render"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "struct:4ea1b361173ba3f6b1b2e8dfe74e13d3",
+      "line": 150,
+      "referenceKind": "implements",
+      "referenceName": "Iterator"
+    }
+  ]
+}

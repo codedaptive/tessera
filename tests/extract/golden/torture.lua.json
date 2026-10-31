@@ -1,0 +1,1039 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "function:0de344286ef5d117cc0e4de7b71092f1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "function:6f1b9bec32998e16cfe282d768bf4888"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "function:be78d3d2ca9e30251d624252a324952b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "function:f09484bbbd7f1af828cd929c8f3dffe9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "function:f548fcf56c5e1f25d9d36b8c86034284"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "import:06f085468417da8798161a1d1d06207f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "import:50112f55f28c98dc5439d93203173f46"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "import:79ab2a92a7787f11df5826d28039be8c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "import:917e0a651baeba802d1b15fc56b738a1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "import:9f7cdf48927d4c1e2948a7228a4a2391"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "import:9fad2f5b98b3ed7cd0143d3e3d6734ba"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "import:f3524e39583147d20cd1e3dfcc07d03b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "method:13b6cf9cb70604e114dcd022b7b2e096"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "method:1ffd0a19e129180328c64d31cef01754"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "method:24c8aca9dc4f3844a403d5753ed00b92"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "method:2da70d9a8d68a5ebfd3fdf2247c31755"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "method:7d5eac3e4b8be20f0d31544fbeb06f59"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "method:93186283b69cc2f35644199f0963df2b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "method:d50020a1a43788b961bf8a4652e85a45"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:0e1ebe0c408eb313069b90ffe30e9c10"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:105fdc9ff6cbb7586a586de31e0407cd"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:247f05d883ce1a98f012960b2a5ad930"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:459272f3b44e235883f114e8a7cc09fa"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:4d047bb8d85f42d385cb6dae9e471c81"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:5c92c8f07975e49e2066cf90d65d4e3e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:74c2b4520d1634310438f49d308ea008"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:78f6db02f373a5efe2a9f3b303e35e16"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:7c6b3910f19f92cae4c38a7565832746"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:82fce40eeaabd8ccadc6779d37a57209"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:8c9a81bef79763c9c67726355afcb403"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:96a031e283e601ba4b3a8a5a2e9cc77f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:9fb41be398c637882380aa0ca5e183b4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:9fc45d7622662ba5576f1caf82a1db04"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:a3127f3f791b568d650e0e4f33895030"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:c875e8abf5e83b47e8f6ef7b75a87498"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:d05afb272af289f14ee6904b352e652d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:e01982441782327b70b675a02536d3be"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:f3b5417555124c6b694cb2bb38b69a36"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.lua",
+      "target": "variable:fedacda34e94b85718ac655a74368326"
+    },
+    {
+      "kind": "contains",
+      "source": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "target": "function:37c390abd50c0167008655a9d88fe073"
+    },
+    {
+      "kind": "contains",
+      "source": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "target": "function:dd2b707ae3dc499a662b8e994b541b9d"
+    },
+    {
+      "kind": "contains",
+      "source": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "target": "method:71f85d20982180a51528b4d3198ef659"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "- LuaDoc summary for topFn.\n@param a number\n@return number",
+      "endColumn": 3,
+      "endLine": 19,
+      "filePath": "torture.lua",
+      "id": "function:6f1b9bec32998e16cfe282d768bf4888",
+      "kind": "function",
+      "language": "lua",
+      "name": "topFn",
+      "qualifiedName": "topFn",
+      "signature": "(a)",
+      "startColumn": 0,
+      "startLine": 17
+    },
+    {
+      "docstring": "Block comment doc\nspanning two lines",
+      "endColumn": 3,
+      "endLine": 25,
+      "filePath": "torture.lua",
+      "id": "function:0de344286ef5d117cc0e4de7b71092f1",
+      "kind": "function",
+      "language": "lua",
+      "name": "localFn",
+      "qualifiedName": "localFn",
+      "signature": "(...)",
+      "startColumn": 0,
+      "startLine": 23
+    },
+    {
+      "docstring": "File-header comment run line 1\nline 2 of the run",
+      "endColumn": 10,
+      "endLine": 4,
+      "filePath": "torture.lua",
+      "id": "variable:96a031e283e601ba4b3a8a5a2e9cc77f",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "core",
+      "qualifiedName": "core",
+      "signature": "= require(\"app.core\")",
+      "startColumn": 6,
+      "startLine": 4
+    },
+    {
+      "docstring": "doc for anonAssigned (function named from its local binding)",
+      "endColumn": 3,
+      "endLine": 30,
+      "filePath": "torture.lua",
+      "id": "function:be78d3d2ca9e30251d624252a324952b",
+      "kind": "function",
+      "language": "lua",
+      "name": "anonAssigned",
+      "qualifiedName": "anonAssigned",
+      "signature": "(v)",
+      "startColumn": 21,
+      "startLine": 28
+    },
+    {
+      "endColumn": 0,
+      "endLine": 109,
+      "filePath": "torture.lua",
+      "id": "file:torture.lua",
+      "isExported": false,
+      "kind": "file",
+      "language": "lua",
+      "name": "torture.lua",
+      "qualifiedName": "torture.lua",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 10,
+      "endLine": 11,
+      "filePath": "torture.lua",
+      "id": "variable:78f6db02f373a5efe2a9f3b303e35e16",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "twoA",
+      "qualifiedName": "twoA",
+      "signature": "= require(\"two.a\")",
+      "startColumn": 6,
+      "startLine": 11
+    },
+    {
+      "endColumn": 12,
+      "endLine": 5,
+      "filePath": "torture.lua",
+      "id": "variable:74c2b4520d1634310438f49d308ea008",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "Signal",
+      "qualifiedName": "Signal",
+      "signature": "= require(script.Parent.Signal)",
+      "startColumn": 6,
+      "startLine": 5
+    },
+    {
+      "endColumn": 12,
+      "endLine": 6,
+      "filePath": "torture.lua",
+      "id": "variable:c875e8abf5e83b47e8f6ef7b75a87498",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "quoted",
+      "qualifiedName": "quoted",
+      "signature": "= require 'app.quoted'",
+      "startColumn": 6,
+      "startLine": 6
+    },
+    {
+      "endColumn": 13,
+      "endLine": 104,
+      "filePath": "torture.lua",
+      "id": "variable:4d047bb8d85f42d385cb6dae9e471c81",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "préfixe",
+      "qualifiedName": "préfixe",
+      "signature": "= \"café\"",
+      "startColumn": 6,
+      "startLine": 104
+    },
+    {
+      "endColumn": 14,
+      "endLine": 8,
+      "filePath": "torture.lua",
+      "id": "variable:f3b5417555124c6b694cb2bb38b69a36",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "viaChild",
+      "qualifiedName": "viaChild",
+      "signature": "= require(script:WaitForChild(\"Child\"))",
+      "startColumn": 6,
+      "startLine": 8
+    },
+    {
+      "endColumn": 14,
+      "endLine": 9,
+      "filePath": "torture.lua",
+      "id": "variable:459272f3b44e235883f114e8a7cc09fa",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "accessed",
+      "qualifiedName": "accessed",
+      "signature": "= require(\"app.acc\").field",
+      "startColumn": 6,
+      "startLine": 9
+    },
+    {
+      "endColumn": 15,
+      "endLine": 7,
+      "filePath": "torture.lua",
+      "id": "variable:a3127f3f791b568d650e0e4f33895030",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "bracketed",
+      "qualifiedName": "bracketed",
+      "signature": "= require [[app.bracketed]]",
+      "startColumn": 6,
+      "startLine": 7
+    },
+    {
+      "endColumn": 16,
+      "endLine": 11,
+      "filePath": "torture.lua",
+      "id": "variable:247f05d883ce1a98f012960b2a5ad930",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "twoB",
+      "qualifiedName": "twoB",
+      "signature": "= require(\"two.b\")",
+      "startColumn": 12,
+      "startLine": 11
+    },
+    {
+      "endColumn": 17,
+      "endLine": 33,
+      "filePath": "torture.lua",
+      "id": "variable:9fb41be398c637882380aa0ca5e183b4",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "UPPER_CONST",
+      "qualifiedName": "UPPER_CONST",
+      "signature": "= 42",
+      "startColumn": 6,
+      "startLine": 33
+    },
+    {
+      "endColumn": 18,
+      "endLine": 12,
+      "filePath": "torture.lua",
+      "id": "variable:e01982441782327b70b675a02536d3be",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "guarded",
+      "qualifiedName": "guarded",
+      "startColumn": 11,
+      "startLine": 12
+    },
+    {
+      "endColumn": 23,
+      "endLine": 98,
+      "filePath": "torture.lua",
+      "id": "variable:8c9a81bef79763c9c67726355afcb403",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "two",
+      "qualifiedName": "two",
+      "signature": "= 2",
+      "startColumn": 20,
+      "startLine": 98
+    },
+    {
+      "endColumn": 28,
+      "endLine": 105,
+      "filePath": "torture.lua",
+      "id": "function:f09484bbbd7f1af828cd929c8f3dffe9",
+      "kind": "function",
+      "language": "lua",
+      "name": "after_unicode",
+      "qualifiedName": "after_unicode",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 105
+    },
+    {
+      "endColumn": 3,
+      "endLine": 38,
+      "filePath": "torture.lua",
+      "id": "method:1ffd0a19e129180328c64d31cef01754",
+      "kind": "method",
+      "language": "lua",
+      "name": "create",
+      "qualifiedName": "M::create",
+      "signature": "(n)",
+      "startColumn": 0,
+      "startLine": 35
+    },
+    {
+      "endColumn": 3,
+      "endLine": 58,
+      "filePath": "torture.lua",
+      "id": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "kind": "method",
+      "language": "lua",
+      "name": "render",
+      "qualifiedName": "M::render",
+      "signature": "(opts)",
+      "startColumn": 0,
+      "startLine": 40
+    },
+    {
+      "endColumn": 3,
+      "endLine": 62,
+      "filePath": "torture.lua",
+      "id": "method:24c8aca9dc4f3844a403d5753ed00b92",
+      "kind": "method",
+      "language": "lua",
+      "name": "chained",
+      "qualifiedName": "M.sub.deep::chained",
+      "signature": "(x)",
+      "startColumn": 0,
+      "startLine": 60
+    },
+    {
+      "endColumn": 3,
+      "endLine": 65,
+      "filePath": "torture.lua",
+      "id": "method:13b6cf9cb70604e114dcd022b7b2e096",
+      "kind": "method",
+      "language": "lua",
+      "name": "installed",
+      "qualifiedName": "_G::installed",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 64
+    },
+    {
+      "endColumn": 3,
+      "endLine": 69,
+      "filePath": "torture.lua",
+      "id": "method:93186283b69cc2f35644199f0963df2b",
+      "kind": "method",
+      "language": "lua",
+      "name": "assigned",
+      "qualifiedName": "M::assigned",
+      "signature": "(z)",
+      "startColumn": 13,
+      "startLine": 67
+    },
+    {
+      "endColumn": 3,
+      "endLine": 96,
+      "filePath": "torture.lua",
+      "id": "function:f548fcf56c5e1f25d9d36b8c86034284",
+      "kind": "function",
+      "language": "lua",
+      "name": "paren_conv",
+      "qualifiedName": "paren_conv",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 94
+    },
+    {
+      "endColumn": 32,
+      "endLine": 4,
+      "filePath": "torture.lua",
+      "id": "import:79ab2a92a7787f11df5826d28039be8c",
+      "kind": "import",
+      "language": "lua",
+      "name": "app.core",
+      "qualifiedName": "app.core",
+      "signature": "require(\"app.core\")",
+      "startColumn": 13,
+      "startLine": 4
+    },
+    {
+      "endColumn": 35,
+      "endLine": 11,
+      "filePath": "torture.lua",
+      "id": "import:917e0a651baeba802d1b15fc56b738a1",
+      "kind": "import",
+      "language": "lua",
+      "name": "two.a",
+      "qualifiedName": "two.a",
+      "signature": "require(\"two.a\")",
+      "startColumn": 19,
+      "startLine": 11
+    },
+    {
+      "endColumn": 35,
+      "endLine": 6,
+      "filePath": "torture.lua",
+      "id": "import:9fad2f5b98b3ed7cd0143d3e3d6734ba",
+      "kind": "import",
+      "language": "lua",
+      "name": "app.quoted",
+      "qualifiedName": "app.quoted",
+      "signature": "require 'app.quoted'",
+      "startColumn": 15,
+      "startLine": 6
+    },
+    {
+      "endColumn": 4,
+      "endLine": 51,
+      "filePath": "torture.lua",
+      "id": "function:37c390abd50c0167008655a9d88fe073",
+      "kind": "function",
+      "language": "lua",
+      "name": "inner",
+      "qualifiedName": "render::inner",
+      "signature": "()",
+      "startColumn": 1,
+      "startLine": 49
+    },
+    {
+      "endColumn": 4,
+      "endLine": 54,
+      "filePath": "torture.lua",
+      "id": "method:71f85d20982180a51528b4d3198ef659",
+      "kind": "method",
+      "language": "lua",
+      "name": "attached",
+      "qualifiedName": "M::attached",
+      "signature": "(q)",
+      "startColumn": 1,
+      "startLine": 52
+    },
+    {
+      "endColumn": 4,
+      "endLine": 56,
+      "filePath": "torture.lua",
+      "id": "function:dd2b707ae3dc499a662b8e994b541b9d",
+      "kind": "function",
+      "language": "lua",
+      "name": "leakedGlobal",
+      "qualifiedName": "render::leakedGlobal",
+      "signature": "()",
+      "startColumn": 1,
+      "startLine": 55
+    },
+    {
+      "endColumn": 4,
+      "endLine": 74,
+      "filePath": "torture.lua",
+      "id": "method:d50020a1a43788b961bf8a4652e85a45",
+      "kind": "method",
+      "language": "lua",
+      "name": "on_start",
+      "qualifiedName": "M.callbacks::on_start",
+      "signature": "()",
+      "startColumn": 12,
+      "startLine": 72
+    },
+    {
+      "endColumn": 4,
+      "endLine": 77,
+      "filePath": "torture.lua",
+      "id": "method:7d5eac3e4b8be20f0d31544fbeb06f59",
+      "kind": "method",
+      "language": "lua",
+      "name": "on_stop",
+      "qualifiedName": "M.callbacks::on_stop",
+      "signature": "()",
+      "startColumn": 15,
+      "startLine": 75
+    },
+    {
+      "endColumn": 43,
+      "endLine": 7,
+      "filePath": "torture.lua",
+      "id": "import:06f085468417da8798161a1d1d06207f",
+      "kind": "import",
+      "language": "lua",
+      "name": "app.bracketed",
+      "qualifiedName": "app.bracketed",
+      "signature": "require [[app.bracketed]]",
+      "startColumn": 18,
+      "startLine": 7
+    },
+    {
+      "endColumn": 44,
+      "endLine": 5,
+      "filePath": "torture.lua",
+      "id": "import:50112f55f28c98dc5439d93203173f46",
+      "kind": "import",
+      "language": "lua",
+      "name": "Signal",
+      "qualifiedName": "Signal",
+      "signature": "require(script.Parent.Signal)",
+      "startColumn": 15,
+      "startLine": 5
+    },
+    {
+      "endColumn": 53,
+      "endLine": 11,
+      "filePath": "torture.lua",
+      "id": "import:f3524e39583147d20cd1e3dfcc07d03b",
+      "kind": "import",
+      "language": "lua",
+      "name": "two.b",
+      "qualifiedName": "two.b",
+      "signature": "require(\"two.b\")",
+      "startColumn": 37,
+      "startLine": 11
+    },
+    {
+      "endColumn": 54,
+      "endLine": 8,
+      "filePath": "torture.lua",
+      "id": "import:9f7cdf48927d4c1e2948a7228a4a2391",
+      "kind": "import",
+      "language": "lua",
+      "name": "Child",
+      "qualifiedName": "Child",
+      "signature": "require(script:WaitForChild(\"Child\"))",
+      "startColumn": 17,
+      "startLine": 8
+    },
+    {
+      "endColumn": 7,
+      "endLine": 103,
+      "filePath": "torture.lua",
+      "id": "variable:9fc45d7622662ba5576f1caf82a1db04",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "x",
+      "qualifiedName": "x",
+      "signature": "= 99",
+      "startColumn": 6,
+      "startLine": 103
+    },
+    {
+      "endColumn": 7,
+      "endLine": 32,
+      "filePath": "torture.lua",
+      "id": "variable:d05afb272af289f14ee6904b352e652d",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "M",
+      "qualifiedName": "M",
+      "signature": "= {}",
+      "startColumn": 6,
+      "startLine": 32
+    },
+    {
+      "endColumn": 8,
+      "endLine": 100,
+      "filePath": "torture.lua",
+      "id": "variable:0e1ebe0c408eb313069b90ffe30e9c10",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "s1",
+      "qualifiedName": "s1",
+      "signature": "= [[long\nstring]]",
+      "startColumn": 6,
+      "startLine": 100
+    },
+    {
+      "endColumn": 8,
+      "endLine": 102,
+      "filePath": "torture.lua",
+      "id": "variable:5c92c8f07975e49e2066cf90d65d4e3e",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "s2",
+      "qualifiedName": "s2",
+      "signature": "= [==[nested ]] ok]==]",
+      "startColumn": 6,
+      "startLine": 102
+    },
+    {
+      "endColumn": 9,
+      "endLine": 10,
+      "filePath": "torture.lua",
+      "id": "variable:7c6b3910f19f92cae4c38a7565832746",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "dyn",
+      "qualifiedName": "dyn",
+      "signature": "= require(dynName)",
+      "startColumn": 6,
+      "startLine": 10
+    },
+    {
+      "endColumn": 9,
+      "endLine": 12,
+      "filePath": "torture.lua",
+      "id": "variable:fedacda34e94b85718ac655a74368326",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "okG",
+      "qualifiedName": "okG",
+      "signature": "= pcall(require, \"app.guarded\")",
+      "startColumn": 6,
+      "startLine": 12
+    },
+    {
+      "endColumn": 9,
+      "endLine": 81,
+      "filePath": "torture.lua",
+      "id": "variable:105fdc9ff6cbb7586a586de31e0407cd",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "tbl",
+      "qualifiedName": "tbl",
+      "signature": "= { cb = topFn, [1] = localFn, nested = { deep_cb = topFn } }",
+      "startColumn": 6,
+      "startLine": 81
+    },
+    {
+      "endColumn": 9,
+      "endLine": 98,
+      "filePath": "torture.lua",
+      "id": "variable:82fce40eeaabd8ccadc6779d37a57209",
+      "isExported": false,
+      "kind": "variable",
+      "language": "lua",
+      "name": "one",
+      "qualifiedName": "one",
+      "signature": "= 1",
+      "startColumn": 6,
+      "startLine": 98
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.lua",
+      "line": 86,
+      "referenceKind": "calls",
+      "referenceName": "topFn"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.lua",
+      "line": 87,
+      "referenceKind": "calls",
+      "referenceName": "M.create"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.lua",
+      "line": 88,
+      "referenceKind": "calls",
+      "referenceName": "M:render"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.lua",
+      "line": 89,
+      "referenceKind": "calls",
+      "referenceName": "M.sub.deep:chained"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.lua",
+      "line": 90,
+      "referenceKind": "calls",
+      "referenceName": "core.util.log"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.lua",
+      "line": 91,
+      "referenceKind": "calls",
+      "referenceName": "t2[k2]"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.lua",
+      "line": 92,
+      "referenceKind": "calls",
+      "referenceName": "f2"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.lua",
+      "line": 92,
+      "referenceKind": "calls",
+      "referenceName": "f2()"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "function:f548fcf56c5e1f25d9d36b8c86034284",
+      "line": 95,
+      "referenceKind": "calls",
+      "referenceName": "handler"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "line": 43,
+      "referenceKind": "calls",
+      "referenceName": "self:helperMethod"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "line": 44,
+      "referenceKind": "calls",
+      "referenceName": "self.field.deep"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "line": 45,
+      "referenceKind": "calls",
+      "referenceName": "M.create"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "line": 46,
+      "referenceKind": "calls",
+      "referenceName": "M.registry[key]"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "line": 47,
+      "referenceKind": "calls",
+      "referenceName": "core.util.log"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "line": 48,
+      "referenceKind": "calls",
+      "referenceName": "core.run"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "file:torture.lua",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "app.core"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "line": 41,
+      "referenceKind": "calls",
+      "referenceName": "require"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "file:torture.lua",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "Signal"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "file:torture.lua",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "app.quoted"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "file:torture.lua",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "Child"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "file:torture.lua",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "app.bracketed"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "file:torture.lua",
+      "line": 11,
+      "referenceKind": "imports",
+      "referenceName": "two.a"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "file:torture.lua",
+      "line": 80,
+      "referenceKind": "function_ref",
+      "referenceName": "topFn"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "file:torture.lua",
+      "line": 98,
+      "referenceKind": "calls",
+      "referenceName": "print"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "file:torture.lua",
+      "line": 11,
+      "referenceKind": "imports",
+      "referenceName": "two.b"
+    },
+    {
+      "column": 43,
+      "fromNodeId": "file:torture.lua",
+      "line": 80,
+      "referenceKind": "function_ref",
+      "referenceName": "localFn"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "function:0de344286ef5d117cc0e4de7b71092f1",
+      "line": 24,
+      "referenceKind": "calls",
+      "referenceName": "select"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "function:be78d3d2ca9e30251d624252a324952b",
+      "line": 29,
+      "referenceKind": "calls",
+      "referenceName": "hidden"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:1ffd0a19e129180328c64d31cef01754",
+      "line": 37,
+      "referenceKind": "calls",
+      "referenceName": "setmetatable"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:2da70d9a8d68a5ebfd3fdf2247c31755",
+      "line": 57,
+      "referenceKind": "calls",
+      "referenceName": "inner"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:93186283b69cc2f35644199f0963df2b",
+      "line": 68,
+      "referenceKind": "calls",
+      "referenceName": "topFn"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:37c390abd50c0167008655a9d88fe073",
+      "line": 50,
+      "referenceKind": "calls",
+      "referenceName": "topFn"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "method:7d5eac3e4b8be20f0d31544fbeb06f59",
+      "line": 76,
+      "referenceKind": "calls",
+      "referenceName": "topFn"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "method:d50020a1a43788b961bf8a4652e85a45",
+      "line": 73,
+      "referenceKind": "calls",
+      "referenceName": "topFn"
+    }
+  ]
+}

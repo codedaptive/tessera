@@ -1,0 +1,3451 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:76c2260445df350e487a7361f9c59701",
+      "target": "method:14e1487000a398ea4943b300761e4af8"
+    },
+    {
+      "kind": "contains",
+      "source": "class:76c2260445df350e487a7361f9c59701",
+      "target": "method:89886211a049333ea7b2b2d00bc79c98"
+    },
+    {
+      "kind": "contains",
+      "source": "class:76c2260445df350e487a7361f9c59701",
+      "target": "method:8e387ea5a4c33ae7a7de0a7a418759f8"
+    },
+    {
+      "kind": "contains",
+      "source": "class:76c2260445df350e487a7361f9c59701",
+      "target": "method:e9b9a87d83c252f3055d3388b601d1b8"
+    },
+    {
+      "kind": "contains",
+      "source": "class:a17a3191bc14ffd3be1ae060ad0dc575",
+      "target": "method:0ba074a0a8db65df9ddccf3591401b09"
+    },
+    {
+      "kind": "contains",
+      "source": "class:a17a3191bc14ffd3be1ae060ad0dc575",
+      "target": "method:3f4cd6762515e6b476b58abe617815a0"
+    },
+    {
+      "kind": "contains",
+      "source": "class:a17a3191bc14ffd3be1ae060ad0dc575",
+      "target": "property:2579911e2254adb95a542c72e8d6c35b"
+    },
+    {
+      "kind": "contains",
+      "source": "class:a17a3191bc14ffd3be1ae060ad0dc575",
+      "target": "property:8ebe2d87fd2be6031aa1f5ce4c7a44f4"
+    },
+    {
+      "kind": "contains",
+      "source": "class:addcf598d6e590538ddf583221f35a77",
+      "target": "method:2c88a78272b8b0ed3f813073253fcd5a"
+    },
+    {
+      "kind": "contains",
+      "source": "class:addcf598d6e590538ddf583221f35a77",
+      "target": "method:47464520d9f42264345fde1b666099bd"
+    },
+    {
+      "kind": "contains",
+      "source": "class:addcf598d6e590538ddf583221f35a77",
+      "target": "method:4eb171259a1cf6aa577f38da4a9656df"
+    },
+    {
+      "kind": "contains",
+      "source": "class:addcf598d6e590538ddf583221f35a77",
+      "target": "method:55c965988d68dfd2ea56b765f472bc76"
+    },
+    {
+      "kind": "contains",
+      "source": "class:addcf598d6e590538ddf583221f35a77",
+      "target": "method:6726ab5ee5bc36c38b7eb1582fe884f9"
+    },
+    {
+      "kind": "contains",
+      "source": "class:addcf598d6e590538ddf583221f35a77",
+      "target": "method:9387862214d35425903df7e230fa4d1c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:addcf598d6e590538ddf583221f35a77",
+      "target": "property:03e3305423fa43758a0919d8a183b978"
+    },
+    {
+      "kind": "contains",
+      "source": "class:addcf598d6e590538ddf583221f35a77",
+      "target": "property:18a57a62819b4ea4b951980a3b24d928"
+    },
+    {
+      "kind": "contains",
+      "source": "class:addcf598d6e590538ddf583221f35a77",
+      "target": "property:3c5b5ba31d75180419c773473a58c22d"
+    },
+    {
+      "kind": "contains",
+      "source": "class:addcf598d6e590538ddf583221f35a77",
+      "target": "property:6c744c9a2bb0ba520787f304c27c371c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:addcf598d6e590538ddf583221f35a77",
+      "target": "property:874fe82da8aa6ae0f475c3e68daa5eaa"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c381b8419ed83d75d0b965763e69663c",
+      "target": "method:0d3721176caaeca6b8f04311252af445"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c381b8419ed83d75d0b965763e69663c",
+      "target": "method:2a12d08f43c3297aa8eb811e59b0a923"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c381b8419ed83d75d0b965763e69663c",
+      "target": "method:cdb7bd4cba2e19a464779e436839df6d"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c381b8419ed83d75d0b965763e69663c",
+      "target": "method:f81fcd090f7f12cd2132f4a25ca21711"
+    },
+    {
+      "kind": "contains",
+      "source": "class:ff817de9bc05890dab662f7ddb3ea325",
+      "target": "method:3e7823ac6bb99fc6abf638e36cea7e3d"
+    },
+    {
+      "kind": "contains",
+      "source": "class:ff817de9bc05890dab662f7ddb3ea325",
+      "target": "method:a3d895a2b289b9aaa03f44e0ac5e6735"
+    },
+    {
+      "kind": "contains",
+      "source": "class:ff817de9bc05890dab662f7ddb3ea325",
+      "target": "method:e214294df5af47980e7f51befd642cb9"
+    },
+    {
+      "kind": "contains",
+      "source": "constant:974c7e732fc04b621d1a867049a77577",
+      "target": "function:063dd01277e8bc6fd395914aca8cb466"
+    },
+    {
+      "kind": "contains",
+      "source": "constant:974c7e732fc04b621d1a867049a77577",
+      "target": "function:d408342540c579b58a64aba78e83d581"
+    },
+    {
+      "kind": "contains",
+      "source": "constant:981aa1cf4a525f1f834a12dd3fb159bf",
+      "target": "function:a1f632b9c89b03d06ffdf215e713a9c6"
+    },
+    {
+      "kind": "contains",
+      "source": "constant:981aa1cf4a525f1f834a12dd3fb159bf",
+      "target": "function:c9a55bb2ec4d459cdb702ac76a435cfa"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:802b3cd8fe749f5a971a3d8a8bba805f",
+      "target": "enum_member:3b4f65d920c3de8556c7da2af42dc6c1"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:802b3cd8fe749f5a971a3d8a8bba805f",
+      "target": "enum_member:a19eeb9fe9dc6c4367ce6c82138ccf2f"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:802b3cd8fe749f5a971a3d8a8bba805f",
+      "target": "enum_member:bab53efcd0664a529e0a37f0dcdda4fb"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "class:76c2260445df350e487a7361f9c59701"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "class:a17a3191bc14ffd3be1ae060ad0dc575"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "class:addcf598d6e590538ddf583221f35a77"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "class:c381b8419ed83d75d0b965763e69663c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "class:ff817de9bc05890dab662f7ddb3ea325"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:00eb216dd3c64f9ed97672e0a23db071"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:0bf9326b9499c5335f0a32a6f70b1d9b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:2413e8687570de7f6bf4dff338ca876c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:2ffc028d75cefa97e37c6289697d19a7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:315b93ae10fdf1290486a06250d12e8b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:3900aea2eb3b73e6b361d38a162a09f6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:5bdf7d8ee7b0c5f79a346f4e6420c04d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:7502d8553bee6cd48d1607e96ac706ed"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:925438313d767eaba9737df78e0ef361"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:a571bc223ec65a4bdce9334550b43348"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:bfb4f95962b4735b3c4999e55c18801f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:e39d0f9ce637b1ca7cec39a8e3fb589e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:eec210b611b05b777ac6a85aecf3adfe"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "component:f7d381dd5cc9864733a83ac30b53cfef"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:4d2266cb0f452fd0233976ec146c28eb"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:4edf103f95a89d5933deacd9b5b14f0b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:5b7390655615e1962cf9c5a17ae6361a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:6a59180fa0aeeadc6780cce52b779989"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:7a22103f79dd06dcffbdf8ea4fd537c2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:7af11b36e8d4ddbbdc72a75e5d163a1f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:974c7e732fc04b621d1a867049a77577"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:981aa1cf4a525f1f834a12dd3fb159bf"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:b1025f3b46e5c450119dd7b5eea157af"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:b7d92f2644127f839473eecedcb0554d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:c5ea1329776d069448eb329e28d24da3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:ecc4c52856620b7e381bb56fc0998019"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "constant:f4b81990a55031a0d2db76595a41d30e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "enum:802b3cd8fe749f5a971a3d8a8bba805f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:0b040da149a3aff3d112e287363324a1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:155a61d1a483519ef995661a76c1d6b0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:2703550e40d7b0d4005a366c57fd6577"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:2bd21f1a2e9ef0005e284753dba1e690"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:2d33bb3cbf2c5da5fae0a17d31c690d6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:3094a6e6d6458f3f2ef56e74f3642de4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:344ac02416f408bd99fde4fae2780447"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:5c761789b1b5cdf4d1f480cd96665f07"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:6f9c50ecd5d297ec55cbbd98851c9399"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:6fb845a1fd126101b6349f181bd7381c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:72fcbd96ecaa03dc0457ca310ec473e2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:7670eb538d9a0c9c94de24364be2f0d5"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:7b649b34c3c37bddf8bfb3476cc3e9e6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:a3c49912fb45e9ff5895faef31a8349e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:b58aedf57cd50502d9b4ff357bb9259f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:dca7512343219ba19a7bd8481b5e9ad0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:ecfa0ca353b73c570389190ec726900b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "function:f87ccbfcf57116825e74c83c47d1225a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "import:29c3cc32eeee07c3c2b96bf6f1b275d2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "import:4935bc32d5f33e8f95c3cb009bf0935d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "import:7bff5cb286a60587ad04b8eed5de0e67"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "import:92cf06e18d12ccca19cc4fcd24ce1065"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "import:98bb06445772756486c947f90b53b571"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "import:c4aa3756e11681aadead3ec870085b66"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "import:d3f11476b3c70d68f9f9724f3e6ab699"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "interface:f6649b42411e75fd13d08ff56659c7b0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "type_alias:0e07bacf694d4756f240c8275c7f09c5"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "type_alias:3ac321de5e4d4b2287e7e856a9c810e7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "type_alias:c9e2a69a7499e057380d2f9b9a110905"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "variable:3cd4d572d8ccf445444d6889213b6b1e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.tsx",
+      "target": "variable:b407274307e5fc2fbd0b898576240140"
+    },
+    {
+      "kind": "contains",
+      "source": "function:a3c49912fb45e9ff5895faef31a8349e",
+      "target": "function:7d4eb4a87cad38c3065f979bf1ec33fa"
+    },
+    {
+      "kind": "contains",
+      "source": "function:a3c49912fb45e9ff5895faef31a8349e",
+      "target": "function:d7310ea98edf1fe05b545dbf3168dd44"
+    },
+    {
+      "kind": "contains",
+      "source": "function:ecfa0ca353b73c570389190ec726900b",
+      "target": "function:069f1b652d9f5f1a5bcd4aa11dbf09a9"
+    },
+    {
+      "kind": "contains",
+      "source": "function:ecfa0ca353b73c570389190ec726900b",
+      "target": "function:55f12bb35f1d40b7c74131b8efbf50b6"
+    },
+    {
+      "kind": "contains",
+      "source": "function:ecfa0ca353b73c570389190ec726900b",
+      "target": "function:f9c4a8537ce2bbd45b2b7d77e5d2288a"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:f6649b42411e75fd13d08ff56659c7b0",
+      "target": "method:555776dff335b0d5f4a585a6a8985ec6"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:f6649b42411e75fd13d08ff56659c7b0",
+      "target": "property:12cb01cb647cfdc7b0bca660072cbd57"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:f6649b42411e75fd13d08ff56659c7b0",
+      "target": "property:4d3264084e7c43e0f47e74bbcd41ac83"
+    },
+    {
+      "kind": "contains",
+      "source": "type_alias:3ac321de5e4d4b2287e7e856a9c810e7",
+      "target": "method:866351b97f12ade842f1b4b6766ad57e"
+    },
+    {
+      "kind": "contains",
+      "source": "type_alias:3ac321de5e4d4b2287e7e856a9c810e7",
+      "target": "method:9371066ce9a26cc3a0d33c5c1f20bb65"
+    },
+    {
+      "kind": "contains",
+      "source": "type_alias:3ac321de5e4d4b2287e7e856a9c810e7",
+      "target": "property:f646a2a4d79c4afe62d96ca024806e5a"
+    },
+    {
+      "kind": "contains",
+      "source": "type_alias:c9e2a69a7499e057380d2f9b9a110905",
+      "target": "method:7acb43107677aaa303b3c27f709112e2"
+    },
+    {
+      "kind": "contains",
+      "source": "type_alias:c9e2a69a7499e057380d2f9b9a110905",
+      "target": "method:d5996b7ea447db3c9a9cbe78ad8c4d59"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "component:7502d8553bee6cd48d1607e96ac706ed",
+      "target": "constant:b7d92f2644127f839473eecedcb0554d"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:b58aedf57cd50502d9b4ff357bb9259f",
+      "target": "variable:3cd4d572d8ccf445444d6889213b6b1e"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:f87ccbfcf57116825e74c83c47d1225a",
+      "target": "constant:4d2266cb0f452fd0233976ec146c28eb"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:f87ccbfcf57116825e74c83c47d1225a",
+      "target": "constant:7af11b36e8d4ddbbdc72a75e5d163a1f"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:2c88a78272b8b0ed3f813073253fcd5a",
+      "target": "constant:7af11b36e8d4ddbbdc72a75e5d163a1f"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:55c965988d68dfd2ea56b765f472bc76",
+      "target": "constant:7af11b36e8d4ddbbdc72a75e5d163a1f"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "- call through a field of the enclosing class (#1496) ---------------------",
+      "endColumn": 1,
+      "endLine": 264,
+      "filePath": "torture.tsx",
+      "id": "class:c381b8419ed83d75d0b965763e69663c",
+      "isExported": true,
+      "kind": "class",
+      "language": "tsx",
+      "name": "FieldDelegator",
+      "qualifiedName": "FieldDelegator",
+      "startColumn": 7,
+      "startLine": 259
+    },
+    {
+      "docstring": "- call through an ES private field (#1987) --------------------------------",
+      "endColumn": 1,
+      "endLine": 272,
+      "filePath": "torture.tsx",
+      "id": "class:a17a3191bc14ffd3be1ae060ad0dc575",
+      "isExported": true,
+      "kind": "class",
+      "language": "tsx",
+      "name": "PrivateDelegator",
+      "qualifiedName": "PrivateDelegator",
+      "startColumn": 7,
+      "startLine": 267
+    },
+    {
+      "docstring": "- const-bound functions inside a body (#1669) -----------------------------",
+      "endColumn": 1,
+      "endLine": 282,
+      "filePath": "torture.tsx",
+      "id": "function:ecfa0ca353b73c570389190ec726900b",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "NestedHandlers",
+      "qualifiedName": "NestedHandlers",
+      "signature": "({ items, onPick }: { items: string[]; onPick: (a: unknown, b: unknown) => void })",
+      "startColumn": 7,
+      "startLine": 275
+    },
+    {
+      "docstring": "- parameter defaults are the function's code (#2588) ----------------------",
+      "endColumn": 259,
+      "endLine": 285,
+      "filePath": "torture.tsx",
+      "id": "function:6f9c50ecd5d297ec55cbbd98851c9399",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "defaultsOf",
+      "qualifiedName": "defaultsOf",
+      "signature": "(note = formatLabel('x'), { a = parseLabel('a'), b: { c = new FieldDelegator({}, []) } = {} as any }: any = {}, [first = formatLabel('f')]: string[] = [], { [parseLabel('k')]: keyed }: any = {})",
+      "startColumn": 7,
+      "startLine": 285
+    },
+    {
+      "docstring": "A documented constant table (value-ref target).",
+      "endColumn": 35,
+      "endLine": 14,
+      "filePath": "torture.tsx",
+      "id": "constant:7af11b36e8d4ddbbdc72a75e5d163a1f",
+      "isExported": false,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "RETRY_LIMITS",
+      "qualifiedName": "RETRY_LIMITS",
+      "signature": "= { a: 1, b: 2 }",
+      "startColumn": 6,
+      "startLine": 14
+    },
+    {
+      "docstring": "Callees that name nothing, and the wrappers that keep one.",
+      "endColumn": 1,
+      "endLine": 170,
+      "filePath": "torture.tsx",
+      "id": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "isAsync": true,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "calleeShapes",
+      "qualifiedName": "calleeShapes",
+      "signature": "(handlers: Record<string, () => void>, fn: () => void, load: () => Promise<() => void>)",
+      "startColumn": 7,
+      "startLine": 158
+    },
+    {
+      "docstring": "Class docs.\nMulti-line.",
+      "endColumn": 1,
+      "endLine": 56,
+      "filePath": "torture.tsx",
+      "id": "class:addcf598d6e590538ddf583221f35a77",
+      "isExported": true,
+      "kind": "class",
+      "language": "tsx",
+      "name": "BaseService",
+      "qualifiedName": "BaseService",
+      "startColumn": 7,
+      "startLine": 24
+    },
+    {
+      "docstring": "Object-of-functions (SvelteKit-style actions map).",
+      "endColumn": 1,
+      "endLine": 194,
+      "filePath": "torture.tsx",
+      "id": "constant:974c7e732fc04b621d1a867049a77577",
+      "isExported": true,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "actionsMap",
+      "qualifiedName": "actionsMap",
+      "signature": "= {\n  create: async (input: CreateInput) => {\n    return persistNew(input);\n  },\n  update(input: Updat...",
+      "startColumn": 13,
+      "startLine": 186
+    },
+    {
+      "docstring": "RTK Query.",
+      "endColumn": 2,
+      "endLine": 224,
+      "filePath": "torture.tsx",
+      "id": "constant:f4b81990a55031a0d2db76595a41d30e",
+      "isExported": true,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "widgetApi",
+      "qualifiedName": "widgetApi",
+      "signature": "= createApi({\n  reducerPath: 'widgets',\n  endpoints: (build) => ({\n    getWidget: build.query({\n      ...",
+      "startColumn": 13,
+      "startLine": 211
+    },
+    {
+      "docstring": "React components (#841).",
+      "endColumn": 2,
+      "endLine": 120,
+      "filePath": "torture.tsx",
+      "id": "component:bfb4f95962b4735b3c4999e55c18801f",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "Button",
+      "qualifiedName": "Button",
+      "signature": "= forwardRef((props: ButtonProps, ref) => {\n  const [state, setState] = useStateAlias(0);\n  useEffect(...",
+      "startColumn": 13,
+      "startLine": 114
+    },
+    {
+      "docstring": "Value-ref shadowing: SHADOWED_LIMIT re-bound locally must be pruned.",
+      "endColumn": 25,
+      "endLine": 230,
+      "filePath": "torture.tsx",
+      "id": "constant:7a22103f79dd06dcffbdf8ea4fd537c2",
+      "isExported": false,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "SHADOWED_LIMIT",
+      "qualifiedName": "SHADOWED_LIMIT",
+      "signature": "= 10",
+      "startColumn": 6,
+      "startLine": 230
+    },
+    {
+      "docstring": "Zustand-style store through middleware wrappers.",
+      "endColumn": 1,
+      "endLine": 208,
+      "filePath": "torture.tsx",
+      "id": "constant:b1025f3b46e5c450119dd7b5eea157af",
+      "isExported": true,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "useStore",
+      "qualifiedName": "useStore",
+      "signature": "= create(\n  persist(\n    (set, get) => ({\n      fetchUser: async (id: string) => {\n        const user ...",
+      "startColumn": 13,
+      "startLine": 197
+    },
+    {
+      "docstring": "lowercase — stays a constant\nWrappers with no render function: the initializer is walked under the\ncomponent — interpolations, `.attrs()` / `.withConfig()` / options\narguments, a style function, a comparator — but not the wrapper's own chain,\nand the wrapped component is no fn-ref (a typed tag's type is not walked).",
+      "endColumn": 35,
+      "endLine": 136,
+      "filePath": "torture.tsx",
+      "id": "constant:b7d92f2644127f839473eecedcb0554d",
+      "isExported": false,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "BASE_MIXIN",
+      "qualifiedName": "BASE_MIXIN",
+      "signature": "= css`color: red;`",
+      "startColumn": 6,
+      "startLine": 136
+    },
+    {
+      "endColumn": 0,
+      "endLine": 298,
+      "filePath": "torture.tsx",
+      "id": "file:torture.tsx",
+      "isExported": false,
+      "kind": "file",
+      "language": "tsx",
+      "name": "torture.tsx",
+      "qualifiedName": "torture.tsx",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 103,
+      "filePath": "torture.tsx",
+      "id": "function:2d33bb3cbf2c5da5fae0a17d31c690d6",
+      "isAsync": true,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "generatorFn",
+      "qualifiedName": "generatorFn",
+      "signature": "(items: Item[])",
+      "startColumn": 0,
+      "startLine": 101
+    },
+    {
+      "endColumn": 1,
+      "endLine": 107,
+      "filePath": "torture.tsx",
+      "id": "function:b58aedf57cd50502d9b4ff357bb9259f",
+      "isAsync": true,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "arrowConst",
+      "qualifiedName": "arrowConst",
+      "signature": "(x: number)",
+      "startColumn": 26,
+      "startLine": 105
+    },
+    {
+      "endColumn": 1,
+      "endLine": 111,
+      "filePath": "torture.tsx",
+      "id": "constant:c5ea1329776d069448eb329e28d24da3",
+      "isExported": false,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "AnonClassHolder",
+      "qualifiedName": "AnonClassHolder",
+      "signature": "= class {\n  method() {}\n}",
+      "startColumn": 6,
+      "startLine": 109
+    },
+    {
+      "endColumn": 1,
+      "endLine": 129,
+      "filePath": "torture.tsx",
+      "id": "component:5bdf7d8ee7b0c5f79a346f4e6420c04d",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "Styled",
+      "qualifiedName": "Styled",
+      "signature": "= styled.button`\n  color: red;\n`",
+      "startColumn": 13,
+      "startLine": 127
+    },
+    {
+      "endColumn": 1,
+      "endLine": 141,
+      "filePath": "torture.tsx",
+      "id": "component:7502d8553bee6cd48d1607e96ac706ed",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "StyledBase",
+      "qualifiedName": "StyledBase",
+      "signature": "= styled(Button)`\n  color: ${(p) => themeColor(p, 'accent')};\n  ${BASE_MIXIN}\n  ${breakpoint('tablet')...",
+      "startColumn": 13,
+      "startLine": 137
+    },
+    {
+      "endColumn": 1,
+      "endLine": 144,
+      "filePath": "torture.tsx",
+      "id": "component:315b93ae10fdf1290486a06250d12e8b",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "AttrsWrapped",
+      "qualifiedName": "AttrsWrapped",
+      "signature": "= styled(ImportedComponent).attrs((props: ButtonProps) => ({ title: labelFor(props) }))<ButtonProps>`\n...",
+      "startColumn": 13,
+      "startLine": 142
+    },
+    {
+      "endColumn": 1,
+      "endLine": 183,
+      "filePath": "torture.tsx",
+      "id": "function:5c761789b1b5cdf4d1f480cd96665f07",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "App",
+      "qualifiedName": "App",
+      "signature": "()",
+      "startColumn": 7,
+      "startLine": 172
+    },
+    {
+      "endColumn": 1,
+      "endLine": 234,
+      "filePath": "torture.tsx",
+      "id": "function:6fb845a1fd126101b6349f181bd7381c",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "readsShadowed",
+      "qualifiedName": "readsShadowed",
+      "signature": "()",
+      "startColumn": 7,
+      "startLine": 231
+    },
+    {
+      "endColumn": 1,
+      "endLine": 237,
+      "filePath": "torture.tsx",
+      "id": "function:f87ccbfcf57116825e74c83c47d1225a",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "readsTable",
+      "qualifiedName": "readsTable",
+      "signature": "()",
+      "startColumn": 7,
+      "startLine": 235
+    },
+    {
+      "endColumn": 1,
+      "endLine": 292,
+      "filePath": "torture.tsx",
+      "id": "class:76c2260445df350e487a7361f9c59701",
+      "isExported": true,
+      "kind": "class",
+      "language": "tsx",
+      "name": "DefaultsHolder",
+      "qualifiedName": "DefaultsHolder",
+      "startColumn": 7,
+      "startLine": 287
+    },
+    {
+      "endColumn": 1,
+      "endLine": 65,
+      "filePath": "torture.tsx",
+      "id": "class:ff817de9bc05890dab662f7ddb3ea325",
+      "isExported": false,
+      "kind": "class",
+      "language": "tsx",
+      "name": "Plain",
+      "qualifiedName": "Plain",
+      "startColumn": 0,
+      "startLine": 58
+    },
+    {
+      "endColumn": 1,
+      "endLine": 71,
+      "filePath": "torture.tsx",
+      "id": "interface:f6649b42411e75fd13d08ff56659c7b0",
+      "isExported": true,
+      "kind": "interface",
+      "language": "tsx",
+      "name": "Shape",
+      "qualifiedName": "Shape",
+      "startColumn": 7,
+      "startLine": 67
+    },
+    {
+      "endColumn": 1,
+      "endLine": 77,
+      "filePath": "torture.tsx",
+      "id": "enum:802b3cd8fe749f5a971a3d8a8bba805f",
+      "isExported": true,
+      "kind": "enum",
+      "language": "tsx",
+      "name": "Direction",
+      "qualifiedName": "Direction",
+      "startColumn": 7,
+      "startLine": 73
+    },
+    {
+      "endColumn": 1,
+      "endLine": 99,
+      "filePath": "torture.tsx",
+      "id": "function:a3c49912fb45e9ff5895faef31a8349e",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "topLevel",
+      "qualifiedName": "topLevel",
+      "signature": "(a: ShapeConfig): Shape",
+      "startColumn": 7,
+      "startLine": 92
+    },
+    {
+      "endColumn": 10,
+      "endLine": 75,
+      "filePath": "torture.tsx",
+      "id": "enum_member:a19eeb9fe9dc6c4367ce6c82138ccf2f",
+      "kind": "enum_member",
+      "language": "tsx",
+      "name": "Down",
+      "qualifiedName": "Direction::Down",
+      "startColumn": 2,
+      "startLine": 75
+    },
+    {
+      "endColumn": 11,
+      "endLine": 29,
+      "filePath": "torture.tsx",
+      "id": "property:03e3305423fa43758a0919d8a183b978",
+      "isStatic": false,
+      "kind": "property",
+      "language": "tsx",
+      "name": "count",
+      "qualifiedName": "BaseService::count",
+      "signature": "count",
+      "startColumn": 2,
+      "startLine": 29
+    },
+    {
+      "endColumn": 115,
+      "endLine": 293,
+      "filePath": "torture.tsx",
+      "id": "function:c9a55bb2ec4d459cdb702ac76a435cfa",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "save",
+      "qualifiedName": "DefaultsApi::save",
+      "signature": "(note = parseLabel('s'))",
+      "startColumn": 83,
+      "startLine": 293
+    },
+    {
+      "endColumn": 117,
+      "endLine": 293,
+      "filePath": "torture.tsx",
+      "id": "constant:981aa1cf4a525f1f834a12dd3fb159bf",
+      "isExported": true,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "DefaultsApi",
+      "qualifiedName": "DefaultsApi",
+      "signature": "= { load(note = formatLabel('l')) { return note; }, save: (note = parseLabel('s')) => note }",
+      "startColumn": 13,
+      "startLine": 293
+    },
+    {
+      "endColumn": 12,
+      "endLine": 81,
+      "filePath": "torture.tsx",
+      "id": "property:f646a2a4d79c4afe62d96ca024806e5a",
+      "kind": "property",
+      "language": "tsx",
+      "name": "id",
+      "qualifiedName": "Handle::id",
+      "signature": "id: string",
+      "startColumn": 2,
+      "startLine": 81
+    },
+    {
+      "endColumn": 138,
+      "endLine": 294,
+      "filePath": "torture.tsx",
+      "id": "component:2413e8687570de7f6bf4dff338ca876c",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "DefaultsRef",
+      "qualifiedName": "DefaultsRef",
+      "signature": "= forwardRef(function DefaultsRef({ size = parseLabel('z') }: any, ref: any) { return <b ref={ref}>{si...",
+      "startColumn": 13,
+      "startLine": 294
+    },
+    {
+      "endColumn": 14,
+      "endLine": 63,
+      "filePath": "torture.tsx",
+      "id": "method:e214294df5af47980e7f51befd642cb9",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "onEvent",
+      "qualifiedName": "Plain::onEvent",
+      "signature": "()",
+      "startColumn": 2,
+      "startLine": 63
+    },
+    {
+      "endColumn": 14,
+      "endLine": 68,
+      "filePath": "torture.tsx",
+      "id": "property:12cb01cb647cfdc7b0bca660072cbd57",
+      "isStatic": false,
+      "kind": "property",
+      "language": "tsx",
+      "name": "area",
+      "qualifiedName": "Shape::area",
+      "signature": "number area",
+      "startColumn": 2,
+      "startLine": 68
+    },
+    {
+      "endColumn": 142,
+      "endLine": 286,
+      "filePath": "torture.tsx",
+      "id": "function:344ac02416f408bd99fde4fae2780447",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "defaultArrow",
+      "qualifiedName": "defaultArrow",
+      "signature": "(cb = (e: unknown) => formatLabel(String(e)), typed: ReturnType<typeof parseLabel> = parseLabel('t'))",
+      "startColumn": 28,
+      "startLine": 286
+    },
+    {
+      "endColumn": 16,
+      "endLine": 17,
+      "filePath": "torture.tsx",
+      "id": "variable:b407274307e5fc2fbd0b898576240140",
+      "isExported": false,
+      "kind": "variable",
+      "language": "tsx",
+      "name": "oldVar",
+      "qualifiedName": "oldVar",
+      "signature": "= 'x'",
+      "startColumn": 4,
+      "startLine": 17
+    },
+    {
+      "endColumn": 17,
+      "endLine": 16,
+      "filePath": "torture.tsx",
+      "id": "variable:3cd4d572d8ccf445444d6889213b6b1e",
+      "isExported": false,
+      "kind": "variable",
+      "language": "tsx",
+      "name": "plainLet",
+      "qualifiedName": "plainLet",
+      "signature": "= 42",
+      "startColumn": 4,
+      "startLine": 16
+    },
+    {
+      "endColumn": 18,
+      "endLine": 64,
+      "filePath": "torture.tsx",
+      "id": "method:3e7823ac6bb99fc6abf638e36cea7e3d",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "handleClick",
+      "qualifiedName": "Plain::handleClick",
+      "signature": "()",
+      "startColumn": 2,
+      "startLine": 64
+    },
+    {
+      "endColumn": 18,
+      "endLine": 80,
+      "filePath": "torture.tsx",
+      "id": "method:866351b97f12ade842f1b4b6766ad57e",
+      "kind": "method",
+      "language": "tsx",
+      "name": "stop",
+      "qualifiedName": "Handle::stop",
+      "signature": "stop: () => void",
+      "startColumn": 2,
+      "startLine": 80
+    },
+    {
+      "endColumn": 2,
+      "endLine": 124,
+      "filePath": "torture.tsx",
+      "id": "component:a571bc223ec65a4bdce9334550b43348",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "MemoRow",
+      "qualifiedName": "MemoRow",
+      "signature": "= memo(function Row(props: RowProps) {\n  return <tr className={props.cls}>{props.children}</tr>;\n})",
+      "startColumn": 13,
+      "startLine": 122
+    },
+    {
+      "endColumn": 2,
+      "endLine": 83,
+      "filePath": "torture.tsx",
+      "id": "type_alias:3ac321de5e4d4b2287e7e856a9c810e7",
+      "isExported": true,
+      "kind": "type_alias",
+      "language": "tsx",
+      "name": "Handle",
+      "qualifiedName": "Handle",
+      "startColumn": 7,
+      "startLine": 79
+    },
+    {
+      "endColumn": 2,
+      "endLine": 88,
+      "filePath": "torture.tsx",
+      "id": "type_alias:c9e2a69a7499e057380d2f9b9a110905",
+      "isExported": true,
+      "kind": "type_alias",
+      "language": "tsx",
+      "name": "ServiceList",
+      "qualifiedName": "ServiceList",
+      "startColumn": 7,
+      "startLine": 85
+    },
+    {
+      "endColumn": 22,
+      "endLine": 25,
+      "filePath": "torture.tsx",
+      "id": "property:874fe82da8aa6ae0f475c3e68daa5eaa",
+      "isStatic": true,
+      "kind": "property",
+      "language": "tsx",
+      "name": "instances",
+      "qualifiedName": "BaseService::instances",
+      "signature": "instances",
+      "startColumn": 2,
+      "startLine": 25
+    },
+    {
+      "endColumn": 23,
+      "endLine": 7,
+      "filePath": "torture.tsx",
+      "id": "import:29c3cc32eeee07c3c2b96bf6f1b275d2",
+      "kind": "import",
+      "language": "tsx",
+      "name": "./side-effect",
+      "qualifiedName": "./side-effect",
+      "signature": "import './side-effect';",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 24,
+      "endLine": 245,
+      "filePath": "torture.tsx",
+      "id": "constant:4edf103f95a89d5933deacd9b5b14f0b",
+      "isExported": false,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "aliasFn",
+      "qualifiedName": "aliasFn",
+      "signature": "= topLevel",
+      "startColumn": 6,
+      "startLine": 245
+    },
+    {
+      "endColumn": 26,
+      "endLine": 28,
+      "filePath": "torture.tsx",
+      "id": "property:3c5b5ba31d75180419c773473a58c22d",
+      "isStatic": false,
+      "kind": "property",
+      "language": "tsx",
+      "name": "fonts",
+      "qualifiedName": "BaseService::fonts",
+      "signature": "FontConfig fonts",
+      "startColumn": 2,
+      "startLine": 28,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 69,
+      "filePath": "torture.tsx",
+      "id": "method:555776dff335b0d5f4a585a6a8985ec6",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "resize",
+      "qualifiedName": "Shape::resize",
+      "signature": "(f: number): Shape",
+      "startColumn": 2,
+      "startLine": 69
+    },
+    {
+      "endColumn": 28,
+      "endLine": 269,
+      "filePath": "torture.tsx",
+      "id": "property:2579911e2254adb95a542c72e8d6c35b",
+      "isStatic": false,
+      "kind": "property",
+      "language": "tsx",
+      "name": "#items",
+      "qualifiedName": "PrivateDelegator::#items",
+      "signature": "#items",
+      "startColumn": 2,
+      "startLine": 269
+    },
+    {
+      "endColumn": 3,
+      "endLine": 152,
+      "filePath": "torture.tsx",
+      "id": "component:eec210b611b05b777ac6a85aecf3adfe",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "MuiStyled",
+      "qualifiedName": "MuiStyled",
+      "signature": "= styled(ImportedComponent, { shouldForwardProp: helperFn })(({ theme }) => ({\n  padding: theme.spacin...",
+      "startColumn": 13,
+      "startLine": 149
+    },
+    {
+      "endColumn": 3,
+      "endLine": 189,
+      "filePath": "torture.tsx",
+      "id": "function:d408342540c579b58a64aba78e83d581",
+      "isAsync": true,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "create",
+      "qualifiedName": "actionsMap::create",
+      "signature": "(input: CreateInput)",
+      "startColumn": 10,
+      "startLine": 187
+    },
+    {
+      "endColumn": 3,
+      "endLine": 192,
+      "filePath": "torture.tsx",
+      "id": "function:063dd01277e8bc6fd395914aca8cb466",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "update",
+      "qualifiedName": "actionsMap::update",
+      "signature": "(input: UpdateInput)",
+      "startColumn": 2,
+      "startLine": 190
+    },
+    {
+      "endColumn": 3,
+      "endLine": 36,
+      "filePath": "torture.tsx",
+      "id": "method:6726ab5ee5bc36c38b7eb1582fe884f9",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "handleClick",
+      "qualifiedName": "BaseService::handleClick",
+      "startColumn": 2,
+      "startLine": 33
+    },
+    {
+      "endColumn": 3,
+      "endLine": 43,
+      "filePath": "torture.tsx",
+      "id": "method:55c965988d68dfd2ea56b765f472bc76",
+      "isAsync": true,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "list",
+      "qualifiedName": "BaseService::list",
+      "signature": "(query: QueryOpts): Promise<Result<Item>>",
+      "startColumn": 2,
+      "startLine": 39
+    },
+    {
+      "endColumn": 3,
+      "endLine": 47,
+      "filePath": "torture.tsx",
+      "id": "method:2c88a78272b8b0ed3f813073253fcd5a",
+      "isAsync": false,
+      "isStatic": true,
+      "kind": "method",
+      "language": "tsx",
+      "name": "compute",
+      "qualifiedName": "BaseService::compute",
+      "signature": "(n: number): number",
+      "startColumn": 2,
+      "startLine": 45,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 51,
+      "filePath": "torture.tsx",
+      "id": "method:47464520d9f42264345fde1b666099bd",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "size",
+      "qualifiedName": "BaseService::size",
+      "signature": "(): number",
+      "startColumn": 2,
+      "startLine": 49
+    },
+    {
+      "endColumn": 3,
+      "endLine": 55,
+      "filePath": "torture.tsx",
+      "id": "method:9387862214d35425903df7e230fa4d1c",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "dispose",
+      "qualifiedName": "BaseService::dispose",
+      "signature": "(): void",
+      "startColumn": 2,
+      "startLine": 53,
+      "visibility": "protected"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 62,
+      "filePath": "torture.tsx",
+      "id": "method:a3d895a2b289b9aaa03f44e0ac5e6735",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "constructor",
+      "qualifiedName": "Plain::constructor",
+      "signature": "(private svc: BaseService)",
+      "startColumn": 2,
+      "startLine": 59
+    },
+    {
+      "endColumn": 3,
+      "endLine": 96,
+      "filePath": "torture.tsx",
+      "id": "function:d7310ea98edf1fe05b545dbf3168dd44",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "namedInner",
+      "qualifiedName": "topLevel::namedInner",
+      "signature": "(): void",
+      "startColumn": 2,
+      "startLine": 94
+    },
+    {
+      "endColumn": 30,
+      "endLine": 11,
+      "filePath": "torture.tsx",
+      "id": "import:c4aa3756e11681aadead3ec870085b66",
+      "kind": "import",
+      "language": "tsx",
+      "name": "./star-source",
+      "qualifiedName": "./star-source",
+      "signature": "export * from './star-source';",
+      "startColumn": 0,
+      "startLine": 11
+    },
+    {
+      "endColumn": 30,
+      "endLine": 70,
+      "filePath": "torture.tsx",
+      "id": "property:4d3264084e7c43e0f47e74bbcd41ac83",
+      "isStatic": false,
+      "kind": "property",
+      "language": "tsx",
+      "name": "onchange",
+      "qualifiedName": "Shape::onchange",
+      "signature": "(s: Shape) => void onchange",
+      "startColumn": 2,
+      "startLine": 70
+    },
+    {
+      "endColumn": 32,
+      "endLine": 226,
+      "filePath": "torture.tsx",
+      "id": "function:0b040da149a3aff3d112e287363324a1",
+      "isExported": true,
+      "kind": "function",
+      "language": "tsx",
+      "name": "useGetWidgetQuery",
+      "qualifiedName": "useGetWidgetQuery",
+      "signature": "= RTK Query generated hook",
+      "startColumn": 15,
+      "startLine": 226
+    },
+    {
+      "endColumn": 34,
+      "endLine": 93,
+      "filePath": "torture.tsx",
+      "id": "function:7d4eb4a87cad38c3065f979bf1ec33fa",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "inner",
+      "qualifiedName": "topLevel::inner",
+      "signature": "()",
+      "startColumn": 16,
+      "startLine": 93
+    },
+    {
+      "endColumn": 36,
+      "endLine": 130,
+      "filePath": "torture.tsx",
+      "id": "constant:5b7390655615e1962cf9c5a17ae6361a",
+      "isExported": false,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "memoCache",
+      "qualifiedName": "memoCache",
+      "signature": "= memo(computeThing)",
+      "startColumn": 6,
+      "startLine": 130
+    },
+    {
+      "endColumn": 37,
+      "endLine": 87,
+      "filePath": "torture.tsx",
+      "id": "method:7acb43107677aaa303b3c27f709112e2",
+      "kind": "method",
+      "language": "tsx",
+      "name": "apply_confirm",
+      "qualifiedName": "ServiceList::apply_confirm",
+      "signature": "Service<'apply_confirm', Req, Resp>",
+      "startColumn": 2,
+      "startLine": 87
+    },
+    {
+      "endColumn": 38,
+      "endLine": 204,
+      "filePath": "torture.tsx",
+      "id": "function:3094a6e6d6458f3f2ef56e74f3642de4",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "reset",
+      "qualifiedName": "reset",
+      "signature": "()",
+      "startColumn": 13,
+      "startLine": 204
+    },
+    {
+      "endColumn": 38,
+      "endLine": 90,
+      "filePath": "torture.tsx",
+      "id": "type_alias:0e07bacf694d4756f240c8275c7f09c5",
+      "isExported": true,
+      "kind": "type_alias",
+      "language": "tsx",
+      "name": "MaybeShape",
+      "qualifiedName": "MaybeShape",
+      "startColumn": 7,
+      "startLine": 90
+    },
+    {
+      "endColumn": 4,
+      "endLine": 74,
+      "filePath": "torture.tsx",
+      "id": "enum_member:3b4f65d920c3de8556c7da2af42dc6c1",
+      "kind": "enum_member",
+      "language": "tsx",
+      "name": "Up",
+      "qualifiedName": "Direction::Up",
+      "startColumn": 2,
+      "startLine": 74
+    },
+    {
+      "endColumn": 40,
+      "endLine": 82,
+      "filePath": "torture.tsx",
+      "id": "method:9371066ce9a26cc3a0d33c5c1f20bb65",
+      "kind": "method",
+      "language": "tsx",
+      "name": "refresh",
+      "qualifiedName": "Handle::refresh",
+      "signature": "refresh(force: boolean): Promise<void>",
+      "startColumn": 2,
+      "startLine": 82
+    },
+    {
+      "endColumn": 41,
+      "endLine": 5,
+      "filePath": "torture.tsx",
+      "id": "import:7bff5cb286a60587ad04b8eed5de0e67",
+      "kind": "import",
+      "language": "tsx",
+      "name": "./namespace-module",
+      "qualifiedName": "./namespace-module",
+      "signature": "import * as NS from './namespace-module';",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "endColumn": 42,
+      "endLine": 278,
+      "filePath": "torture.tsx",
+      "id": "function:069f1b652d9f5f1a5bcd4aa11dbf09a9",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "later",
+      "qualifiedName": "NestedHandlers::later",
+      "signature": "(x: string)",
+      "startColumn": 14,
+      "startLine": 278
+    },
+    {
+      "endColumn": 42,
+      "endLine": 86,
+      "filePath": "torture.tsx",
+      "id": "method:d5996b7ea447db3c9a9cbe78ad8c4d59",
+      "kind": "method",
+      "language": "tsx",
+      "name": "query_apply_record",
+      "qualifiedName": "ServiceList::query_apply_record",
+      "signature": "Service<'query_apply_record', Req, Resp>",
+      "startColumn": 2,
+      "startLine": 86
+    },
+    {
+      "endColumn": 43,
+      "endLine": 290,
+      "filePath": "torture.tsx",
+      "id": "method:89886211a049333ea7b2b2d00bc79c98",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "onPick",
+      "qualifiedName": "DefaultsHolder::onPick",
+      "startColumn": 2,
+      "startLine": 290
+    },
+    {
+      "endColumn": 44,
+      "endLine": 215,
+      "filePath": "torture.tsx",
+      "id": "function:155a61d1a483519ef995661a76c1d6b0",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "getWidget",
+      "qualifiedName": "getWidget",
+      "signature": "(id: string)",
+      "startColumn": 13,
+      "startLine": 215
+    },
+    {
+      "endColumn": 44,
+      "endLine": 243,
+      "filePath": "torture.tsx",
+      "id": "constant:ecc4c52856620b7e381bb56fc0998019",
+      "isExported": false,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "handlerList",
+      "qualifiedName": "handlerList",
+      "signature": "= [helperFn, DefaultThing]",
+      "startColumn": 6,
+      "startLine": 243
+    },
+    {
+      "endColumn": 44,
+      "endLine": 6,
+      "filePath": "torture.tsx",
+      "id": "import:4935bc32d5f33e8f95c3cb009bf0935d",
+      "kind": "import",
+      "language": "tsx",
+      "name": "./default-module",
+      "qualifiedName": "./default-module",
+      "signature": "import DefaultThing from './default-module';",
+      "startColumn": 0,
+      "startLine": 6
+    },
+    {
+      "endColumn": 46,
+      "endLine": 15,
+      "filePath": "torture.tsx",
+      "id": "constant:4d2266cb0f452fd0233976ec146c28eb",
+      "isExported": true,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "API_BASE",
+      "qualifiedName": "API_BASE",
+      "signature": "= 'https://example.test'",
+      "startColumn": 13,
+      "startLine": 15
+    },
+    {
+      "endColumn": 46,
+      "endLine": 271,
+      "filePath": "torture.tsx",
+      "id": "method:3f4cd6762515e6b476b58abe617815a0",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "add",
+      "qualifiedName": "PrivateDelegator::add",
+      "signature": "(x: string): void",
+      "startColumn": 2,
+      "startLine": 271
+    },
+    {
+      "endColumn": 47,
+      "endLine": 222,
+      "filePath": "torture.tsx",
+      "id": "function:dca7512343219ba19a7bd8481b5e9ad0",
+      "kind": "function",
+      "language": "tsx",
+      "name": "prebuilt",
+      "qualifiedName": "prebuilt",
+      "signature": "build.query(makeEndpointConfig())",
+      "startColumn": 14,
+      "startLine": 222
+    },
+    {
+      "endColumn": 48,
+      "endLine": 289,
+      "filePath": "torture.tsx",
+      "id": "method:e9b9a87d83c252f3055d3388b601d1b8",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "pick",
+      "qualifiedName": "DefaultsHolder::pick",
+      "signature": "(item = formatLabel('i'))",
+      "startColumn": 2,
+      "startLine": 289
+    },
+    {
+      "endColumn": 51,
+      "endLine": 276,
+      "filePath": "torture.tsx",
+      "id": "function:55f12bb35f1d40b7c74131b8efbf50b6",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "handleClear",
+      "qualifiedName": "NestedHandlers::handleClear",
+      "signature": "()",
+      "startColumn": 22,
+      "startLine": 276
+    },
+    {
+      "endColumn": 51,
+      "endLine": 8,
+      "filePath": "torture.tsx",
+      "id": "import:92cf06e18d12ccca19cc4fcd24ce1065",
+      "kind": "import",
+      "language": "tsx",
+      "name": "./helpers",
+      "qualifiedName": "./helpers",
+      "signature": "import { helperFn, CONFIG_TABLE } from './helpers';",
+      "startColumn": 0,
+      "startLine": 8
+    },
+    {
+      "endColumn": 52,
+      "endLine": 126,
+      "filePath": "torture.tsx",
+      "id": "component:f7d381dd5cc9864733a83ac30b53cfef",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "Wrapped",
+      "qualifiedName": "Wrapped",
+      "signature": "= React.memo(ImportedComponent)",
+      "startColumn": 13,
+      "startLine": 126
+    },
+    {
+      "endColumn": 54,
+      "endLine": 263,
+      "filePath": "torture.tsx",
+      "id": "method:2a12d08f43c3297aa8eb811e59b0a923",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "direct",
+      "qualifiedName": "FieldDelegator::direct",
+      "signature": "(): void",
+      "startColumn": 2,
+      "startLine": 263
+    },
+    {
+      "endColumn": 56,
+      "endLine": 154,
+      "filePath": "torture.tsx",
+      "id": "component:e39d0f9ce637b1ca7cec39a8e3fb589e",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "MemoForward",
+      "qualifiedName": "MemoForward",
+      "signature": "= memo(forwardRef(RenderInput))",
+      "startColumn": 13,
+      "startLine": 154
+    },
+    {
+      "endColumn": 57,
+      "endLine": 155,
+      "filePath": "torture.tsx",
+      "id": "component:0bf9326b9499c5335f0a32a6f70b1d9b",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "RefForwarded",
+      "qualifiedName": "RefForwarded",
+      "signature": "= React.forwardRef(RenderInput)",
+      "startColumn": 13,
+      "startLine": 155
+    },
+    {
+      "endColumn": 57,
+      "endLine": 226,
+      "filePath": "torture.tsx",
+      "id": "function:7b649b34c3c37bddf8bfb3476cc3e9e6",
+      "isExported": true,
+      "kind": "function",
+      "language": "tsx",
+      "name": "useUpdateWidgetMutation",
+      "qualifiedName": "useUpdateWidgetMutation",
+      "signature": "= RTK Query generated hook",
+      "startColumn": 34,
+      "startLine": 226
+    },
+    {
+      "endColumn": 57,
+      "endLine": 27,
+      "filePath": "torture.tsx",
+      "id": "property:18a57a62819b4ea4b951980a3b24d928",
+      "isStatic": false,
+      "kind": "property",
+      "language": "tsx",
+      "name": "cache",
+      "qualifiedName": "BaseService::cache",
+      "signature": "Map<string, Config> cache",
+      "startColumn": 2,
+      "startLine": 27,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 6,
+      "endLine": 76,
+      "filePath": "torture.tsx",
+      "id": "enum_member:bab53efcd0664a529e0a37f0dcdda4fb",
+      "kind": "enum_member",
+      "language": "tsx",
+      "name": "Left",
+      "qualifiedName": "Direction::Left",
+      "startColumn": 2,
+      "startLine": 76
+    },
+    {
+      "endColumn": 61,
+      "endLine": 153,
+      "filePath": "torture.tsx",
+      "id": "component:00eb216dd3c64f9ed97672e0a23db071",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "MemoCompared",
+      "qualifiedName": "MemoCompared",
+      "signature": "= memo(ImportedComponent, helperFn)",
+      "startColumn": 13,
+      "startLine": 153
+    },
+    {
+      "endColumn": 61,
+      "endLine": 261,
+      "filePath": "torture.tsx",
+      "id": "method:cdb7bd4cba2e19a464779e436839df6d",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "send",
+      "qualifiedName": "FieldDelegator::send",
+      "signature": "(msg: string): string",
+      "startColumn": 2,
+      "startLine": 261
+    },
+    {
+      "endColumn": 62,
+      "endLine": 10,
+      "filePath": "torture.tsx",
+      "id": "import:98bb06445772756486c947f90b53b571",
+      "kind": "import",
+      "language": "tsx",
+      "name": "./barrel-source",
+      "qualifiedName": "./barrel-source",
+      "signature": "export { reExported, orig as aliased } from './barrel-source';",
+      "startColumn": 0,
+      "startLine": 10
+    },
+    {
+      "endColumn": 62,
+      "endLine": 26,
+      "filePath": "torture.tsx",
+      "id": "property:6c744c9a2bb0ba520787f304c27c371c",
+      "isStatic": true,
+      "kind": "property",
+      "language": "tsx",
+      "name": "handlers",
+      "qualifiedName": "BaseService::handlers",
+      "signature": "handlers",
+      "startColumn": 2,
+      "startLine": 26
+    },
+    {
+      "endColumn": 62,
+      "endLine": 268,
+      "filePath": "torture.tsx",
+      "id": "property:8ebe2d87fd2be6031aa1f5ce4c7a44f4",
+      "isStatic": false,
+      "kind": "property",
+      "language": "tsx",
+      "name": "#mailer",
+      "qualifiedName": "PrivateDelegator::#mailer",
+      "signature": "#mailer",
+      "startColumn": 2,
+      "startLine": 268
+    },
+    {
+      "endColumn": 62,
+      "endLine": 270,
+      "filePath": "torture.tsx",
+      "id": "method:0ba074a0a8db65df9ddccf3591401b09",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "send",
+      "qualifiedName": "PrivateDelegator::send",
+      "signature": "(msg: string): string",
+      "startColumn": 2,
+      "startLine": 270
+    },
+    {
+      "endColumn": 66,
+      "endLine": 242,
+      "filePath": "torture.tsx",
+      "id": "constant:6a59180fa0aeeadc6780cce52b779989",
+      "isExported": false,
+      "kind": "constant",
+      "language": "tsx",
+      "name": "routeTable",
+      "qualifiedName": "routeTable",
+      "signature": "= { home: topLevel, missing: notDefinedAnywhere }",
+      "startColumn": 6,
+      "startLine": 242
+    },
+    {
+      "endColumn": 69,
+      "endLine": 291,
+      "filePath": "torture.tsx",
+      "id": "method:8e387ea5a4c33ae7a7de0a7a418759f8",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "wrappedPick",
+      "qualifiedName": "DefaultsHolder::wrappedPick",
+      "startColumn": 2,
+      "startLine": 291
+    },
+    {
+      "endColumn": 7,
+      "endLine": 203,
+      "filePath": "torture.tsx",
+      "id": "function:2bd21f1a2e9ef0005e284753dba1e690",
+      "isAsync": true,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "fetchUser",
+      "qualifiedName": "fetchUser",
+      "signature": "(id: string)",
+      "startColumn": 17,
+      "startLine": 200
+    },
+    {
+      "endColumn": 7,
+      "endLine": 220,
+      "filePath": "torture.tsx",
+      "id": "function:2703550e40d7b0d4005a366c57fd6577",
+      "isAsync": true,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "updateWidget",
+      "qualifiedName": "updateWidget",
+      "signature": "(patch)",
+      "startColumn": 15,
+      "startLine": 218
+    },
+    {
+      "endColumn": 70,
+      "endLine": 147,
+      "filePath": "torture.tsx",
+      "id": "component:925438313d767eaba9737df78e0ef361",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "Configured",
+      "qualifiedName": "Configured",
+      "signature": "= styled(MemoRow)\n  .withConfig({ shouldForwardProp: (prop) => !isInternalProp(prop) })\n  .attrs<RowPr...",
+      "startColumn": 13,
+      "startLine": 145
+    },
+    {
+      "endColumn": 72,
+      "endLine": 277,
+      "filePath": "torture.tsx",
+      "id": "function:f9c4a8537ce2bbd45b2b7d77e5d2288a",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "describe",
+      "qualifiedName": "NestedHandlers::describe",
+      "signature": "(item: string)",
+      "startColumn": 19,
+      "startLine": 277
+    },
+    {
+      "endColumn": 75,
+      "endLine": 293,
+      "filePath": "torture.tsx",
+      "id": "function:a1f632b9c89b03d06ffdf215e713a9c6",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "load",
+      "qualifiedName": "DefaultsApi::load",
+      "signature": "(note = formatLabel('l'))",
+      "startColumn": 29,
+      "startLine": 293
+    },
+    {
+      "endColumn": 75,
+      "endLine": 4,
+      "filePath": "torture.tsx",
+      "id": "import:d3f11476b3c70d68f9f9724f3e6ab699",
+      "kind": "import",
+      "language": "tsx",
+      "name": "react",
+      "qualifiedName": "react",
+      "signature": "import React, { forwardRef, memo, useState as useStateAlias } from 'react';",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 81,
+      "endLine": 262,
+      "filePath": "torture.tsx",
+      "id": "method:f81fcd090f7f12cd2132f4a25ca21711",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "push",
+      "qualifiedName": "FieldDelegator::push",
+      "signature": "(msg: string): void",
+      "startColumn": 2,
+      "startLine": 262
+    },
+    {
+      "endColumn": 85,
+      "endLine": 297,
+      "filePath": "torture.tsx",
+      "id": "function:7670eb538d9a0c9c94de24364be2f0d5",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "tsx",
+      "name": "overloadedDefault",
+      "qualifiedName": "overloadedDefault",
+      "signature": "(x: string = formatLabel('o')): string",
+      "startColumn": 7,
+      "startLine": 297
+    },
+    {
+      "endColumn": 86,
+      "endLine": 148,
+      "filePath": "torture.tsx",
+      "id": "component:2ffc028d75cefa97e37c6289697d19a7",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "TypedTag",
+      "qualifiedName": "TypedTag",
+      "signature": "= styled.section<ButtonProps | RowProps>`margin: ${spacing(2)};`",
+      "startColumn": 13,
+      "startLine": 148
+    },
+    {
+      "endColumn": 9,
+      "endLine": 32,
+      "filePath": "torture.tsx",
+      "id": "method:4eb171259a1cf6aa577f38da4a9656df",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "onScroll",
+      "qualifiedName": "BaseService::onScroll",
+      "startColumn": 2,
+      "startLine": 30
+    },
+    {
+      "endColumn": 91,
+      "endLine": 295,
+      "filePath": "torture.tsx",
+      "id": "component:3900aea2eb3b73e6b361d38a162a09f6",
+      "isExported": true,
+      "kind": "component",
+      "language": "tsx",
+      "name": "DefaultsBox",
+      "qualifiedName": "DefaultsBox",
+      "signature": "= styled.div.attrs((p = formatLabel('b')) => ({ p }))`color: red;`",
+      "startColumn": 13,
+      "startLine": 295
+    },
+    {
+      "endColumn": 95,
+      "endLine": 260,
+      "filePath": "torture.tsx",
+      "id": "method:0d3721176caaeca6b8f04311252af445",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "constructor",
+      "qualifiedName": "FieldDelegator::constructor",
+      "signature": "(private readonly mailer: { send(m: string): string }, private items: string[])",
+      "startColumn": 2,
+      "startLine": 260
+    },
+    {
+      "endColumn": 96,
+      "endLine": 288,
+      "filePath": "torture.tsx",
+      "id": "method:14e1487000a398ea4943b300761e4af8",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "tsx",
+      "name": "constructor",
+      "qualifiedName": "DefaultsHolder::constructor",
+      "signature": "(private readonly delegate = new FieldDelegator({ send: (m: string) => m }, []))",
+      "startColumn": 2,
+      "startLine": 288
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "class:addcf598d6e590538ddf583221f35a77",
+      "line": 22,
+      "referenceKind": "decorates",
+      "referenceName": "Injectable"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "class:addcf598d6e590538ddf583221f35a77",
+      "line": 23,
+      "referenceKind": "decorates",
+      "referenceName": "Registry"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 10,
+      "referenceKind": "imports",
+      "referenceName": "./barrel-source"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 11,
+      "referenceKind": "imports",
+      "referenceName": "./star-source"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 240,
+      "referenceKind": "calls",
+      "referenceName": "registerHandler"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 241,
+      "referenceKind": "calls",
+      "referenceName": "queueMicrotask"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 249,
+      "referenceKind": "calls",
+      "referenceName": "NS.helper.deep"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 252,
+      "referenceKind": "calls",
+      "referenceName": "obj.optMethod"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 253,
+      "referenceKind": "calls",
+      "referenceName": "import"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 254,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 255,
+      "referenceKind": "instantiates",
+      "referenceName": "Map"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 256,
+      "referenceKind": "calls",
+      "referenceName": "super_weird"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "react"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "./namespace-module"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "./default-module"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "./side-effect"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.tsx",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "./helpers"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "file:torture.tsx",
+      "line": 22,
+      "referenceKind": "calls",
+      "referenceName": "Injectable"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "file:torture.tsx",
+      "line": 23,
+      "referenceKind": "calls",
+      "referenceName": "scoped.Registry"
+    },
+    {
+      "column": 101,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 158,
+      "referenceKind": "references",
+      "referenceName": "Promise"
+    },
+    {
+      "column": 108,
+      "fromNodeId": "function:ecfa0ca353b73c570389190ec726900b",
+      "line": 281,
+      "referenceKind": "calls",
+      "referenceName": "a"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "component:eec210b611b05b777ac6a85aecf3adfe",
+      "line": 150,
+      "referenceKind": "calls",
+      "referenceName": "theme.spacing"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:063dd01277e8bc6fd395914aca8cb466",
+      "line": 191,
+      "referenceKind": "calls",
+      "referenceName": "persistExisting"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 159,
+      "referenceKind": "calls",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:d408342540c579b58a64aba78e83d581",
+      "line": 188,
+      "referenceKind": "calls",
+      "referenceName": "persistNew"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 42,
+      "referenceKind": "calls",
+      "referenceName": "this.cache.get"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "property:2579911e2254adb95a542c72e8d6c35b",
+      "line": 269,
+      "referenceKind": "instantiates",
+      "referenceName": "Set"
+    },
+    {
+      "column": 113,
+      "fromNodeId": "function:344ac02416f408bd99fde4fae2780447",
+      "line": 286,
+      "referenceKind": "calls",
+      "referenceName": "parseLabel"
+    },
+    {
+      "column": 113,
+      "fromNodeId": "function:ecfa0ca353b73c570389190ec726900b",
+      "line": 281,
+      "referenceKind": "calls",
+      "referenceName": "b"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "constant:974c7e732fc04b621d1a867049a77577",
+      "line": 193,
+      "referenceKind": "function_ref",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "file:torture.tsx",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "NS"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "property:8ebe2d87fd2be6031aa1f5ce4c7a44f4",
+      "line": 268,
+      "referenceKind": "instantiates",
+      "referenceName": "FieldDelegator"
+    },
+    {
+      "column": 125,
+      "fromNodeId": "component:2413e8687570de7f6bf4dff338ca876c",
+      "line": 294,
+      "referenceKind": "function_ref",
+      "referenceName": "size"
+    },
+    {
+      "column": 133,
+      "fromNodeId": "function:344ac02416f408bd99fde4fae2780447",
+      "line": 286,
+      "referenceKind": "calls",
+      "referenceName": "cb"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "file:torture.tsx",
+      "line": 254,
+      "referenceKind": "calls",
+      "referenceName": "makeArg"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "function:dca7512343219ba19a7bd8481b5e9ad0",
+      "line": 222,
+      "referenceKind": "calls",
+      "referenceName": "build.query"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "method:e9b9a87d83c252f3055d3388b601d1b8",
+      "line": 289,
+      "referenceKind": "calls",
+      "referenceName": "formatLabel"
+    },
+    {
+      "column": 147,
+      "fromNodeId": "function:6f9c50ecd5d297ec55cbbd98851c9399",
+      "line": 285,
+      "referenceKind": "calls",
+      "referenceName": "formatLabel"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "file:torture.tsx",
+      "line": 241,
+      "referenceKind": "function_ref",
+      "referenceName": "topLevel"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "function:2703550e40d7b0d4005a366c57fd6577",
+      "line": 219,
+      "referenceKind": "calls",
+      "referenceName": "applyPatch"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "function:5c761789b1b5cdf4d1f480cd96665f07",
+      "line": 173,
+      "referenceKind": "references",
+      "referenceName": "GraphNode"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "file:torture.tsx",
+      "line": 240,
+      "referenceKind": "function_ref",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "file:torture.tsx",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "forwardRef"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "function:063dd01277e8bc6fd395914aca8cb466",
+      "line": 190,
+      "referenceKind": "references",
+      "referenceName": "UpdateInput"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 169,
+      "referenceKind": "calls",
+      "referenceName": "create"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "property:3c5b5ba31d75180419c773473a58c22d",
+      "line": 28,
+      "referenceKind": "references",
+      "referenceName": "FontConfig"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "property:4d3264084e7c43e0f47e74bbcd41ac83",
+      "line": 70,
+      "referenceKind": "references",
+      "referenceName": "Shape"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 40,
+      "referenceKind": "references",
+      "referenceName": "ItemMapper"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "component:7502d8553bee6cd48d1607e96ac706ed",
+      "line": 138,
+      "referenceKind": "calls",
+      "referenceName": "themeColor"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "constant:5b7390655615e1962cf9c5a17ae6361a",
+      "line": 130,
+      "referenceKind": "calls",
+      "referenceName": "memo"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "method:a3d895a2b289b9aaa03f44e0ac5e6735",
+      "line": 60,
+      "referenceKind": "function_ref",
+      "referenceName": "this.onEvent"
+    },
+    {
+      "column": 184,
+      "fromNodeId": "function:6f9c50ecd5d297ec55cbbd98851c9399",
+      "line": 285,
+      "referenceKind": "calls",
+      "referenceName": "parseLabel"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "constant:b7d92f2644127f839473eecedcb0554d",
+      "line": 136,
+      "referenceKind": "calls",
+      "referenceName": "css"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "file:torture.tsx",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "CONFIG_TABLE"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "function:3094a6e6d6458f3f2ef56e74f3642de4",
+      "line": 204,
+      "referenceKind": "calls",
+      "referenceName": "set"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "method:2a12d08f43c3297aa8eb811e59b0a923",
+      "line": 263,
+      "referenceKind": "calls",
+      "referenceName": "send"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "method:89886211a049333ea7b2b2d00bc79c98",
+      "line": 290,
+      "referenceKind": "calls",
+      "referenceName": "parseLabel"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "component:bfb4f95962b4735b3c4999e55c18801f",
+      "line": 116,
+      "referenceKind": "calls",
+      "referenceName": "useEffect"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "file:torture.tsx",
+      "line": 248,
+      "referenceKind": "calls",
+      "referenceName": "topLevel"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 160,
+      "referenceKind": "calls",
+      "referenceName": "create"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 163,
+      "referenceKind": "calls",
+      "referenceName": "fn"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a3c49912fb45e9ff5895faef31a8349e",
+      "line": 97,
+      "referenceKind": "calls",
+      "referenceName": "namedInner"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 38,
+      "referenceKind": "decorates",
+      "referenceName": "Get"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "type_alias:c9e2a69a7499e057380d2f9b9a110905",
+      "line": 86,
+      "referenceKind": "references",
+      "referenceName": "Service"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "type_alias:c9e2a69a7499e057380d2f9b9a110905",
+      "line": 87,
+      "referenceKind": "references",
+      "referenceName": "Service"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 39,
+      "referenceKind": "references",
+      "referenceName": "QueryOpts"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "constant:ecc4c52856620b7e381bb56fc0998019",
+      "line": 243,
+      "referenceKind": "function_ref",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "file:torture.tsx",
+      "line": 10,
+      "referenceKind": "imports",
+      "referenceName": "orig"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "method:555776dff335b0d5f4a585a6a8985ec6",
+      "line": 69,
+      "referenceKind": "references",
+      "referenceName": "Shape"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "method:555776dff335b0d5f4a585a6a8985ec6",
+      "line": 69,
+      "referenceKind": "references",
+      "referenceName": "Shape"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "component:315b93ae10fdf1290486a06250d12e8b",
+      "line": 143,
+      "referenceKind": "calls",
+      "referenceName": "sizeOf"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "function:7d4eb4a87cad38c3065f979bf1ec33fa",
+      "line": 93,
+      "referenceKind": "calls",
+      "referenceName": "reallyDeep"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 160,
+      "referenceKind": "function_ref",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "function:d408342540c579b58a64aba78e83d581",
+      "line": 187,
+      "referenceKind": "references",
+      "referenceName": "CreateInput"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "method:3f4cd6762515e6b476b58abe617815a0",
+      "line": 271,
+      "referenceKind": "calls",
+      "referenceName": "this.#items.add"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "method:a3d895a2b289b9aaa03f44e0ac5e6735",
+      "line": 61,
+      "referenceKind": "function_ref",
+      "referenceName": "this.handleClick"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "type_alias:0e07bacf694d4756f240c8275c7f09c5",
+      "line": 90,
+      "referenceKind": "references",
+      "referenceName": "Shape"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "component:eec210b611b05b777ac6a85aecf3adfe",
+      "line": 151,
+      "referenceKind": "function_ref",
+      "referenceName": "CONFIG_TABLE"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "function:2d33bb3cbf2c5da5fae0a17d31c690d6",
+      "line": 102,
+      "referenceKind": "calls",
+      "referenceName": "transform"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "function:dca7512343219ba19a7bd8481b5e9ad0",
+      "line": 222,
+      "referenceKind": "calls",
+      "referenceName": "makeEndpointConfig"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "property:18a57a62819b4ea4b951980a3b24d928",
+      "line": 27,
+      "referenceKind": "references",
+      "referenceName": "Map"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "constant:6a59180fa0aeeadc6780cce52b779989",
+      "line": 242,
+      "referenceKind": "function_ref",
+      "referenceName": "topLevel"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "function:2bd21f1a2e9ef0005e284753dba1e690",
+      "line": 201,
+      "referenceKind": "calls",
+      "referenceName": "api.load"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "method:a3d895a2b289b9aaa03f44e0ac5e6735",
+      "line": 59,
+      "referenceKind": "references",
+      "referenceName": "BaseService"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "type_alias:3ac321de5e4d4b2287e7e856a9c810e7",
+      "line": 82,
+      "referenceKind": "references",
+      "referenceName": "Promise"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "type_alias:3ac321de5e4d4b2287e7e856a9c810e7",
+      "line": 82,
+      "referenceKind": "references",
+      "referenceName": "Promise"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "type_alias:3ac321de5e4d4b2287e7e856a9c810e7",
+      "line": 82,
+      "referenceKind": "references",
+      "referenceName": "Promise"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "type_alias:c9e2a69a7499e057380d2f9b9a110905",
+      "line": 87,
+      "referenceKind": "references",
+      "referenceName": "Req"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "component:bfb4f95962b4735b3c4999e55c18801f",
+      "line": 115,
+      "referenceKind": "calls",
+      "referenceName": "useStateAlias"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "file:torture.tsx",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "memo"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "function:a3c49912fb45e9ff5895faef31a8349e",
+      "line": 92,
+      "referenceKind": "references",
+      "referenceName": "ShapeConfig"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "method:f81fcd090f7f12cd2132f4a25ca21711",
+      "line": 262,
+      "referenceKind": "calls",
+      "referenceName": "this.items.push"
+    },
+    {
+      "column": 29,
+      "fromNodeId": "function:069f1b652d9f5f1a5bcd4aa11dbf09a9",
+      "line": 278,
+      "referenceKind": "calls",
+      "referenceName": "parseLabel"
+    },
+    {
+      "column": 29,
+      "fromNodeId": "function:155a61d1a483519ef995661a76c1d6b0",
+      "line": 215,
+      "referenceKind": "calls",
+      "referenceName": "fetchWidget"
+    },
+    {
+      "column": 29,
+      "fromNodeId": "method:9387862214d35425903df7e230fa4d1c",
+      "line": 54,
+      "referenceKind": "calls",
+      "referenceName": "unregister"
+    },
+    {
+      "column": 3,
+      "fromNodeId": "class:addcf598d6e590538ddf583221f35a77",
+      "line": 38,
+      "referenceKind": "calls",
+      "referenceName": "Get"
+    },
+    {
+      "column": 3,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 164,
+      "referenceKind": "calls",
+      "referenceName": "fn"
+    },
+    {
+      "column": 30,
+      "fromNodeId": "function:55f12bb35f1d40b7c74131b8efbf50b6",
+      "line": 276,
+      "referenceKind": "calls",
+      "referenceName": "onPick"
+    },
+    {
+      "column": 30,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 40,
+      "referenceKind": "calls",
+      "referenceName": "makeMapper"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "constant:ecc4c52856620b7e381bb56fc0998019",
+      "line": 243,
+      "referenceKind": "function_ref",
+      "referenceName": "DefaultThing"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "interface:f6649b42411e75fd13d08ff56659c7b0",
+      "line": 67,
+      "referenceKind": "extends",
+      "referenceName": "Named"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "property:6c744c9a2bb0ba520787f304c27c371c",
+      "line": 26,
+      "referenceKind": "function_ref",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 39,
+      "referenceKind": "references",
+      "referenceName": "Promise"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 39,
+      "referenceKind": "references",
+      "referenceName": "Promise"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "type_alias:c9e2a69a7499e057380d2f9b9a110905",
+      "line": 86,
+      "referenceKind": "references",
+      "referenceName": "Req"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "type_alias:c9e2a69a7499e057380d2f9b9a110905",
+      "line": 87,
+      "referenceKind": "references",
+      "referenceName": "Resp"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "function:6f9c50ecd5d297ec55cbbd98851c9399",
+      "line": 285,
+      "referenceKind": "calls",
+      "referenceName": "formatLabel"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "function:2d33bb3cbf2c5da5fae0a17d31c690d6",
+      "line": 101,
+      "referenceKind": "references",
+      "referenceName": "Item"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "method:2a12d08f43c3297aa8eb811e59b0a923",
+      "line": 263,
+      "referenceKind": "calls",
+      "referenceName": "toString"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "method:0ba074a0a8db65df9ddccf3591401b09",
+      "line": 270,
+      "referenceKind": "calls",
+      "referenceName": "this.#mailer.send"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "method:cdb7bd4cba2e19a464779e436839df6d",
+      "line": 261,
+      "referenceKind": "calls",
+      "referenceName": "this.mailer.send"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "type_alias:c9e2a69a7499e057380d2f9b9a110905",
+      "line": 86,
+      "referenceKind": "references",
+      "referenceName": "Resp"
+    },
+    {
+      "column": 38,
+      "fromNodeId": "interface:f6649b42411e75fd13d08ff56659c7b0",
+      "line": 67,
+      "referenceKind": "extends",
+      "referenceName": "Sized"
+    },
+    {
+      "column": 38,
+      "fromNodeId": "property:18a57a62819b4ea4b951980a3b24d928",
+      "line": 27,
+      "referenceKind": "references",
+      "referenceName": "Config"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "component:7502d8553bee6cd48d1607e96ac706ed",
+      "line": 140,
+      "referenceKind": "calls",
+      "referenceName": "breakpoint"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "component:bfb4f95962b4735b3c4999e55c18801f",
+      "line": 117,
+      "referenceKind": "calls",
+      "referenceName": "trackRender"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:d7310ea98edf1fe05b545dbf3168dd44",
+      "line": 95,
+      "referenceKind": "calls",
+      "referenceName": "chained"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:4eb171259a1cf6aa577f38da4a9656df",
+      "line": 31,
+      "referenceKind": "calls",
+      "referenceName": "handleScroll"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:6726ab5ee5bc36c38b7eb1582fe884f9",
+      "line": 34,
+      "referenceKind": "calls",
+      "referenceName": "emitTelemetry"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:6726ab5ee5bc36c38b7eb1582fe884f9",
+      "line": 35,
+      "referenceKind": "instantiates",
+      "referenceName": "AbortController"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:9387862214d35425903df7e230fa4d1c",
+      "line": 54,
+      "referenceKind": "calls",
+      "referenceName": "listeners.forEach"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a3d895a2b289b9aaa03f44e0ac5e6735",
+      "line": 60,
+      "referenceKind": "calls",
+      "referenceName": "register"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a3d895a2b289b9aaa03f44e0ac5e6735",
+      "line": 61,
+      "referenceKind": "calls",
+      "referenceName": "btn.on"
+    },
+    {
+      "column": 40,
+      "fromNodeId": "component:925438313d767eaba9737df78e0ef361",
+      "line": 147,
+      "referenceKind": "calls",
+      "referenceName": "alignOf"
+    },
+    {
+      "column": 40,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 39,
+      "referenceKind": "references",
+      "referenceName": "Result"
+    },
+    {
+      "column": 40,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 39,
+      "referenceKind": "references",
+      "referenceName": "Result"
+    },
+    {
+      "column": 40,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 42,
+      "referenceKind": "calls",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 41,
+      "fromNodeId": "function:a1f632b9c89b03d06ffdf215e713a9c6",
+      "line": 293,
+      "referenceKind": "calls",
+      "referenceName": "formatLabel"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "class:addcf598d6e590538ddf583221f35a77",
+      "line": 24,
+      "referenceKind": "extends",
+      "referenceName": "EventTarget"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "function:a3c49912fb45e9ff5895faef31a8349e",
+      "line": 92,
+      "referenceKind": "references",
+      "referenceName": "Shape"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "function:a3c49912fb45e9ff5895faef31a8349e",
+      "line": 92,
+      "referenceKind": "references",
+      "referenceName": "Shape"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "method:14e1487000a398ea4943b300761e4af8",
+      "line": 288,
+      "referenceKind": "instantiates",
+      "referenceName": "FieldDelegator"
+    },
+    {
+      "column": 43,
+      "fromNodeId": "function:ecfa0ca353b73c570389190ec726900b",
+      "line": 281,
+      "referenceKind": "function_ref",
+      "referenceName": "handleClear"
+    },
+    {
+      "column": 43,
+      "fromNodeId": "method:8e387ea5a4c33ae7a7de0a7a418759f8",
+      "line": 291,
+      "referenceKind": "calls",
+      "referenceName": "formatLabel"
+    },
+    {
+      "column": 45,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 158,
+      "referenceKind": "references",
+      "referenceName": "Record"
+    },
+    {
+      "column": 46,
+      "fromNodeId": "component:925438313d767eaba9737df78e0ef361",
+      "line": 146,
+      "referenceKind": "calls",
+      "referenceName": "isInternalProp"
+    },
+    {
+      "column": 46,
+      "fromNodeId": "component:bfb4f95962b4735b3c4999e55c18801f",
+      "line": 119,
+      "referenceKind": "calls",
+      "referenceName": "setState"
+    },
+    {
+      "column": 46,
+      "fromNodeId": "file:torture.tsx",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "useStateAlias"
+    },
+    {
+      "column": 46,
+      "fromNodeId": "function:7670eb538d9a0c9c94de24364be2f0d5",
+      "line": 297,
+      "referenceKind": "calls",
+      "referenceName": "formatLabel"
+    },
+    {
+      "column": 47,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 39,
+      "referenceKind": "references",
+      "referenceName": "Item"
+    },
+    {
+      "column": 47,
+      "fromNodeId": "method:55c965988d68dfd2ea56b765f472bc76",
+      "line": 39,
+      "referenceKind": "references",
+      "referenceName": "Item"
+    },
+    {
+      "column": 48,
+      "fromNodeId": "property:18a57a62819b4ea4b951980a3b24d928",
+      "line": 27,
+      "referenceKind": "instantiates",
+      "referenceName": "Map"
+    },
+    {
+      "column": 48,
+      "fromNodeId": "property:6c744c9a2bb0ba520787f304c27c371c",
+      "line": 26,
+      "referenceKind": "function_ref",
+      "referenceName": "CONFIG_TABLE"
+    },
+    {
+      "column": 49,
+      "fromNodeId": "component:3900aea2eb3b73e6b361d38a162a09f6",
+      "line": 295,
+      "referenceKind": "calls",
+      "referenceName": "formatLabel"
+    },
+    {
+      "column": 50,
+      "fromNodeId": "function:344ac02416f408bd99fde4fae2780447",
+      "line": 286,
+      "referenceKind": "calls",
+      "referenceName": "formatLabel"
+    },
+    {
+      "column": 50,
+      "fromNodeId": "method:f81fcd090f7f12cd2132f4a25ca21711",
+      "line": 262,
+      "referenceKind": "calls",
+      "referenceName": "this.mailer.send"
+    },
+    {
+      "column": 50,
+      "fromNodeId": "method:f81fcd090f7f12cd2132f4a25ca21711",
+      "line": 262,
+      "referenceKind": "calls",
+      "referenceName": "this.mailer.send().trim"
+    },
+    {
+      "column": 52,
+      "fromNodeId": "component:00eb216dd3c64f9ed97672e0a23db071",
+      "line": 153,
+      "referenceKind": "function_ref",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 52,
+      "fromNodeId": "function:f9c4a8537ce2bbd45b2b7d77e5d2288a",
+      "line": 277,
+      "referenceKind": "calls",
+      "referenceName": "formatLabel"
+    },
+    {
+      "column": 58,
+      "fromNodeId": "function:6f9c50ecd5d297ec55cbbd98851c9399",
+      "line": 285,
+      "referenceKind": "calls",
+      "referenceName": "parseLabel"
+    },
+    {
+      "column": 58,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 169,
+      "referenceKind": "calls",
+      "referenceName": "create"
+    },
+    {
+      "column": 62,
+      "fromNodeId": "function:344ac02416f408bd99fde4fae2780447",
+      "line": 286,
+      "referenceKind": "calls",
+      "referenceName": "String"
+    },
+    {
+      "column": 65,
+      "fromNodeId": "class:addcf598d6e590538ddf583221f35a77",
+      "line": 24,
+      "referenceKind": "implements",
+      "referenceName": "Disposable"
+    },
+    {
+      "column": 68,
+      "fromNodeId": "component:2413e8687570de7f6bf4dff338ca876c",
+      "line": 294,
+      "referenceKind": "calls",
+      "referenceName": "parseLabel"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "file:torture.tsx",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "React"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "file:torture.tsx",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "DefaultThing"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "function:5c761789b1b5cdf4d1f480cd96665f07",
+      "line": 178,
+      "referenceKind": "calls",
+      "referenceName": "nodes.map"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 167,
+      "referenceKind": "calls",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 168,
+      "referenceKind": "calls",
+      "referenceName": "NS.helper.deep"
+    },
+    {
+      "column": 72,
+      "fromNodeId": "component:eec210b611b05b777ac6a85aecf3adfe",
+      "line": 149,
+      "referenceKind": "function_ref",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 73,
+      "fromNodeId": "component:2ffc028d75cefa97e37c6289697d19a7",
+      "line": 148,
+      "referenceKind": "calls",
+      "referenceName": "spacing"
+    },
+    {
+      "column": 77,
+      "fromNodeId": "class:addcf598d6e590538ddf583221f35a77",
+      "line": 24,
+      "referenceKind": "implements",
+      "referenceName": "Serializable"
+    },
+    {
+      "column": 77,
+      "fromNodeId": "function:ecfa0ca353b73c570389190ec726900b",
+      "line": 281,
+      "referenceKind": "calls",
+      "referenceName": "describe"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "function:2bd21f1a2e9ef0005e284753dba1e690",
+      "line": 202,
+      "referenceKind": "calls",
+      "referenceName": "set"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 166,
+      "referenceKind": "calls",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 81,
+      "fromNodeId": "function:344ac02416f408bd99fde4fae2780447",
+      "line": 286,
+      "referenceKind": "references",
+      "referenceName": "ReturnType"
+    },
+    {
+      "column": 84,
+      "fromNodeId": "function:6f9c50ecd5d297ec55cbbd98851c9399",
+      "line": 285,
+      "referenceKind": "instantiates",
+      "referenceName": "FieldDelegator"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "component:eec210b611b05b777ac6a85aecf3adfe",
+      "line": 151,
+      "referenceKind": "calls",
+      "referenceName": "pickColor"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "file:torture.tsx",
+      "line": 10,
+      "referenceKind": "imports",
+      "referenceName": "reExported"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "file:torture.tsx",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "helperFn"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:2d33bb3cbf2c5da5fae0a17d31c690d6",
+      "line": 102,
+      "referenceKind": "calls",
+      "referenceName": "items.map"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:72fcbd96ecaa03dc0457ca310ec473e2",
+      "line": 165,
+      "referenceKind": "calls",
+      "referenceName": "load"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:a3c49912fb45e9ff5895faef31a8349e",
+      "line": 98,
+      "referenceKind": "calls",
+      "referenceName": "makeShape"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:ecfa0ca353b73c570389190ec726900b",
+      "line": 281,
+      "referenceKind": "calls",
+      "referenceName": "items.map"
+    },
+    {
+      "column": 91,
+      "fromNodeId": "function:c9a55bb2ec4d459cdb702ac76a435cfa",
+      "line": 293,
+      "referenceKind": "calls",
+      "referenceName": "parseLabel"
+    },
+    {
+      "column": 91,
+      "fromNodeId": "function:ecfa0ca353b73c570389190ec726900b",
+      "line": 281,
+      "referenceKind": "calls",
+      "referenceName": "later"
+    },
+    {
+      "column": 94,
+      "fromNodeId": "component:315b93ae10fdf1290486a06250d12e8b",
+      "line": 142,
+      "referenceKind": "calls",
+      "referenceName": "labelFor"
+    }
+  ]
+}

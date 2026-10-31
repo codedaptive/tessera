@@ -1,0 +1,37 @@
+blast radius — df3fc8295...HEAD (depth 2)
+  changed: 18 files in 5 areas, 56 seed symbols
+  impacted: 13 symbols in 5 areas
+
+– MCPClients — 2 changed files, 0/0 reached by a test
+✗ remove_redundant_codex_direct_… — 2 changed files, 0/43 reached by a test
+✗ inject_vault_env_shape_check — 2 changed files, 0/2 reached by a test
+✗ runConvergence — 1 changed file, 0/2 reached by a test
+✗ warn_competing_direct_entry — 1 changed file, 0/1 reached by a test
+
+pick — 5 symbols in 2 files
+  references ← pick (apps/mootx01/Sources/MootInstallerCore/AgentPicker.swift:L44-L69) [depth 1]
+  references ← resolveExplicit (apps/mootx01/Sources/MootInstallerCore/AgentPicker.swift:L73-L83) [depth 1]
+  references ← description (apps/mootx01/Sources/MootInstallerCore/AgentPicker.swift:L282-L288) [depth 1]
+  references ← injectVaultEnv (apps/mootx01/Sources/MootInstallerCore/InstallDepth.swift:L576-L602) [depth 1]
+  calls ← installPlugin (apps/mootx01/Sources/MootInstallerCore/InstallDepth.swift:L375-L437) [depth 2]
+
+run — 4 symbols in 4 files
+  references ← run (apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift:L128-L190) [depth 1]
+  references ← run (apps/mootx01/Sources/mootx01/Commands/StatusCommand.swift:L17-L79) [depth 1]
+  calls ← run (apps/mootx01/Sources/mootx01/Commands/InstallCommand.swift:L62-L647) [depth 2]
+  calls ← run (apps/mootx01/Sources/mootx01/Commands/UninstallCommand.swift:L33-L139) [depth 2]
+
+detect — 2 symbols in 2 files
+  references ← detect (apps/Mootx01-Setup/Sources/Mootx01Setup/SetupViewModel.swift:L101-L145) [depth 1]
+  calls ← body (apps/Mootx01-Setup/Sources/Mootx01Setup/SetupView.swift:L21-L50) [depth 2]
+
+dispatch — 1 symbol in 1 file
+  calls ← dispatch (apps/mootx01/rust/src/commands/mod.rs:L31-L81) [depth 1]
+
+main — 1 symbol in 1 file
+  calls ← main (apps/mootx01/rust/src/main.rs:L15-L46) [depth 2]
+
+6 test suites also reference this code (not listed)
+
+⚠ 8 changed files not in the graph (apps/mootx01/rust/src/embedded/install-bundle.json, distribution/plugin/.codex-plugin/plugin.json, distribution/plugin/.codex/hooks.json, distribution/plugin/.mcp.json, distribution/plugin/.vscode/mcp.json) — no parser claims the extension, or the index predates the file.
+--- exit 0 ---

@@ -1,0 +1,22 @@
+
+Search Results for "insertEntry":
+
+method      insertEntry
+  packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:313
+
+method      insertEntry
+  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:450
+
+method      insertEntry
+  packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:323
+
+method      insertEntry
+  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:444
+
+method      insertEntry
+  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:460
+
+method      insertEntry
+  packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:338
+
+--- exit 0 ---
