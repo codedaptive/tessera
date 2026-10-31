@@ -5,7 +5,7 @@ use super::sql_value::SqlValue;
 use super::write::{flag, integer, json, optional_text, text};
 use crate::shared::Node;
 
-/// The `nodes` columns for `node`, in the order of the fork's `INSERT OR REPLACE INTO nodes (...)`. An unset flag
+/// The `nodes` columns for `node`, as the fork writes them in `INSERT OR REPLACE INTO nodes (...)`. An unset flag
 /// is written as 0, as the fork writes it, so it reads back as `Some(false)`.
 /// An error only when a JSON column cannot be encoded (`RowError::Unencodable`).
 pub fn node_to_columns(node: &Node) -> Result<Vec<(&'static str, SqlValue)>, RowError> {

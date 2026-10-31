@@ -5,7 +5,7 @@ use super::sql_value::SqlValue;
 use super::write::{flag, integer, json, text};
 use crate::shared::FileRecord;
 
-/// The `files` columns for `file`, in the order of the fork's `INSERT INTO files (...)` upsert. `generated` is
+/// The `files` columns for `file`, as the fork writes them in its `INSERT INTO files (...)` upsert. `generated` is
 /// always written, 1 or 0, so a file that loses its generation banner loses the flag. A size above `i64::MAX`
 /// cannot be stored and is written as `i64::MAX`.
 /// An error only when a JSON column cannot be encoded (`RowError::Unencodable`).
