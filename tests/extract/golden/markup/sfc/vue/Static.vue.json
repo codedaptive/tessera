@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "vue/Static.vue",
+      "id": "component:e57ee0cceb08cc0a6078c98520f224a2",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Static",
+      "qualifiedName": "vue/Static.vue::Static",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "vue/Static.vue",
+      "id": "file:vue/Static.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Static.vue",
+      "qualifiedName": "vue/Static.vue",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:vue/Static.vue",
+      "target": "component:e57ee0cceb08cc0a6078c98520f224a2"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

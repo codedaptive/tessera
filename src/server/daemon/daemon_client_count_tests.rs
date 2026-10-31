@@ -1,6 +1,6 @@
 use super::daemon_start_tests::engine;
 use super::{Daemon, ServerPaths};
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use std::os::unix::net::UnixStream;
 use std::time::{Duration, Instant};
 

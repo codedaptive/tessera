@@ -1,0 +1,104 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "vue/Issue425Setup.vue",
+      "id": "component:2aefff723c307cce404e826e940d689e",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Issue425Setup",
+      "qualifiedName": "vue/Issue425Setup.vue::Issue425Setup",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "vue/Issue425Setup.vue",
+      "id": "file:vue/Issue425Setup.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Issue425Setup.vue",
+      "qualifiedName": "vue/Issue425Setup.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 26,
+      "endLine": 8,
+      "filePath": "vue/Issue425Setup.vue",
+      "id": "constant:bb3778fd69ee9202fb25fcfa2d84de0c",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "token",
+      "qualifiedName": "token",
+      "signature": "= getTokenMp()",
+      "startColumn": 6,
+      "startLine": 8
+    },
+    {
+      "endColumn": 42,
+      "endLine": 6,
+      "filePath": "vue/Issue425Setup.vue",
+      "id": "import:7bf4b073ee85edec35e420858657f5d1",
+      "kind": "import",
+      "language": "vue",
+      "name": "./api/upload",
+      "qualifiedName": "./api/upload",
+      "signature": "import { getTokenMp } from './api/upload';",
+      "startColumn": 0,
+      "startLine": 6
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:2aefff723c307cce404e826e940d689e",
+      "target": "constant:bb3778fd69ee9202fb25fcfa2d84de0c"
+    },
+    {
+      "kind": "contains",
+      "source": "component:2aefff723c307cce404e826e940d689e",
+      "target": "import:7bf4b073ee85edec35e420858657f5d1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/Issue425Setup.vue",
+      "target": "component:2aefff723c307cce404e826e940d689e"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/Issue425Setup.vue",
+      "fromNodeId": "file:vue/Issue425Setup.vue",
+      "language": "vue",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "./api/upload"
+    },
+    {
+      "column": 14,
+      "filePath": "vue/Issue425Setup.vue",
+      "fromNodeId": "component:2aefff723c307cce404e826e940d689e",
+      "language": "vue",
+      "line": 8,
+      "referenceKind": "calls",
+      "referenceName": "getTokenMp"
+    },
+    {
+      "column": 9,
+      "filePath": "vue/Issue425Setup.vue",
+      "fromNodeId": "file:vue/Issue425Setup.vue",
+      "language": "vue",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "getTokenMp"
+    }
+  ],
+  "errors": []
+}

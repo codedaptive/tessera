@@ -1,0 +1,147 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 13,
+      "filePath": "edge/Blazor.razor",
+      "id": "component:e122958376cce16794f5dd5607cdd6d0",
+      "isExported": true,
+      "kind": "component",
+      "language": "razor",
+      "name": "Blazor",
+      "qualifiedName": "edge/Blazor.razor::Blazor",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 2,
+      "referenceKind": "references",
+      "referenceName": "LayoutComponentBase"
+    },
+    {
+      "column": 0,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 2,
+      "referenceKind": "references",
+      "referenceName": "Shell"
+    },
+    {
+      "column": 0,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "CatalogItem"
+    },
+    {
+      "column": 0,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "ICatalogService"
+    },
+    {
+      "column": 0,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 5,
+      "referenceKind": "references",
+      "referenceName": "CatalogItem"
+    },
+    {
+      "column": 1,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 5,
+      "referenceKind": "references",
+      "referenceName": "Grid"
+    },
+    {
+      "column": 24,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "CatalogItem"
+    },
+    {
+      "column": 25,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 8,
+      "referenceKind": "references",
+      "referenceName": "CatalogItem"
+    },
+    {
+      "column": 29,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 11,
+      "referenceKind": "references",
+      "referenceName": "Task"
+    },
+    {
+      "column": 3,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 6,
+      "referenceKind": "references",
+      "referenceName": "MainLayout"
+    },
+    {
+      "column": 30,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 2,
+      "referenceKind": "references",
+      "referenceName": "App"
+    },
+    {
+      "column": 43,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 8,
+      "referenceKind": "calls",
+      "referenceName": "Formatter.Format"
+    },
+    {
+      "column": 45,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 5,
+      "referenceKind": "references",
+      "referenceName": "Row"
+    },
+    {
+      "column": 71,
+      "filePath": "edge/Blazor.razor",
+      "fromNodeId": "component:e122958376cce16794f5dd5607cdd6d0",
+      "language": "razor",
+      "line": 11,
+      "referenceKind": "calls",
+      "referenceName": "Catalog.ListAsync"
+    }
+  ],
+  "errors": []
+}

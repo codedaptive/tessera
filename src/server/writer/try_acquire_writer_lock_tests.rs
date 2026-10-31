@@ -1,6 +1,6 @@
 use super::test_project::project;
 use super::{try_acquire_writer_lock, WriterAcquire, WriterLockInfo, WRITER_LOCK_FILE};
-use crate::server::test_pids::dead_pid;
+use crate::shared::test_pids::dead_pid;
 
 #[test]
 fn takes_a_free_slot_and_retakes_its_own() {

@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "astro/Broken.astro",
+      "id": "component:3ad0904324a9b3afc738a58687a28f05",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "Broken",
+      "qualifiedName": "astro/Broken.astro::Broken",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "astro/Broken.astro",
+      "id": "file:astro/Broken.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "Broken.astro",
+      "qualifiedName": "astro/Broken.astro",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:astro/Broken.astro",
+      "target": "component:3ad0904324a9b3afc738a58687a28f05"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

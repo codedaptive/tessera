@@ -1,0 +1,57 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 3,
+      "filePath": "svelte/src/routes/login/+page.svelte",
+      "id": "component:12071597ae0ed12fd55d9fbeaadb252a",
+      "isExported": true,
+      "kind": "component",
+      "language": "svelte",
+      "name": "+page",
+      "qualifiedName": "svelte/src/routes/login/+page.svelte::+page",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 3,
+      "filePath": "svelte/src/routes/login/+page.svelte",
+      "id": "file:svelte/src/routes/login/+page.svelte",
+      "isExported": false,
+      "kind": "file",
+      "language": "svelte",
+      "name": "+page.svelte",
+      "qualifiedName": "svelte/src/routes/login/+page.svelte",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 15,
+      "endLine": 1,
+      "filePath": "svelte/src/routes/login/+page.svelte",
+      "id": "variable:09c089c06d2beeb3ea60596243034b49",
+      "isExported": true,
+      "kind": "variable",
+      "language": "svelte",
+      "name": "data",
+      "qualifiedName": "data",
+      "startColumn": 11,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:12071597ae0ed12fd55d9fbeaadb252a",
+      "target": "variable:09c089c06d2beeb3ea60596243034b49"
+    },
+    {
+      "kind": "contains",
+      "source": "file:svelte/src/routes/login/+page.svelte",
+      "target": "component:12071597ae0ed12fd55d9fbeaadb252a"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

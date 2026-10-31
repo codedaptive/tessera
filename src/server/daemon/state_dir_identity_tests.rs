@@ -1,5 +1,5 @@
 use super::state_dir_identity;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 
 #[test]
 fn one_directory_has_one_identity_by_any_spelling_and_a_missing_one_has_none() {

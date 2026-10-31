@@ -4,6 +4,7 @@
 
 mod judge_lock_holder;
 mod lock_holder;
+mod may_start_server;
 mod older_server;
 mod probe_server;
 mod probe_server_identity;
@@ -17,6 +18,7 @@ mod stop_server;
 
 pub use judge_lock_holder::judge_lock_holder;
 pub use lock_holder::LockHolder;
+pub use may_start_server::may_start_server;
 pub use older_server::OlderServer;
 pub use probe_server::probe_server;
 pub use probe_server_identity::probe_server_identity;
@@ -32,6 +34,8 @@ pub use stop_server::stop_server;
 mod judge_lock_holder_tests;
 #[cfg(test)]
 mod lock_holder_tests;
+#[cfg(test)]
+mod may_start_server_tests;
 #[cfg(test)]
 mod older_server_tests;
 #[cfg(test)]

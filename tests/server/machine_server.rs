@@ -70,12 +70,15 @@ impl Client {
     fn explore(&mut self, id: u64, project: &Path) -> Value {
         let params = json!({"name": "codegraph_explore", "arguments": {"projectPath": project}});
         let reply = self.request(id, "tools/call", params);
-        serde_json::from_str(reply["result"]["content"][0]["text"].as_str().unwrap()).unwrap()
+        super::json_text(reply["result"]["content"][0]["text"].as_str().unwrap())
     }
 }
 
+/// Polls `done` until it holds. It returns as soon as it does, so the deadline only ends a wait for something
+/// that never happens: it is long because a starved run (reniced under a full load) can take tens of seconds
+/// for the server's threads to see a client leave.
 fn wait_until(mut done: impl FnMut() -> bool) -> bool {
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while Instant::now() < deadline {
         if done() {
             return true;

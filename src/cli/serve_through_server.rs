@@ -3,8 +3,8 @@
 use super::{install_liveness_watchdog, install_ppid_watchdog, serve_direct, ServeEnv};
 use crate::server::allowlist::ToolAllowlist;
 use crate::server::anchor::resolve_repo_anchor;
-use crate::server::control::{replace_older_server, OlderServer};
-use crate::server::daemon::{state_dir, ClientHello, ServerPaths};
+use crate::server::control::may_start_server;
+use crate::server::daemon::{state_dir, ClientHello};
 use crate::server::engine::Engine;
 use crate::server::projects::{
     open_fake_project, project_idle_timeout, spawn_idle_closer, OpenProjects,
@@ -24,7 +24,7 @@ use std::sync::Arc;
 /// the in-process fallback serves the same anchor, focus and allowlist from `registry`. The parent-pid
 /// watchdog (`install_ppid_watchdog`) exits the process when its host is gone, and the liveness watchdog
 /// beats through the link. Before starting a server it stops one of an older release
-/// (`replace_older_server`); while no server serves the session it tries again with the
+/// (`may_start_server`); while no server serves the session it tries again with the
 /// `CODEGRAPH_DAEMON_RETRY_MS` backoff. A state dir that cannot be named (a relative `CODEGRAPH_STATE_DIR`) is
 /// reported and the session served directly, as the fork does.
 pub fn serve_through_server(
@@ -72,11 +72,7 @@ pub fn serve_through_server(
     let connect = move || {
         // An older server is stopped first; one that stays (not proven, or still shutting down) after it
         // answered this launcher leaves the session in-process.
-        let replace = |answered: bool| {
-            ServerPaths::for_state_dir(&state).is_none_or(|paths| {
-                replace_older_server(&paths, version, answered) != OlderServer::Kept || !answered
-            })
-        };
+        let replace = |answered: bool| may_start_server(&state, version, answered);
         find_or_start_server(&state, version, &hello, &replace, &spawn_detached_server)
     };
     let retry = parse_daemon_retry(env.daemon_retry.as_deref(), env.daemon_retry_max.as_deref());

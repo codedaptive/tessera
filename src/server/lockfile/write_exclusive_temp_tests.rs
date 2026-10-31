@@ -1,5 +1,5 @@
 use super::write_exclusive_temp;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use std::os::unix::fs::PermissionsExt;
 
 #[test]

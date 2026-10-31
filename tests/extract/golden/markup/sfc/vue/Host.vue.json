@@ -1,0 +1,130 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 13,
+      "filePath": "vue/Host.vue",
+      "id": "component:f6be8cf46906957f5c0ac457293c12d6",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Host",
+      "qualifiedName": "vue/Host.vue::Host",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 13,
+      "filePath": "vue/Host.vue",
+      "id": "file:vue/Host.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Host.vue",
+      "qualifiedName": "vue/Host.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 38,
+      "endLine": 10,
+      "filePath": "vue/Host.vue",
+      "id": "import:ab116e525220baa80901a300d1135778",
+      "kind": "import",
+      "language": "vue",
+      "name": "./UserCard.vue",
+      "qualifiedName": "./UserCard.vue",
+      "signature": "import UserCard from './UserCard.vue';",
+      "startColumn": 0,
+      "startLine": 10
+    },
+    {
+      "endColumn": 38,
+      "endLine": 11,
+      "filePath": "vue/Host.vue",
+      "id": "import:aa0cca9257155b8d02ac361c7d5b9520",
+      "kind": "import",
+      "language": "vue",
+      "name": "./MyButton.vue",
+      "qualifiedName": "./MyButton.vue",
+      "signature": "import MyButton from './MyButton.vue';",
+      "startColumn": 0,
+      "startLine": 11
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:f6be8cf46906957f5c0ac457293c12d6",
+      "target": "import:aa0cca9257155b8d02ac361c7d5b9520"
+    },
+    {
+      "kind": "contains",
+      "source": "component:f6be8cf46906957f5c0ac457293c12d6",
+      "target": "import:ab116e525220baa80901a300d1135778"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/Host.vue",
+      "target": "component:f6be8cf46906957f5c0ac457293c12d6"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/Host.vue",
+      "fromNodeId": "file:vue/Host.vue",
+      "language": "vue",
+      "line": 10,
+      "referenceKind": "imports",
+      "referenceName": "./UserCard.vue"
+    },
+    {
+      "column": 0,
+      "filePath": "vue/Host.vue",
+      "fromNodeId": "file:vue/Host.vue",
+      "language": "vue",
+      "line": 11,
+      "referenceKind": "imports",
+      "referenceName": "./MyButton.vue"
+    },
+    {
+      "column": 5,
+      "filePath": "vue/Host.vue",
+      "fromNodeId": "component:f6be8cf46906957f5c0ac457293c12d6",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "UserCard"
+    },
+    {
+      "column": 5,
+      "filePath": "vue/Host.vue",
+      "fromNodeId": "component:f6be8cf46906957f5c0ac457293c12d6",
+      "language": "vue",
+      "line": 4,
+      "referenceKind": "references",
+      "referenceName": "MyButton"
+    },
+    {
+      "column": 7,
+      "filePath": "vue/Host.vue",
+      "fromNodeId": "file:vue/Host.vue",
+      "language": "vue",
+      "line": 10,
+      "referenceKind": "imports",
+      "referenceName": "UserCard"
+    },
+    {
+      "column": 7,
+      "filePath": "vue/Host.vue",
+      "fromNodeId": "file:vue/Host.vue",
+      "language": "vue",
+      "line": 11,
+      "referenceKind": "imports",
+      "referenceName": "MyButton"
+    }
+  ],
+  "errors": []
+}
