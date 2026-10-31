@@ -9,7 +9,8 @@ impl Session {
     /// session: `initialize` resolves no root and opens nothing (clients time out a slow handshake, and the
     /// session has no default project), so `rootUri` and the like are ignored; the probes some clients send on
     /// connect (`resources/list`, `resources/templates/list`, `prompts/list`) get empty lists rather than a
-    /// method-not-found error their logs would show as a failure.
+    /// method-not-found error their logs would show as a failure. `codegraph/releaseProject` is the server's own
+    /// control request (`release_project`), not a tool call.
     pub(super) fn dispatch(
         &self,
         method: &str,
@@ -29,8 +30,14 @@ impl Session {
             "resources/list" => json!({"resources": []}),
             "resources/templates/list" => json!({"resourceTemplates": []}),
             "prompts/list" => json!({"prompts": []}),
-            "tools/list" => json!({"tools": self.registry.listed_definitions(&self.allowlist)}),
+            "tools/list" => {
+                json!({"tools": self.engine.registry.listed_definitions(&self.allowlist)})
+            }
             "tools/call" => match self.tools_call(params) {
+                Ok(result) => result,
+                Err((code, message)) => return Some(error_reply(id, code, &message)),
+            },
+            "codegraph/releaseProject" => match self.release_project(params) {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),
             },

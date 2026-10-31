@@ -1,8 +1,9 @@
 //! The entry point for a binary: the command line to an exit code.
 
+use super::ServeEnv;
 use super::{glyphs_for_terminal, serve_command, worktree_hook_command};
-use crate::server::allowlist::MCP_TOOLS_ENV;
 use crate::server::protocol::ToolRegistry;
+use crate::server::proxy::current_parent_pid;
 use std::io::IsTerminal;
 
 /// One-line usage, printed when no command is given.
@@ -11,10 +12,13 @@ const USAGE: &str =
 
 /// Runs the command line `args` (without the program name) and returns the process exit code, for a binary
 /// whose `main` is `std::process::exit(tessera::cli::run(std::env::args().skip(1).collect()))`. `serve` runs
-/// with the process's working directory, `CODEGRAPH_MCP_TOOLS`, stdio and an empty `ToolRegistry`: the tools
+/// with the process's working directory, environment (`ServeEnv`), stdio and an empty `ToolRegistry`: the tools
 /// lane's registry plugs in here, and the server needs no change for it. `worktree-hook` runs the hook on
 /// stdio. No command, or another one, prints the usage or commander's error to stderr and gives 1.
 pub fn run(args: Vec<String>) -> i32 {
+    // First, before anything can take time: a launcher killed in the next moments re-parents this process,
+    // and the parent-pid watchdog must compare against the parent it was started by.
+    let parent_pid = current_parent_pid();
     let Some(command) = args.first() else {
         eprintln!("{USAGE}");
         return 1;
@@ -45,10 +49,10 @@ pub fn run(args: Vec<String>) -> i32 {
         &args[1..],
         &cwd,
         ToolRegistry::new(),
-        std::env::var(MCP_TOOLS_ENV).ok().as_deref(),
+        &ServeEnv::from_process(&|name| std::env::var(name).ok(), parent_pid),
         interactive,
         stdin.lock(),
-        std::io::stdout().lock(),
+        std::io::stdout(),
         &mut stderr,
     )
 }

@@ -1,8 +1,10 @@
 //! The MCP server driven over a pipe with a fake tool: `serve_lines` runs on its own thread, reading requests
-//! from one OS pipe and writing answers to another, as a client's stdio would.
+//! from one OS pipe and writing answers to another, as a client's stdio would. `machine_server` drives the
+//! machine server over its Unix socket.
 
 mod fake_tool;
 mod fixture;
+mod machine_server;
 
 use fake_tool::EchoTool;
 use fixture::{git, init_repo, TempDir};
