@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "templates/index.json",
+      "id": "file:c9f68aad12f713c835d174a77dcdaed7",
+      "kind": "file",
+      "language": "liquid",
+      "name": "index.json",
+      "qualifiedName": "templates/index.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 22,
+      "fromNodeId": "file:c9f68aad12f713c835d174a77dcdaed7",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "sections/header.liquid"
+    }
+  ],
+  "errors": []
+}

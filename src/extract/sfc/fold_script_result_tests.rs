@@ -1,4 +1,5 @@
-use super::{fold_script_result, markup_node, ScriptFold};
+use super::{fold_script_result, ScriptFold};
+use super::super::markup::markup_node;
 use crate::shared::{
     Edge, EdgeKind, ExtractionError, ExtractionResult, Language, Node, NodeKind, ReferenceKind, Severity,
     UnresolvedReference,

@@ -1,0 +1,34 @@
+{
+  "nodes": [
+    {
+      "endColumn": 105,
+      "endLine": 2,
+      "filePath": "templates/trailing.json",
+      "id": "file:18e4dfb1e9824eb1ea851c1209adb457",
+      "kind": "file",
+      "language": "liquid",
+      "name": "trailing.json",
+      "qualifiedName": "templates/trailing.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 31,
+      "fromNodeId": "file:18e4dfb1e9824eb1ea851c1209adb457",
+      "line": 2,
+      "referenceKind": "references",
+      "referenceName": "sections/main-product.liquid"
+    },
+    {
+      "column": 66,
+      "fromNodeId": "file:18e4dfb1e9824eb1ea851c1209adb457",
+      "line": 2,
+      "referenceKind": "references",
+      "referenceName": "sections/hero.liquid"
+    }
+  ],
+  "errors": []
+}

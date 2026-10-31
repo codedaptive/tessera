@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {
+      "endColumn": 73,
+      "endLine": 1,
+      "filePath": "templates/missing-comma.json",
+      "id": "file:1dd6b1048d7ea9c9ac9274a3f420e461",
+      "kind": "file",
+      "language": "liquid",
+      "name": "missing-comma.json",
+      "qualifiedName": "templates/missing-comma.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [],
+  "errors": []
+}

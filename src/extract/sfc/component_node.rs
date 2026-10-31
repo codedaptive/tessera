@@ -1,7 +1,7 @@
 //! `component_node`: the fork's `createComponentNode`, the same in its Svelte, Vue, Astro and Razor extractors.
 
 use super::super::js::line_ranges;
-use super::markup_node;
+use super::super::markup::markup_node;
 use crate::ids::node_id;
 use crate::shared::{Language, Node, NodeKind};
 

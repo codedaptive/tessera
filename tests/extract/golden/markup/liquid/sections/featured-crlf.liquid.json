@@ -1,0 +1,206 @@
+{
+  "nodes": [
+    {
+      "endColumn": 15,
+      "endLine": 5,
+      "filePath": "sections/featured-crlf.liquid",
+      "id": "component:8f7f5a8d1787429b29a08fee73fc99b4",
+      "kind": "component",
+      "language": "liquid",
+      "name": "card",
+      "qualifiedName": "sections/featured-crlf.liquid::render:card",
+      "startColumn": 2,
+      "startLine": 5
+    },
+    {
+      "endColumn": 15,
+      "endLine": 5,
+      "filePath": "sections/featured-crlf.liquid",
+      "id": "import:ba09f8619a1f6a1a2ce8d87c92daa30d",
+      "kind": "import",
+      "language": "liquid",
+      "name": "card",
+      "qualifiedName": "sections/featured-crlf.liquid::import:card",
+      "signature": "render 'card'",
+      "startColumn": 2,
+      "startLine": 5
+    },
+    {
+      "endColumn": 17,
+      "endLine": 4,
+      "filePath": "sections/featured-crlf.liquid",
+      "id": "component:d9337b87b652a0f7ff8018c539e444d7",
+      "kind": "component",
+      "language": "liquid",
+      "name": "legacy",
+      "qualifiedName": "sections/featured-crlf.liquid::include:legacy",
+      "startColumn": 1,
+      "startLine": 4
+    },
+    {
+      "endColumn": 17,
+      "endLine": 4,
+      "filePath": "sections/featured-crlf.liquid",
+      "id": "import:59bfaf24e5407863621d316a3bbf03b4",
+      "kind": "import",
+      "language": "liquid",
+      "name": "legacy",
+      "qualifiedName": "sections/featured-crlf.liquid::import:legacy",
+      "signature": "include 'legacy'",
+      "startColumn": 1,
+      "startLine": 4
+    },
+    {
+      "endColumn": 18,
+      "endLine": 3,
+      "filePath": "sections/featured-crlf.liquid",
+      "id": "variable:ab83e17a43b80582ccbd7db2edf9555b",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "heading",
+      "qualifiedName": "sections/featured-crlf.liquid::heading",
+      "startColumn": 2,
+      "startLine": 3
+    },
+    {
+      "endColumn": 18,
+      "endLine": 6,
+      "filePath": "sections/featured-crlf.liquid",
+      "id": "component:39faef9816ce1c2f8f64347a1a3d5997",
+      "kind": "component",
+      "language": "liquid",
+      "name": "footer",
+      "qualifiedName": "sections/featured-crlf.liquid::section:footer",
+      "startColumn": 2,
+      "startLine": 6
+    },
+    {
+      "endColumn": 18,
+      "endLine": 6,
+      "filePath": "sections/featured-crlf.liquid",
+      "id": "import:8b2cd38774585dbca1f074ab132840b4",
+      "kind": "import",
+      "language": "liquid",
+      "name": "footer",
+      "qualifiedName": "sections/featured-crlf.liquid::import:footer",
+      "signature": "section 'footer'",
+      "startColumn": 2,
+      "startLine": 6
+    },
+    {
+      "endColumn": 19,
+      "endLine": 8,
+      "filePath": "sections/featured-crlf.liquid",
+      "id": "component:472ed2ca0ac95bab495b86c7117ed00a",
+      "kind": "component",
+      "language": "liquid",
+      "name": "after",
+      "qualifiedName": "sections/featured-crlf.liquid::render:after",
+      "startColumn": 2,
+      "startLine": 8
+    },
+    {
+      "endColumn": 19,
+      "endLine": 8,
+      "filePath": "sections/featured-crlf.liquid",
+      "id": "import:f716575befe7c0da727393085f9d7a50",
+      "kind": "import",
+      "language": "liquid",
+      "name": "after",
+      "qualifiedName": "sections/featured-crlf.liquid::import:after",
+      "signature": "{% render 'after'",
+      "startColumn": 2,
+      "startLine": 8
+    },
+    {
+      "endColumn": 22,
+      "endLine": 8,
+      "filePath": "sections/featured-crlf.liquid",
+      "id": "file:62016f6bba98d34fab4f296fba919d64",
+      "kind": "file",
+      "language": "liquid",
+      "name": "featured-crlf.liquid",
+      "qualifiedName": "sections/featured-crlf.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:62016f6bba98d34fab4f296fba919d64",
+      "target": "component:39faef9816ce1c2f8f64347a1a3d5997"
+    },
+    {
+      "kind": "contains",
+      "source": "file:62016f6bba98d34fab4f296fba919d64",
+      "target": "component:472ed2ca0ac95bab495b86c7117ed00a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:62016f6bba98d34fab4f296fba919d64",
+      "target": "component:8f7f5a8d1787429b29a08fee73fc99b4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:62016f6bba98d34fab4f296fba919d64",
+      "target": "component:d9337b87b652a0f7ff8018c539e444d7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:62016f6bba98d34fab4f296fba919d64",
+      "target": "import:59bfaf24e5407863621d316a3bbf03b4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:62016f6bba98d34fab4f296fba919d64",
+      "target": "import:8b2cd38774585dbca1f074ab132840b4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:62016f6bba98d34fab4f296fba919d64",
+      "target": "import:ba09f8619a1f6a1a2ce8d87c92daa30d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:62016f6bba98d34fab4f296fba919d64",
+      "target": "import:f716575befe7c0da727393085f9d7a50"
+    },
+    {
+      "kind": "contains",
+      "source": "file:62016f6bba98d34fab4f296fba919d64",
+      "target": "variable:ab83e17a43b80582ccbd7db2edf9555b"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 1,
+      "fromNodeId": "file:62016f6bba98d34fab4f296fba919d64",
+      "line": 4,
+      "referenceKind": "references",
+      "referenceName": "snippets/legacy.liquid"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "file:62016f6bba98d34fab4f296fba919d64",
+      "line": 5,
+      "referenceKind": "references",
+      "referenceName": "snippets/card.liquid"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "file:62016f6bba98d34fab4f296fba919d64",
+      "line": 6,
+      "referenceKind": "references",
+      "referenceName": "sections/footer.liquid"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "file:62016f6bba98d34fab4f296fba919d64",
+      "line": 8,
+      "referenceKind": "references",
+      "referenceName": "snippets/after.liquid"
+    }
+  ],
+  "errors": []
+}

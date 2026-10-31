@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use super::super::super::text::index_of;
+use super::super::super::super::js::index_of;
 use super::super::lex::{literal_close, skip_blank_and_comments};
 use super::{cpp_code_scan, without_comments, MacroCall};
 
@@ -28,9 +28,9 @@ pub(crate) fn cpp_macro_invocations(units: &[u16], view: &[u8], names: &HashSet<
             if c == b'"' || c == b'\'' {
                 i = literal_close(view, i) - 1;
             } else if c == b'/' && next == Some(b'*') {
-                i = index_of(view, i + 2, b"*/").map_or(n, |end| end + 1);
+                i = index_of(view, b"*/", i + 2).map_or(n, |end| end + 1);
             } else if c == b'/' && next == Some(b'/') {
-                i = index_of(view, i, b"\n").map_or(n, |end| end - 1);
+                i = index_of(view, b"\n", i).map_or(n, |end| end - 1);
             } else if c == b'(' {
                 depth += 1;
             } else if c == b')' {

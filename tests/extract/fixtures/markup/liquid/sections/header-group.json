@@ -1,0 +1,16 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "bar": { "type": "announcement-bar" },
+    "header": {
+      "type": "header"
+    }
+  },
+  "order": ["bar", "header"]
+}

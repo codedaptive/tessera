@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    {
+      "endColumn": 79,
+      "endLine": 1,
+      "filePath": "edge/templates/utf16.json",
+      "id": "file:85d7d12a9d19c0a2cc95aa38ddb12b63",
+      "kind": "file",
+      "language": "liquid",
+      "name": "utf16.json",
+      "qualifiedName": "edge/templates/utf16.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 42,
+      "fromNodeId": "file:85d7d12a9d19c0a2cc95aa38ddb12b63",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "sections/café.liquid"
+    }
+  ],
+  "errors": []
+}

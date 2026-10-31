@@ -1,0 +1,63 @@
+{
+  "nodes": [
+    {
+      "endColumn": 16,
+      "endLine": 1,
+      "filePath": "edge/unclosed-raw.liquid",
+      "id": "component:cfb190cc55ef6042914c2ca9d709d0ff",
+      "kind": "component",
+      "language": "liquid",
+      "name": "live",
+      "qualifiedName": "edge/unclosed-raw.liquid::render:live",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 16,
+      "endLine": 1,
+      "filePath": "edge/unclosed-raw.liquid",
+      "id": "import:ddf32619b987e043961c8389c1a09ee8",
+      "kind": "import",
+      "language": "liquid",
+      "name": "live",
+      "qualifiedName": "edge/unclosed-raw.liquid::import:live",
+      "signature": "{% render 'live'",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 44,
+      "endLine": 4,
+      "filePath": "edge/unclosed-raw.liquid",
+      "id": "file:de6e74387c95f9ee2bdf9a89a7f2d958",
+      "kind": "file",
+      "language": "liquid",
+      "name": "unclosed-raw.liquid",
+      "qualifiedName": "edge/unclosed-raw.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:de6e74387c95f9ee2bdf9a89a7f2d958",
+      "target": "component:cfb190cc55ef6042914c2ca9d709d0ff"
+    },
+    {
+      "kind": "contains",
+      "source": "file:de6e74387c95f9ee2bdf9a89a7f2d958",
+      "target": "import:ddf32619b987e043961c8389c1a09ee8"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:de6e74387c95f9ee2bdf9a89a7f2d958",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "snippets/live.liquid"
+    }
+  ],
+  "errors": []
+}

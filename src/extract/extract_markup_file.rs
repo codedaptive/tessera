@@ -1,6 +1,7 @@
 //! `extract_markup_file`: one file of a language the kernel does not extract, through the fork's TypeScript-side
 //! route for it.
 
+use super::liquid::extract_liquid;
 use super::mybatis::extract_mybatis;
 use super::sfc::{extract_astro, extract_razor, extract_svelte, extract_vue};
 use super::{KernelError, FILE_LEVEL_LANGUAGES};
@@ -11,10 +12,12 @@ use crate::shared::{ExtractionResult, Language};
 /// Svelte, Vue and Astro components (a file node holding the component, the script blocks through the kernel's
 /// TypeScript, TSX or JavaScript walker, the calls and component tags in the markup, and a Vue component's Options
 /// API methods); Razor views and Blazor components (a component node and the types its directives, tags and C#
-/// blocks name, the C# through the kernel); XML through the MyBatis extractor (a file node, and for a mapper file
-/// its statements, includes and `contains` edges); yaml, twig and properties (`FILE_LEVEL_LANGUAGES`) as an empty
-/// result with `duration_ms` 0, as the fork's file-level branch returns. This sits beside `extract_file`, which
-/// keeps the kernel's languages. The fork's framework extractors that run after either route are not applied here.
+/// blocks name, the C# through the kernel); Liquid templates (the snippets and sections they render, their schema
+/// blocks and variables) and Shopify JSON templates (a `.json` path: the sections they list); XML through the
+/// MyBatis extractor (a file node, and for a mapper file its statements, includes and `contains` edges); yaml, twig
+/// and properties (`FILE_LEVEL_LANGUAGES`) as an empty result with `duration_ms` 0, as the fork's file-level branch
+/// returns. This sits beside `extract_file`, which keeps the kernel's languages. The fork's framework extractors that
+/// run after either route are not applied here.
 ///
 /// Errors: any other language, the kernel's included, is `KernelError::NotMarkup`.
 pub fn extract_markup_file(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError> {
@@ -23,6 +26,7 @@ pub fn extract_markup_file(file_path: &str, content: &str, language: Language) -
         Language::Vue => Ok(extract_vue(file_path, content)),
         Language::Astro => Ok(extract_astro(file_path, content)),
         Language::Razor => Ok(extract_razor(file_path, content)),
+        Language::Liquid => Ok(extract_liquid(file_path, content)),
         Language::Xml => Ok(extract_mybatis(file_path, content)),
         _ if FILE_LEVEL_LANGUAGES.contains(&language) => Ok(ExtractionResult::default()),
         _ => Err(KernelError::NotMarkup(language)),

@@ -1,0 +1,16 @@
+{% comment %}{% capture ghost %}x{% endcapture %}{% endcomment %}
+{%- raw -%}{% capture ghost %}x{% endcapture %}{%- endraw -%}
+{% # capture ghost %}
+{% liquid
+  # capture ghost
+  comment
+  capture ghost
+  endcomment
+%}
+{% capture %}x{% endcapture %}
+<p>We capture ghost moments.</p>
+{% assign text = "{% capture ghost %}" %}
+{% assign title = 1 %}{% capture title %}one{% endcapture %}{% capture title %}two{% endcapture %}
+{% capture ghost-name %}x{% endcapture %}
+<p>{% capture 'single' %}Hi{% endcapture %}</p>
+{% capture tight-%}Hi{% endcapture %}

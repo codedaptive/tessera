@@ -7,6 +7,7 @@ mod index_of;
 mod is_js_space;
 mod is_line_start;
 mod is_word;
+mod js_number_string;
 mod js_regex;
 mod js_replace_all;
 mod js_trim;
@@ -25,6 +26,7 @@ pub(crate) use index_of::index_of;
 pub(crate) use is_js_space::is_js_space;
 pub(crate) use is_line_start::is_line_start;
 pub(crate) use is_word::is_word;
+pub(crate) use js_number_string::js_number_string;
 pub(crate) use js_regex::js_regex;
 pub(crate) use js_replace_all::js_replace_all;
 pub(crate) use js_trim::js_trim;
@@ -48,6 +50,8 @@ mod is_js_space_tests;
 mod is_line_start_tests;
 #[cfg(test)]
 mod is_word_tests;
+#[cfg(test)]
+mod js_number_string_tests;
 #[cfg(test)]
 mod js_regex_tests;
 #[cfg(test)]
