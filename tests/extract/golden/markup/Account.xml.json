@@ -1,0 +1,85 @@
+{
+  "nodes": [
+    {
+      "docstring": "INSERT INTO account (id) VALUES (#id#)",
+      "endColumn": 0,
+      "endLine": 6,
+      "filePath": "Account.xml",
+      "id": "method:c5c8de1a4e6c88d7a96e8492d8e5494b",
+      "kind": "method",
+      "language": "xml",
+      "name": "insert",
+      "qualifiedName": "Account::insert",
+      "signature": "INSERT",
+      "startColumn": 0,
+      "startLine": 6
+    },
+    {
+      "docstring": "SELECT FROM account WHERE id = #id#",
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "Account.xml",
+      "id": "method:2142341227202193c451553b3d150e1e",
+      "kind": "method",
+      "language": "xml",
+      "name": "getById",
+      "qualifiedName": "Account::getById",
+      "signature": "SELECT",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "docstring": "id, name, email",
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "Account.xml",
+      "id": "method:cb9949e3295d22a2970a7e6561b4b758",
+      "kind": "method",
+      "language": "xml",
+      "name": "cols",
+      "qualifiedName": "Account::cols",
+      "signature": "<sql>",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "Account.xml",
+      "id": "file:b8c9549bb226ed0dccdec07e688b5ea8",
+      "kind": "file",
+      "language": "xml",
+      "name": "Account.xml",
+      "qualifiedName": "Account.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:b8c9549bb226ed0dccdec07e688b5ea8",
+      "target": "method:2142341227202193c451553b3d150e1e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:b8c9549bb226ed0dccdec07e688b5ea8",
+      "target": "method:c5c8de1a4e6c88d7a96e8492d8e5494b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:b8c9549bb226ed0dccdec07e688b5ea8",
+      "target": "method:cb9949e3295d22a2970a7e6561b4b758"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "method:2142341227202193c451553b3d150e1e",
+      "line": 5,
+      "referenceKind": "references",
+      "referenceName": "Account::cols"
+    }
+  ],
+  "errors": []
+}

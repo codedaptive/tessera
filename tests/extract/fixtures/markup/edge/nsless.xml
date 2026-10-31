@@ -1,0 +1,1 @@
+<sqlMap><select id="plain">P</select><sql id="Map.frag">F</sql><select id="q"><include refid="frag"/><include refid="Other.frag"/></select></sqlMap>
