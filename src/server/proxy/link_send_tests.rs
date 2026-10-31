@@ -9,6 +9,7 @@ fn queues_the_line_and_remembers_requests_but_not_initialize_or_notifications() 
     let (to_server, queued) = channel();
     let mut state = LinkState {
         init_line: None,
+        offline: std::sync::mpsc::channel().0,
         closed: false,
         status: LinkStatus::Ready(ours, to_server),
         pending: vec![],

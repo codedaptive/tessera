@@ -201,3 +201,38 @@ fn a_lost_server_is_tried_again_and_a_new_one_gets_the_clients_initialize() {
     assert_eq!(got[2]["result"], json!({"from": "second"}));
     assert_eq!(got.len(), 3, "{got:?}");
 }
+
+#[test]
+fn in_process_replies_keep_the_clients_order_every_time() {
+    // The connect thread fails while the client is still writing: lines queued while connecting and lines
+    // routed after the failure must be answered in the order they were sent.
+    for round in 0..200 {
+        let out = SharedOut::default();
+        let link = ProxyLink::new(fallback(), Box::new(out.clone()));
+        let (proxy_in, mut client_in) = std::io::pipe().unwrap();
+        let running =
+            std::thread::spawn(move || run_proxy(link, || None, None, BufReader::new(proxy_in)));
+        for id in 1..=4 {
+            writeln!(
+                client_in,
+                "{}",
+                json!({"jsonrpc": "2.0", "id": id, "method": "ping"})
+            )
+            .unwrap();
+        }
+        // The client keeps its stdin open until it has its replies, as a host does.
+        let deadline = std::time::Instant::now() + Duration::from_secs(3);
+        while out.lines().len() < 4 && std::time::Instant::now() < deadline {
+            std::thread::sleep(Duration::from_micros(100));
+        }
+        let replies = out.lines();
+        drop(client_in);
+        running.join().unwrap().unwrap();
+        let ids: Vec<Value> = parsed(&replies).iter().map(|r| r["id"].clone()).collect();
+        assert_eq!(
+            ids,
+            [json!(1), json!(2), json!(3), json!(4)],
+            "round {round}"
+        );
+    }
+}

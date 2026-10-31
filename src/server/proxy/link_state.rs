@@ -26,5 +26,8 @@ pub(super) struct LinkState {
     pub(super) init_id: Option<Value>,
     pub(super) inflight: Vec<(Value, String)>,
     pub(super) init_line: Option<String>,
+    /// The offline worker's queue: lines served in-process go through it, sent under this lock, so they are
+    /// answered in the order they arrived, whichever thread routed them.
+    pub(super) offline: Sender<String>,
     pub(super) closed: bool,
 }
