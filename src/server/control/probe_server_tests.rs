@@ -1,7 +1,7 @@
 use super::probe_server;
 use super::test_server::{start, write_lock};
 use crate::server::daemon::ServerPaths;
-use crate::server::test_pids::dead_pid;
+use crate::shared::test_pids::dead_pid;
 use crate::shared::test_repo::TempDir;
 
 #[test]

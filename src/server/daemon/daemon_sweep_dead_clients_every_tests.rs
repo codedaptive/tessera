@@ -1,5 +1,5 @@
 use super::daemon_reap_dead_clients_tests::{client, closed_within, start};
-use crate::server::test_pids::dead_pid;
+use crate::shared::test_pids::dead_pid;
 use std::time::Duration;
 
 #[test]
