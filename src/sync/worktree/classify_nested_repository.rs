@@ -5,7 +5,7 @@ use std::path::{Component, Path};
 use super::common_dir_answer::CommonDirAnswer;
 use super::same_directory::same_directory;
 use super::{git_common_dir, git_worktree_root, NestedRepository, NestedVerdict};
-use crate::server::git::{canonical_path, nearest_existing_directory};
+use crate::shared::git::{canonical_path, nearest_existing_directory};
 use crate::sync::Git;
 
 /// The fork's `classifyNestedRepository`. The up-walk to the nearest index crosses a nested repository's boundary

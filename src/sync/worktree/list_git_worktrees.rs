@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::GitWorktreeEntry;
-use crate::server::git::{canonical_path, nearest_existing_directory};
+use crate::shared::git::{canonical_path, nearest_existing_directory};
 use crate::sync::{Git, GitAnswer};
 
 /// The fork's `listGitWorktrees`: the main checkout and each linked worktree (prunable ones whose folder is gone

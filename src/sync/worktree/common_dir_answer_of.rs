@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::common_dir_answer::CommonDirAnswer;
-use crate::server::git::canonical_path;
+use crate::shared::git::canonical_path;
 use crate::sync::{Git, GitAnswer};
 
 impl CommonDirAnswer {

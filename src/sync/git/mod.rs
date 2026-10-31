@@ -1,6 +1,6 @@
 //! The git seam: the `Git` trait every git call of the sync module goes through, and its real implementation. The
 //! path helpers git callers need (`canonical_path`, `nearest_existing_directory`) and the environment rule
-//! (`git_env_removes`) are `crate::server::git`'s, used as they are.
+//! (`git_env_removes`) are `crate::shared::git`'s, used as they are.
 
 mod git;
 mod git_answer;

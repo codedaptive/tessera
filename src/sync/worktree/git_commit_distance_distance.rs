@@ -1,7 +1,7 @@
 //! `GitCommitDistance`'s `CommitDistance` impl.
 
 use super::{CommitDistance, GitCommitDistance};
-use crate::server::git::nearest_existing_directory;
+use crate::shared::git::nearest_existing_directory;
 use crate::sync::GitAnswer;
 
 impl CommitDistance for GitCommitDistance<'_> {

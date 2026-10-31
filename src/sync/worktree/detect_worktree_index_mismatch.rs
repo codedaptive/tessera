@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::same_directory::same_directory;
 use super::{git_common_dir, git_worktree_root, WorktreeIndexMismatch};
-use crate::server::git::canonical_path;
+use crate::shared::git::canonical_path;
 use crate::sync::Git;
 
 /// The fork's `detectWorktreeIndexMismatch`: `start_path` lives in one git working tree but the index it resolved

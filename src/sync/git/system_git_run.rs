@@ -7,7 +7,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use super::{Git, GitAnswer, SystemGit};
-use crate::server::git::{git_env_removes, GitEnvPolicy};
+use crate::shared::git::{git_env_removes, GitEnvPolicy};
 
 /// Bound on every git call, as the fork bounds each of its own: a server thread waits on these, and a git stuck on
 /// a lock or a network filesystem must not hold it (or a liveness watchdog's patience) indefinitely.

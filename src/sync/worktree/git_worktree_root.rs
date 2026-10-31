@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::server::git::canonical_path;
+use crate::shared::git::canonical_path;
 use crate::sync::Git;
 
 /// The fork's `gitWorktreeRoot`: `git rev-parse --show-toplevel` run in `dir`, canonical. The main checkout and each
