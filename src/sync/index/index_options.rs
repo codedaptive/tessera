@@ -3,9 +3,11 @@
 use crate::extract::ScanConfig;
 use crate::resolve::context::ResolutionContext;
 use crate::resolve::driver::ImportStrategy;
+use crate::sync::Git;
 
 /// The settings of one cold build. `IndexOptions::default()` is the zero-config build: every core but one
-/// extracting, one file per transaction, the clock read once at the start, and no resolution.
+/// extracting, one file per transaction, the clock read once at the start, no resolution and no git state recorded.
+/// A sync (`sync_repo`, `sync_paths`) takes the same settings.
 pub struct IndexOptions<'a> {
     /// The project's discovery settings (`codegraph.json`'s `include`, `exclude`, `includeIgnored`, `extensions`).
     pub scan: ScanConfig,
@@ -28,6 +30,9 @@ pub struct IndexOptions<'a> {
     pub imports: Option<&'a dyn ImportStrategy>,
     /// Pending references read per resolution batch; 0 is 5,000.
     pub resolve_batch: usize,
+    /// The git the commit stamp and the dirty paths are read through (`begin_git_index_state`); `None` records no
+    /// git state.
+    pub git: Option<&'a dyn Git>,
 }
 
 impl Default for IndexOptions<'_> {
@@ -41,6 +46,7 @@ impl Default for IndexOptions<'_> {
             context: None,
             imports: None,
             resolve_batch: 0,
+            git: None,
         }
     }
 }

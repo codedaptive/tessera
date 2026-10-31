@@ -3,7 +3,8 @@ use std::sync::atomic::AtomicBool;
 use super::index_test_support::write;
 use super::{index_repo, IndexOptions, IndexPhase, IndexProgress, ResolutionOutcome};
 use crate::store::Store;
-use crate::sync::git::fake_git::temp_dir;
+use crate::sync::git::fake_git::{temp_dir, FakeGit};
+use crate::sync::{GitAnswer, NoSearchSink, RecordingSearchSink, SinkCall, INDEXED_AT_COMMIT_KEY};
 
 #[test]
 fn a_store_write_that_fails_ends_the_build_with_its_error() {
@@ -11,7 +12,7 @@ fn a_store_write_that_fails_ends_the_build_with_its_error() {
     let path = writer.path().to_path_buf();
     drop(writer);
     let reader = Store::open_reader(&path).unwrap();
-    let outcome = index_repo(&root, &reader, &IndexOptions::default(), &mut |_| {}, None);
+    let outcome = index_repo(&root, &reader, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None);
     assert!(outcome.is_err(), "a reader cannot be written: {outcome:?}");
 }
 
@@ -35,7 +36,8 @@ fn builds_every_file_and_counts_each_outcome() {
         ..IndexOptions::default()
     };
     let mut reports: Vec<IndexProgress> = Vec::new();
-    let result = index_repo(&root, &store, &options, &mut |p| reports.push(p.clone()), None).unwrap();
+    let mut report = |p: &IndexProgress| reports.push(p.clone());
+    let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut report, None).unwrap();
     assert!(result.success && !result.cancelled);
     assert_eq!(result.files_discovered, 3);
     assert_eq!(
@@ -80,8 +82,8 @@ fn several_files_per_transaction_store_the_same_rows() {
         files_per_batch: 2,
         ..IndexOptions::default()
     };
-    index_repo(&root, &one_by_one, &single, &mut |_| {}, None).unwrap();
-    index_repo(&root, &batched, &grouped, &mut |_| {}, None).unwrap();
+    index_repo(&root, &one_by_one, &single, &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    index_repo(&root, &batched, &grouped, &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert_eq!(one_by_one.all_files().unwrap(), batched.all_files().unwrap());
     assert_eq!(
         one_by_one.nodes_by_file("src/a.rs").unwrap(),
@@ -98,7 +100,7 @@ fn a_cancelled_build_stops_and_does_not_resolve() {
         window: 1,
         ..IndexOptions::default()
     };
-    let result = index_repo(&root, &store, &options, &mut |_| {}, Some(&cancel)).unwrap();
+    let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap();
     assert!(result.cancelled && !result.success);
     assert_eq!(
         result.files_indexed + result.files_errored,
@@ -120,9 +122,50 @@ fn with_a_context_resolution_runs_after_the_writes() {
         context: Some(&ctx),
         ..IndexOptions::default()
     };
-    let result = index_repo(&root, &store, &options, &mut |_| {}, None).unwrap();
+    let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
     let ResolutionOutcome::Ran { references, .. } = result.resolution else {
         panic!("resolution did not run")
     };
     assert_eq!(references, result.references_stored);
+}
+
+#[test]
+fn the_search_sidecar_is_rebuilt_once_from_every_stored_node() {
+    let (root, store) = project("index-repo-search");
+    let mut sink = RecordingSearchSink::default();
+    let result = index_repo(&root, &store, &IndexOptions::default(), &mut sink, &mut |_| {}, None).unwrap();
+    let mut stored = Vec::new();
+    for file in store.all_files().unwrap() {
+        stored.extend(store.nodes_by_file(&file.path).unwrap().into_iter().map(|n| n.id));
+    }
+    assert_eq!(stored.len(), result.nodes_created);
+    assert_eq!(sink.calls, vec![SinkCall::Rebuild { node_ids: stored }]);
+    assert!(result.warnings.is_empty());
+}
+
+#[test]
+fn a_failing_sidecar_is_a_warning_and_the_build_still_succeeds() {
+    let (root, store) = project("index-repo-search-fails");
+    let mut sink = RecordingSearchSink { failing: true, ..RecordingSearchSink::default() };
+    let result = index_repo(&root, &store, &IndexOptions::default(), &mut sink, &mut |_| {}, None).unwrap();
+    assert!(result.success);
+    assert_eq!(result.warnings.len(), 1, "{:?}", result.warnings);
+}
+
+#[test]
+fn with_git_a_finished_build_stamps_head_and_a_cancelled_one_leaves_the_stamp_cleared() {
+    let git = FakeGit::new(|_: &std::path::Path, args: &[&str]| match args {
+        ["rev-parse", "HEAD"] => GitAnswer::Ok("head1".into()),
+        _ => GitAnswer::Ok(String::new()),
+    });
+    let (root, store) = project("index-repo-git");
+    let options = IndexOptions { git: Some(&git), ..IndexOptions::default() };
+    index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some("head1"));
+
+    let (root, store) = project("index-repo-git-cancelled");
+    store.set_metadata(INDEXED_AT_COMMIT_KEY, "old", 1).unwrap();
+    let cancel = AtomicBool::new(true);
+    index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap();
+    assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some(""));
 }
