@@ -1,5 +1,6 @@
 //! Discovery without git: the directory walk, the files `include` forces in, and the path helpers both
-//! enumeration paths share.
+//! enumeration paths share. `is_codegraph_data_dir` is public (sync's watcher uses the same rule); the rest are
+//! discovery-internal.
 
 mod collect_included_files;
 mod include_static_roots;
@@ -12,7 +13,7 @@ mod unique_paths_insert;
 
 pub(in crate::extract::discover) use collect_included_files::collect_included_files;
 pub(in crate::extract::discover) use include_static_roots::include_static_roots;
-pub(in crate::extract::discover) use is_codegraph_data_dir::is_codegraph_data_dir;
+pub use is_codegraph_data_dir::is_codegraph_data_dir;
 pub(in crate::extract::discover) use normalize_path::normalize_path;
 pub(in crate::extract::discover) use relative_path::relative_path;
 pub(in crate::extract::discover) use scan_directory_walk::scan_directory_walk;

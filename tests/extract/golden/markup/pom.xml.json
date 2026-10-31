@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "pom.xml",
+      "id": "file:26b09b4a96deab05851cfeaf3213b2dc",
+      "kind": "file",
+      "language": "xml",
+      "name": "pom.xml",
+      "qualifiedName": "pom.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [],
+  "errors": []
+}

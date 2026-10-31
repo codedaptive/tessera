@@ -1,0 +1,3 @@
+<mapper namespace="com.example.VendorMapper">
+<select id="findUser" databaseId="oracle">SELECT 1 FROM dual</select><select id="findUser" databaseId="mysql">SELECT 1</select>
+</mapper>

@@ -1,0 +1,3 @@
+<mapper namespace="a.B">
+<!-- ü😀 -->
+<select id="x">SELECT 😀 <include refid="c"/></select></mapper>

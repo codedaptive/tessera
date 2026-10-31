@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "docstring": "T",
+      "endColumn": 0,
+      "endLine": 3,
+      "filePath": "edge/selfclose.xml",
+      "id": "method:b246de6e10779ee8eaf691fc536af5ca",
+      "kind": "method",
+      "language": "xml",
+      "name": "s",
+      "qualifiedName": "a.B::s",
+      "signature": "SELECT",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "edge/selfclose.xml",
+      "id": "file:9c343530ef2220cd5226101dedbe5a1f",
+      "kind": "file",
+      "language": "xml",
+      "name": "selfclose.xml",
+      "qualifiedName": "edge/selfclose.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:9c343530ef2220cd5226101dedbe5a1f",
+      "target": "method:b246de6e10779ee8eaf691fc536af5ca"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

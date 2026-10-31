@@ -1,0 +1,1 @@
+<mapper namespace="a.B"><select id="big">col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, </select></mapper>

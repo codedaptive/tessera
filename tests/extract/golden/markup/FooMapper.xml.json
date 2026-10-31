@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "docstring": "SELECT * FROM foo",
+      "endColumn": 0,
+      "endLine": 1,
+      "filePath": "FooMapper.xml",
+      "id": "method:f7e891174820eb502331a0715b1840cd",
+      "kind": "method",
+      "language": "xml",
+      "name": "findAll",
+      "qualifiedName": "com.example.FooDao::findAll",
+      "signature": "SELECT",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "FooMapper.xml",
+      "id": "file:db0075ddaa47f5013d6c09309a3f31aa",
+      "kind": "file",
+      "language": "xml",
+      "name": "FooMapper.xml",
+      "qualifiedName": "FooMapper.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:db0075ddaa47f5013d6c09309a3f31aa",
+      "target": "method:f7e891174820eb502331a0715b1840cd"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

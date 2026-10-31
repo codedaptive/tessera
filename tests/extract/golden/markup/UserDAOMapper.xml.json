@@ -1,0 +1,85 @@
+{
+  "nodes": [
+    {
+      "docstring": "SELECT FROM users WHERE id = #{id}",
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "UserDAOMapper.xml",
+      "id": "method:1381c112d7640b1173fc4e40669db7ef",
+      "kind": "method",
+      "language": "xml",
+      "name": "getById",
+      "qualifiedName": "com.example.dao.UserDAOMapper::getById",
+      "signature": "SELECT param=int result=User",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "docstring": "UPDATE users SET name=#{name}, email=#{email} WHERE id=#{id}",
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "UserDAOMapper.xml",
+      "id": "method:575f836987b53627f5021a2ddaf19abe",
+      "kind": "method",
+      "language": "xml",
+      "name": "updateUser",
+      "qualifiedName": "com.example.dao.UserDAOMapper::updateUser",
+      "signature": "UPDATE param=User",
+      "startColumn": 0,
+      "startLine": 8
+    },
+    {
+      "docstring": "id, name, email",
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "UserDAOMapper.xml",
+      "id": "method:91e318666ef7d159e7ab82e8fb5e4633",
+      "kind": "method",
+      "language": "xml",
+      "name": "userCols",
+      "qualifiedName": "com.example.dao.UserDAOMapper::userCols",
+      "signature": "<sql>",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "UserDAOMapper.xml",
+      "id": "file:4dbda00691a5ccdebb63048d225cd9f7",
+      "kind": "file",
+      "language": "xml",
+      "name": "UserDAOMapper.xml",
+      "qualifiedName": "UserDAOMapper.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:4dbda00691a5ccdebb63048d225cd9f7",
+      "target": "method:1381c112d7640b1173fc4e40669db7ef"
+    },
+    {
+      "kind": "contains",
+      "source": "file:4dbda00691a5ccdebb63048d225cd9f7",
+      "target": "method:575f836987b53627f5021a2ddaf19abe"
+    },
+    {
+      "kind": "contains",
+      "source": "file:4dbda00691a5ccdebb63048d225cd9f7",
+      "target": "method:91e318666ef7d159e7ab82e8fb5e4633"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "method:1381c112d7640b1173fc4e40669db7ef",
+      "line": 6,
+      "referenceKind": "references",
+      "referenceName": "com.example.dao.UserDAOMapper::userCols"
+    }
+  ],
+  "errors": []
+}
