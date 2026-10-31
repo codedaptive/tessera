@@ -57,6 +57,11 @@ cc = "1"
 
 # AriaMcpKit is never a dependency (docs/MISSION): it is the starting point the server lane read.
 
+# Tests only: a real FTS5 table is the oracle for the tools lane's search tests (BM25 values, token streams). Same version
+# as PersistenceKit's rusqlite, no features of its own: it links the SQLite (with FTS5) the Kit already builds.
+[dev-dependencies]
+rusqlite = "0.31"
+
 # corpus-kit names persistence-kit and convergence-kit by git (moot-system v1.1.0); point those at the same checkout as
 # the direct dependencies above, so each Kit is one crate and its types are the same types everywhere.
 [patch."https://github.com/codedaptive/moot-system"]
