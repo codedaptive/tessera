@@ -1,6 +1,6 @@
 use super::server_lock_tests::sample;
 use super::{clear_stale_server_lock, ServerLock};
-use crate::server::test_pids::dead_pid;
+use crate::shared::test_pids::dead_pid;
 use crate::shared::test_repo::TempDir;
 
 fn lock_of(pid: u32) -> ServerLock {

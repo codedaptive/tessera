@@ -1,7 +1,7 @@
 use super::test_server::{start, write_lock};
 use super::{stop_server, StopOutcome, StopReport};
 use crate::server::daemon::{ServerLock, ServerPaths};
-use crate::server::test_pids::dead_pid;
+use crate::shared::test_pids::dead_pid;
 use crate::shared::test_repo::TempDir;
 use std::time::Duration;
 
