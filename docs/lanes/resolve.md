@@ -30,7 +30,7 @@ Every other language, the framework resolvers and the synthesizers are later fea
 |---|---|
 | `context` | `trait ResolutionContext` (10 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
-| `driver` | `ReferenceResolver` (`new`, `with_imports`, `resolve_one`, `resolve_all`, `create_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
+| `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
 | `name_match` | `match_reference`, `match_by_exact_name`, `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match` |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
@@ -38,6 +38,9 @@ Every other language, the framework resolvers and the synthesizers are later fea
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
 | `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
+| `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang` |
+| `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
+| `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
 | `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root` |
 
 ### The `ResolutionContext` trait (what the store lane implements)
@@ -87,6 +90,15 @@ let edges = resolver.create_edges(&result.resolved);
   import loop with `find_exported_symbol`, static member, barrel `export { A } from`), re-export chains to depth 8,
   default exports (the file's own statement, then the component or first exported function/class, then CommonJS
   `module.exports`), local export clauses and CommonJS member assignments.
+- `strip_comments/` per-language comment blanking (Python docstrings, Ruby `=begin`, nested Rust blocks, Go raw strings,
+  Erlang `%`, the C family) and `blank_string_contents` with the regex-literal heuristic; output keeps its byte length
+  and newlines. The fork's UTF-16 offsets become byte offsets here (a blanked multi-byte character is as many spaces as
+  it has bytes).
+- `type_parameters/` a name an enclosing declaration declares as a type parameter (read from declaration heads: after
+  the name, before it, a Go receiver, a C++ `template <...>` head) is that parameter: `resolve_one` returns nothing for
+  it. The memo lives on the `ReferenceResolver` (`clear_caches` drops it). The fork's Scala gates and its C++ gate for a
+  name qualified by a template parameter come with resolve-jvm and resolve-c-cpp.
+- `resurrect_ref/` the reference behind an edge whose target is going away (from the `refName`/`refKind` stamp).
 - `test_support/` fixtures for the unit tests (`#[cfg(test)]`).
 
 ## Invariants
@@ -130,6 +142,7 @@ let edges = resolver.create_edges(&result.resolved);
 | `index.ts` (core) | `driver/` |
 | `path-aliases.ts`, `workspace-packages.ts`, manifest scope of `index.ts` | `path_aliases/`, `workspace_packages/`, `project_config/` |
 | `import-resolver.ts` (ES family) | `import_text/`, `import_path/`, `import_resolver/` |
+| `strip-comments.ts`, `type-parameters.ts`, `resurrect-ref.ts` | `strip_comments/`, `type_parameters/`, `resurrect_ref/` |
 
 Deliberate divergences: path handling is project-relative strings (no `path` module, no absolute root); the
 pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules, fuzzy matching, the
@@ -154,11 +167,12 @@ ES family. `JsImportResolver` caches by file and language where the fork keys by
 
 ## Next features, in order
 
-1. `resolve-shared-helpers` (strip-comments, type-parameters, override-parameters, synth-utils, resurrect-ref)
+1. `resolve-shared-helpers` (done: strip-comments, type-parameters, resurrect-ref; `override-parameters.ts` and `synth-utils.ts`
+   serve only the callback synthesizers and the frameworks and move to `resolve-conformance-and-synthesis`)
 2. `resolve-js-ts` (JS parts of name matching, js-builtins, js-super-calls, class expressions, jsx-code, alias-binding,
    ambient modules, object-literal and instance members, the out-of-repo import gate)
-3. `resolve-python`, 4. `resolve-go`, 5. `resolve-jvm`, 6. `resolve-c-cpp`, 7. `resolve-swift-objc`, 8. `resolve-rust`,
-   9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang, R)
+3. `resolve-python`, 4. `resolve-go`, 5. `resolve-jvm`, 6. `resolve-c-cpp`, 7. `resolve-swift-objc` (next), 8. `resolve-rust`
+   (next), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang, R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`,
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)
 
