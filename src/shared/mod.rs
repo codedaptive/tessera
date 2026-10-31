@@ -21,6 +21,10 @@ mod severity;
 mod unresolved_reference;
 mod visibility;
 
+pub mod git;
+#[cfg(test)]
+pub mod test_repo;
+
 pub use edge::Edge;
 pub use edge_kind::EdgeKind;
 pub use extraction_error::ExtractionError;
