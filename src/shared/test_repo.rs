@@ -5,37 +5,8 @@
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicUsize, Ordering};
 
-static NEXT: AtomicUsize = AtomicUsize::new(0);
-
-/// A fresh directory under the system temp dir, canonical (macOS `/var` is a link to `/private/var`, and the
-/// code under test reports canonical paths), removed with everything in it when dropped.
-pub struct TempDir {
-    pub path: PathBuf,
-}
-
-impl TempDir {
-    pub fn new(tag: &str) -> TempDir {
-        let n = NEXT.fetch_add(1, Ordering::SeqCst);
-        let raw = std::env::temp_dir().join(format!("tessera-{tag}-{}-{n}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&raw);
-        std::fs::create_dir_all(&raw).expect("create temp dir");
-        TempDir {
-            path: std::fs::canonicalize(&raw).expect("canonical temp dir"),
-        }
-    }
-
-    pub fn join(&self, rel: &str) -> PathBuf {
-        self.path.join(rel)
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.path);
-    }
-}
+pub use super::test_support::TempDir;
 
 /// Runs git in `cwd` with a fixed identity and no signing, so a commit never depends on the developer's config.
 /// The repository-redirecting variables are removed so an inherited GIT_DIR cannot point it elsewhere.

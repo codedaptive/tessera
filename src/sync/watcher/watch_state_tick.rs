@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use super::degrade_reasons::ROOT_GONE_REASON;
+use super::degrade_reasons::root_gone_reason;
 use super::git_operation_in_progress::git_operation_in_progress;
 use super::watch_state::WatchState;
 
@@ -29,7 +29,7 @@ impl WatchState {
             self.gone_checks.remove(&dir);
             if dir == self.root {
                 if !self.root.is_dir() {
-                    self.degrade(ROOT_GONE_REASON);
+                    self.degrade(&root_gone_reason());
                 }
             } else if std::fs::canonicalize(&dir).ok().as_ref() != self.watched.get(&dir) {
                 self.unwatch_dir(&dir);

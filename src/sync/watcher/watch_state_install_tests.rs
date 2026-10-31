@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use super::degrade_reasons::EXHAUSTION_REASON;
+use super::degrade_reasons::exhaustion_reason;
 use super::watcher_test_support::{fake_watcher, os_error, state_for};
 use super::WatchStartError;
 use crate::sync::git::fake_git::temp_dir;
@@ -38,7 +38,7 @@ fn exhaustion_on_either_strategy_is_a_degraded_start() {
         state.recursive = recursive;
         let (watcher, _) = fake_watcher(|_| Some(os_error(24)));
         state.watcher = Some(watcher);
-        assert_eq!(state.install(), Err(WatchStartError::Degraded(EXHAUSTION_REASON.to_string())), "recursive={recursive}");
+        assert_eq!(state.install(), Err(WatchStartError::Degraded(exhaustion_reason())), "recursive={recursive}");
     }
 }
 

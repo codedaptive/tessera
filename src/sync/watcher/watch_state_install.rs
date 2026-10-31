@@ -3,7 +3,7 @@
 use notify::RecursiveMode;
 
 use super::classify_watch_error::classify_watch_error;
-use super::degrade_reasons::EXHAUSTION_REASON;
+use super::degrade_reasons::exhaustion_reason;
 use super::watch_error_kind::WatchErrorKind;
 use super::watch_state::WatchState;
 use super::WatchStartError;
@@ -17,8 +17,9 @@ impl WatchState {
             if let Some(watcher) = self.watcher.as_mut() {
                 if let Err(error) = watcher.watch(&self.root, RecursiveMode::Recursive) {
                     if classify_watch_error(&error) == WatchErrorKind::Exhausted {
-                        self.degrade(EXHAUSTION_REASON);
-                        return Err(WatchStartError::Degraded(EXHAUSTION_REASON.to_string()));
+                        let reason = exhaustion_reason();
+                        self.degrade(&reason);
+                        return Err(WatchStartError::Degraded(reason));
                     }
                     return Err(WatchStartError::Failed(error.to_string()));
                 }
