@@ -1,0 +1,43 @@
+# Rulings
+
+Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what was not chosen.
+
+## R-1. Kernel-only differences do not fail the parity test (Bob, 2026-10-31)
+- Question: at the Done gate (MISSION:47), do answer differences caused only by the fork's kernel fixes not yet merged upstream count as parity failures?
+- Answer: no. Each is listed as a known difference; Tessera replaces the fork only after those fixes are merged upstream and pulled into `kernel/`.
+- Reason: aim at where both tools end up (upstream with the fixes merged), not at where the fork is stopped now; MISSION:32-36 requires upstream's kernel, unchanged.
+- Not chosen: failing parity on them; taking the fork's kernel instead of upstream's.
+
+## R-2. Tessera uses its own database format, built on Moot's libraries (Bob, 2026-10-31)
+- Question: must Tessera read and write CodeGraph's index files (MISSION "What it must match" 3)?
+- Answer: no. Tessera has its own database format on PersistenceKit; parity compares answers, not files.
+- Reason: the index files are disposable caches (9 on this machine, 9 MB to 666 MB, 8 of them created the day before), and our own libraries make the Swift port and Forge integration easier.
+- Not chosen: CodeGraph's schema through plain rusqlite with PersistenceKit only for a sidecar file.
+
+## R-3. Moot code comes from the published Moot library repos (Bob, 2026-10-31)
+- Question: which Moot code and commit do the Kit dependencies use?
+- Answer: the published repos under `~/devlop/published-moot-libs` (PersistenceKit and QueueKit in `moot-system`, CorpusKit in `moot-memory`), at their current release, v1.1.0 on branch `1.1.x`, kept up to date.
+- Reason: Moot is being rewritten, but its published interface has been stable across versions.
+- Not chosen: fulcrum's pin of mootx01-ee (53c62ab074); a pin of the in-progress moot repo.
+
+## R-4. Tessera's MCP server gets botLink (Bob, 2026-10-31)
+- Question: does Tessera offer a one-shot command path for agents that cannot hold an MCP connection (cloud agents such as Grok Bot)?
+- Answer: yes. `tessera botlink` (also invoked as `tessera-botLink`) with `ping`, `list`, `call` and `rpc`, behaving as mootx01's botLink (mootx01-ee `docs/specs/MOOTX01_BOTLINK_SPEC.md`, `apps/mootx01/rust/src/commands/botlink.rs`): one process per MCP operation, JSON on stdout only, local only, talking to the one Tessera server on the machine.
+- Reason: cloud sandbox agents will do coding and design work; a cloud agent such as Grok Bot gains most from the graph tools (blast radius, callers, impact, explore) over a codebase it cannot index itself. The agents that reach Moot through botLink reach Tessera the same way.
+- Not chosen: MCP clients only.
+
+## R-5. Every language is proved against our TypeScript fork on public sample repos; we fix only Swift, Rust and Apple languages (Bob, 2026-10-31)
+- Question: when must the 21 languages outside the kernel work, and how is each proved, given mootx01-ce (the Done test) uses only yaml and xml of them?
+- Answer:
+  - All of CodeGraph's languages work before Tessera replaces the fork.
+  - Each is proved two ways: the fork's own tests for that language, ported; and a parity run on a public sample repo per language (permissive license, modest size, pinned to a commit), checked out under a location set by a variable, `/Volumes/llm_models/lang_test` on this machine. A missing location is reported as skipped, never as a pass.
+  - The reference is our TypeScript fork (team-codegraph), because it carries the fixes we are feeding upstream. When the fork is abandoned (upstream has absorbed our fixes, or Tessera alone is used), the reference becomes upstream's official release.
+  - A bug found in another language is reported to the CodeGraph project to fix; Tessera matches the fork there. We improve and fix only Swift, Rust and Apple-related languages (Objective-C), and those also get checks for correct answers, since parity alone passes a bug both tools share.
+- Reason: real code catches what thin unit tests miss; one compare method for all; fixes go upstream (R-1's "meet at the destination").
+- Not chosen: proving only on mootx01-ce; fixing every language ourselves; comparing against upstream now.
+
+## R-6. Moot Kit problems are listed and worked around, not patched (Bob, 2026-10-31)
+- Question: who changes PersistenceKit for the four problems the store lane found (page cache, batch insert, read-only open, failed-COMMIT bug)?
+- Answer: nobody now. Each goes on the list in `docs/MOOT-KIT-ISSUES.md` and Tessera works around it. At each new Moot release the list is rechecked; a fixed problem is closed and its workaround removed.
+- Reason: Moot has many updates coming; patching a library mid-rewrite is wasted work.
+- Not chosen: patching the published library ourselves; filing requests and waiting on them.

@@ -1,0 +1,111 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 32,
+      "filePath": "torture.hpp",
+      "id": "file:torture.hpp",
+      "isExported": false,
+      "kind": "file",
+      "language": "cpp",
+      "name": "torture.hpp",
+      "qualifiedName": "torture.hpp",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 18,
+      "filePath": "torture.hpp",
+      "id": "function:a07d8ba50e32351d67a5892444ec6842",
+      "kind": "function",
+      "language": "cpp",
+      "name": "clamp_value",
+      "qualifiedName": "clamp_value",
+      "returnType": "T",
+      "startColumn": 0,
+      "startLine": 16
+    },
+    {
+      "endColumn": 1,
+      "endLine": 27,
+      "filePath": "torture.hpp",
+      "id": "class:da855a76803320806ba08457a72b59fa",
+      "kind": "class",
+      "language": "cpp",
+      "name": "Meter",
+      "qualifiedName": "Meter",
+      "startColumn": 0,
+      "startLine": 20
+    },
+    {
+      "endColumn": 50,
+      "endLine": 24,
+      "filePath": "torture.hpp",
+      "id": "method:736a454a1f159019a862854710311b0c",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Peek",
+      "qualifiedName": "Meter::Peek",
+      "startColumn": 14,
+      "startLine": 24,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 83,
+      "endLine": 29,
+      "filePath": "torture.hpp",
+      "id": "method:ca160b191e7fb257769f213a8450ab4c",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Calibrate",
+      "qualifiedName": "Meter::Calibrate",
+      "startColumn": 0,
+      "startLine": 29
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:da855a76803320806ba08457a72b59fa",
+      "target": "method:736a454a1f159019a862854710311b0c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:da855a76803320806ba08457a72b59fa",
+      "target": "method:ca160b191e7fb257769f213a8450ab4c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.hpp",
+      "target": "class:da855a76803320806ba08457a72b59fa"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.hpp",
+      "target": "function:a07d8ba50e32351d67a5892444ec6842"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.hpp",
+      "target": "method:ca160b191e7fb257769f213a8450ab4c"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 31,
+      "fromNodeId": "class:da855a76803320806ba08457a72b59fa",
+      "line": 20,
+      "referenceKind": "extends",
+      "referenceName": "Forward"
+    },
+    {
+      "column": 53,
+      "fromNodeId": "method:ca160b191e7fb257769f213a8450ab4c",
+      "line": 29,
+      "referenceKind": "calls",
+      "referenceName": "clamp_value"
+    }
+  ],
+  "errors": []
+}

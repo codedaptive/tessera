@@ -1,0 +1,368 @@
+//! `tessera serve --mcp` as hosts run it: real processes over a real socket. Each test has its own state dir
+//! (`CODEGRAPH_STATE_DIR`), so the machine's own server is never touched. The binary serves no tools yet (the
+//! tools lane's registry plugs in later), so a tool call proves the routing by its "Unknown tool" answer.
+
+use serde_json::{json, Value};
+use std::io::{BufRead, BufReader, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::mpsc::{channel, Receiver};
+use std::time::{Duration, Instant};
+
+/// One `serve --mcp` process: its stdin, and its stdout lines as they arrive.
+struct Launcher {
+    child: Child,
+    stdin: Option<ChildStdin>,
+    lines: Receiver<String>,
+}
+
+impl Launcher {
+    fn start(state: &Path, cwd: &Path, extra: &[(&str, &str)]) -> Launcher {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_tessera"))
+            .args(["serve", "--mcp"])
+            .current_dir(cwd)
+            .env("CODEGRAPH_STATE_DIR", state)
+            .env_remove("CODEGRAPH_NO_DAEMON")
+            .env_remove("CODEGRAPH_MCP_TOOLS")
+            .envs(extra.iter().copied())
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("spawn tessera");
+        let stdout = child.stdout.take().unwrap();
+        let (tx, lines) = channel();
+        std::thread::spawn(move || {
+            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+                let _ = tx.send(line);
+            }
+        });
+        let stdin = child.stdin.take();
+        Launcher {
+            child,
+            stdin,
+            lines,
+        }
+    }
+
+    fn request(&mut self, id: u64, method: &str, params: Value) -> Value {
+        let line = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
+        writeln!(self.stdin.as_mut().unwrap(), "{line}").unwrap();
+        let reply = self
+            .lines
+            .recv_timeout(Duration::from_secs(10))
+            .expect("a reply");
+        let reply: Value = serde_json::from_str(&reply).unwrap();
+        assert_eq!(reply["id"], json!(id), "{reply}");
+        reply
+    }
+
+    /// Closes stdin, as a host that exits does, and returns the exit code.
+    fn finish(mut self) -> i32 {
+        drop(self.stdin.take());
+        self.child.wait().unwrap().code().unwrap_or(-1)
+    }
+}
+
+/// A temp dir with a one-commit repository at `repo/` and a state dir path; stops the server it finds in the
+/// state dir when dropped, so a failing test leaves no process behind.
+struct Fixture {
+    r: super::Repo,
+}
+
+impl Fixture {
+    fn new(tag: &str) -> Fixture {
+        Fixture {
+            r: super::Repo::new(&format!("proc-{tag}")),
+        }
+    }
+    fn repo(&self) -> PathBuf {
+        self.r.repo()
+    }
+    fn state(&self) -> PathBuf {
+        self.r.dir.join("state")
+    }
+    fn server_lock(&self) -> Option<Value> {
+        let raw = std::fs::read_to_string(self.state().join("server.pid")).ok()?;
+        serde_json::from_str(&raw).ok()
+    }
+    fn wait_for_lock(&self) -> Value {
+        wait_until(|| self.server_lock()).expect("the server publishes its lock")
+    }
+}
+
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        // Never this test process, which a stale record written by a test may name.
+        let own = i64::from(std::process::id());
+        if let Some(pid) = self
+            .server_lock()
+            .and_then(|l| l["pid"].as_i64())
+            .filter(|pid| *pid != own)
+        {
+            // SAFETY: signalling the test's own server process.
+            unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) };
+        }
+    }
+}
+
+fn wait_until<T>(mut probe: impl FnMut() -> Option<T>) -> Option<T> {
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while Instant::now() < deadline {
+        if let Some(found) = probe() {
+            return Some(found);
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    None
+}
+
+fn alive(pid: i64) -> bool {
+    // SAFETY: signal 0 only checks that the process exists.
+    unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
+}
+
+#[test]
+fn launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() {
+    let f = Fixture::new("share");
+    let mut first = Launcher::start(&f.state(), &f.repo(), &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
+    let init = first.request(
+        0,
+        "initialize",
+        json!({"protocolVersion": "2025-11-25", "capabilities": {}}),
+    );
+    assert_eq!(init["result"]["serverInfo"]["name"], json!("codegraph"));
+    assert_eq!(first.request(1, "ping", json!({}))["result"], json!({}));
+    let lock = f.wait_for_lock();
+    let server_pid = lock["pid"].as_i64().unwrap();
+    assert_ne!(server_pid, first.child.id() as i64);
+    assert_eq!(lock["version"], json!(env!("CARGO_PKG_VERSION")));
+
+    // A second client joins the same server.
+    let mut second = Launcher::start(&f.state(), &f.repo(), &[]);
+    let call = second.request(
+        2,
+        "tools/call",
+        json!({"name": "codegraph_explore", "arguments": {"projectPath": f.repo()}}),
+    );
+    assert_eq!(
+        call["error"]["message"],
+        json!("Unknown tool: codegraph_explore")
+    );
+    assert_eq!(f.server_lock().unwrap()["pid"], json!(server_pid));
+
+    // The second client leaves; the server and the first client, which started it, carry on.
+    assert_eq!(second.finish(), 0);
+    let released = first.request(3, "codegraph/releaseProject", json!({"root": f.repo()}));
+    assert_eq!(released["result"], json!({"released": true}));
+    assert!(alive(server_pid));
+
+    // Stop while the launcher that spawned the server still runs: the server removes its lock and socket and
+    // exits, and is reaped rather than left a zombie a pid probe would take for live. The client is served
+    // in-process from then on.
+    // SAFETY: signalling the test's own server process.
+    unsafe { libc::kill(server_pid as libc::pid_t, libc::SIGTERM) };
+    assert!(
+        wait_until(|| (!alive(server_pid)).then_some(())).is_some(),
+        "the server exits"
+    );
+    assert!(f.server_lock().is_none());
+    assert!(!f.state().join("server.sock").exists());
+    let offline = first.request(4, "codegraph/releaseProject", json!({"root": f.repo()}));
+    assert_eq!(
+        offline["error"]["message"],
+        json!("CodeGraph daemon unavailable")
+    );
+    assert_eq!(first.request(5, "ping", json!({}))["result"], json!({}));
+    assert_eq!(first.finish(), 0);
+}
+
+#[test]
+fn no_daemon_serves_the_session_directly_without_a_server() {
+    let f = Fixture::new("direct");
+    let mut direct = Launcher::start(&f.state(), &f.repo(), &[("CODEGRAPH_NO_DAEMON", "1")]);
+    assert_eq!(direct.request(1, "ping", json!({}))["result"], json!({}));
+    let released = direct.request(2, "codegraph/releaseProject", json!({"root": f.repo()}));
+    assert_eq!(released["result"], json!({"released": true}));
+    assert_eq!(direct.finish(), 0);
+    assert!(!f.state().exists());
+}
+
+#[test]
+fn the_server_outlives_the_launcher_that_started_it() {
+    let f = Fixture::new("outlive");
+    let mut first = Launcher::start(&f.state(), &f.repo(), &[]);
+    assert_eq!(first.request(1, "ping", json!({}))["result"], json!({}));
+    let server_pid = f.wait_for_lock()["pid"].as_i64().unwrap();
+    let mut second = Launcher::start(&f.state(), &f.repo(), &[]);
+    assert_eq!(second.request(1, "ping", json!({}))["result"], json!({}));
+    assert_eq!(first.finish(), 0);
+    // Still the same server, and still serving the client that joined it.
+    let released = second.request(2, "codegraph/releaseProject", json!({"root": f.repo()}));
+    assert_eq!(released["result"], json!({"released": true}));
+    assert!(alive(server_pid));
+    assert_eq!(f.server_lock().unwrap()["pid"], json!(server_pid));
+    assert_eq!(second.finish(), 0);
+}
+
+#[test]
+fn a_launch_that_never_hears_a_byte_shuts_itself_down() {
+    let f = Fixture::new("abandoned");
+    let extra = [
+        ("CODEGRAPH_NO_DAEMON", "1"),
+        ("CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS", "200"),
+    ];
+    // Its stdin stays open, as a host that killed the launcher chain but kept the pipes leaves it.
+    let mut silent = Launcher::start(&f.state(), &f.repo(), &extra);
+    let exited = wait_until(|| silent.child.try_wait().unwrap());
+    assert_eq!(exited.expect("the abandoned launch exits").code(), Some(0));
+}
+
+#[test]
+fn a_proxy_whose_server_was_stopped_starts_and_attaches_to_a_new_one() {
+    let f = Fixture::new("reattach");
+    let mut client = Launcher::start(
+        &f.state(),
+        &f.repo(),
+        &[("CODEGRAPH_DAEMON_RETRY_MS", "50")],
+    );
+    let release = json!({"root": f.repo()});
+    let reply = client.request(1, "codegraph/releaseProject", release.clone());
+    assert_eq!(reply["result"], json!({"released": true}));
+    let first_pid = f.wait_for_lock()["pid"].clone();
+    let (code, _) = daemon(&f.state(), &["--stop"]);
+    assert_eq!(code, 0);
+    // In-process the request has no server to answer it; once the proxy has started and attached a new one,
+    // it is the server's again.
+    let mut id = 1;
+    let attached = wait_until(|| {
+        id += 1;
+        let reply = client.request(id, "codegraph/releaseProject", release.clone());
+        (reply["result"] == json!({"released": true})).then_some(())
+    });
+    assert!(attached.is_some(), "the proxy attached to a new server");
+    let second = f.server_lock().expect("a new server holds the lock");
+    assert_ne!(second["pid"], first_pid);
+    assert_eq!(client.finish(), 0);
+}
+
+/// Runs `tessera daemon <args>` against `state`; the exit code and stdout.
+fn daemon(state: &Path, args: &[&str]) -> (i32, String) {
+    let out = Command::new(env!("CARGO_BIN_EXE_tessera"))
+        .arg("daemon")
+        .args(args)
+        .env("CODEGRAPH_STATE_DIR", state)
+        .stderr(Stdio::null())
+        .output()
+        .expect("run tessera daemon");
+    let stdout = String::from_utf8(out.stdout).unwrap();
+    (out.status.code().unwrap_or(-1), stdout)
+}
+
+#[test]
+fn daemon_shows_the_server_and_stop_ends_it() {
+    let f = Fixture::new("control");
+    let mut client = Launcher::start(&f.state(), &f.repo(), &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
+    assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
+    let server_pid = f.wait_for_lock()["pid"].as_i64().unwrap();
+    // The lock is published before the server answers its first hello; wait for it to answer.
+    let shown = wait_until(|| {
+        let (code, out) = daemon(&f.state(), &[]);
+        (code == 0 && out.starts_with("pid ")).then_some(out)
+    })
+    .expect("daemon shows the server");
+    let version = env!("CARGO_PKG_VERSION");
+    assert!(
+        shown.starts_with(&format!("pid {server_pid}  v{version}  up ")),
+        "{shown}"
+    );
+    assert!(shown.contains("\nsocket: "), "{shown}");
+    let (code, out) = daemon(&f.state(), &["--stop"]);
+    assert_eq!(code, 0, "{out}");
+    assert!(
+        out.contains(&format!(
+            "Stopped the CodeGraph server (pid {server_pid}, v{version})."
+        )),
+        "{out}"
+    );
+    assert!(!alive(server_pid));
+    assert!(f.server_lock().is_none());
+    let (code, out) = daemon(&f.state(), &[]);
+    assert_eq!(code, 0);
+    assert!(out.contains("No CodeGraph server running."), "{out}");
+    assert_eq!(client.request(2, "ping", json!({}))["result"], json!({}));
+    assert_eq!(client.finish(), 0);
+}
+
+#[test]
+fn a_launcher_replaces_a_server_of_an_older_release() {
+    use std::os::unix::fs::MetadataExt;
+    use std::os::unix::net::UnixListener;
+    let f = Fixture::new("older");
+    std::fs::create_dir_all(f.state()).unwrap();
+    // The "older server": a process to stop, and a socket answering with a hello naming it and an old version.
+    // The socket a server of this state dir binds first (a temp-dir path when the state dir's is too long).
+    let paths = tessera::server::daemon::ServerPaths::for_state_dir(&f.state()).unwrap();
+    let socket = paths.sockets[0].clone();
+    let _ = std::fs::remove_file(&socket);
+    let listener = UnixListener::bind(&socket).unwrap();
+    let mut old = Command::new("sleep").arg("30").spawn().unwrap();
+    let old_pid = old.id();
+    let reaped = std::thread::spawn(move || old.wait().unwrap());
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { return };
+            let hello =
+                json!({"codegraph": "0.0.1", "pid": old_pid, "socketPath": "", "protocol": 1});
+            let _ = writeln!(stream, "{hello}");
+        }
+    });
+    let meta = std::fs::metadata(f.state()).unwrap();
+    let lock = json!({
+        "pid": old_pid,
+        "version": "0.0.1",
+        "socketPath": socket,
+        "startedAt": 1,
+        "stateDir": f.state(),
+        "stateId": format!("{}:{}", meta.dev(), meta.ino()),
+    });
+    std::fs::write(f.state().join("server.pid"), lock.to_string()).unwrap();
+
+    let mut client = Launcher::start(&f.state(), &f.repo(), &[]);
+    assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
+    // The old one was signalled and exited; one from this install holds the lock now.
+    assert!(!reaped.join().unwrap().success());
+    let new = wait_until(|| f.server_lock().filter(|l| l["pid"] != json!(old_pid)))
+        .expect("a server from this install takes the lock");
+    assert_eq!(new["version"], json!(env!("CARGO_PKG_VERSION")));
+    assert_eq!(client.finish(), 0);
+}
+
+#[test]
+fn a_lock_naming_a_live_process_that_is_not_the_server_is_taken_over() {
+    use std::os::unix::fs::MetadataExt;
+    let f = Fixture::new("takeover");
+    std::fs::create_dir_all(f.state()).unwrap();
+    let meta = std::fs::metadata(f.state()).unwrap();
+    // This test process is alive, started long ago by the record, and answers no hello on the socket named.
+    let stale = json!({
+        "pid": std::process::id(),
+        "version": env!("CARGO_PKG_VERSION"),
+        "socketPath": f.state().join("nothing.sock"),
+        "startedAt": 1,
+        "stateDir": f.state(),
+        "stateId": format!("{}:{}", meta.dev(), meta.ino()),
+    });
+    std::fs::write(f.state().join("server.pid"), stale.to_string()).unwrap();
+    let mut client = Launcher::start(&f.state(), &f.repo(), &[]);
+    assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
+    let lock = wait_until(|| {
+        f.server_lock()
+            .filter(|l| l["pid"] != json!(std::process::id()))
+    })
+    .expect("a new server takes the lock");
+    assert!(alive(lock["pid"].as_i64().unwrap()));
+    let released = client.request(2, "codegraph/releaseProject", json!({"root": f.repo()}));
+    assert_eq!(released["result"], json!({"released": true}));
+    assert_eq!(client.finish(), 0);
+}

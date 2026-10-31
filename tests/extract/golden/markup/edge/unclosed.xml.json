@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "docstring": "U",
+      "endColumn": 0,
+      "endLine": 1,
+      "filePath": "edge/unclosed.xml",
+      "id": "method:5edb7fc34e7acf0fb0d252da968aef64",
+      "kind": "method",
+      "language": "xml",
+      "name": "b",
+      "qualifiedName": "a.B::b",
+      "signature": "UPDATE",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 101,
+      "endLine": 1,
+      "filePath": "edge/unclosed.xml",
+      "id": "file:5166a77182cbbbf608f9fe16a0836200",
+      "kind": "file",
+      "language": "xml",
+      "name": "unclosed.xml",
+      "qualifiedName": "edge/unclosed.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:5166a77182cbbbf608f9fe16a0836200",
+      "target": "method:5edb7fc34e7acf0fb0d252da968aef64"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

@@ -1,0 +1,1 @@
+<mapper><select id="x">X</select></mapper><sqlMap namespace="S"><select id="y">Y</select></sqlMap>

@@ -1,0 +1,49 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "vue/calls/components/H.vue",
+      "id": "component:b1df36585ad2c3d3c6b2bd38ea0f0c72",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "H",
+      "qualifiedName": "vue/calls/components/H.vue::H",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "vue/calls/components/H.vue",
+      "id": "file:vue/calls/components/H.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "H.vue",
+      "qualifiedName": "vue/calls/components/H.vue",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:vue/calls/components/H.vue",
+      "target": "component:b1df36585ad2c3d3c6b2bd38ea0f0c72"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 18,
+      "filePath": "vue/calls/components/H.vue",
+      "fromNodeId": "component:b1df36585ad2c3d3c6b2bd38ea0f0c72",
+      "language": "vue",
+      "line": 1,
+      "referenceKind": "calls",
+      "referenceName": "useBar"
+    }
+  ],
+  "errors": []
+}

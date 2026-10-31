@@ -1,0 +1,30 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "razor/Views/Login.cshtml",
+      "id": "component:64a2634adf2cdc7ad61a8d0e868453dd",
+      "isExported": true,
+      "kind": "component",
+      "language": "razor",
+      "name": "Login",
+      "qualifiedName": "razor/Views/Login.cshtml::Login",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "razor/Views/Login.cshtml",
+      "fromNodeId": "component:64a2634adf2cdc7ad61a8d0e868453dd",
+      "language": "razor",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "LoginViewModel"
+    }
+  ],
+  "errors": []
+}

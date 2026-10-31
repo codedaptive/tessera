@@ -1,0 +1,1208 @@
+{
+  "nodes": [
+    {
+      "docstring": "1727 — pure virtual must mint a method node (parity between wasm + kernel).",
+      "endColumn": 32,
+      "endLine": 43,
+      "filePath": "torture.cpp",
+      "id": "method:94ed13fe0fe8b913fff4970bdc2f0e6b",
+      "isAbstract": true,
+      "kind": "method",
+      "language": "cpp",
+      "name": "read",
+      "qualifiedName": "app::net::Session::read",
+      "startColumn": 2,
+      "startLine": 43,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Engine config (docstring).",
+      "endColumn": 1,
+      "endLine": 22,
+      "filePath": "torture.cpp",
+      "id": "class:25244cbdbe3e9bc720df9fc4d54fac0a",
+      "kind": "class",
+      "language": "cpp",
+      "name": "Config",
+      "qualifiedName": "app::Config",
+      "startColumn": 0,
+      "startLine": 14
+    },
+    {
+      "docstring": "The handler registry.",
+      "endColumn": 1,
+      "endLine": 120,
+      "filePath": "torture.cpp",
+      "id": "struct:2b5cee7ee15906697f79c2d4a7d886a3",
+      "kind": "struct",
+      "language": "cpp",
+      "name": "Registry",
+      "qualifiedName": "decl_types::Registry",
+      "startColumn": 0,
+      "startLine": 117
+    },
+    {
+      "docstring": "The handler registry.",
+      "endColumn": 10,
+      "endLine": 120,
+      "filePath": "torture.cpp",
+      "id": "variable:22b3d0c79e49acd27c99460be7977d9e",
+      "isExported": false,
+      "kind": "variable",
+      "language": "cpp",
+      "name": "registry",
+      "qualifiedName": "decl_types::registry",
+      "startColumn": 2,
+      "startLine": 120
+    },
+    {
+      "docstring": "UE-macro shapes — every one below is recovered by the hoisted preParse\n(export macro, reflection markup, inline specifier, API member prefix).",
+      "endColumn": 1,
+      "endLine": 104,
+      "filePath": "torture.cpp",
+      "id": "class:0083dc18baa2b629e8572db20ba2b464",
+      "kind": "class",
+      "language": "cpp",
+      "name": "Widget",
+      "qualifiedName": "Widget",
+      "startColumn": 0,
+      "startLine": 98
+    },
+    {
+      "docstring": "class/struct/union/enum definitions in a declaration's type — nodes beside\nthe variables; an unnamed one takes its first variable's name",
+      "endColumn": 17,
+      "endLine": 113,
+      "filePath": "torture.cpp",
+      "id": "function:9941625592508f28273d0020ebb7dcb0",
+      "kind": "function",
+      "language": "cpp",
+      "name": "on_open",
+      "qualifiedName": "on_open",
+      "startColumn": 0,
+      "startLine": 113
+    },
+    {
+      "docstring": "namespace detail",
+      "endColumn": 32,
+      "endLine": 33,
+      "filePath": "torture.cpp",
+      "id": "function:24dd5f880701404acc2e550d14aec24e",
+      "kind": "function",
+      "language": "cpp",
+      "name": "detail_probe",
+      "qualifiedName": "app::detail_probe",
+      "startColumn": 0,
+      "startLine": 33
+    },
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "torture.cpp",
+      "id": "import:b8d8282481de3f7f4404b595216d6bd1",
+      "kind": "import",
+      "language": "cpp",
+      "name": "widget_base.hpp",
+      "qualifiedName": "widget_base.hpp",
+      "signature": "#include \"widget_base.hpp\"",
+      "startColumn": 0,
+      "startLine": 9
+    },
+    {
+      "endColumn": 0,
+      "endLine": 174,
+      "filePath": "torture.cpp",
+      "id": "file:torture.cpp",
+      "isExported": false,
+      "kind": "file",
+      "language": "cpp",
+      "name": "torture.cpp",
+      "qualifiedName": "torture.cpp",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "torture.cpp",
+      "id": "import:a2f0c695bce42ffcb9754a1074a8d766",
+      "kind": "import",
+      "language": "cpp",
+      "name": "vector",
+      "qualifiedName": "vector",
+      "signature": "#include <vector>",
+      "startColumn": 0,
+      "startLine": 8
+    },
+    {
+      "endColumn": 1,
+      "endLine": 129,
+      "filePath": "torture.cpp",
+      "id": "function:34e07c5a395b5e82ce171e23483007e1",
+      "kind": "function",
+      "language": "cpp",
+      "name": "compute_seed",
+      "qualifiedName": "compute_seed",
+      "returnType": "T",
+      "startColumn": 0,
+      "startLine": 127
+    },
+    {
+      "endColumn": 1,
+      "endLine": 157,
+      "filePath": "torture.cpp",
+      "id": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "kind": "function",
+      "language": "cpp",
+      "name": "drive",
+      "qualifiedName": "drive",
+      "startColumn": 0,
+      "startLine": 135
+    },
+    {
+      "endColumn": 1,
+      "endLine": 168,
+      "filePath": "torture.cpp",
+      "id": "class:df5d355262c0ec0812e38079e258a733",
+      "kind": "class",
+      "language": "cpp",
+      "name": "Json",
+      "qualifiedName": "clauses::Json",
+      "startColumn": 0,
+      "startLine": 161
+    },
+    {
+      "endColumn": 1,
+      "endLine": 172,
+      "filePath": "torture.cpp",
+      "id": "function:c0418b70e61cc1a6e250071cd61d011f",
+      "kind": "function",
+      "language": "cpp",
+      "name": "Twice",
+      "qualifiedName": "clauses::Twice",
+      "returnType": "T",
+      "startColumn": 0,
+      "startLine": 170
+    },
+    {
+      "endColumn": 1,
+      "endLine": 30,
+      "filePath": "torture.cpp",
+      "id": "struct:c1ae7a1f5526f34c24c26eeaa97abd1b",
+      "kind": "struct",
+      "language": "cpp",
+      "name": "Counter",
+      "qualifiedName": "app::detail::Counter",
+      "startColumn": 0,
+      "startLine": 27
+    },
+    {
+      "endColumn": 1,
+      "endLine": 44,
+      "filePath": "torture.cpp",
+      "id": "class:c4eb9752346636d583798c62cda9c1e5",
+      "kind": "class",
+      "language": "cpp",
+      "name": "Session",
+      "qualifiedName": "app::net::Session",
+      "startColumn": 0,
+      "startLine": 38
+    },
+    {
+      "endColumn": 1,
+      "endLine": 56,
+      "filePath": "torture.cpp",
+      "id": "class:0939ad4dcc3f8b9686a6f2915ddc27f6",
+      "kind": "class",
+      "language": "cpp",
+      "name": "Base",
+      "qualifiedName": "Base",
+      "startColumn": 0,
+      "startLine": 53
+    },
+    {
+      "endColumn": 1,
+      "endLine": 66,
+      "filePath": "torture.cpp",
+      "id": "class:a7b34ad56c9fc903425f501a0cf34383",
+      "kind": "class",
+      "language": "cpp",
+      "name": "Box",
+      "qualifiedName": "Box",
+      "startColumn": 0,
+      "startLine": 59
+    },
+    {
+      "endColumn": 1,
+      "endLine": 71,
+      "filePath": "torture.cpp",
+      "id": "method:d768a3f8cc0fe5ab53663ca7efd83d5f",
+      "kind": "method",
+      "language": "cpp",
+      "name": "unwrap",
+      "qualifiedName": "Box::unwrap",
+      "returnType": "T",
+      "startColumn": 0,
+      "startLine": 69
+    },
+    {
+      "endColumn": 1,
+      "endLine": 80,
+      "filePath": "torture.cpp",
+      "id": "class:5545c7494bbd6c81f0a1d85a3cf99570",
+      "kind": "class",
+      "language": "cpp",
+      "name": "Derived",
+      "qualifiedName": "Derived",
+      "startColumn": 0,
+      "startLine": 73
+    },
+    {
+      "endColumn": 1,
+      "endLine": 87,
+      "filePath": "torture.cpp",
+      "id": "struct:08acded06d18f155491d1e66e44ba80b",
+      "kind": "struct",
+      "language": "cpp",
+      "name": "Vec2",
+      "qualifiedName": "Vec2",
+      "startColumn": 0,
+      "startLine": 82
+    },
+    {
+      "endColumn": 11,
+      "endLine": 93,
+      "filePath": "torture.cpp",
+      "id": "struct:8590f547340aeeb50be0e4d16f1a205f",
+      "kind": "struct",
+      "language": "cpp",
+      "name": "packet_t",
+      "qualifiedName": "packet_t",
+      "startColumn": 0,
+      "startLine": 91
+    },
+    {
+      "endColumn": 12,
+      "endLine": 123,
+      "filePath": "torture.cpp",
+      "id": "enum_member:6461759789bf7da3f329fd94c37bba7e",
+      "kind": "enum_member",
+      "language": "cpp",
+      "name": "kIdle",
+      "qualifiedName": "decl_types::state::kIdle",
+      "startColumn": 7,
+      "startLine": 123
+    },
+    {
+      "endColumn": 18,
+      "endLine": 114,
+      "filePath": "torture.cpp",
+      "id": "function:46f110a0d62117633ba74019905246aa",
+      "kind": "function",
+      "language": "cpp",
+      "name": "on_close",
+      "qualifiedName": "on_close",
+      "startColumn": 0,
+      "startLine": 114
+    },
+    {
+      "endColumn": 19,
+      "endLine": 108,
+      "filePath": "torture.cpp",
+      "id": "variable:6bc194c6a17ac46928d714fb50070e52",
+      "isExported": false,
+      "kind": "variable",
+      "language": "cpp",
+      "name": "GlobalConfig",
+      "qualifiedName": "GlobalConfig",
+      "startColumn": 7,
+      "startLine": 108
+    },
+    {
+      "endColumn": 19,
+      "endLine": 123,
+      "filePath": "torture.cpp",
+      "id": "enum_member:5c28bfef6127d0ed461dacf756a45fa7",
+      "kind": "enum_member",
+      "language": "cpp",
+      "name": "kBusy",
+      "qualifiedName": "decl_types::state::kBusy",
+      "startColumn": 14,
+      "startLine": 123
+    },
+    {
+      "endColumn": 21,
+      "endLine": 123,
+      "filePath": "torture.cpp",
+      "id": "enum:16208292327cbd3e3a9dfa544786395b",
+      "kind": "enum",
+      "language": "cpp",
+      "name": "state",
+      "qualifiedName": "decl_types::state",
+      "startColumn": 0,
+      "startLine": 123
+    },
+    {
+      "endColumn": 22,
+      "endLine": 90,
+      "filePath": "torture.cpp",
+      "id": "enum_member:77cbcfa5924551f2ee4d1c5bd64523c3",
+      "kind": "enum_member",
+      "language": "cpp",
+      "name": "LEGACY_A",
+      "qualifiedName": "Legacy::LEGACY_A",
+      "startColumn": 14,
+      "startLine": 90
+    },
+    {
+      "endColumn": 23,
+      "endLine": 121,
+      "filePath": "torture.cpp",
+      "id": "method:9261c793bb9fc642ab27474918702485",
+      "kind": "method",
+      "language": "cpp",
+      "name": "g",
+      "qualifiedName": "decl_types::Bar::g",
+      "startColumn": 12,
+      "startLine": 121
+    },
+    {
+      "endColumn": 23,
+      "endLine": 41,
+      "filePath": "torture.cpp",
+      "id": "method:2328804ffd8c133163e907a0d7dac30c",
+      "kind": "method",
+      "language": "cpp",
+      "name": "~Session",
+      "qualifiedName": "app::net::Session::~Session",
+      "signature": "()",
+      "startColumn": 2,
+      "startLine": 41,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 23,
+      "endLine": 45,
+      "filePath": "torture.cpp",
+      "id": "method:fd0ed14a068935777a21232d2c24cc81",
+      "kind": "method",
+      "language": "cpp",
+      "name": "open",
+      "qualifiedName": "app::net::Session::open",
+      "startColumn": 0,
+      "startLine": 45
+    },
+    {
+      "endColumn": 25,
+      "endLine": 121,
+      "filePath": "torture.cpp",
+      "id": "class:387042d42085710f487ee8d9da163427",
+      "kind": "class",
+      "language": "cpp",
+      "name": "Bar",
+      "qualifiedName": "decl_types::Bar",
+      "startColumn": 0,
+      "startLine": 121
+    },
+    {
+      "endColumn": 26,
+      "endLine": 75,
+      "filePath": "torture.cpp",
+      "id": "method:3279340c86e9bdc524388fe76f0cf53c",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Derived",
+      "qualifiedName": "Derived::Derived",
+      "signature": "()",
+      "startColumn": 2,
+      "startLine": 75,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 27,
+      "endLine": 123,
+      "filePath": "torture.cpp",
+      "id": "variable:efaad7436497114b49f6ec800f159b1e",
+      "isExported": false,
+      "kind": "variable",
+      "language": "cpp",
+      "name": "state",
+      "qualifiedName": "decl_types::state",
+      "startColumn": 22,
+      "startLine": 123
+    },
+    {
+      "endColumn": 27,
+      "endLine": 94,
+      "filePath": "torture.cpp",
+      "id": "type_alias:1b5eb3ef72c3df6177bec86b60d9b4ab",
+      "kind": "type_alias",
+      "language": "cpp",
+      "name": "Handle",
+      "qualifiedName": "Handle",
+      "startColumn": 0,
+      "startLine": 94
+    },
+    {
+      "endColumn": 29,
+      "endLine": 121,
+      "filePath": "torture.cpp",
+      "id": "variable:a3010762100ceede1704e3bb28ca9968",
+      "isExported": false,
+      "kind": "variable",
+      "language": "cpp",
+      "name": "bar",
+      "qualifiedName": "decl_types::bar",
+      "startColumn": 26,
+      "startLine": 121
+    },
+    {
+      "endColumn": 3,
+      "endLine": 166,
+      "filePath": "torture.cpp",
+      "id": "method:04007538ae3d8168e41985d9bfa9157a",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Json",
+      "qualifiedName": "clauses::Json::Json",
+      "signature": "(T&& val)",
+      "startColumn": 2,
+      "startLine": 164
+    },
+    {
+      "endColumn": 30,
+      "endLine": 122,
+      "filePath": "torture.cpp",
+      "id": "struct:b332a5023d7677bcdc4456c24d9b6be6",
+      "kind": "struct",
+      "language": "cpp",
+      "name": "settings",
+      "qualifiedName": "decl_types::settings",
+      "startColumn": 7,
+      "startLine": 122
+    },
+    {
+      "endColumn": 32,
+      "endLine": 118,
+      "filePath": "torture.cpp",
+      "id": "method:a0bb2c26488aac1590dead02a7eada05",
+      "kind": "method",
+      "language": "cpp",
+      "name": "size",
+      "qualifiedName": "decl_types::Registry::size",
+      "startColumn": 2,
+      "startLine": 118
+    },
+    {
+      "endColumn": 32,
+      "endLine": 90,
+      "filePath": "torture.cpp",
+      "id": "enum_member:fea7a2ada0f627a5fffa2bd0283b215b",
+      "kind": "enum_member",
+      "language": "cpp",
+      "name": "LEGACY_B",
+      "qualifiedName": "Legacy::LEGACY_B",
+      "startColumn": 24,
+      "startLine": 90
+    },
+    {
+      "endColumn": 33,
+      "endLine": 49,
+      "filePath": "torture.cpp",
+      "id": "function:4dddfdeefe0c521c9abf8c6dc95b399b",
+      "kind": "function",
+      "language": "cpp",
+      "name": "hidden_helper",
+      "qualifiedName": "hidden_helper",
+      "startColumn": 0,
+      "startLine": 49
+    },
+    {
+      "endColumn": 34,
+      "endLine": 61,
+      "filePath": "torture.cpp",
+      "id": "method:ca8bb20195aa616a66dba20985a35fe8",
+      "kind": "method",
+      "language": "cpp",
+      "name": "get",
+      "qualifiedName": "Box::get",
+      "returnType": "T",
+      "startColumn": 2,
+      "startLine": 61,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 34,
+      "endLine": 90,
+      "filePath": "torture.cpp",
+      "id": "enum:65cd2e59bd0784ea27b56513fc00c775",
+      "kind": "enum",
+      "language": "cpp",
+      "name": "Legacy",
+      "qualifiedName": "Legacy",
+      "startColumn": 0,
+      "startLine": 90
+    },
+    {
+      "endColumn": 37,
+      "endLine": 89,
+      "filePath": "torture.cpp",
+      "id": "enum_member:39b37d79c558a03783a121649b82c5a8",
+      "kind": "enum_member",
+      "language": "cpp",
+      "name": "Off",
+      "qualifiedName": "Mode::Off",
+      "startColumn": 34,
+      "startLine": 89
+    },
+    {
+      "endColumn": 38,
+      "endLine": 76,
+      "filePath": "torture.cpp",
+      "id": "method:74ccbc991e3d062e15f1bd6d59f49361",
+      "kind": "method",
+      "language": "cpp",
+      "name": "total",
+      "qualifiedName": "Derived::total",
+      "startColumn": 2,
+      "startLine": 76,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 39,
+      "endLine": 122,
+      "filePath": "torture.cpp",
+      "id": "variable:83955e004580e4fe9ea28cb93682940e",
+      "isExported": false,
+      "kind": "variable",
+      "language": "cpp",
+      "name": "settings",
+      "qualifiedName": "decl_types::settings",
+      "startColumn": 31,
+      "startLine": 122
+    },
+    {
+      "endColumn": 40,
+      "endLine": 18,
+      "filePath": "torture.cpp",
+      "id": "method:4a6c7edee173aa89a12ddfe3decea41b",
+      "kind": "method",
+      "language": "cpp",
+      "name": "helper_count",
+      "qualifiedName": "app::Config::helper_count",
+      "startColumn": 2,
+      "startLine": 18,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 41,
+      "endLine": 131,
+      "filePath": "torture.cpp",
+      "id": "function:639a61c71acb265916d056c97f1b22fa",
+      "kind": "function",
+      "language": "cpp",
+      "name": "drive_helper",
+      "qualifiedName": "drive_helper",
+      "startColumn": 0,
+      "startLine": 131
+    },
+    {
+      "endColumn": 41,
+      "endLine": 89,
+      "filePath": "torture.cpp",
+      "id": "enum_member:6fac321f2727d4f8729210377d7b0a98",
+      "kind": "enum_member",
+      "language": "cpp",
+      "name": "On",
+      "qualifiedName": "Mode::On",
+      "startColumn": 39,
+      "startLine": 89
+    },
+    {
+      "endColumn": 43,
+      "endLine": 89,
+      "filePath": "torture.cpp",
+      "id": "enum:798a0819d5cb0aa87501a2a59f7147cc",
+      "kind": "enum",
+      "language": "cpp",
+      "name": "Mode",
+      "qualifiedName": "Mode",
+      "startColumn": 0,
+      "startLine": 89
+    },
+    {
+      "endColumn": 46,
+      "endLine": 133,
+      "filePath": "torture.cpp",
+      "id": "function:9374676602bba21f257767ff6086419a",
+      "kind": "function",
+      "language": "cpp",
+      "name": "make_widget",
+      "qualifiedName": "make_widget",
+      "returnType": "Widget",
+      "startColumn": 0,
+      "startLine": 133
+    },
+    {
+      "endColumn": 46,
+      "endLine": 167,
+      "filePath": "torture.cpp",
+      "id": "method:4176498d3ee0cc34ff766ffc848f355a",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Reserve",
+      "qualifiedName": "clauses::Json::Reserve",
+      "startColumn": 2,
+      "startLine": 167,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 50,
+      "endLine": 24,
+      "filePath": "torture.cpp",
+      "id": "method:8ce5cf7b5413599d7a690c53b25e19f4",
+      "kind": "method",
+      "language": "cpp",
+      "name": "apply",
+      "qualifiedName": "app::Config::apply",
+      "startColumn": 0,
+      "startLine": 24
+    },
+    {
+      "endColumn": 51,
+      "endLine": 106,
+      "filePath": "torture.cpp",
+      "id": "method:35a476809e2727e80d7f2c8c404180b2",
+      "kind": "method",
+      "language": "cpp",
+      "name": "Tick",
+      "qualifiedName": "Widget::Tick",
+      "startColumn": 0,
+      "startLine": 106
+    },
+    {
+      "endColumn": 56,
+      "endLine": 102,
+      "filePath": "torture.cpp",
+      "id": "method:0795ac46f5bef3826c20039a05014ebc",
+      "kind": "method",
+      "language": "cpp",
+      "name": "GetHealth",
+      "qualifiedName": "Widget::GetHealth",
+      "startColumn": 14,
+      "startLine": 102,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 61,
+      "endLine": 85,
+      "filePath": "torture.cpp",
+      "id": "method:8e3b4ccb2740ca14891dcbe0d6503ef2",
+      "kind": "method",
+      "language": "cpp",
+      "name": "operator bool",
+      "qualifiedName": "Vec2::operator bool",
+      "startColumn": 2,
+      "startLine": 85
+    },
+    {
+      "endColumn": 68,
+      "endLine": 84,
+      "filePath": "torture.cpp",
+      "id": "method:9e99d026d7392913333281d68d5365fb",
+      "kind": "method",
+      "language": "cpp",
+      "name": "operator+",
+      "qualifiedName": "Vec2::operator+",
+      "returnType": "Vec2",
+      "startColumn": 2,
+      "startLine": 84
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:0083dc18baa2b629e8572db20ba2b464",
+      "target": "method:0795ac46f5bef3826c20039a05014ebc"
+    },
+    {
+      "kind": "contains",
+      "source": "class:0083dc18baa2b629e8572db20ba2b464",
+      "target": "method:35a476809e2727e80d7f2c8c404180b2"
+    },
+    {
+      "kind": "contains",
+      "source": "class:25244cbdbe3e9bc720df9fc4d54fac0a",
+      "target": "method:4a6c7edee173aa89a12ddfe3decea41b"
+    },
+    {
+      "kind": "contains",
+      "source": "class:25244cbdbe3e9bc720df9fc4d54fac0a",
+      "target": "method:8ce5cf7b5413599d7a690c53b25e19f4"
+    },
+    {
+      "kind": "contains",
+      "source": "class:387042d42085710f487ee8d9da163427",
+      "target": "method:9261c793bb9fc642ab27474918702485"
+    },
+    {
+      "kind": "contains",
+      "source": "class:5545c7494bbd6c81f0a1d85a3cf99570",
+      "target": "method:3279340c86e9bdc524388fe76f0cf53c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:5545c7494bbd6c81f0a1d85a3cf99570",
+      "target": "method:74ccbc991e3d062e15f1bd6d59f49361"
+    },
+    {
+      "kind": "contains",
+      "source": "class:a7b34ad56c9fc903425f501a0cf34383",
+      "target": "method:ca8bb20195aa616a66dba20985a35fe8"
+    },
+    {
+      "kind": "contains",
+      "source": "class:a7b34ad56c9fc903425f501a0cf34383",
+      "target": "method:d768a3f8cc0fe5ab53663ca7efd83d5f"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c4eb9752346636d583798c62cda9c1e5",
+      "target": "method:2328804ffd8c133163e907a0d7dac30c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c4eb9752346636d583798c62cda9c1e5",
+      "target": "method:94ed13fe0fe8b913fff4970bdc2f0e6b"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c4eb9752346636d583798c62cda9c1e5",
+      "target": "method:fd0ed14a068935777a21232d2c24cc81"
+    },
+    {
+      "kind": "contains",
+      "source": "class:df5d355262c0ec0812e38079e258a733",
+      "target": "method:04007538ae3d8168e41985d9bfa9157a"
+    },
+    {
+      "kind": "contains",
+      "source": "class:df5d355262c0ec0812e38079e258a733",
+      "target": "method:4176498d3ee0cc34ff766ffc848f355a"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:16208292327cbd3e3a9dfa544786395b",
+      "target": "enum_member:5c28bfef6127d0ed461dacf756a45fa7"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:16208292327cbd3e3a9dfa544786395b",
+      "target": "enum_member:6461759789bf7da3f329fd94c37bba7e"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:65cd2e59bd0784ea27b56513fc00c775",
+      "target": "enum_member:77cbcfa5924551f2ee4d1c5bd64523c3"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:65cd2e59bd0784ea27b56513fc00c775",
+      "target": "enum_member:fea7a2ada0f627a5fffa2bd0283b215b"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:798a0819d5cb0aa87501a2a59f7147cc",
+      "target": "enum_member:39b37d79c558a03783a121649b82c5a8"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:798a0819d5cb0aa87501a2a59f7147cc",
+      "target": "enum_member:6fac321f2727d4f8729210377d7b0a98"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "class:0083dc18baa2b629e8572db20ba2b464"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "class:0939ad4dcc3f8b9686a6f2915ddc27f6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "class:25244cbdbe3e9bc720df9fc4d54fac0a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "class:387042d42085710f487ee8d9da163427"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "class:5545c7494bbd6c81f0a1d85a3cf99570"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "class:a7b34ad56c9fc903425f501a0cf34383"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "class:c4eb9752346636d583798c62cda9c1e5"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "class:df5d355262c0ec0812e38079e258a733"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "enum:16208292327cbd3e3a9dfa544786395b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "enum:65cd2e59bd0784ea27b56513fc00c775"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "enum:798a0819d5cb0aa87501a2a59f7147cc"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "function:24dd5f880701404acc2e550d14aec24e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "function:34e07c5a395b5e82ce171e23483007e1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "function:46f110a0d62117633ba74019905246aa"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "function:4dddfdeefe0c521c9abf8c6dc95b399b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "function:639a61c71acb265916d056c97f1b22fa"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "function:9374676602bba21f257767ff6086419a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "function:9941625592508f28273d0020ebb7dcb0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "function:a17e01edc91eda2d9ff83f0051193fa3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "function:c0418b70e61cc1a6e250071cd61d011f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "import:a2f0c695bce42ffcb9754a1074a8d766"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "import:b8d8282481de3f7f4404b595216d6bd1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "method:35a476809e2727e80d7f2c8c404180b2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "method:8ce5cf7b5413599d7a690c53b25e19f4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "method:d768a3f8cc0fe5ab53663ca7efd83d5f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "method:fd0ed14a068935777a21232d2c24cc81"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "struct:08acded06d18f155491d1e66e44ba80b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "struct:2b5cee7ee15906697f79c2d4a7d886a3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "struct:8590f547340aeeb50be0e4d16f1a205f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "struct:b332a5023d7677bcdc4456c24d9b6be6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "struct:c1ae7a1f5526f34c24c26eeaa97abd1b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "type_alias:1b5eb3ef72c3df6177bec86b60d9b4ab"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "variable:22b3d0c79e49acd27c99460be7977d9e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "variable:6bc194c6a17ac46928d714fb50070e52"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "variable:83955e004580e4fe9ea28cb93682940e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "variable:a3010762100ceede1704e3bb28ca9968"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.cpp",
+      "target": "variable:efaad7436497114b49f6ec800f159b1e"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:08acded06d18f155491d1e66e44ba80b",
+      "target": "method:8e3b4ccb2740ca14891dcbe0d6503ef2"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:08acded06d18f155491d1e66e44ba80b",
+      "target": "method:9e99d026d7392913333281d68d5365fb"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:2b5cee7ee15906697f79c2d4a7d886a3",
+      "target": "method:a0bb2c26488aac1590dead02a7eada05"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.cpp",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "vector"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.cpp",
+      "line": 9,
+      "referenceKind": "imports",
+      "referenceName": "widget_base.hpp"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 147,
+      "referenceKind": "calls",
+      "referenceName": "compute_seed"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 147,
+      "referenceKind": "calls",
+      "referenceName": "drive_helper"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 153,
+      "referenceKind": "function_ref",
+      "referenceName": "app::Config::apply"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 145,
+      "referenceKind": "function_ref",
+      "referenceName": "drive_helper"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 148,
+      "referenceKind": "references",
+      "referenceName": "GlobalConfig"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "class:a7b34ad56c9fc903425f501a0cf34383",
+      "line": 59,
+      "referenceKind": "extends",
+      "referenceName": "Base"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 136,
+      "referenceKind": "calls",
+      "referenceName": "Widget::Widget/0"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 137,
+      "referenceKind": "calls",
+      "referenceName": "app::Config::Config/0"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 138,
+      "referenceKind": "calls",
+      "referenceName": "Vec2::Vec2/2"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 138,
+      "referenceKind": "instantiates",
+      "referenceName": "Vec2"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 140,
+      "referenceKind": "calls",
+      "referenceName": "Vec2::Vec2/2"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 140,
+      "referenceKind": "instantiates",
+      "referenceName": "Vec2"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 142,
+      "referenceKind": "calls",
+      "referenceName": "make_widget"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 142,
+      "referenceKind": "calls",
+      "referenceName": "make_widget().Tick"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 151,
+      "referenceKind": "calls",
+      "referenceName": "app::detail_probe"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a17e01edc91eda2d9ff83f0051193fa3",
+      "line": 152,
+      "referenceKind": "calls",
+      "referenceName": "compute_seed"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "class:5545c7494bbd6c81f0a1d85a3cf99570",
+      "line": 73,
+      "referenceKind": "extends",
+      "referenceName": "Base"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "struct:2b5cee7ee15906697f79c2d4a7d886a3",
+      "line": 119,
+      "referenceKind": "function_ref",
+      "referenceName": "on_open"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "function:9374676602bba21f257767ff6086419a",
+      "line": 133,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 33,
+      "fromNodeId": "method:8ce5cf7b5413599d7a690c53b25e19f4",
+      "line": 24,
+      "referenceKind": "calls",
+      "referenceName": "helper_count"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "class:0083dc18baa2b629e8572db20ba2b464",
+      "line": 98,
+      "referenceKind": "extends",
+      "referenceName": "app::Config"
+    },
+    {
+      "column": 38,
+      "fromNodeId": "struct:2b5cee7ee15906697f79c2d4a7d886a3",
+      "line": 119,
+      "referenceKind": "function_ref",
+      "referenceName": "on_close"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:04007538ae3d8168e41985d9bfa9157a",
+      "line": 165,
+      "referenceKind": "calls",
+      "referenceName": "Ser::to_json"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "class:5545c7494bbd6c81f0a1d85a3cf99570",
+      "line": 73,
+      "referenceKind": "extends",
+      "referenceName": "app::Config"
+    }
+  ],
+  "errors": []
+}

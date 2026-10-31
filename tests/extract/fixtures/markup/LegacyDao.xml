@@ -1,0 +1,3 @@
+<sqlMap>
+  <select id="LegacyDao.findAll" resultClass="Row">SELECT * FROM t</select>
+</sqlMap>

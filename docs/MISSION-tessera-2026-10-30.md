@@ -22,10 +22,10 @@ All new code follows `CHARTER-small-code-files-2026-10-30.md`.
 
 1. **The current TypeScript fork:**
    - the same MCP tools, CLI commands and output text;
-   - our additions: grep, blast, orphans, suspects, `--fresh`, the worktree lifecycle;
+   - our additions: grep, blast, orphans, suspects, `--fresh`, the worktree lifecycle, and botLink, the one-shot command path for cloud sandbox agents that cannot hold an MCP connection (R-4);
    - the server spec, `SPEC-codegraph-server-2026-10-30.md`.
 2. **Languages:** everything CodeGraph supports.
-3. **The database:** the same schema as CodeGraph, so either tool can read the other's index. A feature only we have that needs storage keeps it in a sidecar file next to the database.
+3. **The database:** Tessera's own format, built on PersistenceKit; it need not read or write CodeGraph's index files (Bob, 2026-10-31, R-2).
 
 ## What it's built from
 
@@ -35,7 +35,7 @@ All new code follows `CHARTER-small-code-files-2026-10-30.md`.
    - Its grammar version pins stay as upstream has them.
    - A fix to a parser goes upstream as a pull request, not into our copy.
 2. **Moot:**
-   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, as path dependencies on the moot repo, pinned to a commit.
+   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, from the published Moot library repos (`moot-system`, `moot-memory` under `~/devlop/published-moot-libs`), at their current release (Bob, 2026-10-31, R-3).
    - **AriaMcpKit:** not used directly. It's the starting point for a new MCP server written to the small-files charter.
 
 ## Left out
@@ -46,4 +46,5 @@ The UI (`ui/`, `ui-server/`), the installer, upgrade and telemetry. Tessera is a
 
 1. **Same answers:** Tessera and the TypeScript fork index mootx01-ce at a pinned commit, and every tool's answer matches.
 2. **Same behaviour on changing code:** sync after edits, worktree copies, idle close and the builder queue are tested with scripted edits and worktrees on a throwaway clone. The same script runs against both tools, and the results match.
-3. When both pass, Tessera replaces the TypeScript fork.
+3. **Every language:** each language CodeGraph supports passes the fork's own tests for it and matches the fork on a pinned public sample repo, as R-5 says.
+4. When all three pass, Tessera replaces the TypeScript fork.

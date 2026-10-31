@@ -16,9 +16,18 @@ serde = { version = "1", features = ["derive"] }
 # preserve_order: JSON objects keep the order keys were inserted, as JavaScript objects do (CodeGraph's answers and
 # `Edge.metadata` depend on it); without it serde_json sorts keys.
 serde_json = { version = "1", features = ["preserve_order"] }
-# src/extract file discovery: gitignore matching (the fork uses npm `ignore`) and include/exclude patterns (picomatch).
+# src/extract file discovery: gitignore-syntax matching (the fork uses npm `ignore` for ignore, include and exclude).
 ignore = "0.4"
-globset = "0.4"
+# src/extract: Liquid's Shopify JSON templates (the fork reads them with npm jsonc-parser: node ranges, error tolerant).
+jsonc-parser = "0.34"
+# src/sync file watcher (QueueKit already pulls notify 6 in, so this adds no new crate to the lock file).
+notify = "6"
+# Moot's Kits, from the published library repos (R-3, docs/RULINGS.md): PersistenceKit and QueueKit in moot-system,
+# CorpusKit in moot-memory, at the current release (v1.1.0, branch 1.1.x), used as they are. Absolute paths: every
+# worktree of this team is on this machine.
+persistence-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/PersistenceKit/rust" }
+queuekit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/QueueKit/rust", features = ["persistencekit"] }
+corpus-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-memory/packages/kits/CorpusKit/rust" }
 
 # The parsing kernel (kernel/, a git subtree of upstream's codegraph-kernel/, used unchanged). These are upstream's
 # own dependency lines from kernel/Cargo.toml, napi and napi-derive left out (that is the Node layer, which
@@ -48,8 +57,19 @@ libc = "0.2"
 [build-dependencies]
 cc = "1"
 
-# Kit dependencies (PersistenceKit, QueueKit, CorpusKit, AriaMcpKit) are added when the moot pin is reachable at
-# ../moot-pin from every worktree (see design/Orc-Tessera/ledger/reports/foundation-open-questions.md, Q2).
+# AriaMcpKit is never a dependency (docs/MISSION): it is the starting point the server lane read.
+
+# Tests only: a real FTS5 table is the oracle for the tools lane's search tests (BM25 values, token streams). Same version
+# as PersistenceKit's rusqlite, no features of its own: it links the SQLite (with FTS5) the Kit already builds.
+[dev-dependencies]
+rusqlite = "0.31"
+
+# corpus-kit names persistence-kit and convergence-kit by git (moot-system v1.1.0); point those at the same checkout as
+# the direct dependencies above, so each Kit is one crate and its types are the same types everywhere.
+[patch."https://github.com/codedaptive/moot-system"]
+persistence-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/PersistenceKit/rust" }
+queuekit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/QueueKit/rust" }
+convergence-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/ConvergenceKit/rust" }
 
 [profile.release]
 lto = true

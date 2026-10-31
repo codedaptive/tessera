@@ -1,0 +1,27 @@
+# Moot Kit issues Tessera works around (R-6)
+
+Each entry: the Kit, what is wrong, the workaround in Tessera, and the release it was last checked against.
+At each new Moot release, recheck every open entry; a fixed one moves to Closed and its workaround is removed.
+
+## Open
+
+1. **PersistenceKit: page cache not settable.** `sqlite.rs:1004-1009` sets no `cache_size` or `temp_store`, so SQLite keeps its 2 MB default (the fork uses 64 MB). Store writes 200k nodes + 600k edges in 175 s. Workaround: store batches rows into larger transactions, sorted by key. Checked: v1.1.0.
+2. **PersistenceKit: no batch insert.** Only per-row inserts through `RowStore`. Workaround: as 1. Checked: v1.1.0.
+3. **PersistenceKit: no read-only open.** Every `open` runs an `UPDATE` and DDL, so a reader blocks behind a writer. Workaround: readers skip `open`, guarded by `tests/store/kit_contract.rs`. Checked: v1.1.0.
+4. **PersistenceKit bug: a failed `COMMIT` leaves the transaction open.** `nest_commit` (`sqlite.rs:716-728`) lowers `tx_depth` before `COMMIT` runs, so a failed `COMMIT` leaves depth 0 with the transaction still open. Workaround: store rolls back explicitly after a failed commit. Checked: v1.1.0.
+
+Source: design/Orc-Tessera/ledger/reports/persistencekit-questions-for-bob.md (Orc-Tessera, 2026-10-31).
+
+5. **CorpusKit (search, tools lane): no incremental refresh for readers.** `InvertedIndexStore` caches the whole built index per instance, cleared only by its own writes (`inverted_index_store.rs:40-42,391-411`); any change means a full reload (7 s at 200k nodes). Workaround: a base file plus a delta file, a generation check, a background reopen of the base. Checked: v1.1.0.
+6. **CorpusKit: slow per-document indexing.** `index()` runs an uncached `conn.execute` per term: 115 s for 200k nodes. Workaround: full builds through `IngestPostingsShard` (9 s); per-file changes only in the delta. Checked: v1.1.0.
+7. **CorpusKit: a shard-built file lacks the item index** (`inverted_index_store.rs:490-500` against `:134`), so `remove` on it scans. Workaround: the base is never edited. Checked: v1.1.0.
+8. **CorpusKit: no prefix query and no vocabulary read.** Workaround: Tessera's own `search_terms` table. Checked: v1.1.0.
+9. **CorpusKit: no positions, so no phrase query.** Workaround: an adjacency check on the re-tokenized node columns. Checked: v1.1.0.
+10. **CorpusKit: no per-field weights; BM25 constants fixed (k1 1.5, idf+1) and quantized; term frequency and length not returned.** Workaround: Tessera ports FTS5's BM25 and uses the Kit for match sets only. Checked: v1.1.0.
+11. **CorpusKit: zero-impact postings are unreachable** (they quantize to 0 and the WAND pivot needs more than 0), so a term in nearly every document matches nothing. Workaround: a scan of the document table when a prefix's document frequency approaches N. Checked: v1.1.0.
+12. **CorpusKit: memory.** Postings keep a `String` item id each: about 1 GB at 200k nodes. Workaround: none cheap. Checked: v1.1.0.
+13. **CorpusKit: no document-length sum or corpus statistics read.** Workaround: Tessera's `search_meta` counters. Checked: v1.1.0.
+
+Source for 5 to 13: workcrews/tools/ledger/reports/search-core-design.md section 5 (tools lane, 2026-10-31).
+
+## Closed

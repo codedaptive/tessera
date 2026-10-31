@@ -1,0 +1,58 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "astro/Card.astro",
+      "id": "component:56839a21d13c84e8cbbd96348f43ef47",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "Card",
+      "qualifiedName": "astro/Card.astro::Card",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "astro/Card.astro",
+      "id": "file:astro/Card.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "Card.astro",
+      "qualifiedName": "astro/Card.astro",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 21,
+      "endLine": 2,
+      "filePath": "astro/Card.astro",
+      "id": "constant:151ad1604d78aef89dd346123844f49d",
+      "isExported": false,
+      "kind": "constant",
+      "language": "astro",
+      "name": "title",
+      "qualifiedName": "title",
+      "signature": "= 'Hello'",
+      "startColumn": 6,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:56839a21d13c84e8cbbd96348f43ef47",
+      "target": "constant:151ad1604d78aef89dd346123844f49d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:astro/Card.astro",
+      "target": "component:56839a21d13c84e8cbbd96348f43ef47"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

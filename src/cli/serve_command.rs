@@ -1,18 +1,20 @@
-//! `serve`: the stdio MCP server an agent launches for itself.
+//! `serve`: the MCP server an agent launches for itself.
 
-use super::serve_info_text::SERVE_INFO_TEXT;
+use super::serve_info_text::serve_info_text;
 use super::serve_tty_text::SERVE_TTY_TEXT;
-use super::{glyphs_for_terminal, parse_serve_args};
-use crate::server::allowlist::ToolAllowlist;
-use crate::server::anchor::resolve_repo_anchor;
+use super::{
+    glyphs_for_terminal, install_ppid_watchdog, parse_serve_args, run_server_process, serve_direct,
+    serve_through_server, ServeEnv, ServeMode,
+};
 use crate::server::focus::normalise_focus_args;
-use crate::server::git::resolve_path;
-use crate::server::protocol::{serve_lines, Session, ToolRegistry};
+use crate::server::protocol::ToolRegistry;
+use crate::server::supervise::{arm_startup_alarm, startup_handshake_timeout, HeardInput};
+use crate::shared::git::resolve_path;
 use std::io::{BufRead, Write};
 use std::path::Path;
 
 /// Runs `serve` with `args` (after the command name) and returns the exit code. `cwd` is the working
-/// directory, `registry` the tools to serve, `tools_env` this process's `CODEGRAPH_MCP_TOOLS` (None when unset),
+/// directory, `registry` the tools to serve, `env` what the process's environment says (`ServeEnv`),
 /// `interactive` whether stdin is a terminal; `input` and `output` are the MCP client's stdio and `errors` is
 /// stderr.
 ///
@@ -21,16 +23,19 @@ use std::path::Path;
 /// with the error glyph, as the fork's `error()` prints it (`glyphs_for_terminal`). Without `--mcp` the info
 /// text is printed and the result is 0. On a terminal the explanation is printed instead of waiting for
 /// JSON-RPC, 0. Otherwise the launch directory (`-p`, resolved against `cwd`, or `cwd`) fixes the repo anchor
-/// and the session serves `input` until it closes: 0, or 1 when reading or writing fails. The session's tool
-/// allowlist is `tools_env` (`ToolAllowlist::untold`).
+/// and `env.mode` decides who serves: this process alone (`serve_direct`), the machine server through this
+/// process as its proxy (`serve_through_server`), or, in the detached server itself, every client
+/// (`run_server_process`). A client session that hears no byte within `CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS`
+/// is an abandoned launch and exits 0 (`arm_startup_alarm`). The session ends when `input` closes: 0, or 1
+/// when reading or writing fails.
 pub fn serve_command(
     args: &[String],
     cwd: &Path,
     registry: ToolRegistry,
-    tools_env: Option<&str>,
+    env: &ServeEnv,
     interactive: bool,
     input: impl BufRead,
-    output: impl Write,
+    output: impl Write + Send + 'static,
     errors: &mut dyn Write,
 ) -> i32 {
     let options = match parse_serve_args(args) {
@@ -42,7 +47,7 @@ pub fn serve_command(
         Err(refused) => return fail(errors, &format!("{} {refused}", glyphs_for_terminal().err)),
     };
     if !options.mcp {
-        let _ = errors.write_all(SERVE_INFO_TEXT.as_bytes());
+        let _ = errors.write_all(serve_info_text(glyphs_for_terminal()).as_bytes());
         return 0;
     }
     if interactive {
@@ -53,13 +58,41 @@ pub fn serve_command(
         Some(path) => resolve_path(cwd, Path::new(path)),
         None => cwd.to_path_buf(),
     };
-    let allowlist = ToolAllowlist::untold(tools_env);
-    let session = Session::new(Some(resolve_repo_anchor(&launch_dir)), &focus, registry)
-        .with_allowlist(allowlist);
-    match serve_lines(&session, input, output) {
+    let served = match env.mode {
+        ServeMode::Server => return run_server_process(registry, env, errors),
+        ServeMode::Direct => {
+            install_ppid_watchdog(env);
+            serve_direct(
+                &launch_dir,
+                &focus,
+                registry,
+                env,
+                armed(input, env),
+                output,
+            )
+        }
+        ServeMode::Proxy => {
+            let input = armed(input, env);
+            serve_through_server(&launch_dir, &focus, registry, env, input, output, errors)
+        }
+    };
+    match served {
         Ok(()) => 0,
         Err(e) => fail(errors, &format!("{} {e}", glyphs_for_terminal().err)),
     }
+}
+
+/// A client session's `input` with the startup-handshake alarm armed: no byte within
+/// `CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS` means an abandoned launch, and the process exits 0.
+fn armed<R>(input: R, env: &ServeEnv) -> HeardInput<R> {
+    let alarm = startup_handshake_timeout(env.startup_handshake.as_deref());
+    arm_startup_alarm(input, alarm, || {
+        eprintln!(
+            "[CodeGraph MCP] No MCP traffic since startup; assuming an abandoned launch and shutting down. Tune \
+             with CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS (0 disables)."
+        );
+        std::process::exit(0);
+    })
 }
 
 /// Writes `message` and a newline to stderr; the exit code of a refused or failed `serve`.

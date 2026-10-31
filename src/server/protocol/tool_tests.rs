@@ -1,8 +1,10 @@
 use super::fake_tool::echo;
 use super::{Tool, ToolCall};
 use crate::server::anchor::RepoAnchor;
+use crate::server::projects::{open_fake_project, OpenProjects};
 use serde_json::{json, Map, Value};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 #[test]
 fn a_tool_is_usable_as_a_shared_trait_object() {
@@ -20,6 +22,7 @@ fn a_tool_is_usable_as_a_shared_trait_object() {
             root: "/r".into(),
             common_dir: None,
         },
+        projects: Arc::new(OpenProjects::new(open_fake_project(), None)),
     };
     let text = tool.call(&call).unwrap().content[0].text.clone();
     let echoed: Value = serde_json::from_str(&text).unwrap();

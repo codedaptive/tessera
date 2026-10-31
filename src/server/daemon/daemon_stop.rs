@@ -1,0 +1,34 @@
+//! `Daemon::stop`.
+
+use super::{remove_own_server_lock, Daemon};
+use std::net::Shutdown;
+use std::os::unix::net::UnixStream;
+use std::sync::atomic::Ordering;
+
+impl Daemon {
+    /// Shuts the server down, as the fork's `Daemon.stop`: no new connection is served, every connection is
+    /// closed (each client's proxy then serves in-process), the open projects are let go, and the lock (if it
+    /// is still this process's) and the socket are removed. Idempotent; returns once the accept loop and the
+    /// idle closer have ended.
+    pub fn stop(&self) {
+        if self.stopping.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let clients: Vec<UnixStream> = {
+            let mut map = self.clients.lock().unwrap_or_else(|e| e.into_inner());
+            map.drain().map(|(_, c)| c.stream).collect()
+        };
+        for stream in clients {
+            let _ = stream.shutdown(Shutdown::Both);
+        }
+        // The accept loop is blocked in accept; one connection wakes it to see the stop flag.
+        let _ = UnixStream::connect(&self.socket_path);
+        self.engine.projects.close_all();
+        let threads = std::mem::take(&mut *self.threads.lock().unwrap_or_else(|e| e.into_inner()));
+        for thread in threads {
+            let _ = thread.join();
+        }
+        remove_own_server_lock(&self.pid_file, self.lock.pid);
+        let _ = std::fs::remove_file(&self.socket_path);
+    }
+}

@@ -1,5 +1,5 @@
 use super::decide_hook_output;
-use crate::server::test_repo::{add_worktree, init_repo, TempDir};
+use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 

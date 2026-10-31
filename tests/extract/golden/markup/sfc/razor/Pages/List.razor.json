@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "razor/Pages/List.razor",
+      "id": "component:8bbe91f88103dd8d2ef24325c1a00925",
+      "isExported": true,
+      "kind": "component",
+      "language": "razor",
+      "name": "List",
+      "qualifiedName": "razor/Pages/List.razor::List",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 10,
+      "filePath": "razor/Pages/List.razor",
+      "fromNodeId": "component:8bbe91f88103dd8d2ef24325c1a00925",
+      "language": "razor",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "CatalogBrand"
+    },
+    {
+      "column": 28,
+      "filePath": "razor/Pages/List.razor",
+      "fromNodeId": "component:8bbe91f88103dd8d2ef24325c1a00925",
+      "language": "razor",
+      "line": 3,
+      "referenceKind": "instantiates",
+      "referenceName": "CatalogBrand"
+    }
+  ],
+  "errors": []
+}

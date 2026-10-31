@@ -1,0 +1,124 @@
+//! The proxy an MCP host spawns (`serve --mcp`, spec item 2): it finds or starts the machine server, checks it
+//! runs this version, answers the handshake itself, pipes every other message to it, serves in-process while
+//! no server answers, and ends with its host (stdin closed, or the parent-pid watchdog).
+
+mod connect_with_hello;
+mod current_parent_pid;
+mod daemon_internal_env;
+mod daemon_retry;
+mod find_or_start_server;
+mod host_ppid_env;
+mod keep_link;
+mod link_send;
+mod link_state;
+mod parse_daemon_retry;
+mod parse_host_ppid;
+mod ppid_poll;
+mod proxy_link;
+mod proxy_link_attach;
+mod proxy_link_close;
+mod proxy_link_fail;
+mod proxy_link_heartbeat;
+mod proxy_link_is_closed;
+mod proxy_link_new;
+mod proxy_link_route;
+mod proxy_link_serve_offline;
+mod proxy_link_wait_while_attached;
+mod proxy_link_write_line;
+mod read_server_hello;
+mod run_proxy;
+mod server_candidates;
+mod server_connect;
+mod server_hello_timeout;
+mod spawn_detached_server;
+mod spawn_ppid_watchdog;
+mod supervision_lost_reason;
+
+pub use connect_with_hello::connect_with_hello;
+pub use current_parent_pid::current_parent_pid;
+pub use daemon_internal_env::DAEMON_INTERNAL_ENV;
+pub use daemon_retry::DaemonRetry;
+pub use find_or_start_server::find_or_start_server;
+pub use host_ppid_env::HOST_PPID_ENV;
+pub use keep_link::keep_link;
+pub use parse_daemon_retry::parse_daemon_retry;
+pub use parse_host_ppid::parse_host_ppid;
+pub use ppid_poll::ppid_poll;
+pub use proxy_link::ProxyLink;
+pub use read_server_hello::read_server_hello;
+pub use run_proxy::run_proxy;
+pub use server_candidates::server_candidates;
+pub use server_connect::ServerConnect;
+pub use server_hello_timeout::SERVER_HELLO_TIMEOUT;
+pub use spawn_detached_server::spawn_detached_server;
+pub use spawn_ppid_watchdog::spawn_ppid_watchdog;
+pub use supervision_lost_reason::supervision_lost_reason;
+
+use link_send::link_send;
+use link_state::{LinkState, LinkStatus};
+
+#[cfg(test)]
+mod test_out;
+
+#[cfg(test)]
+mod connect_with_hello_tests;
+#[cfg(test)]
+mod current_parent_pid_tests;
+#[cfg(test)]
+mod daemon_internal_env_tests;
+#[cfg(test)]
+mod daemon_retry_tests;
+#[cfg(test)]
+mod find_or_start_server_tests;
+#[cfg(test)]
+mod host_ppid_env_tests;
+#[cfg(test)]
+mod keep_link_tests;
+#[cfg(test)]
+mod link_send_tests;
+#[cfg(test)]
+mod link_state_tests;
+#[cfg(test)]
+mod parse_daemon_retry_tests;
+#[cfg(test)]
+mod parse_host_ppid_tests;
+#[cfg(test)]
+mod ppid_poll_tests;
+#[cfg(test)]
+mod proxy_link_attach_tests;
+#[cfg(test)]
+mod proxy_link_close_tests;
+#[cfg(test)]
+mod proxy_link_fail_tests;
+#[cfg(test)]
+mod proxy_link_heartbeat_tests;
+#[cfg(test)]
+mod proxy_link_is_closed_tests;
+#[cfg(test)]
+mod proxy_link_new_tests;
+#[cfg(test)]
+mod proxy_link_route_tests;
+#[cfg(test)]
+mod proxy_link_serve_offline_tests;
+#[cfg(test)]
+mod proxy_link_tests;
+#[cfg(test)]
+mod proxy_link_wait_while_attached_tests;
+#[cfg(test)]
+mod proxy_link_write_line_tests;
+#[cfg(test)]
+mod read_server_hello_tests;
+#[cfg(test)]
+mod run_proxy_tests;
+#[cfg(test)]
+mod server_candidates_tests;
+#[cfg(test)]
+mod server_connect_tests;
+#[cfg(test)]
+mod server_hello_timeout_tests;
+#[cfg(test)]
+mod spawn_detached_server_tests;
+#[cfg(test)]
+mod spawn_ppid_watchdog_tests;
+#[cfg(test)]
+mod supervision_lost_reason_tests;
