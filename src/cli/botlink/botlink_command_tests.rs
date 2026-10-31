@@ -2,7 +2,7 @@ use super::botlink_command;
 use super::test_daemon::start;
 use crate::cli::ServeEnv;
 use crate::server::anchor::MISSING_PROJECT_PATH_TEXT;
-use crate::server::test_repo::{init_repo, TempDir};
+use crate::shared::test_repo::{init_repo, TempDir};
 use serde_json::{json, Value};
 use std::io::Cursor;
 use std::path::Path;

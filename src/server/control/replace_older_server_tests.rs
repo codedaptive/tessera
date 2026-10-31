@@ -2,7 +2,7 @@ use super::test_server::{start, write_lock};
 use super::{replace_older_server, OlderServer};
 use crate::server::daemon::ServerPaths;
 use crate::server::test_pids::dead_pid;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 
 #[test]
 fn no_server_dead_or_absent_clears_the_way() {

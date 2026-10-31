@@ -1,7 +1,7 @@
 use super::may_start_server;
 use super::test_server::start;
 use crate::server::daemon::ServerPaths;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 
 #[test]
 fn an_empty_state_dir_may_start_a_server() {

@@ -1,6 +1,6 @@
 use super::server_lock_tests::sample;
 use super::{refresh_server_lock, ServerLock};
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 
 #[test]
 fn replaces_the_record_it_wrote_and_refuses_one_another_process_wrote() {

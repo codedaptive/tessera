@@ -1,7 +1,7 @@
 use super::connect_bot_transport;
 use super::test_daemon::start;
 use crate::cli::ServeEnv;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");

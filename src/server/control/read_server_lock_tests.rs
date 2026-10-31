@@ -1,7 +1,7 @@
 use super::read_server_lock;
 use super::test_server::write_lock;
 use crate::server::daemon::ServerPaths;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 
 #[test]
 fn reads_this_state_dirs_record_and_ignores_a_copied_or_broken_one() {

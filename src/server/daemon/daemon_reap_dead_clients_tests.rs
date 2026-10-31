@@ -3,7 +3,7 @@ use crate::server::engine::Engine;
 use crate::server::projects::{open_fake_project, OpenProjects};
 use crate::server::protocol::ToolRegistry;
 use crate::server::test_pids::dead_pid;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use serde_json::json;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;

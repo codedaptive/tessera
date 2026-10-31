@@ -2,7 +2,7 @@ use super::fake_tool::{echo, FailingTool};
 use super::{Session, ToolRegistry};
 use crate::server::allowlist::ToolAllowlist;
 use crate::server::anchor::{resolve_repo_anchor, MISSING_PROJECT_PATH_TEXT};
-use crate::server::test_repo::{add_worktree, init_repo, TempDir};
+use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 

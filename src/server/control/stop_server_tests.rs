@@ -2,7 +2,7 @@ use super::test_server::{start, write_lock};
 use super::{stop_server, StopOutcome, StopReport};
 use crate::server::daemon::{ServerLock, ServerPaths};
 use crate::server::test_pids::dead_pid;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use std::time::Duration;
 
 // A server is never stopped here: the only servers this process can run are in this process. Stopping a real

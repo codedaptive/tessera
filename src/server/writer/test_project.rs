@@ -1,6 +1,6 @@
 //! A project with an index for the writer-lock tests.
 
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use std::path::PathBuf;
 
 /// A temp project at `<tmp>/<name>` with `.codegraph/codegraph.db`; returns the temp dir and the root.
