@@ -7,3 +7,15 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
 - Answer: no. Each is listed as a known difference; Tessera replaces the fork only after those fixes are merged upstream and pulled into `kernel/`.
 - Reason: aim at where both tools end up (upstream with the fixes merged), not at where the fork is stopped now; MISSION:32-36 requires upstream's kernel, unchanged.
 - Not chosen: failing parity on them; taking the fork's kernel instead of upstream's.
+
+## R-2. Tessera uses its own database format, built on Moot's libraries (Bob, 2026-10-31)
+- Question: must Tessera read and write CodeGraph's index files (MISSION "What it must match" 3)?
+- Answer: no. Tessera has its own database format on PersistenceKit; parity compares answers, not files.
+- Reason: the index files are disposable caches (9 on this machine, 9 MB to 666 MB, 8 of them created the day before), and our own libraries make the Swift port and Forge integration easier.
+- Not chosen: CodeGraph's schema through plain rusqlite with PersistenceKit only for a sidecar file.
+
+## R-3. Moot code comes from the published Moot library repos (Bob, 2026-10-31)
+- Question: which Moot code and commit do the Kit dependencies use?
+- Answer: the published repos under `~/devlop/published-moot-libs` (PersistenceKit and QueueKit in `moot-system`, CorpusKit in `moot-memory`), at their current release, v1.1.0 on branch `1.1.x`, kept up to date.
+- Reason: Moot is being rewritten, but its published interface has been stable across versions.
+- Not chosen: fulcrum's pin of mootx01-ee (53c62ab074); a pin of the in-progress moot repo.
