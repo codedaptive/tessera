@@ -63,12 +63,12 @@ fn tools_list_shows_the_registry_with_project_path_required() {
 #[test]
 fn an_unknown_method_is_method_not_found_naming_it() {
     let line =
-        json!({"jsonrpc": "2.0", "id": 9, "method": "codegraph/releaseProject", "params": {}})
+        json!({"jsonrpc": "2.0", "id": 9, "method": "codegraph/noSuchRequest", "params": {}})
             .to_string();
     let reply: Value = serde_json::from_str(&session().handle_line(&line).unwrap()).unwrap();
     assert_eq!(
         reply,
-        json!({"jsonrpc": "2.0", "id": 9, "error": {"code": -32601, "message": "Method not found: codegraph/releaseProject"}})
+        json!({"jsonrpc": "2.0", "id": 9, "error": {"code": -32601, "message": "Method not found: codegraph/noSuchRequest"}})
     );
 }
 

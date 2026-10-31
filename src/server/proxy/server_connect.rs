@@ -1,0 +1,16 @@
+//! What one attempt to reach the machine server found.
+
+use std::os::unix::net::UnixStream;
+
+/// The outcome of `connect_with_hello`.
+#[derive(Debug)]
+pub enum ServerConnect {
+    /// A server of this version answered; its hello is read and the client hello sent, so the stream is ready
+    /// for JSON-RPC.
+    Connected(UnixStream),
+    /// A server answered with another version (named here). Definitive: the launcher serves in-process and
+    /// never pipes through it.
+    OtherVersion(String),
+    /// Nothing answered with a hello: no socket, a refused connection, or no hello in time.
+    Unreachable,
+}

@@ -1,0 +1,36 @@
+//! `ServeEnv::from_process`.
+
+use super::{ServeEnv, ServeMode};
+use crate::server::allowlist::MCP_TOOLS_ENV;
+use crate::server::projects::PROJECT_IDLE_ENV;
+use crate::server::proxy::{DAEMON_INTERNAL_ENV, HOST_PPID_ENV};
+
+impl ServeEnv {
+    /// The environment `env` describes (one variable's value by name; `std::env::var(..).ok()` in the binary)
+    /// for a process whose parent was `parent_pid` at startup. The mode, as the fork decides it: a truthy
+    /// `CODEGRAPH_DAEMON_INTERNAL` makes this process the server (checked first, so the server never starts
+    /// another); a truthy `CODEGRAPH_NO_DAEMON` a direct session; otherwise the proxy. Truthy is set, non-empty,
+    /// and neither `0` nor `false` (any case).
+    pub fn from_process(env: &dyn Fn(&str) -> Option<String>, parent_pid: u32) -> ServeEnv {
+        let truthy = |name: &str| {
+            env(name).is_some_and(|v| !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("false"))
+        };
+        let mode = if truthy(DAEMON_INTERNAL_ENV) {
+            ServeMode::Server
+        } else if truthy("CODEGRAPH_NO_DAEMON") {
+            ServeMode::Direct
+        } else {
+            ServeMode::Proxy
+        };
+        ServeEnv {
+            mode,
+            tools: env(MCP_TOOLS_ENV),
+            project_idle: env(PROJECT_IDLE_ENV),
+            state_dir: env("CODEGRAPH_STATE_DIR"),
+            home: env("HOME").filter(|h| !h.is_empty()).map(Into::into),
+            host_ppid: env(HOST_PPID_ENV),
+            ppid_poll: env("CODEGRAPH_PPID_POLL_MS"),
+            parent_pid,
+        }
+    }
+}
