@@ -1,0 +1,169 @@
+# Lane guide: resolve
+
+Owner: the `resolve` lane (`Coord-resolve`). Walls: `src/resolve`, `tests/resolve`. Ports CodeGraph's `src/resolution`
+(the fork at commit `f2b04c92`, about 81k lines) to Rust, a feature at a time.
+
+## Purpose
+
+Link what the extractor could not: an unresolved reference (a call, an import, an `extends`, a type use) to the node it
+names, and turn each link into an edge. Strategies run in the fork's order, and the highest confidence wins:
+
+1. the import strategy (what the file imports, re-export chains, default exports, static members), returning at once from 0.9;
+2. name matching (qualified name, class-method, exact name, with a language gate).
+
+Built so far (feature `resolve-core`): the framework, the ES-module family's import resolution (TypeScript, JavaScript,
+TSX, JSX, ArkTS, Svelte, Vue, Astro), tsconfig/jsconfig aliases, workspace packages and exact/qualified-name matching.
+Every other language, the framework resolvers and the synthesizers are later features (the list is at the end).
+
+## Boundary
+
+- Reads: a graph and files through `ResolutionContext` (below). Nothing in this lane touches the real file system or the
+  database; the store lane implements the trait over its tables, tests use `MemoryContext`.
+- Writes: nothing. `ReferenceResolver::create_edges` returns `Vec<Edge>`; persisting them is the caller's.
+- Not here: parsing (kernel, extract lane), the store and sync (store, sync lanes), `module-importers.ts` (it reads and
+  rewrites the database during sync: a later feature with a store-side query trait), the resolver pool, worker, memory
+  budget, cooperative yield and LRU cache of the fork (dropped: Rust runs the resolver in-process).
+
+## Public surface (`tessera::resolve`)
+
+| Module | What it exports |
+|---|---|
+| `context` | `trait ResolutionContext` (10 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`) |
+| `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
+| `driver` | `ReferenceResolver` (`new`, `with_imports`, `resolve_one`, `resolve_all`, `create_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
+| `name_match` | `match_reference`, `match_by_exact_name`, `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match` |
+| `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref` |
+| `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
+| `import_text` | `extract_import_mappings`, `extract_re_exports` (ES family; every other language returns none) |
+| `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
+| `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
+| `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
+| `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root` |
+
+### The `ResolutionContext` trait (what the store lane implements)
+
+Every path is project-relative, `/`-separated, with no leading `./`; the root is `""`. Nodes come back in index order.
+
+`get_nodes_in_file`, `get_nodes_by_name`, `get_nodes_by_qualified_name`, `get_node_by_id`, `get_all_files` (sorted),
+`is_indexed_file`, `read_file` (indexed or not), `file_exists` (a FILE, indexed or not, `node_modules` too; a directory is
+not a file), `is_directory`, `list_directories` (sorted).
+
+Import mappings, re-exports, alias maps and workspace packages are NOT on the trait: the resolver reads the files and
+keeps those caches itself (`JsImportResolver`, `ProjectConfig`). The fork keeps them on its context.
+
+### How a caller runs it
+
+```rust
+let imports = JsImportResolver::new();                       // per run; build a new one after files change
+let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
+let result = resolver.resolve_all(&refs);                    // prerequisites (imports, extends, implements) first
+let edges = resolver.create_edges(&result.resolved);
+```
+
+## Internal map
+
+- `types/` plain data and the small predicates that sort kinds (language families, supertype targets).
+- `context/` the trait and `MemoryContext`.
+- `name_match/` fork `name-matcher.ts` core: qualified name, `match_class_method`, exact name with the 500-candidate
+  ceiling, `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
+  language gate.
+- `driver/` fork `index.ts` core: the pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
+  otherwise the import answer and the name match compete), `function_ref` path, `resolve_all` stats, `create_edges`
+  (promotions: `extends` to `implements` for an interface target, `calls` to `instantiates` for a class, Go and Pascal
+  `calls` to a type to `references`) and metadata (`confidence`, `resolvedBy`, `refName`, `refKind`, `fnRef`).
+- `paths/`, `jsonc/` project-relative path arithmetic; JSONC reading with key order kept (`OrderedJson`).
+- `path_aliases/` tsconfig and jsconfig `paths` and `baseUrl`, `extends` chains (also through `node_modules`), most
+  specific pattern first, an empty capture rejected as tsc does.
+- `workspace_packages/` npm, yarn, bun and pnpm workspaces (globs, negations), ohpm and `file:`/`link:`/`portal:`
+  path dependencies, `exports` conditions and `main`-style fields, the member nearest the root winning.
+- `project_config/` the per-run cache and the declared-package rule (a package a manifest above the file declares, a Node
+  built-in or a runtime's virtual module never binds to a project file).
+- `import_text/` ES import and re-export scanners, hand-written because the regex crate has no look-around, and CommonJS
+  `require` bindings.
+- `import_path/` the file an import specifier names: relative (suffixes and index files), emitted extensions
+  (`./x.js` to `x.ts`), aliases (nearest config first, then the root's), workspace entries and build output read as its
+  source, conventional aliases, own-config bare specifiers (`baseUrl`, catch-all `*`), path spelling.
+- `import_resolver/` `JsImportResolver`: `resolve_via_import` in the fork's order (module file, whole-module link,
+  import loop with `find_exported_symbol`, static member, barrel `export { A } from`), re-export chains to depth 8,
+  default exports (the file's own statement, then the component or first exported function/class, then CommonJS
+  `module.exports`), local export clauses and CommonJS member assignments.
+- `test_support/` fixtures for the unit tests (`#[cfg(test)]`).
+
+## Invariants
+
+- Resolution is deterministic: the same graph and files give the same edges. Ties keep the first candidate in index order.
+- A wrong edge is worse than a missing one: an ambiguous name above 500 candidates resolves to nothing; a package
+  declared by a manifest never binds to a project file of the same name; a cycle or a chain deeper than
+  `REEXPORT_MAX_DEPTH` (8) ends the chase.
+- Every path is project-relative and `/`-separated. `normalize_path` keeps leading `..` so `escapes_root` mirrors the
+  fork's `path.relative` test.
+- Nothing reads the file system except through `ResolutionContext`.
+- A re-export scan uses the BARREL file's own language, not the importer's (a Svelte or Vue importer must still read a
+  `.ts` barrel).
+- `JsImportResolver` and `ProjectConfig` hold per-run caches; one instance serves one context; build a new one when
+  files change.
+- Source files are at most 150 lines (the charter), one public symbol each, a type's methods one per file; a source
+  file has a sibling `_tests.rs`. Lead decision (2026-10-31): the small helpers of the U1/U2 modules that
+  `load_workspace_packages_tests`, `create_edges_tests`, `load_project_aliases_tests`, `extract_import_mappings_tests`
+  and `extract_re_exports_tests` exercise through their one entry point (`collect_path_deps`, `compile_glob`,
+  `expand_workspace_glob`, `read_package_entries`, `read_workspace_globs`, `workspace_glob_matches`,
+  `promote_edge_kind`, `load_effective_options`, `read_manifest_scope`, `extract_js_imports`, `find_named_reexports`,
+  `find_wildcard_reexports`, `match_es_import`, `parse_import_modifier`) have no sibling of their own; indirect coverage
+  stands in. Plain data types have none either. A few test files cover a group of small source files together
+  (`import_resolver/default_export_tests.rs`, `module_refs_tests.rs`, `file_imports_tests.rs`, `import_path/indexed_target_tests.rs`).
+- `expect()` outside tests is used only for `Regex::new` of a literal pattern in a `OnceLock` (it cannot fail at run
+  time and a panic names the pattern); nothing else in the lane unwraps.
+
+## Dependencies and consumers
+
+- Uses: `crate::shared` (`Node`, `NodeKind`, `Edge`, `EdgeKind`, `Language`, `ReferenceKind`, `UnresolvedReference`),
+  crates `regex`, `serde_json` (with `preserve_order`), `sha2`.
+- Consumers (planned): the store lane implements `ResolutionContext`; the sync lane and the server call
+  `ReferenceResolver`. Nothing outside `src/resolve` calls it yet.
+
+## Fork to Rust mapping (Rust only; there is one port)
+
+| Fork | Rust |
+|---|---|
+| `src/resolution/types.ts` | `types/`, `context/` |
+| `name-matcher.ts` (core) | `name_match/` |
+| `index.ts` (core) | `driver/` |
+| `path-aliases.ts`, `workspace-packages.ts`, manifest scope of `index.ts` | `path_aliases/`, `workspace_packages/`, `project_config/` |
+| `import-resolver.ts` (ES family) | `import_text/`, `import_path/`, `import_resolver/` |
+
+Deliberate divergences: path handling is project-relative strings (no `path` module, no absolute root); the
+pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules, fuzzy matching, the
+bridge evidence of the cross-language gate and `otherSupertypeNamed` are not in name matching yet; Python/Go dotted
+`function_ref` members and `this.` members return nothing; an ambient module declaration, an object-literal member and
+an imported instance member are not resolved (each is in a later feature): a member call two names deep on an imported
+constant (`api.call()`) links the constant, 0.9, where the fork tries the object-literal member and the value's type
+first; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
+call on a call result (`useStore.getState().reset`) is left to name matching, as in the fork (`isUnresolvedJsMemberCall`
+and `CHAIN_SHAPE`, in `driver/`; the fork's `matchObjectPathCall` for the first is a later feature); `resolve_import_path` answers only for the
+ES family. `JsImportResolver` caches by file and language where the fork keys by context.
+
+## Validation commands
+
+| Purpose | Command |
+|---|---|
+| Unit tests of the lane | `make zone-test-one DIR=src/resolve` (a module: `DIR=src/resolve/import_path`) |
+| Integration tests | `make zone-test-one DIR=tests/resolve` |
+| Type check | `make check` |
+| Format only this lane | `rustfmt --edition 2021 src/resolve/mod.rs` and `tests/resolve/main.rs` (follows the module tree; `make fmt` formats the whole crate) |
+| File length | `find src/resolve -name '*.rs' ! -name '*_tests.rs' -exec wc -l {} + \| sort -n \| tail` |
+
+## Next features, in order
+
+1. `resolve-shared-helpers` (strip-comments, type-parameters, override-parameters, synth-utils, resurrect-ref)
+2. `resolve-js-ts` (JS parts of name matching, js-builtins, js-super-calls, class expressions, jsx-code, alias-binding,
+   ambient modules, object-literal and instance members, the out-of-repo import gate)
+3. `resolve-python`, 4. `resolve-go`, 5. `resolve-jvm`, 6. `resolve-c-cpp`, 7. `resolve-swift-objc`, 8. `resolve-rust`,
+   9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang, R)
+11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`,
+13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)
+
+## Doc drift
+
+No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-codegraph-server-2026-10-30.md` does not mention it), so
+there is nothing to drift from. When the store lane writes the `ResolutionContext` implementation, its interface
+document must follow the trait above (10 methods, project-relative paths).
