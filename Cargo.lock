@@ -236,10 +236,9 @@ dependencies = [
 [[package]]
 name = "convergence-kit"
 version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.0#b2d4f5d40b64018ea726085236025114661fb959"
 dependencies = [
  "ed25519-dalek",
- "persistence-kit 0.1.0 (git+https://github.com/codedaptive/moot-system?tag=v1.1.0)",
+ "persistence-kit",
  "rand_core 0.6.4",
  "serde",
  "serde_json",
@@ -271,8 +270,8 @@ dependencies = [
  "eidetic-lib",
  "engram-lib",
  "intellectus-lib",
- "persistence-kit 0.1.0 (git+https://github.com/codedaptive/moot-system?tag=v1.1.0)",
- "queuekit 0.1.0 (git+https://github.com/codedaptive/moot-system?tag=v1.1.0)",
+ "persistence-kit",
+ "queuekit",
  "rusqlite",
  "serde",
  "serde_json",
@@ -497,14 +496,6 @@ dependencies = [
 [[package]]
 name = "estate-encryption"
 version = "0.1.0"
-dependencies = [
- "rusqlite",
-]
-
-[[package]]
-name = "estate-encryption"
-version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.0#b2d4f5d40b64018ea726085236025114661fb959"
 dependencies = [
  "rusqlite",
 ]
@@ -1109,25 +1100,7 @@ version = "0.1.0"
 dependencies = [
  "aes-gcm",
  "chrono",
- "estate-encryption 0.1.0",
- "intellectus-lib",
- "libc",
- "native-tls",
- "postgres",
- "postgres-native-tls",
- "rusqlite",
- "substrate-types",
- "uuid",
-]
-
-[[package]]
-name = "persistence-kit"
-version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.0#b2d4f5d40b64018ea726085236025114661fb959"
-dependencies = [
- "aes-gcm",
- "chrono",
- "estate-encryption 0.1.0 (git+https://github.com/codedaptive/moot-system?tag=v1.1.0)",
+ "estate-encryption",
  "intellectus-lib",
  "libc",
  "native-tls",
@@ -1263,21 +1236,7 @@ version = "0.1.0"
 dependencies = [
  "intellectus-lib",
  "notify",
- "persistence-kit 0.1.0",
- "serde",
- "serde_json",
- "substrate-types",
- "uuid",
-]
-
-[[package]]
-name = "queuekit"
-version = "0.1.0"
-source = "git+https://github.com/codedaptive/moot-system?tag=v1.1.0#b2d4f5d40b64018ea726085236025114661fb959"
-dependencies = [
- "intellectus-lib",
- "notify",
- "persistence-kit 0.1.0 (git+https://github.com/codedaptive/moot-system?tag=v1.1.0)",
+ "persistence-kit",
  "serde",
  "serde_json",
  "substrate-types",
@@ -1670,7 +1629,7 @@ version = "0.2.0"
 dependencies = [
  "engram-lib",
  "intellectus-lib",
- "persistence-kit 0.1.0 (git+https://github.com/codedaptive/moot-system?tag=v1.1.0)",
+ "persistence-kit",
  "substrate-ml",
  "substrate-types",
  "uuid",
@@ -1697,8 +1656,8 @@ dependencies = [
  "corpus-kit",
  "ignore",
  "libc",
- "persistence-kit 0.1.0",
- "queuekit 0.1.0",
+ "persistence-kit",
+ "queuekit",
  "regex",
  "serde",
  "serde_json",

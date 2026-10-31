@@ -55,6 +55,13 @@ cc = "1"
 
 # AriaMcpKit is never a dependency (docs/MISSION): it is the starting point the server lane read.
 
+# corpus-kit names persistence-kit and convergence-kit by git (moot-system v1.1.0); point those at the same checkout as
+# the direct dependencies above, so each Kit is one crate and its types are the same types everywhere.
+[patch."https://github.com/codedaptive/moot-system"]
+persistence-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/PersistenceKit/rust" }
+queuekit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/QueueKit/rust" }
+convergence-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/ConvergenceKit/rust" }
+
 [profile.release]
 lto = true
 codegen-units = 1
