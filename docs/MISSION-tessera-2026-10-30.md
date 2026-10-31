@@ -22,7 +22,7 @@ All new code follows `CHARTER-small-code-files-2026-10-30.md`.
 
 1. **The current TypeScript fork:**
    - the same MCP tools, CLI commands and output text;
-   - our additions: grep, blast, orphans, suspects, `--fresh`, the worktree lifecycle;
+   - our additions: grep, blast, orphans, suspects, `--fresh`, the worktree lifecycle, and botLink, the one-shot command path for cloud sandbox agents that cannot hold an MCP connection (R-4);
    - the server spec, `SPEC-codegraph-server-2026-10-30.md`.
 2. **Languages:** everything CodeGraph supports.
 3. **The database:** Tessera's own format, built on PersistenceKit; it need not read or write CodeGraph's index files (Bob, 2026-10-31, R-2).
