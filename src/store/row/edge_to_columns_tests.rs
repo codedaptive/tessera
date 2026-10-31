@@ -16,7 +16,7 @@ pub(super) fn bare_edge() -> Edge {
 }
 
 #[test]
-fn the_columns_follow_the_forks_insert_order() {
+fn writes_every_column_of_the_table() {
     let names: Vec<&str> = edge_to_columns(&bare_edge())
         .expect("encodes")
         .iter()
@@ -37,11 +37,15 @@ fn the_columns_follow_the_forks_insert_order() {
 }
 
 #[test]
-fn unset_optionals_are_null() {
+fn unset_optionals_are_null_and_absent_coordinates_are_minus_one() {
     let columns = edge_to_columns(&bare_edge()).expect("encodes");
     let row = columns.as_slice();
-    for column in ["metadata", "line", "col", "provenance"] {
+    for column in ["metadata", "provenance"] {
         assert_eq!(row.column(column), Some(&SqlValue::Null), "{column}");
+    }
+    // NOT NULL with -1, so the table's unique constraint folds coordinate-less duplicates (ABSENT_COORDINATE).
+    for column in ["line", "col"] {
+        assert_eq!(row.column(column), Some(&SqlValue::Integer(-1)), "{column}");
     }
 }
 

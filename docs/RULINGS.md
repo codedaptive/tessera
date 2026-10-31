@@ -23,5 +23,15 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
 ## R-4. Tessera's MCP server gets botLink (Bob, 2026-10-31)
 - Question: does Tessera offer a one-shot command path for agents that cannot hold an MCP connection (cloud agents such as Grok Bot)?
 - Answer: yes. `tessera botlink` (also invoked as `tessera-botLink`) with `ping`, `list`, `call` and `rpc`, behaving as mootx01's botLink (mootx01-ee `docs/specs/MOOTX01_BOTLINK_SPEC.md`, `apps/mootx01/rust/src/commands/botlink.rs`): one process per MCP operation, JSON on stdout only, local only, talking to the one Tessera server on the machine.
-- Reason: the same agents that use Moot through botLink should reach Tessera's tools the same way.
+- Reason: cloud sandbox agents will do coding and design work; a cloud agent such as Grok Bot gains most from the graph tools (blast radius, callers, impact, explore) over a codebase it cannot index itself. The agents that reach Moot through botLink reach Tessera the same way.
 - Not chosen: MCP clients only.
+
+## R-5. Every language is proved against our TypeScript fork on public sample repos; we fix only Swift, Rust and Apple languages (Bob, 2026-10-31)
+- Question: when must the 21 languages outside the kernel work, and how is each proved, given mootx01-ce (the Done test) uses only yaml and xml of them?
+- Answer:
+  - All of CodeGraph's languages work before Tessera replaces the fork.
+  - Each is proved two ways: the fork's own tests for that language, ported; and a parity run on a public sample repo per language (permissive license, modest size, pinned to a commit), checked out under a location set by a variable, `/Volumes/llm_models/lang_test` on this machine. A missing location is reported as skipped, never as a pass.
+  - The reference is our TypeScript fork (team-codegraph), because it carries the fixes we are feeding upstream. When the fork is abandoned (upstream has absorbed our fixes, or Tessera alone is used), the reference becomes upstream's official release.
+  - A bug found in another language is reported to the CodeGraph project to fix; Tessera matches the fork there. We improve and fix only Swift, Rust and Apple-related languages (Objective-C), and those also get checks for correct answers, since parity alone passes a bug both tools share.
+- Reason: real code catches what thin unit tests miss; one compare method for all; fixes go upstream (R-1's "meet at the destination").
+- Not chosen: proving only on mootx01-ce; fixing every language ourselves; comparing against upstream now.

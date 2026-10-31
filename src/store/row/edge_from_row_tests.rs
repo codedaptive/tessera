@@ -25,6 +25,17 @@ fn edges_round_trip() {
 }
 
 #[test]
+fn a_stored_minus_one_coordinate_reads_as_none_and_null_too() {
+    for value in [SqlValue::Integer(-1), SqlValue::Null] {
+        let mut columns = edge_to_columns(&bare_edge()).expect("encodes");
+        columns[4].1 = value.clone();
+        columns[5].1 = value.clone();
+        let edge = edge_from_row(columns.as_slice()).expect("a valid row");
+        assert_eq!((edge.line, edge.column), (None, None), "{value:?}");
+    }
+}
+
+#[test]
 fn the_row_id_is_not_read() {
     let mut columns = vec![("id", SqlValue::Integer(7))];
     columns.extend(edge_to_columns(&bare_edge()).expect("encodes"));

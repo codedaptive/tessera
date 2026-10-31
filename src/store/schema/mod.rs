@@ -1,41 +1,19 @@
-//! The CodeGraph schema as data: its text, its version, the migrations from older versions and the rule for which
-//! run, and the `schema_versions` bookkeeping SQL (the fork's `src/db/schema.sql` and `src/db/migrations.ts`).
+//! The store's format: its tables and indexes as a PersistenceKit `SchemaDeclaration`, the kit id its version is
+//! recorded under, and that version.
 
-mod migration;
-mod migration_step;
-mod migration_versions;
-mod migrations;
-mod pending_migrations;
-mod schema_sql;
-mod schema_version;
-mod schema_versions_sql;
-mod tail_rewrite;
-mod tail_rewrite_new_tail;
+mod edges_table;
+mod files_table;
+mod nodes_table;
+mod project_metadata_table;
+mod store_indices;
+mod store_kit_id;
+mod store_schema;
+mod store_schema_version;
+mod unresolved_refs_table;
 
-pub use migration::Migration;
-pub use migration_step::MigrationStep;
-pub use migrations::MIGRATIONS;
-pub use pending_migrations::pending_migrations;
-pub use schema_sql::SCHEMA_SQL;
-pub use schema_version::SCHEMA_VERSION;
-pub use schema_versions_sql::SchemaVersionsSql;
-pub use tail_rewrite::TailRewrite;
+pub use store_kit_id::STORE_KIT_ID;
+pub use store_schema::store_schema;
+pub use store_schema_version::STORE_SCHEMA_VERSION;
 
 #[cfg(test)]
-mod migration_step_tests;
-#[cfg(test)]
-mod migration_tests;
-#[cfg(test)]
-mod migrations_tests;
-#[cfg(test)]
-mod pending_migrations_tests;
-#[cfg(test)]
-mod schema_sql_tests;
-#[cfg(test)]
-mod schema_version_tests;
-#[cfg(test)]
-mod schema_versions_sql_tests;
-#[cfg(test)]
-mod tail_rewrite_new_tail_tests;
-#[cfg(test)]
-mod tail_rewrite_tests;
+mod store_schema_tests;
