@@ -43,16 +43,6 @@ fn an_unset_generated_flag_reads_back_as_false() {
 }
 
 #[test]
-fn a_row_from_before_v9_has_no_generated_column_and_reads_as_false() {
-    let mut columns = file_record_to_columns(&bare_file()).expect("encodes");
-    columns.retain(|(name, _)| *name != "generated");
-    assert_eq!(
-        file_record_from_row(columns.as_slice()).map(|f| f.generated),
-        Ok(Some(false))
-    );
-}
-
-#[test]
 fn errors_that_do_not_parse_read_as_none() {
     for value in ["", "[{", "[{\"message\":\"no severity\"}]"] {
         let mut columns = file_record_to_columns(&bare_file()).expect("encodes");

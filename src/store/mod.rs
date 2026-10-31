@@ -1,7 +1,16 @@
-//! Store: CodeGraph's SQLite index as data and pure code. It holds the schema text and its version, the ordered
-//! migrations, the tails failed references are parked under, and the mapping between `crate::shared` types and
-//! column values. Nothing here opens a database. Owned by the store lane.
+//! Store: Tessera's index database, on PersistenceKit (rulings R-2, R-3). It holds the format (`schema`), the
+//! database itself (`Store`: open, write, look up, delete, count), where the index file is, the mapping between
+//! `crate::shared` types and column values, and the tails failed references are parked under. Owned by the store
+//! lane.
 
+mod database;
+pub mod location;
 pub mod reference_tail;
 pub mod row;
 pub mod schema;
+pub mod wsl;
+
+pub use database::{BatchReport, GraphCounts, Store, StoreBatch, StoreError};
+
+#[cfg(test)]
+mod test_dir;

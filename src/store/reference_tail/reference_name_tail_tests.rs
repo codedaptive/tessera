@@ -38,9 +38,9 @@ fn an_import_written_as_a_path_keeps_the_stem_of_its_path() {
         tail("import:./home.component#HomeComponent", "imports"),
         "home"
     );
-    // No slash: the dotted tail, which is what the v12 migration leaves on `c.h`.
+    // No slash: the dotted tail, as the fork parks `c.h`.
     assert_eq!(tail("c.h", "imports"), "h");
-    // An arity's slash reads as a path in an import; the v12 fixture's `lists::map/2` is a call (`map`).
+    // An arity's slash reads as a path in an import; as a call, `lists::map/2` (`map`).
     assert_eq!(tail("lists::map/2", "imports"), "2");
     assert_eq!(tail("lists::map/2", "calls"), "map");
 }
@@ -111,7 +111,7 @@ fn a_reference_that_names_no_module_keeps_its_tail() {
 
 #[test]
 fn a_member_call_is_parked_under_what_follows_its_last_dot() {
-    // The names sync-import-member-retry checks against MEMBER_TAIL_SQL.
+    // The names the fork's sync-import-member-retry test parks by member.
     let cases = [
         ("store.get", "get"),
         ("NODE_PATH_EXCLUDELIST.includes", "includes"),

@@ -1,0 +1,56 @@
+//! `Store::open_reader`: open an existing index for reading only.
+
+use std::path::Path;
+
+use persistence_kit::Storage;
+
+use super::is_wal_database::is_wal_database;
+use super::kit_storage::kit_storage;
+use super::store::Store;
+use super::store_error::StoreError;
+use crate::store::schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION};
+
+/// How long a reader waits for SQLite's lock. A reader takes no write lock (it never calls the Kit's `open`), so it
+/// waits only on SQLite's own brief locks, such as WAL recovery after a crash.
+const READER_BUSY_TIMEOUT_SECS: f64 = 5.0;
+
+impl Store {
+    /// Open the index at `path` for reading. The reader writes nothing to the file:
+    /// - a missing file is `StoreError::NoIndex` (the Kit would create an empty one);
+    /// - a file whose header cannot be read is `StoreError::Unreadable`;
+    /// - a file that is not a SQLite database in WAL mode is `StoreError::SchemaVersion` with `found: 0`, refused
+    ///   before connecting (the Kit's connection setup would switch it to WAL). Every store file is in WAL;
+    /// - the Kit's `open` is not called, because it writes on every call and waits for the writer's lock
+    ///   (design note, section 6). Without it the Kit decodes INTEGER as `Int` and TEXT as `Text`, which is every
+    ///   store column;
+    /// - the recorded version is read with a plain query. A version other than `STORE_SCHEMA_VERSION` is
+    ///   `StoreError::SchemaVersion`: 0 when no store version could be read (not a Tessera index, or unreadable),
+    ///   lower for one the builder has not migrated yet, higher for one a newer Tessera wrote.
+    pub fn open_reader(path: &Path) -> Result<Store, StoreError> {
+        if !path.is_file() {
+            return Err(StoreError::NoIndex {
+                path: path.to_path_buf(),
+            });
+        }
+        let refused = |found| StoreError::SchemaVersion {
+            found,
+            expected: STORE_SCHEMA_VERSION,
+        };
+        if !is_wal_database(path)? {
+            return Err(refused(0));
+        }
+        let storage = kit_storage(path, READER_BUSY_TIMEOUT_SECS)?;
+        let found = storage
+            .current_schema_version_for(STORE_KIT_ID)
+            .map_err(StoreError::Kit)?;
+        if found != STORE_SCHEMA_VERSION {
+            return Err(refused(found));
+        }
+        Ok(Store {
+            rows: storage.row_store(),
+            storage,
+            path: path.to_path_buf(),
+            writable: false,
+        })
+    }
+}

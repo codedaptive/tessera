@@ -18,7 +18,7 @@ pub(super) fn bare_file() -> FileRecord {
 }
 
 #[test]
-fn the_columns_follow_the_forks_upsert_order() {
+fn writes_every_column_of_the_table() {
     let names: Vec<&str> = file_record_to_columns(&bare_file())
         .expect("encodes")
         .iter()

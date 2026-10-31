@@ -30,7 +30,7 @@ pub(super) fn bare_node() -> Node {
 }
 
 #[test]
-fn the_columns_follow_the_forks_insert_order() {
+fn writes_every_column_of_the_table() {
     let names: Vec<&str> = node_to_columns(&bare_node())
         .expect("encodes")
         .iter()

@@ -5,7 +5,7 @@ use super::sql_value::SqlValue;
 use super::write::{integer, json, text};
 use crate::shared::UnresolvedReference;
 
-/// The `unresolved_refs` columns for `reference`, in the order of the fork's `INSERT INTO unresolved_refs (...)`.
+/// The `unresolved_refs` columns for `reference`, as the fork writes them in `INSERT INTO unresolved_refs (...)`.
 /// A missing file path is written as `''` and a missing language as `'unknown'` (both columns are NOT NULL).
 /// The row id, `status` (`'pending'`) and `name_tail` (`''`) are left to the column defaults. `row_id` is not
 /// written.
