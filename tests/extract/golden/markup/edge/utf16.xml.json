@@ -1,0 +1,47 @@
+{
+  "nodes": [
+    {
+      "docstring": "SELECT 😀",
+      "endColumn": 0,
+      "endLine": 3,
+      "filePath": "edge/utf16.xml",
+      "id": "method:05595c4d08ba1444ca42602fec1b9e25",
+      "kind": "method",
+      "language": "xml",
+      "name": "x",
+      "qualifiedName": "a.B::x",
+      "signature": "SELECT",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 63,
+      "endLine": 3,
+      "filePath": "edge/utf16.xml",
+      "id": "file:0604c6e737b241c48a93d0cf30997b20",
+      "kind": "file",
+      "language": "xml",
+      "name": "utf16.xml",
+      "qualifiedName": "edge/utf16.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:0604c6e737b241c48a93d0cf30997b20",
+      "target": "method:05595c4d08ba1444ca42602fec1b9e25"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "method:05595c4d08ba1444ca42602fec1b9e25",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "a.B::c"
+    }
+  ],
+  "errors": []
+}

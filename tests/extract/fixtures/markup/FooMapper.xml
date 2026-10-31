@@ -1,0 +1,1 @@
+<mapper namespace="com.example.FooDao"><select id="findAll">SELECT * FROM foo</select></mapper>

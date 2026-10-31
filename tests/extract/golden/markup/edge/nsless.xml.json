@@ -1,0 +1,92 @@
+{
+  "nodes": [
+    {
+      "docstring": "",
+      "endColumn": 0,
+      "endLine": 1,
+      "filePath": "edge/nsless.xml",
+      "id": "method:d76a6c70b8933019a7c078cab425527f",
+      "kind": "method",
+      "language": "xml",
+      "name": "q",
+      "qualifiedName": "q",
+      "signature": "SELECT",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "docstring": "F",
+      "endColumn": 0,
+      "endLine": 1,
+      "filePath": "edge/nsless.xml",
+      "id": "method:3df74b0e0ecee71c49918196334f5155",
+      "kind": "method",
+      "language": "xml",
+      "name": "frag",
+      "qualifiedName": "Map::frag",
+      "signature": "<sql>",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "docstring": "P",
+      "endColumn": 0,
+      "endLine": 1,
+      "filePath": "edge/nsless.xml",
+      "id": "method:050a351f62ca769b8d2bf81449a491ee",
+      "kind": "method",
+      "language": "xml",
+      "name": "plain",
+      "qualifiedName": "plain",
+      "signature": "SELECT",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 148,
+      "endLine": 1,
+      "filePath": "edge/nsless.xml",
+      "id": "file:03f1c4d59df1bacc439cdbaae87ede4e",
+      "kind": "file",
+      "language": "xml",
+      "name": "nsless.xml",
+      "qualifiedName": "edge/nsless.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:03f1c4d59df1bacc439cdbaae87ede4e",
+      "target": "method:050a351f62ca769b8d2bf81449a491ee"
+    },
+    {
+      "kind": "contains",
+      "source": "file:03f1c4d59df1bacc439cdbaae87ede4e",
+      "target": "method:3df74b0e0ecee71c49918196334f5155"
+    },
+    {
+      "kind": "contains",
+      "source": "file:03f1c4d59df1bacc439cdbaae87ede4e",
+      "target": "method:d76a6c70b8933019a7c078cab425527f"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "method:d76a6c70b8933019a7c078cab425527f",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "Other::frag"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "method:d76a6c70b8933019a7c078cab425527f",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "frag"
+    }
+  ],
+  "errors": []
+}
