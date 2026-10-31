@@ -20,12 +20,21 @@ fn all_is_in_declaration_order_and_text_round_trips() {
 
 #[test]
 fn an_unknown_text_is_an_error_naming_the_enum() {
-    assert_eq!(Colour::from_str("green"), Err("unknown Colour: green".to_string()));
+    assert_eq!(
+        Colour::from_str("green"),
+        Err("unknown Colour: green".to_string())
+    );
 }
 
 #[test]
 fn serde_uses_the_text_form() {
-    assert_eq!(serde_json::to_string(&Colour::DarkBlue).unwrap(), "\"dark_blue\"");
-    assert_eq!(serde_json::from_str::<Colour>("\"red\"").unwrap(), Colour::Red);
+    assert_eq!(
+        serde_json::to_string(&Colour::DarkBlue).unwrap(),
+        "\"dark_blue\""
+    );
+    assert_eq!(
+        serde_json::from_str::<Colour>("\"red\"").unwrap(),
+        Colour::Red
+    );
     assert!(serde_json::from_str::<Colour>("\"green\"").is_err());
 }
