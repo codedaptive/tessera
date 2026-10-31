@@ -1,0 +1,1370 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:27b54785e8fb340ca150ece6a84cfb8f",
+      "target": "method:0ba4071cb94ea0fdfe80675b51470b8b"
+    },
+    {
+      "kind": "contains",
+      "source": "class:27b54785e8fb340ca150ece6a84cfb8f",
+      "target": "method:34c8667609408eb781da4ee5989f8763"
+    },
+    {
+      "kind": "contains",
+      "source": "class:27b54785e8fb340ca150ece6a84cfb8f",
+      "target": "method:48625a526c8301118ef74ccdf466a627"
+    },
+    {
+      "kind": "contains",
+      "source": "class:27b54785e8fb340ca150ece6a84cfb8f",
+      "target": "method:d246f6949d1f52ec2c184e31f3bee841"
+    },
+    {
+      "kind": "contains",
+      "source": "class:27b54785e8fb340ca150ece6a84cfb8f",
+      "target": "method:d77368288a5f66450691eb796d612071"
+    },
+    {
+      "kind": "contains",
+      "source": "class:27b54785e8fb340ca150ece6a84cfb8f",
+      "target": "property:4c34b0941ab5dbcf4a234c51868a1f09"
+    },
+    {
+      "kind": "contains",
+      "source": "class:27b54785e8fb340ca150ece6a84cfb8f",
+      "target": "property:f05ed6693451350c78cd95d5196d2269"
+    },
+    {
+      "kind": "contains",
+      "source": "class:27b54785e8fb340ca150ece6a84cfb8f",
+      "target": "property:f1713b81845f1e37052781c2f0e7ace3"
+    },
+    {
+      "kind": "contains",
+      "source": "class:27b54785e8fb340ca150ece6a84cfb8f",
+      "target": "property:f40c42ee0f3349493dd5c713a296fe87"
+    },
+    {
+      "kind": "contains",
+      "source": "class:e18e28ea6ad7f5f36b44ebf4500bba07",
+      "target": "method:49dc82e9615b6fb844cd60ca1ab9fd64"
+    },
+    {
+      "kind": "contains",
+      "source": "class:e18e28ea6ad7f5f36b44ebf4500bba07",
+      "target": "method:df73545497146cb5bdfbf9dd8b3c3fe5"
+    },
+    {
+      "kind": "contains",
+      "source": "class:e18e28ea6ad7f5f36b44ebf4500bba07",
+      "target": "method:e54077ca3f529572b779b4cfb83211dd"
+    },
+    {
+      "kind": "contains",
+      "source": "constant:77c6ad98d129062325a1f8d31ada1ffe",
+      "target": "function:fefbb0a45a6c7bcf6160e4cf2ab5b2f0"
+    },
+    {
+      "kind": "contains",
+      "source": "constant:ad5608cf84c03d67b12c96fe27cfb21d",
+      "target": "function:eaff0e8e32fb8b8875eb41a031fa40e1"
+    },
+    {
+      "kind": "contains",
+      "source": "constant:b2cfbf6bbff19f92eb5186fc1255330b",
+      "target": "function:df728ee95528f702099a5297382333d0"
+    },
+    {
+      "kind": "contains",
+      "source": "constant:b84250a4b431b64a6ac0ca96fdae020c",
+      "target": "function:03eab34f7a2548d9612320af1ee01e9d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "class:27b54785e8fb340ca150ece6a84cfb8f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "class:e18e28ea6ad7f5f36b44ebf4500bba07"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "component:4affdba3ae2797c116be67680c21cb2e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "component:ab901321ee71668e230ffce4e820bcc9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "component:c7ff1fdaa340e03d8d1e679beea45e12"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "constant:3b6fbc1d5b35c56456ff0a62f550ec2d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "constant:4d4ab27d911f1329181e9ab28cad3346"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "constant:4f850574297e5baa6111f30a8cdd4f0c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "constant:516bdcdccb46ee0f967c65f7a64f53fe"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "constant:77c6ad98d129062325a1f8d31ada1ffe"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "constant:ad5608cf84c03d67b12c96fe27cfb21d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "constant:b2cfbf6bbff19f92eb5186fc1255330b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "constant:b84250a4b431b64a6ac0ca96fdae020c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "function:652ce9840c3ca3ebb3bdbb521ecc86bb"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "function:67beb98c15f203c4c001e9467affc231"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "function:6a5cbc000a4fe521c54a5ac139b15bd2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "function:73b7c57e710704cfcfffb129dfb96222"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "function:79c3a3dd401e8adb8a9d16324dba74b1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "function:8cf131c3c5b0023e9c61b716d2da481d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "function:97eb98d40a2ec023426be4ed559cc3af"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "function:a814e970af9e13aa4757f7b33293f6a3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "function:adb1bdc7c9d5da4374b4f3b0eed39f28"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "function:bc5ea3078270caccf20d1dae49b57131"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "function:d70328bf072a29f8782d8cb17acd451a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.jsx",
+      "target": "import:dbdd777d7d071211d51ec95fa364e06c"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "component:c7ff1fdaa340e03d8d1e679beea45e12",
+      "target": "constant:3b6fbc1d5b35c56456ff0a62f550ec2d"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "constant:516bdcdccb46ee0f967c65f7a64f53fe",
+      "target": "constant:4d4ab27d911f1329181e9ab28cad3346"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "constant:b2cfbf6bbff19f92eb5186fc1255330b",
+      "target": "constant:4d4ab27d911f1329181e9ab28cad3346"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:df728ee95528f702099a5297382333d0",
+      "target": "constant:4d4ab27d911f1329181e9ab28cad3346"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "- call-expression receivers (#1683) ----------------------------------------",
+      "endColumn": 1,
+      "endLine": 96,
+      "filePath": "torture.jsx",
+      "id": "function:79c3a3dd401e8adb8a9d16324dba74b1",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "bucketChains",
+      "qualifiedName": "bucketChains",
+      "signature": "(d, k, v)",
+      "startColumn": 0,
+      "startLine": 90
+    },
+    {
+      "docstring": "- callees that name nothing, and wrappers that keep one -----------------------",
+      "endColumn": 1,
+      "endLine": 131,
+      "filePath": "torture.jsx",
+      "id": "function:73b7c57e710704cfcfffb129dfb96222",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "calleeShapes",
+      "qualifiedName": "calleeShapes",
+      "signature": "(handlers, type, fn, ns)",
+      "startColumn": 0,
+      "startLine": 122
+    },
+    {
+      "docstring": "- component wrappers walked under the component ------------------------------",
+      "endColumn": 19,
+      "endLine": 112,
+      "filePath": "torture.jsx",
+      "id": "constant:3b6fbc1d5b35c56456ff0a62f550ec2d",
+      "isExported": false,
+      "kind": "constant",
+      "language": "jsx",
+      "name": "PANEL_GAP",
+      "qualifiedName": "PANEL_GAP",
+      "signature": "= 8",
+      "startColumn": 6,
+      "startLine": 112
+    },
+    {
+      "docstring": "- expression receivers ----------------------------------------------------",
+      "endColumn": 1,
+      "endLine": 110,
+      "filePath": "torture.jsx",
+      "id": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "isAsync": true,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "exprReceivers",
+      "qualifiedName": "exprReceivers",
+      "signature": "(x)",
+      "startColumn": 0,
+      "startLine": 98
+    },
+    {
+      "docstring": "- parameter defaults are the function's code (#2588) -----------------------",
+      "endColumn": 1,
+      "endLine": 135,
+      "filePath": "torture.jsx",
+      "id": "function:a814e970af9e13aa4757f7b33293f6a3",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "defaultsOf",
+      "qualifiedName": "defaultsOf",
+      "signature": "(note = legacyHelper(1), { a = arrow(2), b: { c = new Widget() } = {} } = {}, [x = legacyHelper(3), , y = arrow(4)] = [], { [legacyHelper(5)]: keyed } = {})",
+      "startColumn": 0,
+      "startLine": 133
+    },
+    {
+      "docstring": "Initializer walks attributed to the declared symbol (#693). A plain call\nleaked to the FILE node; a non-exported object literal was skipped outright.",
+      "endColumn": 32,
+      "endLine": 80,
+      "filePath": "torture.jsx",
+      "id": "constant:4d4ab27d911f1329181e9ab28cad3346",
+      "isExported": false,
+      "kind": "constant",
+      "language": "jsx",
+      "name": "eagerConfig",
+      "qualifiedName": "eagerConfig",
+      "signature": "= loadConfig()",
+      "startColumn": 6,
+      "startLine": 80
+    },
+    {
+      "docstring": "Legacy prototype-style helper.",
+      "endColumn": 1,
+      "endLine": 11,
+      "filePath": "torture.jsx",
+      "id": "function:bc5ea3078270caccf20d1dae49b57131",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "legacyHelper",
+      "qualifiedName": "legacyHelper",
+      "signature": "(a, b)",
+      "startColumn": 0,
+      "startLine": 9
+    },
+    {
+      "docstring": "Vuex module shape (store-file signals: mutations + actions + getters).",
+      "endColumn": 1,
+      "endLine": 59,
+      "filePath": "torture.jsx",
+      "id": "constant:b84250a4b431b64a6ac0ca96fdae020c",
+      "isExported": false,
+      "kind": "constant",
+      "language": "jsx",
+      "name": "mutations",
+      "qualifiedName": "mutations",
+      "signature": "= {\n  SET_USER(state, user) {\n    state.user = user;\n  },\n}",
+      "startColumn": 6,
+      "startLine": 55
+    },
+    {
+      "endColumn": 0,
+      "endLine": 143,
+      "filePath": "torture.jsx",
+      "id": "file:torture.jsx",
+      "isExported": false,
+      "kind": "file",
+      "language": "jsx",
+      "name": "torture.jsx",
+      "qualifiedName": "torture.jsx",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 116,
+      "filePath": "torture.jsx",
+      "id": "component:c7ff1fdaa340e03d8d1e679beea45e12",
+      "isExported": false,
+      "kind": "component",
+      "language": "jsx",
+      "name": "Panel",
+      "qualifiedName": "Panel",
+      "signature": "= styled(Widget)`\n  gap: ${PANEL_GAP}px;\n  color: ${(props) => colorOf(props.theme)};\n`",
+      "startColumn": 6,
+      "startLine": 113
+    },
+    {
+      "endColumn": 1,
+      "endLine": 119,
+      "filePath": "torture.jsx",
+      "id": "component:4affdba3ae2797c116be67680c21cb2e",
+      "isExported": false,
+      "kind": "component",
+      "language": "jsx",
+      "name": "Row",
+      "qualifiedName": "Row",
+      "signature": "= styled.div.attrs((props) => ({ role: roleOf(props) }))`\n  ${Panel} { margin: 0; }\n`",
+      "startColumn": 6,
+      "startLine": 117
+    },
+    {
+      "endColumn": 1,
+      "endLine": 140,
+      "filePath": "torture.jsx",
+      "id": "class:e18e28ea6ad7f5f36b44ebf4500bba07",
+      "isExported": false,
+      "kind": "class",
+      "language": "jsx",
+      "name": "DefaultsHolder",
+      "qualifiedName": "DefaultsHolder",
+      "startColumn": 0,
+      "startLine": 136
+    },
+    {
+      "endColumn": 1,
+      "endLine": 40,
+      "filePath": "torture.jsx",
+      "id": "class:27b54785e8fb340ca150ece6a84cfb8f",
+      "isExported": false,
+      "kind": "class",
+      "language": "jsx",
+      "name": "Widget",
+      "qualifiedName": "Widget",
+      "startColumn": 0,
+      "startLine": 15
+    },
+    {
+      "endColumn": 1,
+      "endLine": 52,
+      "filePath": "torture.jsx",
+      "id": "function:97eb98d40a2ec023426be4ed559cc3af",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "makeWidget",
+      "qualifiedName": "makeWidget",
+      "signature": "(opts)",
+      "startColumn": 28,
+      "startLine": 50
+    },
+    {
+      "endColumn": 1,
+      "endLine": 65,
+      "filePath": "torture.jsx",
+      "id": "constant:ad5608cf84c03d67b12c96fe27cfb21d",
+      "isExported": false,
+      "kind": "constant",
+      "language": "jsx",
+      "name": "actions",
+      "qualifiedName": "actions",
+      "signature": "= {\n  async loadUser({ commit }, id) {\n    const user = await fetchUser(id);\n    commit('SET_USER', us...",
+      "startColumn": 6,
+      "startLine": 60
+    },
+    {
+      "endColumn": 13,
+      "endLine": 19,
+      "filePath": "torture.jsx",
+      "id": "property:f05ed6693451350c78cd95d5196d2269",
+      "isStatic": false,
+      "kind": "property",
+      "language": "jsx",
+      "name": "label",
+      "qualifiedName": "Widget::label",
+      "signature": "label",
+      "startColumn": 2,
+      "startLine": 19
+    },
+    {
+      "endColumn": 19,
+      "endLine": 18,
+      "filePath": "torture.jsx",
+      "id": "property:4c34b0941ab5dbcf4a234c51868a1f09",
+      "isStatic": false,
+      "kind": "property",
+      "language": "jsx",
+      "name": "#privateField",
+      "qualifiedName": "Widget::#privateField",
+      "signature": "#privateField",
+      "startColumn": 2,
+      "startLine": 18
+    },
+    {
+      "endColumn": 29,
+      "endLine": 16,
+      "filePath": "torture.jsx",
+      "id": "property:f1713b81845f1e37052781c2f0e7ace3",
+      "isStatic": true,
+      "kind": "property",
+      "language": "jsx",
+      "name": "registry",
+      "qualifiedName": "Widget::registry",
+      "signature": "registry",
+      "startColumn": 2,
+      "startLine": 16
+    },
+    {
+      "endColumn": 3,
+      "endLine": 22,
+      "filePath": "torture.jsx",
+      "id": "method:0ba4071cb94ea0fdfe80675b51470b8b",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "jsx",
+      "name": "onTick",
+      "qualifiedName": "Widget::onTick",
+      "startColumn": 2,
+      "startLine": 20
+    },
+    {
+      "endColumn": 3,
+      "endLine": 31,
+      "filePath": "torture.jsx",
+      "id": "method:d77368288a5f66450691eb796d612071",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "jsx",
+      "name": "constructor",
+      "qualifiedName": "Widget::constructor",
+      "signature": "(opts)",
+      "startColumn": 2,
+      "startLine": 27
+    },
+    {
+      "endColumn": 3,
+      "endLine": 35,
+      "filePath": "torture.jsx",
+      "id": "method:48625a526c8301118ef74ccdf466a627",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "jsx",
+      "name": "render",
+      "qualifiedName": "Widget::render",
+      "signature": "()",
+      "startColumn": 2,
+      "startLine": 33
+    },
+    {
+      "endColumn": 3,
+      "endLine": 39,
+      "filePath": "torture.jsx",
+      "id": "method:d246f6949d1f52ec2c184e31f3bee841",
+      "isAsync": false,
+      "isStatic": true,
+      "kind": "method",
+      "language": "jsx",
+      "name": "create",
+      "qualifiedName": "Widget::create",
+      "signature": "(opts)",
+      "startColumn": 2,
+      "startLine": 37
+    },
+    {
+      "endColumn": 3,
+      "endLine": 46,
+      "filePath": "torture.jsx",
+      "id": "function:6a5cbc000a4fe521c54a5ac139b15bd2",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "hiddenInner",
+      "qualifiedName": "hiddenInner",
+      "signature": "()",
+      "startColumn": 2,
+      "startLine": 44
+    },
+    {
+      "endColumn": 3,
+      "endLine": 58,
+      "filePath": "torture.jsx",
+      "id": "function:03eab34f7a2548d9612320af1ee01e9d",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "SET_USER",
+      "qualifiedName": "mutations::SET_USER",
+      "signature": "(state, user)",
+      "startColumn": 2,
+      "startLine": 56
+    },
+    {
+      "endColumn": 3,
+      "endLine": 64,
+      "filePath": "torture.jsx",
+      "id": "function:eaff0e8e32fb8b8875eb41a031fa40e1",
+      "isAsync": true,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "loadUser",
+      "qualifiedName": "actions::loadUser",
+      "signature": "({ commit }, id)",
+      "startColumn": 2,
+      "startLine": 61
+    },
+    {
+      "endColumn": 36,
+      "endLine": 139,
+      "filePath": "torture.jsx",
+      "id": "method:df73545497146cb5bdfbf9dd8b3c3fe5",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "jsx",
+      "name": "onPick",
+      "qualifiedName": "DefaultsHolder::onPick",
+      "startColumn": 2,
+      "startLine": 139
+    },
+    {
+      "endColumn": 39,
+      "endLine": 13,
+      "filePath": "torture.jsx",
+      "id": "function:67beb98c15f203c4c001e9467affc231",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "arrow",
+      "qualifiedName": "arrow",
+      "signature": "(x)",
+      "startColumn": 14,
+      "startLine": 13
+    },
+    {
+      "endColumn": 39,
+      "endLine": 17,
+      "filePath": "torture.jsx",
+      "id": "property:f40c42ee0f3349493dd5c713a296fe87",
+      "isStatic": true,
+      "kind": "property",
+      "language": "jsx",
+      "name": "hooks",
+      "qualifiedName": "Widget::hooks",
+      "signature": "hooks",
+      "startColumn": 2,
+      "startLine": 17
+    },
+    {
+      "endColumn": 43,
+      "endLine": 5,
+      "filePath": "torture.jsx",
+      "id": "import:dbdd777d7d071211d51ec95fa364e06c",
+      "kind": "import",
+      "language": "jsx",
+      "name": "node:events",
+      "qualifiedName": "node:events",
+      "signature": "import { EventEmitter } from 'node:events';",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "endColumn": 45,
+      "endLine": 83,
+      "filePath": "torture.jsx",
+      "id": "constant:516bdcdccb46ee0f967c65f7a64f53fe",
+      "isExported": false,
+      "kind": "constant",
+      "language": "jsx",
+      "name": "lazyList",
+      "qualifiedName": "lazyList",
+      "signature": "= [() => persist(eagerConfig)]",
+      "startColumn": 6,
+      "startLine": 83
+    },
+    {
+      "endColumn": 47,
+      "endLine": 137,
+      "filePath": "torture.jsx",
+      "id": "method:49dc82e9615b6fb844cd60ca1ab9fd64",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "jsx",
+      "name": "constructor",
+      "qualifiedName": "DefaultsHolder::constructor",
+      "signature": "(o = new Widget())",
+      "startColumn": 2,
+      "startLine": 137
+    },
+    {
+      "endColumn": 47,
+      "endLine": 138,
+      "filePath": "torture.jsx",
+      "id": "method:e54077ca3f529572b779b4cfb83211dd",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "jsx",
+      "name": "pick",
+      "qualifiedName": "DefaultsHolder::pick",
+      "signature": "(item = legacyHelper(6))",
+      "startColumn": 2,
+      "startLine": 138
+    },
+    {
+      "endColumn": 49,
+      "endLine": 120,
+      "filePath": "torture.jsx",
+      "id": "component:ab901321ee71668e230ffce4e820bcc9",
+      "isExported": false,
+      "kind": "component",
+      "language": "jsx",
+      "name": "MemoPanel",
+      "qualifiedName": "MemoPanel",
+      "signature": "= React.memo(Panel, legacyHelper)",
+      "startColumn": 6,
+      "startLine": 120
+    },
+    {
+      "endColumn": 5,
+      "endLine": 74,
+      "filePath": "torture.jsx",
+      "id": "function:652ce9840c3ca3ebb3bdbb521ecc86bb",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "userName",
+      "qualifiedName": "userName",
+      "signature": "(state)",
+      "startColumn": 4,
+      "startLine": 72
+    },
+    {
+      "endColumn": 55,
+      "endLine": 81,
+      "filePath": "torture.jsx",
+      "id": "function:df728ee95528f702099a5297382333d0",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "onSave",
+      "qualifiedName": "handlerMap::onSave",
+      "signature": "()",
+      "startColumn": 29,
+      "startLine": 81
+    },
+    {
+      "endColumn": 67,
+      "endLine": 141,
+      "filePath": "torture.jsx",
+      "id": "function:fefbb0a45a6c7bcf6160e4cf2ab5b2f0",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "load",
+      "qualifiedName": "defaultsApi::load",
+      "signature": "(note = legacyHelper(8))",
+      "startColumn": 22,
+      "startLine": 141
+    },
+    {
+      "endColumn": 69,
+      "endLine": 141,
+      "filePath": "torture.jsx",
+      "id": "constant:77c6ad98d129062325a1f8d31ada1ffe",
+      "isExported": false,
+      "kind": "constant",
+      "language": "jsx",
+      "name": "defaultsApi",
+      "qualifiedName": "defaultsApi",
+      "signature": "= { load(note = legacyHelper(8)) { return note; } }",
+      "startColumn": 6,
+      "startLine": 141
+    },
+    {
+      "endColumn": 69,
+      "endLine": 82,
+      "filePath": "torture.jsx",
+      "id": "constant:4f850574297e5baa6111f30a8cdd4f0c",
+      "isExported": false,
+      "kind": "constant",
+      "language": "jsx",
+      "name": "registry",
+      "qualifiedName": "registry",
+      "signature": "= { legacyHelper, run: arrow, nested: [legacyHelper] }",
+      "startColumn": 6,
+      "startLine": 82
+    },
+    {
+      "endColumn": 71,
+      "endLine": 85,
+      "filePath": "torture.jsx",
+      "id": "function:8cf131c3c5b0023e9c61b716d2da481d",
+      "isAsync": true,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "getItems",
+      "qualifiedName": "getItems",
+      "signature": "(req, res)",
+      "startColumn": 19,
+      "startLine": 85
+    },
+    {
+      "endColumn": 79,
+      "endLine": 81,
+      "filePath": "torture.jsx",
+      "id": "constant:b2cfbf6bbff19f92eb5186fc1255330b",
+      "isExported": false,
+      "kind": "constant",
+      "language": "jsx",
+      "name": "handlerMap",
+      "qualifiedName": "handlerMap",
+      "signature": "= { onSave: () => persist(eagerConfig), onLoad: loadConfig() }",
+      "startColumn": 6,
+      "startLine": 81
+    },
+    {
+      "endColumn": 8,
+      "endLine": 25,
+      "filePath": "torture.jsx",
+      "id": "method:34c8667609408eb781da4ee5989f8763",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "jsx",
+      "name": "wrapped",
+      "qualifiedName": "Widget::wrapped",
+      "startColumn": 2,
+      "startLine": 23
+    },
+    {
+      "endColumn": 89,
+      "endLine": 86,
+      "filePath": "torture.jsx",
+      "id": "function:d70328bf072a29f8782d8cb17acd451a",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "jsx",
+      "name": "deleteItem",
+      "qualifiedName": "deleteItem",
+      "signature": "(req, res)",
+      "startColumn": 28,
+      "startLine": 86
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.jsx",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "node:events"
+    },
+    {
+      "column": 102,
+      "fromNodeId": "function:a814e970af9e13aa4757f7b33293f6a3",
+      "line": 133,
+      "referenceKind": "calls",
+      "referenceName": "legacyHelper"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:73b7c57e710704cfcfffb129dfb96222",
+      "line": 123,
+      "referenceKind": "calls",
+      "referenceName": "legacyHelper"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "method:d246f6949d1f52ec2c184e31f3bee841",
+      "line": 38,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 125,
+      "fromNodeId": "function:a814e970af9e13aa4757f7b33293f6a3",
+      "line": 133,
+      "referenceKind": "calls",
+      "referenceName": "arrow"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "method:e54077ca3f529572b779b4cfb83211dd",
+      "line": 138,
+      "referenceKind": "calls",
+      "referenceName": "legacyHelper"
+    },
+    {
+      "column": 144,
+      "fromNodeId": "function:a814e970af9e13aa4757f7b33293f6a3",
+      "line": 133,
+      "referenceKind": "calls",
+      "referenceName": "legacyHelper"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:48625a526c8301118ef74ccdf466a627",
+      "line": 34,
+      "referenceKind": "function_ref",
+      "referenceName": "this.label"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "function:73b7c57e710704cfcfffb129dfb96222",
+      "line": 124,
+      "referenceKind": "calls",
+      "referenceName": "arrow"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "method:49dc82e9615b6fb844cd60ca1ab9fd64",
+      "line": 137,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "method:d77368288a5f66450691eb796d612071",
+      "line": 30,
+      "referenceKind": "function_ref",
+      "referenceName": "this.onTick"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "constant:4f850574297e5baa6111f30a8cdd4f0c",
+      "line": 82,
+      "referenceKind": "function_ref",
+      "referenceName": "legacyHelper"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "method:df73545497146cb5bdfbf9dd8b3c3fe5",
+      "line": 139,
+      "referenceKind": "calls",
+      "referenceName": "arrow"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "file:torture.jsx",
+      "line": 47,
+      "referenceKind": "calls",
+      "referenceName": "hiddenInner"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:73b7c57e710704cfcfffb129dfb96222",
+      "line": 125,
+      "referenceKind": "calls",
+      "referenceName": "connect"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:73b7c57e710704cfcfffb129dfb96222",
+      "line": 126,
+      "referenceKind": "calls",
+      "referenceName": "breakpoint"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:79c3a3dd401e8adb8a9d16324dba74b1",
+      "line": 91,
+      "referenceKind": "calls",
+      "referenceName": "d.setdefault"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:79c3a3dd401e8adb8a9d16324dba74b1",
+      "line": 91,
+      "referenceKind": "calls",
+      "referenceName": "d.setdefault().append"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:79c3a3dd401e8adb8a9d16324dba74b1",
+      "line": 92,
+      "referenceKind": "calls",
+      "referenceName": "make"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:79c3a3dd401e8adb8a9d16324dba74b1",
+      "line": 92,
+      "referenceKind": "calls",
+      "referenceName": "make().run"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:79c3a3dd401e8adb8a9d16324dba74b1",
+      "line": 95,
+      "referenceKind": "calls",
+      "referenceName": "obj.make"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:79c3a3dd401e8adb8a9d16324dba74b1",
+      "line": 95,
+      "referenceKind": "calls",
+      "referenceName": "obj.make().run"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 100,
+      "referenceKind": "calls",
+      "referenceName": "x.run"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 102,
+      "referenceKind": "calls",
+      "referenceName": "f"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 104,
+      "referenceKind": "calls",
+      "referenceName": "run"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 105,
+      "referenceKind": "calls",
+      "referenceName": "new Runner().go"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 105,
+      "referenceKind": "instantiates",
+      "referenceName": "Runner"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 106,
+      "referenceKind": "calls",
+      "referenceName": "new RegExp().exec"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 106,
+      "referenceKind": "instantiates",
+      "referenceName": "RegExp"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 107,
+      "referenceKind": "calls",
+      "referenceName": "new ns.Widget().draw"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 108,
+      "referenceKind": "instantiates",
+      "referenceName": "(pick())"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 109,
+      "referenceKind": "calls",
+      "referenceName": "copy"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 109,
+      "referenceKind": "instantiates",
+      "referenceName": "constructor"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 99,
+      "referenceKind": "calls",
+      "referenceName": "list().map"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "constant:4d4ab27d911f1329181e9ab28cad3346",
+      "line": 80,
+      "referenceKind": "calls",
+      "referenceName": "loadConfig"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "property:f1713b81845f1e37052781c2f0e7ace3",
+      "line": 16,
+      "referenceKind": "instantiates",
+      "referenceName": "Map"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "class:27b54785e8fb340ca150ece6a84cfb8f",
+      "line": 15,
+      "referenceKind": "extends",
+      "referenceName": "EventEmitter"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "function:67beb98c15f203c4c001e9467affc231",
+      "line": 13,
+      "referenceKind": "calls",
+      "referenceName": "legacyHelper"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "component:c7ff1fdaa340e03d8d1e679beea45e12",
+      "line": 115,
+      "referenceKind": "calls",
+      "referenceName": "colorOf"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "file:torture.jsx",
+      "line": 6,
+      "referenceKind": "calls",
+      "referenceName": "require"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "function:eaff0e8e32fb8b8875eb41a031fa40e1",
+      "line": 62,
+      "referenceKind": "calls",
+      "referenceName": "fetchUser"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "constant:516bdcdccb46ee0f967c65f7a64f53fe",
+      "line": 83,
+      "referenceKind": "calls",
+      "referenceName": "persist"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "property:f40c42ee0f3349493dd5c713a296fe87",
+      "line": 17,
+      "referenceKind": "function_ref",
+      "referenceName": "legacyHelper"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "file:torture.jsx",
+      "line": 88,
+      "referenceKind": "calls",
+      "referenceName": "persist"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "function:a814e970af9e13aa4757f7b33293f6a3",
+      "line": 133,
+      "referenceKind": "calls",
+      "referenceName": "legacyHelper"
+    },
+    {
+      "column": 3,
+      "fromNodeId": "function:73b7c57e710704cfcfffb129dfb96222",
+      "line": 129,
+      "referenceKind": "calls",
+      "referenceName": "fn"
+    },
+    {
+      "column": 3,
+      "fromNodeId": "function:73b7c57e710704cfcfffb129dfb96222",
+      "line": 130,
+      "referenceKind": "calls",
+      "referenceName": "ns.fn"
+    },
+    {
+      "column": 3,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 107,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "file:torture.jsx",
+      "line": 142,
+      "referenceKind": "calls",
+      "referenceName": "arrow"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "function:fefbb0a45a6c7bcf6160e4cf2ab5b2f0",
+      "line": 141,
+      "referenceKind": "calls",
+      "referenceName": "legacyHelper"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "function:df728ee95528f702099a5297382333d0",
+      "line": 81,
+      "referenceKind": "calls",
+      "referenceName": "persist"
+    },
+    {
+      "column": 36,
+      "fromNodeId": "component:ab901321ee71668e230ffce4e820bcc9",
+      "line": 120,
+      "referenceKind": "function_ref",
+      "referenceName": "legacyHelper"
+    },
+    {
+      "column": 38,
+      "fromNodeId": "constant:4f850574297e5baa6111f30a8cdd4f0c",
+      "line": 82,
+      "referenceKind": "function_ref",
+      "referenceName": "arrow"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:eaff0e8e32fb8b8875eb41a031fa40e1",
+      "line": 63,
+      "referenceKind": "calls",
+      "referenceName": "commit"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:0ba4071cb94ea0fdfe80675b51470b8b",
+      "line": 21,
+      "referenceKind": "calls",
+      "referenceName": "render"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:34c8667609408eb781da4ee5989f8763",
+      "line": 24,
+      "referenceKind": "calls",
+      "referenceName": "expensive"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:48625a526c8301118ef74ccdf466a627",
+      "line": 34,
+      "referenceKind": "calls",
+      "referenceName": "paint"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:d77368288a5f66450691eb796d612071",
+      "line": 28,
+      "referenceKind": "calls",
+      "referenceName": "super"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:d77368288a5f66450691eb796d612071",
+      "line": 30,
+      "referenceKind": "calls",
+      "referenceName": "register"
+    },
+    {
+      "column": 41,
+      "fromNodeId": "function:8cf131c3c5b0023e9c61b716d2da481d",
+      "line": 85,
+      "referenceKind": "calls",
+      "referenceName": "res.json"
+    },
+    {
+      "column": 49,
+      "fromNodeId": "component:4affdba3ae2797c116be67680c21cb2e",
+      "line": 117,
+      "referenceKind": "calls",
+      "referenceName": "roleOf"
+    },
+    {
+      "column": 50,
+      "fromNodeId": "function:a814e970af9e13aa4757f7b33293f6a3",
+      "line": 133,
+      "referenceKind": "calls",
+      "referenceName": "arrow"
+    },
+    {
+      "column": 50,
+      "fromNodeId": "function:d70328bf072a29f8782d8cb17acd451a",
+      "line": 86,
+      "referenceKind": "calls",
+      "referenceName": "removeItem"
+    },
+    {
+      "column": 56,
+      "fromNodeId": "function:8cf131c3c5b0023e9c61b716d2da481d",
+      "line": 85,
+      "referenceKind": "calls",
+      "referenceName": "findItems"
+    },
+    {
+      "column": 65,
+      "fromNodeId": "constant:b2cfbf6bbff19f92eb5186fc1255330b",
+      "line": 81,
+      "referenceKind": "calls",
+      "referenceName": "loadConfig"
+    },
+    {
+      "column": 69,
+      "fromNodeId": "function:a814e970af9e13aa4757f7b33293f6a3",
+      "line": 133,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 108,
+      "referenceKind": "calls",
+      "referenceName": "pick"
+    },
+    {
+      "column": 77,
+      "fromNodeId": "function:d70328bf072a29f8782d8cb17acd451a",
+      "line": 86,
+      "referenceKind": "calls",
+      "referenceName": "res.end"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "file:torture.jsx",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "EventEmitter"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:97eb98d40a2ec023426be4ed559cc3af",
+      "line": 51,
+      "referenceKind": "calls",
+      "referenceName": "Widget.create"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:adb1bdc7c9d5da4374b4f3b0eed39f28",
+      "line": 99,
+      "referenceKind": "calls",
+      "referenceName": "list"
+    }
+  ]
+}

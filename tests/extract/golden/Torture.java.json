@@ -1,0 +1,1826 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "constant:027c429f02116e6725f83e648b4778cf"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "constant:10178a6c93bf4201425b677b327d301d"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "constant:9ef5f2100c2250165378d22671ea7a78"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "enum:5414204c667741f87d6c6407d7aa610d"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "enum:6bd5e8c1c66114b3340b3aabf519427f"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "field:1bb7cdefaf2cf085ee17e49f3d247947"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "field:2d9816236940ff530104ce7cd9e51f38"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "field:82c35725be28a27cad8dc5e8357d2e52"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "field:942316661e6a9cf0abe48f56272277ef"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "field:9b8892c2103e8d26a2d169b562508cad"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "field:aad418c7800fdc96bf64e4ae2e8fbbbf"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "field:e9004b77b03bb4395ce3ea42669d45f2"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "interface:624a49ad7e32dc6b9559d01c3f31126c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "method:0582151a7753d96b1404c765ad969ae9"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "method:093c1b02379bfbc1ca0da81d375f7998"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "method:2cdc6efa220484b8e74b77fd3de860d0"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "method:76398b5fcd26e7883cc5a12a301d4ad4"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "method:a03c4cdec02b6ff151f707417580ce5f"
+    },
+    {
+      "kind": "contains",
+      "source": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "target": "method:cedda858aeb5a53acaa0d6830c7f206d"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "field:0193c0c8bdc4cc4fb40ba99c40937854"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "field:1a20b4de0c6a71426213e3621d660b0d"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "field:8ecbec8b4b455da0571e34219d8084b2"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "field:9a3e3cd73fe5c5bbd7bfe129cb81741b"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "field:fb2b7519be6631f57e7fac7451ada7b8"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "method:0328426239f67ba097262d824f2ce36b"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "method:0c99eb6f1865a4e134c8bc72794ce270"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "method:35df201b30650ea0452914f11c298cbd"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "method:4be11031dd036bc7236ab5dc65ed97ea"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "method:a522384c688e99e48f7a5b6b55462ff9"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "method:a5c2e7483a140ca79c940023c88c7a29"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "method:a8bd95671e65ebc0b929a9141e137f92"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "method:b49c3bc0e9a39f97542d2630f43b080a"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "method:dcb6fb44a11f4997955010a09054edf4"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8e1913319462953a5561cf63ce836b45",
+      "target": "method:e5f90aa06e4d96a41e79c57e883aa951"
+    },
+    {
+      "kind": "contains",
+      "source": "class:928285da34d5258148518f08e02d851f",
+      "target": "field:612e05cfe094478266cdef28126cd602"
+    },
+    {
+      "kind": "contains",
+      "source": "class:928285da34d5258148518f08e02d851f",
+      "target": "field:710b111a234ca7177ca8078ca34a865a"
+    },
+    {
+      "kind": "contains",
+      "source": "class:928285da34d5258148518f08e02d851f",
+      "target": "method:83ab00af3d19c6fd1d7dacbcf7cdb2f0"
+    },
+    {
+      "kind": "contains",
+      "source": "class:928285da34d5258148518f08e02d851f",
+      "target": "method:a9caa520ad95f2f8f43f5631963263d1"
+    },
+    {
+      "kind": "contains",
+      "source": "class:94a84b8fd7bfb401c50d8b02ebe0f469",
+      "target": "method:e65d005a7092125bfe273d24c0a4cd95"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c4ed77533cd6f14e451fe7962f484e20",
+      "target": "method:581cacf02c5580f95fc293758de7be4e"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:5414204c667741f87d6c6407d7aa610d",
+      "target": "enum_member:707bc3066d76b82aa801d0d5f252e3c5"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:5414204c667741f87d6c6407d7aa610d",
+      "target": "enum_member:f4118df7a7fde2a486800e69b2eff432"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:5414204c667741f87d6c6407d7aa610d",
+      "target": "field:ca77c580169541f24fa01b544896d0c0"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:5414204c667741f87d6c6407d7aa610d",
+      "target": "method:8069a523329588fa066c0307ec7030ef"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:5414204c667741f87d6c6407d7aa610d",
+      "target": "method:c0b1de661e119412b88a696fe18e1cd9"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:5414204c667741f87d6c6407d7aa610d",
+      "target": "method:d30a5d33ce411bc4f588c87cc6bf995f"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:6bd5e8c1c66114b3340b3aabf519427f",
+      "target": "enum_member:bcedaf849d1537dcab0ccbeeff0604df"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:6bd5e8c1c66114b3340b3aabf519427f",
+      "target": "enum_member:d3a159a38f742aefb5b73670d52a1674"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:6bd5e8c1c66114b3340b3aabf519427f",
+      "target": "method:18cfad7f588de301741ebd0915efed47"
+    },
+    {
+      "kind": "contains",
+      "source": "enum_member:707bc3066d76b82aa801d0d5f252e3c5",
+      "target": "method:08551f945a1ef553318f4ea6dd593b8b"
+    },
+    {
+      "kind": "contains",
+      "source": "enum_member:f4118df7a7fde2a486800e69b2eff432",
+      "target": "method:d783a2d7f12ebdac921535a3344f2b06"
+    },
+    {
+      "kind": "contains",
+      "source": "field:aad418c7800fdc96bf64e4ae2e8fbbbf",
+      "target": "class:c4ed77533cd6f14e451fe7962f484e20"
+    },
+    {
+      "kind": "contains",
+      "source": "file:Torture.java",
+      "target": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:624a49ad7e32dc6b9559d01c3f31126c",
+      "target": "method:5b4995c22c359b8bae168d02d2599408"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:da9fa32bffee7a89ba9868da6abf2f09",
+      "target": "method:477b3632d3afcba5b480daabb93ed0f5"
+    },
+    {
+      "kind": "contains",
+      "source": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "target": "class:94a84b8fd7bfb401c50d8b02ebe0f469"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "target": "class:75b65f6c8276b034f5dd64a930bffc4d"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "target": "class:8e1913319462953a5561cf63ce836b45"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "target": "class:928285da34d5258148518f08e02d851f"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "target": "import:014653bb4cdb1b43354937ba89cb80b5"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "target": "import:1bb9139cc33ad8d8c9e84f960ccd8ec8"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "target": "import:69115d13094a1f7c83181f4d7dbdbf16"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "target": "import:cc46f446c585ccfc466f2e2651ed18a2"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "target": "import:d01aa110302e3842ac3db1f01e44fd49"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "target": "interface:1d6612fe19eaab4aa53a6c2ed8377e97"
+    },
+    {
+      "kind": "contains",
+      "source": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "target": "interface:da9fa32bffee7a89ba9868da6abf2f09"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:581cacf02c5580f95fc293758de7be4e",
+      "target": "constant:9ef5f2100c2250165378d22671ea7a78"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "target": "constant:9ef5f2100c2250165378d22671ea7a78"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:e65d005a7092125bfe273d24c0a4cd95",
+      "target": "constant:9ef5f2100c2250165378d22671ea7a78"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Builder)",
+      "endColumn": 23,
+      "endLine": 123,
+      "filePath": "Torture.java",
+      "id": "method:a9caa520ad95f2f8f43f5631963263d1",
+      "isStatic": true,
+      "kind": "method",
+      "language": "java",
+      "name": "builder",
+      "qualifiedName": "com.example.torture::LombokBuilderBean::builder",
+      "returnType": "LombokBuilderBeanBuilder",
+      "signature": "static LombokBuilderBean.LombokBuilderBeanBuilder builder()",
+      "startColumn": 6,
+      "startLine": 123,
+      "visibility": "public"
+    },
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Data)",
+      "endColumn": 16,
+      "endLine": 110,
+      "filePath": "Torture.java",
+      "id": "method:0328426239f67ba097262d824f2ce36b",
+      "kind": "method",
+      "language": "java",
+      "name": "hashCode",
+      "qualifiedName": "com.example.torture::LombokBean::hashCode",
+      "signature": "int hashCode()",
+      "startColumn": 6,
+      "startLine": 110,
+      "visibility": "public"
+    },
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Data)",
+      "endColumn": 16,
+      "endLine": 110,
+      "filePath": "Torture.java",
+      "id": "method:a522384c688e99e48f7a5b6b55462ff9",
+      "kind": "method",
+      "language": "java",
+      "name": "toString",
+      "qualifiedName": "com.example.torture::LombokBean::toString",
+      "signature": "String toString()",
+      "startColumn": 6,
+      "startLine": 110,
+      "visibility": "public"
+    },
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Data)",
+      "endColumn": 16,
+      "endLine": 110,
+      "filePath": "Torture.java",
+      "id": "method:e5f90aa06e4d96a41e79c57e883aa951",
+      "kind": "method",
+      "language": "java",
+      "name": "equals",
+      "qualifiedName": "com.example.torture::LombokBean::equals",
+      "signature": "boolean equals(Object o)",
+      "startColumn": 6,
+      "startLine": 110,
+      "visibility": "public"
+    },
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Data)",
+      "endColumn": 21,
+      "endLine": 111,
+      "filePath": "Torture.java",
+      "id": "method:dcb6fb44a11f4997955010a09054edf4",
+      "kind": "method",
+      "language": "java",
+      "name": "setName",
+      "qualifiedName": "com.example.torture::LombokBean::setName",
+      "signature": "void setName(String name)",
+      "startColumn": 17,
+      "startLine": 111,
+      "visibility": "public"
+    },
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Data)",
+      "endColumn": 22,
+      "endLine": 113,
+      "filePath": "Torture.java",
+      "id": "method:b49c3bc0e9a39f97542d2630f43b080a",
+      "kind": "method",
+      "language": "java",
+      "name": "getId",
+      "qualifiedName": "com.example.torture::LombokBean::getId",
+      "signature": "int getId()",
+      "startColumn": 20,
+      "startLine": 113,
+      "visibility": "public"
+    },
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Data)",
+      "endColumn": 25,
+      "endLine": 115,
+      "filePath": "Torture.java",
+      "id": "method:0c99eb6f1865a4e134c8bc72794ce270",
+      "kind": "method",
+      "language": "java",
+      "name": "setToString",
+      "qualifiedName": "com.example.torture::LombokBean::setToString",
+      "signature": "void setToString(String toString)",
+      "startColumn": 17,
+      "startLine": 115,
+      "visibility": "public"
+    },
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Data)",
+      "endColumn": 25,
+      "endLine": 115,
+      "filePath": "Torture.java",
+      "id": "method:35df201b30650ea0452914f11c298cbd",
+      "kind": "method",
+      "language": "java",
+      "name": "getToString",
+      "qualifiedName": "com.example.torture::LombokBean::getToString",
+      "returnType": "String",
+      "signature": "String getToString()",
+      "startColumn": 17,
+      "startLine": 115,
+      "visibility": "public"
+    },
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Data)",
+      "endColumn": 26,
+      "endLine": 112,
+      "filePath": "Torture.java",
+      "id": "method:4be11031dd036bc7236ab5dc65ed97ea",
+      "kind": "method",
+      "language": "java",
+      "name": "setActive",
+      "qualifiedName": "com.example.torture::LombokBean::setActive",
+      "signature": "void setActive(boolean isActive)",
+      "startColumn": 18,
+      "startLine": 112,
+      "visibility": "public"
+    },
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Data)",
+      "endColumn": 26,
+      "endLine": 112,
+      "filePath": "Torture.java",
+      "id": "method:a5c2e7483a140ca79c940023c88c7a29",
+      "kind": "method",
+      "language": "java",
+      "name": "isActive",
+      "qualifiedName": "com.example.torture::LombokBean::isActive",
+      "signature": "boolean isActive()",
+      "startColumn": 18,
+      "startLine": 112,
+      "visibility": "public"
+    },
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Getter)",
+      "endColumn": 28,
+      "endLine": 124,
+      "filePath": "Torture.java",
+      "id": "method:83ab00af3d19c6fd1d7dacbcf7cdb2f0",
+      "kind": "method",
+      "language": "java",
+      "name": "getItems",
+      "qualifiedName": "com.example.torture::LombokBuilderBean::getItems",
+      "returnType": "List",
+      "signature": "List<String> getItems()",
+      "startColumn": 23,
+      "startLine": 124,
+      "visibility": "public"
+    },
+    {
+      "decorators": [
+        "lombok"
+      ],
+      "docstring": "Lombok-generated (@Slf4j)",
+      "endColumn": 23,
+      "endLine": 123,
+      "filePath": "Torture.java",
+      "id": "field:612e05cfe094478266cdef28126cd602",
+      "isStatic": true,
+      "kind": "field",
+      "language": "java",
+      "name": "log",
+      "qualifiedName": "com.example.torture::LombokBuilderBean::log",
+      "signature": "Logger log",
+      "startColumn": 6,
+      "startLine": 123,
+      "visibility": "private"
+    },
+    {
+      "docstring": "A shared constant table (value-ref target).",
+      "endColumn": 72,
+      "endLine": 20,
+      "filePath": "Torture.java",
+      "id": "constant:9ef5f2100c2250165378d22671ea7a78",
+      "isStatic": true,
+      "kind": "constant",
+      "language": "java",
+      "name": "RETRY_LIMITS",
+      "qualifiedName": "com.example.torture::TortureService::RETRY_LIMITS",
+      "signature": "Map<String, Integer> RETRY_LIMITS",
+      "startColumn": 43,
+      "startLine": 20,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Ctor javadoc.",
+      "endColumn": 3,
+      "endLine": 49,
+      "filePath": "Torture.java",
+      "id": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "TortureService",
+      "qualifiedName": "com.example.torture::TortureService::TortureService",
+      "signature": "(List<String> names)",
+      "startColumn": 2,
+      "startLine": 37,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Field initializers — walked scoped to the field (#693).",
+      "endColumn": 65,
+      "endLine": 26,
+      "filePath": "Torture.java",
+      "id": "field:9b8892c2103e8d26a2d169b562508cad",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "fieldLambda",
+      "qualifiedName": "com.example.torture::TortureService::fieldLambda",
+      "signature": "Runnable fieldLambda",
+      "startColumn": 25,
+      "startLine": 26,
+      "visibility": "private"
+    },
+    {
+      "docstring": "Javadoc for the service.",
+      "endColumn": 1,
+      "endLine": 107,
+      "filePath": "Torture.java",
+      "id": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "kind": "class",
+      "language": "java",
+      "name": "TortureService",
+      "qualifiedName": "com.example.torture::TortureService",
+      "startColumn": 0,
+      "startLine": 16,
+      "visibility": "public"
+    },
+    {
+      "docstring": "taken: no synthetic toString field collision",
+      "endColumn": 42,
+      "endLine": 117,
+      "filePath": "Torture.java",
+      "id": "method:a8bd95671e65ebc0b929a9141e137f92",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "getName",
+      "qualifiedName": "com.example.torture::LombokBean::getName",
+      "returnType": "String",
+      "signature": "String ()",
+      "startColumn": 2,
+      "startLine": 117,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 0,
+      "endLine": 134,
+      "filePath": "Torture.java",
+      "id": "file:Torture.java",
+      "isExported": false,
+      "kind": "file",
+      "language": "java",
+      "name": "Torture.java",
+      "qualifiedName": "Torture.java",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 118,
+      "filePath": "Torture.java",
+      "id": "class:8e1913319462953a5561cf63ce836b45",
+      "kind": "class",
+      "language": "java",
+      "name": "LombokBean",
+      "qualifiedName": "com.example.torture::LombokBean",
+      "startColumn": 0,
+      "startLine": 109
+    },
+    {
+      "endColumn": 1,
+      "endLine": 125,
+      "filePath": "Torture.java",
+      "id": "class:928285da34d5258148518f08e02d851f",
+      "kind": "class",
+      "language": "java",
+      "name": "LombokBuilderBean",
+      "qualifiedName": "com.example.torture::LombokBuilderBean",
+      "startColumn": 0,
+      "startLine": 120
+    },
+    {
+      "endColumn": 1,
+      "endLine": 129,
+      "filePath": "Torture.java",
+      "id": "interface:da9fa32bffee7a89ba9868da6abf2f09",
+      "kind": "interface",
+      "language": "java",
+      "name": "Shape",
+      "qualifiedName": "com.example.torture::Shape",
+      "startColumn": 0,
+      "startLine": 127
+    },
+    {
+      "endColumn": 1,
+      "endLine": 133,
+      "filePath": "Torture.java",
+      "id": "interface:1d6612fe19eaab4aa53a6c2ed8377e97",
+      "kind": "interface",
+      "language": "java",
+      "name": "Marker",
+      "qualifiedName": "com.example.torture::Marker",
+      "startColumn": 0,
+      "startLine": 131
+    },
+    {
+      "endColumn": 16,
+      "endLine": 128,
+      "filePath": "Torture.java",
+      "id": "method:477b3632d3afcba5b480daabb93ed0f5",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "area",
+      "qualifiedName": "com.example.torture::Shape::area",
+      "signature": "double ()",
+      "startColumn": 2,
+      "startLine": 128
+    },
+    {
+      "endColumn": 18,
+      "endLine": 95,
+      "filePath": "Torture.java",
+      "id": "field:ca77c580169541f24fa01b544896d0c0",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "size",
+      "qualifiedName": "com.example.torture::TortureService::Step::size",
+      "signature": "int size",
+      "startColumn": 14,
+      "startLine": 95
+    },
+    {
+      "endColumn": 19,
+      "endLine": 13,
+      "filePath": "Torture.java",
+      "id": "import:cc46f446c585ccfc466f2e2651ed18a2",
+      "kind": "import",
+      "language": "java",
+      "name": "lombok.Data",
+      "qualifiedName": "com.example.torture::lombok.Data",
+      "signature": "import lombok.Data;",
+      "startColumn": 0,
+      "startLine": 13
+    },
+    {
+      "endColumn": 20,
+      "endLine": 24,
+      "filePath": "Torture.java",
+      "id": "field:1bb7cdefaf2cf085ee17e49f3d247947",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "packagePrivate",
+      "qualifiedName": "com.example.torture::TortureService::packagePrivate",
+      "signature": "int packagePrivate",
+      "startColumn": 6,
+      "startLine": 24
+    },
+    {
+      "endColumn": 21,
+      "endLine": 10,
+      "filePath": "Torture.java",
+      "id": "import:014653bb4cdb1b43354937ba89cb80b5",
+      "kind": "import",
+      "language": "java",
+      "name": "java.util.Map",
+      "qualifiedName": "com.example.torture::java.util.Map",
+      "signature": "import java.util.Map;",
+      "startColumn": 0,
+      "startLine": 10
+    },
+    {
+      "endColumn": 21,
+      "endLine": 111,
+      "filePath": "Torture.java",
+      "id": "field:9a3e3cd73fe5c5bbd7bfe129cb81741b",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "name",
+      "qualifiedName": "com.example.torture::LombokBean::name",
+      "signature": "String name",
+      "startColumn": 17,
+      "startLine": 111,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 22,
+      "endLine": 113,
+      "filePath": "Torture.java",
+      "id": "field:fb2b7519be6631f57e7fac7451ada7b8",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "id",
+      "qualifiedName": "com.example.torture::LombokBean::id",
+      "signature": "int id",
+      "startColumn": 20,
+      "startLine": 113,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 22,
+      "endLine": 9,
+      "filePath": "Torture.java",
+      "id": "import:d01aa110302e3842ac3db1f01e44fd49",
+      "kind": "import",
+      "language": "java",
+      "name": "java.util.List",
+      "qualifiedName": "com.example.torture::java.util.List",
+      "signature": "import java.util.List;",
+      "startColumn": 0,
+      "startLine": 9
+    },
+    {
+      "endColumn": 25,
+      "endLine": 115,
+      "filePath": "Torture.java",
+      "id": "field:1a20b4de0c6a71426213e3621d660b0d",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "toString",
+      "qualifiedName": "com.example.torture::LombokBean::toString",
+      "signature": "String toString",
+      "startColumn": 17,
+      "startLine": 115,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 25,
+      "endLine": 22,
+      "filePath": "Torture.java",
+      "id": "field:e9004b77b03bb4395ce3ea42669d45f2",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "count",
+      "qualifiedName": "com.example.torture::TortureService::count",
+      "signature": "int count",
+      "startColumn": 16,
+      "startLine": 22,
+      "visibility": "protected"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 112,
+      "filePath": "Torture.java",
+      "id": "field:0193c0c8bdc4cc4fb40ba99c40937854",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "isActive",
+      "qualifiedName": "com.example.torture::LombokBean::isActive",
+      "signature": "boolean isActive",
+      "startColumn": 18,
+      "startLine": 112,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 27,
+      "endLine": 66,
+      "filePath": "Torture.java",
+      "id": "method:0582151a7753d96b1404c765ad969ae9",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "onEvent",
+      "qualifiedName": "com.example.torture::TortureService::onEvent",
+      "signature": "void ()",
+      "startColumn": 2,
+      "startLine": 66,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 28,
+      "endLine": 114,
+      "filePath": "Torture.java",
+      "id": "field:8ecbec8b4b455da0571e34219d8084b2",
+      "isStatic": true,
+      "kind": "field",
+      "language": "java",
+      "name": "counter",
+      "qualifiedName": "com.example.torture::LombokBean::counter",
+      "signature": "int counter",
+      "startColumn": 21,
+      "startLine": 114,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 28,
+      "endLine": 124,
+      "filePath": "Torture.java",
+      "id": "field:710b111a234ca7177ca8078ca34a865a",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "items",
+      "qualifiedName": "com.example.torture::LombokBuilderBean::items",
+      "signature": "List<String> items",
+      "startColumn": 23,
+      "startLine": 124,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 28,
+      "endLine": 7,
+      "filePath": "Torture.java",
+      "id": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "kind": "namespace",
+      "language": "java",
+      "name": "com.example.torture",
+      "qualifiedName": "com.example.torture",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 3,
+      "endLine": 102,
+      "filePath": "Torture.java",
+      "id": "enum:5414204c667741f87d6c6407d7aa610d",
+      "kind": "enum",
+      "language": "java",
+      "name": "Step",
+      "qualifiedName": "com.example.torture::TortureService::Step",
+      "startColumn": 2,
+      "startLine": 83
+    },
+    {
+      "endColumn": 3,
+      "endLine": 106,
+      "filePath": "Torture.java",
+      "id": "interface:624a49ad7e32dc6b9559d01c3f31126c",
+      "kind": "interface",
+      "language": "java",
+      "name": "Listener",
+      "qualifiedName": "com.example.torture::TortureService::Listener",
+      "startColumn": 2,
+      "startLine": 104
+    },
+    {
+      "endColumn": 3,
+      "endLine": 32,
+      "filePath": "Torture.java",
+      "id": "class:c4ed77533cd6f14e451fe7962f484e20",
+      "kind": "class",
+      "language": "java",
+      "name": "<Runnable$anon@27>",
+      "qualifiedName": "com.example.torture::TortureService::fieldAnonClass::<Runnable$anon@27>",
+      "startColumn": 42,
+      "startLine": 27
+    },
+    {
+      "endColumn": 3,
+      "endLine": 32,
+      "filePath": "Torture.java",
+      "id": "field:aad418c7800fdc96bf64e4ae2e8fbbbf",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "fieldAnonClass",
+      "qualifiedName": "com.example.torture::TortureService::fieldAnonClass",
+      "signature": "Runnable fieldAnonClass",
+      "startColumn": 25,
+      "startLine": 27,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 60,
+      "filePath": "Torture.java",
+      "id": "method:a03c4cdec02b6ff151f707417580ce5f",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "run",
+      "qualifiedName": "com.example.torture::TortureService::run",
+      "signature": "void ()",
+      "startColumn": 2,
+      "startLine": 51,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 64,
+      "filePath": "Torture.java",
+      "id": "method:2cdc6efa220484b8e74b77fd3de860d0",
+      "isStatic": true,
+      "kind": "method",
+      "language": "java",
+      "name": "helper",
+      "qualifiedName": "com.example.torture::TortureService::helper",
+      "returnType": "Config",
+      "signature": "Config (Object arg)",
+      "startColumn": 2,
+      "startLine": 62,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 72,
+      "filePath": "Torture.java",
+      "id": "method:093c1b02379bfbc1ca0da81d375f7998",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "shadowed",
+      "qualifiedName": "com.example.torture::TortureService::shadowed",
+      "signature": "void ()",
+      "startColumn": 2,
+      "startLine": 69,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 81,
+      "filePath": "Torture.java",
+      "id": "enum:6bd5e8c1c66114b3340b3aabf519427f",
+      "kind": "enum",
+      "language": "java",
+      "name": "Direction",
+      "qualifiedName": "com.example.torture::TortureService::Direction",
+      "startColumn": 2,
+      "startLine": 74
+    },
+    {
+      "endColumn": 31,
+      "endLine": 99,
+      "filePath": "Torture.java",
+      "id": "method:8069a523329588fa066c0307ec7030ef",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "apply",
+      "qualifiedName": "com.example.torture::TortureService::Step::apply",
+      "signature": "int (int at)",
+      "startColumn": 4,
+      "startLine": 99
+    },
+    {
+      "endColumn": 34,
+      "endLine": 23,
+      "filePath": "Torture.java",
+      "id": "field:2d9816236940ff530104ce7cd9e51f38",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "names",
+      "qualifiedName": "com.example.torture::TortureService::names",
+      "signature": "List<String> names",
+      "startColumn": 29,
+      "startLine": 23,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 34,
+      "endLine": 67,
+      "filePath": "Torture.java",
+      "id": "method:cedda858aeb5a53acaa0d6830c7f206d",
+      "isStatic": true,
+      "kind": "method",
+      "language": "java",
+      "name": "compute",
+      "qualifiedName": "com.example.torture::TortureService::compute",
+      "signature": "void ()",
+      "startColumn": 2,
+      "startLine": 67,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 36,
+      "endLine": 12,
+      "filePath": "Torture.java",
+      "id": "import:1bb9139cc33ad8d8c9e84f960ccd8ec8",
+      "kind": "import",
+      "language": "java",
+      "name": "com.example.other.OtherClass",
+      "qualifiedName": "com.example.torture::com.example.other.OtherClass",
+      "signature": "import com.example.other.OtherClass;",
+      "startColumn": 0,
+      "startLine": 12
+    },
+    {
+      "endColumn": 38,
+      "endLine": 105,
+      "filePath": "Torture.java",
+      "id": "method:5b4995c22c359b8bae168d02d2599408",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "onChange",
+      "qualifiedName": "com.example.torture::TortureService::Listener::onChange",
+      "signature": "void (TortureService svc)",
+      "startColumn": 4,
+      "startLine": 105
+    },
+    {
+      "endColumn": 38,
+      "endLine": 24,
+      "filePath": "Torture.java",
+      "id": "field:942316661e6a9cf0abe48f56272277ef",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "secondDeclarator",
+      "qualifiedName": "com.example.torture::TortureService::secondDeclarator",
+      "signature": "int secondDeclarator",
+      "startColumn": 22,
+      "startLine": 24
+    },
+    {
+      "endColumn": 40,
+      "endLine": 97,
+      "filePath": "Torture.java",
+      "id": "method:d30a5d33ce411bc4f588c87cc6bf995f",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "Step",
+      "qualifiedName": "com.example.torture::TortureService::Step::Step",
+      "signature": "(int size)",
+      "startColumn": 4,
+      "startLine": 97
+    },
+    {
+      "endColumn": 45,
+      "endLine": 92,
+      "filePath": "Torture.java",
+      "id": "method:d783a2d7f12ebdac921535a3344f2b06",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "apply",
+      "qualifiedName": "com.example.torture::TortureService::Step::BACK::apply",
+      "signature": "int (int at)",
+      "startColumn": 6,
+      "startLine": 91
+    },
+    {
+      "endColumn": 47,
+      "endLine": 11,
+      "filePath": "Torture.java",
+      "id": "import:69115d13094a1f7c83181f4d7dbdbf16",
+      "kind": "import",
+      "language": "java",
+      "name": "java.util.Objects.requireNonNull",
+      "qualifiedName": "com.example.torture::java.util.Objects.requireNonNull",
+      "signature": "import static java.util.Objects.requireNonNull;",
+      "startColumn": 0,
+      "startLine": 11
+    },
+    {
+      "endColumn": 5,
+      "endLine": 31,
+      "filePath": "Torture.java",
+      "id": "method:581cacf02c5580f95fc293758de7be4e",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "run",
+      "qualifiedName": "com.example.torture::TortureService::fieldAnonClass::<Runnable$anon@27>::run",
+      "signature": "void ()",
+      "startColumn": 4,
+      "startLine": 28,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 48,
+      "filePath": "Torture.java",
+      "id": "class:94a84b8fd7bfb401c50d8b02ebe0f469",
+      "kind": "class",
+      "language": "java",
+      "name": "<Runnable$anon@43>",
+      "qualifiedName": "com.example.torture::TortureService::TortureService::<Runnable$anon@43>",
+      "startColumn": 20,
+      "startLine": 43
+    },
+    {
+      "endColumn": 5,
+      "endLine": 80,
+      "filePath": "Torture.java",
+      "id": "method:18cfad7f588de301741ebd0915efed47",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "opposite",
+      "qualifiedName": "com.example.torture::TortureService::Direction::opposite",
+      "returnType": "Direction",
+      "signature": "Direction ()",
+      "startColumn": 4,
+      "startLine": 78
+    },
+    {
+      "endColumn": 5,
+      "endLine": 89,
+      "filePath": "Torture.java",
+      "id": "enum_member:707bc3066d76b82aa801d0d5f252e3c5",
+      "kind": "enum_member",
+      "language": "java",
+      "name": "NEXT",
+      "qualifiedName": "com.example.torture::TortureService::Step::NEXT",
+      "startColumn": 4,
+      "startLine": 84
+    },
+    {
+      "endColumn": 5,
+      "endLine": 93,
+      "filePath": "Torture.java",
+      "id": "enum_member:f4118df7a7fde2a486800e69b2eff432",
+      "kind": "enum_member",
+      "language": "java",
+      "name": "BACK",
+      "qualifiedName": "com.example.torture::TortureService::Step::BACK",
+      "startColumn": 4,
+      "startLine": 90
+    },
+    {
+      "endColumn": 56,
+      "endLine": 101,
+      "filePath": "Torture.java",
+      "id": "method:c0b1de661e119412b88a696fe18e1cd9",
+      "isStatic": true,
+      "kind": "method",
+      "language": "java",
+      "name": "clamp",
+      "qualifiedName": "com.example.torture::TortureService::Step::clamp",
+      "signature": "int (int at)",
+      "startColumn": 4,
+      "startLine": 101
+    },
+    {
+      "endColumn": 6,
+      "endLine": 75,
+      "filePath": "Torture.java",
+      "id": "enum_member:d3a159a38f742aefb5b73670d52a1674",
+      "kind": "enum_member",
+      "language": "java",
+      "name": "UP",
+      "qualifiedName": "com.example.torture::TortureService::Direction::UP",
+      "startColumn": 4,
+      "startLine": 75
+    },
+    {
+      "endColumn": 63,
+      "endLine": 21,
+      "filePath": "Torture.java",
+      "id": "constant:027c429f02116e6725f83e648b4778cf",
+      "isStatic": true,
+      "kind": "constant",
+      "language": "java",
+      "name": "API_BASE",
+      "qualifiedName": "com.example.torture::TortureService::API_BASE",
+      "signature": "String API_BASE",
+      "startColumn": 30,
+      "startLine": 21,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 65,
+      "endLine": 33,
+      "filePath": "Torture.java",
+      "id": "field:82c35725be28a27cad8dc5e8357d2e52",
+      "isStatic": false,
+      "kind": "field",
+      "language": "java",
+      "name": "fieldMethodRef",
+      "qualifiedName": "com.example.torture::TortureService::fieldMethodRef",
+      "signature": "Runnable fieldMethodRef",
+      "startColumn": 25,
+      "startLine": 33,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 7,
+      "endLine": 47,
+      "filePath": "Torture.java",
+      "id": "method:e65d005a7092125bfe273d24c0a4cd95",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "run",
+      "qualifiedName": "com.example.torture::TortureService::TortureService::<Runnable$anon@43>::run",
+      "signature": "void ()",
+      "startColumn": 6,
+      "startLine": 44,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 7,
+      "endLine": 88,
+      "filePath": "Torture.java",
+      "id": "method:08551f945a1ef553318f4ea6dd593b8b",
+      "isStatic": false,
+      "kind": "method",
+      "language": "java",
+      "name": "apply",
+      "qualifiedName": "com.example.torture::TortureService::Step::NEXT::apply",
+      "signature": "int (int at)",
+      "startColumn": 6,
+      "startLine": 85
+    },
+    {
+      "endColumn": 8,
+      "endLine": 76,
+      "filePath": "Torture.java",
+      "id": "enum_member:bcedaf849d1537dcab0ccbeeff0604df",
+      "kind": "enum_member",
+      "language": "java",
+      "name": "DOWN",
+      "qualifiedName": "com.example.torture::TortureService::Direction::DOWN",
+      "startColumn": 4,
+      "startLine": 76
+    },
+    {
+      "endColumn": 84,
+      "endLine": 34,
+      "filePath": "Torture.java",
+      "id": "constant:10178a6c93bf4201425b677b327d301d",
+      "isStatic": true,
+      "kind": "constant",
+      "language": "java",
+      "name": "FIELD_TABLE",
+      "qualifiedName": "com.example.torture::TortureService::FIELD_TABLE",
+      "signature": "List<Runnable> FIELD_TABLE",
+      "startColumn": 38,
+      "startLine": 34,
+      "visibility": "private"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "line": 16,
+      "referenceKind": "decorates",
+      "referenceName": "Service"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "line": 17,
+      "referenceKind": "decorates",
+      "referenceName": "Component"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "class:8e1913319462953a5561cf63ce836b45",
+      "line": 109,
+      "referenceKind": "decorates",
+      "referenceName": "Data"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "class:928285da34d5258148518f08e02d851f",
+      "line": 120,
+      "referenceKind": "decorates",
+      "referenceName": "Getter"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "class:928285da34d5258148518f08e02d851f",
+      "line": 121,
+      "referenceKind": "decorates",
+      "referenceName": "Slf4j"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "class:928285da34d5258148518f08e02d851f",
+      "line": 122,
+      "referenceKind": "decorates",
+      "referenceName": "Builder"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "line": 10,
+      "referenceKind": "imports",
+      "referenceName": "java.util.Map"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "line": 11,
+      "referenceKind": "imports",
+      "referenceName": "java.util.Objects.requireNonNull"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "line": 12,
+      "referenceKind": "imports",
+      "referenceName": "com.example.other.OtherClass"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "line": 13,
+      "referenceKind": "imports",
+      "referenceName": "lombok.Data"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "namespace:ef7fefe9d27ae48c94786cc9970c3f0d",
+      "line": 9,
+      "referenceKind": "imports",
+      "referenceName": "java.util.List"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "field:710b111a234ca7177ca8078ca34a865a",
+      "line": 124,
+      "referenceKind": "references",
+      "referenceName": "List"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "method:2cdc6efa220484b8e74b77fd3de860d0",
+      "line": 63,
+      "referenceKind": "instantiates",
+      "referenceName": "Config"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "method:a03c4cdec02b6ff151f707417580ce5f",
+      "line": 56,
+      "referenceKind": "references",
+      "referenceName": "Direction"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "method:a03c4cdec02b6ff151f707417580ce5f",
+      "line": 58,
+      "referenceKind": "references",
+      "referenceName": "Limits"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:08551f945a1ef553318f4ea6dd593b8b",
+      "line": 87,
+      "referenceKind": "calls",
+      "referenceName": "clamp"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "field:2d9816236940ff530104ce7cd9e51f38",
+      "line": 23,
+      "referenceKind": "references",
+      "referenceName": "List"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "field:82c35725be28a27cad8dc5e8357d2e52",
+      "line": 33,
+      "referenceKind": "references",
+      "referenceName": "Runnable"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "field:9b8892c2103e8d26a2d169b562508cad",
+      "line": 26,
+      "referenceKind": "references",
+      "referenceName": "Runnable"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "field:aad418c7800fdc96bf64e4ae2e8fbbbf",
+      "line": 27,
+      "referenceKind": "references",
+      "referenceName": "Runnable"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "method:2cdc6efa220484b8e74b77fd3de860d0",
+      "line": 62,
+      "referenceKind": "references",
+      "referenceName": "Config"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "line": 38,
+      "referenceKind": "calls",
+      "referenceName": "requireNonNull"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "method:a03c4cdec02b6ff151f707417580ce5f",
+      "line": 54,
+      "referenceKind": "calls",
+      "referenceName": "ConfigLoader.getInstance"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "method:a03c4cdec02b6ff151f707417580ce5f",
+      "line": 54,
+      "referenceKind": "calls",
+      "referenceName": "ConfigLoader.getInstance().load"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "method:5b4995c22c359b8bae168d02d2599408",
+      "line": 105,
+      "referenceKind": "references",
+      "referenceName": "TortureService"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "line": 39,
+      "referenceKind": "function_ref",
+      "referenceName": "this.onEvent"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "method:a03c4cdec02b6ff151f707417580ce5f",
+      "line": 51,
+      "referenceKind": "decorates",
+      "referenceName": "Override"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "method:a03c4cdec02b6ff151f707417580ce5f",
+      "line": 52,
+      "referenceKind": "decorates",
+      "referenceName": "Deprecated"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "line": 43,
+      "referenceKind": "instantiates",
+      "referenceName": "Runnable"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "constant:9ef5f2100c2250165378d22671ea7a78",
+      "line": 20,
+      "referenceKind": "references",
+      "referenceName": "Map"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "line": 41,
+      "referenceKind": "function_ref",
+      "referenceName": "OtherClass::handle"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "constant:10178a6c93bf4201425b677b327d301d",
+      "line": 34,
+      "referenceKind": "references",
+      "referenceName": "List"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "line": 42,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "class:94a84b8fd7bfb401c50d8b02ebe0f469",
+      "line": 42,
+      "referenceKind": "extends",
+      "referenceName": "Runnable"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "interface:da9fa32bffee7a89ba9868da6abf2f09",
+      "line": 127,
+      "referenceKind": "extends",
+      "referenceName": "Comparable"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "line": 37,
+      "referenceKind": "references",
+      "referenceName": "List"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "line": 40,
+      "referenceKind": "function_ref",
+      "referenceName": "TortureService::compute"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "constant:10178a6c93bf4201425b677b327d301d",
+      "line": 34,
+      "referenceKind": "references",
+      "referenceName": "Runnable"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "method:2cdc6efa220484b8e74b77fd3de860d0",
+      "line": 62,
+      "referenceKind": "references",
+      "referenceName": "Object"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "constant:9ef5f2100c2250165378d22671ea7a78",
+      "line": 20,
+      "referenceKind": "references",
+      "referenceName": "Integer"
+    },
+    {
+      "column": 36,
+      "fromNodeId": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "line": 18,
+      "referenceKind": "extends",
+      "referenceName": "BaseService"
+    },
+    {
+      "column": 38,
+      "fromNodeId": "method:c0b1de661e119412b88a696fe18e1cd9",
+      "line": 101,
+      "referenceKind": "calls",
+      "referenceName": "Math.max"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:093c1b02379bfbc1ca0da81d375f7998",
+      "line": 71,
+      "referenceKind": "calls",
+      "referenceName": "log"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:18cfad7f588de301741ebd0915efed47",
+      "line": 78,
+      "referenceKind": "references",
+      "referenceName": "Direction"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:581cacf02c5580f95fc293758de7be4e",
+      "line": 28,
+      "referenceKind": "decorates",
+      "referenceName": "Override"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "line": 39,
+      "referenceKind": "calls",
+      "referenceName": "register"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "line": 40,
+      "referenceKind": "calls",
+      "referenceName": "queue"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "line": 41,
+      "referenceKind": "calls",
+      "referenceName": "queue"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:76398b5fcd26e7883cc5a12a301d4ad4",
+      "line": 43,
+      "referenceKind": "calls",
+      "referenceName": "executor.submit"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a03c4cdec02b6ff151f707417580ce5f",
+      "line": 55,
+      "referenceKind": "calls",
+      "referenceName": "registry.lookup"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a03c4cdec02b6ff151f707417580ce5f",
+      "line": 56,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a03c4cdec02b6ff151f707417580ce5f",
+      "line": 59,
+      "referenceKind": "calls",
+      "referenceName": "new StringBuilder(16).append"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a03c4cdec02b6ff151f707417580ce5f",
+      "line": 59,
+      "referenceKind": "instantiates",
+      "referenceName": "StringBuilder"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "field:aad418c7800fdc96bf64e4ae2e8fbbbf",
+      "line": 27,
+      "referenceKind": "instantiates",
+      "referenceName": "Runnable"
+    },
+    {
+      "column": 43,
+      "fromNodeId": "interface:da9fa32bffee7a89ba9868da6abf2f09",
+      "line": 127,
+      "referenceKind": "extends",
+      "referenceName": "Cloneable"
+    },
+    {
+      "column": 45,
+      "fromNodeId": "field:9b8892c2103e8d26a2d169b562508cad",
+      "line": 26,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 46,
+      "fromNodeId": "class:c4ed77533cd6f14e451fe7962f484e20",
+      "line": 26,
+      "referenceKind": "extends",
+      "referenceName": "Runnable"
+    },
+    {
+      "column": 52,
+      "fromNodeId": "constant:10178a6c93bf4201425b677b327d301d",
+      "line": 34,
+      "referenceKind": "calls",
+      "referenceName": "List.of"
+    },
+    {
+      "column": 58,
+      "fromNodeId": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "line": 33,
+      "referenceKind": "function_ref",
+      "referenceName": "TortureService::compute"
+    },
+    {
+      "column": 58,
+      "fromNodeId": "constant:9ef5f2100c2250165378d22671ea7a78",
+      "line": 20,
+      "referenceKind": "calls",
+      "referenceName": "Map.of"
+    },
+    {
+      "column": 59,
+      "fromNodeId": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "line": 18,
+      "referenceKind": "implements",
+      "referenceName": "Runnable"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:08551f945a1ef553318f4ea6dd593b8b",
+      "line": 85,
+      "referenceKind": "decorates",
+      "referenceName": "Override"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:581cacf02c5580f95fc293758de7be4e",
+      "line": 30,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:d783a2d7f12ebdac921535a3344f2b06",
+      "line": 91,
+      "referenceKind": "decorates",
+      "referenceName": "Override"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:e65d005a7092125bfe273d24c0a4cd95",
+      "line": 44,
+      "referenceKind": "decorates",
+      "referenceName": "Override"
+    },
+    {
+      "column": 69,
+      "fromNodeId": "class:75b65f6c8276b034f5dd64a930bffc4d",
+      "line": 18,
+      "referenceKind": "implements",
+      "referenceName": "AutoCloseable"
+    },
+    {
+      "column": 76,
+      "fromNodeId": "constant:10178a6c93bf4201425b677b327d301d",
+      "line": 34,
+      "referenceKind": "function_ref",
+      "referenceName": "TortureService::compute"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:e65d005a7092125bfe273d24c0a4cd95",
+      "line": 46,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    }
+  ]
+}
