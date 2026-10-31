@@ -4,7 +4,9 @@ use tessera::shared::{Edge, FileRecord, Node};
 use tessera::store::{Store, StoreBatch};
 use tessera::tools::graph::store_reader::StoreGraph;
 
-use crate::temp_dir::TempDir;
+use tessera::shared::test_support::TempDir;
+
+use crate::index_path::index_path;
 
 /// Write `nodes`, `edges` and `files` into a new index in a temp folder (one `write_batch` per file path, as the
 /// builder writes, nodes and edges with the batch of their source's file), close the writer, and open a reader.
@@ -16,7 +18,7 @@ pub fn written(
     files: &[FileRecord],
 ) -> (TempDir, StoreGraph) {
     let dir = TempDir::new(label);
-    let writer = Store::open_writer(&dir.index()).expect("open the writer");
+    let writer = Store::open_writer(&index_path(&dir)).expect("open the writer");
     let mut paths: Vec<&str> = nodes.iter().map(|n| n.file_path.as_str()).collect();
     paths.sort_unstable();
     paths.dedup();
@@ -42,6 +44,6 @@ pub fn written(
         writer.write_batch(&batch).expect("write a file's rows");
     }
     writer.close().expect("close the writer");
-    let graph = StoreGraph::open(&dir.index()).expect("open the reader");
+    let graph = StoreGraph::open(&index_path(&dir)).expect("open the reader");
     (dir, graph)
 }

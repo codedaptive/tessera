@@ -3,6 +3,7 @@
 //! that read `nodes_by_kind` or `cobol_files_by_stem` (`find_by_qualified_name`, `get_filtered_subgraph`,
 //! `find_named_copybooks`) wait for those store reads; the ignored tests in `src/tools/graph/store_reader` state them.
 
+use tessera::shared::test_support::TempDir;
 use tessera::shared::{EdgeKind as E, Language, NodeKind};
 use tessera::tools::graph::queries::GraphQueryManager;
 use tessera::tools::graph::reader::{GraphReader, InMemoryGraph};
@@ -12,7 +13,6 @@ use tessera::tools::graph::type_hierarchy::build_type_hierarchy;
 
 use crate::index::written;
 use crate::project::project;
-use crate::temp_dir::TempDir;
 
 fn both(label: &str) -> (TempDir, StoreGraph, InMemoryGraph, Vec<String>) {
     let (nodes, edges, files) = project();
