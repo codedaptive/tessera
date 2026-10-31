@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {
+      "endColumn": 36,
+      "endLine": 1,
+      "filePath": "edge/templates/not-object.json",
+      "id": "file:57801f207417a5f59d9afc0bc459317f",
+      "kind": "file",
+      "language": "liquid",
+      "name": "not-object.json",
+      "qualifiedName": "edge/templates/not-object.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [],
+  "errors": []
+}

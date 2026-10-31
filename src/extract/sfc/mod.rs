@@ -6,14 +6,11 @@
 mod astro;
 mod component_name;
 mod component_node;
-mod contains_edge;
 mod covered_lines;
 mod expression_calls;
 mod extract_script_block;
 mod fold_script_result;
-mod markup_node;
 mod markup_ref;
-mod now_ms;
 mod pascal_tag_refs;
 mod razor;
 mod script_block;
@@ -28,14 +25,11 @@ mod vue;
 pub(crate) use astro::extract_astro;
 pub(crate) use component_name::component_name;
 pub(crate) use component_node::component_node;
-pub(crate) use contains_edge::contains_edge;
 pub(crate) use covered_lines::covered_lines;
 pub(crate) use expression_calls::expression_calls;
 pub(crate) use extract_script_block::extract_script_block;
 pub(crate) use fold_script_result::fold_script_result;
-pub(crate) use markup_node::markup_node;
 pub(crate) use markup_ref::markup_ref;
-pub(crate) use now_ms::now_ms;
 pub(crate) use pascal_tag_refs::pascal_tag_refs;
 pub(crate) use razor::extract_razor;
 pub(crate) use script_block::ScriptBlock;
@@ -52,8 +46,6 @@ mod component_name_tests;
 #[cfg(test)]
 mod component_node_tests;
 #[cfg(test)]
-mod contains_edge_tests;
-#[cfg(test)]
 mod covered_lines_tests;
 #[cfg(test)]
 mod expression_calls_tests;
@@ -62,11 +54,7 @@ mod extract_script_block_tests;
 #[cfg(test)]
 mod fold_script_result_tests;
 #[cfg(test)]
-mod markup_node_tests;
-#[cfg(test)]
 mod markup_ref_tests;
-#[cfg(test)]
-mod now_ms_tests;
 #[cfg(test)]
 mod pascal_tag_refs_tests;
 #[cfg(test)]
