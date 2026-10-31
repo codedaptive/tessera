@@ -1,0 +1,17 @@
+5 suspect targets (128 call edges)
+1. [score 10] InMemoryAuditLog::append  packages/kits/PersistenceKit/Sources/PersistenceKitInMemory/InMemoryAuditLog.swift:27  41 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=24
+    appendSensitivityAuditEntry  packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/Verbs/SensitivityAuditVerbs.swift:215  append  exact-match 0.7
+    appendGrantAuditEntry  packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/Verbs/VerbSurface.swift:2080  append  exact-match 0.7
+2. [score 10] SecretSyncKeychainHandleStore::insert  packages/kits/ConvergenceKit/Sources/ConvergenceKitAppleSecurity/SecretSyncKeychainHandleStore.swift:204  37 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=16
+    seedRow  packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationInboundEventTests.swift:77  insert  exact-match 0.7
+    inProcessPairingPushPull  packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationPairingTests.swift:81  insert  exact-match 0.7
+3. [score 10] SensitivityFilteredRowStore::insert  apps/Mootx01-App/Sources/MootGateway/Sync/SensitivityFilteredStorage.swift:284  35 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=16
+    insertEntry  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:481  rowStore.insert  instance-method 0.65
+    insertEntry  packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:353  rowStore.insert  instance-method 0.65
+4. [score 10] QueueLatencyWindow::append  packages/kits/QueueKit/Sources/QueueKit/QueueKitTelemetry.swift:37  8 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=24
+    measureAnomaly  apps/moot-math-benchmark/swift-bench/Sources/MLBench/main.swift:111  window.append  instance-method 0.65
+    generate  docs/validation/substrate_math_performance/test-harness/swift/Sources/Harness/Primitives/AnomalyPrimitive.swift:45  window.append  instance-method 0.65
+5. [score 10] SurfacedRecallLedger::contains  packages/kits/AriaMcpKit/Sources/AriaMCP/SurfacedRecallLedger.swift:75  7 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=7
+    materializeCommittedAudit  packages/kits/ConvergenceKit/Tests/ConvergenceKitSecretSyncConformanceTests/SecretSyncLiveCloudKitProofConfiguration.swift:1692  contains  exact-match 0.7
+    policyEntriesRetainCommits  packages/kits/ConvergenceKit/Tests/ConvergenceKitTests/SecretSyncProtocolContractTests.swift:46  contains  exact-match 0.7
+--- exit 0 ---

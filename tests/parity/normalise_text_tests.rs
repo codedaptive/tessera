@@ -1,0 +1,77 @@
+//! One test per rule the README lists under "What is normalised".
+use crate::normalise_text::normalise_text;
+
+fn norm(text: &str) -> String {
+    normalise_text(text, &[])
+}
+
+#[test]
+fn literal_paths_become_their_tokens_longest_first() {
+    let subs = vec![
+        ("/w/run/repo".to_string(), "<ROOT>".to_string()),
+        ("/w/run".to_string(), "<WORK>".to_string()),
+    ];
+    let got = normalise_text("Project: /w/run/repo\nstate: /w/run/state\n", &subs);
+    assert_eq!(got, "Project: <ROOT>\nstate: <WORK>/state\n");
+}
+
+#[test]
+fn iso_timestamps_become_time() {
+    assert_eq!(norm("at 2026-10-31T11:29:03.123Z ok\n"), "at <TIME> ok\n");
+    assert_eq!(norm("at 2026-10-31T11:29:03+01:00\n"), "at <TIME>\n");
+}
+
+#[test]
+fn timing_size_and_pid_json_fields_become_n() {
+    let got = norm(r#"{"head":"abc","waitedMs":337,"dbSizeBytes":12,"pid":4242,"pending":0}"#);
+    assert_eq!(got, "{\"head\":\"abc\",\"waitedMs\":<N>,\"dbSizeBytes\":<N>,\"pid\":<N>,\"pending\":0}\n");
+}
+
+#[test]
+fn human_durations_after_a_time_word_become_dur() {
+    assert_eq!(norm("71,913 nodes in 55.4s\n"), "71,913 nodes in <DUR>\n");
+    assert_eq!(norm("took 12ms, waited 3 s\n"), "took <DUR>, waited <DUR>\n");
+    assert_eq!(norm("edges in 1m 1s\n"), "edges in <DUR>\n");
+    assert_eq!(norm("in 2m 3.5s.\n"), "in <DUR>.\n");
+    assert_eq!(norm("let timeout = 500ms\n"), "let timeout = 500ms\n");
+}
+
+#[test]
+fn the_database_size_line_becomes_size() {
+    assert_eq!(norm("  DB Size:   263.42 MB\n"), "  DB Size:   <SIZE>\n");
+    assert_eq!(norm("**Database size:** 263.42 MB\n"), "**Database size:** <SIZE>\n");
+}
+
+#[test]
+fn pids_in_prose_become_pid() {
+    assert_eq!(norm("server (pid 81234) up; PID=77\n"), "server (pid <PID>) up; PID=<PID>\n");
+}
+
+#[test]
+fn temp_dirs_become_tmp() {
+    let got = norm("in /var/folders/ab/xyz/T/cg-1/repo and /private/var/folders/q/T/x, /tmp/cg-9/a\n");
+    assert_eq!(got, "in <TMP> and <TMP>, <TMP>\n");
+}
+
+#[test]
+fn ansi_codes_crlf_and_trailing_blanks_go_and_one_newline_ends_the_text() {
+    assert_eq!(norm("\u{1b}[32mok\u{1b}[0m  \r\nnext\t\n\n\n"), "ok\nnext\n");
+}
+
+#[test]
+fn empty_text_stays_empty() {
+    assert_eq!(norm(""), "");
+    assert_eq!(norm("\n\n"), "");
+}
+
+#[test]
+fn order_and_ordinary_numbers_are_kept() {
+    let text = "b.swift:20\na.swift:10\nFiles:     2,853\n";
+    assert_eq!(norm(text), text);
+}
+
+#[test]
+fn normalising_twice_changes_nothing() {
+    let once = norm("2026-10-31T11:29:03Z in 1.5s pid 3 /tmp/x\n");
+    assert_eq!(norm(&once), once);
+}

@@ -1,0 +1,33 @@
+== index the main checkout
+exit 0
+== add worktree wt (branch parity-wt) and edit CodexMemory.swift in it
+exit 0
+wt has an index before the first call: no
+== first call in wt: search CodexMemoryStore (unchanged in wt)
+**Search Results (3 found)**
+
+**CodexMemoryStore** (enum)
+apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:110
+
+**load** (method)
+apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:111
+
+**save** (method)
+apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:117
+exit 0
+wt has an index after the first call: yes
+a copy (seed) of the sibling's index into wt ended ok: yes
+a cold build of wt ran: no
+== fresh status call in wt (waits for the catch-up)
+exit 0
+a catch-up of wt ended ok: yes
+== search parityWorktreeSymbol in wt
+**Search Results (1 found)**
+
+**parityWorktreeSymbol** (function)
+apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:385
+exit 0
+== search parityWorktreeSymbol in the main checkout (must not see the worktree's edit)
+No results found for "parityWorktreeSymbol"
+exit 0
+--- exit 0 ---

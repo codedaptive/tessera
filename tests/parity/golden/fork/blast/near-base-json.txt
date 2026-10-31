@@ -1,0 +1,481 @@
+{
+  "basis": "c4374d046...HEAD",
+  "depth": 2,
+  "changed": [
+    {
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "status": "modified",
+      "ranges": [
+        {
+          "start": 190,
+          "end": 190
+        },
+        {
+          "start": 409,
+          "end": 533
+        },
+        {
+          "start": 976,
+          "end": 1133
+        }
+      ],
+      "hunks": [
+        {
+          "start": 190,
+          "end": 190,
+          "lines": [
+            {
+              "n": 190,
+              "sign": "+",
+              "text": "    remove_redundant_codex_direct_entry();"
+            }
+          ],
+          "dropped": 0
+        },
+        {
+          "start": 409,
+          "end": 533,
+          "lines": [
+            {
+              "n": 409,
+              "sign": "+",
+              "text": "/// MXE-NS-CODEX: at upgrade time, when the Codex plugin owns the MCP"
+            },
+            {
+              "n": 410,
+              "sign": "+",
+              "text": "/// connection (plugin enabled + version installed), remove the redundant"
+            },
+            {
+              "n": 411,
+              "sign": "+",
+              "text": "/// direct `[mcp_servers.mootx01]` entry from `~/.codex/config.toml`."
+            },
+            {
+              "n": 412,
+              "sign": "+",
+              "text": "/// Thin wrapper that resolves the home directory and delegates to"
+            },
+            {
+              "n": 413,
+              "sign": "+",
+              "text": "/// `remove_redundant_codex_direct_entry_from`."
+            },
+            {
+              "n": 414,
+              "sign": "+",
+              "text": "fn remove_redundant_codex_direct_entry() {"
+            },
+            {
+              "n": 415,
+              "sign": "+",
+              "text": "    let home = super::install::home_dir();"
+            },
+            {
+              "n": 416,
+              "sign": "+",
+              "text": "    remove_redundant_codex_direct_entry_from(&home);"
+            },
+            {
+              "n": 417,
+              "sign": "+",
+              "text": "}"
+            },
+            {
+              "n": 418,
+              "sign": "+",
+              "text": ""
+            },
+            {
+              "n": 419,
+              "sign": "+",
+              "text": "/// Core logic for the Codex direct-entry cleanup, with an injected home"
+            },
+            {
+              "n": 420,
+              "sign": "+",
+              "text": "/// directory for testability. The plugin wiring is sufficient; keeping both"
+            },
+            {
+              "n": 421,
+              "sign": "+",
+              "text": "/// opens a second connection under the same `mootx01` key. A"
+            },
+            {
+              "n": 422,
+              "sign": "+",
+              "text": "/// `.mootx01-backup` copy is made before the removal. Idempotent: absent"
+            },
+            {
+              "n": 423,
+              "sign": "+",
+              "text": "/// file or absent table are both silent no-ops."
+            },
+            {
+              "n": 424,
+              "sign": "+",
+              "text": "fn remove_redundant_codex_direct_entry_from(home: &std::path::Path) {"
+            },
+            {
+              "n": 425,
+              "sign": "+",
+              "text": "    let config_path = join_rel(home, \".codex/config.toml\");"
+            },
+            {
+              "n": 426,
+              "sign": "+",
+              "text": "    if !config_path.exists() {"
+            },
+            {
+              "n": 427,
+              "sign": "+",
+              "text": "        return;"
+            },
+            {
+              "n": 428,
+              "sign": "+",
+              "text": "    }"
+            },
+            {
+              "n": 429,
+              "sign": "+",
+              "text": ""
+            },
+            {
+              "n": 430,
+              "sign": "+",
+              "text": "    // Plugin must own the Codex connection before we touch anything. An"
+            },
+            {
+              "n": 431,
+              "sign": "+",
+              "text": "    // enabled-but-not-installed entry is stale config; installed-but-not-enabled"
+            },
+            {
+              "n": 432,
+              "sign": "+",
+              "text": "    // means the plugin is inactive and the direct entry is the live connection."
+            }
+          ],
+          "dropped": 101
+        },
+        {
+          "start": 976,
+          "end": 1133,
+          "lines": [
+            {
+              "n": 976,
+              "sign": "+",
+              "text": ""
+            },
+            {
+              "n": 977,
+              "sign": "+",
+              "text": "    // ── MXE-NS-CODEX: Codex direct-entry cleanup (Part 6) ──────────────────"
+            },
+            {
+              "n": 978,
+              "sign": "+",
+              "text": ""
+            },
+            {
+              "n": 979,
+              "sign": "+",
+              "text": "    fn tmp_codex_home(tag: &str) -> std::path::PathBuf {"
+            },
+            {
+              "n": 980,
+              "sign": "+",
+              "text": "        let d = std::env::temp_dir().join(format!("
+            },
+            {
+              "n": 981,
+              "sign": "+",
+              "text": "            \"mootx01-upgrade-codex-{tag}-{}\","
+            },
+            {
+              "n": 982,
+              "sign": "+",
+              "text": "            std::process::id()"
+            },
+            {
+              "n": 983,
+              "sign": "+",
+              "text": "        ));"
+            },
+            {
+              "n": 984,
+              "sign": "+",
+              "text": "        let _ = std::fs::remove_dir_all(&d);"
+            },
+            {
+              "n": 985,
+              "sign": "+",
+              "text": "        std::fs::create_dir_all(&d).unwrap();"
+            },
+            {
+              "n": 986,
+              "sign": "+",
+              "text": "        d"
+            },
+            {
+              "n": 987,
+              "sign": "+",
+              "text": "    }"
+            },
+            {
+              "n": 988,
+              "sign": "+",
+              "text": ""
+            },
+            {
+              "n": 989,
+              "sign": "+",
+              "text": "    /// Write a minimal Codex config.toml containing the plugin section and an"
+            },
+            {
+              "n": 990,
+              "sign": "+",
+              "text": "    /// mcp_servers entry, then populate the plugin cache so ownership is"
+            },
+            {
+              "n": 991,
+              "sign": "+",
+              "text": "    /// detected. Expect the mcp_servers table to be removed and a backup to"
+            },
+            {
+              "n": 992,
+              "sign": "+",
+              "text": "    /// be created."
+            },
+            {
+              "n": 993,
+              "sign": "+",
+              "text": "    #[test]"
+            },
+            {
+              "n": 994,
+              "sign": "+",
+              "text": "    fn removes_mcp_servers_entry_when_plugin_owns_connection() {"
+            },
+            {
+              "n": 995,
+              "sign": "+",
+              "text": "        let home = tmp_codex_home(\"remove\");"
+            },
+            {
+              "n": 996,
+              "sign": "+",
+              "text": ""
+            },
+            {
+              "n": 997,
+              "sign": "+",
+              "text": "        // Seed the config.toml with both the plugin section and the MCP entry."
+            },
+            {
+              "n": 998,
+              "sign": "+",
+              "text": "        let codex_dir = home.join(\".codex\");"
+            },
+            {
+              "n": 999,
+              "sign": "+",
+              "text": "        std::fs::create_dir_all(&codex_dir).unwrap();"
+            }
+          ],
+          "dropped": 134
+        }
+      ]
+    }
+  ],
+  "unindexed": [],
+  "deleted": [],
+  "seeds": [
+    {
+      "id": "function:f08ab187f486583b824e3203dfd70eff",
+      "name": "run_convergence",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L187-L191",
+      "wholeFile": false
+    },
+    {
+      "id": "function:9ca58340e46ae278c374d420b8c6712e",
+      "name": "remove_redundant_codex_direct_entry",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L414-L417",
+      "wholeFile": false
+    },
+    {
+      "id": "function:912e9b34c2b0e2be2cc2386d5fa2c714",
+      "name": "remove_redundant_codex_direct_entry_from",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L424-L467",
+      "wholeFile": false
+    },
+    {
+      "id": "function:16c815cde3d1c93396548f884658c3b5",
+      "name": "codex_plugin_owns_connection",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L472-L474",
+      "wholeFile": false
+    },
+    {
+      "id": "function:80aa02271f1bc41164619b0526577962",
+      "name": "codex_plugin_is_enabled",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L481-L511",
+      "wholeFile": false
+    },
+    {
+      "id": "function:bfa63e7f6498661490af26f60c8f6f40",
+      "name": "codex_plugin_is_installed",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L517-L532",
+      "wholeFile": false
+    },
+    {
+      "id": "function:66811f581df1d0dd23d96e07a9b6de5e",
+      "name": "tmp_codex_home",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L979-L987",
+      "wholeFile": false
+    },
+    {
+      "id": "function:b6c1cbfe960cbfdd23b3279536f410d5",
+      "name": "removes_mcp_servers_entry_when_plugin_owns_connection",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L994-L1036",
+      "wholeFile": false
+    },
+    {
+      "id": "function:5cc59beae12d26dec4505989056c4a5d",
+      "name": "skips_when_plugin_not_installed",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L1041-L1060",
+      "wholeFile": false
+    },
+    {
+      "id": "function:5fe592a42ac461ad4e793c4afbb85956",
+      "name": "no_op_when_mcp_table_absent",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L1065-L1093",
+      "wholeFile": false
+    },
+    {
+      "id": "function:e082b8be976228ef53dd0180a5f5abf6",
+      "name": "leaves_config_untouched_when_backup_fails",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L1099-L1133",
+      "wholeFile": false
+    }
+  ],
+  "impacted": [
+    {
+      "id": "function:9991b280311aa4668076a38f149a62de",
+      "name": "converge_after_install",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L140-L151",
+      "relation": "calls",
+      "depth": 1
+    },
+    {
+      "id": "function:9d9b738fe2dbf407befc05ac85195efb",
+      "name": "run",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L24-L123",
+      "relation": "calls",
+      "depth": 1
+    },
+    {
+      "id": "function:6d23261360234d026a7c975849575a54",
+      "name": "dispatch",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/mod.rs",
+      "span": "L31-L81",
+      "relation": "calls",
+      "depth": 2
+    }
+  ],
+  "modules": [
+    {
+      "label": "dispatch",
+      "labelSource": "symbol",
+      "key": "apps/mootx01/rust/src/commands/",
+      "files": [
+        "apps/mootx01/rust/src/commands/mod.rs"
+      ],
+      "symbols": [
+        {
+          "id": "function:6d23261360234d026a7c975849575a54",
+          "name": "dispatch",
+          "kind": "function",
+          "path": "apps/mootx01/rust/src/commands/mod.rs",
+          "span": "L31-L81",
+          "relation": "calls",
+          "depth": 2
+        }
+      ],
+      "from": [
+        "apps/mootx01/rust/src/commands/upgrade.rs"
+      ]
+    }
+  ],
+  "testModules": [],
+  "areas": [
+    {
+      "label": "remove_redundant_codex_direct_…",
+      "labelSource": "symbol",
+      "key": "apps/mootx01/rust/src/commands/",
+      "files": [
+        "apps/mootx01/rust/src/commands/upgrade.rs"
+      ],
+      "seeds": 11,
+      "tests": "none",
+      "testFiles": [],
+      "changedTestFiles": [],
+      "reached": 0,
+      "behavioural": 11,
+      "unreached": [
+        "run_convergence",
+        "remove_redundant_codex_direct_entry",
+        "remove_redundant_codex_direct_entry_from",
+        "codex_plugin_owns_connection",
+        "codex_plugin_is_enabled",
+        "codex_plugin_is_installed",
+        "tmp_codex_home",
+        "removes_mcp_servers_entry_when_plugin_owns_connection",
+        "skips_when_plugin_not_installed",
+        "no_op_when_mcp_table_absent",
+        "leaves_config_untouched_when_backup_fails"
+      ],
+      "seedNames": [
+        "remove_redundant_codex_direct_entry_from",
+        "tmp_codex_home",
+        "run_convergence",
+        "codex_plugin_is_enabled",
+        "codex_plugin_is_installed",
+        "codex_plugin_owns_connection",
+        "remove_redundant_codex_direct_entry",
+        "leaves_config_untouched_when_backup_fails",
+        "no_op_when_mcp_table_absent",
+        "removes_mcp_servers_entry_when_plugin_owns_connection",
+        "skips_when_plugin_not_installed"
+      ]
+    }
+  ]
+}
+--- exit 0 ---

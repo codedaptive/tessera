@@ -1,0 +1,17 @@
+**CodexMemoryStore** (enum)
+
+**Location:** apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:110
+
+**Members (6):**
+
+- load (method):111
+- save (method):117
+- loadState (method):122
+- saveState (method):130
+- removeState (method):135
+- secureWrite (method):140
+
+> Structural outline only. Read `apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift` or call codegraph_node on a specific member for its body.
+--- stderr ---
+codegraph-checkpoint {"head":"4e076e80da2779acfb84086b17f6173b0df5568e","dirtyHash":null,"pending":0,"fresh":true,"waitedMs":<N>,"timedOut":false}
+--- exit 0 ---
