@@ -16,7 +16,7 @@ impl Daemon {
         }
         let clients: Vec<UnixStream> = {
             let mut map = self.clients.lock().unwrap_or_else(|e| e.into_inner());
-            map.drain().map(|(_, s)| s).collect()
+            map.drain().map(|(_, c)| c.stream).collect()
         };
         for stream in clients {
             let _ = stream.shutdown(Shutdown::Both);

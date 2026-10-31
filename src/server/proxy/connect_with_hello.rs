@@ -1,7 +1,7 @@
 //! One attempt to reach the machine server at one socket.
 
 use super::{read_server_hello, ServerConnect};
-use crate::server::daemon::ClientHello;
+use crate::server::daemon::{is_older_release, ClientHello};
 use std::io::Write;
 use std::os::unix::net::UnixStream;
 use std::path::Path;
@@ -9,9 +9,9 @@ use std::time::Duration;
 
 /// Connects to `socket`, checks the server's hello names exactly `version`, and sends `hello` (the client
 /// hello: pids, launch directory, focus, raw allowlist) before anything else, as the fork's
-/// `connectWithHello`. A server of another version is `OtherVersion`, reported on stderr: a session is never
-/// piped through a server of another version, so it is served in-process. `hello_timeout` bounds the wait for
-/// the server's hello.
+/// `connectWithHello`. A session is never piped through a server of another version: an older release is
+/// `OlderVersion` (the launcher replaces it and says what it did), any other is `OtherVersion`, reported on
+/// stderr, and the session is served in-process. `hello_timeout` bounds the wait for the server's hello.
 pub fn connect_with_hello(
     socket: &Path,
     version: &str,
@@ -24,6 +24,9 @@ pub fn connect_with_hello(
     let Some(server) = read_server_hello(&mut stream, hello_timeout) else {
         return ServerConnect::Unreachable;
     };
+    if server.codegraph != version && is_older_release(&server.codegraph, version) {
+        return ServerConnect::OlderVersion(server.codegraph);
+    }
     if server.codegraph != version {
         eprintln!(
             "[CodeGraph MCP] Found a server on {} but version ({}) differs from ours ({version}); serving this \

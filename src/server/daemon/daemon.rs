@@ -1,9 +1,8 @@
 //! A running machine server.
 
-use super::ServerLock;
+use super::{ClientEntry, ServerLock};
 use crate::server::engine::Engine;
 use std::collections::HashMap;
-use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
@@ -23,8 +22,9 @@ pub struct Daemon {
     /// What its sessions share: the tools and the open projects.
     pub engine: Arc<Engine>,
     pub(super) stopping: Arc<AtomicBool>,
-    /// The connections being served, by number, so `stop` can close them.
-    pub(super) clients: Arc<Mutex<HashMap<u64, UnixStream>>>,
+    /// The connections being served, by number, with each client's hello once read, so `stop` and the
+    /// dead-client sweep can close them.
+    pub(super) clients: Arc<Mutex<HashMap<u64, ClientEntry>>>,
     /// The accept loop and the idle closer, joined by `stop`.
     pub(super) threads: Mutex<Vec<JoinHandle<()>>>,
 }
