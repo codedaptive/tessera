@@ -14,6 +14,7 @@ impl ProxyLink {
                 return;
             }
             state.status = LinkStatus::Failed;
+            self.changed.notify_all();
             let mut lines = std::mem::take(&mut state.pending);
             lines.extend(
                 std::mem::take(&mut state.inflight)

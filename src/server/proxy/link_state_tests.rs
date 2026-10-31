@@ -4,6 +4,8 @@ use serde_json::json;
 #[test]
 fn the_state_holds_what_waits_for_the_server() {
     let state = LinkState {
+        init_line: None,
+        closed: false,
         status: LinkStatus::Failed,
         pending: vec!["a".into()],
         init_id: Some(json!(0)),

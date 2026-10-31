@@ -13,7 +13,7 @@ impl ProxyLink {
                 drop(state);
                 self.serve_offline(&line);
             }
-            LinkStatus::Ready(_) => link_send(&mut state, line),
+            LinkStatus::Ready(..) => link_send(&mut state, line),
         }
     }
 }

@@ -50,12 +50,15 @@ fn a_second_server_for_the_state_dir_is_refused_naming_the_holder() {
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let first = Daemon::start(&paths, engine(), "1", None).unwrap();
     let refused = Daemon::start(&paths, engine(), "1", None).err().unwrap();
-    assert_eq!(
-        refused,
-        DaemonStartError::LockHeld {
-            pid: Some(std::process::id())
-        }
-    );
+    let DaemonStartError::LockHeld {
+        existing: Some(holder),
+        contents: Some(text),
+    } = refused
+    else {
+        panic!("{refused:?}");
+    };
+    assert_eq!(holder, first.lock);
+    assert_eq!(text, first.lock.encode());
     first.stop();
 }
 
