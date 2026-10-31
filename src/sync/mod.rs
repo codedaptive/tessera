@@ -6,15 +6,19 @@
 //! - `hooks`: the git hooks that refresh the index when the live watcher is off.
 //! - `policy`: whether the live watcher runs for a project, and its debounce override.
 //! - `watcher`: the live file watcher, which hands coalesced change sets to the sync engine.
+//! - `index`: the cold build of a repository root into the store: discovery, extraction on a bounded pool of
+//!   threads, writes, resolution.
 
 mod git;
 mod hooks;
+mod index;
 mod policy;
 mod watcher;
 mod worktree;
 
 pub use git::*;
 pub use hooks::*;
+pub use index::*;
 pub use policy::*;
 pub use watcher::*;
 pub use worktree::*;

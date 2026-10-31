@@ -2,7 +2,7 @@
 
 /// Each watched folder is one inotify watch on Linux, and the kernel's `fs.inotify.max_user_watches` (commonly 8k to
 /// 128k) is shared by every process of the user: past this the watcher stops adding watches and warns once, since a
-/// partly watched tree (with `codegraph sync` as the backstop) beats breaking watching system-wide.
+/// partly watched tree (with `<program> sync` as the backstop) beats breaking watching system-wide.
 const DEFAULT_MAX_DIR_WATCHES: usize = 50_000;
 
 /// The fork's `maxDirWatches` over `CODEGRAPH_MAX_DIR_WATCHES`: a positive whole number, else the default.
