@@ -1,0 +1,490 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "function:00b2d8219547c7844062cc5b8250525f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "function:44e0799f2e3ecf8082015aba83b4d391"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "function:63b208e91625fe221279f7ec440a9c27"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "function:a6b241930489a440e4bc3a5a7f47d98a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "function:c9d81b20158326ba20ea1f0fa623d6c2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "import:65b3742482f31f555f5fa9d555728828"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "import:672addb559b4c2fd375a17b33a573dfd"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "import:ff41135c2cec39441d276072d4dbd64a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "method:88ffc3aaa954a3c718fb1e44d5363c19"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "method:a319bc6adc6252512958aface1838336"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "type_alias:5cd4631080c4eec3535487f74a11a6e5"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "type_alias:7af544d97a5a08e375d93b8c948094a3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "type_alias:a4b2f4669bb9b6a430127b2bd835436f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "type_alias:f11a5d6472370edc6684dfe077359e68"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "variable:150a636395ceb800837ea1ef750c2979"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "variable:27ec9bbbab400f41caf30a5180e555d4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "variable:2b85d20c9edbebff0ae38458cafcdee2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "variable:3e0e73251b80b2c57244a337e1df5cc6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.luau",
+      "target": "variable:7b87f33408ea977593aa88e51a783e75"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "!strict\nheader comment for torture.luau",
+      "endColumn": 10,
+      "endLine": 3,
+      "filePath": "torture.luau",
+      "id": "variable:3e0e73251b80b2c57244a337e1df5cc6",
+      "isExported": false,
+      "kind": "variable",
+      "language": "luau",
+      "name": "core",
+      "qualifiedName": "core",
+      "signature": "= require(\"app.core\")",
+      "startColumn": 6,
+      "startLine": 3
+    },
+    {
+      "docstring": "- doc for exported Handler",
+      "endColumn": 41,
+      "endLine": 9,
+      "filePath": "torture.luau",
+      "id": "type_alias:5cd4631080c4eec3535487f74a11a6e5",
+      "isExported": true,
+      "kind": "type_alias",
+      "language": "luau",
+      "name": "Handler",
+      "qualifiedName": "Handler",
+      "startColumn": 0,
+      "startLine": 9
+    },
+    {
+      "docstring": "- doc for typedTop",
+      "endColumn": 3,
+      "endLine": 16,
+      "filePath": "torture.luau",
+      "id": "function:63b208e91625fe221279f7ec440a9c27",
+      "isExported": false,
+      "kind": "function",
+      "language": "luau",
+      "name": "typedTop",
+      "qualifiedName": "typedTop",
+      "signature": "(a: number, b: string?): boolean",
+      "startColumn": 0,
+      "startLine": 14
+    },
+    {
+      "docstring": "doc for Point",
+      "endColumn": 37,
+      "endLine": 7,
+      "filePath": "torture.luau",
+      "id": "type_alias:7af544d97a5a08e375d93b8c948094a3",
+      "isExported": false,
+      "kind": "type_alias",
+      "language": "luau",
+      "name": "Point",
+      "qualifiedName": "Point",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 0,
+      "endLine": 62,
+      "filePath": "torture.luau",
+      "id": "file:torture.luau",
+      "isExported": false,
+      "kind": "file",
+      "language": "luau",
+      "name": "torture.luau",
+      "qualifiedName": "torture.luau",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 12,
+      "endLine": 4,
+      "filePath": "torture.luau",
+      "id": "variable:150a636395ceb800837ea1ef750c2979",
+      "isExported": false,
+      "kind": "variable",
+      "language": "luau",
+      "name": "Signal",
+      "qualifiedName": "Signal",
+      "signature": "= require(script.Parent.Signal)",
+      "startColumn": 6,
+      "startLine": 4
+    },
+    {
+      "endColumn": 13,
+      "endLine": 29,
+      "filePath": "torture.luau",
+      "id": "variable:27ec9bbbab400f41caf30a5180e555d4",
+      "isExported": false,
+      "kind": "variable",
+      "language": "luau",
+      "name": "CONST_N",
+      "qualifiedName": "CONST_N",
+      "signature": "= 7",
+      "startColumn": 6,
+      "startLine": 29
+    },
+    {
+      "endColumn": 13,
+      "endLine": 59,
+      "filePath": "torture.luau",
+      "id": "variable:7b87f33408ea977593aa88e51a783e75",
+      "isExported": false,
+      "kind": "variable",
+      "language": "luau",
+      "name": "préfixe",
+      "qualifiedName": "préfixe",
+      "signature": "= \"café\"",
+      "startColumn": 6,
+      "startLine": 59
+    },
+    {
+      "endColumn": 28,
+      "endLine": 60,
+      "filePath": "torture.luau",
+      "id": "function:c9d81b20158326ba20ea1f0fa623d6c2",
+      "isExported": false,
+      "kind": "function",
+      "language": "luau",
+      "name": "after_unicode",
+      "qualifiedName": "after_unicode",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 60
+    },
+    {
+      "endColumn": 3,
+      "endLine": 20,
+      "filePath": "torture.luau",
+      "id": "function:a6b241930489a440e4bc3a5a7f47d98a",
+      "isExported": false,
+      "kind": "function",
+      "language": "luau",
+      "name": "genericFn",
+      "qualifiedName": "genericFn",
+      "signature": "(v: T): T",
+      "startColumn": 0,
+      "startLine": 18
+    },
+    {
+      "endColumn": 3,
+      "endLine": 24,
+      "filePath": "torture.luau",
+      "id": "function:00b2d8219547c7844062cc5b8250525f",
+      "isExported": false,
+      "kind": "function",
+      "language": "luau",
+      "name": "multiRet",
+      "qualifiedName": "multiRet",
+      "signature": "(): (number, string)",
+      "startColumn": 0,
+      "startLine": 22
+    },
+    {
+      "endColumn": 3,
+      "endLine": 33,
+      "filePath": "torture.luau",
+      "id": "method:88ffc3aaa954a3c718fb1e44d5363c19",
+      "kind": "method",
+      "language": "luau",
+      "name": "make",
+      "qualifiedName": "M::make",
+      "signature": "(n: number): Point",
+      "startColumn": 0,
+      "startLine": 31
+    },
+    {
+      "endColumn": 3,
+      "endLine": 51,
+      "filePath": "torture.luau",
+      "id": "method:a319bc6adc6252512958aface1838336",
+      "kind": "method",
+      "language": "luau",
+      "name": "update",
+      "qualifiedName": "M::update",
+      "signature": "(p: Point, cb: Handler)",
+      "startColumn": 0,
+      "startLine": 35
+    },
+    {
+      "endColumn": 32,
+      "endLine": 3,
+      "filePath": "torture.luau",
+      "id": "import:65b3742482f31f555f5fa9d555728828",
+      "kind": "import",
+      "language": "luau",
+      "name": "app.core",
+      "qualifiedName": "app.core",
+      "signature": "require(\"app.core\")",
+      "startColumn": 13,
+      "startLine": 3
+    },
+    {
+      "endColumn": 34,
+      "endLine": 26,
+      "filePath": "torture.luau",
+      "id": "function:44e0799f2e3ecf8082015aba83b4d391",
+      "isExported": false,
+      "kind": "function",
+      "language": "luau",
+      "name": "emptyOneLiner",
+      "qualifiedName": "emptyOneLiner",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 26
+    },
+    {
+      "endColumn": 37,
+      "endLine": 10,
+      "filePath": "torture.luau",
+      "id": "type_alias:f11a5d6472370edc6684dfe077359e68",
+      "isExported": true,
+      "kind": "type_alias",
+      "language": "luau",
+      "name": "Generic<T>",
+      "qualifiedName": "Generic<T>",
+      "startColumn": 0,
+      "startLine": 10
+    },
+    {
+      "endColumn": 44,
+      "endLine": 4,
+      "filePath": "torture.luau",
+      "id": "import:672addb559b4c2fd375a17b33a573dfd",
+      "kind": "import",
+      "language": "luau",
+      "name": "Signal",
+      "qualifiedName": "Signal",
+      "signature": "require(script.Parent.Signal)",
+      "startColumn": 15,
+      "startLine": 4
+    },
+    {
+      "endColumn": 54,
+      "endLine": 11,
+      "filePath": "torture.luau",
+      "id": "import:ff41135c2cec39441d276072d4dbd64a",
+      "kind": "import",
+      "language": "luau",
+      "name": "Config",
+      "qualifiedName": "Config",
+      "signature": "require(script.Parent.Config)",
+      "startColumn": 25,
+      "startLine": 11
+    },
+    {
+      "endColumn": 55,
+      "endLine": 11,
+      "filePath": "torture.luau",
+      "id": "type_alias:a4b2f4669bb9b6a430127b2bd835436f",
+      "isExported": false,
+      "kind": "type_alias",
+      "language": "luau",
+      "name": "FromTypeof",
+      "qualifiedName": "FromTypeof",
+      "startColumn": 0,
+      "startLine": 11
+    },
+    {
+      "endColumn": 7,
+      "endLine": 28,
+      "filePath": "torture.luau",
+      "id": "variable:2b85d20c9edbebff0ae38458cafcdee2",
+      "isExported": false,
+      "kind": "variable",
+      "language": "luau",
+      "name": "M",
+      "qualifiedName": "M",
+      "signature": "= {}",
+      "startColumn": 6,
+      "startLine": 28
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.luau",
+      "line": 55,
+      "referenceKind": "calls",
+      "referenceName": "typedTop"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.luau",
+      "line": 56,
+      "referenceKind": "calls",
+      "referenceName": "M.make"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.luau",
+      "line": 57,
+      "referenceKind": "calls",
+      "referenceName": "M:update"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "method:a319bc6adc6252512958aface1838336",
+      "line": 39,
+      "referenceKind": "calls",
+      "referenceName": "cb"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "method:a319bc6adc6252512958aface1838336",
+      "line": 40,
+      "referenceKind": "calls",
+      "referenceName": "self:redraw"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "method:a319bc6adc6252512958aface1838336",
+      "line": 41,
+      "referenceKind": "calls",
+      "referenceName": "self.canvas.flush"
+    },
+    {
+      "column": 1,
+      "fromNodeId": "method:a319bc6adc6252512958aface1838336",
+      "line": 42,
+      "referenceKind": "calls",
+      "referenceName": "M.make"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "file:torture.luau",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "app.core"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "file:torture.luau",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "Signal"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "method:a319bc6adc6252512958aface1838336",
+      "line": 37,
+      "referenceKind": "calls",
+      "referenceName": "require"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "file:torture.luau",
+      "line": 11,
+      "referenceKind": "imports",
+      "referenceName": "Config"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "method:a319bc6adc6252512958aface1838336",
+      "line": 43,
+      "referenceKind": "calls",
+      "referenceName": "bump"
+    },
+    {
+      "column": 30,
+      "fromNodeId": "method:a319bc6adc6252512958aface1838336",
+      "line": 38,
+      "referenceKind": "calls",
+      "referenceName": "Config.total"
+    },
+    {
+      "column": 39,
+      "fromNodeId": "method:a319bc6adc6252512958aface1838336",
+      "line": 43,
+      "referenceKind": "calls",
+      "referenceName": "drop"
+    },
+    {
+      "column": 41,
+      "fromNodeId": "file:torture.luau",
+      "line": 53,
+      "referenceKind": "function_ref",
+      "referenceName": "typedTop"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:a319bc6adc6252512958aface1838336",
+      "line": 44,
+      "referenceKind": "calls",
+      "referenceName": "grow"
+    }
+  ]
+}

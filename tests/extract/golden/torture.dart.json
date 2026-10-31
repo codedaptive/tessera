@@ -1,0 +1,2609 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:3a28eaf257060c9ca775bebcb90ced61",
+      "target": "method:469630de3eb535387238283632ec438a"
+    },
+    {
+      "kind": "contains",
+      "source": "class:6b651502aee682b15d27b25366e9addd",
+      "target": "method:90c9a17ee7d5f156fad1f6019f35abf7"
+    },
+    {
+      "kind": "contains",
+      "source": "class:6b651502aee682b15d27b25366e9addd",
+      "target": "method:c5ebc8a6035cefc1d6ad34e086d7a66f"
+    },
+    {
+      "kind": "contains",
+      "source": "class:80c517945226d2adf9a4e539931fa2b7",
+      "target": "method:b45db8b9b1051e377f934b4f3880f721"
+    },
+    {
+      "kind": "contains",
+      "source": "class:8c95080292bb3e5e19a1000efe9bd9e3",
+      "target": "method:13f500e66dbac779413b4cf09749fe0e"
+    },
+    {
+      "kind": "contains",
+      "source": "class:a689d35e6a3cf7ce25db3ca75198b4e9",
+      "target": "method:e56906659412f1f464fdd82d5518f5de"
+    },
+    {
+      "kind": "contains",
+      "source": "class:a943b56b8518b75c9e40c82c8acdb80a",
+      "target": "method:cf35001d0df7e3da271058ffe461803e"
+    },
+    {
+      "kind": "contains",
+      "source": "class:c4f0e331afcf14097a6eeb00f18dc59b",
+      "target": "function:0a0fd41add7ee911e628516232e13b88"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "constant:7c3ccde0c9a76211b187a9b4d337eec3"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "constant:8cc8e73594e568ebf734697ba06cdd08"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:1aa639bb545c8f8933ba2ea31dacb84c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:244d36dbb43ca4c9735745f3fe6e28ee"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:2e4aeb10e475574338a751e4d0356a88"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:2ec7b72739446515eb6fa0e9a847d996"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:3fd4d3ca878172f4f933189084dfb3f4"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:4ae22cd4d1a4129053ffee5c71219d2c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:524f7bbabfd6e2a17d41c9fca5c714b7"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:554c9b2fd11df120a567061a2671400f"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:8d1fd5f33fcd0da75336879f96ff1396"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:a7bcf73f9fccb470b39d5f7ab85bef0f"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:bb67c4687a0a444191bcb11e641da818"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:dbedc27f10579fd7567f0cbda93fb625"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:dfc92724bc8e56ce4fffe93fa68a9d43"
+    },
+    {
+      "kind": "contains",
+      "source": "class:fa355652331eee519e97b9ef15a61b2d",
+      "target": "method:e721803e0b4da8cdc52d9c909006f907"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:d7032a8032488d6fb29ba59e778694cc",
+      "target": "enum_member:1bfa14b047fd26a8f1470a0ba112d376"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:d7032a8032488d6fb29ba59e778694cc",
+      "target": "enum_member:9765fc6aa2b93bbbe0f94b94630f7da5"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:d7032a8032488d6fb29ba59e778694cc",
+      "target": "method:6febee4cfe85097558083cae10bd506a"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:d7032a8032488d6fb29ba59e778694cc",
+      "target": "method:a8d51e58bee38bc6f48b4cb02d99e778"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:fcb9d383c69413c946db24cec4719f95",
+      "target": "enum_member:8341362c754fff305b25adf5c172b6e1"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:fcb9d383c69413c946db24cec4719f95",
+      "target": "enum_member:bdd61861adf53750f330772a73a8196b"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:fcb9d383c69413c946db24cec4719f95",
+      "target": "enum_member:c3e0d290164daa99da18461c242250b0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:3a28eaf257060c9ca775bebcb90ced61"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:6b651502aee682b15d27b25366e9addd"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:71c34330a79d40c0ab688f3f21639ca2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:80c517945226d2adf9a4e539931fa2b7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:8c95080292bb3e5e19a1000efe9bd9e3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:a689d35e6a3cf7ce25db3ca75198b4e9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:a943b56b8518b75c9e40c82c8acdb80a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:c4f0e331afcf14097a6eeb00f18dc59b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:c8152170cab61b2f6b9a42767e69dc2b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:d826bd49186de137733cb469dcb4790f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:e5944900904dc14294b70173f1c1efa9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:eef9d737bd923993abd33de93479edb9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "class:fa355652331eee519e97b9ef15a61b2d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "constant:123256b71396a225b330e3b55bea89a6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "constant:509833baa0cf129c4148cdabd3a50929"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "constant:854e154da6622f59e500dafb4ccaf948"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "constant:e75db0b69c824ca669e58e103a593bbd"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "constant:f5f93afda7b3a5c47e9f665b31dacd01"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "constant:f60d9b7b2e5ca669244627bc33d9f941"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "enum:d7032a8032488d6fb29ba59e778694cc"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "enum:fcb9d383c69413c946db24cec4719f95"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:1f9113c1936c681d582e2e8de8a47736"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:49b34d67e6038f90631cab938e6ba5e8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:5a7d206b3379379dcd0e8c8ee7fbb2e6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:5e11e2f2f13fc49082f194406a604caa"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:665cf0a83ba254ea3108f02ed3ef2308"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:7aff2a0a16ed21b7561d9fce12e1dbd7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:7f3f5661f75f49c011ea7863efa10bac"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:7fb3c550669354724c73d7971e1af78c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:893e190d6be04144b7ebe001bdd3cdba"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:8c62596dd6ed2006d996f30cc302456b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:975ff1961c427064617a254938d60cd1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:a1998a5fcada0a95b1aebb30d3f1222c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:a4b908646a5315f4505eec1514c9da0a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:a946d3f4be94fcb7a892061e107ac66a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:add711513259ef12945a1381c406d8c0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:af8adc6844e403aa5c0b7cc93f187a86"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:b06c2d27fa49d5e97af860ffe032fbdd"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:b2e873527f650881fbc6a4f56fb4e377"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:b37e2f22c8e8740c4b4af7720ef91073"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:bcafa05abfafe5a4b4bc5c8b3f7e3e0d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:ca2a58bf9e2fe349053607e85964f54f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:db861ef0a9e57545fc7c8fe82604448b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:de3e7760a8bf304d54651b74e6589aa3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:e47ec30588abc2975d100ed00651ad8a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "function:e4aabfa896d12d328d860b0b6db8b41f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "import:450d5be5bdb27ec0b1d88712a6231411"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "import:8448620207572732989ab6f50375b10a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "import:8c956677944354fa2f3ae11a96fa8e56"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "import:c1f5e9c54d0621a52704c17df0c9f464"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "type_alias:0bd2a1055ccaf6d38ca745ac51664b04"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "type_alias:544f3be472935dfbe579fa190ead63ab"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.dart",
+      "target": "type_alias:813393b308ca1d8f278ce99d55bf11d7"
+    },
+    {
+      "kind": "contains",
+      "source": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "target": "function:de3e7760a8bf304d54651b74e6589aa3"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "constant:123256b71396a225b330e3b55bea89a6",
+      "target": "constant:e75db0b69c824ca669e58e103a593bbd"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:db861ef0a9e57545fc7c8fe82604448b",
+      "target": "constant:e75db0b69c824ca669e58e103a593bbd"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:554c9b2fd11df120a567061a2671400f",
+      "target": "constant:7c3ccde0c9a76211b187a9b4d337eec3"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "Block dartdoc kept.",
+      "endColumn": 14,
+      "endLine": 14,
+      "filePath": "torture.dart",
+      "id": "function:e47ec30588abc2975d100ed00651ad8a",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "blockDoc",
+      "qualifiedName": "blockDoc",
+      "returnType": "int",
+      "signature": "int ()",
+      "startColumn": 0,
+      "startLine": 14,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Class doc.",
+      "endColumn": 1,
+      "endLine": 151,
+      "filePath": "torture.dart",
+      "id": "class:fa355652331eee519e97b9ef15a61b2d",
+      "kind": "class",
+      "language": "dart",
+      "name": "WidgetT",
+      "qualifiedName": "WidgetT",
+      "startColumn": 0,
+      "startLine": 113,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Doc line one.\nDoc line two.",
+      "endColumn": 38,
+      "endLine": 11,
+      "filePath": "torture.dart",
+      "id": "function:e4aabfa896d12d328d860b0b6db8b41f",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "topLevel",
+      "qualifiedName": "topLevel",
+      "signature": "void (int count, String label)",
+      "startColumn": 0,
+      "startLine": 9,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Enum doc.",
+      "endColumn": 1,
+      "endLine": 206,
+      "filePath": "torture.dart",
+      "id": "enum:d7032a8032488d6fb29ba59e778694cc",
+      "kind": "enum",
+      "language": "dart",
+      "name": "StatusT",
+      "qualifiedName": "StatusT",
+      "startColumn": 0,
+      "startLine": 198,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Kept past the annotation.",
+      "endColumn": 16,
+      "endLine": 21,
+      "filePath": "torture.dart",
+      "id": "function:a946d3f4be94fcb7a892061e107ac66a",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "annotated",
+      "qualifiedName": "annotated",
+      "signature": "void ()",
+      "startColumn": 0,
+      "startLine": 21,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Plain comment doc.",
+      "endColumn": 17,
+      "endLine": 17,
+      "filePath": "torture.dart",
+      "id": "function:a4b908646a5315f4505eec1514c9da0a",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "plainDoc",
+      "qualifiedName": "plainDoc",
+      "returnType": "String",
+      "signature": "String ()",
+      "startColumn": 0,
+      "startLine": 17,
+      "visibility": "public"
+    },
+    {
+      "docstring": "π unicode: “smart quotes” précède — column check ☕",
+      "endColumn": 32,
+      "endLine": 231,
+      "filePath": "torture.dart",
+      "id": "function:af8adc6844e403aa5c0b7cc93f187a86",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "afterUnicode",
+      "qualifiedName": "afterUnicode",
+      "signature": "void (String seance)",
+      "startColumn": 0,
+      "startLine": 229,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 0,
+      "endLine": 232,
+      "filePath": "torture.dart",
+      "id": "file:torture.dart",
+      "isExported": false,
+      "kind": "file",
+      "language": "dart",
+      "name": "torture.dart",
+      "qualifiedName": "torture.dart",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 156,
+      "filePath": "torture.dart",
+      "id": "class:a689d35e6a3cf7ce25db3ca75198b4e9",
+      "kind": "class",
+      "language": "dart",
+      "name": "WidgetT2",
+      "qualifiedName": "WidgetT2",
+      "startColumn": 0,
+      "startLine": 153,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 167,
+      "filePath": "torture.dart",
+      "id": "class:c4f0e331afcf14097a6eeb00f18dc59b",
+      "kind": "class",
+      "language": "dart",
+      "name": "AbstractT",
+      "qualifiedName": "AbstractT",
+      "startColumn": 0,
+      "startLine": 164,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 177,
+      "filePath": "torture.dart",
+      "id": "class:80c517945226d2adf9a4e539931fa2b7",
+      "kind": "class",
+      "language": "dart",
+      "name": "MixA",
+      "qualifiedName": "MixA",
+      "startColumn": 0,
+      "startLine": 173,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 181,
+      "filePath": "torture.dart",
+      "id": "class:3a28eaf257060c9ca775bebcb90ced61",
+      "kind": "class",
+      "language": "dart",
+      "name": "MixB",
+      "qualifiedName": "MixB",
+      "startColumn": 0,
+      "startLine": 179,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 189,
+      "filePath": "torture.dart",
+      "id": "class:6b651502aee682b15d27b25366e9addd",
+      "kind": "class",
+      "language": "dart",
+      "name": "WidgetTExt",
+      "qualifiedName": "WidgetTExt",
+      "startColumn": 0,
+      "startLine": 183,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 193,
+      "filePath": "torture.dart",
+      "id": "class:a943b56b8518b75c9e40c82c8acdb80a",
+      "kind": "class",
+      "language": "dart",
+      "name": "String",
+      "qualifiedName": "String",
+      "startColumn": 0,
+      "startLine": 191,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 214,
+      "filePath": "torture.dart",
+      "id": "class:8c95080292bb3e5e19a1000efe9bd9e3",
+      "kind": "class",
+      "language": "dart",
+      "name": "MetersT",
+      "qualifiedName": "MetersT",
+      "startColumn": 0,
+      "startLine": 212,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 10,
+      "endLine": 200,
+      "filePath": "torture.dart",
+      "id": "enum_member:1bfa14b047fd26a8f1470a0ba112d376",
+      "kind": "enum_member",
+      "language": "dart",
+      "name": "err",
+      "qualifiedName": "StatusT::err",
+      "startColumn": 2,
+      "startLine": 200
+    },
+    {
+      "endColumn": 14,
+      "endLine": 134,
+      "filePath": "torture.dart",
+      "id": "method:a7bcf73f9fccb470b39d5f7ab85bef0f",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "area",
+      "qualifiedName": "WidgetT::area",
+      "returnType": "int",
+      "signature": "int",
+      "startColumn": 2,
+      "startLine": 134,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 14,
+      "endLine": 158,
+      "filePath": "torture.dart",
+      "id": "class:e5944900904dc14294b70173f1c1efa9",
+      "kind": "class",
+      "language": "dart",
+      "name": "BaseT",
+      "qualifiedName": "BaseT",
+      "startColumn": 0,
+      "startLine": 158,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 14,
+      "endLine": 160,
+      "filePath": "torture.dart",
+      "id": "class:eef9d737bd923993abd33de93479edb9",
+      "kind": "class",
+      "language": "dart",
+      "name": "DrawT",
+      "qualifiedName": "DrawT",
+      "startColumn": 0,
+      "startLine": 160,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 15,
+      "endLine": 110,
+      "filePath": "torture.dart",
+      "id": "function:893e190d6be04144b7ebe001bdd3cdba",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "refTaker",
+      "qualifiedName": "refTaker",
+      "signature": "void ()",
+      "startColumn": 0,
+      "startLine": 102,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 15,
+      "endLine": 139,
+      "filePath": "torture.dart",
+      "id": "method:4ae22cd4d1a4129053ffee5c71219d2c",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "_check",
+      "qualifiedName": "WidgetT::_check",
+      "returnType": "bool",
+      "signature": "bool ()",
+      "startColumn": 2,
+      "startLine": 139,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 15,
+      "endLine": 204,
+      "filePath": "torture.dart",
+      "id": "method:a8d51e58bee38bc6f48b4cb02d99e778",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "good",
+      "qualifiedName": "StatusT::good",
+      "returnType": "bool",
+      "signature": "bool",
+      "startColumn": 2,
+      "startLine": 204,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 15,
+      "endLine": 213,
+      "filePath": "torture.dart",
+      "id": "method:13f500e66dbac779413b4cf09749fe0e",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "km",
+      "qualifiedName": "MetersT::km",
+      "returnType": "double",
+      "signature": "double",
+      "startColumn": 2,
+      "startLine": 213,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 16,
+      "endLine": 192,
+      "filePath": "torture.dart",
+      "id": "method:cf35001d0df7e3da271058ffe461803e",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "anonExt",
+      "qualifiedName": "String::anonExt",
+      "signature": "void ()",
+      "startColumn": 2,
+      "startLine": 192,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 16,
+      "endLine": 33,
+      "filePath": "torture.dart",
+      "id": "constant:f60d9b7b2e5ca669244627bc33d9f941",
+      "kind": "constant",
+      "language": "dart",
+      "name": "multiA",
+      "qualifiedName": "multiA",
+      "signature": "= 1",
+      "startColumn": 6,
+      "startLine": 33
+    },
+    {
+      "endColumn": 17,
+      "endLine": 137,
+      "filePath": "torture.dart",
+      "id": "method:244d36dbb43ca4c9735745f3fe6e28ee",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "area",
+      "qualifiedName": "WidgetT::area",
+      "signature": "(int v)",
+      "startColumn": 2,
+      "startLine": 135,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 17,
+      "endLine": 195,
+      "filePath": "torture.dart",
+      "id": "enum_member:bdd61861adf53750f330772a73a8196b",
+      "kind": "enum_member",
+      "language": "dart",
+      "name": "red",
+      "qualifiedName": "ColorT::red",
+      "startColumn": 14,
+      "startLine": 195
+    },
+    {
+      "endColumn": 17,
+      "endLine": 25,
+      "filePath": "torture.dart",
+      "id": "function:5e11e2f2f13fc49082f194406a604caa",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "doubleAnno",
+      "qualifiedName": "doubleAnno",
+      "signature": "void ()",
+      "startColumn": 0,
+      "startLine": 25,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 17,
+      "endLine": 52,
+      "filePath": "torture.dart",
+      "id": "function:49b34d67e6038f90631cab938e6ba5e8",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "generic",
+      "qualifiedName": "generic",
+      "returnType": "T",
+      "signature": "T (T v)",
+      "startColumn": 0,
+      "startLine": 52,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 18,
+      "endLine": 138,
+      "filePath": "torture.dart",
+      "id": "method:dbedc27f10579fd7567f0cbda93fb625",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "privado",
+      "qualifiedName": "WidgetT::privado",
+      "returnType": "bool",
+      "signature": "bool",
+      "startColumn": 2,
+      "startLine": 138,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 18,
+      "endLine": 176,
+      "filePath": "torture.dart",
+      "id": "method:b45db8b9b1051e377f934b4f3880f721",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "mixMethod",
+      "qualifiedName": "MixA::mixMethod",
+      "signature": "void ()",
+      "startColumn": 2,
+      "startLine": 174,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 18,
+      "endLine": 186,
+      "filePath": "torture.dart",
+      "id": "method:c5ebc8a6035cefc1d6ad34e086d7a66f",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "extMethod",
+      "qualifiedName": "WidgetTExt::extMethod",
+      "signature": "void ()",
+      "startColumn": 2,
+      "startLine": 184,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 18,
+      "endLine": 46,
+      "filePath": "torture.dart",
+      "id": "function:b2e873527f650881fbc6a4f56fb4e377",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "numback",
+      "qualifiedName": "numback",
+      "returnType": "num",
+      "signature": "num (num n)",
+      "startColumn": 0,
+      "startLine": 46,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 19,
+      "endLine": 150,
+      "filePath": "torture.dart",
+      "id": "method:554c9b2fd11df120a567061a2671400f",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "readsConst",
+      "qualifiedName": "WidgetT::readsConst",
+      "signature": "void ()",
+      "startColumn": 2,
+      "startLine": 148,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 19,
+      "endLine": 180,
+      "filePath": "torture.dart",
+      "id": "method:469630de3eb535387238283632ec438a",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "mixGetter",
+      "qualifiedName": "MixB::mixGetter",
+      "returnType": "int",
+      "signature": "int",
+      "startColumn": 2,
+      "startLine": 180,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 19,
+      "endLine": 188,
+      "filePath": "torture.dart",
+      "id": "method:90c9a17ee7d5f156fad1f6019f35abf7",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "extGetter",
+      "qualifiedName": "WidgetTExt::extGetter",
+      "returnType": "int",
+      "signature": "int",
+      "startColumn": 2,
+      "startLine": 188,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 20,
+      "endLine": 147,
+      "filePath": "torture.dart",
+      "id": "method:8d1fd5f33fcd0da75336879f96ff1396",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "useLocalNew",
+      "qualifiedName": "WidgetT::useLocalNew",
+      "signature": "void ()",
+      "startColumn": 2,
+      "startLine": 144,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 20,
+      "endLine": 2,
+      "filePath": "torture.dart",
+      "id": "import:8448620207572732989ab6f50375b10a",
+      "kind": "import",
+      "language": "dart",
+      "name": "dart:async",
+      "qualifiedName": "dart:async",
+      "signature": "import 'dart:async';",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 20,
+      "endLine": 48,
+      "filePath": "torture.dart",
+      "id": "function:7aff2a0a16ed21b7561d9fce12e1dbd7",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "obj",
+      "qualifiedName": "obj",
+      "returnType": "Object",
+      "signature": "Object (Object o)",
+      "startColumn": 0,
+      "startLine": 48,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 21,
+      "endLine": 142,
+      "filePath": "torture.dart",
+      "id": "method:1aa639bb545c8f8933ba2ea31dacb84c",
+      "isAsync": true,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "load",
+      "qualifiedName": "WidgetT::load",
+      "returnType": "Future",
+      "signature": "Future ()",
+      "startColumn": 2,
+      "startLine": 140,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 21,
+      "endLine": 27,
+      "filePath": "torture.dart",
+      "id": "constant:e75db0b69c824ca669e58e103a593bbd",
+      "kind": "constant",
+      "language": "dart",
+      "name": "SHARED_MAX",
+      "qualifiedName": "SHARED_MAX",
+      "signature": "= 10",
+      "startColumn": 6,
+      "startLine": 27
+    },
+    {
+      "endColumn": 21,
+      "endLine": 41,
+      "filePath": "torture.dart",
+      "id": "function:b37e2f22c8e8740c4b4af7720ef91073",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "genStar",
+      "qualifiedName": "genStar",
+      "returnType": "Stream",
+      "signature": "Stream ()",
+      "startColumn": 0,
+      "startLine": 39,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 21,
+      "endLine": 88,
+      "filePath": "torture.dart",
+      "id": "function:de3e7760a8bf304d54651b74e6589aa3",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "localFn",
+      "qualifiedName": "bodyShapes::localFn",
+      "signature": "void (int n)",
+      "startColumn": 2,
+      "startLine": 86,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 21,
+      "endLine": 88,
+      "filePath": "torture.dart",
+      "id": "function:de3e7760a8bf304d54651b74e6589aa3",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "localFn",
+      "qualifiedName": "localFn",
+      "signature": "void (int n)",
+      "startColumn": 2,
+      "startLine": 86,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 22,
+      "endLine": 169,
+      "filePath": "torture.dart",
+      "id": "class:d826bd49186de137733cb469dcb4790f",
+      "kind": "class",
+      "language": "dart",
+      "name": "ShapeT",
+      "qualifiedName": "ShapeT",
+      "startColumn": 0,
+      "startLine": 169,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 22,
+      "endLine": 47,
+      "filePath": "torture.dart",
+      "id": "function:8c62596dd6ed2006d996f30cc302456b",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "dyn",
+      "qualifiedName": "dyn",
+      "returnType": "dynamic",
+      "signature": "dynamic (dynamic d)",
+      "startColumn": 0,
+      "startLine": 47,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 22,
+      "endLine": 50,
+      "filePath": "torture.dart",
+      "id": "function:bcafa05abfafe5a4b4bc5c8b3f7e3e0d",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "nullableRet",
+      "qualifiedName": "nullableRet",
+      "returnType": "WidgetT",
+      "signature": "WidgetT ()",
+      "startColumn": 0,
+      "startLine": 50,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 23,
+      "endLine": 133,
+      "filePath": "torture.dart",
+      "id": "method:3fd4d3ca878172f4f933189084dfb3f4",
+      "isAsync": false,
+      "isStatic": true,
+      "kind": "method",
+      "language": "dart",
+      "name": "make",
+      "qualifiedName": "WidgetT::make",
+      "returnType": "WidgetT",
+      "signature": "WidgetT ()",
+      "startColumn": 2,
+      "startLine": 133,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 23,
+      "endLine": 155,
+      "filePath": "torture.dart",
+      "id": "method:e56906659412f1f464fdd82d5518f5de",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "_privateMethod",
+      "qualifiedName": "WidgetT2::_privateMethod",
+      "signature": "void ()",
+      "startColumn": 2,
+      "startLine": 155,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 24,
+      "endLine": 132,
+      "filePath": "torture.dart",
+      "id": "method:2e4aeb10e475574338a751e4d0356a88",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "render",
+      "qualifiedName": "WidgetT::render",
+      "signature": "void (CanvasT c)",
+      "startColumn": 2,
+      "startLine": 130,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 24,
+      "endLine": 195,
+      "filePath": "torture.dart",
+      "id": "enum_member:c3e0d290164daa99da18461c242250b0",
+      "kind": "enum_member",
+      "language": "dart",
+      "name": "green",
+      "qualifiedName": "ColorT::green",
+      "startColumn": 19,
+      "startLine": 195
+    },
+    {
+      "endColumn": 24,
+      "endLine": 38,
+      "filePath": "torture.dart",
+      "id": "function:7f3f5661f75f49c011ea7863efa10bac",
+      "isAsync": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "asyncFn",
+      "qualifiedName": "asyncFn",
+      "returnType": "Future",
+      "signature": "Future ()",
+      "startColumn": 0,
+      "startLine": 38,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 24,
+      "endLine": 44,
+      "filePath": "torture.dart",
+      "id": "function:665cf0a83ba254ea3108f02ed3ef2308",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "syncStar",
+      "qualifiedName": "syncStar",
+      "returnType": "Iterable",
+      "signature": "Iterable ()",
+      "startColumn": 0,
+      "startLine": 42,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 25,
+      "endLine": 126,
+      "filePath": "torture.dart",
+      "id": "method:bb67c4687a0a444191bcb11e641da818",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "bodilessNamed",
+      "qualifiedName": "WidgetT::bodilessNamed",
+      "returnType": "WidgetT",
+      "signature": "()",
+      "startColumn": 2,
+      "startLine": 126,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 25,
+      "endLine": 29,
+      "filePath": "torture.dart",
+      "id": "constant:f5f93afda7b3a5c47e9f665b31dacd01",
+      "kind": "constant",
+      "language": "dart",
+      "name": "lowercase_const",
+      "qualifiedName": "lowercase_const",
+      "signature": "= 1",
+      "startColumn": 6,
+      "startLine": 29
+    },
+    {
+      "endColumn": 25,
+      "endLine": 5,
+      "filePath": "torture.dart",
+      "id": "import:450d5be5bdb27ec0b1d88712a6231411",
+      "kind": "import",
+      "language": "dart",
+      "name": "torture_part.dart",
+      "qualifiedName": "torture_part.dart",
+      "signature": "part 'torture_part.dart';",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "endColumn": 26,
+      "endLine": 125,
+      "filePath": "torture.dart",
+      "id": "method:2ec7b72739446515eb6fa0e9a847d996",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "named",
+      "qualifiedName": "WidgetT::named",
+      "returnType": "WidgetT",
+      "startColumn": 2,
+      "startLine": 123,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 127,
+      "filePath": "torture.dart",
+      "id": "method:e721803e0b4da8cdc52d9c909006f907",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "create",
+      "qualifiedName": "WidgetT::create",
+      "returnType": "WidgetT",
+      "startColumn": 2,
+      "startLine": 127,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 162,
+      "filePath": "torture.dart",
+      "id": "class:71c34330a79d40c0ab688f3f21639ca2",
+      "kind": "class",
+      "language": "dart",
+      "name": "OnlyMix",
+      "qualifiedName": "OnlyMix",
+      "startColumn": 0,
+      "startLine": 162,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 165,
+      "filePath": "torture.dart",
+      "id": "function:0a0fd41add7ee911e628516232e13b88",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "mustImpl",
+      "qualifiedName": "AbstractT::mustImpl",
+      "signature": "void (WidgetT w)",
+      "startColumn": 2,
+      "startLine": 165,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 226,
+      "filePath": "torture.dart",
+      "id": "function:975ff1961c427064617a254938d60cd1",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "patternUser",
+      "qualifiedName": "patternUser",
+      "signature": "void (Object o)",
+      "startColumn": 0,
+      "startLine": 216,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 30,
+      "filePath": "torture.dart",
+      "id": "constant:854e154da6622f59e500dafb4ccaf948",
+      "kind": "constant",
+      "language": "dart",
+      "name": "typedTop",
+      "qualifiedName": "typedTop",
+      "signature": "= compute",
+      "startColumn": 6,
+      "startLine": 30
+    },
+    {
+      "endColumn": 26,
+      "endLine": 54,
+      "filePath": "torture.dart",
+      "id": "function:7fb3c550669354724c73d7971e1af78c",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "externalFn",
+      "qualifiedName": "externalFn",
+      "signature": "void ()",
+      "startColumn": 9,
+      "startLine": 54,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 28,
+      "endLine": 115,
+      "filePath": "torture.dart",
+      "id": "constant:7c3ccde0c9a76211b187a9b4d337eec3",
+      "kind": "constant",
+      "language": "dart",
+      "name": "K_MAX",
+      "qualifiedName": "WidgetT::K_MAX",
+      "signature": "= 9",
+      "startColumn": 19,
+      "startLine": 115
+    },
+    {
+      "endColumn": 28,
+      "endLine": 33,
+      "filePath": "torture.dart",
+      "id": "constant:509833baa0cf129c4148cdabd3a50929",
+      "kind": "constant",
+      "language": "dart",
+      "name": "multiB",
+      "qualifiedName": "multiB",
+      "signature": "= 2",
+      "startColumn": 18,
+      "startLine": 33
+    },
+    {
+      "endColumn": 29,
+      "endLine": 100,
+      "filePath": "torture.dart",
+      "id": "function:db861ef0a9e57545fc7c8fe82604448b",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "interpolation",
+      "qualifiedName": "interpolation",
+      "signature": "void (int count)",
+      "startColumn": 0,
+      "startLine": 98,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 29,
+      "endLine": 205,
+      "filePath": "torture.dart",
+      "id": "method:6febee4cfe85097558083cae10bd506a",
+      "isAsync": false,
+      "isStatic": true,
+      "kind": "method",
+      "language": "dart",
+      "name": "parse",
+      "qualifiedName": "StatusT::parse",
+      "returnType": "StatusT",
+      "signature": "StatusT (int c)",
+      "startColumn": 2,
+      "startLine": 205,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 29,
+      "endLine": 209,
+      "filePath": "torture.dart",
+      "id": "type_alias:0bd2a1055ccaf6d38ca745ac51664b04",
+      "kind": "type_alias",
+      "language": "dart",
+      "name": "LegacyCb",
+      "qualifiedName": "LegacyCb",
+      "startColumn": 0,
+      "startLine": 209
+    },
+    {
+      "endColumn": 30,
+      "endLine": 195,
+      "filePath": "torture.dart",
+      "id": "enum_member:8341362c754fff305b25adf5c172b6e1",
+      "kind": "enum_member",
+      "language": "dart",
+      "name": "blue",
+      "qualifiedName": "ColorT::blue",
+      "startColumn": 26,
+      "startLine": 195
+    },
+    {
+      "endColumn": 30,
+      "endLine": 51,
+      "filePath": "torture.dart",
+      "id": "function:5a7d206b3379379dcd0e8c8ee7fbb2e6",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "prefixedRet",
+      "qualifiedName": "prefixedRet",
+      "returnType": "other",
+      "signature": "other ()",
+      "startColumn": 0,
+      "startLine": 51,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 31,
+      "endLine": 143,
+      "filePath": "torture.dart",
+      "id": "method:dfc92724bc8e56ce4fffe93fa68a9d43",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "<anonymous>",
+      "qualifiedName": "WidgetT::<anonymous>",
+      "startColumn": 2,
+      "startLine": 143,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 31,
+      "endLine": 171,
+      "filePath": "torture.dart",
+      "id": "class:c8152170cab61b2f6b9a42767e69dc2b",
+      "kind": "class",
+      "language": "dart",
+      "name": "CircleT",
+      "qualifiedName": "CircleT",
+      "startColumn": 0,
+      "startLine": 171,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 32,
+      "endLine": 195,
+      "filePath": "torture.dart",
+      "id": "enum:fcb9d383c69413c946db24cec4719f95",
+      "kind": "enum",
+      "language": "dart",
+      "name": "ColorT",
+      "qualifiedName": "ColorT",
+      "startColumn": 0,
+      "startLine": 195,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 34,
+      "endLine": 208,
+      "filePath": "torture.dart",
+      "id": "type_alias:813393b308ca1d8f278ce99d55bf11d7",
+      "kind": "type_alias",
+      "language": "dart",
+      "name": "IntFn",
+      "qualifiedName": "IntFn",
+      "startColumn": 0,
+      "startLine": 208
+    },
+    {
+      "endColumn": 34,
+      "endLine": 28,
+      "filePath": "torture.dart",
+      "id": "constant:123256b71396a225b330e3b55bea89a6",
+      "kind": "constant",
+      "language": "dart",
+      "name": "DERIVED_VAL",
+      "qualifiedName": "DERIVED_VAL",
+      "signature": "= SHARED_MAX + 1",
+      "startColumn": 6,
+      "startLine": 28
+    },
+    {
+      "endColumn": 38,
+      "endLine": 116,
+      "filePath": "torture.dart",
+      "id": "constant:8cc8e73594e568ebf734697ba06cdd08",
+      "kind": "constant",
+      "language": "dart",
+      "name": "sharedInst",
+      "qualifiedName": "WidgetT::sharedInst",
+      "signature": "= WidgetT",
+      "startColumn": 15,
+      "startLine": 116
+    },
+    {
+      "endColumn": 39,
+      "endLine": 96,
+      "filePath": "torture.dart",
+      "id": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "bodyShapes",
+      "qualifiedName": "bodyShapes",
+      "signature": "void (List<int> xs, Object o)",
+      "startColumn": 0,
+      "startLine": 60,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 40,
+      "endLine": 210,
+      "filePath": "torture.dart",
+      "id": "type_alias:544f3be472935dfbe579fa190ead63ab",
+      "kind": "type_alias",
+      "language": "dart",
+      "name": "MapAlias",
+      "qualifiedName": "MapAlias",
+      "startColumn": 0,
+      "startLine": 210
+    },
+    {
+      "endColumn": 41,
+      "endLine": 4,
+      "filePath": "torture.dart",
+      "id": "import:8c956677944354fa2f3ae11a96fa8e56",
+      "kind": "import",
+      "language": "dart",
+      "name": "src/reexported.dart",
+      "qualifiedName": "src/reexported.dart",
+      "signature": "export 'src/reexported.dart' hide Hidden;",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 41,
+      "endLine": 57,
+      "filePath": "torture.dart",
+      "id": "function:1f9113c1936c681d582e2e8de8a47736",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "optionals",
+      "qualifiedName": "optionals",
+      "signature": "void ([int pos = 0, WidgetT? w])",
+      "startColumn": 0,
+      "startLine": 57,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 42,
+      "endLine": 128,
+      "filePath": "torture.dart",
+      "id": "method:524f7bbabfd6e2a17d41c9fca5c714b7",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "dart",
+      "name": "redir",
+      "qualifiedName": "WidgetT::redir",
+      "returnType": "WidgetT",
+      "signature": "()",
+      "startColumn": 2,
+      "startLine": 128,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 45,
+      "endLine": 49,
+      "filePath": "torture.dart",
+      "id": "function:b06c2d27fa49d5e97af860ffe032fbdd",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "listRet",
+      "qualifiedName": "listRet",
+      "returnType": "List",
+      "signature": "List (Map<String, WidgetT> m)",
+      "startColumn": 0,
+      "startLine": 49,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 57,
+      "endLine": 58,
+      "filePath": "torture.dart",
+      "id": "function:add711513259ef12945a1381c406d8c0",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "fnTyped",
+      "qualifiedName": "fnTyped",
+      "signature": "void (void cb(int x), int Function(String) modern)",
+      "startColumn": 0,
+      "startLine": 58,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 61,
+      "endLine": 3,
+      "filePath": "torture.dart",
+      "id": "import:c1f5e9c54d0621a52704c17df0c9f464",
+      "kind": "import",
+      "language": "dart",
+      "name": "package:torture/other.dart",
+      "qualifiedName": "package:torture/other.dart",
+      "signature": "import 'package:torture/other.dart' as other show OtherClass;",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 68,
+      "endLine": 56,
+      "filePath": "torture.dart",
+      "id": "function:ca2a58bf9e2fe349053607e85964f54f",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "dart",
+      "name": "params",
+      "qualifiedName": "params",
+      "signature": "void ({int? named, required WidgetT child, String note = 'x'})",
+      "startColumn": 0,
+      "startLine": 56,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 9,
+      "endLine": 199,
+      "filePath": "torture.dart",
+      "id": "enum_member:9765fc6aa2b93bbbe0f94b94630f7da5",
+      "kind": "enum_member",
+      "language": "dart",
+      "name": "ok",
+      "qualifiedName": "StatusT::ok",
+      "startColumn": 2,
+      "startLine": 199
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "class:fa355652331eee519e97b9ef15a61b2d",
+      "line": 113,
+      "referenceKind": "decorates",
+      "referenceName": "immutable"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.dart",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "dart:async"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.dart",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "package:torture/other.dart"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.dart",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "src/reexported.dart"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.dart",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "torture_part.dart"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:49b34d67e6038f90631cab938e6ba5e8",
+      "line": 52,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:5a7d206b3379379dcd0e8c8ee7fbb2e6",
+      "line": 51,
+      "referenceKind": "references",
+      "referenceName": "other"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:5e11e2f2f13fc49082f194406a604caa",
+      "line": 23,
+      "referenceKind": "decorates",
+      "referenceName": "Deprecated"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:5e11e2f2f13fc49082f194406a604caa",
+      "line": 24,
+      "referenceKind": "decorates",
+      "referenceName": "pragma"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:665cf0a83ba254ea3108f02ed3ef2308",
+      "line": 42,
+      "referenceKind": "references",
+      "referenceName": "Iterable"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:7aff2a0a16ed21b7561d9fce12e1dbd7",
+      "line": 48,
+      "referenceKind": "references",
+      "referenceName": "Object"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:7f3f5661f75f49c011ea7863efa10bac",
+      "line": 38,
+      "referenceKind": "references",
+      "referenceName": "Future"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:8c62596dd6ed2006d996f30cc302456b",
+      "line": 47,
+      "referenceKind": "references",
+      "referenceName": "dynamic"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:a946d3f4be94fcb7a892061e107ac66a",
+      "line": 20,
+      "referenceKind": "decorates",
+      "referenceName": "deprecated"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:b06c2d27fa49d5e97af860ffe032fbdd",
+      "line": 49,
+      "referenceKind": "references",
+      "referenceName": "List"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:b2e873527f650881fbc6a4f56fb4e377",
+      "line": 46,
+      "referenceKind": "references",
+      "referenceName": "num"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:b37e2f22c8e8740c4b4af7720ef91073",
+      "line": 39,
+      "referenceKind": "references",
+      "referenceName": "Stream"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:bcafa05abfafe5a4b4bc5c8b3f7e3e0d",
+      "line": 50,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "function:49b34d67e6038f90631cab938e6ba5e8",
+      "line": 52,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "function:893e190d6be04144b7ebe001bdd3cdba",
+      "line": 103,
+      "referenceKind": "calls",
+      "referenceName": "register"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 71,
+      "referenceKind": "references",
+      "referenceName": "ConfigT.setting"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 83,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "method:2e4aeb10e475574338a751e4d0356a88",
+      "line": 131,
+      "referenceKind": "calls",
+      "referenceName": "c.draw"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "method:b45db8b9b1051e377f934b4f3880f721",
+      "line": 175,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "method:c5ebc8a6035cefc1d6ad34e086d7a66f",
+      "line": 185,
+      "referenceKind": "calls",
+      "referenceName": "render"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "file:torture.dart",
+      "line": 103,
+      "referenceKind": "function_ref",
+      "referenceName": "topLevel"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:7aff2a0a16ed21b7561d9fce12e1dbd7",
+      "line": 48,
+      "referenceKind": "references",
+      "referenceName": "Object"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:893e190d6be04144b7ebe001bdd3cdba",
+      "line": 103,
+      "referenceKind": "function_ref",
+      "referenceName": "topLevel"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 72,
+      "referenceKind": "calls",
+      "referenceName": "w.render"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 90,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:8c62596dd6ed2006d996f30cc302456b",
+      "line": 47,
+      "referenceKind": "references",
+      "referenceName": "dynamic"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:975ff1961c427064617a254938d60cd1",
+      "line": 217,
+      "referenceKind": "references",
+      "referenceName": "ColorT"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 68,
+      "referenceKind": "calls",
+      "referenceName": "obj.method"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 69,
+      "referenceKind": "references",
+      "referenceName": "this_like.deep"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 81,
+      "referenceKind": "calls",
+      "referenceName": "xs.forEach"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:b2e873527f650881fbc6a4f56fb4e377",
+      "line": 46,
+      "referenceKind": "references",
+      "referenceName": "num"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "file:torture.dart",
+      "line": 75,
+      "referenceKind": "instantiates",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:49b34d67e6038f90631cab938e6ba5e8",
+      "line": 52,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 75,
+      "referenceKind": "instantiates",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "class:fa355652331eee519e97b9ef15a61b2d",
+      "line": 145,
+      "referenceKind": "instantiates",
+      "referenceName": "HolderT"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 70,
+      "referenceKind": "calls",
+      "referenceName": "ConfigT.load"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 94,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "method:2e4aeb10e475574338a751e4d0356a88",
+      "line": 130,
+      "referenceKind": "references",
+      "referenceName": "CanvasT"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "method:8d1fd5f33fcd0da75336879f96ff1396",
+      "line": 145,
+      "referenceKind": "instantiates",
+      "referenceName": "HolderT"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 78,
+      "referenceKind": "calls",
+      "referenceName": "chain"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 79,
+      "referenceKind": "calls",
+      "referenceName": "WidgetT.named"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:1aa639bb545c8f8933ba2ea31dacb84c",
+      "line": 141,
+      "referenceKind": "calls",
+      "referenceName": "fetch"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "function:0a0fd41add7ee911e628516232e13b88",
+      "line": 165,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 60,
+      "referenceKind": "references",
+      "referenceName": "List"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "function:975ff1961c427064617a254938d60cd1",
+      "line": 216,
+      "referenceKind": "references",
+      "referenceName": "Object"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 77,
+      "referenceKind": "calls",
+      "referenceName": "FactoryT.create"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 95,
+      "referenceKind": "calls",
+      "referenceName": "StateError"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "method:c5ebc8a6035cefc1d6ad34e086d7a66f",
+      "line": 185,
+      "referenceKind": "calls",
+      "referenceName": "CanvasT"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "class:71c34330a79d40c0ab688f3f21639ca2",
+      "line": 162,
+      "referenceKind": "implements",
+      "referenceName": "MixA"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "function:975ff1961c427064617a254938d60cd1",
+      "line": 217,
+      "referenceKind": "references",
+      "referenceName": "ColorT.red"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "type_alias:544f3be472935dfbe579fa190ead63ab",
+      "line": 210,
+      "referenceKind": "references",
+      "referenceName": "Map"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 70,
+      "referenceKind": "references",
+      "referenceName": "ConfigT"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 71,
+      "referenceKind": "references",
+      "referenceName": "ConfigT"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 77,
+      "referenceKind": "references",
+      "referenceName": "FactoryT"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 79,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "method:1aa639bb545c8f8933ba2ea31dacb84c",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "Future"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "method:2e4aeb10e475574338a751e4d0356a88",
+      "line": 129,
+      "referenceKind": "decorates",
+      "referenceName": "override"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "method:dfc92724bc8e56ce4fffe93fa68a9d43",
+      "line": 143,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 74,
+      "referenceKind": "calls",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 93,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "method:dfc92724bc8e56ce4fffe93fa68a9d43",
+      "line": 143,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "class:3a28eaf257060c9ca775bebcb90ced61",
+      "line": 179,
+      "referenceKind": "implements",
+      "referenceName": "DrawT"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "class:c8152170cab61b2f6b9a42767e69dc2b",
+      "line": 171,
+      "referenceKind": "extends",
+      "referenceName": "ShapeT"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "class:fa355652331eee519e97b9ef15a61b2d",
+      "line": 114,
+      "referenceKind": "extends",
+      "referenceName": "BaseT"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 69,
+      "referenceKind": "calls",
+      "referenceName": "call3"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "function:b06c2d27fa49d5e97af860ffe032fbdd",
+      "line": 49,
+      "referenceKind": "references",
+      "referenceName": "Map"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "class:a689d35e6a3cf7ce25db3ca75198b4e9",
+      "line": 153,
+      "referenceKind": "extends",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 77,
+      "referenceKind": "calls",
+      "referenceName": "FactoryT.create().run"
+    },
+    {
+      "column": 23,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 81,
+      "referenceKind": "calls",
+      "referenceName": "use"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "class:6b651502aee682b15d27b25366e9addd",
+      "line": 183,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "constant:854e154da6622f59e500dafb4ccaf948",
+      "line": 30,
+      "referenceKind": "calls",
+      "referenceName": "compute"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "file:torture.dart",
+      "line": 105,
+      "referenceKind": "function_ref",
+      "referenceName": "blockDoc"
+    },
+    {
+      "column": 27,
+      "fromNodeId": "function:893e190d6be04144b7ebe001bdd3cdba",
+      "line": 105,
+      "referenceKind": "function_ref",
+      "referenceName": "blockDoc"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 79,
+      "referenceKind": "calls",
+      "referenceName": "WidgetT.named().chainTail"
+    },
+    {
+      "column": 28,
+      "fromNodeId": "method:dbedc27f10579fd7567f0cbda93fb625",
+      "line": 138,
+      "referenceKind": "calls",
+      "referenceName": "_check"
+    },
+    {
+      "column": 29,
+      "fromNodeId": "function:1f9113c1936c681d582e2e8de8a47736",
+      "line": 57,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 29,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 80,
+      "referenceKind": "calls",
+      "referenceName": "toList"
+    },
+    {
+      "column": 30,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 60,
+      "referenceKind": "references",
+      "referenceName": "Object"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "type_alias:544f3be472935dfbe579fa190ead63ab",
+      "line": 210,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 33,
+      "fromNodeId": "class:fa355652331eee519e97b9ef15a61b2d",
+      "line": 114,
+      "referenceKind": "implements",
+      "referenceName": "MixA"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "enum:d7032a8032488d6fb29ba59e778694cc",
+      "line": 198,
+      "referenceKind": "implements",
+      "referenceName": "DrawT"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "function:b06c2d27fa49d5e97af860ffe032fbdd",
+      "line": 49,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "function:ca2a58bf9e2fe349053607e85964f54f",
+      "line": 56,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "method:3fd4d3ca878172f4f933189084dfb3f4",
+      "line": 133,
+      "referenceKind": "calls",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "method:524f7bbabfd6e2a17d41c9fca5c714b7",
+      "line": 128,
+      "referenceKind": "references",
+      "referenceName": "WidgetT2"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "constant:8cc8e73594e568ebf734697ba06cdd08",
+      "line": 116,
+      "referenceKind": "calls",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "method:e721803e0b4da8cdc52d9c909006f907",
+      "line": 127,
+      "referenceKind": "calls",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 39,
+      "fromNodeId": "class:fa355652331eee519e97b9ef15a61b2d",
+      "line": 114,
+      "referenceKind": "implements",
+      "referenceName": "MixB"
+    },
+    {
+      "column": 42,
+      "fromNodeId": "method:dfc92724bc8e56ce4fffe93fa68a9d43",
+      "line": 143,
+      "referenceKind": "calls",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "function:975ff1961c427064617a254938d60cd1",
+      "line": 225,
+      "referenceKind": "calls",
+      "referenceName": "use"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 76,
+      "referenceKind": "calls",
+      "referenceName": "pad"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 85,
+      "referenceKind": "calls",
+      "referenceName": "lam"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "function:b06c2d27fa49d5e97af860ffe032fbdd",
+      "line": 49,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 5,
+      "fromNodeId": "function:db861ef0a9e57545fc7c8fe82604448b",
+      "line": 99,
+      "referenceKind": "calls",
+      "referenceName": "log"
+    },
+    {
+      "column": 50,
+      "fromNodeId": "function:5a7d206b3379379dcd0e8c8ee7fbb2e6",
+      "line": 51,
+      "referenceKind": "calls",
+      "referenceName": "other.OtherClass"
+    },
+    {
+      "column": 51,
+      "fromNodeId": "function:db861ef0a9e57545fc7c8fe82604448b",
+      "line": 99,
+      "referenceKind": "calls",
+      "referenceName": "refresh"
+    },
+    {
+      "column": 52,
+      "fromNodeId": "method:dfc92724bc8e56ce4fffe93fa68a9d43",
+      "line": 143,
+      "referenceKind": "references",
+      "referenceName": "o.size"
+    },
+    {
+      "column": 55,
+      "fromNodeId": "class:fa355652331eee519e97b9ef15a61b2d",
+      "line": 114,
+      "referenceKind": "implements",
+      "referenceName": "DrawT"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "function:5a7d206b3379379dcd0e8c8ee7fbb2e6",
+      "line": 51,
+      "referenceKind": "references",
+      "referenceName": "OtherClass"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "function:893e190d6be04144b7ebe001bdd3cdba",
+      "line": 107,
+      "referenceKind": "calls",
+      "referenceName": "reg2"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 76,
+      "referenceKind": "calls",
+      "referenceName": "EdgeInsetsT.all"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "function:af8adc6844e403aa5c0b7cc93f187a86",
+      "line": 230,
+      "referenceKind": "calls",
+      "referenceName": "emit"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 78,
+      "referenceKind": "calls",
+      "referenceName": "lower"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 91,
+      "referenceKind": "calls",
+      "referenceName": "use"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "method:554c9b2fd11df120a567061a2671400f",
+      "line": 149,
+      "referenceKind": "calls",
+      "referenceName": "use"
+    },
+    {
+      "column": 7,
+      "fromNodeId": "method:8d1fd5f33fcd0da75336879f96ff1396",
+      "line": 146,
+      "referenceKind": "calls",
+      "referenceName": "use"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 67,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 80,
+      "referenceKind": "calls",
+      "referenceName": "xs.map"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "function:e4aabfa896d12d328d860b0b6db8b41f",
+      "line": 10,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 8,
+      "fromNodeId": "method:2ec7b72739446515eb6fa0e9a847d996",
+      "line": 124,
+      "referenceKind": "calls",
+      "referenceName": "init"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:893e190d6be04144b7ebe001bdd3cdba",
+      "line": 108,
+      "referenceKind": "calls",
+      "referenceName": "forward"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:975ff1961c427064617a254938d60cd1",
+      "line": 220,
+      "referenceKind": "calls",
+      "referenceName": "use"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 87,
+      "referenceKind": "calls",
+      "referenceName": "inner"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:a1998a5fcada0a95b1aebb30d3f1222c",
+      "line": 89,
+      "referenceKind": "calls",
+      "referenceName": "localFn"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:de3e7760a8bf304d54651b74e6589aa3",
+      "line": 87,
+      "referenceKind": "calls",
+      "referenceName": "inner"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "function:de3e7760a8bf304d54651b74e6589aa3",
+      "line": 87,
+      "referenceKind": "calls",
+      "referenceName": "inner"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "method:3fd4d3ca878172f4f933189084dfb3f4",
+      "line": 133,
+      "referenceKind": "references",
+      "referenceName": "WidgetT"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "method:6febee4cfe85097558083cae10bd506a",
+      "line": 205,
+      "referenceKind": "references",
+      "referenceName": "StatusT"
+    }
+  ]
+}

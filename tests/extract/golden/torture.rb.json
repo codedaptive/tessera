@@ -1,0 +1,1756 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:0435499dba78d2fd1ad2d6e3a8076916"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:13c9531613aeb47a53465632e14fde0a"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:147793eea51c535cc684f2a3ae4157a7"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:305dd2dc1e62b5d840d215c171ab877b"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:38d0e81e9dc9d2296999d41cf9892c2a"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:406f43474d5bd0472fe7702b818cc821"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:497e633467f4ecfd06e7b01406b32d51"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:5725e0ae1651a9d377cc184a5f890d67"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:57860865154ab9d9c7dc0dd14f5eaa79"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:60108b3d293a4763b06368be872be2d7"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:752d80de3a19cda3b989df66a7122a7f"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:773629ccbc9f2957a2e43a4c6e776929"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:87219976feb420ee1a686ba7a6e03a5e"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:8f2eb41d8928256de42108242b10c5f7"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:a4d5cdb280703ee014c0dcd82cf09306"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:a590c5f459d7f6915b37eb92e75a1d83"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:a7cc4d7d7225c7881f8c9435eb1a5a2e"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:bdfcf96d632ea86a1789dbefec94f2c4"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:c2941fd36a5272d8c67bd8435f681fb0"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:d184ca889bd8ad4133e9d92370d8c180"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:ec83fe16ac1870d3e893570e44255c4f"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "method:f3fde874549b91346944936e21f1c607"
+    },
+    {
+      "kind": "contains",
+      "source": "class:326854f65c2a15980f69f2865639f179",
+      "target": "variable:6adfcec1106f14a610956b32cf60e621"
+    },
+    {
+      "kind": "contains",
+      "source": "class:866369875b5ab08194147a3ed7db495f",
+      "target": "method:dfb57d9f10c1f53bc826fd7da9663029"
+    },
+    {
+      "kind": "contains",
+      "source": "class:cbfbe4bcce1afae91632ad45c072d862",
+      "target": "method:447f4e484b5e4bdfd326e287d5616783"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "class:326854f65c2a15980f69f2865639f179"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "class:3516383c9183cf909f4952a89328d48f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "class:409ca96fc582e5084ccbb6c861537442"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "class:7c29f314638b00d2c7849316df4336ee"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "class:cbfbe4bcce1afae91632ad45c072d862"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "class:fbcd58714fb59bfafc8917bb8907a34b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "function:004e9b066e8a0c7377d6fbe8ed9fa046"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "function:3450ad9f6b73f22cf12ce5118c98c16f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "function:4759298ab8dfe6cd0b2c0574d59fdde3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "function:b3acc2cf7d22f273bc07354ae4991ac2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "function:e7752219f0cfafbc10f407c038b59102"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "import:14e186b67b172b6fb22763ca368c0be9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "import:4d336657120b7caf26b0d80e3f601afd"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "import:4d7df4db86d03df8d74aa37c9b6aca5f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "import:93029aaf6aa7a84a081bd57e109d4488"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "import:9d128e56be07bc941d645549ed7165dc"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "import:e73dca63ec1ec1817701e5441283b0a5"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "module:1d7066ac42ee915d113fc44a23efcae0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "module:ac981409e1f8413c1a83e150607d75cd"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "variable:016e87e7ea84d651c93fc40b46e09ab5"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "variable:56e160aa3dbd02e9b407f1a673a9ef50"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "variable:70c91e2653dfd76bc4981c46af038d9b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "variable:7b3f83bd083d272c56d09652de471592"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "variable:a46e14ba9ba0147ac6e492fcfc75896b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.rb",
+      "target": "variable:bd3123c2d8b795f8be0ffe79b04b4849"
+    },
+    {
+      "kind": "contains",
+      "source": "method:38d0e81e9dc9d2296999d41cf9892c2a",
+      "target": "class:531aab88fab7d09743ddebdb5c2e3004"
+    },
+    {
+      "kind": "contains",
+      "source": "method:38d0e81e9dc9d2296999d41cf9892c2a",
+      "target": "function:f4175a0ec088921527968e2183a05349"
+    },
+    {
+      "kind": "contains",
+      "source": "method:38d0e81e9dc9d2296999d41cf9892c2a",
+      "target": "function:fcb3c4babe7cfee4371d8e472c3bde0b"
+    },
+    {
+      "kind": "contains",
+      "source": "module:1d7066ac42ee915d113fc44a23efcae0",
+      "target": "variable:e891c0e9e17b31eebb4e60f882c2a520"
+    },
+    {
+      "kind": "contains",
+      "source": "module:ac981409e1f8413c1a83e150607d75cd",
+      "target": "module:c8b1031c9e8300eb67011d38556f386f"
+    },
+    {
+      "kind": "contains",
+      "source": "module:c8b1031c9e8300eb67011d38556f386f",
+      "target": "class:866369875b5ab08194147a3ed7db495f"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:57860865154ab9d9c7dc0dd14f5eaa79",
+      "target": "variable:6adfcec1106f14a610956b32cf60e621"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:57860865154ab9d9c7dc0dd14f5eaa79",
+      "target": "variable:7b3f83bd083d272c56d09652de471592"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:60108b3d293a4763b06368be872be2d7",
+      "target": "variable:7b3f83bd083d272c56d09652de471592"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:60108b3d293a4763b06368be872be2d7",
+      "target": "variable:bd3123c2d8b795f8be0ffe79b04b4849"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "target": "variable:bd3123c2d8b795f8be0ffe79b04b4849"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "=begin\nBlock comment body.\nstar line\ndash line\n=end",
+      "endColumn": 21,
+      "endLine": 223,
+      "filePath": "torture.rb",
+      "id": "function:3450ad9f6b73f22cf12ce5118c98c16f",
+      "isStatic": false,
+      "kind": "function",
+      "language": "ruby",
+      "name": "block_doc_fn",
+      "qualifiedName": "block_doc_fn",
+      "startColumn": 0,
+      "startLine": 223,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Class docs line one.\nClass docs line two.",
+      "endColumn": 3,
+      "endLine": 212,
+      "filePath": "torture.rb",
+      "id": "class:326854f65c2a15980f69f2865639f179",
+      "kind": "class",
+      "language": "ruby",
+      "name": "Documented",
+      "qualifiedName": "Documented",
+      "startColumn": 0,
+      "startLine": 50,
+      "visibility": "public"
+    },
+    {
+      "docstring": "Doc for documented_fn.\nSecond line.",
+      "endColumn": 22,
+      "endLine": 216,
+      "filePath": "torture.rb",
+      "id": "function:b3acc2cf7d22f273bc07354ae4991ac2",
+      "isStatic": false,
+      "kind": "function",
+      "language": "ruby",
+      "name": "documented_fn",
+      "qualifiedName": "documented_fn",
+      "startColumn": 0,
+      "startLine": 216,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 0,
+      "endLine": 236,
+      "filePath": "torture.rb",
+      "id": "file:torture.rb",
+      "isExported": false,
+      "kind": "file",
+      "language": "ruby",
+      "name": "torture.rb",
+      "qualifiedName": "torture.rb",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 13,
+      "endLine": 11,
+      "filePath": "torture.rb",
+      "id": "variable:bd3123c2d8b795f8be0ffe79b04b4849",
+      "kind": "variable",
+      "language": "ruby",
+      "name": "RETRY_MAX",
+      "qualifiedName": "RETRY_MAX",
+      "signature": "= 3",
+      "startColumn": 0,
+      "startLine": 11
+    },
+    {
+      "endColumn": 14,
+      "endLine": 2,
+      "filePath": "torture.rb",
+      "id": "import:9d128e56be07bc941d645549ed7165dc",
+      "kind": "import",
+      "language": "ruby",
+      "name": "json",
+      "qualifiedName": "json",
+      "signature": "require \"json\"",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 15,
+      "endLine": 10,
+      "filePath": "torture.rb",
+      "id": "variable:7b3f83bd083d272c56d09652de471592",
+      "kind": "variable",
+      "language": "ruby",
+      "name": "TOP_LIMIT",
+      "qualifiedName": "TOP_LIMIT",
+      "signature": "= 100",
+      "startColumn": 0,
+      "startLine": 10
+    },
+    {
+      "endColumn": 15,
+      "endLine": 31,
+      "filePath": "torture.rb",
+      "id": "variable:e891c0e9e17b31eebb4e60f882c2a520",
+      "kind": "variable",
+      "language": "ruby",
+      "name": "A_B_CONST",
+      "qualifiedName": "A::B::A_B_CONST",
+      "signature": "= 5",
+      "startColumn": 2,
+      "startLine": 31
+    },
+    {
+      "endColumn": 15,
+      "endLine": 36,
+      "filePath": "torture.rb",
+      "id": "class:409ca96fc582e5084ccbb6c861537442",
+      "kind": "class",
+      "language": "ruby",
+      "name": "Bare",
+      "qualifiedName": "Bare",
+      "startColumn": 0,
+      "startLine": 36,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 16,
+      "endLine": 12,
+      "filePath": "torture.rb",
+      "id": "variable:a46e14ba9ba0147ac6e492fcfc75896b",
+      "kind": "variable",
+      "language": "ruby",
+      "name": "lower_conf",
+      "qualifiedName": "lower_conf",
+      "signature": "= \"x\"",
+      "startColumn": 0,
+      "startLine": 12
+    },
+    {
+      "endColumn": 16,
+      "endLine": 89,
+      "filePath": "torture.rb",
+      "id": "method:13c9531613aeb47a53465632e14fde0a",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "done?",
+      "qualifiedName": "Documented::done?",
+      "startColumn": 2,
+      "startLine": 89,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 16,
+      "endLine": 90,
+      "filePath": "torture.rb",
+      "id": "method:497e633467f4ecfd06e7b01406b32d51",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "save!",
+      "qualifiedName": "Documented::save!",
+      "startColumn": 2,
+      "startLine": 90,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 17,
+      "endLine": 34,
+      "filePath": "torture.rb",
+      "id": "class:3516383c9183cf909f4952a89328d48f",
+      "kind": "class",
+      "language": "ruby",
+      "name": "TopDoc",
+      "qualifiedName": "TopDoc",
+      "startColumn": 0,
+      "startLine": 34,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 17,
+      "endLine": 58,
+      "filePath": "torture.rb",
+      "id": "variable:6adfcec1106f14a610956b32cf60e621",
+      "kind": "variable",
+      "language": "ruby",
+      "name": "CLASS_LIMIT",
+      "qualifiedName": "Documented::CLASS_LIMIT",
+      "signature": "= 9",
+      "startColumn": 2,
+      "startLine": 58
+    },
+    {
+      "endColumn": 19,
+      "endLine": 5,
+      "filePath": "torture.rb",
+      "id": "import:93029aaf6aa7a84a081bd57e109d4488",
+      "kind": "import",
+      "language": "ruby",
+      "name": "pct/lib",
+      "qualifiedName": "pct/lib",
+      "signature": "require %q(pct/lib)",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "endColumn": 20,
+      "endLine": 115,
+      "filePath": "torture.rb",
+      "id": "method:c2941fd36a5272d8c67bd8435f681fb0",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "target_cb",
+      "qualifiedName": "Documented::target_cb",
+      "startColumn": 2,
+      "startLine": 115,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 20,
+      "endLine": 25,
+      "filePath": "torture.rb",
+      "id": "method:dfb57d9f10c1f53bc826fd7da9663029",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "greet",
+      "qualifiedName": "Outer::Inner::Deep::greet",
+      "startColumn": 6,
+      "startLine": 25,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 20,
+      "endLine": 91,
+      "filePath": "torture.rb",
+      "id": "method:a7cc4d7d7225c7881f8c9435eb1a5a2e",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "value=",
+      "qualifiedName": "Documented::value=",
+      "startColumn": 2,
+      "startLine": 91,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 22,
+      "endLine": 101,
+      "filePath": "torture.rb",
+      "id": "method:147793eea51c535cc684f2a3ae4157a7",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "now_private",
+      "qualifiedName": "Documented::now_private",
+      "startColumn": 2,
+      "startLine": 101,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 22,
+      "endLine": 19,
+      "filePath": "torture.rb",
+      "id": "variable:70c91e2653dfd76bc4981c46af038d9b",
+      "kind": "variable",
+      "language": "ruby",
+      "name": "WORDS",
+      "qualifiedName": "WORDS",
+      "signature": "= %w[alpha beta]",
+      "startColumn": 0,
+      "startLine": 19
+    },
+    {
+      "endColumn": 23,
+      "endLine": 105,
+      "filePath": "torture.rb",
+      "id": "method:8f2eb41d8928256de42108242b10c5f7",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "also_private",
+      "qualifiedName": "Documented::also_private",
+      "startColumn": 2,
+      "startLine": 105,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 23,
+      "endLine": 18,
+      "filePath": "torture.rb",
+      "id": "variable:56e160aa3dbd02e9b407f1a673a9ef50",
+      "kind": "variable",
+      "language": "ruby",
+      "name": "X_WITH_NEW",
+      "qualifiedName": "X_WITH_NEW",
+      "signature": "= Widget.new",
+      "startColumn": 0,
+      "startLine": 18
+    },
+    {
+      "endColumn": 23,
+      "endLine": 190,
+      "filePath": "torture.rb",
+      "id": "function:f4175a0ec088921527968e2183a05349",
+      "isStatic": false,
+      "kind": "function",
+      "language": "ruby",
+      "name": "nested_def",
+      "qualifiedName": "Documented::container_method::nested_def",
+      "startColumn": 4,
+      "startLine": 190,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 23,
+      "endLine": 3,
+      "filePath": "torture.rb",
+      "id": "import:4d7df4db86d03df8d74aa37c9b6aca5f",
+      "kind": "import",
+      "language": "ruby",
+      "name": "sidekiq/fetch",
+      "qualifiedName": "sidekiq/fetch",
+      "signature": "require \"sidekiq/fetch\"",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 25,
+      "endLine": 13,
+      "filePath": "torture.rb",
+      "id": "variable:016e87e7ea84d651c93fc40b46e09ab5",
+      "kind": "variable",
+      "language": "ruby",
+      "name": "top_var",
+      "qualifiedName": "top_var",
+      "signature": "= compute_default",
+      "startColumn": 0,
+      "startLine": 13
+    },
+    {
+      "endColumn": 25,
+      "endLine": 191,
+      "filePath": "torture.rb",
+      "id": "class:531aab88fab7d09743ddebdb5c2e3004",
+      "kind": "class",
+      "language": "ruby",
+      "name": "InnerClass",
+      "qualifiedName": "Documented::container_method::InnerClass",
+      "startColumn": 4,
+      "startLine": 191,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 25,
+      "endLine": 193,
+      "filePath": "torture.rb",
+      "id": "function:fcb3c4babe7cfee4371d8e472c3bde0b",
+      "isStatic": false,
+      "kind": "function",
+      "language": "ruby",
+      "name": "mod_method",
+      "qualifiedName": "Documented::container_method::mod_method",
+      "startColumn": 6,
+      "startLine": 193,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 25,
+      "endLine": 39,
+      "filePath": "torture.rb",
+      "id": "method:447f4e484b5e4bdfd326e287d5616783",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "compact_method",
+      "qualifiedName": "A::B::C::compact_method",
+      "startColumn": 2,
+      "startLine": 39,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 25,
+      "endLine": 7,
+      "filePath": "torture.rb",
+      "id": "import:e73dca63ec1ec1817701e5441283b0a5",
+      "kind": "import",
+      "language": "ruby",
+      "name": "some/lib",
+      "qualifiedName": "some/lib",
+      "signature": "Kernel.require \"some/lib\"",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 25,
+      "endLine": 93,
+      "filePath": "torture.rb",
+      "id": "method:bdfcf96d632ea86a1789dbefec94f2c4",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "visible_before",
+      "qualifiedName": "Documented::visible_before",
+      "startColumn": 2,
+      "startLine": 93,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 27,
+      "endLine": 109,
+      "filePath": "torture.rb",
+      "id": "method:0435499dba78d2fd1ad2d6e3a8076916",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "after_public_def",
+      "qualifiedName": "Documented::after_public_def",
+      "startColumn": 2,
+      "startLine": 109,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 28,
+      "endLine": 226,
+      "filePath": "torture.rb",
+      "id": "function:e7752219f0cfafbc10f407c038b59102",
+      "isStatic": false,
+      "kind": "function",
+      "language": "ruby",
+      "name": "priv_doc_fn",
+      "qualifiedName": "priv_doc_fn",
+      "startColumn": 8,
+      "startLine": 226,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 28,
+      "endLine": 232,
+      "filePath": "torture.rb",
+      "id": "function:004e9b066e8a0c7377d6fbe8ed9fa046",
+      "isStatic": true,
+      "kind": "function",
+      "language": "ruby",
+      "name": "weird_singleton",
+      "qualifiedName": "weird_singleton",
+      "startColumn": 0,
+      "startLine": 232,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 230,
+      "filePath": "torture.rb",
+      "id": "function:4759298ab8dfe6cd0b2c0574d59fdde3",
+      "isStatic": true,
+      "kind": "function",
+      "language": "ruby",
+      "name": "top_singleton",
+      "qualifiedName": "top_singleton",
+      "startColumn": 0,
+      "startLine": 228,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 28,
+      "filePath": "torture.rb",
+      "id": "module:ac981409e1f8413c1a83e150607d75cd",
+      "kind": "module",
+      "language": "ruby",
+      "name": "Outer",
+      "qualifiedName": "Outer",
+      "startColumn": 0,
+      "startLine": 21
+    },
+    {
+      "endColumn": 3,
+      "endLine": 32,
+      "filePath": "torture.rb",
+      "id": "module:1d7066ac42ee915d113fc44a23efcae0",
+      "kind": "module",
+      "language": "ruby",
+      "name": "A::B",
+      "qualifiedName": "A::B",
+      "startColumn": 0,
+      "startLine": 30
+    },
+    {
+      "endColumn": 3,
+      "endLine": 40,
+      "filePath": "torture.rb",
+      "id": "class:cbfbe4bcce1afae91632ad45c072d862",
+      "kind": "class",
+      "language": "ruby",
+      "name": "A::B::C",
+      "qualifiedName": "A::B::C",
+      "startColumn": 0,
+      "startLine": 38,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 43,
+      "filePath": "torture.rb",
+      "id": "class:fbcd58714fb59bfafc8917bb8907a34b",
+      "kind": "class",
+      "language": "ruby",
+      "name": "ExprSuper",
+      "qualifiedName": "ExprSuper",
+      "startColumn": 0,
+      "startLine": 42,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 46,
+      "filePath": "torture.rb",
+      "id": "class:7c29f314638b00d2c7849316df4336ee",
+      "kind": "class",
+      "language": "ruby",
+      "name": "ScopedSuper",
+      "qualifiedName": "ScopedSuper",
+      "startColumn": 0,
+      "startLine": 45,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 30,
+      "endLine": 107,
+      "filePath": "torture.rb",
+      "id": "method:ec83fe16ac1870d3e893570e44255c4f",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "public_again",
+      "qualifiedName": "Documented::public_again",
+      "startColumn": 9,
+      "startLine": 107,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 31,
+      "endLine": 103,
+      "filePath": "torture.rb",
+      "id": "method:752d80de3a19cda3b989df66a7122a7f",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "inner_public",
+      "qualifiedName": "Documented::inner_public",
+      "startColumn": 10,
+      "startLine": 103,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 32,
+      "endLine": 8,
+      "filePath": "torture.rb",
+      "id": "import:4d336657120b7caf26b0d80e3f601afd",
+      "kind": "import",
+      "language": "ruby",
+      "name": "interp/",
+      "qualifiedName": "interp/",
+      "signature": "require \"interp/#{RUBY_VERSION}\"",
+      "startColumn": 0,
+      "startLine": 8
+    },
+    {
+      "endColumn": 35,
+      "endLine": 4,
+      "filePath": "torture.rb",
+      "id": "import:14e186b67b172b6fb22763ca368c0be9",
+      "kind": "import",
+      "language": "ruby",
+      "name": "../shared/helper",
+      "qualifiedName": "../shared/helper",
+      "signature": "require_relative \"../shared/helper\"",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 42,
+      "endLine": 97,
+      "filePath": "torture.rb",
+      "id": "method:305dd2dc1e62b5d840d215c171ab877b",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "still_public_after_bare_private",
+      "qualifiedName": "Documented::still_public_after_bare_private",
+      "startColumn": 2,
+      "startLine": 97,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 123,
+      "filePath": "torture.rb",
+      "id": "method:a4d5cdb280703ee014c0dcd82cf09306",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "wire",
+      "qualifiedName": "Documented::wire",
+      "startColumn": 2,
+      "startLine": 117,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 160,
+      "filePath": "torture.rb",
+      "id": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "calls_zoo",
+      "qualifiedName": "Documented::calls_zoo",
+      "startColumn": 2,
+      "startLine": 125,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 182,
+      "filePath": "torture.rb",
+      "id": "method:773629ccbc9f2957a2e43a4c6e776929",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "flow_control",
+      "qualifiedName": "Documented::flow_control",
+      "startColumn": 2,
+      "startLine": 162,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 187,
+      "filePath": "torture.rb",
+      "id": "method:406f43474d5bd0472fe7702b818cc821",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "body_requires",
+      "qualifiedName": "Documented::body_requires",
+      "startColumn": 2,
+      "startLine": 184,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 196,
+      "filePath": "torture.rb",
+      "id": "method:38d0e81e9dc9d2296999d41cf9892c2a",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "container_method",
+      "qualifiedName": "Documented::container_method",
+      "startColumn": 2,
+      "startLine": 189,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 200,
+      "filePath": "torture.rb",
+      "id": "method:57860865154ab9d9c7dc0dd14f5eaa79",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "reader_one",
+      "qualifiedName": "Documented::reader_one",
+      "startColumn": 2,
+      "startLine": 198,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 206,
+      "filePath": "torture.rb",
+      "id": "method:60108b3d293a4763b06368be872be2d7",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "reader_two",
+      "qualifiedName": "Documented::reader_two",
+      "startColumn": 2,
+      "startLine": 202,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 211,
+      "filePath": "torture.rb",
+      "id": "method:5725e0ae1651a9d377cc184a5f890d67",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "shadower",
+      "qualifiedName": "Documented::shadower",
+      "startColumn": 2,
+      "startLine": 208,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 5,
+      "endLine": 27,
+      "filePath": "torture.rb",
+      "id": "module:c8b1031c9e8300eb67011d38556f386f",
+      "kind": "module",
+      "language": "ruby",
+      "name": "Inner",
+      "qualifiedName": "Outer::Inner",
+      "startColumn": 2,
+      "startLine": 22
+    },
+    {
+      "endColumn": 5,
+      "endLine": 81,
+      "filePath": "torture.rb",
+      "id": "method:87219976feb420ee1a686ba7a6e03a5e",
+      "isStatic": true,
+      "kind": "method",
+      "language": "ruby",
+      "name": "build",
+      "qualifiedName": "Documented::build",
+      "startColumn": 2,
+      "startLine": 79,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 54,
+      "endLine": 113,
+      "filePath": "torture.rb",
+      "id": "method:f3fde874549b91346944936e21f1c607",
+      "isStatic": false,
+      "kind": "method",
+      "language": "ruby",
+      "name": "bare_protected_is_invisible_so_still_public",
+      "qualifiedName": "Documented::bare_protected_is_invisible_so_still_public",
+      "startColumn": 2,
+      "startLine": 113,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 7,
+      "endLine": 26,
+      "filePath": "torture.rb",
+      "id": "class:866369875b5ab08194147a3ed7db495f",
+      "kind": "class",
+      "language": "ruby",
+      "name": "Deep",
+      "qualifiedName": "Outer::Inner::Deep",
+      "startColumn": 4,
+      "startLine": 23,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 7,
+      "endLine": 86,
+      "filePath": "torture.rb",
+      "id": "method:d184ca889bd8ad4133e9d92370d8c180",
+      "isStatic": true,
+      "kind": "method",
+      "language": "ruby",
+      "name": "singleton_style",
+      "qualifiedName": "Documented::singleton_style",
+      "startColumn": 4,
+      "startLine": 84,
+      "visibility": "public"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rb",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "json"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rb",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "sidekiq/fetch"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rb",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "sidekiq/fetch.rb"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rb",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "../shared/helper"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rb",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "../shared/helper.rb"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rb",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "pct/lib"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rb",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "pct/lib.rb"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rb",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "some/lib"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rb",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "some/lib.rb"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rb",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "interp/"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.rb",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "interp/.rb"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "method:773629ccbc9f2957a2e43a4c6e776929",
+      "line": 175,
+      "referenceKind": "calls",
+      "referenceName": "list.any?"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 157,
+      "referenceKind": "calls",
+      "referenceName": "lambda"
+    },
+    {
+      "column": 11,
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 75,
+      "referenceKind": "function_ref",
+      "referenceName": "this.custom_check"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:a4d5cdb280703ee014c0dcd82cf09306",
+      "line": 121,
+      "referenceKind": "calls",
+      "referenceName": "method"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 152,
+      "referenceKind": "calls",
+      "referenceName": "@name.upcase"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "method:a4d5cdb280703ee014c0dcd82cf09306",
+      "line": 118,
+      "referenceKind": "calls",
+      "referenceName": "method"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "method:a4d5cdb280703ee014c0dcd82cf09306",
+      "line": 120,
+      "referenceKind": "calls",
+      "referenceName": "method"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "method:a4d5cdb280703ee014c0dcd82cf09306",
+      "line": 119,
+      "referenceKind": "calls",
+      "referenceName": "method"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 77,
+      "referenceKind": "function_ref",
+      "referenceName": "this.save"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 154,
+      "referenceKind": "calls",
+      "referenceName": "col_name.downcase"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 70,
+      "referenceKind": "function_ref",
+      "referenceName": "this.hooked_here"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 72,
+      "referenceKind": "function_ref",
+      "referenceName": "this.wrap_it"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 76,
+      "referenceKind": "function_ref",
+      "referenceName": "this.help_me"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "class:866369875b5ab08194147a3ed7db495f",
+      "line": 23,
+      "referenceKind": "extends",
+      "referenceName": "Base"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "class:fbcd58714fb59bfafc8917bb8907a34b",
+      "line": 42,
+      "referenceKind": "extends",
+      "referenceName": "Struct.new(:a)"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 130,
+      "referenceKind": "calls",
+      "referenceName": "finished?"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 50,
+      "referenceKind": "extends",
+      "referenceName": "BaseThing"
+    },
+    {
+      "column": 2,
+      "filePath": "torture.rb",
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 51,
+      "referenceKind": "implements",
+      "referenceName": "Comparable"
+    },
+    {
+      "column": 2,
+      "filePath": "torture.rb",
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 52,
+      "referenceKind": "implements",
+      "referenceName": "Helpers"
+    },
+    {
+      "column": 2,
+      "filePath": "torture.rb",
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 52,
+      "referenceKind": "implements",
+      "referenceName": "Sortable"
+    },
+    {
+      "column": 2,
+      "filePath": "torture.rb",
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 54,
+      "referenceKind": "implements",
+      "referenceName": "Memoizer"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:4759298ab8dfe6cd0b2c0574d59fdde3",
+      "line": 229,
+      "referenceKind": "calls",
+      "referenceName": "singleton_body_call"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "class:7c29f314638b00d2c7849316df4336ee",
+      "line": 45,
+      "referenceKind": "extends",
+      "referenceName": "A::B::C"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "class:866369875b5ab08194147a3ed7db495f",
+      "line": 24,
+      "referenceKind": "function_ref",
+      "referenceName": "this.hooked"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "file:torture.rb",
+      "line": 24,
+      "referenceKind": "function_ref",
+      "referenceName": "this.hooked"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:773629ccbc9f2957a2e43a4c6e776929",
+      "line": 173,
+      "referenceKind": "calls",
+      "referenceName": "when_then_call"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:a4d5cdb280703ee014c0dcd82cf09306",
+      "line": 118,
+      "referenceKind": "function_ref",
+      "referenceName": "target_cb"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 159,
+      "referenceKind": "calls",
+      "referenceName": "arrow_call"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "module:ac981409e1f8413c1a83e150607d75cd",
+      "line": 24,
+      "referenceKind": "function_ref",
+      "referenceName": "this.hooked"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 71,
+      "referenceKind": "function_ref",
+      "referenceName": "this.check_thing"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 77,
+      "referenceKind": "function_ref",
+      "referenceName": "this.before"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 77,
+      "referenceKind": "function_ref",
+      "referenceName": "this.cb_sym"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "class:326854f65c2a15980f69f2865639f179",
+      "line": 73,
+      "referenceKind": "function_ref",
+      "referenceName": "this.render_404"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:38d0e81e9dc9d2296999d41cf9892c2a",
+      "line": 195,
+      "referenceKind": "calls",
+      "referenceName": "nested_def"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:406f43474d5bd0472fe7702b818cc821",
+      "line": 185,
+      "referenceKind": "calls",
+      "referenceName": "require"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:406f43474d5bd0472fe7702b818cc821",
+      "line": 186,
+      "referenceKind": "calls",
+      "referenceName": "Kernel.require"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:406f43474d5bd0472fe7702b818cc821",
+      "line": 186,
+      "referenceKind": "references",
+      "referenceName": "Kernel"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:5725e0ae1651a9d377cc184a5f890d67",
+      "line": 210,
+      "referenceKind": "calls",
+      "referenceName": "lower_conf.upcase"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:60108b3d293a4763b06368be872be2d7",
+      "line": 205,
+      "referenceKind": "calls",
+      "referenceName": "lower_conf"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:87219976feb420ee1a686ba7a6e03a5e",
+      "line": 80,
+      "referenceKind": "calls",
+      "referenceName": "helper_build"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a4d5cdb280703ee014c0dcd82cf09306",
+      "line": 118,
+      "referenceKind": "calls",
+      "referenceName": "register"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a4d5cdb280703ee014c0dcd82cf09306",
+      "line": 119,
+      "referenceKind": "calls",
+      "referenceName": "register"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a4d5cdb280703ee014c0dcd82cf09306",
+      "line": 120,
+      "referenceKind": "calls",
+      "referenceName": "register"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a4d5cdb280703ee014c0dcd82cf09306",
+      "line": 122,
+      "referenceKind": "calls",
+      "referenceName": "list.each"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 126,
+      "referenceKind": "calls",
+      "referenceName": "reset"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 127,
+      "referenceKind": "calls",
+      "referenceName": "compute"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 128,
+      "referenceKind": "calls",
+      "referenceName": "puts"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 129,
+      "referenceKind": "calls",
+      "referenceName": "done?"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 132,
+      "referenceKind": "calls",
+      "referenceName": "own_method"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 133,
+      "referenceKind": "calls",
+      "referenceName": "@name.upcase"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 134,
+      "referenceKind": "calls",
+      "referenceName": "@@class_var.inspect"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 135,
+      "referenceKind": "calls",
+      "referenceName": "$global.freeze"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 136,
+      "referenceKind": "calls",
+      "referenceName": "\"literal\".upcase"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 137,
+      "referenceKind": "calls",
+      "referenceName": "5.times"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 138,
+      "referenceKind": "calls",
+      "referenceName": "[1, 2].sum"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 139,
+      "referenceKind": "calls",
+      "referenceName": "Klass.static_call"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 139,
+      "referenceKind": "references",
+      "referenceName": "Klass"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 140,
+      "referenceKind": "calls",
+      "referenceName": "NS::Klass.other_call"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 140,
+      "referenceKind": "references",
+      "referenceName": "NS::Klass"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 141,
+      "referenceKind": "calls",
+      "referenceName": "RETRY_MAX.times"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 141,
+      "referenceKind": "references",
+      "referenceName": "RETRY_MAX"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 142,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 143,
+      "referenceKind": "instantiates",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 144,
+      "referenceKind": "calls",
+      "referenceName": "lower.new"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 145,
+      "referenceKind": "calls",
+      "referenceName": "chained.first_call"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 145,
+      "referenceKind": "calls",
+      "referenceName": "chained.first_call.second_call"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 146,
+      "referenceKind": "calls",
+      "referenceName": "Widget.create"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 146,
+      "referenceKind": "calls",
+      "referenceName": "Widget.create(cb).save"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 146,
+      "referenceKind": "references",
+      "referenceName": "Widget"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 147,
+      "referenceKind": "calls",
+      "referenceName": "deep.safe_call"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 148,
+      "referenceKind": "calls",
+      "referenceName": "neg.!="
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 149,
+      "referenceKind": "calls",
+      "referenceName": "obj.attr"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 150,
+      "referenceKind": "calls",
+      "referenceName": "obj.attr2"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 152,
+      "referenceKind": "calls",
+      "referenceName": "puts"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:773629ccbc9f2957a2e43a4c6e776929",
+      "line": 164,
+      "referenceKind": "calls",
+      "referenceName": "begin_stmt_call"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:773629ccbc9f2957a2e43a4c6e776929",
+      "line": 166,
+      "referenceKind": "calls",
+      "referenceName": "rescue_stmt_call"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:773629ccbc9f2957a2e43a4c6e776929",
+      "line": 168,
+      "referenceKind": "calls",
+      "referenceName": "else_stmt_call"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:773629ccbc9f2957a2e43a4c6e776929",
+      "line": 170,
+      "referenceKind": "calls",
+      "referenceName": "ensure_stmt_call"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:773629ccbc9f2957a2e43a4c6e776929",
+      "line": 176,
+      "referenceKind": "calls",
+      "referenceName": "while_body_call"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:773629ccbc9f2957a2e43a4c6e776929",
+      "line": 180,
+      "referenceKind": "calls",
+      "referenceName": "then_call"
+    },
+    {
+      "column": 6,
+      "fromNodeId": "method:d184ca889bd8ad4133e9d92370d8c180",
+      "line": 85,
+      "referenceKind": "calls",
+      "referenceName": "reset_cache"
+    },
+    {
+      "column": 9,
+      "fromNodeId": "method:a590c5f459d7f6915b37eb92e75a1d83",
+      "line": 158,
+      "referenceKind": "calls",
+      "referenceName": "proc"
+    }
+  ]
+}

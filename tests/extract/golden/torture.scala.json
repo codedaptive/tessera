@@ -1,0 +1,2285 @@
+{
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:1092bade09d1c725d7704d87d0bc625f",
+      "target": "method:c110125aafb6f55fd4ab1f21a2cf37cb"
+    },
+    {
+      "kind": "contains",
+      "source": "class:4df2c7657f7690146e6546cf5549bca1",
+      "target": "method:08409ee77511a69da8f6417c2412a279"
+    },
+    {
+      "kind": "contains",
+      "source": "class:54c0d1e485f298b4f9827706f928657f",
+      "target": "field:083fea866073b5984cff14ffa32265b2"
+    },
+    {
+      "kind": "contains",
+      "source": "class:54c0d1e485f298b4f9827706f928657f",
+      "target": "field:5758f6170eed452aa1dab8d05a923d9d"
+    },
+    {
+      "kind": "contains",
+      "source": "class:54c0d1e485f298b4f9827706f928657f",
+      "target": "field:d7d40dd594cbbf325699317ef25433f0"
+    },
+    {
+      "kind": "contains",
+      "source": "class:54c0d1e485f298b4f9827706f928657f",
+      "target": "field:ef30b04e3cb74dc62955346ded1d4e32"
+    },
+    {
+      "kind": "contains",
+      "source": "class:54c0d1e485f298b4f9827706f928657f",
+      "target": "method:1ef9b6f1c835a12c47628cd82674efc7"
+    },
+    {
+      "kind": "contains",
+      "source": "class:54c0d1e485f298b4f9827706f928657f",
+      "target": "method:2ced81449f6c49cea1753a5e68ef4fa3"
+    },
+    {
+      "kind": "contains",
+      "source": "class:54c0d1e485f298b4f9827706f928657f",
+      "target": "method:4edc73b268e7bca2ee297f68aa3b5a32"
+    },
+    {
+      "kind": "contains",
+      "source": "class:54c0d1e485f298b4f9827706f928657f",
+      "target": "method:77e06442f583b8a728ecb572f6730060"
+    },
+    {
+      "kind": "contains",
+      "source": "class:54c0d1e485f298b4f9827706f928657f",
+      "target": "method:a7b6861e2ff780d68310f545ca791d3c"
+    },
+    {
+      "kind": "contains",
+      "source": "class:54c0d1e485f298b4f9827706f928657f",
+      "target": "method:f11a1632c933108942e00d3b2c940adc"
+    },
+    {
+      "kind": "contains",
+      "source": "class:65d5c81c60b7d34bc7538930f2e979ac",
+      "target": "method:3d1787adb831782b4a90413dd941412b"
+    },
+    {
+      "kind": "contains",
+      "source": "class:a05b852b967a5bc3ff44512f23d3082f",
+      "target": "method:5cb5474828b4cc5c37cc6b9923904145"
+    },
+    {
+      "kind": "contains",
+      "source": "class:a05b852b967a5bc3ff44512f23d3082f",
+      "target": "method:ff133c26e7e7d636b77122b6c9a5cd98"
+    },
+    {
+      "kind": "contains",
+      "source": "class:eeab9cd89a9ddb36108842814af35d45",
+      "target": "field:55305a6695b30e242f0899e28f46a2b7"
+    },
+    {
+      "kind": "contains",
+      "source": "class:eeab9cd89a9ddb36108842814af35d45",
+      "target": "field:6d1b907a93329826291419b3c08cc3ae"
+    },
+    {
+      "kind": "contains",
+      "source": "class:eeab9cd89a9ddb36108842814af35d45",
+      "target": "field:7ed18c8370f664a2ee6d07e7603abf00"
+    },
+    {
+      "kind": "contains",
+      "source": "class:eeab9cd89a9ddb36108842814af35d45",
+      "target": "field:824c617bc848d04ef14b9c1f7da37cb2"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:2301fa8d1a0b010b91450d59386b4020",
+      "target": "enum_member:59c026190f0fd29830d9fbfe89fbd1ac"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:2301fa8d1a0b010b91450d59386b4020",
+      "target": "enum_member:6a6c8a0e4bd58124b03fae4ffe006aa5"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:2301fa8d1a0b010b91450d59386b4020",
+      "target": "enum_member:deee4aa06398521412f217f68f895323"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:2301fa8d1a0b010b91450d59386b4020",
+      "target": "method:10c928b08e23ec1da3faf8d4a9bbb12e"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:d8b408f6df16c3327d04add41401c448",
+      "target": "enum_member:5ce31bb4f61849d35361e1ca9aa41fbb"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:d8b408f6df16c3327d04add41401c448",
+      "target": "enum_member:f0308e8b86fffb5f60aef07b338ae64a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "class:1092bade09d1c725d7704d87d0bc625f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "class:184d52a70ca25ab02246ba53448afd84"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "class:254935e2ae91f81b8a7691679e76b074"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "class:54c0d1e485f298b4f9827706f928657f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "class:65d5c81c60b7d34bc7538930f2e979ac"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "class:a05b852b967a5bc3ff44512f23d3082f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "class:eeab9cd89a9ddb36108842814af35d45"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "constant:342374b797067fd348d243baa5d427dc"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "constant:3c38de0e0ed3e748396ac32a56feb99b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "constant:52618211962533a2e3131d57d53cd9d4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "constant:6260e4d373836585ddb7c21a68324634"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "constant:a7b667a1dd69f3c1a2e1a4b9f28267b0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "constant:de2e0e5fee45c3aa4cd5c186b9e38e59"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "constant:e292a67ba1b65875d0542be5944199ca"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "enum:2301fa8d1a0b010b91450d59386b4020"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "enum:d8b408f6df16c3327d04add41401c448"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:014e5ac4509fb26b0b2a1c00f6183b50"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:1d4452f87de36ad763fb591620a03727"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:33930da2aae55b3cb98b7441073dd36a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:4bbe5036cb83df496762a20ac719edcc"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:4ebd50cc2fbf98c17587f1065d31ca78"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:57e9ef3ac2dd5932a179cf7d34da29fb"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:89d06036d1c2e7cfa65a0e3814b1f84a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:b816fb5ed257d41cc58189ef5c8e00ec"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:d1b22ce81e4dcd9f8f6bd5f508ed2535"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:e611a10f53cb2352067120211e7632b2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:f42d18d9932ecf98835384d2a581205f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:fa31a4bba4af75d85403a627a9e62897"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "function:fd9e1ad6a248dcc467e99c8f7c23127e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "import:00014f95d514cd4a9297fb78c6d267a7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "import:1288c18744e62c47b9b3be49ac81f4a1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "import:ab6c61e8c52249be510f277068cfc04e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "import:e1706aa2e260f33b33b831aae0faf845"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "import:ed474bc6ee3099836b5c8f1e31127b63"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "module:2d53b588317ed199b74ef6bfa791d388"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "module:3c0cabd54266d86d9b137ddcf0a0de04"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "module:3e98a45ef089de69c402c540a05c492e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "module:62d09c593067cc591a381d4b61d3c7cc"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "module:6e9593e56da8abba78b4de05c2093067"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "trait:09af11c47861285a512e31fce265f12b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "trait:71d0e6299eba545904c73837d68186de"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "trait:f91851c14912462ae9592cb13a51f3b1"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "type_alias:72c3072a93008168a6b815b2218734ab"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "type_alias:afe0d22243bb9ac1575ca6df41bf921c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.scala",
+      "target": "variable:11e6afeefeea23348d79ed6171ed6abf"
+    },
+    {
+      "kind": "contains",
+      "source": "method:6d9dc963c222f94eab797e7bbd0151d3",
+      "target": "class:4df2c7657f7690146e6546cf5549bca1"
+    },
+    {
+      "kind": "contains",
+      "source": "method:6d9dc963c222f94eab797e7bbd0151d3",
+      "target": "module:2e2133568bf7e8660ab1968d0f5da1eb"
+    },
+    {
+      "kind": "contains",
+      "source": "module:2e2133568bf7e8660ab1968d0f5da1eb",
+      "target": "method:89b4448f370511de4d900d8a1c35164b"
+    },
+    {
+      "kind": "contains",
+      "source": "module:3c0cabd54266d86d9b137ddcf0a0de04",
+      "target": "method:2596782eaecc1c154a4fdc2334a968a4"
+    },
+    {
+      "kind": "contains",
+      "source": "module:3e98a45ef089de69c402c540a05c492e",
+      "target": "constant:8c40c7aa0ee817d211362e5149ec2220"
+    },
+    {
+      "kind": "contains",
+      "source": "module:3e98a45ef089de69c402c540a05c492e",
+      "target": "method:90c2e7d9608647c254c97e9a9cfea8f0"
+    },
+    {
+      "kind": "contains",
+      "source": "module:3e98a45ef089de69c402c540a05c492e",
+      "target": "method:f141417138453a1e069cb41778364534"
+    },
+    {
+      "kind": "contains",
+      "source": "module:6e9593e56da8abba78b4de05c2093067",
+      "target": "method:1dd50f72d18602fd517764d7d7f38d07"
+    },
+    {
+      "kind": "contains",
+      "source": "module:6e9593e56da8abba78b4de05c2093067",
+      "target": "method:21bccd402845e4d14582f7b3f06c7f98"
+    },
+    {
+      "kind": "contains",
+      "source": "module:6e9593e56da8abba78b4de05c2093067",
+      "target": "method:6d9dc963c222f94eab797e7bbd0151d3"
+    },
+    {
+      "kind": "contains",
+      "source": "module:6e9593e56da8abba78b4de05c2093067",
+      "target": "method:b6413f297defffbd1b0f4a1770b3af58"
+    },
+    {
+      "kind": "contains",
+      "source": "trait:f91851c14912462ae9592cb13a51f3b1",
+      "target": "field:3ee68904db11f62059a076599040234d"
+    },
+    {
+      "kind": "contains",
+      "source": "trait:f91851c14912462ae9592cb13a51f3b1",
+      "target": "method:ef770437bcc4f4b3a1dbf17b8a1720a6"
+    },
+    {
+      "kind": "contains",
+      "source": "trait:f91851c14912462ae9592cb13a51f3b1",
+      "target": "method:fb3814b6e956f06c3746e1758bfb591d"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:90c2e7d9608647c254c97e9a9cfea8f0",
+      "target": "constant:8c40c7aa0ee817d211362e5149ec2220"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "target": "constant:52618211962533a2e3131d57d53cd9d4"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "method:f141417138453a1e069cb41778364534",
+      "target": "constant:8c40c7aa0ee817d211362e5149ec2220"
+    }
+  ],
+  "errors": [],
+  "nodes": [
+    {
+      "docstring": "Scaladoc for topLevel — kept?",
+      "endColumn": 46,
+      "endLine": 10,
+      "filePath": "torture.scala",
+      "id": "function:e611a10f53cb2352067120211e7632b2",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "topLevel",
+      "qualifiedName": "topLevel",
+      "returnType": "WidgetS",
+      "signature": "(a: Int): WidgetS",
+      "startColumn": 0,
+      "startLine": 10,
+      "visibility": "public"
+    },
+    {
+      "docstring": "line one\nline two",
+      "endColumn": 22,
+      "endLine": 14,
+      "filePath": "torture.scala",
+      "id": "function:57e9ef3ac2dd5932a179cf7d34da29fb",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "lineDoc",
+      "qualifiedName": "lineDoc",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 0,
+      "startLine": 14,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 0,
+      "endLine": 185,
+      "filePath": "torture.scala",
+      "id": "file:torture.scala",
+      "isExported": false,
+      "kind": "file",
+      "language": "scala",
+      "name": "torture.scala",
+      "qualifiedName": "torture.scala",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 100,
+      "filePath": "torture.scala",
+      "id": "enum:2301fa8d1a0b010b91450d59386b4020",
+      "kind": "enum",
+      "language": "scala",
+      "name": "Http",
+      "qualifiedName": "Http",
+      "startColumn": 0,
+      "startLine": 96,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 105,
+      "filePath": "torture.scala",
+      "id": "enum:d8b408f6df16c3327d04add41401c448",
+      "kind": "enum",
+      "language": "scala",
+      "name": "Planet",
+      "qualifiedName": "Planet",
+      "startColumn": 0,
+      "startLine": 102,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 121,
+      "filePath": "torture.scala",
+      "id": "class:1092bade09d1c725d7704d87d0bc625f",
+      "kind": "class",
+      "language": "scala",
+      "name": "RichIntS",
+      "qualifiedName": "RichIntS",
+      "startColumn": 0,
+      "startLine": 119,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 161,
+      "filePath": "torture.scala",
+      "id": "module:6e9593e56da8abba78b4de05c2093067",
+      "kind": "module",
+      "language": "scala",
+      "name": "CallSites",
+      "qualifiedName": "CallSites",
+      "startColumn": 0,
+      "startLine": 126,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 172,
+      "filePath": "torture.scala",
+      "id": "module:3c0cabd54266d86d9b137ddcf0a0de04",
+      "kind": "module",
+      "language": "scala",
+      "name": "StaticReads",
+      "qualifiedName": "StaticReads",
+      "startColumn": 0,
+      "startLine": 163,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 184,
+      "filePath": "torture.scala",
+      "id": "class:eeab9cd89a9ddb36108842814af35d45",
+      "kind": "class",
+      "language": "scala",
+      "name": "InitWalk",
+      "qualifiedName": "InitWalk",
+      "startColumn": 0,
+      "startLine": 179,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 63,
+      "filePath": "torture.scala",
+      "id": "class:54c0d1e485f298b4f9827706f928657f",
+      "kind": "class",
+      "language": "scala",
+      "name": "WidgetS",
+      "qualifiedName": "WidgetS",
+      "startColumn": 0,
+      "startLine": 42,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 69,
+      "filePath": "torture.scala",
+      "id": "module:3e98a45ef089de69c402c540a05c492e",
+      "kind": "module",
+      "language": "scala",
+      "name": "WidgetS",
+      "qualifiedName": "WidgetS",
+      "startColumn": 0,
+      "startLine": 65,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 78,
+      "filePath": "torture.scala",
+      "id": "class:a05b852b967a5bc3ff44512f23d3082f",
+      "kind": "class",
+      "language": "scala",
+      "name": "AbsS",
+      "qualifiedName": "AbsS",
+      "startColumn": 0,
+      "startLine": 75,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 84,
+      "filePath": "torture.scala",
+      "id": "trait:f91851c14912462ae9592cb13a51f3b1",
+      "kind": "trait",
+      "language": "scala",
+      "name": "Drawable",
+      "qualifiedName": "Drawable",
+      "startColumn": 0,
+      "startLine": 80,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 1,
+      "endLine": 94,
+      "filePath": "torture.scala",
+      "id": "class:65d5c81c60b7d34bc7538930f2e979ac",
+      "kind": "class",
+      "language": "scala",
+      "name": "DelegatedImpl",
+      "qualifiedName": "DelegatedImpl",
+      "startColumn": 0,
+      "startLine": 92,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 13,
+      "endLine": 90,
+      "filePath": "torture.scala",
+      "id": "trait:71d0e6299eba545904c73837d68186de",
+      "kind": "trait",
+      "language": "scala",
+      "name": "MarkerT",
+      "qualifiedName": "MarkerT",
+      "startColumn": 0,
+      "startLine": 90,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 14,
+      "endLine": 35,
+      "filePath": "torture.scala",
+      "id": "variable:11e6afeefeea23348d79ed6171ed6abf",
+      "kind": "variable",
+      "language": "scala",
+      "name": "topVar",
+      "qualifiedName": "topVar",
+      "startColumn": 0,
+      "startLine": 35,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 17,
+      "endLine": 44,
+      "filePath": "torture.scala",
+      "id": "field:083fea866073b5984cff14ffa32265b2",
+      "kind": "field",
+      "language": "scala",
+      "name": "mutable",
+      "qualifiedName": "WidgetS::mutable",
+      "startColumn": 2,
+      "startLine": 44,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 18,
+      "endLine": 81,
+      "filePath": "torture.scala",
+      "id": "method:fb3814b6e956f06c3746e1758bfb591d",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "draw",
+      "qualifiedName": "Drawable::draw",
+      "returnType": "Unit",
+      "signature": "(): Unit",
+      "startColumn": 2,
+      "startLine": 81,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 18,
+      "endLine": 86,
+      "filePath": "torture.scala",
+      "id": "trait:09af11c47861285a512e31fce265f12b",
+      "kind": "trait",
+      "language": "scala",
+      "name": "Shape",
+      "qualifiedName": "Shape",
+      "startColumn": 0,
+      "startLine": 86,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 19,
+      "endLine": 176,
+      "filePath": "torture.scala",
+      "id": "constant:de2e0e5fee45c3aa4cd5c186b9e38e59",
+      "kind": "constant",
+      "language": "scala",
+      "name": "pkgShared",
+      "qualifiedName": "pkgShared",
+      "startColumn": 2,
+      "startLine": 176,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 19,
+      "endLine": 34,
+      "filePath": "torture.scala",
+      "id": "constant:52618211962533a2e3131d57d53cd9d4",
+      "kind": "constant",
+      "language": "scala",
+      "name": "topVal",
+      "qualifiedName": "topVal",
+      "signature": "val topVal: Int",
+      "startColumn": 0,
+      "startLine": 34,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 19,
+      "endLine": 97,
+      "filePath": "torture.scala",
+      "id": "enum_member:59c026190f0fd29830d9fbfe89fbd1ac",
+      "kind": "enum_member",
+      "language": "scala",
+      "name": "NotFound",
+      "qualifiedName": "Http::NotFound",
+      "startColumn": 11,
+      "startLine": 97
+    },
+    {
+      "endColumn": 21,
+      "endLine": 152,
+      "filePath": "torture.scala",
+      "id": "method:1dd50f72d18602fd517764d7d7f38d07",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "mine",
+      "qualifiedName": "CallSites::mine",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 2,
+      "startLine": 152,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 22,
+      "endLine": 76,
+      "filePath": "torture.scala",
+      "id": "method:5cb5474828b4cc5c37cc6b9923904145",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "abstractM",
+      "qualifiedName": "AbsS::abstractM",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 2,
+      "startLine": 76,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 23,
+      "endLine": 66,
+      "filePath": "torture.scala",
+      "id": "constant:8c40c7aa0ee817d211362e5149ec2220",
+      "kind": "constant",
+      "language": "scala",
+      "name": "DEFAULT_SIZE",
+      "qualifiedName": "WidgetS::DEFAULT_SIZE",
+      "startColumn": 2,
+      "startLine": 66,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 23,
+      "endLine": 83,
+      "filePath": "torture.scala",
+      "id": "field:3ee68904db11f62059a076599040234d",
+      "kind": "field",
+      "language": "scala",
+      "name": "traitVal",
+      "qualifiedName": "Drawable::traitVal",
+      "signature": "val traitVal: Int",
+      "startColumn": 2,
+      "startLine": 83,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 24,
+      "endLine": 120,
+      "filePath": "torture.scala",
+      "id": "method:c110125aafb6f55fd4ab1f21a2cf37cb",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "twice",
+      "qualifiedName": "RichIntS::twice",
+      "returnType": "Int",
+      "signature": ": Int",
+      "startColumn": 2,
+      "startLine": 120,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 24,
+      "endLine": 22,
+      "filePath": "torture.scala",
+      "id": "function:33930da2aae55b3cb98b7441073dd36a",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "unitRet",
+      "qualifiedName": "unitRet",
+      "returnType": "Unit",
+      "signature": "(): Unit",
+      "startColumn": 0,
+      "startLine": 22,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 24,
+      "endLine": 45,
+      "filePath": "torture.scala",
+      "id": "field:ef30b04e3cb74dc62955346ded1d4e32",
+      "kind": "field",
+      "language": "scala",
+      "name": "secret",
+      "qualifiedName": "WidgetS::secret",
+      "startColumn": 2,
+      "startLine": 45,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 24,
+      "endLine": 98,
+      "filePath": "torture.scala",
+      "id": "enum_member:6a6c8a0e4bd58124b03fae4ffe006aa5",
+      "kind": "enum_member",
+      "language": "scala",
+      "name": "Custom",
+      "qualifiedName": "Http::Custom",
+      "startColumn": 7,
+      "startLine": 98
+    },
+    {
+      "endColumn": 25,
+      "endLine": 37,
+      "filePath": "torture.scala",
+      "id": "constant:a7b667a1dd69f3c1a2e1a4b9f28267b0",
+      "kind": "constant",
+      "language": "scala",
+      "name": "tupA",
+      "qualifiedName": "tupA",
+      "startColumn": 0,
+      "startLine": 37,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 25,
+      "endLine": 5,
+      "filePath": "torture.scala",
+      "id": "import:1288c18744e62c47b9b3be49ac81f4a1",
+      "kind": "import",
+      "language": "scala",
+      "name": "com",
+      "qualifiedName": "com",
+      "signature": "import com.example.wild._",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "endColumn": 25,
+      "endLine": 6,
+      "filePath": "torture.scala",
+      "id": "import:ab6c61e8c52249be510f277068cfc04e",
+      "kind": "import",
+      "language": "scala",
+      "name": "com",
+      "qualifiedName": "com",
+      "signature": "import com.example.star.*",
+      "startColumn": 0,
+      "startLine": 6
+    },
+    {
+      "endColumn": 26,
+      "endLine": 153,
+      "filePath": "torture.scala",
+      "id": "method:21bccd402845e4d14582f7b3f06c7f98",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "handler",
+      "qualifiedName": "CallSites::handler",
+      "returnType": "Unit",
+      "signature": "(): Unit",
+      "startColumn": 2,
+      "startLine": 153,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 175,
+      "filePath": "torture.scala",
+      "id": "function:1d4452f87de36ad763fb591620a03727",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "pkgHelper",
+      "qualifiedName": "pkgHelper",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 2,
+      "startLine": 175,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 82,
+      "filePath": "torture.scala",
+      "id": "method:ef770437bcc4f4b3a1dbf17b8a1720a6",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "area",
+      "qualifiedName": "Drawable::area",
+      "returnType": "Double",
+      "signature": "(): Double",
+      "startColumn": 2,
+      "startLine": 82,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 26,
+      "endLine": 88,
+      "filePath": "torture.scala",
+      "id": "class:184d52a70ca25ab02246ba53448afd84",
+      "kind": "class",
+      "language": "scala",
+      "name": "Square",
+      "qualifiedName": "Square",
+      "startColumn": 0,
+      "startLine": 88,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 27,
+      "endLine": 124,
+      "filePath": "torture.scala",
+      "id": "type_alias:72c3072a93008168a6b815b2218734ab",
+      "kind": "type_alias",
+      "language": "scala",
+      "name": "Meters",
+      "qualifiedName": "Meters",
+      "startColumn": 0,
+      "startLine": 124
+    },
+    {
+      "endColumn": 27,
+      "endLine": 48,
+      "filePath": "torture.scala",
+      "id": "method:4edc73b268e7bca2ee297f68aa3b5a32",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "this",
+      "qualifiedName": "WidgetS::this",
+      "signature": "()",
+      "startColumn": 2,
+      "startLine": 48,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 27,
+      "endLine": 87,
+      "filePath": "torture.scala",
+      "id": "module:62d09c593067cc591a381d4b61d3c7cc",
+      "kind": "module",
+      "language": "scala",
+      "name": "Circle",
+      "qualifiedName": "Circle",
+      "startColumn": 0,
+      "startLine": 87,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 28,
+      "endLine": 36,
+      "filePath": "torture.scala",
+      "id": "constant:342374b797067fd348d243baa5d427dc",
+      "kind": "constant",
+      "language": "scala",
+      "name": "topLazy",
+      "qualifiedName": "topLazy",
+      "startColumn": 0,
+      "startLine": 36,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 29,
+      "endLine": 60,
+      "filePath": "torture.scala",
+      "id": "method:1ef9b6f1c835a12c47628cd82674efc7",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "fast",
+      "qualifiedName": "WidgetS::fast",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 2,
+      "startLine": 60,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 29,
+      "endLine": 93,
+      "filePath": "torture.scala",
+      "id": "method:3d1787adb831782b4a90413dd941412b",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "draw",
+      "qualifiedName": "DelegatedImpl::draw",
+      "returnType": "Unit",
+      "signature": "(): Unit",
+      "startColumn": 2,
+      "startLine": 93,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 151,
+      "filePath": "torture.scala",
+      "id": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "run",
+      "qualifiedName": "CallSites::run",
+      "returnType": "Unit",
+      "signature": "(w: WidgetS): Unit",
+      "startColumn": 2,
+      "startLine": 127,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 160,
+      "filePath": "torture.scala",
+      "id": "method:6d9dc963c222f94eab797e7bbd0151d3",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "localHost",
+      "qualifiedName": "CallSites::localHost",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 2,
+      "startLine": 154,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 171,
+      "filePath": "torture.scala",
+      "id": "method:2596782eaecc1c154a4fdc2334a968a4",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "reads",
+      "qualifiedName": "StaticReads::reads",
+      "returnType": "Unit",
+      "signature": "(): Unit",
+      "startColumn": 2,
+      "startLine": 164,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 3,
+      "endLine": 54,
+      "filePath": "torture.scala",
+      "id": "method:f11a1632c933108942e00d3b2c940adc",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "render",
+      "qualifiedName": "WidgetS::render",
+      "returnType": "RenderResult",
+      "signature": "(): RenderResult",
+      "startColumn": 2,
+      "startLine": 50,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 30,
+      "endLine": 28,
+      "filePath": "torture.scala",
+      "id": "function:89d06036d1c2e7cfa65a0e3814b1f84a",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "privTop",
+      "qualifiedName": "privTop",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 0,
+      "startLine": 28,
+      "visibility": "private"
+    },
+    {
+      "endColumn": 30,
+      "endLine": 40,
+      "filePath": "torture.scala",
+      "id": "constant:e292a67ba1b65875d0542be5944199ca",
+      "kind": "constant",
+      "language": "scala",
+      "name": "topInit",
+      "qualifiedName": "topInit",
+      "startColumn": 0,
+      "startLine": 40,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 30,
+      "endLine": 43,
+      "filePath": "torture.scala",
+      "id": "field:d7d40dd594cbbf325699317ef25433f0",
+      "kind": "field",
+      "language": "scala",
+      "name": "cachedName",
+      "qualifiedName": "WidgetS::cachedName",
+      "signature": "val cachedName: String",
+      "startColumn": 2,
+      "startLine": 43,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 31,
+      "endLine": 104,
+      "filePath": "torture.scala",
+      "id": "enum_member:5ce31bb4f61849d35361e1ca9aa41fbb",
+      "kind": "enum_member",
+      "language": "scala",
+      "name": "Mars",
+      "qualifiedName": "Planet::Mars",
+      "startColumn": 7,
+      "startLine": 104
+    },
+    {
+      "endColumn": 31,
+      "endLine": 123,
+      "filePath": "torture.scala",
+      "id": "type_alias:afe0d22243bb9ac1575ca6df41bf921c",
+      "kind": "type_alias",
+      "language": "scala",
+      "name": "WidgetList",
+      "qualifiedName": "WidgetList",
+      "startColumn": 0,
+      "startLine": 123
+    },
+    {
+      "endColumn": 31,
+      "endLine": 181,
+      "filePath": "torture.scala",
+      "id": "field:6d1b907a93329826291419b3c08cc3ae",
+      "kind": "field",
+      "language": "scala",
+      "name": "initDirect",
+      "qualifiedName": "InitWalk::initDirect",
+      "startColumn": 2,
+      "startLine": 181,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 31,
+      "endLine": 20,
+      "filePath": "torture.scala",
+      "id": "function:4bbe5036cb83df496762a20ac719edcc",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "inferredRet",
+      "qualifiedName": "inferredRet",
+      "signature": "(a: Int)",
+      "startColumn": 0,
+      "startLine": 20,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 31,
+      "endLine": 24,
+      "filePath": "torture.scala",
+      "id": "function:4ebd50cc2fbf98c17587f1065d31ca78",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "genericLeak",
+      "qualifiedName": "genericLeak",
+      "returnType": "T",
+      "signature": "[T]: T",
+      "startColumn": 0,
+      "startLine": 24,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 31,
+      "endLine": 38,
+      "filePath": "torture.scala",
+      "id": "constant:3c38de0e0ed3e748396ac32a56feb99b",
+      "kind": "constant",
+      "language": "scala",
+      "name": "extracted",
+      "qualifiedName": "extracted",
+      "startColumn": 0,
+      "startLine": 38,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 32,
+      "endLine": 103,
+      "filePath": "torture.scala",
+      "id": "enum_member:f0308e8b86fffb5f60aef07b338ae64a",
+      "kind": "enum_member",
+      "language": "scala",
+      "name": "Earth",
+      "qualifiedName": "Planet::Earth",
+      "startColumn": 7,
+      "startLine": 103
+    },
+    {
+      "endColumn": 32,
+      "endLine": 182,
+      "filePath": "torture.scala",
+      "id": "field:55305a6695b30e242f0899e28f46a2b7",
+      "kind": "field",
+      "language": "scala",
+      "name": "initLazy",
+      "qualifiedName": "InitWalk::initLazy",
+      "startColumn": 2,
+      "startLine": 182,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 33,
+      "endLine": 62,
+      "filePath": "torture.scala",
+      "id": "method:77e06442f583b8a728ecb572f6730060",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "hook",
+      "qualifiedName": "WidgetS::hook",
+      "returnType": "Unit",
+      "signature": "(): Unit",
+      "startColumn": 2,
+      "startLine": 62,
+      "visibility": "protected"
+    },
+    {
+      "endColumn": 34,
+      "endLine": 99,
+      "filePath": "torture.scala",
+      "id": "method:10c928b08e23ec1da3faf8d4a9bbb12e",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "describe",
+      "qualifiedName": "Http::describe",
+      "returnType": "String",
+      "signature": "(): String",
+      "startColumn": 2,
+      "startLine": 99,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 35,
+      "endLine": 3,
+      "filePath": "torture.scala",
+      "id": "import:00014f95d514cd4a9297fb78c6d267a7",
+      "kind": "import",
+      "language": "scala",
+      "name": "com",
+      "qualifiedName": "com",
+      "signature": "import com.example.other.OtherClass",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 37,
+      "endLine": 30,
+      "filePath": "torture.scala",
+      "id": "function:f42d18d9932ecf98835384d2a581205f",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "entry",
+      "qualifiedName": "entry",
+      "returnType": "Unit",
+      "signature": "(): Unit",
+      "startColumn": 0,
+      "startLine": 30,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 38,
+      "endLine": 4,
+      "filePath": "torture.scala",
+      "id": "import:ed474bc6ee3099836b5c8f1e31127b63",
+      "kind": "import",
+      "language": "scala",
+      "name": "com",
+      "qualifiedName": "com",
+      "signature": "import com.example.multi.{Alpha, Beta}",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 38,
+      "endLine": 73,
+      "filePath": "torture.scala",
+      "id": "module:2d53b588317ed199b74ef6bfa791d388",
+      "kind": "module",
+      "language": "scala",
+      "name": "SingletonS",
+      "qualifiedName": "SingletonS",
+      "startColumn": 0,
+      "startLine": 73,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 39,
+      "endLine": 158,
+      "filePath": "torture.scala",
+      "id": "method:89b4448f370511de4d900d8a1c35164b",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "om",
+      "qualifiedName": "CallSites::localHost::LocalObj::om",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 22,
+      "startLine": 158,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 39,
+      "endLine": 46,
+      "filePath": "torture.scala",
+      "id": "field:5758f6170eed452aa1dab8d05a923d9d",
+      "kind": "field",
+      "language": "scala",
+      "name": "annotatedField",
+      "qualifiedName": "WidgetS::annotatedField",
+      "signature": "var annotatedField: Int",
+      "startColumn": 2,
+      "startLine": 46,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 39,
+      "endLine": 77,
+      "filePath": "torture.scala",
+      "id": "method:ff133c26e7e7d636b77122b6c9a5cd98",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "concrete",
+      "qualifiedName": "AbsS::concrete",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 2,
+      "startLine": 77,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 40,
+      "endLine": 157,
+      "filePath": "torture.scala",
+      "id": "method:08409ee77511a69da8f6417c2412a279",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "lm",
+      "qualifiedName": "CallSites::localHost::LocalClass::lm",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 23,
+      "startLine": 157,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 41,
+      "endLine": 158,
+      "filePath": "torture.scala",
+      "id": "module:2e2133568bf7e8660ab1968d0f5da1eb",
+      "kind": "module",
+      "language": "scala",
+      "name": "LocalObj",
+      "qualifiedName": "CallSites::localHost::LocalObj",
+      "startColumn": 4,
+      "startLine": 158,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 42,
+      "endLine": 157,
+      "filePath": "torture.scala",
+      "id": "class:4df2c7657f7690146e6546cf5549bca1",
+      "kind": "class",
+      "language": "scala",
+      "name": "LocalClass",
+      "qualifiedName": "CallSites::localHost::LocalClass",
+      "startColumn": 4,
+      "startLine": 157,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 43,
+      "endLine": 68,
+      "filePath": "torture.scala",
+      "id": "method:f141417138453a1e069cb41778364534",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "readDefault",
+      "qualifiedName": "WidgetS::readDefault",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 2,
+      "startLine": 68,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 43,
+      "endLine": 71,
+      "filePath": "torture.scala",
+      "id": "class:254935e2ae91f81b8a7691679e76b074",
+      "kind": "class",
+      "language": "scala",
+      "name": "DataS",
+      "qualifiedName": "DataS",
+      "startColumn": 0,
+      "startLine": 71,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 44,
+      "endLine": 7,
+      "filePath": "torture.scala",
+      "id": "import:e1706aa2e260f33b33b831aae0faf845",
+      "kind": "import",
+      "language": "scala",
+      "name": "com",
+      "qualifiedName": "com",
+      "signature": "import com.example.alias.{LongName => Short}",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 45,
+      "endLine": 32,
+      "filePath": "torture.scala",
+      "id": "function:b816fb5ed257d41cc58189ef5c8e00ec",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "old",
+      "qualifiedName": "old",
+      "returnType": "Int",
+      "signature": "(): Int",
+      "startColumn": 0,
+      "startLine": 32,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 46,
+      "endLine": 39,
+      "filePath": "torture.scala",
+      "id": "constant:6260e4d373836585ddb7c21a68324634",
+      "kind": "constant",
+      "language": "scala",
+      "name": "SHARED_TABLE",
+      "qualifiedName": "SHARED_TABLE",
+      "signature": "val SHARED_TABLE: Map[String, Int]",
+      "startColumn": 0,
+      "startLine": 39,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 49,
+      "endLine": 180,
+      "filePath": "torture.scala",
+      "id": "field:824c617bc848d04ef14b9c1f7da37cb2",
+      "kind": "field",
+      "language": "scala",
+      "name": "initLambda",
+      "qualifiedName": "InitWalk::initLambda",
+      "signature": "val initLambda: () => Unit",
+      "startColumn": 2,
+      "startLine": 180,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 52,
+      "endLine": 58,
+      "filePath": "torture.scala",
+      "id": "method:a7b6861e2ff780d68310f545ca791d3c",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "compare",
+      "qualifiedName": "WidgetS::compare",
+      "returnType": "Int",
+      "signature": "(that: WidgetS): Int",
+      "startColumn": 2,
+      "startLine": 58,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 54,
+      "endLine": 18,
+      "filePath": "torture.scala",
+      "id": "function:014e5ac4509fb26b0b2a1c00f6183b50",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "genericDef",
+      "qualifiedName": "genericDef",
+      "returnType": "B",
+      "signature": "[A: Numeric, B <: BoundT]: B",
+      "startColumn": 0,
+      "startLine": 18,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 55,
+      "endLine": 26,
+      "filePath": "torture.scala",
+      "id": "function:d1b22ce81e4dcd9f8f6bd5f508ed2535",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "qualRet",
+      "qualifiedName": "qualRet",
+      "returnType": "Remote",
+      "signature": "(w: WidgetS): com.example.other.Remote",
+      "startColumn": 0,
+      "startLine": 26,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 56,
+      "endLine": 67,
+      "filePath": "torture.scala",
+      "id": "method:90c2e7d9608647c254c97e9a9cfea8f0",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "create",
+      "qualifiedName": "WidgetS::create",
+      "returnType": "WidgetS",
+      "signature": "(): WidgetS",
+      "startColumn": 2,
+      "startLine": 67,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 60,
+      "endLine": 108,
+      "filePath": "torture.scala",
+      "id": "function:fa31a4bba4af75d85403a627a9e62897",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "compare",
+      "qualifiedName": "compare",
+      "returnType": "Int",
+      "signature": "(a: WidgetS, b: WidgetS): Int",
+      "startColumn": 2,
+      "startLine": 108,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 64,
+      "endLine": 183,
+      "filePath": "torture.scala",
+      "id": "field:7ed18c8370f664a2ee6d07e7603abf00",
+      "kind": "field",
+      "language": "scala",
+      "name": "initAnon",
+      "qualifiedName": "InitWalk::initAnon",
+      "startColumn": 2,
+      "startLine": 183,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 65,
+      "endLine": 56,
+      "filePath": "torture.scala",
+      "id": "method:2ced81449f6c49cea1753a5e68ef4fa3",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "method",
+      "language": "scala",
+      "name": "+",
+      "qualifiedName": "WidgetS::+",
+      "returnType": "WidgetS",
+      "signature": "(other: WidgetS): WidgetS",
+      "startColumn": 2,
+      "startLine": 56,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 68,
+      "endLine": 16,
+      "filePath": "torture.scala",
+      "id": "function:fd9e1ad6a248dcc467e99c8f7c23127e",
+      "isAsync": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "scala",
+      "name": "curried",
+      "qualifiedName": "curried",
+      "returnType": "Int",
+      "signature": "(a: Int): Int",
+      "startColumn": 0,
+      "startLine": 16,
+      "visibility": "public"
+    },
+    {
+      "endColumn": 9,
+      "endLine": 97,
+      "filePath": "torture.scala",
+      "id": "enum_member:deee4aa06398521412f217f68f895323",
+      "kind": "enum_member",
+      "language": "scala",
+      "name": "Ok",
+      "qualifiedName": "Http::Ok",
+      "startColumn": 7,
+      "startLine": 97
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.scala",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "com"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.scala",
+      "line": 4,
+      "referenceKind": "imports",
+      "referenceName": "com"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.scala",
+      "line": 5,
+      "referenceKind": "imports",
+      "referenceName": "com"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.scala",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "com"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.scala",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "com"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:b816fb5ed257d41cc58189ef5c8e00ec",
+      "line": 32,
+      "referenceKind": "decorates",
+      "referenceName": "deprecated"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "function:f42d18d9932ecf98835384d2a581205f",
+      "line": 30,
+      "referenceKind": "decorates",
+      "referenceName": "main"
+    },
+    {
+      "column": 100,
+      "fromNodeId": "class:54c0d1e485f298b4f9827706f928657f",
+      "line": 42,
+      "referenceKind": "extends",
+      "referenceName": "Ordered"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:2596782eaecc1c154a4fdc2334a968a4",
+      "line": 169,
+      "referenceKind": "references",
+      "referenceName": "Registry"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "method:6d9dc963c222f94eab797e7bbd0151d3",
+      "line": 159,
+      "referenceKind": "calls",
+      "referenceName": "lam"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "method:2596782eaecc1c154a4fdc2334a968a4",
+      "line": 165,
+      "referenceKind": "references",
+      "referenceName": "Registry"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "method:2596782eaecc1c154a4fdc2334a968a4",
+      "line": 166,
+      "referenceKind": "references",
+      "referenceName": "Http"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 127,
+      "referenceKind": "references",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 139,
+      "referenceKind": "instantiates",
+      "referenceName": "Ordering"
+    },
+    {
+      "column": 13,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 141,
+      "referenceKind": "calls",
+      "referenceName": "registerCb"
+    },
+    {
+      "column": 14,
+      "fromNodeId": "constant:e292a67ba1b65875d0542be5944199ca",
+      "line": 40,
+      "referenceKind": "calls",
+      "referenceName": "WidgetS.create"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "function:d1b22ce81e4dcd9f8f6bd5f508ed2535",
+      "line": 26,
+      "referenceKind": "references",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:2ced81449f6c49cea1753a5e68ef4fa3",
+      "line": 56,
+      "referenceKind": "references",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:4edc73b268e7bca2ee297f68aa3b5a32",
+      "line": 48,
+      "referenceKind": "calls",
+      "referenceName": "this"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 143,
+      "referenceKind": "function_ref",
+      "referenceName": "handler"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "method:90c2e7d9608647c254c97e9a9cfea8f0",
+      "line": 67,
+      "referenceKind": "references",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "method:f11a1632c933108942e00d3b2c940adc",
+      "line": 50,
+      "referenceKind": "references",
+      "referenceName": "RenderResult"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "method:f11a1632c933108942e00d3b2c940adc",
+      "line": 51,
+      "referenceKind": "calls",
+      "referenceName": "helperR"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "field:7ed18c8370f664a2ee6d07e7603abf00",
+      "line": 183,
+      "referenceKind": "instantiates",
+      "referenceName": "Runnable"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "function:fa31a4bba4af75d85403a627a9e62897",
+      "line": 108,
+      "referenceKind": "references",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "constant:6260e4d373836585ddb7c21a68324634",
+      "line": 39,
+      "referenceKind": "references",
+      "referenceName": "Map"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "function:014e5ac4509fb26b0b2a1c00f6183b50",
+      "line": 18,
+      "referenceKind": "references",
+      "referenceName": "Numeric"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "constant:342374b797067fd348d243baa5d427dc",
+      "line": 36,
+      "referenceKind": "calls",
+      "referenceName": "compute"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "field:6d1b907a93329826291419b3c08cc3ae",
+      "line": 181,
+      "referenceKind": "calls",
+      "referenceName": "helperCall"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "method:1ef9b6f1c835a12c47628cd82674efc7",
+      "line": 60,
+      "referenceKind": "decorates",
+      "referenceName": "inline"
+    },
+    {
+      "column": 20,
+      "fromNodeId": "method:a7b6861e2ff780d68310f545ca791d3c",
+      "line": 58,
+      "referenceKind": "references",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "class:184d52a70ca25ab02246ba53448afd84",
+      "line": 88,
+      "referenceKind": "extends",
+      "referenceName": "Shape"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "method:3d1787adb831782b4a90413dd941412b",
+      "line": 93,
+      "referenceKind": "calls",
+      "referenceName": "d.draw"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "constant:3c38de0e0ed3e748396ac32a56feb99b",
+      "line": 38,
+      "referenceKind": "calls",
+      "referenceName": "Option"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "field:55305a6695b30e242f0899e28f46a2b7",
+      "line": 182,
+      "referenceKind": "calls",
+      "referenceName": "process"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "function:4ebd50cc2fbf98c17587f1065d31ca78",
+      "line": 24,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "function:e611a10f53cb2352067120211e7632b2",
+      "line": 10,
+      "referenceKind": "references",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "method:6d9dc963c222f94eab797e7bbd0151d3",
+      "line": 159,
+      "referenceKind": "calls",
+      "referenceName": "helperCall"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "module:62d09c593067cc591a381d4b61d3c7cc",
+      "line": 87,
+      "referenceKind": "extends",
+      "referenceName": "Shape"
+    },
+    {
+      "column": 24,
+      "fromNodeId": "method:ff133c26e7e7d636b77122b6c9a5cd98",
+      "line": 77,
+      "referenceKind": "calls",
+      "referenceName": "abstractM"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "file:torture.scala",
+      "line": 114,
+      "referenceKind": "calls",
+      "referenceName": "concat"
+    },
+    {
+      "column": 25,
+      "fromNodeId": "method:2ced81449f6c49cea1753a5e68ef4fa3",
+      "line": 56,
+      "referenceKind": "references",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "function:4ebd50cc2fbf98c17587f1065d31ca78",
+      "line": 24,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "function:f42d18d9932ecf98835384d2a581205f",
+      "line": 30,
+      "referenceKind": "calls",
+      "referenceName": "topLevel"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "method:90c2e7d9608647c254c97e9a9cfea8f0",
+      "line": 67,
+      "referenceKind": "instantiates",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 26,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 147,
+      "referenceKind": "calls",
+      "referenceName": "use"
+    },
+    {
+      "column": 29,
+      "fromNodeId": "function:fa31a4bba4af75d85403a627a9e62897",
+      "line": 108,
+      "referenceKind": "references",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 31,
+      "fromNodeId": "module:2d53b588317ed199b74ef6bfa791d388",
+      "line": 73,
+      "referenceKind": "extends",
+      "referenceName": "MarkerT"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "function:014e5ac4509fb26b0b2a1c00f6183b50",
+      "line": 18,
+      "referenceKind": "references",
+      "referenceName": "BoundT"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "function:e611a10f53cb2352067120211e7632b2",
+      "line": 10,
+      "referenceKind": "instantiates",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 34,
+      "fromNodeId": "file:torture.scala",
+      "line": 107,
+      "referenceKind": "instantiates",
+      "referenceName": "Ordering"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "method:2ced81449f6c49cea1753a5e68ef4fa3",
+      "line": 56,
+      "referenceKind": "instantiates",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 35,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 140,
+      "referenceKind": "calls",
+      "referenceName": "w.render"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "class:254935e2ae91f81b8a7691679e76b074",
+      "line": 71,
+      "referenceKind": "calls",
+      "referenceName": "mkY"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "constant:6260e4d373836585ddb7c21a68324634",
+      "line": 39,
+      "referenceKind": "references",
+      "referenceName": "Map"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "field:824c617bc848d04ef14b9c1f7da37cb2",
+      "line": 180,
+      "referenceKind": "calls",
+      "referenceName": "helperCall"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:2596782eaecc1c154a4fdc2334a968a4",
+      "line": 168,
+      "referenceKind": "references",
+      "referenceName": "Registry"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:2596782eaecc1c154a4fdc2334a968a4",
+      "line": 169,
+      "referenceKind": "calls",
+      "referenceName": "process"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:2596782eaecc1c154a4fdc2334a968a4",
+      "line": 170,
+      "referenceKind": "calls",
+      "referenceName": "Registry.register"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:6d9dc963c222f94eab797e7bbd0151d3",
+      "line": 159,
+      "referenceKind": "calls",
+      "referenceName": "innerFn"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 128,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 129,
+      "referenceKind": "calls",
+      "referenceName": "w.render"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 130,
+      "referenceKind": "calls",
+      "referenceName": "WidgetS"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 131,
+      "referenceKind": "calls",
+      "referenceName": "WidgetS.create"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 131,
+      "referenceKind": "calls",
+      "referenceName": "WidgetS.create().render"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 132,
+      "referenceKind": "calls",
+      "referenceName": "chain"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 132,
+      "referenceKind": "calls",
+      "referenceName": "lowerFactory"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 133,
+      "referenceKind": "calls",
+      "referenceName": "method3"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 134,
+      "referenceKind": "calls",
+      "referenceName": "mine"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 135,
+      "referenceKind": "calls",
+      "referenceName": "hashCode"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 138,
+      "referenceKind": "calls",
+      "referenceName": "genericCall[Int]"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 143,
+      "referenceKind": "calls",
+      "referenceName": "registerCb"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:f11a1632c933108942e00d3b2c940adc",
+      "line": 52,
+      "referenceKind": "calls",
+      "referenceName": "Registry.register"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "method:f11a1632c933108942e00d3b2c940adc",
+      "line": 53,
+      "referenceKind": "instantiates",
+      "referenceName": "RenderResult"
+    },
+    {
+      "column": 41,
+      "fromNodeId": "class:65d5c81c60b7d34bc7538930f2e979ac",
+      "line": 92,
+      "referenceKind": "extends",
+      "referenceName": "Drawable"
+    },
+    {
+      "column": 43,
+      "fromNodeId": "function:014e5ac4509fb26b0b2a1c00f6183b50",
+      "line": 18,
+      "referenceKind": "references",
+      "referenceName": "A"
+    },
+    {
+      "column": 43,
+      "fromNodeId": "function:d1b22ce81e4dcd9f8f6bd5f508ed2535",
+      "line": 26,
+      "referenceKind": "references",
+      "referenceName": "Remote"
+    },
+    {
+      "column": 44,
+      "fromNodeId": "method:b6413f297defffbd1b0f4a1770b3af58",
+      "line": 150,
+      "referenceKind": "calls",
+      "referenceName": "combineXY"
+    },
+    {
+      "column": 45,
+      "fromNodeId": "function:fd9e1ad6a248dcc467e99c8f7c23127e",
+      "line": 16,
+      "referenceKind": "references",
+      "referenceName": "Ordering"
+    },
+    {
+      "column": 47,
+      "fromNodeId": "function:014e5ac4509fb26b0b2a1c00f6183b50",
+      "line": 18,
+      "referenceKind": "references",
+      "referenceName": "B"
+    },
+    {
+      "column": 50,
+      "fromNodeId": "field:7ed18c8370f664a2ee6d07e7603abf00",
+      "line": 183,
+      "referenceKind": "calls",
+      "referenceName": "helperCall"
+    },
+    {
+      "column": 54,
+      "fromNodeId": "file:torture.scala",
+      "line": 117,
+      "referenceKind": "calls",
+      "referenceName": "xs.drop"
+    },
+    {
+      "column": 69,
+      "fromNodeId": "class:54c0d1e485f298b4f9827706f928657f",
+      "line": 42,
+      "referenceKind": "extends",
+      "referenceName": "BaseW"
+    },
+    {
+      "column": 86,
+      "fromNodeId": "class:54c0d1e485f298b4f9827706f928657f",
+      "line": 42,
+      "referenceKind": "extends",
+      "referenceName": "Drawable"
+    }
+  ]
+}
