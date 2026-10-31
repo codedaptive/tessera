@@ -1,0 +1,20 @@
+use std::fs;
+
+use crate::extract::discover::read_git_exclude_extra_patterns;
+use crate::extract::discover::run_git;
+
+#[test]
+fn reads_info_exclude_and_the_configured_excludes_file() {
+    let root = std::env::temp_dir().join(format!("tessera-extra-excludes-{}", std::process::id()));
+    fs::create_dir_all(root.join("repo")).unwrap();
+    let repo = root.join("repo");
+    run_git(&repo, &["init", "-q"]).unwrap();
+    fs::write(repo.join(".git/info/exclude"), "worktrees/\n").unwrap();
+    fs::write(root.join("global-excludes"), "scratch/\n").unwrap();
+    let excludes = root.join("global-excludes");
+    run_git(&repo, &["config", "core.excludesFile", &excludes.to_string_lossy()]).unwrap();
+    let lines = read_git_exclude_extra_patterns(&repo);
+    assert!(lines.contains(&"worktrees/".to_string()), "{lines:?}");
+    assert!(lines.contains(&"scratch/".to_string()), "{lines:?}");
+    fs::remove_dir_all(&root).unwrap();
+}
