@@ -1,5 +1,5 @@
-use super::super::js::js_view;
-use super::{find_mapper_root, line_starts, scan_statements, statement_node};
+use super::super::js::{js_view, line_starts};
+use super::{find_mapper_root, scan_statements, statement_node};
 use crate::shared::{Language, Node, NodeKind};
 
 fn first_node(path: &str, text: &str, id: &str) -> Node {

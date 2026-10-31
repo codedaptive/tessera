@@ -1,0 +1,202 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 23,
+      "filePath": "edge/Options.vue",
+      "id": "component:ca723daf012d19ccc2d957c41eb6f35e",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Options",
+      "qualifiedName": "edge/Options.vue::Options",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 23,
+      "filePath": "edge/Options.vue",
+      "id": "file:edge/Options.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Options.vue",
+      "qualifiedName": "edge/Options.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 2,
+      "endLine": 12,
+      "filePath": "edge/Options.vue",
+      "id": "method:fe50cb022b390568533a1cb5ae85f2dd",
+      "kind": "method",
+      "language": "vue",
+      "name": "fullName",
+      "qualifiedName": "Options::fullName",
+      "startColumn": 4,
+      "startLine": 8
+    },
+    {
+      "endColumn": 2,
+      "endLine": 20,
+      "filePath": "edge/Options.vue",
+      "id": "method:a4c46d2cd48471d9e8f1c8957bdd63f2",
+      "kind": "method",
+      "language": "vue",
+      "name": "reset",
+      "qualifiedName": "Options::reset",
+      "startColumn": 4,
+      "startLine": 19
+    },
+    {
+      "endColumn": 33,
+      "endLine": 7,
+      "filePath": "edge/Options.vue",
+      "id": "method:81c3767d594ff16e0d3d7ae8889e0d10",
+      "kind": "method",
+      "language": "vue",
+      "name": "title",
+      "qualifiedName": "Options::title",
+      "startColumn": 4,
+      "startLine": 7
+    },
+    {
+      "endColumn": 34,
+      "endLine": 17,
+      "filePath": "edge/Options.vue",
+      "id": "method:65b13ba38a054279e1ff9052b180200e",
+      "kind": "method",
+      "language": "vue",
+      "name": "mounted",
+      "qualifiedName": "Options::mounted",
+      "startColumn": 2,
+      "startLine": 17
+    },
+    {
+      "endColumn": 40,
+      "endLine": 14,
+      "filePath": "edge/Options.vue",
+      "id": "method:591e6948d91a4e226082a7a0d3f1ae5b",
+      "kind": "method",
+      "language": "vue",
+      "name": "form.email",
+      "qualifiedName": "Options::form.email",
+      "startColumn": 4,
+      "startLine": 14
+    }
+  ],
+  "edges": [
+    {
+      "column": 31,
+      "kind": "calls",
+      "line": 2,
+      "source": "component:ca723daf012d19ccc2d957c41eb6f35e",
+      "target": "method:a4c46d2cd48471d9e8f1c8957bdd63f2"
+    },
+    {
+      "column": 47,
+      "kind": "calls",
+      "line": 2,
+      "source": "component:ca723daf012d19ccc2d957c41eb6f35e",
+      "target": "method:81c3767d594ff16e0d3d7ae8889e0d10"
+    },
+    {
+      "kind": "contains",
+      "source": "component:ca723daf012d19ccc2d957c41eb6f35e",
+      "target": "method:591e6948d91a4e226082a7a0d3f1ae5b"
+    },
+    {
+      "kind": "contains",
+      "source": "component:ca723daf012d19ccc2d957c41eb6f35e",
+      "target": "method:65b13ba38a054279e1ff9052b180200e"
+    },
+    {
+      "kind": "contains",
+      "source": "component:ca723daf012d19ccc2d957c41eb6f35e",
+      "target": "method:81c3767d594ff16e0d3d7ae8889e0d10"
+    },
+    {
+      "kind": "contains",
+      "source": "component:ca723daf012d19ccc2d957c41eb6f35e",
+      "target": "method:a4c46d2cd48471d9e8f1c8957bdd63f2"
+    },
+    {
+      "kind": "contains",
+      "source": "component:ca723daf012d19ccc2d957c41eb6f35e",
+      "target": "method:fe50cb022b390568533a1cb5ae85f2dd"
+    },
+    {
+      "kind": "contains",
+      "source": "file:edge/Options.vue",
+      "target": "component:ca723daf012d19ccc2d957c41eb6f35e"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 15,
+      "filePath": "edge/Options.vue",
+      "fromNodeId": "method:fe50cb022b390568533a1cb5ae85f2dd",
+      "language": "vue",
+      "line": 10,
+      "referenceKind": "calls",
+      "referenceName": "split"
+    },
+    {
+      "column": 21,
+      "filePath": "edge/Options.vue",
+      "fromNodeId": "method:a4c46d2cd48471d9e8f1c8957bdd63f2",
+      "language": "vue",
+      "line": 19,
+      "referenceKind": "calls",
+      "referenceName": "clear"
+    },
+    {
+      "column": 21,
+      "filePath": "edge/Options.vue",
+      "fromNodeId": "method:fe50cb022b390568533a1cb5ae85f2dd",
+      "language": "vue",
+      "line": 9,
+      "referenceKind": "calls",
+      "referenceName": "join"
+    },
+    {
+      "column": 25,
+      "filePath": "edge/Options.vue",
+      "fromNodeId": "method:65b13ba38a054279e1ff9052b180200e",
+      "language": "vue",
+      "line": 17,
+      "referenceKind": "calls",
+      "referenceName": "focus"
+    },
+    {
+      "column": 26,
+      "filePath": "edge/Options.vue",
+      "fromNodeId": "method:591e6948d91a4e226082a7a0d3f1ae5b",
+      "language": "vue",
+      "line": 14,
+      "referenceKind": "calls",
+      "referenceName": "check"
+    },
+    {
+      "column": 31,
+      "filePath": "edge/Options.vue",
+      "fromNodeId": "method:fe50cb022b390568533a1cb5ae85f2dd",
+      "language": "vue",
+      "line": 9,
+      "referenceKind": "function_ref",
+      "referenceName": "this.first"
+    },
+    {
+      "column": 43,
+      "filePath": "edge/Options.vue",
+      "fromNodeId": "method:fe50cb022b390568533a1cb5ae85f2dd",
+      "language": "vue",
+      "line": 9,
+      "referenceKind": "function_ref",
+      "referenceName": "this.last"
+    }
+  ],
+  "errors": []
+}

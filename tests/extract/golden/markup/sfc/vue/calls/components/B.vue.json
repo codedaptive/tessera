@@ -1,0 +1,68 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "vue/calls/components/B.vue",
+      "id": "component:96967fc9113e5904f13e4e369431ac38",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "B",
+      "qualifiedName": "vue/calls/components/B.vue::B",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "vue/calls/components/B.vue",
+      "id": "file:vue/calls/components/B.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "B.vue",
+      "qualifiedName": "vue/calls/components/B.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 19,
+      "endLine": 2,
+      "filePath": "vue/calls/components/B.vue",
+      "id": "constant:ec2701ec41935ea25b8b1541f6b70a82",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "x",
+      "qualifiedName": "x",
+      "signature": "= useFoo(1)",
+      "startColumn": 6,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:96967fc9113e5904f13e4e369431ac38",
+      "target": "constant:ec2701ec41935ea25b8b1541f6b70a82"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/calls/components/B.vue",
+      "target": "component:96967fc9113e5904f13e4e369431ac38"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 10,
+      "filePath": "vue/calls/components/B.vue",
+      "fromNodeId": "component:96967fc9113e5904f13e4e369431ac38",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "calls",
+      "referenceName": "useFoo"
+    }
+  ],
+  "errors": []
+}

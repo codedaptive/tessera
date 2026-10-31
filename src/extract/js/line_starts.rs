@@ -1,4 +1,5 @@
-//! `line_starts`: the fork's `MyBatisExtractor.computeLineStarts`.
+//! `line_starts`: the fork's `MyBatisExtractor.computeLineStarts`, and the `lineStarts` of
+//! `VueExtractor.extractTemplateCalls`.
 
 /// The offset each line of `view` starts at: 0, then one past every `\n` (a `\r` alone does not end a line).
 pub(crate) fn line_starts(view: &[u8]) -> Vec<usize> {

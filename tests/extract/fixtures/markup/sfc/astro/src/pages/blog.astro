@@ -1,0 +1,4 @@
+---
+const posts = await getCollection('blog');
+---
+<ul>{posts.map((p) => <li>{p.title}</li>)}</ul>

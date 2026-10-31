@@ -1,0 +1,88 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "vue/calls/pages/lists.vue",
+      "id": "component:336248ed48f1db75e36247f5cfe4095e",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "lists",
+      "qualifiedName": "vue/calls/pages/lists.vue::lists",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "vue/calls/pages/lists.vue",
+      "id": "file:vue/calls/pages/lists.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "lists.vue",
+      "qualifiedName": "vue/calls/pages/lists.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 53,
+      "endLine": 6,
+      "filePath": "vue/calls/pages/lists.vue",
+      "id": "function:74e7e7b8cb9f357a35cbc7d0f4cc4191",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "vue",
+      "name": "clearError",
+      "qualifiedName": "clearError",
+      "signature": "(focus: boolean)",
+      "startColumn": 0,
+      "startLine": 6
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:336248ed48f1db75e36247f5cfe4095e",
+      "target": "function:74e7e7b8cb9f357a35cbc7d0f4cc4191"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/calls/pages/lists.vue",
+      "target": "component:336248ed48f1db75e36247f5cfe4095e"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/calls/pages/lists.vue",
+      "fromNodeId": "component:336248ed48f1db75e36247f5cfe4095e",
+      "language": "vue",
+      "line": 7,
+      "referenceKind": "calls",
+      "referenceName": "onDeactivated"
+    },
+    {
+      "column": 18,
+      "filePath": "vue/calls/pages/lists.vue",
+      "fromNodeId": "component:336248ed48f1db75e36247f5cfe4095e",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "calls",
+      "referenceName": "clearError"
+    },
+    {
+      "column": 20,
+      "filePath": "vue/calls/pages/lists.vue",
+      "fromNodeId": "component:336248ed48f1db75e36247f5cfe4095e",
+      "language": "vue",
+      "line": 7,
+      "referenceKind": "calls",
+      "referenceName": "clearError"
+    }
+  ],
+  "errors": []
+}

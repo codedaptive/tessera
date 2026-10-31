@@ -1,0 +1,87 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 6,
+      "filePath": "vue/tsx/src/Legacy.vue",
+      "id": "component:27adca8d0b7be739c8747eb33e244e4f",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Legacy",
+      "qualifiedName": "vue/tsx/src/Legacy.vue::Legacy",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 6,
+      "filePath": "vue/tsx/src/Legacy.vue",
+      "id": "file:vue/tsx/src/Legacy.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Legacy.vue",
+      "qualifiedName": "vue/tsx/src/Legacy.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 36,
+      "endLine": 4,
+      "filePath": "vue/tsx/src/Legacy.vue",
+      "id": "function:694c5a05686339737a6840363aa91711",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "vue",
+      "name": "sum",
+      "qualifiedName": "sum",
+      "signature": "(a, b)",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 59,
+      "endLine": 3,
+      "filePath": "vue/tsx/src/Legacy.vue",
+      "id": "method:a3576a337a7fa47a8523d2c74b05bdbf",
+      "kind": "method",
+      "language": "vue",
+      "name": "total",
+      "qualifiedName": "Legacy::total",
+      "startColumn": 29,
+      "startLine": 3
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:27adca8d0b7be739c8747eb33e244e4f",
+      "target": "function:694c5a05686339737a6840363aa91711"
+    },
+    {
+      "kind": "contains",
+      "source": "component:27adca8d0b7be739c8747eb33e244e4f",
+      "target": "method:a3576a337a7fa47a8523d2c74b05bdbf"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/tsx/src/Legacy.vue",
+      "target": "component:27adca8d0b7be739c8747eb33e244e4f"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 46,
+      "filePath": "vue/tsx/src/Legacy.vue",
+      "fromNodeId": "method:a3576a337a7fa47a8523d2c74b05bdbf",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "calls",
+      "referenceName": "sum"
+    }
+  ],
+  "errors": []
+}

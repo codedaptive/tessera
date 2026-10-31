@@ -1,0 +1,58 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "vue/calls/components/I.vue",
+      "id": "component:59a2b1d2b3e554d4305027200b896b8e",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "I",
+      "qualifiedName": "vue/calls/components/I.vue::I",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "vue/calls/components/I.vue",
+      "id": "file:vue/calls/components/I.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "I.vue",
+      "qualifiedName": "vue/calls/components/I.vue",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:vue/calls/components/I.vue",
+      "target": "component:59a2b1d2b3e554d4305027200b896b8e"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 11,
+      "filePath": "vue/calls/components/I.vue",
+      "fromNodeId": "component:59a2b1d2b3e554d4305027200b896b8e",
+      "language": "vue",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "NuxtLink"
+    },
+    {
+      "column": 25,
+      "filePath": "vue/calls/components/I.vue",
+      "fromNodeId": "component:59a2b1d2b3e554d4305027200b896b8e",
+      "language": "vue",
+      "line": 1,
+      "referenceKind": "calls",
+      "referenceName": "useBar"
+    }
+  ],
+  "errors": []
+}

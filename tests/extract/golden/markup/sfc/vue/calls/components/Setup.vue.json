@@ -1,0 +1,143 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 11,
+      "filePath": "vue/calls/components/Setup.vue",
+      "id": "component:9aa3f24d219c8edaf422d38a43fce00d",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Setup",
+      "qualifiedName": "vue/calls/components/Setup.vue::Setup",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 11,
+      "filePath": "vue/calls/components/Setup.vue",
+      "id": "file:vue/calls/components/Setup.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Setup.vue",
+      "qualifiedName": "vue/calls/components/Setup.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 45,
+      "endLine": 9,
+      "filePath": "vue/calls/components/Setup.vue",
+      "id": "function:5f8d0e965a6df160fbd48bfa87643f02",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "vue",
+      "name": "save",
+      "qualifiedName": "save",
+      "signature": "(item: unknown)",
+      "startColumn": 0,
+      "startLine": 9
+    },
+    {
+      "endColumn": 46,
+      "endLine": 7,
+      "filePath": "vue/calls/components/Setup.vue",
+      "id": "import:4c65a70e9c9da2e04282a63776683d3b",
+      "kind": "import",
+      "language": "vue",
+      "name": "../utils/format",
+      "qualifiedName": "../utils/format",
+      "signature": "import { formatPrice } from '../utils/format';",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 56,
+      "endLine": 8,
+      "filePath": "vue/calls/components/Setup.vue",
+      "id": "constant:8610223f271c6ed62a3919d0b652c1a1",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "props",
+      "qualifiedName": "props",
+      "signature": "= defineProps<{ item: { price: number } }>()",
+      "startColumn": 6,
+      "startLine": 8
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:9aa3f24d219c8edaf422d38a43fce00d",
+      "target": "constant:8610223f271c6ed62a3919d0b652c1a1"
+    },
+    {
+      "kind": "contains",
+      "source": "component:9aa3f24d219c8edaf422d38a43fce00d",
+      "target": "function:5f8d0e965a6df160fbd48bfa87643f02"
+    },
+    {
+      "kind": "contains",
+      "source": "component:9aa3f24d219c8edaf422d38a43fce00d",
+      "target": "import:4c65a70e9c9da2e04282a63776683d3b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/calls/components/Setup.vue",
+      "target": "component:9aa3f24d219c8edaf422d38a43fce00d"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/calls/components/Setup.vue",
+      "fromNodeId": "file:vue/calls/components/Setup.vue",
+      "language": "vue",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "../utils/format"
+    },
+    {
+      "column": 14,
+      "filePath": "vue/calls/components/Setup.vue",
+      "fromNodeId": "component:9aa3f24d219c8edaf422d38a43fce00d",
+      "language": "vue",
+      "line": 8,
+      "referenceKind": "calls",
+      "referenceName": "defineProps"
+    },
+    {
+      "column": 18,
+      "filePath": "vue/calls/components/Setup.vue",
+      "fromNodeId": "component:9aa3f24d219c8edaf422d38a43fce00d",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "calls",
+      "referenceName": "save"
+    },
+    {
+      "column": 8,
+      "filePath": "vue/calls/components/Setup.vue",
+      "fromNodeId": "component:9aa3f24d219c8edaf422d38a43fce00d",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "calls",
+      "referenceName": "formatPrice"
+    },
+    {
+      "column": 9,
+      "filePath": "vue/calls/components/Setup.vue",
+      "fromNodeId": "file:vue/calls/components/Setup.vue",
+      "language": "vue",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "formatPrice"
+    }
+  ],
+  "errors": []
+}

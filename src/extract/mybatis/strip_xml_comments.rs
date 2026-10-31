@@ -1,7 +1,6 @@
 //! `strip_xml_comments`: the fork's `MyBatisExtractor.stripXmlComments`.
 
-use super::super::js::{blank_units, js_view};
-use super::index_of;
+use super::super::js::{blank_units, index_of, js_view};
 
 /// `units` with every `<!-- … -->` comment blanked to spaces, its `\n` units kept, so offsets and line numbers still
 /// map to the source as written; a comment with no `-->` runs to the end of the text. A `<![CDATA[ … ]]>` section

@@ -1,0 +1,30 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "razor/Index.razor",
+      "id": "component:97b9abe6e148286d679a543d4aee52c7",
+      "isExported": true,
+      "kind": "component",
+      "language": "razor",
+      "name": "Index",
+      "qualifiedName": "razor/Index.razor::Index",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 3,
+      "filePath": "razor/Index.razor",
+      "fromNodeId": "component:97b9abe6e148286d679a543d4aee52c7",
+      "language": "razor",
+      "line": 2,
+      "referenceKind": "references",
+      "referenceName": "ToastComponent"
+    }
+  ],
+  "errors": []
+}
