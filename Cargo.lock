@@ -330,7 +330,6 @@ name = "tessera"
 version = "0.1.0"
 dependencies = [
  "cc",
- "globset",
  "ignore",
  "libc",
  "regex",
