@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "docstring": "SELECT 1",
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "edge/ws.xml",
+      "id": "method:f33efbdaf71ed43007669c4857f974f7",
+      "kind": "method",
+      "language": "xml",
+      "name": "w",
+      "qualifiedName": "a.B::w",
+      "signature": "SELECT",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 10,
+      "endLine": 5,
+      "filePath": "edge/ws.xml",
+      "id": "file:0dc4045842aaeab141d6469464151012",
+      "kind": "file",
+      "language": "xml",
+      "name": "ws.xml",
+      "qualifiedName": "edge/ws.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:0dc4045842aaeab141d6469464151012",
+      "target": "method:f33efbdaf71ed43007669c4857f974f7"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

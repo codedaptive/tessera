@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {
+      "endColumn": 28,
+      "endLine": 2,
+      "filePath": "edge/lastline.xml",
+      "id": "file:25a569259d0eb7d3ea6b9adb9f4b8a1c",
+      "kind": "file",
+      "language": "xml",
+      "name": "lastline.xml",
+      "qualifiedName": "edge/lastline.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [],
+  "errors": []
+}

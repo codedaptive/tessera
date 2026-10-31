@@ -1,6 +1,6 @@
 use super::{connect_with_hello, ServerConnect};
 use crate::server::daemon::{parse_client_hello_line, ClientHello};
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixListener;
 use std::time::Duration;
@@ -53,7 +53,12 @@ fn another_version_or_no_server_is_not_connected() {
     let path = tmp.join("s.sock");
     let got = server(&path, "0.0.1");
     let outcome = connect_with_hello(&path, "1.2.3", Duration::from_secs(3), &hello());
-    assert!(matches!(outcome, ServerConnect::OtherVersion(v) if v == "0.0.1"));
+    assert!(matches!(outcome, ServerConnect::OlderVersion(v) if v == "0.0.1"));
+    assert_eq!(got.join().unwrap(), "");
+    let _ = std::fs::remove_file(&path);
+    let got = server(&path, "9.0.0");
+    let outcome = connect_with_hello(&path, "1.2.3", Duration::from_secs(3), &hello());
+    assert!(matches!(outcome, ServerConnect::OtherVersion(v) if v == "9.0.0"));
     assert_eq!(got.join().unwrap(), "");
     let missing = connect_with_hello(
         &tmp.join("none.sock"),

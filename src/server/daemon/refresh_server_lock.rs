@@ -1,6 +1,7 @@
 //! Rewriting the lock after the bind.
 
-use super::{write_exclusive_temp, ServerLock};
+use super::ServerLock;
+use crate::server::lockfile::write_exclusive_temp;
 use std::io::ErrorKind;
 use std::path::Path;
 

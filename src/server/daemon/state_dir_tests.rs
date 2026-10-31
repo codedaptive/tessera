@@ -1,5 +1,5 @@
 use super::state_dir;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use std::path::Path;
 
 #[test]

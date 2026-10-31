@@ -1,5 +1,5 @@
 use super::{resolve_repo_anchor, session_call_guard, RepoAnchor, MISSING_PROJECT_PATH_TEXT};
-use crate::server::test_repo::{add_worktree, init_repo, TempDir};
+use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
 use serde_json::{json, Map, Value};
 use std::path::PathBuf;
 

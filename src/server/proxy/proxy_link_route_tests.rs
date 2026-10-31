@@ -13,7 +13,7 @@ fn keeps_lines_while_connecting_and_serves_them_in_process_once_failed() {
     link.state.lock().unwrap().status = LinkStatus::Failed;
     link.route(ping);
     assert_eq!(
-        out.lines(),
+        out.wait_lines(1),
         ["{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}"]
     );
 }

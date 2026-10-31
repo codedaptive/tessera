@@ -1,5 +1,5 @@
 use super::{index_root_admission, resolve_repo_anchor};
-use crate::server::test_repo::{add_worktree, init_repo, TempDir};
+use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
 
 #[test]
 fn admits_the_repository_and_its_worktrees_and_refuses_the_directory_above_and_other_repositories()

@@ -1,0 +1,1 @@
+<mapper namespace="a.B"><select>no id</select><delete id="d" parameterType="P" resultType="R" databaseId="pg">DELETE</delete></mapper>

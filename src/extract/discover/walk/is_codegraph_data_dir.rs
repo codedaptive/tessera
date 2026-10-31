@@ -1,8 +1,9 @@
-//! `is_codegraph_data_dir`: a folder holding a CodeGraph index, never walked.
+//! `is_codegraph_data_dir`: a folder holding a CodeGraph index, never walked. Public: sync's watcher skips the same
+//! folders.
 
 /// The fork's `isCodeGraphDataDir`: `.codegraph`, any `.codegraph-*` sibling (another environment's index, such as
 /// WSL's `.codegraph-wsl`), or the name `CODEGRAPH_DIR` sets when it is a plain folder name.
-pub(in crate::extract::discover) fn is_codegraph_data_dir(name: &str) -> bool {
+pub fn is_codegraph_data_dir(name: &str) -> bool {
     if name == ".codegraph" || name.starts_with(".codegraph-") {
         return true;
     }
