@@ -1,7 +1,8 @@
 //! Extract: the entry point to the parsing kernel mounted in `lib.rs` (upstream's `extract_file` and
-//! `cfnptr_scan_files`, which its Node layer exposes, in Rust form), the list of languages the kernel handles, and
-//! finding and describing the files to index: discovery, language detection, content hashing, limits, generated detection and the
-//! `FileRecord` built from an extraction. Owned by the extract lane.
+//! `cfnptr_scan_files`, which its Node layer exposes, in Rust form), the list of languages the kernel handles, the
+//! entry for the languages extracted without it (`extract_markup_file`: XML, and the file-level yaml, twig and
+//! properties), and finding and describing the files to index: discovery, language detection, content hashing,
+//! limits, generated detection and the `FileRecord` built from an extraction. Owned by the extract lane.
 
 mod build_file_record;
 mod cfnptr_sweep;
@@ -11,13 +12,16 @@ mod cppmacro;
 mod decode;
 mod discover;
 mod extract_file;
+mod extract_markup_file;
 mod extraction_version;
+mod file_level_languages;
 mod generated;
 mod js;
 mod kernel_error;
 mod kernel_languages;
 mod language;
 mod limits;
+mod mybatis;
 mod preparse;
 mod ts_side_languages;
 
@@ -26,7 +30,9 @@ pub use cfnptr_sweep::*;
 pub use content::*;
 pub use discover::*;
 pub use extract_file::extract_file;
+pub use extract_markup_file::extract_markup_file;
 pub use extraction_version::EXTRACTION_VERSION;
+pub use file_level_languages::FILE_LEVEL_LANGUAGES;
 pub use generated::*;
 pub use kernel_error::KernelError;
 pub use kernel_languages::KERNEL_LANGUAGES;
@@ -39,7 +45,11 @@ mod build_file_record_tests;
 #[cfg(test)]
 mod extract_file_tests;
 #[cfg(test)]
+mod extract_markup_file_tests;
+#[cfg(test)]
 mod extraction_version_tests;
+#[cfg(test)]
+mod file_level_languages_tests;
 #[cfg(test)]
 mod kernel_error_tests;
 #[cfg(test)]

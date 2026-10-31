@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "docstring": "Y",
+      "endColumn": 0,
+      "endLine": 1,
+      "filePath": "edge/mapperNoNs.xml",
+      "id": "method:93a10e7dcb30205e5730cebf96a17e1d",
+      "kind": "method",
+      "language": "xml",
+      "name": "y",
+      "qualifiedName": "S::y",
+      "signature": "SELECT",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 98,
+      "endLine": 1,
+      "filePath": "edge/mapperNoNs.xml",
+      "id": "file:3a86ad05e22efb7f6965c0cecf5230f8",
+      "kind": "file",
+      "language": "xml",
+      "name": "mapperNoNs.xml",
+      "qualifiedName": "edge/mapperNoNs.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:3a86ad05e22efb7f6965c0cecf5230f8",
+      "target": "method:93a10e7dcb30205e5730cebf96a17e1d"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}
