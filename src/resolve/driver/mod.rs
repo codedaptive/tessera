@@ -1,6 +1,7 @@
 //! The resolution driver (fork `src/resolution/index.ts`, the core): resolves references in the fork's order and
 //! creates the edges.
 
+mod clear_caches;
 mod create_edges;
 mod edge_metadata;
 mod has_any_possible_match;
@@ -20,6 +21,8 @@ pub use import_strategy::ImportStrategy;
 pub use reference_resolver::ReferenceResolver;
 
 #[cfg(test)]
+mod clear_caches_tests;
+#[cfg(test)]
 mod create_edges_tests;
 #[cfg(test)]
 mod has_any_possible_match_tests;
@@ -33,3 +36,5 @@ mod resolve_function_ref_tests;
 mod resolve_member_chain_tests;
 #[cfg(test)]
 mod resolve_one_tests;
+#[cfg(test)]
+mod resolve_one_type_parameter_tests;

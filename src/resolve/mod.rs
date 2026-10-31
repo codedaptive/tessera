@@ -16,6 +16,9 @@ pub mod name_match;
 pub mod path_aliases;
 pub mod paths;
 pub mod project_config;
+pub mod resurrect_ref;
+pub mod strip_comments;
+pub mod type_parameters;
 pub mod types;
 pub mod workspace_packages;
 
