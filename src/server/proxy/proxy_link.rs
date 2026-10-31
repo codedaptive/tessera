@@ -1,0 +1,18 @@
+//! The proxy between one MCP client and the machine server.
+
+use super::LinkState;
+use crate::server::protocol::Session;
+use std::io::Write;
+use std::sync::Mutex;
+
+/// One client's proxy (spec item 2, the fork's local-handshake proxy): it answers the handshake and the
+/// listings itself, forwards everything else to the machine server, writes the server's replies back, and
+/// serves calls in-process with `fallback` (a session of this process with the same anchor, focus and
+/// allowlist) while no server can be reached. Driven by `run_proxy`.
+pub struct ProxyLink {
+    pub(super) state: Mutex<LinkState>,
+    /// The client's stdout. Replies come from the client loop, the server reader and the fallback, one whole
+    /// line at a time under this lock.
+    pub(super) out: Mutex<Box<dyn Write + Send>>,
+    pub(super) fallback: Session,
+}

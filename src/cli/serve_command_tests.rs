@@ -1,4 +1,5 @@
-use super::{glyphs_for_terminal, serve_command};
+use super::test_out::SharedOut;
+use super::{glyphs_for_terminal, serve_command, ServeEnv};
 use crate::server::protocol::ToolRegistry;
 use std::io::Cursor;
 use std::path::Path;
@@ -9,24 +10,20 @@ fn args(items: &[&str]) -> Vec<String> {
 
 /// Runs `serve` with `input` on stdin; returns (exit code, stdout, stderr).
 fn serve(a: &[&str], interactive: bool, input: &str) -> (i32, String, String) {
-    let mut out = Vec::new();
+    let out = SharedOut::default();
     let mut err = Vec::new();
     let tmp = std::env::temp_dir();
     let code = serve_command(
         &args(a),
         Path::new(&tmp),
         ToolRegistry::new(),
-        None,
+        &ServeEnv::default(),
         interactive,
         Cursor::new(input.to_string()),
-        &mut out,
+        out.clone(),
         &mut err,
     );
-    (
-        code,
-        String::from_utf8(out).unwrap(),
-        String::from_utf8(err).unwrap(),
-    )
+    (code, out.text(), String::from_utf8(err).unwrap())
 }
 
 #[test]

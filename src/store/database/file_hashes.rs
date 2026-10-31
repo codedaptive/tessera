@@ -1,0 +1,39 @@
+//! `Store::file_hashes`: every file's path and content hash.
+
+use std::collections::BTreeMap;
+
+use super::ascending::ascending;
+use super::store::Store;
+use super::store_error::StoreError;
+use crate::store::row::{sql_row, RowError, SqlValue};
+
+impl Store {
+    /// `(path, content_hash)` of every file, ordered by path, reading only those two columns: what a sync compares
+    /// against the hashes on disk (the fork's `getStaleFiles` reads whole records for the same).
+    pub fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError> {
+        let order = ascending("files", &["path"]);
+        let rows = self
+            .rows
+            .query_projected("files", &["path", "content_hash"], None, &order, None, None)
+            .map_err(StoreError::Kit)?;
+        rows.into_iter()
+            .map(|row| {
+                let row = sql_row(row).map_err(StoreError::Row)?;
+                Ok((text(&row, "path")?, text(&row, "content_hash")?))
+            })
+            .collect()
+    }
+}
+
+/// The text in `column`; anything else is `RowError::WrongType` (`MissingColumn` when the query left it out).
+fn text(row: &BTreeMap<String, SqlValue>, column: &'static str) -> Result<String, StoreError> {
+    match row.get(column) {
+        Some(SqlValue::Text(value)) => Ok(value.clone()),
+        Some(other) => Err(StoreError::Row(RowError::WrongType {
+            column,
+            expected: "text",
+            found: other.clone(),
+        })),
+        None => Err(StoreError::Row(RowError::MissingColumn { column })),
+    }
+}

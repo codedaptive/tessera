@@ -1,0 +1,18 @@
+//! `ProxyLink::close`: the client has gone.
+
+use super::{LinkStatus, ProxyLink};
+use std::net::Shutdown;
+
+impl ProxyLink {
+    /// Ends the proxy's side: closing the server connection is what tells the server to drop this client's
+    /// session. The link is marked failed first, so the reader that sees the close re-serves nothing.
+    pub fn close(&self) {
+        let status = {
+            let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+            std::mem::replace(&mut state.status, LinkStatus::Failed)
+        };
+        if let LinkStatus::Ready(stream) = status {
+            let _ = stream.shutdown(Shutdown::Both);
+        }
+    }
+}

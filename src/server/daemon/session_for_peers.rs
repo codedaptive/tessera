@@ -1,0 +1,28 @@
+//! The session of one connection.
+
+use super::ClientPeers;
+use crate::server::allowlist::ToolAllowlist;
+use crate::server::anchor::resolve_repo_anchor;
+use crate::server::engine::Engine;
+use crate::server::protocol::Session;
+use std::sync::Arc;
+
+/// The session for a connection whose hello gave `peers` (None: no hello), served from the server's shared
+/// `engine`. Its scope is its client's own, as the fork's daemon builds it: the anchor of its launch directory
+/// (none without one), its focus entries, and the allowlist its hello carried (`told`), or, from a client that
+/// sent none, this process's `CODEGRAPH_MCP_TOOLS` (`process_tools`, `untold`).
+pub fn session_for_peers(
+    peers: Option<&ClientPeers>,
+    engine: Arc<Engine>,
+    process_tools: Option<&str>,
+) -> Session {
+    let anchor = peers
+        .and_then(|p| p.launch_dir.as_deref())
+        .map(resolve_repo_anchor);
+    let focus = peers.and_then(|p| p.focus.clone()).unwrap_or_default();
+    let allowlist = match peers.and_then(|p| p.tools.as_deref()) {
+        Some(tools) => ToolAllowlist::told(tools),
+        None => ToolAllowlist::untold(process_tools),
+    };
+    Session::shared(anchor, &focus, engine).with_allowlist(allowlist)
+}

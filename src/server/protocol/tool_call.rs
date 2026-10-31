@@ -1,11 +1,13 @@
 //! What a tool receives for one `tools/call`.
 
 use crate::server::anchor::RepoAnchor;
+use crate::server::projects::OpenProjects;
 use serde_json::{Map, Value};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 /// One call as the session hands it to a `Tool`, after the guard has passed it.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone)]
 pub struct ToolCall {
     /// The call's `projectPath`, absolute: resolved against the session's launch directory, inside the anchor.
     pub project_path: PathBuf,
@@ -19,4 +21,7 @@ pub struct ToolCall {
     /// The session's anchor, for the admission check of the index a call is answered from
     /// (`server::anchor::index_root_admission`).
     pub anchor: RepoAnchor,
+    /// The server's open-project table: a tool opens the project it answers from here (`OpenProjects::open`),
+    /// so every session of the server shares one handle per project and the idle close applies to it.
+    pub projects: Arc<OpenProjects>,
 }
