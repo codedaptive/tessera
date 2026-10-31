@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "docstring": "col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_é, col_",
+      "endColumn": 0,
+      "endLine": 1,
+      "filePath": "edge/long.xml",
+      "id": "method:37da15921ba4f93829330969120fa10f",
+      "kind": "method",
+      "language": "xml",
+      "name": "big",
+      "qualifiedName": "a.B::big",
+      "signature": "SELECT",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "edge/long.xml",
+      "id": "file:0d19724311123211960ee1988423526e",
+      "kind": "file",
+      "language": "xml",
+      "name": "long.xml",
+      "qualifiedName": "edge/long.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:0d19724311123211960ee1988423526e",
+      "target": "method:37da15921ba4f93829330969120fa10f"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

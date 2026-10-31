@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "docstring": "DELETE",
+      "endColumn": 0,
+      "endLine": 1,
+      "filePath": "edge/noid.xml",
+      "id": "method:ee251a88786039c89264f7ddb2dbe024",
+      "kind": "method",
+      "language": "xml",
+      "name": "d",
+      "qualifiedName": "a.B::d",
+      "signature": "DELETE param=P result=R databaseId=pg",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 134,
+      "endLine": 1,
+      "filePath": "edge/noid.xml",
+      "id": "file:2b622d96ad0501cb4643fe1a31ec9dcf",
+      "kind": "file",
+      "language": "xml",
+      "name": "noid.xml",
+      "qualifiedName": "edge/noid.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:2b622d96ad0501cb4643fe1a31ec9dcf",
+      "target": "method:ee251a88786039c89264f7ddb2dbe024"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

@@ -1,0 +1,5 @@
+<mapper namespace = "a.B"><select
+ id = "w"
+>  SELECT	  1  
+</select
+></mapper>
