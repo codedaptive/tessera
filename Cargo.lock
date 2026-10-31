@@ -1656,6 +1656,7 @@ dependencies = [
  "corpus-kit",
  "ignore",
  "libc",
+ "notify",
  "persistence-kit",
  "queuekit",
  "regex",
