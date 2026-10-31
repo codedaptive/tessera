@@ -1,0 +1,316 @@
+**Exploration: how does the outbox store insert entries**
+
+Found 5 symbols across 3 files.
+
+**Blast radius — what depends on these (update/verify before editing)**
+
+- `OutboxEntry` (packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxEntry.swift:30) — 20 callers in `packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift`, `packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift`; tests: `packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/ColumnHLCCoalescingTests.swift`, `packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/PushResultsTests.swift`, `packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/OutboxStoreTests.swift`, `packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/TombstonePayloadRetentionTests.swift` +5
+- `parkedEntries` (packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:289) — 6 callers; tests: `packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/PushResultsTests.swift`, `packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationTombstoneRetentionTests.swift`, `packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/CrashRecoveryTests.swift`, `packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/TombstonePayloadRetentionTests.swift`
+- `FedOutboxEntry` (packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:64) — 5 callers in `packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift`, `packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift`; tests: `packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FedOutboxStoreFullWidthTests.swift`
+
+**Relationships**
+
+**references:**
+- OutboxEntry → SyncEventKind
+- makeEntry → OutboxEntry
+- makeEntry → OutboxEntry
+- makeEntry → OutboxEntry
+- drainLeftovers → OutboxEntry
+- readBatch → OutboxEntry
+- decodeRow → OutboxEntry
+- parkedEntries → OutboxEntry
+- SyncEventKind → StorageEvent
+- SyncRecord → SyncEventKind
+- ... and 31 more
+
+**instantiates:**
+- makeEntry → OutboxEntry
+- makeEntry → OutboxEntry
+- makeEntry → OutboxEntry
+- outboxEntryRoundTrip → OutboxEntry
+- enqueueParkedOutbox → OutboxEntry
+- perWriteOverheadCoalescing1k → OutboxEntry
+- remintAll → OutboxEntry
+- reEnrollRemintNodeIDAndOrdering → OutboxEntry
+- decodeRow → OutboxEntry
+- coalescingHundredWrites → OutboxEntry
+- ... and 21 more
+
+**calls:**
+- recordOutbound → SyncEventKind
+- decodeRow → SyncEventKind
+- recordOutbound → SyncEventKind
+- insertEntry → insertEntry
+- remintAll → insertEntry
+- append → insertEntry
+- drainLeftovers → readBatch
+- drainLeftoversReturnsAllEntries → drainLeftovers
+- drainLeftoversEmptyOutbox → drainLeftovers
+- enable → drainLeftovers
+- ... and 164 more
+
+**Source Code**
+
+> The code below is the **verbatim, current on-disk source** of these files — re-read from disk on this call and line-numbered, byte-for-byte identical to what the Read tool returns. It is NOT a summary, outline, or stale cache. Treat each block as a Read you have already performed: do not Read a file shown here.
+
+**`packages/kits/PersistenceKit/Sources/PersistenceKit/CachingRowStore.swift`** — calls(calls), insert(method), query(method), references(references), RowHandle(references)
+
+```swift
+80
+81	    // MARK: — RowStore conformance
+82
+83	    public func insert(
+84	        table: String,
+85	        values: [String: TypedValue]
+86	    ) async throws -> RowHandle {
+87	        let handle = try await backing.insert(table: table, values: values)
+88	        if config.enabled {
+89	            await invalidateParentChain(table: table, key: handle.key)
+90	        }
+91	        return handle
+92	    }
+93
+94	    public func upsert(
+95	        table: String,
+
+... (gap: update (packages/kits/PersistenceKit/Sources/PersistenceKit/CachingRowStore.swift:109), delete (packages/kits/PersistenceKit/Sources/PersistenceKit/CachingRowStore.swift:128), insertSync (packages/kits/PersistenceKit/Sources/PersistenceKit/CachingRowStore.swift:149), upsertSync (packages/kits/PersistenceKit/Sources/PersistenceKit/CachingRowStore.swift:157), deleteSync (packages/kits/PersistenceKit/Sources/PersistenceKit/CachingRowStore.swift:172)) ...
+
+182	        return count
+183	    }
+184
+185	    public func query(
+186	        table: String,
+187	        where predicate: StoragePredicate?,
+188	        orderBy: [OrderClause],
+189	        limit: Int?,
+190	        offset: Int?
+191	    ) async throws -> [StorageRow] {
+192	        try await temporalQuery(
+193	            table: table, predicate: predicate,
+194	            orderBy: orderBy, limit: limit, offset: offset,
+195	            asOf: .present
+196	        )
+197	    }
+198
+199	    // MARK: — Temporal query
+200
+```
+
+**`docs/validation/substrate_math_performance/GeniusLocusReference/glref-swift-GSetAuditLog.swift`** — entries(method)
+
+```swift
+1	// GSetAuditLog.swift
+2	//
+3	// Grow-only set CRDT audit log per cookbook § 5.1.
+4	//
+5	// The audit log is the substrate's source of truth. Visible
+6	// drawer state is a projection over the log; the log itself is
+7	// append-only and CRDT-merge-safe.
+8	//
+9	// G-Set (grow-only set) semantics: entries can be added but
+10	// never removed. Two replicas merge their G-Sets via set union
+11	// and converge to the same state regardless of message order
+12	// (cookbook § 5.4 convergence proof).
+13	//
+14	// Each entry carries:
+15	//   - HLC timestamp (cookbook § 5.2) for total ordering
+16	//   - Verb (cookbook § 10) saying what mutation occurred
+17	//   - Row ID + before/after field deltas
+18	//   - Provenance (origin of the mutation)
+19	//
+20	// CRDT join operator: set union over entries keyed by
+21	// (hlc, verb, row_id, field_path). Idempotent because identical
+22	// entries deduplicate; commutative and associative because set
+23	// union is. Projection over the joined set is deterministic
+24	// because HLC gives a total order to apply entries.
+25
+26	import Foundation
+27
+28	/// One immutable entry in the audit log.
+29	///
+30	/// `id` is a deterministic content hash: SHA-256 over the wire
+31	/// encoding of (hlc, verb, rowID, fieldPath, beforeValue,
+32	/// afterValue, originRowID). Two replicas producing the same
+33	/// logical mutation produce identical IDs and the G-Set
+34	/// deduplicates them.
+35	public struct AuditEntry: Hashable, Sendable, Codable {
+36	    public let id: [UInt8]                  // 32-byte content hash
+37	    public let hlc: HLC
+38	    public let verb: AuditVerb
+39	    public let rowID: UUID
+40	    public let fieldPath: String            // e.g. "adjective.state"
+41	    public let beforeValue: AuditValue
+42	    public let afterValue: AuditValue
+43	    public let originRowID: UUID?           // for derived mutations
+44
+45	    public init(id: [UInt8], hlc: HLC, verb: AuditVerb,
+46	                rowID: UUID, fieldPath: String,
+47	                beforeValue: AuditValue, afterValue: AuditValue,
+48	                originRowID: UUID? = nil) {
+49	        precondition(id.count == 32, "audit id must be 32-byte SHA-256")
+50	        self.id = id
+51	        self.hlc = hlc
+52	        self.verb = verb
+53	        self.rowID = rowID
+54	        self.fieldPath = fieldPath
+55	        self.beforeValue = beforeValue
+56	        self.afterValue = afterValue
+57	        self.originRowID = originRowID
+58	    }
+59	}
+60
+61	/// The nine cookbook verbs (§ 10) plus migration / system verbs.
+62	public enum AuditVerb: String, Sendable, Codable {
+63	    case capture
+64	    case mutate
+65	    case retract
+66	    case sync
+67	    case pair
+68	    case unpair
+69	    case derive
+70	    case decay
+71	    case promote
+72	    case migrate            // schema migration (cookbook § 16)
+73	    case dreamCompact       // dreaming-daemon § 15 compaction
+74	}
+75
+76	/// Typed audit value. Fields can be bitmaps (UInt64), strings,
+77	/// fingerprints, or null (for capture/retract boundaries).
+78	public enum AuditValue: Hashable, Sendable, Codable {
+79	    case null
+80	    case bitmap(UInt64)
+81	    case string(String)
+82	    case fingerprint(Fingerprint256)
+83	    case integer(Int64)
+84	}
+85
+86	/// G-Set audit log. Pure CRDT semantics: only `add` and `merge`
+87	/// mutate; everything else reads.
+88	public struct GSetAuditLog: Sendable, Codable {
+89
+90	    /// Backing store keyed by content hash for O(1) dedupe.
+91	    private(set) public var entries: [[UInt8]: AuditEntry]
+92
+93	    public init(entries: [AuditEntry] = []) {
+94	        var store: [[UInt8]: AuditEntry] = [:]
+95	        for e in entries {
+96	            store[e.id] = e
+97	        }
+98	        self.entries = store
+99	    }
+100
+101	    /// Add a single entry. Idempotent: re-adding an entry with
+102	    /// the same content hash is a no-op.
+103	    public mutating func add(_ entry: AuditEntry) {
+104	        entries[entry.id] = entry
+105	    }
+106
+107	    /// CRDT join. Merging two G-Sets is set union of entries.
+108	    /// Commutative, associative, idempotent — the three CRDT
+109	    /// properties that guarantee convergence.
+110	    public mutating func merge(_ other: GSetAuditLog) {
+111	        for (id, entry) in other.entries {
+112	            entries[id] = entry
+113	        }
+114	    }
+115
+116	    public var count: Int { return entries.count }
+117
+118	    /// All entries in HLC order. Projection (cookbook § 5.3)
+119	    /// applies these to a fresh state to compute the visible
+120	    /// estate.
+121	    public var orderedEntries: [AuditEntry] {
+122	        return entries.values.sorted { $0.hlc < $1.hlc }
+123	    }
+124
+125	    /// Entries scoped to a single row, in HLC order. Drives
+126	    /// the row-state automaton (cookbook § 9).
+127	    public func entries(forRow rowID: UUID) -> [AuditEntry] {
+128	        return entries.values
+129	            .filter { $0.rowID == rowID }
+130	            .sorted { $0.hlc < $1.hlc }
+131	    }
+132
+133	    /// Entries since a given HLC, exclusive. Used by the sync
+134	    /// protocol to ship the delta to a peer.
+135	    public func entries(since cutoff: HLC) -> [AuditEntry] {
+136	        return entries.values
+137	            .filter { $0.hlc > cutoff }
+138	            .sorted { $0.hlc < $1.hlc }
+139	    }
+140	}
+141
+142	// MARK: - Convergence proof sketch (cookbook § 5.4)
+143	//
+144	// Lemma: For any two replicas R1 and R2 of an estate with audit
+145	// logs G1 and G2, after exchanging messages until quiescent, both
+146	// hold identical state.
+147	//
+148	// Proof:
+149	//   1. G-Set merge is set union of entries by content hash.
+150	//   2. Set union is commutative, associative, and idempotent.
+151	//   3. After quiescence, G1 = G2 = G1 ∪ G2 (every entry from
+152	//      either replica is in both, dedupes by id).
+153	//   4. Projection over G is deterministic: orderedEntries yields
+154	//      a total HLC order, applied left-to-right to a fresh state.
+155	//   5. Two replicas projecting the same G in the same order
+156	//      produce the same state.   ∎
+157	//
+158	// The proof relies on three properties of HLC:
+159	//   - causality:  if A causally precedes B, HLC(A) < HLC(B)
+160	//   - total order: any two HLCs compare unambiguously
+161	//   - stable seed: estate manifest fixes node IDs at creation,
+162	//                   making the tiebreaker stable across replicas
+```
+
+**`packages/kits/PersistenceKit/Sources/PersistenceKit/RowStore.swift`** — calls(calls), query(calls), references(references), query(method), RowHandle(struct)
+
+```swift
+19	    }
+20	}
+21
+22	public struct RowHandle: Sendable, Hashable {
+23	    public let table: String
+24	    public let key: RowKey
+25
+26	    public init(table: String, key: RowKey) {
+27	        self.table = table
+28	        self.key = key
+29	    }
+30	}
+31
+32	public protocol RowStore: Sendable {
+33	    func insert(table: String, values: [String: TypedValue]) async throws -> RowHandle
+
+... (gap: RowStore (packages/kits/PersistenceKit/Sources/PersistenceKit/RowStore.swift:164), insertSync (packages/kits/PersistenceKit/Sources/PersistenceKit/RowStore.swift:171), upsertSync (packages/kits/PersistenceKit/Sources/PersistenceKit/RowStore.swift:176), deleteSync (packages/kits/PersistenceKit/Sources/PersistenceKit/RowStore.swift:185)) ...
+
+187	        try await delete(table: table, where: predicate)
+188	    }
+189
+190	    func query(table: String, where predicate: StoragePredicate? = nil) async throws -> [StorageRow] {
+191	        try await query(table: table, where: predicate, orderBy: [], limit: nil, offset: nil)
+192	    }
+193
+194	    /// Default projection: ignore `columns` and perform a full read. Correct
+195	    /// for every backend (the full row is a superset of any projection); only
+```
+
+**Not shown above — explore these names for their source**
+
+- packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift: OutboxStore:38, parkedEntries:289, remintAll:396, decodeRow:484, append:76, drainLeftovers:366, +11 more
+- packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift: FedOutboxStore:129, FedOutboxEntry:64, confirm:270, append:167, append:176, drainLeftovers:292, +7 more
+- packages/kits/CorpusKit/rust/src/bundle_store.rs: insert:242, BundleStore:97, corpus_root_uuid:71, corpus_uuid:85, rollup_corpus_merkle_root:508, clear:63, +1 more
+- packages/kits/CorpusKit/Sources/CorpusKit/BundleStore.swift: insert:269, BundleStore:95, clear:88, rollupCorpusMerkleRoot:520, set:75, corpusRootUUID:110, +1 more
+- packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/Brain/ConflictProjectionPass.swift: insert:180, ConflictCoordinateIndex:152, insert:194, defaultBucketCap:158, pairs:202, bucketKey:174, +4 more
+- packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxEntry.swift: OutboxEntry:30
+- packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FederationSyncEngine.swift: recordOutbound:450, push:750, FederationStateActor:307, iso8601Now:621, nowMillis:1737, enable:338, +1 more
+- packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/PushResultsTests.swift: makeEntry:42, parkedEntriesEmptyWhenNoneParked:305, parkIdempotent:315, parkedEntriesDiagnosticAccessor:289
+- packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/CVK_ICLOUD_P4M5_PerfTests.swift: perWriteOverheadCoalescing1k:522, coalescingHundredWrites:358, perWriteOverhead1kDistinctRows:480, coalescingThousandWrites:407
+- packages/kits/CorpusKit/Sources/CorpusKit/CorpusDocumentStore.swift: put:131, journal:283
+- ... and 37 more files
+
+---
+> **Complete source for 3 files is included above — do NOT re-read them.** If your question also needs files/symbols listed under "Not shown above" (or any area this call didn't cover), make ANOTHER codegraph_explore targeting those names — it returns the same source with line numbers and is cheaper and more complete than reading.
+
+> **Exploration guidance — advisory only, NOT a quota: this project (~2,853 files indexed) is usually covered in ≈2 focused explore calls, and extra calls are never rejected or rate-limited.** If the response above does not fully cover your question, run another codegraph_explore on the uncovered symbols — it is cheaper and more complete than Read. Only stop exploring when the response actually covers the flow you asked about.
+--- exit 0 ---

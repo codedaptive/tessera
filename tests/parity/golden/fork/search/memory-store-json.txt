@@ -1,0 +1,114 @@
+[
+  {
+    "node": {
+      "id": "enum:75f73c5ba4ecb20b68e48966cec21121",
+      "kind": "enum",
+      "name": "CodexMemoryStore",
+      "qualifiedName": "CodexMemoryStore",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "language": "swift",
+      "startLine": 110,
+      "endLine": 150,
+      "startColumn": 0,
+      "endColumn": 1,
+      "visibility": "public",
+      "isExported": false,
+      "isAsync": false,
+      "isStatic": false,
+      "isAbstract": false,
+      "updatedAt":<N>
+    },
+    "score": 33.8
+  },
+  {
+    "node": {
+      "id": "method:ae2c3201432e708ce4e9f39bc2abbbb7",
+      "kind": "method",
+      "name": "load",
+      "qualifiedName": "CodexMemoryStore::load",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "language": "swift",
+      "startLine": 111,
+      "endLine": 115,
+      "startColumn": 4,
+      "endColumn": 5,
+      "visibility": "public",
+      "isExported": false,
+      "isAsync": false,
+      "isStatic": true,
+      "isAbstract": false,
+      "returnType": "CodexMemoryConfiguration",
+      "updatedAt":<N>
+    },
+    "score": 23.7
+  },
+  {
+    "node": {
+      "id": "method:bcf0cfd5d9cb193e8e63b49c63b136cc",
+      "kind": "method",
+      "name": "save",
+      "qualifiedName": "CodexMemoryStore::save",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "language": "swift",
+      "startLine": 117,
+      "endLine": 120,
+      "startColumn": 4,
+      "endColumn": 5,
+      "visibility": "public",
+      "isExported": false,
+      "isAsync": false,
+      "isStatic": true,
+      "isAbstract": false,
+      "updatedAt":<N>
+    },
+    "score": 23.7
+  },
+  {
+    "node": {
+      "id": "method:454c8afffdb1f03bef830aff11662143",
+      "kind": "method",
+      "name": "loadState",
+      "qualifiedName": "CodexMemoryStore::loadState",
+      "filePath": "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift",
+      "language": "swift",
+      "startLine": 122,
+      "endLine": 128,
+      "startColumn": 4,
+      "endColumn": 5,
+      "visibility": "public",
+      "isExported": false,
+      "isAsync": false,
+      "isStatic": true,
+      "isAbstract": false,
+      "returnType": "CodexHookState",
+      "updatedAt":<N>
+    },
+    "score": 23.7
+  },
+  {
+    "node": {
+      "id": "function:23f840b8b5c06b60ca8262bdd8cd8b79",
+      "kind": "function",
+      "name": "makeInMemoryStore",
+      "qualifiedName": "makeInMemoryStore",
+      "filePath": "packages/kits/LocusKit/Tests/LocusKitTests/LocusKitTelemetryTests.swift",
+      "language": "swift",
+      "startLine": 135,
+      "endLine": 139,
+      "startColumn": 0,
+      "endColumn": 1,
+      "docstring": "MARK: - Store builder\nBuild a fresh in-memory DrawerStore for each test.\nInMemory backend is used to keep tests fast and free from filesystem\ncleanup boilerplate. Each call produces an independent store with a\nfresh UUID so tests do not share state.",
+      "visibility": "private",
+      "isExported": false,
+      "isAsync": false,
+      "isStatic": false,
+      "isAbstract": false,
+      "returnType": "DrawerStore",
+      "updatedAt":<N>
+    },
+    "score": 10.8
+  }
+]
+--- stderr ---
+Results truncated at 5; pass --limit to widen.
+--- exit 0 ---

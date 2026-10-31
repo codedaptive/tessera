@@ -1,0 +1,18 @@
+
+Callers of "insertEntry" — 2 distinct definitions (narrow with --file):
+
+method OutboxStore::insertEntry (swift) — packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:444 (2):
+
+method      remintAll
+  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:396
+
+method      append
+  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:76
+
+
+method FedOutboxStore::insertEntry (swift) — packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:313 (1):
+
+method      append
+  packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:176
+
+--- exit 0 ---

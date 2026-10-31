@@ -1,0 +1,35 @@
+
+Search Results for "MemoryStore":
+
+enum        CodexMemoryStore
+  apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:110
+
+method      load
+  apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:111
+
+method      save
+  apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:117
+
+method      loadState
+  apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:122
+
+method      saveState
+  apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:130
+
+function    makeInMemoryStore
+  packages/kits/LocusKit/Tests/LocusKitTests/LocusKitTelemetryTests.swift:135
+
+class       InMemoryStoreWithState
+  packages/kits/NeuronKit/Tests/NeuronKitTests/CoRecallCountsTests.swift:32
+
+method      loadPolicy
+  packages/kits/NeuronKit/Tests/NeuronKitTests/CoRecallCountsTests.swift:35
+
+method      savePolicy
+  packages/kits/NeuronKit/Tests/NeuronKitTests/CoRecallCountsTests.swift:36
+
+method      loadBandit
+  packages/kits/NeuronKit/Tests/NeuronKitTests/CoRecallCountsTests.swift:37
+
+Results truncated at 10; pass --limit to widen.
+--- exit 0 ---
