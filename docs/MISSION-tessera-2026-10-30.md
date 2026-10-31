@@ -25,7 +25,7 @@ All new code follows `CHARTER-small-code-files-2026-10-30.md`.
    - our additions: grep, blast, orphans, suspects, `--fresh`, the worktree lifecycle;
    - the server spec, `SPEC-codegraph-server-2026-10-30.md`.
 2. **Languages:** everything CodeGraph supports.
-3. **The database:** the same schema as CodeGraph, so either tool can read the other's index. A feature only we have that needs storage keeps it in a sidecar file next to the database.
+3. **The database:** Tessera's own format, built on PersistenceKit; it need not read or write CodeGraph's index files (Bob, 2026-10-31, R-2).
 
 ## What it's built from
 
@@ -35,7 +35,7 @@ All new code follows `CHARTER-small-code-files-2026-10-30.md`.
    - Its grammar version pins stay as upstream has them.
    - A fix to a parser goes upstream as a pull request, not into our copy.
 2. **Moot:**
-   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, as path dependencies on the moot repo, pinned to a commit.
+   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, from the published Moot library repos (`moot-system`, `moot-memory` under `~/devlop/published-moot-libs`), at their current release (Bob, 2026-10-31, R-3).
    - **AriaMcpKit:** not used directly. It's the starting point for a new MCP server written to the small-files charter.
 
 ## Left out
