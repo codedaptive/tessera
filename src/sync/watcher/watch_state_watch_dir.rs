@@ -5,7 +5,8 @@ use std::path::Path;
 use notify::RecursiveMode;
 
 use super::classify_watch_error::classify_watch_error;
-use super::degrade_reasons::{EXHAUSTION_REASON, INOTIFY_LIMIT_REASON};
+use super::degrade_reasons::{exhaustion_reason, inotify_limit_reason};
+use crate::shared::PROGRAM_NAME;
 use super::watch_error_kind::WatchErrorKind;
 use super::watch_state::WatchState;
 
@@ -25,7 +26,7 @@ impl WatchState {
         if self.watched.len() >= cap {
             if !self.cap_warned {
                 self.cap_warned = true;
-                eprintln!("[CodeGraph] File watcher hit its folder-watch cap ({cap}); the rest of the tree relies on `codegraph sync`.");
+                eprintln!("[CodeGraph] File watcher hit its folder-watch cap ({cap}); the rest of the tree relies on `{PROGRAM_NAME} sync`.");
             }
             return;
         }
@@ -36,10 +37,10 @@ impl WatchState {
                 self.watched.insert(dir.to_path_buf(), real.to_path_buf());
             }
             Err(error) => match classify_watch_error(&error) {
-                WatchErrorKind::Exhausted => self.degrade(EXHAUSTION_REASON),
+                WatchErrorKind::Exhausted => self.degrade(&exhaustion_reason()),
                 WatchErrorKind::InotifyLimit => {
                     self.inotify_limit_warned = true;
-                    eprintln!("[CodeGraph] {INOTIFY_LIMIT_REASON}");
+                    eprintln!("[CodeGraph] {}", inotify_limit_reason());
                 }
                 WatchErrorKind::Other => {}
             },

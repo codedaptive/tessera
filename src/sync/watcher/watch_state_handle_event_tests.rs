@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use notify::event::{AccessKind, AccessMode, CreateKind, Flag, ModifyKind};
 use notify::{Event, EventKind};
 
-use super::degrade_reasons::EXHAUSTION_REASON;
+use super::degrade_reasons::exhaustion_reason;
 use super::watcher_test_support::{event, os_error, state_for};
 use crate::sync::git::fake_git::temp_dir;
 
@@ -50,14 +50,14 @@ fn exhaustion_at_run_time_degrades_once() {
     let calls = Arc::new(AtomicUsize::new(0));
     let counter = calls.clone();
     state.on_degraded = Some(Arc::new(move |reason: &str| {
-        assert_eq!(reason, EXHAUSTION_REASON);
+        assert_eq!(reason, exhaustion_reason());
         counter.fetch_add(1, Ordering::SeqCst);
     }));
     state.handle_event(Err(os_error(24)), Instant::now());
     state.handle_event(Err(os_error(24)), Instant::now());
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     assert!(state.stopped);
-    assert_eq!(state.shared.degraded.lock().unwrap().as_deref(), Some(EXHAUSTION_REASON));
+    assert_eq!(state.shared.degraded.lock().unwrap().clone(), Some(exhaustion_reason()));
 }
 
 #[test]

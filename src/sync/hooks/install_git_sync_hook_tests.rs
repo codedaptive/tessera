@@ -2,11 +2,12 @@ use std::path::Path;
 
 use super::hooks_test_support::{read, repo_git};
 use super::{install_git_sync_hook, GitHookName, DEFAULT_SYNC_HOOKS};
+use crate::shared::PROGRAM_NAME;
 use crate::sync::git::fake_git::{temp_dir, FakeGit};
 use crate::sync::GitAnswer;
 
 #[test]
-fn installs_all_default_hooks_executable_invoking_codegraph_sync() {
+fn installs_all_default_hooks_executable_invoking_the_program_sync() {
     let root = temp_dir("install-defaults");
     let git = repo_git(root.clone(), ".git/hooks");
     let result = install_git_sync_hook(&git, &root, &DEFAULT_SYNC_HOOKS);
@@ -17,8 +18,8 @@ fn installs_all_default_hooks_executable_invoking_codegraph_sync() {
         let file = root.join(".git/hooks").join(hook.as_str());
         let text = read(&file);
         assert!(text.starts_with("#!/bin/sh\n# >>> codegraph sync hook >>>\n"), "{text}");
-        assert!(text.contains(&format!("( codegraph sync '{}' >/dev/null 2>&1 & )", root.display())));
-        assert!(text.contains("command -v codegraph"));
+        assert!(text.contains(&format!("( {PROGRAM_NAME} sync '{}' >/dev/null 2>&1 & )", root.display())));
+        assert!(text.contains(&format!("command -v {PROGRAM_NAME}")));
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
