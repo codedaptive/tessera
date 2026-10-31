@@ -23,5 +23,5 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
 ## R-4. Tessera's MCP server gets botLink (Bob, 2026-10-31)
 - Question: does Tessera offer a one-shot command path for agents that cannot hold an MCP connection (cloud agents such as Grok Bot)?
 - Answer: yes. `tessera botlink` (also invoked as `tessera-botLink`) with `ping`, `list`, `call` and `rpc`, behaving as mootx01's botLink (mootx01-ee `docs/specs/MOOTX01_BOTLINK_SPEC.md`, `apps/mootx01/rust/src/commands/botlink.rs`): one process per MCP operation, JSON on stdout only, local only, talking to the one Tessera server on the machine.
-- Reason: the same agents that use Moot through botLink should reach Tessera's tools the same way.
+- Reason: cloud sandbox agents will do coding and design work; a cloud agent such as Grok Bot gains most from the graph tools (blast radius, callers, impact, explore) over a codebase it cannot index itself. The agents that reach Moot through botLink reach Tessera the same way.
 - Not chosen: MCP clients only.
