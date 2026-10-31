@@ -1,6 +1,6 @@
 //! Finding the machine server, or starting it.
 
-use super::{connect_with_hello, server_candidates, ServerConnect};
+use super::{connect_with_hello, server_candidates, ServerConnect, SERVER_HELLO_TIMEOUT};
 use crate::server::daemon::{ensure_state_dir, ClientHello, ServerPaths};
 use std::os::unix::net::UnixStream;
 use std::path::Path;
@@ -10,8 +10,6 @@ use std::time::{Duration, Instant};
 /// fork's `DAEMON_CONNECT_BUDGET_MS` and retry delay).
 const START_BUDGET: Duration = Duration::from_secs(6);
 const RETRY: Duration = Duration::from_millis(25);
-/// How long one try waits for a server's hello once connected (the fork's `DAEMON_HELLO_TIMEOUT_MS`).
-const HELLO_TIMEOUT: Duration = Duration::from_secs(3);
 
 /// What one round over the candidate sockets found.
 enum Found {
@@ -39,7 +37,7 @@ pub fn find_or_start_server(
             return Found::Nothing;
         };
         for socket in server_candidates(&paths) {
-            match connect_with_hello(&socket, version, HELLO_TIMEOUT, hello) {
+            match connect_with_hello(&socket, version, SERVER_HELLO_TIMEOUT, hello) {
                 ServerConnect::Connected(stream) => return Found::Server(stream),
                 ServerConnect::OlderVersion(_) => return Found::Older,
                 ServerConnect::OtherVersion(_) => return Found::Other,

@@ -1,7 +1,7 @@
 //! `OpenProjects::release`.
 
 use super::OpenProjects;
-use crate::server::git::canonical_with_missing_tail;
+use crate::shared::git::canonical_with_missing_tail;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;

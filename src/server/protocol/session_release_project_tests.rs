@@ -2,7 +2,7 @@ use super::fake_tool::echo;
 use super::{Session, ToolRegistry};
 use crate::server::engine::Engine;
 use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 use std::sync::Arc;
 

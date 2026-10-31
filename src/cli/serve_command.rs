@@ -7,9 +7,9 @@ use super::{
     serve_through_server, ServeEnv, ServeMode,
 };
 use crate::server::focus::normalise_focus_args;
-use crate::server::git::resolve_path;
 use crate::server::protocol::ToolRegistry;
 use crate::server::supervise::{arm_startup_alarm, startup_handshake_timeout, HeardInput};
+use crate::shared::git::resolve_path;
 use std::io::{BufRead, Write};
 use std::path::Path;
 

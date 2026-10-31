@@ -1,5 +1,5 @@
 use super::process_start_time;
-use crate::server::test_pids::dead_pid;
+use crate::shared::test_pids::dead_pid;
 use std::process::Command;
 
 #[test]

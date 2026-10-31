@@ -3,7 +3,7 @@ use crate::server::daemon::{ClientHello, Daemon, ServerPaths};
 use crate::server::engine::Engine;
 use crate::server::projects::{open_fake_project, OpenProjects};
 use crate::server::protocol::ToolRegistry;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use std::sync::Mutex;
 
 fn hello() -> ClientHello {
