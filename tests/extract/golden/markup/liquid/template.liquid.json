@@ -1,0 +1,139 @@
+{
+  "nodes": [
+    {
+      "endColumn": 17,
+      "endLine": 1,
+      "filePath": "template.liquid",
+      "id": "component:b5a137ef2fcef0120c9ed7bb561d50ba",
+      "kind": "component",
+      "language": "liquid",
+      "name": "x",
+      "qualifiedName": "template.liquid::render:x",
+      "startColumn": 4,
+      "startLine": 1
+    },
+    {
+      "endColumn": 17,
+      "endLine": 1,
+      "filePath": "template.liquid",
+      "id": "import:c654b7c78a941c1ca0616c959371f4e4",
+      "kind": "import",
+      "language": "liquid",
+      "name": "x",
+      "qualifiedName": "template.liquid::import:x",
+      "signature": "{% render \"x\"",
+      "startColumn": 4,
+      "startLine": 1
+    },
+    {
+      "endColumn": 33,
+      "endLine": 1,
+      "filePath": "template.liquid",
+      "id": "component:b5a137ef2fcef0120c9ed7bb561d50ba:20",
+      "kind": "component",
+      "language": "liquid",
+      "name": "x",
+      "qualifiedName": "template.liquid::render:x",
+      "startColumn": 20,
+      "startLine": 1
+    },
+    {
+      "endColumn": 33,
+      "endLine": 1,
+      "filePath": "template.liquid",
+      "id": "import:c654b7c78a941c1ca0616c959371f4e4:20",
+      "kind": "import",
+      "language": "liquid",
+      "name": "x",
+      "qualifiedName": "template.liquid::import:x",
+      "signature": "{% render \"x\"",
+      "startColumn": 20,
+      "startLine": 1
+    },
+    {
+      "endColumn": 49,
+      "endLine": 1,
+      "filePath": "template.liquid",
+      "id": "variable:e1dc00b2fdf19bfa6355293aa89dc274",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "v",
+      "qualifiedName": "template.liquid::v",
+      "startColumn": 36,
+      "startLine": 1
+    },
+    {
+      "endColumn": 67,
+      "endLine": 1,
+      "filePath": "template.liquid",
+      "id": "variable:e1dc00b2fdf19bfa6355293aa89dc274:54",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "v",
+      "qualifiedName": "template.liquid::v",
+      "startColumn": 54,
+      "startLine": 1
+    },
+    {
+      "endColumn": 72,
+      "endLine": 1,
+      "filePath": "template.liquid",
+      "id": "file:900dd871c3251f7f9d6c2c91ea4f2407",
+      "kind": "file",
+      "language": "liquid",
+      "name": "template.liquid",
+      "qualifiedName": "template.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:900dd871c3251f7f9d6c2c91ea4f2407",
+      "target": "component:b5a137ef2fcef0120c9ed7bb561d50ba"
+    },
+    {
+      "kind": "contains",
+      "source": "file:900dd871c3251f7f9d6c2c91ea4f2407",
+      "target": "component:b5a137ef2fcef0120c9ed7bb561d50ba:20"
+    },
+    {
+      "kind": "contains",
+      "source": "file:900dd871c3251f7f9d6c2c91ea4f2407",
+      "target": "import:c654b7c78a941c1ca0616c959371f4e4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:900dd871c3251f7f9d6c2c91ea4f2407",
+      "target": "import:c654b7c78a941c1ca0616c959371f4e4:20"
+    },
+    {
+      "kind": "contains",
+      "source": "file:900dd871c3251f7f9d6c2c91ea4f2407",
+      "target": "variable:e1dc00b2fdf19bfa6355293aa89dc274"
+    },
+    {
+      "kind": "contains",
+      "source": "file:900dd871c3251f7f9d6c2c91ea4f2407",
+      "target": "variable:e1dc00b2fdf19bfa6355293aa89dc274:54"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 20,
+      "fromNodeId": "file:900dd871c3251f7f9d6c2c91ea4f2407",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "snippets/x.liquid"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "file:900dd871c3251f7f9d6c2c91ea4f2407",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "snippets/x.liquid"
+    }
+  ],
+  "errors": []
+}

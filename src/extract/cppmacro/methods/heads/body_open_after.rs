@@ -1,6 +1,6 @@
 //! `body_open_after`: the fork's `bodyOpenAfter`.
 
-use super::super::super::text::index_of;
+use super::super::super::super::js::index_of;
 use super::super::lex::{ident_end, matching, skip_blank};
 
 /// Whether `word` is an attribute macro's name: `^[A-Z][A-Z0-9]*_[A-Z0-9_]*$`.
@@ -27,7 +27,7 @@ pub(crate) fn body_open_after(view: &[u8], at: usize) -> Option<usize> {
             _ => {}
         }
         if rest.starts_with(b"[[") {
-            let close = index_of(view, j + 2, b"]]")?;
+            let close = index_of(view, b"]]", j + 2)?;
             j = skip_blank(view, close + 2);
             continue;
         }

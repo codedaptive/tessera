@@ -1,0 +1,7 @@
+{% assign existing = 'ok' %}
+{% capture captured %}Hello{% endcapture %}
+{% liquid
+  capture bare_capture
+    echo 'x'
+  endcapture
+%}

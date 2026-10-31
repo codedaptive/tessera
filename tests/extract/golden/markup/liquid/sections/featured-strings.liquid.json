@@ -1,0 +1,139 @@
+{
+  "nodes": [
+    {
+      "endColumn": 18,
+      "endLine": 4,
+      "filePath": "sections/featured-strings.liquid",
+      "id": "variable:ff0775a96b6e685896d44a3677c2fd71",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "example",
+      "qualifiedName": "sections/featured-strings.liquid::example",
+      "startColumn": 2,
+      "startLine": 4
+    },
+    {
+      "endColumn": 19,
+      "endLine": 1,
+      "filePath": "sections/featured-strings.liquid",
+      "id": "variable:74d3f0f599922b1559ab0e64aee61028",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "example",
+      "qualifiedName": "sections/featured-strings.liquid::example",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 23,
+      "endLine": 8,
+      "filePath": "sections/featured-strings.liquid",
+      "id": "component:93f483277ee10c472a6a356f7a13e401",
+      "kind": "component",
+      "language": "liquid",
+      "name": "live",
+      "qualifiedName": "sections/featured-strings.liquid::render:live",
+      "startColumn": 10,
+      "startLine": 8
+    },
+    {
+      "endColumn": 23,
+      "endLine": 8,
+      "filePath": "sections/featured-strings.liquid",
+      "id": "import:fa7af87388641978eaf9b168446947d8",
+      "kind": "import",
+      "language": "liquid",
+      "name": "live",
+      "qualifiedName": "sections/featured-strings.liquid::import:live",
+      "signature": "render 'live'",
+      "startColumn": 10,
+      "startLine": 8
+    },
+    {
+      "endColumn": 25,
+      "endLine": 9,
+      "filePath": "sections/featured-strings.liquid",
+      "id": "component:7602b7539528fefc6125eaadfe53289f",
+      "kind": "component",
+      "language": "liquid",
+      "name": "after",
+      "qualifiedName": "sections/featured-strings.liquid::include:after",
+      "startColumn": 10,
+      "startLine": 9
+    },
+    {
+      "endColumn": 25,
+      "endLine": 9,
+      "filePath": "sections/featured-strings.liquid",
+      "id": "import:7a51ef1d9d04700f4923472da9e36e32",
+      "kind": "import",
+      "language": "liquid",
+      "name": "after",
+      "qualifiedName": "sections/featured-strings.liquid::import:after",
+      "signature": "include 'after'",
+      "startColumn": 10,
+      "startLine": 9
+    },
+    {
+      "endColumn": 28,
+      "endLine": 9,
+      "filePath": "sections/featured-strings.liquid",
+      "id": "file:5f7eff527fa38299ac031d6db9662bd9",
+      "kind": "file",
+      "language": "liquid",
+      "name": "featured-strings.liquid",
+      "qualifiedName": "sections/featured-strings.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:5f7eff527fa38299ac031d6db9662bd9",
+      "target": "component:7602b7539528fefc6125eaadfe53289f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5f7eff527fa38299ac031d6db9662bd9",
+      "target": "component:93f483277ee10c472a6a356f7a13e401"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5f7eff527fa38299ac031d6db9662bd9",
+      "target": "import:7a51ef1d9d04700f4923472da9e36e32"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5f7eff527fa38299ac031d6db9662bd9",
+      "target": "import:fa7af87388641978eaf9b168446947d8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5f7eff527fa38299ac031d6db9662bd9",
+      "target": "variable:74d3f0f599922b1559ab0e64aee61028"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5f7eff527fa38299ac031d6db9662bd9",
+      "target": "variable:ff0775a96b6e685896d44a3677c2fd71"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 10,
+      "fromNodeId": "file:5f7eff527fa38299ac031d6db9662bd9",
+      "line": 8,
+      "referenceKind": "references",
+      "referenceName": "snippets/live.liquid"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "file:5f7eff527fa38299ac031d6db9662bd9",
+      "line": 9,
+      "referenceKind": "references",
+      "referenceName": "snippets/after.liquid"
+    }
+  ],
+  "errors": []
+}
