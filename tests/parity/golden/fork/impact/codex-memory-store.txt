@@ -1,0 +1,70 @@
+
+Impact of changing "CodexMemoryStore" — 33 affected symbols:
+
+enum CodexMemoryStore (swift) — apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:110
+apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift
+  enum        CodexMemoryStore:110
+  method      secureWrite:140
+  method      save:117
+  method      saveState:130
+  method      removeState:135
+  method      loadState:122
+  method      load:111
+
+apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift
+  method      enableCodexMemory:73
+  method      disableCodexMemory:337
+  method      run:53
+  method      run:319
+
+apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift
+  method      secureState:41
+
+packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift
+  method      reenroll:648
+
+examples/MootCalendarIngest/App/CalendarIngestModel.swift
+  method      seedSampleCalendarEvents:213
+
+apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift
+  method      run:15
+  method      run:128
+
+packages/kits/CorpusKit/Tests/CorpusKitTests/BasisChunkedPersistenceTests.swift
+  method      upgradedEstateAcceptsMultiPartWrites:485
+
+packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift
+  method      _ensureIndexBuilt:1958
+  method      addPayload:551
+  method      findNearest:1248
+  method      addPayloads:724
+  method      beginDeferredIndex:940
+
+packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateHydration.swift
+  method      rebuildDerivedAccelerators:193
+  method      open:101
+
+packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/HydrateRoundTripTests.swift
+  method      vectorSidecarPersistsOnDerivedAcceleratorFlush:385
+  method      hydrateRoundTripMatrixTierEquivalence:265
+  method      rebuildPersistsSnapshotAndLoadsForward:440
+
+packages/kits/AriaMcpKit/Sources/AriaMCP/RecipeTools.swift
+  method      runDream:1582
+
+packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateMaintenance.swift
+  method      rebuildAfterPhysicalRemoval:158
+
+apps/mootx01/Sources/mootx01/Commands/ServeCommand.swift
+  method      run:45
+
+apps/aria-mcp-server/Sources/aria-mcp/AriaMCPMain.swift
+  method      run:66
+
+packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/PushCycle.swift
+  method      push:38
+
+examples/MootCalendarIngest/App/ContentView.swift
+  property    body:23
+
+--- exit 0 ---

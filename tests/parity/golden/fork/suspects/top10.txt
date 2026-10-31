@@ -1,0 +1,54 @@
+10 suspect targets (150 call edges)
+1. [score 10] InMemoryAuditLog::append  packages/kits/PersistenceKit/Sources/PersistenceKitInMemory/InMemoryAuditLog.swift:27  41 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=24
+    appendSensitivityAuditEntry  packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/Verbs/SensitivityAuditVerbs.swift:215  append  exact-match 0.7
+    appendGrantAuditEntry  packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/Verbs/VerbSurface.swift:2080  append  exact-match 0.7
+    gatedCaptureBody  packages/kits/LocusKit/Sources/LocusKit/DrawerStore.swift:971  append  exact-match 0.7
+    insertFreshBatch  packages/kits/LocusKit/Sources/LocusKit/DrawerStore.swift:1045  append  exact-match 0.7
+    mutateState  packages/kits/LocusKit/Sources/LocusKit/DrawerStore.swift:1186  append  exact-match 0.7
+2. [score 10] SecretSyncKeychainHandleStore::insert  packages/kits/ConvergenceKit/Sources/ConvergenceKitAppleSecurity/SecretSyncKeychainHandleStore.swift:204  37 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=16
+    seedRow  packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationInboundEventTests.swift:77  insert  exact-match 0.7
+    inProcessPairingPushPull  packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationPairingTests.swift:81  insert  exact-match 0.7
+    pairingPersistenceAcrossReopen  packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationPairingTests.swift:267  insert  exact-match 0.7
+    pairingPersistenceAcrossReopen  packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationPairingTests.swift:289  insert  exact-match 0.7
+    pushEmitsSyncRecordsForAllEventTypes  packages/kits/ConvergenceKit/Tests/ConvergenceKitFederationTests/FederationStubTests.swift:69  insert  exact-match 0.7
+3. [score 10] SensitivityFilteredRowStore::insert  apps/Mootx01-App/Sources/MootGateway/Sync/SensitivityFilteredStorage.swift:284  35 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=16
+    insertEntry  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:481  rowStore.insert  instance-method 0.65
+    insertEntry  packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:353  rowStore.insert  instance-method 0.65
+    writePartsInto  packages/kits/CorpusKit/Sources/CorpusKit/BasisStore.swift:394  rowStore.insert  instance-method 0.65
+    insertAndGet  packages/kits/CorpusKit/Tests/CorpusKitTests/BundleStoreTests.swift:57  store.insert  instance-method 0.65
+    getMany  packages/kits/CorpusKit/Tests/CorpusKitTests/BundleStoreTests.swift:68  store.insert  instance-method 0.65
+4. [score 10] QueueLatencyWindow::append  packages/kits/QueueKit/Sources/QueueKit/QueueKitTelemetry.swift:37  8 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=24
+    measureAnomaly  apps/moot-math-benchmark/swift-bench/Sources/MLBench/main.swift:111  window.append  instance-method 0.65
+    generate  docs/validation/substrate_math_performance/test-harness/swift/Sources/Harness/Primitives/AnomalyPrimitive.swift:45  window.append  instance-method 0.65
+    validateCase  docs/validation/substrate_math_performance/test-harness/swift/Sources/Harness/Primitives/AnomalyPrimitive.swift:110  window.append  instance-method 0.65
+    anomalyEncodeCase  docs/validation/substrate_math_performance/validation-app/swift-app/Sources/SubstrateValidator/Lib_anomaly.swift:53  window.append  instance-method 0.65
+    collectAllEdges  packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/NodeTopology/SubstrateNodeTopologyProvider.swift:137  queue.append  instance-method 0.65
+5. [score 10] SurfacedRecallLedger::contains  packages/kits/AriaMcpKit/Sources/AriaMCP/SurfacedRecallLedger.swift:75  7 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=7
+    materializeCommittedAudit  packages/kits/ConvergenceKit/Tests/ConvergenceKitSecretSyncConformanceTests/SecretSyncLiveCloudKitProofConfiguration.swift:1692  contains  exact-match 0.7
+    policyEntriesRetainCommits  packages/kits/ConvergenceKit/Tests/ConvergenceKitTests/SecretSyncProtocolContractTests.swift:46  contains  exact-match 0.7
+    hasDenseProvenance  packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/RecallShapeAntiSimilarTests.swift:169  contains  exact-match 0.7
+    mpnetInProvenance  packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/RecallShapeUnionBestTests.swift:221  contains  exact-match 0.7
+    dispatch  packages/kits/AriaMcpKit/Sources/AriaMCP/LensTools.swift:669  contains  exact-match 0.7
+6. [score 10] ReviewWindow::contains  apps/Mootx01-App/Sources/MootGateway/Review/ReviewSchedule.swift:39  5 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=7
+    wired  apps/mootx01/Sources/MootInstallerCore/ClientConfig.swift:212  contains  exact-match 0.4
+    dashboardWindow  apps/Mootx01-App/Tests/MootGatewayTests/Review/ReviewScheduleTests.swift:25  window.contains  instance-method 0.65
+    dashboardWindow  apps/Mootx01-App/Tests/MootGatewayTests/Review/ReviewScheduleTests.swift:26  window.contains  instance-method 0.65
+    dashboardWindow  apps/Mootx01-App/Tests/MootGatewayTests/Review/ReviewScheduleTests.swift:27  window.contains  instance-method 0.65
+    seedIfEmpty  examples/MootNotepad/App/NotepadView.swift:268  contains  exact-match 0.4
+7. [score 10] SecretSyncKeychainHandleStore::remove  packages/kits/ConvergenceKit/Sources/ConvergenceKitAppleSecurity/SecretSyncKeychainHandleStore.swift:279  4 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=14
+    exerciseContentStoreConformance  packages/kits/CorpusKit/Tests/CorpusKitTests/CorpusContentBoundaryTests.swift:104  store.remove  instance-method 0.65
+    exerciseContentStoreConformance  packages/kits/CorpusKit/Tests/CorpusKitTests/CorpusContentBoundaryTests.swift:108  store.remove  instance-method 0.65
+    removeClearsDerivedStateAndRecordsCursor  packages/kits/CorpusKit/Tests/CorpusKitTests/CorpusContentEngineTests.swift:325  store.remove  instance-method 0.65
+    removeDropsDocument  packages/kits/CorpusKit/Tests/CorpusKitTests/InvertedIndexTests.swift:568  store.remove  instance-method 0.65
+8. [score 10] SetSubjectAppendRefusingAuditLog::append  packages/kits/LocusKit/Tests/LocusKitTests/SubjectRepresentationTests.swift:472  1 call(s)  std-collision, missing-import, several-definitions, low-confidence  defs=24
+    parallelClassifyIsDeterministicAndMatchesSerialAnchors  packages/kits/AriaMcpKit/Tests/AriaMCPTests/FdcReclassifyTests.swift:313  subjectIDs.append  instance-method 0.65
+9. [score 9] index  apps/moot-math-benchmark/swift-bench/Sources/CatalogBench/main.swift:128  10 call(s)  std-collision, missing-import, several-definitions  defs=2
+    run  packages/kits/CognitionKit/Sources/CognitionKit/FreeAssociation.swift:80  index  exact-match 0.9
+    run  packages/kits/CognitionKit/Sources/CognitionKit/FreeAssociation.swift:84  index  exact-match 0.9
+    run  packages/kits/CognitionKit/Sources/CognitionKit/FreeAssociation.swift:84  index  exact-match 0.9
+    bradleyTerry  packages/kits/NeuronKit/Sources/NeuronKit/Tournament/BradleyTerry.swift:136  index  exact-match 0.9
+    bradleyTerry  packages/kits/NeuronKit/Sources/NeuronKit/Tournament/BradleyTerry.swift:151  index  exact-match 0.9
+10. [score 9] Data::index  packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/Relay/LANRelayTLSConfig.swift:387  2 call(s)  std-collision, missing-import, several-definitions  defs=2
+    unsafeMemberReason  apps/mootx01/Sources/MootInstallerCore/ReleaseDownloader.swift:318  index  exact-match 0.9
+    chunks  packages/kits/CorpusKit/Sources/CorpusKit/BasisStore.swift:447  index  exact-match 0.9
+--- exit 0 ---

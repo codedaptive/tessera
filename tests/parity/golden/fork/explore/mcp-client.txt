@@ -1,0 +1,544 @@
+**Exploration: McpClient DaemonHttp**
+
+Found 39 symbols across 2 files.
+
+**Blast radius — what depends on these (update/verify before editing)**
+
+- `DaemonHttp` (apps/mootx01/rust/src/commands/harness_memory.rs:120) — 15 callers in `apps/mootx01/rust/src/commands/harness_memory.rs`, `apps/mootx01/rust/src/commands/codex_memory.rs`; no tests found within 3 caller hops
+- `MCPClient` (apps/mootx01/Sources/MootInstallerCore/ClientConfig.swift:43) — 12 callers in `apps/mootx01/Sources/MootInstallerCore/ClientConfig.swift`, `apps/mootx01/Sources/MootInstallerCore/AgentPicker.swift`, `apps/Mootx01-Setup/Sources/Mootx01Setup/SetupViewModel.swift`; tests: `apps/mootx01/Tests/MootInstallerCoreTests/ClientDetectionTests.swift`, `apps/mootx01/Tests/MootInstallerCoreTests/InstallerTests.swift`, `apps/Mootx01-Setup/Tests/Mootx01SetupTests/SetupViewModelTests.swift`
+- `McpClient` (apps/mootx01/rust/src/core/clients.rs:44) — 21 callers in `apps/mootx01/rust/src/commands/install.rs`, `apps/mootx01/rust/src/commands/uninstall.rs`, `apps/mootx01/rust/src/core/desktop_ext.rs`, `apps/mootx01/rust/src/core/merge.rs` +1 more; no tests found within 3 caller hops
+- `LiveDaemonClient` (apps/mootx01/Sources/MootInstallerCore/HarnessMemory.swift:499) — 5 callers in `apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift`, `apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift`, `apps/mootx01/Sources/mootx01/Commands/HookCaptureCommand.swift`; tested via callers: `apps/Mootx01-App/UITests/Mootx01AppIntentsTests.swift`
+
+**Relationships**
+
+**implements:**
+- LiveDaemon → DaemonHttp
+- HookLiveDaemon → DaemonHttp
+- MockDaemon → DaemonHttp
+- CodexMemoryMockDaemon → DaemonClient
+- MockDaemonClient → DaemonClient
+- LiveDaemonClient → DaemonClient
+
+**references:**
+- capture_decision → DaemonHttp
+- hook_decide → DaemonHttp
+- enable → DaemonHttp
+- call_tool → DaemonHttp
+- ingest_project → DaemonHttp
+- discover_restore_records → DaemonHttp
+- chronicle_estate_file → DaemonHttp
+- estate_file → DaemonHttp
+- disable → DaemonHttp
+- run_ingest_sweep → DaemonHttp
+- ... and 52 more
+
+**calls:**
+- alive → alive
+- alive → alive
+- alive → alive
+- alive → alive
+- hook_decide → alive
+- enable → alive
+- disable → alive
+- detect → isPresent
+- claudeCodePresentWhenConfigExists → isPresent
+- clineAbsentInEmptySandbox → isPresent
+- ... and 164 more
+
+**instantiates:**
+- MCPClients → MCPClient
+- nilDetectPathAlwaysPresent → MCPClient
+- isHeadlessStdioTruthTable → MCPClient
+- parallScanSkipsHeadlessStdio → MCPClient
+- installNonProxyNonHTTPClientProducesEmptyArgs → MCPClient
+- supported → McpClient
+- chronicleImport → CodexMemoryMockDaemon
+- reEnableFreshOnChange → MockDaemonClient
+- ingestFileMEMORYMDKind → MockDaemonClient
+- ingestFileFailureLeavesRest → MockDaemonClient
+- ... and 14 more
+
+**Source Code**
+
+> The code below is the **verbatim, current on-disk source** of these files — re-read from disk on this call and line-numbered, byte-for-byte identical to what the Read tool returns. It is NOT a summary, outline, or stale cache. Treat each block as a Read you have already performed: do not Read a file shown here.
+
+**`apps/mootx01/Sources/MootInstallerCore/HarnessMemory.swift`** — instantiates(instantiates), HarnessMemoryRecord(references), references(references), HarnessMemoryRecord(instantiates), HarnessMemoryRecord(struct), ingestFile(method), restore(method), calls(calls), callTool(calls), arguments(calls), +21 more
+
+```swift
+448	/// The live implementation posts JSON-RPC 2.0 to `http://127.0.0.1:4242`.
+449	/// Tests inject a mock that records calls and returns preset responses without
+450	/// a running daemon.
+451	public protocol DaemonClient: Sendable {
+452	    /// File a memory with the estate. Returns true if the write was confirmed.
+453	    /// - Parameters:
+454	    ///   - location: location hint, e.g. `harness/<slug>/<name>` or
+455	    ///     `harness-import/<slug>/<name>`.
+456	    ///   - content: verbatim file body (byte-exact for restore round-trips).
+457	    ///   - subject: one-line telegraphic assertion (≤120 chars) for recall result
+458	    ///     lists. Required by the estate since PR-02.
+459	    ///   - eventTime: temporal anchor; for ingest this is the file mtime.
+460	    ///   - kind: optional content kind hint (`"list"` for MEMORY.md index files).
+461	    func fileMemory(location: String, content: String, subject: String, eventTime: Date, kind: String?) async throws -> Bool
+462
+463	    /// List estate memories whose location begins with `prefix`.
+464	    /// Returns active (non-superseded) AND superseded records; callers filter
+465	    /// by `isSuperseded` based on their use-case (ingest checks superseded for
+466	    /// revive; restore lists only active).
+467	    func listMemories(locationPrefix: String) async throws -> [HarnessMemoryRecord]
+468
+469	    /// Apply a mutation to an existing estate record.
+470	    /// - Parameters:
+471	    ///   - id: the estate drawer ID.
+472	    ///   - mutation: one of `"supersede"` or `"revive"`.
+473	    ///   - note: human-readable rationale appended to the estate audit trail.
+474	    func updateMemory(id: String, mutation: String, note: String) async throws
+475
+476	    /// Quick liveness check. Returns true if the daemon responded within the
+477	    /// client's configured timeout; false on any network or timeout error.
+478	    func ping() async -> Bool
+479	}
+480
+481	/// Errors surfaced by `LiveDaemonClient`.
+482	public enum DaemonError: Error, Sendable {
+
+... (gap) ...
+
+496	/// { "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+497	///   "params": { "name": "<tool>", "arguments": { ... } } }
+498	/// ```
+499	public struct LiveDaemonClient: DaemonClient {
+500	    private let baseURL: URL
+501	    private let session: URLSession
+502
+503	    /// - Parameter port: the daemon's HTTP port (defaults to `MootPaths.defaultResidentPort`).
+504	    ///
+505	    /// General-purpose initializer: 5s request / 10s resource timeouts, appropriate
+506	    /// for ingest, restore, and enable/disable paths where long lens calls are possible.
+507	    public init(port: Int = MootPaths.defaultResidentPort) {
+508	        self.baseURL = URL(string: "http://127.0.0.1:\(port)")!
+509	        let config = URLSessionConfiguration.ephemeral
+510	        config.timeoutIntervalForRequest = 5
+511	        config.timeoutIntervalForResource = 10
+512	        self.session = URLSession(configuration: config)
+513	    }
+514
+515	    /// Hook-path initializer: caller-specified timeouts.
+516	    ///
+517	    /// The in-session PreToolUse hook MUST NOT freeze Claude Code while waiting
+518	    /// for a slow or unreachable daemon. Use `timeoutIntervalForRequest: 1,
+519	    /// timeoutIntervalForResource: 2` for hook-capture. The general init keeps
+520	    /// 5/10s for ingest/restore/enable paths where long lens calls are possible.
+521	    public init(
+522	        port: Int,
+523	        timeoutIntervalForRequest: Double,
+524	        timeoutIntervalForResource: Double
+525	    ) {
+526	        self.baseURL = URL(string: "http://127.0.0.1:\(port)")!
+527	        let config = URLSessionConfiguration.ephemeral
+528	        config.timeoutIntervalForRequest = timeoutIntervalForRequest
+529	        config.timeoutIntervalForResource = timeoutIntervalForResource
+530	        self.session = URLSession(configuration: config)
+531	    }
+532
+533	    public func fileMemory(
+534	        location: String,
+535	        content: String,
+536	        subject: String,
+537	        eventTime: Date,
+538	        kind: String?
+539	    ) async throws -> Bool {
+540	        var arguments: [String: Any] = [
+541	            "location": location,
+542	            "content": content,
+543	            "subject": subject,
+544	            "event_time": formatISO8601(eventTime),
+545	        ]
+546	        if let kind { arguments["kind"] = kind }
+547	        return try await callTool("moot_file_memory", arguments: arguments) != nil
+548	    }
+549
+550	    public func listMemories(locationPrefix: String) async throws -> [HarnessMemoryRecord] {
+551	        // moot_memory_list with a location_prefix filter to scope results.
+552	        // Parameter name inferred from the estate's query conventions.
+553	        let arguments: [String: Any] = ["location_prefix": locationPrefix]
+554	        guard let result = try await callTool("moot_memory_list", arguments: arguments) else {
+555	            return []
+556	        }
+557	        return parseMemoryRecords(from: result)
+558	    }
+559
+560	    public func updateMemory(id: String, mutation: String, note: String) async throws {
+561	        let arguments: [String: Any] = ["id": id, "mutation": mutation, "note": note]
+562	        _ = try await callTool("moot_update_memory", arguments: arguments)
+563	    }
+564
+565	    public func ping() async -> Bool {
+566	        return (try? await callTool("moot_estate_ping", arguments: [:])) != nil
+567	    }
+568
+569	    // MARK: - JSON-RPC
+570
+571	    @discardableResult
+572	    private func callTool(_ name: String, arguments: [String: Any]) async throws -> Any? {
+573	        let body: [String: Any] = [
+574	            "jsonrpc": "2.0",
+575	            "id": 1,
+576	            "method": "tools/call",
+577	            "params": ["name": name, "arguments": arguments] as [String: Any],
+578	        ]
+579	        let requestData = try JSONSerialization.data(withJSONObject: body)
+580	        var request = URLRequest(url: baseURL)
+581	        request.httpMethod = "POST"
+582	        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+583	        request.httpBody = requestData
+584
+585	        let (responseData, httpResponse) = try await session.data(for: request)
+586	        guard let http = httpResponse as? HTTPURLResponse, http.statusCode == 200 else {
+587	            throw DaemonError.httpError((httpResponse as? HTTPURLResponse)?.statusCode ?? 0)
+588	        }
+589	        guard let json = try? JSONSerialization.jsonObject(with: responseData) as? [String: Any] else {
+590	            throw DaemonError.parseError
+591	        }
+592	        if let error = json["error"] {
+593	            let msg = (error as? [String: Any])?["message"] as? String ?? String(describing: error)
+594	            throw DaemonError.rpcError(msg)
+595	        }
+596	        return json["result"]
+597	    }
+598
+599	    private func parseMemoryRecords(from result: Any) -> [HarnessMemoryRecord] {
+600	        // Expected estate response shape: { "memories": [{ "id": "...",
+601	        // "location": "...", "content": "...", "event_time": "...",
+602	        // "superseded": bool }, ...] }
+603	        guard let obj = result as? [String: Any],
+604	              let array = obj["memories"] as? [[String: Any]] else {
+605	            return []
+606	        }
+607	        return array.compactMap { item -> HarnessMemoryRecord? in
+608	            guard let id       = item["id"] as? String,
+609	                  let location = item["location"] as? String,
+610	                  let content  = item["content"] as? String,
+611	                  let timeStr  = item["event_time"] as? String,
+612	                  let eventTime = parseISO8601(timeStr) else {
+613	                return nil
+614	            }
+615	            return HarnessMemoryRecord(
+616	                id: id, location: location, content: content,
+617	                eventTime: eventTime,
+618	                isSuperseded: item["superseded"] as? Bool ?? false
+619	            )
+620	        }
+621	    }
+622
+623	    // MARK: - Date helpers
+624
+625	    private func formatISO8601(_ date: Date) -> String {
+626	        let fmt = ISO8601DateFormatter()
+627	        fmt.formatOptions = [.withInternetDateTime]
+628	        return fmt.string(from: date)
+629	    }
+630
+631	    private func parseISO8601(_ string: String) -> Date? {
+632	        let fmt = ISO8601DateFormatter()
+633	        fmt.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+634	        if let d = fmt.date(from: string) { return d }
+635	        fmt.formatOptions = [.withInternetDateTime]
+636	        return fmt.date(from: string)
+637	    }
+638	}
+639
+640	// MARK: - Path matching (hook-capture)
+641
+
+... (gap) ...
+
+955	        homeDirectory: URL,
+956	        daemon: some DaemonClient,
+957	        now: Date
+958	    ) async -> [RestoreResult] {
+959	        let projectsURL = HarnessMemoryPaths.claudeProjectsURL(homeDirectory: homeDirectory)
+960	        let fmt = ISO8601DateFormatter()
+961	        fmt.formatOptions = [.withInternetDateTime]
+962	        let nowStr = fmt.string(from: now)
+
+... (gap) ...
+
+969	            for prefix in prefixes {
+970	                let records: [HarnessMemoryRecord]
+971	                do {
+972	                    records = try await daemon.listMemories(locationPrefix: prefix)
+973	                } catch {
+974	                    results.append(RestoreResult(
+975	                        location: prefix, filePath: "",
+976	                        outcome: .failed("List query failed: \(error)")
+977	                    ))
+978	                    continue
+979	                }
+980
+981	                for record in records where !record.isSuperseded {
+982	                    let fileResult = await restoreRecord(
+```
+
+**`apps/mootx01/rust/src/commands/harness_memory.rs`** — run_ingest_sweep(calls), estate_file(calls), estate_file(function), ingest_project(function), determine_ingest_action(calls), determine_ingest_action(function), restore_memories(calls), +26 more
+
+```rust
+117	///
+118	/// The real implementation delegates to `core::daemon_client`; tests inject a
+119	/// mock so no live daemon is required for unit tests.
+120	pub trait DaemonHttp: Send + Sync {
+121	    /// Whether the daemon answers on the given port (fast TCP connect check).
+122	    fn alive(&self, port: u16) -> bool;
+123	    /// POST one JSON-RPC frame; returns `(status_code, body_bytes)`.
+124	    fn post_frame(&self, port: u16, frame: &[u8]) -> io::Result<(u16, Vec<u8>)>;
+125	}
+126
+127	/// Production implementation: delegates to `core::daemon_client`.
+128	///
+129	/// Use for ingest, restore, enable, and disable — paths where the 3600s read
+130	/// timeout in `daemon_client::post_frame` is intentional (long lens/synthesis
+131	/// calls can legitimately take minutes).
+132	pub struct LiveDaemon;
+133
+134	impl DaemonHttp for LiveDaemon {
+135	    fn alive(&self, port: u16) -> bool {
+136	        crate::core::daemon_client::alive(port)
+137	    }
+138	    fn post_frame(&self, port: u16, frame: &[u8]) -> io::Result<(u16, Vec<u8>)> {
+139	        crate::core::daemon_client::post_frame(port, frame)
+140	    }
+
+... (gap) ...
+
+212	/// The in-session hook MUST NOT freeze Claude Code; on any error the caller
+213	/// falls through to the allow-through path. The serve path (LiveDaemon) keeps
+214	/// its 3600s timeout for long lens/synthesis calls.
+215	pub struct HookLiveDaemon;
+216
+217	impl DaemonHttp for HookLiveDaemon {
+218	    fn alive(&self, port: u16) -> bool {
+219	        // daemon_client::alive uses a 250ms TCP connect check — fast enough for hook.
+220	        crate::core::daemon_client::alive(port)
+221	    }
+222	    fn post_frame(&self, port: u16, frame: &[u8]) -> io::Result<(u16, Vec<u8>)> {
+223	        hook_post_frame(port, frame)
+224	    }
+
+... (gap) ...
+
+513	/// `tool_name` is the ARIA tool name (`moot_file_memory`, `moot_update_memory`,
+514	/// `moot_memory_list`, …). `args` is the tool's `arguments` object.
+515	/// Returns the parsed response body on HTTP 200, or an error string.
+516	fn call_tool(daemon: &dyn DaemonHttp, port: u16, tool_name: &str, args: Value) -> Result<Value, String> {
+517	    let frame = json!({
+518	        "jsonrpc": "2.0",
+519	        "id": 1,
+520	        "method": "tools/call",
+521	        "params": {"name": tool_name, "arguments": args}
+522	    });
+523	    let bytes = serde_json::to_vec(&frame).map_err(|e| e.to_string())?;
+524	    let (status, body) = daemon
+525	        .post_frame(port, &bytes)
+526	        .map_err(|e| e.to_string())?;
+527	    if status != 200 {
+528	        let msg = String::from_utf8_lossy(&body).into_owned();
+529	        return Err(format!("daemon returned HTTP {status}: {msg}"));
+530	    }
+531	    serde_json::from_slice::<Value>(&body).map_err(|e| e.to_string())
+532	}
+533
+534	/// File one memory entry to the estate via `moot_file_memory`.
+535	///
+
+... (gap) ...
+
+590	/// - `note`: human-readable rationale appended to the estate audit trail
+591	///
+592	/// Mirrors Swift `LiveDaemonClient.updateMemory(id:mutation:note:)`.
+593	fn estate_update(
+594	    daemon: &dyn DaemonHttp,
+595	    port: u16,
+596	    id: &str,
+597	    mutation: &str,
+598	    note: &str,
+599	) -> Result<(), String> {
+600	    // MXE-HM-2: harness_memory.restore.superseded / .revived metric emit points.
+601	    call_tool(daemon, port, "moot_update_memory", json!({
+602	        "id": id,
+603	        "mutation": mutation,
+604	        "note": note,
+605	    }))?;
+606	    Ok(())
+607	}
+608
+609	/// List estate records whose location begins with `location_prefix` via
+610	/// `moot_memory_list`. Returns all matching records (active and superseded).
+611	///
+612	/// Returns an empty vec on any network or parse error — callers treat absence
+613	/// as "no prior record" and proceed with a fresh file. The response shape
+614	/// mirrors what Swift `LiveDaemonClient.listMemories(locationPrefix:)` parses:
+615	/// `{ "result": { "memories": [{ "id", "location", "content", "superseded" }] } }`.
+616	fn estate_list(daemon: &dyn DaemonHttp, port: u16, location_prefix: &str) -> Vec<EstateRecord> {
+617	    let Ok(resp) = call_tool(daemon, port, "moot_memory_list", json!({
+618	        "location_prefix": location_prefix,
+619	    })) else {
+620	        return Vec::new();
+621	    };
+622	    // The ARIA response wraps the payload in a JSON-RPC `result` object.
+623	    // `memories` lives at result.memories.
+624	    let Some(arr) = resp.pointer("/result/memories").and_then(|v| v.as_array()) else {
+625	        return Vec::new();
+626	    };
+627	    arr.iter()
+628	        .filter_map(|item| {
+629	            Some(EstateRecord {
+630	                id: item["id"].as_str()?.to_string(),
+631	                location: item["location"].as_str()?.to_string(),
+632	                content: item["content"].as_str().unwrap_or("").to_string(),
+633	                is_superseded: item["superseded"].as_bool().unwrap_or(false),
+634	            })
+635	        })
+636	        .collect()
+637	}
+638
+639	// ─── Path analysis (for hook-capture) ────────────────────────────────────────
+640
+
+... (gap) ...
+
+879	/// return `CreateFresh`.
+880	///
+881	/// IDs are derived from list results, never constructed from paths.
+882	fn determine_ingest_action(
+883	    daemon: &dyn DaemonHttp,
+884	    port: u16,
+885	    location: &str,
+886	    local_content: &str,
+887	) -> IngestAction {
+888	    let records = estate_list(daemon, port, location);
+889	    // Find a superseded record at the exact location whose content matches.
+890	    for record in &records {
+891	        if record.is_superseded && record.location == location
+892	            && record.content.trim() == local_content.trim()
+893	        {
+894	            return IngestAction::Revive(record.id.clone());
+895	        }
+896	    }
+897	    IngestAction::CreateFresh
+898	}
+899
+900	// ─── Restore (Part 3b) ───────────────────────────────────────────────────────
+901
+
+... (gap) ...
+
+1177	///
+1178	/// See module doc comment for the full behaviour description.
+1179	/// Returns `Err` with a user-facing error message on any fatal failure.
+1180	pub fn enable(yes: bool, ingest_all: bool, daemon: &dyn DaemonHttp) -> Result<(), String> {
+1181	    let port = crate::core::daemon_client::resolved_port();
+1182	    let claude_dir = claude_config_dir();
+1183	    let settings_path = claude_dir.join("settings.json");
+1184	    let hook_path = harness_hook_script_path();
+1185	    let hook_path_str = hook_path.to_string_lossy().into_owned();
+1186
+1187	    // Part 2: refuse if daemon is unreachable — no memory backend = no service.
+1188	    if !daemon.alive(port) {
+1189	        return Err(format!(
+1190	            "The MOOTx01 estate daemon is not reachable on port {port}.\n\
+1191	             Start the daemon first (`mootx01 serve`) or run `mootx01 status` to diagnose.\n\
+1192	             Harness Memory Mode requires a reachable estate to avoid losing memories."
+1193	        ));
+1194	    }
+1195
+1196	    // Part 2: idempotence check.
+1197	    let current_settings = read_settings(&settings_path)?;
+1198	    if is_harness_memory_enabled(&current_settings, &hook_path_str) {
+1199	        println!("Harness Memory Mode is already enabled.");
+1200	        // Still offer ingest sweep for any stray files accumulated while enabled.
+
+... (gap) ...
+
+1257	///
+1258	/// Removes our hook entry from settings.json, restores auto-memory, removes
+1259	/// the sentinel block, removes the hook script, then offers restore (Part 3b).
+1260	pub fn disable(
+1261	    yes: bool,
+1262	    restore_all: bool,
+1263	    no_restore: bool,
+1264	    daemon: &dyn DaemonHttp,
+1265	) -> Result<(), String> {
+1266	    let claude_dir = claude_config_dir();
+1267	    let settings_path = claude_dir.join("settings.json");
+1268	    let hook_path = harness_hook_script_path();
+1269	    let hook_path_str = hook_path.to_string_lossy().into_owned();
+1270
+1271	    // Idempotence check.
+1272	    let current_settings = read_settings(&settings_path)?;
+1273	    if !hook_entry_present(&current_settings, &hook_path_str) {
+1274	        println!("Harness Memory Mode is not currently enabled — nothing to disable.");
+1275	        return Ok(());
+1276	    }
+1277
+1278	    if !yes {
+1279	        print!("Disable Harness Memory Mode and restore auto-memory? [y/N] ");
+1280	        io::stdout().flush().ok();
+1281	        let mut line = String::new();
+1282	        io::stdin().read_line(&mut line).ok();
+1283	        if !matches!(line.trim().to_lowercase().as_str(), "y" | "yes") {
+1284	            println!("Cancelled — no changes made.");
+1285	            return Ok(());
+1286	        }
+1287	    }
+1288
+… lines 1289-1326 of `disable` elided — codegraph_explore `apps/mootx01/rust/src/commands/harness_memory.rs:1289-1326` returns them
+
+... (gap) ...
+
+1438	///
+1439	/// `now_secs` is passed from `hook_decide` for determinism — no
+1440	/// `SystemTime::now()` inside this function.
+1441	fn capture_decision(
+1442	    daemon: &dyn DaemonHttp,
+1443	    port: u16,
+1444	    project_slug: &str,
+1445	    filename: &str,
+1446	    content: &str,
+1447	    now_secs: u64,
+1448	) -> Option<String> {
+1449	    let location = format!("harness/{project_slug}/{filename}");
+1450	    let event_time = unix_secs_to_iso8601(now_secs);
+1451	    let kind = memory_kind(filename);
+1452	    let subject = extract_subject(content, filename);
+1453
+1454	    match estate_file(daemon, port, &location, content, &subject, &event_time, kind) {
+1455	        Ok(()) => {
+1456	            // MXE-HM-2: harness_memory.capture.ok metric emit point.
+1457	            Some(deny_json(teaching_message_with_location(&location)))
+1458	        }
+1459	        Err(e) => {
+1460	            // Estate capture failed — allow disk write (fallback).
+1461	            // MXE-HM-2: harness_memory.capture.fallback metric emit point.
+1462	            eprintln!("mootx01 estate capture failed ({e}) — allowing disk write as fallback");
+1463	            Some(allow_json())
+1464	        }
+1465	    }
+1466	}
+1467
+1468	fn teaching_message_with_location(location: &str) -> String {
+1469	    format!(
+```
+
+**Not shown above — explore these names for their source**
+
+- apps/mootx01/rust/src/core/merge.rs: client:804, direct_stdio_entry_for:143, entry_for:117, merge_into_toml_config:360, toml_remove_round_trip:851, json_merge_creates_and_is_idempotent:881, +8 more
+- apps/mootx01/Sources/MootInstallerCore/ClientConfig.swift: MCPClient:43, isPresent:138, wired:197, resolvedConfigURL:174, MCPClients:230
+- apps/mootx01/rust/src/core/clients.rs: McpClient:44, config_path:188, wired:262, json_servers_key:249, detected:79, supported:316, +7 more
+- apps/Mootx01-App/Sources/GatewayUI/DaemonController.swift: DaemonController:15, start:40, stop:73, verify:60
+- apps/Mootx01-Setup/Sources/Mootx01Setup/ClientRowView.swift: ClientRowView:8
+- apps/mootx01/rust/src/commands/install.rs: install_one:448, install_one_with_transport:466, claude_code_client:1093, resolve_targets:588, prompt_select:643, read_direct_entry:1097, +4 more
+- apps/mootx01/Sources/MootInstallerCore/AgentPicker.swift: multiselect:128, pick:44, resolveExplicit:73, promptUser:87
+- ... and 24 more files
+
+---
+> **Verbatim source for 2 files is included above — treat it as already Read.** Trimmed for size: `HarnessMemory.swift`, `harness_memory.rs`; gap markers and file headers name what was elided. For those, or anything under "Not shown above", make ANOTHER codegraph_explore with those exact names instead of reading the files — it returns their source with line numbers.
+--- exit 0 ---
