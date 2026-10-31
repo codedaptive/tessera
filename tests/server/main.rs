@@ -1,0 +1,177 @@
+//! The MCP server driven over a pipe with a fake tool: `serve_lines` runs on its own thread, reading requests
+//! from one OS pipe and writing answers to another, as a client's stdio would.
+
+mod fake_tool;
+mod fixture;
+
+use fake_tool::EchoTool;
+use fixture::{git, init_repo, TempDir};
+use serde_json::{json, Value};
+use std::io::{BufRead, BufReader, Write};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
+use tessera::server::anchor::{resolve_repo_anchor, MISSING_PROJECT_PATH_TEXT};
+use tessera::server::protocol::{serve_lines, Session, ToolRegistry};
+
+/// One client of a server running on a thread: requests go in through a pipe, answers come back through one.
+struct Client {
+    to_server: Option<std::io::PipeWriter>,
+    from_server: BufReader<std::io::PipeReader>,
+    server: Option<std::thread::JoinHandle<std::io::Result<()>>>,
+}
+
+impl Client {
+    fn start(session: Session) -> Client {
+        let (server_in, to_server) = std::io::pipe().expect("pipe");
+        let (from_server, server_out) = std::io::pipe().expect("pipe");
+        let server = std::thread::spawn(move || {
+            serve_lines(&session, BufReader::new(server_in), server_out)
+        });
+        Client {
+            to_server: Some(to_server),
+            from_server: BufReader::new(from_server),
+            server: Some(server),
+        }
+    }
+
+    fn request(&mut self, id: u64, method: &str, params: Value) -> Value {
+        let line =
+            json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}).to_string();
+        let writer = self.to_server.as_mut().expect("open");
+        writeln!(writer, "{line}").expect("send");
+        let mut answer = String::new();
+        self.from_server.read_line(&mut answer).expect("answer");
+        let reply: Value = serde_json::from_str(&answer).expect("JSON answer");
+        assert_eq!(reply["id"], json!(id), "{reply}");
+        reply
+    }
+
+    fn call_text(&mut self, id: u64, arguments: Value) -> String {
+        let reply = self.request(
+            id,
+            "tools/call",
+            json!({"name": "codegraph_explore", "arguments": arguments}),
+        );
+        assert_eq!(reply["result"]["isError"], Value::Null, "{reply}");
+        reply["result"]["content"][0]["text"]
+            .as_str()
+            .expect("text")
+            .to_string()
+    }
+
+    /// Closes the server's stdin and waits for it to end, as a client exiting would.
+    fn close(mut self) {
+        drop(self.to_server.take());
+        let ended = self
+            .server
+            .take()
+            .expect("running")
+            .join()
+            .expect("no panic");
+        assert!(ended.is_ok(), "{ended:?}");
+    }
+}
+
+#[test]
+fn the_server_answers_a_client_over_a_pipe() {
+    let tmp = TempDir::new("pipe");
+    let repo = init_repo(&tmp.path.join("repo"));
+    let wt = tmp.path.join("wt");
+    git(
+        &repo,
+        &["worktree", "add", "-q", "-b", "wt", wt.to_str().unwrap()],
+    );
+    let other = init_repo(&tmp.path.join("other"));
+    let calls = Arc::new(AtomicUsize::new(0));
+    let mut registry = ToolRegistry::new();
+    registry.register(Box::new(EchoTool {
+        calls: calls.clone(),
+    }));
+    let focus: Vec<String> = ["src/", "lib", "src"]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    let mut client = Client::start(Session::new(
+        Some(resolve_repo_anchor(&repo.join("src"))),
+        &focus,
+        registry,
+    ));
+
+    let init = client.request(0, "initialize", json!({"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}));
+    assert_eq!(init["result"]["protocolVersion"], json!("2024-11-05"));
+    assert_eq!(init["result"]["capabilities"]["tools"], json!({}));
+    assert_eq!(init["result"]["serverInfo"]["name"], json!("codegraph"));
+    assert!(init["result"]["instructions"]
+        .as_str()
+        .unwrap()
+        .contains(MISSING_PROJECT_PATH_TEXT));
+
+    let list = client.request(1, "tools/list", json!({}));
+    assert_eq!(
+        list["result"]["tools"][0]["name"],
+        json!("codegraph_explore")
+    );
+    assert_eq!(
+        list["result"]["tools"][0]["inputSchema"]["required"],
+        json!(["query", "projectPath"])
+    );
+
+    assert_eq!(
+        client.call_text(2, json!({"query": "x"})),
+        MISSING_PROJECT_PATH_TEXT
+    );
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
+
+    // A relative projectPath resolves against the launch directory (repo/src); the focus reaches the tool.
+    let echoed: Value =
+        serde_json::from_str(&client.call_text(3, json!({"query": "x", "projectPath": "app"})))
+            .unwrap();
+    let app = repo.join("src/app").to_str().unwrap().to_string();
+    assert_eq!(echoed["projectPath"], json!(app));
+    assert_eq!(echoed["args"], json!({"query": "x", "projectPath": app}));
+    assert_eq!(echoed["focus"], json!(["src", "lib"]));
+
+    let in_wt: Value =
+        serde_json::from_str(&client.call_text(4, json!({"query": "x", "projectPath": wt})))
+            .unwrap();
+    assert_eq!(in_wt["projectPath"], json!(wt.to_str().unwrap()));
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+
+    let outside = client.call_text(5, json!({"query": "x", "projectPath": other}));
+    assert!(
+        outside.contains("answers only for the repository it was launched in"),
+        "{outside}"
+    );
+    assert!(outside.contains(repo.to_str().unwrap()), "{outside}");
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+
+    let unknown = client.request(
+        6,
+        "tools/call",
+        json!({"name": "codegraph_nope", "arguments": {"projectPath": repo}}),
+    );
+    assert_eq!(unknown["error"]["code"], json!(-32602));
+    let missing = client.request(7, "no/such/method", json!({}));
+    assert_eq!(
+        missing["error"],
+        json!({"code": -32601, "message": "Method not found: no/such/method"})
+    );
+
+    client.close();
+}
+
+#[test]
+fn a_line_that_is_not_json_gets_a_parse_error_and_the_session_goes_on() {
+    let mut client = Client::start(Session::new(None, &[], ToolRegistry::new()));
+    let writer = client.to_server.as_mut().unwrap();
+    writeln!(writer, "{{oops").unwrap();
+    let mut answer = String::new();
+    client.from_server.read_line(&mut answer).unwrap();
+    let reply: Value = serde_json::from_str(&answer).unwrap();
+    assert_eq!(
+        reply,
+        json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": "Parse error: invalid JSON"}})
+    );
+    assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
+    client.close();
+}

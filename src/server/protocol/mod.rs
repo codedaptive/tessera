@@ -1,0 +1,87 @@
+//! The MCP protocol of one session: JSON-RPC 2.0 lines in, answers out (`initialize`, `tools/list`,
+//! `tools/call` and the probes), and the tool registry the tools lane plugs its tools into through `Tool`.
+
+mod error_code;
+mod error_reply;
+mod protocol_version;
+mod result_reply;
+mod serve_lines;
+mod server_info;
+mod session;
+mod session_dispatch;
+mod session_handle_line;
+mod session_new;
+mod session_tools_call;
+mod tool;
+mod tool_call;
+mod tool_content;
+mod tool_registry;
+mod tool_registry_default;
+mod tool_registry_definitions;
+mod tool_registry_get;
+mod tool_registry_new;
+mod tool_registry_register;
+mod tool_result;
+mod tool_result_text;
+
+pub use error_code::ErrorCode;
+pub use protocol_version::PROTOCOL_VERSION;
+pub use serve_lines::serve_lines;
+pub use server_info::server_info;
+pub use session::Session;
+pub use tool::Tool;
+pub use tool_call::ToolCall;
+pub use tool_content::ToolContent;
+pub use tool_registry::ToolRegistry;
+pub use tool_result::ToolResult;
+
+use error_reply::error_reply;
+use result_reply::result_reply;
+
+#[cfg(test)]
+mod fake_tool;
+
+#[cfg(test)]
+mod error_code_tests;
+#[cfg(test)]
+mod error_reply_tests;
+#[cfg(test)]
+mod protocol_version_tests;
+#[cfg(test)]
+mod result_reply_tests;
+#[cfg(test)]
+mod serve_lines_tests;
+#[cfg(test)]
+mod server_info_tests;
+#[cfg(test)]
+mod session_dispatch_tests;
+#[cfg(test)]
+mod session_handle_line_tests;
+#[cfg(test)]
+mod session_new_tests;
+#[cfg(test)]
+mod session_tests;
+#[cfg(test)]
+mod session_tools_call_tests;
+#[cfg(test)]
+mod tool_call_tests;
+#[cfg(test)]
+mod tool_content_tests;
+#[cfg(test)]
+mod tool_registry_default_tests;
+#[cfg(test)]
+mod tool_registry_definitions_tests;
+#[cfg(test)]
+mod tool_registry_get_tests;
+#[cfg(test)]
+mod tool_registry_new_tests;
+#[cfg(test)]
+mod tool_registry_register_tests;
+#[cfg(test)]
+mod tool_registry_tests;
+#[cfg(test)]
+mod tool_result_tests;
+#[cfg(test)]
+mod tool_result_text_tests;
+#[cfg(test)]
+mod tool_tests;

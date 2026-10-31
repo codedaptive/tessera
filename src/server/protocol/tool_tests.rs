@@ -1,0 +1,28 @@
+use super::fake_tool::echo;
+use super::{Tool, ToolCall};
+use crate::server::anchor::RepoAnchor;
+use serde_json::{json, Map, Value};
+use std::path::PathBuf;
+
+#[test]
+fn a_tool_is_usable_as_a_shared_trait_object() {
+    let tool: Box<dyn Tool> = echo("codegraph_echo");
+    fn assert_send_sync<T: Send + Sync + ?Sized>(_: &T) {}
+    assert_send_sync(tool.as_ref());
+    assert_eq!(tool.name(), "codegraph_echo");
+    assert_eq!(tool.definition()["name"], json!("codegraph_echo"));
+    let call = ToolCall {
+        project_path: PathBuf::from("/r/src"),
+        focus: vec!["src".into()],
+        args: Map::new(),
+        anchor: RepoAnchor {
+            launch_dir: "/r".into(),
+            root: "/r".into(),
+            common_dir: None,
+        },
+    };
+    let text = tool.call(&call).unwrap().content[0].text.clone();
+    let echoed: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(echoed["projectPath"], json!("/r/src"));
+    assert_eq!(echoed["focus"], json!(["src"]));
+}

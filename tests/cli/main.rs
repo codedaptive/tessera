@@ -1,0 +1,174 @@
+//! `serve --mcp` end to end through the CLI's `serve_command`, with a fake tool: launch settings (the anchor
+//! from `-p` or the working directory, `--focus`) reach the session and the tool.
+
+use serde_json::{json, Value};
+use std::io::Cursor;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use tessera::cli::serve_command;
+use tessera::server::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
+
+struct Echo;
+
+impl Tool for Echo {
+    fn name(&self) -> &str {
+        "codegraph_explore"
+    }
+    fn definition(&self) -> Value {
+        json!({"name": "codegraph_explore", "description": "Echo.", "inputSchema": {"type": "object", "properties": {"projectPath": {"type": "string", "description": "p"}}}})
+    }
+    fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
+        Ok(ToolResult::text(
+            json!({"projectPath": call.project_path, "focus": call.focus}).to_string(),
+        ))
+    }
+}
+
+/// A canonical temp dir holding a one-commit git repository at `repo/`, removed on drop.
+struct Repo {
+    dir: PathBuf,
+}
+
+impl Repo {
+    fn new(tag: &str) -> Repo {
+        let raw = std::env::temp_dir().join(format!("tessera-cli-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&raw);
+        std::fs::create_dir_all(raw.join("repo/src/app")).unwrap();
+        let dir = std::fs::canonicalize(&raw).unwrap();
+        std::fs::write(dir.join("repo/src/app/a.ts"), "export const a = 1;\n").unwrap();
+        for a in [
+            &["init", "-q"][..],
+            &["add", "-A"],
+            &["commit", "-q", "-m", "init"],
+        ] {
+            let ok = Command::new("git")
+                .args([
+                    "-c",
+                    "user.name=t",
+                    "-c",
+                    "user.email=t@t",
+                    "-c",
+                    "commit.gpgsign=false",
+                ])
+                .args(a)
+                .current_dir(dir.join("repo"))
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_WORK_TREE")
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()
+                .unwrap()
+                .success();
+            assert!(ok);
+        }
+        Repo { dir }
+    }
+    fn repo(&self) -> PathBuf {
+        self.dir.join("repo")
+    }
+}
+
+impl Drop for Repo {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+/// Serves `requests` (one JSON value per line) with `args` from `cwd`; returns the exit code and the replies.
+fn serve(args: &[&str], cwd: &Path, requests: &[Value]) -> (i32, Vec<Value>, String) {
+    let input: String = requests.iter().map(|r| format!("{r}\n")).collect();
+    let mut registry = ToolRegistry::new();
+    registry.register(Box::new(Echo));
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
+    let code = serve_command(
+        &args,
+        cwd,
+        registry,
+        false,
+        Cursor::new(input),
+        &mut out,
+        &mut err,
+    );
+    let replies = String::from_utf8(out)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    (code, replies, String::from_utf8(err).unwrap())
+}
+
+fn call(id: u64, project_path: &str) -> Value {
+    json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": "codegraph_explore", "arguments": {"projectPath": project_path}}})
+}
+
+fn text(reply: &Value) -> String {
+    reply["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+
+#[test]
+fn the_working_directory_anchors_the_session_and_the_focus_reaches_the_tool() {
+    let r = Repo::new("cwd");
+    let init = json!({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}});
+    let (code, replies, err) = serve(
+        &["--mcp", "--focus", "src/", "--focus=lib", "--focus", "src"],
+        &r.repo().join("src"),
+        &[init, call(1, "app"), call(2, "/")],
+    );
+    assert_eq!(code, 0, "{err}");
+    assert_eq!(
+        replies[0]["result"]["serverInfo"]["name"],
+        json!("codegraph")
+    );
+    let echoed: Value = serde_json::from_str(&text(&replies[1])).unwrap();
+    assert_eq!(
+        echoed,
+        json!({"projectPath": r.repo().join("src/app"), "focus": ["src", "lib"]})
+    );
+    assert!(
+        text(&replies[2]).contains(&format!("launched in, {},", r.repo().display())),
+        "{}",
+        text(&replies[2])
+    );
+}
+
+#[test]
+fn the_path_option_overrides_the_working_directory_as_the_launch_directory() {
+    let r = Repo::new("path");
+    let elsewhere = std::env::temp_dir();
+    let (code, replies, _) = serve(
+        &["--mcp", "-p", r.repo().to_str().unwrap()],
+        &elsewhere,
+        &[call(1, "src")],
+    );
+    assert_eq!(code, 0);
+    let echoed: Value = serde_json::from_str(&text(&replies[0])).unwrap();
+    assert_eq!(echoed["projectPath"], json!(r.repo().join("src")));
+    assert_eq!(echoed["focus"], json!([]));
+}
+
+#[test]
+fn a_whole_repository_focus_is_no_focus_and_too_many_focus_values_are_refused() {
+    let r = Repo::new("focus");
+    let (_, replies, _) = serve(
+        &["--mcp", "--focus", "src", "--focus", "."],
+        &r.repo(),
+        &[call(1, "src")],
+    );
+    let echoed: Value = serde_json::from_str(&text(&replies[0])).unwrap();
+    assert_eq!(echoed["focus"], json!([]));
+    let mut many = vec!["--mcp"];
+    for _ in 0..65 {
+        many.extend(["--focus", "src"]);
+    }
+    let (code, replies, err) = serve(&many, &r.repo(), &[call(1, "src")]);
+    assert_eq!(code, 1);
+    assert!(replies.is_empty());
+    assert_eq!(
+        err,
+        "✗ --focus was given 65 times; at most 64 are allowed\n"
+    );
+}
