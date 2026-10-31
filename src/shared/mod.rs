@@ -27,6 +27,8 @@ pub mod git;
 pub mod test_pids;
 #[cfg(test)]
 pub mod test_repo;
+#[doc(hidden)]
+pub mod test_support;
 
 pub use edge::Edge;
 pub use edge_kind::EdgeKind;
