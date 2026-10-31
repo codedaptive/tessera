@@ -1,0 +1,16 @@
+//! `Engine::new`.
+
+use super::Engine;
+use crate::server::projects::OpenProjects;
+use crate::server::protocol::ToolRegistry;
+use std::sync::Arc;
+
+impl Engine {
+    /// An engine serving the tools in `registry` with the open-project table `projects`.
+    pub fn new(registry: impl Into<Arc<ToolRegistry>>, projects: OpenProjects) -> Engine {
+        Engine {
+            registry: registry.into(),
+            projects: Arc::new(projects),
+        }
+    }
+}
