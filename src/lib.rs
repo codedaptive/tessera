@@ -1,0 +1,107 @@
+//! Tessera: a full Rust rewrite of CodeGraph (docs/MISSION-tessera-2026-10-30.md).
+//!
+//! This file is the crate root, owned by the orchestrator. It does two things: it mounts the parsing kernel, and it
+//! declares each lane's module folder.
+//!
+//! # The kernel mount
+//!
+//! `kernel/` is a git subtree of upstream's `codegraph-kernel/`, used unchanged. Upstream's own `lib.rs` is the Node
+//! layer (napi wrappers around `extract_file` and friends), so it is not compiled here: this file takes its place. The
+//! kernel's modules refer to each other as `crate::buffers`, `crate::langs` and so on, so each one is mounted at the
+//! crate root, straight from its file under `kernel/src/`, and the `stack_guard!` macro is defined here as upstream's
+//! `lib.rs` defines it. The modules are crate-private. `src/extract` is the entry point to them: it calls, for
+//! example, `crate::stack::run_guarded` and `crate::java::extract` the way upstream's `extract_file` does.
+//!
+//! The kernel is vendored code that we do not edit, so its warnings (unused items, needless `mut`) are not ours:
+//! each mount carries `allow(warnings)`.
+//! A parser fix goes upstream as a pull request and comes back with `git subtree pull`.
+//!
+//! # The lanes' modules
+//!
+//! Each folder below is owned by one lane (the manifest's `owns`); the stub `mod.rs` files only make the crate
+//! build before the lanes have written anything. The lane owns its folder from its first commit.
+
+/// First statement of every recursive walker function (see kernel/src/stack.rs): once the stack pointer is inside the
+/// red zone, stop descending. Copied from upstream's `lib.rs`, where it is defined for these modules.
+macro_rules! stack_guard {
+    () => {
+        if $crate::stack::exhausted() {
+            return ::core::default::Default::default();
+        }
+    };
+}
+
+#[allow(warnings)]
+#[path = "../kernel/src/buffers.rs"]
+mod buffers;
+#[allow(warnings)]
+#[path = "../kernel/src/ccpp/mod.rs"]
+mod ccpp;
+#[allow(warnings)]
+#[path = "../kernel/src/cfnptr.rs"]
+mod cfnptr;
+#[allow(warnings)]
+#[path = "../kernel/src/csharp.rs"]
+mod csharp;
+#[allow(warnings)]
+#[path = "../kernel/src/dart.rs"]
+mod dart;
+#[allow(warnings)]
+#[path = "../kernel/src/docstring.rs"]
+mod docstring;
+#[allow(warnings)]
+#[path = "../kernel/src/ids.rs"]
+mod ids;
+#[allow(warnings)]
+#[path = "../kernel/src/go.rs"]
+mod go;
+#[allow(warnings)]
+#[path = "../kernel/src/java.rs"]
+mod java;
+#[allow(warnings)]
+#[path = "../kernel/src/kotlin.rs"]
+mod kotlin;
+#[allow(warnings)]
+#[path = "../kernel/src/langs.rs"]
+mod langs;
+#[allow(warnings)]
+#[path = "../kernel/src/lua.rs"]
+mod lua;
+#[allow(warnings)]
+#[path = "../kernel/src/php.rs"]
+mod php;
+#[allow(warnings)]
+#[path = "../kernel/src/python.rs"]
+mod python;
+#[allow(warnings)]
+#[path = "../kernel/src/rlang.rs"]
+mod rlang;
+#[allow(warnings)]
+#[path = "../kernel/src/ruby.rs"]
+mod ruby;
+#[allow(warnings)]
+#[path = "../kernel/src/rustlang.rs"]
+mod rustlang;
+#[allow(warnings)]
+#[path = "../kernel/src/scala.rs"]
+mod scala;
+#[allow(warnings)]
+#[path = "../kernel/src/stack.rs"]
+mod stack;
+#[allow(warnings)]
+#[path = "../kernel/src/swift.rs"]
+mod swift;
+#[allow(warnings)]
+#[path = "../kernel/src/textutil.rs"]
+mod textutil;
+#[allow(warnings)]
+#[path = "../kernel/src/tsjs/mod.rs"]
+mod tsjs;
+
+pub mod cli;
+pub mod extract;
+pub mod resolve;
+pub mod server;
+pub mod store;
+pub mod sync;
+pub mod tools;

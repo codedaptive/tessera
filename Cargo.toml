@@ -1,0 +1,52 @@
+# Tessera: one Rust crate, a full rewrite of CodeGraph (docs/MISSION-tessera-2026-10-30.md).
+# Owned by the orchestrator. A lane that needs a dependency asks for it; it is added here in one line.
+[package]
+name = "tessera"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Tessera: a fast, deterministic code-graph server for agents, a Rust rewrite of CodeGraph"
+
+[lib]
+name = "tessera"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# The parsing kernel (kernel/, a git subtree of upstream's codegraph-kernel/, used unchanged). These are upstream's
+# own dependency lines from kernel/Cargo.toml, napi and napi-derive left out (that is the Node layer, which
+# src/extract replaces). The grammar pins stay exactly as upstream has them; kernel/Cargo.toml says why each is pinned,
+# and Cargo.lock started from kernel/Cargo.lock. Bump them only by pulling a new upstream kernel.
+tree-sitter = "0.25"
+sha2 = "0.10"
+regex = "1"
+tree-sitter-typescript = "0.23"
+tree-sitter-javascript = "0.25"
+tree-sitter-java = "0.23"
+tree-sitter-python = "0.23"
+tree-sitter-go = "0.23"
+tree-sitter-c = "=0.24.2"
+tree-sitter-cpp = "=0.23.4"
+tree-sitter-rust = "=0.24.2"
+tree-sitter-c-sharp = "=0.23.5"
+tree-sitter-ruby = "=0.23.1"
+tree-sitter-php = "=0.24.2"
+tree-sitter-r = "=1.2.0"
+tree-sitter-luau = "=1.2.0"
+tree-sitter-language = "0.1"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[build-dependencies]
+cc = "1"
+
+# Kit dependencies (PersistenceKit, QueueKit, CorpusKit, AriaMcpKit) are added when the moot pin is reachable at
+# ../moot-pin from every worktree (see design/Orc-Tessera/ledger/reports/foundation-open-questions.md, Q2).
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "symbols"
