@@ -1,0 +1,212 @@
+{
+  "symbol": "insertEntry",
+  "targets": [
+    {
+      "name": "insertEntry",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+      "startLine": 444,
+      "id": "method:1ab28f15f680f064cc0908a0d27ac388",
+      "qualifiedName": "OutboxStore::insertEntry",
+      "language": "swift"
+    },
+    {
+      "name": "insertEntry",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+      "startLine": 450,
+      "id": "method:d61b4b2287a775aaff51fa616a5a72b5",
+      "qualifiedName": "OutboxStore::insertEntry",
+      "language": "swift"
+    },
+    {
+      "name": "insertEntry",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+      "startLine": 460,
+      "id": "method:71f9105c1002587da1581670b9a0be97",
+      "qualifiedName": "OutboxStore::insertEntry",
+      "language": "swift"
+    },
+    {
+      "name": "insertEntry",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+      "startLine": 313,
+      "id": "method:c04bb5eacb5e9b97e23a99da5a9f2f9f",
+      "qualifiedName": "FedOutboxStore::insertEntry",
+      "language": "swift"
+    },
+    {
+      "name": "insertEntry",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+      "startLine": 323,
+      "id": "method:bf88f64ba1b041e1687c45f9126ea0e7",
+      "qualifiedName": "FedOutboxStore::insertEntry",
+      "language": "swift"
+    },
+    {
+      "name": "insertEntry",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+      "startLine": 338,
+      "id": "method:8e438b5557d0cde293f948b3ca2a03c2",
+      "qualifiedName": "FedOutboxStore::insertEntry",
+      "language": "swift"
+    }
+  ],
+  "ambiguous": true,
+  "aggregation": "union",
+  "filteredOut": false,
+  "definitions": [
+    {
+      "definition": {
+        "name": "insertEntry",
+        "kind": "method",
+        "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+        "startLine": 444,
+        "id": "method:1ab28f15f680f064cc0908a0d27ac388",
+        "qualifiedName": "OutboxStore::insertEntry",
+        "language": "swift"
+      },
+      "roots": [
+        "method:1ab28f15f680f064cc0908a0d27ac388",
+        "method:d61b4b2287a775aaff51fa616a5a72b5",
+        "method:71f9105c1002587da1581670b9a0be97"
+      ],
+      "callers": [
+        {
+          "id": "method:942df2dfbb08f756057747698a50feed",
+          "name": "remintAll",
+          "kind": "method",
+          "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+          "startLine": 396,
+          "relationships": [
+            "calls"
+          ]
+        },
+        {
+          "id": "method:d2ce774e1c73afcfa6a14f4c24047938",
+          "name": "append",
+          "kind": "method",
+          "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+          "startLine": 76,
+          "relationships": [
+            "calls"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "method:942df2dfbb08f756057747698a50feed",
+          "target": "method:1ab28f15f680f064cc0908a0d27ac388",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.7,
+            "resolvedBy": "exact-match",
+            "refName": "insertEntry"
+          },
+          "line": 435,
+          "column": 22,
+          "provenance": null
+        },
+        {
+          "source": "method:d2ce774e1c73afcfa6a14f4c24047938",
+          "target": "method:1ab28f15f680f064cc0908a0d27ac388",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.7,
+            "resolvedBy": "exact-match",
+            "refName": "insertEntry"
+          },
+          "line": 97,
+          "column": 26,
+          "provenance": null
+        }
+      ],
+      "total": 2,
+      "limit": 5,
+      "truncated": false
+    },
+    {
+      "definition": {
+        "name": "insertEntry",
+        "kind": "method",
+        "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+        "startLine": 313,
+        "id": "method:c04bb5eacb5e9b97e23a99da5a9f2f9f",
+        "qualifiedName": "FedOutboxStore::insertEntry",
+        "language": "swift"
+      },
+      "roots": [
+        "method:c04bb5eacb5e9b97e23a99da5a9f2f9f",
+        "method:bf88f64ba1b041e1687c45f9126ea0e7",
+        "method:8e438b5557d0cde293f948b3ca2a03c2"
+      ],
+      "callers": [
+        {
+          "id": "method:7dda8bc89442c5b1c474aaef1f84ddab",
+          "name": "append",
+          "kind": "method",
+          "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+          "startLine": 176,
+          "relationships": [
+            "calls"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "method:7dda8bc89442c5b1c474aaef1f84ddab",
+          "target": "method:c04bb5eacb5e9b97e23a99da5a9f2f9f",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.7,
+            "resolvedBy": "exact-match",
+            "refName": "insertEntry"
+          },
+          "line": 202,
+          "column": 26,
+          "provenance": null
+        }
+      ],
+      "total": 1,
+      "limit": 5,
+      "truncated": false
+    }
+  ],
+  "callers": [
+    {
+      "name": "remintAll",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+      "startLine": 396,
+      "relationships": [
+        "calls"
+      ]
+    },
+    {
+      "name": "append",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+      "startLine": 76,
+      "relationships": [
+        "calls"
+      ]
+    },
+    {
+      "name": "append",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+      "startLine": 176,
+      "relationships": [
+        "calls"
+      ]
+    }
+  ],
+  "total": 3,
+  "limit": 5,
+  "truncated": false
+}
+--- exit 0 ---

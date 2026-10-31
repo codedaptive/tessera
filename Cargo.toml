@@ -16,9 +16,11 @@ serde = { version = "1", features = ["derive"] }
 # preserve_order: JSON objects keep the order keys were inserted, as JavaScript objects do (CodeGraph's answers and
 # `Edge.metadata` depend on it); without it serde_json sorts keys.
 serde_json = { version = "1", features = ["preserve_order"] }
-# src/extract file discovery: gitignore matching (the fork uses npm `ignore`) and include/exclude patterns (picomatch).
+# src/extract file discovery: gitignore-syntax matching (the fork uses npm `ignore` for ignore, include and exclude).
 ignore = "0.4"
-globset = "0.4"
+# src/store: the CodeGraph index file is plain SQLite (the schema, FTS5, INSERT OR IGNORE, read-only readers), so it is
+# plain rusqlite, not PersistenceKit; see design/Orc-Tessera/ledger/reports/persistencekit-fit-decision.md. Pending Bob.
+rusqlite = { version = "0.41", features = ["bundled"] }
 
 # The parsing kernel (kernel/, a git subtree of upstream's codegraph-kernel/, used unchanged). These are upstream's
 # own dependency lines from kernel/Cargo.toml, napi and napi-derive left out (that is the Node layer, which

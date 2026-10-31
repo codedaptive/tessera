@@ -1,0 +1,2 @@
+Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes
+--- exit 0 ---
