@@ -13,7 +13,7 @@ fn only_the_named_files_that_changed_are_extracted_again() {
     let changes = ChangeSet { changed: vec!["a.rs".into(), "b.rs".into()], ..ChangeSet::default() };
     let options = IndexOptions { indexed_at: Some(2), ..IndexOptions::default() };
     let mut sink = RecordingSearchSink::default();
-    let result = sync_paths(&root, &store, &changes, &options, &mut sink, &mut |_| {}, None).unwrap();
+    let result = sync_paths(&root, &store, &changes, &options, None, &mut sink, &mut |_| {}, None).unwrap();
     assert_eq!((result.files_checked, result.unchanged), (2, 1));
     assert_eq!(result.modified, ["b.rs"]);
     assert!(result.added.is_empty(), "c.rs was not named");
@@ -30,7 +30,7 @@ fn a_named_file_the_project_now_excludes_leaves_the_index() {
     options.scan.exclude = vec!["b.rs".into()];
     let changes = ChangeSet { changed: vec!["b.rs".into()], ..ChangeSet::default() };
     let mut sink = RecordingSearchSink::default();
-    let result = sync_paths(&root, &store, &changes, &options, &mut sink, &mut |_| {}, None).unwrap();
+    let result = sync_paths(&root, &store, &changes, &options, None, &mut sink, &mut |_| {}, None).unwrap();
     assert_eq!(result.removed, ["b.rs"]);
     assert!(store.file_by_path("b.rs").unwrap().is_none());
     assert!(sink.calls.contains(&SinkCall::RemoveFile { path: "b.rs".into() }));
@@ -42,7 +42,7 @@ fn a_named_removal_and_a_path_never_indexed_are_settled_from_disk() {
     put(&root, "a.rs", "");
     let changes = ChangeSet { removed: vec!["a.rs".into(), "never.rs".into()], ..ChangeSet::default() };
     let options = IndexOptions::default();
-    let result = sync_paths(&root, &store, &changes, &options, &mut RecordingSearchSink::default(), &mut |_| {}, None)
+    let result = sync_paths(&root, &store, &changes, &options, None, &mut RecordingSearchSink::default(), &mut |_| {}, None)
         .unwrap();
     assert_eq!((result.removed.as_slice(), result.files_checked), (&["a.rs".to_string()][..], 2));
     assert!(store.file_by_path("a.rs").unwrap().is_none());
@@ -54,8 +54,21 @@ fn a_change_set_that_asks_for_a_rescan_reconciles_the_whole_tree() {
     put(&root, "c.rs", "pub fn c() {}\n");
     let changes = ChangeSet { full_rescan: true, ..ChangeSet::default() };
     let options = IndexOptions::default();
-    let result = sync_paths(&root, &store, &changes, &options, &mut RecordingSearchSink::default(), &mut |_| {}, None)
+    let result = sync_paths(&root, &store, &changes, &options, None, &mut RecordingSearchSink::default(), &mut |_| {}, None)
         .unwrap();
     assert_eq!(result.added, ["c.rs"]);
     assert_eq!(result.files_checked, 3);
+}
+
+#[test]
+fn a_given_scope_is_the_one_the_named_paths_are_judged_by() {
+    let (root, store) = built("sync-paths-given-scope", &files());
+    let mut excluding = crate::extract::ScanConfig::default();
+    excluding.exclude = vec!["b.rs".into()];
+    let scope = crate::extract::build_scope_ignore(&root, &excluding, None);
+    let changes = ChangeSet { changed: vec!["b.rs".into()], ..ChangeSet::default() };
+    let options = IndexOptions::default();
+    let mut sink = RecordingSearchSink::default();
+    let result = sync_paths(&root, &store, &changes, &options, Some(&scope), &mut sink, &mut |_| {}, None).unwrap();
+    assert_eq!(result.removed, ["b.rs"], "the given matcher excludes b.rs; options.scan alone would keep it");
 }

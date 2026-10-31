@@ -1,3 +1,4 @@
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::watcher_test_support::state_for;
@@ -50,4 +51,37 @@ fn a_scope_file_rebuilds_the_scope_and_asks_for_a_rescan() {
     assert!(state.tree_refresh_at.is_some());
     state.handle_change("gen/b.rs", false, now);
     assert!(!state.pending.paths.contains_key("gen/b.rs"), "out of scope after it");
+    let published = state.shared.scope.lock().unwrap().clone().unwrap();
+    assert!(published.ignores("gen/b.rs"), "the rebuilt scope is the one the handle hands out");
+}
+
+#[test]
+fn on_seen_hears_of_each_source_event_before_the_debounce() {
+    let root = temp_dir("change-on-seen");
+    let (mut state, _) = state_for(&root, Duration::from_millis(2000));
+    let seen: Arc<Mutex<Vec<String>>> = Arc::default();
+    let log = seen.clone();
+    state.on_seen = Some(Arc::new(move |rel: &str| log.lock().unwrap().push(rel.to_string())));
+    let now = Instant::now();
+    state.handle_change("src/a.rs", false, now);
+    state.handle_change("notes.txt", false, now);
+    state.handle_change("src/a.rs", false, now);
+    assert_eq!(*seen.lock().unwrap(), ["src/a.rs", "src/a.rs"], "source events only, each one");
+}
+
+#[test]
+fn an_event_whose_metadata_still_matches_the_index_is_dropped() {
+    let root = temp_dir("change-unchanged");
+    let (mut state, _) = state_for(&root, Duration::from_millis(2000));
+    let seen: Arc<Mutex<Vec<String>>> = Arc::default();
+    let log = seen.clone();
+    state.on_seen = Some(Arc::new(move |rel: &str| log.lock().unwrap().push(rel.to_string())));
+    state.is_unchanged = Some(Arc::new(|rel: &str| rel == "src/read.rs"));
+    let now = Instant::now();
+    state.handle_change("src/read.rs", false, now);
+    assert!(state.pending.paths.is_empty());
+    assert_eq!(state.flush_at, None);
+    state.handle_change("src/edited.rs", false, now);
+    assert_eq!(state.pending.paths.keys().collect::<Vec<_>>(), ["src/edited.rs"]);
+    assert_eq!(*seen.lock().unwrap(), ["src/edited.rs"], "a dropped event is not seen either");
 }
