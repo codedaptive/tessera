@@ -2,12 +2,12 @@
 
 use super::row_error::RowError;
 use super::sql_value::SqlValue;
-use super::write::{json, optional_integer, optional_text, text};
+use super::write::{coordinate, json, optional_text, text};
 use crate::shared::Edge;
 
-/// The `edges` columns for `edge`, in the order of the fork's `INSERT OR IGNORE INTO edges (...)`. The row id is
-/// left to SQLite (`AUTOINCREMENT`). The column is stored as `col`, and `metadata` as JSON text with its keys in
-/// their order.
+/// The `edges` columns for `edge`. The row id is left to the database. The column is stored as `col`; an absent
+/// line or column is stored as `ABSENT_COORDINATE` (-1), never NULL, so the table's unique constraint dedups
+/// coordinate-less edges. `metadata` is JSON text with its keys in their order.
 /// An error only when a JSON column cannot be encoded (`RowError::Unencodable`).
 pub fn edge_to_columns(edge: &Edge) -> Result<Vec<(&'static str, SqlValue)>, RowError> {
     Ok(vec![
@@ -15,8 +15,8 @@ pub fn edge_to_columns(edge: &Edge) -> Result<Vec<(&'static str, SqlValue)>, Row
         ("target", text(&edge.target)),
         ("kind", text(edge.kind.as_str())),
         ("metadata", json("metadata", edge.metadata.as_ref())?),
-        ("line", optional_integer(edge.line)),
-        ("col", optional_integer(edge.column)),
+        ("line", coordinate(edge.line)),
+        ("col", coordinate(edge.column)),
         (
             "provenance",
             optional_text(edge.provenance.map(|p| p.as_str())),

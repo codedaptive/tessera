@@ -36,6 +36,14 @@ pub enum RowError {
         /// The text found.
         value: String,
     },
+    /// A column the store read holds a PersistenceKit value no store column is declared to hold (a blob, a UUID,
+    /// ...): the file was not written by this store.
+    Unsupported {
+        /// The column.
+        column: String,
+        /// The Kit's name for the value's type.
+        found: &'static str,
+    },
     /// A value could not be encoded as the JSON text its column stores.
     Unencodable {
         /// The column.
@@ -63,6 +71,12 @@ impl fmt::Display for RowError {
             }
             RowError::UnknownValue { column, value } => {
                 write!(f, "column {column} holds unknown value {value:?}")
+            }
+            RowError::Unsupported { column, found } => {
+                write!(
+                    f,
+                    "column {column} holds a {found} value, which no store column holds"
+                )
             }
             RowError::Unencodable { column, reason } => {
                 write!(f, "column {column} cannot be encoded as JSON: {reason}")
