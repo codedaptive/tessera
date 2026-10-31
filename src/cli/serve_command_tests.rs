@@ -1,4 +1,4 @@
-use super::serve_command;
+use super::{glyphs_for_terminal, serve_command};
 use crate::server::protocol::ToolRegistry;
 use std::io::Cursor;
 use std::path::Path;
@@ -16,6 +16,7 @@ fn serve(a: &[&str], interactive: bool, input: &str) -> (i32, String, String) {
         &args(a),
         Path::new(&tmp),
         ToolRegistry::new(),
+        None,
         interactive,
         Cursor::new(input.to_string()),
         &mut out,
@@ -36,7 +37,7 @@ fn with_mcp_it_serves_stdin_until_it_closes() {
         "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n",
     );
     assert_eq!(code, 0, "{err}");
-    assert_eq!(out, "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{}}\n");
+    assert_eq!(out, "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}\n");
 }
 
 #[test]
@@ -71,7 +72,10 @@ fn a_bad_option_or_focus_fails_with_the_message() {
     assert_eq!(code, 1);
     assert_eq!(
         err,
-        "✗ --focus /abs is an absolute path; give a directory relative to the repository root\n"
+        format!(
+            "{} --focus /abs is an absolute path; give a directory relative to the repository root\n",
+            glyphs_for_terminal().err
+        )
     );
     let (code, _, err) = serve(&["--mcp", "--focus", "../up"], false, "");
     assert_eq!(code, 1);

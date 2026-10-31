@@ -29,7 +29,7 @@ impl Session {
             "resources/list" => json!({"resources": []}),
             "resources/templates/list" => json!({"resourceTemplates": []}),
             "prompts/list" => json!({"prompts": []}),
-            "tools/list" => json!({"tools": self.registry.definitions()}),
+            "tools/list" => json!({"tools": self.registry.listed_definitions(&self.allowlist)}),
             "tools/call" => match self.tools_call(params) {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),

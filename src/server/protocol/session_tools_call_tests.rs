@@ -1,5 +1,6 @@
 use super::fake_tool::{echo, FailingTool};
 use super::{Session, ToolRegistry};
+use crate::server::allowlist::ToolAllowlist;
 use crate::server::anchor::{resolve_repo_anchor, MISSING_PROJECT_PATH_TEXT};
 use crate::server::test_repo::{add_worktree, init_repo, TempDir};
 use serde_json::{json, Value};
@@ -149,4 +150,57 @@ fn a_session_with_no_anchor_answers_the_restart_guidance() {
         json!({"name": "codegraph_explore", "arguments": {"projectPath": "/x"}}),
     ));
     assert!(text.contains("did not report the directory"), "{text}");
+}
+
+fn allow_session(repo: &std::path::Path, allowlist: ToolAllowlist) -> Session {
+    let mut registry = ToolRegistry::new();
+    registry.register(echo("codegraph_explore"));
+    registry.register(Box::new(FailingTool));
+    Session::new(Some(resolve_repo_anchor(repo)), &[], registry).with_allowlist(allowlist)
+}
+
+fn allow_call(session: &Session, name: &str, arguments: Value) -> Value {
+    call(session, json!({"name": name, "arguments": arguments}))
+}
+
+#[test]
+fn a_tool_the_allowlist_leaves_out_is_refused_as_an_error_without_running() {
+    let tmp = TempDir::new("allow-refuse");
+    let repo = init_repo(&tmp.join("repo"));
+    let told = allow_session(&repo, ToolAllowlist::told("explore"));
+    let refused = allow_call(&told, "codegraph_fail", json!({"projectPath": repo}));
+    assert_eq!(
+        refused["result"],
+        json!({"content": [{"type": "text", "text": "Error: Tool codegraph_fail is not enabled for this session (CODEGRAPH_MCP_TOOLS)"}], "isError": true})
+    );
+    let untold = allow_session(&repo, ToolAllowlist::untold(Some("explore")));
+    let refused = allow_call(&untold, "codegraph_fail", json!({"projectPath": repo}));
+    assert_eq!(
+        refused["result"]["content"][0]["text"],
+        json!("Error: Tool codegraph_fail is disabled via CODEGRAPH_MCP_TOOLS")
+    );
+}
+
+#[test]
+fn the_guard_answers_before_the_allowlist() {
+    let tmp = TempDir::new("allow-guard");
+    let repo = init_repo(&tmp.join("repo"));
+    let s = allow_session(&repo, ToolAllowlist::told("explore"));
+    let answer = allow_call(&s, "codegraph_fail", json!({}));
+    assert_eq!(text_of(&answer), MISSING_PROJECT_PATH_TEXT);
+}
+
+#[test]
+fn an_allowed_tool_runs_and_with_no_allowlist_an_unlisted_tool_runs_too() {
+    let tmp = TempDir::new("allow-pass");
+    let repo = init_repo(&tmp.join("repo"));
+    let s = allow_session(&repo, ToolAllowlist::told("codegraph_explore"));
+    text_of(&allow_call(
+        &s,
+        "codegraph_explore",
+        json!({"projectPath": repo}),
+    ));
+    let open = allow_session(&repo, ToolAllowlist::told(""));
+    let reply = allow_call(&open, "codegraph_fail", json!({"projectPath": repo}));
+    assert_eq!(reply["error"]["message"], json!("Internal error: boom"));
 }

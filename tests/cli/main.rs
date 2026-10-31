@@ -1,11 +1,14 @@
 //! `serve --mcp` end to end through the CLI's `serve_command`, with a fake tool: launch settings (the anchor
-//! from `-p` or the working directory, `--focus`) reach the session and the tool.
+//! from `-p` or the working directory, `--focus`) reach the session and the tool. `worktree_hook` runs the
+//! binary's `worktree-hook` command.
+
+mod worktree_hook;
 
 use serde_json::{json, Value};
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use tessera::cli::serve_command;
+use tessera::cli::{glyphs_for_terminal, serve_command};
 use tessera::server::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
 
 struct Echo;
@@ -76,6 +79,16 @@ impl Drop for Repo {
 
 /// Serves `requests` (one JSON value per line) with `args` from `cwd`; returns the exit code and the replies.
 fn serve(args: &[&str], cwd: &Path, requests: &[Value]) -> (i32, Vec<Value>, String) {
+    serve_with_tools(args, cwd, None, requests)
+}
+
+/// `serve` with `tools_env` as the process's `CODEGRAPH_MCP_TOOLS`.
+fn serve_with_tools(
+    args: &[&str],
+    cwd: &Path,
+    tools_env: Option<&str>,
+    requests: &[Value],
+) -> (i32, Vec<Value>, String) {
     let input: String = requests.iter().map(|r| format!("{r}\n")).collect();
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(Echo));
@@ -85,6 +98,7 @@ fn serve(args: &[&str], cwd: &Path, requests: &[Value]) -> (i32, Vec<Value>, Str
         &args,
         cwd,
         registry,
+        tools_env,
         false,
         Cursor::new(input),
         &mut out,
@@ -169,6 +183,30 @@ fn a_whole_repository_focus_is_no_focus_and_too_many_focus_values_are_refused() 
     assert!(replies.is_empty());
     assert_eq!(
         err,
-        "✗ --focus was given 65 times; at most 64 are allowed\n"
+        format!(
+            "{} --focus was given 65 times; at most 64 are allowed\n",
+            glyphs_for_terminal().err
+        )
+    );
+}
+
+#[test]
+fn the_processs_tool_allowlist_decides_the_listing_and_refuses_what_it_leaves_out() {
+    let r = Repo::new("tools");
+    let list = json!({"jsonrpc": "2.0", "id": 0, "method": "tools/list"});
+    let path = r.repo();
+    let path = path.to_str().unwrap();
+    let (_, replies, _) = serve_with_tools(&["--mcp"], &r.repo(), None, &[list.clone()]);
+    assert_eq!(
+        replies[0]["result"]["tools"][0]["name"],
+        json!("codegraph_explore")
+    );
+    let (code, replies, err) =
+        serve_with_tools(&["--mcp"], &r.repo(), Some("node"), &[list, call(1, path)]);
+    assert_eq!(code, 0, "{err}");
+    assert_eq!(replies[0]["result"]["tools"], json!([]));
+    assert_eq!(
+        replies[1]["result"],
+        json!({"content": [{"type": "text", "text": "Error: Tool codegraph_explore is disabled via CODEGRAPH_MCP_TOOLS"}], "isError": true})
     );
 }
