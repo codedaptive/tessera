@@ -9,7 +9,6 @@ pub mod control;
 pub mod daemon;
 pub mod engine;
 pub mod focus;
-pub mod git;
 pub mod hook;
 pub mod instructions;
 pub mod lockfile;
@@ -21,5 +20,3 @@ pub mod writer;
 
 #[cfg(test)]
 pub(crate) mod test_pids;
-#[cfg(test)]
-pub(crate) mod test_repo;

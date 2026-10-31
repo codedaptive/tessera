@@ -29,6 +29,7 @@ mod read_server_hello;
 mod run_proxy;
 mod server_candidates;
 mod server_connect;
+mod server_hello_timeout;
 mod spawn_detached_server;
 mod spawn_ppid_watchdog;
 mod supervision_lost_reason;
@@ -48,6 +49,7 @@ pub use read_server_hello::read_server_hello;
 pub use run_proxy::run_proxy;
 pub use server_candidates::server_candidates;
 pub use server_connect::ServerConnect;
+pub use server_hello_timeout::SERVER_HELLO_TIMEOUT;
 pub use spawn_detached_server::spawn_detached_server;
 pub use spawn_ppid_watchdog::spawn_ppid_watchdog;
 pub use supervision_lost_reason::supervision_lost_reason;
@@ -112,6 +114,8 @@ mod run_proxy_tests;
 mod server_candidates_tests;
 #[cfg(test)]
 mod server_connect_tests;
+#[cfg(test)]
+mod server_hello_timeout_tests;
 #[cfg(test)]
 mod spawn_detached_server_tests;
 #[cfg(test)]

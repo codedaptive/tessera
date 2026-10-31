@@ -74,6 +74,12 @@ impl Client {
     }
 }
 
+/// The JSON a fake tool answered with. Text that is not JSON is a refusal from the server instead (guidance
+/// such as "outside the repository"), so the failure shows it.
+fn json_text(text: &str) -> Value {
+    serde_json::from_str(text).unwrap_or_else(|e| panic!("not the tool's JSON ({e}): {text}"))
+}
+
 #[test]
 fn the_server_answers_a_client_over_a_pipe() {
     let tmp = TempDir::new("pipe");
@@ -125,17 +131,13 @@ fn the_server_answers_a_client_over_a_pipe() {
     assert_eq!(calls.load(Ordering::SeqCst), 0);
 
     // A relative projectPath resolves against the launch directory (repo/src); the focus reaches the tool.
-    let echoed: Value =
-        serde_json::from_str(&client.call_text(3, json!({"query": "x", "projectPath": "app"})))
-            .unwrap();
+    let echoed = json_text(&client.call_text(3, json!({"query": "x", "projectPath": "app"})));
     let app = repo.join("src/app").to_str().unwrap().to_string();
     assert_eq!(echoed["projectPath"], json!(app));
     assert_eq!(echoed["args"], json!({"query": "x", "projectPath": app}));
     assert_eq!(echoed["focus"], json!(["src", "lib"]));
 
-    let in_wt: Value =
-        serde_json::from_str(&client.call_text(4, json!({"query": "x", "projectPath": wt})))
-            .unwrap();
+    let in_wt = json_text(&client.call_text(4, json!({"query": "x", "projectPath": wt})));
     assert_eq!(in_wt["projectPath"], json!(wt.to_str().unwrap()));
     assert_eq!(calls.load(Ordering::SeqCst), 2);
 

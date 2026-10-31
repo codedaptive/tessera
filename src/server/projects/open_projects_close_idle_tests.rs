@@ -1,6 +1,6 @@
 use super::test_opener::{counting_opener, Counts};
 use super::OpenProjects;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
