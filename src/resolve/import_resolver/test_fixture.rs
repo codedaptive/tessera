@@ -1,0 +1,33 @@
+//! Fixtures for the import resolver's unit tests: files with their nodes in a `MemoryContext`.
+
+use crate::resolve::context::MemoryContext;
+use crate::resolve::test_support::node;
+use crate::shared::{Language, Node, NodeKind};
+
+/// A node of a TypeScript file, exported or not.
+pub(super) fn decl(kind: NodeKind, name: &str, path: &str, line: u32, exported: bool) -> Node {
+    let mut n = node(
+        &format!("{name}@{path}:{line}"),
+        kind,
+        name,
+        &format!("{path}::{name}"),
+        path,
+        Language::Typescript,
+        line,
+    );
+    n.is_exported = exported.then_some(true);
+    n
+}
+
+/// A context of indexed files `(path, content)` and the given nodes; every file also gets a `File` node.
+pub(super) fn project(files: &[(&str, &str)], nodes: Vec<Node>) -> MemoryContext {
+    let mut ctx = MemoryContext::default();
+    for (path, content) in files {
+        ctx.add_file(path, content);
+        ctx.add_node(decl(NodeKind::File, path, path, 1, false));
+    }
+    for n in nodes {
+        ctx.add_node(n);
+    }
+    ctx
+}

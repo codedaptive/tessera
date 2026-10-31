@@ -1,0 +1,94 @@
+//! `match_by_exact_name`: resolve a reference by the name alone.
+
+use super::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
+use super::closest_copy::closest_copy;
+use super::compute_path_proximity::compute_path_proximity;
+use super::find_best_match::find_best_match;
+use super::is_decisive_same_file_match::is_decisive_same_file_match;
+use crate::resolve::context::ResolutionContext;
+use crate::resolve::types::{
+    is_importable_kind, is_inheritance_ref, is_supertype_target, same_language_family, ResolvedBy,
+    ResolvedRef, UnresolvedRef,
+};
+use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+
+/// Whether `n` may be named by `r` on its name alone. `import` nodes are statements, never definitions; value
+/// references stay in the language family; an inheritance reference needs a type that can be inherited; an `imports`
+/// reference never targets a member.
+fn eligible(n: &Node, r: &UnresolvedRef) -> bool {
+    let value_ref = matches!(
+        r.reference_kind,
+        ReferenceKind::Edge(EdgeKind::References) | ReferenceKind::FunctionRef
+    );
+    let import_ref = r.reference_kind == ReferenceKind::Edge(EdgeKind::Imports);
+    n.kind != NodeKind::Import
+        && (!value_ref || same_language_family(n.language, r.language))
+        && (!is_inheritance_ref(r) || is_supertype_target(n))
+        && (!import_ref || is_importable_kind(n.kind))
+}
+
+fn confidence(
+    best: &Node,
+    r: &UnresolvedRef,
+    candidates: &[&Node],
+    ctx: &dyn ResolutionContext,
+) -> f64 {
+    let weighed: Vec<&Node> = if candidates.iter().any(|c| c.language == r.language) {
+        candidates
+            .iter()
+            .copied()
+            .filter(|c| c.language == r.language)
+            .collect()
+    } else {
+        candidates.to_vec()
+    };
+    if is_decisive_same_file_match(best, r, candidates, ctx) {
+        0.9
+    } else if best.id != r.from_node_id
+        && closest_copy(r, &weighed).is_some_and(|c| c.id == best.id)
+    {
+        0.8
+    } else if compute_path_proximity(&r.file_path, &best.file_path) >= 30 {
+        0.7
+    } else {
+        0.4
+    }
+}
+
+/// Resolves by exact name (fork `matchByExactName`, the language-neutral part): one candidate gets 0.9 (0.5 from
+/// another language); several are ranked by `find_best_match`, with 0.9 for a decisive same-file match, 0.8 for the
+/// uniquely closest copy, 0.7 for a near directory and 0.4 otherwise. Above the ambiguity ceiling nothing is picked.
+pub fn match_by_exact_name(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<ResolvedRef> {
+    let nodes: Vec<Node> = ctx
+        .get_nodes_by_name(&r.reference_name)
+        .into_iter()
+        .filter(|n| eligible(n, r))
+        .collect();
+    let candidates: Vec<&Node> = nodes.iter().collect();
+    match candidates.as_slice() {
+        [] => None,
+        [only] => {
+            let by_language = if only.language != r.language {
+                0.5
+            } else {
+                0.9
+            };
+            Some(ResolvedRef::new(
+                r,
+                &only.id,
+                by_language,
+                ResolvedBy::ExactMatch,
+            ))
+        }
+        many if many.len() > AMBIGUOUS_NAME_CEILING => None,
+        many => {
+            let best = find_best_match(r, many)?;
+            Some(ResolvedRef::new(
+                r,
+                &best.id,
+                confidence(best, r, many, ctx),
+                ResolvedBy::ExactMatch,
+            ))
+        }
+    }
+}
