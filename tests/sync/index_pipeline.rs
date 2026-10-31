@@ -13,7 +13,7 @@ const MAPPER: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
 <mapper namespace=\"com.acme.UserMapper\">\n  <select id=\"findUser\">select * from users</select>\n</mapper>\n";
 
 /// Rust (two files, a call across them, and one the kernel defers), Swift, TypeScript, yaml, a MyBatis mapper and a
-/// Vue file, which no extractor serves yet.
+/// Solidity file, which no extractor serves yet.
 fn repository(root: &std::path::Path) {
     write(root, "src/greet.rs", "pub fn greet() {\n    helper();\n}\n");
     write(root, "src/helper.rs", "pub fn helper() {}\n");
@@ -30,7 +30,7 @@ fn repository(root: &std::path::Path) {
     );
     write(root, "config/settings.yaml", "server:\n  port: 8080\n");
     write(root, "res/UserMapper.xml", MAPPER);
-    write(root, "web/App.vue", "<template><div/></template>\n");
+    write(root, "contracts/Token.sol", "contract Token {\n    function mint() public {}\n}\n");
 }
 
 #[test]
@@ -73,16 +73,16 @@ fn a_multi_language_repository_reads_back_through_the_store() {
         ("web/app.ts", Language::Typescript),
         ("config/settings.yaml", Language::Yaml),
         ("res/UserMapper.xml", Language::Xml),
-        ("web/App.vue", Language::Vue),
+        ("contracts/Token.sol", Language::Solidity),
     ] {
         assert!(languages.contains(&expected), "{expected:?} in {languages:?}");
     }
     let record = |path: &str| store.file_by_path(path).unwrap().unwrap();
     let code = |path: &str| record(path).errors.unwrap()[0].code.clone();
-    assert_eq!(code("web/App.vue").as_deref(), Some("unsupported_language"));
+    assert_eq!(code("contracts/Token.sol").as_deref(), Some("no_extractor"));
     assert_eq!(code("src/broken.rs").as_deref(), Some("kernel_defer"));
     assert_eq!(
-        (record("src/broken.rs").node_count, record("web/App.vue").node_count),
+        (record("src/broken.rs").node_count, record("contracts/Token.sol").node_count),
         (0, 0)
     );
     assert!(files.iter().all(|f| f.indexed_at == 1_000));

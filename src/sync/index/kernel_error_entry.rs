@@ -7,7 +7,10 @@ use crate::shared::{ExtractionError, Severity};
 /// counts and a later sync go by:
 /// - `Defer` is `kernel_defer`, an error carrying the kernel's own message (it contains `defer:`). The fork routes
 ///   such a file to its wasm extractor; Tessera has none, so the file is stored with this error and no nodes.
-/// - `Unsupported` is `unsupported_language`, a warning: the language is one Tessera has no extractor for yet.
+/// - `Unsupported` is `unsupported_language`, a warning: `extract_file` was asked for a language the kernel does
+///   not walk.
+/// - `NotMarkup` is `no_extractor`, a warning: neither the kernel nor a hand-written extractor serves the language
+///   yet. This is the one a cold build gives a file in such a language.
 /// - `Failed` is `parse_error`, the fork's code for an extraction that threw.
 /// - `Decode` is `kernel_decode`, an error: the kernel's tables did not match this build.
 pub fn kernel_error_entry(file_path: &str, err: &KernelError) -> ExtractionError {
@@ -15,6 +18,11 @@ pub fn kernel_error_entry(file_path: &str, err: &KernelError) -> ExtractionError
         KernelError::Defer(message) => ("kernel_defer", Severity::Error, message.clone()),
         KernelError::Unsupported(language) => (
             "unsupported_language",
+            Severity::Warning,
+            format!("The kernel does not extract {language}; the file is recorded without nodes"),
+        ),
+        KernelError::NotMarkup(language) => (
+            "no_extractor",
             Severity::Warning,
             format!("No extractor serves {language} yet; the file is recorded without nodes"),
         ),

@@ -7,7 +7,7 @@ pub enum FileOutcome {
     Indexed,
     /// Over the size limit: recorded under its oversize stamp with the `size_exceeded` warning and no nodes.
     Oversize,
-    /// A language no extractor serves yet: recorded with no nodes and an `unsupported_language` warning.
+    /// A language no extractor serves yet: recorded with no nodes and a `no_extractor` warning.
     Unsupported,
     /// The kernel declined it (`defer:`: parse errors, or nesting deeper than the stack allows): recorded with no
     /// nodes and a `kernel_defer` error. Tessera has no other extraction path to defer to.

@@ -12,11 +12,20 @@ fn a_defer_is_an_error_with_the_kernels_message_and_the_defer_code() {
 }
 
 #[test]
-fn an_unsupported_language_is_a_warning_naming_it() {
-    let entry = kernel_error_entry("a.vue", &KernelError::Unsupported(Language::Vue));
+fn a_language_the_kernel_does_not_walk_is_a_warning_naming_it() {
+    let entry = kernel_error_entry("a.svelte", &KernelError::Unsupported(Language::Svelte));
     assert_eq!(entry.code.as_deref(), Some("unsupported_language"));
     assert_eq!(entry.severity, Severity::Warning);
-    assert!(entry.message.contains("vue"), "{}", entry.message);
+    assert!(entry.message.contains("svelte"), "{}", entry.message);
+}
+
+#[test]
+fn no_markup_extractor_is_a_warning_with_its_own_code_naming_the_language() {
+    let entry = kernel_error_entry("a.sol", &KernelError::NotMarkup(Language::Solidity));
+    assert_eq!(entry.code.as_deref(), Some("no_extractor"));
+    assert_eq!(entry.severity, Severity::Warning);
+    assert!(entry.message.contains("solidity"), "{}", entry.message);
+    assert_eq!(entry.file_path.as_deref(), Some("a.sol"));
 }
 
 #[test]

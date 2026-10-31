@@ -71,16 +71,26 @@ fn a_file_level_language_is_recorded_without_nodes_or_errors() {
 
 #[test]
 fn a_language_no_extractor_serves_is_recorded_with_a_warning() {
-    let root = temp_dir("extract-one-vue");
-    write(&root, "App.vue", b"<template><div/></template>\n");
-    let bundle = one(&root, "App.vue");
+    let root = temp_dir("extract-one-solidity");
+    write(&root, "Token.sol", b"contract Token { function mint() public {} }\n");
+    let bundle = one(&root, "Token.sol");
     assert_eq!(bundle.outcome, FileOutcome::Unsupported);
     assert!(bundle.nodes.is_empty());
     assert_eq!(bundle.errors.len(), 1);
     assert_eq!(bundle.errors[0].severity, Severity::Warning);
     let record = bundle.record.unwrap();
-    assert_eq!(record.node_count, 0);
-    assert_eq!(record.errors.unwrap()[0].code.as_deref(), Some("unsupported_language"));
+    assert_eq!((record.language, record.node_count), (Language::Solidity, 0));
+    assert_eq!(record.errors.unwrap()[0].code.as_deref(), Some("no_extractor"));
+}
+
+#[test]
+fn a_component_language_goes_through_the_markup_entry() {
+    let root = temp_dir("extract-one-vue");
+    write(&root, "App.vue", b"<template><div/></template>\n<script>\nexport default { name: 'App' }\n</script>\n");
+    let bundle = one(&root, "App.vue");
+    assert_eq!(bundle.outcome, FileOutcome::Indexed, "{:?}", bundle.errors);
+    assert!(!bundle.nodes.is_empty());
+    assert_eq!(bundle.record.unwrap().language, Language::Vue);
 }
 
 #[test]
