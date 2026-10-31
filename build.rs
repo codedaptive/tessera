@@ -13,11 +13,31 @@ struct Grammar {
 }
 
 const GRAMMARS: [Grammar; 5] = [
-    Grammar { name: "kotlin", c11: false, quiet_unused_function: false },
-    Grammar { name: "lua", c11: false, quiet_unused_function: false },
-    Grammar { name: "scala", c11: false, quiet_unused_function: false },
-    Grammar { name: "dart", c11: false, quiet_unused_function: true },
-    Grammar { name: "swift", c11: true, quiet_unused_function: false },
+    Grammar {
+        name: "kotlin",
+        c11: false,
+        quiet_unused_function: false,
+    },
+    Grammar {
+        name: "lua",
+        c11: false,
+        quiet_unused_function: false,
+    },
+    Grammar {
+        name: "scala",
+        c11: false,
+        quiet_unused_function: false,
+    },
+    Grammar {
+        name: "dart",
+        c11: false,
+        quiet_unused_function: true,
+    },
+    Grammar {
+        name: "swift",
+        c11: true,
+        quiet_unused_function: false,
+    },
 ];
 
 fn compile(grammar: &Grammar) {

@@ -49,7 +49,9 @@ impl FromStr for ReferenceKind {
         if text == FUNCTION_REF {
             return Ok(ReferenceKind::FunctionRef);
         }
-        text.parse::<EdgeKind>().map(ReferenceKind::Edge).map_err(|_| format!("unknown ReferenceKind: {text}"))
+        text.parse::<EdgeKind>()
+            .map(ReferenceKind::Edge)
+            .map_err(|_| format!("unknown ReferenceKind: {text}"))
     }
 }
 
