@@ -13,13 +13,14 @@ use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 impl Daemon {
-    /// Becomes the server of the state dir `paths` describes, serving `engine` as `version`, and returns once it
-    /// listens. In order, as the fork's `tryAcquireDaemonLock` and `Daemon.start`: take the lock
-    /// (`LockHeld` when another candidate has it), bind the first usable socket, rewrite the lock to name the
-    /// socket bound (only while it still holds this process's record), then start the idle closer and the
-    /// accept loop. A failure after the lock was taken removes it and any socket, so the next launcher does
-    /// not wait on a lock naming a server that never listened. `process_tools` is this process's
-    /// `CODEGRAPH_MCP_TOOLS`, the allowlist of a client whose hello names none.
+    /// Becomes the server of the state dir `paths` describes, serving `engine` as `version`, and returns once
+    /// it listens. In order, as the fork's `tryAcquireDaemonLock` and `Daemon.start`: take the lock
+    /// (`LockHeld`, with the holder's record, when another candidate has it), bind the first usable socket,
+    /// rewrite the lock to name the socket bound (only while it still holds this process's record), then
+    /// start the idle closer and the accept loop. A failure after the lock was taken removes it and any
+    /// socket, so the next launcher does not wait on a lock naming a server that never listened.
+    /// `process_tools` is this process's `CODEGRAPH_MCP_TOOLS`, the allowlist of a client whose hello names
+    /// none.
     pub fn start(
         paths: &ServerPaths,
         engine: Engine,
@@ -40,10 +41,8 @@ impl Daemon {
         let pid_file = paths.pid_file.clone();
         let acquired = acquire_server_lock(&pid_file, &lock)
             .map_err(|e| DaemonStartError::Failed(e.to_string()))?;
-        if let LockAcquire::Taken { existing, .. } = acquired {
-            return Err(DaemonStartError::LockHeld {
-                pid: existing.map(|l| l.pid),
-            });
+        if let LockAcquire::Taken { existing, contents } = acquired {
+            return Err(DaemonStartError::LockHeld { existing, contents });
         }
         let initial = lock.encode();
         let (listener, bound) = match bind_first_usable_socket(&paths.sockets) {
