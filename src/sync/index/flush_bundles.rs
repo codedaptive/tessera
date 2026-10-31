@@ -9,7 +9,7 @@ use crate::store::{Store, StoreError};
 /// Writes what `buffer` holds in one transaction (nothing when it is empty), adds the store's row counts and the
 /// write time to `result`, adds the files to `written`, empties `buffer`, and reports `Storing` with the files
 /// written so far.
-pub(super) fn flush_bundles(
+pub(in crate::sync) fn flush_bundles(
     store: &Store,
     buffer: &mut Vec<FileBundle>,
     result: &mut IndexResult,
