@@ -1,7 +1,7 @@
 //! The anchor of a launch directory.
 
 use super::RepoAnchor;
-use crate::server::git::{canonical_path, git_common_dir, git_worktree_root, GitEnvPolicy};
+use crate::shared::git::{canonical_path, git_common_dir, git_worktree_root, GitEnvPolicy};
 use std::path::Path;
 
 /// The anchor of `launch_dir`. The directory need not exist (a client can report one that has since gone):

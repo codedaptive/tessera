@@ -1,0 +1,94 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "vue/Card.vue",
+      "id": "component:9a356f41f779054d67f92f77deafbe67",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Card",
+      "qualifiedName": "vue/Card.vue::Card",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "vue/Card.vue",
+      "id": "file:vue/Card.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Card.vue",
+      "qualifiedName": "vue/Card.vue",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:vue/Card.vue",
+      "target": "component:9a356f41f779054d67f92f77deafbe67"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 12,
+      "filePath": "vue/Card.vue",
+      "fromNodeId": "component:9a356f41f779054d67f92f77deafbe67",
+      "language": "vue",
+      "line": 8,
+      "referenceKind": "calls",
+      "referenceName": "useFoo"
+    },
+    {
+      "column": 14,
+      "filePath": "vue/Card.vue",
+      "fromNodeId": "component:9a356f41f779054d67f92f77deafbe67",
+      "language": "vue",
+      "line": 7,
+      "referenceKind": "calls",
+      "referenceName": "useFoo"
+    },
+    {
+      "column": 17,
+      "filePath": "vue/Card.vue",
+      "fromNodeId": "component:9a356f41f779054d67f92f77deafbe67",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "calls",
+      "referenceName": "useBar"
+    },
+    {
+      "column": 3,
+      "filePath": "vue/Card.vue",
+      "fromNodeId": "component:9a356f41f779054d67f92f77deafbe67",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "references",
+      "referenceName": "NuxtLink"
+    },
+    {
+      "column": 43,
+      "filePath": "vue/Card.vue",
+      "fromNodeId": "component:9a356f41f779054d67f92f77deafbe67",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "calls",
+      "referenceName": "useBar"
+    },
+    {
+      "column": 52,
+      "filePath": "vue/Card.vue",
+      "fromNodeId": "component:9a356f41f779054d67f92f77deafbe67",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "calls",
+      "referenceName": "label"
+    }
+  ],
+  "errors": []
+}

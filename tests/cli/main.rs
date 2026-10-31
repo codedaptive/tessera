@@ -1,7 +1,9 @@
 //! `serve --mcp` end to end through the CLI's `serve_command`, with a fake tool: launch settings (the anchor
 //! from `-p` or the working directory, `--focus`) reach the session and the tool. `worktree_hook` runs the
-//! binary's `worktree-hook` command; `server_process` runs `serve --mcp` as hosts do, with the machine server.
+//! binary's `worktree-hook` command; `server_process` runs `serve --mcp` as hosts do, with the machine server;
+//! `botlink` runs the binary's `botlink` operations against a machine server.
 
+mod botlink;
 mod server_process;
 mod worktree_hook;
 

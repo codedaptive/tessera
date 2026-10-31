@@ -1,0 +1,49 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 6,
+      "filePath": "vue/owns/src/Widget.vue",
+      "id": "component:4e3bff0563d16e631ff3e30730e3ee73",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Widget",
+      "qualifiedName": "vue/owns/src/Widget.vue::Widget",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 6,
+      "filePath": "vue/owns/src/Widget.vue",
+      "id": "file:vue/owns/src/Widget.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Widget.vue",
+      "qualifiedName": "vue/owns/src/Widget.vue",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:vue/owns/src/Widget.vue",
+      "target": "component:4e3bff0563d16e631ff3e30730e3ee73"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/owns/src/Widget.vue",
+      "fromNodeId": "file:vue/owns/src/Widget.vue",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "calls",
+      "referenceName": "registerWidget"
+    }
+  ],
+  "errors": []
+}

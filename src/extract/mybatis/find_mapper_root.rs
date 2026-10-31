@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::js::js_regex;
-use super::{index_of, quoted_attr, MapperRoot};
+use super::super::js::{index_of, js_regex};
+use super::{quoted_attr, MapperRoot};
 
 static MAPPER: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"<mapper\b([^>]*)>", ""));
 /// `\b` keeps `<sqlMapConfig>` (the iBatis config root, which holds no statements) from matching.

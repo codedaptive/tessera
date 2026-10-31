@@ -3,10 +3,10 @@
 
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use super::super::js::js_view;
+use super::super::js::{js_view, line_number, line_starts};
 use super::{
-    find_mapper_root, include_refids, include_target, line_number, line_starts, quoted_attr, scan_statements,
-    statement_node, strip_xml_comments, xml_file_node,
+    find_mapper_root, include_refids, include_target, quoted_attr, scan_statements, statement_node, strip_xml_comments,
+    xml_file_node,
 };
 use crate::shared::{Edge, EdgeKind, ExtractionResult, ReferenceKind, UnresolvedReference};
 

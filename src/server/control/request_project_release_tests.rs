@@ -1,7 +1,7 @@
 use super::test_server::start;
 use super::{request_project_release, ReleaseOutcome};
 use crate::server::daemon::ServerPaths;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use std::time::Duration;
 
 #[test]

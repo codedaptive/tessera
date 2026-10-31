@@ -1,0 +1,79 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 18,
+      "filePath": "vue/DualScript.vue",
+      "id": "component:fc2d02ed228721f1a85654e1b55e33b0",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "DualScript",
+      "qualifiedName": "vue/DualScript.vue::DualScript",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 18,
+      "filePath": "vue/DualScript.vue",
+      "id": "file:vue/DualScript.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "DualScript.vue",
+      "qualifiedName": "vue/DualScript.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 16,
+      "filePath": "vue/DualScript.vue",
+      "id": "function:a106900980f584466822cf1e114d46cb",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "vue",
+      "name": "greet",
+      "qualifiedName": "greet",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 14
+    },
+    {
+      "endColumn": 19,
+      "endLine": 12,
+      "filePath": "vue/DualScript.vue",
+      "id": "constant:61c5bcb9b43382ab203f26d6133f19d9",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "msg",
+      "qualifiedName": "msg",
+      "signature": "= 'hello'",
+      "startColumn": 6,
+      "startLine": 12
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:fc2d02ed228721f1a85654e1b55e33b0",
+      "target": "constant:61c5bcb9b43382ab203f26d6133f19d9"
+    },
+    {
+      "kind": "contains",
+      "source": "component:fc2d02ed228721f1a85654e1b55e33b0",
+      "target": "function:a106900980f584466822cf1e114d46cb"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/DualScript.vue",
+      "target": "component:fc2d02ed228721f1a85654e1b55e33b0"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

@@ -1,8 +1,8 @@
 use super::probe_server;
 use super::test_server::{start, write_lock};
 use crate::server::daemon::ServerPaths;
-use crate::server::test_pids::dead_pid;
-use crate::server::test_repo::TempDir;
+use crate::shared::test_pids::dead_pid;
+use crate::shared::test_repo::TempDir;
 
 #[test]
 fn only_a_live_server_that_answers_as_its_lock_says_is_found() {

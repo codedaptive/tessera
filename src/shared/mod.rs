@@ -15,6 +15,7 @@ mod index_health;
 mod language;
 mod node;
 mod node_kind;
+mod program_name;
 mod provenance;
 mod reference_kind;
 mod severity;
@@ -22,6 +23,8 @@ mod unresolved_reference;
 mod visibility;
 
 pub mod git;
+#[cfg(test)]
+pub mod test_pids;
 #[cfg(test)]
 pub mod test_repo;
 
@@ -35,6 +38,7 @@ pub use index_health::IndexHealth;
 pub use language::Language;
 pub use node::Node;
 pub use node_kind::NodeKind;
+pub use program_name::PROGRAM_NAME;
 pub use provenance::Provenance;
 pub use reference_kind::ReferenceKind;
 pub use severity::Severity;
@@ -59,6 +63,8 @@ mod language_tests;
 mod node_kind_tests;
 #[cfg(test)]
 mod node_tests;
+#[cfg(test)]
+mod program_name_tests;
 #[cfg(test)]
 mod provenance_tests;
 #[cfg(test)]

@@ -1,0 +1,125 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 14,
+      "filePath": "vue/Counter.vue",
+      "id": "component:02bdd9ee0910a24f0488a6514188b313",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Counter",
+      "qualifiedName": "vue/Counter.vue::Counter",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 14,
+      "filePath": "vue/Counter.vue",
+      "id": "file:vue/Counter.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Counter.vue",
+      "qualifiedName": "vue/Counter.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 12,
+      "filePath": "vue/Counter.vue",
+      "id": "function:6d9e40b81d85a641f11fa86d63acb498",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "vue",
+      "name": "increment",
+      "qualifiedName": "increment",
+      "signature": "(): void",
+      "startColumn": 0,
+      "startLine": 10
+    },
+    {
+      "endColumn": 20,
+      "endLine": 8,
+      "filePath": "vue/Counter.vue",
+      "id": "constant:10bf60c8c3aa2da06b7360eace6df7a2",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "count",
+      "qualifiedName": "count",
+      "signature": "= ref(0)",
+      "startColumn": 6,
+      "startLine": 8
+    },
+    {
+      "endColumn": 26,
+      "endLine": 6,
+      "filePath": "vue/Counter.vue",
+      "id": "import:1a999c4e847d7f202f8ab99706166454",
+      "kind": "import",
+      "language": "vue",
+      "name": "vue",
+      "qualifiedName": "vue",
+      "signature": "import { ref } from 'vue';",
+      "startColumn": 0,
+      "startLine": 6
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:02bdd9ee0910a24f0488a6514188b313",
+      "target": "constant:10bf60c8c3aa2da06b7360eace6df7a2"
+    },
+    {
+      "kind": "contains",
+      "source": "component:02bdd9ee0910a24f0488a6514188b313",
+      "target": "function:6d9e40b81d85a641f11fa86d63acb498"
+    },
+    {
+      "kind": "contains",
+      "source": "component:02bdd9ee0910a24f0488a6514188b313",
+      "target": "import:1a999c4e847d7f202f8ab99706166454"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/Counter.vue",
+      "target": "component:02bdd9ee0910a24f0488a6514188b313"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/Counter.vue",
+      "fromNodeId": "file:vue/Counter.vue",
+      "language": "vue",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "vue"
+    },
+    {
+      "column": 14,
+      "filePath": "vue/Counter.vue",
+      "fromNodeId": "component:02bdd9ee0910a24f0488a6514188b313",
+      "language": "vue",
+      "line": 8,
+      "referenceKind": "calls",
+      "referenceName": "ref"
+    },
+    {
+      "column": 9,
+      "filePath": "vue/Counter.vue",
+      "fromNodeId": "file:vue/Counter.vue",
+      "language": "vue",
+      "line": 6,
+      "referenceKind": "imports",
+      "referenceName": "ref"
+    }
+  ],
+  "errors": []
+}

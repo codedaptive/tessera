@@ -1,0 +1,100 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 25,
+      "filePath": "vue/options/src/views/login/index.vue",
+      "id": "component:7996ae4f1a601e2a601a8845be4f703d",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "index",
+      "qualifiedName": "vue/options/src/views/login/index.vue::index",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 25,
+      "filePath": "vue/options/src/views/login/index.vue",
+      "id": "file:vue/options/src/views/login/index.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "index.vue",
+      "qualifiedName": "vue/options/src/views/login/index.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 2,
+      "endLine": 22,
+      "filePath": "vue/options/src/views/login/index.vue",
+      "id": "method:ee44a2f6e028e8e5e19fc2145b320f1b",
+      "kind": "method",
+      "language": "vue",
+      "name": "validate",
+      "qualifiedName": "index::validate",
+      "startColumn": 4,
+      "startLine": 19
+    },
+    {
+      "endColumn": 3,
+      "endLine": 12,
+      "filePath": "vue/options/src/views/login/index.vue",
+      "id": "method:7a2f58d11386e71a2aff8417c20874c2",
+      "kind": "method",
+      "language": "vue",
+      "name": "data",
+      "qualifiedName": "index::data",
+      "startColumn": 2,
+      "startLine": 10
+    },
+    {
+      "endColumn": 5,
+      "endLine": 18,
+      "filePath": "vue/options/src/views/login/index.vue",
+      "id": "method:9c123864b4fb728d95b64bb15305a06c",
+      "kind": "method",
+      "language": "vue",
+      "name": "handleLogin",
+      "qualifiedName": "index::handleLogin",
+      "startColumn": 4,
+      "startLine": 14
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:7996ae4f1a601e2a601a8845be4f703d",
+      "target": "method:7a2f58d11386e71a2aff8417c20874c2"
+    },
+    {
+      "kind": "contains",
+      "source": "component:7996ae4f1a601e2a601a8845be4f703d",
+      "target": "method:9c123864b4fb728d95b64bb15305a06c"
+    },
+    {
+      "kind": "contains",
+      "source": "component:7996ae4f1a601e2a601a8845be4f703d",
+      "target": "method:ee44a2f6e028e8e5e19fc2145b320f1b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/options/src/views/login/index.vue",
+      "target": "component:7996ae4f1a601e2a601a8845be4f703d"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 10,
+      "filePath": "vue/options/src/views/login/index.vue",
+      "fromNodeId": "method:9c123864b4fb728d95b64bb15305a06c",
+      "language": "vue",
+      "line": 15,
+      "referenceKind": "calls",
+      "referenceName": "validate"
+    }
+  ],
+  "errors": []
+}
