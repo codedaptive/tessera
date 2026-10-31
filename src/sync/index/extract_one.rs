@@ -1,0 +1,125 @@
+//! `extract_one`: read, hash and extract one file of a cold build into a `FileBundle`.
+
+use std::collections::HashMap;
+use std::io;
+use std::path::Path;
+
+use super::{kernel_error_entry, FileBundle, FileOutcome};
+use crate::extract::{
+    build_file_record, detect_language, extract_file, extract_markup_file, indexed_text, read_bounded_source,
+    size_exceeded_error, KernelError, SourceStat, FILE_LEVEL_LANGUAGES, KERNEL_LANGUAGES,
+};
+use crate::shared::{ExtractionError, ExtractionResult, Language, Severity};
+
+/// The fork's per-file step of `indexAll`, for the file at `root`/`file_path` (`file_path` root-relative and
+/// `/`-separated, as discovery gives it). The file is read without holding more than the size limit, its indexed
+/// text hashed, its language detected from the path and the text (`overrides` is the project's extension map), and
+/// the entry chosen: the kernel (`extract_file`) for `KERNEL_LANGUAGES`, `extract_markup_file` for XML (MyBatis)
+/// and the file-level languages. Every outcome but `Skipped` and `ReadError` carries a `FileRecord` stamped
+/// `indexed_at`, and every node gets `indexed_at` as its `updated_at` (the decoder's own clock reading is replaced,
+/// so a build with a fixed clock is reproducible); a file whose extraction gave no result is recorded with no nodes
+/// and its error, so a later sync does not retry it until it changes. A file's failure is in the bundle, never an
+/// error of this function.
+pub fn extract_one(root: &Path, file_path: &str, overrides: &HashMap<String, Language>, indexed_at: i64) -> FileBundle {
+    let source = match read_bounded_source(&root.join(file_path)) {
+        Ok(source) => source,
+        Err(err) => return unrecorded(file_path, FileOutcome::ReadError, vec![read_error(file_path, &err)]),
+    };
+    let Some(text) = indexed_text(file_path, &source) else {
+        return unrecorded(file_path, FileOutcome::Skipped, Vec::new());
+    };
+    let language = detect_language(file_path, Some(&text), Some(overrides), Some(root));
+    let (outcome, result) = if source.bytes.is_none() {
+        let errors = vec![size_exceeded_error(file_path, source.stat.size)];
+        (
+            FileOutcome::Oversize,
+            ExtractionResult {
+                errors,
+                ..ExtractionResult::default()
+            },
+        )
+    } else {
+        match run_entry(file_path, &text, language) {
+            Ok(result) => (FileOutcome::Indexed, result),
+            Err(err) => {
+                let errors = vec![kernel_error_entry(file_path, &err)];
+                (
+                    outcome_of(&err),
+                    ExtractionResult {
+                        errors,
+                        ..ExtractionResult::default()
+                    },
+                )
+            }
+        }
+    };
+    recorded(file_path, &text, language, &source.stat, outcome, result, indexed_at)
+}
+
+/// The kernel for its languages, the markup entry for XML and the file-level languages, else `Unsupported`.
+fn run_entry(file_path: &str, text: &str, language: Language) -> Result<ExtractionResult, KernelError> {
+    if KERNEL_LANGUAGES.contains(&language) {
+        extract_file(file_path, text, language)
+    } else if language == Language::Xml || FILE_LEVEL_LANGUAGES.contains(&language) {
+        extract_markup_file(file_path, text, language)
+    } else {
+        Err(KernelError::Unsupported(language))
+    }
+}
+
+fn outcome_of(err: &KernelError) -> FileOutcome {
+    match err {
+        KernelError::Defer(_) => FileOutcome::Deferred,
+        KernelError::Unsupported(_) => FileOutcome::Unsupported,
+        KernelError::Failed(_) | KernelError::Decode(_) => FileOutcome::Failed,
+    }
+}
+
+fn recorded(
+    file_path: &str,
+    text: &str,
+    language: Language,
+    stat: &SourceStat,
+    outcome: FileOutcome,
+    result: ExtractionResult,
+    indexed_at: i64,
+) -> FileBundle {
+    let record = build_file_record(file_path, text, language, stat, &result, indexed_at);
+    let mut nodes = result.nodes;
+    for node in &mut nodes {
+        node.updated_at = indexed_at;
+    }
+    FileBundle {
+        path: file_path.to_string(),
+        outcome,
+        nodes,
+        edges: result.edges,
+        references: result.unresolved_references,
+        record: Some(record),
+        errors: result.errors,
+    }
+}
+
+fn unrecorded(file_path: &str, outcome: FileOutcome, errors: Vec<ExtractionError>) -> FileBundle {
+    FileBundle {
+        path: file_path.to_string(),
+        outcome,
+        nodes: Vec::new(),
+        edges: Vec::new(),
+        references: Vec::new(),
+        record: None,
+        errors,
+    }
+}
+
+/// The fork's `read_error` entry for a file it could not read.
+fn read_error(file_path: &str, err: &io::Error) -> ExtractionError {
+    ExtractionError {
+        message: format!("Failed to read file: {err}"),
+        file_path: Some(file_path.to_string()),
+        line: None,
+        column: None,
+        severity: Severity::Error,
+        code: Some("read_error".to_string()),
+    }
+}
