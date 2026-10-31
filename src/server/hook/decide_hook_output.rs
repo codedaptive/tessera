@@ -1,0 +1,48 @@
+//! The worktree hook's decision for one PreToolUse payload.
+
+use crate::server::git::{git_worktree_root, GitEnvPolicy};
+use serde_json::{json, Value};
+use std::path::Path;
+
+/// Tool-name prefix of the codegraph MCP server: Claude Code names an MCP tool `mcp__<server key>__<tool>`.
+/// A plugin-bundled server names its tools `mcp__plugin_<plugin>_<server>__<tool>`, which this does not match.
+const CODEGRAPH_TOOL_PREFIX: &str = "mcp__codegraph__";
+
+/// The hook's stdout for one stdin payload: one JSON line, or None to print nothing.
+///
+/// A line only when `tool_name` starts with `mcp__codegraph__`, `tool_input` is a JSON object, `cwd` names an
+/// existing directory and git reports a toplevel for it. `updatedInput` replaces the whole tool input, so it
+/// carries every original key with `projectPath` set (or added) to that root: an agent in a linked worktree
+/// queries its own worktree, and one that passed no projectPath, or a wrong one, gets the right one. It is
+/// paired with permissionDecision "allow" so the call does not prompt each time; the user's own deny and ask
+/// rules are still evaluated after a hook's allow.
+///
+/// git runs under `GitEnvPolicy::Hook` (every inherited `GIT_*` but `GIT_EXEC_PATH` removed), so the root
+/// comes from the payload's cwd alone. Anything unexpected (bad JSON, a missing field, a cwd outside git, git
+/// missing) gives None: the hook fails open and the call goes ahead as the agent wrote it.
+pub fn decide_hook_output(stdin: &str) -> Option<String> {
+    let payload: Value = serde_json::from_str(stdin).ok()?;
+    let payload = payload.as_object()?;
+    let tool_name = payload.get("tool_name")?.as_str()?;
+    if !tool_name.starts_with(CODEGRAPH_TOOL_PREFIX) {
+        return None;
+    }
+    let mut updated_input = payload.get("tool_input")?.as_object()?.clone();
+    let cwd = Path::new(payload.get("cwd")?.as_str()?);
+    if !cwd.is_dir() {
+        return None;
+    }
+    let root = git_worktree_root(cwd, GitEnvPolicy::Hook)?;
+    updated_input.insert(
+        "projectPath".to_string(),
+        Value::String(root.to_str()?.to_string()),
+    );
+    let answer = json!({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "allow",
+            "updatedInput": updated_input,
+        }
+    });
+    Some(answer.to_string())
+}
