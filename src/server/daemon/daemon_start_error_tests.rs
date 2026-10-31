@@ -1,0 +1,9 @@
+use super::DaemonStartError;
+
+#[test]
+fn a_held_lock_differs_from_a_failure() {
+    assert_ne!(
+        DaemonStartError::LockHeld { pid: None },
+        DaemonStartError::Failed(String::new())
+    );
+}

@@ -22,7 +22,7 @@ impl Session {
             Some(name) if !name.trim().is_empty() => name,
             _ => return Err((ErrorCode::InvalidParams, "Missing tool name".to_string())),
         };
-        let Some(tool) = self.registry.get(name) else {
+        let Some(tool) = self.engine.registry.get(name) else {
             return Err((ErrorCode::InvalidParams, format!("Unknown tool: {name}")));
         };
         let mut args: Map<String, Value> = params
@@ -57,6 +57,7 @@ impl Session {
                     focus: self.focus.clone(),
                     args,
                     anchor,
+                    projects: self.engine.projects.clone(),
                 };
                 tool.call(&call)
                     .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?
