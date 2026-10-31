@@ -1,0 +1,23 @@
+"fn dispatch(" — 7 hits in 7 symbols across 7 files (searched 2853 indexed files)
+
+dispatch · function · packages/kits/AriaMcpKit/rust/tests/unknown_arg_hint_tests.rs:L46-L50 · 7 in-edges
+  L46: fn dispatch(name: &str, args: &BTreeMap<String, JsonValue>) -> serde_json::Value {
+
+dispatch · function · apps/mootx01/rust/src/commands/mod.rs:L31-L81 · 1 in-edges
+  L31: pub fn dispatch(command: Command) -> ExitCode {
+
+dispatch · function · packages/kits/AriaMcpKit/rust/src/dataset_tools.rs:L115-L129 · 1 in-edges
+  L115: pub fn dispatch(
+
+dispatch · function · packages/kits/AriaMcpKit/rust/src/interface_tools.rs:L359-L415 · 1 in-edges
+  L359: pub fn dispatch(
+
+dispatch · function · packages/kits/AriaMcpKit/rust/src/lens_tools.rs:L109-L1482 · 1 in-edges
+  L109: pub fn dispatch(
+
+dispatch · function · packages/kits/AriaMcpKit/rust/src/recipe_tools.rs:L514-L558 · 1 in-edges
+  L514: pub fn dispatch(
+
+dispatch · function · apps/mootx01/rust/src/cli.rs:L912-L915 · 0 in-edges
+  L912: fn dispatch(argv0: &str, args: &[&str]) -> Vec<String> {
+--- exit 0 ---

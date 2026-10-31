@@ -1,0 +1,29 @@
+
+Search Results for "DaemonHttp":
+
+trait       DaemonHttp
+  apps/mootx01/rust/src/commands/harness_memory.rs:120
+
+method      alive
+  apps/mootx01/rust/src/commands/harness_memory.rs:122
+  (&self, port: u16) -> bool
+
+method      post_frame
+  apps/mootx01/rust/src/commands/harness_memory.rs:124
+  (&self, port: u16, frame: &[u8]) -> io::Result<(u16, Vec<u8>)>
+
+function    run_ingest_sweep
+  apps/mootx01/rust/src/commands/harness_memory.rs:1507
+  (daemon: &dyn DaemonHttp, port: u16, claude_dir: &Path, ingest_all: bool)
+
+function    disable
+  apps/mootx01/rust/src/commands/harness_memory.rs:1260
+  (
+    yes: bool,
+    restore_all: bool,
+    no_restore: bool,
+    daemon: &dyn DaemonHttp,
+) -> Result<(), String>
+
+Results truncated at 5; pass --limit to widen.
+--- exit 0 ---

@@ -1,0 +1,7 @@
+**apps/mootx01/rust/src/commands/mod.rs** — 1 symbol, used by 1 file: apps/mootx01/rust/src/main.rs
+
+**Symbols**
+- `dispatch` (function) (command: Command) -> ExitCode — :31
+
+> Drop `symbolsOnly` (or pass `offset`/`limit`) to read the source, like Read.
+--- exit 0 ---

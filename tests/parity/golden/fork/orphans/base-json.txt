@@ -1,0 +1,16 @@
+{
+  "basis": "df3fc8295...HEAD",
+  "mergeBase": "df3fc82950efc58845d02ebd864e6bc5e9772db9",
+  "added": 46,
+  "orphans": [],
+  "guessed": [],
+  "excluded": {
+    "test": 27,
+    "implementation": 0,
+    "constructor": 0,
+    "entry": 0
+  },
+  "preImageUnread": 0,
+  "searchUnread": 0
+}
+--- exit 0 ---

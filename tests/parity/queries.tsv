@@ -1,0 +1,63 @@
+# The fixed query set (README: "The query set"). One query per line, tab-separated:
+# <tool>	<id>	<arg>...  The answer is golden/<tool-side>/<tool>/<id>.txt. <tool> is the tool-neutral
+# name (search is the fork's `query`); tool/<side>.sh maps it. An id ending .fresh or .checkpoint is that
+# query's --fresh or --checkpoint variant. df3fc8295, 327bdf570 and c4374d046 are corpus commits
+# 9, 6 and 2 behind the pin (the JSON blast uses the near one: from df3fc8295 its answer is 0.6 MB).
+explore	memory-store	CodexMemoryStore load save	--max-files	3
+explore	outbox-insert	how does the outbox store insert entries	--max-files	3
+explore	mcp-client	McpClient DaemonHttp	--max-files	2
+explore	memory-store.fresh	CodexMemoryStore load save	--max-files	3	--fresh
+explore	memory-store.checkpoint	CodexMemoryStore load save	--max-files	3	--checkpoint
+node	codex-memory-store	CodexMemoryStore
+node	mcp-client	McpClient
+node	dispatch-in-file	dispatch	-f	apps/mootx01/rust/src/commands/mod.rs
+node	commands-mod-symbols	-f	apps/mootx01/rust/src/commands/mod.rs	--symbols-only
+node	commands-mod-lines	-f	apps/mootx01/rust/src/commands/mod.rs	--offset	20	--limit	40
+node	codex-memory-store.fresh	CodexMemoryStore	--fresh
+node	codex-memory-store.checkpoint	CodexMemoryStore	--checkpoint
+search	memory-store	MemoryStore	-l	10
+search	insert-entry-methods	insertEntry	-k	method
+search	daemon-http	DaemonHttp	-l	5
+search	memory-store-json	MemoryStore	-l	5	-j
+search	memory-store.fresh	MemoryStore	-l	10	--fresh
+search	memory-store.checkpoint	MemoryStore	-l	10	--checkpoint
+callers	insert-entry	insertEntry	-l	10
+callers	dispatch	dispatch	-f	apps/mootx01/rust/src/commands/mod.rs
+callers	insert-entry-json	insertEntry	-l	5	-j
+callers	insert-entry.fresh	insertEntry	-l	10	--fresh
+callers	insert-entry.checkpoint	insertEntry	-l	10	--checkpoint
+callees	dispatch	dispatch	-f	apps/mootx01/rust/src/commands/mod.rs
+callees	insert-entry	insertEntry	-l	10
+callees	dispatch.fresh	dispatch	-f	apps/mootx01/rust/src/commands/mod.rs	--fresh
+impact	codex-memory-store	CodexMemoryStore
+impact	dispatch-depth1	dispatch	-f	apps/mootx01/rust/src/commands/mod.rs	-d	1
+impact	codex-memory-store-json	CodexMemoryStore	-j
+impact	codex-memory-store.fresh	CodexMemoryStore	--fresh
+impact	codex-memory-store.checkpoint	CodexMemoryStore	--checkpoint
+files	queuekit-flat	--filter	packages/kits/QueueKit	--format	flat
+files	queuekit-grouped	--filter	packages/kits/QueueKit	--format	grouped
+files	rust-cli-tree	--filter	apps/mootx01/rust	--format	tree
+files	command-pattern	--filter	apps/mootx01	--pattern	**/*Command.swift	--format	flat
+files	queuekit-json	--filter	packages/kits/QueueKit	-j
+status	text	.
+status	json	-j	.
+grep	codex-memory-store	CodexMemoryStore	--in	apps/mootx01
+grep	fn-dispatch-fixed	--fixed	fn dispatch(
+grep	insert-entry-icase	-i	insertentry	--in	packages/kits/ConvergenceKit
+grep	insert-entry-strict	--strict	insertEntry	--in	packages/kits
+grep	outbox-json	--json	OutboxStore	--in	packages/kits/ConvergenceKit/Sources
+blast	base	-b	df3fc8295
+blast	base-depth1	-b	df3fc8295	-d	1
+blast	base-strict	-b	df3fc8295	--strict
+blast	near-base-json	-b	c4374d046	-f	json
+blast	base-markdown	-b	df3fc8295	-f	markdown
+blast	last-commit
+orphans	base	-b	df3fc8295
+orphans	base-json	-b	df3fc8295	--json
+orphans	older-base	-b	327bdf570
+suspects	top10	-l	10
+suspects	top5-edges2	-l	5	-e	2
+suspects	top5-json	-l	5	--json
+checkpoint	plain	.
+checkpoint	fresh	--fresh	.
+checkpoint	json	-j	.

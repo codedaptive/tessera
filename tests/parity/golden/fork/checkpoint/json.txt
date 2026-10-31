@@ -1,0 +1,2 @@
+{"head":"4e076e80da2779acfb84086b17f6173b0df5568e","dirtyHash":null,"pending":0,"fresh":true,"waitedMs":<N>,"timedOut":false}
+--- exit 0 ---
