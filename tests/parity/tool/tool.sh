@@ -6,6 +6,8 @@
 #
 # Verbs:
 #   version                     one line naming the tool and its build
+#   db-name                     the file name of the tool's index database in <repo>/.codegraph/ (the fork's is
+#                               codegraph.db, Tessera's tessera.db); answered even when the tool is not built
 #   index <dir>                 build the index of the repo at <dir> from nothing
 #   sync <dir>                  bring the index of <dir> up to date with its working tree
 #   query <dir> <tool> <args..> one CLI query in <dir>; <tool> is a neutral name (explore, node, search, callers,
@@ -22,7 +24,7 @@
 # open) and PARITY_COLD_BUILD_DELAY_MS (holds each cold build open that long, so a queue can be observed).
 #
 # Exit codes: the verb's own (cli: the CLI's; call: 0 answered, 1 answered with an error, 2 no answer);
-# 2 for a usage error; 3 when the tool is not built (the tessera side, today, for every verb).
+# 2 for a usage error; 3 when the tool is not built (the tessera side, today, for every verb but db-name).
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 case "${1:-}" in

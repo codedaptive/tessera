@@ -13,7 +13,7 @@ export PARITY_IDLE_MS=2000
 trap 'tool stop' EXIT
 repo="$dir/repo"
 clone_corpus "$repo" || exit 1
-db="$(cd "$repo" && pwd -P)/.codegraph/codegraph.db"
+db="$(cd "$repo" && pwd -P)/.codegraph/$(tool db-name)"
 step() { echo "== $1"; }
 db_open() { tool open-dbs | grep -qx "$db"; }
 db_closed() { ! db_open; }
