@@ -13,7 +13,9 @@ path = "src/lib.rs"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# preserve_order: JSON objects keep the order keys were inserted, as JavaScript objects do (CodeGraph's answers and
+# `Edge.metadata` depend on it); without it serde_json sorts keys.
+serde_json = { version = "1", features = ["preserve_order"] }
 # src/extract file discovery: gitignore matching (the fork uses npm `ignore`) and include/exclude patterns (picomatch).
 ignore = "0.4"
 globset = "0.4"

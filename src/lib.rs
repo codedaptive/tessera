@@ -13,7 +13,7 @@
 //! example, `crate::stack::run_guarded` and `crate::java::extract` the way upstream's `extract_file` does.
 //!
 //! The kernel is vendored code that we do not edit, so its warnings (unused items, needless `mut`) are not ours:
-//! each mount carries `allow(warnings)`.
+//! each mount carries `allow(warnings)` and `rustfmt::skip` (so `make fmt` leaves `kernel/` as upstream wrote it).
 //! A parser fix goes upstream as a pull request and comes back with `git subtree pull`.
 //!
 //! # The lanes' modules
@@ -36,69 +36,91 @@ macro_rules! stack_guard {
     };
 }
 
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/buffers.rs"]
 mod buffers;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/ccpp/mod.rs"]
 mod ccpp;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/cfnptr.rs"]
 mod cfnptr;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/csharp.rs"]
 mod csharp;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/dart.rs"]
 mod dart;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/docstring.rs"]
 mod docstring;
-#[allow(warnings)]
-#[path = "../kernel/src/ids.rs"]
-mod ids;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/go.rs"]
 mod go;
+#[rustfmt::skip]
+#[allow(warnings)]
+#[path = "../kernel/src/ids.rs"]
+mod ids;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/java.rs"]
 mod java;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/kotlin.rs"]
 mod kotlin;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/langs.rs"]
 mod langs;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/lua.rs"]
 mod lua;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/php.rs"]
 mod php;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/python.rs"]
 mod python;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/rlang.rs"]
 mod rlang;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/ruby.rs"]
 mod ruby;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/rustlang.rs"]
 mod rustlang;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/scala.rs"]
 mod scala;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/stack.rs"]
 mod stack;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/swift.rs"]
 mod swift;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/textutil.rs"]
 mod textutil;
+#[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../kernel/src/tsjs/mod.rs"]
 mod tsjs;
