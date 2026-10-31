@@ -1,4 +1,4 @@
-//! `ToolRegistry::definitions`: what `tools/list` shows.
+//! `ToolRegistry::definitions`: every tool's definition as `tools/list` shows it, before the allowlist.
 
 use super::ToolRegistry;
 use serde_json::Value;

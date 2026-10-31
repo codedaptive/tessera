@@ -13,8 +13,9 @@ impl Session {
     /// The `result` of one `tools/call`, or the JSON-RPC error to reply with. As the fork's
     /// `dispatchToolCall`, each step before any tool runs: a missing or blank tool name, then a name the
     /// registry does not hold, are invalid params; then the session's call guard (required `projectPath`
-    /// inside the repo anchor) answers with its success-shaped text when it refuses. Only then does the tool
-    /// run, with the guard's absolute path substituted for `projectPath` and the session's focus and anchor.
+    /// inside the repo anchor) answers with its success-shaped text when it refuses; then a tool the session's
+    /// allowlist does not let through is answered with its refusal as an error. Only then does the tool run,
+    /// with the guard's absolute path substituted for `projectPath` and the session's focus and anchor.
     pub(super) fn tools_call(&self, params: Option<&Value>) -> Result<Value, (ErrorCode, String)> {
         let params = params.and_then(Value::as_object);
         let name = match params.and_then(|p| p.get("name")).and_then(Value::as_str) {
@@ -43,6 +44,10 @@ impl Session {
                 let fault = "Internal error: the call guard passed a session with no anchor";
                 return Err((ErrorCode::InternalError, fault.to_string()));
             }
+            (Ok(_), Some(_)) if !self.allowlist.is_callable(name) => ToolResult {
+                is_error: true,
+                ..ToolResult::text(self.allowlist.refusal(name))
+            },
             (Ok(project_path), Some(anchor)) => {
                 let anchor = anchor.clone();
                 let spelled = project_path.to_string_lossy().into_owned();
