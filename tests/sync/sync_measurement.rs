@@ -14,23 +14,10 @@ use tessera::sync::{
     index_repo, sync_paths, sync_repo, ChangeSet, IndexOptions, NoSearchSink, ResolutionOutcome, SyncResult,
 };
 
-use crate::support::temp_tree;
+use crate::support::{copy_tree, temp_tree};
 
 /// The file edited: a mid-sized one other files call into.
 const EDITED: &str = "store/database/write_batch.rs";
-
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).unwrap();
-    for entry in std::fs::read_dir(from).unwrap() {
-        let entry = entry.unwrap();
-        let target = to.join(entry.file_name());
-        if entry.file_type().unwrap().is_dir() {
-            copy_tree(&entry.path(), &target);
-        } else {
-            std::fs::copy(entry.path(), target).unwrap();
-        }
-    }
-}
 
 fn append(root: &Path, line: &str) {
     let path = root.join(EDITED);
@@ -72,7 +59,7 @@ fn one_file_sync_of_src() {
     append(&src, "\npub fn sync_measurement_probe() {}\n");
     let changes = ChangeSet { changed: vec![EDITED.into()], ..ChangeSet::default() };
     let began = Instant::now();
-    let named = sync_paths(&src, &store, &changes, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None)
+    let named = sync_paths(&src, &store, &changes, &IndexOptions::default(), None, &mut NoSearchSink, &mut |_| {}, None)
         .unwrap();
     report("sync_paths (one named file)", began.elapsed().as_secs_f64(), &named);
     assert_eq!(named.modified, [EDITED]);
@@ -96,7 +83,7 @@ fn one_file_sync_of_src() {
     append(&src, "\npub fn sync_measurement_probe_three() {}\n");
     let changes = ChangeSet { changed: vec![EDITED.into()], ..ChangeSet::default() };
     let began = Instant::now();
-    let resolved = sync_paths(&src, &store, &changes, &with_context, &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    let resolved = sync_paths(&src, &store, &changes, &with_context, None, &mut NoSearchSink, &mut |_| {}, None).unwrap();
     report("sync_paths (one named file, with a context)", began.elapsed().as_secs_f64(), &resolved);
     println!(
         "  resolution: {:.1} ms, {:?}",

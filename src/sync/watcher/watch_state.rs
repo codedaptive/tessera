@@ -39,6 +39,9 @@ pub(super) struct WatchState {
     pub(super) quiet_since: Option<Instant>,
     pub(super) on_change: Box<dyn FnMut(ChangeSet) + Send>,
     pub(super) on_degraded: Option<Arc<dyn Fn(&str) + Send + Sync>>,
+    /// `WatchOptions::on_seen` and `is_unchanged`.
+    pub(super) on_seen: Option<Arc<dyn Fn(&str) + Send + Sync>>,
+    pub(super) is_unchanged: Option<Arc<dyn Fn(&str) -> bool + Send + Sync>>,
     pub(super) shared: Arc<SharedStatus>,
     /// Set by a degrade: the worker loop exits.
     pub(super) stopped: bool,
