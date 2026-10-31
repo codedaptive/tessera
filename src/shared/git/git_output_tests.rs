@@ -73,7 +73,7 @@ fn inherited_git_variables_are_removed_in_a_child_process() {
     let out = std::process::Command::new(std::env::current_exe().expect("test binary"))
         .args([
             "--exact",
-            "server::git::git_output_tests::child_answers_from_its_cwd_despite_inherited_git_variables",
+            "shared::git::git_output_tests::child_answers_from_its_cwd_despite_inherited_git_variables",
             "--test-threads=1",
         ])
         .env(CHILD_REPO, &repo)
