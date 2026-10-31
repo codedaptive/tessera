@@ -1,9 +1,9 @@
 use super::super::js::js_view;
-use super::xml_file_node;
+use super::markup_file_node;
 use crate::shared::{Language, NodeKind};
 
 fn node(path: &str, text: &str) -> crate::shared::Node {
-    xml_file_node(path, &js_view(&text.encode_utf16().collect::<Vec<u16>>()), 7)
+    markup_file_node(path, &js_view(&text.encode_utf16().collect::<Vec<u16>>()), Language::Xml, 7)
 }
 
 #[test]
@@ -34,4 +34,12 @@ fn the_end_column_counts_utf16_units() {
 #[test]
 fn a_path_ending_in_a_slash_is_its_own_name() {
     assert_eq!(node("dir/", "").name, "dir/");
+}
+
+#[test]
+fn carries_the_language_it_is_given() {
+    // The fork's LiquidExtractor hashes the same `generateNodeId(path, 'file', path, 1)`, so the id does not
+    // depend on the language.
+    let n = markup_file_node("lastline.xml", b"", Language::Liquid, 7);
+    assert_eq!((n.id.as_str(), n.language, n.is_exported), ("file:b2522e2e65666fc771ef180278264ed7", Language::Liquid, None));
 }

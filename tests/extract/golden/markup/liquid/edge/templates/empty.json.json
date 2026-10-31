@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 1,
+      "filePath": "edge/templates/empty.json",
+      "id": "file:f29df135fbb6d891f18fec6abef26240",
+      "kind": "file",
+      "language": "liquid",
+      "name": "empty.json",
+      "qualifiedName": "edge/templates/empty.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [],
+  "errors": []
+}

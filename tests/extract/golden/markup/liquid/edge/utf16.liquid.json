@@ -1,0 +1,105 @@
+{
+  "nodes": [
+    {
+      "endColumn": 15,
+      "endLine": 4,
+      "filePath": "edge/utf16.liquid",
+      "id": "component:daddfbb1e92068028fa27c0282215126",
+      "kind": "component",
+      "language": "liquid",
+      "name": "café",
+      "qualifiedName": "edge/utf16.liquid::render:café",
+      "startColumn": 2,
+      "startLine": 4
+    },
+    {
+      "endColumn": 15,
+      "endLine": 4,
+      "filePath": "edge/utf16.liquid",
+      "id": "import:4eb4ce184a59ed79e3a491b2f435617e",
+      "kind": "import",
+      "language": "liquid",
+      "name": "café",
+      "qualifiedName": "edge/utf16.liquid::import:café",
+      "signature": "render 'café'",
+      "startColumn": 2,
+      "startLine": 4
+    },
+    {
+      "endColumn": 20,
+      "endLine": 5,
+      "filePath": "edge/utf16.liquid",
+      "id": "file:ae341e5a7a2f3181005dcafe88591346",
+      "kind": "file",
+      "language": "liquid",
+      "name": "utf16.liquid",
+      "qualifiedName": "edge/utf16.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 31,
+      "endLine": 1,
+      "filePath": "edge/utf16.liquid",
+      "id": "component:151e1bb3493ddb1720ecf71323b77ce8",
+      "kind": "component",
+      "language": "liquid",
+      "name": "card",
+      "qualifiedName": "edge/utf16.liquid::render:card",
+      "startColumn": 15,
+      "startLine": 1
+    },
+    {
+      "endColumn": 31,
+      "endLine": 1,
+      "filePath": "edge/utf16.liquid",
+      "id": "import:581ef8378a99cbd02def044e2a04dc88",
+      "kind": "import",
+      "language": "liquid",
+      "name": "card",
+      "qualifiedName": "edge/utf16.liquid::import:card",
+      "signature": "{% render 'card'",
+      "startColumn": 15,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:ae341e5a7a2f3181005dcafe88591346",
+      "target": "component:151e1bb3493ddb1720ecf71323b77ce8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:ae341e5a7a2f3181005dcafe88591346",
+      "target": "component:daddfbb1e92068028fa27c0282215126"
+    },
+    {
+      "kind": "contains",
+      "source": "file:ae341e5a7a2f3181005dcafe88591346",
+      "target": "import:4eb4ce184a59ed79e3a491b2f435617e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:ae341e5a7a2f3181005dcafe88591346",
+      "target": "import:581ef8378a99cbd02def044e2a04dc88"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 15,
+      "fromNodeId": "file:ae341e5a7a2f3181005dcafe88591346",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "snippets/card.liquid"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "file:ae341e5a7a2f3181005dcafe88591346",
+      "line": 4,
+      "referenceKind": "references",
+      "referenceName": "snippets/café.liquid"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {
+      "endColumn": 36,
+      "endLine": 1,
+      "filePath": "edge/templates/raw-tab.json",
+      "id": "file:8bbff424a60863b21cdf833dbb9e8203",
+      "kind": "file",
+      "language": "liquid",
+      "name": "raw-tab.json",
+      "qualifiedName": "edge/templates/raw-tab.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [],
+  "errors": []
+}

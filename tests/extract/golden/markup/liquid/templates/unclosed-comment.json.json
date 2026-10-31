@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {
+      "endColumn": 71,
+      "endLine": 1,
+      "filePath": "templates/unclosed-comment.json",
+      "id": "file:d938441cfa6d6e6ada175dacbd01d1d2",
+      "kind": "file",
+      "language": "liquid",
+      "name": "unclosed-comment.json",
+      "qualifiedName": "templates/unclosed-comment.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [],
+  "errors": []
+}

@@ -1,7 +1,7 @@
 //! `add_options_members`: the fork's `VueExtractor.addOptionsMembers`.
 
 use super::super::super::js::{js_view, line_number, line_starts};
-use super::super::markup_node;
+use super::super::super::markup::markup_node;
 use super::options::vue_options_members;
 use crate::ids::node_id;
 use crate::shared::{EdgeKind, ExtractionResult, Language, Node, NodeKind};

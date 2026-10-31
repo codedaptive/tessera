@@ -1,0 +1,189 @@
+{
+  "nodes": [
+    {
+      "endColumn": 13,
+      "endLine": 4,
+      "filePath": "edge/whitespace-control.liquid",
+      "id": "component:ada32942d23b03a1bf34150d2b0a0f3c",
+      "kind": "component",
+      "language": "liquid",
+      "name": "a",
+      "qualifiedName": "edge/whitespace-control.liquid::render:a",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 13,
+      "endLine": 4,
+      "filePath": "edge/whitespace-control.liquid",
+      "id": "import:47856926c125d960226b892a2f57437a",
+      "kind": "import",
+      "language": "liquid",
+      "name": "a",
+      "qualifiedName": "edge/whitespace-control.liquid::import:a",
+      "signature": "{% render 'a'",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 17,
+      "endLine": 1,
+      "filePath": "edge/whitespace-control.liquid",
+      "id": "component:f8b58d2fd2aa485860d51489a9405779",
+      "kind": "component",
+      "language": "liquid",
+      "name": "tight",
+      "qualifiedName": "edge/whitespace-control.liquid::render:tight",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 17,
+      "endLine": 1,
+      "filePath": "edge/whitespace-control.liquid",
+      "id": "import:f6fe6425dc25c43b363c720b4ba771d2",
+      "kind": "import",
+      "language": "liquid",
+      "name": "tight",
+      "qualifiedName": "edge/whitespace-control.liquid::import:tight",
+      "signature": "{%-render 'tight'",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 20,
+      "endLine": 3,
+      "filePath": "edge/whitespace-control.liquid",
+      "id": "component:5bc3bb7238c4bff7ed1623d19035eab2",
+      "kind": "component",
+      "language": "liquid",
+      "name": "tabbed",
+      "qualifiedName": "edge/whitespace-control.liquid::section:tabbed",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 20,
+      "endLine": 3,
+      "filePath": "edge/whitespace-control.liquid",
+      "id": "import:b720b9e0f0c48ceb4782fde70fcfcf26",
+      "kind": "import",
+      "language": "liquid",
+      "name": "tabbed",
+      "qualifiedName": "edge/whitespace-control.liquid::import:tabbed",
+      "signature": "{%  section\t'tabbed'",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 21,
+      "endLine": 2,
+      "filePath": "edge/whitespace-control.liquid",
+      "id": "component:378f364e5df9eb7f7c1926df84133f2a",
+      "kind": "component",
+      "language": "liquid",
+      "name": "spaced",
+      "qualifiedName": "edge/whitespace-control.liquid::include:spaced",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 21,
+      "endLine": 2,
+      "filePath": "edge/whitespace-control.liquid",
+      "id": "import:2b974001d10c9bd124ed17aeee6fbf11",
+      "kind": "import",
+      "language": "liquid",
+      "name": "spaced",
+      "qualifiedName": "edge/whitespace-control.liquid::import:spaced",
+      "signature": "{%- include  \"spaced\"",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 24,
+      "endLine": 4,
+      "filePath": "edge/whitespace-control.liquid",
+      "id": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "kind": "file",
+      "language": "liquid",
+      "name": "whitespace-control.liquid",
+      "qualifiedName": "edge/whitespace-control.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "target": "component:378f364e5df9eb7f7c1926df84133f2a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "target": "component:5bc3bb7238c4bff7ed1623d19035eab2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "target": "component:ada32942d23b03a1bf34150d2b0a0f3c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "target": "component:f8b58d2fd2aa485860d51489a9405779"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "target": "import:2b974001d10c9bd124ed17aeee6fbf11"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "target": "import:47856926c125d960226b892a2f57437a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "target": "import:b720b9e0f0c48ceb4782fde70fcfcf26"
+    },
+    {
+      "kind": "contains",
+      "source": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "target": "import:f6fe6425dc25c43b363c720b4ba771d2"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "snippets/tight.liquid"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "line": 2,
+      "referenceKind": "references",
+      "referenceName": "snippets/spaced.liquid"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "sections/tabbed.liquid"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:5c6d972c4525a8387749e7fb59e3d18b",
+      "line": 4,
+      "referenceKind": "references",
+      "referenceName": "snippets/a.liquid"
+    }
+  ],
+  "errors": []
+}

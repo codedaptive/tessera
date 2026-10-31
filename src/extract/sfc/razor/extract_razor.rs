@@ -3,7 +3,8 @@
 use std::time::Instant;
 
 use super::super::super::js::js_view;
-use super::super::{component_name, component_node, now_ms};
+use super::super::{component_name, component_node};
+use super::super::super::markup::now_ms;
 use super::{razor_block_refs, razor_directive_refs, razor_tag_refs};
 use crate::shared::{ExtractionResult, Language};
 

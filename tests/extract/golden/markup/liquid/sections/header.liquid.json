@@ -1,0 +1,37 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "sections/header.liquid",
+      "id": "constant:0fb132360014b549574a29872613ff5d",
+      "kind": "constant",
+      "language": "liquid",
+      "name": "Live",
+      "qualifiedName": "sections/header.liquid::schema:Live",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 15,
+      "endLine": 9,
+      "filePath": "sections/header.liquid",
+      "id": "file:a773eefbdab7998c690d444fa8910e9c",
+      "kind": "file",
+      "language": "liquid",
+      "name": "header.liquid",
+      "qualifiedName": "sections/header.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:a773eefbdab7998c690d444fa8910e9c",
+      "target": "constant:0fb132360014b549574a29872613ff5d"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

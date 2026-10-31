@@ -1,16 +1,16 @@
 //! `extract_mybatis`: the fork's `MyBatisExtractor` (`src/extraction/mybatis-extractor.ts`), the extractor for
 //! every XML file.
 
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::Instant;
 
 use super::super::js::{js_view, line_number, line_starts};
+use super::super::markup::{bare_ref, contains_edge, markup_file_node, now_ms};
 use super::{
     find_mapper_root, include_refids, include_target, quoted_attr, scan_statements, statement_node, strip_xml_comments,
-    xml_file_node,
 };
-use crate::shared::{Edge, EdgeKind, ExtractionResult, ReferenceKind, UnresolvedReference};
+use crate::shared::{EdgeKind, ExtractionResult, Language};
 
-/// The extraction of the XML file `file_path` with text `source`. Every file gets its file node (`xml_file_node`).
+/// The extraction of the XML file `file_path` with text `source`. Every file gets its file node (`markup_file_node`).
 /// A MyBatis 3 `<mapper namespace>` or iBatis 2 `<sqlMap>` file also gets a method node per statement element with
 /// an `id` (`<select>`, `<insert>`, `<update>`, `<delete>`, `<sql>`, and for iBatis `<statement>` and
 /// `<procedure>`), each with a `contains` edge from the file node, and a `references` reference (column 0) from the
@@ -20,10 +20,10 @@ use crate::shared::{Edge, EdgeKind, ExtractionResult, ReferenceKind, UnresolvedR
 /// time of the whole call.
 pub(crate) fn extract_mybatis(file_path: &str, source: &str) -> ExtractionResult {
     let started = Instant::now();
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+    let now = now_ms();
     let units = strip_xml_comments(&source.encode_utf16().collect::<Vec<u16>>());
     let view = js_view(&units);
-    let file = xml_file_node(file_path, &view, now);
+    let file = markup_file_node(file_path, &view, Language::Xml, now);
     let file_id = file.id.clone();
     let mut result = ExtractionResult { nodes: vec![file], ..ExtractionResult::default() };
     if let Some(root) = find_mapper_root(&units, &view) {
@@ -31,27 +31,11 @@ pub(crate) fn extract_mybatis(file_path: &str, source: &str) -> ExtractionResult
         for stmt in scan_statements(&view, &root) {
             let Some(id) = quoted_attr(&units[stmt.attrs.clone()], "id") else { continue };
             let node = statement_node(file_path, &units, &root.namespace, &id, &stmt, &starts, now);
-            result.edges.push(Edge {
-                source: file_id.clone(),
-                target: node.id.clone(),
-                kind: EdgeKind::Contains,
-                metadata: None,
-                line: None,
-                column: None,
-                provenance: None,
-            });
+            result.edges.push(contains_edge(&file_id, &node.id));
             for (at, refid) in include_refids(&units[stmt.body.clone()]) {
-                result.unresolved_references.push(UnresolvedReference {
-                    from_node_id: node.id.clone(),
-                    reference_name: include_target(&root.namespace, &refid),
-                    reference_kind: ReferenceKind::Edge(EdgeKind::References),
-                    line: line_number(&starts, stmt.body.start + at),
-                    column: 0,
-                    file_path: None,
-                    language: None,
-                    candidates: None,
-                    row_id: None,
-                });
+                let line = line_number(&starts, stmt.body.start + at);
+                let name = include_target(&root.namespace, &refid);
+                result.unresolved_references.push(bare_ref(&node.id, name, EdgeKind::References, line, 0));
             }
             result.nodes.push(node);
         }

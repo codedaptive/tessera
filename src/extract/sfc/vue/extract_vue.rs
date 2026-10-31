@@ -6,8 +6,9 @@ use std::time::Instant;
 use regex::bytes::Regex;
 
 use super::super::super::js::{js_regex, js_view};
+use super::super::super::markup::now_ms;
 use super::super::{
-    extract_script_block, fold_script_result, now_ms, script_blocks, sfc_script_language, sfc_skeleton, ScriptFold,
+    extract_script_block, fold_script_result, script_blocks, sfc_script_language, sfc_skeleton, ScriptFold,
 };
 use super::{add_options_members, vue_tag_refs, vue_template_call_refs};
 use crate::shared::{ExtractionResult, Language};
