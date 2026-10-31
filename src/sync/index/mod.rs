@@ -1,0 +1,63 @@
+//! Index: the cold build of one repository root into the store, from the fork's `ExtractionOrchestrator.indexAll`
+//! (`src/extraction/index.ts`). Discovery and extraction are `crate::extract`'s, the writes `crate::store`'s, the
+//! resolution `crate::resolve`'s; this module runs them in order on a bounded pool of threads.
+
+mod count_bundle;
+mod elapsed_ms;
+mod extract_one;
+mod file_bundle;
+mod file_outcome;
+mod flush_bundles;
+mod index_options;
+mod index_phase;
+mod index_progress;
+mod index_repo;
+mod index_result;
+mod index_timings;
+mod kernel_error_entry;
+mod resolution_outcome;
+mod resolve_pending;
+mod resolve_step;
+mod run_extraction_pool;
+mod write_bundles;
+
+pub use extract_one::extract_one;
+pub use file_bundle::FileBundle;
+pub use file_outcome::FileOutcome;
+pub use index_options::IndexOptions;
+pub use index_phase::IndexPhase;
+pub use index_progress::IndexProgress;
+pub use index_repo::index_repo;
+pub use index_result::IndexResult;
+pub use index_timings::IndexTimings;
+pub use kernel_error_entry::kernel_error_entry;
+pub use resolution_outcome::ResolutionOutcome;
+pub use resolve_pending::resolve_pending;
+pub use run_extraction_pool::run_extraction_pool;
+pub use write_bundles::write_bundles;
+
+#[cfg(test)]
+mod index_test_support;
+
+#[cfg(test)]
+mod count_bundle_tests;
+#[cfg(test)]
+mod elapsed_ms_tests;
+#[cfg(test)]
+mod extract_one_tests;
+#[cfg(test)]
+mod flush_bundles_tests;
+#[cfg(test)]
+mod index_options_tests;
+#[cfg(test)]
+mod index_repo_tests;
+#[cfg(test)]
+mod kernel_error_entry_tests;
+#[cfg(test)]
+mod resolve_pending_tests;
+#[cfg(test)]
+mod resolve_step_tests;
+#[cfg(test)]
+mod run_extraction_pool_tests;
+#[cfg(test)]
+mod write_bundles_tests;
