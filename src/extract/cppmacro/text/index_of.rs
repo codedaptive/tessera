@@ -1,0 +1,12 @@
+//! `index_of`: JavaScript's `indexOf(needle, from)`.
+
+/// The first offset at or after `from` where `needle` starts in `hay`, or None (JavaScript's `-1`), as
+/// `String.prototype.indexOf` finds it. Works on a `js_view` or on the UTF-16 units themselves; a needle with
+/// non-ASCII units must be looked for in the units, as the view folds them together.
+pub(crate) fn index_of<T: PartialEq>(hay: &[T], from: usize, needle: &[T]) -> Option<usize> {
+    let rest = hay.get(from..)?;
+    if needle.is_empty() {
+        return Some(from);
+    }
+    rest.windows(needle.len()).position(|w| w == needle).map(|p| p + from)
+}
