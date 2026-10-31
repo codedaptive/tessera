@@ -1,0 +1,10 @@
+orphans — df3fc8295...HEAD (merge base df3fc82)
+
+orphaned (0)
+
+orphaned unless the guess is right (0)
+
+excluded: test 27, implementation 0, constructor 0, entry 0
+added symbols: 46
+checked: functions, methods and types; variables, constants and fields are not (their reads are under-edged)
+--- exit 0 ---

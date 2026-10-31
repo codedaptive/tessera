@@ -1,0 +1,10 @@
+orphans — 327bdf570...HEAD (merge base 327bdf5)
+
+orphaned (0)
+
+orphaned unless the guess is right (0)
+
+excluded: test 7, implementation 0, constructor 0, entry 0
+added symbols: 13
+checked: functions, methods and types; variables, constants and fields are not (their reads are under-edged)
+--- exit 0 ---

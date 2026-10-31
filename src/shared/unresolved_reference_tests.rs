@@ -18,5 +18,8 @@ fn a_reference_round_trips() {
     let json = serde_json::to_value(&reference).unwrap();
     assert_eq!(json["referenceKind"], "calls");
     assert!(json.get("rowId").is_none());
-    assert_eq!(serde_json::from_value::<UnresolvedReference>(json).unwrap(), reference);
+    assert_eq!(
+        serde_json::from_value::<UnresolvedReference>(json).unwrap(),
+        reference
+    );
 }

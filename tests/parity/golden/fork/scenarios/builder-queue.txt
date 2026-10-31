@@ -1,0 +1,19 @@
+== index Z
+exit 0
+== call Z (held from here on)
+exit 0
+== call X (no index: cold build X)
+exit 0
+cold build X started: yes
+== call Y (no index: cold build Y, queued behind X)
+exit 0
+== edit Z, then a fresh status call on Z (a sync, sent while X runs)
+X still running when the sync is sent: yes
+exit 0
+== wait for every job to end
+cold build Y ended: yes
+X ended: yes
+a sync of Z ran after X started: yes
+the sync of Z started after X ended: yes
+the sync of Z ended before Y started: yes
+--- exit 0 ---

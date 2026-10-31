@@ -1,0 +1,11 @@
+
+Impact of changing "dispatch" — 2 affected symbols:
+
+function dispatch (rust) — apps/mootx01/rust/src/commands/mod.rs:31
+apps/mootx01/rust/src/commands/mod.rs
+  function    dispatch:31
+
+apps/mootx01/rust/src/main.rs
+  function    main:15
+
+--- exit 0 ---
