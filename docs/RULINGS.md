@@ -35,3 +35,9 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
   - A bug found in another language is reported to the CodeGraph project to fix; Tessera matches the fork there. We improve and fix only Swift, Rust and Apple-related languages (Objective-C), and those also get checks for correct answers, since parity alone passes a bug both tools share.
 - Reason: real code catches what thin unit tests miss; one compare method for all; fixes go upstream (R-1's "meet at the destination").
 - Not chosen: proving only on mootx01-ce; fixing every language ourselves; comparing against upstream now.
+
+## R-6. Moot Kit problems are listed and worked around, not patched (Bob, 2026-10-31)
+- Question: who changes PersistenceKit for the four problems the store lane found (page cache, batch insert, read-only open, failed-COMMIT bug)?
+- Answer: nobody now. Each goes on the list in `docs/MOOT-KIT-ISSUES.md` and Tessera works around it. At each new Moot release the list is rechecked; a fixed problem is closed and its workaround removed.
+- Reason: Moot has many updates coming; patching a library mid-rewrite is wasted work.
+- Not chosen: patching the published library ourselves; filing requests and waiting on them.
