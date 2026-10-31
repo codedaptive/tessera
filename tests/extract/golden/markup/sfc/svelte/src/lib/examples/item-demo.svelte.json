@@ -1,0 +1,113 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "svelte/src/lib/examples/item-demo.svelte",
+      "id": "component:e4cabf1310399d7fdb96255fbe8f1dd9",
+      "isExported": true,
+      "kind": "component",
+      "language": "svelte",
+      "name": "item-demo",
+      "qualifiedName": "svelte/src/lib/examples/item-demo.svelte::item-demo",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "svelte/src/lib/examples/item-demo.svelte",
+      "id": "file:svelte/src/lib/examples/item-demo.svelte",
+      "isExported": false,
+      "kind": "file",
+      "language": "svelte",
+      "name": "item-demo.svelte",
+      "qualifiedName": "svelte/src/lib/examples/item-demo.svelte",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 23,
+      "endLine": 3,
+      "filePath": "svelte/src/lib/examples/item-demo.svelte",
+      "id": "variable:606742773444a8aecd604c600e2b7f6a",
+      "isExported": false,
+      "kind": "variable",
+      "language": "svelte",
+      "name": "label",
+      "qualifiedName": "label",
+      "signature": "= null",
+      "startColumn": 5,
+      "startLine": 3
+    },
+    {
+      "endColumn": 47,
+      "endLine": 2,
+      "filePath": "svelte/src/lib/examples/item-demo.svelte",
+      "id": "import:f3ab37e28b7a693fe238b4f1137cb3d4",
+      "kind": "import",
+      "language": "svelte",
+      "name": "$lib/ui/item/index.js",
+      "qualifiedName": "$lib/ui/item/index.js",
+      "signature": "import * as Item from \"$lib/ui/item/index.js\";",
+      "startColumn": 1,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:e4cabf1310399d7fdb96255fbe8f1dd9",
+      "target": "import:f3ab37e28b7a693fe238b4f1137cb3d4"
+    },
+    {
+      "kind": "contains",
+      "source": "component:e4cabf1310399d7fdb96255fbe8f1dd9",
+      "target": "variable:606742773444a8aecd604c600e2b7f6a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:svelte/src/lib/examples/item-demo.svelte",
+      "target": "component:e4cabf1310399d7fdb96255fbe8f1dd9"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 1,
+      "filePath": "svelte/src/lib/examples/item-demo.svelte",
+      "fromNodeId": "component:e4cabf1310399d7fdb96255fbe8f1dd9",
+      "language": "svelte",
+      "line": 6,
+      "referenceKind": "references",
+      "referenceName": "Item"
+    },
+    {
+      "column": 1,
+      "filePath": "svelte/src/lib/examples/item-demo.svelte",
+      "fromNodeId": "file:svelte/src/lib/examples/item-demo.svelte",
+      "language": "svelte",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "$lib/ui/item/index.js"
+    },
+    {
+      "column": 12,
+      "filePath": "svelte/src/lib/examples/item-demo.svelte",
+      "fromNodeId": "component:e4cabf1310399d7fdb96255fbe8f1dd9",
+      "language": "svelte",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "Item"
+    },
+    {
+      "column": 13,
+      "filePath": "svelte/src/lib/examples/item-demo.svelte",
+      "fromNodeId": "file:svelte/src/lib/examples/item-demo.svelte",
+      "language": "svelte",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "Item"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,58 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "vue/tsx/src/Title.vue",
+      "id": "component:0032db8fce45cdf6565fc76102f1ed92",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Title",
+      "qualifiedName": "vue/tsx/src/Title.vue::Title",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "vue/tsx/src/Title.vue",
+      "id": "file:vue/tsx/src/Title.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Title.vue",
+      "qualifiedName": "vue/tsx/src/Title.vue",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:vue/tsx/src/Title.vue",
+      "target": "component:0032db8fce45cdf6565fc76102f1ed92"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/tsx/src/Title.vue",
+      "fromNodeId": "component:0032db8fce45cdf6565fc76102f1ed92",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "calls",
+      "referenceName": "withDefaults"
+    },
+    {
+      "column": 13,
+      "filePath": "vue/tsx/src/Title.vue",
+      "fromNodeId": "component:0032db8fce45cdf6565fc76102f1ed92",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "calls",
+      "referenceName": "defineProps"
+    }
+  ],
+  "errors": []
+}

@@ -17,8 +17,9 @@ fn start() -> (
         ToolRegistry::new(),
         OpenProjects::new(open_fake_project(), None),
     ));
-    let served =
-        std::thread::spawn(move || serve_connection(server, engine, "{\"hello\":1}", None));
+    let served = std::thread::spawn(move || {
+        serve_connection(server, engine, "{\"hello\":1}", None, &|_| {})
+    });
     let reader = BufReader::new(client.try_clone().unwrap());
     (client, reader, served)
 }

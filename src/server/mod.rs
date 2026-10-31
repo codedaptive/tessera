@@ -5,15 +5,15 @@
 
 pub mod allowlist;
 pub mod anchor;
+pub mod control;
 pub mod daemon;
 pub mod engine;
 pub mod focus;
-pub mod git;
 pub mod hook;
 pub mod instructions;
+pub mod lockfile;
 pub mod projects;
 pub mod protocol;
 pub mod proxy;
-
-#[cfg(test)]
-mod test_repo;
+pub mod supervise;
+pub mod writer;

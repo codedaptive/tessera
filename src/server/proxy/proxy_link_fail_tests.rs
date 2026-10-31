@@ -16,7 +16,8 @@ fn serves_what_waited_once_and_a_second_failure_does_nothing() {
         link.state.lock().unwrap().status,
         LinkStatus::Failed
     ));
-    assert_eq!(out.lines().len(), 2);
+    assert_eq!(out.wait_lines(2).len(), 2);
     link.fail("again");
+    link.close();
     assert_eq!(out.lines().len(), 2);
 }

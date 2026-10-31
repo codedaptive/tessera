@@ -1,7 +1,7 @@
 //! `OpenProjects::open`.
 
 use super::{OpenProject, OpenProjects, ProjectHandle};
-use crate::server::git::canonical_with_missing_tail;
+use crate::shared::git::canonical_with_missing_tail;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;

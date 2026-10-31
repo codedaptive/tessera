@@ -1,0 +1,34 @@
+{
+  "nodes": [
+    {
+      "endColumn": 60,
+      "endLine": 1,
+      "filePath": "edge/templates/lone-surrogate.json",
+      "id": "file:f362d79810d72d4b314d39e5a81a40c9",
+      "kind": "file",
+      "language": "liquid",
+      "name": "lone-surrogate.json",
+      "qualifiedName": "edge/templates/lone-surrogate.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 28,
+      "fromNodeId": "file:f362d79810d72d4b314d39e5a81a40c9",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "sections/x�.liquid"
+    },
+    {
+      "column": 54,
+      "fromNodeId": "file:f362d79810d72d4b314d39e5a81a40c9",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "sections/y.liquid"
+    }
+  ],
+  "errors": []
+}

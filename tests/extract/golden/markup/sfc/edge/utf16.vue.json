@@ -1,0 +1,108 @@
+{
+  "nodes": [
+    {
+      "docstring": "café",
+      "endColumn": 22,
+      "endLine": 6,
+      "filePath": "edge/utf16.vue",
+      "id": "constant:f7e34230e22c1dc7c5d52dca33105b62",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "prix",
+      "qualifiedName": "prix",
+      "signature": "= calc(\"€\")",
+      "startColumn": 6,
+      "startLine": 6
+    },
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "edge/utf16.vue",
+      "id": "component:bd78ba393c3e9d1ba49207254eade442",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "utf16",
+      "qualifiedName": "edge/utf16.vue::utf16",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "edge/utf16.vue",
+      "id": "file:edge/utf16.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "utf16.vue",
+      "qualifiedName": "edge/utf16.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 52,
+      "endLine": 7,
+      "filePath": "edge/utf16.vue",
+      "id": "function:33c45ef76b8df718af96c4a049920297",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "vue",
+      "name": "fmt",
+      "qualifiedName": "fmt",
+      "signature": "(v: number): string",
+      "startColumn": 0,
+      "startLine": 7
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:bd78ba393c3e9d1ba49207254eade442",
+      "target": "constant:f7e34230e22c1dc7c5d52dca33105b62"
+    },
+    {
+      "kind": "contains",
+      "source": "component:bd78ba393c3e9d1ba49207254eade442",
+      "target": "function:33c45ef76b8df718af96c4a049920297"
+    },
+    {
+      "kind": "contains",
+      "source": "file:edge/utf16.vue",
+      "target": "component:bd78ba393c3e9d1ba49207254eade442"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 13,
+      "filePath": "edge/utf16.vue",
+      "fromNodeId": "component:bd78ba393c3e9d1ba49207254eade442",
+      "language": "vue",
+      "line": 6,
+      "referenceKind": "calls",
+      "referenceName": "calc"
+    },
+    {
+      "column": 23,
+      "filePath": "edge/utf16.vue",
+      "fromNodeId": "component:bd78ba393c3e9d1ba49207254eade442",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "calls",
+      "referenceName": "fmt"
+    },
+    {
+      "column": 39,
+      "filePath": "edge/utf16.vue",
+      "fromNodeId": "component:bd78ba393c3e9d1ba49207254eade442",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "references",
+      "referenceName": "Badge"
+    }
+  ],
+  "errors": []
+}

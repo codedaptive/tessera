@@ -1,0 +1,87 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 14,
+      "filePath": "vue/calls/components/Options.vue",
+      "id": "component:0b3f59b7a61c52749a44c2da99f5242a",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Options",
+      "qualifiedName": "vue/calls/components/Options.vue::Options",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 14,
+      "filePath": "vue/calls/components/Options.vue",
+      "id": "file:vue/calls/components/Options.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Options.vue",
+      "qualifiedName": "vue/calls/components/Options.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 2,
+      "endLine": 11,
+      "filePath": "vue/calls/components/Options.vue",
+      "id": "method:d07ff11b94399a6c84114c0da7ecea26",
+      "kind": "method",
+      "language": "vue",
+      "name": "submit",
+      "qualifiedName": "Options::submit",
+      "startColumn": 4,
+      "startLine": 10
+    },
+    {
+      "endColumn": 40,
+      "endLine": 9,
+      "filePath": "vue/calls/components/Options.vue",
+      "id": "method:78e30d2b600b7ae7d17eb76cf8eedbf2",
+      "kind": "method",
+      "language": "vue",
+      "name": "total",
+      "qualifiedName": "Options::total",
+      "startColumn": 4,
+      "startLine": 9
+    }
+  ],
+  "edges": [
+    {
+      "column": 18,
+      "kind": "calls",
+      "line": 3,
+      "source": "component:0b3f59b7a61c52749a44c2da99f5242a",
+      "target": "method:d07ff11b94399a6c84114c0da7ecea26"
+    },
+    {
+      "column": 8,
+      "kind": "calls",
+      "line": 2,
+      "source": "component:0b3f59b7a61c52749a44c2da99f5242a",
+      "target": "method:78e30d2b600b7ae7d17eb76cf8eedbf2"
+    },
+    {
+      "kind": "contains",
+      "source": "component:0b3f59b7a61c52749a44c2da99f5242a",
+      "target": "method:78e30d2b600b7ae7d17eb76cf8eedbf2"
+    },
+    {
+      "kind": "contains",
+      "source": "component:0b3f59b7a61c52749a44c2da99f5242a",
+      "target": "method:d07ff11b94399a6c84114c0da7ecea26"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/calls/components/Options.vue",
+      "target": "component:0b3f59b7a61c52749a44c2da99f5242a"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

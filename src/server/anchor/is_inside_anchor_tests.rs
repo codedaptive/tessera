@@ -1,5 +1,5 @@
 use super::{is_inside_anchor, resolve_repo_anchor};
-use crate::server::test_repo::{add_worktree, init_repo, TempDir};
+use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
 
 #[test]
 fn in_a_repository_inside_means_the_same_git_common_dir() {

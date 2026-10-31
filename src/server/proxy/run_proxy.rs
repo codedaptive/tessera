@@ -1,6 +1,6 @@
 //! The proxy's client loop.
 
-use super::ProxyLink;
+use super::{keep_link, DaemonRetry, ProxyLink};
 use serde_json::{json, Value};
 use std::io::BufRead;
 use std::os::unix::net::UnixStream;
@@ -17,22 +17,20 @@ const LOCAL: [&str; 4] = [
 ];
 
 /// Runs the proxy for the client on `input` until it closes: `connect` (finding or starting the server) runs
-/// on a thread of its own, so the handshake never waits for it, and attaches the link or fails it. Each client
+/// on a thread of its own, so the handshake never waits for it, and attaches the link or fails it, then tries
+/// again with `retry`'s backoff whenever the session is served in-process (`keep_link`). Each client
 /// line: `initialize` is answered from the fallback session (the same payload the server sends) and also
 /// forwarded, to give the server's session the client's info; the listings are answered locally;
 /// `server/discover` (probed by some clients before `initialize`) gets method-not-found; everything else goes
 /// to `ProxyLink::route`. At the end of `input` the server connection is closed. Returns the first read error.
 pub fn run_proxy(
     link: Arc<ProxyLink>,
-    connect: impl FnOnce() -> Option<UnixStream> + Send + 'static,
+    connect: impl Fn() -> Option<UnixStream> + Send + 'static,
+    retry: Option<DaemonRetry>,
     mut input: impl BufRead,
 ) -> std::io::Result<()> {
     let connecting = link.clone();
-    std::thread::spawn(move || match connect() {
-        Some(stream) => connecting.attach(stream),
-        None => connecting
-            .fail("Shared daemon unavailable; serving this session in-process (degraded)."),
-    });
+    std::thread::spawn(move || keep_link(&connecting, &connect, retry, &std::thread::sleep));
     let mut bytes = Vec::new();
     loop {
         bytes.clear();
@@ -48,7 +46,10 @@ pub fn run_proxy(
         let method = message.get("method").and_then(Value::as_str).unwrap_or("");
         let id = message.get("id").cloned();
         if method == "initialize" {
-            link.state.lock().unwrap_or_else(|e| e.into_inner()).init_id = id;
+            let mut state = link.state.lock().unwrap_or_else(|e| e.into_inner());
+            state.init_id = id;
+            state.init_line = Some(line.clone());
+            drop(state);
             if let Some(reply) = link.fallback.handle_line(&line) {
                 link.write_line(&reply);
             }

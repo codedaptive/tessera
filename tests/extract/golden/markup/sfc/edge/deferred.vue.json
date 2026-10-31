@@ -1,0 +1,55 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "edge/deferred.vue",
+      "id": "component:970442cb950bf9c9cb982b7aae9ebf2c",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "deferred",
+      "qualifiedName": "edge/deferred.vue::deferred",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "edge/deferred.vue",
+      "id": "file:edge/deferred.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "deferred.vue",
+      "qualifiedName": "edge/deferred.vue",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:edge/deferred.vue",
+      "target": "component:970442cb950bf9c9cb982b7aae9ebf2c"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 16,
+      "filePath": "edge/deferred.vue",
+      "fromNodeId": "component:970442cb950bf9c9cb982b7aae9ebf2c",
+      "language": "vue",
+      "line": 1,
+      "referenceKind": "calls",
+      "referenceName": "ok"
+    }
+  ],
+  "errors": [
+    {
+      "filePath": "edge/deferred.vue",
+      "message": "the kernel gave no result for a typescript script block: defer: parse tree contains errors — wasm recovery is canonical",
+      "severity": "warning"
+    }
+  ]
+}

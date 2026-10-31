@@ -2,7 +2,8 @@
 
 use std::collections::HashSet;
 
-use super::super::super::text::{block_comment_end, index_of, is_raw_string_prefix, line_comment_end, raw_string_end};
+use super::super::super::text::{block_comment_end, is_raw_string_prefix, line_comment_end, raw_string_end};
+use super::super::super::super::js::index_of;
 use super::super::lex::literal_close;
 use crate::extract::js::{is_js_space, is_word};
 
@@ -73,7 +74,7 @@ fn directive_end(view: &[u8], hash: usize) -> usize {
     while j < n {
         let d = view[j];
         if d == b'/' && view.get(j + 1) == Some(&b'*') {
-            j = index_of(view, j + 2, b"*/").map_or(n - 1, |end| end + 1);
+            j = index_of(view, b"*/", j + 2).map_or(n - 1, |end| end + 1);
         } else if d == b'\n' {
             let mut k = j - 1;
             if view[k] == b'\r' {

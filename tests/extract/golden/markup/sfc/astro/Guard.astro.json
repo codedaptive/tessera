@@ -1,0 +1,97 @@
+{
+  "nodes": [
+    {
+      "docstring": "<FakeComponent /> inside frontmatter comment",
+      "endColumn": 29,
+      "endLine": 3,
+      "filePath": "astro/Guard.astro",
+      "id": "constant:fb2dc26ed957ba2153d1d1316e26f5cb",
+      "isExported": false,
+      "kind": "constant",
+      "language": "astro",
+      "name": "x",
+      "qualifiedName": "x",
+      "signature": "= { y: maybeCall(1) }",
+      "startColumn": 6,
+      "startLine": 3
+    },
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "astro/Guard.astro",
+      "id": "component:fa194025a152e97fde29a312d51b8c45",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "Guard",
+      "qualifiedName": "astro/Guard.astro::Guard",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "astro/Guard.astro",
+      "id": "file:astro/Guard.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "Guard.astro",
+      "qualifiedName": "astro/Guard.astro",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 32,
+      "endLine": 7,
+      "filePath": "astro/Guard.astro",
+      "id": "constant:f6fbb0b871e993ad7c32310ea26155bb",
+      "isExported": false,
+      "kind": "constant",
+      "language": "astro",
+      "name": "z",
+      "qualifiedName": "z",
+      "signature": "= { w: scriptCall(2) }",
+      "startColumn": 8,
+      "startLine": 7
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:fa194025a152e97fde29a312d51b8c45",
+      "target": "constant:f6fbb0b871e993ad7c32310ea26155bb"
+    },
+    {
+      "kind": "contains",
+      "source": "component:fa194025a152e97fde29a312d51b8c45",
+      "target": "constant:fb2dc26ed957ba2153d1d1316e26f5cb"
+    },
+    {
+      "kind": "contains",
+      "source": "file:astro/Guard.astro",
+      "target": "component:fa194025a152e97fde29a312d51b8c45"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 15,
+      "filePath": "astro/Guard.astro",
+      "fromNodeId": "component:fa194025a152e97fde29a312d51b8c45",
+      "language": "astro",
+      "line": 3,
+      "referenceKind": "calls",
+      "referenceName": "maybeCall"
+    },
+    {
+      "column": 17,
+      "filePath": "astro/Guard.astro",
+      "fromNodeId": "component:fa194025a152e97fde29a312d51b8c45",
+      "language": "astro",
+      "line": 7,
+      "referenceKind": "calls",
+      "referenceName": "scriptCall"
+    }
+  ],
+  "errors": []
+}

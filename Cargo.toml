@@ -18,6 +18,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 # src/extract file discovery: gitignore-syntax matching (the fork uses npm `ignore` for ignore, include and exclude).
 ignore = "0.4"
+# src/sync file watcher (QueueKit already pulls notify 6 in, so this adds no new crate to the lock file).
+notify = "6"
 # Moot's Kits, from the published library repos (R-3, docs/RULINGS.md): PersistenceKit and QueueKit in moot-system,
 # CorpusKit in moot-memory, at the current release (v1.1.0, branch 1.1.x), used as they are. Absolute paths: every
 # worktree of this team is on this machine.
@@ -54,6 +56,14 @@ libc = "0.2"
 cc = "1"
 
 # AriaMcpKit is never a dependency (docs/MISSION): it is the starting point the server lane read.
+
+# Tests only: a real FTS5 table is the oracle for the tools lane's search tests (BM25 values, token streams). Same version
+# as PersistenceKit's rusqlite, no features of its own: it links the SQLite (with FTS5) the Kit already builds.
+[dev-dependencies]
+rusqlite = "0.31"
+# tests/extract/jsonc_crate_comparison.rs: the crate read beside the extractor's own JSON reader, to keep the record of
+# where the two differ (the extractor does not use the crate: its answers differ from npm jsonc-parser's in four cases).
+jsonc-parser = "0.34"
 
 # corpus-kit names persistence-kit and convergence-kit by git (moot-system v1.1.0); point those at the same checkout as
 # the direct dependencies above, so each Kit is one crate and its types are the same types everywhere.

@@ -1,0 +1,104 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "vue/private/src/components/TabItem.vue",
+      "id": "component:a14c058d730931f817a18e7181c6c09e",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "TabItem",
+      "qualifiedName": "vue/private/src/components/TabItem.vue::TabItem",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "vue/private/src/components/TabItem.vue",
+      "id": "file:vue/private/src/components/TabItem.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "TabItem.vue",
+      "qualifiedName": "vue/private/src/components/TabItem.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 31,
+      "endLine": 2,
+      "filePath": "vue/private/src/components/TabItem.vue",
+      "id": "import:36b06215b0af8ba8222d48edaff216e7",
+      "kind": "import",
+      "language": "vue",
+      "name": "vue",
+      "qualifiedName": "vue",
+      "signature": "import { computed } from \"vue\";",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 37,
+      "endLine": 3,
+      "filePath": "vue/private/src/components/TabItem.vue",
+      "id": "constant:76d9a83174288c98621607a3ffb46352",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "isActive",
+      "qualifiedName": "isActive",
+      "signature": "= computed(() => true)",
+      "startColumn": 6,
+      "startLine": 3
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:a14c058d730931f817a18e7181c6c09e",
+      "target": "constant:76d9a83174288c98621607a3ffb46352"
+    },
+    {
+      "kind": "contains",
+      "source": "component:a14c058d730931f817a18e7181c6c09e",
+      "target": "import:36b06215b0af8ba8222d48edaff216e7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/private/src/components/TabItem.vue",
+      "target": "component:a14c058d730931f817a18e7181c6c09e"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/private/src/components/TabItem.vue",
+      "fromNodeId": "file:vue/private/src/components/TabItem.vue",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "vue"
+    },
+    {
+      "column": 17,
+      "filePath": "vue/private/src/components/TabItem.vue",
+      "fromNodeId": "component:a14c058d730931f817a18e7181c6c09e",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "calls",
+      "referenceName": "computed"
+    },
+    {
+      "column": 9,
+      "filePath": "vue/private/src/components/TabItem.vue",
+      "fromNodeId": "file:vue/private/src/components/TabItem.vue",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "computed"
+    }
+  ],
+  "errors": []
+}

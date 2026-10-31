@@ -1,0 +1,122 @@
+{
+  "nodes": [
+    {
+      "endColumn": 16,
+      "endLine": 12,
+      "filePath": "sections/card-captures.liquid",
+      "id": "variable:93461c9a7afa719699e37aae34c86732",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "text",
+      "qualifiedName": "sections/card-captures.liquid::text",
+      "startColumn": 0,
+      "startLine": 12
+    },
+    {
+      "endColumn": 16,
+      "endLine": 16,
+      "filePath": "sections/card-captures.liquid",
+      "id": "variable:5710ee689bb736f16d44bb64ae7c6fc0",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "tight",
+      "qualifiedName": "sections/card-captures.liquid::tight",
+      "startColumn": 0,
+      "startLine": 16
+    },
+    {
+      "endColumn": 17,
+      "endLine": 13,
+      "filePath": "sections/card-captures.liquid",
+      "id": "variable:e2885ed08274726923b5746674b0b337",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "title",
+      "qualifiedName": "sections/card-captures.liquid::title",
+      "startColumn": 0,
+      "startLine": 13
+    },
+    {
+      "endColumn": 22,
+      "endLine": 15,
+      "filePath": "sections/card-captures.liquid",
+      "id": "variable:aee29c13ac0848febc58dfc1ed3fff3e",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "single",
+      "qualifiedName": "sections/card-captures.liquid::single",
+      "startColumn": 3,
+      "startLine": 15
+    },
+    {
+      "endColumn": 37,
+      "endLine": 16,
+      "filePath": "sections/card-captures.liquid",
+      "id": "file:6a5e79a6fe8a738311bda8660204da1a",
+      "kind": "file",
+      "language": "liquid",
+      "name": "card-captures.liquid",
+      "qualifiedName": "sections/card-captures.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 38,
+      "endLine": 13,
+      "filePath": "sections/card-captures.liquid",
+      "id": "variable:e2885ed08274726923b5746674b0b337:22",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "title",
+      "qualifiedName": "sections/card-captures.liquid::title",
+      "startColumn": 22,
+      "startLine": 13
+    },
+    {
+      "endColumn": 76,
+      "endLine": 13,
+      "filePath": "sections/card-captures.liquid",
+      "id": "variable:e2885ed08274726923b5746674b0b337:60",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "title",
+      "qualifiedName": "sections/card-captures.liquid::title",
+      "startColumn": 60,
+      "startLine": 13
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:6a5e79a6fe8a738311bda8660204da1a",
+      "target": "variable:5710ee689bb736f16d44bb64ae7c6fc0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:6a5e79a6fe8a738311bda8660204da1a",
+      "target": "variable:93461c9a7afa719699e37aae34c86732"
+    },
+    {
+      "kind": "contains",
+      "source": "file:6a5e79a6fe8a738311bda8660204da1a",
+      "target": "variable:aee29c13ac0848febc58dfc1ed3fff3e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:6a5e79a6fe8a738311bda8660204da1a",
+      "target": "variable:e2885ed08274726923b5746674b0b337"
+    },
+    {
+      "kind": "contains",
+      "source": "file:6a5e79a6fe8a738311bda8660204da1a",
+      "target": "variable:e2885ed08274726923b5746674b0b337:22"
+    },
+    {
+      "kind": "contains",
+      "source": "file:6a5e79a6fe8a738311bda8660204da1a",
+      "target": "variable:e2885ed08274726923b5746674b0b337:60"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

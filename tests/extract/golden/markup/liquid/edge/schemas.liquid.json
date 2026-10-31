@@ -1,0 +1,88 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 1,
+      "filePath": "edge/schemas.liquid",
+      "id": "constant:9cb4c0494b625f466445c52f9b9c56b2",
+      "kind": "constant",
+      "language": "liquid",
+      "name": "schema",
+      "qualifiedName": "edge/schemas.liquid::schema:schema",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "edge/schemas.liquid",
+      "id": "constant:c3303b8ca10cc693f7c04edcab52ab76",
+      "kind": "constant",
+      "language": "liquid",
+      "name": "two",
+      "qualifiedName": "edge/schemas.liquid::schema:two",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "edge/schemas.liquid",
+      "id": "constant:91162b8b8a1f40604b474c9342b6a695",
+      "kind": "constant",
+      "language": "liquid",
+      "name": "x",
+      "qualifiedName": "edge/schemas.liquid::schema:x",
+      "startColumn": 46,
+      "startLine": 5
+    },
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "edge/schemas.liquid",
+      "id": "constant:fd5d27a6e503777a948b4635ba129733",
+      "kind": "constant",
+      "language": "liquid",
+      "name": "5",
+      "qualifiedName": "edge/schemas.liquid::schema:5",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "endColumn": 93,
+      "endLine": 5,
+      "filePath": "edge/schemas.liquid",
+      "id": "file:148c124fa31f94d770b6d0d6e4fcf0ed",
+      "kind": "file",
+      "language": "liquid",
+      "name": "schemas.liquid",
+      "qualifiedName": "edge/schemas.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:148c124fa31f94d770b6d0d6e4fcf0ed",
+      "target": "constant:91162b8b8a1f40604b474c9342b6a695"
+    },
+    {
+      "kind": "contains",
+      "source": "file:148c124fa31f94d770b6d0d6e4fcf0ed",
+      "target": "constant:9cb4c0494b625f466445c52f9b9c56b2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:148c124fa31f94d770b6d0d6e4fcf0ed",
+      "target": "constant:c3303b8ca10cc693f7c04edcab52ab76"
+    },
+    {
+      "kind": "contains",
+      "source": "file:148c124fa31f94d770b6d0d6e4fcf0ed",
+      "target": "constant:fd5d27a6e503777a948b4635ba129733"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

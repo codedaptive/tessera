@@ -1,0 +1,125 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "vue/owns/pages/index.vue",
+      "id": "component:77da0515f259dab96747d43dbb1c3204",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "index",
+      "qualifiedName": "vue/owns/pages/index.vue::index",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "vue/owns/pages/index.vue",
+      "id": "file:vue/owns/pages/index.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "index.vue",
+      "qualifiedName": "vue/owns/pages/index.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 7,
+      "filePath": "vue/owns/pages/index.vue",
+      "id": "function:65d7e89750b216d8d1f5f2b3c0f96edc",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "vue",
+      "name": "load",
+      "qualifiedName": "load",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 5
+    },
+    {
+      "endColumn": 32,
+      "endLine": 3,
+      "filePath": "vue/owns/pages/index.vue",
+      "id": "import:ae1920923ee2e5d48855d88a0a794e3f",
+      "kind": "import",
+      "language": "vue",
+      "name": "#app",
+      "qualifiedName": "#app",
+      "signature": "import { useFetch } from '#app';",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 35,
+      "endLine": 4,
+      "filePath": "vue/owns/pages/index.vue",
+      "id": "constant:688e0c8df8119fd6cbcbc1a54ee078b0",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "data",
+      "qualifiedName": "data",
+      "signature": "= useFetch('/api/items')",
+      "startColumn": 6,
+      "startLine": 4
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:77da0515f259dab96747d43dbb1c3204",
+      "target": "constant:688e0c8df8119fd6cbcbc1a54ee078b0"
+    },
+    {
+      "kind": "contains",
+      "source": "component:77da0515f259dab96747d43dbb1c3204",
+      "target": "function:65d7e89750b216d8d1f5f2b3c0f96edc"
+    },
+    {
+      "kind": "contains",
+      "source": "component:77da0515f259dab96747d43dbb1c3204",
+      "target": "import:ae1920923ee2e5d48855d88a0a794e3f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/owns/pages/index.vue",
+      "target": "component:77da0515f259dab96747d43dbb1c3204"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/owns/pages/index.vue",
+      "fromNodeId": "file:vue/owns/pages/index.vue",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "#app"
+    },
+    {
+      "column": 13,
+      "filePath": "vue/owns/pages/index.vue",
+      "fromNodeId": "component:77da0515f259dab96747d43dbb1c3204",
+      "language": "vue",
+      "line": 4,
+      "referenceKind": "calls",
+      "referenceName": "useFetch"
+    },
+    {
+      "column": 9,
+      "filePath": "vue/owns/pages/index.vue",
+      "fromNodeId": "file:vue/owns/pages/index.vue",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "useFetch"
+    }
+  ],
+  "errors": []
+}

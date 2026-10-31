@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "log4j.xml",
+      "id": "file:136e3f5b53b7c2816d8c75f5af690139",
+      "kind": "file",
+      "language": "xml",
+      "name": "log4j.xml",
+      "qualifiedName": "log4j.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [],
+  "errors": []
+}

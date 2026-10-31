@@ -1,0 +1,9 @@
+@model OrderViewModel
+<h1>Orders</h1>
+@{
+    var title = Format(Model.Title);
+    <p>@title</p>
+}
+@code {
+    private OrderService _svc = new OrderService();
+}

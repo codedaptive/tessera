@@ -1,0 +1,4 @@
+<mapper namespace="a.B">
+<select id="s"/>
+<select id="t">T</select>
+</mapper>

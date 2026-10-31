@@ -1,0 +1,112 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "svelte/src/routes/+page.svelte",
+      "id": "component:6413bf16d282cf27ff78f8f71cfb143e",
+      "isExported": true,
+      "kind": "component",
+      "language": "svelte",
+      "name": "+page",
+      "qualifiedName": "svelte/src/routes/+page.svelte::+page",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "svelte/src/routes/+page.svelte",
+      "id": "file:svelte/src/routes/+page.svelte",
+      "isExported": false,
+      "kind": "file",
+      "language": "svelte",
+      "name": "+page.svelte",
+      "qualifiedName": "svelte/src/routes/+page.svelte",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 35,
+      "endLine": 8,
+      "filePath": "svelte/src/routes/+page.svelte",
+      "id": "import:40fcde01540844991f0918f964cc542e",
+      "kind": "import",
+      "language": "svelte",
+      "name": "svelte",
+      "qualifiedName": "svelte",
+      "signature": "import { onMount } from 'svelte';",
+      "startColumn": 2,
+      "startLine": 8
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:6413bf16d282cf27ff78f8f71cfb143e",
+      "target": "import:40fcde01540844991f0918f964cc542e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:svelte/src/routes/+page.svelte",
+      "target": "component:6413bf16d282cf27ff78f8f71cfb143e"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 11,
+      "filePath": "svelte/src/routes/+page.svelte",
+      "fromNodeId": "file:svelte/src/routes/+page.svelte",
+      "language": "svelte",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "onMount"
+    },
+    {
+      "column": 16,
+      "filePath": "svelte/src/routes/+page.svelte",
+      "fromNodeId": "component:6413bf16d282cf27ff78f8f71cfb143e",
+      "language": "svelte",
+      "line": 9,
+      "referenceKind": "calls",
+      "referenceName": "fetchItems"
+    },
+    {
+      "column": 2,
+      "filePath": "svelte/src/routes/+page.svelte",
+      "fromNodeId": "component:6413bf16d282cf27ff78f8f71cfb143e",
+      "language": "svelte",
+      "line": 9,
+      "referenceKind": "calls",
+      "referenceName": "onMount"
+    },
+    {
+      "column": 2,
+      "filePath": "svelte/src/routes/+page.svelte",
+      "fromNodeId": "file:svelte/src/routes/+page.svelte",
+      "language": "svelte",
+      "line": 2,
+      "referenceKind": "calls",
+      "referenceName": "preload"
+    },
+    {
+      "column": 2,
+      "filePath": "svelte/src/routes/+page.svelte",
+      "fromNodeId": "file:svelte/src/routes/+page.svelte",
+      "language": "svelte",
+      "line": 5,
+      "referenceKind": "calls",
+      "referenceName": "register"
+    },
+    {
+      "column": 2,
+      "filePath": "svelte/src/routes/+page.svelte",
+      "fromNodeId": "file:svelte/src/routes/+page.svelte",
+      "language": "svelte",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "svelte"
+    }
+  ],
+  "errors": []
+}
