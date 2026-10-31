@@ -1,8 +1,10 @@
 //! CLI: the command line. `serve` (`serve --mcp [--focus <dir>]... [-p <path>]`), the MCP server an agent
-//! launches for itself (the proxy to the machine server, the machine server itself, or a direct session), and
+//! launches for itself (the proxy to the machine server, the machine server itself, or a direct session),
+//! `botlink`, one MCP operation per process for agents that cannot hold an MCP connection, and
 //! `worktree-hook`, the worktree PreToolUse hook. Owned by the server lane.
 
 mod ascii_glyphs;
+pub mod botlink;
 mod daemon_command;
 mod format_duration;
 mod glyphs;

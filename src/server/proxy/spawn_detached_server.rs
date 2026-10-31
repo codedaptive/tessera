@@ -17,7 +17,10 @@ use std::process::{Command, Stdio};
 /// start one and the losers exit. A thread waits for its exit, so a server that exits while this launcher
 /// still runs is reaped at once rather than left a zombie, which a pid probe would take for a live server.
 pub fn spawn_detached_server(paths: &ServerPaths) -> std::io::Result<()> {
+    // The binary's real path, not the link it may have been invoked through: on macOS `current_exe` names the
+    // link, and a server started as `tessera-botLink serve --mcp` would run `botlink` instead of `serve`.
     let exe = std::env::current_exe()?;
+    let exe = std::fs::canonicalize(&exe).unwrap_or(exe);
     let log = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
