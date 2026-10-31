@@ -1,0 +1,49 @@
+# Mission: Tessera
+
+Bob's decisions, 2026-10-30. Contains only those.
+
+## What
+
+Tessera is a full Rust rewrite of CodeGraph. It gets us off Node, and gives us a fast, reliable, deterministic coding tool for agents that we control.
+
+Not part of this mission: the later Swift port, which will share the same parsing kernel, and folding Tessera into Forge.
+
+## Who and where
+
+- **Team:** team-tessera. team-codegraph keeps maintaining the TypeScript CodeGraph fork.
+- **Repo:** `codedaptive/tessera`.
+- **Built with** the current TypeScript CodeGraph fork, once it meets `SPEC-codegraph-server-2026-10-30.md` and has the placement report.
+
+## How the code is written
+
+All new code follows `CHARTER-small-code-files-2026-10-30.md`.
+
+## What it must match
+
+1. **The current TypeScript fork:**
+   - the same MCP tools, CLI commands and output text;
+   - our additions: grep, blast, orphans, suspects, `--fresh`, the worktree lifecycle;
+   - the server spec, `SPEC-codegraph-server-2026-10-30.md`.
+2. **Languages:** everything CodeGraph supports.
+3. **The database:** the same schema as CodeGraph, so either tool can read the other's index. A feature only we have that needs storage keeps it in a sidecar file next to the database.
+
+## What it's built from
+
+1. **The parsing kernel:** a git subtree of upstream's `codegraph-kernel/`.
+   - It's used unchanged, with its MIT license and attribution.
+   - Our own Rust entry point replaces its Node layer (`napi`).
+   - Its grammar version pins stay as upstream has them.
+   - A fix to a parser goes upstream as a pull request, not into our copy.
+2. **Moot:**
+   - **PersistenceKit, QueueKit and CorpusKit:** used as they are, as path dependencies on the moot repo, pinned to a commit.
+   - **AriaMcpKit:** not used directly. It's the starting point for a new MCP server written to the small-files charter.
+
+## Left out
+
+The UI (`ui/`, `ui-server/`), the installer, upgrade and telemetry. Tessera is an agent tool and ships as one binary.
+
+## Done
+
+1. **Same answers:** Tessera and the TypeScript fork index mootx01-ce at a pinned commit, and every tool's answer matches.
+2. **Same behaviour on changing code:** sync after edits, worktree copies, idle close and the builder queue are tested with scripted edits and worktrees on a throwaway clone. The same script runs against both tools, and the results match.
+3. When both pass, Tessera replaces the TypeScript fork.
