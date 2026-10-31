@@ -6,6 +6,7 @@ use super::is_unresolved_js_member_call::is_unresolved_js_member_call;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
 use crate::resolve::name_match::{gate_language_match, match_reference};
+use crate::resolve::type_parameters::gate_type_parameter;
 use crate::resolve::types::{ResolvedRef, UnresolvedRef};
 use crate::shared::{Language, NodeKind, ReferenceKind};
 
@@ -62,10 +63,22 @@ impl ReferenceResolver<'_> {
         linkable.then_some(imported)
     }
 
-    /// Resolves one reference (the spine of the fork's `resolveOneInner`). A name nothing carries is dropped unless
-    /// the import strategy admits it. A `function_ref` has its own path. Otherwise the import answer (returned at
-    /// once from 0.9) and the name match compete, the higher confidence winning.
+    /// Resolves one reference (the fork's `resolveOneIn`): the strategies' answer, then the gates every answer obeys.
+    /// A name an enclosing declaration declares as a type parameter is that parameter, never a symbol elsewhere
+    /// (see `type_parameters`).
     pub fn resolve_one(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+        gate_type_parameter(
+            self.resolve_one_inner(r),
+            r,
+            self.ctx,
+            &self.type_parameters,
+        )
+    }
+
+    /// The strategies (the spine of the fork's `resolveOneInner`). A name nothing carries is dropped unless the
+    /// import strategy admits it. A `function_ref` has its own path. Otherwise the import answer (returned at once
+    /// from 0.9) and the name match compete, the higher confidence winning.
+    fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         let admitted = self.imports.is_some_and(|i| i.admits(r, self.ctx));
         if !admitted && !has_any_possible_match(&r.reference_name, self.ctx) {
             return None;
