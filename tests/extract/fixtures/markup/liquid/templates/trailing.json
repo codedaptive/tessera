@@ -1,0 +1,2 @@
+// a note
+{"sections": {"main": {"type": "main-product",}, "hero": {"type": "hero"},}, "order": ["main", "hero",],}

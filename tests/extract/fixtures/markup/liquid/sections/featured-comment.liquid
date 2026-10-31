@@ -1,0 +1,20 @@
+{%- comment -%}
+{% render 'ghost' %}
+{% include 'ghost' %}
+{% section 'ghost' %}
+{% assign ghost = 1 %}
+{% liquid
+  render 'ghost'
+%}
+{%- endcomment -%}
+{% liquid
+  comment
+  render 'ghost'
+  include 'ghost'
+  section 'ghost'
+  assign ghost = 1
+  endcomment
+  # render 'ghost'
+  render 'live'
+%}
+{% include 'after' %}

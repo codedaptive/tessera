@@ -1,4 +1,4 @@
-//! `markup_node`: a node the SFC and Razor extractors make themselves, with only the fields the fork sets.
+//! `markup_node`: a node the hand-written markup extractors make themselves, with only the fields the fork sets.
 
 use crate::shared::{Language, Node, NodeKind};
 

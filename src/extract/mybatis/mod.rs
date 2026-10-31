@@ -16,7 +16,6 @@ mod scan_statements;
 mod statement;
 mod statement_node;
 mod strip_xml_comments;
-mod xml_file_node;
 
 pub(crate) use build_signature::build_signature;
 pub(crate) use extract_mybatis::extract_mybatis;
@@ -31,7 +30,6 @@ pub(crate) use scan_statements::scan_statements;
 pub(crate) use statement::Statement;
 pub(crate) use statement_node::statement_node;
 pub(crate) use strip_xml_comments::strip_xml_comments;
-pub(crate) use xml_file_node::xml_file_node;
 
 #[cfg(test)]
 mod build_signature_tests;
@@ -59,5 +57,3 @@ mod statement_tests;
 mod statement_node_tests;
 #[cfg(test)]
 mod strip_xml_comments_tests;
-#[cfg(test)]
-mod xml_file_node_tests;

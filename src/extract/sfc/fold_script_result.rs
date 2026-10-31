@@ -2,7 +2,8 @@
 
 use std::collections::HashSet;
 
-use super::{contains_edge, ScriptFold};
+use super::ScriptFold;
+use super::super::markup::contains_edge;
 use crate::ids::file_node_id;
 use crate::shared::{EdgeKind, ExtractionResult, NodeKind, ReferenceKind};
 

@@ -1,4 +1,4 @@
-use super::super::markup_node;
+use super::super::super::markup::markup_node;
 use super::vue_template_call_refs;
 use crate::shared::{EdgeKind, Language, NodeKind};
 
