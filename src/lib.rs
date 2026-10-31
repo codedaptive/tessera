@@ -18,8 +18,13 @@
 //!
 //! # The lanes' modules
 //!
-//! Each folder below is owned by one lane (the manifest's `owns`); the stub `mod.rs` files only make the crate
+//! Each lane folder below is owned by one lane (the manifest's `owns`); the stub `mod.rs` files only make the crate
 //! build before the lanes have written anything. The lane owns its folder from its first commit.
+//!
+//! # Shared code
+//!
+//! `shared` is product-shared code, owned by the orchestrator: the data model every lane uses. A lane never edits it;
+//! it asks for a change or for a type to be moved there.
 
 /// First statement of every recursive walker function (see kernel/src/stack.rs): once the stack pointer is inside the
 /// red zone, stop descending. Copied from upstream's `lib.rs`, where it is defined for these modules.
@@ -102,6 +107,7 @@ pub mod cli;
 pub mod extract;
 pub mod resolve;
 pub mod server;
+pub mod shared;
 pub mod store;
 pub mod sync;
 pub mod tools;

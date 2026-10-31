@@ -1,0 +1,34 @@
+//! `FileRecord`: what the index tracks about one file.
+
+use serde::{Deserialize, Serialize};
+
+use super::extraction_error::ExtractionError;
+use super::language::Language;
+
+/// Metadata about a tracked file. Times are milliseconds since the epoch.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FileRecord {
+    /// File path relative to the project root.
+    pub path: String,
+    /// Content hash, for change detection.
+    pub content_hash: String,
+    /// Detected language.
+    pub language: Language,
+    /// File size in bytes.
+    pub size: u64,
+    /// Last modification time.
+    pub modified_at: i64,
+    /// When the file was last indexed.
+    pub indexed_at: i64,
+    /// Number of nodes extracted.
+    pub node_count: u32,
+    /// Extraction errors, if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub errors: Option<Vec<ExtractionError>>,
+    /// Tool-generated source, decided at index time from the filename convention or a generation banner in the
+    /// file's header. A relevance hint for ranking, not a filter. `None` on indexes built before schema v9: treat
+    /// it as "content signal unknown, fall back to the path check".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub generated: Option<bool>,
+}

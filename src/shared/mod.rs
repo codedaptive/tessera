@@ -1,0 +1,69 @@
+//! Product-shared code: the data model every lane uses (CodeGraph's `src/types.ts`, the part more than one lane
+//! needs). Owned by the orchestrator. A lane asks for a type to move here when a second lane needs it; it is never
+//! copied between lanes.
+
+#[macro_use]
+mod string_enum;
+
+mod edge;
+mod edge_kind;
+mod extraction_error;
+mod extraction_result;
+mod file_record;
+mod implicit_record_accessor_doc;
+mod index_health;
+mod language;
+mod node;
+mod node_kind;
+mod provenance;
+mod reference_kind;
+mod severity;
+mod unresolved_reference;
+mod visibility;
+
+pub use edge::Edge;
+pub use edge_kind::EdgeKind;
+pub use extraction_error::ExtractionError;
+pub use extraction_result::ExtractionResult;
+pub use file_record::FileRecord;
+pub use implicit_record_accessor_doc::IMPLICIT_RECORD_ACCESSOR_DOC;
+pub use index_health::IndexHealth;
+pub use language::Language;
+pub use node::Node;
+pub use node_kind::NodeKind;
+pub use provenance::Provenance;
+pub use reference_kind::ReferenceKind;
+pub use severity::Severity;
+pub use unresolved_reference::UnresolvedReference;
+pub use visibility::Visibility;
+
+#[cfg(test)]
+mod edge_kind_tests;
+#[cfg(test)]
+mod edge_tests;
+#[cfg(test)]
+mod extraction_error_tests;
+#[cfg(test)]
+mod extraction_result_tests;
+#[cfg(test)]
+mod file_record_tests;
+#[cfg(test)]
+mod index_health_tests;
+#[cfg(test)]
+mod language_tests;
+#[cfg(test)]
+mod node_kind_tests;
+#[cfg(test)]
+mod node_tests;
+#[cfg(test)]
+mod provenance_tests;
+#[cfg(test)]
+mod reference_kind_tests;
+#[cfg(test)]
+mod severity_tests;
+#[cfg(test)]
+mod string_enum_tests;
+#[cfg(test)]
+mod unresolved_reference_tests;
+#[cfg(test)]
+mod visibility_tests;
