@@ -69,6 +69,8 @@ mod classify_watch_error_tests;
 #[cfg(test)]
 mod debounce_delay_tests;
 #[cfg(test)]
+mod degrade_reasons_tests;
+#[cfg(test)]
 mod event_filter_build_tests;
 #[cfg(test)]
 mod event_filter_classify_tests;

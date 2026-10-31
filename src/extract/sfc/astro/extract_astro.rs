@@ -4,8 +4,9 @@ use std::ops::Range;
 use std::time::Instant;
 
 use super::super::super::js::js_view;
+use super::super::super::markup::now_ms;
 use super::super::{
-    covered_lines, extract_script_block, fold_script_result, now_ms, pascal_tag_refs, script_blocks, sfc_skeleton,
+    covered_lines, extract_script_block, fold_script_result, pascal_tag_refs, script_blocks, sfc_skeleton,
     ScriptFold,
 };
 use super::{astro_template_calls, find_frontmatter};

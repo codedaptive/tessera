@@ -2,7 +2,8 @@ use super::{extract_markup_file, KernelError, FILE_LEVEL_LANGUAGES, KERNEL_LANGU
 use crate::shared::{ExtractionResult, Language, NodeKind};
 
 /// The languages with a hand-written extractor here.
-const HANDLED: [Language; 5] = [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Xml];
+const HANDLED: [Language; 6] =
+    [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Liquid, Language::Xml];
 
 #[test]
 fn file_level_languages_give_an_empty_result() {
@@ -23,6 +24,18 @@ fn xml_goes_through_the_mybatis_extractor() {
     assert_eq!(result.nodes[1].qualified_name, "com.example.FooDao::findAll");
     let plain = extract_markup_file("pom.xml", "<project><artifactId>demo</artifactId></project>\n", Language::Xml).unwrap_or_default();
     assert_eq!(plain.nodes.len(), 1);
+}
+
+#[test]
+fn liquid_goes_through_the_liquid_extractor_and_json_templates_list_their_sections() {
+    let result = extract_markup_file("layout/theme.liquid", "{% render 'card' %}", Language::Liquid).unwrap_or_default();
+    let kinds: Vec<NodeKind> = result.nodes.iter().map(|n| n.kind).collect();
+    assert_eq!(kinds, [NodeKind::File, NodeKind::Import, NodeKind::Component]);
+    assert_eq!(result.unresolved_references[0].reference_name, "snippets/card.liquid");
+    let json = r#"{"sections": {"main": {"type": "main-product"}}}"#;
+    let result = extract_markup_file("templates/product.json", json, Language::Liquid).unwrap_or_default();
+    assert_eq!(result.nodes.len(), 1);
+    assert_eq!(result.unresolved_references[0].reference_name, "sections/main-product.liquid");
 }
 
 #[test]

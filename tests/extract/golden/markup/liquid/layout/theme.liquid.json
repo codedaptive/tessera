@@ -1,0 +1,164 @@
+{
+  "nodes": [
+    {
+      "endColumn": 12,
+      "endLine": 12,
+      "filePath": "layout/theme.liquid",
+      "id": "file:99b20dd0b17a0e4d85211a9d446e53cc",
+      "kind": "file",
+      "language": "liquid",
+      "name": "theme.liquid",
+      "qualifiedName": "layout/theme.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 15,
+      "endLine": 3,
+      "filePath": "layout/theme.liquid",
+      "id": "component:98a34f3da0c01fc48adea282bfa13c1e",
+      "kind": "component",
+      "language": "liquid",
+      "name": "card",
+      "qualifiedName": "layout/theme.liquid::render:card",
+      "startColumn": 2,
+      "startLine": 3
+    },
+    {
+      "endColumn": 15,
+      "endLine": 3,
+      "filePath": "layout/theme.liquid",
+      "id": "import:366998281130c96540d8d8d2c36d29ff",
+      "kind": "import",
+      "language": "liquid",
+      "name": "card",
+      "qualifiedName": "layout/theme.liquid::import:card",
+      "signature": "render 'card'",
+      "startColumn": 2,
+      "startLine": 3
+    },
+    {
+      "endColumn": 18,
+      "endLine": 2,
+      "filePath": "layout/theme.liquid",
+      "id": "variable:e718dd35ca964931987f4a32f229515a",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "heading",
+      "qualifiedName": "layout/theme.liquid::heading",
+      "startColumn": 2,
+      "startLine": 2
+    },
+    {
+      "endColumn": 18,
+      "endLine": 4,
+      "filePath": "layout/theme.liquid",
+      "id": "component:f7d163bde336a6eb18eca6bd46b78d05",
+      "kind": "component",
+      "language": "liquid",
+      "name": "legacy",
+      "qualifiedName": "layout/theme.liquid::include:legacy",
+      "startColumn": 2,
+      "startLine": 4
+    },
+    {
+      "endColumn": 18,
+      "endLine": 4,
+      "filePath": "layout/theme.liquid",
+      "id": "import:28a2f9b7ce57d66f3df26bfcf566af1f",
+      "kind": "import",
+      "language": "liquid",
+      "name": "legacy",
+      "qualifiedName": "layout/theme.liquid::import:legacy",
+      "signature": "include 'legacy'",
+      "startColumn": 2,
+      "startLine": 4
+    },
+    {
+      "endColumn": 18,
+      "endLine": 5,
+      "filePath": "layout/theme.liquid",
+      "id": "component:dc200763a34d1de271850b50d2521922",
+      "kind": "component",
+      "language": "liquid",
+      "name": "footer",
+      "qualifiedName": "layout/theme.liquid::section:footer",
+      "startColumn": 2,
+      "startLine": 5
+    },
+    {
+      "endColumn": 18,
+      "endLine": 5,
+      "filePath": "layout/theme.liquid",
+      "id": "import:866499899f0244763121f044d4005f2b",
+      "kind": "import",
+      "language": "liquid",
+      "name": "footer",
+      "qualifiedName": "layout/theme.liquid::import:footer",
+      "signature": "section 'footer'",
+      "startColumn": 2,
+      "startLine": 5
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:99b20dd0b17a0e4d85211a9d446e53cc",
+      "target": "component:98a34f3da0c01fc48adea282bfa13c1e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:99b20dd0b17a0e4d85211a9d446e53cc",
+      "target": "component:dc200763a34d1de271850b50d2521922"
+    },
+    {
+      "kind": "contains",
+      "source": "file:99b20dd0b17a0e4d85211a9d446e53cc",
+      "target": "component:f7d163bde336a6eb18eca6bd46b78d05"
+    },
+    {
+      "kind": "contains",
+      "source": "file:99b20dd0b17a0e4d85211a9d446e53cc",
+      "target": "import:28a2f9b7ce57d66f3df26bfcf566af1f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:99b20dd0b17a0e4d85211a9d446e53cc",
+      "target": "import:366998281130c96540d8d8d2c36d29ff"
+    },
+    {
+      "kind": "contains",
+      "source": "file:99b20dd0b17a0e4d85211a9d446e53cc",
+      "target": "import:866499899f0244763121f044d4005f2b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:99b20dd0b17a0e4d85211a9d446e53cc",
+      "target": "variable:e718dd35ca964931987f4a32f229515a"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 2,
+      "fromNodeId": "file:99b20dd0b17a0e4d85211a9d446e53cc",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "snippets/card.liquid"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "file:99b20dd0b17a0e4d85211a9d446e53cc",
+      "line": 4,
+      "referenceKind": "references",
+      "referenceName": "snippets/legacy.liquid"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "file:99b20dd0b17a0e4d85211a9d446e53cc",
+      "line": 5,
+      "referenceKind": "references",
+      "referenceName": "sections/footer.liquid"
+    }
+  ],
+  "errors": []
+}

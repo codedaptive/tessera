@@ -1,0 +1,71 @@
+{
+  "nodes": [
+    {
+      "endColumn": 19,
+      "endLine": 2,
+      "filePath": "_includes/card.liquid",
+      "id": "variable:2dfedcd80ba85af22d23cff782c3cef2",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "captured",
+      "qualifiedName": "_includes/card.liquid::captured",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 2,
+      "endLine": 7,
+      "filePath": "_includes/card.liquid",
+      "id": "file:b1583f81993a3a0c16820c5f19c7aa08",
+      "kind": "file",
+      "language": "liquid",
+      "name": "card.liquid",
+      "qualifiedName": "_includes/card.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 20,
+      "endLine": 1,
+      "filePath": "_includes/card.liquid",
+      "id": "variable:2c44afc6c2b415da64d0c636e2535c7b",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "existing",
+      "qualifiedName": "_includes/card.liquid::existing",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 22,
+      "endLine": 4,
+      "filePath": "_includes/card.liquid",
+      "id": "variable:0e4a80a3a2cf5d902e32dc9da306c785",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "bare_capture",
+      "qualifiedName": "_includes/card.liquid::bare_capture",
+      "startColumn": 2,
+      "startLine": 4
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:b1583f81993a3a0c16820c5f19c7aa08",
+      "target": "variable:0e4a80a3a2cf5d902e32dc9da306c785"
+    },
+    {
+      "kind": "contains",
+      "source": "file:b1583f81993a3a0c16820c5f19c7aa08",
+      "target": "variable:2c44afc6c2b415da64d0c636e2535c7b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:b1583f81993a3a0c16820c5f19c7aa08",
+      "target": "variable:2dfedcd80ba85af22d23cff782c3cef2"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

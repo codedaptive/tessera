@@ -1,0 +1,34 @@
+{
+  "nodes": [
+    {
+      "endColumn": 1,
+      "endLine": 16,
+      "filePath": "sections/header-group.json",
+      "id": "file:8acf755ff9cfd0d1db0d2eb8553a4888",
+      "kind": "file",
+      "language": "liquid",
+      "name": "header-group.json",
+      "qualifiedName": "sections/header-group.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 14,
+      "fromNodeId": "file:8acf755ff9cfd0d1db0d2eb8553a4888",
+      "line": 12,
+      "referenceKind": "references",
+      "referenceName": "sections/header.liquid"
+    },
+    {
+      "column": 21,
+      "fromNodeId": "file:8acf755ff9cfd0d1db0d2eb8553a4888",
+      "line": 10,
+      "referenceKind": "references",
+      "referenceName": "sections/announcement-bar.liquid"
+    }
+  ],
+  "errors": []
+}

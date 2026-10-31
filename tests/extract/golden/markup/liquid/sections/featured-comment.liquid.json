@@ -1,0 +1,105 @@
+{
+  "nodes": [
+    {
+      "endColumn": 15,
+      "endLine": 18,
+      "filePath": "sections/featured-comment.liquid",
+      "id": "component:13023c07715d311332bb5471bca396ff",
+      "kind": "component",
+      "language": "liquid",
+      "name": "live",
+      "qualifiedName": "sections/featured-comment.liquid::render:live",
+      "startColumn": 2,
+      "startLine": 18
+    },
+    {
+      "endColumn": 15,
+      "endLine": 18,
+      "filePath": "sections/featured-comment.liquid",
+      "id": "import:6877fdf5b8133ad32be6c9504293abb2",
+      "kind": "import",
+      "language": "liquid",
+      "name": "live",
+      "qualifiedName": "sections/featured-comment.liquid::import:live",
+      "signature": "render 'live'",
+      "startColumn": 2,
+      "startLine": 18
+    },
+    {
+      "endColumn": 18,
+      "endLine": 20,
+      "filePath": "sections/featured-comment.liquid",
+      "id": "component:a78f1eb055d384efbf41a26bcf6bef82",
+      "kind": "component",
+      "language": "liquid",
+      "name": "after",
+      "qualifiedName": "sections/featured-comment.liquid::include:after",
+      "startColumn": 0,
+      "startLine": 20
+    },
+    {
+      "endColumn": 18,
+      "endLine": 20,
+      "filePath": "sections/featured-comment.liquid",
+      "id": "import:1e7560df9a62be3fafffc6e44962e8d7",
+      "kind": "import",
+      "language": "liquid",
+      "name": "after",
+      "qualifiedName": "sections/featured-comment.liquid::import:after",
+      "signature": "{% include 'after'",
+      "startColumn": 0,
+      "startLine": 20
+    },
+    {
+      "endColumn": 21,
+      "endLine": 20,
+      "filePath": "sections/featured-comment.liquid",
+      "id": "file:977084a2c17ee1c78ba68bfdba08bd76",
+      "kind": "file",
+      "language": "liquid",
+      "name": "featured-comment.liquid",
+      "qualifiedName": "sections/featured-comment.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:977084a2c17ee1c78ba68bfdba08bd76",
+      "target": "component:13023c07715d311332bb5471bca396ff"
+    },
+    {
+      "kind": "contains",
+      "source": "file:977084a2c17ee1c78ba68bfdba08bd76",
+      "target": "component:a78f1eb055d384efbf41a26bcf6bef82"
+    },
+    {
+      "kind": "contains",
+      "source": "file:977084a2c17ee1c78ba68bfdba08bd76",
+      "target": "import:1e7560df9a62be3fafffc6e44962e8d7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:977084a2c17ee1c78ba68bfdba08bd76",
+      "target": "import:6877fdf5b8133ad32be6c9504293abb2"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:977084a2c17ee1c78ba68bfdba08bd76",
+      "line": 20,
+      "referenceKind": "references",
+      "referenceName": "snippets/after.liquid"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "file:977084a2c17ee1c78ba68bfdba08bd76",
+      "line": 18,
+      "referenceKind": "references",
+      "referenceName": "snippets/live.liquid"
+    }
+  ],
+  "errors": []
+}

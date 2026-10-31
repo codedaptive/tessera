@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use super::degrade_reasons::EXHAUSTION_REASON;
+use super::degrade_reasons::exhaustion_reason;
 use super::watcher_test_support::{fake_watcher, os_error, state_for};
 use crate::sync::git::fake_git::temp_dir;
 
@@ -48,5 +48,5 @@ fn exhaustion_degrades_and_a_single_unreadable_folder_is_skipped() {
     assert!(!state.stopped);
     state.watch_dir(&root.join("x"), &root.join("x"));
     assert!(state.stopped);
-    assert_eq!(state.shared.degraded.lock().unwrap().as_deref(), Some(EXHAUSTION_REASON));
+    assert_eq!(state.shared.degraded.lock().unwrap().clone(), Some(exhaustion_reason()));
 }

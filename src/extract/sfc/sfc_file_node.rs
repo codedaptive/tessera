@@ -1,7 +1,7 @@
 //! `sfc_file_node`: the fork's `sfcFileNode` (`src/extraction/sfc-script.ts`).
 
 use super::super::js::line_ranges;
-use super::markup_node;
+use super::super::markup::markup_node;
 use crate::ids::file_node_id;
 use crate::shared::{Language, Node, NodeKind};
 

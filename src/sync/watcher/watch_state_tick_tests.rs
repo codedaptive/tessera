@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use super::degrade_reasons::ROOT_GONE_REASON;
+use super::degrade_reasons::root_gone_reason;
 use super::watcher_test_support::state_for;
 use super::ChangeSet;
 use crate::sync::git::fake_git::temp_dir;
@@ -104,6 +104,6 @@ fn the_root_gone_degrades_and_a_relinked_folder_is_closed() {
     state.arm_gone_check(&root, t0);
     std::fs::remove_dir_all(&root).unwrap();
     state.tick(t0 + MS(250));
-    assert_eq!(state.shared.degraded.lock().unwrap().as_deref(), Some(ROOT_GONE_REASON));
+    assert_eq!(state.shared.degraded.lock().unwrap().clone(), Some(root_gone_reason()));
     assert!(state.stopped);
 }

@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    {
+      "endColumn": 60,
+      "endLine": 1,
+      "filePath": "templates/customers/login.json",
+      "id": "file:15361cacc7519a836bd4a1b6d9f40260",
+      "kind": "file",
+      "language": "liquid",
+      "name": "login.json",
+      "qualifiedName": "templates/customers/login.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 28,
+      "fromNodeId": "file:15361cacc7519a836bd4a1b6d9f40260",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "sections/main-login.liquid"
+    }
+  ],
+  "errors": []
+}

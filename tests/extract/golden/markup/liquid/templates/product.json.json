@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    {
+      "endColumn": 1,
+      "endLine": 15,
+      "filePath": "templates/product.json",
+      "id": "file:030c8ccc336a67e020bd347ae546e141",
+      "kind": "file",
+      "language": "liquid",
+      "name": "product.json",
+      "qualifiedName": "templates/product.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [
+    {
+      "column": 14,
+      "fromNodeId": "file:030c8ccc336a67e020bd347ae546e141",
+      "line": 9,
+      "referenceKind": "references",
+      "referenceName": "sections/main-product.liquid"
+    }
+  ],
+  "errors": []
+}

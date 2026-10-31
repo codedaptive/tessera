@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {
+      "endColumn": 34,
+      "endLine": 1,
+      "filePath": "edge/templates/nbsp.json",
+      "id": "file:e8b1347e6872ea8669294418c4776ad3",
+      "kind": "file",
+      "language": "liquid",
+      "name": "nbsp.json",
+      "qualifiedName": "edge/templates/nbsp.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [],
+  "errors": []
+}
