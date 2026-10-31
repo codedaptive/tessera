@@ -1,22 +1,41 @@
 //! Extract: the entry point to the parsing kernel mounted in `lib.rs` (upstream's `extract_file` and
-//! `cfnptr_scan_files`, which its Node layer exposes, in Rust form), and the list of languages the kernel handles.
-//! Owned by the extract lane.
+//! `cfnptr_scan_files`, which its Node layer exposes, in Rust form), the list of languages the kernel handles, and
+//! finding and describing the files to index: discovery, language detection, content hashing, limits, generated detection and the
+//! `FileRecord` built from an extraction. Owned by the extract lane.
 
+mod build_file_record;
 mod cfnptr_sweep;
+mod content;
 mod decode;
+mod discover;
 mod extract_file;
+mod extraction_version;
+mod generated;
 mod kernel_error;
 mod kernel_languages;
+mod language;
+mod limits;
 mod ts_side_languages;
 
+pub use build_file_record::build_file_record;
 pub use cfnptr_sweep::*;
+pub use content::*;
+pub use discover::*;
 pub use extract_file::extract_file;
+pub use extraction_version::EXTRACTION_VERSION;
+pub use generated::*;
 pub use kernel_error::KernelError;
 pub use kernel_languages::KERNEL_LANGUAGES;
+pub use language::*;
+pub use limits::*;
 pub use ts_side_languages::TS_SIDE_LANGUAGES;
 
 #[cfg(test)]
+mod build_file_record_tests;
+#[cfg(test)]
 mod extract_file_tests;
+#[cfg(test)]
+mod extraction_version_tests;
 #[cfg(test)]
 mod kernel_error_tests;
 #[cfg(test)]
