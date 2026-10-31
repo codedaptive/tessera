@@ -2,7 +2,7 @@ use super::{session_for_peers, ClientPeers};
 use crate::server::engine::Engine;
 use crate::server::projects::{open_fake_project, OpenProjects};
 use crate::server::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
-use crate::server::test_repo::{init_repo, TempDir};
+use crate::shared::test_repo::{init_repo, TempDir};
 use serde_json::{json, Value};
 use std::sync::Arc;
 

@@ -1,7 +1,7 @@
 //! The inside/outside rule of the repo anchor.
 
 use super::RepoAnchor;
-use crate::server::git::{canonical_with_missing_tail, git_common_dir, is_same_or_below};
+use crate::shared::git::{canonical_with_missing_tail, git_common_dir, is_same_or_below};
 use std::path::Path;
 
 /// True when `path` (absolute) belongs to the repository `anchor` answers for.

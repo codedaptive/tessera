@@ -1,6 +1,6 @@
 //! The worktree hook's decision for one PreToolUse payload.
 
-use crate::server::git::{git_worktree_root, GitEnvPolicy};
+use crate::shared::git::{git_worktree_root, GitEnvPolicy};
 use serde_json::{json, Value};
 use std::path::Path;
 

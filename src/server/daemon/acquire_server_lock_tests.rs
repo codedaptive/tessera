@@ -1,6 +1,6 @@
 use super::server_lock_tests::sample;
 use super::{acquire_server_lock, LockAcquire, ServerLock};
-use crate::server::test_repo::TempDir;
+use crate::shared::test_repo::TempDir;
 use std::sync::{Arc, Barrier};
 
 #[test]
