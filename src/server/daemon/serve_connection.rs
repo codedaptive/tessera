@@ -1,6 +1,6 @@
 //! One connection to the machine server, from hello to close.
 
-use super::{read_client_hello, session_for_peers};
+use super::{read_client_hello, session_for_peers, ClientPeers};
 use crate::server::engine::Engine;
 use crate::server::protocol::serve_lines;
 use std::io::{BufReader, Cursor, Read, Write};
@@ -13,13 +13,15 @@ const CLIENT_HELLO_TIMEOUT: Duration = Duration::from_secs(3);
 
 /// Serves one client on `stream` until it closes: sends `hello_line` (the server hello, so the client can check
 /// the version before it sends anything else), reads the optional client hello, then serves the session
-/// `session_for_peers` makes from `engine`, starting with any bytes read while looking for a hello. Returns
+/// `session_for_peers` makes from `engine`, starting with any bytes read while looking for a hello. The hello
+/// (None without one) is passed to `on_peers` before the session starts, so the server knows whose it is. Returns
 /// when the client closes the connection (or the server shuts it down) and the first I/O error otherwise.
 pub fn serve_connection(
     stream: UnixStream,
     engine: Arc<Engine>,
     hello_line: &str,
     process_tools: Option<&str>,
+    on_peers: &dyn Fn(Option<&ClientPeers>),
 ) -> std::io::Result<()> {
     let mut writer = stream.try_clone()?;
     writer.write_all(hello_line.as_bytes())?;
@@ -27,6 +29,7 @@ pub fn serve_connection(
     writer.flush()?;
     let mut reader = BufReader::new(stream);
     let (peers, put_back) = read_client_hello(&mut reader, CLIENT_HELLO_TIMEOUT);
+    on_peers(peers.as_ref());
     let session = session_for_peers(peers.as_ref(), engine, process_tools);
     let input = BufReader::new(Cursor::new(put_back).chain(reader));
     serve_lines(&session, input, writer)

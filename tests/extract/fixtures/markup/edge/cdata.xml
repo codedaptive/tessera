@@ -1,0 +1,1 @@
+<mapper namespace="a.B"><select id="c"><![CDATA[ SELECT * FROM t WHERE a < 1 <!-- x --> ]]></select></mapper>

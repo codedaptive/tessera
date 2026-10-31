@@ -1,0 +1,1 @@
+<mapper namespace="a.B"><select id="a">SELECT 1 <update id="b">U</update><sql id="noclose">x</mapper>

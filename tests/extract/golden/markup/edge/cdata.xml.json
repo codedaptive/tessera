@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "docstring": "]]>",
+      "endColumn": 0,
+      "endLine": 1,
+      "filePath": "edge/cdata.xml",
+      "id": "method:fd6a3e51528e7d446e16012a0ff8c6ea",
+      "kind": "method",
+      "language": "xml",
+      "name": "c",
+      "qualifiedName": "a.B::c",
+      "signature": "SELECT",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 109,
+      "endLine": 1,
+      "filePath": "edge/cdata.xml",
+      "id": "file:d898b46777a5735e9daf60b2d41eae6e",
+      "kind": "file",
+      "language": "xml",
+      "name": "cdata.xml",
+      "qualifiedName": "edge/cdata.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:d898b46777a5735e9daf60b2d41eae6e",
+      "target": "method:fd6a3e51528e7d446e16012a0ff8c6ea"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

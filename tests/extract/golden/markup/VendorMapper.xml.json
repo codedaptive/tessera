@@ -1,0 +1,58 @@
+{
+  "nodes": [
+    {
+      "docstring": "SELECT 1 FROM dual",
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "VendorMapper.xml",
+      "id": "method:7700b7477d98dbd7da40409d8b35f4bf",
+      "kind": "method",
+      "language": "xml",
+      "name": "findUser",
+      "qualifiedName": "com.example.VendorMapper::findUser",
+      "signature": "SELECT databaseId=oracle",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "docstring": "SELECT 1",
+      "endColumn": 0,
+      "endLine": 2,
+      "filePath": "VendorMapper.xml",
+      "id": "method:7b0ecc2099fb9d7672e64e5d86205109",
+      "kind": "method",
+      "language": "xml",
+      "name": "findUser",
+      "qualifiedName": "com.example.VendorMapper::findUser",
+      "signature": "SELECT databaseId=mysql",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "VendorMapper.xml",
+      "id": "file:485952846f1fab60fbdec58b5774d6ae",
+      "kind": "file",
+      "language": "xml",
+      "name": "VendorMapper.xml",
+      "qualifiedName": "VendorMapper.xml",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:485952846f1fab60fbdec58b5774d6ae",
+      "target": "method:7700b7477d98dbd7da40409d8b35f4bf"
+    },
+    {
+      "kind": "contains",
+      "source": "file:485952846f1fab60fbdec58b5774d6ae",
+      "target": "method:7b0ecc2099fb9d7672e64e5d86205109"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

@@ -30,6 +30,12 @@ impl ServeEnv {
             home: env("HOME").filter(|h| !h.is_empty()).map(Into::into),
             host_ppid: env(HOST_PPID_ENV),
             ppid_poll: env("CODEGRAPH_PPID_POLL_MS"),
+            client_sweep: env("CODEGRAPH_DAEMON_CLIENT_SWEEP_MS"),
+            startup_handshake: env("CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS"),
+            no_watchdog: env("CODEGRAPH_NO_WATCHDOG"),
+            watchdog_timeout: env("CODEGRAPH_WATCHDOG_TIMEOUT_MS"),
+            daemon_retry: env("CODEGRAPH_DAEMON_RETRY_MS"),
+            daemon_retry_max: env("CODEGRAPH_DAEMON_RETRY_MAX_MS"),
             parent_pid,
         }
     }

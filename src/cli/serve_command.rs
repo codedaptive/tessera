@@ -9,6 +9,7 @@ use super::{
 use crate::server::focus::normalise_focus_args;
 use crate::server::git::resolve_path;
 use crate::server::protocol::ToolRegistry;
+use crate::server::supervise::{arm_startup_alarm, startup_handshake_timeout, HeardInput};
 use std::io::{BufRead, Write};
 use std::path::Path;
 
@@ -24,7 +25,9 @@ use std::path::Path;
 /// JSON-RPC, 0. Otherwise the launch directory (`-p`, resolved against `cwd`, or `cwd`) fixes the repo anchor
 /// and `env.mode` decides who serves: this process alone (`serve_direct`), the machine server through this
 /// process as its proxy (`serve_through_server`), or, in the detached server itself, every client
-/// (`run_server_process`). The session ends when `input` closes: 0, or 1 when reading or writing fails.
+/// (`run_server_process`). A client session that hears no byte within `CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS`
+/// is an abandoned launch and exits 0 (`arm_startup_alarm`). The session ends when `input` closes: 0, or 1
+/// when reading or writing fails.
 pub fn serve_command(
     args: &[String],
     cwd: &Path,
@@ -59,9 +62,17 @@ pub fn serve_command(
         ServeMode::Server => return run_server_process(registry, env, errors),
         ServeMode::Direct => {
             install_ppid_watchdog(env);
-            serve_direct(&launch_dir, &focus, registry, env, input, output)
+            serve_direct(
+                &launch_dir,
+                &focus,
+                registry,
+                env,
+                armed(input, env),
+                output,
+            )
         }
         ServeMode::Proxy => {
+            let input = armed(input, env);
             serve_through_server(&launch_dir, &focus, registry, env, input, output, errors)
         }
     };
@@ -69,6 +80,19 @@ pub fn serve_command(
         Ok(()) => 0,
         Err(e) => fail(errors, &format!("{} {e}", glyphs_for_terminal().err)),
     }
+}
+
+/// A client session's `input` with the startup-handshake alarm armed: no byte within
+/// `CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS` means an abandoned launch, and the process exits 0.
+fn armed<R>(input: R, env: &ServeEnv) -> HeardInput<R> {
+    let alarm = startup_handshake_timeout(env.startup_handshake.as_deref());
+    arm_startup_alarm(input, alarm, || {
+        eprintln!(
+            "[CodeGraph MCP] No MCP traffic since startup; assuming an abandoned launch and shutting down. Tune \
+             with CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS (0 disables)."
+        );
+        std::process::exit(0);
+    })
 }
 
 /// Writes `message` and a newline to stderr; the exit code of a refused or failed `serve`.

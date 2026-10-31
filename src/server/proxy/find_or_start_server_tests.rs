@@ -24,19 +24,42 @@ fn engine() -> Engine {
     )
 }
 
+fn never_start(_: &ServerPaths) -> std::io::Result<()> {
+    panic!("started a second server")
+}
+
 #[test]
-fn a_running_server_is_found_without_starting_one() {
+fn a_running_server_is_found_and_a_newer_one_is_never_replaced() {
     let tmp = TempDir::new("find-running");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let daemon = Daemon::start(&paths, engine(), "7.0.0", None).unwrap();
-    let start = |_: &ServerPaths| -> std::io::Result<()> { panic!("started a second server") };
-    assert!(find_or_start_server(&tmp.path, "7.0.0", &hello(), &start).is_some());
-    assert!(find_or_start_server(&tmp.path, "8.0.0", &hello(), &start).is_none());
+    let no_replace = |_: bool| -> bool { panic!("asked to replace a server that is not older") };
+    assert!(
+        find_or_start_server(&tmp.path, "7.0.0", &hello(), &no_replace, &never_start).is_some()
+    );
+    assert!(
+        find_or_start_server(&tmp.path, "6.0.0", &hello(), &no_replace, &never_start).is_none()
+    );
     daemon.stop();
 }
 
 #[test]
-fn with_no_server_it_creates_the_state_dir_starts_one_and_connects() {
+fn an_older_server_is_offered_for_replacement_and_kept_when_it_stays() {
+    let tmp = TempDir::new("find-older");
+    let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
+    let daemon = Daemon::start(&paths, engine(), "7.0.0", None).unwrap();
+    let asked = Mutex::new(Vec::new());
+    let keep = |answered: bool| -> bool {
+        asked.lock().unwrap().push(answered);
+        false
+    };
+    assert!(find_or_start_server(&tmp.path, "8.0.0", &hello(), &keep, &never_start).is_none());
+    assert_eq!(*asked.lock().unwrap(), vec![true]);
+    daemon.stop();
+}
+
+#[test]
+fn with_no_server_it_asks_creates_the_state_dir_starts_one_and_connects() {
     let tmp = TempDir::new("find-start");
     let state = tmp.join("state");
     let started: Mutex<Option<Daemon>> = Mutex::new(None);
@@ -44,8 +67,14 @@ fn with_no_server_it_creates_the_state_dir_starts_one_and_connects() {
         *started.lock().unwrap() = Some(Daemon::start(paths, engine(), "7.0.0", None).unwrap());
         Ok(())
     };
-    assert!(find_or_start_server(&state, "7.0.0", &hello(), &start).is_some());
+    let asked = Mutex::new(Vec::new());
+    let clear = |answered: bool| -> bool {
+        asked.lock().unwrap().push(answered);
+        true
+    };
+    assert!(find_or_start_server(&state, "7.0.0", &hello(), &clear, &start).is_some());
+    assert_eq!(*asked.lock().unwrap(), vec![false]);
     started.lock().unwrap().take().unwrap().stop();
     let refuse = |_: &ServerPaths| Err(std::io::Error::other("no binary"));
-    assert!(find_or_start_server(&state, "7.0.0", &hello(), &refuse).is_none());
+    assert!(find_or_start_server(&state, "7.0.0", &hello(), &clear, &refuse).is_none());
 }
