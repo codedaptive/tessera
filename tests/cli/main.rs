@@ -1,14 +1,15 @@
 //! `serve --mcp` end to end through the CLI's `serve_command`, with a fake tool: launch settings (the anchor
 //! from `-p` or the working directory, `--focus`) reach the session and the tool. `worktree_hook` runs the
-//! binary's `worktree-hook` command.
+//! binary's `worktree-hook` command; `server_process` runs `serve --mcp` as hosts do, with the machine server.
 
+mod server_process;
 mod worktree_hook;
 
 use serde_json::{json, Value};
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use tessera::cli::{glyphs_for_terminal, serve_command};
+use tessera::cli::{glyphs_for_terminal, serve_command, ServeEnv};
 use tessera::server::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
 
 struct Echo;
@@ -92,24 +93,43 @@ fn serve_with_tools(
     let input: String = requests.iter().map(|r| format!("{r}\n")).collect();
     let mut registry = ToolRegistry::new();
     registry.register(Box::new(Echo));
-    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let out = SharedOut::default();
+    let mut err = Vec::new();
     let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
+    let env = ServeEnv {
+        tools: tools_env.map(String::from),
+        ..ServeEnv::default()
+    };
     let code = serve_command(
         &args,
         cwd,
         registry,
-        tools_env,
+        &env,
         false,
         Cursor::new(input),
-        &mut out,
+        out.clone(),
         &mut err,
     );
-    let replies = String::from_utf8(out)
-        .unwrap()
+    let text = String::from_utf8(out.0.lock().unwrap().clone()).unwrap();
+    let replies = text
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect();
     (code, replies, String::from_utf8(err).unwrap())
+}
+
+/// A stdout the test reads back once `serve_command` has returned.
+#[derive(Clone, Default)]
+struct SharedOut(std::sync::Arc<std::sync::Mutex<Vec<u8>>>);
+
+impl std::io::Write for SharedOut {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(buf);
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
 }
 
 fn call(id: u64, project_path: &str) -> Value {

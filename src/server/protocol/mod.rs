@@ -1,5 +1,5 @@
 //! The MCP protocol of one session: JSON-RPC 2.0 lines in, answers out (`initialize`, `tools/list`,
-//! `tools/call` and the probes), and the tool registry the tools lane plugs its tools into through `Tool`.
+//! `tools/call`, `codegraph/releaseProject` and the probes), and the tool registry the tools lane plugs its tools into through `Tool`.
 
 mod error_code;
 mod error_reply;
@@ -11,6 +11,8 @@ mod session;
 mod session_dispatch;
 mod session_handle_line;
 mod session_new;
+mod session_release_project;
+mod session_shared;
 mod session_tools_call;
 mod session_with_allowlist;
 mod tool;
@@ -61,6 +63,10 @@ mod session_dispatch_tests;
 mod session_handle_line_tests;
 #[cfg(test)]
 mod session_new_tests;
+#[cfg(test)]
+mod session_release_project_tests;
+#[cfg(test)]
+mod session_shared_tests;
 #[cfg(test)]
 mod session_tests;
 #[cfg(test)]
