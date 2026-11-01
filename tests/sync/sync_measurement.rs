@@ -16,7 +16,7 @@ use tessera::sync::{
 use crate::support::{copy_tree, temp_tree};
 
 /// The file edited: a mid-sized one other files call into.
-const EDITED: &str = "store/database/write_batch.rs";
+const EDITED: &str = "store/database/writes/write_batch.rs";
 
 fn append(root: &Path, line: &str) {
     let path = root.join(EDITED);

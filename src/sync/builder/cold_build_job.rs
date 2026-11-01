@@ -55,7 +55,7 @@ fn build(shared: &ServiceShared, root: &Path) -> Result<(), WatchSyncError> {
     }
     let built = (|| {
         let db_path = database_path(root);
-        let store = Store::open_writer(&db_path)?;
+        let store = Store::open_writer_with_busy_timeout(&db_path, shared.options.timing.store_busy_timeout)?;
         let (mut search, opened) = match SearchWriter::open(&db_path) {
             Ok(writer) => (Some(writer), None),
             Err(err) => (None, Some(sink_warning("open", &err))),

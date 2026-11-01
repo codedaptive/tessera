@@ -12,7 +12,7 @@ use super::now_ms::now_ms;
 use super::pool_shape::pool_shape;
 use super::resolve_step::resolve_step;
 use super::{
-    extract_one, run_extraction_pool, FileBundle, IndexOptions, IndexPhase, IndexProgress, IndexResult,
+    extract_one, run_extraction_pool, write_bundles, FileBundle, IndexOptions, IndexPhase, IndexProgress, IndexResult,
     ResolutionOutcome,
 };
 use crate::extract::scan_directory;
@@ -65,6 +65,7 @@ pub fn index_repo(
     let per_batch = options.files_per_batch.max(1);
     let overrides = &options.scan.overrides;
     let (mut buffer, mut written, mut failure) = (Vec::with_capacity(per_batch), 0, None);
+    let mut write = |bundles: &[FileBundle]| write_bundles(store, bundles);
     let extract = |i: usize| {
         let began = Instant::now();
         (extract_one(root, &paths[i], overrides, indexed_at), began.elapsed())
@@ -86,7 +87,7 @@ pub fn index_repo(
             });
             buffer.push(bundle);
             if buffer.len() >= per_batch {
-                if let Err(err) = flush_bundles(store, &mut buffer, &mut result, &mut written, &mut *progress) {
+                if let Err(err) = flush_bundles(&mut buffer, &mut write, &mut result, &mut written, &mut *progress) {
                     failure = Some(err);
                     return false;
                 }
@@ -97,7 +98,7 @@ pub fn index_repo(
     if let Some(err) = failure {
         return Err(err);
     }
-    flush_bundles(store, &mut buffer, &mut result, &mut written, progress)?;
+    flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
     result.cancelled = cancelled();
     result.resolution = resolve_step(store, root, options, &mut result, progress);
     result.success = !result.cancelled && !matches!(result.resolution, ResolutionOutcome::Failed { .. });
