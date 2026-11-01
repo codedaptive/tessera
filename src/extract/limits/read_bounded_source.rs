@@ -41,8 +41,9 @@ fn regular_file(metadata: Metadata) -> io::Result<Metadata> {
     }
 }
 
-/// `size` with the metadata's modification time in whole milliseconds (0 when the platform gives none).
-fn stat_of(metadata: &Metadata, size: u64) -> SourceStat {
+/// `size` with the metadata's modification time in whole milliseconds (0 when the platform gives none). Public so
+/// sync can pre-filter files by size and mtime from a plain `fs::metadata` without reading them.
+pub fn stat_of(metadata: &Metadata, size: u64) -> SourceStat {
     let modified_at = metadata
         .modified()
         .ok()
