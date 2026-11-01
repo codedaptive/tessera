@@ -1,0 +1,25 @@
+use super::neighbour_nodes::neighbour_nodes;
+use super::NeighbourSide;
+use crate::shared::{EdgeKind, NodeKind};
+use crate::tools::handlers::test_graph::{edge, graph_project, symbol};
+
+#[test]
+fn overloads_deduplicate_both_directions_and_keep_edge_labels() {
+    let nodes = [
+        symbol("a", NodeKind::Function, "target", "src/a.rs", 1),
+        symbol("b", NodeKind::Function, "target", "src/a.rs", 4),
+        symbol("c", NodeKind::Function, "caller", "src/c.rs", 2),
+    ];
+    let edges = [
+        edge("c", "a", EdgeKind::Imports),
+        edge("c", "b", EdgeKind::Imports),
+    ];
+    let project = graph_project("neighbour-nodes", &nodes, &edges);
+    let opened = project.open();
+    let (hits, labels) = neighbour_nodes(&opened, &nodes[..2], NeighbourSide::Callers);
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].id, "c");
+    assert_eq!(labels["c"], "import");
+    let (hits, _) = neighbour_nodes(&opened, &nodes[2..], NeighbourSide::Callees);
+    assert_eq!(hits.len(), 2);
+}

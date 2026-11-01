@@ -1,6 +1,7 @@
 //! Exact-name matching: eligibility filters, the single-candidate confidences, ranking and the ceiling.
 
 use super::match_by_exact_name;
+use crate::resolve::rust::RustMemo;
 use crate::resolve::test_support::{context_of, node, uref};
 use crate::resolve::types::{ResolvedBy, UnresolvedRef};
 use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
@@ -22,7 +23,7 @@ fn func(id: &str, name: &str, file: &str, language: Language, line: u32) -> Node
 }
 
 fn target(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, f64)> {
-    match_by_exact_name(r, &context_of(nodes)).map(|m| {
+    match_by_exact_name(r, &context_of(nodes), &RustMemo::default()).map(|m| {
         assert_eq!(m.resolved_by, ResolvedBy::ExactMatch);
         (m.target_node_id, m.confidence)
     })
@@ -71,6 +72,7 @@ fn import_nodes_are_never_candidates() {
     );
 }
 
+/// The trait sits in the reference's own file: a bare Rust name reaches only what is in scope there.
 #[test]
 fn an_inheritance_reference_needs_a_type() {
     let r = uref(
@@ -95,8 +97,8 @@ fn an_inheritance_reference_needs_a_type() {
         "t",
         NodeKind::Trait,
         "Error",
-        "b.rs::Error",
-        "b.rs",
+        "a.rs::Error",
+        "a.rs",
         Language::Rust,
         1,
     );
