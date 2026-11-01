@@ -2,8 +2,7 @@
 
 use std::collections::HashSet;
 
-use crate::extract::is_generated_file;
-use crate::shared::Node;
+use crate::shared::{is_generated_file, Node};
 use crate::tools::graph::reader::GraphReader;
 use crate::tools::graph::symbol_lookup::SymbolLookupHost;
 use crate::tools::search::corpus::SearchReader;
