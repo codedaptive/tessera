@@ -9,8 +9,8 @@ use crate::sync::{WatchOptions, WatchProbe, WatchSyncOptions};
 
 #[test]
 fn the_watcher_starts_on_the_root_with_the_services_options() {
-    let (shared, recorded) = idle_shared("start-hold-watch");
     let root = indexed_repo("start-hold-watch-repo");
+    let (shared, recorded) = idle_shared("start-hold-watch");
     let store = Arc::new(Store::open_writer(&database_path(&root)).unwrap());
     let key = root.to_string_lossy().into_owned();
     let watch = start_hold_watch(&shared, &root, &key, 1, &store).expect("watching");
@@ -20,6 +20,7 @@ fn the_watcher_starts_on_the_root_with_the_services_options() {
 
 #[test]
 fn a_policy_that_turns_watching_off_starts_none_and_says_why() {
+    let root = indexed_repo("start-hold-watch-off-repo");
     let (shared, recorded) = idle_shared_with("start-hold-watch-off", |options| {
         options.watch_options = Arc::new(|| {
             let env = HashMap::from([("CODEGRAPH_NO_WATCH".to_string(), "1".to_string())]);
@@ -27,7 +28,6 @@ fn a_policy_that_turns_watching_off_starts_none_and_says_why() {
             WatchSyncOptions { watch: WatchOptions { probe, ..WatchOptions::default() }, ..WatchSyncOptions::default() }
         });
     });
-    let root = indexed_repo("start-hold-watch-off-repo");
     let store = Arc::new(Store::open_writer(&database_path(&root)).unwrap());
     let key = root.to_string_lossy().into_owned();
     assert!(start_hold_watch(&shared, &root, &key, 1, &store).is_none());

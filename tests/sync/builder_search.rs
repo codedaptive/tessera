@@ -16,6 +16,7 @@ use tessera::tools::search::corpus::{search_sidecar_path, SearchReader, SearchWr
 
 use crate::builder_service_support::{in_process_with, JobLines, Wire};
 use crate::support::{temp_tree, write};
+use crate::test_service_thread::TestServiceThread;
 
 /// The ids the sidecar of `repo` matches for the one token `word`; `None` with no sidecar holding a corpus.
 fn search_ids(repo: &Path, word: &str) -> Option<Vec<String>> {
@@ -29,7 +30,7 @@ fn node_id(repo: &Path, file: &str, name: &str) -> String {
 }
 
 /// A service in this process on `state`, with its diagnostics kept in the returned list.
-fn service(state: &Path) -> (Wire, Arc<JobLines>, Arc<Mutex<Vec<String>>>, std::thread::JoinHandle<()>) {
+fn service(state: &Path) -> (Wire, Arc<JobLines>, Arc<Mutex<Vec<String>>>, TestServiceThread) {
     let logs = Arc::new(Mutex::new(Vec::new()));
     let kept = logs.clone();
     let (wire, jobs, serving) = in_process_with(state, move |options| {
@@ -93,7 +94,7 @@ fn a_sidecar_that_cannot_be_opened_leaves_the_build_and_the_sync_done_with_the_w
 }
 
 /// Starts a service on `state`, opens `root` and waits for its cold build (when it has no index) and its catch-up.
-fn held(state: &Path, root: &str) -> (Wire, Arc<Mutex<Vec<String>>>, std::thread::JoinHandle<()>) {
+fn held(state: &Path, root: &str) -> (Wire, Arc<Mutex<Vec<String>>>, TestServiceThread) {
     let (mut wire, jobs, logs, serving) = service(state);
     if wire.request("ensure", json!({ "projectPath": root }))["result"]["kind"] == "building" {
         assert!(jobs.wait_ended_ok("cold-build", root), "the cold build ran: {:?}", jobs.all());

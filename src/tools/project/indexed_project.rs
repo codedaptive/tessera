@@ -5,6 +5,7 @@ use std::sync::Mutex;
 
 use crate::tools::graph::store_reader::StoreGraph;
 use crate::tools::search::corpus::SearchReader;
+use crate::tools::search::rank::{NodeCatalog, SearchOptions};
 
 use super::index_stat::IndexStat;
 
@@ -24,6 +25,12 @@ pub struct IndexedProject {
     pub(super) graph: StoreGraph,
     /// The search sidecar's reader; `None` while there is none to read.
     pub(super) search: Mutex<Option<SearchReader>>,
+    /// The store's node catalog the node search reads (`search_nodes`), loaded on the first search and reloaded when
+    /// the store's revision moves. Locked after `search` whenever both are held.
+    pub(super) catalog: Mutex<NodeCatalog>,
+    /// The project's search settings: its name tokens (`derive_project_name_tokens`); each search sets its own kinds
+    /// and limit.
+    pub(super) search_options: SearchOptions,
     /// The index files' stat when the project opened.
     pub(super) opened_stat: IndexStat,
 }

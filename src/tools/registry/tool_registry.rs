@@ -1,15 +1,36 @@
 //! `tool_registry`: the tools the server serves.
 
 use crate::server::protocol::ToolRegistry;
+use crate::tools::handlers::callees::{callees_definition, handle_callees};
+use crate::tools::handlers::callers::{callers_definition, handle_callers};
 use crate::tools::handlers::files::{files_definition, handle_files};
+use crate::tools::handlers::impact::{handle_impact, impact_definition};
+use crate::tools::handlers::node::{handle_node, node_definition};
+use crate::tools::handlers::search::{handle_search, search_definition};
 use crate::tools::handlers::status::{handle_status, status_definition};
 
+use super::project_answer::ProjectAnswer;
 use super::project_tool::ProjectTool;
 
 /// Every tool the tools lane has, in the fork's listing order, for the CLI's `serve` to hand the server. Each is a
 /// `ProjectTool`, so the server's table must open projects with `tools::project::open_indexed_project`.
 pub fn tool_registry() -> ToolRegistry {
     let mut registry = ToolRegistry::new();
+    let read_tools: [(&'static str, fn() -> serde_json::Value, ProjectAnswer); 5] = [
+        ("codegraph_search", search_definition, handle_search),
+        ("codegraph_callers", callers_definition, handle_callers),
+        ("codegraph_callees", callees_definition, handle_callees),
+        ("codegraph_impact", impact_definition, handle_impact),
+        ("codegraph_node", node_definition, handle_node),
+    ];
+    for (name, definition, answer) in read_tools {
+        registry.register(Box::new(ProjectTool {
+            name,
+            definition,
+            answer,
+            worktree_notice: true,
+        }));
+    }
     registry.register(Box::new(ProjectTool {
         name: "codegraph_status",
         definition: status_definition,

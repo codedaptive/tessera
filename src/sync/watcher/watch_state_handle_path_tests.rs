@@ -43,7 +43,7 @@ fn a_new_folder_or_the_root_itself_asks_for_a_tree_refresh() {
     state.tree_refresh_at = None;
     state.handle_path(&root, false, now);
     assert!(state.tree_refresh_at.is_some());
-    assert!(state.gone_checks.contains_key(&root));
+    assert!(state.gone_checks.contains_key(root.as_ref()));
 }
 
 #[test]

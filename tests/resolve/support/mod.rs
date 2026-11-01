@@ -2,6 +2,7 @@
 //! (`ReferenceResolver` with a `JsImportResolver`).
 
 pub mod e2e;
+pub mod rust_e2e;
 mod scan;
 pub mod store_index;
 

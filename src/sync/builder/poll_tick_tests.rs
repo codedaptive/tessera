@@ -24,8 +24,8 @@ fn a_state_is_pushed_once_until_it_changes_and_an_opening_hold_not_at_all() {
 
 #[test]
 fn a_foreign_hold_is_retried_after_own_retry_and_reopened_once_its_owner_is_gone() {
-    let (shared, _) = idle_shared("poll-tick-foreign");
     let root = repo("poll-tick-foreign-repo");
+    let (shared, _) = idle_shared("poll-tick-foreign");
     let key = root.to_string_lossy().into_owned();
     let mut other = OtherProcess::start();
     other.holds(&root, WRITER_LOCK_FILE);

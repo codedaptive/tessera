@@ -19,7 +19,8 @@ fn the_cold_builds_a_previous_builder_left_count_as_building() {
 
 #[test]
 fn a_hold_is_live_only_for_its_own_generation_while_open_and_owned() {
-    let mut state = ServiceState::new(BuilderQueue::open(&temp_dir("service-state-live"), Arc::new(SystemClock)).unwrap());
+    let dir = temp_dir("service-state-live");
+    let mut state = ServiceState::new(BuilderQueue::open(&dir, Arc::new(SystemClock)).unwrap());
     let mut hold = Hold::opening(3);
     state.holds.insert("/r".into(), Hold::opening(3));
     assert!(!state.is_live("/r", 3), "not this process's to write yet");
