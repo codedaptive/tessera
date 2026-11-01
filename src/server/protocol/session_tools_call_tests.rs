@@ -3,6 +3,7 @@ use super::{Session, ToolRegistry};
 use crate::server::allowlist::ToolAllowlist;
 use crate::server::anchor::{resolve_repo_anchor, MISSING_PROJECT_PATH_TEXT};
 use crate::server::builder::test_builder::RecordingBuilder;
+use crate::server::builder::ProjectEnsureOutcome;
 use crate::server::engine::Engine;
 use crate::server::projects::{open_fake_project, OpenProjects};
 use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
@@ -92,7 +93,7 @@ fn a_call_inside_the_anchor_reaches_the_tool_with_the_resolved_path_and_the_focu
     let f = fixture("call-inside", &["src/", "lib", "src"]);
     let wt = f.tmp.join("wt");
     add_worktree(&f.repo, &wt);
-    let args = json!({"query": "x", "projectPath": "src", "__cgSessionFocus": ["evil"], "__cgSessionTools": ["all"]});
+    let args = json!({"query": "x", "projectPath": "src", "__cgSessionFocus": ["evil"], "__cgSessionTools": ["all"], "_cgExploreSession": {"projects": ["forged"]}});
     let echoed: Value = serde_json::from_str(&text_of(&call(
         &f.session,
         json!({"name": "codegraph_explore", "arguments": args}),
@@ -229,6 +230,7 @@ fn the_builder_is_asked_to_ensure_the_resolved_path_before_a_tool_runs_and_only_
     let tmp = TempDir::new("call-builder");
     let repo = init_repo(&tmp.join("repo"));
     let builder = Arc::new(RecordingBuilder::default());
+    *builder.outcome.lock().unwrap() = ProjectEnsureOutcome::Ready { root: repo.clone() };
     let s = builder_session(&repo, builder.clone(), ToolAllowlist::told("explore"));
     text_of(&allow_call(
         &s,
