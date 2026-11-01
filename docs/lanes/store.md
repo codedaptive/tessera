@@ -19,14 +19,31 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 ## Public surface
 - `store::Store`:
   - `open_writer(path)`: creates the file and its folder if missing, runs the Kit's `open` (tables, indexes,
-    migrations, version).
+    migrations, version); waits up to 30 s for SQLite's lock.
+  - `open_writer_with_busy_timeout(path, Duration)`: the same with a busy timeout of the caller's choosing, for a
+    sync that retries with its own backoff; the connection a failed `COMMIT` reopens (`reconnect`) keeps it.
   - `open_reader(path)`: a missing file is `NoIndex`; never calls the Kit's `open`; checks the recorded version.
   - `close()`, `path()`, `schema_version()`.
 - Writes (writer only, else `StoreError::ReadOnly`):
   - `write_batch(&StoreBatch { nodes, edges, references, files }) -> BatchReport`: one transaction, of one file's
     rows or of several files gathered (see Bulk load).
   - `delete_file_rows(path) -> usize`.
+  - `replace_file_rows(&[path], &StoreBatch) -> ReplaceReport { deleted_nodes, written: BatchReport }`: each path's
+    rows deleted (as `delete_file_rows`, in the order given), then the batch written (as `write_batch`), in one
+    transaction, so a reader sees each file as it was or as it is now, never absent or half-written, and the
+    revision moves once. One path is a sync's one-file replace; several paths with their bundles gathered is the
+    per-batch replace (sync's `files_per_batch`, under the advised bound in Bulk load). The batch may hold files
+    not in `paths`, and `write_batch` stays the cold build's path.
   - `park_references(&[UnresolvedReference]) -> usize`, by `row_id`.
+  - `requeue_parked_references(Option<&[&str]>) -> usize`: parked (`failed`) references back to `pending`, one
+    transaction: `None` all of them, `Some(names)` those whose `name_tail` (what `park_references` parked them
+    under) is one of `names`, one `UPDATE` per 30,000 names. `name_tail` and `module_parked` stay as they are, as the
+    fork's re-open leaves its tail; both are only read with `status = 'failed'`. Returns the rows re-opened.
+  - `delete_edges_by_id(&[i64]) -> usize`: the fork's `deleteEdgesByIds`, by `ResolutionEdge::edge_id`, one
+    transaction, chunks of 30,000; returns the rows removed.
+  - `replace_edges_with_references(&[i64], &[UnresolvedReference]) -> usize`: the fork's
+    `replaceResolutionEdgesWithUnresolvedRefs`, which `resurrectStaleResolutionEdges` calls: the edges deleted and
+    the references stored pending in one transaction; returns the edges removed.
   - `delete_references_by_row_id(&[i64]) -> usize`: the references a resolution pass processed, by `row_id`, one
     transaction, chunks of 30,000; siblings of the same caller and name stay; returns the rows removed.
   - `set_metadata(key, value, updated_at)`.
@@ -51,11 +68,26 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `row_id`, an empty page is the end. Pages are separate reads; a caller wanting one consistent catalog checks
     `revision` before and after;
   - `node_catalog_of_file(path)`: the same for one file's nodes, in row id order;
-  - `revision()`: the change stamp (see Invariants), 0 before any commit.
+  - `revision()`: the change stamp (see Invariants), 0 before any commit;
+  - `resolution_edges_by_target_name(names, per_name_ceiling, counted_up_to_edge_id) -> Vec<ResolutionEdge>`: the
+    fork's `getResolutionEdgesByTargetName` (the stale-edge rebind's read): edges into nodes named one of `names`
+    (exact), without `provenance` `heuristic`, each with its `edge_id`, source file and source language. A name with
+    more than `per_name_ceiling` edges (the fork passes 500) is left out whole; with `counted_up_to_edge_id`, only
+    edges up to that id count, and a name none of whose edges count is left out (the fork's `GROUP BY` gives it no
+    row). An edge whose source node is not stored counts but is not returned (the fork's join). A repeated name is
+    read once (the fork would return its edges twice across its chunks). Ordered by name as `kept_target_names`
+    gives them (byte-wise up to 500 names; past that, the fork's 500-name chunks, each sorted), then target node
+    row, edge kind, edge id: the fork's query has no `ORDER BY`, and this is the order its plan walks (the sorted
+    `IN` list, `idx_nodes_name`, `idx_edges_target_kind`), made explicit. No joins in the Kit, so three reads: the target
+    nodes by name, the edges into them, their source nodes.
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`.
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
-  `GraphCounts`, `CatalogNode`.
+  `ReplaceReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge, source_file_path,
+  source_language }`.
+- `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
+  `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
+  made). The call changed nothing and may be retried. False for every other error.
 - `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (1).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
   `remove_database_files(db_path)`.
@@ -73,20 +105,24 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   lines (charter rule 3). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::store::...`. Helpers are visible to the whole of `database`
   (`pub(in crate::store::database)`), no further; other folders reach them by module path.
-  - `base/`: `store.rs` (the type), `connection.rs` (the Kit storage and its row interface, held behind a lock so
-    the writer can replace them), `store_error.rs`, `open_writer`, `open_reader`, `close`, `path`,
-    `schema_version`; helpers `kit_storage`, `kit_error`, `is_wal_database`, `lock_connection`, `rows`,
+  - `base/`: `store.rs` (the type, with the busy timeout its connection was opened with), `connection.rs` (the Kit
+    storage and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
+    `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`;
+    helpers `kit_storage`, `kit_error`, `is_wal_database`, `lock_connection`, `rows`,
     `require_writer`, `in_transaction`, `write_transaction`, `reconnect`;
-  - `writes/`: `write_batch` (`store_batch.rs`, `batch_report.rs`), `delete_file_rows`, `park_references`,
-    `delete_references_by_row_id`, `set_metadata`; helpers `insert_nodes`, `insert_edges`, `node_values`,
-    `reference_values`;
-  - `reads/`: the lookups of the public surface, from `node_by_id` to `metadata`;
+  - `writes/`: `write_batch` (`store_batch.rs`, `batch_report.rs`), `delete_file_rows`, `replace_file_rows`
+    (`replace_report.rs`), `park_references`, `requeue_parked_references`, `delete_references_by_row_id`,
+    `delete_edges_by_id`, `replace_edges_with_references`, `set_metadata`; helpers `write_rows` and
+    `delete_rows_of_file` (the bodies `write_batch`, `delete_file_rows` and `replace_file_rows` share),
+    `delete_edge_rows`, `insert_nodes`, `insert_edges`, `node_values`, `reference_values`;
+  - `reads/`: the lookups of the public surface, from `node_by_id` to `metadata`, and
+    `resolution_edges_by_target_name` (`resolution_edge.rs`); helpers `kept_target_names`, `edge_source_nodes`;
   - `counts/`: `counts` (`graph_counts.rs`), `node_kind_counts`, `edge_kind_counts`, `file_language_counts`; helper
     `value_counts`;
   - `search/`: `node_catalog_after`, `node_catalog_of_file` (`catalog_node.rs`), `revision`; helpers
     `catalog_rows`, `read_revision`, `bump_revision` (called by `base/write_transaction`), `revision_key`;
   - `query/`: helpers shared by reads and writes: `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`,
-    `reference_kinds_in`, `ascending`;
+    `reference_kinds_in`, `ascending`, `projected`;
   - `test_store.rs` and `test_references.rs`, test-only fixtures, at the top of `database/`.
 - `location/`, `wsl/`: ported from the fork's `src/db/index.ts`, `src/directory.ts`, `src/db/wsl-shared-index.ts`.
 - `reference_tail/`, `row/` (`read/`, `write/`: one column convention per file).
@@ -100,12 +136,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - it reads the version with a plain query.
 
   `tests/store/kit_contract.rs` fails if any of these Kit behaviours changes.
-- **One writer.** Each `write_batch` / `delete_file_rows` / `park_references` / `delete_references_by_row_id` is one
-  `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
+- **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
+  `requeue_parked_references` / `delete_references_by_row_id` / `delete_edges_by_id` /
+  `replace_edges_with_references` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
 - **The revision moves with every committed write transaction, and only then.** `write_transaction` runs
   `bump_revision` after the work succeeds, inside the same transaction: one read and one upsert of the
-  `project_metadata` row `revision` (decimal text). So each `write_batch`, `delete_file_rows`, `park_references` and
-  `delete_references_by_row_id` that commits moves it by one, even one that changed no row (an empty batch, a path
+  `project_metadata` row `revision` (decimal text). So each of the write transactions above that commits moves it
+  by one (a `replace_file_rows` once, not once for its delete and once for its write), even one that changed no row (an empty batch, a path
   with nothing stored): a needless move costs a sidecar a check, a missed one a stale search. A rolled-back
   transaction or a failed `COMMIT` takes the new value with it. `set_metadata` is not a write transaction and does not
   move it. The first commit on a store starts it from the clock in microseconds, not 1, so an index discarded and
@@ -149,7 +186,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   (WAL); the bound limits the builder's memory (the gathered rows; `write_bundles` copies them) and how long a
   failed batch loses. 200 was the largest size measured.
 - **A sync stays one file per batch:** a typical edit changes 1 to 5 files, and one file's delete and write cost
-  about 60 ms of CPU (table below), almost all of it the delete's `COMMIT`.
+  about 60 ms of CPU (table below), almost all of it the delete's `COMMIT`. `replace_file_rows` does both in one
+  transaction (one `COMMIT`; see Measurements).
 
 ## Measurements (`tests/store/measurement.rs`)
 200,000 nodes, 600,000 edges, 4,000 files, release build, 2026-10-31. The machine was shared (load average about
@@ -168,6 +206,18 @@ moves, with CPU time as a check.
 | `delete_file_rows` | 236 to 241 M | 43 to 45 ms | 61 to 76 ms |
 | one-file sync: delete + write | 328 to 332 M | 59 to 63 ms | 84 to 114 ms |
 | of which the write | 49 to 50 M | 7.5 to 9.2 ms | 8 to 15 ms |
+
+One-file replace (`measure_the_one_file_replace`, a 200-files-per-batch store, 2026-10-31, load average 18 to
+30): two rounds of 100 random files each, a sync as `delete_file_rows` + `write_batch` against the same sync as
+one `replace_file_rows`, alternating on the same store.
+
+| One-file sync, on the full store | instructions | CPU | wall |
+|---|---|---|---|
+| delete + write, two transactions | 311 to 322 M | 58 to 60 ms | 85 to 87 ms |
+| `replace_file_rows`, one transaction | 297 to 299 M | 53 to 55 ms | 77 to 80 ms |
+
+The replace costs about 5 % fewer instructions (one `COMMIT` and one revision bump fewer) and is never slower: one
+transaction for the file is free, not a trade. The cost is still the delete's, as above.
 
 Before this work, with the same code paths, the same write at 1 file per batch took 165.9 s wall and
 `delete_file_rows` 86.7 ms (repeats of random files included).
@@ -198,7 +248,8 @@ Tried and not kept, because the numbers did not move:
 - `make zone-test-one DIR=src/store`
 - `make zone-test-one DIR=tests/store`; the measurement:
   `CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1"` (about 7 minutes; one test at a time so the
-  timings do not overlap); the bump and catalog alone: add `measure_the_revision_bump` (about 1 minute).
+  timings do not overlap); the bump and catalog alone: add `measure_the_revision_bump` (about 1 minute); the
+  one-file replace alone: `measure_the_one_file_replace`.
 - `make check`
 - `make zone-test-status`
 
@@ -208,3 +259,7 @@ Tried and not kept, because the numbers did not move:
 - Name search, the synthesis metadata columns, `name_segment_vocab` and `synthesis_inputs` come as Kit migrations
   when a lane asks for them.
 - `importPathKeys` and `moduleReferenceKeys` (`reference-tail.ts`) are sync's retry keys and are not ported.
+- Not ported, outside `store-sync-writes`: the fork's `getRetryableFailedReferences` (per-key ceilings, the
+  module-name, member and receiver lookups; `requeue_parked_references` re-opens by `name_tail` only, with no
+  ceiling), `getMaxEdgeId` (what the fork's sync passes as `countedUpToEdgeId`), and the Python
+  `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs one.
