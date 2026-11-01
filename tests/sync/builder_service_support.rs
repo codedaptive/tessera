@@ -131,10 +131,20 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
 
 /// A service in this process on `state_dir`, served on a thread; its job lines are the second value.
 pub fn in_process(state_dir: &Path) -> (Wire, Arc<JobLines>, std::thread::JoinHandle<()>) {
+    in_process_with(state_dir, |_| {})
+}
+
+/// `in_process` with the service's options changed by `edit` first.
+pub fn in_process_with(
+    state_dir: &Path,
+    edit: impl FnOnce(&mut BuilderServiceOptions),
+) -> (Wire, Arc<JobLines>, std::thread::JoinHandle<()>) {
     let (to_wire, messages) = mpsc::channel();
     let (requests, inbox) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
-    let service = BuilderService::start(options(state_dir, to_wire, jobs.clone())).unwrap();
+    let mut options = options(state_dir, to_wire, jobs.clone());
+    edit(&mut options);
+    let service = BuilderService::start(options).unwrap();
     let serving = std::thread::spawn(move || service.serve(inbox));
     (Wire { requests: Some(requests), messages, seen: Vec::new(), next_id: 0 }, jobs, serving)
 }

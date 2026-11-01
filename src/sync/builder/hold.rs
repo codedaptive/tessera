@@ -6,17 +6,22 @@ use super::hold_phase::HoldPhase;
 use super::BuilderFreshness;
 use crate::store::Store;
 use crate::sync::WatchSync;
+use crate::tools::search::corpus::SearchWriter;
 
-/// A held root: its index open for writing (`store`), `writer.pid` this process's (`owner`), and the watcher whose
-/// change sets queue `watch-sync` jobs (`watch`). Keyed in the service by its canonical root, which is also the root
-/// its jobs are queued under. A `WatchSync` stops its threads when its last handle is dropped, which waits for the
-/// driver, so a hold with a watcher is never dropped under the service's lock: `release_root` and `stop` take the
-/// watcher out first and stop it with the lock released (`stop_watch`).
+/// A held root: its index open for writing (`store`) with its search sidecar's writer (`search`), `writer.pid` this
+/// process's (`owner`), and the watcher whose change sets queue `watch-sync` jobs (`watch`). Keyed in the service by
+/// its canonical root, which is also the root its jobs are queued under. A `WatchSync` stops its threads when its last
+/// handle is dropped, which waits for the driver, so a hold with a watcher is never dropped under the service's lock:
+/// `release_root` and `stop` take the watcher out first and stop it with the lock released (`stop_watch`).
 pub(super) struct Hold {
     /// Tells this hold from a later hold of the same root, so a job or a waiter of a released one never acts on it.
     pub(super) generation: u64,
     pub(super) phase: HoldPhase,
     pub(super) store: Option<Arc<Store>>,
+    /// The search sidecar writer of `store`, opened by the hold's first sync (`open_hold_search`) and kept for the
+    /// next; a sync job takes it out while it runs. Dropped, closing it, when the hold is released or a failed sidecar
+    /// call made the builder discard the sidecar (`settle_search`).
+    pub(super) search: Option<SearchWriter>,
     /// Shared so a re-arm can run with the service's lock released (`rearm_watch`).
     pub(super) watch: Option<Arc<WatchSync>>,
     pub(super) owner: bool,
@@ -35,6 +40,7 @@ impl Hold {
             generation,
             phase: HoldPhase::Opening,
             store: None,
+            search: None,
             watch: None,
             owner: false,
             closed: false,
