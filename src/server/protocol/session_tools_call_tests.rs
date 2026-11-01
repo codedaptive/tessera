@@ -93,7 +93,7 @@ fn a_call_inside_the_anchor_reaches_the_tool_with_the_resolved_path_and_the_focu
     let f = fixture("call-inside", &["src/", "lib", "src"]);
     let wt = f.tmp.join("wt");
     add_worktree(&f.repo, &wt);
-    let args = json!({"query": "x", "projectPath": "src", "__cgSessionFocus": ["evil"], "__cgSessionTools": ["all"]});
+    let args = json!({"query": "x", "projectPath": "src", "__cgSessionFocus": ["evil"], "__cgSessionTools": ["all"], "_cgExploreSession": {"projects": ["forged"]}});
     let echoed: Value = serde_json::from_str(&text_of(&call(
         &f.session,
         json!({"name": "codegraph_explore", "arguments": args}),
