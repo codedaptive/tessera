@@ -7,7 +7,8 @@ use crate::sync::git::fake_git::temp_dir;
 
 #[test]
 fn connects_creating_the_file_and_its_folder() {
-    let path = temp_dir("queue-connect").join("state").join("q.db");
+    let dir = temp_dir("queue-connect");
+    let path = dir.join("state").join("q.db");
     connect_queue_file(&path).unwrap();
     assert!(path.is_file());
 }

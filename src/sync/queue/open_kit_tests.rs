@@ -6,7 +6,8 @@ use crate::sync::git::fake_git::temp_dir;
 
 #[test]
 fn opens_queuekits_table_on_a_new_file_and_again_on_an_existing_one() {
-    let path = temp_dir("queue-open-kit").join("q.db");
+    let dir = temp_dir("queue-open-kit");
+    let path = dir.join("q.db");
     let (kit, _storage) = open_kit(&path).unwrap();
     assert_eq!(kit.backend().pending_count_for_stream(&builder_stream()).unwrap(), 0);
     drop(kit);

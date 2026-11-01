@@ -10,13 +10,14 @@ use std::path::Path;
 use std::process::Command;
 use std::time::Duration;
 
-use tessera::sync::{run_builder, BuilderClient, BuilderClientTimings, EnsureOutcome};
+use tessera::sync::{run_builder, BuilderClientTimings, EnsureOutcome};
 
 use crate::builder_process_support::{
     builder_log, builder_pid_file, client_options, index, job_ended_ok, process_options, spawn_builder, wait_until,
     writer_pid, BUILDER_STATE_DIR,
 };
 use crate::support::{temp_tree, write};
+use crate::test_client::TestClient;
 
 #[test]
 fn the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
@@ -24,7 +25,8 @@ fn the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
     let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
     write(&repo, "src/a.rs", "pub fn a() {}\n");
     let root = repo.to_string_lossy().into_owned();
-    let client = BuilderClient::start(client_options(&state, Duration::from_secs(20)));
+    let guard = TestClient::start(client_options(&state, Duration::from_secs(20)));
+    let client = guard.client.as_ref().unwrap();
 
     assert_eq!(client.ensure(&root, None), EnsureOutcome::Building { root: root.clone() });
     assert!(wait_until(|| job_ended_ok(&state, "cold-build", &root)), "{:?}", builder_log(&state));
@@ -54,7 +56,8 @@ fn a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_the_r
     index(&b);
     let (root_a, root_b) = (a.to_string_lossy().into_owned(), b.to_string_lossy().into_owned());
     // The default up wait: it covers the replacement's wait for the dead builder's queue lease.
-    let client = BuilderClient::start(client_options(&state, BuilderClientTimings::default().up_wait));
+    let guard = TestClient::start(client_options(&state, BuilderClientTimings::default().up_wait));
+    let client = guard.client.as_ref().unwrap();
     assert_eq!(client.ensure(&root_a, None), EnsureOutcome::Ready { root: root_a.clone() });
     assert_eq!(client.ensure(&root_b, None), EnsureOutcome::Ready { root: root_b.clone() });
     client.caught_up(&root_a);
@@ -82,8 +85,8 @@ fn closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
     }
     let root = repo.to_string_lossy().into_owned();
     let mut child = spawn_builder(&state, None);
-    let mut stdin = child.stdin.take().unwrap();
-    let mut lines = BufReader::new(child.stdout.take().unwrap()).lines().map_while(Result::ok);
+    let mut stdin = child.0.stdin.take().unwrap();
+    let mut lines = BufReader::new(child.0.stdout.take().unwrap()).lines().map_while(Result::ok);
     assert!(lines.by_ref().any(|l| l.contains("\"op\":\"ready\"")), "the builder said ready");
 
     writeln!(stdin, "{}", serde_json::json!({ "id": 1, "op": "ensure", "projectPath": root })).unwrap();
@@ -91,7 +94,7 @@ fn closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
     assert!(wait_until(|| builder_log(&state).iter().any(|l| l.contains(" job start cold-build "))));
     drop(stdin);
 
-    let status = child.wait().unwrap();
+    let status = child.0.wait().unwrap();
     assert_eq!(status.code(), Some(0));
     assert!(job_ended_ok(&state, "cold-build", &root), "the running job ended before the exit: {:?}", builder_log(&state));
     assert_eq!(builder_pid_file(&state), None, "builder.pid is removed on the way out");
@@ -107,9 +110,9 @@ fn a_request_still_waiting_when_the_grace_runs_out_leaves_builder_pid_and_exits_
     write(&small, "src/a.rs", "pub fn a() {}\n");
     index(&small);
     let mut child = spawn_builder(&state, Some("0"));
-    let pid = child.id();
-    let mut stdin = child.stdin.take().unwrap();
-    let mut lines = BufReader::new(child.stdout.take().unwrap()).lines().map_while(Result::ok);
+    let pid = child.0.id();
+    let mut stdin = child.0.stdin.take().unwrap();
+    let mut lines = BufReader::new(child.0.stdout.take().unwrap()).lines().map_while(Result::ok);
     assert!(lines.by_ref().any(|l| l.contains("\"op\":\"ready\"")));
     writeln!(stdin, "{}", serde_json::json!({ "id": 1, "op": "ensure", "projectPath": big })).unwrap();
     assert!(wait_until(|| builder_log(&state).iter().any(|l| l.contains(" job start cold-build "))));
@@ -118,7 +121,7 @@ fn a_request_still_waiting_when_the_grace_runs_out_leaves_builder_pid_and_exits_
     writeln!(stdin, "{}", serde_json::json!({ "id": 2, "op": "ensure", "projectPath": small })).unwrap();
     drop(stdin);
 
-    assert_eq!(child.wait().unwrap().code(), Some(0));
+    assert_eq!(child.0.wait().unwrap().code(), Some(0));
     let big_root = big.to_string_lossy().into_owned();
     assert!(!job_ended_ok(&state, "cold-build", &big_root), "it exited before the job ended: {:?}", builder_log(&state));
     assert_eq!(builder_pid_file(&state), Some(u64::from(pid)), "builder.pid stays, naming the gone builder");

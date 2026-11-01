@@ -10,7 +10,7 @@ fn one_check_per_burst_for_the_root_or_a_watched_folder_only() {
     let t0 = Instant::now();
     state.arm_gone_check(&root, t0);
     state.arm_gone_check(&root, t0 + Duration::from_millis(100));
-    assert_eq!(state.gone_checks.get(&root), Some(&(t0 + Duration::from_millis(200))));
+    assert_eq!(state.gone_checks.get(root.as_ref()), Some(&(t0 + Duration::from_millis(200))));
     state.arm_gone_check(&root.join("unwatched"), t0);
     assert!(!state.gone_checks.contains_key(&root.join("unwatched")));
     state.watched.insert(root.join("linked"), root.join("target"));

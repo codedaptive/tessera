@@ -12,8 +12,8 @@ fn a_root_not_held_answers_at_once() {
 
 #[test]
 fn a_held_root_answers_once_its_catch_up_ran() {
-    let (service, recorded) = service("caught-up");
     let root = indexed_repo("caught-up-repo");
+    let (service, recorded) = service("caught-up");
     assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
     caught_up(&service.shared, &root.to_string_lossy());
     let key = root.to_string_lossy().into_owned();

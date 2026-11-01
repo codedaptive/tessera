@@ -9,7 +9,7 @@ use crate::sync::GitAnswer;
 #[test]
 fn installs_all_default_hooks_executable_invoking_the_program_sync() {
     let root = temp_dir("install-defaults");
-    let git = repo_git(root.clone(), ".git/hooks");
+    let git = repo_git(root.to_path_buf(), ".git/hooks");
     let result = install_git_sync_hook(&git, &root, &DEFAULT_SYNC_HOOKS);
     assert_eq!(result.installed, DEFAULT_SYNC_HOOKS.to_vec());
     assert_eq!(result.hooks_dir, Some(root.join(".git/hooks")));
@@ -31,7 +31,7 @@ fn installs_all_default_hooks_executable_invoking_the_program_sync() {
 #[test]
 fn reinstalling_does_not_duplicate_the_block() {
     let root = temp_dir("install-idempotent");
-    let git = repo_git(root.clone(), ".git/hooks");
+    let git = repo_git(root.to_path_buf(), ".git/hooks");
     install_git_sync_hook(&git, &root, &[GitHookName::PostCommit]);
     let first = read(&root.join(".git/hooks/post-commit"));
     install_git_sync_hook(&git, &root, &[GitHookName::PostCommit]);
@@ -46,7 +46,7 @@ fn keeps_a_user_hook_and_goes_right_after_its_shebang() {
     let hooks = root.join(".git/hooks");
     std::fs::create_dir_all(&hooks).unwrap();
     std::fs::write(hooks.join("post-merge"), "#!/bin/bash\n\necho user-hook\nexit 0\n").unwrap();
-    let git = repo_git(root.clone(), ".git/hooks");
+    let git = repo_git(root.to_path_buf(), ".git/hooks");
     install_git_sync_hook(&git, &root, &[GitHookName::PostMerge]);
     let text = read(&hooks.join("post-merge"));
     assert!(text.starts_with("#!/bin/bash\n# >>> codegraph sync hook >>>\n"), "{text}");
@@ -59,7 +59,7 @@ fn leaves_a_hook_in_another_language_untouched() {
     let hooks = root.join(".git/hooks");
     std::fs::create_dir_all(&hooks).unwrap();
     std::fs::write(hooks.join("post-commit"), "#!/usr/bin/env python3\nprint('hi')\n").unwrap();
-    let git = repo_git(root.clone(), ".git/hooks");
+    let git = repo_git(root.to_path_buf(), ".git/hooks");
     let result = install_git_sync_hook(&git, &root, &[GitHookName::PostCommit, GitHookName::PostMerge]);
     assert_eq!(result.unsupported, vec![GitHookName::PostCommit]);
     assert_eq!(result.installed, vec![GitHookName::PostMerge]);
@@ -70,7 +70,7 @@ fn leaves_a_hook_in_another_language_untouched() {
 fn honours_an_absolute_hooks_path() {
     let root = temp_dir("install-hooks-path");
     let custom = root.join("custom-hooks");
-    let git = repo_git(root.clone(), &custom.display().to_string());
+    let git = repo_git(root.to_path_buf(), &custom.display().to_string());
     let result = install_git_sync_hook(&git, &root, &[GitHookName::PostCheckout]);
     assert_eq!(result.hooks_dir, Some(custom.clone()));
     assert!(custom.join("post-checkout").exists());
