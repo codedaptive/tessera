@@ -15,8 +15,8 @@ fn started(root: &std::path::Path) -> WatchSync {
 
 #[test]
 fn the_last_handle_is_stopped_and_another_handle_is_waited_out() {
-    let (shared, _) = idle_shared("stop-watch");
     let root = repo("stop-watch-repo");
+    let (shared, _) = idle_shared("stop-watch");
     let watch = Arc::new(started(&root));
     let other = watch.clone();
     let stopping = {

@@ -26,7 +26,7 @@ fn a_file_as_indexed_is_unchanged_and_an_edit_or_a_removal_is_not() {
     let root = temp_dir("metadata-guard");
     std::fs::write(root.join("a.rs"), "fn a() {}\n").unwrap();
     let record = record_of(&root.join("a.rs"));
-    let guard = metadata_guard(root.clone(), Arc::new(move |rel: &str| (rel == "a.rs").then(|| record.clone())));
+    let guard = metadata_guard(root.to_path_buf(), Arc::new(move |rel: &str| (rel == "a.rs").then(|| record.clone())));
     assert!(guard("a.rs"), "a read leaves size and time alone");
     assert!(!guard("other.rs"), "not indexed");
     std::fs::write(root.join("a.rs"), "fn a() {}\nfn b() {}\n").unwrap();

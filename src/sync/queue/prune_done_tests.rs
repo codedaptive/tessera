@@ -10,7 +10,8 @@ use crate::sync::git::fake_git::temp_dir;
 
 #[test]
 fn drops_finished_rows_and_keeps_waiting_and_claimed_ones() {
-    let (kit, storage) = open_kit(&temp_dir("queue-prune").join("q.db")).unwrap();
+    let dir = temp_dir("queue-prune");
+    let (kit, storage) = open_kit(&dir.join("q.db")).unwrap();
     let backend = kit.backend();
     let stamp = |n| HLC { physical_time: n, logical_count: 0, node_id: 1 };
     backend.write(&kit_job(&job("done1", JobKind::Sync, "/a"), stamp(1)).unwrap()).unwrap();

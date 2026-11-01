@@ -19,7 +19,7 @@ fn fake(trees: Vec<(PathBuf, PathBuf)>) -> FakeGit<impl Fn(&Path, &[&str]) -> Gi
 }
 
 struct Layout {
-    base: PathBuf,
+    base: crate::sync::git::test_dir::TestDir,
     main: PathBuf,
     worktree: PathBuf,
 }

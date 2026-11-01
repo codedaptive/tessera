@@ -15,8 +15,8 @@ use crate::sync::JobKind;
 
 #[test]
 fn release_frees_the_writer_slot_and_the_hold_and_a_hold_after_it_works_again() {
-    let (service, _) = service("release-root");
     let root = indexed_repo("release-root-repo");
+    let (service, _) = service("release-root");
     let key = root.to_string_lossy().into_owned();
     assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
     caught_up(&service.shared, &key);
@@ -30,8 +30,8 @@ fn release_frees_the_writer_slot_and_the_hold_and_a_hold_after_it_works_again() 
 
 #[test]
 fn a_release_waits_out_the_job_running_on_the_root_and_frees_writer_pid_before_the_hold_goes() {
-    let (shared, _) = idle_shared("release-root-running");
     let root = indexed_repo("release-root-running-repo");
+    let (shared, _) = idle_shared("release-root-running");
     let key = root.to_string_lossy().into_owned();
     let taken = try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap();
     assert!(matches!(taken, WriterAcquire::Acquired { .. }));
