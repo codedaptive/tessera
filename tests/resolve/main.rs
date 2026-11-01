@@ -39,6 +39,7 @@ mod objc_messages;
 mod path_spelling;
 mod re_export_chains;
 mod store_parity;
+mod store_perf;
 mod support;
 mod swift_call_shape;
 mod swift_composition_continuation;

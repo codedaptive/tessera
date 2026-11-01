@@ -6,9 +6,11 @@ mod add_stats;
 mod keep_stored_endpoints;
 mod persist_batch;
 mod resolve_store_references;
+mod resolve_store_references_with_progress;
 mod store_resolution;
 
 pub use resolve_store_references::resolve_store_references;
+pub use resolve_store_references_with_progress::resolve_store_references_with_progress;
 pub use store_resolution::StoreResolution;
 
 #[cfg(test)]
@@ -19,3 +21,5 @@ mod keep_stored_endpoints_tests;
 mod persist_batch_tests;
 #[cfg(test)]
 mod resolve_store_references_tests;
+#[cfg(test)]
+mod resolve_store_references_with_progress_tests;
