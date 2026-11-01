@@ -1,0 +1,46 @@
+# One public sample repo per language the fork supports (LANGUAGES in its src/types.ts at f2b04c92, minus unknown).
+# Tab-separated: language, repo URL, commit, license, size (files and KB at the commit), why it exercises the language.
+# Every URL, commit and license was read from GitHub on 2026-10-31 (the repo, its tree at the commit, its license
+# file); bin/lang-fetch.sh checks each sample out under LANG_TEST_DIR at its commit. Rows naming the same URL must
+# name the same commit: they share one checkout.
+typescript	https://github.com/sindresorhus/ky	3541888878c4d303a8bc2ad61815f4e048f55a5d	MIT	115 files, 1345 KB	a fetch client in plain .ts: classes, generics, overloads, re-exports
+javascript	https://github.com/expressjs/express	1c6f1b0fe4000977b9a7b4f34097e4d527dd9824	MIT	216 files, 709 KB	CommonJS modules, prototype methods, require chains
+tsx	https://github.com/pmndrs/zustand	382d29c485e67018c06e75ec7235130d0968522c	MIT	144 files, 2094 KB	React hooks and components in .tsx tests and examples
+jsx	https://github.com/pmndrs/zustand	382d29c485e67018c06e75ec7235130d0968522c	MIT	144 files, 2094 KB	the same repo's .jsx examples: function components using the store
+arkts	https://github.com/banggx/account_app_harmonyos	b27fde235566e8d1ba312c6527eb76c23413747e	Apache-2.0	92 files, 10041 KB	a HarmonyOS app: 32 .ets files with @Component structs and build()
+python	https://github.com/pallets/itsdangerous	672971d66a2ef9f85151e53283113f33d642dabd	BSD-3-Clause	50 files, 275 KB	classes with inheritance (Signer, Serializer), module functions
+go	https://github.com/go-chi/chi	9f8adb1aabaa8a91180a821111d3f8e668d1c0bf	MIT	110 files, 441 KB	a router: structs, methods, interfaces, middleware packages
+rust	https://github.com/dtolnay/semver	280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe	MIT OR Apache-2.0	28 files, 117 KB	structs, impl blocks, trait impls, a parser split over modules
+java	https://github.com/square/javapoet	b9017a9503b76e11b4ad4c1a9f050e2d29112cb0	Apache-2.0	50 files, 495 KB	builder classes, nested static classes, interfaces
+c	https://github.com/DaveGamble/cJSON	6d9f2443ab071f86e5d9b43025a40929ec41c46c	MIT	229 files, 1253 KB	C functions, structs, headers, macros, a test suite calling them
+cpp	https://github.com/p-ranav/argparse	7d093f8e1201db2dded2eee94de77665698ee9dc	MIT	83 files, 648 KB	a header-only C++ library: classes, templates, namespaces
+csharp	https://github.com/ardalis/GuardClauses	61dde6c9d3e1715286bd100144a9edff1ad0664c	MIT	97 files, 2004 KB	extension methods, static classes, xUnit tests
+razor	https://github.com/Blazored/Toast	6e2959ab7be698a47d69825a4cadb6fd0e11159d	MIT	100 files, 2194 KB	Blazor .razor components with @inject and component tags over C# types
+php	https://github.com/vlucas/phpdotenv	96149103e62ac67e915f6d2ef59b72dee2e011e0	BSD-3-Clause	95 files, 215 KB	namespaced classes, interfaces, static factories
+ruby	https://github.com/jnunemaker/httparty	90c3e1a976a23ccc086909b643b4bab108b5ed60	MIT	116 files, 429 KB	modules, classes, mixins, class methods
+swift	https://github.com/JohnSundell/Splash	2e3f17c2d09689c8bf175c4a84ff7f2ad3353301	MIT	62 files, 422 KB	a syntax highlighter: structs, protocols, extensions, enums
+kotlin	https://github.com/michaelbull/kotlin-result	aed7438b2bd92adc704b5022e64cddf263e38800	ISC	97 files, 573 KB	sealed/inline classes, extension and inline functions
+dart	https://github.com/dart-lang/path	7e3d5d87220133ad9cc99f82e85a826011a62859	BSD-3-Clause	35 files, 234 KB	classes, abstract styles, top-level functions
+svelte	https://github.com/sveltejs/realworld	df796708040f5200ec572b28ab7f88ecee5794dd	MIT	62 files, 190 KB	SvelteKit app: 24 .svelte components with script blocks
+vue	https://github.com/vuejs/vue-hackernews-2.0	98399b55c6f1da4197840ba76189795b3e95be0f	MIT	43 files, 302 KB	single-file .vue components, a Vuex store in .js
+astro	https://github.com/satnaing/astro-paper	42498c48be0c4bb2b70f5398f4ef3bc31f02ee89	MIT	143 files, 5931 KB	.astro pages and components with frontmatter scripts
+liquid	https://github.com/kondasoft/ks-bootshop	b9cc2da293d0edb5485698f099bb89a22199e53b	MIT	137 files, 2614 KB	a Shopify OS 2.0 theme: sections, snippets, JSON templates
+pascal	https://github.com/paolo-rossi/delphi-jose-jwt	5d48f59d5d8b6be95279738740ae553f0bd021a2	MIT	159 files, 1192 KB	Delphi units: classes, interfaces, .dpr and .dfm files
+scala	https://github.com/scopt/scopt	270222e9ba8f32d2d71509fd9ceeaa9c35054347	MIT	58 files, 186 KB	case classes, traits, objects, a parser DSL
+lua	https://github.com/luvit/luvit	a63febcb9108ed8b49c5bf7ea316a808441d6740	Apache-2.0	284 files, 900 KB	Lua modules returning tables, methods with ':' calls, require
+luau	https://github.com/Sleitnick/RbxUtil	31f9120fca021e3dec275b42bc7047d626962082	MIT	157 files, 553 KB	Roblox utility modules in .luau with type annotations
+objc	https://github.com/ccgus/fmdb	9affbae94f9cbc5ef88261fbd0fb6dac86d3781b	MIT	55 files, 545 KB	Objective-C classes (.h/.m), categories, message sends
+r	https://github.com/tidyverse/glue	da9c73f7a3de6a27f3103cb5bb2355820a4c3a6a	MIT	98 files, 633 KB	R functions calling each other across files, S3 methods
+solidity	https://github.com/PaulRBerg/prb-math	fc23fe2ebe005045f70effa4ee76bc7e1820a5ce	MIT	171 files, 1163 KB	free functions, user-defined value types, libraries, tests
+nix	https://github.com/nix-community/nixos-generators	8946737ff703382fda7623b9fab071d037e897d5	MIT	59 files, 43 KB	a flake and NixOS modules: attribute sets, functions, imports
+yaml	https://github.com/symfony/demo	8d2e2ef75c3e18df173d8bf2379a14abb58c4c31	MIT	244 files, 1864 KB	30 Symfony config and routing .yaml files (file-level tracking)
+twig	https://github.com/symfony/demo	8d2e2ef75c3e18df173d8bf2379a14abb58c4c31	MIT	244 files, 1864 KB	32 Twig templates (file-level tracking) beside the PHP controllers
+xml	https://github.com/mybatis/jpetstore-6	da97d51234477cfe7f09c262ccfcc94235ad59df	Apache-2.0	163 files, 754 KB	MyBatis mapper XML files with SQL statements bound to Java mappers
+properties	https://github.com/spring-projects/spring-petclinic	500158f732419217507c7656904b8e6aa1bcc0d6	Apache-2.0	132 files, 1372 KB	Spring application*.properties keys and the Java that reads config
+cfml	https://github.com/framework-one/fw1	d7fb9add9b82be4d7c884ebb2d0f88ffb59ed8c9	Apache-2.0	374 files, 2196 KB	CFML .cfc components and .cfm views of the FW/1 framework
+cfscript	https://github.com/cybersonic/LuCLI	e02617cf2710c795667ac7776dc9cb76421557ed	MIT	509 files, 4588 KB	18 pure CFScript .cfs files beside script-style .cfc components
+cfquery	https://github.com/teamcfadvance/cfSpeakerList	43e6bf268b4ee4a5c11201431bf3a00c772d096a	Apache-2.0	69 files, 1031 KB	DAO .cfc files whose <cfquery> SQL holds #bean.getX()# calls and <cfqueryparam> values
+cobol	https://github.com/aws-samples/aws-mainframe-modernization-carddemo	59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e	Apache-2.0	329 files, 7880 KB	COBOL programs and copybooks with EXEC CICS and EXEC SQL blocks
+vbnet	https://github.com/ChrisAnd1998/TaskbarX	4bc446c147c116c140689ca3de84a336bb29d338	MIT	56 files, 612 KB	VB.NET classes, modules, Handles clauses in a WinForms/WPF app
+erlang	https://github.com/ninenines/cowlib	0e0e21c0df66c0bb88172a47e024240f61aa6c61	ISC	44 files, 1204 KB	Erlang modules, exports, records in .hrl headers
+terraform	https://github.com/terraform-aws-modules/terraform-aws-vpc	b3abd6df2ecf052451a361ed55b8f06f8742a795	Apache-2.0	111 files, 912 KB	resources, variables, outputs, module blocks across examples

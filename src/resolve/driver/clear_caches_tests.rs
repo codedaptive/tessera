@@ -38,7 +38,7 @@ fn a_changed_graph_is_read_again_after_clearing() {
         Language::Typescript,
         1,
     );
-    let resolver = ReferenceResolver::new(&ctx);
+    let mut resolver = ReferenceResolver::new(&ctx);
     assert!(resolver.resolve_one(&r).is_none());
     assert_eq!(resolver.type_parameters.declared.lock().unwrap().len(), 1);
     resolver.clear_caches();

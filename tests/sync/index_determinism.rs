@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use tessera::store::Store;
-use tessera::sync::{index_repo, IndexOptions};
+use tessera::sync::{index_repo, IndexOptions, NoSearchSink};
 
 use crate::support::temp_tree;
 
@@ -39,7 +39,7 @@ fn build(root: &Path, db: &Path) -> Store {
         indexed_at: Some(1_700_000_000_000),
         ..IndexOptions::default()
     };
-    let result = index_repo(root, &store, &options, &mut |_| {}, None).unwrap();
+    let result = index_repo(root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert!(result.success && result.files_indexed > 10, "{result:?}");
     store
 }

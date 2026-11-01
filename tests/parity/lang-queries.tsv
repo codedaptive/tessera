@@ -1,0 +1,60 @@
+# The query set for the language samples (README "Language samples"): the tools and variants of queries.tsv, with
+# the corpus's symbols replaced by placeholders each language fills from lang-symbols.tsv: {TYPE} (a type, class,
+# module or other container), {FUNC} (a function or method that is called), {FILE} (the file defining {FUNC}),
+# {DIR} (a folder of the sample). One query per line, tab-separated: <language> <tool> <id> <arg>...; language `*`
+# runs for every language, a named language adds a query for that language alone (the correct-answer queries of
+# correct/<language>.tsv). The answer is golden/lang/<language>/<tool>/<id>.txt. HEAD~2 is two commits behind the
+# sample's pin (bin/lang-fetch.sh fetches that history). Impact runs at depth 1 and grep inside {DIR}: unbounded,
+# they repeat most of a small sample (the Swift sample's unbounded impact -j is about 170 KB).
+*	explore	type-func	{TYPE} {FUNC}	--max-files	2
+*	explore	type-func.fresh	{TYPE} {FUNC}	--max-files	1	--fresh
+*	explore	type-func.checkpoint	{TYPE} {FUNC}	--max-files	1	--checkpoint
+*	node	type	{TYPE}
+*	node	func-in-file	{FUNC}	-f	{FILE}
+*	node	file-symbols	-f	{FILE}	--symbols-only
+*	node	file-lines	-f	{FILE}	--offset	1	--limit	30
+*	node	type.fresh	{TYPE}	--fresh
+*	node	type.checkpoint	{TYPE}	--checkpoint
+*	search	type	{TYPE}	-l	10
+*	search	func	{FUNC}	-l	5
+*	search	type-json	{TYPE}	-l	5	-j
+*	search	type.fresh	{TYPE}	-l	10	--fresh
+*	search	type.checkpoint	{TYPE}	-l	10	--checkpoint
+*	callers	func	{FUNC}	-l	10
+*	callers	func-json	{FUNC}	-l	5	-j
+*	callers	func.fresh	{FUNC}	-l	10	--fresh
+*	callers	func.checkpoint	{FUNC}	-l	10	--checkpoint
+*	callees	func	{FUNC}	-l	10
+*	callees	func-json	{FUNC}	-l	10	-j
+*	callees	func.fresh	{FUNC}	-l	10	--fresh
+*	impact	type-depth1	{TYPE}	-d	1
+*	impact	func-depth1	{FUNC}	-d	1
+*	impact	func-json	{FUNC}	-d	1	-j
+*	impact	func-depth1.fresh	{FUNC}	-d	1	--fresh
+*	impact	func-depth1.checkpoint	{FUNC}	-d	1	--checkpoint
+*	files	dir-flat	--filter	{DIR}	--format	flat
+*	files	dir-tree	--filter	{DIR}	--format	tree
+*	files	dir-json	--filter	{DIR}	-j
+*	status	text	.
+*	status	json	-j	.
+*	grep	type	{TYPE}	--in	{DIR}
+*	grep	func-fixed	--fixed	{FUNC}	--in	{DIR}
+*	grep	type-strict	--strict	{TYPE}	--in	{DIR}
+*	blast	base	-b	HEAD~2
+*	blast	base-json	-b	HEAD~2	-f	json
+*	blast	last-commit
+*	orphans	base	-b	HEAD~2
+*	suspects	top10	-l	10
+*	suspects	top5-json	-l	5	--json
+*	checkpoint	plain	.
+*	checkpoint	json	-j	.
+swift	callees	correct-highlight	highlight	-l	50	-j
+swift	search	correct-grammar	Grammar	-l	5	-j
+swift	search	correct-tokenizer	Tokenizer	-l	5	-j
+rust	callers	correct-numeric-identifier	numeric_identifier	-l	50	-j
+rust	callees	correct-prerelease-identifier	prerelease_identifier	-l	50	-j
+rust	callees	correct-dot	dot	-l	50	-j
+rust	search	correct-version-req	VersionReq	-l	5	-j
+objc	callees	correct-execute-update	executeUpdate:	-l	50	-j
+objc	callees	correct-in-transaction	inTransaction:	-l	50	-j
+objc	search	correct-result-set	FMResultSet	-l	5	-j

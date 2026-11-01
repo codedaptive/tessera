@@ -66,7 +66,7 @@ fn without_the_parameter_the_same_name_resolves_to_the_class() {
 #[test]
 fn clearing_the_caches_keeps_the_answer() {
     let ctx = project("export function wrap<T>(x: T): T { return x; }");
-    let resolver = ReferenceResolver::new(&ctx);
+    let mut resolver = ReferenceResolver::new(&ctx);
     assert!(resolver.resolve_one(&type_ref()).is_none());
     resolver.clear_caches();
     assert!(resolver.resolve_one(&type_ref()).is_none());

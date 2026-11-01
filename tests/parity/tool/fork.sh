@@ -7,6 +7,9 @@
 # telemetry, no update check and no colour, as the fork's own gates run it.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
+# The index database's file name (the db-name verb), a fact of the fork that needs no build or environment.
+db_name=codegraph.db
+[ "${1:-}" = db-name ] && { echo "$db_name"; exit 0; }
 : "${PARITY_FORK:?set PARITY_FORK to the built fork checkout}"
 : "${PARITY_STATE:?set PARITY_STATE to an absolute state dir}"
 : "${PARITY_HOME:?set PARITY_HOME to a sandbox HOME}"
@@ -51,7 +54,8 @@ case "$verb" in
   open-dbs)
     # The index databases the machine server holds open, sorted.
     pid=$(pid_of "$PARITY_STATE/server.pid")
-    [ -n "$pid" ] && lsof -p "$pid" -Fn 2>/dev/null | sed -n 's/^n\(.*\/codegraph\.db\)$/\1/p' | sort -u ;;
+    [ -n "$pid" ] && lsof -p "$pid" -Fn 2>/dev/null | awk -v s="/$db_name" \
+      'substr($0, 1, 1) == "n" && substr($0, length($0) - length(s) + 1) == s { print substr($0, 2) }' | sort -u ;;
   stop)
     # The server, then the builder (a builder whose server is gone exits by itself; this covers one that did not).
     fork_env node "$bin" daemon --stop >/dev/null 2>&1

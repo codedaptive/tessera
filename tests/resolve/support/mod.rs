@@ -1,6 +1,7 @@
 //! Fixtures: a project of small files held in a `MemoryContext`, resolved through the public surface
 //! (`ReferenceResolver` with a `JsImportResolver`).
 
+pub mod e2e;
 mod scan;
 
 use serde_json::Value;
