@@ -6,6 +6,8 @@ use super::is_unresolved_js_member_call::is_unresolved_js_member_call;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
 use crate::resolve::name_match::{gate_language_match, is_visible_across_files, match_reference};
+use crate::resolve::rust::scope::match_rust_use_bound_name;
+use crate::resolve::rust::RustCx;
 use crate::resolve::swift::type_visibility::{
     gate_swift_type_target, resolve_swift_qualified_supertype,
 };
@@ -22,8 +24,12 @@ fn higher(best: Option<ResolvedRef>, next: Option<ResolvedRef>) -> Option<Resolv
 }
 
 impl ReferenceResolver<'_> {
-    /// The import strategy's answer, passed through the language gate.
+    /// The import strategy's answer, passed through the language gate: for a Rust path, the item it names through the
+    /// modules (`via_rust_path`) first.
     fn via_import(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+        if let Some(path) = self.via_rust_path(r) {
+            return gate_language_match(Some(path), r, self.ctx);
+        }
         let found = self.imports?.resolve_via_import(r, self.ctx);
         gate_language_match(found, r, self.ctx)
     }
@@ -69,10 +75,12 @@ impl ReferenceResolver<'_> {
     /// Resolves one reference (the fork's `resolveOneIn`): the strategies' answer, then the gates every answer obeys.
     /// A Swift type reference never lands on an `extension X {}` node, nor on a nested type it cannot name bare
     /// (see `swift::type_visibility`); a name an enclosing declaration declares as a type parameter is that parameter,
-    /// never a symbol elsewhere (see `type_parameters`).
+    /// never a symbol elsewhere (see `type_parameters`); a bare Rust name reaches only what is in scope where it is
+    /// written (`gate_rust_scope`).
     pub fn resolve_one(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         let found = gate_swift_type_target(self.resolve_one_inner(r), r, self.ctx, &self.swift);
-        gate_type_parameter(found, r, self.ctx, &self.type_parameters)
+        let found = gate_type_parameter(found, r, self.ctx, &self.type_parameters);
+        self.gate_rust_scope(found, r)
     }
 
     /// The strategies (the spine of the fork's `resolveOneInner`). A name nothing carries is dropped unless the
@@ -80,6 +88,11 @@ impl ReferenceResolver<'_> {
     /// from 0.9) and the name match, when its target is visible from the reference's file, compete, the higher
     /// confidence winning.
     fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+        // A bare Rust name a `use` renames, or a local binds where it is written, is what the scope says: the renamed
+        // item, which no declaration carries by that name (the pre-filter would drop it), or the local (nothing).
+        if let Some(bound) = match_rust_use_bound_name(r, RustCx { ctx: self.ctx, memo: &self.rust }) {
+            return gate_language_match(bound, r, self.ctx);
+        }
         // A qualified Swift inheritance entry (`class QC: Kit.Runner`) is the type its path names or nothing: no
         // declaration is named `Kit.Runner`, so the pre-filter would drop it, and a name match on the last segment
         // could only guess past the qualifier.
@@ -99,7 +112,8 @@ impl ReferenceResolver<'_> {
             return self.resolve_member_chain(r);
         }
         if is_chain_call(r) {
-            return gate_language_match(match_reference(r, self.ctx, &self.swift), r, self.ctx);
+            let found = match_reference(r, self.ctx, &self.swift, &self.rust);
+            return gate_language_match(found, r, self.ctx);
         }
         let imported = self.via_import(r);
         if imported.as_ref().is_some_and(|i| i.confidence >= 0.9) {
