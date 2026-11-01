@@ -14,6 +14,7 @@ mod search_reader_expand_prefix;
 mod search_reader_open;
 mod search_reader_phrase_matches;
 mod search_reader_refresh;
+mod search_reader_store_revision;
 mod terms_with_prefix;
 mod tier_index;
 mod tier_matches;
@@ -39,6 +40,8 @@ mod search_reader_open_tests;
 mod search_reader_phrase_matches_tests;
 #[cfg(test)]
 mod search_reader_refresh_tests;
+#[cfg(test)]
+mod search_reader_store_revision_tests;
 #[cfg(test)]
 mod terms_with_prefix_tests;
 #[cfg(test)]
