@@ -7,6 +7,7 @@ mod search_writer;
 mod search_writer_abort;
 mod search_writer_begin;
 mod search_writer_commit;
+mod search_writer_compact;
 mod search_writer_discard;
 mod search_writer_handles;
 mod search_writer_open;
@@ -30,6 +31,8 @@ mod search_writer_abort_tests;
 mod search_writer_begin_tests;
 #[cfg(test)]
 mod search_writer_commit_tests;
+#[cfg(test)]
+mod search_writer_compact_tests;
 #[cfg(test)]
 mod search_writer_discard_tests;
 #[cfg(test)]
