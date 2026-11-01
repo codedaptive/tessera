@@ -5,6 +5,7 @@
 
 mod base;
 mod counts;
+mod explore;
 mod query;
 mod reads;
 mod search;
@@ -12,7 +13,8 @@ mod writes;
 
 pub use base::{Store, StoreError};
 pub use counts::GraphCounts;
-pub use reads::ResolutionEdge;
+pub use explore::{DominantFileResult, NameSubstringMatch, NameSubstringOptions};
+pub use reads::{ImportInto, ResolutionEdge};
 pub use search::CatalogNode;
 pub use writes::{BatchReport, ReplaceReport, StoreBatch};
 

@@ -1,6 +1,8 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use super::builder_service::BuilderService;
+use crate::sync::git::test_dir::TestDir;
+
+use super::test_service::TestService;
 use super::builder_test_support::{fast_watch, indexed_repo, service_with, write, OtherProcess, Recorded};
 use super::caught_up::caught_up;
 use super::ensure_root::ensure_root;
@@ -36,13 +38,13 @@ fn park(recorded: &Recorded, root: &Path, body: &str) {
 }
 
 /// A held root whose watcher is parked by contention.
-fn parked(name: &str) -> (BuilderService, Recorded, PathBuf) {
-    let (service, recorded) = service_with(name, fast_watch);
+fn parked(name: &str) -> (TestDir, TestService, Recorded) {
     let root = indexed_repo(&format!("{name}-repo"));
+    let (service, recorded) = service_with(name, fast_watch);
     hold_root(&service.shared, &root);
     caught_up(&service.shared, &root.to_string_lossy());
     park(&recorded, &root, "pub fn a() {}\npub fn a2() {}\n");
-    (service, recorded, root)
+    (root, service, recorded)
 }
 
 fn rearms(recorded: &Recorded, root: &Path) -> usize {
@@ -52,7 +54,7 @@ fn rearms(recorded: &Recorded, root: &Path) -> usize {
 
 #[test]
 fn an_ensure_rearms_a_parked_watcher_and_one_parked_again_within_the_cooldown_is_not_rearmed() {
-    let (service, recorded, root) = parked("rearm-ensure");
+    let (root, service, recorded) = parked("rearm-ensure");
     let key = root.to_string_lossy().into_owned();
     let from = recorded.sent.all().len();
     assert_eq!(ensure_root(&service.shared, &key), EnsureOutcome::Ready { root: key.clone() });
@@ -69,7 +71,7 @@ fn an_ensure_rearms_a_parked_watcher_and_one_parked_again_within_the_cooldown_is
 
 #[test]
 fn a_caught_up_rearms_a_parked_watcher() {
-    let (service, recorded, root) = parked("rearm-caught-up");
+    let (root, service, recorded) = parked("rearm-caught-up");
     caught_up(&service.shared, &root.to_string_lossy());
     assert_eq!(rearms(&recorded, &root), 1);
     assert!(service.freshness(&root).unwrap().watching);

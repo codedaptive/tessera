@@ -1,14 +1,17 @@
+use std::time::{Duration, Instant};
+
 use super::builder_test_support::{idle_shared, indexed_repo, OtherProcess};
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::open_job::open_job;
 use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
-use crate::sync::JobKind;
+use crate::store::location::database_path;
+use crate::sync::{JobKind, WatchSyncError};
 
 #[test]
 fn the_open_takes_the_writer_slot_opens_the_index_watches_and_queues_the_catch_up() {
-    let (shared, recorded) = idle_shared("open-job");
     let root = indexed_repo("open-job-repo");
+    let (shared, recorded) = idle_shared("open-job");
     let key = root.to_string_lossy().into_owned();
     shared.lock().holds.insert(key.clone(), Hold::opening(1));
     assert_eq!(open_job(&shared, &key), Ok(()));
@@ -29,9 +32,9 @@ fn the_open_takes_the_writer_slot_opens_the_index_watches_and_queues_the_catch_u
 
 #[test]
 fn a_root_another_live_process_writes_is_held_without_writes() {
+    let root = indexed_repo("open-job-foreign-repo");
     let other = OtherProcess::start();
     let (shared, _) = idle_shared("open-job-foreign");
-    let root = indexed_repo("open-job-foreign-repo");
     other.holds(&root, WRITER_LOCK_FILE);
     let key = root.to_string_lossy().into_owned();
     shared.lock().holds.insert(key.clone(), Hold::opening(1));
@@ -46,8 +49,8 @@ fn a_root_another_live_process_writes_is_held_without_writes() {
 
 #[test]
 fn an_open_that_ends_after_a_stop_began_keeps_no_watcher_and_queues_no_catch_up() {
-    let (shared, _) = idle_shared("open-job-stopping");
     let root = indexed_repo("open-job-stopping-repo");
+    let (shared, _) = idle_shared("open-job-stopping");
     let key = root.to_string_lossy().into_owned();
     {
         let mut state = shared.lock();
@@ -63,8 +66,8 @@ fn an_open_that_ends_after_a_stop_began_keeps_no_watcher_and_queues_no_catch_up(
 
 #[test]
 fn a_hold_released_while_its_open_waited_opens_nothing() {
-    let (shared, _) = idle_shared("open-job-closed");
     let root = indexed_repo("open-job-closed-repo");
+    let (shared, _) = idle_shared("open-job-closed");
     let key = root.to_string_lossy().into_owned();
     let mut hold = Hold::opening(1);
     hold.closed = true;
@@ -72,4 +75,22 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
     assert_eq!(open_job(&shared, &key), Ok(()));
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
     assert!(shared.lock().holds[&key].store.is_none());
+}
+
+#[test]
+fn an_index_another_connection_is_writing_fails_the_open_within_the_services_busy_timeout() {
+    let root = indexed_repo("open-job-busy-repo");
+    let (shared, _) = idle_shared("open-job-busy");
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().holds.insert(key.clone(), Hold::opening(1));
+    let other = rusqlite::Connection::open(database_path(&root)).unwrap();
+    other.execute_batch("BEGIN IMMEDIATE").unwrap();
+    let began = Instant::now();
+    let outcome = open_job(&shared, &key);
+    let took = began.elapsed();
+    other.execute_batch("ROLLBACK").unwrap();
+    assert!(matches!(outcome, Err(WatchSyncError::Failed(_))), "{outcome:?}");
+    assert!(took < Duration::from_secs(5), "the fixture's 200 ms, not open_writer's 30 s: {took:?}");
+    assert!(matches!(shared.lock().holds[&key].phase, HoldPhase::Failed(_)));
+    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is let go");
 }

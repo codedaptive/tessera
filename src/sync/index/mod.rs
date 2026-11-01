@@ -23,6 +23,7 @@ mod pool_shape;
 mod resolution_outcome;
 mod resolve_step;
 mod run_extraction_pool;
+mod with_bundle_batch;
 mod write_bundles;
 
 pub use extract_one::extract_one;
@@ -46,6 +47,7 @@ pub(in crate::sync) use new_index_result::new_index_result;
 pub(in crate::sync) use now_ms::now_ms;
 pub(in crate::sync) use pool_shape::pool_shape;
 pub(in crate::sync) use resolve_step::resolve_step;
+pub(in crate::sync) use with_bundle_batch::with_bundle_batch;
 
 #[cfg(test)]
 mod index_test_support;
@@ -74,5 +76,7 @@ mod pool_shape_tests;
 mod resolve_step_tests;
 #[cfg(test)]
 mod run_extraction_pool_tests;
+#[cfg(test)]
+mod with_bundle_batch_tests;
 #[cfg(test)]
 mod write_bundles_tests;

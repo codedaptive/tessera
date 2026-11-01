@@ -1,0 +1,35 @@
+use super::rust_uses_of::rust_uses_of;
+use crate::resolve::context::MemoryContext;
+use crate::resolve::rust::{RustCx, RustMemo};
+
+fn uses_of(text: &str) -> std::sync::Arc<super::rust_uses::RustUses> {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("Cargo.toml", "[package]\nname = \"app\"\n[dependencies]\nexternal = \"1\"\n");
+    ctx.add_disk_file("src/a.rs", text);
+    let memo = RustMemo::default();
+    rust_uses_of("src/a.rs", RustCx { ctx: &ctx, memo: &memo })
+}
+
+#[test]
+fn a_block_use_is_scoped_and_a_commented_one_is_no_use() {
+    let text = "use crate::a::take;\n// use crate::wrong::take;\npub fn f() { use crate::b::take; take(); }\n";
+    let uses = uses_of(text);
+    let takes = &uses.paths["take"];
+    assert_eq!(takes.len(), 2);
+    assert_eq!(takes[0].scope, None);
+    assert!(takes[1].scope.is_some_and(|s| text[s.open..=s.close].starts_with("{ use crate::b")));
+    assert_eq!(uses.line_starts, [0, 20, 47, 90]);
+}
+
+#[test]
+fn inline_modules_dependencies_and_path_modules() {
+    let text = "use external::take as consume;\nmod tests {\n    use super::*;\n}\n#[path = \"x.rs\"]\nmod imp;\n";
+    let uses = uses_of(text);
+    assert!(uses.balanced);
+    assert_eq!(uses.blocks[0].name, "tests");
+    assert!(uses.external.contains("consume"));
+    assert!(uses.paths.contains_key("consume"));
+    assert_eq!(uses.glob_paths[0].segs, ["super"]);
+    assert!(uses.globs.contains("super"));
+    assert!(uses.path_mods.contains("imp"));
+}

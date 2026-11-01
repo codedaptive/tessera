@@ -16,21 +16,21 @@ fn job(kind: JobKind, root: &str, paths: &[&str]) -> QueuedJob {
 }
 
 /// `root` indexed and held writable by `shared`, as an open job leaves it (no watcher).
-fn held(name: &str) -> (Arc<super::service_shared::ServiceShared>, std::path::PathBuf, String) {
-    let (shared, _) = idle_shared(name);
+fn held(name: &str) -> (crate::sync::git::test_dir::TestDir, Arc<super::service_shared::ServiceShared>, String) {
     let root = indexed_repo(&format!("{name}-repo"));
+    let (shared, _) = idle_shared(name);
     let key = root.to_string_lossy().into_owned();
     let mut hold = Hold::opening(1);
     hold.phase = HoldPhase::Held;
     hold.owner = true;
     hold.store = Some(Arc::new(Store::open_writer(&database_path(&root)).unwrap()));
     shared.lock().holds.insert(key.clone(), hold);
-    (shared, root, key)
+    (root, shared, key)
 }
 
 #[test]
 fn a_watch_sync_syncs_the_paths_it_names_and_a_sync_the_whole_tree() {
-    let (shared, root, key) = held("sync-job");
+    let (root, shared, key) = held("sync-job");
     write(&root, "src/a.rs", "pub fn a() {}\npub fn a2() {}\n");
     write(&root, "src/b.rs", "pub fn b() {}\n");
     let named = sync_job(&shared, &job(JobKind::WatchSync, &key, &["src/a.rs"])).unwrap();
@@ -42,7 +42,7 @@ fn a_watch_sync_syncs_the_paths_it_names_and_a_sync_the_whole_tree() {
 
 #[test]
 fn a_released_hold_refuses_and_a_rebuild_in_progress_is_contention() {
-    let (shared, root, key) = held("sync-job-refused");
+    let (root, shared, key) = held("sync-job-refused");
     let other = OtherProcess::start();
     other.holds(&root, REBUILD_LOCK_FILE);
     let busy = sync_job(&shared, &job(JobKind::CatchUp, &key, &[]));
@@ -56,7 +56,7 @@ fn a_released_hold_refuses_and_a_rebuild_in_progress_is_contention() {
 
 #[test]
 fn a_hold_opens_its_sidecar_on_its_first_sync_keeps_it_and_tells_it_each_batch() {
-    let (shared, root, key) = held("sync-job-search");
+    let (root, shared, key) = held("sync-job-search");
     assert_eq!(search_ids(&root, "a"), None, "the index was built with no sidecar");
     write(&root, "src/b.rs", "pub fn bravo() {}\n");
     let first = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
@@ -75,7 +75,7 @@ fn a_hold_opens_its_sidecar_on_its_first_sync_keeps_it_and_tells_it_each_batch()
 
 #[test]
 fn a_sync_that_fails_discards_the_sidecar_so_the_next_open_rebuilds_it() {
-    let (shared, root, key) = held("sync-job-search-failed");
+    let (root, shared, key) = held("sync-job-search-failed");
     // The hold's index opened for reading: the sidecar opens and is rebuilt from it, then the sync's first write fails.
     shared.lock().holds.get_mut(&key).unwrap().store = Some(Arc::new(Store::open_reader(&database_path(&root)).unwrap()));
     write(&root, "src/b.rs", "pub fn bravo() {}\n");
@@ -86,7 +86,7 @@ fn a_sync_that_fails_discards_the_sidecar_so_the_next_open_rebuilds_it() {
 
 #[test]
 fn a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
-    let (shared, root, key) = held("sync-job-search-blocked");
+    let (root, shared, key) = held("sync-job-search-blocked");
     // A folder where the sidecar file should be: SQLite cannot open it.
     std::fs::create_dir_all(search_sidecar_path(&database_path(&root))).unwrap();
     write(&root, "src/b.rs", "pub fn bravo() {}\n");
@@ -96,4 +96,19 @@ fn a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
     assert!(result.warnings[0].starts_with("search sidecar: open failed"), "{:?}", result.warnings);
     assert!(shared.lock().holds[&key].search.is_none());
     assert!(has_node(&root, "src/b.rs", "bravo"));
+}
+
+#[test]
+fn a_sync_whose_delta_passes_its_bound_compacts_the_sidecar() {
+    let (root, shared, key) = held("sync-job-compact");
+    // More functions than the writer's floor for a compaction (1000 rows outside the base), in one new file.
+    let body: String = (0..1_001).map(|i| format!("pub fn many{i}() {{}}\n")).collect();
+    write(&root, "src/many.rs", &body);
+    let result = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
+    assert_eq!(result.warnings, Vec::<String>::new());
+    let state = shared.lock();
+    let writer = state.holds[&key].search.as_ref().expect("the hold keeps its writer");
+    assert!(!writer.needs_compact().unwrap(), "the sync's delta was folded into a new base");
+    drop(state);
+    assert_eq!(search_ids(&root, "many500"), Some(vec![node_id(&root, "src/many.rs", "many500")]));
 }

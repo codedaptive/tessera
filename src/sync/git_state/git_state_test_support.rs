@@ -1,13 +1,14 @@
 //! Fixtures for the git state unit tests: a store, and a fake git with a fixed HEAD, prefix and status.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::store::Store;
 use crate::sync::git::fake_git::{not_a_repository, temp_dir, FakeGit};
+use crate::sync::git::test_dir::TestDir;
 use crate::sync::GitAnswer;
 
 /// A fresh store in a temp folder.
-pub(super) fn store(name: &str) -> (PathBuf, Store) {
+pub(super) fn store(name: &str) -> (TestDir, Store) {
     let dir = temp_dir(name);
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     (dir, store)

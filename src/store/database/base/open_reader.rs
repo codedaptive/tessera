@@ -17,11 +17,13 @@ use crate::store::schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION};
 const READER_BUSY_TIMEOUT_SECS: f64 = 5.0;
 
 impl Store {
-    /// Open the index at `path` for reading. The reader writes nothing to the file:
+    /// Open the index at `path` for reading. The reader writes nothing to the main database file:
+    /// SQLite may create its own WAL/shared-memory sidecars for a WAL-format file, even a damaged one.
     /// - a missing file is `StoreError::NoIndex` (the Kit would create an empty one);
-    /// - a file whose header cannot be read is `StoreError::Unreadable`;
-    /// - a file that is not a SQLite database in WAL mode is `StoreError::SchemaVersion` with `found: 0`, refused
-    ///   before connecting (the Kit's connection setup would switch it to WAL). Every store file is in WAL;
+    /// - an open or I/O failure in the read-only WAL check is `StoreError::Unreadable`;
+    /// - a file SQLite reports as non-WAL, NOTADB or CORRUPT is `StoreError::SchemaVersion` with `found: 0`,
+    ///   refused by a read-only SQLite check before constructing the Kit connection (which would switch it to
+    ///   WAL). Every store file is in WAL;
     /// - the Kit's `open` is not called, because it writes on every call and waits for the writer's lock
     ///   (design note, section 6). Without it the Kit decodes INTEGER as `Int` and TEXT as `Text`, which is every
     ///   store column;
@@ -55,6 +57,8 @@ impl Store {
             }),
             path: path.to_path_buf(),
             writable: false,
+            dominant_file_memo: Mutex::new(None),
+            name_substring_memo: Mutex::new(None),
             busy_timeout_secs: READER_BUSY_TIMEOUT_SECS,
         })
     }

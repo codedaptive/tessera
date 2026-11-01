@@ -1,6 +1,7 @@
 //! Port of resolution.test.ts "Name Matcher" and "Ubiquitous-name ceiling" cases, over `MemoryContext`.
 
 use super::match_reference;
+use crate::resolve::rust::RustMemo;
 use crate::resolve::swift::type_visibility::SwiftMemo;
 use crate::resolve::test_support::{context_of, node, uref};
 use crate::resolve::types::{ResolvedBy, UnresolvedRef};
@@ -22,7 +23,7 @@ fn method(
 }
 
 fn answer(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, ResolvedBy, f64)> {
-    match_reference(r, &context_of(nodes), &SwiftMemo::default())
+    match_reference(r, &context_of(nodes), &SwiftMemo::default(), &RustMemo::default())
         .map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
 
@@ -269,7 +270,7 @@ fn swift_chained_and_member_calls_go_through_the_receiver_strategies() {
     )]);
     let reached = |name: &str| {
         let r = call(name, "Sources/A/Use.swift", Language::Swift, 1);
-        match_reference(&r, &ctx, &SwiftMemo::default()).map(|m| {
+        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default()).map(|m| {
             (
                 ctx.get_node_by_id(&m.target_node_id)
                     .unwrap()

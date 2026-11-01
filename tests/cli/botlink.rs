@@ -1,7 +1,8 @@
 //! `tessera botlink` as a cloud agent runs it: the real binary, one process per operation, against a real
-//! machine server. The server runs in this test process with the fake `codegraph_explore` tool (the binary
-//! itself serves no tools yet), in a state dir of the test's own, so the machine's own server is never
-//! touched. Stdout must be exactly one JSON line (or nothing), whatever the outcome.
+//! machine server. The server runs in this test process with the fake `codegraph_explore` tool (so an answer
+//! needs no index), in a state dir of the test's own, so the machine's own server is never touched; one test
+//! has the binary start its own server, which serves the tools lane's tools. Stdout must be exactly one JSON
+//! line (or nothing), whatever the outcome.
 //!
 //! Uses `unsafe` once: `libc::kill`, to stop the detached server a test made the binary start (std can signal
 //! only a child it spawned itself).
@@ -147,7 +148,8 @@ fn invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_runs() {
     assert_eq!(code, 0, "{out:?}");
     let out = out.unwrap();
     assert_eq!(out["transport"], json!("socket"));
-    // The server the link started is the binary's own, which serves no tools yet.
+    // The server the link started is the binary's own. It serves the tools lane's tools, but none of them is on
+    // the default surface (`DEFAULT_MCP_TOOLS`: explore alone), so a session with no allowlist lists none.
     assert_eq!(out["toolCount"], json!(0));
     let (code, out) = run(&link, &["botlink", "list"], &r.repo(), &state, &[]);
     assert_eq!((code, out), (0, Some(json!({"tools": []}))));

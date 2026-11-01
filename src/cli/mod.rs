@@ -1,10 +1,12 @@
 //! CLI: the command line. `serve` (`serve --mcp [--focus <dir>]... [-p <path>]`), the MCP server an agent
 //! launches for itself (the proxy to the machine server, the machine server itself, or a direct session),
-//! `botlink`, one MCP operation per process for agents that cannot hold an MCP connection, and
-//! `worktree-hook`, the worktree PreToolUse hook. Owned by the server lane.
+//! `botlink`, one MCP operation per process for agents that cannot hold an MCP connection,
+//! `worktree-hook`, the worktree PreToolUse hook, and `builder`, the index builder process the server starts.
+//! Owned by the server lane.
 
 mod ascii_glyphs;
 pub mod botlink;
+mod builder_command;
 mod daemon_command;
 mod format_duration;
 mod glyphs;
@@ -16,6 +18,8 @@ mod run;
 mod run_server_process;
 mod serve_command;
 mod serve_direct;
+mod serve_builder;
+mod serve_engine;
 mod serve_env;
 mod serve_env_from_process;
 mod serve_info_text;
@@ -28,6 +32,7 @@ mod unicode_glyphs;
 mod worktree_hook_command;
 
 pub use ascii_glyphs::ASCII_GLYPHS;
+pub use builder_command::builder_command;
 pub use daemon_command::daemon_command;
 pub use format_duration::format_duration;
 pub use glyphs::Glyphs;
@@ -47,8 +52,13 @@ pub use supports_unicode::supports_unicode;
 pub use unicode_glyphs::UNICODE_GLYPHS;
 pub use worktree_hook_command::worktree_hook_command;
 
+use serve_builder::serve_builder;
+use serve_engine::serve_engine;
+
 #[cfg(test)]
 mod ascii_glyphs_tests;
+#[cfg(test)]
+mod builder_command_tests;
 #[cfg(test)]
 mod daemon_command_tests;
 #[cfg(test)]
@@ -74,6 +84,10 @@ mod run_tests;
 mod serve_command_tests;
 #[cfg(test)]
 mod serve_direct_tests;
+#[cfg(test)]
+mod serve_builder_tests;
+#[cfg(test)]
+mod serve_engine_tests;
 #[cfg(test)]
 mod serve_env_from_process_tests;
 #[cfg(test)]

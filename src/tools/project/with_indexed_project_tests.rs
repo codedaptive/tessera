@@ -40,7 +40,7 @@ fn another_openers_handle_is_not_an_indexed_project() {
 }
 
 #[test]
-fn a_dropped_project_is_not_kept_open_by_its_entry() {
+fn the_seam_keeps_no_reference_to_a_project() {
     let project = TestProject::new("seam-drop", &[("a.rs", Language::Rust, 1)], false);
     let handle = open_indexed_project(project.root()).unwrap();
     let weak = Arc::downgrade(&handle);

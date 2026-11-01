@@ -3,17 +3,19 @@
 //! process.
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Child, Command};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
+use super::test_service::TestService;
 use super::{BuilderService, BuilderServiceOptions, BuilderTimings, BuilderToServer};
 use crate::store::location::database_path;
 use crate::store::Store;
 use crate::sync::git::fake_git::temp_dir;
+use crate::sync::git::test_dir::TestDir;
 use crate::sync::{index_repo, BuilderQueue, IndexOptions, NoSearchSink, SystemClock, WatchOptions, WatchProbe, WatchSyncOptions};
 use crate::tools::search::corpus::SearchReader;
 
@@ -72,17 +74,23 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
         let watch = WatchOptions { debounce: Duration::from_millis(50), probe, ..WatchOptions::default() };
         WatchSyncOptions { watch, ..WatchSyncOptions::default() }
     });
+    let state = temp_dir(&format!("{name}-state"));
     let options = BuilderServiceOptions {
-        state_dir: temp_dir(&format!("{name}-state")),
+        state_dir: state.to_path_buf(),
         send: Arc::new(move |message: &BuilderToServer| to_sent.push(message.clone())),
         job_log: Arc::new(move |line: &str| to_jobs.push(line.to_string())),
-        log: Arc::new(move |line: &str| to_logs.push(line.to_string())),
+        // Every service worker retains its options, so the state folder outlives them even during unwinding.
+        log: Arc::new(move |line: &str| {
+            let _keep_state = &state;
+            to_logs.push(line.to_string());
+        }),
         watch_options,
         timing: BuilderTimings {
             open_wait,
             recover_wait: Duration::from_secs(1),
             own_retry: Duration::from_millis(50),
             poll: Duration::from_millis(20),
+            store_busy_timeout: Duration::from_millis(200),
         },
         clock: Arc::new(SystemClock),
         housekeeping: None,
@@ -91,15 +99,15 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
 }
 
 /// A started service on `recorded`'s options.
-pub(super) fn service(name: &str) -> (BuilderService, Recorded) {
+pub(super) fn service(name: &str) -> (TestService, Recorded) {
     service_with(name, |_| {})
 }
 
 /// `service` with its options changed by `edit` first.
-pub(super) fn service_with(name: &str, edit: impl FnOnce(&mut BuilderServiceOptions)) -> (BuilderService, Recorded) {
+pub(super) fn service_with(name: &str, edit: impl FnOnce(&mut BuilderServiceOptions)) -> (TestService, Recorded) {
     let mut recorded = recorded(name, LIMIT);
     edit(&mut recorded.options);
-    (BuilderService::start(recorded.options.clone()).unwrap(), recorded)
+    (TestService(BuilderService::start(recorded.options.clone()).unwrap()), recorded)
 }
 
 /// Watch options with the policy on and a 10 ms debounce, so the five contention retries before a degrade take
@@ -126,14 +134,14 @@ pub(super) fn idle_shared_with(name: &str, edit: impl FnOnce(&mut BuilderService
 }
 
 /// A repository with one Rust file, not indexed.
-pub(super) fn repo(name: &str) -> PathBuf {
+pub(super) fn repo(name: &str) -> TestDir {
     let root = temp_dir(name);
     write(&root, "src/a.rs", "pub fn a() {}\n");
     root
 }
 
 /// `repo`, cold-built into its own index.
-pub(super) fn indexed_repo(name: &str) -> PathBuf {
+pub(super) fn indexed_repo(name: &str) -> TestDir {
     let root = repo(name);
     let store = Store::open_writer(&database_path(&root)).unwrap();
     index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();

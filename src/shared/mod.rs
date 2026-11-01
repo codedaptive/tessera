@@ -10,11 +10,18 @@ mod edge_kind;
 mod extraction_error;
 mod extraction_result;
 mod file_record;
+mod gitignore_rules;
+mod gitignore_rules_ancestor_ignored;
+mod gitignore_rules_from_lines;
+mod gitignore_rules_ignores;
+mod gitignore_rules_unignores;
 mod implicit_record_accessor_doc;
 mod index_health;
 mod is_generated_file;
 mod is_minified_content;
+mod is_test_file;
 mod is_test_path;
+mod iso_utc;
 mod language;
 mod node;
 mod node_kind;
@@ -39,11 +46,14 @@ pub use edge_kind::EdgeKind;
 pub use extraction_error::ExtractionError;
 pub use extraction_result::ExtractionResult;
 pub use file_record::FileRecord;
+pub use gitignore_rules::GitignoreRules;
 pub use implicit_record_accessor_doc::IMPLICIT_RECORD_ACCESSOR_DOC;
 pub use index_health::IndexHealth;
 pub use is_generated_file::is_generated_file;
 pub use is_minified_content::is_minified_content;
+pub use is_test_file::is_test_file;
 pub use is_test_path::is_test_path;
+pub use iso_utc::iso_utc;
 pub use language::Language;
 pub use node::Node;
 pub use node_kind::NodeKind;
@@ -66,13 +76,27 @@ mod extraction_result_tests;
 #[cfg(test)]
 mod file_record_tests;
 #[cfg(test)]
+mod gitignore_rules_ancestor_ignored_tests;
+#[cfg(test)]
+mod gitignore_rules_from_lines_tests;
+#[cfg(test)]
+mod gitignore_rules_ignores_tests;
+#[cfg(test)]
+mod gitignore_rules_tests;
+#[cfg(test)]
+mod gitignore_rules_unignores_tests;
+#[cfg(test)]
 mod index_health_tests;
 #[cfg(test)]
 mod is_generated_file_tests;
 #[cfg(test)]
 mod is_minified_content_tests;
 #[cfg(test)]
+mod is_test_file_tests;
+#[cfg(test)]
 mod is_test_path_tests;
+#[cfg(test)]
+mod iso_utc_tests;
 #[cfg(test)]
 mod language_tests;
 #[cfg(test)]

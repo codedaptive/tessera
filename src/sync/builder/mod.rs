@@ -1,12 +1,7 @@
-//! The index builder's logic, in process (SPEC item 9; the fork's `builder/` `protocol.ts`, `service.ts`, `holder.ts`):
-//! its JSON-line messages with the server, the held roots, and the job runner over the builder queue.
-//!
-//! `BuilderService` is the builder: `start` it with `BuilderServiceOptions` (`BuilderTimings` for its waits), feed it
-//! `BuilderRequest` lines (`serve`), and it sends `BuilderToServer` messages (a `BuilderReply` or a `BuilderPush`);
-//! `EnsureOutcome` and `BuilderFreshness` are what they carry, `format_job_line` its `builder.log` lines. The rest are
-//! private: the state (`ServiceState`, a `Hold` per root), the requests, the jobs (`run_job`), the threads (`run_jobs`,
-//! `poll_holds`), a hold's watcher and search writer (`queue_watch_sync`, `stop_watch`, `hold_search`).
-
+//! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
+//! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
+//! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; `format_job_line`
+//! writes its job-log lines. State, requests, jobs, threads, watchers, and search writers stay private.
 mod await_job;
 mod builder_freshness;
 mod builder_push;
@@ -59,7 +54,7 @@ mod start_hold_watch;
 mod stop_watch;
 mod sync_job;
 mod sync_root;
-
+mod unbuilt_directory;
 pub use builder_freshness::BuilderFreshness;
 pub use builder_push::BuilderPush;
 pub use builder_reply::BuilderReply;
@@ -72,10 +67,13 @@ pub use ensure_outcome::EnsureOutcome;
 pub use format_job_line::format_job_line;
 pub use housekeeping_hook::HousekeepingHook;
 pub use job_event::JobEvent;
-
+pub use unbuilt_directory::UnbuiltDirectory;
 #[cfg(test)]
 mod builder_test_support;
-
+#[cfg(test)]
+mod test_service;
+#[cfg(test)]
+mod builder_test_support_tests;
 #[cfg(test)]
 mod await_job_tests;
 #[cfg(test)]
@@ -148,3 +146,5 @@ mod stop_watch_tests;
 mod sync_job_tests;
 #[cfg(test)]
 mod sync_root_tests;
+#[cfg(test)]
+mod unbuilt_directory_tests;

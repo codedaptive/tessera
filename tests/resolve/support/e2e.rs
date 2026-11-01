@@ -1,6 +1,7 @@
 //! End-to-end fixtures: files go through the parsing kernel's extractor, the nodes and references it makes are
 //! resolved by a `ReferenceResolver`, and the edges are read back as text (the shape the fork's tests assert).
-//! Kernel languages only (`KERNEL_LANGUAGES`: Swift and Rust among them); Objective-C needs hand-made nodes.
+//! Kernel languages only (`KERNEL_LANGUAGES`: Swift and Rust among them); Objective-C needs hand-made nodes. A `.toml`
+//! file (a Cargo manifest) is on disk only. The Rust read-backs are in `rust_e2e`.
 
 use tessera::extract::detect_language;
 use tessera::extract::extract_file;
@@ -71,6 +72,11 @@ impl Graph {
         let mut nodes = Vec::new();
         let mut edges = Vec::new();
         for (path, content) in files {
+            // A manifest (`Cargo.toml`) is read from disk, never indexed: the fork's index holds no node for it.
+            if path.ends_with(".toml") {
+                ctx.add_disk_file(path, content);
+                continue;
+            }
             let language = detect_language(path, Some(content), None, None);
             let found = extract_file(path, content, language)
                 .unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
@@ -130,6 +136,11 @@ impl Graph {
     /// Every edge the extractor and the resolver made, in the order they were made.
     pub fn all_edges(&self) -> &[Edge] {
         &self.edges
+    }
+
+    /// Every node the extractor made.
+    pub fn nodes(&self) -> &[Node] {
+        &self.nodes
     }
 
     /// The references nothing resolved.

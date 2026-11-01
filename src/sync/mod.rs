@@ -9,6 +9,7 @@
 //! - `index`: the cold build of a repository root into the store: discovery, extraction on a bounded pool of
 //!   threads, writes, resolution.
 //! - `search`: where the builder calls the search sidecar, through the `SearchSink` seam.
+//! - `project_index`: shared store/search build, discard and sync operations; callers own lock policy.
 //! - `git_state`: the commit the index was brought up to date at and the uncommitted paths it holds.
 //! - `engine`: the incremental sync of an index with its tree, whole or by named paths.
 //! - `watch_sync`: the live watcher joined to the engine: change sets run syncs, pending files for the stale-result
@@ -28,6 +29,7 @@ mod git_state;
 mod hooks;
 mod index;
 mod policy;
+mod project_index;
 mod queue;
 mod search;
 mod watch_sync;
@@ -42,6 +44,7 @@ pub use git_state::*;
 pub use hooks::*;
 pub use index::*;
 pub use policy::*;
+pub use project_index::*;
 pub use queue::*;
 pub use search::*;
 pub use watch_sync::*;
