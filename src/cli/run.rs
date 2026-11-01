@@ -6,12 +6,9 @@ use super::{
     builder_command, daemon_command, glyphs_for_terminal, serve_command, worktree_hook_command,
 };
 use crate::server::proxy::current_parent_pid;
+use crate::shared::PROGRAM_NAME;
 use crate::tools::registry::tool_registry;
 use std::io::IsTerminal;
-
-/// One-line usage, printed when no command is given.
-const USAGE: &str = "Usage: tessera serve --mcp [--focus <dir>]... [-p <path>] | tessera daemon [--stop] | tessera \
-botlink ping|list|call|rpc | tessera worktree-hook | tessera builder";
 
 /// Runs the command line `args` (without the program name) and returns the process exit code, for a binary
 /// whose `main` is `std::process::exit(tessera::cli::run(std::env::args().skip(1).collect()))`. `serve` runs
@@ -29,7 +26,10 @@ pub fn run(args: Vec<String>) -> i32 {
     let parent_pid = current_parent_pid();
     let args = botlink_argv(std::env::args().next().as_deref(), args);
     let Some(command) = args.first() else {
-        eprintln!("{USAGE}");
+        eprintln!(
+            "Usage: {PROGRAM_NAME} serve --mcp [--focus <dir>]... [-p <path>] | {PROGRAM_NAME} daemon [--stop] | {PROGRAM_NAME} \
+botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder"
+        );
         return 1;
     };
     if command == "worktree-hook" {
