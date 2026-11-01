@@ -82,6 +82,9 @@ impl SearchSink for CommittedView {
     fn discard(&mut self, db_path: &Path) -> Result<(), String> {
         self.calls.discard(db_path)
     }
+    fn stamp(&mut self, revision: u64) -> Result<(), String> {
+        self.calls.stamp(revision)
+    }
 }
 
 #[test]
@@ -112,6 +115,7 @@ fn an_edit_an_add_and_a_delete_sync_to_what_a_cold_build_of_the_final_tree_store
             SinkCall::ReplaceFile { path: "tools/run.py".into(), node_ids: ids("tools/run.py") },
             SinkCall::ReplaceFile { path: "web/app.ts".into(), node_ids: ids("web/app.ts") },
             SinkCall::RemoveFile { path: "Sources/App/Model.swift".into() },
+            SinkCall::Stamp { revision: store.revision().unwrap() },
             SinkCall::Commit,
         ]
     );

@@ -145,7 +145,11 @@ fn the_search_sidecar_is_rebuilt_once_from_every_stored_node() {
         stored.extend(store.nodes_by_file(&file.path).unwrap().into_iter().map(|n| n.id));
     }
     assert_eq!(stored.len(), result.nodes_created);
-    assert_eq!(sink.calls, vec![SinkCall::Rebuild { node_ids: stored }]);
+    let revision = store.revision().unwrap();
+    assert_eq!(
+        sink.calls,
+        vec![SinkCall::Rebuild { node_ids: stored }, SinkCall::Begin, SinkCall::Stamp { revision }, SinkCall::Commit]
+    );
     assert!(result.warnings.is_empty());
 }
 
