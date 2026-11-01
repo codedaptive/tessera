@@ -16,6 +16,7 @@ pub(super) mod replace_edges_with_references;
 pub(super) mod replace_file_rows;
 pub(super) mod replace_report;
 pub(super) mod requeue_parked_references;
+pub(super) mod requeue_parked_references_by_language;
 pub(super) mod set_metadata;
 pub(super) mod store_batch;
 pub(super) mod write_batch;
@@ -45,6 +46,8 @@ mod reference_values_tests;
 mod replace_edges_with_references_tests;
 #[cfg(test)]
 mod replace_file_rows_tests;
+#[cfg(test)]
+mod requeue_parked_references_by_language_tests;
 #[cfg(test)]
 mod requeue_parked_references_tests;
 #[cfg(test)]

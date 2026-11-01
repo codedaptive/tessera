@@ -97,3 +97,18 @@ fn a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
     assert!(shared.lock().holds[&key].search.is_none());
     assert!(has_node(&root, "src/b.rs", "bravo"));
 }
+
+#[test]
+fn a_sync_whose_delta_passes_its_bound_compacts_the_sidecar() {
+    let (shared, root, key) = held("sync-job-compact");
+    // More functions than the writer's floor for a compaction (1000 rows outside the base), in one new file.
+    let body: String = (0..1_001).map(|i| format!("pub fn many{i}() {{}}\n")).collect();
+    write(&root, "src/many.rs", &body);
+    let result = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
+    assert_eq!(result.warnings, Vec::<String>::new());
+    let state = shared.lock();
+    let writer = state.holds[&key].search.as_ref().expect("the hold keeps its writer");
+    assert!(!writer.needs_compact().unwrap(), "the sync's delta was folded into a new base");
+    drop(state);
+    assert_eq!(search_ids(&root, "many500"), Some(vec![node_id(&root, "src/many.rs", "many500")]));
+}

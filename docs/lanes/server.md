@@ -1,0 +1,231 @@
+# Server lane (`src/server`, `src/cli`)
+
+## Purpose
+
+The server lane supplies Tessera's MCP transport, session policy and command-line entry points.
+It connects an agent's newline-delimited JSON-RPC session to indexed projects and to the separate
+index builder. It does not implement graph queries, parsing, resolution or index writes.
+
+This is a current-state guide, not a declaration of full fork or server-spec parity.
+The product contract is `docs/SPEC-codegraph-server-2026-10-30.md`; mission and exceptions are in
+`docs/MISSION-tessera-2026-10-30.md` and `docs/RULINGS.md`.
+
+## Boundary
+
+- **Owns:** `src/server/`, `src/cli/`, `tests/server/`, `tests/cli/`.
+- **Tools seam:** `server::protocol::Tool` supplies a descriptor and handler; the tools lane supplies
+  the registry and concrete indexed-project handles. Session admission and listing belong here.
+- **Builder seam:** `server::builder::ProjectBuilder` is the server-facing interface; the concrete
+  adapter delegates to `sync::BuilderClient`. Queues, watchers, copying and index writes belong to sync.
+- **Storage seam:** server project handles are shared read-side resources, not database writers.
+  Store and search implementation details stay with their owning lanes.
+- **Shared policy:** repository discovery and path operations use `src/shared/git/`.
+- **Outside this lane:** crate-root configuration, the vendored kernel, installation and harness
+  deployment. The harness supplies focus and deploys the optional hook; the server is not codeteam-specific.
+
+## Public surface
+
+The module bridges, `src/server/mod.rs` and `src/cli/mod.rs`, are the export maps.
+The useful seams are deliberately smaller than the list of implementation files:
+
+- `protocol::{Session, serve_lines}`: one session's JSON-RPC dispatch and line transport.
+- `protocol::{Tool, ToolRegistry, ToolCall, ToolResult}`: tools register implementations of `Tool`;
+  `ToolCall` carries guarded arguments, absolute project path, anchor, focus and shared project table.
+- `engine::Engine`: registry, open projects and optional builder shared by sessions.
+- `projects::{OpenProjects, ProjectOpener, ProjectHandle}`: open-on-demand table and handle contract.
+  `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle.
+- `builder::{ProjectBuilder, BuilderOnDemand}`: `ensure`, `release`, `stop`; these server-facing
+  methods return no outcome. The adapter starts sync's client lazily, not during MCP initialization.
+- `anchor::{resolve_repo_anchor, session_call_guard}`: launch-root discovery and required-path guard.
+- `focus::{normalise_focus_args, session_focus_entries}`: launch validation and stored session focus.
+- `allowlist::ToolAllowlist`: per-session listing and call policy, not tool implementation.
+- `daemon::{Daemon, ServerPaths, ClientHello}` and `control::request_project_release`: local shared
+  server lifecycle, session handshake and external project-release request.
+- `hook::run_worktree_hook` and `cli::worktree_hook_command`: hook decision transport and command wrapper.
+- `cli::{run, parse_serve_args, serve_command, ServeOptions, ServeEnv, ServeMode}`: executable dispatch,
+  launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
+
+## Current serve wiring
+
+1. `src/cli/run.rs` supplies `tools::registry::tool_registry()` to `serve_command` and sets
+   `ServeEnv::builder_program` to the current executable. The registry currently registers only
+   `codegraph_status` and `codegraph_files`; registry plumbing does not make other tools available.
+2. `src/cli/serve_engine.rs` builds `OpenProjects` with `tools::project::open_indexed_project`.
+   That opener supplies the tools lane's `IndexedProject`, not the server's test stand-in.
+3. `src/cli/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
+   directory are available. It runs the executable's `builder` command through sync's `BuilderClient`.
+4. A registered tool call first passes the path/anchor guard and allowlist check. The session asks
+   the builder to ensure the project before invoking the handler. The handler chooses the index root
+   and uses the shared project table; the server does not open a default project at initialization.
+5. The engine's project-release hook delegates released roots to the builder. Direct-session and
+   machine-server shutdown close the engine's projects before stopping their builder.
+
+Direct mode and the detached machine server use this builder wiring. The proxy's ordinary
+in-process fallback uses indexed projects **without** starting another builder. A state-directory
+configuration failure instead falls back to `serve_direct`, which uses direct mode's builder policy.
+An injected `ServeEnv` without `builder_program` serves existing indexes without starting a builder.
+
+## Commands and modes
+
+These are the commands dispatched by `cli::run`, not every command the fork or mission names:
+
+| Command | Current behavior |
+|---|---|
+| `tessera serve --mcp` | Agent-facing stdio session, normally a proxy to the local machine server. |
+| `tessera serve` | Writes explanatory configuration/tool text to stderr and returns 0. |
+| `tessera daemon` / `tessera daemons` | Reports the server; `--stop` requests a verified stop. |
+| `tessera builder` | Runs the sync lane's builder process over stdio until stdin closes. |
+| `tessera botlink ping\|list\|call\|rpc` | One local MCP operation per process; JSON output, no banner. |
+| `tessera worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
+
+`serve` accepts `--mcp`, `-p`/`--path`, repeatable `--focus`, and `--no-watch`.
+Relative launch paths resolve against the process working directory; absent `-p`, that directory
+is the launch directory. Invalid options or focus fail before a session starts.
+Interactive stdin prints an explanation rather than waiting for MCP traffic.
+`--no-watch` is accepted but has no effect; it does not disable sync's builder-side watchers.
+
+The real environment selects `ServeMode::Server` first for truthy `CODEGRAPH_DAEMON_INTERNAL`,
+otherwise `ServeMode::Direct` for truthy `CODEGRAPH_NO_DAEMON`, otherwise `ServeMode::Proxy`.
+Here truthy means nonempty, not `0`, and not case-insensitive `false`.
+The machine server is detached and serves multiple sessions over a Unix socket; its lock scopes
+uniqueness to the user state directory, not globally across all possible state directories.
+
+### Environment knobs
+
+`src/cli/serve_env_from_process.rs` records the serving inputs; `src/cli/glyphs_for_terminal.rs`
+reads terminal inputs separately through `src/cli/supports_unicode.rs`. Timing parsers own their defaults and bounds.
+
+| Input | Purpose |
+|---|---|
+| `CODEGRAPH_STATE_DIR`, `HOME` | Explicit state directory, otherwise the user's `.codegraph` directory. |
+| `CODEGRAPH_MCP_TOOLS` | Launcher's tool allowlist, carried in the client hello. |
+| `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS` | Project idle close; default 10 minutes, zero disables idle close. |
+| `CODEGRAPH_HOST_PPID`, `CODEGRAPH_PPID_POLL_MS` | Host identity and parent-watch interval; zero interval disables it. |
+| `CODEGRAPH_DAEMON_CLIENT_SWEEP_MS` | Dead-client sweep interval; zero disables it. |
+| `CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS` | First-byte alarm; zero disables it. |
+| `CODEGRAPH_NO_WATCHDOG`, `CODEGRAPH_WATCHDOG_TIMEOUT_MS` | Liveness-watchdog disable and stall timeout. |
+| `CODEGRAPH_DAEMON_RETRY_MS`, `CODEGRAPH_DAEMON_RETRY_MAX_MS` | Proxy reconnection backoff; zero base disables retry. |
+| `CODEGRAPH_ASCII=1`, `CODEGRAPH_UNICODE=1` | Terminal glyph selection; ASCII takes precedence. |
+
+## Session, anchor, focus and handle lifecycle
+
+- `initialize` resolves no project and opens no database; client `rootUri` does not select a default.
+  The protocol handles `tools/list`, `tools/call`, `ping`, empty resource/prompt probes and the
+  separate `codegraph/releaseProject` control method. Notifications receive no reply.
+- Every tool call requires nonblank string `projectPath`. Missing/invalid paths and outside-anchor
+  paths produce guidance as tool text rather than throwing an access-control exception.
+  Unknown tool names are rejected before this guard, so the rule does not invent missing handlers.
+- Relative call paths resolve against the session's launch directory, never the detached server's cwd.
+  Git sessions admit their repository and its linked worktrees; outside git, the launch directory
+  and descendants form the boundary. An unrelated or nested repository is not admitted as that repo.
+- Focus entries are repo-relative, normalized and checked before launch; absolute paths and escapes
+  are refused. Stored focus deduplicates entries, and `.` means no restriction. `ToolCall` carries it
+  to the handler; finding/impact-specific filtering and presentation belong to the tools lane.
+  An index still covers its whole worktree. Focus is not a smaller index or another repo anchor.
+- Wire arguments cannot supply the internal session focus/tools values: the session strips those
+  keys and substitutes its guarded absolute `projectPath` before dispatch.
+- Without an explicit allowlist, default tools are listed and every registered tool is callable.
+  An explicit allowlist replaces the listing and restricts calls to named short tool names.
+  A proxy sends its own launcher's value, not the environment of whichever client started the server.
+- `OpenProjects::open` keys canonical roots and serializes first opens. Calls share handles across
+  sessions. Idle close skips handles still used by calls; no fixed open-project count cap is applied.
+- `OpenProjects::release` removes the table entry, waits for existing users of that handle, then
+  invokes its release hook, even if the root was not in the table. Another call may open a new handle.
+  `codegraph/releaseProject` replies after release returns and is not checked against a session anchor.
+
+The worktree hook matches `mcp__codegraph__` tools, preserves original tool-input keys and replaces
+`projectPath` with the git root of the payload's `cwd`. Unexpected payloads or git failures give no
+output. The command clears inherited `GIT_*` variables except `GIT_EXEC_PATH`, as settled decision
+S-2 requires. It does not install hook settings or change the user's permission rules.
+
+## Module map
+
+Folders below are under `src/server/`; each bridge declares and re-exports the small-file pieces.
+
+| Module | Responsibility |
+|---|---|
+| `allowlist/` | Default listing, short-name allowlists and refusal text. |
+| `anchor/` | Repo identity, worktree admission and required-path guidance. |
+| `builder/` | Server builder trait and lazy sync-client adapter. |
+| `control/` | Probe server identity, judge lock holders, stop/replace and request release. |
+| `daemon/` | State paths, server lock, Unix listener, client hellos, sessions and shutdown. |
+| `engine/` | Shared registry/project table and optional builder. |
+| `focus/` | Normalize launch focus and carry repo-relative session scope. |
+| `hook/` | Fail-open PreToolUse payload decision and git-environment cleanup. |
+| `instructions/` | MCP instructions supplied by initialization. |
+| `lockfile/` | Exclusive creation, process identity and unchanged-snapshot stale takeover. |
+| `projects/` | Shared handles, open/release/idle/shutdown and release-hook notifications. |
+| `protocol/` | JSON-RPC envelopes, MCP methods, tool contracts and registry dispatch. |
+| `proxy/` | Find/start server, handshake, forwarding, offline fallback and reconnection. |
+| `supervise/` | Startup-input alarm and liveness-watchdog backstops. |
+| `writer/` | Project writer/rebuild lock records and ownership checks used by sync. |
+
+`src/cli/` holds the command parsers, launch modes, environment and terminal presentation;
+`src/cli/botlink/` holds single-operation transport and argument handling.
+Sibling unit-test files are declared in the bridges. `tests/server/` exercises session policy,
+real sockets and indexed-tool serving; `tests/cli/` exercises commands and process behavior.
+
+## Fork to Rust mapping (Rust only; there is one port)
+
+These are responsibility mappings, not claims that every fork feature is registered or complete.
+
+| Fork responsibility | Rust home |
+|---|---|
+| MCP session and tool dispatch | `src/server/protocol/`, `src/server/engine/` |
+| Launch-root lifecycle and repo/worktree admission | `src/server/anchor/`, `src/shared/git/` |
+| Session focus and tool-surface policy | `src/server/focus/`, `src/server/allowlist/` |
+| Machine daemon, client proxy and external control | `src/server/daemon/`, `src/server/proxy/`, `src/server/control/` |
+| Project cache and idle close | `src/server/projects/` with the tools lane's opener |
+| Lazy builder client and writer ownership | `src/server/builder/`, `src/server/writer/`; builder implementation in `src/sync/` |
+| Worktree PreToolUse hook | `src/server/hook/`, `src/cli/worktree_hook_command.rs` |
+| Command dispatch and one-operation botLink | `src/cli/run.rs`, `src/cli/botlink/` |
+
+## Known differences and open points
+
+- **Ensure outcome is ignored (server-side gap):** `src/server/builder/builder_on_demand_project_builder.rs`
+  calls `BuilderClient::ensure` but discards its `ready`/`building`/`none` result. The dispatch in
+  `src/server/protocol/session_tools_call.rs` proceeds to the handler after this void-returning call.
+  There is no server response branch for building/unavailable status; the handler answers from whatever
+  index exists. The server must not be described as waiting until a new index is ready.
+- **Builder release has no reply timeout (sync-owned gap):** `BuilderClient::release` in
+  `src/sync/builder_process/builder_client_release.rs` calls its RPC helper with no deadline.
+  A live builder that never replies can leave that wait pending; exit/stop can still end it.
+  This concerns the builder-client release call, not every release API: the external
+  `control::request_project_release` takes a timeout and applies read timeouts to server waits.
+- **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
+  registry contains only status/files. Focus infrastructure and the spec do not imply unregistered tools.
+- **Naming and hint drift:** S-6 names the executable `tessera` and retains `codegraph_*` MCP names.
+  `shared::PROGRAM_NAME` is `tessera`, while `src/cli/serve_info_text.rs` still suggests the fork's
+  executable and lists tools absent from the registry. `src/cli/serve_tty_text.rs` also names fork
+  installation/status commands. Those hints are not evidence that those commands work here.
+- **Presentation/identity:** `protocol::server_info` reports name `codegraph` and this crate's version,
+  not a pinned fork version. Terminal text omits fork color escapes and selects ASCII/Unicode glyphs.
+  `Cargo.toml` enables JSON insertion-order preservation; sorted object keys are not a current gap.
+
+## Validation commands
+
+Run narrow commands from the worktree through make; these are reference commands, **not run for this
+documentation-only order**. No local receipts or prior test passes are claimed by this guide.
+
+```sh
+make zone-test-one DIR=src/server
+make zone-test-one DIR=src/cli
+make zone-test-one DIR=tests/server
+make zone-test-one DIR=tests/cli
+make zone-test-status
+```
+
+`tests/server/serve_real_tools.rs` contains assertions for status/files against a real index and
+builder startup/shutdown. `tests/server/machine_server.rs` covers shared clients, idle/release and
+shutdown over a socket. Their existence is not a receipt. Documentation-only proof is the doc diff
+and read-only review; no build, type-check or whole-suite run is required by this order.
+
+## Doc drift
+
+Keep the wiring and tool inventory tied to `src/cli/run.rs`, `src/cli/serve_engine.rs`,
+`src/cli/serve_builder.rs` and `src/tools/registry/tool_registry.rs` when those seams change.
+Update the two open points only after their owning implementations change, not from a handoff claim.
+S-2's hook command and S-3's allowlist/release control request are implemented, not absent features.
+S-6's executable-name policy does not make the remaining fork hints accurate.
+The server spec describes the target; this guide distinguishes implemented seams from missing tools
+and builder-response handling. Do not turn it into a claim of full parity or a catalog of future APIs.

@@ -2,9 +2,13 @@ use super::fake_tool::{echo, FailingTool};
 use super::{Session, ToolRegistry};
 use crate::server::allowlist::ToolAllowlist;
 use crate::server::anchor::{resolve_repo_anchor, MISSING_PROJECT_PATH_TEXT};
+use crate::server::builder::test_builder::RecordingBuilder;
+use crate::server::engine::Engine;
+use crate::server::projects::{open_fake_project, OpenProjects};
 use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
 use serde_json::{json, Value};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 struct Fixture {
     tmp: TempDir,
@@ -203,4 +207,40 @@ fn an_allowed_tool_runs_and_with_no_allowlist_an_unlisted_tool_runs_too() {
     let open = allow_session(&repo, ToolAllowlist::told(""));
     let reply = allow_call(&open, "codegraph_fail", json!({"projectPath": repo}));
     assert_eq!(reply["error"]["message"], json!("Internal error: boom"));
+}
+
+/// A session on `repo` whose engine has `builder`, with the echo tool and the failing one.
+fn builder_session(
+    repo: &std::path::Path,
+    builder: Arc<RecordingBuilder>,
+    allowlist: ToolAllowlist,
+) -> Session {
+    let mut registry = ToolRegistry::new();
+    registry.register(echo("codegraph_explore"));
+    registry.register(Box::new(FailingTool));
+    let engine =
+        Engine::new(registry, OpenProjects::new(open_fake_project(), None)).with_builder(builder);
+    Session::shared(Some(resolve_repo_anchor(repo)), &[], Arc::new(engine))
+        .with_allowlist(allowlist)
+}
+
+#[test]
+fn the_builder_is_asked_to_ensure_the_resolved_path_before_a_tool_runs_and_only_then() {
+    let tmp = TempDir::new("call-builder");
+    let repo = init_repo(&tmp.join("repo"));
+    let builder = Arc::new(RecordingBuilder::default());
+    let s = builder_session(&repo, builder.clone(), ToolAllowlist::told("explore"));
+    text_of(&allow_call(
+        &s,
+        "codegraph_explore",
+        json!({"projectPath": "src"}),
+    ));
+    let ensured = format!("ensure {} {}", repo.join("src").display(), repo.display());
+    assert_eq!(builder.asked(), [ensured.clone()]);
+    // Refused before a tool runs: by the guard (no projectPath, outside the anchor) and by the allowlist.
+    allow_call(&s, "codegraph_explore", json!({}));
+    let elsewhere = tmp.join("elsewhere");
+    allow_call(&s, "codegraph_explore", json!({"projectPath": elsewhere}));
+    allow_call(&s, "codegraph_fail", json!({"projectPath": repo}));
+    assert_eq!(builder.asked(), [ensured]);
 }

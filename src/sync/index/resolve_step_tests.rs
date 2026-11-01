@@ -74,8 +74,10 @@ fn it_resolves_over_the_store_writes_the_edges_and_leaves_only_the_failures_park
     let helper = &store.nodes_by_name("helper").unwrap()[0];
     let calls = store.edges_out(&run_fn.id, &[EdgeKind::Calls]).unwrap();
     assert!(calls.iter().any(|e| e.target == helper.id), "{calls:?}");
+    // One report before the run, then one after each batch of one reference: the references tried so far.
     let currents: Vec<usize> = reports.iter().map(|p| p.current).collect();
-    assert_eq!(currents, [0, run.stats.total]);
+    assert!(run.stats.total >= 2, "{run:?}");
+    assert_eq!(currents, (0..=run.stats.total).collect::<Vec<_>>());
     assert!(reports.iter().all(|p| p.phase == IndexPhase::Resolving && p.total == result.references_stored));
 }
 

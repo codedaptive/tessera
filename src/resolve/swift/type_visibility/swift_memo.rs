@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 
-use super::memo::Memo;
+use crate::resolve::memo::Memo;
 use super::re_exports::ReExports;
 use crate::shared::Node;
 

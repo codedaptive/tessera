@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use super::flush_bundles::flush_bundles;
 use super::index_test_support::{empty_result, store_in, write};
-use super::{extract_one, IndexPhase, IndexProgress};
+use super::{extract_one, write_bundles, FileBundle, IndexPhase, IndexProgress};
 
 #[test]
 fn an_empty_buffer_writes_and_reports_nothing() {
@@ -10,8 +10,8 @@ fn an_empty_buffer_writes_and_reports_nothing() {
     let (mut result, mut written) = (empty_result(), 0);
     let mut reports = Vec::new();
     flush_bundles(
-        &store,
         &mut Vec::new(),
+        &mut |bundles: &[FileBundle]| write_bundles(&store, bundles),
         &mut result,
         &mut written,
         &mut |p: &IndexProgress| reports.push(p.clone()),
@@ -36,8 +36,8 @@ fn a_buffer_is_written_counted_emptied_and_reported() {
     let mut written = 1;
     let mut reports = Vec::new();
     flush_bundles(
-        &store,
         &mut buffer,
+        &mut |bundles: &[FileBundle]| write_bundles(&store, bundles),
         &mut result,
         &mut written,
         &mut |p: &IndexProgress| reports.push(p.clone()),

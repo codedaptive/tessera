@@ -7,7 +7,7 @@ use super::elapsed_ms::elapsed_ms;
 use super::{IndexOptions, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
 use crate::resolve::import_resolver::JsImportResolver;
 use crate::resolve::store_context::StoreContext;
-use crate::resolve::store_driver::resolve_store_references;
+use crate::resolve::store_driver::resolve_store_references_with_progress;
 use crate::store::Store;
 
 /// Pending references read per resolution batch when `IndexOptions::resolve_batch` is 0: large enough that the
@@ -15,16 +15,17 @@ use crate::store::Store;
 const DEFAULT_RESOLVE_BATCH: usize = 5_000;
 
 /// Resolves every pending reference in `store` when the build was not cancelled and `options.resolve` is set:
-/// `resolve_store_references` over a fresh `StoreContext` on `store` and `root`, with a fresh `JsImportResolver`
-/// as the import strategy (the ES family's; it reads the project's aliases and workspace packages through the
-/// context on first use, and its caches hold for this one run). The edges written are added to
+/// `resolve_store_references_with_progress` over a fresh `StoreContext` on `store` and `root`, with a fresh
+/// `JsImportResolver` as the import strategy (the ES family's; it reads the project's aliases and workspace packages
+/// through the context on first use, and its caches hold for this one run). The edges written are added to
 /// `result.edges_created` and the time to its `resolve_ms`. Otherwise says why it did not run.
 ///
 /// A store error, returned by the driver or kept by the context after the run (`take_error`), is
 /// `ResolutionOutcome::Failed`: never an empty `Ran`. `progress` gets a `Resolving` report before the run (0) and
-/// after a completed one (the references tried), out of the references the build stored; the driver reports no
-/// batches. A sync passes its re-extraction's result: every pending reference is tried, not only the ones that
-/// sync stored, so the count can pass that total.
+/// one after each batch the driver persists (the references tried so far in the run), out of the references the
+/// build stored; a run stopped by a store error keeps the reports of the batches before it. A sync passes its
+/// re-extraction's result: every pending reference is tried, not only the ones that sync stored, so the count can
+/// pass that total.
 pub(in crate::sync) fn resolve_step(
     store: &Store,
     root: &Path,
@@ -58,12 +59,11 @@ pub(in crate::sync) fn resolve_step(
     report(0);
     let ctx = StoreContext::new(store, root);
     let imports = JsImportResolver::new();
-    let run = resolve_store_references(store, &ctx, Some(&imports), batch);
+    let run = resolve_store_references_with_progress(store, &ctx, Some(&imports), batch, &mut report);
     let outcome = match (run, ctx.take_error()) {
         (Err(err), _) | (Ok(_), Some(err)) => ResolutionOutcome::Failed { error: err.to_string() },
         (Ok(run), None) => {
             result.edges_created += run.edges;
-            report(run.stats.total);
             ResolutionOutcome::Ran(run)
         }
     };

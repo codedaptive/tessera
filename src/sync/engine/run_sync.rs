@@ -1,8 +1,10 @@
 //! `run_sync`: reconcile a sync's candidates and bring the store, then the search sidecar, in step.
 
+use std::collections::HashSet;
+
 use super::reconcile::reconcile;
 use super::reextract::reextract;
-use super::remove_tracked::remove_tracked;
+use super::remove_files::remove_files;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
 use crate::store::StoreError;
@@ -16,18 +18,23 @@ use crate::sync::{
 const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, so no reference can bind differently";
 
 /// The fork's `sync` after its walk: with `options.git`, the git state is begun (a full write when `scope.full`);
-/// the candidates are classified (`reconcile`); removed files leave the index first (`remove_tracked`), then added
-/// and modified ones are extracted again (`reextract`); unless `options.resolve` is off, resolution runs over the
-/// pending references with the cold build's call (`resolve_step`); then, after every store commit, `search` gets
-/// the batch: a replace for each file written, a remove for each file removed (`notify_search`). The git state is
-/// finished only when the sync succeeded, with the failed paths as retries.
+/// the candidates are classified (`reconcile`); removed files leave the index first (`remove_files`), then added
+/// and modified ones are extracted again (`reextract`), each write one transaction that deletes the old rows and
+/// writes the new ones. Edges into a removed or replaced file from another file this sync removes or extracts
+/// again are dropped, not moved or resurrected: their source nodes go in this sync (a file a cancelled sync did not
+/// reach keeps its old rows without those edges, and its unchanged record makes the next sync covering it extract
+/// it again). Unless `options.resolve` is off, resolution runs over the pending references with the cold build's
+/// call (`resolve_step`); then, after every store commit, `search` gets the batch: a replace for each file written,
+/// a remove for each file removed (`notify_search`). The git state is finished only when the sync succeeded, with
+/// the failed paths as retries.
 ///
-/// The pending references are what this sync wrote: a re-extracted file's references (its old rows, pending or
-/// parked, went with `delete_file_rows`) and the ones resurrected from edges into removed or replaced nodes, plus
-/// any an earlier run left pending. A cold build's resolution deleted the rows it resolved and parked the rest, so
-/// those are not tried again. As in a cold build, the rows this run resolves are deleted and the failures parked. A
-/// sync that wrote and removed nothing does not resolve: no reference can bind differently. A store error during
-/// resolution is `ResolutionOutcome::Failed` and makes `success` false; the rows the sync wrote stand.
+/// The pending references are what this sync wrote: a re-extracted file's references (its old reference rows,
+/// pending or parked, were deleted with its other rows) and the ones resurrected from edges into removed or
+/// replaced nodes, plus any an earlier run left pending. A cold build's resolution deleted the rows it resolved and
+/// parked the rest, so those are not tried again. As in a cold build, the rows this run resolves are deleted and the
+/// failures parked. A sync that wrote and removed nothing does not resolve: no reference can bind differently. A
+/// store error during resolution is `ResolutionOutcome::Failed` and makes `success` false; the rows the sync wrote
+/// stand.
 pub(super) fn run_sync(
     run: &SyncRun,
     scope: SyncScope,
@@ -57,16 +64,10 @@ pub(super) fn run_sync(
         extraction: new_index_result(changed.len(), elapsed_ms(run.started.elapsed())),
         warnings: plan.unreadable.iter().map(|(path, err)| format!("could not read {path}: {err}")).collect(),
     };
-    for path in plan.removed {
-        if run.cancelled() {
-            break;
-        }
-        let report = remove_tracked(run.store, &path)?;
-        result.nodes_removed += report.nodes_removed;
-        result.references_resurrected += report.references_resurrected;
-        result.removed.push(path);
-    }
-    let written = if run.cancelled() { Vec::new() } else { reextract(run, &changed, &mut result, progress)? };
+    let rewritten: HashSet<String> = changed.iter().chain(&plan.removed).cloned().collect();
+    remove_files(run, plan.removed, &rewritten, &mut result)?;
+    let written =
+        if run.cancelled() { Vec::new() } else { reextract(run, &changed, &rewritten, &mut result, progress)? };
     result.cancelled = run.cancelled();
     result.extraction.cancelled = result.cancelled;
     result.extraction.resolution = if !result.cancelled && written.is_empty() && result.removed.is_empty() {

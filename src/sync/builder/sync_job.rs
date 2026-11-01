@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::hold_search::{open_hold_search, put_back_search, settle_search};
+use super::hold_search::{compact_search, open_hold_search, put_back_search, settle_search};
 use super::lock_unavailable::lock_unavailable;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
@@ -22,8 +22,10 @@ use crate::sync::{
 /// The search sidecar gets each batch after the store's commits, through the hold's writer: taken out of the hold for
 /// the job, opened with the startup check on the hold's first sync (`open_hold_search`), and put back afterwards unless
 /// the sidecar fell behind the store (a sidecar call failed, or the sync stopped on an error after some of its
-/// commits), when it is discarded instead (`settle_search`), or the hold was released meanwhile. A sidecar failure
-/// never fails the sync: it is a warning in the result. The result's warnings are logged, since no reply carries them.
+/// commits), when it is discarded instead (`settle_search`), or the hold was released meanwhile. After a sync whose
+/// sidecar calls all succeeded, a delta past its bound is compacted (`compact_search`); a failed compaction is a
+/// sidecar failure too. A sidecar failure never fails the sync: it is a warning in the result. The result's warnings
+/// are logged, since no reply carries them.
 pub(super) fn sync_job(shared: &ServiceShared, job: &QueuedJob) -> Result<SyncResult, WatchSyncError> {
     let path = Path::new(&job.root);
     let key = root_key(path);
@@ -57,6 +59,9 @@ pub(super) fn sync_job(shared: &ServiceShared, job: &QueuedJob) -> Result<SyncRe
     let result = match sync_with_store(path, &store, &changes, &IndexOptions::default(), None, sink) {
         Ok(mut result) => {
             result.warnings.splice(0..0, opened);
+            if !result.warnings.iter().any(|warning| is_sink_warning(warning)) {
+                result.warnings.extend(search.as_mut().and_then(|writer| compact_search(&store, writer)));
+            }
             let behind = result.warnings.iter().any(|warning| is_sink_warning(warning));
             let (kept, discarded) = settle_search(search, &db_path, behind);
             result.warnings.extend(discarded);
