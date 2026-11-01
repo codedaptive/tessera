@@ -40,9 +40,11 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
   fn-pointer synthesizer (no caller yet). Resolve's test support calls `extract_file` and `detect_language`.
 - **Tools:** reads `is_generated_file` for search ranking, still through `crate::extract`
   (`src/tools/graph/store_reader/store_lookup_host_symbol_lookup.rs:5`).
-- **`is_generated_file` lives in `crate::shared`** (`src/shared/is_generated_file.rs`); extract's
-  `detect_generated_file` calls it there. `generated/mod.rs` keeps one `pub use crate::shared::is_generated_file;` only
-  so that tools import builds; the line goes once tools imports `crate::shared` directly.
+- **`is_generated_file` and `is_minified_content` live in `crate::shared`** (`src/shared/is_generated_file.rs`,
+  `src/shared/is_minified_content.rs`); extract's `detect_generated_file` calls both there. `generated/mod.rs` keeps
+  one `pub use crate::shared::...;` for each only so that an outside import builds: tools' `is_generated_file` and
+  resolve's `is_minified_content` (`src/resolve/name_match/visibility/is_minified_script.rs:3`). Each line goes once
+  its lane imports `crate::shared` directly.
 
 ## Public surface (`tessera::extract`)
 
@@ -59,7 +61,7 @@ From `src/extract/mod.rs` and the submodule `mod.rs` files it `pub use *`s:
 | `cfnptr_sweep` | `cfnptr_scan_files`, `CfnptrFileIn`, `CfnptrStructIn`, `CfnptrFacts`, `CfnptrField`, `CfnptrStructOut` |
 | `content` | `hash_content`, `indexed_text`, `is_valid_utf8` |
 | `discover` | `scan_directory`, `ScanConfig` (`include`, `exclude`, `include_ignored`, `overrides`), `build_default_ignore`, `build_scope_ignore`, `DefaultIgnore`, `ScopeIgnore`, `discover_embedded_repo_roots`, `find_unindexed_ignored_repos`, `include_ignored_pattern_for`, `is_codegraph_data_dir` |
-| `generated` | `detect_generated_file`, `has_generated_header`, `is_minified_content`, `is_generated_file` (a re-export of `crate::shared::is_generated_file`, kept for tools; see Boundary) |
+| `generated` | `detect_generated_file`, `has_generated_header`, `is_generated_file` (a re-export of `crate::shared::is_generated_file`, kept for tools), `is_minified_content` (a re-export of `crate::shared::is_minified_content`, kept for resolve); see Boundary |
 | `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
 | `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
 
@@ -214,7 +216,7 @@ Tessera replaces the fork.
 - **The hash matches the fork's.** `hash_content` is SHA-256 hex of the `indexed_text` (invalid UTF-8 replaced as Node
   does; an oversize file's stamp).
 - **`generated` is decided once,** in `build_file_record`, from the path and the content; a ranking hint, not a filter.
-- **Charter:** 401 source files, the longest 136 lines; one public symbol per file; no `unwrap()` or `expect()` outside
+- **Charter:** 400 source files, the longest 136 lines; one public symbol per file; no `unwrap()` or `expect()` outside
   tests.
 
 ## Known differences from the fork

@@ -15,6 +15,7 @@ mod index_health;
 mod is_generated_file;
 mod is_minified_content;
 mod is_test_path;
+mod iso_utc;
 mod language;
 mod node;
 mod node_kind;
@@ -44,6 +45,7 @@ pub use index_health::IndexHealth;
 pub use is_generated_file::is_generated_file;
 pub use is_minified_content::is_minified_content;
 pub use is_test_path::is_test_path;
+pub use iso_utc::iso_utc;
 pub use language::Language;
 pub use node::Node;
 pub use node_kind::NodeKind;
@@ -73,6 +75,8 @@ mod is_generated_file_tests;
 mod is_minified_content_tests;
 #[cfg(test)]
 mod is_test_path_tests;
+#[cfg(test)]
+mod iso_utc_tests;
 #[cfg(test)]
 mod language_tests;
 #[cfg(test)]
