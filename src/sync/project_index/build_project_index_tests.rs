@@ -1,0 +1,120 @@
+use std::sync::atomic::AtomicBool;
+use std::time::Duration;
+
+use crate::shared::test_support::TempDir;
+use crate::store::location::database_path;
+use crate::store::Store;
+use crate::sync::{build_project_index, IndexOptions, IndexPhase, ResolutionOutcome};
+use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+
+#[test]
+fn builds_with_the_callers_batch_progress_and_resolution_settings() {
+    let root = TempDir::new("sync-entry-build");
+    for name in ["a", "b", "c"] {
+        std::fs::write(
+            root.join(&format!("{name}.rs")),
+            format!("pub fn {name}() {{}}\n"),
+        )
+        .unwrap();
+    }
+    let options = IndexOptions {
+        files_per_batch: 2,
+        threads: 1,
+        resolve: false,
+        indexed_at: Some(41),
+        ..IndexOptions::default()
+    };
+    let mut reports = Vec::new();
+    let result = build_project_index(
+        &root.path,
+        &options,
+        Duration::ZERO,
+        &mut |p| reports.push(p.clone()),
+        None,
+    )
+    .unwrap();
+    assert!(result.success && result.warnings.is_empty(), "{result:?}");
+    assert_eq!(result.files_indexed, 3);
+    assert!(matches!(
+        result.resolution,
+        ResolutionOutcome::NotRun { .. }
+    ));
+    let stored: Vec<_> = reports
+        .iter()
+        .filter(|p| p.phase == IndexPhase::Storing)
+        .map(|p| p.current)
+        .collect();
+    assert_eq!(stored, [2, 3]);
+    assert_eq!(reports[0].phase, IndexPhase::Scanning);
+    let db = database_path(&root.path);
+    let store = Store::open_reader(&db).unwrap();
+    assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().indexed_at, 41);
+    let mut search = SearchWriter::open(&db).unwrap();
+    assert_eq!(search.stamped().unwrap(), Some(store.revision().unwrap()));
+}
+
+#[test]
+fn forwards_cancellation_without_taking_or_releasing_caller_locks() {
+    let root = TempDir::new("sync-entry-build-cancel");
+    std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
+    let db = database_path(&root.path);
+    std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+    let lock = db.parent().unwrap().join("rebuild.pid");
+    std::fs::write(&lock, "caller-owned").unwrap();
+    let cancel = AtomicBool::new(true);
+    let result = build_project_index(
+        &root.path,
+        &IndexOptions::default(),
+        Duration::ZERO,
+        &mut |_| {},
+        Some(&cancel),
+    )
+    .unwrap();
+    assert!(result.cancelled && !result.success);
+    assert_eq!(std::fs::read_to_string(&lock).unwrap(), "caller-owned");
+    assert!(
+        search_sidecar_path(&db).is_file(),
+        "cancellation alone is not sidecar failure"
+    );
+}
+
+#[test]
+fn a_sidecar_open_failure_is_a_warning_not_a_failed_build() {
+    let root = TempDir::new("sync-entry-build-warning");
+    std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
+    let db = database_path(&root.path);
+    std::fs::create_dir_all(search_sidecar_path(&db)).unwrap();
+    let result = build_project_index(
+        &root.path,
+        &IndexOptions::default(),
+        Duration::ZERO,
+        &mut |_| {},
+        None,
+    )
+    .unwrap();
+    assert!(result.success);
+    assert_eq!(result.warnings.len(), 1);
+    assert!(result.warnings[0].starts_with("search sidecar: open failed"));
+    assert!(!Store::open_reader(&db)
+        .unwrap()
+        .nodes_by_name("a")
+        .unwrap()
+        .is_empty());
+}
+
+#[test]
+fn a_store_open_failure_does_not_open_a_search_writer() {
+    let root = TempDir::new("sync-entry-build-store-error");
+    let db = database_path(&root.path);
+    std::fs::create_dir_all(&db).unwrap();
+    let error = build_project_index(
+        &root.path,
+        &IndexOptions::default(),
+        Duration::ZERO,
+        &mut |_| {},
+        None,
+    )
+    .unwrap_err();
+    assert!(error.warnings.is_empty());
+    assert!(!search_sidecar_path(&db).exists());
+}
