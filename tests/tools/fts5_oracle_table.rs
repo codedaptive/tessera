@@ -119,4 +119,49 @@ impl OracleTable {
         rows.sort_by_key(|r| r.0);
         Ok(rows)
     }
+    /// The fork's FTS query as `searchNodesFTS` runs it without filters (`... ORDER BY score LIMIT ? OFFSET ?`):
+    /// each row's node id and `bm25(nodes_fts, 0, 20, 5, 1, 2)`, in SQLite's order. An FTS5 error comes back as its
+    /// text.
+    pub fn fork_fts(
+        &self,
+        expr: &str,
+        limit: usize,
+        offset: usize,
+    ) -> Result<Vec<(String, f64)>, String> {
+        let run = || -> rusqlite::Result<Vec<(String, f64)>> {
+            let mut stmt = self.conn.prepare(
+                "SELECT nodes.id, bm25(nodes_fts, 0, 20, 5, 1, 2) as score FROM nodes_fts \
+                 CROSS JOIN nodes ON nodes.rowid = nodes_fts.rowid WHERE nodes_fts MATCH ?1 \
+                 ORDER BY score LIMIT ?2 OFFSET ?3",
+            )?;
+            let rows = stmt.query_map(params![expr, limit as i64, offset as i64], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })?;
+            rows.collect()
+        };
+        run().map_err(|e| e.to_string())
+    }
+
+    /// The fork's LIKE query as `searchNodesLike` runs it without filters: each row's node id and grade, in SQLite's
+    /// order (`ORDER BY score DESC, length(name) ASC LIMIT ? OFFSET ?`).
+    pub fn fork_like(&self, query: &str, limit: usize, offset: usize) -> Vec<(String, f64)> {
+        let (exact, starts, contains) =
+            (query.to_string(), format!("{query}%"), format!("%{query}%"));
+        let mut stmt = self
+            .conn
+            .prepare(
+                "SELECT nodes.id, CASE WHEN name = ?1 THEN 1.0 WHEN name LIKE ?2 THEN 0.9 WHEN name LIKE ?3 THEN 0.8 \
+                 WHEN qualified_name LIKE ?3 THEN 0.7 ELSE 0.5 END as score FROM nodes \
+                 WHERE (name LIKE ?3 OR qualified_name LIKE ?3 OR name LIKE ?2) \
+                 ORDER BY score DESC, length(name) ASC LIMIT ?4 OFFSET ?5",
+            )
+            .expect("prepare the LIKE query");
+        let rows = stmt
+            .query_map(
+                params![exact, starts, contains, limit as i64, offset as i64],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .expect("run the LIKE query");
+        rows.map(|r| r.expect("a LIKE row")).collect()
+    }
 }
