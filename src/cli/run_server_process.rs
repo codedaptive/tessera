@@ -1,14 +1,13 @@
 //! `serve --mcp` as the detached machine server.
 
-use super::{install_liveness_watchdog, ServeEnv};
+use super::{install_liveness_watchdog, serve_builder, serve_engine, ServeEnv};
 use crate::server::control::{judge_lock_holder, probe_server_identity, LockHolder};
 use crate::server::daemon::{
     clear_stale_server_lock, client_sweep_interval, ensure_state_dir, state_dir,
     wait_for_stop_signal, Daemon, DaemonStartError, ServerPaths,
 };
-use crate::server::engine::Engine;
 use crate::server::lockfile::is_process_alive;
-use crate::server::projects::{open_fake_project, project_idle_timeout, OpenProjects};
+use crate::server::projects::project_idle_timeout;
 use crate::server::protocol::ToolRegistry;
 use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -26,7 +25,9 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 /// connects to the holder); a stale lock is cleared (`clear_stale_server_lock`, only while it still holds the
 /// text judged) and taken on the next round; a state dir it cannot name, create or bind in exits 1, and the
 /// launcher serves its session in-process. Once serving, it sweeps for dead clients and runs the liveness
-/// watchdog (its heartbeat goes through the shared open-project table). The server never exits for being idle.
+/// watchdog (its heartbeat goes through the shared open-project table). Its engine opens projects from their
+/// indexes and runs the index builder of the state dir (`serve_builder`: started by the first tool call,
+/// stopped once the server has stopped). The server never exits for being idle.
 pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut dyn Write) -> i32 {
     let paths = state_dir(env.state_dir.as_deref(), env.home.as_deref()).and_then(|dir| {
         ensure_state_dir(&dir)
@@ -42,6 +43,9 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     };
     let idle = project_idle_timeout(env.project_idle.as_deref());
     let registry = std::sync::Arc::new(registry);
+    // One builder for every attempt: only the attempt that becomes the server answers calls, and only a call
+    // starts it.
+    let builder = serve_builder(env);
     let version = env!("CARGO_PKG_VERSION");
     let mut attempts = 0;
     let daemon = loop {
@@ -53,10 +57,7 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
             return 0;
         }
         attempts += 1;
-        let engine = Engine::new(
-            registry.clone(),
-            OpenProjects::new(open_fake_project(), idle),
-        );
+        let engine = serve_engine(registry.clone(), idle, builder.clone());
         let (existing, contents) = match Daemon::start(&paths, engine, version, env.tools.clone()) {
             Ok(daemon) => break daemon,
             Err(DaemonStartError::LockHeld { existing, contents }) => (existing, contents),
@@ -104,6 +105,9 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
         "[CodeGraph daemon] Shutting down ({signal}; clients={clients})."
     );
     daemon.stop();
+    if let Some(builder) = &builder {
+        builder.stop();
+    }
     0
 }
 

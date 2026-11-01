@@ -13,6 +13,24 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use tessera::cli::{glyphs_for_terminal, serve_command, ServeEnv};
 use tessera::server::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
+use tessera::shared::PROGRAM_NAME;
+
+#[test]
+fn executable_hints_use_program_name_in_top_level_usage() {
+    let out = Command::new(env!("CARGO_BIN_EXE_tessera"))
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    assert!(out.stdout.is_empty());
+    assert_eq!(
+        String::from_utf8(out.stderr).unwrap(),
+        format!(
+            "Usage: {PROGRAM_NAME} serve --mcp [--focus <dir>]... [-p <path>] | {PROGRAM_NAME} daemon [--stop] | {PROGRAM_NAME} \
+             botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder\n"
+        )
+    );
+}
 
 struct Echo;
 
