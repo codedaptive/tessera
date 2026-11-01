@@ -1,9 +1,11 @@
 //! `Store::open_reader`: open an existing index for reading only.
 
 use std::path::Path;
+use std::sync::Mutex;
 
 use persistence_kit::Storage;
 
+use super::connection::Connection;
 use super::is_wal_database::is_wal_database;
 use super::kit_storage::kit_storage;
 use super::store::Store;
@@ -47,8 +49,10 @@ impl Store {
             return Err(refused(found));
         }
         Ok(Store {
-            rows: storage.row_store(),
-            storage,
+            connection: Mutex::new(Connection {
+                rows: storage.row_store(),
+                storage,
+            }),
             path: path.to_path_buf(),
             writable: false,
         })

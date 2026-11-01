@@ -14,7 +14,7 @@ impl Store {
         let mut nodes = Vec::new();
         for predicate in text_in_chunks("nodes", "id", ids) {
             nodes.extend(query_mapped(
-                self.rows.as_ref(),
+                self.rows().as_ref(),
                 "nodes",
                 Some(&predicate),
                 &[],

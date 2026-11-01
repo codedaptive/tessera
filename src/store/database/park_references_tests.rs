@@ -39,7 +39,7 @@ fn writes_the_tail_and_the_module_flag() {
     let pending = store.pending_references_after(0, 10, None).expect("read");
     store.park_references(&pending).expect("park");
     let row = store
-        .rows
+        .rows()
         .query_projected(
             "unresolved_refs",
             &["status", "name_tail", "module_parked"],

@@ -11,7 +11,8 @@ impl Store {
     /// The record of the file at `path`, or `None` (the fork's `getFileByPath`; the primary key).
     pub fn file_by_path(&self, path: &str) -> Result<Option<FileRecord>, StoreError> {
         let predicate = text_eq("files", "path", path);
-        let rows = self.rows.as_ref();
+        let rows = self.rows();
+        let rows = rows.as_ref();
         let found = query_mapped(
             rows,
             "files",

@@ -1,9 +1,11 @@
 //! `Store::open_writer`: open or create the index as the one writer.
 
 use std::path::Path;
+use std::sync::Mutex;
 
 use persistence_kit::Storage;
 
+use super::connection::Connection;
 use super::kit_error::kit_error;
 use super::kit_storage::kit_storage;
 use super::store::Store;
@@ -12,7 +14,7 @@ use crate::store::schema::{store_schema, STORE_KIT_ID, STORE_SCHEMA_VERSION};
 
 /// How long the writer waits for SQLite's lock. Only another writer holds it for long, and the builder is the only
 /// writer, so a long wait is a stuck process, not contention.
-const WRITER_BUSY_TIMEOUT_SECS: f64 = 30.0;
+pub(super) const WRITER_BUSY_TIMEOUT_SECS: f64 = 30.0;
 
 impl Store {
     /// Open the index at `path` for writing, creating the file and its folder when missing. A file recorded at a
@@ -44,8 +46,10 @@ impl Store {
             });
         }
         Ok(Store {
-            rows: storage.row_store(),
-            storage,
+            connection: Mutex::new(Connection {
+                rows: storage.row_store(),
+                storage,
+            }),
             path: path.to_path_buf(),
             writable: true,
         })

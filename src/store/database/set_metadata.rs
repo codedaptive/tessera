@@ -17,7 +17,7 @@ impl Store {
             ("value".to_string(), TypedValue::Text(value.to_string())),
             ("updated_at".to_string(), TypedValue::Int(updated_at)),
         ]);
-        self.rows
+        self.rows()
             .upsert("project_metadata", values, &["key".to_string()])
             .map(|_| ())
             .map_err(StoreError::Kit)

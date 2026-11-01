@@ -13,7 +13,7 @@ impl Store {
     pub fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError> {
         let order = ascending("files", &["path"]);
         let rows = self
-            .rows
+            .rows()
             .query_projected("files", &["path", "content_hash"], None, &order, None, None)
             .map_err(StoreError::Kit)?;
         rows.into_iter()

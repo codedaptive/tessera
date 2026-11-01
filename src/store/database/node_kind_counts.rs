@@ -9,7 +9,7 @@ impl Store {
     /// The number of nodes of each kind that has any, in `NodeKind::ALL` order (the fork's `getStats` `nodesByKind`).
     pub fn node_kind_counts(&self) -> Result<Vec<(NodeKind, usize)>, StoreError> {
         value_counts(
-            self.rows.as_ref(),
+            self.rows().as_ref(),
             "nodes",
             "kind",
             NodeKind::ALL,

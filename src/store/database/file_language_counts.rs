@@ -10,7 +10,7 @@ impl Store {
     /// `filesByLanguage`).
     pub fn file_language_counts(&self) -> Result<Vec<(Language, usize)>, StoreError> {
         value_counts(
-            self.rows.as_ref(),
+            self.rows().as_ref(),
             "files",
             "language",
             Language::ALL,
