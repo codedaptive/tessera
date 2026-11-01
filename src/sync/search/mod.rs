@@ -14,7 +14,9 @@ mod recording_search_sink;
 mod search_sink;
 mod sink_call;
 mod sink_warning;
+mod stamp_batch;
 mod stamp_search;
+mod store_nodes;
 
 pub(in crate::sync) use check_search::check_search;
 pub use discard_index::discard_index;
@@ -26,6 +28,8 @@ pub use recording_search_sink::RecordingSearchSink;
 pub use search_sink::SearchSink;
 pub use sink_call::SinkCall;
 pub(in crate::sync) use sink_warning::sink_warning;
+pub(in crate::sync) use stamp_batch::stamp_batch;
+pub(in crate::sync) use store_nodes::store_nodes;
 
 #[cfg(test)]
 mod search_test_support;
@@ -47,4 +51,8 @@ mod recording_search_sink_tests;
 #[cfg(test)]
 mod sink_warning_tests;
 #[cfg(test)]
+mod stamp_batch_tests;
+#[cfg(test)]
 mod stamp_search_tests;
+#[cfg(test)]
+mod store_nodes_tests;
