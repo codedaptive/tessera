@@ -3,7 +3,7 @@ use std::time::Duration;
 use super::build_ask::BuildAsk;
 use super::client_state::ClientState;
 use super::record_outcome::record_outcome;
-use crate::sync::EnsureOutcome;
+use crate::sync::{EnsureOutcome, UnbuiltDirectory};
 
 fn state() -> ClientState {
     ClientState::new(Duration::from_millis(200))
@@ -40,9 +40,25 @@ fn past_256_builds_the_oldest_is_dropped() {
 }
 
 #[test]
+fn none_metadata_does_not_change_held_or_building_roots() {
+    let mut state = state();
+    record_outcome(&mut state, &EnsureOutcome::Ready { root: "/held".into() }, "/held", None);
+    record_outcome(&mut state, &EnsureOutcome::Building { root: "/building".into() }, "/building/src", Some("/building"));
+    let held = state.held.clone();
+    let building = state.building.clone();
+    let outcome = EnsureOutcome::NoIndex {
+        worktree: Some("/worktree".into()),
+        unbuilt: Some(UnbuiltDirectory { root: "/directory".into(), unsafe_reason: Some("your home directory".into()) }),
+    };
+    record_outcome(&mut state, &outcome, "/directory/sub", Some("/directory"));
+    assert_eq!(state.held, held);
+    assert_eq!(state.building, building);
+}
+
+#[test]
 fn none_and_a_stopping_client_record_nothing() {
     let mut state = state();
-    record_outcome(&mut state, &EnsureOutcome::NoIndex {}, "/x/r", None);
+    record_outcome(&mut state, &EnsureOutcome::NoIndex { worktree: None, unbuilt: None }, "/x/r", None);
     state.stopping = true;
     record_outcome(&mut state, &EnsureOutcome::Ready { root: "/x/r".into() }, "/x/r", None);
     assert!(state.held.is_empty() && state.building.is_empty());
