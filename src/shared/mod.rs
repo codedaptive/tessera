@@ -16,6 +16,7 @@ mod is_test_path;
 mod language;
 mod node;
 mod node_kind;
+mod posix_basename;
 mod program_name;
 mod provenance;
 mod reference_kind;
@@ -42,6 +43,7 @@ pub use is_test_path::is_test_path;
 pub use language::Language;
 pub use node::Node;
 pub use node_kind::NodeKind;
+pub use posix_basename::posix_basename;
 pub use program_name::PROGRAM_NAME;
 pub use provenance::Provenance;
 pub use reference_kind::ReferenceKind;
@@ -69,6 +71,8 @@ mod language_tests;
 mod node_kind_tests;
 #[cfg(test)]
 mod node_tests;
+#[cfg(test)]
+mod posix_basename_tests;
 #[cfg(test)]
 mod program_name_tests;
 #[cfg(test)]
