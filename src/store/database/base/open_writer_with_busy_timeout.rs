@@ -59,6 +59,7 @@ impl Store {
             }),
             path: path.to_path_buf(),
             writable: true,
+            dominant_file_memo: Mutex::new(None),
             busy_timeout_secs,
         })
     }
