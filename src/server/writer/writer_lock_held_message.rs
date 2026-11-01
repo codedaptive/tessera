@@ -1,6 +1,7 @@
 //! The message for a writer lock another process holds.
 
 use super::WriterLockInfo;
+use crate::shared::PROGRAM_NAME;
 use std::path::Path;
 
 /// What to tell a user whose writer lock at `pid_path` another live process holds (`existing`, None when its
@@ -20,7 +21,7 @@ pub fn writer_lock_held_message(existing: Option<&WriterLockInfo>, pid_path: &Pa
     };
     format!(
         "CodeGraph writer lock held by {who}. Only one live MCP writer may serve a project (auto-sync / index). \
-         Stop the other server (if it is the shared daemon, stop it with `tessera daemon --stop`; otherwise end \
+         Stop the other server (if it is the shared daemon, stop it with `{PROGRAM_NAME} daemon --stop`; otherwise end \
          the other MCP session), or unset CODEGRAPH_NO_DAEMON so additional clients proxy to the shared daemon. \
          If that process is not a CodeGraph server, delete {}",
         pid_path.display()

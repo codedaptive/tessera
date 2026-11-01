@@ -23,7 +23,7 @@ impl Session {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {"tools": {}},
                 "serverInfo": server_info(),
-                "instructions": SERVER_INSTRUCTIONS,
+                "instructions": SERVER_INSTRUCTIONS.as_str(),
             }),
             "initialized" => return None,
             "ping" => json!({}),
