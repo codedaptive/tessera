@@ -9,6 +9,6 @@ pub(super) fn project_ensure_outcome_from_sync(outcome: EnsureOutcome) -> Projec
     match outcome {
         EnsureOutcome::Ready { root } => ProjectEnsureOutcome::Ready { root: root.into() },
         EnsureOutcome::Building { root } => ProjectEnsureOutcome::Building { root: root.into() },
-        EnsureOutcome::NoIndex {} => ProjectEnsureOutcome::default(),
+        EnsureOutcome::NoIndex { .. } => ProjectEnsureOutcome::default(),
     }
 }
