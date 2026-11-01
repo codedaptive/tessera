@@ -8,6 +8,7 @@ use crate::server::proxy::{
     connect_with_hello, find_or_start_server, spawn_detached_server, ServerConnect,
     SERVER_HELLO_TIMEOUT,
 };
+use crate::shared::PROGRAM_NAME;
 use std::path::Path;
 
 /// A transport on a session of the machine server, or the failure to report (exit 1). The server is the one
@@ -55,7 +56,7 @@ pub fn connect_bot_transport(
                 .ok_or_else(|| {
                     format!(
                         "no Tessera server of version {version} answered for {} and none could be started \
-                         (a server of another version may hold it; see `tessera daemon`)",
+                         (a server of another version may hold it; see `{PROGRAM_NAME} daemon`)",
                         state.display()
                     )
                 })?

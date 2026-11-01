@@ -1,6 +1,25 @@
 use super::{parse_bot_args, BotRequest, BotVerb};
 use serde_json::json;
 use std::path::PathBuf;
+use crate::shared::PROGRAM_NAME;
+
+#[test]
+fn executable_hints_use_program_name_in_botlink_usage_errors() {
+    let usage = format!(
+        "usage: {PROGRAM_NAME} botlink ping | list | call <tool> ['<json object>'] [--args '<json object>'] \
+         [--<key> <value>]... | rpc ['<json-rpc frame>'], each with an optional --socket <socket path>"
+    );
+    for (args, reason) in [
+        (&[][..], "botlink needs an operation."),
+        (&["fetch"], "unknown botlink operation 'fetch'."),
+        (&["call"], "'botlink call' needs a tool name."),
+        (&["call", "--limit"], "'botlink call' needs a tool name."),
+        (&["ping", "extra"], "unexpected argument 'extra' for 'botlink ping'."),
+        (&["rpc", "--frame"], "unexpected argument '--frame' for 'botlink rpc'."),
+    ] {
+        assert_eq!(parse(args).unwrap_err(), format!("{reason} {usage}"));
+    }
+}
 
 fn parse(args: &[&str]) -> Result<BotRequest, String> {
     let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();

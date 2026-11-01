@@ -3,6 +3,16 @@ use super::{Session, ToolRegistry, PROTOCOL_VERSION};
 use crate::server::anchor::MISSING_PROJECT_PATH_TEXT;
 use crate::server::instructions::SERVER_INSTRUCTIONS;
 use serde_json::{json, Value};
+use crate::shared::PROGRAM_NAME;
+
+#[test]
+fn executable_hints_use_program_name_in_the_initialize_result() {
+    let result = result_of(&session(), "initialize", json!({}));
+    assert_eq!(result["serverInfo"]["name"], json!("codegraph"));
+    let instructions = result["instructions"].as_str().unwrap();
+    let hint = format!("mention that the user can index it with `{PROGRAM_NAME} init` in that project.");
+    assert!(instructions.contains(&hint), "{instructions}");
+}
 
 fn session() -> Session {
     let mut registry = ToolRegistry::new();
@@ -24,7 +34,7 @@ fn initialize_answers_the_handshake_without_opening_anything() {
     assert_eq!(result["protocolVersion"], json!(PROTOCOL_VERSION));
     assert_eq!(result["capabilities"], json!({"tools": {}}));
     assert_eq!(result["serverInfo"]["name"], json!("codegraph"));
-    assert_eq!(result["instructions"], json!(SERVER_INSTRUCTIONS));
+    assert_eq!(result["instructions"], json!(SERVER_INSTRUCTIONS.as_str()));
     assert!(result["instructions"]
         .as_str()
         .unwrap()
