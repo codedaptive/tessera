@@ -21,6 +21,7 @@ fn the_tables_become_exactly_the_rebuilds_rows_and_terms() {
     let old = SearchMeta {
         delta_generation: 7,
         delta_pads: 2,
+        store_revision: Some(9),
         ..SearchMeta::default()
     };
     let docs = [
@@ -36,6 +37,7 @@ fn the_tables_become_exactly_the_rebuilds_rows_and_terms() {
         base_generation: 4,
         delta_generation: 8,
         delta_pads: 0,
+        store_revision: None,
     };
     assert_eq!(meta, expected);
     assert_eq!(meta_of(&sidecar), Some(expected));

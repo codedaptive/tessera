@@ -1,0 +1,90 @@
+use std::path::PathBuf;
+
+use crate::sync::WorktreeIndexMismatch;
+
+use super::change_counts::ChangeCounts;
+use super::render_status::render_status;
+use super::status_facts::StatusFacts;
+
+fn facts() -> StatusFacts {
+    StatusFacts {
+        files: 3,
+        nodes: 12,
+        edges: 20,
+        db_bytes: 131_072,
+        last_indexed_ms: Some(1_761_912_896_789),
+        changes: None,
+        search_sidecar: true,
+        pending_references: 0,
+        nodes_by_kind: vec![("file".into(), 3), ("function".into(), 9)],
+        files_by_language: vec![("python".into(), 1), ("rust".into(), 2)],
+    }
+}
+
+#[test]
+fn prints_the_forks_lines_in_its_order() {
+    let expected = "**CodeGraph Status**\n\
+        \n\
+        **Files indexed:** 3\n\
+        **Total nodes:** 12\n\
+        **Total edges:** 20\n\
+        **Database size:** 0.13 MB\n\
+        **Latest file indexed:** 2025-10-31T12:14:56.789Z\n\
+        **Changes since index:** unknown (measurement timed out or failed; do not assume the index is current)\n\
+        **Backend:** PersistenceKit (SQLite) — full WAL + search sidecar\n\
+        **Journal mode:** wal (concurrent reads safe)\n\
+        \n\
+        **Nodes by Kind:**\n\
+        - file: 3\n\
+        - function: 9\n\
+        \n\
+        **Languages:**\n\
+        - python: 1\n\
+        - rust: 2";
+    assert_eq!(render_status(&facts(), None), expected);
+}
+
+#[test]
+fn counts_changes_pending_references_and_no_sidecar_have_their_lines() {
+    let facts = StatusFacts {
+        last_indexed_ms: None,
+        changes: Some(ChangeCounts {
+            added: 1,
+            modified: 2,
+            removed: 0,
+        }),
+        search_sidecar: false,
+        pending_references: 7,
+        nodes_by_kind: vec![("file".into(), 0)],
+        ..facts()
+    };
+    let text = render_status(&facts, None);
+    assert!(text.contains("\n**Latest file indexed:** never\n"));
+    assert!(text.contains("\n**Changes since index:** 1 added, 2 modified, 0 removed\n"));
+    assert!(text.contains(
+        "\n**Backend:** PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)\n"
+    ));
+    assert!(text.contains(
+        "\n**Pending resolution:** ⚠ 7 references from an interrupted index run — some caller/impact edges are \
+         missing until the next sync (any file change triggers it, or run `tessera sync`)\n\n**Nodes by Kind:**\n\n"
+    ));
+}
+
+#[test]
+fn a_borrowed_index_gets_the_verbose_warning_quoted_under_the_heading() {
+    let mismatch = WorktreeIndexMismatch {
+        worktree_root: PathBuf::from("/repo/wt"),
+        index_root: PathBuf::from("/repo/main"),
+    };
+    let text = render_status(&facts(), Some(&mismatch));
+    let expected_head = "**CodeGraph Status**\n\
+        \n\
+        > ⚠ This CodeGraph index belongs to a different git working tree.\n\
+        >   Running in: /repo/wt\n\
+        >   Index from: /repo/main\n\
+        > Results reflect that tree's code (often a different branch), not this worktree — symbols changed only \
+        here are missing. Run \"tessera init -i\" in this worktree for a worktree-local index.\n\
+        \n\
+        **Files indexed:** 3\n";
+    assert!(text.starts_with(expected_head), "{text}");
+}

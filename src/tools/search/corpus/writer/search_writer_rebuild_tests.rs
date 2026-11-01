@@ -28,6 +28,7 @@ fn a_rebuild_writes_a_base_the_tables_and_the_totals() {
             base_generation: 1,
             delta_generation: 1,
             delta_pads: 0,
+            store_revision: None,
         })
     );
     assert_eq!(

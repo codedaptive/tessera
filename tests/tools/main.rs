@@ -3,7 +3,8 @@
 //! a callers traversal over a few thousand nodes is timed (`store_timing`). Search's FTS5 port is checked against a
 //! real FTS5 table built as the fork builds `nodes_fts` (`search_fts5_oracle`). The search sidecar is written and read
 //! over real files (`search_sidecar`). `search_nodes` runs over a real index and sidecar (`search_rank`), and its
-//! FTS and LIKE candidates are checked against SQLite's own (`search_rank_oracle`).
+//! FTS and LIKE candidates are checked against SQLite's own (`search_rank_oracle`). `codegraph_status` and
+//! `codegraph_files` answer through the server's `Tool` over a repository `index_repo` indexed (`tool_status_files`).
 
 mod fts5_oracle_corpus;
 mod fts5_oracle_table;
@@ -18,3 +19,4 @@ mod search_rank_timing;
 mod search_sidecar;
 mod store_parity;
 mod store_timing;
+mod tool_status_files;

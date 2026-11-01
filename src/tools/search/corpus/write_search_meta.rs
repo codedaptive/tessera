@@ -6,8 +6,15 @@ use persistence_kit::{RowStore, TypedValue};
 
 use super::search_meta::SearchMeta;
 
-/// Write `meta` as the one `search_meta` row (`id` 1), replacing the one there.
+/// Write `meta` as the one `search_meta` row (`id` 1), replacing the one there. A `store_revision` past `i64::MAX`
+/// (SQLite's largest integer) is an error and writes nothing.
 pub(super) fn write_search_meta(rows: &dyn RowStore, meta: &SearchMeta) -> Result<(), String> {
+    let store_revision = match meta.store_revision {
+        None => TypedValue::Null,
+        Some(revision) => TypedValue::Int(i64::try_from(revision).map_err(|_| {
+            format!("search sidecar: store revision {revision} is past SQLite's integers")
+        })?),
+    };
     let values = BTreeMap::from([
         ("id".to_string(), TypedValue::Int(1)),
         ("documents".to_string(), TypedValue::Int(meta.documents)),
@@ -24,6 +31,7 @@ pub(super) fn write_search_meta(rows: &dyn RowStore, meta: &SearchMeta) -> Resul
             TypedValue::Int(meta.delta_generation),
         ),
         ("delta_pads".to_string(), TypedValue::Int(meta.delta_pads)),
+        ("store_revision".to_string(), store_revision),
     ]);
     rows.upsert("search_meta", values, &["id".to_string()])
         .map(|_| ())
