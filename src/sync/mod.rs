@@ -8,17 +8,34 @@
 //! - `watcher`: the live file watcher, which hands coalesced change sets to the sync engine.
 //! - `index`: the cold build of a repository root into the store: discovery, extraction on a bounded pool of
 //!   threads, writes, resolution.
+//! - `search`: where the builder calls the search sidecar, through the `SearchSink` seam.
+//! - `git_state`: the commit the index was brought up to date at and the uncommitted paths it holds.
+//! - `engine`: the incremental sync of an index with its tree, whole or by named paths.
+//! - `watch_sync`: the live watcher joined to the engine: change sets run syncs, pending files for the stale-result
+//!   banners, retry and degrade on contention or failure, re-arm after contention.
+//! - `queue`: the index builder's job queue on a QueueKit file: job kinds, SYNC class before cold builds,
+//!   coalesced syncs, the catch-up retry, cancel, status, and the jobs a dead builder left.
 
+mod engine;
 mod git;
+mod git_state;
 mod hooks;
 mod index;
 mod policy;
+mod queue;
+mod search;
+mod watch_sync;
 mod watcher;
 mod worktree;
 
+pub use engine::*;
 pub use git::*;
+pub use git_state::*;
 pub use hooks::*;
 pub use index::*;
 pub use policy::*;
+pub use queue::*;
+pub use search::*;
+pub use watch_sync::*;
 pub use watcher::*;
 pub use worktree::*;

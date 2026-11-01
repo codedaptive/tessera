@@ -1,0 +1,30 @@
+//! `BuilderQueue::intake`: claim the file's waiting rows into the waiting list.
+
+use queuekit::{ObservationStatus, QueueBackend};
+
+use super::builder_stream::builder_stream;
+use super::coalesce_target::coalesce_target;
+use super::queued_job_from_kit::queued_job_from_kit;
+use super::{BuilderQueue, BuilderQueueError};
+
+impl BuilderQueue {
+    /// Claim every waiting row of the builder stream (QueueKit hands them back in stamp order) and append each to
+    /// the waiting list. A `Sync` that a waiting one already covers is finished at once (`coalesce_target`), and a
+    /// row whose payload is not a builder job is finished as blocked, so neither runs. The last stamp moves up to
+    /// the newest one read, so a job written after a restart is stamped after the jobs read back.
+    pub(super) fn intake(&mut self) -> Result<(), BuilderQueueError> {
+        let claimed = self.kit_call(|backend| backend.drain_available_for_stream(&builder_stream()))?;
+        for (row, _session) in claimed {
+            let stamp = (row.submitted_at.physical_time, row.submitted_at.logical_count);
+            self.last_stamp = self.last_stamp.max(stamp);
+            match queued_job_from_kit(&row) {
+                None => self.retire(&row.id.0, ObservationStatus::Blocked)?,
+                Some(job) if coalesce_target(&self.waiting, job.kind, &job.root).is_some() => {
+                    self.retire(&job.id, ObservationStatus::Done)?
+                }
+                Some(job) => self.waiting.push(job),
+            }
+        }
+        Ok(())
+    }
+}

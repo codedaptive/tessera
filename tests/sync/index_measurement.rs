@@ -8,7 +8,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use tessera::store::Store;
-use tessera::sync::{index_repo, IndexOptions};
+use tessera::sync::{index_repo, IndexOptions, NoSearchSink};
 
 use crate::support::temp_tree;
 
@@ -25,7 +25,7 @@ fn cold_build_of_src() {
             ..IndexOptions::default()
         };
         let began = Instant::now();
-        let r = index_repo(&src, &store, &options, &mut |_| {}, None).unwrap();
+        let r = index_repo(&src, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
         let wall = began.elapsed().as_secs_f64();
         assert!(r.success);
         let t = r.timings;

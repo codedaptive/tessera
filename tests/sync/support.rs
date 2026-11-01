@@ -48,6 +48,20 @@ pub fn write(root: &Path, rel: &str, body: &str) {
     fs::write(path, body).unwrap();
 }
 
+/// Copies the folder `from` to `to`, recursively (for the measurements' copy of `src/`).
+pub fn copy_tree(from: &Path, to: &Path) {
+    fs::create_dir_all(to).unwrap();
+    for entry in fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let target = to.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_tree(&entry.path(), &target);
+        } else {
+            fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
 /// Runs git in `cwd` with a test identity; panics when it fails. Returns its trimmed stdout.
 pub fn git(cwd: &Path, args: &[&str]) -> String {
     let out = Command::new("git")

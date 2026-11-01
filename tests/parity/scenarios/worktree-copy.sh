@@ -12,6 +12,7 @@ side_env "$dir"; require_tool; fresh_dir "$dir"; make_side_dirs
 trap 'tool stop' EXIT
 repo="$dir/repo"; wt="$dir/wt"
 clone_corpus "$repo" || exit 1
+db_name=$(tool db-name)
 step() { echo "== $1"; }
 # tool_job_ok <kind> <root>: a job of that kind on that root has ended ok.
 tool_job_ok() { tool jobs | grep -qx "end $1 $2 ok"; }
@@ -24,12 +25,12 @@ git -C "$repo" worktree add --quiet -b parity-wt "$wt" HEAD; echo "exit $?"
 wt=$(cd "$wt" && pwd -P)
 printf '\nfunc parityWorktreeSymbol() -> String {\n    return "parity-worktree-marker"\n}\n' \
   >>"$wt/apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift"
-echo "wt has an index before the first call: $(yes_no test -f "$wt/.codegraph/codegraph.db")"
+echo "wt has an index before the first call: $(yes_no test -f "$wt/.codegraph/$db_name")"
 
 step "first call in wt: search CodexMemoryStore (unchanged in wt)"
 tool call "$wt" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":3,\"projectPath\":\"$wt\"}"
 echo "exit $?"
-echo "wt has an index after the first call: $(yes_no test -f "$wt/.codegraph/codegraph.db")"
+echo "wt has an index after the first call: $(yes_no test -f "$wt/.codegraph/$db_name")"
 echo "a copy (seed) of the sibling's index into wt ended ok: $(yes_no tool_job_ok seed "$wt")"
 echo "a cold build of wt ran: $(yes_no job_line start cold-build "$wt")"
 

@@ -15,5 +15,5 @@ fn the_default_is_the_zero_config_build_without_resolution() {
         (0, 0, 0, 0)
     );
     assert_eq!(options.indexed_at, None);
-    assert!(options.context.is_none() && options.imports.is_none());
+    assert!(options.context.is_none() && options.imports.is_none() && options.git.is_none());
 }

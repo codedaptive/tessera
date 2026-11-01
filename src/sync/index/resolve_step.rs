@@ -1,4 +1,4 @@
-//! `resolve_step`: the resolution step at the end of a cold build, or why it did not run.
+//! `resolve_step`: the resolution step at the end of a cold build or a sync, or why it did not run.
 
 use std::time::Instant;
 
@@ -12,8 +12,9 @@ const DEFAULT_RESOLVE_BATCH: usize = 5_000;
 
 /// Runs `resolve_pending` over `store` with `options.context` when the build was not cancelled and a context was
 /// given, adding the edges it wrote and its time to `result`; otherwise says why it did not run. `progress` gets a
-/// `Resolving` report per batch, out of the references the build stored.
-pub(super) fn resolve_step(
+/// `Resolving` report per batch, out of the references the build stored. A sync passes its re-extraction's result:
+/// every pending reference is tried, not only the ones that sync stored, so its count can pass that total.
+pub(in crate::sync) fn resolve_step(
     store: &Store,
     options: &IndexOptions,
     result: &mut IndexResult,

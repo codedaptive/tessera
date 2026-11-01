@@ -23,6 +23,7 @@ pub use match_by_qualified_name::match_by_qualified_name;
 pub use match_class_method::match_class_method;
 pub use match_reference::match_reference;
 pub use prefer_call_site_file::prefer_call_site_file;
+pub(crate) use shared_dir_depth::shared_dir_depth;
 
 #[cfg(test)]
 mod closest_copy_tests;
