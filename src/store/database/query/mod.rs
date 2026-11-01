@@ -5,7 +5,11 @@ pub(super) mod kinds_in;
 pub(super) mod projected;
 pub(super) mod query_mapped;
 pub(super) mod reference_kinds_in;
+pub(super) mod text_column;
 pub(super) mod text_eq;
+
+#[cfg(test)]
+mod text_column_tests;
 pub(super) mod text_in_chunks;
 
 #[cfg(test)]
