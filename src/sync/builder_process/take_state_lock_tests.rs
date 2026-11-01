@@ -89,6 +89,7 @@ fn a_lock_replaced_by_another_builder_is_not_removed_on_drop() {
 
 #[test]
 fn a_folder_that_does_not_exist_is_an_error() {
-    let dir = temp_dir("state-lock-missing").join("missing");
+    let base = temp_dir("state-lock-missing");
+    let dir = base.join("missing");
     assert!(take_state_lock(&dir).unwrap_err().contains("cannot take"));
 }

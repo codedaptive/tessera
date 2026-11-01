@@ -19,6 +19,8 @@ mod is_minified_script_tests;
 #[cfg(test)]
 mod is_test_suite_path_tests;
 #[cfg(test)]
+mod is_visible_across_files_rust_tests;
+#[cfg(test)]
 mod is_visible_across_files_tests;
 #[cfg(test)]
 mod lexical_scope_of_tests;

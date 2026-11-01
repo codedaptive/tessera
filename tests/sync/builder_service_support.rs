@@ -4,7 +4,11 @@
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
-use std::process::{Child, ChildStdin, Command, Stdio};
+use std::process::{ChildStdin, Command, Stdio};
+
+use crate::builder_process_support::LIMIT as END_WAIT;
+use crate::test_child::TestChild;
+use crate::test_service_thread::TestServiceThread;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
@@ -61,7 +65,7 @@ impl JobLines {
 
 /// One side of a wire: request lines go out, message lines come in. Every message read is kept in `seen`.
 pub struct Wire {
-    requests: Option<Sender<String>>,
+    requests: Arc<Mutex<Option<Sender<String>>>>,
     messages: Receiver<String>,
     pub seen: Vec<Value>,
     next_id: u64,
@@ -74,7 +78,7 @@ impl Wire {
         let id = self.next_id;
         let mut request = serde_json::json!({ "id": id, "op": op });
         request.as_object_mut().unwrap().extend(fields.as_object().unwrap().clone());
-        self.requests.as_ref().unwrap().send(format!("{request}\n")).unwrap();
+        self.requests.lock().unwrap().as_ref().unwrap().send(format!("{request}\n")).unwrap();
         let found = self.wait_for(|seen| seen.iter().any(|m| m["id"] == id));
         assert!(found, "no reply to {request}");
         self.seen.iter().find(|m| m["id"] == id).unwrap().clone()
@@ -99,7 +103,7 @@ impl Wire {
 
     /// Ends the requests: the side serving them stops once the ones running are answered.
     pub fn close(&mut self) {
-        self.requests = None;
+        self.requests.lock().unwrap().take();
     }
 }
 
@@ -130,7 +134,9 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
 }
 
 /// A service in this process on `state_dir`, served on a thread; its job lines are the second value.
-pub fn in_process(state_dir: &Path) -> (Wire, Arc<JobLines>, std::thread::JoinHandle<()>) {
+/// The serving guard closes the request pipe and joins on drop, including unwinding before an explicit join.
+/// Residual limit: missing end after 60 s fails teardown; a stuck handler or writer may then outlive its tree.
+pub fn in_process(state_dir: &Path) -> (Wire, Arc<JobLines>, TestServiceThread) {
     in_process_with(state_dir, |_| {})
 }
 
@@ -138,36 +144,51 @@ pub fn in_process(state_dir: &Path) -> (Wire, Arc<JobLines>, std::thread::JoinHa
 pub fn in_process_with(
     state_dir: &Path,
     edit: impl FnOnce(&mut BuilderServiceOptions),
-) -> (Wire, Arc<JobLines>, std::thread::JoinHandle<()>) {
+) -> (Wire, Arc<JobLines>, TestServiceThread) {
     let (to_wire, messages) = mpsc::channel();
     let (requests, inbox) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
     let mut options = options(state_dir, to_wire, jobs.clone());
     edit(&mut options);
-    let service = BuilderService::start(options).unwrap();
-    let serving = std::thread::spawn(move || service.serve(inbox));
-    (Wire { requests: Some(requests), messages, seen: Vec::new(), next_id: 0 }, jobs, serving)
+    let mut service = BuilderService::start(options).unwrap();
+    let requests = Arc::new(Mutex::new(Some(requests)));
+    let (ended, finished) = mpsc::channel();
+    let serving = TestServiceThread {
+        requests: requests.clone(),
+        thread: Some(std::thread::spawn(move || {
+            service.serve(inbox);
+            let began = Instant::now();
+            service.stop(END_WAIT);
+            // stop waits on runner end until its deadline. Returning sooner proves it observed end and joined;
+            // expiry is a teardown failure, not a claim that a detached writer is safe to remove beneath.
+            assert!(began.elapsed() < END_WAIT, "service teardown reached 60 s; a writer may outlive its tree");
+            drop(service);
+            let _ = ended.send(());
+        })),
+        finished,
+    };
+    (Wire { requests, messages, seen: Vec::new(), next_id: 0 }, jobs, serving)
 }
 
 /// The same service in a second process: this test binary run again on `builder_service::second_process`, which
 /// serves its stdin and writes its messages to stdout. Killed when dropped.
 pub struct OtherBuilder {
     pub wire: Wire,
-    child: Child,
+    _child: TestChild,
 }
 
 impl OtherBuilder {
     pub fn start(state_dir: &Path) -> OtherBuilder {
-        let mut child = Command::new(std::env::current_exe().unwrap())
+        let mut child = TestChild(Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "builder_service::second_process", "--ignored", "--nocapture", "--test-threads=1"])
             .env(CHILD_STATE_DIR, state_dir)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .unwrap();
-        let stdin: ChildStdin = child.stdin.take().unwrap();
-        let stdout = child.stdout.take().unwrap();
+            .unwrap());
+        let stdin: ChildStdin = child.0.stdin.take().unwrap();
+        let stdout = child.0.stdout.take().unwrap();
         let (requests, outgoing) = mpsc::channel::<String>();
         std::thread::spawn(move || {
             let mut stdin = stdin;
@@ -188,13 +209,7 @@ impl OtherBuilder {
                 }
             }
         });
-        OtherBuilder { wire: Wire { requests: Some(requests), messages, seen: Vec::new(), next_id: 0 }, child }
-    }
-}
-
-impl Drop for OtherBuilder {
-    fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        let requests = Arc::new(Mutex::new(Some(requests)));
+        OtherBuilder { wire: Wire { requests, messages, seen: Vec::new(), next_id: 0 }, _child: child }
     }
 }

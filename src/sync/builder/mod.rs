@@ -6,7 +6,6 @@
 //! `EnsureOutcome` and `BuilderFreshness` are what they carry, `format_job_line` its `builder.log` lines. The rest are
 //! private: the state (`ServiceState`, a `Hold` per root), the requests, the jobs (`run_job`), the threads (`run_jobs`,
 //! `poll_holds`), a hold's watcher and search writer (`queue_watch_sync`, `stop_watch`, `hold_search`).
-
 mod await_job;
 mod builder_freshness;
 mod builder_push;
@@ -59,7 +58,6 @@ mod start_hold_watch;
 mod stop_watch;
 mod sync_job;
 mod sync_root;
-
 pub use builder_freshness::BuilderFreshness;
 pub use builder_push::BuilderPush;
 pub use builder_reply::BuilderReply;
@@ -72,10 +70,12 @@ pub use ensure_outcome::EnsureOutcome;
 pub use format_job_line::format_job_line;
 pub use housekeeping_hook::HousekeepingHook;
 pub use job_event::JobEvent;
-
 #[cfg(test)]
 mod builder_test_support;
-
+#[cfg(test)]
+mod test_service;
+#[cfg(test)]
+mod builder_test_support_tests;
 #[cfg(test)]
 mod await_job_tests;
 #[cfg(test)]
