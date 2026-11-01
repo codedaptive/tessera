@@ -1,11 +1,12 @@
 //! `ProjectTool` as the server's `Tool`: the fork's `execute` around a handler.
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use crate::server::anchor::index_root_admission;
 use crate::server::protocol::{Tool, ToolCall, ToolResult};
 use crate::sync::{detect_worktree_index_mismatch, worktree_mismatch_notice, SystemGit};
 use crate::tools::handlers::error_result;
+use crate::tools::handlers::focus::SESSION_FOCUS_ARG;
 use crate::tools::project::with_indexed_project;
 
 use super::nearest_index_root::nearest_index_root;
@@ -48,8 +49,11 @@ impl Tool for ProjectTool {
             Err(message) => return Ok(open_failure(&message)),
         };
         let mismatch = detect_worktree_index_mismatch(&SystemGit, &call.project_path, &root);
+        // Keep session state call-local and overwrite even an empty focus: arguments cannot forge it.
+        let mut args = call.args.clone();
+        args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));
         let answered = with_indexed_project(handle.as_ref(), |project| {
-            (self.answer)(project, &call.args, mismatch.as_ref())
+            (self.answer)(project, &args, mismatch.as_ref())
         });
         let Some(mut result) = answered else {
             return Err(format!(
