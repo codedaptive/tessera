@@ -57,7 +57,6 @@ fn a_nested_type_stays_in_its_parents_scope() {
 }
 
 #[test]
-#[ignore = "needs the fork's instance-method strategies (matchMethodCall, resolveMethodOnType) and their conformance walk (getSupertypes), shared machinery this port does not have yet"]
 fn an_sdk_types_extension_members_still_resolve_on_a_conforming_type() {
     let all = extension_project().callees();
     assert!(

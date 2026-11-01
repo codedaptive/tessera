@@ -7,8 +7,8 @@ use super::collect_go_receiver::collect_go_receiver;
 use super::collect_head_brackets::collect_head_brackets;
 use super::declaration_head::declaration_head;
 use super::declared_parameters::DeclaredParameters;
-use super::file_lines::file_lines;
 use super::type_parameter_memo::TypeParameterMemo;
+use crate::resolve::context::file_lines;
 use crate::resolve::context::ResolutionContext;
 use crate::shared::{Language, Node, NodeKind};
 

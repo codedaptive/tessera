@@ -1,7 +1,8 @@
 //! Resolve: linking calls, imports and inheritance to their definitions.
 //!
 //! The framework over an in-memory graph: `types` (the resolver's types), `context` (the read interface the
-//! resolvers call, and its in-memory implementation), `name_match` (exact and qualified-name matching) and `driver`
+//! resolvers call, and its in-memory implementation), `name_match` (exact and qualified-name matching, and for Swift
+//! the instance-method strategies: typed receivers, chained calls, class receivers) and `driver`
 //! (resolve in the fork's order, create the edges); and the ES-module family's import resolution: `import_text`,
 //! `path_aliases`, `workspace_packages`, `project_config`, `import_path` and `import_resolver`. Over the index
 //! database: `store_context` (the read interface over the store and the project root on disk) and `store_driver`
