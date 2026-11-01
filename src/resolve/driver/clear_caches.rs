@@ -8,5 +8,6 @@ impl ReferenceResolver<'_> {
     pub fn clear_caches(&mut self) {
         self.type_parameters.clear();
         self.swift.clear();
+        self.rust.clear();
     }
 }

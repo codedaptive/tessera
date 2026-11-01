@@ -30,9 +30,6 @@ mod is_swift_type_path_call;
 mod is_type_kind;
 mod lines_of;
 mod member_type_path;
-mod memo;
-mod memo_get;
-mod memo_put;
 mod module_identity_of;
 mod module_qualified;
 mod names_a_type;
@@ -124,10 +121,6 @@ mod is_type_kind_tests;
 mod lines_of_tests;
 #[cfg(test)]
 mod member_type_path_tests;
-#[cfg(test)]
-mod memo_get_tests;
-#[cfg(test)]
-mod memo_put_tests;
 #[cfg(test)]
 mod module_identity_of_tests;
 #[cfg(test)]

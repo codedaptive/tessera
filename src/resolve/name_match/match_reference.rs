@@ -8,6 +8,7 @@ use super::match_by_qualified_name::match_by_qualified_name;
 use super::match_class_method::match_class_method;
 use super::method_call::match_method_call;
 use crate::resolve::context::ResolutionContext;
+use crate::resolve::rust::RustMemo;
 use crate::resolve::swift::type_visibility::SwiftMemo;
 use crate::resolve::types::{is_inheritance_ref, ResolvedRef, UnresolvedRef};
 use crate::shared::Language;
@@ -21,7 +22,7 @@ fn has_receiver_strategies(language: Language) -> bool {
 }
 
 /// The languages that fall to `match_fuzzy` after exact name: those whose filters of the fork's `matchFuzzy` are all
-/// ported. Rust waits for `isRustNameInScope`, the rest for their features.
+/// ported. Rust waits for its call-shape filters, the rest for their features.
 fn has_fuzzy_match(language: Language) -> bool {
     matches!(language, Language::Swift | Language::Objc)
 }
@@ -32,11 +33,13 @@ fn has_fuzzy_match(language: Language) -> bool {
 /// and Objective-C, the fuzzy last resort (`match_fuzzy`). The first answer is checked against the language boundary.
 /// A type never inherits from itself: an `extends`/`implements` result that targets the reference's own node is
 /// dropped (the fork looks for another type of that name; that is later work). `swift` is the resolver's Swift memo,
-/// which the supertype walk reads extended conformances through.
+/// which the supertype walk reads extended conformances through; `rust` the resolver's Rust memo, which exact-name
+/// matching reads a bare Rust name's scope through.
 pub fn match_reference(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
+    rust: &RustMemo,
 ) -> Option<ResolvedRef> {
     let receivers = has_receiver_strategies(r.language);
     let found = match_by_qualified_name(r, ctx)
@@ -52,7 +55,7 @@ pub fn match_reference(
                 match_class_method(r, ctx)
             }
         })
-        .or_else(|| match_by_exact_name(r, ctx))
+        .or_else(|| match_by_exact_name(r, ctx, rust))
         .or_else(|| {
             has_fuzzy_match(r.language)
                 .then(|| match_fuzzy(r, ctx))
