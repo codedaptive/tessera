@@ -1,0 +1,84 @@
+use super::phrase_matches::PhraseMatches;
+use super::search_reader::SearchReader;
+use crate::shared::test_support::TempDir;
+use crate::tools::search::corpus::corpus_test_support::node;
+use crate::tools::search::corpus::SearchWriter;
+
+fn tokens(text: &str) -> Vec<String> {
+    text.split(' ').map(str::to_string).collect()
+}
+
+fn matches(ids: &[&str], base: usize, delta: usize) -> PhraseMatches {
+    PhraseMatches {
+        ids: ids.iter().map(|id| id.to_string()).collect(),
+        base,
+        delta,
+    }
+}
+
+#[test]
+fn every_token_must_match_and_only_the_last_is_a_prefix() {
+    let dir = TempDir::new("reader-phrase");
+    let db = dir.join("tessera.db");
+    let mut writer = SearchWriter::open(&db).unwrap();
+    let nodes = [
+        node("n1", "user_name", "a.ts"),
+        node("n2", "user_names", "a.ts"),
+        node("n3", "username", "a.ts"),
+        node("n4", "users_name", "a.ts"),
+    ];
+    writer.rebuild(&nodes).unwrap();
+    let mut reader = SearchReader::open(&db).unwrap().unwrap();
+    let found = reader.phrase_matches(&tokens("user name"), true).unwrap();
+    assert_eq!(found, matches(&["n1", "n2"], 2, 0));
+    let exact = reader.phrase_matches(&tokens("user name"), false).unwrap();
+    assert_eq!(exact, matches(&["n1"], 1, 0));
+    assert_eq!(
+        reader.phrase_matches(&tokens("nothing"), true).unwrap(),
+        matches(&[], 0, 0)
+    );
+    assert_eq!(
+        reader.phrase_matches(&[], true).unwrap(),
+        matches(&[], 0, 0)
+    );
+}
+
+#[test]
+fn synced_files_answer_from_the_delta_and_their_old_nodes_drop_out() {
+    let dir = TempDir::new("reader-phrase-delta");
+    let db = dir.join("tessera.db");
+    let mut writer = SearchWriter::open(&db).unwrap();
+    writer
+        .rebuild(&[
+            node("n1", "alpha", "a.ts"),
+            node("n2", "alpha", "b.ts"),
+            node("n3", "alpha", "c.ts"),
+        ])
+        .unwrap();
+    let mut reader = SearchReader::open(&db).unwrap().unwrap();
+    assert_eq!(
+        reader
+            .phrase_matches(&tokens("alpha"), true)
+            .unwrap()
+            .ids
+            .len(),
+        3
+    );
+    writer.begin().unwrap();
+    writer
+        .replace_file("a.ts", &[node("n1", "beta", "a.ts")])
+        .unwrap();
+    writer
+        .replace_file("b.ts", &[node("n4", "alphabet", "b.ts")])
+        .unwrap();
+    writer.remove_file("c.ts").unwrap();
+    writer.commit().unwrap();
+    assert_eq!(
+        reader.phrase_matches(&tokens("alpha"), true).unwrap(),
+        matches(&["n4"], 0, 1)
+    );
+    assert_eq!(
+        reader.phrase_matches(&tokens("beta"), true).unwrap(),
+        matches(&["n1"], 0, 1)
+    );
+}

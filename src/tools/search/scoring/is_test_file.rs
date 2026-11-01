@@ -1,6 +1,6 @@
 //! `is_test_file`: the fork's `isTestFile` and `matchesNonProductionDir` (query-utils.ts:347-431).
 
-use crate::tools::search::scoring::is_test_path;
+use crate::shared::is_test_path;
 
 /// Non-production directory names: examples, samples, benchmarks, fixtures, demos.
 const NON_PRODUCTION_DIRS: [&str; 11] = [

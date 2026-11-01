@@ -26,4 +26,12 @@ pub trait ResolutionContext {
     fn is_directory(&self, path: &str) -> bool;
     /// The names of the immediate subdirectories of a directory, sorted; empty when there are none.
     fn list_directories(&self, path: &str) -> Vec<String>;
+    /// The nodes the node's resolved `extends` and `implements` edges point at, in edge order (the fork's
+    /// `getSupertypeNodes`). Supertype edges grow while a batch resolves: a resolver that reads them (Swift's
+    /// conformance walk) needs the `extends`/`implements` references resolved and recorded first, which is why they are
+    /// prerequisites.
+    fn get_supertype_nodes(&self, node_id: &str) -> Vec<Node>;
+    /// The names of the node's `extends` and `implements` references that resolved to nothing, sorted (the fork's
+    /// `getUnresolvedSupertypeNames`, which only lists the names Swift's walk can map; this lists all of them).
+    fn get_unresolved_supertype_names(&self, node_id: &str) -> Vec<String>;
 }

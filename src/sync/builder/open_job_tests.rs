@@ -1,0 +1,75 @@
+use super::builder_test_support::{idle_shared, indexed_repo, OtherProcess};
+use super::hold::Hold;
+use super::hold_phase::HoldPhase;
+use super::open_job::open_job;
+use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
+use crate::sync::JobKind;
+
+#[test]
+fn the_open_takes_the_writer_slot_opens_the_index_watches_and_queues_the_catch_up() {
+    let (shared, recorded) = idle_shared("open-job");
+    let root = indexed_repo("open-job-repo");
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().holds.insert(key.clone(), Hold::opening(1));
+    assert_eq!(open_job(&shared, &key), Ok(()));
+    let watch = {
+        let mut state = shared.lock();
+        let hold = state.holds.get_mut(&key).unwrap();
+        assert_eq!((hold.phase.clone(), hold.owner, hold.store.is_some()), (HoldPhase::Held, true, true));
+        let waiting: Vec<JobKind> = state.queue.state().waiting.iter().map(|job| job.kind).collect();
+        assert_eq!(waiting, [JobKind::CatchUp]);
+        state.holds.get_mut(&key).unwrap().watch.take().expect("a watcher")
+    };
+    assert!(watch.is_active());
+    drop(watch);
+    let writer = read_writer_lock(&root, WRITER_LOCK_FILE).unwrap();
+    assert_eq!((writer.pid, writer.mode.as_str()), (std::process::id(), "builder"));
+    assert!(recorded.logs.all().iter().any(|l| l.starts_with(&format!("File watcher active for {key}"))));
+}
+
+#[test]
+fn a_root_another_live_process_writes_is_held_without_writes() {
+    let other = OtherProcess::start();
+    let (shared, _) = idle_shared("open-job-foreign");
+    let root = indexed_repo("open-job-foreign-repo");
+    other.holds(&root, WRITER_LOCK_FILE);
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().holds.insert(key.clone(), Hold::opening(1));
+    assert_eq!(open_job(&shared, &key), Ok(()));
+    let state = shared.lock();
+    let hold = &state.holds[&key];
+    assert!(matches!(hold.phase, HoldPhase::Foreign { .. }), "{:?}", hold.phase);
+    assert!(!hold.owner && hold.store.is_none() && hold.watch.is_none() && hold.caught_up);
+    assert!(state.queue.state().waiting.is_empty(), "no catch-up for a root this process does not write");
+    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(other.0.id()), "the owner's record stays");
+}
+
+#[test]
+fn an_open_that_ends_after_a_stop_began_keeps_no_watcher_and_queues_no_catch_up() {
+    let (shared, _) = idle_shared("open-job-stopping");
+    let root = indexed_repo("open-job-stopping-repo");
+    let key = root.to_string_lossy().into_owned();
+    {
+        let mut state = shared.lock();
+        state.holds.insert(key.clone(), Hold::opening(1));
+        state.stopping = true;
+    }
+    assert_eq!(open_job(&shared, &key), Ok(()));
+    let state = shared.lock();
+    let hold = &state.holds[&key];
+    assert!(hold.owner && hold.store.is_some() && hold.watch.is_none(), "released by the stop, which owns it now");
+    assert!(state.queue.state().waiting.is_empty());
+}
+
+#[test]
+fn a_hold_released_while_its_open_waited_opens_nothing() {
+    let (shared, _) = idle_shared("open-job-closed");
+    let root = indexed_repo("open-job-closed-repo");
+    let key = root.to_string_lossy().into_owned();
+    let mut hold = Hold::opening(1);
+    hold.closed = true;
+    shared.lock().holds.insert(key.clone(), hold);
+    assert_eq!(open_job(&shared, &key), Ok(()));
+    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
+    assert!(shared.lock().holds[&key].store.is_none());
+}

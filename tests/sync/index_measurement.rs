@@ -1,6 +1,6 @@
-//! The cold-build measurement of this repository's own `src/`: one file per transaction (the store's writer as it
-//! is) and 32 per transaction, each on the default thread count. It prints its numbers; it asserts only that the
-//! build succeeded and that both stored the same counts.
+//! The cold-build measurement of this repository's own `src/`, 200 files per transaction on the default thread
+//! count: once without resolution and once with it (the default). It prints its numbers; it asserts only that both
+//! builds succeeded, stored the same nodes and files, and that the resolved one has nothing pending.
 //!
 //! Run once: `make zone-test-one DIR=tests/sync CARGO_TEST_ARGS="--release -- --ignored --nocapture index_measurement"`.
 
@@ -8,31 +8,32 @@ use std::path::Path;
 use std::time::Instant;
 
 use tessera::store::Store;
-use tessera::sync::{index_repo, IndexOptions};
+use tessera::sync::{index_repo, IndexOptions, NoSearchSink};
 
 use crate::support::temp_tree;
 
 #[test]
-#[ignore = "a measurement: a full cold build of src/, run by hand in release"]
+#[ignore = "a measurement: two full cold builds of src/, run by hand in release"]
 fn cold_build_of_src() {
     let tree = temp_tree("index-measurement");
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut counts = Vec::new();
-    for files_per_batch in [1, 32] {
-        let store = Store::open_writer(&tree.root.join(format!("batch-{files_per_batch}.db"))).unwrap();
+    for resolve in [false, true] {
+        let store = Store::open_writer(&tree.root.join(format!("resolve-{resolve}.db"))).unwrap();
         let options = IndexOptions {
-            files_per_batch,
+            files_per_batch: 200,
+            resolve,
             ..IndexOptions::default()
         };
         let began = Instant::now();
-        let r = index_repo(&src, &store, &options, &mut |_| {}, None).unwrap();
+        let r = index_repo(&src, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
         let wall = began.elapsed().as_secs_f64();
-        assert!(r.success);
+        assert!(r.success, "{:?}", r.resolution);
         let t = r.timings;
         println!(
-            "files_per_batch={files_per_batch}: {} files ({} indexed, {} unsupported, {} errored, {} skipped), \
+            "files_per_batch=200 resolve={resolve}: {} files ({} indexed, {} unsupported, {} errored, {} skipped), \
              {} nodes, {} edges, {} references; wall {wall:.2} s; scan {:.0} ms, extract {:.0} ms summed over \
-             threads, write {:.0} ms, total {:.0} ms",
+             threads, write {:.0} ms, resolve {:.0} ms, total {:.0} ms",
             r.files_discovered,
             r.files_indexed,
             r.files_unsupported,
@@ -44,9 +45,12 @@ fn cold_build_of_src() {
             t.scan_ms,
             t.extract_ms,
             t.write_ms,
+            t.resolve_ms,
             t.total_ms
         );
+        println!("  resolution: {:?}", r.resolution);
         counts.push(store.counts().unwrap());
     }
-    assert_eq!(counts[0], counts[1]);
+    assert_eq!((counts[0].nodes, counts[0].files), (counts[1].nodes, counts[1].files));
+    assert_eq!(counts[1].pending_references, 0);
 }

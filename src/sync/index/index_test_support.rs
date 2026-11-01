@@ -2,27 +2,14 @@
 
 use std::path::{Path, PathBuf};
 
-use super::{IndexResult, IndexTimings, ResolutionOutcome};
+use super::new_index_result::new_index_result;
+use super::IndexResult;
 use crate::store::Store;
 use crate::sync::git::fake_git::temp_dir;
 
 /// A result with every count zero, as `index_repo` starts one.
 pub(super) fn empty_result() -> IndexResult {
-    IndexResult {
-        success: false,
-        cancelled: false,
-        files_discovered: 0,
-        files_indexed: 0,
-        files_unsupported: 0,
-        files_skipped: 0,
-        files_errored: 0,
-        nodes_created: 0,
-        edges_created: 0,
-        references_stored: 0,
-        errors: Vec::new(),
-        resolution: ResolutionOutcome::NotRun { reason: String::new() },
-        timings: IndexTimings::default(),
-    }
+    new_index_result(0, 0.0)
 }
 
 /// Writes `body` to `root`/`rel`, creating its folders.

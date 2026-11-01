@@ -1,7 +1,10 @@
 //! Name matching (fork `name-matcher.ts`, the language-neutral core): qualified name, `Receiver.method`, exact name,
-//! and the scoring that picks among several same-named candidates.
+//! and the scoring that picks among several same-named candidates; for Swift the shared instance-method machinery:
+//! a method on a known type (`method_on_type`), chained calls (`call_chain`), receiver types (`receiver_type`), member
+//! calls through their receiver (`method_call`) and lexical reach (`visibility`).
 
 mod ambiguous_name_ceiling;
+mod call_chain;
 mod closest_copy;
 mod compute_path_proximity;
 mod dir_segments;
@@ -13,16 +16,23 @@ mod match_by_exact_name;
 mod match_by_qualified_name;
 mod match_class_method;
 mod match_reference;
+mod method_call;
+mod method_on_type;
 mod path_proximity_from_dirs;
 mod prefer_call_site_file;
+mod receiver_type;
 mod shared_dir_depth;
+mod visibility;
 
 pub use gate_language_match::gate_language_match;
 pub use match_by_exact_name::match_by_exact_name;
 pub use match_by_qualified_name::match_by_qualified_name;
 pub use match_class_method::match_class_method;
 pub use match_reference::match_reference;
+pub(crate) use method_call::shares_receiver_word;
 pub use prefer_call_site_file::prefer_call_site_file;
+pub(crate) use receiver_type::infer_member_receiver_type;
+pub(crate) use shared_dir_depth::shared_dir_depth;
 
 #[cfg(test)]
 mod closest_copy_tests;

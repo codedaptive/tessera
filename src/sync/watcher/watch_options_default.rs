@@ -16,6 +16,8 @@ impl Default for WatchOptions {
             debounce: DEFAULT_DEBOUNCE,
             scan_config: Arc::new(ScanConfig::default),
             on_degraded: None,
+            on_seen: None,
+            is_unchanged: None,
             probe: WatchProbe::default(),
         }
     }

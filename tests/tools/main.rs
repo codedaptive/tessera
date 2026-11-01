@@ -1,13 +1,20 @@
 //! Integration tests of the tools over a real index: `StoreGraph` reads, in a temp folder, what the store's writer
 //! wrote, and every read and graph algorithm gives what `InMemoryGraph` gives for the same rows (`store_parity`);
-//! a callers traversal over a few thousand nodes is timed (`store_timing`).
+//! a callers traversal over a few thousand nodes is timed (`store_timing`). Search's FTS5 port is checked against a
+//! real FTS5 table built as the fork builds `nodes_fts` (`search_fts5_oracle`). The search sidecar is written and read
+//! over real files (`search_sidecar`). `search_nodes` runs over a real index and sidecar (`search_rank`), and its
+//! FTS and LIKE candidates are checked against SQLite's own (`search_rank_oracle`).
 
+mod fts5_oracle_corpus;
+mod fts5_oracle_table;
 mod index;
+mod index_path;
 mod project;
+mod search_fts5_oracle;
+mod search_index;
+mod search_rank;
+mod search_rank_oracle;
+mod search_rank_timing;
+mod search_sidecar;
 mod store_parity;
 mod store_timing;
-// The store lane's temp folder for integration tests, used as it is rather than copied (charter rule 6). These tests
-// do not call all of it (`join`), hence the allow.
-#[allow(dead_code)]
-#[path = "../store/temp_dir.rs"]
-mod temp_dir;

@@ -1,0 +1,53 @@
+//! `keep_stored_endpoints`: an edge with an end the store does not hold is dropped and counted; the rest keep order.
+
+use super::keep_stored_endpoints::keep_stored_endpoints;
+use crate::resolve::test_support::{node, TempStore};
+use crate::shared::{Edge, EdgeKind, Language, NodeKind};
+use crate::store::StoreBatch;
+
+fn edge(source: &str, target: &str) -> Edge {
+    Edge {
+        source: source.into(),
+        target: target.into(),
+        kind: EdgeKind::Calls,
+        metadata: None,
+        line: Some(1),
+        column: Some(0),
+        provenance: None,
+    }
+}
+
+#[test]
+fn drops_edges_with_a_missing_end() {
+    let t = TempStore::new("stored-endpoints");
+    let f = |id: &str| {
+        node(
+            id,
+            NodeKind::Function,
+            id,
+            id,
+            "a.ts",
+            Language::Typescript,
+            1,
+        )
+    };
+    t.store
+        .write_batch(&StoreBatch {
+            nodes: &[f("a"), f("b")],
+            ..StoreBatch::default()
+        })
+        .expect("write");
+    let mut dropped = 0;
+    let edges = vec![
+        edge("b", "a"),
+        edge("a", "gone"),
+        edge("gone", "b"),
+        edge("a", "b"),
+    ];
+    let kept = keep_stored_endpoints(&t.store, edges, &mut dropped).expect("read");
+    assert_eq!(kept, [edge("b", "a"), edge("a", "b")]);
+    assert_eq!(dropped, 2);
+    let none = keep_stored_endpoints(&t.store, Vec::new(), &mut dropped).expect("read");
+    assert!(none.is_empty());
+    assert_eq!(dropped, 2);
+}

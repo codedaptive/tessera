@@ -1,6 +1,8 @@
 //! Index: the cold build of one repository root into the store, from the fork's `ExtractionOrchestrator.indexAll`
 //! (`src/extraction/index.ts`). Discovery and extraction are `crate::extract`'s, the writes `crate::store`'s, the
-//! resolution `crate::resolve`'s; this module runs them in order on a bounded pool of threads.
+//! resolution `crate::resolve`'s; this module runs them in order on a bounded pool of threads. The pieces the sync
+//! engine runs a re-extraction with (counting, flushing, the resolution step, the pool's shape, the clock) are
+//! visible to the rest of `crate::sync`.
 
 mod count_bundle;
 mod elapsed_ms;
@@ -15,8 +17,10 @@ mod index_repo;
 mod index_result;
 mod index_timings;
 mod kernel_error_entry;
+mod new_index_result;
+mod now_ms;
+mod pool_shape;
 mod resolution_outcome;
-mod resolve_pending;
 mod resolve_step;
 mod run_extraction_pool;
 mod write_bundles;
@@ -32,9 +36,16 @@ pub use index_result::IndexResult;
 pub use index_timings::IndexTimings;
 pub use kernel_error_entry::kernel_error_entry;
 pub use resolution_outcome::ResolutionOutcome;
-pub use resolve_pending::resolve_pending;
 pub use run_extraction_pool::run_extraction_pool;
 pub use write_bundles::write_bundles;
+
+pub(in crate::sync) use count_bundle::count_bundle;
+pub(in crate::sync) use elapsed_ms::elapsed_ms;
+pub(in crate::sync) use flush_bundles::flush_bundles;
+pub(in crate::sync) use new_index_result::new_index_result;
+pub(in crate::sync) use now_ms::now_ms;
+pub(in crate::sync) use pool_shape::pool_shape;
+pub(in crate::sync) use resolve_step::resolve_step;
 
 #[cfg(test)]
 mod index_test_support;
@@ -54,7 +65,11 @@ mod index_repo_tests;
 #[cfg(test)]
 mod kernel_error_entry_tests;
 #[cfg(test)]
-mod resolve_pending_tests;
+mod new_index_result_tests;
+#[cfg(test)]
+mod now_ms_tests;
+#[cfg(test)]
+mod pool_shape_tests;
 #[cfg(test)]
 mod resolve_step_tests;
 #[cfg(test)]

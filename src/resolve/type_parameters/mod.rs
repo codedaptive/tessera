@@ -10,7 +10,6 @@ mod declaration_head;
 mod declared_parameters;
 mod declared_type_parameters;
 mod enclosing_declarations;
-mod file_lines;
 mod gate_type_parameter;
 mod is_closer;
 mod is_opener;
@@ -41,8 +40,6 @@ mod declaration_head_tests;
 mod declared_type_parameters_tests;
 #[cfg(test)]
 mod enclosing_declarations_tests;
-#[cfg(test)]
-mod file_lines_tests;
 #[cfg(test)]
 mod gate_type_parameter_tests;
 #[cfg(test)]

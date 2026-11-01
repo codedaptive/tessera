@@ -2,7 +2,10 @@
 //! `MemoryContext` of small files and the nodes an extractor makes for them (`support`). Ported from the fork's
 //! resolution.test.ts, tsconfig path alias and re-export chain cases, path-alias-overlap, import-path-spelling,
 //! commonjs-require-imports, import-default-as, named-reexport-module, catch-all-path-alias,
-//! workspace-package-entries, workspace-nested-globs and import-emitted-specifier.
+//! workspace-package-entries, workspace-nested-globs and import-emitted-specifier; and, through the parsing kernel's
+//! extractor (`support::e2e`) or hand-made Objective-C nodes, the fork's swift-* and objc-* resolution tests (each file
+//! names what of its fork test it leaves out). `store_parity` runs the store-backed driver (`resolve_store_references`
+//! over a `StoreContext` on a temp-folder store, `support::store_index`) against the in-memory run on the same files.
 //!
 //! Not ported, each for its reason:
 //! - every `sync` case (`CodeGraph.sync`, sync-module-importers.test.ts, the sync halves of named-reexport-module and
@@ -14,7 +17,12 @@
 //! - Vue SFC barrel (#629): it repeats the Svelte barrel case with another file extension;
 //! - import-type-modifier 76-163 (`$` bindings, a name imported from a package): they need receiver-type inference and
 //!   the out-of-repo gate of the name matcher, both resolve-js-ts;
-//! - `import { default as X }` extraction (import-default-as 25-56): ported as unit tests in src/resolve/import_text.
+//! - `import { default as X }` extraction (import-default-as 25-56): ported as unit tests in src/resolve/import_text;
+//! - swift-try-await-condition, swift-enum-multi-case, objc-implementation-docs, and the extraction halves of the other
+//!   swift-*/objc-* tests: extraction, the extract lane's;
+//! - swift-objc-bridge and swift-objc-bridge-resolver: the bridge's only caller is the swift-objc framework resolver, and
+//!   framework resolvers are later features;
+//! - swiftui-viewer-noise: the viewer's effects and entry points (ui-server), not resolution.
 
 mod aliases;
 mod base_url_apps;
@@ -23,8 +31,21 @@ mod commonjs;
 mod default_imports;
 mod member_chains;
 mod named_re_exports;
+mod objc_messages;
 mod path_spelling;
 mod re_export_chains;
+mod store_parity;
 mod support;
+mod swift_call_shape;
+mod swift_composition_continuation;
+mod swift_enum_case_calls;
+mod swift_external_member_ref;
+mod swift_qualified_inheritance;
+mod swift_static_calls;
+mod swift_std_method_calls;
+mod swift_try_initialized_locals;
+mod swift_type_path_calls;
+mod swift_type_visibility;
+mod swift_wrapped_call_receivers;
 mod workspace_entries;
 mod workspace_nested;
