@@ -45,6 +45,8 @@ mod watch_sync_state_rearmed;
 mod watch_sync_state_see;
 mod watch_sync_stop;
 
+pub(in crate::sync) use retry_delay::retry_delay;
+
 pub use classify_store_error::classify_store_error;
 pub use is_file_state_current::is_file_state_current;
 pub use pending_file::PendingFile;
