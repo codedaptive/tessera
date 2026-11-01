@@ -1,7 +1,8 @@
 //! `search_schema`: the sidecar's own tables as a PersistenceKit `SchemaDeclaration`.
 
 use persistence_kit::{
-    ColumnDeclaration as Col, IndexDeclaration, SchemaDeclaration, TableDeclaration,
+    ColumnDeclaration as Col, IndexDeclaration, Migration, SchemaDeclaration, SchemaOperation,
+    TableDeclaration,
 };
 
 use super::search_kit_id::SEARCH_KIT_ID;
@@ -13,13 +14,23 @@ use super::search_schema_version::SEARCH_SCHEMA_VERSION;
 ///   replaces it; a sync only adds, and a stale term is harmless (it matches no posting);
 /// - `search_docs(node_id, file_path, length, tier)`: one row per node posted since the last rebuild, live or
 ///   retired (`DocTier`); what a file's re-sync must retire, and the length the corpus totals subtract;
-/// - `search_meta`: one row (`id` 1), the corpus totals and the tier generations (`SearchMeta`).
+/// - `search_meta`: one row (`id` 1), the corpus totals, the tier generations and the store revision stamped
+///   (`SearchMeta`). `store_revision` is nullable and came with format 2: the migration from 1 adds it (the Kit skips
+///   a column already there, so a fresh file, created at the latest layout, is unchanged by it).
 pub(super) fn search_schema() -> SchemaDeclaration {
     SchemaDeclaration::new(
         SEARCH_KIT_ID,
         SEARCH_SCHEMA_VERSION,
         vec![terms_table(), docs_table(), meta_table()],
     )
+    .with_migrations(vec![Migration {
+        from_version: 1,
+        to_version: 2,
+        operations: vec![SchemaOperation::AddColumn {
+            table: "search_meta".into(),
+            column: store_revision_column(),
+        }],
+    }])
     .with_indices(vec![
         IndexDeclaration::new(
             "idx_search_docs_file",
@@ -57,7 +68,12 @@ fn meta_table() -> TableDeclaration {
             Col::int("base_generation"),
             Col::int("delta_generation"),
             Col::int("delta_pads"),
+            store_revision_column(),
         ],
         vec!["id".into()],
     )
+}
+
+fn store_revision_column() -> Col {
+    Col::int("store_revision").nullable()
 }
