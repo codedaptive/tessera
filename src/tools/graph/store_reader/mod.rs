@@ -6,9 +6,11 @@
 mod batch_order;
 mod cross_file_paths;
 mod store_graph;
+mod store_graph_close;
 mod store_graph_open;
 mod store_graph_reader;
 mod store_graph_settle;
+mod store_graph_store;
 mod store_graph_take_error;
 mod store_lookup_host;
 mod store_lookup_host_graph;
@@ -25,11 +27,15 @@ mod batch_order_tests;
 #[cfg(test)]
 mod cross_file_paths_tests;
 #[cfg(test)]
+mod store_graph_close_tests;
+#[cfg(test)]
 mod store_graph_open_tests;
 #[cfg(test)]
 mod store_graph_reader_tests;
 #[cfg(test)]
 mod store_graph_settle_tests;
+#[cfg(test)]
+mod store_graph_store_tests;
 #[cfg(test)]
 mod store_graph_take_error_tests;
 #[cfg(test)]

@@ -49,7 +49,11 @@ pub(super) fn refresh_view<'v>(
             .as_ref()
             .is_some_and(|v| v.meta.delta_generation == meta.delta_generation);
         let old = match old {
-            Some(current) if same_base && same_delta => return Ok(view.insert(current)),
+            Some(mut current) if same_base && same_delta => {
+                // Only the stamp can have changed (`SearchWriter::stamp` outside a batch bumps no generation).
+                current.meta = meta;
+                return Ok(view.insert(current));
+            }
             other => other,
         };
         let kept = old.and_then(|v| v.base).filter(|_| same_base);
