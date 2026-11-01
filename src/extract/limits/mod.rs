@@ -16,7 +16,7 @@ pub use indexed_hash_input::indexed_hash_input;
 pub use max_source_file_size_bytes::MAX_SOURCE_FILE_SIZE_BYTES;
 pub use oversize_stamp::oversize_stamp;
 pub use parse_within_budget::parse_within_budget;
-pub use read_bounded_source::read_bounded_source;
+pub use read_bounded_source::{read_bounded_source, stat_of};
 pub use request_parse_budget_ms::REQUEST_PARSE_BUDGET_MS;
 pub use size_exceeded_error::size_exceeded_error;
 pub use source_stat::SourceStat;
