@@ -1,0 +1,179 @@
+//! Which declarations another file can name (fork `isVisibleAcrossFiles`, its all-language, Objective-C and
+//! `PRIVATE_IS_FILE_LOCAL` clauses).
+
+use super::is_visible_across_files::is_visible_across_files;
+use crate::resolve::context::MemoryContext;
+use crate::resolve::test_support::{node, uref};
+use crate::resolve::types::UnresolvedRef;
+use crate::shared::{EdgeKind, Language, Node, NodeKind, Visibility};
+
+fn decl(kind: NodeKind, name: &str, file: &str, language: Language) -> Node {
+    node(name, kind, name, name, file, language, 1)
+}
+
+fn call(name: &str, file: &str, language: Language) -> UnresolvedRef {
+    uref("caller", name, EdgeKind::Calls.into(), file, language, 3)
+}
+
+fn private(mut n: Node) -> Node {
+    n.visibility = Some(Visibility::Private);
+    n
+}
+
+#[test]
+fn a_private_swift_declaration_only_from_its_own_file() {
+    let ctx = MemoryContext::default();
+    let f = private(decl(
+        NodeKind::Function,
+        "reset",
+        "App/Store.swift",
+        Language::Swift,
+    ));
+    assert!(!is_visible_across_files(
+        &f,
+        &call("reset", "App/View.swift", Language::Swift),
+        &ctx
+    ));
+    assert!(is_visible_across_files(
+        &f,
+        &call("reset", "App/Store.swift", Language::Swift),
+        &ctx
+    ));
+    let open = decl(
+        NodeKind::Function,
+        "reset",
+        "App/Store.swift",
+        Language::Swift,
+    );
+    assert!(is_visible_across_files(
+        &open,
+        &call("reset", "App/View.swift", Language::Swift),
+        &ctx
+    ));
+}
+
+#[test]
+fn private_is_file_local_in_every_language_of_the_forks_set_only() {
+    let ctx = MemoryContext::default();
+    for (language, file) in [
+        (Language::Kotlin, "a/Prefs.kt"),
+        (Language::Java, "a/Prefs.java"),
+        (Language::Csharp, "a/Prefs.cs"),
+        (Language::Scala, "a/Prefs.scala"),
+        (Language::Php, "a/Prefs.php"),
+    ] {
+        let m = private(decl(NodeKind::Method, "apply", file, language));
+        assert!(
+            !is_visible_across_files(&m, &call("apply", "b/Use.x", language), &ctx),
+            "{language:?}"
+        );
+    }
+    // A TypeScript `private` member is no file-local declaration (its ES-module rules are resolve-js-ts's).
+    let ts = private(decl(
+        NodeKind::Method,
+        "apply",
+        "a/prefs.ts",
+        Language::Typescript,
+    ));
+    assert!(is_visible_across_files(
+        &ts,
+        &call("apply", "b/use.ts", Language::Typescript),
+        &ctx
+    ));
+}
+
+#[test]
+fn a_test_suites_declaration_only_from_test_code() {
+    let ctx = MemoryContext::default();
+    let record = decl(
+        NodeKind::Class,
+        "Record",
+        "test/functional/entity/Record.ts",
+        Language::Typescript,
+    );
+    assert!(!is_visible_across_files(
+        &record,
+        &call("Record", "src/columns.ts", Language::Typescript),
+        &ctx
+    ));
+    assert!(is_visible_across_files(
+        &record,
+        &call(
+            "Record",
+            "test/functional/record.test.ts",
+            Language::Typescript
+        ),
+        &ctx
+    ));
+    let stub = decl(
+        NodeKind::Function,
+        "stubConnection",
+        "src/testing/stub.ts",
+        Language::Typescript,
+    );
+    assert!(is_visible_across_files(
+        &stub,
+        &call("stubConnection", "src/columns.ts", Language::Typescript),
+        &ctx
+    ));
+}
+
+#[test]
+fn a_minified_scripts_declaration_only_from_its_own_file() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("static/js/vendor.min.js", "function $(e){return e}\n");
+    let dollar = decl(
+        NodeKind::Function,
+        "$",
+        "static/js/vendor.min.js",
+        Language::Javascript,
+    );
+    assert!(!is_visible_across_files(
+        &dollar,
+        &call("$", "static/js/app.js", Language::Javascript),
+        &ctx
+    ));
+    assert!(is_visible_across_files(
+        &dollar,
+        &call("$", "static/js/vendor.min.js", Language::Javascript),
+        &ctx
+    ));
+}
+
+#[test]
+fn an_objc_source_files_own_globals_and_c_types_stay_its_own() {
+    let ctx = MemoryContext::default();
+    let lock = decl(
+        NodeKind::Struct,
+        "Lock",
+        "runtime/synchronized.m",
+        Language::Objc,
+    );
+    assert!(!is_visible_across_files(
+        &lock,
+        &call("Lock", "runtime/amiga.m", Language::Objc),
+        &ctx
+    ));
+    let header = decl(
+        NodeKind::Variable,
+        "OFStdOut",
+        "src/OFStdIOStream.h",
+        Language::Objc,
+    );
+    assert!(is_visible_across_files(
+        &header,
+        &call("OFStdOut", "src/main.m", Language::Objc),
+        &ctx
+    ));
+    let class = decl(
+        NodeKind::Class,
+        "OFLock",
+        "runtime/synchronized.m",
+        Language::Objc,
+    );
+    assert!(is_visible_across_files(
+        &class,
+        &call("OFLock", "runtime/amiga.m", Language::Objc),
+        &ctx
+    ));
+}

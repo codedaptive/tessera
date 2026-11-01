@@ -45,4 +45,6 @@ mod resolve_one_tests;
 #[cfg(test)]
 mod resolve_one_type_parameter_tests;
 #[cfg(test)]
+mod resolve_one_visibility_tests;
+#[cfg(test)]
 mod unresolved_type_member_edges_tests;
