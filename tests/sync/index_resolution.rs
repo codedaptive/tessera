@@ -1,12 +1,13 @@
 //! Resolution in a cold build and in a sync, over the store: a small Swift and TypeScript repository is cold-built,
 //! its calls and type references read back as edges by name, only the failures left as (parked) references; one
-//! file is edited and synced, and the store equals a cold build of the final tree, edges included.
+//! file is edited and synced, and the store equals a cold build of the final tree, edges included; a cold build
+//! reports its resolution after each batch.
 
 use std::path::Path;
 
 use tessera::shared::{EdgeKind, Language, ReferenceKind};
 use tessera::store::Store;
-use tessera::sync::{index_repo, sync_repo, IndexOptions, NoSearchSink, ResolutionOutcome};
+use tessera::sync::{index_repo, sync_repo, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, ResolutionOutcome};
 
 use crate::support::{temp_tree, write};
 
@@ -122,4 +123,28 @@ fn an_edit_one_file_sync_stores_what_a_cold_build_of_the_final_tree_does() {
     assert_eq!(store.counts().unwrap(), cold.counts().unwrap());
     assert_eq!(targets(&store, "render", EdgeKind::Calls), ["helper", "helper"]);
     assert_eq!(targets(&store, "load", EdgeKind::Calls), ["persist"]);
+}
+
+#[test]
+fn a_cold_build_reports_its_resolution_batch_by_batch() {
+    let tree = temp_tree("index-resolution-progress");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
+    let mut resolving = Vec::new();
+    let mut progress = |p: &IndexProgress| {
+        if p.phase == IndexPhase::Resolving {
+            resolving.push((p.current, p.total));
+        }
+    };
+    let result = index_repo(&root, &store, &options(), &mut NoSearchSink, &mut progress, None).unwrap();
+    let ResolutionOutcome::Ran(run) = &result.resolution else {
+        panic!("{:?}", result.resolution)
+    };
+    // `resolve_batch` 2: one report before the run, then one after each batch, more than the start and the end.
+    assert!(resolving.len() > 2, "{resolving:?}");
+    assert_eq!(resolving.first(), Some(&(0, result.references_stored)));
+    assert_eq!(resolving.last().map(|r| r.0), Some(run.stats.total));
+    assert!(resolving.windows(2).all(|w| w[0].0 < w[1].0), "the count only grows: {resolving:?}");
+    assert!(resolving.iter().all(|r| r.1 == result.references_stored));
 }
