@@ -14,4 +14,7 @@ pub(super) struct SearchMeta {
     pub(super) delta_generation: i64,
     /// Padding documents in the delta tier (`pads_for`).
     pub(super) delta_pads: i64,
+    /// The store revision (`Store::revision`) the writer last said this sidecar matches (`SearchWriter::stamp`);
+    /// `None` when it never said, after a rebuild, and in a format-1 sidecar, which has no such column.
+    pub(super) store_revision: Option<u64>,
 }

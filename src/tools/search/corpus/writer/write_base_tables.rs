@@ -48,6 +48,7 @@ pub(super) fn write_base_tables(
             base_generation: generation,
             delta_generation: old.delta_generation + 1,
             delta_pads: 0,
+            store_revision: None,
         };
         write_search_meta(rows, &meta)?;
         Ok(meta)

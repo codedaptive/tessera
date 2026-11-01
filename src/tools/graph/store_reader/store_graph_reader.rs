@@ -55,9 +55,8 @@ impl GraphReader for StoreGraph {
         self.settle(self.store.nodes_by_name(name), Vec::new())
     }
 
-    fn nodes_by_kind(&self, _kind: NodeKind) -> Vec<Node> {
-        // TODO(store-read: nodes_by_kind): the store has no read by kind yet; empty until it has.
-        Vec::new()
+    fn nodes_by_kind(&self, kind: NodeKind) -> Vec<Node> {
+        self.settle(self.store.nodes_by_kind(kind), Vec::new())
     }
 
     fn all_files(&self) -> Vec<FileRecord> {
@@ -89,9 +88,8 @@ impl GraphReader for StoreGraph {
             .collect()
     }
 
-    fn cobol_files_by_stem(&self, _member: &str) -> Vec<Node> {
-        // TODO(store-read: cobol_files_by_stem): the store has no range read on lowered names yet; empty until it has.
-        Vec::new()
+    fn cobol_files_by_stem(&self, member: &str) -> Vec<Node> {
+        self.settle(self.store.cobol_files_by_stem(member), Vec::new())
     }
 
     fn node_count(&self) -> usize {
