@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 /// A `SearchSink` call as `RecordingSearchSink` keeps it: the node lists as the ids they held, in the order given.
+/// `stamped` is a read and is not kept.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SinkCall {
     /// `rebuild`, with the ids of the nodes.
@@ -13,6 +14,8 @@ pub enum SinkCall {
     ReplaceFile { path: String, node_ids: Vec<String> },
     /// `remove_file`.
     RemoveFile { path: String },
+    /// `stamp`, with the revision.
+    Stamp { revision: u64 },
     /// `commit`.
     Commit,
     /// `discard`.
