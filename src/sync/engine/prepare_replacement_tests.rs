@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use super::engine_test_support::{call, hand_store, node};
 use super::prepare_replacement::prepare_replacement;
 use super::replacement_report::ReplacementReport;
@@ -17,27 +19,36 @@ fn bundle(path: &str, nodes: Vec<Node>) -> FileBundle {
 }
 
 #[test]
-fn old_rows_go_and_other_files_edges_follow_their_target_or_become_references() {
+fn other_files_edges_follow_their_target_or_become_references_and_the_store_is_untouched() {
     let nodes = [node("a1", "a.rs", "a", 1), node("b-keep", "b.rs", "keep", 1), node("b-gone", "b.rs", "gone", 3)];
     let edges = [call("a1", "b-keep", Some("keep")), call("a1", "b-gone", Some("gone"))];
     let (_dir, store) = hand_store("prepare-replacement", &nodes, &edges);
     let mut new = bundle("b.rs", vec![node("b-keep-moved", "b.rs", "keep", 7)]);
-    let report = prepare_replacement(&store, &mut new).unwrap();
-    assert_eq!(
-        report,
-        ReplacementReport { nodes_removed: 2, edges_reattached: 1, references_resurrected: 1 }
-    );
-    assert!(store.nodes_by_file("b.rs").unwrap().is_empty());
-    assert!(store.edges_out("a1", &[]).unwrap().is_empty(), "the old edges went with their targets");
+    let report = prepare_replacement(&store, &mut new, &HashSet::new()).unwrap();
+    assert_eq!(report, ReplacementReport { edges_reattached: 1, references_resurrected: 1 });
+    assert_eq!(store.nodes_by_file("b.rs").unwrap().len(), 2, "the old rows go with the bundle's write, not here");
+    assert_eq!(store.edges_out("a1", &[]).unwrap().len(), 2);
     assert_eq!(new.edges, [call("a1", "b-keep-moved", Some("keep"))]);
     assert_eq!(new.references[0].reference_name, "gone");
 }
 
 #[test]
-fn a_new_file_deletes_and_adds_nothing() {
+fn edges_from_a_file_this_sync_rewrites_are_neither_moved_nor_resurrected() {
+    let nodes = [node("a1", "a.rs", "a", 1), node("c1", "c.rs", "c", 1), node("b1", "b.rs", "keep", 1)];
+    let edges = [call("a1", "b1", Some("keep")), call("c1", "b1", Some("keep"))];
+    let (_dir, store) = hand_store("prepare-replacement-rewritten", &nodes, &edges);
+    let mut new = bundle("b.rs", vec![node("b1-moved", "b.rs", "keep", 4)]);
+    let rewritten: HashSet<String> = ["b.rs".to_string(), "c.rs".to_string()].into();
+    let report = prepare_replacement(&store, &mut new, &rewritten).unwrap();
+    assert_eq!(report, ReplacementReport { edges_reattached: 1, references_resurrected: 0 });
+    assert_eq!(new.edges, [call("a1", "b1-moved", Some("keep"))], "c.rs's old node goes in this sync");
+}
+
+#[test]
+fn a_new_file_adds_nothing() {
     let (_dir, store) = hand_store("prepare-replacement-new", &[node("a1", "a.rs", "a", 1)], &[]);
     let mut new = bundle("new.rs", vec![node("n1", "new.rs", "n", 1)]);
-    assert_eq!(prepare_replacement(&store, &mut new).unwrap(), ReplacementReport::default());
+    assert_eq!(prepare_replacement(&store, &mut new, &HashSet::new()).unwrap(), ReplacementReport::default());
     assert!(new.edges.is_empty() && new.references.is_empty());
     assert_eq!(store.counts().unwrap().nodes, 1);
 }

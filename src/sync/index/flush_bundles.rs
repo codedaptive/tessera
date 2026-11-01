@@ -3,15 +3,16 @@
 use std::time::Instant;
 
 use super::elapsed_ms::elapsed_ms;
-use super::{write_bundles, FileBundle, IndexPhase, IndexProgress, IndexResult};
-use crate::store::{Store, StoreError};
+use super::{FileBundle, IndexPhase, IndexProgress, IndexResult};
+use crate::store::{BatchReport, StoreError};
 
-/// Writes what `buffer` holds in one transaction (nothing when it is empty), adds the store's row counts and the
-/// write time to `result`, adds the files to `written`, empties `buffer`, and reports `Storing` with the files
-/// written so far.
+/// Writes what `buffer` holds with `write`, one call, so one transaction (nothing when it is empty), adds the
+/// store's row counts and the write time to `result`, adds the files to `written`, empties `buffer`, and reports
+/// `Storing` with the files written so far. A cold build writes with `write_bundles`; a sync with a write that
+/// also deletes the files' old rows in the same transaction.
 pub(in crate::sync) fn flush_bundles(
-    store: &Store,
     buffer: &mut Vec<FileBundle>,
+    write: &mut dyn FnMut(&[FileBundle]) -> Result<BatchReport, StoreError>,
     result: &mut IndexResult,
     written: &mut usize,
     progress: &mut dyn FnMut(&IndexProgress),
@@ -20,7 +21,7 @@ pub(in crate::sync) fn flush_bundles(
         return Ok(());
     }
     let began = Instant::now();
-    let report = write_bundles(store, buffer)?;
+    let report = write(buffer)?;
     result.timings.write_ms += elapsed_ms(began.elapsed());
     result.nodes_created += report.nodes;
     result.edges_created += report.edges;

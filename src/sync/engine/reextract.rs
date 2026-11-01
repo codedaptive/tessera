@@ -1,10 +1,12 @@
 //! `reextract`: extract a sync's added and modified files again and replace their rows.
 
+use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use super::prepare_replacement::prepare_replacement;
+use super::replace_bundles::replace_bundles;
 use super::sync_run::SyncRun;
-use crate::store::StoreError;
+use crate::store::{BatchReport, StoreError};
 use crate::sync::{
     count_bundle, elapsed_ms, extract_one, flush_bundles, pool_shape, run_extraction_pool, FileBundle, FileOutcome,
     IndexPhase, IndexProgress,
@@ -12,15 +14,18 @@ use crate::sync::{
 use crate::sync::SyncResult;
 
 /// The fork's "index changed files" loop, on the cold build's pieces: `paths` are extracted with `extract_one` on
-/// `run_extraction_pool`'s threads and handed over in order; for each, `prepare_replacement` clears its old rows
-/// and adds the edges and references it moves, and the bundles are written `files_per_batch` per transaction
-/// (`flush_bundles`), counted into `result.extraction`. A file whose extraction or read failed is added to
+/// `run_extraction_pool`'s threads and handed over in order; for each, `prepare_replacement` adds the edges and
+/// references other files' edges into it become (sources in `rewritten`, the files this sync removes or extracts
+/// again, left out), and the bundles are written `files_per_batch` per transaction, each transaction deleting the
+/// batch's old rows and writing its new ones (`replace_bundles` through `flush_bundles`), counted into
+/// `result.extraction` and `result.nodes_removed`. A file whose extraction or read failed is added to
 /// `result.failed`. Cancellation stops after the file being handed over, as in `index_repo`.
 ///
 /// Returns the paths whose new rows were written, in order: what the search sidecar is told to replace.
 pub(super) fn reextract(
     run: &SyncRun,
     paths: &[String],
+    rewritten: &HashSet<String>,
     result: &mut SyncResult,
     progress: &mut dyn FnMut(&IndexProgress),
 ) -> Result<Vec<String>, StoreError> {
@@ -32,6 +37,12 @@ pub(super) fn reextract(
     let total = paths.len();
     let (mut buffer, mut waiting, mut written, mut count, mut failure) =
         (Vec::with_capacity(per_batch), Vec::new(), Vec::new(), 0, None);
+    let mut nodes_removed = 0;
+    let mut replace = |bundles: &[FileBundle]| -> Result<BatchReport, StoreError> {
+        let report = replace_bundles(run.store, bundles)?;
+        nodes_removed += report.deleted_nodes;
+        Ok(report.written)
+    };
     let extract = |i: usize| {
         let began = Instant::now();
         (extract_one(root, &paths[i], overrides, indexed_at), began.elapsed())
@@ -46,9 +57,8 @@ pub(super) fn reextract(
         let current_file = Some(bundle.path.clone());
         progress(&IndexProgress { phase: IndexPhase::Parsing, current: i + 1, total, current_file });
         let began = Instant::now();
-        match prepare_replacement(run.store, &mut bundle) {
+        match prepare_replacement(run.store, &mut bundle, rewritten) {
             Ok(report) => {
-                result.nodes_removed += report.nodes_removed;
                 result.edges_reattached += report.edges_reattached;
                 result.references_resurrected += report.references_resurrected;
             }
@@ -61,7 +71,7 @@ pub(super) fn reextract(
         waiting.push(bundle.path.clone());
         buffer.push(bundle);
         if buffer.len() >= per_batch {
-            if let Err(err) = flush_bundles(run.store, &mut buffer, &mut result.extraction, &mut count, progress) {
+            if let Err(err) = flush_bundles(&mut buffer, &mut replace, &mut result.extraction, &mut count, progress) {
                 failure = Some(err);
                 return false;
             }
@@ -72,7 +82,9 @@ pub(super) fn reextract(
     if let Some(err) = failure {
         return Err(err);
     }
-    flush_bundles(run.store, &mut buffer, &mut result.extraction, &mut count, progress)?;
+    let flushed = flush_bundles(&mut buffer, &mut replace, &mut result.extraction, &mut count, progress);
+    result.nodes_removed += nodes_removed;
+    flushed?;
     written.append(&mut waiting);
     Ok(written)
 }

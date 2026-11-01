@@ -12,7 +12,7 @@ use crate::support::{copy_tree, temp_tree};
 use crate::watch_sync_support::{has_node, live};
 
 /// The file edited: a mid-sized one other files call into (as `sync_measurement`).
-const EDITED: &str = "store/database/write_batch.rs";
+const EDITED: &str = "store/database/writes/write_batch.rs";
 
 #[test]
 #[ignore = "a measurement: a cold build of src/ and five watched edits, run by hand in release"]
