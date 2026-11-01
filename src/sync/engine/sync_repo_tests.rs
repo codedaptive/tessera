@@ -53,6 +53,7 @@ fn an_edit_an_add_and_a_delete_leave_the_store_a_cold_build_would_and_one_sideca
             SinkCall::ReplaceFile { path: "d.rs".into(), node_ids: ids("d.rs") },
             SinkCall::ReplaceFile { path: "b.rs".into(), node_ids: ids("b.rs") },
             SinkCall::RemoveFile { path: "c.rs".into() },
+            SinkCall::Stamp { revision: store.revision().unwrap() },
             SinkCall::Commit,
         ]
     );

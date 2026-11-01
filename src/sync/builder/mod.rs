@@ -4,9 +4,8 @@
 //! `BuilderService` is the builder: `start` it with `BuilderServiceOptions` (`BuilderTimings` for its waits), feed it
 //! `BuilderRequest` lines (`serve`), and it sends `BuilderToServer` messages (a `BuilderReply` or a `BuilderPush`);
 //! `EnsureOutcome` and `BuilderFreshness` are what they carry, `format_job_line` its `builder.log` lines. The rest are
-//! private: the state behind one lock (`ServiceState`, a `Hold` per root), the requests (`ensure_root`, `caught_up`,
-//! `sync_root`, `release_root`), the job bodies (`run_job`), the threads (`run_jobs`, `poll_holds` over `poll_tick`),
-//! and a hold's watcher: its queued sync, re-arm and stop (`queue_watch_sync`, `rearm_watch`, `stop_watch`).
+//! private: the state (`ServiceState`, a `Hold` per root), the requests, the jobs (`run_job`), the threads (`run_jobs`,
+//! `poll_holds`), a hold's watcher and search writer (`queue_watch_sync`, `stop_watch`, `hold_search`).
 
 mod await_job;
 mod builder_freshness;
@@ -38,6 +37,7 @@ mod handle_request;
 mod hold;
 mod hold_phase;
 mod hold_result;
+mod hold_search;
 mod hold_root;
 mod housekeeping_hook;
 mod job_event;

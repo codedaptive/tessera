@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use super::builder_test_support::{has_node, idle_shared, indexed_repo, write, OtherProcess};
+use super::builder_test_support::{has_node, idle_shared, indexed_repo, node_id, search_ids, write, OtherProcess};
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::sync_job::sync_job;
@@ -8,6 +8,7 @@ use crate::server::writer::REBUILD_LOCK_FILE;
 use crate::store::location::database_path;
 use crate::store::Store;
 use crate::sync::{JobKind, QueuedJob, WatchSyncError};
+use crate::tools::search::corpus::search_sidecar_path;
 
 fn job(kind: JobKind, root: &str, paths: &[&str]) -> QueuedJob {
     let paths = paths.iter().map(|p| p.to_string()).collect();
@@ -51,4 +52,48 @@ fn a_released_hold_refuses_and_a_rebuild_in_progress_is_contention() {
         sync_job(&shared, &job(JobKind::Sync, &key, &[])),
         Err(WatchSyncError::Failed(format!("{key} was released by the index builder")))
     );
+}
+
+#[test]
+fn a_hold_opens_its_sidecar_on_its_first_sync_keeps_it_and_tells_it_each_batch() {
+    let (shared, root, key) = held("sync-job-search");
+    assert_eq!(search_ids(&root, "a"), None, "the index was built with no sidecar");
+    write(&root, "src/b.rs", "pub fn bravo() {}\n");
+    let first = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
+    assert_eq!(first.warnings, Vec::<String>::new());
+    assert!(shared.lock().holds[&key].search.is_some(), "the hold keeps its writer");
+    assert!(search_ids(&root, "a").unwrap().contains(&node_id(&root, "src/a.rs", "a")), "rebuilt on open");
+    assert_eq!(search_ids(&root, "bravo"), Some(vec![node_id(&root, "src/b.rs", "bravo")]));
+
+    write(&root, "src/a.rs", "pub fn alpha() {}\n");
+    std::fs::remove_file(root.join("src/b.rs")).unwrap();
+    let second = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
+    assert_eq!(second.warnings, Vec::<String>::new());
+    assert_eq!(search_ids(&root, "alpha"), Some(vec![node_id(&root, "src/a.rs", "alpha")]));
+    assert_eq!(search_ids(&root, "bravo"), Some(vec![]), "the deleted file's nodes are gone");
+}
+
+#[test]
+fn a_sync_that_fails_discards_the_sidecar_so_the_next_open_rebuilds_it() {
+    let (shared, root, key) = held("sync-job-search-failed");
+    // The hold's index opened for reading: the sidecar opens and is rebuilt from it, then the sync's first write fails.
+    shared.lock().holds.get_mut(&key).unwrap().store = Some(Arc::new(Store::open_reader(&database_path(&root)).unwrap()));
+    write(&root, "src/b.rs", "pub fn bravo() {}\n");
+    assert!(sync_job(&shared, &job(JobKind::Sync, &key, &[])).is_err());
+    assert!(shared.lock().holds[&key].search.is_none());
+    assert!(!search_sidecar_path(&database_path(&root)).exists(), "discarded, not kept behind the store");
+}
+
+#[test]
+fn a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
+    let (shared, root, key) = held("sync-job-search-blocked");
+    // A folder where the sidecar file should be: SQLite cannot open it.
+    std::fs::create_dir_all(search_sidecar_path(&database_path(&root))).unwrap();
+    write(&root, "src/b.rs", "pub fn bravo() {}\n");
+    let result = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
+    assert_eq!(result.added, ["src/b.rs"]);
+    assert_eq!(result.warnings.len(), 1, "{:?}", result.warnings);
+    assert!(result.warnings[0].starts_with("search sidecar: open failed"), "{:?}", result.warnings);
+    assert!(shared.lock().holds[&key].search.is_none());
+    assert!(has_node(&root, "src/b.rs", "bravo"));
 }

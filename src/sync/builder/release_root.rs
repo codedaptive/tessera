@@ -12,11 +12,11 @@ use crate::server::writer::{release_writer_lock, WRITER_LOCK_FILE};
 /// How long a wait sleeps between rechecks when nothing is announced (every change is announced).
 const RECHECK: Duration = Duration::from_secs(1);
 
-/// Drops the hold of `root` and returns after, so another process can take the slot: marks it closed (its queued
-/// jobs then refuse to run, and its watcher's waits end), waits out a job running on the root (an open that
-/// started finishes first, so what it took is what is let go; one still queued opens nothing), stops the watcher
-/// (`stop_watch`), closes the index, and frees `writer.pid` when it was this process's. The index is closed here
-/// when no other handle to it is left, which is the case once the watcher and the running job are done; a handle
+/// Drops the hold of `root` and returns after, so another process can take the slot: marks it closed (its queued jobs
+/// then refuse to run, and its watcher's waits end), waits out a job running on the root (an open that started finishes
+/// first, so what it took is what is let go; one still queued opens nothing), stops the watcher (`stop_watch`), closes
+/// the search sidecar's writer and the index, and frees `writer.pid` when it was this process's. The index is closed
+/// here when no other handle to it is left, which is the case once the watcher and the running job are done; a handle
 /// still alive is logged, and the index closes when it goes. The hold leaves the map last, so a new hold of the root
 /// waits for all of it. A root not held returns at once; one already being released is waited for.
 pub(super) fn release_root(shared: &ServiceShared, root: &str) {
@@ -42,10 +42,12 @@ pub(super) fn release_root(shared: &ServiceShared, root: &str) {
     }
     let Some(hold) = state.hold_mut(&key, generation) else { return };
     let (watch, store, owner) = (hold.watch.take(), hold.store.take(), std::mem::replace(&mut hold.owner, false));
+    let search = hold.search.take();
     drop(state);
     if let Some(watch) = watch {
         stop_watch(shared, watch);
     }
+    drop(search);
     match store.map(Arc::try_unwrap) {
         Some(Ok(store)) => {
             if let Err(e) = store.close() {

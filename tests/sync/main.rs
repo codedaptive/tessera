@@ -8,9 +8,11 @@
 //! a held writer lock, a burst past the scoped-sync ceiling, and the edit-to-store measurement, run by hand), and
 //! the builder queue on a real queue file (order, coalescing, recovery after a dropped builder, restart), and the
 //! builder service over JSON lines (a cold build, a watcher's edit through a queued job with its freshness pushes, and
-//! a second builder in another process that holds nothing until the first lets go).
+//! a second builder in another process that holds nothing until the first lets go), and the builder's search sidecar
+//! (built beside the index, following a sync, a sidecar failure that stays a warning).
 
 mod builder_queue;
+mod builder_search;
 mod builder_service;
 mod builder_service_support;
 mod git_hooks_real;

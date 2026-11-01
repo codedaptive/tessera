@@ -5,14 +5,17 @@ use std::path::Path;
 use super::{SearchSink, SinkCall};
 use crate::shared::Node;
 
-/// Records every call in `calls`, in order. With `failing` set, each call is recorded and then refused, so a test
-/// can check that a sidecar failure stays a warning.
+/// Records every call in `calls`, in order, and keeps the last revision `stamp` was given as the one `stamped`
+/// answers. With `failing` set, each call is recorded and then refused (`stamped` too, unrecorded), so a test can
+/// check that a sidecar failure stays a warning.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RecordingSearchSink {
     /// The calls received, oldest first.
     pub calls: Vec<SinkCall>,
     /// Refuse every call after recording it.
     pub failing: bool,
+    /// What `stamped` answers: set by a test as the sidecar's stamp, and by each `stamp` the sink accepts.
+    pub stamp: Option<u64>,
 }
 
 /// Records `call` in `sink`, then refuses it when `sink.failing` is set.
@@ -53,5 +56,19 @@ impl SearchSink for RecordingSearchSink {
 
     fn discard(&mut self, db_path: &Path) -> Result<(), String> {
         take(self, SinkCall::Discard { db_path: db_path.to_path_buf() })
+    }
+
+    fn stamp(&mut self, revision: u64) -> Result<(), String> {
+        take(self, SinkCall::Stamp { revision })?;
+        self.stamp = Some(revision);
+        Ok(())
+    }
+
+    fn stamped(&mut self) -> Result<Option<u64>, String> {
+        if self.failing {
+            Err("the recording sink was set to fail".to_string())
+        } else {
+            Ok(self.stamp)
+        }
     }
 }
