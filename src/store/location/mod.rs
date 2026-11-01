@@ -14,6 +14,7 @@ mod has_foreign_db_file;
 mod has_schemaless_db;
 mod is_initialized;
 mod probe_schema;
+mod probe_wal;
 mod remove_database_files;
 mod remove_directory;
 mod schema_probe_result;
@@ -27,6 +28,7 @@ pub use database_path::database_path;
 pub use has_foreign_db_file::has_foreign_db_file;
 pub use has_schemaless_db::has_schemaless_db;
 pub use is_initialized::is_initialized;
+pub(in crate::store) use probe_wal::probe_wal;
 pub use remove_database_files::remove_database_files;
 pub use remove_directory::remove_directory;
 
@@ -52,6 +54,8 @@ mod has_schemaless_db_tests;
 mod is_initialized_tests;
 #[cfg(test)]
 mod probe_schema_tests;
+#[cfg(test)]
+mod probe_wal_tests;
 #[cfg(test)]
 mod remove_database_files_tests;
 #[cfg(test)]
