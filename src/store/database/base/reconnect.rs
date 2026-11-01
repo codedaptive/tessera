@@ -19,6 +19,11 @@ impl Store {
     /// first. The Kit's `open` runs on the new connection after the old one is gone: it writes, and would otherwise
     /// wait for the lock the old connection's transaction holds.
     pub(in crate::store::database) fn reconnect(&self) -> Result<(), StoreError> {
+        // S-16: memo ownership follows this Store's current connection, never a replacement.
+        *self
+            .dominant_file_memo
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = None;
         let storage = kit_storage(&self.path, self.busy_timeout_secs)?;
         let fresh = Connection {
             rows: storage.row_store(),
