@@ -1,8 +1,6 @@
 //! A Swift static call `Type.member()` lands on the member that type declares (fork `swift-static-calls.test.ts`).
 //!
-//! Not ported: "resolves a call on a lowercase receiver through the variable's type" (`box.open()` with `box: Box`): an
-//! instance call typed by a parameter is the fork's `matchMethodCall`, which this port does not have yet; the two
-//! `it.todo` cases have no assertion.
+//! Not ported: the two `it.todo` cases, which have no assertion.
 
 use std::sync::OnceLock;
 
@@ -21,8 +19,16 @@ fn on_project_type() -> &'static Graph {
             ("Sources/App/Builders.swift", "struct Builder { static func build() -> Builder { Builder() } }\nfinal class Factory { class func create() -> Factory { Factory() } }\nfunc useBuild() { _ = Builder.build() }\nfunc useCreate() { _ = Factory.create() }\n"),
             ("Sources/App/Proto.swift", "protocol Proto {}\nextension Proto { static func pdefault() {} }\nenum Conf: Proto {}\nfunc usePdefault() { Conf.pdefault() }\n"),
             ("Sources/App/Nested.swift", "enum Outer {\n    enum Inner { static func f() {} }\n    static func g() { Inner.f() }\n}\n"),
+            ("Sources/App/Box.swift", "struct Box { func open() {} }\nfunc useBox(box: Box) { box.open() }\n"),
         ])
     })
+}
+
+#[test]
+fn a_call_on_a_lowercase_receiver_goes_through_the_variables_type() {
+    // `box` is useBox's parameter of type `Box`, so the call resolves through that type (the fork's 0.9 floor).
+    let call = on_project_type().only_call("useBox", "Sources/App/Box.swift:Box::open");
+    assert!(call.confidence.is_some_and(|c| c >= 0.9), "{call:?}");
 }
 
 #[test]

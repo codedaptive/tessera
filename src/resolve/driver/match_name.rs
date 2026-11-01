@@ -35,6 +35,6 @@ impl ReferenceResolver<'_> {
                 return gate_language_match(typed, r, self.ctx);
             }
         }
-        match_reference(r, self.ctx)
+        match_reference(r, self.ctx, &self.swift)
     }
 }
