@@ -17,4 +17,6 @@ pub struct Store {
     pub(in crate::store::database) path: PathBuf,
     /// Whether this store was opened as the writer.
     pub(in crate::store::database) writable: bool,
+    /// SQLite's busy timeout on the connection, in seconds, which `Store::reconnect` gives the new one.
+    pub(in crate::store::database) busy_timeout_secs: f64,
 }
