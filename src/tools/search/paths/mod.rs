@@ -37,9 +37,23 @@ mod basename_stems_tests;
 #[cfg(test)]
 mod extract_query_paths_tests;
 #[cfg(test)]
+mod kebab_pass_tests;
+#[cfg(test)]
+mod line_anchor_pass_tests;
+#[cfg(test)]
 mod line_span_tests;
 #[cfg(test)]
+mod lower_path_index_new_tests;
+#[cfg(test)]
 mod normalize_span_tests;
+#[cfg(test)]
+mod path_pass_tests;
+#[cfg(test)]
+mod pin_state_fixture;
+#[cfg(test)]
+mod pin_state_pin_tests;
+#[cfg(test)]
+mod pin_state_pinnable_matches_tests;
 #[cfg(test)]
 mod query_might_contain_paths_tests;
 #[cfg(test)]

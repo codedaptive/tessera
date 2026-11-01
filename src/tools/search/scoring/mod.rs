@@ -14,7 +14,6 @@ mod normalize_name_token;
 mod path_relevance_query;
 mod path_relevance_query_new;
 mod path_relevance_query_score;
-mod posix_basename;
 mod posix_dirname;
 mod score_path_relevance;
 mod search_score;
@@ -57,8 +56,6 @@ mod normalize_name_token_tests;
 mod path_relevance_query_new_tests;
 #[cfg(test)]
 mod path_relevance_query_score_tests;
-#[cfg(test)]
-mod posix_basename_tests;
 #[cfg(test)]
 mod posix_dirname_tests;
 #[cfg(test)]
