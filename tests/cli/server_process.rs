@@ -1,6 +1,7 @@
 //! `tessera serve --mcp` as hosts run it: real processes over a real socket. Each test has its own state dir
-//! (`CODEGRAPH_STATE_DIR`), so the machine's own server is never touched. The binary serves no tools yet (the
-//! tools lane's registry plugs in later), so a tool call proves the routing by its "Unknown tool" answer.
+//! (`CODEGRAPH_STATE_DIR`), so the machine's own server is never touched. The binary serves the tools lane's
+//! tools, which have no `codegraph_explore`, so a call of it proves the routing by its "Unknown tool" answer
+//! without needing an index.
 
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};

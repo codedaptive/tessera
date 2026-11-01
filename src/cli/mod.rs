@@ -18,6 +18,8 @@ mod run;
 mod run_server_process;
 mod serve_command;
 mod serve_direct;
+mod serve_builder;
+mod serve_engine;
 mod serve_env;
 mod serve_env_from_process;
 mod serve_info_text;
@@ -50,6 +52,9 @@ pub use supports_unicode::supports_unicode;
 pub use unicode_glyphs::UNICODE_GLYPHS;
 pub use worktree_hook_command::worktree_hook_command;
 
+use serve_builder::serve_builder;
+use serve_engine::serve_engine;
+
 #[cfg(test)]
 mod ascii_glyphs_tests;
 #[cfg(test)]
@@ -79,6 +84,10 @@ mod run_tests;
 mod serve_command_tests;
 #[cfg(test)]
 mod serve_direct_tests;
+#[cfg(test)]
+mod serve_builder_tests;
+#[cfg(test)]
+mod serve_engine_tests;
 #[cfg(test)]
 mod serve_env_from_process_tests;
 #[cfg(test)]

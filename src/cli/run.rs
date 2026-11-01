@@ -5,8 +5,8 @@ use super::ServeEnv;
 use super::{
     builder_command, daemon_command, glyphs_for_terminal, serve_command, worktree_hook_command,
 };
-use crate::server::protocol::ToolRegistry;
 use crate::server::proxy::current_parent_pid;
+use crate::tools::registry::tool_registry;
 use std::io::IsTerminal;
 
 /// One-line usage, printed when no command is given.
@@ -15,8 +15,9 @@ botlink ping|list|call|rpc | tessera worktree-hook | tessera builder";
 
 /// Runs the command line `args` (without the program name) and returns the process exit code, for a binary
 /// whose `main` is `std::process::exit(tessera::cli::run(std::env::args().skip(1).collect()))`. `serve` runs
-/// with the process's working directory, environment (`ServeEnv`), stdio and an empty `ToolRegistry`: the
-/// tools lane's registry plugs in here, and the server needs no change for it. `daemon` (alias `daemons`)
+/// with the process's working directory, environment (`ServeEnv`, with this binary as the index builder's
+/// program), stdio and the tools lane's registry (`tools::registry::tool_registry`), whose tools answer from
+/// the projects' indexes. `daemon` (alias `daemons`)
 /// shows or stops the machine server. `botlink` (also run when the binary is invoked as `tessera-botLink`,
 /// `botlink_argv`) runs one MCP operation against the machine server from the working directory, printing one
 /// JSON value. `worktree-hook` runs the hook on stdio. `builder` runs the index builder of the state dir on
@@ -34,7 +35,8 @@ pub fn run(args: Vec<String>) -> i32 {
     if command == "worktree-hook" {
         return worktree_hook_command(&mut std::io::stdin().lock(), &mut std::io::stdout().lock());
     }
-    let env = ServeEnv::from_process(&|name| std::env::var(name).ok(), parent_pid);
+    let mut env = ServeEnv::from_process(&|name| std::env::var(name).ok(), parent_pid);
+    env.builder_program = std::env::current_exe().ok();
     if command == "botlink" {
         let cwd = std::env::current_dir().ok();
         let (mut stdin, mut stdout) = (std::io::stdin().lock(), std::io::stdout().lock());
@@ -75,7 +77,7 @@ pub fn run(args: Vec<String>) -> i32 {
     serve_command(
         &args[1..],
         &cwd,
-        ToolRegistry::new(),
+        tool_registry(),
         &env,
         interactive,
         stdin.lock(),
