@@ -22,7 +22,7 @@ impl Store {
         };
         let order = ascending("edges", &["kind", "target", "line", "col"]);
         query_mapped(
-            self.rows.as_ref(),
+            self.rows().as_ref(),
             "edges",
             Some(&predicate),
             &order,
