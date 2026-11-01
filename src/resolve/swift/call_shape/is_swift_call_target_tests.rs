@@ -125,3 +125,30 @@ fn a_chained_std_named_call_needs_the_owner_named_or_labelled() {
     made.constructed = Some("JSONDecoder".into());
     assert!(!is_swift_call_target(&member, &made, &[], &r, &ctx));
 }
+
+#[test]
+fn a_chained_call_on_a_typed_property_is_that_types_or_what_it_inherits() {
+    use crate::resolve::test_support::{node_at, swift_project};
+    let ctx = swift_project(&[
+        ("Sources/Cache/ImageCache.swift", "open class ImageCache {\n    open func imageCachedType() -> Int { 0 }\n}\n"),
+        ("Tests/Kit/Prefetch.swift", "class Evicting: ImageCache {\n    override func imageCachedType() -> Int { 1 }\n}\n"),
+        ("Tests/Kit/CacheTests.swift", "class CacheTests {\n    var cache: ImageCache!\n    func run() {\n        _ = self.cache.imageCachedType()\n    }\n}\n"),
+    ]);
+    let r = uref(
+        "f",
+        "imageCachedType",
+        EdgeKind::Calls.into(),
+        "Tests/Kit/CacheTests.swift",
+        Language::Swift,
+        4,
+    );
+    let own = node_at(&ctx, "Sources/Cache/ImageCache.swift", 2);
+    let sub = node_at(&ctx, "Tests/Kit/Prefetch.swift", 2);
+    for receiver in ["self.cache", "cache"] {
+        let c = call(SwiftCallKind::Chained, receiver);
+        assert!(is_swift_call_target(&own, &c, &[], &r, &ctx), "{receiver}");
+        assert!(!is_swift_call_target(&sub, &c, &[], &r, &ctx), "{receiver}");
+    }
+    let untyped = call(SwiftCallKind::Chained, "other");
+    assert!(is_swift_call_target(&sub, &untyped, &[], &r, &ctx));
+}

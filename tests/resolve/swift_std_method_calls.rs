@@ -80,7 +80,6 @@ fn an_arrays_map_filter_and_contains_are_not_a_project_types() {
 }
 
 #[test]
-#[ignore = "needs a local's type (`var heap = TopKHeap()`, `let bag = Bag()`): the fork's matchMethodCall local inference, shared instance-method machinery this port does not have yet"]
 fn a_project_typed_locals_std_named_call_still_reaches_its_member() {
     let g = only_project_members();
     assert!(g
@@ -134,7 +133,6 @@ fn a_bare_sorted_still_reaches_the_free_function_and_a_std_values_reaches_none()
 }
 
 #[test]
-#[ignore = "needs a parameter's type (`_ p: ProjectType`): the fork's matchMethodCall parameter inference, shared instance-method machinery this port does not have yet"]
 fn a_project_typed_parameters_sorted_still_reaches_its_member() {
     let g = with_free_and_project_sorted();
     assert!(g
