@@ -26,7 +26,7 @@ pub(super) fn ensure_with(shared: &ClientShared, project_path: &str, anchor_root
         }
         Err(e) => {
             shared.log(&format!("ensure of {project_path} failed: {}", e.message()));
-            EnsureOutcome::NoIndex {}
+            EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
         }
     }
 }

@@ -1,7 +1,7 @@
 use super::builder_test_support::{indexed_repo, repo, service, OtherProcess};
 use super::caught_up::caught_up;
 use super::ensure_root::ensure_root;
-use super::EnsureOutcome;
+use super::{EnsureOutcome, UnbuiltDirectory};
 use crate::server::writer::{read_writer_lock, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use crate::sync::JobKind;
 
@@ -31,8 +31,8 @@ fn a_fresh_repository_is_built_once_and_then_held_ready() {
 fn a_path_that_is_not_a_folder_answers_none() {
     let root = repo("ensure-missing-repo");
     let (service, recorded) = service("ensure-missing");
-    assert_eq!(ensure_root(&service.shared, &key(&root.join("nowhere"))), EnsureOutcome::NoIndex {});
-    assert_eq!(ensure_root(&service.shared, &key(&root.join("src/a.rs"))), EnsureOutcome::NoIndex {});
+    assert_eq!(ensure_root(&service.shared, &key(&root.join("nowhere"))), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
+    assert_eq!(ensure_root(&service.shared, &key(&root.join("src/a.rs"))), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
     assert!(recorded.jobs.all().is_empty(), "nothing was queued");
 }
 
@@ -41,7 +41,13 @@ fn a_root_whose_build_failed_answers_none_and_is_not_built_again() {
     let root = repo("ensure-failed-repo");
     let (service, recorded) = service("ensure-failed");
     service.shared.lock().failed_builds.insert(key(&root));
-    assert_eq!(ensure_root(&service.shared, &key(&root)), EnsureOutcome::NoIndex {});
+    assert_eq!(
+        ensure_root(&service.shared, &key(&root.join("src/.."))),
+        EnsureOutcome::NoIndex {
+            worktree: None,
+            unbuilt: Some(UnbuiltDirectory { root: key(&root), unsafe_reason: None }),
+        }
+    );
     assert!(recorded.jobs.all().is_empty());
     assert!(service.shared.lock().queue.state().waiting.iter().all(|job| job.kind != JobKind::ColdBuild));
 }
