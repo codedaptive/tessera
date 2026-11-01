@@ -15,7 +15,10 @@
 //!   banners, retry and degrade on contention or failure, re-arm after contention.
 //! - `queue`: the index builder's job queue on a QueueKit file: job kinds, SYNC class before cold builds,
 //!   coalesced syncs, the catch-up retry, cancel, status, and the jobs a dead builder left.
+//! - `builder`: the index builder's logic in process: its messages to and from the server (JSON lines), the held
+//!   roots, and the job runner over the queue.
 
+mod builder;
 mod engine;
 mod git;
 mod git_state;
@@ -28,6 +31,7 @@ mod watch_sync;
 mod watcher;
 mod worktree;
 
+pub use builder::*;
 pub use engine::*;
 pub use git::*;
 pub use git_state::*;
