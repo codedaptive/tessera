@@ -6,9 +6,9 @@ use super::BuilderClient;
 use crate::sync::BuilderRequest;
 
 impl BuilderClient {
-    /// The fork's `release`: the builder stops the root's watcher, closes its index and frees `writer.pid`; returns
-    /// after, so a CLI can take the slot. The root is forgotten first, so a builder that restarts meanwhile does not
-    /// take it again; a builder that is down holds nothing, so this returns at once then. Never fails.
+    /// Ask the builder to stop the root's watcher, close its index and free `writer.pid`. Wait for the reply at most
+    /// `stop_wait`, so server shutdown does not wait indefinitely for an unanswered reply. A timeout does not confirm
+    /// release of the slot. Forget the root first so a restart does not take it again. Return at once if down. Never fails.
     pub fn release(&self, root: &str) {
         let key = client_key(root);
         let up = {
@@ -21,7 +21,11 @@ impl BuilderClient {
         if !up {
             return;
         }
-        let _ = client_rpc(&self.shared, |id| BuilderRequest::Release { id, root: root.to_string() }, None);
+        let _ = client_rpc(
+            &self.shared,
+            |id| BuilderRequest::Release { id, root: root.to_string() },
+            Some(self.shared.options.timings.stop_wait),
+        );
         // A freshness push the builder sent before its reply describes no hold now.
         self.shared.lock().fresh.remove(&key);
     }
