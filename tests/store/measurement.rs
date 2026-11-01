@@ -2,7 +2,10 @@
 //! batch, then lookups, a 3-level traversal through batched lookups, deletes, and reader opens with and without
 //! the Kit's `open`, and the cost of syncing one changed file (delete its rows, write its new ones). The
 //! `measure_writes_*_files_per_batch` tests repeat the write with several files per batch, as the builder's
-//! `write_bundles` gathers them. They print their numbers; they assert only that the store holds what was written.
+//! `write_bundles` gathers them. `measure_the_revision_bump` times what the revision counter adds to each write
+//! transaction, and a full read of the node catalog. `measure_the_one_file_replace` sets a one-file sync in one
+//! transaction (`replace_file_rows`) beside the same sync as a delete and a write. They print their numbers; they
+//! assert only that the store holds what was written.
 //!
 //! Uses `unsafe` twice, for the process's CPU time (`getrusage`) and instructions retired (`proc_pid_rusage`):
 //! std reads neither, and wall time alone cannot judge a change on a shared machine.
@@ -32,6 +35,10 @@ const DELETES: usize = 100;
 const OPENS: usize = 20;
 /// One-file syncs timed on the full store.
 const SYNCS: usize = 100;
+/// Empty write transactions timed for the revision bump.
+const BUMPS: usize = 1_000;
+/// Rows per page of the full catalog read.
+const CATALOG_PAGE: usize = 10_000;
 
 /// xorshift64*: a fixed, dependency-free sequence, so every run measures the same data.
 struct Sequence(u64);
@@ -448,4 +455,127 @@ fn measure_writes_50_files_per_batch() {
 #[ignore]
 fn measure_writes_200_files_per_batch() {
     measure_grouped(200);
+}
+
+/// What the revision bump costs: `BUMPS` empty `write_batch` calls (`BEGIN IMMEDIATE`, the bump's read and upsert,
+/// `COMMIT` of the pages the bump dirtied) against `BUMPS` empty transactions on a raw Kit connection (`BEGIN
+/// IMMEDIATE`, `COMMIT` of nothing). The difference is the bump with its share of the commit, an upper bound for
+/// what it adds to a batch that commits pages anyway.
+fn measure_bumps(store: &Store, path: &std::path::Path) {
+    let before = store.revision().expect("revision");
+    let (_, store_side) = Spent::of(|| {
+        for _ in 0..BUMPS {
+            store
+                .write_batch(&StoreBatch::default())
+                .expect("an empty batch");
+        }
+    });
+    assert_eq!(store.revision().expect("revision"), before + BUMPS as u64);
+    let raw = kit(path, 5.0);
+    let rows = raw.row_store();
+    let (_, bare) = Spent::of(|| {
+        for _ in 0..BUMPS {
+            rows.begin_transaction().expect("begin");
+            rows.commit_transaction().expect("commit");
+        }
+    });
+    println!(
+        "empty write_batch (begin, bump, commit): {}",
+        store_side.per_op_ms(BUMPS)
+    );
+    println!(
+        "empty raw Kit transaction (begin, commit): {}",
+        bare.per_op_ms(BUMPS)
+    );
+    let ms = |d: Duration| d.as_secs_f64() * 1e3 / BUMPS as f64;
+    println!(
+        "revision bump: cpu {:.3} ms, {:.3} M instructions /batch",
+        ms(store_side.cpu.saturating_sub(bare.cpu)),
+        store_side.instructions.saturating_sub(bare.instructions) as f64 / 1e6 / BUMPS as f64
+    );
+}
+
+/// The whole node catalog through a reader, `CATALOG_PAGE` rows a page.
+fn measure_catalog(path: &std::path::Path, nodes: usize) {
+    let reader = Store::open_reader(path).expect("reader");
+    let ((read, pages), spent) = Spent::of(|| {
+        let (mut read, mut pages, mut after) = (0, 0, 0);
+        loop {
+            let page = reader
+                .node_catalog_after(after, CATALOG_PAGE)
+                .expect("page");
+            let Some(last) = page.last() else {
+                return (read, pages);
+            };
+            after = last.row_id;
+            read += page.len();
+            pages += 1;
+        }
+    });
+    assert_eq!(read, nodes);
+    println!(
+        "node catalog, {read} rows in {pages} pages: {}",
+        spent.total()
+    );
+}
+
+// slow: bulk measurement by design (the full 200,000-node write at 200 files per batch); ignored, run once on request.
+#[test]
+#[ignore]
+fn measure_the_revision_bump() {
+    let dir = TempDir::new("measure-revision");
+    let mut seq = Sequence(0x5EED);
+    let store = Store::open_writer(&dir.index()).expect("open");
+    let write = write_all(&store, &mut seq, 200);
+    let counts = store.counts().expect("counts");
+    println!("write, 200 files per batch: {}", write.total());
+    assert_eq!(counts.nodes, FILES * NODES_PER_FILE);
+    sync_one_file(&store, &mut seq);
+    measure_bumps(&store, &dir.index());
+    measure_catalog(&dir.index(), store.counts().expect("counts").nodes);
+}
+
+/// A sync of one changed file on the full store in one transaction, `SYNCS` times: `replace_file_rows` with its
+/// new rows. Prints the cost per file, to set beside `sync_one_file`'s delete + write in two transactions.
+fn replace_one_file(store: &Store, seq: &mut Sequence) {
+    let mut replace = Spent::default();
+    for _ in 0..SYNCS {
+        let f = seq.below(FILES);
+        let (nodes, edges, record) = file_rows(f, seq);
+        let files = [record];
+        let batch = StoreBatch {
+            nodes: &nodes,
+            edges: &edges,
+            references: &[],
+            files: &files,
+        };
+        let path = file_path(f);
+        let (report, spent) =
+            Spent::of(|| store.replace_file_rows(&[&path], &batch).expect("replace"));
+        assert_eq!(report.deleted_nodes, NODES_PER_FILE);
+        replace = replace.add(spent);
+    }
+    println!(
+        "one-file sync, replace_file_rows (one transaction): {}",
+        replace.per_op_ms(SYNCS)
+    );
+}
+
+// slow: bulk measurement by design (the full 200,000-node write at 200 files per batch); ignored, run once on request.
+#[test]
+#[ignore]
+fn measure_the_one_file_replace() {
+    let dir = TempDir::new("measure-replace");
+    let mut seq = Sequence(0x5EED);
+    let store = Store::open_writer(&dir.index()).expect("open");
+    let write = write_all(&store, &mut seq, 200);
+    println!("write, 200 files per batch: {}", write.total());
+    assert_eq!(
+        store.counts().expect("counts").nodes,
+        FILES * NODES_PER_FILE
+    );
+    sync_one_file(&store, &mut seq);
+    replace_one_file(&store, &mut seq);
+    sync_one_file(&store, &mut seq);
+    replace_one_file(&store, &mut seq);
 }

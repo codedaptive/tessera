@@ -21,7 +21,6 @@ mod new_index_result;
 mod now_ms;
 mod pool_shape;
 mod resolution_outcome;
-mod resolve_pending;
 mod resolve_step;
 mod run_extraction_pool;
 mod write_bundles;
@@ -37,7 +36,6 @@ pub use index_result::IndexResult;
 pub use index_timings::IndexTimings;
 pub use kernel_error_entry::kernel_error_entry;
 pub use resolution_outcome::ResolutionOutcome;
-pub use resolve_pending::resolve_pending;
 pub use run_extraction_pool::run_extraction_pool;
 pub use write_bundles::write_bundles;
 
@@ -72,8 +70,6 @@ mod new_index_result_tests;
 mod now_ms_tests;
 #[cfg(test)]
 mod pool_shape_tests;
-#[cfg(test)]
-mod resolve_pending_tests;
 #[cfg(test)]
 mod resolve_step_tests;
 #[cfg(test)]

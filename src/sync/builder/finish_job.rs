@@ -1,0 +1,40 @@
+//! `finish_job`: what the service records when a job ends.
+
+use std::path::Path;
+
+use super::job_outcome::JobOutcome;
+use super::root_key::root_key;
+use super::service_state::ServiceState;
+use crate::sync::{JobKind, QueuedJob};
+
+/// Finishes `job` in the queue (`complete`, or `fail`, which queues the catch-up's retry after contention), marks its
+/// hold caught up when it was a catch-up that will not be retried (the fork's catch-up settles once, ok or failed),
+/// and keeps the outcome for the job's waiters. Returns the diagnostic lines to log once the lock is released: a
+/// queue file that could not be written, a catch-up that failed for good.
+pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: JobOutcome) -> Vec<String> {
+    let mut notes = Vec::new();
+    let retry = match &outcome {
+        Ok(_) => {
+            if let Err(e) = state.queue.complete(&job.id) {
+                notes.push(format!("builder queue: {e}"));
+            }
+            None
+        }
+        Err(error) => state.queue.fail(&job.id, error).unwrap_or_else(|e| {
+            notes.push(format!("builder queue: {e}"));
+            None
+        }),
+    };
+    if job.kind == JobKind::CatchUp && retry.is_none() {
+        if let Some(hold) = state.holds.get_mut(&root_key(Path::new(&job.root))) {
+            hold.caught_up = true;
+        }
+        if let Err(error) = &outcome {
+            notes.push(format!("Catch-up sync failed for {}: {}", job.root, error.message()));
+        }
+    }
+    if state.waiters.contains_key(&job.id) {
+        state.outcomes.insert(job.id.clone(), outcome);
+    }
+    notes
+}

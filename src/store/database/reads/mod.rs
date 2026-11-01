@@ -1,0 +1,75 @@
+//! The lookups other lanes use: nodes, edges, references, files and metadata.
+
+pub(super) mod all_files;
+pub(super) mod cobol_files_by_stem;
+pub(super) mod edge_source_nodes;
+pub(super) mod edges_in;
+pub(super) mod edges_into;
+pub(super) mod edges_out;
+pub(super) mod edges_out_of;
+pub(super) mod file_by_path;
+pub(super) mod file_hashes;
+pub(super) mod kept_target_names;
+pub(super) mod metadata;
+pub(super) mod node_by_id;
+pub(super) mod nodes_by_file;
+pub(super) mod nodes_by_ids;
+pub(super) mod nodes_by_kind;
+pub(super) mod nodes_by_lower_name;
+pub(super) mod nodes_by_name;
+pub(super) mod nodes_by_name_prefix;
+pub(super) mod nodes_by_qualified_name;
+pub(super) mod pending_references_after;
+pub(super) mod references_from;
+pub(super) mod references_from_nodes;
+pub(super) mod resolution_edge;
+pub(super) mod resolution_edges_by_target_name;
+
+pub use resolution_edge::ResolutionEdge;
+
+#[cfg(test)]
+mod all_files_tests;
+#[cfg(test)]
+mod cobol_files_by_stem_tests;
+#[cfg(test)]
+mod edge_source_nodes_tests;
+#[cfg(test)]
+mod edges_in_tests;
+#[cfg(test)]
+mod edges_into_tests;
+#[cfg(test)]
+mod edges_out_of_tests;
+#[cfg(test)]
+mod edges_out_tests;
+#[cfg(test)]
+mod file_by_path_tests;
+#[cfg(test)]
+mod file_hashes_tests;
+#[cfg(test)]
+mod kept_target_names_tests;
+#[cfg(test)]
+mod metadata_tests;
+#[cfg(test)]
+mod node_by_id_tests;
+#[cfg(test)]
+mod nodes_by_file_tests;
+#[cfg(test)]
+mod nodes_by_ids_tests;
+#[cfg(test)]
+mod nodes_by_kind_tests;
+#[cfg(test)]
+mod nodes_by_lower_name_tests;
+#[cfg(test)]
+mod nodes_by_name_prefix_tests;
+#[cfg(test)]
+mod nodes_by_name_tests;
+#[cfg(test)]
+mod nodes_by_qualified_name_tests;
+#[cfg(test)]
+mod pending_references_after_tests;
+#[cfg(test)]
+mod references_from_nodes_tests;
+#[cfg(test)]
+mod references_from_tests;
+#[cfg(test)]
+mod resolution_edges_by_target_name_tests;
