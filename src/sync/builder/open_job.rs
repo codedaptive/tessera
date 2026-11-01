@@ -15,11 +15,11 @@ use crate::store::Store;
 use crate::sync::{classify_store_error, JobKind, WatchSyncError};
 
 /// The fork's `openWritable` and what follows it: take `writer.pid` of `root` with mode `builder`, open the index
-/// for writing (the store's open runs its migrations), start the watcher (`start_hold_watch`) and queue the
-/// catch-up (neither is kept once the service is stopping). Nothing is done for a hold released while the job
-/// waited. When another live process owns `writer.pid` the hold serves nothing and is tried again after `own_retry`
-/// (`poll_tick`); that is not a failure. Fails, with `writer.pid` let go, when the root has no index or it cannot be
-/// opened.
+/// for writing with the service's `store_busy_timeout` (the store's open runs its migrations), start the watcher
+/// (`start_hold_watch`) and queue the catch-up (neither is kept once the service is stopping). Nothing is done for
+/// a hold released while the job waited. When another live process owns `writer.pid` the hold serves nothing and is
+/// tried again after `own_retry` (`poll_tick`); that is not a failure. Fails, with `writer.pid` let go, when the
+/// root has no index or it cannot be opened (another connection holding SQLite's lock past the busy timeout too).
 pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str) -> Result<(), WatchSyncError> {
     let path = Path::new(root);
     let key = root_key(path);
@@ -43,7 +43,8 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str) -> Result<(), Wa
         }
         Ok(WriterAcquire::Acquired { .. }) => {}
     }
-    let store = match Store::open_writer(&database_path(path)) {
+    let busy_timeout = shared.options.timing.store_busy_timeout;
+    let store = match Store::open_writer_with_busy_timeout(&database_path(path), busy_timeout) {
         Ok(store) => Arc::new(store),
         Err(e) => {
             release_writer_lock(path, WRITER_LOCK_FILE);

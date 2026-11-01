@@ -1,26 +1,35 @@
+use std::collections::HashSet;
+
 use super::engine_test_support::{call, hand_store, node};
 use super::remove_tracked::remove_tracked;
-use super::replacement_report::ReplacementReport;
 
 #[test]
-fn a_removed_file_loses_its_rows_and_stamped_edges_into_it_go_back_to_pending() {
+fn stamped_edges_into_a_removed_file_come_back_as_references_and_the_store_is_untouched() {
     let nodes = [node("a1", "a.rs", "a", 1), node("b1", "b.rs", "helper", 1)];
     let mut unstamped = call("a1", "b1", None);
     unstamped.line = Some(2);
     let edges = [call("a1", "b1", Some("helper")), unstamped];
     let (_dir, store) = hand_store("remove-tracked", &nodes, &edges);
-    let report = remove_tracked(&store, "b.rs").unwrap();
-    assert_eq!(report, ReplacementReport { nodes_removed: 1, edges_reattached: 0, references_resurrected: 1 });
-    assert!(store.nodes_by_file("b.rs").unwrap().is_empty());
-    assert_eq!(store.counts().unwrap().edges, 0);
-    let pending = store.pending_references_after(0, 10, None).unwrap();
-    assert_eq!(pending.len(), 1);
-    assert_eq!((pending[0].from_node_id.as_str(), pending[0].reference_name.as_str()), ("a1", "helper"));
+    let references = remove_tracked(&store, "b.rs", &HashSet::new()).unwrap();
+    let found: Vec<(&str, &str)> =
+        references.iter().map(|r| (r.from_node_id.as_str(), r.reference_name.as_str())).collect();
+    assert_eq!(found, [("a1", "helper")], "the unstamped edge is dropped with its target");
+    assert_eq!(store.nodes_by_file("b.rs").unwrap().len(), 1, "the delete is remove_files' write");
+    assert_eq!(store.counts().unwrap().edges, 2);
+    assert_eq!(store.counts().unwrap().pending_references, 0);
 }
 
 #[test]
-fn a_path_with_nothing_stored_removes_nothing() {
+fn an_edge_from_a_file_this_sync_rewrites_gives_nothing_back() {
+    let nodes = [node("a1", "a.rs", "a", 1), node("b1", "b.rs", "helper", 1)];
+    let (_dir, store) = hand_store("remove-tracked-rewritten", &nodes, &[call("a1", "b1", Some("helper"))]);
+    let rewritten: HashSet<String> = ["a.rs".to_string(), "b.rs".to_string()].into();
+    assert!(remove_tracked(&store, "b.rs", &rewritten).unwrap().is_empty());
+}
+
+#[test]
+fn a_path_with_nothing_stored_gives_nothing_back() {
     let (_dir, store) = hand_store("remove-tracked-none", &[node("a1", "a.rs", "a", 1)], &[]);
-    assert_eq!(remove_tracked(&store, "gone.rs").unwrap(), ReplacementReport::default());
+    assert!(remove_tracked(&store, "gone.rs", &HashSet::new()).unwrap().is_empty());
     assert_eq!(store.counts().unwrap().nodes, 1);
 }
