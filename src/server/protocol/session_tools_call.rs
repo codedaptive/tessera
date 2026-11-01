@@ -14,8 +14,9 @@ impl Session {
     /// `dispatchToolCall`, each step before any tool runs: a missing or blank tool name, then a name the
     /// registry does not hold, are invalid params; then the session's call guard (required `projectPath`
     /// inside the repo anchor) answers with its success-shaped text when it refuses; then a tool the session's
-    /// allowlist does not let through is answered with its refusal as an error. Only then does the tool run,
-    /// with the guard's absolute path substituted for `projectPath` and the session's focus and anchor.
+    /// allowlist does not let through is answered with its refusal as an error. Only then is the engine's index
+    /// builder, if it has one, asked to `ensure` the guard's absolute path, and the tool run, with that path
+    /// substituted for `projectPath` and the session's focus and anchor.
     pub(super) fn tools_call(&self, params: Option<&Value>) -> Result<Value, (ErrorCode, String)> {
         let params = params.and_then(Value::as_object);
         let name = match params.and_then(|p| p.get("name")).and_then(Value::as_str) {
@@ -52,6 +53,11 @@ impl Session {
                 let anchor = anchor.clone();
                 let spelled = project_path.to_string_lossy().into_owned();
                 args.insert("projectPath".to_string(), Value::String(spelled));
+                // The builder hears of the path before the tool opens anything, so a path with no index has
+                // its build queued and a held one stays held; the tool answers from whatever index exists.
+                if let Some(builder) = &self.engine.builder {
+                    builder.ensure(&project_path, &anchor.root);
+                }
                 let call = ToolCall {
                     project_path,
                     focus: self.focus.clone(),

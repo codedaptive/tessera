@@ -4,7 +4,8 @@ use super::{FakeProject, ProjectHandle, ProjectOpener};
 use std::path::Path;
 use std::sync::Arc;
 
-/// An opener that opens any root as a `FakeProject`: the server's opener until the store lane's arrives.
+/// An opener that opens any root as a `FakeProject`: the opener of tests and of `Session::new`. `serve` opens
+/// with the tools lane's `open_indexed_project`.
 pub fn open_fake_project() -> ProjectOpener {
     Arc::new(|root: &Path| {
         Ok(Arc::new(FakeProject {
