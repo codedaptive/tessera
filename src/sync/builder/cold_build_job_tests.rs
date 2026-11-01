@@ -1,9 +1,10 @@
-use super::builder_test_support::{has_node, idle_shared, repo, OtherProcess};
+use super::builder_test_support::{has_node, idle_shared, node_id, repo, search_ids, OtherProcess};
 use super::cold_build_job::{build_outcome, cold_build_job, COLD_BUILD_FILES_PER_BATCH};
 use crate::server::writer::{read_writer_lock, REBUILD_LOCK_FILE};
 use crate::store::location::database_path;
 use crate::store::StoreError;
 use crate::sync::{new_index_result, ResolutionOutcome, WatchSyncError};
+use crate::tools::search::corpus::search_sidecar_path;
 
 #[test]
 fn a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
@@ -70,6 +71,33 @@ fn a_failed_build_is_remembered_so_ensure_answers_none() {
     assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
     let state = shared.lock();
     assert!(state.building.is_empty() && state.failed_builds.contains(&key));
+}
+
+#[test]
+fn a_cold_build_rebuilds_the_search_sidecar_beside_the_index() {
+    let (shared, recorded) = idle_shared("cold-build-search");
+    let root = repo("cold-build-search-repo");
+    let key = root.to_string_lossy().into_owned();
+    assert_eq!(cold_build_job(&shared, &key), Ok(()));
+    assert!(search_sidecar_path(&database_path(&root)).is_file());
+    assert_eq!(search_ids(&root, "a").map(|ids| ids.contains(&node_id(&root, "src/a.rs", "a"))), Some(true));
+    assert!(recorded.logs.all().iter().all(|line| !line.contains("search sidecar")), "{:?}", recorded.logs.all());
+}
+
+#[test]
+fn a_sidecar_that_cannot_open_leaves_the_build_done_and_logs_the_warning() {
+    let (shared, recorded) = idle_shared("cold-build-search-blocked");
+    let root = repo("cold-build-search-blocked-repo");
+    // A folder where the sidecar file should be: SQLite cannot open it.
+    std::fs::create_dir_all(search_sidecar_path(&database_path(&root))).unwrap();
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().building.insert(key.clone());
+    assert_eq!(cold_build_job(&shared, &key), Ok(()));
+    assert!(has_node(&root, "src/a.rs", "a"));
+    let logs = recorded.logs.all();
+    let warned = format!("{key}: search sidecar: open failed");
+    assert!(logs.iter().any(|line| line.starts_with(&warned)), "{logs:?}");
+    assert!(shared.lock().failed_builds.is_empty());
 }
 
 #[test]

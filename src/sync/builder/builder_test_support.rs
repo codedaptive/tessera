@@ -15,6 +15,7 @@ use crate::store::location::database_path;
 use crate::store::Store;
 use crate::sync::git::fake_git::temp_dir;
 use crate::sync::{index_repo, BuilderQueue, IndexOptions, NoSearchSink, SystemClock, WatchOptions, WatchProbe, WatchSyncOptions};
+use crate::tools::search::corpus::SearchReader;
 
 /// How long any one wait of a builder test may take before it fails.
 pub(super) const LIMIT: Duration = Duration::from_secs(10);
@@ -150,6 +151,19 @@ pub(super) fn write(root: &Path, rel: &str, body: &str) {
 pub(super) fn has_node(root: &Path, file: &str, name: &str) -> bool {
     let store = Store::open_reader(&database_path(root)).unwrap();
     store.nodes_by_file(file).unwrap().iter().any(|node| node.name == name)
+}
+
+/// The id of the node named `name` in `file` of the index of `root`.
+pub(super) fn node_id(root: &Path, file: &str, name: &str) -> String {
+    let store = Store::open_reader(&database_path(root)).unwrap();
+    store.nodes_by_file(file).unwrap().into_iter().find(|node| node.name == name).unwrap().id
+}
+
+/// The ids the search sidecar of `root` matches for the one token `word` (tools' `SearchReader`, as the server
+/// reads it); `None` when the root has no sidecar with a corpus.
+pub(super) fn search_ids(root: &Path, word: &str) -> Option<Vec<String>> {
+    let mut reader = SearchReader::open(&database_path(root)).unwrap()?;
+    Some(reader.phrase_matches(&[word.to_string()], false).unwrap().ids)
 }
 
 /// Another live process (a `sleep`), killed when dropped, standing in for another writer of a root.
