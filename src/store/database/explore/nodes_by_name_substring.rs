@@ -1,4 +1,4 @@
-//! `Store::nodes_by_name_substring`: the fork's LIKE scan, not the deferred substring accelerator.
+//! `Store::nodes_by_name_substring`: the reader's substring index, with the native LIKE scan as fallback.
 
 use super::{NameSubstringMatch, NameSubstringOptions};
 use crate::store::database::base::store::Store;
@@ -16,6 +16,11 @@ impl Store {
         substring: &str,
         options: &NameSubstringOptions,
     ) -> Result<Vec<NameSubstringMatch>, StoreError> {
+        if let Some(hits) =
+            super::indexed_name_substring::indexed_name_substring(self, substring, options)?
+        {
+            return Ok(hits);
+        }
         let name = || Column::new("nodes", "name");
         let mut terms = vec![StoragePredicate::Like(name(), format!("%{substring}%"))];
         if options.exclude_prefix {
