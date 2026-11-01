@@ -7,7 +7,7 @@ use super::hold_root::hold_root;
 use super::rearm_watch::rearm_watch;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
-use super::EnsureOutcome;
+use super::{EnsureOutcome, UnbuiltDirectory};
 use crate::server::writer::is_rebuild_in_progress;
 use crate::shared::git::canonical_path;
 use crate::store::location::database_path;
@@ -26,7 +26,7 @@ use crate::sync::JobKind;
 pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str) -> EnsureOutcome {
     let path = canonical_path(Path::new(project_path));
     if !path.is_dir() {
-        return EnsureOutcome::NoIndex {};
+        return EnsureOutcome::NoIndex { worktree: None, unbuilt: None };
     }
     let indexed: Option<PathBuf> = path.ancestors().find(|dir| database_path(dir).is_file()).map(Path::to_path_buf);
     let root = indexed.clone().unwrap_or(path);
@@ -36,7 +36,10 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str) -> EnsureO
         return EnsureOutcome::Building { root: key };
     }
     if state.failed_builds.contains(&key) {
-        return EnsureOutcome::NoIndex {};
+        return EnsureOutcome::NoIndex {
+            worktree: None,
+            unbuilt: Some(UnbuiltDirectory { root: key, unsafe_reason: None }),
+        };
     }
     if indexed.is_none() {
         if is_rebuild_in_progress(&root) {
@@ -51,7 +54,7 @@ pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str) -> EnsureO
             Err(e) => {
                 drop(state);
                 shared.log(&format!("could not queue the cold build of {key}: {e}"));
-                EnsureOutcome::NoIndex {}
+                EnsureOutcome::NoIndex { worktree: None, unbuilt: None }
             }
         };
     }
