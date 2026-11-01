@@ -2,6 +2,7 @@
 
 pub(super) mod ascending;
 pub(super) mod kinds_in;
+pub(super) mod projected;
 pub(super) mod query_mapped;
 pub(super) mod reference_kinds_in;
 pub(super) mod text_eq;

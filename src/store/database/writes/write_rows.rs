@@ -1,0 +1,35 @@
+//! `write_rows`: inside a write transaction, write a batch's nodes, edges, references and file records.
+
+use persistence_kit::RowStore;
+
+use crate::store::database::base::store_error::StoreError;
+use crate::store::database::writes::batch_report::BatchReport;
+use crate::store::database::writes::insert_edges::insert_edges;
+use crate::store::database::writes::insert_nodes::insert_nodes;
+use crate::store::database::writes::reference_values::reference_values;
+use crate::store::database::writes::store_batch::StoreBatch;
+use crate::store::row::{file_record_to_columns, storage_values};
+
+/// Write `batch` on `rows` (the caller's transaction): nodes replace a stored id; edges keep a stored duplicate;
+/// references are stored pending; file records replace a stored path. `Store::write_batch` and
+/// `Store::replace_file_rows` run it.
+pub(in crate::store::database) fn write_rows(
+    rows: &dyn RowStore,
+    batch: &StoreBatch,
+) -> Result<BatchReport, StoreError> {
+    let mut report = BatchReport::default();
+    insert_nodes(rows, batch.nodes, &mut report)?;
+    insert_edges(rows, batch.edges, &mut report)?;
+    for reference in batch.references {
+        rows.insert("unresolved_refs", reference_values(reference)?)
+            .map_err(StoreError::Kit)?;
+        report.references += 1;
+    }
+    for file in batch.files {
+        let values = storage_values(file_record_to_columns(file).map_err(StoreError::Row)?);
+        rows.upsert("files", values, &["path".to_string()])
+            .map_err(StoreError::Kit)?;
+        report.files += 1;
+    }
+    Ok(report)
+}

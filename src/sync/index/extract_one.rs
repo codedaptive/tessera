@@ -18,7 +18,8 @@ use crate::shared::{ExtractionError, ExtractionResult, Language, Severity};
 /// language (components, Razor, MyBatis XML, the file-level languages; a language it does not serve is recorded
 /// with no nodes and a `no_extractor` warning). Every outcome but `Skipped` and `ReadError` carries a `FileRecord`
 /// stamped `indexed_at`, and every node gets `indexed_at` as its `updated_at` (the decoder's own clock reading is
-/// replaced, so a build with a fixed clock is reproducible); a file whose extraction gave no result is recorded with
+/// replaced, so a build with a fixed clock is reproducible); every reference without a file path or a language gets
+/// the file's (a cold build and a sync both write the bundle as made here); a file whose extraction gave no result is recorded with
 /// no nodes and its error, so a later sync does not retry it until it changes. A file's failure is in the bundle,
 /// never an error of this function.
 pub fn extract_one(root: &Path, file_path: &str, overrides: &HashMap<String, Language>, indexed_at: i64) -> FileBundle {
@@ -89,12 +90,19 @@ fn recorded(
     for node in &mut nodes {
         node.updated_at = indexed_at;
     }
+    // The fork's `filePath: ref.filePath ?? filePath, language: ref.language ?? language`: the store writes `''` and
+    // `'unknown'` for a reference without them, and resolution then reads it as cross-language.
+    let mut references = result.unresolved_references;
+    for reference in &mut references {
+        reference.file_path.get_or_insert_with(|| file_path.to_string());
+        reference.language.get_or_insert(language);
+    }
     FileBundle {
         path: file_path.to_string(),
         outcome,
         nodes,
         edges: result.edges,
-        references: result.unresolved_references,
+        references,
         record: Some(record),
         errors: result.errors,
     }

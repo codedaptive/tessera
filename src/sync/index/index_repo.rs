@@ -11,7 +11,10 @@ use super::new_index_result::new_index_result;
 use super::now_ms::now_ms;
 use super::pool_shape::pool_shape;
 use super::resolve_step::resolve_step;
-use super::{extract_one, run_extraction_pool, FileBundle, IndexOptions, IndexPhase, IndexProgress, IndexResult};
+use super::{
+    extract_one, run_extraction_pool, FileBundle, IndexOptions, IndexPhase, IndexProgress, IndexResult,
+    ResolutionOutcome,
+};
 use crate::extract::scan_directory;
 use crate::store::{Store, StoreError};
 use crate::sync::{begin_git_index_state, finish_git_index_state, rebuild_search, SearchSink};
@@ -19,16 +22,20 @@ use crate::sync::{begin_git_index_state, finish_git_index_state, rebuild_search,
 /// The fork's `indexAll`, without its framework passes: discovers the files under `root` (nothing skipped on a cold
 /// build), sorts them, extracts them with `extract_one` on `run_extraction_pool`'s threads, and writes them through
 /// the store's writer in discovery order, `files_per_batch` files per transaction, while later files are still
-/// being extracted; then resolves the stored references when `options.context` is given. `store` is expected empty
-/// (a cold build adds rows; it deletes none). `progress` is called on this thread: once for scanning, once per file
-/// extracted and per batch written, once per resolution batch. `cancel`, once set, stops the build after the file
-/// being handed over: what was written stays written, resolution does not run, and the result says `cancelled`.
+/// being extracted; then, unless `options.resolve` is off, resolves the stored references over the store
+/// (`resolve_step`). `store` is expected empty (a cold build deletes no row it did not write: resolution deletes
+/// only the reference rows it resolved). `progress` is called on this thread: once for scanning, once per file
+/// extracted and per batch written, and before and after resolution. `cancel`, once set, stops the build after the
+/// file being handed over: what was written stays written, resolution does not run, and the result says
+/// `cancelled`.
 ///
-/// Around the writes: with `options.git`, the git state is begun before discovery and, when the build ran to the
-/// end, finished (`begin_git_index_state`, `finish_git_index_state`, as a full write). After them, cancelled or
-/// not, `search` is rebuilt from every node the store then holds; a sidecar failure is a warning in the result.
+/// Around the writes: with `options.git`, the git state is begun before discovery and, when the build succeeded,
+/// finished (`begin_git_index_state`, `finish_git_index_state`, as a full write). After them, cancelled or not,
+/// `search` is rebuilt from every node the store then holds; a sidecar failure is a warning in the result.
 ///
-/// Errors: a store write that fails ends the build with that error; a file's own failure never does.
+/// Errors: a store write during extraction that fails ends the build with that error; a file's own failure never
+/// does. A store error during resolution does not: the extraction's rows stand, the result's `resolution` is
+/// `ResolutionOutcome::Failed` and `success` is false.
 pub fn index_repo(
     root: &Path,
     store: &Store,
@@ -92,8 +99,8 @@ pub fn index_repo(
     }
     flush_bundles(store, &mut buffer, &mut result, &mut written, progress)?;
     result.cancelled = cancelled();
-    result.resolution = resolve_step(store, options, &mut result, progress)?;
-    result.success = !result.cancelled;
+    result.resolution = resolve_step(store, root, options, &mut result, progress);
+    result.success = !result.cancelled && !matches!(result.resolution, ResolutionOutcome::Failed { .. });
     result.warnings.extend(rebuild_search(store, search));
     if let (Some((git, snapshot)), true) = (&git_state, result.success) {
         finish_git_index_state(store, *git, root, snapshot, true, &[], indexed_at)?;

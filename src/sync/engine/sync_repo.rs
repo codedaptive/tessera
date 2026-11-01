@@ -17,13 +17,14 @@ use crate::sync::{now_ms, IndexOptions, IndexProgress, SearchSink, SyncResult};
 /// the files to index (`scan_directory` with `options.scan`); every one of them, and every file the store records
 /// (`file_hashes`) that discovery no longer lists, is classified by its content hash: added, modified, removed or
 /// unchanged. Removed files' rows are deleted, added and modified files are extracted again and their rows
-/// replaced, references are resolved when `options.context` is given, and `search` gets one batch after the store's
-/// commits (see `run_sync`). Unchanged files cost a read and a hash, nothing more.
+/// replaced, the pending references are resolved unless `options.resolve` is off, and `search` gets one batch after
+/// the store's commits (see `run_sync`). Unchanged files cost a read and a hash, nothing more.
 ///
 /// `options` are a cold build's: threads, window, `files_per_batch`, `indexed_at` (the clock read once when
-/// `None`), context, imports, git. `progress` is called on this thread, `cancel` stops after the file being handed
-/// over, as in `index_repo`. Errors: a store read or write that fails ends the sync with that error; a file's own
-/// failure never does.
+/// `None`), resolve, `resolve_batch`, git. `progress` is called on this thread, `cancel` stops after the file being
+/// handed over, as in `index_repo`. Errors: a store read or write before resolution that fails ends the sync with
+/// that error; a file's own failure never does; a store error during resolution is `ResolutionOutcome::Failed` in
+/// the result, with `success` false.
 pub fn sync_repo(
     root: &Path,
     store: &Store,
