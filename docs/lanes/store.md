@@ -68,7 +68,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     SQLite `LIKE '%substring%'`, optional `NOT LIKE 'substring%'` prefix exclusion, optional kinds AND languages,
     ordered by SQLite name length. Equal lengths retain native scan order, not lexical name order. `%`/`_` remain
     wildcards, ASCII case is folded and Unicode case is not. `limit: i64` defaults to 30; 0 means none, negative
-    means unbounded. Every hit carries the full node and score 1.0. This is the scan, not the deferred accelerator;
+    means unbounded. Every hit carries the full node and score 1.0. Eligible reader calls use the store-owned
+    in-memory name index; other calls keep the native scan (see Name-substring index below);
   - `dominant_file() -> Result<Option<DominantFileResult>, StoreError>`: all files ranked by in-file edges descending,
     then path; store filters indexed generated flags, shared **wide** `is_test_file` (tests/examples/samples/fixtures/
     benchmarks/demos), singular `__test__/` folders and shared generated paths. Candidate batches of 20 continue
@@ -167,7 +168,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `max_edge_id`, `resolution_edges_by_source_language` and `resolution_edges_by_target_name`
     (`resolution_edge.rs`), `imports_into` (`import_into.rs`) and `resolution_edges_through`;
     helpers `kept_target_names`, `edge_source_nodes`, `json_ref_name`, `through_names`;
-  - `explore/`: name-substring options/matches and the LIKE read; dominant-file result, one-pass graph ranking,
+  - `explore/`: name-substring options/matches, the reader-only name index and native LIKE fallback;
+    dominant-file result, one-pass graph ranking,
     wide low-value filter, bounded generated-flag probes and the reader-only revision memo;
   - `counts/`: `counts` (`graph_counts.rs`), `node_kind_counts`, `edge_kind_counts`, `file_language_counts`; helper
     `value_counts`;
@@ -237,6 +239,36 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - unknown enum text is `RowError::UnknownValue`.
 - **The index file is `tessera.db`,** never the fork's `codegraph.db`, so both tools can index one project side by
   side.
+
+## Name-substring index
+- `nodes_by_name_substring` accelerates reader calls with a nonempty filter wholly within the fork's 13
+  definition/callable/seed kinds, no language filter, and a nonempty pattern without `%` or NUL. Writers always
+  use SQL, including inside their transactions. Patterns or parameter lists near SQLite's size limits also
+  keep SQL and its errors. NUL-bearing names disable the index for that revision. U+FFFE/U+FFFF in a name
+  also disable it, and those two scalars in a pattern retain SQL: SQLite LIKE decodes them as U+FFFD,
+  whereas Rust literal/regex search does not.
+- `build_name_substring_index` loads the supported names in one projected query per reader revision. ASCII-folded
+  duplicate names share one NUL-separated haystack span and retain every node id, kind, scalar length and rowid.
+  Literal words use string search; `_` uses a Unicode-aware matcher excluding the separator. Hits, not the whole
+  graph, are sorted and rehydrated, preserving complete node values and score 1.0.
+- **Tie-order choice and proof:** PersistenceKit has no EXPLAIN port. Rather than assume that all kind filters
+  use the same plan, `name_substring_scan_order` calibrates once per exact kind-list shape per revision with an
+  unordered `id, updated_at` projection and the kind predicate. Unindexed `updated_at` prevents the id-only
+  covering-index trap: like `nodes.*`, the probe must fetch table rows. Leading-wildcard LIKE and NOT LIKE
+  provide no index bounds. The order must equal either kind/file/start-line/id or rowid order; anything else
+  keeps SQL. The SQL fallback performs length ordering and LIMIT in Rust, so those do not affect its native
+  scan plan. The calibration is a name-free projection, not another load of the name haystack and not a scan
+  per word. `tests/store/name_substring_index.rs` compares exact ordered results with **full-row** LIKE SQL,
+  across the fork's patterns, Unicode/ASCII cases, all/single/multiple/repeated kinds, prefix exclusion, and
+  signed limits, under statistics proving both table and kind-index plans. It does not use id-only SQL as an oracle.
+  `name_substring_acceleration_tests.rs` additionally checks the retained order for every oracle kind shape
+  under both forced plans and counts absent-word reads to rule out silent SQL fallback.
+- **S-16 lifetime:** `Store::name_substring_memo` is retained only on readers, keyed by `Store::revision`, including
+  an unindexable state and per-shape unsupported orders. New stores start empty and reconnect clears it. Revision
+  checks bracket building, order calibration and rehydration; a concurrent committed write retries the read so a
+  mixed-commit answer is neither returned nor retained. Metadata-only changes and rollbacks leave the index valid.
+  Sibling tests count the single name load across words and filter shapes, prove writer nonretention and rollback
+  visibility, and inject commits after each read stage to prove retry and next-call visibility.
 
 ## Bulk load
 - **No new API.** `StoreBatch` takes any number of files' rows, and the builder's `write_bundles` already gathers

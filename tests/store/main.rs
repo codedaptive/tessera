@@ -9,6 +9,7 @@ mod explore_reads;
 mod failed_commit;
 mod kit_contract;
 mod measurement;
+mod name_substring_index;
 mod round_trip;
 mod rows;
 mod search_reads;
