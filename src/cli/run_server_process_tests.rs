@@ -46,7 +46,10 @@ fn a_lock_another_server_holds_exits_zero() {
     );
     let errors = String::from_utf8(errors).unwrap();
     assert!(
-        errors.contains("already holds the lock. Exiting."),
+        errors.contains(&format!(
+            "Another server (pid {}) already holds the lock; exiting.",
+            std::process::id()
+        )),
         "{errors}"
     );
     holder.stop();

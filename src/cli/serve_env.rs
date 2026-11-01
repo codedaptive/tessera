@@ -21,6 +21,18 @@ pub struct ServeEnv {
     pub host_ppid: Option<String>,
     /// `CODEGRAPH_PPID_POLL_MS`: the parent-pid watchdog's interval (`0` turns it off).
     pub ppid_poll: Option<String>,
+    /// `CODEGRAPH_DAEMON_CLIENT_SWEEP_MS`: the server's dead-client sweep interval (`0` turns it off).
+    pub client_sweep: Option<String>,
+    /// `CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS`: how long a session may go without its first byte (`0`: forever).
+    pub startup_handshake: Option<String>,
+    /// `CODEGRAPH_NO_WATCHDOG`: truthy turns the liveness watchdog off.
+    pub no_watchdog: Option<String>,
+    /// `CODEGRAPH_WATCHDOG_TIMEOUT_MS`: how long the liveness watchdog's heartbeat may stall.
+    pub watchdog_timeout: Option<String>,
+    /// `CODEGRAPH_DAEMON_RETRY_MS`: a proxy serving in-process tries the server again after this (`0`: never).
+    pub daemon_retry: Option<String>,
+    /// `CODEGRAPH_DAEMON_RETRY_MAX_MS`: the longest wait between those tries.
+    pub daemon_retry_max: Option<String>,
     /// This process's parent pid, captured first thing at startup: a launcher killed in the first moments
     /// would otherwise leave the watchdog comparing against init.
     pub parent_pid: u32,

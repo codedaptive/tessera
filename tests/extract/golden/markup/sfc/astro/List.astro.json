@@ -1,0 +1,77 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "astro/List.astro",
+      "id": "component:14beca9f8bd1ef6cc8f25e54290bcfcb",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "List",
+      "qualifiedName": "astro/List.astro::List",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "astro/List.astro",
+      "id": "file:astro/List.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "List.astro",
+      "qualifiedName": "astro/List.astro",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 16,
+      "endLine": 2,
+      "filePath": "astro/List.astro",
+      "id": "constant:2d8a01ad4fdbf337def69697b48129b3",
+      "isExported": false,
+      "kind": "constant",
+      "language": "astro",
+      "name": "posts",
+      "qualifiedName": "posts",
+      "signature": "= []",
+      "startColumn": 6,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:14beca9f8bd1ef6cc8f25e54290bcfcb",
+      "target": "constant:2d8a01ad4fdbf337def69697b48129b3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:astro/List.astro",
+      "target": "component:14beca9f8bd1ef6cc8f25e54290bcfcb"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 2,
+      "filePath": "astro/List.astro",
+      "fromNodeId": "component:14beca9f8bd1ef6cc8f25e54290bcfcb",
+      "language": "astro",
+      "line": 5,
+      "referenceKind": "calls",
+      "referenceName": "posts.map"
+    },
+    {
+      "column": 8,
+      "filePath": "astro/List.astro",
+      "fromNodeId": "component:14beca9f8bd1ef6cc8f25e54290bcfcb",
+      "language": "astro",
+      "line": 6,
+      "referenceKind": "calls",
+      "referenceName": "render"
+    }
+  ],
+  "errors": []
+}

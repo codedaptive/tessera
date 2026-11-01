@@ -1,108 +1,106 @@
-# docs/lanes/store.md (draft for the orchestrator to place)
+# docs/lanes/store.md (draft for the orchestrator to place; replaces the store-schema draft)
 
 ## Purpose
-`src/store` is CodeGraph's SQLite index as data and pure code. It holds:
-- the schema text and its version;
-- the migrations from older versions, and the rule for which run;
-- the tails a failed unresolved reference is parked under;
-- the mapping between the `crate::shared` types and column values.
+`src/store` is Tessera's index database, its own format on PersistenceKit (rulings R-2, R-3). It holds:
+- the format: tables and indexes as a Kit `SchemaDeclaration`, its kit id and version;
+- `Store`: opening the index as the one writer (the builder) or as a reader (the server), batched writes in one
+  transaction, the lookups other lanes need, deleting a file's rows for a sync, parking failed references, counts;
+- where the index file is (`<project>/.codegraph/tessera.db`, `CODEGRAPH_DIR`, the WSL rule) and how it is
+  discarded;
+- the mapping between `crate::shared` types and column values, and the tails failed references are parked under.
 
-It follows the fork's `src/db/schema.sql`, `migrations.ts`, `reference-tail.ts` and the row conventions of
-`queries.ts`, pinned at f2b04c92. Nothing in it opens a database yet. Queries, the connection, FTS and writing are
-later features.
+Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (with the measurement).
 
 ## Boundary
 - **Owns:** `src/store/`, `tests/store/`.
-- **Uses:** `crate::shared` (`Node`, `Edge`, `FileRecord`, `UnresolvedReference`, `ExtractionError` and their enums),
-  unchanged.
-- **Crates:** `serde` and `serde_json` (`preserve_order`), plus `sha2` in tests only. `regex` is not used. No SQLite
-  crate is in the crate yet; which one is Bob's decision (see the PersistenceKit fit finding).
+- **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0). No other SQLite crate, no raw SQL.
+- **Not here:** traversal algorithms and text search (tools lane; CorpusKit for search), the builder queue (sync).
 
 ## Public surface
-- `store::schema`:
-  - `SCHEMA_SQL`: the fork's `schema.sql` byte for byte, from `schema/schema.sql`.
-  - `SCHEMA_VERSION` (16).
-  - `MIGRATIONS`: v2 to v16, in order.
-  - `Migration { version, description, steps }`.
-  - `MigrationStep::{Sql, AddColumnIfMissing, RewriteTails}`.
-  - `TailRewrite { update_sql, select_sql, reference_kind, only_when_changed }` and `TailRewrite::new_tail`.
-  - `pending_migrations(recorded_version)`.
-  - `SchemaVersionsSql::{CURRENT_VERSION, RECORD_MIGRATION, RECORD_INITIAL, INITIAL_DESCRIPTION}`.
-- `store::reference_tail`: `reference_name_tail(name, kind)`, `module_tail(path)`, `MEMBER_TAIL_SQL`,
-  `MODULE_PARKED_SQL`.
+- `store::Store`:
+  - `open_writer(path)`: creates the file and its folder if missing, runs the Kit's `open` (tables, indexes,
+    migrations, version).
+  - `open_reader(path)`: a missing file is `NoIndex`; never calls the Kit's `open`; checks the recorded version.
+  - `close()`, `path()`, `schema_version()`.
+- Writes (writer only, else `StoreError::ReadOnly`):
+  - `write_batch(&StoreBatch { nodes, edges, references, files }) -> BatchReport`: one transaction.
+  - `delete_file_rows(path) -> usize`.
+  - `park_references(&[UnresolvedReference]) -> usize`, by `row_id`.
+  - `set_metadata(key, value, updated_at)`.
+- Lookups:
+  - `node_by_id`, `nodes_by_ids`;
+  - `nodes_by_name`, `nodes_by_qualified_name`, `nodes_by_lower_name` (ASCII case, ruling S-4);
+  - `nodes_by_name_prefix(prefix, limit)` (a range, not `LIKE`);
+  - `nodes_by_file`;
+  - `edges_out` / `edges_in (id, kinds)` in the fork's order; `edges_out_of` / `edges_into (ids, kinds)`, batched
+    for traversal;
+  - `pending_references_after(after_row_id, limit, prerequisites)`;
+  - `file_by_path`, `all_files`, `file_hashes`;
+  - `metadata(key)`.
+- Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
+  `edge_kind_counts`, `file_language_counts`.
+- Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
+  `GraphCounts`.
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (1).
+- `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
+  `remove_database_files(db_path)`.
+- `store::wsl`: `WslSharedIndexError`.
+- `store::reference_tail`: `reference_name_tail(name, kind)`, `module_tail(path)`, `member_tail(name)`.
 - `store::row`:
-  - `SqlValue::{Null, Integer, Real, Text}`.
-  - `ColumnSource`, a row by column name, implemented for `[(&str, SqlValue)]`.
-  - `RowError`.
-  - `node_to_columns` / `node_from_row`, `edge_to_columns` / `edge_from_row`, `file_record_to_columns` /
-    `file_record_from_row`, `unresolved_reference_to_columns` / `unresolved_reference_from_row`.
-  - `*_to_columns` return `Result<Vec<(&'static str, SqlValue)>, RowError>`, in the fork's insert column order.
+  - `SqlValue`, `ColumnSource`, `RowError`, `ABSENT_COORDINATE`;
+  - the `*_to_columns` / `*_from_row` pairs for `Node`, `Edge`, `FileRecord`, `UnresolvedReference`;
+  - `storage_values` / `sql_row`, the converters to and from the Kit's `TypedValue`.
 
 ## Internal map
-- `schema/`:
-  - `schema.sql` and `schema_sql.rs`;
-  - `migration_versions/v2.rs` to `v16.rs`, one migration each, generated from the fork's source; each
-    `v*_tests.rs` checks SHA-256 against the fork, through the test-only `fork_hash.rs`;
-  - `migrations.rs`, the ordered list;
-  - `pending_migrations.rs`;
-  - `tail_rewrite*.rs`.
-- `reference_tail/`: `reference_name_tail.rs`, a port of `referenceNameTail` with plain matching for its three
-  regexes; `module_tail.rs`; `path_stem.rs`, private, shared by both.
-- `row/`:
-  - `read/` and `write/`: one column convention per file, visible only inside `row`;
-  - one file per mapping function.
+- `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id and the version.
+- `database/`:
+  - `store.rs` (the type) and one file per method;
+  - private helpers: `kit_storage`, `kit_error`, `in_transaction`, `query_mapped`, `text_eq`, `text_in_chunks`,
+    `kinds_in`, `ascending`, `value_counts`, `insert_nodes`, `insert_edges`, `node_values`, `reference_values`,
+    `require_writer`;
+  - `test_store.rs`, a test-only fixture.
+- `location/`, `wsl/`: ported from the fork's `src/db/index.ts`, `src/directory.ts`, `src/db/wsl-shared-index.ts`.
+- `reference_tail/`, `row/` (`read/`, `write/`: one column convention per file).
 
 ## Invariants
-- `SCHEMA_SQL` equals the fork's blob 944e5ffc (SHA-256 c204a9a9…, 11,730 bytes). Every migration SQL text and
-  description is byte-identical to the string the fork passes to `db.exec` or `db.prepare`, so `sqlite_master` holds
-  the same text.
-- The recorded version lives in `schema_versions`, never in `PRAGMA user_version`.
-  - `pending_migrations(v)` is every migration whose version is above `v`, ascending, with no upper bound. It reads
-    0 when the table is absent or empty.
-  - A new database runs `SCHEMA_SQL`, then `RECORD_INITIAL` with `SCHEMA_VERSION`.
-  - A writer migrates when its recorded version is below `SCHEMA_VERSION`, one transaction per migration with
-    `RECORD_MIGRATION`.
-  - A read-only opener never migrates.
-- `AddColumnIfMissing` runs its `ALTER` only when `PRAGMA table_info` lacks the column.
-- `TailRewrite` selects `id, reference_name[, reference_kind][, name_tail]` in that order. v12 writes every row;
-  v13 and v14 write only changed tails. Replaying a rewrite changes nothing.
-- Rows are looked up by column name, never position: a migrated `nodes` table has `return_type` last.
-- The write conventions:
-  - a flag is written `Some(true)` as 1, anything else as 0;
-  - an absent optional is NULL;
-  - an empty string is kept;
-  - JSON is compact and keeps its key order;
-  - an empty list is `[]`;
-  - in `unresolved_refs`, a missing file is written `''` and a missing language `'unknown'`;
-  - `id`, `status` and `name_tail` are left to the defaults.
-- The read conventions:
-  - a flag is `Some(value == 1)`, so it is never `None`;
-  - NULL is `None`;
-  - JSON that is NULL, empty, malformed or of the wrong shape is `None`;
-  - a `files` row without `generated` reads it as `Some(false)`;
-  - `row_id` comes from `id` when it was selected.
-- Departures from the fork, each an error where the fork casts:
-  - unknown enum text is `RowError::UnknownValue`;
-  - a wrong storage class or NULL in a required column is `RowError::WrongType`;
-  - an integer the field cannot hold is `RowError::OutOfRange`;
-  - a file size above `i64::MAX` is written as `i64::MAX`.
+- **Every column is `Int` or `Text`.** A reader that skips the Kit's `open` therefore decodes every row exactly.
+  `store_schema_tests` guards this.
+- **A reader never writes to the file:**
+  - it checks that the file exists, because the Kit would create it;
+  - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
+  - it reads the version with a plain query.
+
+  `tests/store/kit_contract.rs` fails if any of these Kit behaviours changes.
+- **One writer.** Each `write_batch` / `delete_file_rows` / `park_references` is one `BEGIN IMMEDIATE` transaction;
+  the builder writes one file per batch.
+- **What the fork's SQL did that the Kit cannot:**
+  - Nodes: insert, then upsert on a duplicate id. The last node of a repeated id in a batch wins. Empty id, name or
+    file path is skipped.
+  - Edges: a duplicate of `(source, target, kind, line, col)` is skipped and the first kept. An absent line or column
+    is stored as -1 (`ABSENT_COORDINATE`) so the unique constraint folds coordinate-less edges.
+  - Delete by file: explicit deletes replace `ON DELETE CASCADE`.
+  - Store-written columns replace expression and partial indexes: `name_lower`, `member_tail`, `module_parked`.
+  - `IN` lists are chunked at 30,000, under SQLite's 32,766-parameter limit.
+- **Row conventions:**
+  - a flag is written 1 or 0 and read as `== 1`;
+  - an absent optional is NULL (an edge's coordinates are the exception);
+  - JSON is compact, keeps its key order, and reads as `None` when empty, malformed or of the wrong shape;
+  - unknown enum text is `RowError::UnknownValue`.
+- **The index file is `tessera.db`,** never the fork's `codegraph.db`, so both tools can index one project side by
+  side.
 
 ## Dependencies
-- **In:** `crate::shared`.
-- **Out:** nothing in the crate uses `store` yet.
+- **In:** `crate::shared`, `persistence-kit`.
+- **Out:** nothing in the crate calls `store` yet. The builder (sync), the tools and the server are its callers.
 
 ## Validation
-- `make zone-test-one DIR=src/store` (106 tests at 2b2ed19)
+- `make zone-test-one DIR=src/store`
+- `make zone-test-one DIR=tests/store`; the measurement: `CARGO_TEST_ARGS="--release -- --ignored --nocapture"`.
 - `make check`
 - `make zone-test-status`
 
-## Doc drift (things the next store feature must carry)
-- The fork's `insertNode` skips a node with an empty id, kind, name, file path or language. `node_to_columns`
-  does not, so the insert layer must.
-- An unknown enum value is an error, so one bad row fails a whole read unless the query layer skips or reports it.
-- The fork runs the FTS5 section of `schema.sql` on its own (from the "Full-text search index" marker to the end of
-  the `nodes_au` trigger), so that a SQLite without FTS5 still gets every other table. The store's initializer must
-  do the same split.
-- `importPathKeys` and `moduleReferenceKeys` (`reference-tail.ts`) are sync's retry keys and are not ported yet.
-- The mission says the store is "built on PersistenceKit". See
-  `workcrews/store/ledger/reports/persistencekit-fit.md`: Bob's decision is pending.
+## Open
+- PersistenceKit changes asked of Bob: a read-only open (Q1) and a batch insert (Q2); see the design note.
+- Name search, the synthesis metadata columns, `name_segment_vocab` and `synthesis_inputs` come as Kit migrations
+  when a lane asks for them.
+- `importPathKeys` and `moduleReferenceKeys` (`reference-tail.ts`) are sync's retry keys and are not ported.

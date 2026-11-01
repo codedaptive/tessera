@@ -1,10 +1,15 @@
 //! CLI: the command line. `serve` (`serve --mcp [--focus <dir>]... [-p <path>]`), the MCP server an agent
-//! launches for itself (the proxy to the machine server, the machine server itself, or a direct session), and
+//! launches for itself (the proxy to the machine server, the machine server itself, or a direct session),
+//! `botlink`, one MCP operation per process for agents that cannot hold an MCP connection, and
 //! `worktree-hook`, the worktree PreToolUse hook. Owned by the server lane.
 
 mod ascii_glyphs;
+pub mod botlink;
+mod daemon_command;
+mod format_duration;
 mod glyphs;
 mod glyphs_for_terminal;
+mod install_liveness_watchdog;
 mod install_ppid_watchdog;
 mod parse_serve_args;
 mod run;
@@ -23,8 +28,11 @@ mod unicode_glyphs;
 mod worktree_hook_command;
 
 pub use ascii_glyphs::ASCII_GLYPHS;
+pub use daemon_command::daemon_command;
+pub use format_duration::format_duration;
 pub use glyphs::Glyphs;
 pub use glyphs_for_terminal::glyphs_for_terminal;
+pub use install_liveness_watchdog::install_liveness_watchdog;
 pub use install_ppid_watchdog::install_ppid_watchdog;
 pub use parse_serve_args::parse_serve_args;
 pub use run::run;
@@ -42,9 +50,15 @@ pub use worktree_hook_command::worktree_hook_command;
 #[cfg(test)]
 mod ascii_glyphs_tests;
 #[cfg(test)]
+mod daemon_command_tests;
+#[cfg(test)]
+mod format_duration_tests;
+#[cfg(test)]
 mod glyphs_for_terminal_tests;
 #[cfg(test)]
 mod glyphs_tests;
+#[cfg(test)]
+mod install_liveness_watchdog_tests;
 #[cfg(test)]
 mod install_ppid_watchdog_tests;
 #[cfg(test)]

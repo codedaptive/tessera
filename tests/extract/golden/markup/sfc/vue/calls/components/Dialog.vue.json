@@ -1,0 +1,117 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "vue/calls/components/Dialog.vue",
+      "id": "component:3d2c658318d9bc2bb5e9c439edf5962c",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Dialog",
+      "qualifiedName": "vue/calls/components/Dialog.vue::Dialog",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 12,
+      "filePath": "vue/calls/components/Dialog.vue",
+      "id": "file:vue/calls/components/Dialog.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Dialog.vue",
+      "qualifiedName": "vue/calls/components/Dialog.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 16,
+      "endLine": 9,
+      "filePath": "vue/calls/components/Dialog.vue",
+      "id": "variable:c24b57b17985be8bb866d9c07aaca590",
+      "isExported": false,
+      "kind": "variable",
+      "language": "vue",
+      "name": "open",
+      "qualifiedName": "open",
+      "signature": "= false",
+      "startColumn": 4,
+      "startLine": 9
+    },
+    {
+      "endColumn": 34,
+      "endLine": 10,
+      "filePath": "vue/calls/components/Dialog.vue",
+      "id": "function:376ff6ddf4882016be68f221e24bc919",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "vue",
+      "name": "close",
+      "qualifiedName": "close",
+      "signature": "()",
+      "startColumn": 0,
+      "startLine": 10
+    },
+    {
+      "endColumn": 36,
+      "endLine": 8,
+      "filePath": "vue/calls/components/Dialog.vue",
+      "id": "constant:806c0ce6b813b10fb8c2cdbb03e5bcff",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "emit",
+      "qualifiedName": "emit",
+      "signature": "= defineEmits(['cancel'])",
+      "startColumn": 6,
+      "startLine": 8
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:3d2c658318d9bc2bb5e9c439edf5962c",
+      "target": "constant:806c0ce6b813b10fb8c2cdbb03e5bcff"
+    },
+    {
+      "kind": "contains",
+      "source": "component:3d2c658318d9bc2bb5e9c439edf5962c",
+      "target": "function:376ff6ddf4882016be68f221e24bc919"
+    },
+    {
+      "kind": "contains",
+      "source": "component:3d2c658318d9bc2bb5e9c439edf5962c",
+      "target": "variable:c24b57b17985be8bb866d9c07aaca590"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/calls/components/Dialog.vue",
+      "target": "component:3d2c658318d9bc2bb5e9c439edf5962c"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 13,
+      "filePath": "vue/calls/components/Dialog.vue",
+      "fromNodeId": "component:3d2c658318d9bc2bb5e9c439edf5962c",
+      "language": "vue",
+      "line": 8,
+      "referenceKind": "calls",
+      "referenceName": "defineEmits"
+    },
+    {
+      "column": 18,
+      "filePath": "vue/calls/components/Dialog.vue",
+      "fromNodeId": "component:3d2c658318d9bc2bb5e9c439edf5962c",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "calls",
+      "referenceName": "emit"
+    }
+  ],
+  "errors": []
+}

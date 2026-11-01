@@ -1,0 +1,9 @@
+{% assign example = "{% render 'ghost'" %}
+{% # {% render 'ghost' %}
+{% liquid
+  assign example = "{% include 'ghost'"
+  # section 'ghost'
+  echo 'render ghost'
+%}
+{% liquid render 'live' %}
+{% liquid include 'after' %}

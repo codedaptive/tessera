@@ -1,0 +1,60 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 8,
+      "filePath": "astro/[slug].astro",
+      "id": "component:e22e7375632be908285123dad3b22d7d",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "[slug]",
+      "qualifiedName": "astro/[slug].astro::[slug]",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 8,
+      "filePath": "astro/[slug].astro",
+      "id": "file:astro/[slug].astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "[slug].astro",
+      "qualifiedName": "astro/[slug].astro",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 4,
+      "filePath": "astro/[slug].astro",
+      "id": "function:a640df493b6c762165ea7e59dcb3bd02",
+      "isAsync": true,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "astro",
+      "name": "getStaticPaths",
+      "qualifiedName": "getStaticPaths",
+      "signature": "()",
+      "startColumn": 7,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:e22e7375632be908285123dad3b22d7d",
+      "target": "function:a640df493b6c762165ea7e59dcb3bd02"
+    },
+    {
+      "kind": "contains",
+      "source": "file:astro/[slug].astro",
+      "target": "component:e22e7375632be908285123dad3b22d7d"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

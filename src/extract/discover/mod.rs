@@ -7,6 +7,7 @@
 //!
 //! `ignore/` holds the matching, `git/` the git-backed listing, `walk/` the directory walk and the path helpers. The
 //! crate-internal items are brought in here so each file names them by one path, `crate::extract::discover::<item>`.
+//! `is_codegraph_data_dir` is public, as `crate::extract::is_codegraph_data_dir`, for sync's watcher.
 
 mod git;
 mod ignore;
@@ -18,6 +19,7 @@ pub use git::{discover_embedded_repo_roots, find_unindexed_ignored_repos, includ
 pub use ignore::{build_default_ignore, build_scope_ignore, DefaultIgnore, ScopeIgnore};
 pub use scan_config::ScanConfig;
 pub use scan_directory::scan_directory;
+pub use walk::is_codegraph_data_dir;
 
 use git::{
     classify_git_dir, collect_git_files, find_ignored_embedded_repos, find_nested_git_repos, git_visible_files,
@@ -30,8 +32,7 @@ use ignore::{
     read_git_exclude_extra_patterns, read_gitignore_patterns, GitignoreRules, JVM_BUILD_PACKAGE_DIRS,
 };
 use walk::{
-    collect_included_files, include_static_roots, is_codegraph_data_dir, normalize_path, relative_path,
-    scan_directory_walk, UniquePaths,
+    collect_included_files, include_static_roots, normalize_path, relative_path, scan_directory_walk, UniquePaths,
 };
 
 #[cfg(test)]

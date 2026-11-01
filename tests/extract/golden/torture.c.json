@@ -1,0 +1,1320 @@
+{
+  "nodes": [
+    {
+      "docstring": "---- deferral round 2 (the linux-idiom preParse family) --------------------\nEvery shape below used to drop the WHOLE file into error recovery (and\ntherefore defer it to wasm). Each now parses via a round-2 blank/rewrite;\nthis section pins kernel-vs-wasm parity on all of them at once.\nfile-scope prefixed declaration macros — whole-line blank\ninitialized per-cpu declaration — the REWRITE (type + name survive)",
+      "endColumn": 1,
+      "endLine": 99,
+      "filePath": "torture.c",
+      "id": "variable:2a0c00fec19253efc994ef6afb4eb8bd",
+      "isExported": false,
+      "kind": "variable",
+      "language": "c",
+      "name": "cpuhp_state",
+      "qualifiedName": "cpuhp_state",
+      "signature": "= {\n  .fd = 1,\n}",
+      "startColumn": 35,
+      "startLine": 97
+    },
+    {
+      "docstring": "Leading attribute macro — blanked by preParseCSource (#1211), so the real\nname survives on both arms.",
+      "endColumn": 48,
+      "endLine": 24,
+      "filePath": "torture.c",
+      "id": "function:83c5dee82ba42b15ad5d74163798335f",
+      "kind": "function",
+      "language": "c",
+      "name": "masked_entry",
+      "qualifiedName": "masked_entry",
+      "returnType": "UINT32",
+      "startColumn": 9,
+      "startLine": 24
+    },
+    {
+      "docstring": "Local shadow of a file-scope const — the shadow prune drops HIGH_WATER as a\nvalue-ref target while LOW_WATER stays live.",
+      "endColumn": 1,
+      "endLine": 71,
+      "filePath": "torture.c",
+      "id": "function:a8c2c8f513bc437341958e1e409a8797",
+      "kind": "function",
+      "language": "c",
+      "name": "shadowed_reader",
+      "qualifiedName": "shadowed_reader",
+      "startColumn": 0,
+      "startLine": 68
+    },
+    {
+      "docstring": "Retry budget for the poller.",
+      "endColumn": 32,
+      "endLine": 12,
+      "filePath": "torture.c",
+      "id": "constant:84e8ca2c7ea91f1d3a3ed700ab7c9298",
+      "isExported": false,
+      "kind": "constant",
+      "language": "c",
+      "name": "MAX_RETRIES",
+      "qualifiedName": "MAX_RETRIES",
+      "signature": "= 3",
+      "startColumn": 17,
+      "startLine": 12
+    },
+    {
+      "docstring": "Sum helper (docstring).",
+      "endColumn": 46,
+      "endLine": 47,
+      "filePath": "torture.c",
+      "id": "function:d34b72d7848b01f2bb9cc6eea3206a67",
+      "kind": "function",
+      "language": "c",
+      "name": "add",
+      "qualifiedName": "add",
+      "startColumn": 0,
+      "startLine": 47
+    },
+    {
+      "docstring": "The parser's state.",
+      "endColumn": 56,
+      "endLine": 178,
+      "filePath": "torture.c",
+      "id": "struct:6ed43952e4b275566a769fc37ffcee75",
+      "kind": "struct",
+      "language": "c",
+      "name": "parse_state",
+      "qualifiedName": "parse_state",
+      "startColumn": 7,
+      "startLine": 178
+    },
+    {
+      "docstring": "The parser's state.",
+      "endColumn": 83,
+      "endLine": 178,
+      "filePath": "torture.c",
+      "id": "variable:09742878e9d97ee5380fb7df9501f955",
+      "isExported": false,
+      "kind": "variable",
+      "language": "c",
+      "name": "active_state",
+      "qualifiedName": "active_state",
+      "startColumn": 70,
+      "startLine": 178
+    },
+    {
+      "docstring": "block-scope prefixed declaration macro",
+      "endColumn": 1,
+      "endLine": 154,
+      "filePath": "torture.c",
+      "id": "function:b7ca967fea03e27557d0c5f386de2439",
+      "kind": "function",
+      "language": "c",
+      "name": "ratelimited_warn",
+      "qualifiedName": "ratelimited_warn",
+      "startColumn": 0,
+      "startLine": 151
+    },
+    {
+      "docstring": "fn-ptr table at file scope — the ungated 'list' capture positions.",
+      "endColumn": 45,
+      "endLine": 53,
+      "filePath": "torture.c",
+      "id": "variable:ee9c6e0fee8889153857dd10264fe3d8",
+      "isExported": false,
+      "kind": "variable",
+      "language": "c",
+      "name": "DISPATCH_TABLE",
+      "qualifiedName": "DISPATCH_TABLE",
+      "signature": "= { cb_a, cb_b }",
+      "startColumn": 12,
+      "startLine": 53
+    },
+    {
+      "docstring": "multi-line statement-position iterator macro",
+      "endColumn": 1,
+      "endLine": 145,
+      "filePath": "torture.c",
+      "id": "function:bde51e54776bf116801473b468e0a03f",
+      "kind": "function",
+      "language": "c",
+      "name": "walk_rcu",
+      "qualifiedName": "walk_rcu",
+      "startColumn": 0,
+      "startLine": 140
+    },
+    {
+      "docstring": "named union definition, forward declaration, and anonymous typedef union —\n   the definition is a node, the forward decl is not (#UNION)",
+      "endColumn": 1,
+      "endLine": 161,
+      "filePath": "torture.c",
+      "id": "union:87328bb244dc25e95ff76f307ddb5a57",
+      "kind": "union",
+      "language": "c",
+      "name": "packet_hdr",
+      "qualifiedName": "packet_hdr",
+      "startColumn": 0,
+      "startLine": 158
+    },
+    {
+      "docstring": "parameterized annotations — name+args blank whole",
+      "endColumn": 1,
+      "endLine": 117,
+      "filePath": "torture.c",
+      "id": "function:6b42908388ec30ebd77cb30442982033",
+      "kind": "function",
+      "language": "c",
+      "name": "cleanup_scope",
+      "qualifiedName": "cleanup_scope",
+      "startColumn": 0,
+      "startLine": 114
+    },
+    {
+      "docstring": "sandwiched lowercase annotations + C23 auto",
+      "endColumn": 50,
+      "endLine": 125,
+      "filePath": "torture.c",
+      "id": "function:521a5bea2bed7202dcb40e666d7bcfb2",
+      "kind": "function",
+      "language": "c",
+      "name": "tick_do",
+      "qualifiedName": "tick_do",
+      "startColumn": 0,
+      "startLine": 125
+    },
+    {
+      "docstring": "struct initializer — the ungated 'value' capture positions.",
+      "endColumn": 78,
+      "endLine": 58,
+      "filePath": "torture.c",
+      "id": "constant:aaba795d08a1564e02c7770fb12c7e3d",
+      "isExported": false,
+      "kind": "constant",
+      "language": "c",
+      "name": "OPS",
+      "qualifiedName": "OPS",
+      "signature": "= { .recv = handle_recv, .flags = WIRE_A }",
+      "startColumn": 32,
+      "startLine": 58
+    },
+    {
+      "docstring": "struct, union and enum definitions in a declaration's type: each is a node\n   beside the declaration's variables, documented by the comment above the\n   declaration; an unnamed one takes the name of its first variable",
+      "endColumn": 33,
+      "endLine": 175,
+      "filePath": "torture.c",
+      "id": "function:403dfc5d40725b6280b190df17dd2b1c",
+      "kind": "function",
+      "language": "c",
+      "name": "noop_builtin",
+      "qualifiedName": "noop_builtin",
+      "startColumn": 0,
+      "startLine": 175
+    },
+    {
+      "docstring": "type-keyword arguments — keyword (and trailing stars) blank",
+      "endColumn": 1,
+      "endLine": 110,
+      "filePath": "torture.c",
+      "id": "function:70b6a2de4fa26b9f48f20000109db8a8",
+      "kind": "function",
+      "language": "c",
+      "name": "type_args",
+      "qualifiedName": "type_args",
+      "startColumn": 0,
+      "startLine": 102
+    },
+    {
+      "docstring": "va_arg with a qualified type argument",
+      "endColumn": 1,
+      "endLine": 137,
+      "filePath": "torture.c",
+      "id": "function:94e47546d3d7e830b92f97eb2a289d01",
+      "kind": "function",
+      "language": "c",
+      "name": "drain_args",
+      "qualifiedName": "drain_args",
+      "startColumn": 0,
+      "startLine": 133
+    },
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "torture.c",
+      "id": "import:a599144119302bd080c36feb375a4a0f",
+      "kind": "import",
+      "language": "c",
+      "name": "local_ops.h",
+      "qualifiedName": "local_ops.h",
+      "signature": "#include \"local_ops.h\"",
+      "startColumn": 0,
+      "startLine": 9
+    },
+    {
+      "endColumn": 0,
+      "endLine": 149,
+      "filePath": "torture.c",
+      "id": "constant:5d127cddd1a0cd55ff1db6e60ffa6bdb",
+      "kind": "constant",
+      "language": "c",
+      "name": "verbose",
+      "qualifiedName": "verbose",
+      "signature": "#define verbose(env, fmt, args   ) log_writer(env, fmt, ##args)",
+      "startColumn": 0,
+      "startLine": 148
+    },
+    {
+      "endColumn": 0,
+      "endLine": 191,
+      "filePath": "torture.c",
+      "id": "file:torture.c",
+      "isExported": false,
+      "kind": "file",
+      "language": "c",
+      "name": "torture.c",
+      "qualifiedName": "torture.c",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 8,
+      "filePath": "torture.c",
+      "id": "import:81f8d772c8fee488e2c1dcd3ff2c1219",
+      "kind": "import",
+      "language": "c",
+      "name": "stdio.h",
+      "qualifiedName": "stdio.h",
+      "signature": "#include <stdio.h>",
+      "startColumn": 0,
+      "startLine": 7
+    },
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "torture.c",
+      "id": "import:6bdd8c097e9500820246778e758ec879",
+      "kind": "import",
+      "language": "c",
+      "name": "sys/socket.h",
+      "qualifiedName": "sys/socket.h",
+      "signature": "#include <sys/socket.h>",
+      "startColumn": 0,
+      "startLine": 8
+    },
+    {
+      "endColumn": 1,
+      "endLine": 122,
+      "filePath": "torture.c",
+      "id": "struct:27fbb507111460b65bffde24338f1495",
+      "kind": "struct",
+      "language": "c",
+      "name": "flex_tail",
+      "qualifiedName": "flex_tail",
+      "startColumn": 0,
+      "startLine": 119
+    },
+    {
+      "endColumn": 1,
+      "endLine": 130,
+      "filePath": "torture.c",
+      "id": "function:4c142f94bfc81f2dbaeb53322f651474",
+      "kind": "function",
+      "language": "c",
+      "name": "auto_user",
+      "qualifiedName": "auto_user",
+      "startColumn": 0,
+      "startLine": 127
+    },
+    {
+      "endColumn": 1,
+      "endLine": 182,
+      "filePath": "torture.c",
+      "id": "constant:a942c81fc4d96b2d1c5c088ced7dd200",
+      "isExported": false,
+      "kind": "constant",
+      "language": "c",
+      "name": "builtin_table",
+      "qualifiedName": "builtin_table",
+      "signature": "= {\n  { \"noop\", noop_builtin },\n}",
+      "startColumn": 60,
+      "startLine": 180
+    },
+    {
+      "endColumn": 1,
+      "endLine": 190,
+      "filePath": "torture.c",
+      "id": "function:bdde5733072e7e28d2e888958cc48a0e",
+      "kind": "function",
+      "language": "c",
+      "name": "declared_types_local",
+      "qualifiedName": "declared_types_local",
+      "startColumn": 0,
+      "startLine": 187
+    },
+    {
+      "endColumn": 1,
+      "endLine": 44,
+      "filePath": "torture.c",
+      "id": "struct:c178330f11d7b530d10a9a362596e95e",
+      "kind": "struct",
+      "language": "c",
+      "name": "packet",
+      "qualifiedName": "packet",
+      "startColumn": 0,
+      "startLine": 39
+    },
+    {
+      "endColumn": 1,
+      "endLine": 64,
+      "filePath": "torture.c",
+      "id": "function:d7da4b402ad97a64a1766fcf09e392e0",
+      "kind": "function",
+      "language": "c",
+      "name": "handle_recv",
+      "qualifiedName": "handle_recv",
+      "startColumn": 0,
+      "startLine": 60
+    },
+    {
+      "endColumn": 1,
+      "endLine": 79,
+      "filePath": "torture.c",
+      "id": "function:7a0b33da86ba854a62dfdbc9159b1318",
+      "kind": "function",
+      "language": "c",
+      "name": "use_table",
+      "qualifiedName": "use_table",
+      "startColumn": 0,
+      "startLine": 73
+    },
+    {
+      "endColumn": 1,
+      "endLine": 84,
+      "filePath": "torture.c",
+      "id": "function:72926d28d8630ec83d6f5314cb2888c6",
+      "kind": "function",
+      "language": "c",
+      "name": "spawn_workers",
+      "qualifiedName": "spawn_workers",
+      "startColumn": 0,
+      "startLine": 81
+    },
+    {
+      "endColumn": 16,
+      "endLine": 184,
+      "filePath": "torture.c",
+      "id": "enum_member:5cd64ddea5b9717162c8a8a39a0ca8bd",
+      "kind": "enum_member",
+      "language": "c",
+      "name": "MODE_IDLE",
+      "qualifiedName": "current_mode::MODE_IDLE",
+      "startColumn": 7,
+      "startLine": 184
+    },
+    {
+      "endColumn": 22,
+      "endLine": 14,
+      "filePath": "torture.c",
+      "id": "variable:3a1b0855fa589b2743e29e04375449c5",
+      "isExported": false,
+      "kind": "variable",
+      "language": "c",
+      "name": "counter",
+      "qualifiedName": "counter",
+      "signature": "= 0",
+      "startColumn": 11,
+      "startLine": 14
+    },
+    {
+      "endColumn": 22,
+      "endLine": 185,
+      "filePath": "torture.c",
+      "id": "struct:8e38f990d2a315750080322e04eec80e",
+      "kind": "struct",
+      "language": "c",
+      "name": "<anonymous>",
+      "qualifiedName": "<anonymous>",
+      "startColumn": 0,
+      "startLine": 185
+    },
+    {
+      "endColumn": 25,
+      "endLine": 183,
+      "filePath": "torture.c",
+      "id": "union:ed9f1995de68b9b576bb1da1dd8a4eb4",
+      "kind": "union",
+      "language": "c",
+      "name": "scratch_word",
+      "qualifiedName": "scratch_word",
+      "startColumn": 0,
+      "startLine": 183
+    },
+    {
+      "endColumn": 25,
+      "endLine": 26,
+      "filePath": "torture.c",
+      "id": "enum_member:178c5151848359c64ff38537ca0cf05c",
+      "kind": "enum_member",
+      "language": "c",
+      "name": "STATE_IDLE",
+      "qualifiedName": "run_state_t::STATE_IDLE",
+      "startColumn": 15,
+      "startLine": 26
+    },
+    {
+      "endColumn": 25,
+      "endLine": 35,
+      "filePath": "torture.c",
+      "id": "type_alias:0cc126fa729916372d1e6d88ee0e2415",
+      "kind": "type_alias",
+      "language": "c",
+      "name": "(*cb_t)",
+      "qualifiedName": "(*cb_t)",
+      "startColumn": 0,
+      "startLine": 35
+    },
+    {
+      "endColumn": 27,
+      "endLine": 184,
+      "filePath": "torture.c",
+      "id": "enum_member:b74f4e4190c6e0a2563fa40eefb178b1",
+      "kind": "enum_member",
+      "language": "c",
+      "name": "MODE_BUSY",
+      "qualifiedName": "current_mode::MODE_BUSY",
+      "startColumn": 18,
+      "startLine": 184
+    },
+    {
+      "endColumn": 28,
+      "endLine": 37,
+      "filePath": "torture.c",
+      "id": "enum_member:9bfdb8d7e95fee19e49d949dc908e5d3",
+      "kind": "enum_member",
+      "language": "c",
+      "name": "WIRE_A",
+      "qualifiedName": "wire_flags::WIRE_A",
+      "startColumn": 18,
+      "startLine": 37
+    },
+    {
+      "endColumn": 29,
+      "endLine": 184,
+      "filePath": "torture.c",
+      "id": "enum:2d7ca3695da9ad511f736852c09c7967",
+      "kind": "enum",
+      "language": "c",
+      "name": "current_mode",
+      "qualifiedName": "current_mode",
+      "startColumn": 0,
+      "startLine": 184
+    },
+    {
+      "endColumn": 29,
+      "endLine": 188,
+      "filePath": "torture.c",
+      "id": "struct:e4d549df442fbd80877ac5064bf626c5",
+      "kind": "struct",
+      "language": "c",
+      "name": "local_stats",
+      "qualifiedName": "declared_types_local::local_stats",
+      "startColumn": 9,
+      "startLine": 188
+    },
+    {
+      "endColumn": 30,
+      "endLine": 13,
+      "filePath": "torture.c",
+      "id": "constant:45e137b8b2d4a1ce1d78ca783676e501",
+      "isExported": false,
+      "kind": "constant",
+      "language": "c",
+      "name": "LOW_WATER",
+      "qualifiedName": "LOW_WATER",
+      "signature": "= 2",
+      "startColumn": 17,
+      "startLine": 13
+    },
+    {
+      "endColumn": 37,
+      "endLine": 15,
+      "filePath": "torture.c",
+      "id": "constant:78438188a7039438b8b03d9449498fab",
+      "isExported": false,
+      "kind": "constant",
+      "language": "c",
+      "name": "BANNER",
+      "qualifiedName": "BANNER",
+      "signature": "= \"torture\"",
+      "startColumn": 18,
+      "startLine": 15
+    },
+    {
+      "endColumn": 37,
+      "endLine": 33,
+      "filePath": "torture.c",
+      "id": "type_alias:ea7602cc1268d15f573f37f43c58d4e8",
+      "kind": "type_alias",
+      "language": "c",
+      "name": "conn_pool_t",
+      "qualifiedName": "conn_pool_t",
+      "startColumn": 0,
+      "startLine": 33
+    },
+    {
+      "endColumn": 38,
+      "endLine": 160,
+      "filePath": "torture.c",
+      "id": "struct:aa7ce416b52984c7ea2b1b6d43e70da9",
+      "kind": "struct",
+      "language": "c",
+      "name": "<anonymous>",
+      "qualifiedName": "packet_hdr::<anonymous>",
+      "startColumn": 2,
+      "startLine": 160
+    },
+    {
+      "endColumn": 40,
+      "endLine": 179,
+      "filePath": "torture.c",
+      "id": "struct:8fcf6a56e61497a5877ad94c46bd7179",
+      "kind": "struct",
+      "language": "c",
+      "name": "SPT",
+      "qualifiedName": "SPT",
+      "startColumn": 7,
+      "startLine": 179
+    },
+    {
+      "endColumn": 40,
+      "endLine": 26,
+      "filePath": "torture.c",
+      "id": "enum_member:e6f266605a5de4158b1fb45dd70f1612",
+      "kind": "enum_member",
+      "language": "c",
+      "name": "STATE_RUNNING",
+      "qualifiedName": "run_state_t::STATE_RUNNING",
+      "startColumn": 27,
+      "startLine": 26
+    },
+    {
+      "endColumn": 40,
+      "endLine": 37,
+      "filePath": "torture.c",
+      "id": "enum_member:06b3243d9e47f8dded8d41f67d941026",
+      "kind": "enum_member",
+      "language": "c",
+      "name": "WIRE_B",
+      "qualifiedName": "wire_flags::WIRE_B",
+      "startColumn": 30,
+      "startLine": 37
+    },
+    {
+      "endColumn": 42,
+      "endLine": 37,
+      "filePath": "torture.c",
+      "id": "enum:cd8423ffdc115ca17b269050cb3e31b9",
+      "kind": "enum",
+      "language": "c",
+      "name": "wire_flags",
+      "qualifiedName": "wire_flags",
+      "startColumn": 0,
+      "startLine": 37
+    },
+    {
+      "endColumn": 44,
+      "endLine": 49,
+      "filePath": "torture.c",
+      "id": "function:64514e020343f839129de60fb3d0e82a",
+      "kind": "function",
+      "language": "c",
+      "name": "cb_a",
+      "qualifiedName": "cb_a",
+      "startColumn": 0,
+      "startLine": 49
+    },
+    {
+      "endColumn": 44,
+      "endLine": 50,
+      "filePath": "torture.c",
+      "id": "function:fcd5e95c35b0d729f302762b3d2c7201",
+      "kind": "function",
+      "language": "c",
+      "name": "cb_b",
+      "qualifiedName": "cb_b",
+      "startColumn": 0,
+      "startLine": 50
+    },
+    {
+      "endColumn": 46,
+      "endLine": 13,
+      "filePath": "torture.c",
+      "id": "constant:e550abf99bdb41f998a086918827ea84",
+      "isExported": false,
+      "kind": "constant",
+      "language": "c",
+      "name": "HIGH_WATER",
+      "qualifiedName": "HIGH_WATER",
+      "signature": "= 8",
+      "startColumn": 32,
+      "startLine": 13
+    },
+    {
+      "endColumn": 46,
+      "endLine": 183,
+      "filePath": "torture.c",
+      "id": "variable:e68089daa62251b8d4345b9b20f551f7",
+      "isExported": false,
+      "kind": "variable",
+      "language": "c",
+      "name": "scratch_word",
+      "qualifiedName": "scratch_word",
+      "signature": "= { 0 }",
+      "startColumn": 26,
+      "startLine": 183
+    },
+    {
+      "endColumn": 47,
+      "endLine": 126,
+      "filePath": "torture.c",
+      "id": "function:71522b538cfa04649f207e8a20efcf69",
+      "kind": "function",
+      "language": "c",
+      "name": "arm_probe",
+      "qualifiedName": "arm_probe",
+      "startColumn": 0,
+      "startLine": 126
+    },
+    {
+      "endColumn": 52,
+      "endLine": 26,
+      "filePath": "torture.c",
+      "id": "enum_member:aaef8622f6acd8dd521fad72886148bd",
+      "kind": "enum_member",
+      "language": "c",
+      "name": "STATE_DONE",
+      "qualifiedName": "run_state_t::STATE_DONE",
+      "startColumn": 42,
+      "startLine": 26
+    },
+    {
+      "endColumn": 59,
+      "endLine": 180,
+      "filePath": "torture.c",
+      "id": "struct:35bdecf5dc2dbefd5b4bf10cda28e2d2",
+      "kind": "struct",
+      "language": "c",
+      "name": "builtin_table",
+      "qualifiedName": "builtin_table",
+      "startColumn": 13,
+      "startLine": 180
+    },
+    {
+      "endColumn": 67,
+      "endLine": 170,
+      "filePath": "torture.c",
+      "id": "function:e20384b6ac1f9559f78e2c0bd7b0328e",
+      "kind": "function",
+      "language": "c",
+      "name": "hdr_raw",
+      "qualifiedName": "hdr_raw",
+      "startColumn": 0,
+      "startLine": 170
+    },
+    {
+      "endColumn": 67,
+      "endLine": 26,
+      "filePath": "torture.c",
+      "id": "enum:9958034bfac23f4633184a21536c7416",
+      "kind": "enum",
+      "language": "c",
+      "name": "run_state_t",
+      "qualifiedName": "run_state_t",
+      "startColumn": 0,
+      "startLine": 26
+    },
+    {
+      "endColumn": 9,
+      "endLine": 168,
+      "filePath": "torture.c",
+      "id": "union:effd1738dcf4c1fe91118605ac444272",
+      "kind": "union",
+      "language": "c",
+      "name": "word_t",
+      "qualifiedName": "word_t",
+      "startColumn": 0,
+      "startLine": 165
+    },
+    {
+      "endColumn": 9,
+      "endLine": 31,
+      "filePath": "torture.c",
+      "id": "struct:7dcc3e8c0c639ebb09d04ec84126b25b",
+      "kind": "struct",
+      "language": "c",
+      "name": "conn_t",
+      "qualifiedName": "conn_t",
+      "startColumn": 0,
+      "startLine": 28
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "enum:2d7ca3695da9ad511f736852c09c7967",
+      "target": "enum_member:5cd64ddea5b9717162c8a8a39a0ca8bd"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:2d7ca3695da9ad511f736852c09c7967",
+      "target": "enum_member:b74f4e4190c6e0a2563fa40eefb178b1"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:9958034bfac23f4633184a21536c7416",
+      "target": "enum_member:178c5151848359c64ff38537ca0cf05c"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:9958034bfac23f4633184a21536c7416",
+      "target": "enum_member:aaef8622f6acd8dd521fad72886148bd"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:9958034bfac23f4633184a21536c7416",
+      "target": "enum_member:e6f266605a5de4158b1fb45dd70f1612"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:cd8423ffdc115ca17b269050cb3e31b9",
+      "target": "enum_member:06b3243d9e47f8dded8d41f67d941026"
+    },
+    {
+      "kind": "contains",
+      "source": "enum:cd8423ffdc115ca17b269050cb3e31b9",
+      "target": "enum_member:9bfdb8d7e95fee19e49d949dc908e5d3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "constant:45e137b8b2d4a1ce1d78ca783676e501"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "constant:5d127cddd1a0cd55ff1db6e60ffa6bdb"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "constant:78438188a7039438b8b03d9449498fab"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "constant:84e8ca2c7ea91f1d3a3ed700ab7c9298"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "constant:a942c81fc4d96b2d1c5c088ced7dd200"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "constant:aaba795d08a1564e02c7770fb12c7e3d"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "constant:e550abf99bdb41f998a086918827ea84"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "enum:2d7ca3695da9ad511f736852c09c7967"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "enum:9958034bfac23f4633184a21536c7416"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "enum:cd8423ffdc115ca17b269050cb3e31b9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:403dfc5d40725b6280b190df17dd2b1c"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:4c142f94bfc81f2dbaeb53322f651474"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:521a5bea2bed7202dcb40e666d7bcfb2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:64514e020343f839129de60fb3d0e82a"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:6b42908388ec30ebd77cb30442982033"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:70b6a2de4fa26b9f48f20000109db8a8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:71522b538cfa04649f207e8a20efcf69"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:72926d28d8630ec83d6f5314cb2888c6"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:7a0b33da86ba854a62dfdbc9159b1318"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:83c5dee82ba42b15ad5d74163798335f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:94e47546d3d7e830b92f97eb2a289d01"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:a8c2c8f513bc437341958e1e409a8797"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:b7ca967fea03e27557d0c5f386de2439"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:bdde5733072e7e28d2e888958cc48a0e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:bde51e54776bf116801473b468e0a03f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:d34b72d7848b01f2bb9cc6eea3206a67"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:d7da4b402ad97a64a1766fcf09e392e0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:e20384b6ac1f9559f78e2c0bd7b0328e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "function:fcd5e95c35b0d729f302762b3d2c7201"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "import:6bdd8c097e9500820246778e758ec879"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "import:81f8d772c8fee488e2c1dcd3ff2c1219"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "import:a599144119302bd080c36feb375a4a0f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "struct:27fbb507111460b65bffde24338f1495"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "struct:35bdecf5dc2dbefd5b4bf10cda28e2d2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "struct:6ed43952e4b275566a769fc37ffcee75"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "struct:7dcc3e8c0c639ebb09d04ec84126b25b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "struct:8e38f990d2a315750080322e04eec80e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "struct:8fcf6a56e61497a5877ad94c46bd7179"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "struct:c178330f11d7b530d10a9a362596e95e"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "type_alias:0cc126fa729916372d1e6d88ee0e2415"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "type_alias:ea7602cc1268d15f573f37f43c58d4e8"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "union:87328bb244dc25e95ff76f307ddb5a57"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "union:ed9f1995de68b9b576bb1da1dd8a4eb4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "union:effd1738dcf4c1fe91118605ac444272"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "variable:09742878e9d97ee5380fb7df9501f955"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "variable:2a0c00fec19253efc994ef6afb4eb8bd"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "variable:3a1b0855fa589b2743e29e04375449c5"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "variable:e68089daa62251b8d4345b9b20f551f7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture.c",
+      "target": "variable:ee9c6e0fee8889153857dd10264fe3d8"
+    },
+    {
+      "kind": "contains",
+      "source": "function:bdde5733072e7e28d2e888958cc48a0e",
+      "target": "struct:e4d549df442fbd80877ac5064bf626c5"
+    },
+    {
+      "kind": "contains",
+      "source": "union:87328bb244dc25e95ff76f307ddb5a57",
+      "target": "struct:aa7ce416b52984c7ea2b1b6d43e70da9"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:7a0b33da86ba854a62dfdbc9159b1318",
+      "target": "variable:ee9c6e0fee8889153857dd10264fe3d8"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:a8c2c8f513bc437341958e1e409a8797",
+      "target": "constant:45e137b8b2d4a1ce1d78ca783676e501"
+    },
+    {
+      "kind": "references",
+      "metadata": {
+        "valueRef": true
+      },
+      "source": "function:d7da4b402ad97a64a1766fcf09e392e0",
+      "target": "constant:84e8ca2c7ea91f1d3a3ed700ab7c9298"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.c",
+      "line": 111,
+      "referenceKind": "calls",
+      "referenceName": "DEFINE_PER_CPU"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.c",
+      "line": 7,
+      "referenceKind": "imports",
+      "referenceName": "stdio.h"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.c",
+      "line": 8,
+      "referenceKind": "imports",
+      "referenceName": "sys/socket.h"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:torture.c",
+      "line": 9,
+      "referenceKind": "imports",
+      "referenceName": "local_ops.h"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "function:7a0b33da86ba854a62dfdbc9159b1318",
+      "line": 75,
+      "referenceKind": "calls",
+      "referenceName": "fn"
+    },
+    {
+      "column": 10,
+      "fromNodeId": "function:94e47546d3d7e830b92f97eb2a289d01",
+      "line": 135,
+      "referenceKind": "calls",
+      "referenceName": "va_arg"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "file:torture.c",
+      "line": 181,
+      "referenceKind": "function_ref",
+      "referenceName": "noop_builtin"
+    },
+    {
+      "column": 12,
+      "fromNodeId": "function:4c142f94bfc81f2dbaeb53322f651474",
+      "line": 128,
+      "referenceKind": "calls",
+      "referenceName": "shadowed_reader"
+    },
+    {
+      "column": 15,
+      "fromNodeId": "function:70b6a2de4fa26b9f48f20000109db8a8",
+      "line": 103,
+      "referenceKind": "calls",
+      "referenceName": "kzalloc_obj"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "function:70b6a2de4fa26b9f48f20000109db8a8",
+      "line": 104,
+      "referenceKind": "calls",
+      "referenceName": "list_first_entry"
+    },
+    {
+      "column": 16,
+      "fromNodeId": "function:70b6a2de4fa26b9f48f20000109db8a8",
+      "line": 106,
+      "referenceKind": "calls",
+      "referenceName": "hlist_entry_safe"
+    },
+    {
+      "column": 17,
+      "fromNodeId": "function:70b6a2de4fa26b9f48f20000109db8a8",
+      "line": 108,
+      "referenceKind": "calls",
+      "referenceName": "container_of"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "function:72926d28d8630ec83d6f5314cb2888c6",
+      "line": 83,
+      "referenceKind": "function_ref",
+      "referenceName": "cb_b"
+    },
+    {
+      "column": 18,
+      "fromNodeId": "function:94e47546d3d7e830b92f97eb2a289d01",
+      "line": 134,
+      "referenceKind": "calls",
+      "referenceName": "va_arg"
+    },
+    {
+      "column": 19,
+      "fromNodeId": "function:72926d28d8630ec83d6f5314cb2888c6",
+      "line": 82,
+      "referenceKind": "function_ref",
+      "referenceName": "cb_a"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:4c142f94bfc81f2dbaeb53322f651474",
+      "line": 129,
+      "referenceKind": "calls",
+      "referenceName": "use_val"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:6b42908388ec30ebd77cb30442982033",
+      "line": 116,
+      "referenceKind": "calls",
+      "referenceName": "use_ptr"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:70b6a2de4fa26b9f48f20000109db8a8",
+      "line": 108,
+      "referenceKind": "calls",
+      "referenceName": "use_ptr"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:70b6a2de4fa26b9f48f20000109db8a8",
+      "line": 109,
+      "referenceKind": "calls",
+      "referenceName": "use_ptr"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:72926d28d8630ec83d6f5314cb2888c6",
+      "line": 82,
+      "referenceKind": "calls",
+      "referenceName": "register_handler"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:72926d28d8630ec83d6f5314cb2888c6",
+      "line": 83,
+      "referenceKind": "calls",
+      "referenceName": "signal_connect"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:7a0b33da86ba854a62dfdbc9159b1318",
+      "line": 77,
+      "referenceKind": "calls",
+      "referenceName": "c.on_recv"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:94e47546d3d7e830b92f97eb2a289d01",
+      "line": 136,
+      "referenceKind": "calls",
+      "referenceName": "use_ptr"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:b7ca967fea03e27557d0c5f386de2439",
+      "line": 153,
+      "referenceKind": "calls",
+      "referenceName": "use_ptr"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "function:d7da4b402ad97a64a1766fcf09e392e0",
+      "line": 63,
+      "referenceKind": "calls",
+      "referenceName": "printf"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "function:64514e020343f839129de60fb3d0e82a",
+      "line": 49,
+      "referenceKind": "calls",
+      "referenceName": "add"
+    },
+    {
+      "column": 32,
+      "fromNodeId": "function:fcd5e95c35b0d729f302762b3d2c7201",
+      "line": 50,
+      "referenceKind": "calls",
+      "referenceName": "add"
+    },
+    {
+      "column": 33,
+      "fromNodeId": "file:torture.c",
+      "line": 53,
+      "referenceKind": "function_ref",
+      "referenceName": "cb_a"
+    },
+    {
+      "column": 33,
+      "fromNodeId": "function:70b6a2de4fa26b9f48f20000109db8a8",
+      "line": 106,
+      "referenceKind": "calls",
+      "referenceName": "rcu_dereference_raw"
+    },
+    {
+      "column": 37,
+      "fromNodeId": "function:521a5bea2bed7202dcb40e666d7bcfb2",
+      "line": 125,
+      "referenceKind": "calls",
+      "referenceName": "use_val"
+    },
+    {
+      "column": 39,
+      "fromNodeId": "file:torture.c",
+      "line": 53,
+      "referenceKind": "function_ref",
+      "referenceName": "cb_b"
+    },
+    {
+      "column": 4,
+      "fromNodeId": "function:bde51e54776bf116801473b468e0a03f",
+      "line": 143,
+      "referenceKind": "calls",
+      "referenceName": "use_ptr"
+    },
+    {
+      "column": 48,
+      "fromNodeId": "file:torture.c",
+      "line": 58,
+      "referenceKind": "function_ref",
+      "referenceName": "handle_recv"
+    },
+    {
+      "column": 53,
+      "fromNodeId": "function:70b6a2de4fa26b9f48f20000109db8a8",
+      "line": 106,
+      "referenceKind": "calls",
+      "referenceName": "hlist_next_rcu"
+    },
+    {
+      "column": 70,
+      "fromNodeId": "file:torture.c",
+      "line": 58,
+      "referenceKind": "function_ref",
+      "referenceName": "WIRE_A"
+    }
+  ],
+  "errors": []
+}
