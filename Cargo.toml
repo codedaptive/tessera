@@ -26,6 +26,11 @@ notify = "6"
 persistence-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/PersistenceKit/rust" }
 queuekit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/QueueKit/rust", features = ["persistencekit"] }
 corpus-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-memory/packages/kits/CorpusKit/rust" }
+# PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
+# builds, so it adds no crate to the lock file. Production use is only store's read-only schema probe
+# (src/store/location, the fork's isInitialized), which the Kit cannot do (MOOT-KIT-ISSUES 17, S-19); every other
+# database access goes through PersistenceKit. Tests also use it as the FTS5 oracle for the tools lane's search tests.
+rusqlite = "0.31"
 
 # The parsing kernel (kernel/, a git subtree of upstream's codegraph-kernel/, used unchanged). These are upstream's
 # own dependency lines from kernel/Cargo.toml, napi and napi-derive left out (that is the Node layer, which
@@ -57,10 +62,7 @@ cc = "1"
 
 # AriaMcpKit is never a dependency (docs/MISSION): it is the starting point the server lane read.
 
-# Tests only: a real FTS5 table is the oracle for the tools lane's search tests (BM25 values, token streams). Same version
-# as PersistenceKit's rusqlite, no features of its own: it links the SQLite (with FTS5) the Kit already builds.
 [dev-dependencies]
-rusqlite = "0.31"
 # tests/extract/jsonc_crate_comparison.rs: the crate read beside the extractor's own JSON reader, to keep the record of
 # where the two differ (the extractor does not use the crate: its answers differ from npm jsonc-parser's in four cases).
 jsonc-parser = "0.34"
