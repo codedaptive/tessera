@@ -27,15 +27,22 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     rows or of several files gathered (see Bulk load).
   - `delete_file_rows(path) -> usize`.
   - `park_references(&[UnresolvedReference]) -> usize`, by `row_id`.
+  - `delete_references_by_row_id(&[i64]) -> usize`: the references a resolution pass processed, by `row_id`, one
+    transaction, chunks of 30,000; siblings of the same caller and name stay; returns the rows removed.
   - `set_metadata(key, value, updated_at)`.
 - Lookups:
   - `node_by_id`, `nodes_by_ids`;
   - `nodes_by_name`, `nodes_by_qualified_name`, `nodes_by_lower_name` (ASCII case, ruling S-4);
   - `nodes_by_name_prefix(prefix, limit)` (a range, not `LIKE`);
   - `nodes_by_file`;
+  - `nodes_by_kind(kind)`: every node of a kind, by file, start line, id (byte-wise), no limit;
+  - `cobol_files_by_stem(member)`: COBOL `file` nodes named `<member>.<ext>`, ASCII case ignored, by file path (a
+    range on `name_lower`);
   - `edges_out` / `edges_in (id, kinds)` in the fork's order; `edges_out_of` / `edges_into (ids, kinds)`, batched
     for traversal;
   - `pending_references_after(after_row_id, limit, prerequisites)`;
+  - `references_from(node_id, kinds)` and `references_from_nodes(ids, kinds)`: references of any status from one node
+    or many, ordered by (node id,) reference name, row id; no kinds read nothing;
   - `file_by_path`, `all_files`, `file_hashes`;
   - `metadata(key)`.
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
@@ -58,9 +65,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `store.rs` (the type) and one file per method;
   - `connection.rs`: the Kit storage and its row interface, held behind a lock so the writer can replace them;
   - private helpers: `kit_storage`, `kit_error`, `in_transaction`, `write_transaction`, `reconnect`, `rows`,
-    `lock_connection`, `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`, `ascending`, `value_counts`,
-    `insert_nodes`, `insert_edges`, `node_values`, `reference_values`, `require_writer`;
-  - `test_store.rs`, a test-only fixture.
+    `lock_connection`, `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`, `reference_kinds_in`, `ascending`,
+    `value_counts`, `insert_nodes`, `insert_edges`, `node_values`, `reference_values`, `require_writer`;
+  - `test_store.rs` and `test_references.rs`, test-only fixtures.
 - `location/`, `wsl/`: ported from the fork's `src/db/index.ts`, `src/directory.ts`, `src/db/wsl-shared-index.ts`.
 - `reference_tail/`, `row/` (`read/`, `write/`: one column convention per file).
 
@@ -73,8 +80,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - it reads the version with a plain query.
 
   `tests/store/kit_contract.rs` fails if any of these Kit behaviours changes.
-- **One writer.** Each `write_batch` / `delete_file_rows` / `park_references` is one `BEGIN IMMEDIATE` transaction
-  (`Store::write_transaction`).
+- **One writer.** Each `write_batch` / `delete_file_rows` / `park_references` / `delete_references_by_row_id` is one
+  `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
 - **A failed `COMMIT` never leaves a transaction open** (Kit issue 4, `docs/MOOT-KIT-ISSUES.md`). The Kit lowers its
   depth before `COMMIT`, so after a failed commit its rollback does nothing and its next `BEGIN` fails. The store
   replaces the writer's connection instead (`Store::reconnect`): closing the old one rolls its transaction back and
@@ -90,7 +97,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - Store-written columns replace expression and partial indexes: `name_lower`, `member_tail`, `module_parked`.
   - `IN` lists are chunked at 30,000, under SQLite's 32,766-parameter limit.
 - **Row conventions:**
-  - a flag is written 1 or 0 and read as `== 1`;
+  - a flag is written 1 or 0 and read as `== 1`, so a node flag or a file's `generated` written as `None` reads back
+    `Some(false)`: the store always holds a known value, as `FileRecord::generated`'s doc says
+    (`tests/store/unknown_flags.rs`);
   - an absent optional is NULL (an edge's coordinates are the exception);
   - JSON is compact, keeps its key order, and reads as `None` when empty, malformed or of the wrong shape;
   - unknown enum text is `RowError::UnknownValue`.
