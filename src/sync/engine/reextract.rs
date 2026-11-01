@@ -26,8 +26,8 @@ pub(super) fn reextract(
 ) -> Result<Vec<String>, StoreError> {
     let (threads, window) = pool_shape(run.options);
     let per_batch = run.options.files_per_batch.max(1);
-    // The pool's threads get only what extraction reads: `run` holds the options' context and git, which are not
-    // shared across threads.
+    // The pool's threads get only what extraction reads: `run` holds the options' git, which is not shared across
+    // threads.
     let (root, overrides, indexed_at) = (run.root, &run.options.scan.overrides, run.indexed_at);
     let total = paths.len();
     let (mut buffer, mut waiting, mut written, mut count, mut failure) =
