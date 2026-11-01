@@ -12,7 +12,7 @@ impl Store {
     pub fn node_by_id(&self, id: &str) -> Result<Option<Node>, StoreError> {
         let predicate = text_eq("nodes", "id", id);
         let found = query_mapped(
-            self.rows.as_ref(),
+            self.rows().as_ref(),
             "nodes",
             Some(&predicate),
             &[],

@@ -4,8 +4,10 @@
 //! (a multi-language repository read back, determinism, and the measurement of `src/`, run by hand), and the
 //! incremental sync (a synced store against a cold build of the same tree, named paths, git state, and the
 //! one-file sync measurement on `src/`, run by hand), and the watch-driven sync (the store following live edits,
-//! a held writer lock, a burst past the scoped-sync ceiling, and the edit-to-store measurement, run by hand).
+//! a held writer lock, a burst past the scoped-sync ceiling, and the edit-to-store measurement, run by hand), and
+//! the builder queue on a real queue file (order, coalescing, recovery after a dropped builder, restart).
 
+mod builder_queue;
 mod git_hooks_real;
 mod index_determinism;
 mod index_measurement;

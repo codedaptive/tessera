@@ -4,7 +4,8 @@
 //! commonjs-require-imports, import-default-as, named-reexport-module, catch-all-path-alias,
 //! workspace-package-entries, workspace-nested-globs and import-emitted-specifier; and, through the parsing kernel's
 //! extractor (`support::e2e`) or hand-made Objective-C nodes, the fork's swift-* and objc-* resolution tests (each file
-//! names what of its fork test it leaves out).
+//! names what of its fork test it leaves out). `store_parity` runs the store-backed driver (`resolve_store_references`
+//! over a `StoreContext` on a temp-folder store, `support::store_index`) against the in-memory run on the same files.
 //!
 //! Not ported, each for its reason:
 //! - every `sync` case (`CodeGraph.sync`, sync-module-importers.test.ts, the sync halves of named-reexport-module and
@@ -35,6 +36,7 @@ mod named_re_exports;
 mod objc_messages;
 mod path_spelling;
 mod re_export_chains;
+mod store_parity;
 mod support;
 mod swift_call_shape;
 mod swift_composition_continuation;

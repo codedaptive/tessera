@@ -13,6 +13,8 @@
 //! - `engine`: the incremental sync of an index with its tree, whole or by named paths.
 //! - `watch_sync`: the live watcher joined to the engine: change sets run syncs, pending files for the stale-result
 //!   banners, retry and degrade on contention or failure, re-arm after contention.
+//! - `queue`: the index builder's job queue on a QueueKit file: job kinds, SYNC class before cold builds,
+//!   coalesced syncs, the catch-up retry, cancel, status, and the jobs a dead builder left.
 
 mod engine;
 mod git;
@@ -20,6 +22,7 @@ mod git_state;
 mod hooks;
 mod index;
 mod policy;
+mod queue;
 mod search;
 mod watch_sync;
 mod watcher;
@@ -31,6 +34,7 @@ pub use git_state::*;
 pub use hooks::*;
 pub use index::*;
 pub use policy::*;
+pub use queue::*;
 pub use search::*;
 pub use watch_sync::*;
 pub use watcher::*;

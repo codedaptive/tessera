@@ -2,7 +2,6 @@
 
 use persistence_kit::RowStore;
 
-use super::in_transaction::in_transaction;
 use super::store::Store;
 use super::store_error::StoreError;
 use super::text_eq::text_eq;
@@ -14,9 +13,7 @@ impl Store {
     /// PersistenceKit cannot declare. Returns the number of nodes deleted; a path with nothing stored deletes
     /// nothing and returns 0.
     pub fn delete_file_rows(&self, path: &str) -> Result<usize, StoreError> {
-        self.require_writer()?;
-        let rows = self.rows.as_ref();
-        in_transaction(rows, || {
+        self.write_transaction(|rows| {
             let ids = node_ids_of_file(rows, path)?;
             let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
             for (table, column) in [

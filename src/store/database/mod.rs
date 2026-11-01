@@ -6,8 +6,11 @@ mod all_files;
 mod ascending;
 mod batch_report;
 mod close;
+mod cobol_files_by_stem;
+mod connection;
 mod counts;
 mod delete_file_rows;
+mod delete_references_by_row_id;
 mod edge_kind_counts;
 mod edges_in;
 mod edges_into;
@@ -24,12 +27,14 @@ mod is_wal_database;
 mod kinds_in;
 mod kit_error;
 mod kit_storage;
+mod lock_connection;
 mod metadata;
 mod node_by_id;
 mod node_kind_counts;
 mod node_values;
 mod nodes_by_file;
 mod nodes_by_ids;
+mod nodes_by_kind;
 mod nodes_by_lower_name;
 mod nodes_by_name;
 mod nodes_by_name_prefix;
@@ -40,19 +45,27 @@ mod park_references;
 mod path;
 mod pending_references_after;
 mod query_mapped;
+mod reconnect;
+mod reference_kinds_in;
 mod reference_values;
+mod references_from;
+mod references_from_nodes;
 mod require_writer;
+mod rows;
 mod schema_version;
 mod set_metadata;
 mod store;
 mod store_batch;
 mod store_error;
 #[cfg(test)]
+mod test_references;
+#[cfg(test)]
 mod test_store;
 mod text_eq;
 mod text_in_chunks;
 mod value_counts;
 mod write_batch;
+mod write_transaction;
 
 pub use batch_report::BatchReport;
 pub use graph_counts::GraphCounts;
@@ -65,9 +78,13 @@ mod all_files_tests;
 #[cfg(test)]
 mod close_tests;
 #[cfg(test)]
+mod cobol_files_by_stem_tests;
+#[cfg(test)]
 mod counts_tests;
 #[cfg(test)]
 mod delete_file_rows_tests;
+#[cfg(test)]
+mod delete_references_by_row_id_tests;
 #[cfg(test)]
 mod edge_kind_counts_tests;
 #[cfg(test)]
@@ -111,6 +128,8 @@ mod nodes_by_file_tests;
 #[cfg(test)]
 mod nodes_by_ids_tests;
 #[cfg(test)]
+mod nodes_by_kind_tests;
+#[cfg(test)]
 mod nodes_by_lower_name_tests;
 #[cfg(test)]
 mod nodes_by_name_prefix_tests;
@@ -129,7 +148,13 @@ mod pending_references_after_tests;
 #[cfg(test)]
 mod query_mapped_tests;
 #[cfg(test)]
+mod reference_kinds_in_tests;
+#[cfg(test)]
 mod reference_values_tests;
+#[cfg(test)]
+mod references_from_nodes_tests;
+#[cfg(test)]
+mod references_from_tests;
 #[cfg(test)]
 mod schema_version_tests;
 #[cfg(test)]
@@ -142,3 +167,5 @@ mod text_in_chunks_tests;
 mod value_counts_tests;
 #[cfg(test)]
 mod write_batch_tests;
+#[cfg(test)]
+mod write_transaction_tests;

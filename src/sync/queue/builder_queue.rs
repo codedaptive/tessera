@@ -1,0 +1,33 @@
+//! `BuilderQueue`: the index builder's job queue on a QueueKit file (SPEC items 9 and 10; the fork's `JobQueue`
+//! in `src/extensions/host/builder/queue.ts`, made durable).
+
+use std::path::PathBuf;
+use std::sync::Arc;
+
+use queuekit::{PersistenceKitBackend, QueueCheckpointLease, QueueKit};
+
+use super::{QueueClock, QueuedJob};
+
+/// The builder's queue: one job runs at a time; a SYNC-class job always starts before a waiting cold build; first
+/// in, first out inside each class; a running job is never preempted. A `Sync` asked for while one of the same
+/// root waits shares it.
+///
+/// Every job is a row of the queue file (`BUILDER_QUEUE_FILENAME` in the state dir), so waiting jobs, and the one
+/// running, survive the builder: the next builder to open the file runs them. The queue holds QueueKit's drain
+/// lease on the file for as long as it lives, so one builder at a time uses it, and it claims every row as it
+/// is written (QueueKit's claim takes every waiting row at once, in stamp order, and offers no single-job claim),
+/// keeping the order and the waiting list itself. A row is finished when its job completes, fails or is cancelled.
+pub struct BuilderQueue {
+    pub(super) kit: QueueKit<PersistenceKitBackend>,
+    pub(super) path: PathBuf,
+    pub(super) clock: Arc<dyn QueueClock>,
+    /// Claimed jobs not started, in enqueue order.
+    pub(super) waiting: Vec<QueuedJob>,
+    pub(super) running: Option<QueuedJob>,
+    /// The running job's root was cancelled while it ran: its failure is not retried.
+    pub(super) running_cancelled: bool,
+    /// The stamp of the last job written or read back (`next_stamp`).
+    pub(super) last_stamp: (i64, i32),
+    /// Released when the queue is dropped (the Kit's heartbeat thread stops and removes the lease file).
+    pub(super) _lease: QueueCheckpointLease,
+}

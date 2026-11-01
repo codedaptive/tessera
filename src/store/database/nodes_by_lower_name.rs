@@ -16,7 +16,7 @@ impl Store {
         let predicate = text_eq("nodes", "name_lower", &name.to_ascii_lowercase());
         let order = ascending("nodes", &["file_path", "start_line", "id"]);
         query_mapped(
-            self.rows.as_ref(),
+            self.rows().as_ref(),
             "nodes",
             Some(&predicate),
             &order,
