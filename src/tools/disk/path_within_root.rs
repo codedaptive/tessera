@@ -26,8 +26,8 @@ fn resolve(path: &Path) -> Option<PathBuf> {
 /// The real path of `file_path` resolved against `root`, or `None` when it leaves the root lexically (after
 /// `..` is applied: an absolute path inside the root, or one that leaves and comes back, is in), when its real
 /// path (symlinks followed) is outside the root's real path, or when it does not exist: a file that cannot be read
-/// declares nothing, so the fork's handling of a missing leaf for writes is not needed here.
-pub(super) fn path_within_root(root: &Path, file_path: &str) -> Option<PathBuf> {
+/// declares nothing and has no source to show, so the fork's handling of a missing leaf for writes is not needed here.
+pub fn path_within_root(root: &Path, file_path: &str) -> Option<PathBuf> {
     let lexical_root = resolve(root)?;
     let lexical = resolve(&lexical_root.join(file_path))?;
     if !lexical.starts_with(&lexical_root) {

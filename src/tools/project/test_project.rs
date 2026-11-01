@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use crate::shared::test_support::TempDir;
-use crate::shared::{FileRecord, Language, Node, NodeKind};
+use crate::shared::{Edge, FileRecord, Language, Node, NodeKind};
 use crate::store::location::database_path;
 use crate::store::{Store, StoreBatch};
 use crate::tools::search::corpus::SearchWriter;
@@ -21,7 +21,6 @@ impl TestProject {
     /// nodes agree), all in one batch; with `sidecar`, rebuild a search sidecar from those nodes. `label` names the
     /// test in the folder name.
     pub(crate) fn new(label: &str, files: &[(&str, Language, u32)], sidecar: bool) -> TestProject {
-        let dir = TempDir::new(&format!("project-{label}"));
         let records: Vec<FileRecord> = files
             .iter()
             .map(|&(path, language, n)| file_record(path, language, n))
@@ -39,19 +38,32 @@ impl TestProject {
                 })
             })
             .collect();
+        TestProject::with_rows(label, &nodes, &[], &records, sidecar)
+    }
+
+    /// Write `nodes`, `edges` and `files` as they are, in one batch; with `sidecar`, rebuild a search sidecar from
+    /// `nodes`. For handlers that read edges or files on disk (write those under `root()`).
+    pub(crate) fn with_rows(
+        label: &str,
+        nodes: &[Node],
+        edges: &[Edge],
+        files: &[FileRecord],
+        sidecar: bool,
+    ) -> TestProject {
+        let dir = TempDir::new(&format!("project-{label}"));
         let db = database_path(&dir.path);
         let writer = Store::open_writer(&db).expect("open the writer");
         let batch = StoreBatch {
-            nodes: &nodes,
-            edges: &[],
+            nodes,
+            edges,
             references: &[],
-            files: &records,
+            files,
         };
         writer.write_batch(&batch).expect("write the rows");
         writer.close().expect("close the writer");
         if sidecar {
             let mut search = SearchWriter::open(&db).expect("open the sidecar");
-            search.rebuild(&nodes).expect("rebuild the sidecar");
+            search.rebuild(nodes).expect("rebuild the sidecar");
         }
         TestProject { dir }
     }
@@ -82,7 +94,8 @@ pub(crate) fn file_record(path: &str, language: Language, node_count: u32) -> Fi
     }
 }
 
-fn node(id: &str, kind: NodeKind, path: &str, language: Language) -> Node {
+/// A node named and qualified by its id, at lines 1-2.
+pub(crate) fn node(id: &str, kind: NodeKind, path: &str, language: Language) -> Node {
     Node {
         id: id.into(),
         kind,
