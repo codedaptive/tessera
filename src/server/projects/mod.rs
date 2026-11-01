@@ -15,6 +15,7 @@ mod open_projects_next_due;
 mod open_projects_open;
 mod open_projects_release;
 mod open_projects_roots;
+mod project_as_any;
 mod project_handle;
 mod project_idle_env;
 mod project_idle_timeout;
@@ -25,6 +26,7 @@ mod spawn_idle_closer;
 pub use fake_project::FakeProject;
 pub use open_fake_project::open_fake_project;
 pub use open_projects::OpenProjects;
+pub use project_as_any::project_as_any;
 pub use project_handle::ProjectHandle;
 pub use project_idle_env::PROJECT_IDLE_ENV;
 pub use project_idle_timeout::project_idle_timeout;
@@ -63,6 +65,8 @@ mod open_projects_release_tests;
 mod open_projects_roots_tests;
 #[cfg(test)]
 mod open_projects_tests;
+#[cfg(test)]
+mod project_as_any_tests;
 #[cfg(test)]
 mod project_handle_tests;
 #[cfg(test)]
