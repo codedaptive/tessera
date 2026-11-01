@@ -13,7 +13,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
 ## Boundary
 - **Owns:** `src/store/`, `tests/store/`.
-- **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0). No other SQLite crate, no raw SQL.
+- **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0) for ordinary database access.
+  S-19 permits exactly two read-only `rusqlite` 0.31 engine checks in `location/probe_schema.rs` and
+  `location/probe_wal.rs`: the nodes-table probe and existing WAL status. No other production direct engine SQL is permitted.
 - **Not here:** traversal algorithms and text search (tools lane; CorpusKit for search), the builder queue (sync).
 
 ## Public surface
@@ -122,7 +124,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     nodes by name, the edges into them, their source nodes.
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`.
-- Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
+- Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
   `ReplaceReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge, source_file_path,
   source_language }`, `ImportInto { file_path, language, ref_name: Option<String> }`,
   `NameSubstringOptions { kinds: Vec<NodeKind>, languages: Vec<Language>, limit: i64, exclude_prefix: bool }`,
@@ -184,8 +186,14 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 ## Invariants
 - **Every column is `Int` or `Text`.** A reader that skips the Kit's `open` therefore decodes every row exactly.
   `store_schema_tests` guards this.
-- **A reader never writes to the file:**
+- **A reader never writes to the main database file:**
   - it checks that the file exists, because the Kit would create it;
+  - it asks SQLite for existing journal mode through a READ_ONLY connection before constructing the Kit connection,
+    which would switch a non-WAL file to WAL. It never opens its own header descriptor: closing one could release
+    a live connection's POSIX locks. Non-WAL and NOTADB/CORRUPT files are `SchemaVersion { found: 0 }` (S-22);
+    open/I/O failures are `Unreadable`. `tests/store/reader_lock.rs` asserts a reader's lock before and after another
+    reader opens; the probe's sibling tests check main-file bytes and mtime. SQLite-managed `-wal`/`-shm` creation
+    beside a WAL-format file (including a damaged one) is allowed (S-24); missing and non-WAL inputs create nothing;
   - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
   - it reads the version with a plain query.
 
