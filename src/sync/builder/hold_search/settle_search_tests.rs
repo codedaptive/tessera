@@ -5,7 +5,8 @@ use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
 
 #[test]
 fn a_writer_whose_sidecar_kept_up_is_kept() {
-    let db = database_path(&repo("settle-search-kept"));
+    let root = repo("settle-search-kept");
+    let db = database_path(&root);
     std::fs::create_dir_all(db.parent().unwrap()).unwrap();
     let writer = SearchWriter::open(&db).unwrap();
     let (kept, warning) = settle_search(Some(writer), &db, false);
@@ -15,7 +16,8 @@ fn a_writer_whose_sidecar_kept_up_is_kept() {
 
 #[test]
 fn a_sidecar_that_fell_behind_is_discarded_and_its_writer_dropped() {
-    let db = database_path(&repo("settle-search-discarded"));
+    let root = repo("settle-search-discarded");
+    let db = database_path(&root);
     std::fs::create_dir_all(db.parent().unwrap()).unwrap();
     let writer = SearchWriter::open(&db).unwrap();
     let (kept, warning) = settle_search(Some(writer), &db, true);
@@ -25,7 +27,8 @@ fn a_sidecar_that_fell_behind_is_discarded_and_its_writer_dropped() {
 
 #[test]
 fn no_writer_settles_to_nothing() {
-    let db = database_path(&repo("settle-search-none"));
+    let root = repo("settle-search-none");
+    let db = database_path(&root);
     let (kept, warning) = settle_search(None, &db, true);
     assert!(kept.is_none() && warning.is_none());
 }

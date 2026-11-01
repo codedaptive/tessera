@@ -18,7 +18,8 @@ fn the_watch_policy_can_refuse_a_start() {
 
 #[test]
 fn a_missing_root_is_a_failed_start() {
-    let root = temp_dir("start-missing").join("gone");
+    let base = temp_dir("start-missing");
+    let root = base.join("gone");
     let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };
     let started = FileWatcher::start(&root, WatchOptions { probe, ..WatchOptions::default() }, |_| {});
     assert!(matches!(started, Err(WatchStartError::Failed(_))));

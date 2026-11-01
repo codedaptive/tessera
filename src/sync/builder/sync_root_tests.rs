@@ -7,8 +7,8 @@ use crate::sync::WatchSyncError;
 
 #[test]
 fn a_held_root_syncs_as_a_job_and_answers_the_files_changed() {
-    let (service, recorded) = service("sync-root");
     let root = indexed_repo("sync-root-repo");
+    let (service, recorded) = service("sync-root");
     let key = root.to_string_lossy().into_owned();
     hold_root(&service.shared, &root);
     caught_up(&service.shared, &key);
@@ -20,13 +20,13 @@ fn a_held_root_syncs_as_a_job_and_answers_the_files_changed() {
 
 #[test]
 fn a_root_not_held_is_an_error_and_one_another_process_writes_answers_zero() {
+    let root = indexed_repo("sync-root-foreign-repo");
     let (service, recorded) = service("sync-root-unheld");
     assert_eq!(
         sync_root(&service.shared, "/nowhere"),
         Err(WatchSyncError::Failed("/nowhere is not held by the index builder".into()))
     );
     let other = OtherProcess::start();
-    let root = indexed_repo("sync-root-foreign-repo");
     other.holds(&root, WRITER_LOCK_FILE);
     hold_root(&service.shared, &root);
     assert_eq!(sync_root(&service.shared, &root.to_string_lossy()), Ok(0));

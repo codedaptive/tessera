@@ -14,6 +14,25 @@ pub use system_git::SystemGit;
 
 #[cfg(test)]
 pub(crate) mod fake_git;
+#[cfg(test)]
+pub(crate) mod test_dir;
+#[cfg(test)]
+pub(crate) use test_dir::TestDir;
+#[cfg(test)]
+mod test_dir_deref;
+#[cfg(test)]
+mod test_dir_as_ref;
+#[cfg(test)]
+mod test_dir_subdir;
+
+#[cfg(test)]
+mod test_dir_tests;
+#[cfg(test)]
+mod test_dir_as_ref_tests;
+#[cfg(test)]
+mod test_dir_deref_tests;
+#[cfg(test)]
+mod test_dir_subdir_tests;
 
 #[cfg(test)]
 mod git_answer_stdout_tests;

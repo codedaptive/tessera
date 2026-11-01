@@ -1,11 +1,11 @@
 //! A hand-moved clock, a job builder and a queue in a temp state dir, for the queue's unit tests.
 
-use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 use super::{BuilderQueue, JobKind, QueueClock, QueuedJob};
 use crate::sync::git::fake_git::temp_dir;
+use crate::sync::git::test_dir::TestDir;
 
 /// A clock the test sets.
 pub(super) struct TestClock(AtomicU64);
@@ -27,7 +27,7 @@ impl QueueClock for TestClock {
 }
 
 /// A fresh state dir and a queue opened on it, with its clock at 1000 ms.
-pub(super) fn open_queue(name: &str) -> (PathBuf, Arc<TestClock>, BuilderQueue) {
+pub(super) fn open_queue(name: &str) -> (TestDir, Arc<TestClock>, BuilderQueue) {
     let dir = temp_dir(&format!("queue-{name}"));
     let clock = TestClock::at(1_000);
     let queue = BuilderQueue::open(&dir, clock.clone()).unwrap();

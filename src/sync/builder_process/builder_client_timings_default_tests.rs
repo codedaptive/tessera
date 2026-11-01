@@ -17,6 +17,7 @@ fn the_forks_values_but_for_the_up_wait() {
 #[test]
 fn the_up_wait_covers_a_worst_case_backoff_and_a_dead_builders_lease() {
     let timings = BuilderClientTimings::default();
-    let process = BuilderProcessOptions::new(temp_dir("client-timings"));
+    let dir = temp_dir("client-timings");
+    let process = BuilderProcessOptions::new(dir.to_path_buf());
     assert!(timings.up_wait > timings.restart_max + process.queue_busy_wait);
 }

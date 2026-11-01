@@ -4,8 +4,8 @@ use super::hold_root::hold_root;
 
 #[test]
 fn a_held_root_has_a_state_by_any_spelling_and_one_not_held_none() {
-    let (service, _) = service("service-freshness");
     let root = indexed_repo("service-freshness-repo");
+    let (service, _) = service("service-freshness");
     assert_eq!(service.freshness(&root), None);
     hold_root(&service.shared, &root);
     caught_up(&service.shared, &root.to_string_lossy());
