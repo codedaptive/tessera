@@ -24,6 +24,10 @@ impl Store {
             .dominant_file_memo
             .lock()
             .unwrap_or_else(|e| e.into_inner()) = None;
+        *self
+            .name_substring_memo
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = None;
         let storage = kit_storage(&self.path, self.busy_timeout_secs)?;
         let fresh = Connection {
             rows: storage.row_store(),
