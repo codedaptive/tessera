@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 use crate::store::database::base::connection::Connection;
+use crate::store::database::explore::name_substring_index::NameSubstringIndex;
 use crate::store::database::explore::DominantFileResult;
 
 /// Tessera's index database at one path, open on one PersistenceKit SQLite connection. A writer
@@ -21,6 +22,9 @@ pub struct Store {
     /// S-16: a reader-only dominant-file answer (including None), tagged with the committed graph revision.
     pub(in crate::store::database) dominant_file_memo:
         Mutex<Option<(u64, Option<DominantFileResult>)>>,
+    /// S-16: supported-name index (including an unindexable state), reader-only and revision-keyed.
+    pub(in crate::store::database) name_substring_memo:
+        Mutex<Option<(u64, Option<NameSubstringIndex>)>>,
     /// SQLite's busy timeout on the connection, in seconds, which `Store::reconnect` gives the new one.
     pub(in crate::store::database) busy_timeout_secs: f64,
 }
