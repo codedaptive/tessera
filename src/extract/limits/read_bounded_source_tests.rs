@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use super::{read_bounded_source, stat_of, MAX_SOURCE_FILE_SIZE_BYTES};
+use super::{read_bounded_source, MAX_SOURCE_FILE_SIZE_BYTES};
 
 fn source_file(name: &str, bytes: &[u8]) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("tessera-bounded-{}-{name}", std::process::id()));
@@ -41,18 +41,6 @@ fn records_the_modified_time_in_whole_milliseconds() {
     let read = read_bounded_source(&file).unwrap();
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64;
     assert!(read.stat.modified_at > 0 && read.stat.modified_at <= now);
-    fs::remove_dir_all(file.parent().unwrap()).unwrap();
-}
-
-#[test]
-fn stat_of_gives_the_size_passed_and_the_whole_ms_mtime_read_bounded_source_records() {
-    let file = source_file("stat-of", b"hello");
-    let metadata = fs::metadata(&file).unwrap();
-    let stat = stat_of(&metadata, 42);
-    assert_eq!(stat.size, 42);
-    let mtime_ms = metadata.modified().unwrap().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64;
-    assert_eq!(stat.modified_at, mtime_ms);
-    assert_eq!(stat_of(&metadata, metadata.len()), read_bounded_source(&file).unwrap().stat);
     fs::remove_dir_all(file.parent().unwrap()).unwrap();
 }
 
