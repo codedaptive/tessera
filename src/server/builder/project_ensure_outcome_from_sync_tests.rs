@@ -19,7 +19,7 @@ fn ready_and_building_preserve_the_sync_root_without_resolving_it() {
 #[test]
 fn current_sync_none_deliberately_supplies_neither_metadata_field() {
     assert_eq!(
-        project_ensure_outcome_from_sync(EnsureOutcome::NoIndex {}),
+        project_ensure_outcome_from_sync(serde_json::from_str::<EnsureOutcome>(r#"{"kind":"none"}"#).unwrap()),
         ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
     );
 }
