@@ -1,0 +1,72 @@
+//! `resolve_step`: the resolution step at the end of a cold build or a sync, or why it did not run.
+
+use std::path::Path;
+use std::time::Instant;
+
+use super::elapsed_ms::elapsed_ms;
+use super::{IndexOptions, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
+use crate::resolve::import_resolver::JsImportResolver;
+use crate::resolve::store_context::StoreContext;
+use crate::resolve::store_driver::resolve_store_references;
+use crate::store::Store;
+
+/// Pending references read per resolution batch when `IndexOptions::resolve_batch` is 0: large enough that the
+/// per-batch transaction is a small share of the work, small enough to keep one batch's references in memory.
+const DEFAULT_RESOLVE_BATCH: usize = 5_000;
+
+/// Resolves every pending reference in `store` when the build was not cancelled and `options.resolve` is set:
+/// `resolve_store_references` over a fresh `StoreContext` on `store` and `root`, with a fresh `JsImportResolver`
+/// as the import strategy (the ES family's; it reads the project's aliases and workspace packages through the
+/// context on first use, and its caches hold for this one run). The edges written are added to
+/// `result.edges_created` and the time to its `resolve_ms`. Otherwise says why it did not run.
+///
+/// A store error, returned by the driver or kept by the context after the run (`take_error`), is
+/// `ResolutionOutcome::Failed`: never an empty `Ran`. `progress` gets a `Resolving` report before the run (0) and
+/// after a completed one (the references tried), out of the references the build stored; the driver reports no
+/// batches. A sync passes its re-extraction's result: every pending reference is tried, not only the ones that
+/// sync stored, so the count can pass that total.
+pub(in crate::sync) fn resolve_step(
+    store: &Store,
+    root: &Path,
+    options: &IndexOptions,
+    result: &mut IndexResult,
+    progress: &mut dyn FnMut(&IndexProgress),
+) -> ResolutionOutcome {
+    if result.cancelled || !options.resolve {
+        let reason = if result.cancelled {
+            "the build was cancelled before resolution"
+        } else {
+            "resolution was turned off (IndexOptions::resolve)"
+        };
+        return ResolutionOutcome::NotRun { reason: reason.into() };
+    }
+    let began = Instant::now();
+    let total = result.references_stored;
+    let batch = if options.resolve_batch > 0 {
+        options.resolve_batch
+    } else {
+        DEFAULT_RESOLVE_BATCH
+    };
+    let mut report = |current| {
+        progress(&IndexProgress {
+            phase: IndexPhase::Resolving,
+            current,
+            total,
+            current_file: None,
+        })
+    };
+    report(0);
+    let ctx = StoreContext::new(store, root);
+    let imports = JsImportResolver::new();
+    let run = resolve_store_references(store, &ctx, Some(&imports), batch);
+    let outcome = match (run, ctx.take_error()) {
+        (Err(err), _) | (Ok(_), Some(err)) => ResolutionOutcome::Failed { error: err.to_string() },
+        (Ok(run), None) => {
+            result.edges_created += run.edges;
+            report(run.stats.total);
+            ResolutionOutcome::Ran(run)
+        }
+    };
+    result.timings.resolve_ms = elapsed_ms(began.elapsed());
+    outcome
+}

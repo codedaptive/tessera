@@ -1,6 +1,7 @@
 //! `statement_node`: the method node the fork's `extractMapper` makes for one statement.
 
-use super::{build_signature, line_number, preview_sql, qualify_statement, Statement};
+use super::super::js::line_number;
+use super::{build_signature, preview_sql, qualify_statement, Statement};
 use crate::ids::node_id;
 use crate::shared::{Language, Node, NodeKind};
 

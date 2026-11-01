@@ -1,0 +1,49 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "vue/calls/components/A.vue",
+      "id": "component:b4b96853326f30665682b4529cc89eae",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "A",
+      "qualifiedName": "vue/calls/components/A.vue::A",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 4,
+      "filePath": "vue/calls/components/A.vue",
+      "id": "file:vue/calls/components/A.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "A.vue",
+      "qualifiedName": "vue/calls/components/A.vue",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:vue/calls/components/A.vue",
+      "target": "component:b4b96853326f30665682b4529cc89eae"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 14,
+      "filePath": "vue/calls/components/A.vue",
+      "fromNodeId": "component:b4b96853326f30665682b4529cc89eae",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "calls",
+      "referenceName": "useFoo"
+    }
+  ],
+  "errors": []
+}

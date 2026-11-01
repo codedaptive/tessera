@@ -1,0 +1,77 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "astro/src/pages/blog.astro",
+      "id": "component:504c57f3548cd159c62cac16892a431f",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "blog",
+      "qualifiedName": "astro/src/pages/blog.astro::blog",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 5,
+      "filePath": "astro/src/pages/blog.astro",
+      "id": "file:astro/src/pages/blog.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "blog.astro",
+      "qualifiedName": "astro/src/pages/blog.astro",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 41,
+      "endLine": 2,
+      "filePath": "astro/src/pages/blog.astro",
+      "id": "constant:ead36d8957715a162ad62a495b4f9734",
+      "isExported": false,
+      "kind": "constant",
+      "language": "astro",
+      "name": "posts",
+      "qualifiedName": "posts",
+      "signature": "= await getCollection('blog')",
+      "startColumn": 6,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:504c57f3548cd159c62cac16892a431f",
+      "target": "constant:ead36d8957715a162ad62a495b4f9734"
+    },
+    {
+      "kind": "contains",
+      "source": "file:astro/src/pages/blog.astro",
+      "target": "component:504c57f3548cd159c62cac16892a431f"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 20,
+      "filePath": "astro/src/pages/blog.astro",
+      "fromNodeId": "component:504c57f3548cd159c62cac16892a431f",
+      "language": "astro",
+      "line": 2,
+      "referenceKind": "calls",
+      "referenceName": "getCollection"
+    },
+    {
+      "column": 4,
+      "filePath": "astro/src/pages/blog.astro",
+      "fromNodeId": "component:504c57f3548cd159c62cac16892a431f",
+      "language": "astro",
+      "line": 4,
+      "referenceKind": "calls",
+      "referenceName": "posts.map"
+    }
+  ],
+  "errors": []
+}

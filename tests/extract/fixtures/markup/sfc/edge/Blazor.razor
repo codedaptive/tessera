@@ -1,0 +1,12 @@
+@page "/grid"
+@inherits LayoutComponentBase<App.Shell>
+@inject ICatalogService<CatalogItem> Catalog
+<PageTitle>Grid</PageTitle>
+<Grid TItem="Models.CatalogItem" TKey="int"><Row /></Grid>
+<p>@typeof(Shared.MainLayout)</p>
+@functions {
+    private string Label(CatalogItem i) => Formatter.Format(i.Name);
+}
+@code {
+    protected override async Task OnInitializedAsync() { Items = await Catalog.ListAsync(); }
+}

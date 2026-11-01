@@ -2,6 +2,7 @@
 
 use super::ReferenceResolver;
 use crate::resolve::context::ResolutionContext;
+use crate::resolve::swift::type_visibility::SwiftMemo;
 use crate::resolve::type_parameters::TypeParameterMemo;
 
 impl<'a> ReferenceResolver<'a> {
@@ -11,6 +12,7 @@ impl<'a> ReferenceResolver<'a> {
             ctx,
             imports: None,
             type_parameters: TypeParameterMemo::default(),
+            swift: SwiftMemo::default(),
         }
     }
 }

@@ -10,7 +10,10 @@ pub mod row;
 pub mod schema;
 pub mod wsl;
 
-pub use database::{BatchReport, GraphCounts, Store, StoreBatch, StoreError};
+pub use database::{
+    BatchReport, CatalogNode, GraphCounts, ReplaceReport, ResolutionEdge, Store, StoreBatch,
+    StoreError,
+};
 
 #[cfg(test)]
 mod test_dir;

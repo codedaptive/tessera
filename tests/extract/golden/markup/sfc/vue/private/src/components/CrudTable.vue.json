@@ -1,0 +1,86 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "vue/private/src/components/CrudTable.vue",
+      "id": "component:6dab278ea17a676d8cc832bbde38a6ca",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "CrudTable",
+      "qualifiedName": "vue/private/src/components/CrudTable.vue::CrudTable",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 9,
+      "filePath": "vue/private/src/components/CrudTable.vue",
+      "id": "file:vue/private/src/components/CrudTable.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "CrudTable.vue",
+      "qualifiedName": "vue/private/src/components/CrudTable.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 4,
+      "filePath": "vue/private/src/components/CrudTable.vue",
+      "id": "interface:923e153c8d00981ea4ec250a739cdd05",
+      "isExported": true,
+      "kind": "interface",
+      "language": "vue",
+      "name": "TableConfig",
+      "qualifiedName": "TableConfig",
+      "startColumn": 7,
+      "startLine": 2
+    },
+    {
+      "endColumn": 22,
+      "endLine": 3,
+      "filePath": "vue/private/src/components/CrudTable.vue",
+      "id": "property:1d32635a304e937fc23e8baa2f824508",
+      "isStatic": false,
+      "kind": "property",
+      "language": "vue",
+      "name": "hideColumns",
+      "qualifiedName": "TableConfig::hideColumns",
+      "signature": "boolean hideColumns",
+      "startColumn": 2,
+      "startLine": 3
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:6dab278ea17a676d8cc832bbde38a6ca",
+      "target": "interface:923e153c8d00981ea4ec250a739cdd05"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/private/src/components/CrudTable.vue",
+      "target": "component:6dab278ea17a676d8cc832bbde38a6ca"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:923e153c8d00981ea4ec250a739cdd05",
+      "target": "property:1d32635a304e937fc23e8baa2f824508"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/private/src/components/CrudTable.vue",
+      "fromNodeId": "component:6dab278ea17a676d8cc832bbde38a6ca",
+      "language": "vue",
+      "line": 5,
+      "referenceKind": "calls",
+      "referenceName": "defineProps"
+    }
+  ],
+  "errors": []
+}

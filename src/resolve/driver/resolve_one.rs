@@ -5,9 +5,12 @@ use super::is_chain_call::is_chain_call;
 use super::is_unresolved_js_member_call::is_unresolved_js_member_call;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
-use crate::resolve::name_match::{gate_language_match, match_reference};
+use crate::resolve::name_match::{gate_language_match, is_visible_across_files, match_reference};
+use crate::resolve::swift::type_visibility::{
+    gate_swift_type_target, resolve_swift_qualified_supertype,
+};
 use crate::resolve::type_parameters::gate_type_parameter;
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
+use crate::resolve::types::{is_inheritance_ref, ResolvedRef, UnresolvedRef};
 use crate::shared::{Language, NodeKind, ReferenceKind};
 
 /// The higher confidence wins; the first of two equal ones stays (the fork's `reduce`).
@@ -64,21 +67,27 @@ impl ReferenceResolver<'_> {
     }
 
     /// Resolves one reference (the fork's `resolveOneIn`): the strategies' answer, then the gates every answer obeys.
-    /// A name an enclosing declaration declares as a type parameter is that parameter, never a symbol elsewhere
-    /// (see `type_parameters`).
+    /// A Swift type reference never lands on an `extension X {}` node, nor on a nested type it cannot name bare
+    /// (see `swift::type_visibility`); a name an enclosing declaration declares as a type parameter is that parameter,
+    /// never a symbol elsewhere (see `type_parameters`).
     pub fn resolve_one(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
-        gate_type_parameter(
-            self.resolve_one_inner(r),
-            r,
-            self.ctx,
-            &self.type_parameters,
-        )
+        let found = gate_swift_type_target(self.resolve_one_inner(r), r, self.ctx, &self.swift);
+        gate_type_parameter(found, r, self.ctx, &self.type_parameters)
     }
 
     /// The strategies (the spine of the fork's `resolveOneInner`). A name nothing carries is dropped unless the
     /// import strategy admits it. A `function_ref` has its own path. Otherwise the import answer (returned at once
-    /// from 0.9) and the name match compete, the higher confidence winning.
+    /// from 0.9) and the name match, when its target is visible from the reference's file, compete, the higher
+    /// confidence winning.
     fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+        // A qualified Swift inheritance entry (`class QC: Kit.Runner`) is the type its path names or nothing: no
+        // declaration is named `Kit.Runner`, so the pre-filter would drop it, and a name match on the last segment
+        // could only guess past the qualifier.
+        if r.language == Language::Swift && is_inheritance_ref(r) && r.reference_name.contains('.')
+        {
+            let found = resolve_swift_qualified_supertype(r, self.ctx, &self.swift);
+            return gate_language_match(found, r, self.ctx);
+        }
         let admitted = self.imports.is_some_and(|i| i.admits(r, self.ctx));
         if !admitted && !has_any_possible_match(&r.reference_name, self.ctx) {
             return None;
@@ -90,12 +99,22 @@ impl ReferenceResolver<'_> {
             return self.resolve_member_chain(r);
         }
         if is_chain_call(r) {
-            return gate_language_match(match_reference(r, self.ctx), r, self.ctx);
+            return gate_language_match(match_reference(r, self.ctx, &self.swift), r, self.ctx);
         }
         let imported = self.via_import(r);
         if imported.as_ref().is_some_and(|i| i.confidence >= 0.9) {
             return imported;
         }
-        higher(imported, match_reference(r, self.ctx))
+        higher(imported, self.visible_name_match(r))
+    }
+
+    /// The name match, dropped when its target is one the reference's file cannot name (`is_visible_across_files`,
+    /// fork index.ts:1940): a rejection leaves the reference to the import answer or to nothing, never to a runner-up.
+    fn visible_name_match(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+        self.match_name(r).filter(|m| {
+            self.ctx
+                .get_node_by_id(&m.target_node_id)
+                .is_none_or(|target| is_visible_across_files(&target, r, self.ctx))
+        })
     }
 }

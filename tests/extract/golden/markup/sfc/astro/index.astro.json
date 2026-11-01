@@ -1,0 +1,130 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "astro/index.astro",
+      "id": "component:b2c5c083810c654f25331d848f25e2f6",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "index",
+      "qualifiedName": "astro/index.astro::index",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "astro/index.astro",
+      "id": "file:astro/index.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "index.astro",
+      "qualifiedName": "astro/index.astro",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 45,
+      "endLine": 2,
+      "filePath": "astro/index.astro",
+      "id": "import:c55de51e53bfce730103b7fd92da670a",
+      "kind": "import",
+      "language": "astro",
+      "name": "../layouts/Layout.astro",
+      "qualifiedName": "../layouts/Layout.astro",
+      "signature": "import Layout from '../layouts/Layout.astro';",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 52,
+      "endLine": 3,
+      "filePath": "astro/index.astro",
+      "id": "import:cde6feb33ee59364ce51729ed4b7c625",
+      "kind": "import",
+      "language": "astro",
+      "name": "../components/PostCard.astro",
+      "qualifiedName": "../components/PostCard.astro",
+      "signature": "import PostCard from '../components/PostCard.astro';",
+      "startColumn": 0,
+      "startLine": 3
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:b2c5c083810c654f25331d848f25e2f6",
+      "target": "import:c55de51e53bfce730103b7fd92da670a"
+    },
+    {
+      "kind": "contains",
+      "source": "component:b2c5c083810c654f25331d848f25e2f6",
+      "target": "import:cde6feb33ee59364ce51729ed4b7c625"
+    },
+    {
+      "kind": "contains",
+      "source": "file:astro/index.astro",
+      "target": "component:b2c5c083810c654f25331d848f25e2f6"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "astro/index.astro",
+      "fromNodeId": "file:astro/index.astro",
+      "language": "astro",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "../layouts/Layout.astro"
+    },
+    {
+      "column": 0,
+      "filePath": "astro/index.astro",
+      "fromNodeId": "file:astro/index.astro",
+      "language": "astro",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "../components/PostCard.astro"
+    },
+    {
+      "column": 1,
+      "filePath": "astro/index.astro",
+      "fromNodeId": "component:b2c5c083810c654f25331d848f25e2f6",
+      "language": "astro",
+      "line": 5,
+      "referenceKind": "references",
+      "referenceName": "Layout"
+    },
+    {
+      "column": 3,
+      "filePath": "astro/index.astro",
+      "fromNodeId": "component:b2c5c083810c654f25331d848f25e2f6",
+      "language": "astro",
+      "line": 6,
+      "referenceKind": "references",
+      "referenceName": "PostCard"
+    },
+    {
+      "column": 7,
+      "filePath": "astro/index.astro",
+      "fromNodeId": "file:astro/index.astro",
+      "language": "astro",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "Layout"
+    },
+    {
+      "column": 7,
+      "filePath": "astro/index.astro",
+      "fromNodeId": "file:astro/index.astro",
+      "language": "astro",
+      "line": 3,
+      "referenceKind": "imports",
+      "referenceName": "PostCard"
+    }
+  ],
+  "errors": []
+}

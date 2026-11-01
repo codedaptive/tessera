@@ -12,18 +12,21 @@ use super::watch_state::WatchState;
 use super::{ChangeSet, WatchOptions};
 
 impl WatchState {
-    /// `root` must be canonical. Builds the scope (the same rules as discovery) and reads `CODEGRAPH_MAX_DIR_WATCHES`;
-    /// the strategy follows the platform, where `notify` has a native recursive stream.
+    /// `root` must be canonical. Builds the scope (the same rules as discovery) and publishes it to `shared`, and
+    /// reads `CODEGRAPH_MAX_DIR_WATCHES`; the strategy follows the platform, where `notify` has a native recursive
+    /// stream.
     pub(super) fn new(
         root: &Path,
         options: &WatchOptions,
         on_change: Box<dyn FnMut(ChangeSet) + Send>,
         shared: Arc<SharedStatus>,
     ) -> WatchState {
+        let filter = EventFilter::build(root, options.scan_config.clone());
+        *shared.scope.lock().unwrap_or_else(|e| e.into_inner()) = Some(filter.scope.clone());
         WatchState {
             root: root.to_path_buf(),
             recursive: cfg!(any(target_os = "macos", windows)),
-            filter: EventFilter::build(root, options.scan_config.clone()),
+            filter,
             pending: PendingSet::default(),
             watcher: None,
             known_dirs: HashMap::new(),
@@ -38,6 +41,8 @@ impl WatchState {
             quiet_since: None,
             on_change,
             on_degraded: options.on_degraded.clone(),
+            on_seen: options.on_seen.clone(),
+            is_unchanged: options.is_unchanged.clone(),
             shared,
             stopped: false,
         }

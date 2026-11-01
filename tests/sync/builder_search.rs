@@ -1,0 +1,90 @@
+//! The builder service and the search sidecar, over JSON lines on a temp repository: a cold build leaves the sidecar
+//! beside the index and a search read finds a node by name; a sync of an edit and a delete reaches it; a sidecar
+//! that cannot be opened leaves the build and the sync done, with the warning logged. Searches read through tools'
+//! `SearchReader`, as the server does. Every wait is on a message or a job line, never a sleep.
+
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+
+use serde_json::json;
+use tessera::store::location::database_path;
+use tessera::store::Store;
+use tessera::tools::search::corpus::{search_sidecar_path, SearchReader};
+
+use crate::builder_service_support::{in_process_with, JobLines, Wire};
+use crate::support::{temp_tree, write};
+
+/// The ids the sidecar of `repo` matches for the one token `word`; `None` with no sidecar holding a corpus.
+fn search_ids(repo: &Path, word: &str) -> Option<Vec<String>> {
+    let mut reader = SearchReader::open(&database_path(repo)).unwrap()?;
+    Some(reader.phrase_matches(&[word.to_string()], false).unwrap().ids)
+}
+
+fn node_id(repo: &Path, file: &str, name: &str) -> String {
+    let store = Store::open_reader(&database_path(repo)).unwrap();
+    store.nodes_by_file(file).unwrap().into_iter().find(|node| node.name == name).unwrap().id
+}
+
+/// A service in this process on `state`, with its diagnostics kept in the returned list.
+fn service(state: &Path) -> (Wire, Arc<JobLines>, Arc<Mutex<Vec<String>>>, std::thread::JoinHandle<()>) {
+    let logs = Arc::new(Mutex::new(Vec::new()));
+    let kept = logs.clone();
+    let (wire, jobs, serving) = in_process_with(state, move |options| {
+        options.log = Arc::new(move |line: &str| kept.lock().unwrap().push(line.to_string()));
+    });
+    (wire, jobs, logs, serving)
+}
+
+#[test]
+fn a_built_repository_is_searchable_and_a_sync_of_an_edit_and_a_delete_reaches_the_sidecar() {
+    let tree = temp_tree("builder-search");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn apple() {}\n");
+    write(&repo, "src/b.rs", "pub fn banana() {}\n");
+    let root = repo.to_string_lossy().into_owned();
+    let (mut wire, jobs, logs, serving) = service(&tree.root.join("state"));
+
+    assert_eq!(wire.request("ensure", json!({ "projectPath": root }))["result"]["kind"], "building");
+    assert!(jobs.wait_ended_ok("cold-build", &root), "the cold build ran: {:?}", jobs.all());
+    let db = database_path(&repo);
+    assert_eq!(search_sidecar_path(&db).parent(), db.parent(), "beside the index");
+    assert!(search_sidecar_path(&db).is_file());
+    assert_eq!(search_ids(&repo, "apple"), Some(vec![node_id(&repo, "src/a.rs", "apple")]));
+
+    assert_eq!(wire.request("ensure", json!({ "projectPath": root }))["result"]["kind"], "ready");
+    assert_eq!(wire.request("caughtUp", json!({ "root": root }))["ok"], true);
+    write(&repo, "src/a.rs", "pub fn apricot() {}\n");
+    std::fs::remove_file(repo.join("src/b.rs")).unwrap();
+    assert_eq!(wire.request("sync", json!({ "root": root }))["ok"], true);
+    assert_eq!(search_ids(&repo, "apricot"), Some(vec![node_id(&repo, "src/a.rs", "apricot")]));
+    assert_eq!(search_ids(&repo, "apple"), Some(vec![]), "the edit replaced the file's nodes");
+    assert_eq!(search_ids(&repo, "banana"), Some(vec![]), "the deleted file's nodes are gone");
+    assert!(logs.lock().unwrap().iter().all(|line| !line.contains("search sidecar")), "{:?}", logs.lock().unwrap());
+    wire.close();
+    serving.join().unwrap();
+}
+
+#[test]
+fn a_sidecar_that_cannot_be_opened_leaves_the_build_and_the_sync_done_with_the_warning_logged() {
+    let tree = temp_tree("builder-search-blocked");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn apple() {}\n");
+    // A folder where the sidecar file should be: SQLite cannot open it.
+    std::fs::create_dir_all(search_sidecar_path(&database_path(&repo))).unwrap();
+    let root = repo.to_string_lossy().into_owned();
+    let (mut wire, jobs, logs, serving) = service(&tree.root.join("state"));
+
+    wire.request("ensure", json!({ "projectPath": root }));
+    assert!(jobs.wait_ended_ok("cold-build", &root), "the build is done: {:?}", jobs.all());
+    assert_eq!(wire.request("ensure", json!({ "projectPath": root }))["result"]["kind"], "ready");
+    write(&repo, "src/b.rs", "pub fn banana() {}\n");
+    let synced = wire.request("sync", json!({ "root": root }));
+    assert_eq!(synced["ok"], true, "{synced}");
+    let store = Store::open_reader(&database_path(&repo)).unwrap();
+    assert!(store.nodes_by_file("src/b.rs").unwrap().iter().any(|node| node.name == "banana"));
+    let warned = format!("{root}: search sidecar: open failed");
+    let logs = logs.lock().unwrap().clone();
+    assert!(logs.iter().filter(|line| line.starts_with(&warned)).count() >= 2, "the build's and the sync's: {logs:?}");
+    wire.close();
+    serving.join().unwrap();
+}

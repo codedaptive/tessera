@@ -1,0 +1,14 @@
+# Hand-checked correct answers for the Rust sample, dtolnay/semver at 280ebcb6 (check_correct_answers.rs; README
+# "Correct answers"). Each was checked by reading the named lines of the sample's source, not a tool's answer.
+# Tab-separated: id, answer (tool/query in golden/lang/rust), under, field=value...
+# `impl FromStr for Version`'s from_str (src/parse.rs:28) calls numeric_identifier (lines 34, 38, 42), the free
+# function at parse.rs:156: from_str is among its callers.
+call-from-str-numeric-identifier	callers/correct-numeric-identifier	callers	name=from_str	filePath=src/parse.rs	startLine=28
+# prerelease_identifier (parse.rs:208) calls identifier(input, Position::Pre) (line 209), defined at parse.rs:220.
+call-prerelease-identifier	callees/correct-prerelease-identifier	callees	name=identifier	filePath=src/parse.rs	startLine=220
+# dot (parse.rs:198) calls Error::new (lines 202, 204), the associated function at parse.rs:147 in `impl Error`.
+call-dot-error-new	callees/correct-dot	callees	name=new	filePath=src/parse.rs	startLine=147
+# `pub struct Version` at src/lib.rs:158.
+symbol-version	search/type-json	node	name=Version	kind=struct	filePath=src/lib.rs	startLine=158
+# `pub struct VersionReq` at src/lib.rs:184.
+symbol-version-req	search/correct-version-req	node	name=VersionReq	kind=struct	filePath=src/lib.rs	startLine=184

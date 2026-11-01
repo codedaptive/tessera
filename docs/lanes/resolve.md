@@ -9,17 +9,26 @@ Link what the extractor could not: an unresolved reference (a call, an import, a
 names, and turn each link into an edge. Strategies run in the fork's order, and the highest confidence wins:
 
 1. the import strategy (what the file imports, re-export chains, default exports, static members), returning at once from 0.9;
-2. name matching (qualified name, class-method, exact name, with a language gate).
+2. name matching (qualified name; for Swift a chained call and a member call through its receiver, for the other
+   languages class-method; exact name; with a language gate).
 
 Built so far (feature `resolve-core`): the framework, the ES-module family's import resolution (TypeScript, JavaScript,
-TSX, JSX, ArkTS, Svelte, Vue, Astro), tsconfig/jsconfig aliases, workspace packages and exact/qualified-name matching.
+TSX, JSX, ArkTS, Svelte, Vue, Astro), tsconfig/jsconfig aliases, workspace packages and exact/qualified-name matching;
+then Swift and Objective-C name matching (`resolve-swift-objc`), the store-backed context and driver
+(`resolve-store-context`), for Swift the shared instance-method machinery (`resolve-method-matching-swift-receivers`), and
+the cross-file visibility check on the name match the driver settles on (not on the TS/JS/Python chain-call path) and
+the fuzzy last resort for Swift and Objective-C
+(`resolve-method-matching-visibility-fuzzy`).
 Every other language, the framework resolvers and the synthesizers are later features (the list is at the end).
 
 ## Boundary
 
-- Reads: a graph and files through `ResolutionContext` (below). Nothing in this lane touches the real file system or the
-  database; the store lane implements the trait over its tables, tests use `MemoryContext`.
-- Writes: nothing. `ReferenceResolver::create_edges` returns `Vec<Edge>`; persisting them is the caller's.
+- Reads: a graph and files through `ResolutionContext` (below). The resolvers themselves never touch the database or the
+  file system; `store_context::StoreContext` implements the trait over the store's tables and the project root on disk,
+  and tests use `MemoryContext`.
+- Writes: the resolvers write nothing (`ReferenceResolver::create_edges` returns `Vec<Edge>`).
+  `store_driver::resolve_store_references` is the one writer: per batch it writes the resolved edges (and the Swift
+  type-member edges), deletes the resolved reference rows and parks the failures in the store.
 - Not here: parsing (kernel, extract lane), the store and sync (store, sync lanes), `module-importers.ts` (it reads and
   rewrites the database during sync: a later feature with a store-side query trait), the resolver pool, worker, memory
   budget, cooperative yield and LRU cache of the fork (dropped: Rust runs the resolver in-process).
@@ -28,10 +37,10 @@ Every other language, the framework resolvers and the synthesizers are later fea
 
 | Module | What it exports |
 |---|---|
-| `context` | `trait ResolutionContext` (10 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`) |
+| `context` | `trait ResolutionContext` (12 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
-| `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
-| `name_match` | `match_reference`, `match_by_exact_name`, `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match` |
+| `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
+| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`), `match_by_exact_name`, `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match` |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
 | `import_text` | `extract_import_mappings`, `extract_re_exports` (ES family; every other language returns none) |
@@ -41,6 +50,12 @@ Every other language, the framework resolvers and the synthesizers are later fea
 | `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang` |
 | `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
+| `swift::module` | `swift_module`, `swift_module_identity`, `swift_module_name`, `ModuleOf` |
+| `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
+| `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
+| `objc` | `ObjcSite` (`read`, `admits`), `objc_call_shape`, `ObjcShape` |
+| `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk) |
+| `store_driver` | `resolve_store_references`, `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
 | `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root` |
 
 ### The `ResolutionContext` trait (what the store lane implements)
@@ -49,7 +64,11 @@ Every path is project-relative, `/`-separated, with no leading `./`; the root is
 
 `get_nodes_in_file`, `get_nodes_by_name`, `get_nodes_by_qualified_name`, `get_node_by_id`, `get_all_files` (sorted),
 `is_indexed_file`, `read_file` (indexed or not), `file_exists` (a FILE, indexed or not, `node_modules` too; a directory is
-not a file), `is_directory`, `list_directories` (sorted).
+not a file), `is_directory`, `list_directories` (sorted), `get_supertype_nodes` (the targets of a node's resolved
+`extends`/`implements` edges, in edge order) and `get_unresolved_supertype_names` (the names of its `extends`/`implements`
+references that resolved to nothing, sorted). The last two are read while a batch resolves, so the caller resolves and
+records the `extends`/`implements` references first (`resolve_all` puts them first; persisting their edges before the
+rest is the caller's).
 
 Import mappings, re-exports, alias maps and workspace packages are NOT on the trait: the resolver reads the files and
 keeps those caches itself (`JsImportResolver`, `ProjectConfig`). The fork keeps them on its context.
@@ -61,17 +80,39 @@ let imports = JsImportResolver::new();                       // per run; build a
 let resolver = ReferenceResolver::new(&ctx).with_imports(&imports);
 let result = resolver.resolve_all(&refs);                    // prerequisites (imports, extends, implements) first
 let edges = resolver.create_edges(&result.resolved);
+let more = resolver.unresolved_type_member_edges(&result.unresolved); // Swift `Type.member()` with an external member
 ```
 
 ## Internal map
 
 - `types/` plain data and the small predicates that sort kinds (language families, supertype targets).
-- `context/` the trait and `MemoryContext`.
+- `context/` the trait, `MemoryContext` and `file_lines` (a file's lines through the trait).
 - `name_match/` fork `name-matcher.ts` core: qualified name, `match_class_method`, exact name with the 500-candidate
   ceiling, `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
-  language gate.
+  language gate; and the shared instance-method machinery, wired for Swift only (`match_reference`'s
+  `has_receiver_strategies`; every other language keeps `match_class_method` until its feature ports its guards):
+  - `method_on_type/` `resolve_method_on_type`: methods whose qualified name ends `Type::method`, else the walk through
+    the type's supertypes by name, four levels (`supertype_names`: the supertype edges of every type node of the name,
+    plus Swift's extended conformances, as the fork's context `getSupertypes`); call-site file first.
+  - `call_chain/` `match_dotted_call_chain`: `Foo().m` on the constructed type, `Foo.make().m` on the factory's declared
+    `return_type` (`lookup_callee_return_type`), 0.85.
+  - `receiver_type/` a receiver's type: from a local or parameter in the enclosing function (`infer_local_receiver_type`,
+    the fork's Swift patterns), or a field or property of the class around the call and its supertypes
+    (`infer_member_receiver_type`, with type arguments carried down), and type-parameter bounds.
+  - `method_call/` `match_method_call`: a typed receiver (0.9, or no edge for a built-in, unbounded or undeclared type),
+    a class receiver (0.85), a receiver written as an outside type (no edge), a receiver named after a class (0.8), the
+    one method of the name (0.7) or the receiver-word score's pick (0.65), with the standard-library-name, test-double,
+    test-suite, dispatched-action and self-loop guards; `shares_receiver_word` and its word helpers.
+  - `visibility/` `is_lexically_reachable`: a declaration local to a function body is reached only from inside it;
+    `is_visible_across_files`: whether another file can name a declaration at all (a minified script's, a test suite's
+    from production code, an Objective-C source file's own C types and globals, a `private` one in Kotlin, Java, C#,
+    Swift, Scala and PHP are not).
+  - `fuzzy/` `match_fuzzy`: after exact name, for Swift and Objective-C only (`has_fuzzy_match`), the one callable of
+    the name that passes the Swift and Objective-C site filters, at 0.5 (0.3 from another language), when it is visible
+    and lexically reachable.
 - `driver/` fork `index.ts` core: the pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
-  otherwise the import answer and the name match compete), `function_ref` path, `resolve_all` stats, `create_edges`
+  otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
+  target), `function_ref` path, `resolve_all` stats, `create_edges`
   (promotions: `extends` to `implements` for an interface target, `calls` to `instantiates` for a class, Go and Pascal
   `calls` to a type to `references`) and metadata (`confidence`, `resolvedBy`, `refName`, `refKind`, `fnRef`).
 - `paths/`, `jsonc/` project-relative path arithmetic; JSONC reading with key order kept (`OrderedJson`).
@@ -99,6 +140,30 @@ let edges = resolver.create_edges(&result.resolved);
   it. The memo lives on the `ReferenceResolver` (`clear_caches` drops it). The fork's Scala gates and its C++ gate for a
   name qualified by a template parameter come with resolve-jvm and resolve-c-cpp.
 - `resurrect_ref/` the reference behind an edge whose target is going away (from the `refName`/`refKind` stamp).
+- `swift/module/`, `swift/builtins/` a file's SwiftPM module (the directory after the last `Sources`/`Tests`, as a c99
+  name) and the stdlib method and raw-value-type lists.
+- `swift/type_visibility/` (`SwiftTypes`, one rule per file, memo `SwiftMemo` on the resolver): an extension is never a
+  type's target; a nested type only where it can be named bare; a qualified name on the type its path names; a static
+  call (`Type.member()`) or a type-path call (`A.B.member()`) on the project type's own member, its extensions', or one
+  its project supertypes supply (`swift_supertype_chain`, read from the context's supertype edges), never by name
+  alone; only declarations in a module the caller sees (own module, imports, `@_exported` re-exports); a static call
+  whose member is external gives a `references` edge to the type (`unresolved_type_member_edges`).
+- `swift/labels/` argument labels: a call's labels against a parameter list, the overload a `Type.member(…)` or a
+  self-call's labels pick (`retarget_swift_overload`).
+- `swift/call_shape/` a bare Swift call's site (`SwiftCallSite`): bare, `self.`, `super.` or chained; a member reached
+  bare or through self stays in the types around the call and what they inherit (nearest first); a member down a chain
+  on a typed property (`var cache: ImageCache!`) is that type's or its supertypes'; a std-named member down a chain needs
+  its owner named or a label it declares; a test target or playground is seen only from inside.
+- `objc/` an Objective-C bare name's site (`ObjcSite`): `[self m]`/`[super m]` stay in the sender's class hierarchy
+  (`@interface X : Y`, UIKit/AppKit table), `m()` C call syntax never names a method, and a `.m` file's own C types and
+  globals are never another file's.
+- `store_context/` `StoreContext`: the 12 trait methods over the store (`nodes_by_file`, `nodes_by_name`,
+  `nodes_by_qualified_name`, `node_by_id`, `all_files`, `file_by_path`, `edges_out` for supertypes, `references_from` for
+  unresolved supertype names, sorted and deduplicated) and the project root on disk for file reads; a failed store read
+  answers empty and the first error is kept for `take_error`.
+- `store_driver/` `resolve_store_references`: the core of the fork's `resolveAndPersistBatched`: two keyset phases over
+  the pending references (prerequisites first), and per batch resolve, one edge write (edges whose ends the store does
+  not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
 - `test_support/` fixtures for the unit tests (`#[cfg(test)]`).
 
 ## Invariants
@@ -109,7 +174,8 @@ let edges = resolver.create_edges(&result.resolved);
   `REEXPORT_MAX_DEPTH` (8) ends the chase.
 - Every path is project-relative and `/`-separated. `normalize_path` keeps leading `..` so `escapes_root` mirrors the
   fork's `path.relative` test.
-- Nothing reads the file system except through `ResolutionContext`.
+- Nothing reads the file system except through `ResolutionContext` (`StoreContext` is the one implementation that reads
+  the disk).
 - A re-export scan uses the BARREL file's own language, not the importer's (a Svelte or Vue importer must still read a
   `.ts` barrel).
 - `JsImportResolver` and `ProjectConfig` hold per-run caches; one instance serves one context; build a new one when
@@ -128,10 +194,12 @@ let edges = resolver.create_edges(&result.resolved);
 
 ## Dependencies and consumers
 
-- Uses: `crate::shared` (`Node`, `NodeKind`, `Edge`, `EdgeKind`, `Language`, `ReferenceKind`, `UnresolvedReference`),
-  crates `regex`, `serde_json` (with `preserve_order`), `sha2`.
-- Consumers (planned): the store lane implements `ResolutionContext`; the sync lane and the server call
-  `ReferenceResolver`. Nothing outside `src/resolve` calls it yet.
+- Uses: `crate::shared` (`Node`, `NodeKind`, `Edge`, `EdgeKind`, `Language`, `ReferenceKind`, `UnresolvedReference`,
+  `is_test_path`), `crate::store` (the reads and writes `StoreContext` and `resolve_store_references` call), crates
+  `regex`, `serde_json` (with `preserve_order`), `sha2`.
+- Consumers (planned): the sync lane and the server call `resolve_store_references` (or `ReferenceResolver` over a
+  `StoreContext`); `StoreContext`, the store-backed `ResolutionContext`, lives in this lane. Nothing outside
+  `src/resolve` calls them yet.
 
 ## Fork to Rust mapping (Rust only; there is one port)
 
@@ -143,17 +211,39 @@ let edges = resolver.create_edges(&result.resolved);
 | `path-aliases.ts`, `workspace-packages.ts`, manifest scope of `index.ts` | `path_aliases/`, `workspace_packages/`, `project_config/` |
 | `import-resolver.ts` (ES family) | `import_text/`, `import_path/`, `import_resolver/` |
 | `strip-comments.ts`, `type-parameters.ts`, `resurrect-ref.ts` | `strip_comments/`, `type_parameters/`, `resurrect_ref/` |
+| `swift-module.ts`, `swift-builtins.ts`, `swift-type-visibility.ts` | `swift/module/`, `swift/builtins/`, `swift/type_visibility/` |
+| `name-matcher.ts` Swift: `swiftCallShape` to `isSwiftCallTarget`, `swiftArgumentLabels`/`swiftLabelsFit`/`swiftCallFitsLabels`, `retargetSelfOverload` (Swift branch) | `swift/call_shape/`, `swift/labels/` |
+| `name-matcher.ts` Objective-C: `objcCallShape`, `objcHierarchyAt`, `isObjcSelfSendTarget`, `objcSupertypesOf`, `OBJC_SYSTEM_SUPERS`, `isObjcFileLocalElsewhere` | `objc/` |
+| `name-matcher.ts` shared instance-method machinery (Swift parts): `resolveMethodOnType` (+ the context's `getSupertypes`) | `name_match/method_on_type/` |
+| `name-matcher.ts`: `matchDottedCallChain`, `lookupCalleeReturnType`, `CONSTRUCTS_VIA_BARE_CALL` | `name_match/call_chain/` |
+| `name-matcher.ts`: `inferLocalReceiverType` (Swift patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
+| `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType`, `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop` | `name_match/method_call/` |
+| `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C and `PRIVATE_IS_FILE_LOCAL` clauses), `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
+| `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
+| `index.ts` `getSupertypeNodes`/`getUnresolvedSupertypeNames` context reads, `resolveAndPersistBatched` (core) | `store_context/`, `store_driver/` |
 
 Deliberate divergences: path handling is project-relative strings (no `path` module, no absolute root); the
-pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules, fuzzy matching, the
-bridge evidence of the cross-language gate and `otherSupertypeNamed` are not in name matching yet; Python/Go dotted
+pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules (`isVisibleAcrossFiles`'
+Go, Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
+fuzzy matching for languages other than Swift and Objective-C (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
+and VB.NET need), the bridge evidence of the cross-language gate and `otherSupertypeNamed` are not in name matching yet; Python/Go dotted
 `function_ref` members and `this.` members return nothing; an ambient module declaration, an object-literal member and
 an imported instance member are not resolved (each is in a later feature): a member call two names deep on an imported
 constant (`api.call()`) links the constant, 0.9, where the fork tries the object-literal member and the value's type
 first; a call three or more names deep (`store.config.get()`) links nothing unless its root is a namespace import, and a
 call on a call result (`useStore.getState().reset`) is left to name matching, as in the fork (`isUnresolvedJsMemberCall`
 and `CHAIN_SHAPE`, in `driver/`; the fork's `matchObjectPathCall` for the first is a later feature); `resolve_import_path` answers only for the
-ES family. `JsImportResolver` caches by file and language where the fork keys by context.
+ES family. `JsImportResolver` caches by file and language where the fork keys by context. Swift and Objective-C:
+the instance-method machinery the fork shares across languages is ported for Swift only (the Swift branches and the
+language-neutral rules; every other language's branches of `matchMethodCall`, `resolveMethodOnType`, `inferLocalReceiverType`,
+`declaredSupertypes` and `isStdMethodName` come with its feature, and until then those languages keep `match_class_method`);
+`resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
+the receiver readers (`INFER_SCAN_STATES`, `MEMBER_TYPE_MEMO`, `MEMBER_LINES`, `INHERITED_METHODS`, …) change no answer and
+are not kept; Objective-C's typed receivers (`objcMemberReceiverType`, `objcReceiverReaches`) and `matchDottedCallChain`'s
+Objective-C, Go, Dart and Pascal branches are not ported; the Swift and Objective-C site readers keep no per-context memo
+(the fork's `SWIFT_DECLS`, `SWIFT_HIERARCHIES`, `OBJC_SUPERS`) and re-read per reference; `swiftExtensionOnlyNames` is not
+needed (the trait's `get_unresolved_supertype_names` lists every name). Known fork-wrong pin: a receiver typed as a project
+type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_whose_type_lacks_the_method_falls_to_the_guesses`).
 
 ## Validation commands
 
@@ -171,8 +261,10 @@ ES family. `JsImportResolver` caches by file and language where the fork keys by
    serve only the callback synthesizers and the frameworks and move to `resolve-conformance-and-synthesis`)
 2. `resolve-js-ts` (JS parts of name matching, js-builtins, js-super-calls, class expressions, jsx-code, alias-binding,
    ambient modules, object-literal and instance members, the out-of-repo import gate)
-3. `resolve-python`, 4. `resolve-go`, 5. `resolve-jvm`, 6. `resolve-c-cpp`, 7. `resolve-swift-objc` (next), 8. `resolve-rust`
-   (next), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang, R)
+3. `resolve-python` (with `matchMemberFunctionRef`'s Python half), 4. `resolve-go` (with its Go half), 5. `resolve-jvm`,
+   6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done), 7a. `resolve-method-matching` (groups `swift-receivers` and
+   `visibility-fuzzy` done; next `rust-shared`),
+   8. `resolve-rust`, 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang, R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`,
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)
 
@@ -180,4 +272,4 @@ ES family. `JsImportResolver` caches by file and language where the fork keys by
 
 No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-codegraph-server-2026-10-30.md` does not mention it), so
 there is nothing to drift from. When the store lane writes the `ResolutionContext` implementation, its interface
-document must follow the trait above (10 methods, project-relative paths).
+document must follow the trait above (12 methods, project-relative paths).

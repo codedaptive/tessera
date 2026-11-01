@@ -1,0 +1,89 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "astro/Tracker.astro",
+      "id": "component:d818d73ed74d605d1d7034c00532e0b3",
+      "isExported": true,
+      "kind": "component",
+      "language": "astro",
+      "name": "Tracker",
+      "qualifiedName": "astro/Tracker.astro::Tracker",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 10,
+      "filePath": "astro/Tracker.astro",
+      "id": "file:astro/Tracker.astro",
+      "isExported": false,
+      "kind": "file",
+      "language": "astro",
+      "name": "Tracker.astro",
+      "qualifiedName": "astro/Tracker.astro",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 8,
+      "filePath": "astro/Tracker.astro",
+      "id": "function:27586d141b6dbaf44d9f19a2e38d9bb3",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "astro",
+      "name": "trackView",
+      "qualifiedName": "trackView",
+      "signature": "(page: string)",
+      "startColumn": 0,
+      "startLine": 6
+    },
+    {
+      "endColumn": 11,
+      "endLine": 2,
+      "filePath": "astro/Tracker.astro",
+      "id": "constant:733c4894088fe0578a277b7815e37bfb",
+      "isExported": false,
+      "kind": "constant",
+      "language": "astro",
+      "name": "a",
+      "qualifiedName": "a",
+      "signature": "= 1",
+      "startColumn": 6,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:d818d73ed74d605d1d7034c00532e0b3",
+      "target": "constant:733c4894088fe0578a277b7815e37bfb"
+    },
+    {
+      "kind": "contains",
+      "source": "component:d818d73ed74d605d1d7034c00532e0b3",
+      "target": "function:27586d141b6dbaf44d9f19a2e38d9bb3"
+    },
+    {
+      "kind": "contains",
+      "source": "file:astro/Tracker.astro",
+      "target": "component:d818d73ed74d605d1d7034c00532e0b3"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 2,
+      "filePath": "astro/Tracker.astro",
+      "fromNodeId": "function:27586d141b6dbaf44d9f19a2e38d9bb3",
+      "language": "astro",
+      "line": 7,
+      "referenceKind": "calls",
+      "referenceName": "console.log"
+    }
+  ],
+  "errors": []
+}

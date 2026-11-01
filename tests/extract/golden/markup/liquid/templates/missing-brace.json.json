@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {
+      "endColumn": 47,
+      "endLine": 1,
+      "filePath": "templates/missing-brace.json",
+      "id": "file:48ca66fbf091d3b786c32cb8bdca6dd1",
+      "kind": "file",
+      "language": "liquid",
+      "name": "missing-brace.json",
+      "qualifiedName": "templates/missing-brace.json",
+      "startColumn": 0,
+      "startLine": 1
+    }
+  ],
+  "edges": [],
+  "unresolvedReferences": [],
+  "errors": []
+}

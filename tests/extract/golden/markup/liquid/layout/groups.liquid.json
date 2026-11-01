@@ -1,0 +1,231 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "layout/groups.liquid",
+      "id": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "kind": "file",
+      "language": "liquid",
+      "name": "groups.liquid",
+      "qualifiedName": "layout/groups.liquid",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 19,
+      "endLine": 2,
+      "filePath": "layout/groups.liquid",
+      "id": "component:a668be18eaa7fb1e7b52c1ef43802a52",
+      "kind": "component",
+      "language": "liquid",
+      "name": "header",
+      "qualifiedName": "layout/groups.liquid::section:header",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 19,
+      "endLine": 2,
+      "filePath": "layout/groups.liquid",
+      "id": "import:bf0b0988924fe71a906707f0697d9286",
+      "kind": "import",
+      "language": "liquid",
+      "name": "header",
+      "qualifiedName": "layout/groups.liquid::import:header",
+      "signature": "{% section 'header'",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 24,
+      "endLine": 5,
+      "filePath": "layout/groups.liquid",
+      "id": "component:a8c5d65bb45995228f11fd18d7557ca2",
+      "kind": "component",
+      "language": "liquid",
+      "name": "aside-group",
+      "qualifiedName": "layout/groups.liquid::sections:aside-group",
+      "startColumn": 2,
+      "startLine": 5
+    },
+    {
+      "endColumn": 24,
+      "endLine": 5,
+      "filePath": "layout/groups.liquid",
+      "id": "import:997b8d2f5671a8039bc05e94c86cd32b",
+      "kind": "import",
+      "language": "liquid",
+      "name": "aside-group",
+      "qualifiedName": "layout/groups.liquid::import:aside-group",
+      "signature": "sections 'aside-group'",
+      "startColumn": 2,
+      "startLine": 5
+    },
+    {
+      "endColumn": 26,
+      "endLine": 1,
+      "filePath": "layout/groups.liquid",
+      "id": "component:f1f65b724f902b41d9fa7bac6caf80b7",
+      "kind": "component",
+      "language": "liquid",
+      "name": "header-group",
+      "qualifiedName": "layout/groups.liquid::sections:header-group",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 26,
+      "endLine": 1,
+      "filePath": "layout/groups.liquid",
+      "id": "import:f5c0ac807d010fd0acb38a564305ec40",
+      "kind": "import",
+      "language": "liquid",
+      "name": "header-group",
+      "qualifiedName": "layout/groups.liquid::import:header-group",
+      "signature": "{% sections 'header-group'",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 27,
+      "endLine": 3,
+      "filePath": "layout/groups.liquid",
+      "id": "component:ad8b03d18f13ed377c5675dddd819539",
+      "kind": "component",
+      "language": "liquid",
+      "name": "footer-group",
+      "qualifiedName": "layout/groups.liquid::sections:footer-group",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 27,
+      "endLine": 3,
+      "filePath": "layout/groups.liquid",
+      "id": "import:e8a4d1bb19d5fc55d57caa2e36d8c214",
+      "kind": "import",
+      "language": "liquid",
+      "name": "footer-group",
+      "qualifiedName": "layout/groups.liquid::import:footer-group",
+      "signature": "{%- sections \"footer-group\"",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 42,
+      "endLine": 2,
+      "filePath": "layout/groups.liquid",
+      "id": "component:36fe031f16013eb03a445904ba0803ac",
+      "kind": "component",
+      "language": "liquid",
+      "name": "header",
+      "qualifiedName": "layout/groups.liquid::sections:header",
+      "startColumn": 22,
+      "startLine": 2
+    },
+    {
+      "endColumn": 42,
+      "endLine": 2,
+      "filePath": "layout/groups.liquid",
+      "id": "import:bf0b0988924fe71a906707f0697d9286:22",
+      "kind": "import",
+      "language": "liquid",
+      "name": "header",
+      "qualifiedName": "layout/groups.liquid::import:header",
+      "signature": "{% sections 'header'",
+      "startColumn": 22,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "target": "component:36fe031f16013eb03a445904ba0803ac"
+    },
+    {
+      "kind": "contains",
+      "source": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "target": "component:a668be18eaa7fb1e7b52c1ef43802a52"
+    },
+    {
+      "kind": "contains",
+      "source": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "target": "component:a8c5d65bb45995228f11fd18d7557ca2"
+    },
+    {
+      "kind": "contains",
+      "source": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "target": "component:ad8b03d18f13ed377c5675dddd819539"
+    },
+    {
+      "kind": "contains",
+      "source": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "target": "component:f1f65b724f902b41d9fa7bac6caf80b7"
+    },
+    {
+      "kind": "contains",
+      "source": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "target": "import:997b8d2f5671a8039bc05e94c86cd32b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "target": "import:bf0b0988924fe71a906707f0697d9286"
+    },
+    {
+      "kind": "contains",
+      "source": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "target": "import:bf0b0988924fe71a906707f0697d9286:22"
+    },
+    {
+      "kind": "contains",
+      "source": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "target": "import:e8a4d1bb19d5fc55d57caa2e36d8c214"
+    },
+    {
+      "kind": "contains",
+      "source": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "target": "import:f5c0ac807d010fd0acb38a564305ec40"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "fromNodeId": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "line": 1,
+      "referenceKind": "references",
+      "referenceName": "sections/header-group.json"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "line": 2,
+      "referenceKind": "references",
+      "referenceName": "sections/header.liquid"
+    },
+    {
+      "column": 0,
+      "fromNodeId": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "sections/footer-group.json"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "line": 5,
+      "referenceKind": "references",
+      "referenceName": "sections/aside-group.json"
+    },
+    {
+      "column": 22,
+      "fromNodeId": "file:cb08d00a231c69c25c1d29c0f5dee992",
+      "line": 2,
+      "referenceKind": "references",
+      "referenceName": "sections/header.json"
+    }
+  ],
+  "errors": []
+}

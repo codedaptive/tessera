@@ -1,6 +1,6 @@
 //! `namespace_head`: the brace scanner's `namespaceHead`.
 
-use super::super::text::index_of;
+use super::super::super::js::index_of;
 use super::{scope_paren_end, scope_word_end, skip_scope_blank};
 
 /// After the `namespace` keyword ending at `from`: the name as written (`a::inline b`; empty for an anonymous
@@ -10,7 +10,7 @@ use super::{scope_paren_end, scope_word_end, skip_scope_blank};
 pub(crate) fn namespace_head(units: &[u16], view: &[u8], from: usize) -> Option<(String, usize)> {
     let mut i = skip_scope_blank(view, from);
     while view[i..].starts_with(b"[[") {
-        let end = index_of(view, i + 2, b"]]")?;
+        let end = index_of(view, b"]]", i + 2)?;
         i = skip_scope_blank(view, end + 2);
     }
     let mut name: Option<(usize, usize)> = None;

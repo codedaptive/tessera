@@ -1,0 +1,62 @@
+//! The writer half of the sidecar: `SearchWriter`, one file per method, and the helpers only it uses (opening its
+//! connections, retiring a file's rows, writing a rebuild's tables).
+
+mod open_writer_handles;
+mod retire_docs;
+mod search_writer;
+mod search_writer_abort;
+mod search_writer_begin;
+mod search_writer_commit;
+mod search_writer_compact;
+mod search_writer_discard;
+mod search_writer_handles;
+mod search_writer_needs_compact;
+mod search_writer_open;
+mod search_writer_rebuild;
+mod search_writer_remove_file;
+mod search_writer_replace_file;
+mod search_writer_sink;
+mod search_writer_stamp;
+mod search_writer_stamped;
+mod unique_nodes;
+mod write_base_tables;
+mod writer_handles;
+
+pub use search_writer::SearchWriter;
+
+#[cfg(test)]
+mod open_writer_handles_tests;
+#[cfg(test)]
+mod retire_docs_tests;
+#[cfg(test)]
+mod search_writer_abort_tests;
+#[cfg(test)]
+mod search_writer_begin_tests;
+#[cfg(test)]
+mod search_writer_commit_tests;
+#[cfg(test)]
+mod search_writer_compact_tests;
+#[cfg(test)]
+mod search_writer_discard_tests;
+#[cfg(test)]
+mod search_writer_handles_tests;
+#[cfg(test)]
+mod search_writer_needs_compact_tests;
+#[cfg(test)]
+mod search_writer_open_tests;
+#[cfg(test)]
+mod search_writer_rebuild_tests;
+#[cfg(test)]
+mod search_writer_remove_file_tests;
+#[cfg(test)]
+mod search_writer_replace_file_tests;
+#[cfg(test)]
+mod search_writer_sink_tests;
+#[cfg(test)]
+mod search_writer_stamp_tests;
+#[cfg(test)]
+mod search_writer_stamped_tests;
+#[cfg(test)]
+mod unique_nodes_tests;
+#[cfg(test)]
+mod write_base_tables_tests;

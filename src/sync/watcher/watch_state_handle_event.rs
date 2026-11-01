@@ -6,7 +6,7 @@ use notify::event::{AccessKind, AccessMode};
 use notify::EventKind;
 
 use super::classify_watch_error::classify_watch_error;
-use super::degrade_reasons::{EXHAUSTION_REASON, INOTIFY_LIMIT_REASON};
+use super::degrade_reasons::{exhaustion_reason, inotify_limit_reason};
 use super::watch_error_kind::WatchErrorKind;
 use super::watch_state::WatchState;
 
@@ -24,12 +24,12 @@ impl WatchState {
             Err(error) => {
                 let kind = classify_watch_error(&error);
                 if kind == WatchErrorKind::Exhausted {
-                    self.degrade(EXHAUSTION_REASON);
+                    self.degrade(&exhaustion_reason());
                     return;
                 }
                 if kind == WatchErrorKind::InotifyLimit && !self.inotify_limit_warned {
                     self.inotify_limit_warned = true;
-                    eprintln!("[CodeGraph] {INOTIFY_LIMIT_REASON}");
+                    eprintln!("[CodeGraph] {}", inotify_limit_reason());
                 }
                 let closed: Vec<_> = error.paths.iter().filter(|p| self.watched.contains_key(*p)).cloned().collect();
                 if closed.is_empty() && kind == WatchErrorKind::Other {

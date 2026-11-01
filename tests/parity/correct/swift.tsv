@@ -1,0 +1,15 @@
+# Hand-checked correct answers for the Swift sample, JohnSundell/Splash at 2e3f17c2 (check_correct_answers.rs;
+# README "Correct answers"). Each was checked by reading the named lines of the sample's source, not a tool's answer.
+# Tab-separated: id, answer (tool/query in golden/lang/swift), under, field=value...
+# highlight (Sources/Splash/Syntax/SyntaxHighlighter.swift:29) calls tokenizer.segmentsByTokenizing (line 44), the
+# method at Tokenizing/Tokenizer.swift:10.
+call-highlight-tokenize	callees/correct-highlight	callees	name=segmentsByTokenizing	filePath=Sources/Splash/Tokenizing/Tokenizer.swift	startLine=10
+# highlight calls typeOfToken(in:) (line 53), the private method at SyntaxHighlighter.swift:77.
+call-highlight-type-of-token	callees/correct-highlight	callees	name=typeOfToken	filePath=Sources/Splash/Syntax/SyntaxHighlighter.swift	startLine=77
+# `public struct SyntaxHighlighter<Format: OutputFormat>` at SyntaxHighlighter.swift:15.
+symbol-syntax-highlighter	search/type-json	node	name=SyntaxHighlighter	kind=struct	filePath=Sources/Splash/Syntax/SyntaxHighlighter.swift	startLine=15
+# `public protocol Grammar` at Grammar/Grammar.swift:12. No kind: the shared data model has no protocol kind for
+# Swift (the fork files a protocol as `interface`), and the fact checked is where the symbol is.
+symbol-grammar	search/correct-grammar	node	name=Grammar	filePath=Sources/Splash/Grammar/Grammar.swift	startLine=12
+# `internal struct Tokenizer` at Tokenizing/Tokenizer.swift:9.
+symbol-tokenizer	search/correct-tokenizer	node	name=Tokenizer	kind=struct	filePath=Sources/Splash/Tokenizing/Tokenizer.swift	startLine=9

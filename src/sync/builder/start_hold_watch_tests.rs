@@ -1,0 +1,36 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use super::builder_test_support::{idle_shared, idle_shared_with, indexed_repo};
+use super::start_hold_watch::start_hold_watch;
+use crate::store::location::database_path;
+use crate::store::Store;
+use crate::sync::{WatchOptions, WatchProbe, WatchSyncOptions};
+
+#[test]
+fn the_watcher_starts_on_the_root_with_the_services_options() {
+    let (shared, recorded) = idle_shared("start-hold-watch");
+    let root = indexed_repo("start-hold-watch-repo");
+    let store = Arc::new(Store::open_writer(&database_path(&root)).unwrap());
+    let key = root.to_string_lossy().into_owned();
+    let watch = start_hold_watch(&shared, &root, &key, 1, &store).expect("watching");
+    assert!(watch.is_active());
+    assert!(recorded.logs.all().contains(&format!("File watcher active for {key} — graph will auto-sync on changes")));
+}
+
+#[test]
+fn a_policy_that_turns_watching_off_starts_none_and_says_why() {
+    let (shared, recorded) = idle_shared_with("start-hold-watch-off", |options| {
+        options.watch_options = Arc::new(|| {
+            let env = HashMap::from([("CODEGRAPH_NO_WATCH".to_string(), "1".to_string())]);
+            let probe = WatchProbe { env: Some(env), is_wsl: Some(false) };
+            WatchSyncOptions { watch: WatchOptions { probe, ..WatchOptions::default() }, ..WatchSyncOptions::default() }
+        });
+    });
+    let root = indexed_repo("start-hold-watch-off-repo");
+    let store = Arc::new(Store::open_writer(&database_path(&root)).unwrap());
+    let key = root.to_string_lossy().into_owned();
+    assert!(start_hold_watch(&shared, &root, &key, 1, &store).is_none());
+    let logs = recorded.logs.all();
+    assert!(logs.iter().any(|l| l.starts_with(&format!("File watcher disabled for {key} — "))), "{logs:?}");
+}

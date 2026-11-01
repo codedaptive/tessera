@@ -1,0 +1,15 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": { "note": "https://example.com/*not-a-comment*/ // nor this" }
+    },
+    "again": { "type": "main-product" }
+  },
+  "order": ["main", "again"]
+}

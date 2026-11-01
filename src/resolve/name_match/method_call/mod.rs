@@ -1,0 +1,85 @@
+//! Member calls through their receiver (fork `matchMethodCall`): a typed receiver, a class receiver, a receiver named
+//! after a class, then a guess by the method's name; and the receiver-word helpers the guesses share.
+
+mod capitalized_receiver_strategy;
+mod class_receiver_strategy;
+mod class_strategy_method;
+mod declared_supertypes;
+mod flat_word;
+mod inherited_class_method;
+mod is_foreign_receiver_self_loop;
+mod is_method_owner_kind;
+mod is_std_method_name;
+mod is_undeclared_type_name;
+mod is_unnamed_test_double;
+mod match_method_call;
+mod method_name_candidates;
+mod method_name_strategy;
+mod names_external_type;
+mod names_owner_type;
+mod owner_name;
+mod reachable_classes;
+mod receiver_link;
+mod receiver_names_owner;
+mod receiver_word_guess;
+mod says_test_double;
+mod shares_receiver_word;
+mod split_camel_case;
+mod split_method_ref;
+mod typed_receiver_call;
+
+pub(crate) use match_method_call::match_method_call;
+pub(crate) use shares_receiver_word::shares_receiver_word;
+
+#[cfg(test)]
+mod capitalized_receiver_strategy_tests;
+#[cfg(test)]
+mod class_receiver_strategy_tests;
+#[cfg(test)]
+mod class_strategy_method_tests;
+#[cfg(test)]
+mod declared_supertypes_tests;
+#[cfg(test)]
+mod flat_word_tests;
+#[cfg(test)]
+mod inherited_class_method_tests;
+#[cfg(test)]
+mod is_foreign_receiver_self_loop_tests;
+#[cfg(test)]
+mod is_method_owner_kind_tests;
+#[cfg(test)]
+mod is_std_method_name_tests;
+#[cfg(test)]
+mod is_undeclared_type_name_tests;
+#[cfg(test)]
+mod is_unnamed_test_double_tests;
+#[cfg(test)]
+mod match_method_call_tests;
+#[cfg(test)]
+mod method_name_candidates_tests;
+#[cfg(test)]
+mod method_name_strategy_tests;
+#[cfg(test)]
+mod names_external_type_tests;
+#[cfg(test)]
+mod names_owner_type_tests;
+#[cfg(test)]
+mod owner_name_tests;
+#[cfg(test)]
+mod reachable_classes_tests;
+#[cfg(test)]
+mod receiver_link_tests;
+#[cfg(test)]
+mod receiver_names_owner_tests;
+#[cfg(test)]
+mod receiver_word_guess_tests;
+#[cfg(test)]
+mod says_test_double_tests;
+#[cfg(test)]
+mod shares_receiver_word_tests;
+#[cfg(test)]
+mod split_camel_case_tests;
+#[cfg(test)]
+mod split_method_ref_tests;
+#[cfg(test)]
+mod typed_receiver_call_tests;

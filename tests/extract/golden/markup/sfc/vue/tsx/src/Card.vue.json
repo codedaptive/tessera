@@ -1,0 +1,208 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 15,
+      "filePath": "vue/tsx/src/Card.vue",
+      "id": "component:3e85feb6d86a282537dfb7bc0a7346c2",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "Card",
+      "qualifiedName": "vue/tsx/src/Card.vue::Card",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 15,
+      "filePath": "vue/tsx/src/Card.vue",
+      "id": "file:vue/tsx/src/Card.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "Card.vue",
+      "qualifiedName": "vue/tsx/src/Card.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 1,
+      "endLine": 6,
+      "filePath": "vue/tsx/src/Card.vue",
+      "id": "function:7ad8b8f152f97a4e414447788c3181ae",
+      "isAsync": false,
+      "isExported": false,
+      "isStatic": false,
+      "kind": "function",
+      "language": "vue",
+      "name": "renderLabel",
+      "qualifiedName": "renderLabel",
+      "signature": "(p: Props)",
+      "startColumn": 0,
+      "startLine": 4
+    },
+    {
+      "endColumn": 3,
+      "endLine": 12,
+      "filePath": "vue/tsx/src/Card.vue",
+      "id": "method:468c0401743af263687255e24d17d003",
+      "kind": "method",
+      "language": "vue",
+      "name": "setup",
+      "qualifiedName": "Card::setup",
+      "startColumn": 2,
+      "startLine": 9
+    },
+    {
+      "endColumn": 31,
+      "endLine": 3,
+      "filePath": "vue/tsx/src/Card.vue",
+      "id": "property:9af911a54a4fb975dde2f25a91771b8a",
+      "isStatic": false,
+      "kind": "property",
+      "language": "vue",
+      "name": "label",
+      "qualifiedName": "Props::label",
+      "signature": "string label",
+      "startColumn": 18,
+      "startLine": 3
+    },
+    {
+      "endColumn": 33,
+      "endLine": 3,
+      "filePath": "vue/tsx/src/Card.vue",
+      "id": "interface:8ab38d43fb0d89e8d9b149f249fef4a6",
+      "isExported": false,
+      "kind": "interface",
+      "language": "vue",
+      "name": "Props",
+      "qualifiedName": "Props",
+      "startColumn": 0,
+      "startLine": 3
+    },
+    {
+      "endColumn": 38,
+      "endLine": 2,
+      "filePath": "vue/tsx/src/Card.vue",
+      "id": "import:1bfbd0a33a4ea4bdd447601a8f0e8fc0",
+      "kind": "import",
+      "language": "vue",
+      "name": "vue",
+      "qualifiedName": "vue",
+      "signature": "import { defineComponent } from 'vue';",
+      "startColumn": 0,
+      "startLine": 2
+    },
+    {
+      "endColumn": 47,
+      "endLine": 10,
+      "filePath": "vue/tsx/src/Card.vue",
+      "id": "function:ddf7458bef176bd59952cdc7c3b97542",
+      "isAsync": false,
+      "isExported": true,
+      "isStatic": false,
+      "kind": "function",
+      "language": "vue",
+      "name": "helper",
+      "qualifiedName": "helper",
+      "signature": "(x: number): number",
+      "startColumn": 19,
+      "startLine": 10
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:3e85feb6d86a282537dfb7bc0a7346c2",
+      "target": "function:7ad8b8f152f97a4e414447788c3181ae"
+    },
+    {
+      "kind": "contains",
+      "source": "component:3e85feb6d86a282537dfb7bc0a7346c2",
+      "target": "function:ddf7458bef176bd59952cdc7c3b97542"
+    },
+    {
+      "kind": "contains",
+      "source": "component:3e85feb6d86a282537dfb7bc0a7346c2",
+      "target": "import:1bfbd0a33a4ea4bdd447601a8f0e8fc0"
+    },
+    {
+      "kind": "contains",
+      "source": "component:3e85feb6d86a282537dfb7bc0a7346c2",
+      "target": "interface:8ab38d43fb0d89e8d9b149f249fef4a6"
+    },
+    {
+      "kind": "contains",
+      "source": "component:3e85feb6d86a282537dfb7bc0a7346c2",
+      "target": "method:468c0401743af263687255e24d17d003"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/tsx/src/Card.vue",
+      "target": "component:3e85feb6d86a282537dfb7bc0a7346c2"
+    },
+    {
+      "kind": "contains",
+      "source": "interface:8ab38d43fb0d89e8d9b149f249fef4a6",
+      "target": "property:9af911a54a4fb975dde2f25a91771b8a"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/tsx/src/Card.vue",
+      "fromNodeId": "file:vue/tsx/src/Card.vue",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "vue"
+    },
+    {
+      "column": 15,
+      "filePath": "vue/tsx/src/Card.vue",
+      "fromNodeId": "file:vue/tsx/src/Card.vue",
+      "language": "vue",
+      "line": 7,
+      "referenceKind": "calls",
+      "referenceName": "defineComponent"
+    },
+    {
+      "column": 24,
+      "filePath": "vue/tsx/src/Card.vue",
+      "fromNodeId": "function:7ad8b8f152f97a4e414447788c3181ae",
+      "language": "vue",
+      "line": 4,
+      "referenceKind": "references",
+      "referenceName": "Props"
+    },
+    {
+      "column": 37,
+      "filePath": "vue/tsx/src/Card.vue",
+      "fromNodeId": "method:468c0401743af263687255e24d17d003",
+      "language": "vue",
+      "line": 11,
+      "referenceKind": "calls",
+      "referenceName": "helper"
+    },
+    {
+      "column": 49,
+      "filePath": "vue/tsx/src/Card.vue",
+      "fromNodeId": "method:468c0401743af263687255e24d17d003",
+      "language": "vue",
+      "line": 11,
+      "referenceKind": "calls",
+      "referenceName": "renderLabel"
+    },
+    {
+      "column": 9,
+      "filePath": "vue/tsx/src/Card.vue",
+      "fromNodeId": "file:vue/tsx/src/Card.vue",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "defineComponent"
+    }
+  ],
+  "errors": []
+}

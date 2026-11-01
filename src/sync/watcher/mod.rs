@@ -18,6 +18,7 @@ mod file_watcher;
 mod file_watcher_degraded_reason;
 mod file_watcher_drop;
 mod file_watcher_is_active;
+mod file_watcher_scope;
 mod file_watcher_start;
 mod file_watcher_stop;
 mod git_operation_in_progress;
@@ -69,6 +70,8 @@ mod classify_watch_error_tests;
 #[cfg(test)]
 mod debounce_delay_tests;
 #[cfg(test)]
+mod degrade_reasons_tests;
+#[cfg(test)]
 mod event_filter_build_tests;
 #[cfg(test)]
 mod event_filter_classify_tests;
@@ -82,6 +85,8 @@ mod file_watcher_degraded_reason_tests;
 mod file_watcher_drop_tests;
 #[cfg(test)]
 mod file_watcher_is_active_tests;
+#[cfg(test)]
+mod file_watcher_scope_tests;
 #[cfg(test)]
 mod file_watcher_start_tests;
 #[cfg(test)]

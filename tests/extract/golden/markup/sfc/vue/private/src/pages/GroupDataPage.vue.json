@@ -1,0 +1,104 @@
+{
+  "nodes": [
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "vue/private/src/pages/GroupDataPage.vue",
+      "id": "component:e00d6a7d5305ac45b692680f877e1f09",
+      "isExported": true,
+      "kind": "component",
+      "language": "vue",
+      "name": "GroupDataPage",
+      "qualifiedName": "vue/private/src/pages/GroupDataPage.vue::GroupDataPage",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 0,
+      "endLine": 7,
+      "filePath": "vue/private/src/pages/GroupDataPage.vue",
+      "id": "file:vue/private/src/pages/GroupDataPage.vue",
+      "isExported": false,
+      "kind": "file",
+      "language": "vue",
+      "name": "GroupDataPage.vue",
+      "qualifiedName": "vue/private/src/pages/GroupDataPage.vue",
+      "startColumn": 0,
+      "startLine": 1
+    },
+    {
+      "endColumn": 50,
+      "endLine": 3,
+      "filePath": "vue/private/src/pages/GroupDataPage.vue",
+      "id": "constant:70cb286426122b07a4ac9e3b226f299d",
+      "isExported": false,
+      "kind": "constant",
+      "language": "vue",
+      "name": "config",
+      "qualifiedName": "config",
+      "signature": "= { hideColumns: false }",
+      "startColumn": 6,
+      "startLine": 3
+    },
+    {
+      "endColumn": 62,
+      "endLine": 2,
+      "filePath": "vue/private/src/pages/GroupDataPage.vue",
+      "id": "import:b3df49e6a2ebc64f89c2de0382edad4f",
+      "kind": "import",
+      "language": "vue",
+      "name": "~/components/CrudTable.vue",
+      "qualifiedName": "~/components/CrudTable.vue",
+      "signature": "import type { TableConfig } from \"~/components/CrudTable.vue\";",
+      "startColumn": 0,
+      "startLine": 2
+    }
+  ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "component:e00d6a7d5305ac45b692680f877e1f09",
+      "target": "constant:70cb286426122b07a4ac9e3b226f299d"
+    },
+    {
+      "kind": "contains",
+      "source": "component:e00d6a7d5305ac45b692680f877e1f09",
+      "target": "import:b3df49e6a2ebc64f89c2de0382edad4f"
+    },
+    {
+      "kind": "contains",
+      "source": "file:vue/private/src/pages/GroupDataPage.vue",
+      "target": "component:e00d6a7d5305ac45b692680f877e1f09"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "column": 0,
+      "filePath": "vue/private/src/pages/GroupDataPage.vue",
+      "fromNodeId": "file:vue/private/src/pages/GroupDataPage.vue",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "~/components/CrudTable.vue"
+    },
+    {
+      "column": 14,
+      "filePath": "vue/private/src/pages/GroupDataPage.vue",
+      "fromNodeId": "component:e00d6a7d5305ac45b692680f877e1f09",
+      "language": "vue",
+      "line": 3,
+      "referenceKind": "references",
+      "referenceName": "TableConfig"
+    },
+    {
+      "column": 14,
+      "filePath": "vue/private/src/pages/GroupDataPage.vue",
+      "fromNodeId": "file:vue/private/src/pages/GroupDataPage.vue",
+      "language": "vue",
+      "line": 2,
+      "referenceKind": "imports",
+      "referenceName": "TableConfig"
+    }
+  ],
+  "errors": []
+}

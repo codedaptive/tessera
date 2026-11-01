@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::js::{is_js_space, js_regex};
-use super::{index_of, MapperRoot, Statement};
+use super::super::js::{index_of, is_js_space, js_regex};
+use super::{MapperRoot, Statement};
 
 /// The opening half of the fork's `<(verbs)\b([^>]*)>([\s\S]*?)</\1\s*>`; the backreference half is `close_tag`.
 static MYBATIS_OPEN: LazyLock<Option<Regex>> =

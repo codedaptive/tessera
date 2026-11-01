@@ -1,8 +1,9 @@
 //! Extract: the entry point to the parsing kernel mounted in `lib.rs` (upstream's `extract_file` and
 //! `cfnptr_scan_files`, which its Node layer exposes, in Rust form), the list of languages the kernel handles, the
-//! entry for the languages extracted without it (`extract_markup_file`: XML, and the file-level yaml, twig and
-//! properties), and finding and describing the files to index: discovery, language detection, content hashing,
-//! limits, generated detection and the `FileRecord` built from an extraction. Owned by the extract lane.
+//! entry for the languages extracted without it (`extract_markup_file`: the Svelte, Vue, Astro and Razor
+//! components, Liquid, XML, and the file-level yaml, twig and properties), and finding and describing the files to index:
+//! discovery, language detection, content hashing, limits, generated detection and the `FileRecord` built from an
+//! extraction. Owned by the extract lane.
 
 mod build_file_record;
 mod cfnptr_sweep;
@@ -21,8 +22,11 @@ mod kernel_error;
 mod kernel_languages;
 mod language;
 mod limits;
+mod liquid;
+mod markup;
 mod mybatis;
 mod preparse;
+mod sfc;
 mod ts_side_languages;
 
 pub use build_file_record::build_file_record;
