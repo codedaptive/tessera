@@ -77,7 +77,6 @@ fn a_prefix_operator_keeps_the_calls_name_and_type_receiver() {
 }
 
 #[test]
-#[ignore = "needs a property's type (`let store = Store()`) and the type a factory returns (`Parser.make()`, `Loader.shared()`, `Reader()`): the fork's matchMethodCall and matchDottedCallChain, shared instance-method machinery this port does not have yet"]
 fn a_wrapped_call_on_a_typed_receiver_or_a_chain_reaches_that_types_member() {
     assert_eq!(reached("two"), ["Store::contains"]);
     assert_eq!(reached("six"), ["Parser::make", "Parser::parse"]);

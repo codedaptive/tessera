@@ -1,6 +1,6 @@
 //! `PathRelevanceQuery::score`: the path half of the fork's `scorePathRelevance` (query-utils.ts:298-336).
 
-use super::posix_basename::posix_basename;
+use crate::shared::posix_basename;
 use super::posix_dirname::posix_dirname;
 use crate::tools::search::scoring::{is_test_file, PathRelevanceQuery};
 

@@ -20,8 +20,6 @@
 //! - `import { default as X }` extraction (import-default-as 25-56): ported as unit tests in src/resolve/import_text;
 //! - swift-try-await-condition, swift-enum-multi-case, objc-implementation-docs, and the extraction halves of the other
 //!   swift-*/objc-* tests: extraction, the extract lane's;
-//! - swift-try-initialized-locals: a local's type through `try`/`await`/a generic constructor is the fork's
-//!   `matchMethodCall` local inference, shared instance-method machinery this port does not have yet;
 //! - swift-objc-bridge and swift-objc-bridge-resolver: the bridge's only caller is the swift-objc framework resolver, and
 //!   framework resolvers are later features;
 //! - swiftui-viewer-noise: the viewer's effects and entry points (ui-server), not resolution.
@@ -45,6 +43,7 @@ mod swift_external_member_ref;
 mod swift_qualified_inheritance;
 mod swift_static_calls;
 mod swift_std_method_calls;
+mod swift_try_initialized_locals;
 mod swift_type_path_calls;
 mod swift_type_visibility;
 mod swift_wrapped_call_receivers;

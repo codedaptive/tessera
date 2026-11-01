@@ -1,0 +1,43 @@
+//! `SearchWriter::compact`: the delta folded into a new base.
+
+use super::search_writer::SearchWriter;
+use crate::shared::test_support::TempDir;
+use crate::tools::search::corpus::corpus_test_support::{docs_of, kit_hits, meta_of, node};
+
+#[test]
+fn the_synced_nodes_move_into_a_new_base_and_the_delta_empties() {
+    let dir = TempDir::new("writer-compact");
+    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    writer.rebuild(&[node("n1", "old", "a.ts")]).unwrap();
+    writer.begin().unwrap();
+    writer
+        .replace_file("b.ts", &[node("n2", "synced", "b.ts")])
+        .unwrap();
+    writer.commit().unwrap();
+    let all = [node("n1", "old", "a.ts"), node("n2", "synced", "b.ts")];
+    writer.compact(&all).unwrap();
+    let sidecar = writer.sidecar.clone();
+    let meta = meta_of(&sidecar).unwrap();
+    assert_eq!((meta.documents, meta.base_generation), (2, 2));
+    // Every row is in the base tier (0) now.
+    assert!(docs_of(&sidecar).iter().all(|doc| doc.3 == 0));
+    assert_eq!(
+        kit_hits(&dir.join("tessera-search-base-2.db"), "synced"),
+        ["n2"]
+    );
+    assert!(kit_hits(&dir.join("tessera-search-delta.db"), "synced").is_empty());
+}
+
+#[test]
+fn compacting_inside_an_open_batch_is_refused_and_keeps_the_batch() {
+    let dir = TempDir::new("writer-compact-batch");
+    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
+    writer.rebuild(&[node("n1", "old", "a.ts")]).unwrap();
+    writer.begin().unwrap();
+    writer
+        .replace_file("b.ts", &[node("n2", "pending", "b.ts")])
+        .unwrap();
+    assert!(writer.compact(&[]).is_err());
+    writer.commit().unwrap();
+    assert_eq!(meta_of(&writer.sidecar).unwrap().documents, 2);
+}
