@@ -6,6 +6,8 @@ use super::compute_path_proximity::compute_path_proximity;
 use super::find_best_match::find_best_match;
 use super::is_decisive_same_file_match::is_decisive_same_file_match;
 use crate::resolve::context::ResolutionContext;
+use crate::resolve::objc::ObjcSite;
+use crate::resolve::swift::call_shape::SwiftCallSite;
 use crate::resolve::types::{
     is_importable_kind, is_inheritance_ref, is_supertype_target, same_language_family, ResolvedBy,
     ResolvedRef, UnresolvedRef,
@@ -55,15 +57,19 @@ fn confidence(
     }
 }
 
-/// Resolves by exact name (fork `matchByExactName`, the language-neutral part): one candidate gets 0.9 (0.5 from
+/// Resolves by exact name (fork `matchByExactName`: the language-neutral part, Objective-C's site filters, `ObjcSite`,
+/// and Swift's, `SwiftCallSite`, which also keeps a bare call's nearest members): one candidate gets 0.9 (0.5 from
 /// another language); several are ranked by `find_best_match`, with 0.9 for a decisive same-file match, 0.8 for the
 /// uniquely closest copy, 0.7 for a near directory and 0.4 otherwise. Above the ambiguity ceiling nothing is picked.
 pub fn match_by_exact_name(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<ResolvedRef> {
+    let objc = ObjcSite::read(r, ctx);
+    let swift = SwiftCallSite::read(r, ctx);
     let nodes: Vec<Node> = ctx
         .get_nodes_by_name(&r.reference_name)
         .into_iter()
-        .filter(|n| eligible(n, r))
+        .filter(|n| eligible(n, r) && objc.admits(n) && swift.admits(n, ctx))
         .collect();
+    let nodes = swift.nearest(nodes);
     let candidates: Vec<&Node> = nodes.iter().collect();
     match candidates.as_slice() {
         [] => None,
