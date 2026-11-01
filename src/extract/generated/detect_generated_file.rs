@@ -1,7 +1,7 @@
 //! `detect_generated_file`: the `generated` flag the index stores for a file.
 
-use super::{has_generated_header, is_minified_content};
-use crate::shared::is_generated_file;
+use super::has_generated_header;
+use crate::shared::{is_generated_file, is_minified_content};
 
 /// The fork's `detectGeneratedFile`: the path convention, a banner in the header, or an unnamed minified script.
 /// Decided once at index time, while the content is in memory; a relevance hint for ranking, not a filter.
