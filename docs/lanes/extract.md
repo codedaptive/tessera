@@ -214,8 +214,8 @@ Tessera replaces the fork.
 - **The hash matches the fork's.** `hash_content` is SHA-256 hex of the `indexed_text` (invalid UTF-8 replaced as Node
   does; an oversize file's stamp).
 - **`generated` is decided once,** in `build_file_record`, from the path and the content; a ranking hint, not a filter.
-- **Charter:** 400 source files, the longest 136 lines; one public symbol per file except `limits/read_bounded_source.rs`
-  (`read_bounded_source` and `stat_of`: see Doc drift); no `unwrap()` or `expect()` outside tests.
+- **Charter:** 401 source files, the longest 136 lines; one public symbol per file; no `unwrap()` or `expect()` outside
+  tests.
 
 ## Known differences from the fork
 
@@ -270,8 +270,6 @@ The golden writers in `tests/extract` are `#[ignore]`d; they rewrite `tests/extr
 nothing drifts from those. `docs/KERNEL.md` agrees with the code. Between the lane's notes (`ledger/`) and the code,
 the code wins:
 
-- **`stat_of`** is a second public function in `limits/read_bounded_source.rs` (charter rule 1). Sync does not call it
-  yet.
 - **`extract_markup_file` has a caller:** sync's `extract_one` (the markup-file-level, markup-sfc and markup-liquid
   notes say none).
 - **`extract_markup_file`'s refusal** is `KernelError::NotMarkup` ("no markup extractor for <lang>"); the
