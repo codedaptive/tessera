@@ -1,4 +1,5 @@
-//! `is_minified_content`: a minified or bundled script that is not named so.
+//! `is_minified_content`: a minified or bundled script that is not named so. Shared because extract (the `generated`
+//! flag of a file record) and resolve (names in a bundle are mangled, so cross-file matches are dropped) both read it.
 
 use std::sync::LazyLock;
 

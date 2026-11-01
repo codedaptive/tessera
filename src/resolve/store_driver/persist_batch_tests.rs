@@ -1,5 +1,6 @@
 //! `persist_batch`: a kept store error writes nothing; a type-member edge that repeats a resolved edge loses to it;
-//! resolved rows are deleted and failed ones parked, so a node's remaining supertype rows are its unresolved ones.
+//! resolved rows are deleted and failed ones parked, so a node's remaining supertype rows are its unresolved ones;
+//! the context's supertype answers a batch changes are read again after it.
 
 use super::persist_batch::persist_batch;
 use super::StoreResolution;
@@ -140,4 +141,21 @@ fn resolved_rows_go_and_failed_rows_stay_as_the_unresolved_supertypes() {
     assert_eq!(out.deleted, out.stats.resolved);
     assert_eq!(out.parked, out.stats.unresolved);
     assert!(pending(&t).is_empty());
+}
+
+#[test]
+fn a_supertype_answer_remembered_before_the_batch_is_read_again_after_it() {
+    let t = project();
+    let ctx = StoreContext::new(&t.store, t.root());
+    let tool = id_of(&ctx, "MyTool");
+    assert!(ctx.get_supertype_nodes(&tool).is_empty(), "no conformance edge yet");
+    let resolver = ReferenceResolver::new(&ctx);
+    let mut out = StoreResolution::default();
+    persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out).expect("persist");
+    let names: Vec<String> = ctx
+        .get_supertype_nodes(&tool)
+        .into_iter()
+        .map(|n| n.name)
+        .collect();
+    assert_eq!(names, ["Runner"], "the written edge, not the remembered empty answer");
 }

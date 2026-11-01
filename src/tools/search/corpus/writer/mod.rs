@@ -10,11 +10,14 @@ mod search_writer_commit;
 mod search_writer_compact;
 mod search_writer_discard;
 mod search_writer_handles;
+mod search_writer_needs_compact;
 mod search_writer_open;
 mod search_writer_rebuild;
 mod search_writer_remove_file;
 mod search_writer_replace_file;
 mod search_writer_sink;
+mod search_writer_stamp;
+mod search_writer_stamped;
 mod unique_nodes;
 mod write_base_tables;
 mod writer_handles;
@@ -38,6 +41,8 @@ mod search_writer_discard_tests;
 #[cfg(test)]
 mod search_writer_handles_tests;
 #[cfg(test)]
+mod search_writer_needs_compact_tests;
+#[cfg(test)]
 mod search_writer_open_tests;
 #[cfg(test)]
 mod search_writer_rebuild_tests;
@@ -47,6 +52,10 @@ mod search_writer_remove_file_tests;
 mod search_writer_replace_file_tests;
 #[cfg(test)]
 mod search_writer_sink_tests;
+#[cfg(test)]
+mod search_writer_stamp_tests;
+#[cfg(test)]
+mod search_writer_stamped_tests;
 #[cfg(test)]
 mod unique_nodes_tests;
 #[cfg(test)]
