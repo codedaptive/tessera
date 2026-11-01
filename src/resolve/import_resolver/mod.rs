@@ -11,6 +11,7 @@ mod blank_js_comments;
 mod cache_key;
 mod common_js_default;
 mod common_js_default_export;
+mod default_export_binding;
 mod default_value;
 mod esm_default_export;
 mod export_want;
@@ -44,15 +45,19 @@ mod stated_default;
 mod stated_default_export;
 mod unstated_default_guess;
 
+pub use default_export_binding::default_export_binding;
 pub use export_want::ExportWant;
 pub use is_js_path_import_ref::is_js_path_import_ref;
 pub use js_import_resolver::JsImportResolver;
+pub use local_export_aliases::local_export_aliases;
 pub use reexport_max_depth::REEXPORT_MAX_DEPTH;
 
 #[cfg(test)]
 mod blank_js_comments_tests;
 #[cfg(test)]
 mod common_js_default_export_tests;
+#[cfg(test)]
+mod default_export_binding_tests;
 #[cfg(test)]
 mod default_export_tests;
 #[cfg(test)]
