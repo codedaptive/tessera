@@ -95,7 +95,6 @@ fn typed_property() -> Graph {
 }
 
 #[test]
-#[ignore = "needs the fork's member-type inference (inferMemberReceiverType: `var cache: ImageCache!` types `cache.`), shared instance-method machinery this port does not have yet"]
 fn a_call_on_a_typed_property_reaches_the_declared_types_method() {
     let mut targets = typed_property().calls_out_of("Tests/KingfisherTests/ImageCacheTests.swift");
     targets.dedup();
@@ -103,7 +102,6 @@ fn a_call_on_a_typed_property_reaches_the_declared_types_method() {
 }
 
 #[test]
-#[ignore = "the kernel names the call `URLQueryDecoder().decode`, which the fork resolves with matchDottedCallChain and resolveMethodOnType, shared instance-method machinery this port does not have yet"]
 fn a_call_on_a_constructed_value_reaches_the_constructed_types_member_only() {
     let g = Graph::index(&[
         ("Sources/App/URLQueryDecoder.swift", "struct URLQueryDecoder {\n    func decode<D>(_ type: D.Type) -> Int {\n        return 0\n    }\n}\n"),

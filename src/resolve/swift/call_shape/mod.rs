@@ -1,6 +1,7 @@
 //! How a bare Swift call is written, and what that lets it mean (fork name-matcher `swiftCallShape` through
-//! `isSwiftCallTarget`, with `rustGoReceiverName` and `sharesReceiverWord`): the extractor keeps one receiver level, so
-//! the site is read back to tell `min(a, b)`, `self.reset()`, `super.init()` and `axis.entries.removeAll()` apart.
+//! `isSwiftCallTarget`, with `rustGoReceiverName`; `sharesReceiverWord` is `name_match::shares_receiver_word`): the
+//! extractor keeps one receiver level, so the site is read back to tell `min(a, b)`, `self.reset()`, `super.init()` and
+//! `axis.entries.removeAll()` apart.
 
 mod is_swift_call_target;
 mod is_swift_member_kind;
@@ -11,7 +12,6 @@ mod nearest_swift_members;
 mod owner_of;
 mod read_swift_call;
 mod receiver_name;
-mod shares_receiver_word;
 mod swift_call;
 mod swift_call_kind;
 mod swift_call_site;
@@ -29,6 +29,7 @@ pub use read_swift_call::read_swift_call;
 pub use swift_call::SwiftCall;
 pub use swift_call_kind::SwiftCallKind;
 pub use swift_call_site::SwiftCallSite;
+pub(crate) use swift_decl_of::swift_decl_of;
 
 #[cfg(test)]
 mod is_swift_call_target_tests;
@@ -46,8 +47,6 @@ mod owner_of_tests;
 mod read_swift_call_tests;
 #[cfg(test)]
 mod receiver_name_tests;
-#[cfg(test)]
-mod shares_receiver_word_tests;
 #[cfg(test)]
 mod swift_call_site_admits_tests;
 #[cfg(test)]

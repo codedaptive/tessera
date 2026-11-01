@@ -98,7 +98,7 @@ impl ReferenceResolver<'_> {
             return self.resolve_member_chain(r);
         }
         if is_chain_call(r) {
-            return gate_language_match(match_reference(r, self.ctx), r, self.ctx);
+            return gate_language_match(match_reference(r, self.ctx, &self.swift), r, self.ctx);
         }
         let imported = self.via_import(r);
         if imported.as_ref().is_some_and(|i| i.confidence >= 0.9) {

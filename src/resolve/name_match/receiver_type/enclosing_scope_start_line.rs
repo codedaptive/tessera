@@ -1,0 +1,22 @@
+//! `enclosing_scope_start_line`: where the function around a reference starts.
+
+use crate::resolve::context::ResolutionContext;
+use crate::resolve::types::UnresolvedRef;
+use crate::shared::NodeKind;
+
+/// The 1-based start line of the innermost function or method of the reference's language whose lines hold the
+/// reference (fork `enclosingScopeStartLine`), or 1 when none does: the receiver scan starts there, so a same-named
+/// variable of another function cannot type the receiver.
+pub(crate) fn enclosing_scope_start_line(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> u32 {
+    let mut start = 1;
+    for n in ctx.get_nodes_in_file(&r.file_path) {
+        if !matches!(n.kind, NodeKind::Function | NodeKind::Method) || n.language != r.language {
+            continue;
+        }
+        if n.start_line <= r.line && n.end_line.max(n.start_line) >= r.line && n.start_line >= start
+        {
+            start = n.start_line;
+        }
+    }
+    start
+}
