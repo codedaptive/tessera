@@ -13,7 +13,8 @@ const IN_USE_POLL: Duration = Duration::from_millis(5);
 impl OpenProjects {
     /// Lets go of the project at `root` (any spelling) whether or not it is idle: it leaves the table at once,
     /// so a call that names it meanwhile opens it again with a handle of its own, and this returns once the
-    /// calls still using the released handle have finished and it has closed. True when the table held it.
+    /// calls still using the released handle have finished, it has closed, and the release hook has been told
+    /// the root. The hook is told even when the table did not hold the root. True when the table held it.
     /// The server's `codegraph/releaseProject` answers only after this returns, so a client that wants the
     /// project closed (the CLI before it rebuilds an index) knows the server no longer holds it.
     pub fn release(&self, root: &Path) -> bool {
@@ -25,13 +26,14 @@ impl OpenProjects {
             self.changed.notify_all();
             row
         };
-        let Some(row) = released else {
-            return false;
-        };
-        while Arc::strong_count(&row.handle) > 1 {
-            std::thread::sleep(IN_USE_POLL);
+        let held = released.is_some();
+        if let Some(row) = released {
+            while Arc::strong_count(&row.handle) > 1 {
+                std::thread::sleep(IN_USE_POLL);
+            }
+            drop(row);
         }
-        drop(row);
-        true
+        self.tell_released(std::slice::from_ref(&root));
+        held
     }
 }

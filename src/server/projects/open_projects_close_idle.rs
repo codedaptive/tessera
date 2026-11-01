@@ -6,9 +6,9 @@ use std::sync::Arc;
 use std::time::Instant;
 
 impl OpenProjects {
-    /// Closes every project unused for the idle timeout as of `now`, and returns their roots, oldest first.
-    /// A project a call is still using is kept (its handle is shared beyond the table) and looked at again on
-    /// the next pass. Nothing closes when the timeout is None.
+    /// Closes every project unused for the idle timeout as of `now`, tells the release hook their roots, and
+    /// returns them, oldest first. A project a call is still using is kept (its handle is shared beyond the
+    /// table) and looked at again on the next pass. Nothing closes when the timeout is None.
     pub fn close_idle(&self, now: Instant) -> Vec<PathBuf> {
         let Some(idle) = self.idle else {
             return Vec::new();
@@ -21,6 +21,8 @@ impl OpenProjects {
             });
         table.rows = kept;
         drop(table);
-        closing.into_iter().map(|row| row.root).collect()
+        let roots: Vec<PathBuf> = closing.into_iter().map(|row| row.root).collect();
+        self.tell_released(&roots);
+        roots
     }
 }

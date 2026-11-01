@@ -1,6 +1,9 @@
 //! Projects on demand (spec item 2): the table of open projects a server holds, each opened when a call needs it
 //! and closed after it has gone unused for the idle timeout (10 minutes), or when a client asks for its release.
-//! The project handle is a trait: a fake one serves until the store lane's index handle arrives.
+//! The project handle is a trait: the server serves the tools lane's `IndexedProject` (opened by
+//! `tools::project::open_indexed_project`, given by the CLI), and the stand-in `FakeProject` serves the tests.
+//! A table may tell a hook each root it lets go of (`with_release_hook`): the server's releases it from the
+//! index builder.
 
 mod fake_project;
 mod fake_project_handle;
@@ -15,6 +18,8 @@ mod open_projects_next_due;
 mod open_projects_open;
 mod open_projects_release;
 mod open_projects_roots;
+mod open_projects_tell_released;
+mod open_projects_with_release_hook;
 mod project_as_any;
 mod project_handle;
 mod project_idle_env;
@@ -64,7 +69,11 @@ mod open_projects_release_tests;
 #[cfg(test)]
 mod open_projects_roots_tests;
 #[cfg(test)]
+mod open_projects_tell_released_tests;
+#[cfg(test)]
 mod open_projects_tests;
+#[cfg(test)]
+mod open_projects_with_release_hook_tests;
 #[cfg(test)]
 mod project_as_any_tests;
 #[cfg(test)]

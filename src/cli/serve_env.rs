@@ -36,4 +36,8 @@ pub struct ServeEnv {
     /// This process's parent pid, captured first thing at startup: a launcher killed in the first moments
     /// would otherwise leave the watchdog comparing against init.
     pub parent_pid: u32,
+    /// The executable the index builder runs as (`<program> builder`): this binary, which `cli::run` sets, as
+    /// it is not in the environment. None (the default, and `from_process`'s) starts no builder, so a session
+    /// serves from the indexes that exist.
+    pub builder_program: Option<PathBuf>,
 }
