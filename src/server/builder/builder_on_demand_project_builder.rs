@@ -1,21 +1,21 @@
 //! `BuilderOnDemand` as the server's `ProjectBuilder`.
 
 use super::builder_slot::BuilderSlot;
-use super::{BuilderOnDemand, ProjectBuilder};
-use crate::sync::BuilderClient;
+use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
+use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
+use crate::sync::{BuilderClient, BuilderFreshness};
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
 
 impl ProjectBuilder for BuilderOnDemand {
     /// Starts the client on the first call (`BuilderClient::start` never fails and returns once the child is
     /// spawned, so it runs under the slot's lock and two first calls start one client), then asks it
-    /// (`BuilderClient::ensure`). Its answer (`ready`, `building` or `none`) is not used: the tool finds the
-    /// index itself and answers from whatever exists. After `stop`, nothing.
-    fn ensure(&self, project_path: &Path, anchor_root: &Path) {
+    /// (`BuilderClient::ensure`) and translates its answer. After `stop`, answers `None`.
+    fn ensure(&self, project_path: &Path, anchor_root: &Path) -> ProjectEnsureOutcome {
         let client = {
             let mut slot = slot(self);
             match &*slot {
-                BuilderSlot::Stopped => return,
+                BuilderSlot::Stopped => return ProjectEnsureOutcome::default(),
                 BuilderSlot::Running(client) => client.clone(),
                 BuilderSlot::Idle => {
                     let client = Arc::new(BuilderClient::start(self.options.clone()));
@@ -25,7 +25,16 @@ impl ProjectBuilder for BuilderOnDemand {
             }
         };
         let anchor_root = anchor_root.to_string_lossy();
-        client.ensure(&project_path.to_string_lossy(), Some(&anchor_root));
+        project_ensure_outcome_from_sync(client.ensure(&project_path.to_string_lossy(), Some(&anchor_root)))
+    }
+
+    /// Reads a running client's pushed state only: no client start and no builder round trip.
+    fn freshness(&self, root: &Path) -> Option<BuilderFreshness> {
+        let client = match &*slot(self) {
+            BuilderSlot::Running(client) => client.clone(),
+            BuilderSlot::Idle | BuilderSlot::Stopped => return None,
+        };
+        client.freshness(&root.to_string_lossy())
     }
 
     /// `BuilderClient::release` on a started client; a client not started (or stopped) holds nothing.

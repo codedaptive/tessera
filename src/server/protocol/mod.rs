@@ -1,8 +1,14 @@
 //! The MCP protocol of one session: JSON-RPC 2.0 lines in, answers out (`initialize`, `tools/list`,
 //! `tools/call`, `codegraph/releaseProject` and the probes), and the tool registry the tools lane plugs its tools into through `Tool`.
 
+mod building_note;
 mod error_code;
 mod error_reply;
+pub mod insert_bounded;
+mod needs_builder_ensure;
+mod seed_worktree_index;
+mod unbuilt_directory_note;
+mod unseeded_worktree_note;
 mod protocol_version;
 mod result_reply;
 mod serve_lines;
@@ -46,6 +52,16 @@ use result_reply::result_reply;
 mod fake_tool;
 
 #[cfg(test)]
+mod building_note_tests;
+#[cfg(test)]
+mod needs_builder_ensure_tests;
+#[cfg(test)]
+mod seed_worktree_index_tests;
+#[cfg(test)]
+mod unbuilt_directory_note_tests;
+#[cfg(test)]
+mod unseeded_worktree_note_tests;
+#[cfg(test)]
 mod error_code_tests;
 #[cfg(test)]
 mod error_reply_tests;
@@ -71,6 +87,16 @@ mod session_shared_tests;
 mod session_tests;
 #[cfg(test)]
 mod session_tools_call_tests;
+#[cfg(test)]
+mod insert_bounded_tests;
+#[cfg(test)]
+mod session_builder_bounded_tests;
+#[cfg(test)]
+mod session_builder_gate_tests;
+#[cfg(test)]
+mod session_builder_guidance_tests;
+#[cfg(test)]
+mod session_builder_support_tests;
 #[cfg(test)]
 mod session_with_allowlist_tests;
 #[cfg(test)]

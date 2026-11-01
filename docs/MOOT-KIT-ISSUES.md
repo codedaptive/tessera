@@ -26,6 +26,8 @@ Source: design/Orc-Tessera/ledger/reports/persistencekit-questions-for-bob.md (O
 
 15. **QueueKit (sync lane): four behaviours the builder queue works around** (`src/sync/queue/`). (a) A claim takes every ready job of a stream, not one. (b) The Kit never deletes done rows (the queue prunes them: `prune_done`). (c) A failed commit leaves the transaction open (the same cause as 4; the queue reconnects). (d) The drain lease is a fixed 15 s of wall clock, so a restarted builder waits for the old lease to lapse; the client therefore waits up to 28 s for a restarted builder (the fork waits 8 s). Workarounds as the sync lane built them. Reported against v1.1.0 by the sync lane; not rechecked against the Kit source by me.
 
+16. **PersistenceKit: no change-stamp or transaction-state read.** No way to read `total_changes()` or `PRAGMA data_version` on the store's connection, nor whether a transaction is open, so the fork's `getDominantFile` memo (`queries.ts:1320-1360`, keyed on both) cannot be ported as written (store lane, store-explore-reads). Workaround (S-16): the memo is keyed on `Store::revision()`, kept only on a reader store, and lives on the `Store`. Checked: v1.1.0.
+
 Source for 5 to 13: workcrews/tools/ledger/reports/search-core-design.md section 5 (tools lane, 2026-10-31); 14 and the updates to 10 and 11: search-sidecar.md (tools lane, 2026-10-31); 15: `workcrews/sync/ledger/memory/builder-queue.md` and builder-process PUSHED (sync lane, 2026-10-31 21:52).
 
 ## Closed
