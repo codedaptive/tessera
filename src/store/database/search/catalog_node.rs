@@ -1,0 +1,25 @@
+//! `CatalogNode`: one node as the node catalog reads it.
+
+use crate::shared::{Language, NodeKind};
+
+/// The columns of one `nodes` row that name search filters and ranks by, with the row's SQLite `rowid`. Rows are
+/// read in `row_id` order: the order nodes were first stored, which a search uses to break ties between equal
+/// scores, as the fork's FTS5 rowid order does. A node stored again under its id (an upsert) keeps its `row_id`; a
+/// node deleted with its file and written again gets a new, higher one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CatalogNode {
+    /// The row's SQLite `rowid`: positive, unique, and higher for a row stored later.
+    pub row_id: i64,
+    /// The node's id.
+    pub id: String,
+    /// The node's name.
+    pub name: String,
+    /// The node's qualified name.
+    pub qualified_name: String,
+    /// The node's kind.
+    pub kind: NodeKind,
+    /// The node's language.
+    pub language: Language,
+    /// The file the node is in.
+    pub file_path: String,
+}
