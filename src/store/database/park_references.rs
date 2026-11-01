@@ -4,7 +4,6 @@ use std::collections::BTreeMap;
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use super::in_transaction::in_transaction;
 use super::store::Store;
 use super::store_error::StoreError;
 use crate::shared::UnresolvedReference;
@@ -17,9 +16,7 @@ impl Store {
     /// so a sibling reference with the same name in a later batch is not parked before it is tried (fork #1269). A
     /// reference without a `row_id` is skipped. Returns the number of rows changed.
     pub fn park_references(&self, references: &[UnresolvedReference]) -> Result<usize, StoreError> {
-        self.require_writer()?;
-        let rows = self.rows.as_ref();
-        in_transaction(rows, || {
+        self.write_transaction(|rows| {
             let mut changed = 0;
             for reference in references {
                 let Some(row_id) = reference.row_id else {

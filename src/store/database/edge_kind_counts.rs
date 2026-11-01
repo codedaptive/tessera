@@ -9,7 +9,7 @@ impl Store {
     /// The number of edges of each kind that has any, in `EdgeKind::ALL` order (the fork's `getStats` `edgesByKind`).
     pub fn edge_kind_counts(&self) -> Result<Vec<(EdgeKind, usize)>, StoreError> {
         value_counts(
-            self.rows.as_ref(),
+            self.rows().as_ref(),
             "edges",
             "kind",
             EdgeKind::ALL,

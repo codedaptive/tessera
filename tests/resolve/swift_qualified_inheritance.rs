@@ -1,0 +1,82 @@
+//! Qualified Swift inheritance entries, `class QC: Kit.Runner` (fork `swift-qualified-inheritance.test.ts`).
+//!
+//! The kernel extracts a qualified entry as its first segment (`Kit` for `Kit.Runner`), where the fork extracts the
+//! dotted path, so cases a-d, g and h cannot hold end to end yet; each is kept `#[ignore]`d with the correct answer,
+//! and the resolution of a dotted entry is unit-tested in `src/resolve/driver/resolve_one_qualified_supertype_tests.rs`.
+//! Not ported: j (the extraction itself, the extract lane's) and the wasm/kernel arms (one extractor here).
+
+use std::sync::OnceLock;
+
+use tessera::shared::EdgeKind;
+
+use crate::support::e2e::Graph;
+
+fn project() -> &'static Graph {
+    static G: OnceLock<Graph> = OnceLock::new();
+    G.get_or_init(|| {
+        Graph::index(&[
+            ("Sources/App/Kit.swift", "enum Kit {\n    protocol Runner {}\n    enum Inner {\n        protocol Deep {}\n    }\n}\n"),
+            ("Sources/App/Runner.swift", "protocol Runner {}\n"),
+            ("Sources/App/Errors.swift", "enum Error {}\n"),
+            ("Sources/App/Operation.swift", "class Operation {}\n"),
+            ("Sources/App/Uses.swift", "class QC: Kit.Runner {}\nclass QG: Kit.Runner<Int> {}\nclass QD: Kit.Inner.Deep {}\nclass B {}\nclass A: B {}\nclass X: Foundation.NSObject {}\nstruct Y: Swift.Error {}\nclass Z: Foundation.Operation {}\n"),
+            ("Sources/App/View2.swift", "extension View2 { static func y() {} }\nstruct HV: SwiftUI.View2 {}\nfunc c3() { HV.y() }\n"),
+        ])
+    })
+}
+
+/// The `extends`/`implements` edges leaving the Swift types named `name`, by target qualified name.
+fn supers(name: &str) -> Vec<String> {
+    project()
+        .edges()
+        .into_iter()
+        .filter(|e| {
+            e.starts_with(&format!("extends {name} -> "))
+                || e.starts_with(&format!("implements {name} -> "))
+        })
+        .map(|e| e.split(" -> ").nth(1).unwrap_or("").to_string())
+        .collect()
+}
+
+#[test]
+fn e_an_unqualified_superclass_is_kept() {
+    assert_eq!(supers("A"), ["B (Uses.swift:4)"]);
+}
+
+#[test]
+fn f_a_module_qualified_external_type_with_no_project_declaration_gets_no_edge() {
+    assert!(supers("X").is_empty());
+}
+
+#[test]
+#[ignore = "kernel: a qualified entry is extracted as its first segment (`Kit`), so QC, QG and QD extend enum Kit; the fork extracts the dotted path"]
+fn a_to_d_a_qualified_entry_lands_on_the_nested_type_on_its_path() {
+    assert_eq!(supers("QC"), ["Kit::Runner (Kit.swift:2)"]);
+    assert_eq!(supers("QG"), ["Kit::Runner (Kit.swift:2)"]);
+    assert_eq!(supers("QD"), ["Kit::Inner::Deep (Kit.swift:4)"]);
+}
+
+#[test]
+#[ignore = "kernel: a qualified entry is extracted as its first segment (`Swift`, `Foundation`), so the module qualifier is lost; the fork extracts the dotted path"]
+fn g_h_a_module_qualified_entry_never_lands_on_a_project_namesake() {
+    assert!(supers("Y").is_empty());
+    assert!(supers("Z").is_empty());
+}
+
+/// Fork wrong (its `it.fails`, a known limit): `struct HV: SwiftUI.View2` with only a project `extension View2` gives
+/// HV none of the extension's members. This pins the fork's answer.
+#[test]
+fn i_a_module_qualified_conformance_to_an_extended_only_name_fork_answer() {
+    assert!(project()
+        .edges_of_kinds("c3", "y", &[EdgeKind::Calls])
+        .is_empty());
+}
+
+#[test]
+#[ignore = "fork wrong: `SwiftUI.View2` names the type the project extends, so HV gets `extension View2`'s members and `HV.y()` calls View2::y"]
+fn i_a_module_qualified_conformance_to_an_extended_only_name_correct_answer() {
+    assert_eq!(
+        project().edges_of_kinds("c3", "y", &[EdgeKind::Calls]),
+        ["calls -> Sources/App/View2.swift"]
+    );
+}

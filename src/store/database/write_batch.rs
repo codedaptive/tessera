@@ -1,7 +1,6 @@
 //! `Store::write_batch`: write nodes, edges, references and file records in one transaction.
 
 use super::batch_report::BatchReport;
-use super::in_transaction::in_transaction;
 use super::insert_edges::insert_edges;
 use super::insert_nodes::insert_nodes;
 use super::reference_values::reference_values;
@@ -16,9 +15,7 @@ impl Store {
     /// 6). Nodes replace a stored id; edges keep a stored duplicate; references are stored pending; file records
     /// replace a stored path. The batch does not delete a file's earlier rows: `delete_file_rows` does that first.
     pub fn write_batch(&self, batch: &StoreBatch) -> Result<BatchReport, StoreError> {
-        self.require_writer()?;
-        let rows = self.rows.as_ref();
-        in_transaction(rows, || {
+        self.write_transaction(|rows| {
             let mut report = BatchReport::default();
             insert_nodes(rows, batch.nodes, &mut report)?;
             insert_edges(rows, batch.edges, &mut report)?;

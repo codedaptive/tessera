@@ -23,7 +23,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `open_reader(path)`: a missing file is `NoIndex`; never calls the Kit's `open`; checks the recorded version.
   - `close()`, `path()`, `schema_version()`.
 - Writes (writer only, else `StoreError::ReadOnly`):
-  - `write_batch(&StoreBatch { nodes, edges, references, files }) -> BatchReport`: one transaction.
+  - `write_batch(&StoreBatch { nodes, edges, references, files }) -> BatchReport`: one transaction, of one file's
+    rows or of several files gathered (see Bulk load).
   - `delete_file_rows(path) -> usize`.
   - `park_references(&[UnresolvedReference]) -> usize`, by `row_id`.
   - `set_metadata(key, value, updated_at)`.
@@ -55,9 +56,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id and the version.
 - `database/`:
   - `store.rs` (the type) and one file per method;
-  - private helpers: `kit_storage`, `kit_error`, `in_transaction`, `query_mapped`, `text_eq`, `text_in_chunks`,
-    `kinds_in`, `ascending`, `value_counts`, `insert_nodes`, `insert_edges`, `node_values`, `reference_values`,
-    `require_writer`;
+  - `connection.rs`: the Kit storage and its row interface, held behind a lock so the writer can replace them;
+  - private helpers: `kit_storage`, `kit_error`, `in_transaction`, `write_transaction`, `reconnect`, `rows`,
+    `lock_connection`, `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`, `ascending`, `value_counts`,
+    `insert_nodes`, `insert_edges`, `node_values`, `reference_values`, `require_writer`;
   - `test_store.rs`, a test-only fixture.
 - `location/`, `wsl/`: ported from the fork's `src/db/index.ts`, `src/directory.ts`, `src/db/wsl-shared-index.ts`.
 - `reference_tail/`, `row/` (`read/`, `write/`: one column convention per file).
@@ -71,8 +73,14 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - it reads the version with a plain query.
 
   `tests/store/kit_contract.rs` fails if any of these Kit behaviours changes.
-- **One writer.** Each `write_batch` / `delete_file_rows` / `park_references` is one `BEGIN IMMEDIATE` transaction;
-  the builder writes one file per batch.
+- **One writer.** Each `write_batch` / `delete_file_rows` / `park_references` is one `BEGIN IMMEDIATE` transaction
+  (`Store::write_transaction`).
+- **A failed `COMMIT` never leaves a transaction open** (Kit issue 4, `docs/MOOT-KIT-ISSUES.md`). The Kit lowers its
+  depth before `COMMIT`, so after a failed commit its rollback does nothing and its next `BEGIN` fails. The store
+  replaces the writer's connection instead (`Store::reconnect`): closing the old one rolls its transaction back and
+  frees the write lock; the Kit's `open` then runs on the new one. The commit's error is still returned.
+  `write_transaction_tests.rs` and `tests/store/failed_commit.rs` force the failure with a foreign key deferred to
+  `COMMIT`, added from a raw connection, and show the next write commits.
 - **What the fork's SQL did that the Kit cannot:**
   - Nodes: insert, then upsert on a duplicate id. The last node of a repeated id in a batch wins. Empty id, name or
     file path is skipped.
@@ -89,18 +97,65 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - **The index file is `tessera.db`,** never the fork's `codegraph.db`, so both tools can index one project side by
   side.
 
+## Bulk load
+- **No new API.** `StoreBatch` takes any number of files' rows, and the builder's `write_bundles` already gathers
+  several bundles into one batch; how many is sync's `IndexOptions::files_per_batch` (0, so 1, by default).
+- **Advised bound, not enforced: at most 200 files (about 40,000 rows) per batch,** for sync's `files_per_batch`;
+  `write_batch` checks no size. At 200 files a full build does half the work of
+  one file per batch (table below), and a batch holds SQLite's write lock for about 2 s. Readers are not blocked
+  (WAL); the bound limits the builder's memory (the gathered rows; `write_bundles` copies them) and how long a
+  failed batch loses. 200 was the largest size measured.
+- **A sync stays one file per batch:** a typical edit changes 1 to 5 files, and one file's delete and write cost
+  about 60 ms of CPU (table below), almost all of it the delete's `COMMIT`.
+
+## Measurements (`tests/store/measurement.rs`)
+200,000 nodes, 600,000 edges, 4,000 files, release build, 2026-10-31. The machine was shared (load average about
+50), so wall time swung by up to 2x between runs; changes were judged by instructions retired, which load barely
+moves, with CPU time as a check.
+
+| Write of the whole graph | instructions | CPU | wall |
+|---|---|---|---|
+| 1 file per batch (the builder's default) | 479 G | 79.0 s | 113 s |
+| 10 files per batch | 447 G | 76.1 s | 99 s |
+| 50 files per batch | 323 G | 51.9 s | 61 s |
+| 200 files per batch | 241 G | 37.9 s | 40 s |
+
+| Per file, on the full store | instructions | CPU | wall |
+|---|---|---|---|
+| `delete_file_rows` | 236 to 241 M | 43 to 45 ms | 61 to 76 ms |
+| one-file sync: delete + write | 328 to 332 M | 59 to 63 ms | 84 to 114 ms |
+| of which the write | 49 to 50 M | 7.5 to 9.2 ms | 8 to 15 ms |
+
+Before this work, with the same code paths, the same write at 1 file per batch took 165.9 s wall and
+`delete_file_rows` 86.7 ms (repeats of random files included).
+
+Where a delete goes (a probe on the 200-files-per-batch store, CPU per file): `COMMIT` 36 ms, deleting the edges into
+the file's nodes 11 ms, the edges out of them 2.2 ms, the nodes 2.2 ms, everything else under 0.3 ms. A sample of the
+write shows `pwrite` and `pread` far ahead of everything else: with the Kit's 2 MB page cache (Kit issue 1) SQLite
+spills dirty pages to the WAL and reads them back. The edges into a file sit at scattered pages of the table and of
+four of its five indexes, so the delete dirties many pages whatever order its statements take.
+
+Tried and not kept, because the numbers did not move:
+- Nodes sorted by id and edges by their unique key before insert: 239.8 G instructions against 240.3 G at 200 files
+  per batch; CPU within the run-to-run noise.
+- One `source IN … OR target IN …` delete for a file's edges instead of two: 238.5 M instructions per delete
+  against 239.3 M.
+
 ## Dependencies
 - **In:** `crate::shared`, `persistence-kit`.
 - **Out:** nothing in the crate calls `store` yet. The builder (sync), the tools and the server are its callers.
 
 ## Validation
 - `make zone-test-one DIR=src/store`
-- `make zone-test-one DIR=tests/store`; the measurement: `CARGO_TEST_ARGS="--release -- --ignored --nocapture"`.
+- `make zone-test-one DIR=tests/store`; the measurement:
+  `CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1"` (about 7 minutes; one test at a time so the
+  timings do not overlap).
 - `make check`
 - `make zone-test-status`
 
 ## Open
-- PersistenceKit changes asked of Bob: a read-only open (Q1) and a batch insert (Q2); see the design note.
+- PersistenceKit: no Kit changes (ruling R-6). The store works around issues 1 to 4 in `docs/MOOT-KIT-ISSUES.md`;
+  a settable page cache (issue 1) is what would cut the delete's `COMMIT`, and is rechecked at each Moot release.
 - Name search, the synthesis metadata columns, `name_segment_vocab` and `synthesis_inputs` come as Kit migrations
   when a lane asks for them.
 - `importPathKeys` and `moduleReferenceKeys` (`reference-tail.ts`) are sync's retry keys and are not ported.

@@ -1,7 +1,9 @@
 //! Integration tests of the store over a real file: writing, reopening and reading through a second connection
 //! (`round_trip`); what the store relies on in PersistenceKit, so a Kit update cannot change it silently
-//! (`kit_contract`); and the size measurement (`measurement`, ignored by default).
+//! (`kit_contract`); recovery from a failed `COMMIT` (`failed_commit`); and the size measurement (`measurement`,
+//! ignored by default).
 
+mod failed_commit;
 mod kit_contract;
 mod measurement;
 mod round_trip;

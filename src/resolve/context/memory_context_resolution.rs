@@ -68,4 +68,27 @@ impl ResolutionContext for MemoryContext {
             .collect();
         names.into_iter().collect()
     }
+
+    fn get_supertype_nodes(&self, node_id: &str) -> Vec<Node> {
+        let ids = self
+            .supertype_ids
+            .lock()
+            .map(|m| m.get(node_id).cloned())
+            .unwrap_or_default();
+        ids.unwrap_or_default()
+            .iter()
+            .filter_map(|id| self.get_node_by_id(id))
+            .collect()
+    }
+
+    fn get_unresolved_supertype_names(&self, node_id: &str) -> Vec<String> {
+        let names = self
+            .unresolved_supertypes
+            .lock()
+            .map(|m| m.get(node_id).cloned())
+            .unwrap_or_default();
+        let mut names = names.unwrap_or_default();
+        names.sort();
+        names
+    }
 }

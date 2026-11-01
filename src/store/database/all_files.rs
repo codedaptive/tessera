@@ -12,7 +12,7 @@ impl Store {
     pub fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> {
         let order = ascending("files", &["path"]);
         query_mapped(
-            self.rows.as_ref(),
+            self.rows().as_ref(),
             "files",
             None,
             &order,
