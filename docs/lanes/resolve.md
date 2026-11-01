@@ -15,7 +15,10 @@ names, and turn each link into an edge. Strategies run in the fork's order, and 
 Built so far (feature `resolve-core`): the framework, the ES-module family's import resolution (TypeScript, JavaScript,
 TSX, JSX, ArkTS, Svelte, Vue, Astro), tsconfig/jsconfig aliases, workspace packages and exact/qualified-name matching;
 then Swift and Objective-C name matching (`resolve-swift-objc`), the store-backed context and driver
-(`resolve-store-context`) and, for Swift, the shared instance-method machinery (`resolve-method-matching-swift-receivers`).
+(`resolve-store-context`), for Swift the shared instance-method machinery (`resolve-method-matching-swift-receivers`), and
+the cross-file visibility check on the name match the driver settles on (not on the TS/JS/Python chain-call path) and
+the fuzzy last resort for Swift and Objective-C
+(`resolve-method-matching-visibility-fuzzy`).
 Every other language, the framework resolvers and the synthesizers are later features (the list is at the end).
 
 ## Boundary
@@ -100,9 +103,16 @@ let more = resolver.unresolved_type_member_edges(&result.unresolved); // Swift `
     a class receiver (0.85), a receiver written as an outside type (no edge), a receiver named after a class (0.8), the
     one method of the name (0.7) or the receiver-word score's pick (0.65), with the standard-library-name, test-double,
     test-suite, dispatched-action and self-loop guards; `shares_receiver_word` and its word helpers.
-  - `visibility/` `is_lexically_reachable`: a declaration local to a function body is reached only from inside it.
+  - `visibility/` `is_lexically_reachable`: a declaration local to a function body is reached only from inside it;
+    `is_visible_across_files`: whether another file can name a declaration at all (a minified script's, a test suite's
+    from production code, an Objective-C source file's own C types and globals, a `private` one in Kotlin, Java, C#,
+    Swift, Scala and PHP are not).
+  - `fuzzy/` `match_fuzzy`: after exact name, for Swift and Objective-C only (`has_fuzzy_match`), the one callable of
+    the name that passes the Swift and Objective-C site filters, at 0.5 (0.3 from another language), when it is visible
+    and lexically reachable.
 - `driver/` fork `index.ts` core: the pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
-  otherwise the import answer and the name match compete), `function_ref` path, `resolve_all` stats, `create_edges`
+  otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
+  target), `function_ref` path, `resolve_all` stats, `create_edges`
   (promotions: `extends` to `implements` for an interface target, `calls` to `instantiates` for a class, Go and Pascal
   `calls` to a type to `references`) and metadata (`confidence`, `resolvedBy`, `refName`, `refKind`, `fnRef`).
 - `paths/`, `jsonc/` project-relative path arithmetic; JSONC reading with key order kept (`OrderedJson`).
@@ -208,12 +218,15 @@ let more = resolver.unresolved_type_member_edges(&result.unresolved); // Swift `
 | `name-matcher.ts`: `matchDottedCallChain`, `lookupCalleeReturnType`, `CONSTRUCTS_VIA_BARE_CALL` | `name_match/call_chain/` |
 | `name-matcher.ts`: `inferLocalReceiverType` (Swift patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
 | `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType`, `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop` | `name_match/method_call/` |
-| `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf` | `name_match/visibility/` |
+| `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C and `PRIVATE_IS_FILE_LOCAL` clauses), `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
+| `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
 | `index.ts` `getSupertypeNodes`/`getUnresolvedSupertypeNames` context reads, `resolveAndPersistBatched` (core) | `store_context/`, `store_driver/` |
 
 Deliberate divergences: path handling is project-relative strings (no `path` module, no absolute root); the
-pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules, fuzzy matching, the
-bridge evidence of the cross-language gate and `otherSupertypeNamed` are not in name matching yet; Python/Go dotted
+pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules (`isVisibleAcrossFiles`'
+Go, Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
+fuzzy matching for languages other than Swift and Objective-C (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
+and VB.NET need), the bridge evidence of the cross-language gate and `otherSupertypeNamed` are not in name matching yet; Python/Go dotted
 `function_ref` members and `this.` members return nothing; an ambient module declaration, an object-literal member and
 an imported instance member are not resolved (each is in a later feature): a member call two names deep on an imported
 constant (`api.call()`) links the constant, 0.9, where the fork tries the object-literal member and the value's type
@@ -249,8 +262,8 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
 2. `resolve-js-ts` (JS parts of name matching, js-builtins, js-super-calls, class expressions, jsx-code, alias-binding,
    ambient modules, object-literal and instance members, the out-of-repo import gate)
 3. `resolve-python` (with `matchMemberFunctionRef`'s Python half), 4. `resolve-go` (with its Go half), 5. `resolve-jvm`,
-   6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done), 7a. `resolve-method-matching` (group `swift-receivers` done; next
-   `visibility-fuzzy`: `isVisibleAcrossFiles` in the driver and `matchFuzzy` for Swift and Objective-C, then `rust-shared`),
+   6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done), 7a. `resolve-method-matching` (groups `swift-receivers` and
+   `visibility-fuzzy` done; next `rust-shared`),
    8. `resolve-rust`, 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang, R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`,
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)

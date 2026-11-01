@@ -1,7 +1,9 @@
 //! Name matching (fork `name-matcher.ts`, the language-neutral core): qualified name, `Receiver.method`, exact name,
 //! and the scoring that picks among several same-named candidates; for Swift the shared instance-method machinery:
 //! a method on a known type (`method_on_type`), chained calls (`call_chain`), receiver types (`receiver_type`), member
-//! calls through their receiver (`method_call`) and lexical reach (`visibility`).
+//! calls through their receiver (`method_call`) and lexical reach (`visibility`); whether another file can name a
+//! declaration at all (`visibility`, which the driver asks of the name match it settles on, though not on the
+//! TypeScript/JavaScript/Python chain-call path); and the fuzzy last resort (`fuzzy`).
 
 mod ambiguous_name_ceiling;
 mod call_chain;
@@ -10,6 +12,7 @@ mod compute_path_proximity;
 mod dir_segments;
 mod ends_at_scope_boundary;
 mod find_best_match;
+mod fuzzy;
 mod gate_language_match;
 mod is_decisive_same_file_match;
 mod match_by_exact_name;
@@ -33,6 +36,7 @@ pub(crate) use method_call::shares_receiver_word;
 pub use prefer_call_site_file::prefer_call_site_file;
 pub(crate) use receiver_type::infer_member_receiver_type;
 pub(crate) use shared_dir_depth::shared_dir_depth;
+pub(crate) use visibility::is_visible_across_files;
 
 #[cfg(test)]
 mod closest_copy_tests;
@@ -54,6 +58,8 @@ mod match_by_exact_name_tests;
 mod match_by_qualified_name_tests;
 #[cfg(test)]
 mod match_class_method_tests;
+#[cfg(test)]
+mod match_reference_fuzzy_tests;
 #[cfg(test)]
 mod match_reference_tests;
 #[cfg(test)]
