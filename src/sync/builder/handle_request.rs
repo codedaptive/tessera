@@ -1,0 +1,54 @@
+//! `handle_request`: answer one request (the fork's `BuilderService.handle` and `dispatch`).
+
+use super::caught_up::caught_up;
+use super::ensure_root::ensure_root;
+use super::release_root::release_root;
+use super::service_shared::ServiceShared;
+use super::sync_root::sync_root;
+use super::{BuilderReply, BuilderRequest, BuilderToServer};
+use crate::sync::WatchSyncError;
+
+/// Runs `request` and sends its one reply, whatever happens: `ensure` answers its `EnsureOutcome`, `sync`
+/// `{ "filesChanged": n }`, `caughtUp` and `release` nothing. A failure is an `ok: false` reply with the message and
+/// the fork's error name (`LockUnavailableError` for contention, else `Error`). Blocks for as long as the request
+/// takes; `BuilderService::serve` runs each request on its own thread.
+pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
+    let id = request.id();
+    let result = match request {
+        BuilderRequest::Ensure { project_path, .. } => {
+            Ok(serde_json::to_value(ensure_root(shared, &project_path)).ok())
+        }
+        BuilderRequest::CaughtUp { root, .. } => {
+            caught_up(shared, &root);
+            Ok(None)
+        }
+        BuilderRequest::Sync { root, .. } => {
+            sync_root(shared, &root).map(|changed| Some(serde_json::json!({ "filesChanged": changed })))
+        }
+        BuilderRequest::Release { root, .. } => {
+            release_root(shared, &root);
+            Ok(None)
+        }
+    };
+    (shared.options.send)(&BuilderToServer::Reply(reply(id, result)));
+}
+
+/// The reply for request `id`.
+pub(super) fn reply(id: u64, result: Result<Option<serde_json::Value>, WatchSyncError>) -> BuilderReply {
+    match result {
+        Ok(result) => BuilderReply { id, ok: true, result, error: None, error_name: None },
+        Err(error) => {
+            let name = match error {
+                WatchSyncError::LockUnavailable(_) => "LockUnavailableError",
+                WatchSyncError::Failed(_) => "Error",
+            };
+            BuilderReply {
+                id,
+                ok: false,
+                result: None,
+                error: Some(error.message().to_string()),
+                error_name: Some(name.to_string()),
+            }
+        }
+    }
+}

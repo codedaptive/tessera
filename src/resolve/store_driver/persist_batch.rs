@@ -7,14 +7,17 @@ use super::keep_stored_endpoints::keep_stored_endpoints;
 use super::StoreResolution;
 use crate::resolve::driver::ReferenceResolver;
 use crate::resolve::store_context::StoreContext;
-use crate::shared::UnresolvedReference;
+use crate::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
 use crate::store::{Store, StoreBatch, StoreError};
 
 /// Resolves `batch` and writes the outcome (the fork's `resolveAndPersistBatched`, per batch):
 /// 1. one write of the resolved references' edges followed by the `references` edges a Swift `Type.member()`
 ///    failure still gives, so where two are the same edge the store keeps the resolved one;
 /// 2. the resolved references' rows deleted by row id, so they leave the pending set and the pending count;
-/// 3. the failures parked as failed by row id (the store writes each one's `reference_name_tail`).
+/// 3. the failures parked as failed by row id (the store writes each one's `reference_name_tail`);
+/// 4. the context's remembered supertype answers dropped for the sources of the `extends`/`implements` edges
+///    written and the from-nodes of the `extends`/`implements` rows deleted, the only answers these writes change
+///    (`StoreContext::forget_supertypes`), so the next batch reads them from the store.
 ///
 /// The fork writes the type-member edges last, after parking; nothing reads in between, so the stored result is
 /// the same. Edges land before their rows go, so a run stopped part way resolves the rest again on the next run. A
@@ -52,6 +55,16 @@ pub(super) fn persist_batch(
         .cloned()
         .collect();
     out.parked += store.park_references(&failed)?;
+    let wrote = edges.iter().filter(|e| is_supertype_edge(e.kind)).map(|e| e.source.as_str());
+    let deleted = result.resolved.iter().map(|r| &r.original).filter(|r| {
+        matches!(r.reference_kind, ReferenceKind::Edge(kind) if is_supertype_edge(kind))
+    });
+    ctx.forget_supertypes(wrote.chain(deleted.map(|r| r.from_node_id.as_str())));
     add_stats(&mut out.stats, &result.stats);
     Ok(())
+}
+
+/// Whether an edge of `kind` is one `get_supertype_nodes` reads.
+fn is_supertype_edge(kind: EdgeKind) -> bool {
+    matches!(kind, EdgeKind::Extends | EdgeKind::Implements)
 }

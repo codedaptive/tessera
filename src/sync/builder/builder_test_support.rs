@@ -1,0 +1,190 @@
+//! Test support for the builder unit tests: temp repositories (indexed or not), a recorder that a test waits on
+//! (never a sleep), a service on fast timings with its sends and job lines recorded, and a stand-in for another live
+//! process.
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command};
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::{Duration, Instant};
+
+use super::service_shared::ServiceShared;
+use super::service_state::ServiceState;
+use super::{BuilderService, BuilderServiceOptions, BuilderTimings, BuilderToServer};
+use crate::store::location::database_path;
+use crate::store::Store;
+use crate::sync::git::fake_git::temp_dir;
+use crate::sync::{index_repo, BuilderQueue, IndexOptions, NoSearchSink, SystemClock, WatchOptions, WatchProbe, WatchSyncOptions};
+use crate::tools::search::corpus::SearchReader;
+
+/// How long any one wait of a builder test may take before it fails.
+pub(super) const LIMIT: Duration = Duration::from_secs(10);
+
+/// Items a service hands out, which a test waits on.
+pub(super) struct Recorder<T> {
+    items: Mutex<Vec<T>>,
+    added: Condvar,
+}
+
+impl<T: Clone> Recorder<T> {
+    pub(super) fn new() -> Arc<Recorder<T>> {
+        Arc::new(Recorder { items: Mutex::new(Vec::new()), added: Condvar::new() })
+    }
+
+    pub(super) fn push(&self, item: T) {
+        self.items.lock().unwrap().push(item);
+        self.added.notify_all();
+    }
+
+    pub(super) fn all(&self) -> Vec<T> {
+        self.items.lock().unwrap().clone()
+    }
+
+    /// Waits until `check` holds for the items so far, at most `LIMIT`; whether it did.
+    pub(super) fn wait_for(&self, check: impl Fn(&[T]) -> bool) -> bool {
+        let deadline = Instant::now() + LIMIT;
+        let mut items = self.items.lock().unwrap();
+        while !check(&items) {
+            let now = Instant::now();
+            if now >= deadline {
+                return false;
+            }
+            items = self.added.wait_timeout(items, deadline - now).unwrap().0;
+        }
+        true
+    }
+}
+
+/// A service's options on fast timings and a fixed watch policy (on, 50 ms debounce), with what it sends, its job
+/// lines and its diagnostics recorded.
+pub(super) struct Recorded {
+    pub(super) options: BuilderServiceOptions,
+    pub(super) sent: Arc<Recorder<BuilderToServer>>,
+    pub(super) jobs: Arc<Recorder<String>>,
+    pub(super) logs: Arc<Recorder<String>>,
+}
+
+pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
+    let (sent, jobs, logs) = (Recorder::new(), Recorder::new(), Recorder::new());
+    let (to_sent, to_jobs, to_logs) = (sent.clone(), jobs.clone(), logs.clone());
+    let watch_options = Arc::new(|| {
+        let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };
+        let watch = WatchOptions { debounce: Duration::from_millis(50), probe, ..WatchOptions::default() };
+        WatchSyncOptions { watch, ..WatchSyncOptions::default() }
+    });
+    let options = BuilderServiceOptions {
+        state_dir: temp_dir(&format!("{name}-state")),
+        send: Arc::new(move |message: &BuilderToServer| to_sent.push(message.clone())),
+        job_log: Arc::new(move |line: &str| to_jobs.push(line.to_string())),
+        log: Arc::new(move |line: &str| to_logs.push(line.to_string())),
+        watch_options,
+        timing: BuilderTimings {
+            open_wait,
+            recover_wait: Duration::from_secs(1),
+            own_retry: Duration::from_millis(50),
+            poll: Duration::from_millis(20),
+            store_busy_timeout: Duration::from_millis(200),
+        },
+        clock: Arc::new(SystemClock),
+        housekeeping: None,
+    };
+    Recorded { options, sent, jobs, logs }
+}
+
+/// A started service on `recorded`'s options.
+pub(super) fn service(name: &str) -> (BuilderService, Recorded) {
+    service_with(name, |_| {})
+}
+
+/// `service` with its options changed by `edit` first.
+pub(super) fn service_with(name: &str, edit: impl FnOnce(&mut BuilderServiceOptions)) -> (BuilderService, Recorded) {
+    let mut recorded = recorded(name, LIMIT);
+    edit(&mut recorded.options);
+    (BuilderService::start(recorded.options.clone()).unwrap(), recorded)
+}
+
+/// Watch options with the policy on and a 10 ms debounce, so the five contention retries before a degrade take
+/// about 310 ms.
+pub(super) fn fast_watch(options: &mut BuilderServiceOptions) {
+    options.watch_options = Arc::new(|| {
+        let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };
+        let watch = WatchOptions { debounce: Duration::from_millis(10), probe, ..WatchOptions::default() };
+        WatchSyncOptions { watch, ..WatchSyncOptions::default() }
+    });
+}
+
+/// The shared part of a service with no threads, so a test drives each step itself.
+pub(super) fn idle_shared(name: &str) -> (Arc<ServiceShared>, Recorded) {
+    idle_shared_with(name, |_| {})
+}
+
+/// `idle_shared` with its options changed by `edit` first.
+pub(super) fn idle_shared_with(name: &str, edit: impl FnOnce(&mut BuilderServiceOptions)) -> (Arc<ServiceShared>, Recorded) {
+    let mut recorded = recorded(name, LIMIT);
+    edit(&mut recorded.options);
+    let queue = BuilderQueue::open(&recorded.options.state_dir, Arc::new(SystemClock)).unwrap();
+    (Arc::new(ServiceShared::new(recorded.options.clone(), ServiceState::new(queue))), recorded)
+}
+
+/// A repository with one Rust file, not indexed.
+pub(super) fn repo(name: &str) -> PathBuf {
+    let root = temp_dir(name);
+    write(&root, "src/a.rs", "pub fn a() {}\n");
+    root
+}
+
+/// `repo`, cold-built into its own index.
+pub(super) fn indexed_repo(name: &str) -> PathBuf {
+    let root = repo(name);
+    let store = Store::open_writer(&database_path(&root)).unwrap();
+    index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    store.close().unwrap();
+    root
+}
+
+pub(super) fn write(root: &Path, rel: &str, body: &str) {
+    let path = root.join(rel);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, body).unwrap();
+}
+
+/// Whether the index of `root` has a node named `name` in `file`.
+pub(super) fn has_node(root: &Path, file: &str, name: &str) -> bool {
+    let store = Store::open_reader(&database_path(root)).unwrap();
+    store.nodes_by_file(file).unwrap().iter().any(|node| node.name == name)
+}
+
+/// The id of the node named `name` in `file` of the index of `root`.
+pub(super) fn node_id(root: &Path, file: &str, name: &str) -> String {
+    let store = Store::open_reader(&database_path(root)).unwrap();
+    store.nodes_by_file(file).unwrap().into_iter().find(|node| node.name == name).unwrap().id
+}
+
+/// The ids the search sidecar of `root` matches for the one token `word` (tools' `SearchReader`, as the server
+/// reads it); `None` when the root has no sidecar with a corpus.
+pub(super) fn search_ids(root: &Path, word: &str) -> Option<Vec<String>> {
+    let mut reader = SearchReader::open(&database_path(root)).unwrap()?;
+    Some(reader.phrase_matches(&[word.to_string()], false).unwrap().ids)
+}
+
+/// Another live process (a `sleep`), killed when dropped, standing in for another writer of a root.
+pub(super) struct OtherProcess(pub(super) Child);
+
+impl OtherProcess {
+    pub(super) fn start() -> OtherProcess {
+        OtherProcess(Command::new("sleep").arg("60").spawn().unwrap())
+    }
+
+    /// Writes its record into `<root>/.codegraph/<lock_file>`, as that process would have taken the lock.
+    pub(super) fn holds(&self, root: &Path, lock_file: &str) {
+        let record = format!("{{\"pid\":{},\"mode\":\"direct\",\"startedAt\":1}}\n", self.0.id());
+        write(root, &format!(".codegraph/{lock_file}"), &record);
+    }
+}
+
+impl Drop for OtherProcess {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}

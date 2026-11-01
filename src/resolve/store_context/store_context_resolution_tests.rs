@@ -1,6 +1,7 @@
-//! `ResolutionContext` for `StoreContext`: graph reads through the store, file reads from the root on disk.
+//! `ResolutionContext` for `StoreContext`: graph reads through the store, file reads from the root on disk, each
+//! answer remembered (a second call reads nothing) unless the memos are off.
 
-use super::StoreContext;
+use super::{MemoBounds, StoreContext};
 use crate::resolve::context::ResolutionContext;
 use crate::resolve::test_support::{node, TempStore};
 use crate::shared::{Edge, EdgeKind, FileRecord, Language, Node, NodeKind, UnresolvedReference};
@@ -165,4 +166,84 @@ fn file_reads_come_from_the_root_on_disk() {
     assert_eq!(ctx.list_directories("node_modules"), ["lib"]);
     assert!(ctx.list_directories("src").is_empty());
     assert!(ctx.list_directories("nowhere").is_empty());
+}
+
+/// Every method once, the same keys each time.
+fn ask_everything(ctx: &StoreContext<'_>) {
+    ctx.get_nodes_in_file("src/b.ts");
+    ctx.get_nodes_by_name("Base");
+    ctx.get_nodes_by_qualified_name("src/a.ts::Shape");
+    ctx.get_node_by_id("ghost");
+    ctx.get_all_files();
+    ctx.is_indexed_file("src/a.ts");
+    ctx.read_file("tsconfig.json");
+    ctx.file_exists("src/a.ts");
+    ctx.is_directory("src");
+    ctx.list_directories("");
+    ctx.get_supertype_nodes("child");
+    ctx.get_unresolved_supertype_names("child");
+}
+
+/// Each store and disk read the methods make, and how many times `ask_everything` makes it on a cold context.
+const READS: [(&str, u64); 12] = [
+    ("nodes_by_file", 1),
+    ("nodes_by_name", 1),
+    ("nodes_by_qualified_name", 1),
+    ("node_by_id", 3),
+    ("all_files", 1),
+    ("disk:read_file", 1),
+    ("disk:is_file", 1),
+    ("disk:is_dir", 1),
+    ("disk:read_dir", 1),
+    ("edges_out", 1),
+    ("references_from", 1),
+    ("file_by_path", 0),
+];
+
+#[test]
+fn a_second_call_is_a_memo_hit_and_reads_nothing() {
+    let t = project();
+    let ctx = StoreContext::new(&t.store, t.root());
+    ask_everything(&ctx);
+    let cold = ctx.profile();
+    ask_everything(&ctx);
+    let warm = ctx.profile();
+    for (read, calls) in READS {
+        let count = |p: &super::ContextProfile| p.reads.get(read).map_or(0, |c| c.calls);
+        assert_eq!(count(&cold), calls, "{read} on the cold context");
+        assert_eq!(count(&warm), calls, "{read} read again on a hit");
+    }
+    for (method, counts) in &warm.methods {
+        assert_eq!(counts.calls, 2, "{method}");
+        let hits = if *method == "is_indexed_file" { 2 } else { 1 };
+        assert_eq!(counts.memo_hits, hits, "{method}: the file list was read by get_all_files");
+    }
+    assert!(ctx.take_error().is_none());
+}
+
+#[test]
+fn with_the_memos_off_every_call_reads() {
+    let t = project();
+    let ctx = StoreContext::with_memo_bounds(&t.store, t.root(), MemoBounds::none());
+    ask_everything(&ctx);
+    ask_everything(&ctx);
+    let profile = ctx.profile();
+    assert_eq!(profile.reads["nodes_by_name"].calls, 2);
+    assert_eq!(profile.reads["file_by_path"].calls, 2, "no file list: one lookup per call");
+    assert_eq!(profile.reads["node_by_id"].calls, 6);
+    assert!(profile.methods.values().all(|c| c.memo_hits == 0));
+}
+
+#[test]
+fn a_remembered_answer_is_the_stores_answer() {
+    let t = project();
+    let warm = StoreContext::new(&t.store, t.root());
+    let cold = StoreContext::with_memo_bounds(&t.store, t.root(), MemoBounds::none());
+    for _ in 0..2 {
+        assert_eq!(ids(warm.get_nodes_in_file("src/b.ts")), ids(cold.get_nodes_in_file("src/b.ts")));
+        assert_eq!(ids(warm.get_supertype_nodes("child")), ["base", "iface"]);
+        assert_eq!(warm.get_all_files(), cold.get_all_files());
+        assert_eq!(warm.is_indexed_file("tsconfig.json"), cold.is_indexed_file("tsconfig.json"));
+        assert_eq!(warm.list_directories(""), cold.list_directories(""));
+    }
 }

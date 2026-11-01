@@ -1,0 +1,45 @@
+use std::time::Duration;
+
+use super::builder_test_support::{indexed_repo, recorded, repo, LIMIT};
+use super::caught_up::caught_up;
+use super::hold_phase::HoldPhase;
+use super::hold_result::HoldResult;
+use super::hold_root::hold_root;
+use super::BuilderService;
+use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
+
+#[test]
+fn an_indexed_root_is_held_once_however_often_it_is_asked() {
+    let recorded = recorded("hold-twice", LIMIT);
+    let service = BuilderService::start(recorded.options.clone()).unwrap();
+    let root = indexed_repo("hold-twice-repo");
+    assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
+    assert_eq!(hold_root(&service.shared, &root.join("src").join("..")), HoldResult::Held);
+    let opens = recorded.jobs.all().iter().filter(|l| l.contains("job start open")).count();
+    assert_eq!(opens, 1, "the second hold answers from the first");
+    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
+}
+
+#[test]
+fn an_open_that_outlasts_the_wait_answers_opening_and_carries_on() {
+    let recorded = recorded("hold-opening", Duration::ZERO);
+    let service = BuilderService::start(recorded.options.clone()).unwrap();
+    let root = indexed_repo("hold-opening-repo");
+    assert_eq!(hold_root(&service.shared, &root), HoldResult::Opening);
+    caught_up(&service.shared, &root.to_string_lossy());
+    let state = service.shared.lock();
+    assert_eq!(state.holds.values().next().map(|hold| hold.phase.clone()), Some(HoldPhase::Held));
+}
+
+#[test]
+fn a_root_with_no_index_fails_and_the_next_hold_tries_again() {
+    let recorded = recorded("hold-no-index", LIMIT);
+    let service = BuilderService::start(recorded.options.clone()).unwrap();
+    let root = repo("hold-no-index-repo");
+    let key = root.to_string_lossy().into_owned();
+    assert_eq!(hold_root(&service.shared, &root), HoldResult::Failed(format!("{key} has no index")));
+    assert!(recorded.logs.all().iter().any(|l| l == &format!("Could not hold {key}: {key} has no index")));
+    assert_eq!(hold_root(&service.shared, &root), HoldResult::Failed(format!("{key} has no index")));
+    assert_eq!(recorded.jobs.all().iter().filter(|l| l.contains("job start open")).count(), 2);
+    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
+}

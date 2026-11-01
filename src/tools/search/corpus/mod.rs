@@ -3,7 +3,7 @@
 //! The sidecar holds, beside the index, which nodes contain which FTS5 tokens, as CorpusKit posting lists, and the
 //! corpus totals FTS5's bm25() needs. Its files, all in WAL mode:
 //! - `tessera-search.db` (`search_sidecar_path`): the Tessera tables (`search_schema`): the term list, one row per
-//!   node with its file, length and tier, and the totals and generations (`SearchMeta`);
+//!   node with its file, length and tier, and the totals, generations and store revision stamp (`SearchMeta`);
 //! - `tessera-search-base-<generation>.db` (`base_path`): the Kit's postings of every node at the last rebuild,
 //!   written in one pass and never edited;
 //! - `tessera-search-delta.db` (`delta_path`): the Kit's postings of the nodes synced since then.
@@ -21,6 +21,7 @@ mod doc_row;
 mod doc_tier;
 mod match_parameters;
 mod node_search_tokens;
+mod oldest_readable_search_schema_version;
 mod pad_item;
 mod pads_for;
 mod read_search_meta;

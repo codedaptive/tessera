@@ -1,17 +1,19 @@
 //! Fixtures for the corpus unit tests: nodes with the fields search does not read filled in, and plain reads of what
 //! a writer left on disk.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
 
 use corpus_kit::engine::{Algorithm, InvertedIndexStore};
-use persistence_kit::{RowStore, Storage};
+use persistence_kit::{RowStore, Storage, TypedValue};
 
 use super::match_parameters::MATCH_PARAMETERS;
 use super::read_search_meta::read_search_meta;
 use super::row_int::row_int;
 use super::row_text::row_text;
 use super::search_meta::SearchMeta;
+use super::search_schema::search_schema;
 use super::sidecar_storage::sidecar_storage;
 use crate::shared::{Language, Node, NodeKind};
 
@@ -44,6 +46,29 @@ pub(super) fn node(id: &str, name: &str, file: &str) -> Node {
 
 fn rows_of(sidecar: &Path) -> Arc<dyn RowStore> {
     sidecar_storage(sidecar, 1.0).unwrap().row_store()
+}
+
+/// Write a sidecar at `sidecar` as format 1 wrote it (`search_meta` without `store_revision`, version 1 recorded)
+/// with a meta row of two documents, no base and no delta: a corpus a reader opens and answers nothing from.
+pub(super) fn format_one_sidecar(sidecar: &Path) {
+    let mut format_one = search_schema();
+    format_one.version = 1;
+    format_one.migrations.clear();
+    for table in &mut format_one.tables {
+        table.columns.retain(|c| c.name != "store_revision");
+    }
+    let storage = sidecar_storage(sidecar, 1.0).unwrap();
+    storage.open(&format_one).unwrap();
+    let int = TypedValue::Int;
+    let values = BTreeMap::from([
+        ("id".to_string(), int(1)),
+        ("documents".to_string(), int(2)),
+        ("total_tokens".to_string(), int(6)),
+        ("base_generation".to_string(), int(0)),
+        ("delta_generation".to_string(), int(1)),
+        ("delta_pads".to_string(), int(0)),
+    ]);
+    storage.row_store().insert("search_meta", values).unwrap();
 }
 
 /// The sidecar's `search_meta` row.

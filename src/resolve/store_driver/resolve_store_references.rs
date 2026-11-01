@@ -1,13 +1,13 @@
 //! `resolve_store_references`: resolve every pending reference in the store and persist the outcome.
 
-use super::persist_batch::persist_batch;
-use super::StoreResolution;
-use crate::resolve::driver::{ImportStrategy, ReferenceResolver};
+use super::{resolve_store_references_with_progress, StoreResolution};
+use crate::resolve::driver::ImportStrategy;
 use crate::resolve::store_context::StoreContext;
 use crate::store::{Store, StoreError};
 
 /// Resolves the store's pending references over `ctx` (a `StoreContext` on the same `store`), with `imports` asked
 /// first when given, and persists each batch before reading on (the fork's `resolveAndPersistBatched`, the core).
+/// `resolve_store_references_with_progress` does the work, with no progress report.
 ///
 /// Two phases, each a keyset walk of at most `batch_size` pending rows above the last row id read
 /// (`pending_references_after`, the fork's `getUnresolvedReferencesBatchAfter`): first the prerequisites (`imports`,
@@ -24,23 +24,5 @@ pub fn resolve_store_references(
     imports: Option<&dyn ImportStrategy>,
     batch_size: usize,
 ) -> Result<StoreResolution, StoreError> {
-    let resolver = match imports {
-        Some(imports) => ReferenceResolver::new(ctx).with_imports(imports),
-        None => ReferenceResolver::new(ctx),
-    };
-    let mut out = StoreResolution::default();
-    for prerequisites in [true, false] {
-        let mut after = 0;
-        loop {
-            let batch =
-                store.pending_references_after(after, batch_size.max(1), Some(prerequisites))?;
-            let Some(last) = batch.last().and_then(|r| r.row_id) else {
-                break;
-            };
-            after = last;
-            persist_batch(store, ctx, &resolver, &batch, &mut out)?;
-        }
-    }
-    out.counts = store.counts()?;
-    Ok(out)
+    resolve_store_references_with_progress(store, ctx, imports, batch_size, &mut |_| {})
 }

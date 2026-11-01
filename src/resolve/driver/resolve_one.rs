@@ -5,7 +5,7 @@ use super::is_chain_call::is_chain_call;
 use super::is_unresolved_js_member_call::is_unresolved_js_member_call;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
-use crate::resolve::name_match::{gate_language_match, match_reference};
+use crate::resolve::name_match::{gate_language_match, is_visible_across_files, match_reference};
 use crate::resolve::swift::type_visibility::{
     gate_swift_type_target, resolve_swift_qualified_supertype,
 };
@@ -77,7 +77,8 @@ impl ReferenceResolver<'_> {
 
     /// The strategies (the spine of the fork's `resolveOneInner`). A name nothing carries is dropped unless the
     /// import strategy admits it. A `function_ref` has its own path. Otherwise the import answer (returned at once
-    /// from 0.9) and the name match compete, the higher confidence winning.
+    /// from 0.9) and the name match, when its target is visible from the reference's file, compete, the higher
+    /// confidence winning.
     fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         // A qualified Swift inheritance entry (`class QC: Kit.Runner`) is the type its path names or nothing: no
         // declaration is named `Kit.Runner`, so the pre-filter would drop it, and a name match on the last segment
@@ -98,12 +99,22 @@ impl ReferenceResolver<'_> {
             return self.resolve_member_chain(r);
         }
         if is_chain_call(r) {
-            return gate_language_match(match_reference(r, self.ctx), r, self.ctx);
+            return gate_language_match(match_reference(r, self.ctx, &self.swift), r, self.ctx);
         }
         let imported = self.via_import(r);
         if imported.as_ref().is_some_and(|i| i.confidence >= 0.9) {
             return imported;
         }
-        higher(imported, self.match_name(r))
+        higher(imported, self.visible_name_match(r))
+    }
+
+    /// The name match, dropped when its target is one the reference's file cannot name (`is_visible_across_files`,
+    /// fork index.ts:1940): a rejection leaves the reference to the import answer or to nothing, never to a runner-up.
+    fn visible_name_match(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+        self.match_name(r).filter(|m| {
+            self.ctx
+                .get_node_by_id(&m.target_node_id)
+                .is_none_or(|target| is_visible_across_files(&target, r, self.ctx))
+        })
     }
 }

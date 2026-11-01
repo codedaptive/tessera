@@ -24,6 +24,8 @@ Source: design/Orc-Tessera/ledger/reports/persistencekit-questions-for-bob.md (O
 
 14. **PersistenceKit: no open-without-create.** `SqliteStorage::new` creates a missing file, so a reader that races a sidecar discard can leave an empty file behind. Workaround: an identity check of the file before and after the open (`workcrews/tools/ledger/reports/search-sidecar.md`). Checked: v1.1.0.
 
-Source for 5 to 13: workcrews/tools/ledger/reports/search-core-design.md section 5 (tools lane, 2026-10-31); 14 and the updates to 10 and 11: search-sidecar.md (tools lane, 2026-10-31).
+15. **QueueKit (sync lane): four behaviours the builder queue works around** (`src/sync/queue/`). (a) A claim takes every ready job of a stream, not one. (b) The Kit never deletes done rows (the queue prunes them: `prune_done`). (c) A failed commit leaves the transaction open (the same cause as 4; the queue reconnects). (d) The drain lease is a fixed 15 s of wall clock, so a restarted builder waits for the old lease to lapse; the client therefore waits up to 28 s for a restarted builder (the fork waits 8 s). Workarounds as the sync lane built them. Reported against v1.1.0 by the sync lane; not rechecked against the Kit source by me.
+
+Source for 5 to 13: workcrews/tools/ledger/reports/search-core-design.md section 5 (tools lane, 2026-10-31); 14 and the updates to 10 and 11: search-sidecar.md (tools lane, 2026-10-31); 15: `workcrews/sync/ledger/memory/builder-queue.md` and builder-process PUSHED (sync lane, 2026-10-31 21:52).
 
 ## Closed

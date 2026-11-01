@@ -4,8 +4,10 @@
 //! commonjs-require-imports, import-default-as, named-reexport-module, catch-all-path-alias,
 //! workspace-package-entries, workspace-nested-globs and import-emitted-specifier; and, through the parsing kernel's
 //! extractor (`support::e2e`) or hand-made Objective-C nodes, the fork's swift-* and objc-* resolution tests (each file
-//! names what of its fork test it leaves out). `store_parity` runs the store-backed driver (`resolve_store_references`
-//! over a `StoreContext` on a temp-folder store, `support::store_index`) against the in-memory run on the same files.
+//! names what of its fork test it leaves out), and minified-call-targets, prod-to-test-suite, fuzzy-lexical-reach and
+//! fuzzy-case-sensitivity (`cross_file_visibility`, `fuzzy_matching`). `store_parity` runs the store-backed driver
+//! (`resolve_store_references` over a `StoreContext` on a temp-folder store, `support::store_index`) against the
+//! in-memory run on the same files.
 //!
 //! Not ported, each for its reason:
 //! - every `sync` case (`CodeGraph.sync`, sync-module-importers.test.ts, the sync halves of named-reexport-module and
@@ -20,8 +22,6 @@
 //! - `import { default as X }` extraction (import-default-as 25-56): ported as unit tests in src/resolve/import_text;
 //! - swift-try-await-condition, swift-enum-multi-case, objc-implementation-docs, and the extraction halves of the other
 //!   swift-*/objc-* tests: extraction, the extract lane's;
-//! - swift-try-initialized-locals: a local's type through `try`/`await`/a generic constructor is the fork's
-//!   `matchMethodCall` local inference, shared instance-method machinery this port does not have yet;
 //! - swift-objc-bridge and swift-objc-bridge-resolver: the bridge's only caller is the swift-objc framework resolver, and
 //!   framework resolvers are later features;
 //! - swiftui-viewer-noise: the viewer's effects and entry points (ui-server), not resolution.
@@ -30,13 +30,17 @@ mod aliases;
 mod base_url_apps;
 mod catch_all;
 mod commonjs;
+mod cross_file_visibility;
 mod default_imports;
+mod export_bindings;
+mod fuzzy_matching;
 mod member_chains;
 mod named_re_exports;
 mod objc_messages;
 mod path_spelling;
 mod re_export_chains;
 mod store_parity;
+mod store_perf;
 mod support;
 mod swift_call_shape;
 mod swift_composition_continuation;
@@ -45,6 +49,7 @@ mod swift_external_member_ref;
 mod swift_qualified_inheritance;
 mod swift_static_calls;
 mod swift_std_method_calls;
+mod swift_try_initialized_locals;
 mod swift_type_path_calls;
 mod swift_type_visibility;
 mod swift_wrapped_call_receivers;

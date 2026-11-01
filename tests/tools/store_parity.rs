@@ -1,7 +1,7 @@
 //! `StoreGraph` over a real index gives what `InMemoryGraph` gives over the same rows: every read, element for
-//! element and in order, and the graph algorithms built on them (traversal, queries, type hierarchy). Algorithms
-//! that read `nodes_by_kind` or `cobol_files_by_stem` (`find_by_qualified_name`, `get_filtered_subgraph`,
-//! `find_named_copybooks`) wait for those store reads; the ignored tests in `src/tools/graph/store_reader` state them.
+//! element and in order, and the graph algorithms built on them (traversal, queries, type hierarchy), including the
+//! ones that read nodes by kind (`find_by_qualified_name`, `get_filtered_subgraph`). The COBOL reads
+//! (`cobol_files_by_stem`) are compared in `src/tools/graph/store_reader`'s unit tests: this project has no COBOL.
 
 use tessera::shared::test_support::TempDir;
 use tessera::shared::{EdgeKind as E, Language, NodeKind};
@@ -220,6 +220,22 @@ fn queries_and_the_type_hierarchy_match_the_in_memory_graph() {
         on_store.get_module_structure(),
         in_memory.get_module_structure()
     );
+    for pattern in ["*area", "src/render.rs::*", "src/*.rs::helper", "nothing*"] {
+        assert_eq!(
+            on_store.find_by_qualified_name(pattern),
+            in_memory.find_by_qualified_name(pattern),
+            "{pattern}"
+        );
+    }
+    assert_eq!(on_store.find_by_qualified_name("*area").len(), 3);
+    let in_render = |n: &tessera::shared::Node| n.file_path == "src/render.rs";
+    for include_edges in [false, true] {
+        assert_eq!(
+            on_store.get_filtered_subgraph(&in_render, include_edges),
+            in_memory.get_filtered_subgraph(&in_render, include_edges)
+        );
+    }
+    assert!(store.take_error().is_none());
     let shape = memory.node_by_id("Shape").expect("the trait");
     let hierarchy = build_type_hierarchy(&store, &shape, true);
     assert_eq!(hierarchy, build_type_hierarchy(&memory, &shape, true));

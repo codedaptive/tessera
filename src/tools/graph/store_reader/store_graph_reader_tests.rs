@@ -180,16 +180,6 @@ fn cobol_includes_ignore_ascii_case_in_file_order_up_to_the_limit() {
 }
 
 #[test]
-fn reads_the_store_lacks_are_neutral_until_it_has_them() {
-    let (index, _) = both("neutral");
-    // TODO(store-read: nodes_by_kind), TODO(store-read: cobol_files_by_stem): empty until the store reads them.
-    assert!(index.graph.nodes_by_kind(K::Function).is_empty());
-    assert!(index.graph.cobol_files_by_stem("custrec").is_empty());
-    assert!(index.graph.take_error().is_none());
-}
-
-#[test]
-#[ignore = "needs store read nodes_by_kind"]
 fn nodes_by_kind_is_every_node_of_the_kind_by_file_line_id() {
     let (index, memory) = both("by-kind");
     for kind in [K::Function, K::Method, K::Import, K::File, K::Enum] {
@@ -199,10 +189,11 @@ fn nodes_by_kind_is_every_node_of_the_kind_by_file_line_id() {
             "{kind}"
         );
     }
+    assert!(!index.graph.nodes_by_kind(K::Function).is_empty());
+    assert!(index.graph.take_error().is_none());
 }
 
 #[test]
-#[ignore = "needs store read cobol_files_by_stem"]
 fn cobol_files_by_stem_is_the_cobol_file_nodes_whose_lowered_name_starts_stem_dot() {
     let (index, memory) = both("by-stem");
     for stem in ["custrec", "CUSTREC", "cust", "none"] {
@@ -213,4 +204,5 @@ fn cobol_files_by_stem_is_the_cobol_file_nodes_whose_lowered_name_starts_stem_do
         );
     }
     assert_eq!(index.graph.cobol_files_by_stem("custrec").len(), 1);
+    assert!(index.graph.take_error().is_none());
 }

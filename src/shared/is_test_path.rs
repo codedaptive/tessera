@@ -1,5 +1,5 @@
 //! `is_test_path`: the fork's `isTestPath` (query-utils.ts:347-431). Shared because the search scorers (tools) and the
-//! method-call strategies and visibility rules (resolve) both read it: moved here from `src/tools`, never copied.
+//! method-call strategies and visibility rules (resolve) both read it.
 
 use std::sync::OnceLock;
 

@@ -5,10 +5,15 @@ use std::path::Path;
 use crate::shared::Node;
 
 /// The search sidecar as the builder sees it (design note `search-core-design.md`, "Writer = the builder"). The
-/// tools lane's `SearchWriter` implements it; `NoSearchSink` stands in until then, and `RecordingSearchSink` lets
-/// tests see the calls. The store is the truth: every call is made after the store's own commit, and a failed call
-/// never fails the build or the sync that made it (it becomes a warning in the result, and the sidecar is rebuilt
-/// at the next startup, when its stamp no longer matches the store's).
+/// tools lane's `SearchWriter` implements it and is the builder's sink; `NoSearchSink` is the sink of a build with no
+/// sidecar, and `RecordingSearchSink` lets tests see the calls. The store is the truth: every call is made after the
+/// store's own commit, and a failed call never fails the build or the sync that made it (it becomes a warning in the
+/// result, and the builder discards the sidecar so the next writer it opens rebuilds it).
+///
+/// The sidecar keeps the store's revision (`Store::revision`) it last caught up with: `stamp` writes it inside each
+/// batch, and `stamped` reads it back for the startup check (`check_search`: a stamp that differs from the store's
+/// revision means the sidecar missed a write, and it is rebuilt). Both have defaults for a sidecar that keeps no
+/// stamp: `stamp` does nothing and `stamped` answers `None`.
 pub trait SearchSink {
     /// Replace everything with `nodes`, every node the store holds: after a full index.
     fn rebuild(&mut self, nodes: &[Node]) -> Result<(), String>;
@@ -22,4 +27,13 @@ pub trait SearchSink {
     fn commit(&mut self) -> Result<(), String>;
     /// The index at `db_path` was deleted: delete the sidecar beside it.
     fn discard(&mut self, db_path: &Path) -> Result<(), String>;
+    /// Inside a batch: the sidecar now holds what the store held at `revision` (`Store::revision`, read after the
+    /// store's commits). Kept when the batch commits.
+    fn stamp(&mut self, _revision: u64) -> Result<(), String> {
+        Ok(())
+    }
+    /// The revision the last committed `stamp` wrote; `None` when the sidecar keeps no stamp or none was written.
+    fn stamped(&mut self) -> Result<Option<u64>, String> {
+        Ok(None)
+    }
 }

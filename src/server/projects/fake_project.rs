@@ -2,8 +2,9 @@
 
 use std::path::PathBuf;
 
-/// A project handle that holds nothing but its root: what the server opens until the store lane's index handle
-/// replaces it, so the table's open, idle close and release run end to end without a database.
+/// A project handle that holds nothing but its root, so the table's open, idle close and release run end to end
+/// without a database: what the server's tests open (`open_fake_project`). `serve` opens the tools lane's
+/// `IndexedProject` instead.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FakeProject {
     pub root: PathBuf,
