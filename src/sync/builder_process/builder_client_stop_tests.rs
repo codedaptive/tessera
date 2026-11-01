@@ -14,7 +14,7 @@ fn stop_closes_the_builders_stdin_waits_for_its_exit_and_nothing_restarts() {
     assert_eq!(client.pid(), None, "the builder exited within the stop wait");
     assert_eq!(logged.count("restarting"), 0, "no restart after stop");
     let started = Instant::now();
-    assert_eq!(client.ensure("/x/r", None), EnsureOutcome::NoIndex {});
+    assert_eq!(client.ensure("/x/r", None), EnsureOutcome::NoIndex { worktree: None, unbuilt: None });
     assert!(started.elapsed() < Duration::from_secs(5), "a stopped client answers at once");
     client.stop();
 }

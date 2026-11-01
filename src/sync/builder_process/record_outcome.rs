@@ -30,6 +30,6 @@ pub(super) fn record_outcome(state: &mut ClientState, outcome: &EnsureOutcome, p
                 state.building.remove(0);
             }
         }
-        EnsureOutcome::NoIndex {} => {}
+        EnsureOutcome::NoIndex { .. } => {}
     }
 }
