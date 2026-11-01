@@ -20,7 +20,8 @@ impl Store {
                 Some(kinds) => StoragePredicate::And(vec![endpoints, kinds]),
                 None => endpoints,
             };
-            let rows = self.rows.as_ref();
+            let rows = self.rows();
+            let rows = rows.as_ref();
             edges.extend(query_mapped(
                 rows,
                 "edges",

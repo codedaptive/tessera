@@ -1,0 +1,35 @@
+//! `Store::reconnect`: replace the writer's connection with a fresh one.
+
+use persistence_kit::Storage;
+
+use super::connection::Connection;
+use super::kit_error::kit_error;
+use super::kit_storage::kit_storage;
+use super::open_writer::WRITER_BUSY_TIMEOUT_SECS;
+use super::store::Store;
+use super::store_error::StoreError;
+use crate::store::schema::store_schema;
+
+impl Store {
+    /// Open a new connection to the file, put it in place of the current one and close the current one. Closing a
+    /// SQLite connection rolls back any transaction still open on it and frees the write lock. This is how the store
+    /// gets out of a transaction PersistenceKit left open after a failed `COMMIT` (issue 4 in
+    /// `docs/MOOT-KIT-ISSUES.md`): the Kit's own rollback does nothing once its depth is 0.
+    ///
+    /// The old connection closes only when every handle from `Store::rows` is dropped, so the caller drops its own
+    /// first. The Kit's `open` runs on the new connection after the old one is gone: it writes, and would otherwise
+    /// wait for the lock the old connection's transaction holds.
+    pub(super) fn reconnect(&self) -> Result<(), StoreError> {
+        let storage = kit_storage(&self.path, WRITER_BUSY_TIMEOUT_SECS)?;
+        let fresh = Connection {
+            rows: storage.row_store(),
+            storage,
+        };
+        let stale = std::mem::replace(&mut *self.lock_connection(), fresh);
+        drop(stale);
+        self.lock_connection()
+            .storage
+            .open(&store_schema())
+            .map_err(|err| kit_error(err, &self.path))
+    }
+}
