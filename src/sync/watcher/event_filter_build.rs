@@ -10,7 +10,7 @@ impl EventFilter {
     /// Loads the settings from `source` and builds the scope for `root`.
     pub(super) fn build(root: &Path, source: Arc<dyn Fn() -> ScanConfig + Send + Sync>) -> EventFilter {
         let config = source();
-        let scope = build_scope_ignore(root, &config, None);
+        let scope = Arc::new(build_scope_ignore(root, &config, None));
         EventFilter { root: root.to_path_buf(), source, config, scope }
     }
 }

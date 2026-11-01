@@ -14,5 +14,5 @@ pub(super) struct EventFilter {
     /// Loads the project's settings; called at build and at each rebuild, so an edited `codegraph.json` counts.
     pub(super) source: Arc<dyn Fn() -> ScanConfig + Send + Sync>,
     pub(super) config: ScanConfig,
-    pub(super) scope: ScopeIgnore,
+    pub(super) scope: Arc<ScopeIgnore>,
 }

@@ -5,7 +5,7 @@ use std::sync::atomic::AtomicBool;
 use tessera::resolve::context::MemoryContext;
 use tessera::shared::{EdgeKind, Language, NodeKind};
 use tessera::store::Store;
-use tessera::sync::{index_repo, resolve_pending, IndexOptions, ResolutionOutcome};
+use tessera::sync::{index_repo, resolve_pending, IndexOptions, NoSearchSink, ResolutionOutcome};
 
 use crate::support::{temp_tree, write};
 
@@ -45,7 +45,7 @@ fn a_multi_language_repository_reads_back_through_the_store() {
         ..IndexOptions::default()
     };
     let never = AtomicBool::new(false);
-    let result = index_repo(&root, &store, &options, &mut |_| {}, Some(&never)).unwrap();
+    let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, Some(&never)).unwrap();
 
     assert!(result.success, "{result:?}");
     assert_eq!(result.files_discovered, 8);
@@ -112,7 +112,7 @@ fn resolution_over_the_built_store_links_the_call_across_files() {
     let root = tree.root.join("repo");
     repository(&root);
     let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
-    index_repo(&root, &store, &IndexOptions::default(), &mut |_| {}, None).unwrap();
+    index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
 
     // Stands in for the store-backed context the resolve lane is building: the same nodes and files, in memory.
     let mut ctx = MemoryContext::default();

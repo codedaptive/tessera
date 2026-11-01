@@ -1,0 +1,17 @@
+# The R-1 list (docs/RULINGS.md R-1): differences between the fork and Tessera caused only by the kernel or by a
+# ruling, so not failures. The rows are Orc-Tessera's table (design/Orc-Tessera/ledger/reports/
+# parity-known-differences.md, 2026-10-31); add or remove a row when that table changes.
+#
+# Tab-separated: id, handling, where it shows, difference, reason, source. handling (known_difference.rs):
+#   normalise:<from>=><to>   the normaliser maps Tessera's spelling <from> to the fork's <to> in Tessera's answers
+#                            before any comparison (\s is a space);
+#   answers:<pattern>,...    the comparer reports a difference in an answer matching tool/query@language (each
+#                            part may be *) as KNOWN with this row's reason; answers:- names a known cause that
+#                            excuses nothing until a lane says which answers it shows in.
+# A difference no row covers is a failure.
+1	normalise:tessera\s=>codegraph\s	Command hints in tool output (codegraph sync, codegraph init -i, the git hook script and warning texts)	The program name is tessera (crate::shared::PROGRAM_NAME); MCP tool names stay codegraph_*	S-6, R-4	team/settled.md S-6
+2	answers:-	Files with a script block the kernel defers (a stack-exhaustion defer:)	A warning and no nodes for that block; the fork's wasm path recovers partial results	The kernel has no wasm fallback	extract's markup-sfc PUSHED, accepted 16:50
+3	answers:-	Swift and Rust files	Differences that come from upstream's kernel versus the fork's Swift/Rust kernel commits	R-1	docs/KERNEL.md, docs/RULINGS.md R-1
+4	answers:-	tessera botlink	--http exits 64 (Tessera uses --socket); estate, vault, token and --db options are left out (mootx01-only); the installer must create the tessera-botLink symlink	R-4, server-botlink PUSHED	workcrews/server/ledger/channel.log 16:34
+5	normalise:tessera.db=>codegraph.db	The index file name	.codegraph/tessera.db (the fork's is codegraph.db); the content format is Tessera's own, so no byte comparison of the database	R-2	docs/RULINGS.md R-2; NOTE #78
+6	answers:-	Liquid (Shopify) files and their JSON templates	A non-string schema name is stored as text ("5", not 5); a lone surrogate in a name becomes U+FFFD; JSON nested thousands deep is read where the fork overflows its stack and records a parse error; schema-name arrays nested over 256 deep are written empty past that; duration_ms is fractional; the error list is always empty	Our own JSON reader (npm jsonc-parser 3.3.1 reproduced; 26 of 28 fixtures byte-match the fork's extractor run under node)	workcrews/extract/ledger/memory/markup-liquid.md

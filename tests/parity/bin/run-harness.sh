@@ -71,7 +71,7 @@ done
 
 echo "run-harness: normalising $raw into $out"
 mkdir -p "$out"
-PARITY_RAW="$raw" PARITY_OUT="$out" PARITY_SUBST="$subst" \
+PARITY_RAW="$raw" PARITY_OUT="$out" PARITY_SUBST="$subst" PARITY_SIDE="$SIDE" \
   make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=tests/parity \
   ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_normalise -- --ignored --nocapture" >"$run/normalise.log" 2>&1 || {
   echo "run-harness: normalise failed; see $run/normalise.log" >&2; tail -20 "$run/normalise.log" >&2; exit 1; }
