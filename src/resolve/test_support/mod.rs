@@ -5,8 +5,10 @@ use crate::shared::{Language, Node, NodeKind, ReferenceKind};
 use super::types::UnresolvedRef;
 
 mod swift_project;
+mod temp_store;
 
 pub(crate) use swift_project::{node_at, swift_project};
+pub(crate) use temp_store::TempStore;
 
 /// A node with default flags; `start_line` is the only position a test sets.
 pub(crate) fn node(

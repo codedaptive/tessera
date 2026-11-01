@@ -6,6 +6,7 @@ use tessera::extract::detect_language;
 use tessera::extract::extract_file;
 use tessera::resolve::context::MemoryContext;
 use tessera::resolve::driver::ReferenceResolver;
+use tessera::resolve::import_resolver::JsImportResolver;
 use tessera::resolve::types::UnresolvedRef;
 use tessera::shared::{
     Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference,
@@ -54,8 +55,17 @@ const CALLEE_KINDS: [EdgeKind; 5] = [
 ];
 
 impl Graph {
-    /// Extracts every file, then resolves every reference the extractor left, in one pass.
+    /// Extracts every file, then resolves every reference the extractor left, in one pass, by name matching.
     pub fn index(files: &[(&str, &str)]) -> Graph {
+        Graph::index_in(files, false)
+    }
+
+    /// As `index`, with a `JsImportResolver` asked first.
+    pub fn index_with_imports(files: &[(&str, &str)]) -> Graph {
+        Graph::index_in(files, true)
+    }
+
+    fn index_in(files: &[(&str, &str)], with_imports: bool) -> Graph {
         let mut ctx = MemoryContext::default();
         let mut refs: Vec<UnresolvedReference> = Vec::new();
         let mut nodes = Vec::new();
@@ -81,7 +91,12 @@ impl Graph {
             )
         };
         let (first, rest): (Vec<_>, Vec<_>) = refs.into_iter().partition(is_first);
-        let resolver = ReferenceResolver::new(&ctx);
+        let imports = JsImportResolver::new();
+        let resolver = if with_imports {
+            ReferenceResolver::new(&ctx).with_imports(&imports)
+        } else {
+            ReferenceResolver::new(&ctx)
+        };
         let done = resolver.resolve_all(&first);
         let made = resolver.create_edges(&done.resolved);
         for e in &made {
@@ -110,6 +125,16 @@ impl Graph {
             edges,
             failed,
         }
+    }
+
+    /// Every edge the extractor and the resolver made, in the order they were made.
+    pub fn all_edges(&self) -> &[Edge] {
+        &self.edges
+    }
+
+    /// The references nothing resolved.
+    pub fn failed(&self) -> &[UnresolvedRef] {
+        &self.failed
     }
 
     fn name_of(&self, id: &str) -> Option<&Node> {
