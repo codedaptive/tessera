@@ -3,8 +3,9 @@
 //! the Kit's `open`, and the cost of syncing one changed file (delete its rows, write its new ones). The
 //! `measure_writes_*_files_per_batch` tests repeat the write with several files per batch, as the builder's
 //! `write_bundles` gathers them. `measure_the_revision_bump` times what the revision counter adds to each write
-//! transaction, and a full read of the node catalog. They print their numbers; they assert only that the store
-//! holds what was written.
+//! transaction, and a full read of the node catalog. `measure_the_one_file_replace` sets a one-file sync in one
+//! transaction (`replace_file_rows`) beside the same sync as a delete and a write. They print their numbers; they
+//! assert only that the store holds what was written.
 //!
 //! Uses `unsafe` twice, for the process's CPU time (`getrusage`) and instructions retired (`proc_pid_rusage`):
 //! std reads neither, and wall time alone cannot judge a change on a shared machine.
@@ -532,4 +533,49 @@ fn measure_the_revision_bump() {
     sync_one_file(&store, &mut seq);
     measure_bumps(&store, &dir.index());
     measure_catalog(&dir.index(), store.counts().expect("counts").nodes);
+}
+
+/// A sync of one changed file on the full store in one transaction, `SYNCS` times: `replace_file_rows` with its
+/// new rows. Prints the cost per file, to set beside `sync_one_file`'s delete + write in two transactions.
+fn replace_one_file(store: &Store, seq: &mut Sequence) {
+    let mut replace = Spent::default();
+    for _ in 0..SYNCS {
+        let f = seq.below(FILES);
+        let (nodes, edges, record) = file_rows(f, seq);
+        let files = [record];
+        let batch = StoreBatch {
+            nodes: &nodes,
+            edges: &edges,
+            references: &[],
+            files: &files,
+        };
+        let path = file_path(f);
+        let (report, spent) =
+            Spent::of(|| store.replace_file_rows(&[&path], &batch).expect("replace"));
+        assert_eq!(report.deleted_nodes, NODES_PER_FILE);
+        replace = replace.add(spent);
+    }
+    println!(
+        "one-file sync, replace_file_rows (one transaction): {}",
+        replace.per_op_ms(SYNCS)
+    );
+}
+
+// slow: bulk measurement by design (the full 200,000-node write at 200 files per batch); ignored, run once on request.
+#[test]
+#[ignore]
+fn measure_the_one_file_replace() {
+    let dir = TempDir::new("measure-replace");
+    let mut seq = Sequence(0x5EED);
+    let store = Store::open_writer(&dir.index()).expect("open");
+    let write = write_all(&store, &mut seq, 200);
+    println!("write, 200 files per batch: {}", write.total());
+    assert_eq!(
+        store.counts().expect("counts").nodes,
+        FILES * NODES_PER_FILE
+    );
+    sync_one_file(&store, &mut seq);
+    replace_one_file(&store, &mut seq);
+    sync_one_file(&store, &mut seq);
+    replace_one_file(&store, &mut seq);
 }

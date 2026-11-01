@@ -3,9 +3,8 @@
 use std::fs::{self, File, Metadata};
 use std::io::{self, Read};
 use std::path::Path;
-use std::time::UNIX_EPOCH;
 
-use super::{BoundedSource, SourceStat, MAX_SOURCE_FILE_SIZE_BYTES};
+use super::{stat_of, BoundedSource, MAX_SOURCE_FILE_SIZE_BYTES};
 
 /// The fork's `readBoundedSourceSync`. A stat before the read is not enough, since the file can grow between the stat
 /// and the read (a log, a download, a build output being written), so the open handle is stat'ed again and the read
@@ -39,14 +38,4 @@ fn regular_file(metadata: Metadata) -> io::Result<Metadata> {
     } else {
         Err(io::Error::new(io::ErrorKind::InvalidInput, "Source path is not a regular file"))
     }
-}
-
-/// `size` with the metadata's modification time in whole milliseconds (0 when the platform gives none).
-fn stat_of(metadata: &Metadata, size: u64) -> SourceStat {
-    let modified_at = metadata
-        .modified()
-        .ok()
-        .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
-        .map_or(0, |since| since.as_millis() as i64);
-    SourceStat { size, modified_at }
 }

@@ -55,6 +55,7 @@ impl Store {
             }),
             path: path.to_path_buf(),
             writable: false,
+            busy_timeout_secs: READER_BUSY_TIMEOUT_SECS,
         })
     }
 }

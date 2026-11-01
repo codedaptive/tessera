@@ -1,15 +1,17 @@
-//! Two cold builds of the same tree give the same store: this repository's own `src/shared`, built twice on several
-//! threads with one fixed clock, read back row by row.
+//! Two cold builds of the same tree give the same store: this repository's own `src/shared`, built and resolved twice
+//! on several threads with one fixed clock, read back row by row.
 
 use std::path::Path;
 
+use tessera::shared::{EdgeKind, ReferenceKind};
 use tessera::store::Store;
-use tessera::sync::{index_repo, IndexOptions, NoSearchSink};
+use tessera::sync::{index_repo, IndexOptions, NoSearchSink, ResolutionOutcome};
 
 use crate::support::temp_tree;
 
 /// Everything a build stores, in a fixed order: file records, then per file its nodes and the edges out of them
-/// (sorted, since the store returns edges in no particular order), then the pending references in row order.
+/// (sorted, since the store returns edges in no particular order) and the reference rows left on its nodes, then
+/// the pending references in row order (none, after a resolution that completed).
 fn snapshot(store: &Store) -> Vec<String> {
     let mut rows = Vec::new();
     for file in store.all_files().unwrap() {
@@ -25,11 +27,24 @@ fn snapshot(store: &Store) -> Vec<String> {
         edges.sort();
         rows.extend(nodes.iter().map(|n| format!("{n:?}")));
         rows.extend(edges);
+        for node in &nodes {
+            let left = store.references_from(&node.id, &LEFT_KINDS).unwrap();
+            rows.extend(left.iter().map(|r| format!("{r:?}")));
+        }
     }
     let references = store.pending_references_after(0, 1_000_000, None).unwrap();
     rows.extend(references.iter().map(|r| format!("{r:?}")));
     rows
 }
+
+/// The reference kinds whose rows left after resolution (the parked failures) are compared too.
+const LEFT_KINDS: [ReferenceKind; 5] = [
+    ReferenceKind::Edge(EdgeKind::Calls),
+    ReferenceKind::Edge(EdgeKind::References),
+    ReferenceKind::Edge(EdgeKind::Imports),
+    ReferenceKind::Edge(EdgeKind::Extends),
+    ReferenceKind::Edge(EdgeKind::Implements),
+];
 
 fn build(root: &Path, db: &Path) -> Store {
     let store = Store::open_writer(db).unwrap();
@@ -41,6 +56,10 @@ fn build(root: &Path, db: &Path) -> Store {
     };
     let result = index_repo(root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert!(result.success && result.files_indexed > 10, "{result:?}");
+    let ResolutionOutcome::Ran(run) = &result.resolution else {
+        panic!("resolution did not run: {:?}", result.resolution)
+    };
+    assert!(run.edges > 0, "the resolved edges are part of what is compared: {run:?}");
     store
 }
 
