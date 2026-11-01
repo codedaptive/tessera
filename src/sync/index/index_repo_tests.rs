@@ -2,6 +2,7 @@ use std::sync::atomic::AtomicBool;
 
 use super::index_test_support::write;
 use super::{index_repo, IndexOptions, IndexPhase, IndexProgress, ResolutionOutcome};
+use crate::shared::EdgeKind;
 use crate::store::Store;
 use crate::sync::git::fake_git::{temp_dir, FakeGit};
 use crate::sync::{GitAnswer, NoSearchSink, RecordingSearchSink, SinkCall, INDEXED_AT_COMMIT_KEY};
@@ -52,8 +53,11 @@ fn builds_every_file_and_counts_each_outcome() {
         (counts.nodes, counts.edges),
         (result.nodes_created, result.edges_created)
     );
-    assert_eq!(counts.pending_references, result.references_stored);
-    assert!(matches!(result.resolution, ResolutionOutcome::NotRun { .. }));
+    let ResolutionOutcome::Ran(run) = &result.resolution else {
+        panic!("resolution did not run: {:?}", result.resolution)
+    };
+    assert_eq!(run.stats.total, result.references_stored);
+    assert_eq!(counts.pending_references, 0, "resolved rows are deleted, the rest parked");
     assert!(store.all_files().unwrap().iter().all(|f| f.indexed_at == 42));
     assert_eq!(reports.first().map(|p| p.phase), Some(IndexPhase::Scanning));
     let parsed: Vec<_> = reports.iter().filter(|p| p.phase == IndexPhase::Parsing).collect();
@@ -115,18 +119,20 @@ fn a_cancelled_build_stops_and_does_not_resolve() {
 }
 
 #[test]
-fn with_a_context_resolution_runs_after_the_writes() {
+fn resolution_links_the_call_across_files_and_turned_off_leaves_it_pending() {
     let (root, store) = project("index-repo-resolve");
-    let ctx = crate::resolve::context::MemoryContext::default();
-    let options = IndexOptions {
-        context: Some(&ctx),
-        ..IndexOptions::default()
-    };
+    let result = index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert!(matches!(result.resolution, ResolutionOutcome::Ran(_)), "{:?}", result.resolution);
+    let a = &store.nodes_by_name("a").unwrap()[0];
+    let b = &store.nodes_by_name("b").unwrap()[0];
+    let calls = store.edges_out(&a.id, &[EdgeKind::Calls]).unwrap();
+    assert!(calls.iter().any(|e| e.target == b.id), "{calls:?}");
+
+    let (root, store) = project("index-repo-resolve-off");
+    let options = IndexOptions { resolve: false, ..IndexOptions::default() };
     let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
-    let ResolutionOutcome::Ran { references, .. } = result.resolution else {
-        panic!("resolution did not run")
-    };
-    assert_eq!(references, result.references_stored);
+    assert!(result.success && matches!(result.resolution, ResolutionOutcome::NotRun { .. }));
+    assert_eq!(store.counts().unwrap().pending_references, result.references_stored);
 }
 
 #[test]
