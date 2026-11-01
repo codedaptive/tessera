@@ -17,8 +17,11 @@
 //!   coalesced syncs, the catch-up retry, cancel, status, and the jobs a dead builder left.
 //! - `builder`: the index builder's logic in process: its messages to and from the server (JSON lines), the held
 //!   roots, and the job runner over the queue.
+//! - `builder_process`: the index builder as a process (`run_builder`, JSON lines on stdin and stdout, one per state
+//!   folder) and the server's client that starts it and keeps it running (`BuilderClient`).
 
 mod builder;
+mod builder_process;
 mod engine;
 mod git;
 mod git_state;
@@ -32,6 +35,7 @@ mod watcher;
 mod worktree;
 
 pub use builder::*;
+pub use builder_process::*;
 pub use engine::*;
 pub use git::*;
 pub use git_state::*;
