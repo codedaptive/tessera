@@ -12,8 +12,9 @@ mod writes;
 
 pub use base::{Store, StoreError};
 pub use counts::GraphCounts;
+pub use reads::ResolutionEdge;
 pub use search::CatalogNode;
-pub use writes::{BatchReport, StoreBatch};
+pub use writes::{BatchReport, ReplaceReport, StoreBatch};
 
 #[cfg(test)]
 mod test_references;
