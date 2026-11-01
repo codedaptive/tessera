@@ -44,11 +44,18 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `references_from(node_id, kinds)` and `references_from_nodes(ids, kinds)`: references of any status from one node
     or many, ordered by (node id,) reference name, row id; no kinds read nothing;
   - `file_by_path`, `all_files`, `file_hashes`;
-  - `metadata(key)`.
+  - `metadata(key)`;
+  - `node_catalog_after(after_row_id, limit)`: at most `limit` nodes with a row id above `after_row_id`, in row id
+    order (the order nodes were first stored), each as a `CatalogNode` (row id, id, name, qualified name, kind,
+    language, file path; no other column read). A keyset seek on SQLite's `rowid`: start at 0, pass each page's last
+    `row_id`, an empty page is the end. Pages are separate reads; a caller wanting one consistent catalog checks
+    `revision` before and after;
+  - `node_catalog_of_file(path)`: the same for one file's nodes, in row id order;
+  - `revision()`: the change stamp (see Invariants), 0 before any commit.
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`.
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
-  `GraphCounts`.
+  `GraphCounts`, `CatalogNode`.
 - `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (1).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
   `remove_database_files(db_path)`.
@@ -57,17 +64,30 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `store::row`:
   - `SqlValue`, `ColumnSource`, `RowError`, `ABSENT_COORDINATE`;
   - the `*_to_columns` / `*_from_row` pairs for `Node`, `Edge`, `FileRecord`, `UnresolvedReference`;
+  - `catalog_node_from_row`, the catalog's projected `nodes` row (with `rowid`) as a `CatalogNode`;
   - `storage_values` / `sql_row`, the converters to and from the Kit's `TypedValue`.
 
 ## Internal map
 - `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id and the version.
-- `database/`:
-  - `store.rs` (the type) and one file per method;
-  - `connection.rs`: the Kit storage and its row interface, held behind a lock so the writer can replace them;
-  - private helpers: `kit_storage`, `kit_error`, `in_transaction`, `write_transaction`, `reconnect`, `rows`,
-    `lock_connection`, `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`, `reference_kinds_in`, `ascending`,
-    `value_counts`, `insert_nodes`, `insert_edges`, `node_values`, `reference_values`, `require_writer`;
-  - `test_store.rs` and `test_references.rs`, test-only fixtures.
+- `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` at most 150
+  lines (charter rule 3). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
+  so paths outside stay `crate::store::...`. Helpers are visible to the whole of `database`
+  (`pub(in crate::store::database)`), no further; other folders reach them by module path.
+  - `base/`: `store.rs` (the type), `connection.rs` (the Kit storage and its row interface, held behind a lock so
+    the writer can replace them), `store_error.rs`, `open_writer`, `open_reader`, `close`, `path`,
+    `schema_version`; helpers `kit_storage`, `kit_error`, `is_wal_database`, `lock_connection`, `rows`,
+    `require_writer`, `in_transaction`, `write_transaction`, `reconnect`;
+  - `writes/`: `write_batch` (`store_batch.rs`, `batch_report.rs`), `delete_file_rows`, `park_references`,
+    `delete_references_by_row_id`, `set_metadata`; helpers `insert_nodes`, `insert_edges`, `node_values`,
+    `reference_values`;
+  - `reads/`: the lookups of the public surface, from `node_by_id` to `metadata`;
+  - `counts/`: `counts` (`graph_counts.rs`), `node_kind_counts`, `edge_kind_counts`, `file_language_counts`; helper
+    `value_counts`;
+  - `search/`: `node_catalog_after`, `node_catalog_of_file` (`catalog_node.rs`), `revision`; helpers
+    `catalog_rows`, `read_revision`, `bump_revision` (called by `base/write_transaction`), `revision_key`;
+  - `query/`: helpers shared by reads and writes: `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`,
+    `reference_kinds_in`, `ascending`;
+  - `test_store.rs` and `test_references.rs`, test-only fixtures, at the top of `database/`.
 - `location/`, `wsl/`: ported from the fork's `src/db/index.ts`, `src/directory.ts`, `src/db/wsl-shared-index.ts`.
 - `reference_tail/`, `row/` (`read/`, `write/`: one column convention per file).
 
@@ -82,6 +102,20 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `tests/store/kit_contract.rs` fails if any of these Kit behaviours changes.
 - **One writer.** Each `write_batch` / `delete_file_rows` / `park_references` / `delete_references_by_row_id` is one
   `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
+- **The revision moves with every committed write transaction, and only then.** `write_transaction` runs
+  `bump_revision` after the work succeeds, inside the same transaction: one read and one upsert of the
+  `project_metadata` row `revision` (decimal text). So each `write_batch`, `delete_file_rows`, `park_references` and
+  `delete_references_by_row_id` that commits moves it by one, even one that changed no row (an empty batch, a path
+  with nothing stored): a needless move costs a sidecar a check, a missed one a stale search. A rolled-back
+  transaction or a failed `COMMIT` takes the new value with it. `set_metadata` is not a write transaction and does not
+  move it. The first commit on a store starts it from the clock in microseconds, not 1, so an index discarded and
+  rebuilt starts above every value the old one reached. An unreadable value is an error, never a restart.
+  `revision_tests.rs`, `write_transaction_tests.rs` and `tests/store/search_reads.rs` pin this.
+- **Catalog order is `rowid` order.** A node upserted under a stored id keeps its row id; a file deleted and written
+  again gets new, higher ones. The fork's `INSERT OR REPLACE` instead moves a node stored again without a delete to
+  the end. A sync deletes a file's rows before writing its new ones (sync's `prepare_replacement`), so on that path
+  the orders agree; a stored id written again without a delete is where they differ.
+  `tests/store/kit_contract.rs` pins that the Kit's quoted `"rowid"` reads SQLite's row key.
 - **A failed `COMMIT` never leaves a transaction open** (Kit issue 4, `docs/MOOT-KIT-ISSUES.md`). The Kit lowers its
   depth before `COMMIT`, so after a failed commit its rollback does nothing and its next `BEGIN` fails. The store
   replaces the writer's connection instead (`Store::reconnect`): closing the old one rolls its transaction back and
@@ -144,6 +178,12 @@ write shows `pwrite` and `pread` far ahead of everything else: with the Kit's 2 
 spills dirty pages to the WAL and reads them back. The edges into a file sit at scattered pages of the table and of
 four of its five indexes, so the delete dirties many pages whatever order its statements take.
 
+The revision bump (`measure_the_revision_bump`, a 200-files-per-batch store, 1,000 empty batches against 1,000
+empty raw Kit transactions): **0.19 M instructions and 0.028 ms CPU per write transaction**, the bump's read and
+upsert plus the pages it adds to the `COMMIT`. That is 0.4 % of a one-file write (49.7 M) and 0.06 % of a one-file
+sync (329 M). The same run's 200-files-per-batch write measured 243.9 G against 241 G in the table, 1.2 % more;
+the bump accounts for 4 M of the 2.9 G (20 batches), so the rest is a difference between runs, not the bump. Reading the whole catalog through a reader, 200,000 rows in pages of 10,000: 0.27 s wall, 3.38 G instructions.
+
 Tried and not kept, because the numbers did not move:
 - Nodes sorted by id and edges by their unique key before insert: 239.8 G instructions against 240.3 G at 200 files
   per batch; CPU within the run-to-run noise.
@@ -158,7 +198,7 @@ Tried and not kept, because the numbers did not move:
 - `make zone-test-one DIR=src/store`
 - `make zone-test-one DIR=tests/store`; the measurement:
   `CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1"` (about 7 minutes; one test at a time so the
-  timings do not overlap).
+  timings do not overlap); the bump and catalog alone: add `measure_the_revision_bump` (about 1 minute).
 - `make check`
 - `make zone-test-status`
 

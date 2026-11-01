@@ -8,7 +8,6 @@ mod extract_search_terms;
 mod is_distinctive_identifier;
 mod is_stop_word;
 mod is_test_file;
-mod is_test_path;
 mod kind_bonus;
 mod name_match_bonus;
 mod normalize_name_token;
@@ -28,7 +27,6 @@ pub use extract_search_terms::extract_search_terms;
 pub use is_distinctive_identifier::is_distinctive_identifier;
 pub use is_stop_word::is_stop_word;
 pub use is_test_file::is_test_file;
-pub use is_test_path::is_test_path;
 pub use kind_bonus::kind_bonus;
 pub use name_match_bonus::name_match_bonus;
 pub use normalize_name_token::normalize_name_token;
@@ -49,8 +47,6 @@ mod is_distinctive_identifier_tests;
 mod is_stop_word_tests;
 #[cfg(test)]
 mod is_test_file_tests;
-#[cfg(test)]
-mod is_test_path_tests;
 #[cfg(test)]
 mod kind_bonus_tests;
 #[cfg(test)]

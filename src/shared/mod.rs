@@ -12,9 +12,11 @@ mod extraction_result;
 mod file_record;
 mod implicit_record_accessor_doc;
 mod index_health;
+mod is_test_path;
 mod language;
 mod node;
 mod node_kind;
+mod posix_basename;
 mod program_name;
 mod provenance;
 mod reference_kind;
@@ -37,9 +39,11 @@ pub use extraction_result::ExtractionResult;
 pub use file_record::FileRecord;
 pub use implicit_record_accessor_doc::IMPLICIT_RECORD_ACCESSOR_DOC;
 pub use index_health::IndexHealth;
+pub use is_test_path::is_test_path;
 pub use language::Language;
 pub use node::Node;
 pub use node_kind::NodeKind;
+pub use posix_basename::posix_basename;
 pub use program_name::PROGRAM_NAME;
 pub use provenance::Provenance;
 pub use reference_kind::ReferenceKind;
@@ -60,11 +64,15 @@ mod file_record_tests;
 #[cfg(test)]
 mod index_health_tests;
 #[cfg(test)]
+mod is_test_path_tests;
+#[cfg(test)]
 mod language_tests;
 #[cfg(test)]
 mod node_kind_tests;
 #[cfg(test)]
 mod node_tests;
+#[cfg(test)]
+mod posix_basename_tests;
 #[cfg(test)]
 mod program_name_tests;
 #[cfg(test)]

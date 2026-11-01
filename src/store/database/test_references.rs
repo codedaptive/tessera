@@ -1,8 +1,8 @@
 //! Test-only: a writer store holding references of several nodes, kinds, names and statuses.
 
-use super::test_store::{reference, writer};
-use super::{Store, StoreBatch};
 use crate::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
+use crate::store::database::test_store::{reference, writer};
+use crate::store::database::{Store, StoreBatch};
 use crate::store::test_dir::TestDir;
 
 /// A writer holding eight references, each on the line given here (rows written in this order):
