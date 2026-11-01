@@ -42,7 +42,8 @@ impl Store {
         }
         let predicate = StoragePredicate::And(terms);
         let order = ascending("unresolved_refs", &["id"]);
-        let rows = self.rows.as_ref();
+        let rows = self.rows();
+        let rows = rows.as_ref();
         query_mapped(
             rows,
             "unresolved_refs",

@@ -11,7 +11,7 @@ impl Store {
     pub fn metadata(&self, key: &str) -> Result<Option<String>, StoreError> {
         let predicate = text_eq("project_metadata", "key", key);
         let found = self
-            .rows
+            .rows()
             .query_projected(
                 "project_metadata",
                 &["value"],

@@ -6,18 +6,23 @@ use super::store_error::StoreError;
 
 /// Run `work` between `begin_transaction` (SQLite's `BEGIN IMMEDIATE`, which takes the write lock up front) and
 /// `commit_transaction`. An error from `work` rolls everything back and is returned; the Kit's rollback reports no
-/// error of its own. A failed commit is returned too; PersistenceKit may then leave SQLite's transaction open with
-/// nothing to roll it back (`nest_commit` lowers its depth before `COMMIT`; question Q6 in the design note).
+/// error of its own. A failed commit calls `on_failed_commit` and is returned: PersistenceKit then leaves SQLite's
+/// transaction open with nothing in the Kit able to roll it back (`nest_commit` lowers its depth before `COMMIT`;
+/// issue 4 in `docs/MOOT-KIT-ISSUES.md`), so the caller must close the connection (`Store::write_transaction`).
 pub(super) fn in_transaction<T>(
     rows: &dyn RowStore,
     work: impl FnOnce() -> Result<T, StoreError>,
+    on_failed_commit: impl FnOnce(),
 ) -> Result<T, StoreError> {
     rows.begin_transaction().map_err(StoreError::Kit)?;
     match work() {
-        Ok(value) => {
-            rows.commit_transaction().map_err(StoreError::Kit)?;
-            Ok(value)
-        }
+        Ok(value) => match rows.commit_transaction() {
+            Ok(()) => Ok(value),
+            Err(err) => {
+                on_failed_commit();
+                Err(StoreError::Kit(err))
+            }
+        },
         Err(err) => {
             let _ = rows.rollback_transaction();
             Err(err)
