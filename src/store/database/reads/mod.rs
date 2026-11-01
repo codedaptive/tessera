@@ -11,6 +11,7 @@ pub(super) mod file_by_path;
 pub(super) mod file_hashes;
 pub(super) mod kept_target_names;
 pub(super) mod last_indexed_at;
+pub(super) mod max_edge_id;
 pub(super) mod metadata;
 pub(super) mod node_by_id;
 pub(super) mod nodes_by_file;
@@ -24,6 +25,7 @@ pub(super) mod pending_references_after;
 pub(super) mod references_from;
 pub(super) mod references_from_nodes;
 pub(super) mod resolution_edge;
+pub(super) mod resolution_edges_by_source_language;
 pub(super) mod resolution_edges_by_target_name;
 
 pub use resolution_edge::ResolutionEdge;
@@ -51,6 +53,8 @@ mod kept_target_names_tests;
 #[cfg(test)]
 mod last_indexed_at_tests;
 #[cfg(test)]
+mod max_edge_id_tests;
+#[cfg(test)]
 mod metadata_tests;
 #[cfg(test)]
 mod node_by_id_tests;
@@ -74,5 +78,7 @@ mod pending_references_after_tests;
 mod references_from_nodes_tests;
 #[cfg(test)]
 mod references_from_tests;
+#[cfg(test)]
+mod resolution_edges_by_source_language_tests;
 #[cfg(test)]
 mod resolution_edges_by_target_name_tests;
