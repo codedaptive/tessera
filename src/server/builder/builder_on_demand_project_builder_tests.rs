@@ -1,5 +1,5 @@
 use super::builder_slot::BuilderSlot;
-use super::{BuilderOnDemand, ProjectBuilder};
+use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
 use std::path::Path;
 
 // The program does not exist: a test that started the builder would wait out the client's up wait, so each
@@ -30,10 +30,23 @@ fn release_and_stop_before_any_ensure_start_no_builder() {
 fn an_ensure_after_stop_starts_no_builder() {
     let builder = on_demand();
     builder.stop();
-    builder.ensure(Path::new("/r/src"), Path::new("/r"));
+    assert_eq!(
+        builder.ensure(Path::new("/r/src"), Path::new("/r")),
+        ProjectEnsureOutcome::None { worktree: None, unbuilt: None }
+    );
     builder.release(Path::new("/r"));
     assert!(matches!(
         *builder.slot.lock().unwrap(),
         BuilderSlot::Stopped
     ));
+}
+
+#[test]
+fn freshness_before_ensure_or_after_stop_reads_nothing_and_starts_no_client() {
+    let builder = on_demand();
+    assert_eq!(builder.freshness(Path::new("/r")), None);
+    assert!(matches!(*builder.slot.lock().unwrap(), BuilderSlot::Idle));
+    builder.stop();
+    assert_eq!(builder.freshness(Path::new("/r")), None);
+    assert!(matches!(*builder.slot.lock().unwrap(), BuilderSlot::Stopped));
 }

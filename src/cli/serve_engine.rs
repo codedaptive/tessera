@@ -10,9 +10,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 /// An engine serving `registry` whose table opens each project from its index (the tools lane's
-/// `open_indexed_project`) and closes one unused for `idle`. With `builder`, every tool call asks it to `ensure`
-/// first and every root the table lets go of is released from it; stopping it stays with the caller, once the
-/// engine has shut down.
+/// `open_indexed_project`) and closes one unused for `idle`. With `builder`, the call gate asks it to `ensure`
+/// when disk, open-handle, hold, seed or rebuild checks require it. Every root the table lets go of is released
+/// from it; stopping it stays with the caller, once the engine has shut down.
 pub(super) fn serve_engine(
     registry: impl Into<Arc<ToolRegistry>>,
     idle: Option<Duration>,
