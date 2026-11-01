@@ -1,0 +1,73 @@
+//! `build_project_index`: a one-shot cold build with a store and search sidecar.
+
+use std::path::Path;
+use std::sync::atomic::AtomicBool;
+use std::time::Duration;
+
+use super::{settle_search, ProjectIndexError};
+use crate::store::location::database_path;
+use crate::store::Store;
+use crate::sync::{
+    index_repo, is_sink_warning, sink_warning, IndexOptions, IndexProgress, IndexResult,
+    NoSearchSink, SearchSink,
+};
+use crate::tools::search::corpus::SearchWriter;
+
+/// Builds into a fresh project index, returning the engine's result and sidecar warnings. The caller discards an
+/// existing index with `discard_project_index` first: this operation does not clear existing rows. The caller also
+/// owns `rebuild.pid` and writer locks; this function neither takes nor releases them.
+///
+/// `options` controls extraction, resolution and transaction size. Builder cold builds use 200 files per batch;
+/// `IndexOptions::default()` uses one. Progress and cancellation are forwarded unchanged. The writer store uses
+/// `store_busy_timeout` and is closed on every engine outcome. A search failure degrades to warnings, not a failed
+/// build; a sidecar that fell behind is discarded. Cancellation alone does not mean it fell behind.
+/// An engine error takes precedence over a close error, with failed-discard diagnostics in the returned error.
+pub fn build_project_index(
+    root: &Path,
+    options: &IndexOptions<'_>,
+    store_busy_timeout: Duration,
+    progress: &mut dyn FnMut(&IndexProgress),
+    cancel: Option<&AtomicBool>,
+) -> Result<IndexResult, ProjectIndexError> {
+    let db_path = database_path(root);
+    let store =
+        Store::open_writer_with_busy_timeout(&db_path, store_busy_timeout).map_err(|error| {
+            ProjectIndexError {
+                error,
+                warnings: Vec::new(),
+            }
+        })?;
+    let (mut search, opened) = match SearchWriter::open(&db_path) {
+        Ok(writer) => (Some(writer), None),
+        Err(err) => (None, Some(sink_warning("open", &err))),
+    };
+    let mut no_search = NoSearchSink;
+    let sink: &mut dyn SearchSink = match search.as_mut() {
+        Some(writer) => writer,
+        None => &mut no_search,
+    };
+    let indexed = index_repo(root, &store, options, sink, progress, cancel);
+    // Close before settlement, as for a builder cold build; still settle when either operation failed.
+    let closed = store.close();
+    let mut result = match indexed {
+        Ok(result) => result,
+        Err(error) => {
+            let (_, discarded) = settle_search(search, &db_path, true);
+            return Err(ProjectIndexError {
+                error,
+                warnings: discarded.into_iter().collect(),
+            });
+        }
+    };
+    result.warnings.splice(0..0, opened);
+    let behind = result
+        .warnings
+        .iter()
+        .any(|warning| is_sink_warning(warning));
+    let (_, discarded) = settle_search(search, &db_path, behind);
+    result.warnings.extend(discarded);
+    closed.map(|()| result).map_err(|error| ProjectIndexError {
+        error,
+        warnings: Vec::new(),
+    })
+}
