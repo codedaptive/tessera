@@ -11,8 +11,8 @@ pub mod schema;
 pub mod wsl;
 
 pub use database::{
-    BatchReport, CatalogNode, GraphCounts, ReplaceReport, ResolutionEdge, Store, StoreBatch,
-    StoreError,
+    BatchReport, CatalogNode, GraphCounts, ImportInto, ReplaceReport, ResolutionEdge, Store,
+    StoreBatch, StoreError,
 };
 
 #[cfg(test)]

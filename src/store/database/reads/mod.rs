@@ -9,6 +9,9 @@ pub(super) mod edges_out;
 pub(super) mod edges_out_of;
 pub(super) mod file_by_path;
 pub(super) mod file_hashes;
+pub(super) mod import_into;
+pub(super) mod imports_into;
+pub(super) mod json_ref_name;
 pub(super) mod kept_target_names;
 pub(super) mod last_indexed_at;
 pub(super) mod max_edge_id;
@@ -27,7 +30,10 @@ pub(super) mod references_from_nodes;
 pub(super) mod resolution_edge;
 pub(super) mod resolution_edges_by_source_language;
 pub(super) mod resolution_edges_by_target_name;
+pub(super) mod resolution_edges_through;
+pub(super) mod through_names;
 
+pub use import_into::ImportInto;
 pub use resolution_edge::ResolutionEdge;
 
 #[cfg(test)]
@@ -48,6 +54,12 @@ mod edges_out_tests;
 mod file_by_path_tests;
 #[cfg(test)]
 mod file_hashes_tests;
+#[cfg(test)]
+mod import_into_tests;
+#[cfg(test)]
+mod imports_into_tests;
+#[cfg(test)]
+mod json_ref_name_tests;
 #[cfg(test)]
 mod kept_target_names_tests;
 #[cfg(test)]
@@ -82,3 +94,7 @@ mod references_from_tests;
 mod resolution_edges_by_source_language_tests;
 #[cfg(test)]
 mod resolution_edges_by_target_name_tests;
+#[cfg(test)]
+mod resolution_edges_through_tests;
+#[cfg(test)]
+mod through_names_tests;
