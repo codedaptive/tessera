@@ -5,6 +5,7 @@
 //! `storage_values` and `sql_row` convert to and from PersistenceKit's values.
 
 mod absent_coordinate;
+mod catalog_node_from_row;
 mod column_source;
 mod edge_from_row;
 mod edge_to_columns;
@@ -22,6 +23,7 @@ mod unresolved_reference_to_columns;
 mod write;
 
 pub use absent_coordinate::ABSENT_COORDINATE;
+pub use catalog_node_from_row::catalog_node_from_row;
 pub use column_source::ColumnSource;
 pub use edge_from_row::edge_from_row;
 pub use edge_to_columns::edge_to_columns;
@@ -36,6 +38,8 @@ pub use storage_values::storage_values;
 pub use unresolved_reference_from_row::unresolved_reference_from_row;
 pub use unresolved_reference_to_columns::unresolved_reference_to_columns;
 
+#[cfg(test)]
+mod catalog_node_from_row_tests;
 #[cfg(test)]
 mod column_source_tests;
 #[cfg(test)]

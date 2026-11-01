@@ -1,9 +1,9 @@
 //! Test-only: a writer store in a fresh folder, and small rows to put in it.
 
-use super::{Store, StoreBatch};
 use crate::shared::{
     Edge, EdgeKind, FileRecord, Language, Node, NodeKind, ReferenceKind, UnresolvedReference,
 };
+use crate::store::database::{Store, StoreBatch};
 use crate::store::test_dir::TestDir;
 
 /// A writer store at `<fresh folder>/.codegraph/tessera.db`. Keep the folder alive as long as the store.
