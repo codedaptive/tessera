@@ -12,10 +12,11 @@ use crate::support::{temp_tree, write};
 const MAPPER: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
 <mapper namespace=\"com.acme.UserMapper\">\n  <select id=\"findUser\">select * from users</select>\n</mapper>\n";
 
-/// Rust (two files, a call across them, and one the kernel defers), Swift, TypeScript, yaml, a MyBatis mapper and a
-/// Solidity file, which no extractor serves yet.
+/// Rust (a module root, two modules with a call across them, and one undeclared file the kernel defers), Swift,
+/// TypeScript, yaml, a MyBatis mapper and a Solidity file, which no extractor serves yet.
 fn repository(root: &std::path::Path) {
-    write(root, "src/greet.rs", "pub fn greet() {\n    helper();\n}\n");
+    write(root, "src/greet.rs", "use crate::helper::helper;\npub fn greet() {\n    helper();\n}\n");
+    write(root, "src/lib.rs", "mod greet;\nmod helper;\n");
     write(root, "src/helper.rs", "pub fn helper() {}\n");
     write(root, "src/broken.rs", "fn broken( {\n");
     write(
@@ -48,14 +49,14 @@ fn a_multi_language_repository_reads_back_through_the_store() {
     let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, Some(&never)).unwrap();
 
     assert!(result.success, "{result:?}");
-    assert_eq!(result.files_discovered, 8);
+    assert_eq!(result.files_discovered, 9);
     assert_eq!(
         (result.files_indexed, result.files_unsupported, result.files_errored),
-        (6, 1, 1)
+        (7, 1, 1)
     );
     assert!(matches!(result.resolution, ResolutionOutcome::Ran(_)), "{:?}", result.resolution);
     let counts = store.counts().unwrap();
-    assert_eq!(counts.files, 8);
+    assert_eq!(counts.files, 9);
     assert_eq!(
         (counts.nodes, counts.edges),
         (result.nodes_created, result.edges_created)
@@ -70,6 +71,7 @@ fn a_multi_language_repository_reads_back_through_the_store() {
     let languages: Vec<(&str, Language)> = files.iter().map(|f| (f.path.as_str(), f.language)).collect();
     for expected in [
         ("src/greet.rs", Language::Rust),
+        ("src/lib.rs", Language::Rust),
         ("Sources/App/Model.swift", Language::Swift),
         ("web/app.ts", Language::Typescript),
         ("config/settings.yaml", Language::Yaml),

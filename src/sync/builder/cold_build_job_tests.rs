@@ -8,8 +8,8 @@ use crate::tools::search::corpus::search_sidecar_path;
 
 #[test]
 fn a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
-    let (shared, _) = idle_shared("cold-build");
     let root = repo("cold-build-repo");
+    let (shared, _) = idle_shared("cold-build");
     let key = root.to_string_lossy().into_owned();
     shared.lock().building.insert(key.clone());
     assert_eq!(cold_build_job(&shared, &key), Ok(()));
@@ -21,9 +21,9 @@ fn a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
 
 #[test]
 fn a_build_another_process_is_running_is_contention_not_a_failed_build() {
+    let root = repo("cold-build-busy-repo");
     let other = OtherProcess::start();
     let (shared, _) = idle_shared("cold-build-busy");
-    let root = repo("cold-build-busy-repo");
     other.holds(&root, REBUILD_LOCK_FILE);
     let key = root.to_string_lossy().into_owned();
     shared.lock().building.insert(key.clone());
@@ -61,8 +61,8 @@ fn a_build_that_is_not_a_success_is_a_failed_build_that_says_why() {
 
 #[test]
 fn a_failed_build_is_remembered_so_ensure_answers_none() {
-    let (shared, _) = idle_shared("cold-build-failed");
     let root = repo("cold-build-failed-repo");
+    let (shared, _) = idle_shared("cold-build-failed");
     // A folder where the index file should be: the store cannot open it, so the build fails.
     std::fs::create_dir_all(database_path(&root)).unwrap();
     let key = root.to_string_lossy().into_owned();
@@ -75,8 +75,8 @@ fn a_failed_build_is_remembered_so_ensure_answers_none() {
 
 #[test]
 fn a_cold_build_rebuilds_the_search_sidecar_beside_the_index() {
-    let (shared, recorded) = idle_shared("cold-build-search");
     let root = repo("cold-build-search-repo");
+    let (shared, recorded) = idle_shared("cold-build-search");
     let key = root.to_string_lossy().into_owned();
     assert_eq!(cold_build_job(&shared, &key), Ok(()));
     assert!(search_sidecar_path(&database_path(&root)).is_file());
@@ -86,8 +86,8 @@ fn a_cold_build_rebuilds_the_search_sidecar_beside_the_index() {
 
 #[test]
 fn a_sidecar_that_cannot_open_leaves_the_build_done_and_logs_the_warning() {
-    let (shared, recorded) = idle_shared("cold-build-search-blocked");
     let root = repo("cold-build-search-blocked-repo");
+    let (shared, recorded) = idle_shared("cold-build-search-blocked");
     // A folder where the sidecar file should be: SQLite cannot open it.
     std::fs::create_dir_all(search_sidecar_path(&database_path(&root))).unwrap();
     let key = root.to_string_lossy().into_owned();

@@ -4,7 +4,9 @@
 
 use std::ffi::OsString;
 use std::path::Path;
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
+
+use crate::test_child::TestChild;
 use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant};
 
@@ -54,21 +56,21 @@ pub fn process_options(state_dir: &Path) -> BuilderProcessOptions {
 }
 
 /// The builder process started directly, its stdin and stdout piped, its exit grace `exit_grace_ms`
-/// (`CODEGRAPH_BUILDER_EXIT_GRACE_MS`; the default 30 s when `None`).
-pub fn spawn_builder(state_dir: &Path, exit_grace_ms: Option<&str>) -> Child {
+/// (`CODEGRAPH_BUILDER_EXIT_GRACE_MS`; the default 30 s when `None`). Killed and reaped on drop, even on panic.
+pub fn spawn_builder(state_dir: &Path, exit_grace_ms: Option<&str>) -> TestChild {
     let mut command = Command::new(std::env::current_exe().unwrap());
     match exit_grace_ms {
         Some(ms) => command.env("CODEGRAPH_BUILDER_EXIT_GRACE_MS", ms),
         None => command.env_remove("CODEGRAPH_BUILDER_EXIT_GRACE_MS"),
     };
-    command
+    TestChild(command
         .args(child_args())
         .env(BUILDER_STATE_DIR, state_dir)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .unwrap()
+        .unwrap())
 }
 
 /// Polls `check` every 25 ms until it holds, at most `LIMIT`; whether it did. For state only another process

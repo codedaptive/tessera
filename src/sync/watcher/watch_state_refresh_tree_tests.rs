@@ -12,7 +12,7 @@ fn adds_new_folders_and_closes_ones_that_left_the_scope() {
     let (watcher, _) = fake_watcher(|_| None);
     state.watcher = Some(watcher);
     state.refresh_tree();
-    assert!(state.watched.contains_key(&root));
+    assert!(state.watched.contains_key(root.as_ref()));
     assert!(state.watched.contains_key(&root.join("src")));
     std::fs::create_dir_all(root.join("lib")).unwrap();
     std::fs::remove_dir_all(root.join("src")).unwrap();
