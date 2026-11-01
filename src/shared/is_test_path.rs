@@ -5,6 +5,8 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
+use super::posix_basename;
+
 /// Whether `file_path` names a test suite, by the file-name and directory conventions of every ecosystem: the narrow
 /// half of the fork's `isTestFile` (an example, a benchmark or a fixture is not a test).
 ///
@@ -41,15 +43,6 @@ pub fn is_test_path(file_path: &str) -> bool {
         || re.camel_source_set.is_match(file_path)
         || re.support_module.is_match(&lower)
         || re.unit_test_tree.is_match(&lower)
-}
-
-/// Node's `path.posix.basename(p)`: the last `/`-separated segment, trailing slashes ignored.
-fn posix_basename(path: &str) -> &str {
-    let trimmed = path.trim_end_matches('/');
-    match trimmed.rfind('/') {
-        Some(i) => &trimmed[i + 1..],
-        None => trimmed,
-    }
 }
 
 struct Patterns {

@@ -1,34 +1,45 @@
 //! `resolve_step`: the resolution step at the end of a cold build or a sync, or why it did not run.
 
+use std::path::Path;
 use std::time::Instant;
 
 use super::elapsed_ms::elapsed_ms;
-use super::{resolve_pending, IndexOptions, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
-use crate::store::{Store, StoreError};
+use super::{IndexOptions, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
+use crate::resolve::import_resolver::JsImportResolver;
+use crate::resolve::store_context::StoreContext;
+use crate::resolve::store_driver::resolve_store_references;
+use crate::store::Store;
 
 /// Pending references read per resolution batch when `IndexOptions::resolve_batch` is 0: large enough that the
 /// per-batch transaction is a small share of the work, small enough to keep one batch's references in memory.
 const DEFAULT_RESOLVE_BATCH: usize = 5_000;
 
-/// Runs `resolve_pending` over `store` with `options.context` when the build was not cancelled and a context was
-/// given, adding the edges it wrote and its time to `result`; otherwise says why it did not run. `progress` gets a
-/// `Resolving` report per batch, out of the references the build stored. A sync passes its re-extraction's result:
-/// every pending reference is tried, not only the ones that sync stored, so its count can pass that total.
+/// Resolves every pending reference in `store` when the build was not cancelled and `options.resolve` is set:
+/// `resolve_store_references` over a fresh `StoreContext` on `store` and `root`, with a fresh `JsImportResolver`
+/// as the import strategy (the ES family's; it reads the project's aliases and workspace packages through the
+/// context on first use, and its caches hold for this one run). The edges written are added to
+/// `result.edges_created` and the time to its `resolve_ms`. Otherwise says why it did not run.
+///
+/// A store error, returned by the driver or kept by the context after the run (`take_error`), is
+/// `ResolutionOutcome::Failed`: never an empty `Ran`. `progress` gets a `Resolving` report before the run (0) and
+/// after a completed one (the references tried), out of the references the build stored; the driver reports no
+/// batches. A sync passes its re-extraction's result: every pending reference is tried, not only the ones that
+/// sync stored, so the count can pass that total.
 pub(in crate::sync) fn resolve_step(
     store: &Store,
+    root: &Path,
     options: &IndexOptions,
     result: &mut IndexResult,
     progress: &mut dyn FnMut(&IndexProgress),
-) -> Result<ResolutionOutcome, StoreError> {
-    let Some(ctx) = options.context.filter(|_| !result.cancelled) else {
+) -> ResolutionOutcome {
+    if result.cancelled || !options.resolve {
         let reason = if result.cancelled {
             "the build was cancelled before resolution"
         } else {
-            "no resolution context was given (the store-backed one is the resolve lane's resolve-store-context, \
-             not landed yet)"
+            "resolution was turned off (IndexOptions::resolve)"
         };
-        return Ok(ResolutionOutcome::NotRun { reason: reason.into() });
-    };
+        return ResolutionOutcome::NotRun { reason: reason.into() };
+    }
     let began = Instant::now();
     let total = result.references_stored;
     let batch = if options.resolve_batch > 0 {
@@ -44,10 +55,18 @@ pub(in crate::sync) fn resolve_step(
             current_file: None,
         })
     };
-    let outcome = resolve_pending(store, ctx, options.imports, batch, &mut report)?;
-    if let ResolutionOutcome::Ran { edges, .. } = outcome {
-        result.edges_created += edges;
-    }
+    report(0);
+    let ctx = StoreContext::new(store, root);
+    let imports = JsImportResolver::new();
+    let run = resolve_store_references(store, &ctx, Some(&imports), batch);
+    let outcome = match (run, ctx.take_error()) {
+        (Err(err), _) | (Ok(_), Some(err)) => ResolutionOutcome::Failed { error: err.to_string() },
+        (Ok(run), None) => {
+            result.edges_created += run.edges;
+            report(run.stats.total);
+            ResolutionOutcome::Ran(run)
+        }
+    };
     result.timings.resolve_ms = elapsed_ms(began.elapsed());
-    Ok(outcome)
+    outcome
 }

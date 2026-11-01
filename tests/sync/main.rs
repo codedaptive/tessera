@@ -1,7 +1,8 @@
 //! Integration tests for `tessera::sync` over real temp folders: the live watcher on the OS's own file events
 //! (create, modify, delete, a coalesced burst, ignored paths, the git-operation hold, a new folder), the git
 //! hooks and worktree helpers against real git repositories, the cold build of a repository into a store
-//! (a multi-language repository read back, determinism, and the measurement of `src/`, run by hand), and the
+//! (a multi-language repository read back, resolution of a Swift and TypeScript one in a cold build and a sync,
+//! determinism, and the measurement of `src/`, run by hand), and the
 //! incremental sync (a synced store against a cold build of the same tree, named paths, git state, and the
 //! one-file sync measurement on `src/`, run by hand), and the watch-driven sync (the store following live edits,
 //! a held writer lock, a burst past the scoped-sync ceiling, and the edit-to-store measurement, run by hand), and
@@ -12,6 +13,7 @@ mod git_hooks_real;
 mod index_determinism;
 mod index_measurement;
 mod index_pipeline;
+mod index_resolution;
 mod support;
 mod sync_engine;
 mod sync_measurement;

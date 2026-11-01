@@ -2,8 +2,8 @@
 //! helpers (`src/extraction/index.ts`). A whole-tree reconcile (`sync_repo`) or the paths a change set names
 //! (`sync_paths`) are classified by content hash against the store's records; removed files' rows are deleted and
 //! other files' edges into them resurrected as references; added and modified files are extracted and written with
-//! the cold build's pieces, other files' edges into them moved onto the new nodes; resolution runs when a context
-//! is given; the search sidecar gets one batch after the store's commits.
+//! the cold build's pieces, other files' edges into them moved onto the new nodes; the pending references are
+//! resolved with the cold build's resolution step; the search sidecar gets one batch after the store's commits.
 
 mod classify_path;
 mod incoming_edge;

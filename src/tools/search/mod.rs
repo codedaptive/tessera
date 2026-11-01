@@ -4,8 +4,10 @@
 //! `segments` splits identifiers into prose words, `paths` finds the file paths an explore query names. All count
 //! lengths and split on whitespace as JavaScript does (`js_length`, `is_js_whitespace`), so thresholds give the
 //! fork's answers. `tokenize` is FTS5's unicode61 tokenizer, so the search index holds the tokens the fork's FTS5
-//! table does, and `rank` scores a row with FTS5's bm25() from corpus statistics.
+//! table does, and `rank` scores a row with FTS5's bm25() from corpus statistics. `corpus` is the search sidecar
+//! beside the index that holds those tokens' posting lists: its writer (the builder's) and its reader (the server's).
 
+pub mod corpus;
 mod is_js_whitespace;
 mod js_length;
 pub mod paths;

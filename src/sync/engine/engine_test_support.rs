@@ -2,7 +2,6 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::resolve::context::MemoryContext;
 use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
 use crate::store::{Store, StoreBatch};
 use crate::sync::git::fake_git::temp_dir;
@@ -75,7 +74,7 @@ pub(super) fn put(root: &Path, rel: &str, body: &str) {
 }
 
 /// A temp project (outside git, so discovery walks it) with `files`, cold-built into a store beside it with
-/// `indexed_at` 1. Returns the project root and the store.
+/// `indexed_at` 1 and its references resolved. Returns the project root and the store.
 pub(super) fn built(name: &str, files: &[(&str, &str)]) -> (PathBuf, Store) {
     let dir = temp_dir(name);
     let root = dir.join("project");
@@ -119,21 +118,4 @@ pub(super) fn snapshot(store: &Store) -> Vec<String> {
     }
     rows.sort();
     rows
-}
-
-/// A resolution context holding what a cold build of `root` as it is now would store: the store's stand-in until
-/// the resolve lane's store-backed context lands. Node ids depend only on the file, kind, name and position, so
-/// they are the ids a sync of the same tree writes.
-pub(super) fn context_of(root: &Path) -> MemoryContext {
-    let dir = temp_dir("engine-context");
-    let store = Store::open_writer(&dir.join("context.db")).unwrap();
-    index_repo(root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
-    let mut ctx = MemoryContext::default();
-    for file in store.all_files().unwrap() {
-        for node in store.nodes_by_file(&file.path).unwrap() {
-            ctx.add_node(node);
-        }
-        ctx.add_file(&file.path, &std::fs::read_to_string(root.join(&file.path)).unwrap());
-    }
-    ctx
 }
