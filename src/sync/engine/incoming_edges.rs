@@ -7,10 +7,17 @@ use crate::shared::Node;
 use crate::store::{Store, StoreError};
 
 /// The nodes `store` holds for `path`, and every edge into them whose source is a node of another file, with that
-/// node's file and language. Read before the file's rows are deleted: `delete_file_rows` removes these edges with
-/// the nodes, and the sync either moves them to the node that replaces their target or turns them back into
-/// references. An edge whose source node is not stored is left out (there is nothing to resurrect it from).
-pub(super) fn incoming_edges(store: &Store, path: &str) -> Result<(Vec<Node>, Vec<IncomingEdge>), StoreError> {
+/// node's file and language. Read before the file's rows are deleted: the delete removes these edges with the
+/// nodes, and the sync either moves them to the node that replaces their target or turns them back into
+/// references. Left out: an edge whose source node is not stored (there is nothing to resurrect it from), and an
+/// edge whose source file is in `rewritten`, the files this sync removes or extracts again: their old nodes are
+/// deleted in this sync, possibly in the same transaction as `path`'s, so a moved edge would point from a node that
+/// is gone, and a resurrected reference would hang from one; a re-extracted file's own references bind it afresh.
+pub(super) fn incoming_edges(
+    store: &Store,
+    path: &str,
+    rewritten: &HashSet<String>,
+) -> Result<(Vec<Node>, Vec<IncomingEdge>), StoreError> {
     let prior = store.nodes_by_file(path)?;
     if prior.is_empty() {
         return Ok((prior, Vec::new()));
@@ -39,7 +46,7 @@ pub(super) fn incoming_edges(store: &Store, path: &str) -> Result<(Vec<Node>, Ve
     let incoming = foreign
         .into_iter()
         .filter_map(|edge| {
-            let source = sources.get(&edge.source)?;
+            let source = sources.get(&edge.source).filter(|s| !rewritten.contains(&s.file_path))?;
             let (source_file, source_language) = (source.file_path.clone(), source.language);
             Some(IncomingEdge { edge, source_file, source_language })
         })

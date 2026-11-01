@@ -10,7 +10,7 @@ impl ServeEnv {
     /// for a process whose parent was `parent_pid` at startup. The mode, as the fork decides it: a truthy
     /// `CODEGRAPH_DAEMON_INTERNAL` makes this process the server (checked first, so the server never starts
     /// another); a truthy `CODEGRAPH_NO_DAEMON` a direct session; otherwise the proxy. Truthy is set, non-empty,
-    /// and neither `0` nor `false` (any case).
+    /// and neither `0` nor `false` (any case). The builder program is not the environment's: it is left None.
     pub fn from_process(env: &dyn Fn(&str) -> Option<String>, parent_pid: u32) -> ServeEnv {
         let truthy = |name: &str| {
             env(name).is_some_and(|v| !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("false"))
@@ -37,6 +37,7 @@ impl ServeEnv {
             daemon_retry: env("CODEGRAPH_DAEMON_RETRY_MS"),
             daemon_retry_max: env("CODEGRAPH_DAEMON_RETRY_MAX_MS"),
             parent_pid,
+            builder_program: None,
         }
     }
 }

@@ -1,14 +1,13 @@
 //! `serve --mcp` as the proxy to the machine server.
 
-use super::{install_liveness_watchdog, install_ppid_watchdog, serve_direct, ServeEnv};
+use super::{
+    install_liveness_watchdog, install_ppid_watchdog, serve_direct, serve_engine, ServeEnv,
+};
 use crate::server::allowlist::ToolAllowlist;
 use crate::server::anchor::resolve_repo_anchor;
 use crate::server::control::may_start_server;
 use crate::server::daemon::{state_dir, ClientHello};
-use crate::server::engine::Engine;
-use crate::server::projects::{
-    open_fake_project, project_idle_timeout, spawn_idle_closer, OpenProjects,
-};
+use crate::server::projects::{project_idle_timeout, spawn_idle_closer};
 use crate::server::protocol::{Session, ToolRegistry};
 use crate::server::proxy::{
     find_or_start_server, parse_daemon_retry, parse_host_ppid, run_proxy, spawn_detached_server,
@@ -49,10 +48,9 @@ pub fn serve_through_server(
     };
     let tools = env.tools.clone().unwrap_or_default();
     let idle = project_idle_timeout(env.project_idle.as_deref());
-    let engine = Arc::new(Engine::new(
-        registry,
-        OpenProjects::new(open_fake_project(), idle),
-    ));
+    // The fallback opens projects from their indexes but runs no builder: the machine server's builder is
+    // the one builder of this state dir, so a session served here answers from the indexes that exist.
+    let engine = Arc::new(serve_engine(registry, idle, None));
     spawn_idle_closer(engine.projects.clone());
     let fallback = Session::shared(Some(resolve_repo_anchor(launch_dir)), focus, engine)
         .with_allowlist(ToolAllowlist::told(&tools));

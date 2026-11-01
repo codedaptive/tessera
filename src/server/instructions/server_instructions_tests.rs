@@ -1,5 +1,16 @@
 use super::SERVER_INSTRUCTIONS;
 use crate::server::anchor::MISSING_PROJECT_PATH_TEXT;
+use crate::shared::PROGRAM_NAME;
+
+#[test]
+fn executable_hints_use_program_name_in_the_init_guidance() {
+    let hint = format!("mention that the user can index it with `{PROGRAM_NAME} init` in that project.");
+    assert!(
+        SERVER_INSTRUCTIONS.contains(&hint),
+        "{}",
+        SERVER_INSTRUCTIONS.to_string()
+    );
+}
 
 #[test]
 fn starts_with_the_title_and_ends_with_one_newline() {

@@ -10,6 +10,7 @@ pub(super) mod edges_out_of;
 pub(super) mod file_by_path;
 pub(super) mod file_hashes;
 pub(super) mod kept_target_names;
+pub(super) mod last_indexed_at;
 pub(super) mod metadata;
 pub(super) mod node_by_id;
 pub(super) mod nodes_by_file;
@@ -47,6 +48,8 @@ mod file_by_path_tests;
 mod file_hashes_tests;
 #[cfg(test)]
 mod kept_target_names_tests;
+#[cfg(test)]
+mod last_indexed_at_tests;
 #[cfg(test)]
 mod metadata_tests;
 #[cfg(test)]
