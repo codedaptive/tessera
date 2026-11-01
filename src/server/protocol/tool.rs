@@ -1,6 +1,6 @@
 //! The one trait a tool implements to be served: the seam between the server and the tools lane.
 
-use super::{ToolCall, ToolResult};
+use super::{SessionCall, ToolCall, ToolResult};
 use serde_json::Value;
 
 /// One MCP tool. The server lists its definition and hands it every call that passed the session's guard
@@ -18,4 +18,10 @@ pub trait Tool: Send + Sync {
     /// Answers one call. `Ok` is the answer, success-shaped or with `is_error` set as the tool decides; `Err`
     /// is a fault the tool could not express as an answer, sent as a JSON-RPC internal error with the message.
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String>;
+
+    /// Answers a call with trusted session context. Tools that need session-local state or builder
+    /// presence override this method; other tools receive the same call through `call` unchanged.
+    fn call_in_session(&self, call: &ToolCall, _session: &SessionCall<'_>) -> Result<ToolResult, String> {
+        self.call(call)
+    }
 }

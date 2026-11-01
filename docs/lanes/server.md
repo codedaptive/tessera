@@ -29,8 +29,9 @@ The module bridges, `src/server/mod.rs` and `src/cli/mod.rs`, are the export map
 The useful seams are deliberately smaller than the list of implementation files:
 
 - `protocol::{Session, serve_lines}`: one session's JSON-RPC dispatch and line transport.
-- `protocol::{Tool, ToolRegistry, ToolCall, ToolResult}`: tools register implementations of `Tool`;
+- `protocol::{Tool, ToolRegistry, ToolCall, SessionCall, ToolResult}`: tools register implementations of `Tool`;
   `ToolCall` carries guarded arguments, absolute project path, anchor, focus and shared project table.
+  `SessionCall` separately carries borrowed opaque session state and trusted builder presence.
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
 - `projects::{OpenProjects, ProjectOpener, ProjectHandle}`: open-on-demand table and handle contract.
   `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle.
@@ -122,8 +123,9 @@ reads terminal inputs separately through `src/cli/supports_unicode.rs`. Timing p
   are refused. Stored focus deduplicates entries, and `.` means no restriction. `ToolCall` carries it
   to the handler; finding/impact-specific filtering and presentation belong to the tools lane.
   An index still covers its whole worktree. Focus is not a smaller index or another repo anchor.
-- Wire arguments cannot supply the internal session focus/tools values: the session strips those
-  keys and substitutes its guarded absolute `projectPath` before dispatch.
+- Wire arguments cannot supply the internal session focus/tools/explore-state values: the session strips
+  `__cgSessionFocus`, `__cgSessionTools` and `_cgExploreSession`, and substitutes its guarded absolute
+  `projectPath` before dispatch. Trusted session state and builder presence do not come from wire arguments.
 - Without an explicit allowlist, default tools are listed and every registered tool is callable.
   An explicit allowlist replaces the listing and restricts calls to named short tool names.
   A proxy sends its own launcher's value, not the environment of whichever client started the server.
@@ -132,6 +134,38 @@ reads terminal inputs separately through `src/cli/supports_unicode.rs`. Timing p
 - `OpenProjects::release` removes the table entry, waits for existing users of that handle, then
   invokes its release hook, even if the root was not in the table. Another call may open a new handle.
   `codegraph/releaseProject` replies after release returns and is not checked against a session anchor.
+
+### Trusted tool-session context
+
+`server::protocol::SessionCall` is a borrowed, in-process context, separate from the unchanged `ToolCall`:
+
+```rust
+pub struct SessionCall<'a> {
+    pub session_state: &'a std::sync::Mutex<Option<Box<dyn std::any::Any + Send + Sync>>>,
+    pub has_builder: bool,
+}
+```
+
+`Session::shared` initializes its owned slot once with `session_state: std::sync::Mutex::new(None)`.
+All session constructors flow through `shared`. Calls borrow that same slot; sessions sharing an engine
+or project table still have distinct slots. The slot is not persisted, and dropping the session drops
+its stored value. The borrow prevents a context or slot reference from outliving the session.
+
+Tools choose the stored type, lock the mutex and downcast its boxed `Any` value to read or mutate it.
+The server neither knows that type nor implements explore state, eviction, recording or deduplication.
+Mutex poisoning has standard-library semantics; tools choose how to handle a failed lock.
+
+After the guard, allowlist and builder gate pass, dispatch invokes the object-safe trait method:
+
+```rust
+fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String>
+```
+
+Its default implementation returns `self.call(call)`, preserving existing tools and every `ToolCall`
+struct literal without migration. Tools needing session state or builder presence override this method.
+`has_builder` is set only from `self.engine.builder.is_some()`; it reports configuration, not readiness,
+and a wire argument named `has_builder` has no influence on it. The tools lane owns production consumers
+of this context; providing the seam does not itself enable explore behavior.
 
 The worktree hook matches `mcp__codegraph__` tools, preserves original tool-input keys and replaces
 `projectPath` with the git root of the payload's `cwd`. Unexpected payloads or git failures give no
