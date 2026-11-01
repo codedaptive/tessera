@@ -3,9 +3,10 @@
 use std::fs::File;
 use std::io::Read;
 
+use crate::tools::disk::path_within_root;
+
 use super::go_package_clause::go_package_clause;
 use super::go_package_reader::GoPackageReader;
-use super::path_within_root::path_within_root;
 
 /// Enough of a file to get past any license header and build tags.
 const HEAD_BYTES: u64 = 8192;

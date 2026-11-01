@@ -39,6 +39,19 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     transaction: `None` all of them, `Some(names)` those whose `name_tail` (what `park_references` parked them
     under) is one of `names`, one `UPDATE` per 30,000 names. `name_tail` and `module_parked` stay as they are, as the
     fork's re-open leaves its tail; both are only read with `status = 'failed'`. Returns the rows re-opened.
+  - `requeue_parked_references_by_language(language, Option<&[&str]>) -> (usize, BTreeSet<String>)`: failed rows of
+    that language back to pending in one writer transaction. `None` matches all; `Some(&[])` none; `Some(parts)`
+    matches any whole, case-sensitive part of `reference_name.split('.')`, including empty parts. Returns the updated
+    count and distinct matched files for either form; pending rows, other languages and parked tail columns stay
+    unchanged. Like the other write transactions, even an empty match moves the revision once.
+  - `requeue_retryable_parked_references(names, per_name_ceiling, per_module_ceiling) -> usize`: the requeue form of
+    the fork's retryable-failed selection. Failed `name_tail` matches, module-parked whole `reference_name` matches,
+    and dotted module-parked `member_tail` matches are counted before updates. Non-module tail and member lookups
+    share their combined population; whole-name lookups use their own name ceiling; only module-tail lookups use
+    their own module ceiling. Module-parked references in each ASCII receiver's `[name + '.', name + '/')` range
+    have an independent name ceiling. Over-ceiling keys are skipped whole, equal ceilings are kept, and overlapping
+    passes update each row once. Selection and status-only updates share one writer transaction; tails and payload
+    stay unchanged, and even empty input commits a revision. Empty-string keys remain valid lookup keys.
   - `delete_edges_by_id(&[i64]) -> usize`: the fork's `deleteEdgesByIds`, by `ResolutionEdge::edge_id`, one
     transaction, chunks of 30,000; returns the rows removed.
   - `replace_edges_with_references(&[i64], &[UnresolvedReference]) -> usize`: the fork's
@@ -69,6 +82,20 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `revision` before and after;
   - `node_catalog_of_file(path)`: the same for one file's nodes, in row id order;
   - `revision()`: the change stamp (see Invariants), 0 before any commit;
+  - `max_edge_id() -> i64`: the greatest id of a stored edge, or 0 with no edges (not the allocation sequence).
+  - `resolution_edges_by_source_language(language) -> Vec<ResolutionEdge>`: edges from stored source nodes of that
+    language, excluding `contains` and heuristic provenance, keeping null provenance. Missing source nodes are
+    excluded; target nodes need not exist. Each result carries the stored edge id, source file and source language.
+    Order is unspecified, as in the fork's query.
+  - `imports_into(target_id, except_file) -> Vec<ImportInto>`: import edges into a target from stored sources in
+    other files, with source file/language and `metadata.refName` as SQL TEXT (a decoded string, or compact JSON
+    text for an array/object; numeric, boolean, null, missing and malformed values give `None`). No target join,
+    provenance filter or deduplication; duplicate importer rows are retained and order is unspecified.
+  - `resolution_edges_through(file_path, names) -> Vec<(ResolutionEdge, String)>`: resolution edges from stored
+    sources in the file with stored targets, returning each target's file beside its edge. The fork's
+    `THROUGH_NAMES` matches extracted `refName` exactly against text names, or its nonempty first-dotted prefix;
+    numeric scalars are coerced only by the dotted-prefix branch, as in SQLite. Excludes `contains` and heuristic
+    edges, retains null provenance, and has unspecified order. Empty names read nothing.
   - `resolution_edges_by_target_name(names, per_name_ceiling, counted_up_to_edge_id) -> Vec<ResolutionEdge>`: the
     fork's `getResolutionEdgesByTargetName` (the stale-edge rebind's read): edges into nodes named one of `names`
     (exact), without `provenance` `heuristic`, each with its `edge_id`, source file and source language. A name with
@@ -84,7 +111,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `edge_kind_counts`, `file_language_counts`.
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
   `ReplaceReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge, source_file_path,
-  source_language }`.
+  source_language }`, `ImportInto { file_path, language, ref_name: Option<String> }`.
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
   made). The call changed nothing and may be retried. False for every other error.
@@ -92,7 +119,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
   `remove_database_files(db_path)`.
 - `store::wsl`: `WslSharedIndexError`.
-- `store::reference_tail`: `reference_name_tail(name, kind)`, `module_tail(path)`, `member_tail(name)`.
+- `store::reference_tail`: `reference_name_tail(name, kind)`, `module_tail(path)`, `member_tail(name)`;
+  `import_path_keys(path)` takes the last two raw slash-separated segments (folder then file), raw name then stem,
+  deduplicated in insertion order. Empty segments and trailing slashes are not normalized away.
+  `module_reference_keys(path)` prefixes those keys with `module:`; only an exact `__init__.py` basename also adds
+  the nonempty, not-yet-present third-from-last raw segment before prefixing.
 - `store::row`:
   - `SqlValue`, `ColumnSource`, `RowError`, `ABSENT_COORDINATE`;
   - the `*_to_columns` / `*_from_row` pairs for `Node`, `Edge`, `FileRecord`, `UnresolvedReference`;
@@ -111,18 +142,22 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     helpers `kit_storage`, `kit_error`, `is_wal_database`, `lock_connection`, `rows`,
     `require_writer`, `in_transaction`, `write_transaction`, `reconnect`;
   - `writes/`: `write_batch` (`store_batch.rs`, `batch_report.rs`), `delete_file_rows`, `replace_file_rows`
-    (`replace_report.rs`), `park_references`, `requeue_parked_references`, `delete_references_by_row_id`,
+    (`replace_report.rs`), `park_references`, `requeue_parked_references`, `requeue_parked_references_by_language`,
+    `requeue_retryable_parked_references` (helpers `retryable_parked_ids`, `retryable_receiver_rows`),
+    `delete_references_by_row_id`,
     `delete_edges_by_id`, `replace_edges_with_references`, `set_metadata`; helpers `write_rows` and
     `delete_rows_of_file` (the bodies `write_batch`, `delete_file_rows` and `replace_file_rows` share),
     `delete_edge_rows`, `insert_nodes`, `insert_edges`, `node_values`, `reference_values`;
   - `reads/`: the lookups of the public surface, from `node_by_id` to `metadata`, and
-    `resolution_edges_by_target_name` (`resolution_edge.rs`); helpers `kept_target_names`, `edge_source_nodes`;
+    `max_edge_id`, `resolution_edges_by_source_language` and `resolution_edges_by_target_name`
+    (`resolution_edge.rs`), `imports_into` (`import_into.rs`) and `resolution_edges_through`;
+    helpers `kept_target_names`, `edge_source_nodes`, `json_ref_name`, `through_names`;
   - `counts/`: `counts` (`graph_counts.rs`), `node_kind_counts`, `edge_kind_counts`, `file_language_counts`; helper
     `value_counts`;
   - `search/`: `node_catalog_after`, `node_catalog_of_file` (`catalog_node.rs`), `revision`; helpers
     `catalog_rows`, `read_revision`, `bump_revision` (called by `base/write_transaction`), `revision_key`;
   - `query/`: helpers shared by reads and writes: `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`,
-    `reference_kinds_in`, `ascending`, `projected`;
+    `reference_kinds_in`, `ascending`, `projected`, `text_column`;
   - `test_store.rs` and `test_references.rs`, test-only fixtures, at the top of `database/`.
 - `location/`, `wsl/`: ported from the fork's `src/db/index.ts`, `src/directory.ts`, `src/db/wsl-shared-index.ts`.
 - `reference_tail/`, `row/` (`read/`, `write/`: one column convention per file).
@@ -137,7 +172,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
   `tests/store/kit_contract.rs` fails if any of these Kit behaviours changes.
 - **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
-  `requeue_parked_references` / `delete_references_by_row_id` / `delete_edges_by_id` /
+  `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
+  `delete_references_by_row_id` / `delete_edges_by_id` /
   `replace_edges_with_references` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
 - **The revision moves with every committed write transaction, and only then.** `write_transaction` runs
   `bump_revision` after the work succeeds, inside the same transaction: one read and one upsert of the
@@ -150,7 +186,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `revision_tests.rs`, `write_transaction_tests.rs` and `tests/store/search_reads.rs` pin this.
 - **Catalog order is `rowid` order.** A node upserted under a stored id keeps its row id; a file deleted and written
   again gets new, higher ones. The fork's `INSERT OR REPLACE` instead moves a node stored again without a delete to
-  the end. A sync deletes a file's rows before writing its new ones (sync's `prepare_replacement`), so on that path
+  the end. A sync deletes a file's rows before writing its new ones (sync's `replace_bundles`), so on that path
   the orders agree; a stored id written again without a delete is where they differ.
   `tests/store/kit_contract.rs` pins that the Kit's quoted `"rowid"` reads SQLite's row key.
 - **A failed `COMMIT` never leaves a transaction open** (Kit issue 4, `docs/MOOT-KIT-ISSUES.md`). The Kit lowers its
@@ -258,8 +294,4 @@ Tried and not kept, because the numbers did not move:
   a settable page cache (issue 1) is what would cut the delete's `COMMIT`, and is rechecked at each Moot release.
 - Name search, the synthesis metadata columns, `name_segment_vocab` and `synthesis_inputs` come as Kit migrations
   when a lane asks for them.
-- `importPathKeys` and `moduleReferenceKeys` (`reference-tail.ts`) are sync's retry keys and are not ported.
-- Not ported, outside `store-sync-writes`: the fork's `getRetryableFailedReferences` (per-key ceilings, the
-  module-name, member and receiver lookups; `requeue_parked_references` re-opens by `name_tail` only, with no
-  ceiling), `getMaxEdgeId` (what the fork's sync passes as `countedUpToEdgeId`), and the Python
-  `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs one.
+- Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.

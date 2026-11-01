@@ -12,7 +12,7 @@ mod writes;
 
 pub use base::{Store, StoreError};
 pub use counts::GraphCounts;
-pub use reads::ResolutionEdge;
+pub use reads::{ImportInto, ResolutionEdge};
 pub use search::CatalogNode;
 pub use writes::{BatchReport, ReplaceReport, StoreBatch};
 

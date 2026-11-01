@@ -2,6 +2,7 @@
 //! step 4); the other languages wait for their filters.
 
 use super::match_reference;
+use crate::resolve::rust::RustMemo;
 use crate::resolve::swift::type_visibility::SwiftMemo;
 use crate::resolve::test_support::{context_of, node, uref};
 use crate::resolve::types::{ResolvedBy, UnresolvedRef};
@@ -25,7 +26,7 @@ fn import(file: &str, language: Language) -> UnresolvedRef {
 }
 
 fn answer(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, ResolvedBy, f64)> {
-    match_reference(r, &context_of(nodes), &SwiftMemo::default())
+    match_reference(r, &context_of(nodes), &SwiftMemo::default(), &RustMemo::default())
         .map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
 
