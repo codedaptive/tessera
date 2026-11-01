@@ -1,0 +1,114 @@
+//! The builder process for the builder-process tests: this test binary run again on
+//! `builder_process::builder_child`, which calls `run_builder` on its stdin and stdout, and the client options that
+//! start it that way.
+
+use std::ffi::OsString;
+use std::path::Path;
+use std::process::{Child, Command, Stdio};
+use std::sync::{mpsc, Arc};
+use std::time::{Duration, Instant};
+
+use tessera::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
+use tessera::store::location::database_path;
+use tessera::store::Store;
+use tessera::sync::{BuilderClientOptions, BuilderClientTimings, BuilderProcessOptions};
+
+use crate::builder_service_support::{options as service_options, JobLines};
+
+/// Set in the builder process: the state folder it runs on.
+pub const BUILDER_STATE_DIR: &str = "TESSERA_BUILDER_PROCESS_TEST_STATE";
+
+/// How long any one wait may take before the test fails.
+pub const LIMIT: Duration = Duration::from_secs(60);
+
+/// The arguments that run `builder_process::builder_child` alone, its harness output kept to a few lines that are not
+/// JSON (the client skips them).
+fn child_args() -> Vec<OsString> {
+    ["--exact", "builder_process::builder_child", "--ignored", "--nocapture", "-q", "--test-threads=1"]
+        .into_iter()
+        .map(OsString::from)
+        .collect()
+}
+
+/// Client options that start this binary as the builder of `state_dir`, the waits as the fork's but the up wait at
+/// `up_wait`, the log dropped.
+pub fn client_options(state_dir: &Path, up_wait: Duration) -> BuilderClientOptions {
+    BuilderClientOptions {
+        program: std::env::current_exe().unwrap(),
+        args: child_args(),
+        envs: vec![(BUILDER_STATE_DIR.into(), state_dir.into())],
+        timings: BuilderClientTimings { up_wait, ..BuilderClientTimings::default() },
+        log: Arc::new(|_: &str| {}),
+    }
+}
+
+/// The builder process's options: the real ones for `state_dir` (job lines to its `builder.log`), with the builder
+/// service tests' fast timings, fixed watch policy and quiet log.
+pub fn process_options(state_dir: &Path) -> BuilderProcessOptions {
+    let mut options = BuilderProcessOptions::new(state_dir);
+    let fixed = service_options(state_dir, mpsc::channel().0, Arc::new(JobLines::default()));
+    options.service.watch_options = fixed.watch_options;
+    options.service.timing = fixed.timing;
+    options.service.log = fixed.log;
+    options
+}
+
+/// The builder process started directly, its stdin and stdout piped, its exit grace `exit_grace_ms`
+/// (`CODEGRAPH_BUILDER_EXIT_GRACE_MS`; the default 30 s when `None`).
+pub fn spawn_builder(state_dir: &Path, exit_grace_ms: Option<&str>) -> Child {
+    let mut command = Command::new(std::env::current_exe().unwrap());
+    match exit_grace_ms {
+        Some(ms) => command.env("CODEGRAPH_BUILDER_EXIT_GRACE_MS", ms),
+        None => command.env_remove("CODEGRAPH_BUILDER_EXIT_GRACE_MS"),
+    };
+    command
+        .args(child_args())
+        .env(BUILDER_STATE_DIR, state_dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap()
+}
+
+/// Polls `check` every 25 ms until it holds, at most `LIMIT`; whether it did. For state only another process
+/// changes (its files), which announces nothing to wait on.
+pub fn wait_until(check: impl Fn() -> bool) -> bool {
+    let deadline = Instant::now() + LIMIT;
+    while !check() {
+        if Instant::now() >= deadline {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    true
+}
+
+/// The lines of `<state_dir>/builder.log`.
+pub fn builder_log(state_dir: &Path) -> Vec<String> {
+    std::fs::read_to_string(state_dir.join("builder.log")).unwrap_or_default().lines().map(str::to_string).collect()
+}
+
+/// Whether `builder.log` says a job of `kind` on `root` ended ok.
+pub fn job_ended_ok(state_dir: &Path, kind: &str, root: &str) -> bool {
+    builder_log(state_dir).iter().any(|l| l.ends_with(&format!(" job end {kind} {root} ok")))
+}
+
+/// The pid `writer.pid` of `root` names, if any.
+pub fn writer_pid(root: &Path) -> Option<u32> {
+    read_writer_lock(root, WRITER_LOCK_FILE).map(|w| w.pid)
+}
+
+/// The pid `<state_dir>/builder.pid` names, if any.
+pub fn builder_pid_file(state_dir: &Path) -> Option<u64> {
+    let text = std::fs::read_to_string(state_dir.join("builder.pid")).ok()?;
+    serde_json::from_str::<serde_json::Value>(&text).ok()?["pid"].as_u64()
+}
+
+/// Cold-builds `repo` into its own index in this process.
+pub fn index(repo: &Path) {
+    let store = Store::open_writer(&database_path(repo)).unwrap();
+    let options = tessera::sync::IndexOptions::default();
+    tessera::sync::index_repo(repo, &store, &options, &mut tessera::sync::NoSearchSink, &mut |_| {}, None).unwrap();
+    store.close().unwrap();
+}
