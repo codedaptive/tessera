@@ -1,5 +1,5 @@
 //! `is_generated_file`: whether a path follows a code generator's naming convention. Shared because extract (the
-//! `generated` flag of a file record) and tools (search ranking) both read it: moved here from `src/extract`.
+//! `generated` flag of a file record) and tools (search ranking) both read it.
 
 use std::sync::LazyLock;
 
