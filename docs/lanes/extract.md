@@ -1,0 +1,280 @@
+# Lane guide: extract
+
+Owner: the `extract` lane (`Coord-extract`). Walls: `src/extract`, `tests/extract`. Ports the extraction half of
+CodeGraph's `src/extraction` (the fork at commit `f2b04c92`) to Rust, around the parsing kernel mounted from `kernel/`.
+
+## Purpose
+
+Turn a repo into what the index stores, one file at a time:
+
+1. find the files to index (`scan_directory`) and the language of each (`detect_language`);
+2. read each within the size limit, decide the text indexed and its hash (`read_bounded_source`, `indexed_text`,
+   `hash_content`);
+3. extract nodes, edges and unresolved references: the kernel's 20 languages through `extract_file`, nine of the
+   other 21 through `extract_markup_file`;
+4. describe the file (`build_file_record`, with the `generated` flag).
+
+Built so far (one request each): `kernel-entry` (the kernel entry, the table decoder, the cfnptr sweep, the two
+language lists), `file-scan` (discovery, language detection, hashing, limits, generated detection, the file record),
+`preparse` (C, C++ and C# blanking, CommonJS `require`, C++ macro methods), `markup-file-level` (MyBatis XML and the
+file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid` (Liquid and Shopify JSON),
+`stat-of-public` and `generated-shared` (`is_generated_file` moved to `crate::shared`).
+
+## Boundary
+
+- **Owns:** `src/extract/`, `tests/extract/` (fixtures under `tests/extract/fixtures`, goldens under
+  `tests/extract/golden`).
+- **`kernel/` (the orchestrator's):** upstream's walkers, used unchanged and reached as `crate::<module>` (the crate
+  root mounts them). Extract replaces only upstream's Node layer (`kernel/src/lib.rs`, not compiled): its
+  `extract_file` dispatch and its `cfnptr_scan_files`. A parser fix goes upstream, never into `kernel/`.
+- **`src/shared` (the orchestrator's):** the data model extract fills (`Node`, `Edge`, `UnresolvedReference`,
+  `ExtractionResult`, `ExtractionError`, `FileRecord`, `Language`).
+- **Store:** extract writes nothing to the database and opens no store.
+- **Sync:** calls extract per file (`src/sync/index/extract_one.rs`: `extract_file` for `KERNEL_LANGUAGES`,
+  `extract_markup_file` for every other language) and maps a `KernelError` to the file's error entry
+  (`src/sync/index/kernel_error_entry.rs`). Discovery's `ScanConfig`, `ScopeIgnore`, `build_scope_ignore`,
+  `scan_directory`, `is_source_file` and `is_codegraph_data_dir` serve its build and watcher. The per-file outcome,
+  batching and writing are sync's.
+- **Resolve:** links the references extract leaves. The fork's framework extractors (Spring, Drupal, Play, under its
+  `src/resolution/frameworks/`) are resolve's; neither extract entry runs them. `cfnptr_scan_files` is for resolve's
+  fn-pointer synthesizer (no caller yet). Resolve's test support calls `extract_file` and `detect_language`.
+- **Tools:** reads `is_generated_file` for search ranking, still through `crate::extract`
+  (`src/tools/graph/store_reader/store_lookup_host_symbol_lookup.rs:5`).
+- **`is_generated_file` lives in `crate::shared`** (`src/shared/is_generated_file.rs`); extract's
+  `detect_generated_file` calls it there. `generated/mod.rs` keeps one `pub use crate::shared::is_generated_file;` only
+  so that tools import builds; the line goes once tools imports `crate::shared` directly.
+
+## Public surface (`tessera::extract`)
+
+From `src/extract/mod.rs` and the submodule `mod.rs` files it `pub use *`s:
+
+| Module | What it exports |
+|---|---|
+| `extract_file` | `extract_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (kernel languages) |
+| `extract_markup_file` | `extract_markup_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (hand-written extractors, file-level languages) |
+| `kernel_error` | `KernelError` (`Defer`, `Unsupported`, `NotMarkup`, `Failed`, `Decode`; `Display`, `Error`) |
+| `kernel_languages`, `ts_side_languages`, `file_level_languages` | `KERNEL_LANGUAGES` (20), `TS_SIDE_LANGUAGES` (21), `FILE_LEVEL_LANGUAGES` (3) |
+| `extraction_version` | `EXTRACTION_VERSION` (28, the fork's) |
+| `build_file_record` | `build_file_record(file_path, content, language, &SourceStat, &ExtractionResult, indexed_at) -> FileRecord` |
+| `cfnptr_sweep` | `cfnptr_scan_files`, `CfnptrFileIn`, `CfnptrStructIn`, `CfnptrFacts`, `CfnptrField`, `CfnptrStructOut` |
+| `content` | `hash_content`, `indexed_text`, `is_valid_utf8` |
+| `discover` | `scan_directory`, `ScanConfig` (`include`, `exclude`, `include_ignored`, `overrides`), `build_default_ignore`, `build_scope_ignore`, `DefaultIgnore`, `ScopeIgnore`, `discover_embedded_repo_roots`, `find_unindexed_ignored_repos`, `include_ignored_pattern_for`, `is_codegraph_data_dir` |
+| `generated` | `detect_generated_file`, `has_generated_header`, `is_minified_content`, `is_generated_file` (a re-export of `crate::shared::is_generated_file`, kept for tools; see Boundary) |
+| `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
+| `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
+
+Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `mybatis`, `sfc`, `liquid`) is
+`pub(crate)` or private: reached only through the two entries.
+
+### How a caller runs it (the shape of `src/sync/index/extract_one.rs`, simplified)
+
+```rust
+let source = read_bounded_source(&root.join(path))?;          // bytes: None when over the limit
+let Some(text) = indexed_text(path, &source) else { return };  // None: a `.ts` that is an MPEG transport stream
+let language = detect_language(path, Some(&text), Some(&overrides), Some(root));
+let extraction = if source.bytes.is_none() {
+    // oversize: never extracted; an empty result carrying `size_exceeded_error(path, source.stat.size)`
+    ExtractionResult { errors: vec![size_exceeded_error(path, source.stat.size)], ..Default::default() }
+} else {
+    let entry = if KERNEL_LANGUAGES.contains(&language) {
+        extract_file(path, &text, language)
+    } else {
+        extract_markup_file(path, &text, language)
+    };
+    entry.unwrap_or_else(|err| { /* sync: an empty result carrying `kernel_error_entry(path, &err)` */ })
+};
+let record = build_file_record(path, &text, language, &source.stat, &extraction, indexed_at);
+```
+
+## Module map
+
+Top-level files:
+
+- `extract_file.rs` the kernel entry: `pre_parse`, the kernel walk under `crate::stack::run_guarded` with upstream's
+  per-language dispatch, `decode_tables`, CommonJS `require` references, and for C++ the macro methods.
+- `extract_markup_file.rs` the entry for the hand-written extractors (Svelte, Vue, Astro, Razor, Liquid, XML) and the
+  file-level languages; any other language is `NotMarkup`.
+- `kernel_error.rs` `KernelError`.
+- `kernel_languages.rs`, `ts_side_languages.rs`, `file_level_languages.rs` the three language lists.
+- `extraction_version.rs` `EXTRACTION_VERSION`.
+- `build_file_record.rs` the `FileRecord` of one extracted file.
+
+Folders:
+
+- `discover/` file discovery: `scan_directory`, `scan_config`; `git/` (listings, embedded repos, gitlinks, submodules,
+  worktrees), `ignore/` (gitignore rules matched as npm `ignore` does, built-in defaults, build output below `src/`,
+  workspace scope), `walk/` (the directory walk, `include`, path helpers, `is_codegraph_data_dir`).
+- `language/` language detection from the path and, when given, the content (Flow pragma, `.h` as C++ or
+  Objective-C, `.inc` as Pascal, Play routes, Shopify JSON templates, OTP `.app` files, MPEG-TS sniffing).
+- `content/` the indexed text, its SHA-256 hash, UTF-8 validity, `utf16_prefix` (crate-internal).
+- `limits/` the 1 MB limit, bounded reads, the oversize stamp and error, the request-time parse budget.
+- `generated/` the `generated` flag: path convention, header banner, unnamed minified scripts.
+- `decode/` the kernel's five tables (meta, nodes, edges, refs, arena) into the shared model.
+- `preparse/` the offset-preserving `preParse` for C and C++ (`ccpp/`: `mask/`, `shared/`, `c/`, `cpp/`) and C#
+  (`csharp/`).
+- `commonjs/` CommonJS `require('…')` as an `imports` reference.
+- `cppmacro/` C++ methods a file's own function-like macros define (`methods/`: `heads/`, `lex/`, `macros/`), placed
+  by the file's braces (`scopes/`); `text/` the comment and raw-string lexing both share.
+- `cfnptr_sweep/` the C function-pointer sweep's input and output types around the kernel's `crate::cfnptr::scan_file`.
+- `js/` JavaScript string semantics for the ported TypeScript passes: a source as UTF-16 units, scanned through
+  `js_view` (one byte per unit), with JavaScript's `\s`, `\w`, `trim`, `indexOf`, regex reading and number printing.
+- `markup/` what every hand-written extractor shares: file node, node, `contains` edge, bare reference, `now_ms`.
+- `mybatis/` the XML extractor (MyBatis 3 and iBatis 2 mappers; any other XML file gives its file node alone).
+- `sfc/` the component extractors (`svelte/`, `vue/` with `options/` and `template/`, `astro/`, `razor/`) and the
+  shared script fold (`script_blocks`, `extract_script_block`, `fold_script_result`).
+- `liquid/` the Liquid extractor and `json/`, its own tolerant JSON reader for Shopify JSON and `{% schema %}`.
+
+## Fork to Rust mapping (Rust only; there is one port)
+
+Taken from each module's doc comment.
+
+| Fork (`f2b04c92`) | Rust |
+|---|---|
+| `src/extraction/index.ts` (discovery half: `scanDirectory`, ignore rules) | `discover/` |
+| `src/extraction/index.ts` `buildFileRecord`, `hashContent`, `readSourceOrStamp` | `build_file_record.rs`, `content/` |
+| `src/extraction/grammars.ts` (`detectLanguage`, `isSourceFile`, `EXTENSION_MAP`, MPEG-TS check) | `language/` |
+| `src/extraction/grammars.ts` `isFileLevelOnlyLanguage` | `file_level_languages.rs` |
+| `src/extraction/extraction-version.ts` | `extraction_version.rs` |
+| `src/file-limits.ts`, `src/extraction/parse-budget.ts` | `limits/` |
+| `src/extraction/generated-detection.ts` | `generated/` |
+| `src/extraction/kernel/index.ts` (`tryKernelExtract`, `preParsedSource`) and upstream `kernel/src/lib.rs` `extract_file` | `extract_file.rs`, `preparse/pre_parse.rs` |
+| `src/extraction/kernel/decode.ts` (`decodeExtractBuffers`) | `decode/` |
+| `src/extraction/languages/c-cpp.ts` (preParse), `languages/csharp.ts` (preParse) | `preparse/ccpp/`, `preparse/csharp/` |
+| `src/extraction/commonjs-requires.ts` | `commonjs/` |
+| `languages/cpp-macro-methods.ts`, `languages/cpp-brace-scopes.ts` | `cppmacro/methods/`, `cppmacro/scopes/`, `cppmacro/text/` |
+| upstream `kernel/src/lib.rs` `cfnptr_scan_files` (Node wrapper) | `cfnptr_sweep/` |
+| `src/extraction/tree-sitter.ts` `extractFromSource` (routing of the non-kernel languages) | `extract_markup_file.rs` |
+| `src/extraction/mybatis-extractor.ts` | `mybatis/` |
+| `svelte-extractor.ts`, `vue-extractor.ts` (+ `vue-options-api.ts`, `vue-template-calls.ts`), `astro-extractor.ts`, `razor-extractor.ts`, `sfc-script.ts` | `sfc/svelte/`, `sfc/vue/` (`options/`, `template/`), `sfc/astro/`, `sfc/razor/`, `sfc/` script fold |
+| `src/extraction/liquid-extractor.ts` (npm `jsonc-parser` for Shopify JSON) | `liquid/`, `liquid/json/` |
+| (no fork file: JavaScript's string semantics, the extractors' shared object literals) | `js/`, `markup/` |
+
+## Kernel or Rust: the defer rule
+
+What the code hands to the kernel and what it does itself (`src/extract/extract_file.rs`,
+`src/extract/preparse/pre_parse.rs`, `src/extract/extract_markup_file.rs`):
+
+- **Kernel:** the walk and the tree, for the 20 `KERNEL_LANGUAGES` only (`kernel_languages.rs`, checked against
+  `crate::langs::LANGUAGES` by its test). `extract_file` refuses any other language as `Unsupported` before the call.
+- **Rust, before the kernel:** `pre_parse` blanks C, C++ and C# source on its UTF-16 units, offsets kept, so the
+  kernel parses the fork's text. Every other language reaches the kernel as written.
+- **Rust, after the kernel:** the decode of the five tables; CommonJS `require` references (JavaScript, JSX,
+  TypeScript, TSX), read from the source as written; for C++, `append_cpp_macro_methods` on the source and the
+  pre-parsed text.
+- **The kernel defers:** every walker returns `defer: parse tree contains errors` on a tree with errors (C/C++: unless
+  `CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT=1`, `kernel/src/ccpp/mod.rs`), and the stack guard returns
+  `defer: nesting too deep` (`kernel/src/stack.rs`). `extract_file` maps any message containing
+  `defer:` to `KernelError::Defer` and returns no result: the CommonJS and macro-method passes do not run. The fork
+  takes its wasm `TreeSitterExtractor` path for such a file; Tessera has no fallback. Sync records the file with no
+  nodes and a `kernel_defer` error (`src/sync/index/kernel_error_entry.rs`).
+- **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
+  refusal into a warning (no code) naming the language and the kernel's message, and the block gives no nodes. Razor
+  calls `extract_file` itself (`sfc/razor/razor_block_refs.rs`): a declined C# block gives no references and a warning
+  with its line. The fork's wasm extractor always gives a result there.
+- **Rust, no kernel:** the hand-written extractors (`mybatis/`, `sfc/` markup, `liquid/`) and the file-level languages,
+  through `extract_markup_file`.
+
+## The 21 languages the kernel lacks
+
+`TS_SIDE_LANGUAGES` (`src/extract/ts_side_languages.rs`), with what happens today. `extract_file` gives every one of them
+`Unsupported`; the column is `extract_markup_file`'s answer, which is the path sync takes.
+
+| Language | Today | Code |
+|---|---|---|
+| svelte, vue, astro | extracted: component in a file node, script blocks through the kernel's TS/TSX/JS walker, markup calls and tags (Vue: Options API methods) | `sfc/svelte/`, `sfc/vue/`, `sfc/astro/` |
+| razor | extracted: one component node (no file node), directive and tag types, C# blocks through the kernel's C# walker; no edges | `sfc/razor/` |
+| liquid | extracted: file node, rendered snippets and sections, schema blocks, variables; a `.json` path is a Shopify JSON template (section references only) | `liquid/` |
+| xml | extracted: file node; for a MyBatis or iBatis mapper its statements, includes and `contains` edges | `mybatis/` |
+| yaml, twig, properties | file-level only: an empty result (no file node), `duration_ms` 0 | `file_level_languages.rs` |
+| arkts, pascal, objc, solidity, nix, cfml, cfscript, cfquery, cobol, vbnet, erlang, terraform | no extraction: `NotMarkup`; sync stores the file with no nodes and a `no_extractor` warning | `extract_markup_file.rs`, `src/sync/index/kernel_error_entry.rs` |
+
+In the fork (`src/extraction/tree-sitter.ts` `extractFromSource`), arkts, pascal, objc, solidity, nix, cobol, vbnet,
+erlang and terraform run through its generic `TreeSitterExtractor`. `cfml` and `cfscript` files go to the hand-written
+`CfmlExtractor`, a dialect switch that hands script and SQL to the cfscript and cfquery grammars through
+`TreeSitterExtractor`, and Pascal's `.dfm`/`.fmx` forms go to the hand-written `DfmExtractor`. Tessera has no generic
+walker and the kernel has no walker for any of them. Whether to port that walker or write one per language, and the
+grammar crates or vendored C each needs, is open
+(`workcrews/extract/ledger/reports/grammars-finding.md`, section 6). Detection already names them (`EXTENSION_MAP`:
+`.ets`, `.pas`, `.m`, `.sol`, `.nix`, `.cfc`, `.cobol`, `.vb`, `.erl`, `.tf` and the rest); `cfquery` has no extension of
+its own (the fork reaches it through the CFML dialect switch). Ruling R-5 (`docs/RULINGS.md`) asks for all of them before
+Tessera replaces the fork.
+
+## Invariants
+
+- **The fork's offsets.** Every pass ported from the fork's TypeScript works on the source's UTF-16 code units
+  (`js/`), so offsets, lines and columns are the ones JavaScript computes (`preparse/mod.rs`, `cppmacro/mod.rs`,
+  `mybatis/mod.rs`, `sfc/mod.rs`, `liquid/mod.rs`).
+- **Offset-preserving preParse.** `pre_parse` keeps each offset of the source it blanks; the kernel reads the fork's
+  text.
+- **`Defer` is routing, not a fault** (`kernel_error.rs`): the caller decides what a deferred file gets.
+- **One extraction route per language.** `extract_file` takes exactly `KERNEL_LANGUAGES`; `extract_markup_file`
+  refuses every kernel language with `NotMarkup`.
+- **Bounded reads.** `read_bounded_source` never holds more than the limit plus one byte; it stats the open handle again
+  and stops the read one byte past the limit.
+- **The hash matches the fork's.** `hash_content` is SHA-256 hex of the `indexed_text` (invalid UTF-8 replaced as Node
+  does; an oversize file's stamp).
+- **`generated` is decided once,** in `build_file_record`, from the path and the content; a ranking hint, not a filter.
+- **Charter:** 401 source files, the longest 136 lines; one public symbol per file; no `unwrap()` or `expect()` outside
+  tests.
+
+## Known differences from the fork
+
+- **No wasm fallback:** a file the kernel defers has no nodes (see the defer rule); a deferred script block in a
+  component gives a warning and nothing else (the fork recovers partial results). Open for Orc/Bob: recover or warn.
+- **preParse not ported** for TypeScript/TSX (`blankFlowSyntax`, `blankExportTypeStar`), Kotlin (`preParseKotlin`) and
+  Swift (`joinSwiftCompositionContinuations`), nor the TypeScript re-export signature restore (`pre_parse.rs`,
+  `extract_file.rs`).
+- **Twelve languages not extracted** (the table above).
+- **Kernel version:** Tessera's kernel is a newer upstream than the fork's, and the fork's extraction is its wasm path
+  (`docs/KERNEL.md`), so a kernel-language answer, and a component's script block, can differ for that reason alone.
+- **`duration_ms`** is fractional milliseconds from `Instant` on every entry that times itself (the markup notes
+  record it as a difference from the fork; not checked against the fork here).
+- **`errors`** from the MyBatis and Liquid extractors is always empty (`mybatis/extract_mybatis.rs`,
+  `liquid/extract_liquid.rs`). The component extractors carry the kernel's errors from their script blocks
+  (`sfc/fold_script_result.rs`) and the warnings for declined blocks.
+- **Discovery:** git is waited on without a timeout (the fork gives each call 5 to 60 s) (`discover/git/run_git.rs`).
+- **MyBatis:** U+FFFD where the fork keeps half a surrogate pair in its 200-unit SQL preview cut
+  (`mybatis/preview_sql.rs`).
+- **Liquid:** a JSON template nested thousands deep is read (the fork overflows its stack and records `parse_error`);
+  a non-string schema name is written as text, as a template literal writes it (`liquid/schema_name.rs`); a lone
+  surrogate in a name becomes U+FFFD; schema-name arrays deeper than 256 are written empty past that depth
+  (`liquid/json/js_value_string.rs`). The reader is our own, not a crate: `jsonc-parser` 0.34 differs from npm
+  `jsonc-parser` on four inputs (`tests/extract/jsonc_crate_comparison.rs`; the crate is a dev-dependency only).
+- **Fork quirks kept on purpose** (the goldens pin them): the Svelte template-call column is the expression's `{`
+  plus the call's offset, one before the callee (`sfc/svelte/svelte_template_calls.rs`); an Astro open expression sits
+  at the line's last `{` (`sfc/astro/astro_template_calls.rs`). The markup-sfc request also lists `async *gen()` read as
+  member `async`, Svelte `{$state()}` read as a call to `state` and Razor's tag regex on every line; the code does not
+  mark those.
+- **Line starts** count `\n` only (`js/line_starts.rs`); U+2028 and U+2029 do not start a line.
+- **Goldens are our own output** (`tests/extract/golden`), not the fork's. Leads compared some outside make: the
+  fork's MyBatis extractor matched on all 17 XML fixtures; its Svelte, Vue, Astro and Razor extractors on 58 of 59
+  (`edge/deferred.vue` differs: the kernel refuses a broken script); its Liquid extractor on 26 of 28 (the two listed
+  above). Parity proves the rest (R-5).
+
+## Validation commands
+
+| Purpose | Command |
+|---|---|
+| Unit tests of the lane | `make zone-test-one DIR=src/extract` (filter: `CARGO_TEST_ARGS=<name>`) |
+| Integration tests (fixtures, goldens, discovery over throwaway git repos) | `make zone-test-one DIR=tests/extract` |
+| Records | `make zone-test-status` |
+| Type check (the push gate) | `make check` |
+| Format | `make fmt` |
+| File length | `find src/extract -name '*.rs' ! -name '*_tests.rs' -exec wc -l {} + \| sort -n \| tail` |
+
+The golden writers in `tests/extract` are `#[ignore]`d; they rewrite `tests/extract/golden` when run by name.
+
+## Doc drift
+
+`docs/SPEC-codegraph-server-2026-10-30.md` does not cover extraction and there is no INTERFACE document for it, so
+nothing drifts from those. `docs/KERNEL.md` agrees with the code. Between the lane's notes (`ledger/`) and the code,
+the code wins:
+
+- **`extract_markup_file` has a caller:** sync's `extract_one` (the markup-file-level, markup-sfc and markup-liquid
+  notes say none).
+- **`extract_markup_file`'s refusal** is `KernelError::NotMarkup` ("no markup extractor for <lang>"); the
+  markup-file-level note's "the kernel does not extract <lang>" wording is now `Unsupported`'s alone.
+- **`cppmacro/text/index_of.rs`** no longer exists; `js::index_of` serves both (the markup-sfc note lists it as open).
+- **`jsonc-parser`** is already a dev-dependency with a comment saying why; `globset` is gone from `Cargo.toml` (the
+  markup-liquid and file-scan notes list both as open for Orc).
+- **The error type** is `KernelError`, not the kernel-entry note's `ExtractError`.

@@ -20,7 +20,7 @@ fn only_the_named_files_that_changed_are_extracted_again() {
     assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().indexed_at, 1, "no work for the unchanged file");
     assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().indexed_at, 2);
     assert!(store.file_by_path("c.rs").unwrap().is_none());
-    assert_eq!(sink.calls.len(), 3, "begin, replace b.rs, commit: {:?}", sink.calls);
+    assert_eq!(sink.calls.len(), 4, "begin, replace b.rs, stamp, commit: {:?}", sink.calls);
 }
 
 #[test]
