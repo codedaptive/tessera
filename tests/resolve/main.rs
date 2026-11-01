@@ -32,6 +32,7 @@ mod catch_all;
 mod commonjs;
 mod cross_file_visibility;
 mod default_imports;
+mod export_bindings;
 mod fuzzy_matching;
 mod member_chains;
 mod named_re_exports;

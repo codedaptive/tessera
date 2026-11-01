@@ -30,5 +30,8 @@ pub mod type_parameters;
 pub mod types;
 pub mod workspace_packages;
 
+/// Export readers that work on a file's text alone, with no resolution context.
+pub use import_resolver::{default_export_binding, local_export_aliases};
+
 #[cfg(test)]
 mod test_support;
