@@ -3,7 +3,7 @@
 use super::Engine;
 use crate::server::projects::OpenProjects;
 use crate::server::protocol::ToolRegistry;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 impl Engine {
     /// An engine serving the tools in `registry` with the open-project table `projects`, and no builder
@@ -13,6 +13,7 @@ impl Engine {
             registry: registry.into(),
             projects: Arc::new(projects),
             builder: None,
+            builder_guidance: Mutex::new(Default::default()),
         }
     }
 }

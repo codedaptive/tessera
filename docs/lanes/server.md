@@ -182,11 +182,18 @@ These are responsibility mappings, not claims that every fork feature is registe
 
 ## Known differences and open points
 
-- **Ensure outcome is ignored (server-side gap):** `src/server/builder/builder_on_demand_project_builder.rs`
-  calls `BuilderClient::ensure` but discards its `ready`/`building`/`none` result. The dispatch in
-  `src/server/protocol/session_tools_call.rs` proceeds to the handler after this void-returning call.
-  There is no server response branch for building/unavailable status; the handler answers from whatever
-  index exists. The server must not be described as waiting until a new index is ready.
+- **Ensure outcomes and metadata boundary:** the server-owned `ProjectBuilder` outcome propagates
+  `Ready`/`Building`/`None` to session dispatch. An already-open index held by the builder with cached
+  freshness skips ensure IPC when the selected index file exists, no `rebuild.pid` is present,
+  and no `.git` entry intervenes between the requested path and that index's root. `Building`
+  returns success-shaped guidance without running the handler, except when a decoded `rebuild.pid`
+  at the outcome root has mode `rebuild`, allowing the handler to use the existing index.
+  Unbuilt-directory and unseeded-worktree guidance use server-owned outcome metadata and local server
+  state, exercised through `RecordingBuilder`. Current sync `NoIndex {}` maps to `None` without
+  `worktree` or `unbuilt` fields; fieldless `None` can still use a local `.git` stat fallback for
+  worktree guidance. Mapping future sync fields into the production adapter remains pending a separate
+  Orc announcement and follow-up; not all guidance metadata is live from sync. This does not establish
+  full index-selection parity or wait until a new index is ready.
 - **Builder release has no reply timeout (sync-owned gap):** `BuilderClient::release` in
   `src/sync/builder_process/builder_client_release.rs` calls its RPC helper with no deadline.
   A live builder that never replies can leave that wait pending; exit/stop can still end it.
@@ -194,10 +201,10 @@ These are responsibility mappings, not claims that every fork feature is registe
   `control::request_project_release` takes a timeout and applies read timeouts to server waits.
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
   registry contains only status/files. Focus infrastructure and the spec do not imply unregistered tools.
-- **Naming and hint drift:** S-6 names the executable `tessera` and retains `codegraph_*` MCP names.
-  `shared::PROGRAM_NAME` is `tessera`, while `src/cli/serve_info_text.rs` still suggests the fork's
-  executable and lists tools absent from the registry. `src/cli/serve_tty_text.rs` also names fork
-  installation/status commands. Those hints are not evidence that those commands work here.
+- **Executable naming and remaining hint coverage:** S-6 names the executable `tessera` and retains
+  `codegraph_*` MCP names. `src/cli/serve_info_text.rs` and `src/cli/serve_tty_text.rs` use
+  `shared::PROGRAM_NAME` (`tessera`) for executable hints. The explanatory text preserves the fork's
+  tool list and installation/status guidance; those hints do not imply registry or command coverage.
 - **Presentation/identity:** `protocol::server_info` reports name `codegraph` and this crate's version,
   not a pinned fork version. Terminal text omits fork color escapes and selects ASCII/Unicode glyphs.
   `Cargo.toml` enables JSON insertion-order preservation; sorted object keys are not a current gap.
