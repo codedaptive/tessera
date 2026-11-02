@@ -2,6 +2,7 @@
 
 use std::path::Path;
 use std::sync::Mutex;
+use std::time::Duration;
 
 use persistence_kit::Storage;
 
@@ -12,8 +13,8 @@ use crate::store::database::base::store::Store;
 use crate::store::database::base::store_error::StoreError;
 use crate::store::schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION};
 
-/// How long a reader waits for SQLite's lock. A reader takes no write lock (it never calls the Kit's `open`), so it
-/// waits only on SQLite's own brief locks, such as WAL recovery after a crash.
+/// How long the read-only WAL check and the Kit connection each wait for SQLite's lock. A reader takes no
+/// write lock (it never calls the Kit's `open`), so these waits cover SQLite's brief locks, such as WAL recovery.
 const READER_BUSY_TIMEOUT_SECS: f64 = 5.0;
 
 impl Store {
@@ -21,6 +22,7 @@ impl Store {
     /// SQLite may create its own WAL/shared-memory sidecars for a WAL-format file, even a damaged one.
     /// - a missing file is `StoreError::NoIndex` (the Kit would create an empty one);
     /// - an open or I/O failure in the read-only WAL check is `StoreError::Unreadable`;
+    /// - contention past the reader's busy timeout is a retryable `StoreError::Kit`;
     /// - a file SQLite reports as non-WAL, NOTADB or CORRUPT is `StoreError::SchemaVersion` with `found: 0`,
     ///   refused by a read-only SQLite check before constructing the Kit connection (which would switch it to
     ///   WAL). Every store file is in WAL;
@@ -40,7 +42,7 @@ impl Store {
             found,
             expected: STORE_SCHEMA_VERSION,
         };
-        if !is_wal_database(path)? {
+        if !is_wal_database(path, Duration::from_secs_f64(READER_BUSY_TIMEOUT_SECS))? {
             return Err(refused(0));
         }
         let storage = kit_storage(path, READER_BUSY_TIMEOUT_SECS)?;

@@ -4,6 +4,7 @@ use crate::store::database::base::is_wal_database::is_wal_database;
 use crate::store::database::test_store::writer;
 use crate::store::database::StoreError;
 use crate::store::test_dir::TestDir;
+use std::time::Duration;
 
 /// A 100-byte SQLite header with the given format versions.
 fn header(versions: u8) -> Vec<u8> {
@@ -17,7 +18,7 @@ fn header(versions: u8) -> Vec<u8> {
 #[test]
 fn a_store_file_is_wal() {
     let (_dir, store) = writer("wal-store");
-    assert!(is_wal_database(store.path()).expect("read"));
+    assert!(is_wal_database(store.path(), Duration::ZERO).expect("read"));
 }
 
 #[test]
@@ -30,7 +31,7 @@ fn an_empty_file_a_rollback_journal_file_and_other_bytes_are_not() {
     ] {
         let path = dir.join(name);
         std::fs::write(&path, &bytes).expect("write");
-        assert!(!is_wal_database(&path).expect("read"), "{name}");
+        assert!(!is_wal_database(&path, Duration::ZERO).expect("read"), "{name}");
         assert_eq!(
             std::fs::read(&path).expect("read back"),
             bytes,
@@ -49,7 +50,7 @@ fn a_real_rollback_database_is_not_wal_and_is_unchanged() {
         .unwrap();
     let before = std::fs::read(&path).unwrap();
     let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
-    assert!(!is_wal_database(&path).unwrap());
+    assert!(!is_wal_database(&path, Duration::ZERO).unwrap());
     assert_eq!(std::fs::read(&path).unwrap(), before);
     assert_eq!(
         std::fs::metadata(&path).unwrap().modified().unwrap(),
@@ -127,7 +128,7 @@ fn a_file_that_cannot_be_opened_is_unreadable() {
     // A folder where the file should be: reading it as a file fails (EISDIR on macOS and Linux).
     std::fs::create_dir(dir.join("db")).expect("mkdir");
     assert!(matches!(
-        is_wal_database(&dir.join("db")),
+        is_wal_database(&dir.join("db"), Duration::ZERO),
         Err(StoreError::Unreadable { .. })
     ));
 }
