@@ -135,7 +135,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   made). The call changed nothing and may be retried. False for every other error.
 - `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (1).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
-  `remove_database_files(db_path)`.
+  `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-19):
+  `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
+  `has_schemaless_db(project_root) -> bool`, `has_foreign_db_file(project_root) -> bool`,
+  `create_directory(project_root) -> io::Result<()>` (with the fork's ensureGitignore),
+  `remove_directory(project_root) -> io::Result<()>`; and (store-dir-name-public) `code_graph_dir_name() -> String`,
+  the fork's `codeGraphDirName()`: `CODEGRAPH_DIR` read on every call and validated as `database_path` validates it,
+  without the per-project WSL choice, and `DEFAULT_CODEGRAPH_DIR` (`.codegraph`).
 - `store::wsl`: `WslSharedIndexError`.
 - `store::reference_tail`: `reference_name_tail(name, kind)`, `module_tail(path)`, `member_tail(name)`;
   `import_path_keys(path)` takes the last two raw slash-separated segments (folder then file), raw name then stem,
