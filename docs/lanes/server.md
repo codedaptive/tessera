@@ -223,16 +223,16 @@ These are responsibility mappings, not claims that every fork feature is registe
   returns success-shaped guidance without running the handler, except when a decoded `rebuild.pid`
   at the outcome root has mode `rebuild`, allowing the handler to use the existing index.
   Unbuilt-directory and unseeded-worktree guidance use server-owned outcome metadata and local server
-  state, exercised through `RecordingBuilder`. Current sync `NoIndex {}` maps to `None` without
-  `worktree` or `unbuilt` fields; fieldless `None` can still use a local `.git` stat fallback for
-  worktree guidance. Mapping future sync fields into the production adapter remains pending a separate
-  Orc announcement and follow-up; not all guidance metadata is live from sync. This does not establish
-  full index-selection parity or wait until a new index is ready.
-- **Builder release has no reply timeout (sync-owned gap):** `BuilderClient::release` in
-  `src/sync/builder_process/builder_client_release.rs` calls its RPC helper with no deadline.
-  A live builder that never replies can leave that wait pending; exit/stop can still end it.
-  This concerns the builder-client release call, not every release API: the external
-  `control::request_project_release` takes a timeout and applies read timeouts to server waits.
+  state, exercised through `RecordingBuilder`. The production adapter
+  (`src/server/builder/project_ensure_outcome_from_sync.rs`) maps sync's `NoIndex { worktree, unbuilt }`
+  to `None` with both optional notes kept: paths as sync spelled them, the unsafe reason verbatim. When
+  sync sends neither, `None` can still use a local `.git` stat fallback for worktree guidance. This does
+  not establish full index-selection parity or wait until a new index is ready.
+- **Builder release waits a bounded time:** `BuilderClient::release`
+  (`src/sync/builder_process/builder_client_release.rs`) waits for the builder's reply at most the
+  client's `stop_wait`, so shutdown does not hang on a builder that never replies; a timeout does not
+  confirm that the slot was released. The external `control::request_project_release` takes its own
+  timeout and applies read timeouts to server waits.
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
   registry contains only status/files. Focus infrastructure and the spec do not imply unregistered tools.
 - **Executable naming and remaining hint coverage:** S-6 names the executable `tessera` and retains
