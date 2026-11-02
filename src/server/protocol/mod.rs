@@ -76,6 +76,8 @@ mod serve_lines_tests;
 #[cfg(test)]
 mod server_info_tests;
 #[cfg(test)]
+mod session_call_tests;
+#[cfg(test)]
 mod session_dispatch_tests;
 #[cfg(test)]
 mod session_handle_line_tests;
