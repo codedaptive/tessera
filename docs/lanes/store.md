@@ -197,7 +197,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - it asks SQLite for existing journal mode through a READ_ONLY connection before constructing the Kit connection,
     which would switch a non-WAL file to WAL. It never opens its own header descriptor: closing one could release
     a live connection's POSIX locks. Non-WAL and NOTADB/CORRUPT files are `SchemaVersion { found: 0 }` (S-22);
-    open/I/O failures are `Unreadable`. `tests/store/reader_lock.rs` asserts a reader's lock before and after another
+    open/I/O failures are `Unreadable`; SQLite's lock still held past the reader's `READER_BUSY_TIMEOUT_SECS` (5 s,
+    the same wait the Kit connection then gets) is the retryable `StoreError::Kit` (`is_busy`), never `Unreadable`
+    (S-27). `tests/store/reader_lock.rs` asserts a reader's lock before and after another
     reader opens; the probe's sibling tests check main-file bytes and mtime. SQLite-managed `-wal`/`-shm` creation
     beside a WAL-format file (including a damaged one) is allowed (S-24); missing and non-WAL inputs create nothing;
   - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
