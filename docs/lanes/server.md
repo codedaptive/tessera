@@ -164,7 +164,8 @@ fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<
 ```
 
 Its default implementation returns `self.call(call)`, preserving existing tools and every `ToolCall`
-struct literal without migration. Tools needing session state or builder presence override this method.
+struct literal without migration. Tools needing session state, builder presence or the session's allowlist
+override this method.
 `has_builder` is set only from `self.engine.builder.is_some()`; it reports configuration, not readiness,
 and a wire argument named `has_builder` has no influence on it. `allowlist` borrows the session's own
 `ToolAllowlist`, the one `tools/list` and the call guard use, never a client key or the shared registry; a tool
