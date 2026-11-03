@@ -181,3 +181,14 @@ fn with_git_a_finished_build_stamps_head_and_a_cancelled_one_leaves_the_stamp_cl
     index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap();
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some(""));
 }
+
+#[test]
+fn scan_config_low_level_index_repo_default_reads_no_codegraph_json() {
+    let (root, writer) = project("index-repo-scan-config");
+    write(&root, "codegraph.json", r#"{"exclude":["src/b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#);
+    write(&root, "page.tmpl", "export function page(): void {}\n");
+    index_repo(&root, &writer, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert!(writer.file_by_path("src/b.rs").unwrap().is_some(), "the low-level default is the zero-config build");
+    assert!(writer.file_by_path("page.tmpl").unwrap().is_none(), "no configured discovery overrides");
+    assert_eq!(writer.file_by_path("src/b.rs").unwrap().unwrap().language, crate::shared::Language::Rust);
+}

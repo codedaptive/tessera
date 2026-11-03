@@ -99,6 +99,45 @@ fn a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
 }
 
 #[test]
+fn scan_config_catch_up_sync_skips_what_the_root_config_excludes() {
+    let (root, shared, key) = held("scan-config-catch-up");
+    write(&root, "codegraph.json", r#"{"exclude":["src/skip.rs"]}"#);
+    write(&root, "src/skip.rs", "pub fn skip() {}\n");
+    sync_job(&shared, &job(JobKind::CatchUp, &key, &[])).unwrap();
+    assert!(!has_node(&root, "src/skip.rs", "skip"), "the catch-up sync follows the root's exclude");
+}
+
+#[test]
+fn scan_config_sync_and_partial_watch_sync_agree_with_the_default_builder_watcher() {
+    for kind in [JobKind::Sync, JobKind::WatchSync] {
+        let (root, shared, key) = held("scan-config-sync-kinds");
+        write(&root, "codegraph.json", r#"{"exclude":["src/a.rs","gen/"]}"#);
+        write(&root, "gen/skip.rs", "pub fn skip() {}\n");
+        write(&root, "src/keep.rs", "pub fn keep() {}\n");
+        write(&root, "src/later.rs", "pub fn later() {}\n");
+        let options = (shared.options.watch_options)();
+        assert!(options.watch.scan_config.is_none());
+        let watch = crate::sync::FileWatcher::start(&root, options.watch, |_| {}).unwrap();
+        let scope = watch.scope().unwrap();
+        assert!(scope.ignores("src/a.rs") && scope.ignores("gen/skip.rs"));
+        assert!(!scope.ignores("src/keep.rs"));
+        let result = sync_job(
+            &shared,
+            &job(kind, &key, &["src/a.rs", "gen/skip.rs", "src/keep.rs"]),
+        )
+        .unwrap();
+        assert!(result.success, "{kind:?}: {result:?}");
+        assert_eq!(result.removed, ["src/a.rs"], "{kind:?}: {result:?}");
+        assert!(!has_node(&root, "gen/skip.rs", "skip"));
+        assert!(has_node(&root, "src/keep.rs", "keep"));
+        assert_eq!(has_node(&root, "src/later.rs", "later"), kind == JobKind::Sync);
+        if kind == JobKind::WatchSync {
+            assert_eq!(result.files_checked, 3, "the watch job stays partial");
+        }
+    }
+}
+
+#[test]
 fn a_sync_whose_delta_passes_its_bound_compacts_the_sidecar() {
     let (root, shared, key) = held("sync-job-compact");
     // More functions than the writer's floor for a compaction (1000 rows outside the base), in one new file.
