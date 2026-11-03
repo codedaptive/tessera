@@ -27,20 +27,32 @@ fn has_fuzzy_match(language: Language) -> bool {
     matches!(language, Language::Swift | Language::Objc)
 }
 
-/// Tries, in the fork's `matchReferenceInner` order: qualified name; for Swift a chained call on a constructed value or
+/// Rust-exclusive typed receiver and path decisions answer first, including authoritative no-target results.
+/// The remaining references try qualified name; for Swift a chained call on a constructed value or
 /// a factory's result (`match_dotted_call_chain`) and then a member call through its receiver (`match_method_call`),
 /// for the other languages `Receiver.method` through its class (`match_class_method`); then exact name; then, for Swift
 /// and Objective-C, the fuzzy last resort (`match_fuzzy`). The first answer is checked against the language boundary.
 /// A type never inherits from itself: an `extends`/`implements` result that targets the reference's own node is
 /// dropped (the fork looks for another type of that name; that is later work). `swift` is the resolver's Swift memo,
-/// which the supertype walk reads extended conformances through; `rust` the resolver's Rust memo, which exact-name
-/// matching reads a bare Rust name's scope through.
+/// which the supertype walk reads extended conformances through; `rust` holds lexical scope, receiver evidence and
+/// successful typed-reference marks for the driver's visibility check.
 pub fn match_reference(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
     rust: &RustMemo,
 ) -> Option<ResolvedRef> {
+    match crate::resolve::rust::calls::match_rust_call(
+        r,
+        crate::resolve::rust::RustCx { ctx, memo: rust },
+    ) {
+        crate::resolve::rust::types::RustCallResult::Answer(found) => {
+            return gate_language_match(found, r, ctx)
+        }
+        // The binding's line remains distinct evidence; shared receiver-name fallback is not enabled for Rust.
+        crate::resolve::rust::types::RustCallResult::Unread(_binding_line) => {}
+        crate::resolve::rust::types::RustCallResult::NotApplicable => {}
+    }
     let receivers = has_receiver_strategies(r.language);
     let found = match_by_qualified_name(r, ctx)
         .or_else(|| {

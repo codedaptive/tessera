@@ -1,4 +1,4 @@
-//! Rust resolution: what a bare Rust name or a path can mean where it is written.
+//! Rust resolution: lexical names, type paths and typed or source-written receivers.
 //!
 //! - `scopes` a file's blocks, functions and local bindings, read from its text (fork `rust-scopes.ts`).
 //! - `cargo` the project's crates and their dependencies, read from the Cargo manifests (fork
@@ -7,14 +7,24 @@
 //! - `modules` the module tree, walked as Rust does: a path's module, a module's items, the `use`s in scope.
 //! - `scope` what a bare name or a path means where it is written: the scope filter and gate, the names the scope
 //!   binds (a local, a rename), a path's item, a name from the standard library.
+//! - `paths` associated-function paths and impl self-type identity.
+//! - `types` written-type readers, lexical type lookup and std method tables.
+//! - `values` types read from bindings, fields, patterns and call signatures.
+//! - `receivers` self, typed, lending and written-chain receiver evidence and matching.
+//! - `calls` Rust-exclusive method decisions; shared receiver and fuzzy strategies remain disabled for Rust.
 //!
 //! What the rules read is kept in a `RustMemo` on the resolver (`ReferenceResolver::clear_caches` drops it).
 
+pub(crate) mod calls;
 pub(crate) mod cargo;
 pub(crate) mod modules;
+pub(crate) mod paths;
+pub(crate) mod receivers;
 pub(crate) mod scope;
 pub(crate) mod scopes;
+pub(crate) mod types;
 pub(crate) mod uses;
+pub(crate) mod values;
 
 mod rust_byte_column;
 mod rust_cx;
