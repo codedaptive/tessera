@@ -50,8 +50,9 @@ The useful seams are deliberately smaller than the list of implementation files:
 ## Current serve wiring
 
 1. `src/cli/run.rs` supplies `tools::registry::tool_registry()` to `serve_command` and sets
-   `ServeEnv::builder_program` to the current executable. The registry currently registers only
-   `codegraph_status` and `codegraph_files`; registry plumbing does not make other tools available.
+   `ServeEnv::builder_program` to the current executable. The registry registers the tools the tools
+   lane has served so far (seven on main: status, files, search, node, callers, callees, impact;
+   `docs/lanes/tools.md`, "Tools served"); a tool is served only once tools registers it.
 2. `src/cli/serve_engine.rs` builds `OpenProjects` with `tools::project::open_indexed_project`.
    That opener supplies the tools lane's `IndexedProject`, not the server's test stand-in.
 3. `src/cli/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
