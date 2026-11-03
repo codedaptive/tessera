@@ -14,8 +14,8 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 - `src/context/` into `src/tools/explore/context/`: context assembly and formatting for explore.
 - The tool handlers in `src/mcp/tools.ts` into `src/tools/handlers/`, one folder per tool.
 
-Status in one line: status, files, search, node, callers, callees and impact are on main; explore is on the
-exchange; grep, blast, orphans and suspects are not ported. "Tools served" has the table.
+Status in one line: status, files, search, node, callers, callees, impact and explore are on main; grep, blast,
+orphans and suspects are not ported. "Tools served" has the table.
 
 ## Boundary
 
@@ -85,12 +85,11 @@ One line per item. Paths are under `src/tools/` unless shown.
 - `handle_status()`, `status_definition()`: `handlers/status/`.
 - `find_all_symbols()`, `SymbolMatches`: `handlers/symbols/`. The definitions a name names, with the did-you-mean
   and the aggregation notes.
-- `handle_explore()`, `build_explore()`, `explore_definition()`: `handlers/explore/`. Explore's plain entry
-  (exchange only).
+- `handle_explore()`, `build_explore()`, `explore_definition()`: `handlers/explore/`. Explore's plain entry.
 - `handle_explore_with_capabilities()` (crate-visible): `handlers/explore/`. Explore with the trusted
-  `node_listed` flag (exchange only).
+  `node_listed` flag.
 
-**Explore** (`explore/`, exchange only)
+**Explore** (`explore/`)
 
 - `ExploreSessionState`, `EXPLORE_SESSION_LIMITS`: `explore/session/`. Bounded per-session history. Not wired into
   production ("Trusted session context").
@@ -104,16 +103,17 @@ One line per item. Paths are under `src/tools/` unless shown.
 - `tokenize`, `rank`, `scoring`, `query`, `paths`, `segments`: `search/`. Pure functions (`search/mod.rs` header).
 - `path_within_root()`: `disk/path_within_root.rs`. The containment check for reading project files.
 - `locale_compare()`, `truncate_output()`, `megabytes_fixed_two()`, `number_source_lines()`, `follow_up_name()`:
-  `text/`. Ordering and formatting shared by several answers (the last two exchange only).
+  `text/`. Ordering and formatting shared by several answers. `locale_compare()` has moved up to
+  `crate::shared::locale_compare` (S-35); the tools copy goes with `tools-index-root` ("Queue").
 
 ## Tools served
 
-Source: `src/tools/registry/tool_registry.rs` on main (5e8bdd3) and on the exchange (5efe57e). Main registers
-seven tools; the exchange registers eight. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
+Source: `src/tools/registry/tool_registry.rs` (integration, 2026-11-03, with tools-explore). It registers eight
+tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 
 | MCP name | Handler file | State |
 |---|---|---|
-| `codegraph_explore` | `handlers/explore/handle_explore.rs`, `handle_explore_with_capabilities.rs`; `registry/explore_tool.rs`, `explore_tool_call.rs` | On exchange only (tools-explore, exchange 4110e4508f). Not on main. Held on K-10 ("Queue"). |
+| `codegraph_explore` | `handlers/explore/handle_explore.rs`, `handle_explore_with_capabilities.rs`; `registry/explore_tool.rs`, `explore_tool_call.rs` | On main (tools-explore with tools-explore-split, 2026-11-03). |
 | `codegraph_node` | `handlers/node/handle_node.rs` | On main. |
 | `codegraph_search` | `handlers/search/handle_search.rs` | On main. |
 | `codegraph_callers` | `handlers/callers/handle_callers.rs` | On main. |
@@ -126,7 +126,7 @@ seven tools; the exchange registers eight. Tool names keep the `codegraph_*` for
 | `codegraph_orphans` | none | Not yet ported. |
 | `codegraph_suspects` | none | Not yet ported. |
 
-The `--fresh` and `--checkpoint` flags are in no handler on main or the exchange. They appear only in test
+The `--fresh` and `--checkpoint` flags are in no handler. They appear only in test
 files (`search/corpus/writer/search_writer_rebuild_tests.rs`, `handlers/explore/explore_definition_tests.rs`).
 `registry/project_tool.rs` says they are not done yet. The fresh feature is `tools-fresh` ("Queue").
 
@@ -140,7 +140,7 @@ The server gives a tool two trusted inputs, separate from wire arguments (`docs/
 tool-session context").
 
 - **Listing policy (S-25).** `SessionCall.allowlist` (`src/server/protocol/session_call.rs`) is the session's own
-  `ToolAllowlist`. On the exchange, `registry/explore_tool_call.rs` calls
+  `ToolAllowlist`. `registry/explore_tool_call.rs` calls
   `session.allowlist.is_listed("codegraph_node")` and passes the result to
   `handle_explore_with_capabilities`. That result decides whether explore's follow-up text names
   `codegraph_node`. The plain `call` path passes `false` (`handlers/explore/handle_explore.rs`).
@@ -160,7 +160,7 @@ argument named `has_builder` has no influence on `SessionCall.has_builder` (`doc
 ## Module map
 
 Folders under `src/tools/`. Each folder's `mod.rs` is the export map. The `explore/` folders and `handlers/explore/`
-come with tools-explore (exchange only).
+come with tools-explore.
 
 | Folder | Holds |
 |---|---|
@@ -181,7 +181,7 @@ come with tools-explore (exchange only).
 | `graph/test_support/` | Test-only fixtures (`cfg(test)`). |
 | `handlers/` | Shared handler helpers: read-only annotations, `projectPath` property, error answers, argument readers, number clamps. |
 | `handlers/callees/`, `callers/`, `impact/` | Those tools' definitions, handlers and text. |
-| `handlers/explore/` | Explore's definition, entry points, builder, and the `flow/`, `gather/`, `rank/`, `rendering/` steps (exchange only). |
+| `handlers/explore/` | Explore's definition, entry points, builder, and the `flow/`, `gather/`, `rank/`, `rendering/` steps. |
 | `handlers/files/` | `codegraph_files`: argument reading, glob matching, flat, grouped and tree formats. |
 | `handlers/focus/` | Session focus: prefixes, in-focus tests, nothing-in-focus text. |
 | `handlers/node/` | `codegraph_node`: file and symbol modes, trail, container outline, stale-file notice. |
@@ -204,15 +204,15 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `src/graph/traversal.ts` and `queries.ts` | `graph/traversal/`, `graph/queries/` | On main. |
 | `src/graph/` symbol lookup | `graph/symbol_lookup/` | On main. |
 | `src/graph/dead-code.ts` | none | Not ported. Port when a handler first needs it (`tools-handlers.md` item 6). |
-| `src/graph/branch-guards.ts` | `handlers/explore/flow/` (branch guard files) | Exchange only, for explore. |
+| `src/graph/branch-guards.ts` | `handlers/explore/flow/` (branch guard files) | On main, for explore. |
 | `named-symbol-flow.ts` (findAllSymbols) | `handlers/symbols/find_all_symbols.rs` | On main. |
 | `src/search/` | `search/` | On main. |
-| `src/context/` | `explore/context/` | Exchange only. |
+| `src/context/` | `explore/context/` | On main. |
 | `src/mcp/tools.ts` status and files | `handlers/status/`, `handlers/files/` | On main. |
 | `src/mcp/tools.ts` node, search, callers, callees, impact | `handlers/node/` and the others | On main. |
-| `src/mcp/tools.ts` explore | `handlers/explore/` | Exchange only. |
+| `src/mcp/tools.ts` explore | `handlers/explore/` | On main. |
 | `src/mcp/explore-session-state.ts` | `explore/session/` | Ported; not wired ("Trusted session context"). |
-| `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | Exchange only. |
+| `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | On main. |
 | `queries-shared`, `grep`, `blast`, `orphans`, `suspects` | none | Not ported. |
 | `fresh` (answer and index freshness) | none | Not ported. |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Loader on main; tools does not call it yet (`tools-deprioritize`). |
@@ -235,15 +235,16 @@ Each item says where the difference is recorded.
    (`src/store/database/reads/last_indexed_at.rs`). Switching is feature `tools-index-root`, item 2.
 4. **Index root.** Tools use the plain walk (`registry/nearest_index_root.rs`). The fork's `selectIndexRoot` rules
    are in the server's `select_index_root_for_call` (`src/server/anchor/`). Feature `tools-index-root`, item 1.
-5. **Shared test-path helper.** `search/scoring/is_test_file.rs` is still a tools copy beside
-   `src/shared/is_test_file.rs`. Feature `tools-index-root`, item 3.
+5. **Shared helpers.** `search/scoring/is_test_file.rs` is still a tools copy beside `src/shared/is_test_file.rs`
+   (feature `tools-index-root`, item 3), and `text/locale_compare.rs` beside `src/shared/locale_compare.rs`
+   (S-35; it orders printable ASCII as ICU does, other characters by code point: parity known difference 12).
 6. **Golden form.** Tools follow the MCP text form of the goldens (`**Files (46)**` items). The CLI forms are a
    later CLI feature. Ruled 2026-10-31 (the same ANSWER, item 4).
 7. **Deprioritize patterns.** Tools use an empty deprioritize list. The fork reads `codegraph.json`. The loader is
    extract's (`team/settled.md` S-10). Feature `tools-deprioritize` wires it.
-8. **Line limit for explore files.** Eleven explore handler files meet the 150-line limit only by packing code onto long
-   lines (Kong K-10). S-32 counts lines as rustfmt lays them out, pending Bob's ruling (`team/questions.md` Q-1).
-   Feature `tools-explore-split` splits them.
+8. **Line limit.** S-32 counts lines as rustfmt lays them out, pending Bob's ruling (`team/questions.md` Q-1).
+   After `tools-explore-split` (Kong K-10), `make lines DIR=src/tools` lists only the test fixture
+   `graph/test_support/graph_fixture.rs`.
 9. **Not ported.** `grep`, `blast`, `orphans`, `suspects`, the fresh and checkpoint flags, and dead-code. See "Tools served".
 10. **Did-you-mean and aggregation notes.** `handlers/symbols/find_all_symbols.rs` follows the fork's
     `findAllSymbols` by its own file comment. No golden comparison is recorded for it here.
@@ -266,21 +267,19 @@ make zone-test-status
 `src/` or `tests/`. Lanes never run `make fmt`: it also rewrites `kernel/` through `src/lib.rs`'s `#[path]` lines. `zone-test-one` comes from codeteam's
 `zone.mk`, not from this repo's Makefile.
 
-## Queue as of 2026-11-02
+## Queue as of 2026-11-03
 
-In build order, as the orchestrator set it (tools channel; `requests/tools-explore-split.md`, `tools-index-root.md`).
+In build order, as the orchestrator set it (tools channel #4869, #4908; `requests/tools-explore-split.md`,
+`tools-index-root.md`). tools-explore and tools-explore-split integrated together on 2026-11-03.
 
-1. **tools-explore**: on exchange 4110e4508f, not on main. Kong holds it on K-10 until the split lands (S-32 is the
-   interim reading; Bob's ruling is asked in `team/questions.md` Q-1). It integrates together with the split.
-2. **tools-index-root**: index root through `select_index_root_for_call`; status reads `last_indexed_at`; repoint
-   `is_test_file`. Its lead is running (2026-11-02 22:5x). It goes before the split because both change
-   `handlers/explore/build_explore_blast.rs`.
-3. **tools-explore-split**: split the eleven explore files to 150 lines as formatted.
-4. **tools-explore-session**: wire `ExploreTool::call_in_session` to the session slot, record completed emissions.
-5. **tools-status-changes**: the pending-changes line through `crate::sync::changes_since_index` (requested
+1. **tools-index-root**: the same lead resumes after the split (it handed back with no edits on 2026-11-02): index
+   root through `select_index_root_for_call`; status reads `last_indexed_at`; `is_test_file` and `locale_compare`
+   from `crate::shared`, with the tools copies deleted (S-35).
+2. **tools-explore-session**: wire `ExploreTool::call_in_session` to the session slot, record completed emissions.
+3. **tools-status-changes**: the pending-changes line through `crate::sync::changes_since_index` (requested
    2026-11-02 18:17; `ChangeCounts` exists as a struct, unused by the handler today).
-6. **tools-deprioritize**: `crate::extract::load_deprioritize_patterns(root)` where the fork's ranking reads
+4. **tools-deprioritize**: `crate::extract::load_deprioritize_patterns(root)` where the fork's ranking reads
    deprioritize, in search and explore scoring (requested 2026-11-02 18:57; `team/settled.md` S-10). The loader is on
    main (`src/extract/project_config/load_deprioritize_patterns.rs`).
-7. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
+5. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh` with the sync lane's freshness feature.
