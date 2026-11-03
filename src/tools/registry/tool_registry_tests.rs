@@ -15,6 +15,7 @@ fn registers_the_tools_in_the_forks_order_with_project_path_listed_as_required()
             "codegraph_callees",
             "codegraph_impact",
             "codegraph_node",
+            "codegraph_explore",
             "codegraph_status",
             "codegraph_files"
         ]
@@ -27,5 +28,5 @@ fn registers_the_tools_in_the_forks_order_with_project_path_listed_as_required()
         );
     }
     assert!(registry.get("codegraph_files").is_some());
-    assert!(registry.get("codegraph_explore").is_none());
+    assert!(registry.get("codegraph_explore").is_some());
 }

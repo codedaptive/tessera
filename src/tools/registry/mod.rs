@@ -1,12 +1,17 @@
 //! The tools as the server serves them: `tool_registry` builds the `ToolRegistry` the CLI's `serve` hands the
-//! server, each tool a `ProjectTool` that finds and opens the call's project and runs its handler
-//! (`crate::tools::handlers`).
+//! server. Project-backed tools share `ProjectTool::call_with_answer`; explore adds trusted session listing text
+//! without changing project admission or recording session history.
 
 mod nearest_index_root;
 mod not_indexed_text;
 mod project_answer;
 mod project_tool;
 mod project_tool_call;
+mod project_tool_call_with_answer;
+mod explore_tool;
+mod explore_tool_call;
+#[cfg(test)] mod project_tool_call_with_answer_tests;
+#[cfg(test)] mod explore_tool_call_tests;
 mod refuse_path_argument;
 mod tool_registry;
 

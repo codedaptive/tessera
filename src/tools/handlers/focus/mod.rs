@@ -3,7 +3,11 @@
 mod focus_prefixes_for_index;
 mod focus_prefixes_of_call;
 mod in_focus;
+mod scope_property;
+pub(crate) use scope_property::scope_property;
 mod nothing_in_focus_text;
+#[cfg(test)]
+mod scope_property_tests;
 mod session_focus_arg;
 mod split_by_focus;
 
