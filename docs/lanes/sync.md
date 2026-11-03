@@ -255,8 +255,8 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 
 ## Known differences and open points
 
-1. **No file over the limit.** `src/sync/index/extract_one.rs` (158 lines as formatted, listed under S-32) has 68
-   lines of code by R-10's count, so it stays as it is.
+1. **One older file to split.** `src/sync/index/extract_one.rs` (158 lines as formatted, on the S-32 list; 68 lines of
+   code by R-10's count) splits along its objectives the next time sync changes it (Bob, R-10, 2026-11-03).
 2. **`src/sync/builder/builder_test_support.rs` is test support.** CHARTER rule 3 counts it as a test file. At 137
    lines of code by R-10's count it is under the ceiling. The Makefile filter leaves out only `*_tests.rs`, so it
    would be listed if it grew past 150.
