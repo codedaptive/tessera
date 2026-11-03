@@ -1,0 +1,116 @@
+//! The cleanup regression for the parity harness. The harness's shell scripts run from a copied sandbox against a fake
+//! tool adapter and tiny local repos; real local processes stand in for the fork's server and builder. Each test
+//! proves one part of the cleanup contract: a run removes its repos, indexes, state and homes only after proven stop
+//! and log archival (success, failure or a signal); an unproved stop or failed archive retains resources and fails the run.
+//! The parent reports a child's failure without sweeping that child's resources; pre-existing paths, caches and linked
+//! targets are preserved. Support modules are small helpers; tests live in `*_tests.rs` and `guard_regressions.rs`.
+mod base_env;
+mod build_corpus;
+mod build_sandbox;
+mod clean_command;
+mod commit_tree;
+mod copy_harness;
+mod fake_log;
+mod fork_commit;
+mod git;
+mod guard_audit;
+mod guard_command;
+mod guard_env;
+mod guard_event;
+mod guard_fixture;
+mod guard_force_stop;
+mod guard_group_absent;
+mod guard_observe;
+mod guard_output;
+mod guard_process;
+mod guard_reap_commands;
+mod guard_registry;
+mod guard_replay;
+mod guard_report;
+mod guard_signal;
+mod guard_spawn;
+mod guard_stop;
+mod guard_teardown;
+mod install_fake_fork;
+mod install_fake_tool;
+mod install_node_proxy;
+mod install_ps_shim;
+mod install_rejecting_node;
+mod is_alive;
+mod ps_shim_running;
+mod read_shim_trace;
+mod reaper;
+mod reaper_drop;
+mod run_sh;
+mod set_var;
+mod sh_run;
+mod shim_evidence;
+mod shim_evidence_drop;
+mod shim_reservations;
+mod spawn_detached;
+mod term_group;
+mod trace_wrappers;
+mod wait_until;
+
+pub use base_env::base_env;
+pub use build_sandbox::build_sandbox;
+pub use clean_command::clean_command;
+pub use commit_tree::commit_tree;
+pub use fake_log::fake_log;
+pub use fork_commit::FORK_COMMIT;
+pub use guard_audit::guard_audit;
+pub use guard_command::guard_command;
+pub use guard_env::guard_env;
+pub use guard_event::GuardEvent;
+pub use guard_fixture::GuardFixture;
+pub use guard_force_stop::guard_force_stop;
+pub use guard_group_absent::guard_group_absent;
+pub use guard_observe::guard_observe;
+pub use guard_output::guard_output;
+pub use guard_process::GuardProcess;
+pub use guard_reap_commands::guard_reap_commands;
+pub use guard_registry::guard_registry;
+pub use guard_replay::guard_replay;
+pub use guard_report::GuardReport;
+pub use guard_signal::GuardSignal;
+pub use guard_spawn::guard_spawn;
+pub use guard_stop::guard_stop;
+pub use guard_teardown::guard_teardown;
+pub use install_fake_fork::install_fake_fork;
+pub use install_node_proxy::install_node_proxy;
+pub use install_ps_shim::install_ps_shim;
+pub use install_rejecting_node::install_rejecting_node;
+pub use is_alive::is_alive;
+pub use ps_shim_running::ps_shim_running;
+pub use read_shim_trace::read_shim_trace;
+pub use reaper::Reaper;
+pub use run_sh::run_sh;
+pub use set_var::set_var;
+pub use sh_run::ShRun;
+pub use shim_evidence::ShimEvidence;
+pub use shim_reservations::shim_reservations;
+pub use spawn_detached::spawn_detached;
+pub use term_group::term_group;
+pub use trace_wrappers::trace_wrappers;
+pub use wait_until::wait_until;
+
+#[cfg(test)]
+mod dir_drop_tests;
+#[cfg(test)]
+mod fork_stop_tests;
+#[cfg(test)]
+mod guard_regressions;
+#[cfg(test)]
+mod inspection_tests;
+#[cfg(test)]
+mod lang_harness_tests;
+#[cfg(test)]
+mod ownership_tests;
+#[cfg(test)]
+mod run_harness_tests;
+#[cfg(test)]
+mod scenario_tests;
+#[cfg(test)]
+mod shim_evidence_tests;
+#[cfg(test)]
+mod signal_tests;

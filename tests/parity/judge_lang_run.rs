@@ -29,7 +29,9 @@ fn judge_status(status_json: Option<&str>, indexed_as: &str) -> LangOutcome {
     if status["nodeCount"].as_u64().unwrap_or(0) == 0 {
         return LangOutcome::Failed("the sample indexes to an empty graph".into());
     }
-    let listed = status["languages"].as_array().is_some_and(|ls| ls.iter().any(|l| l == indexed_as));
+    let listed = status["languages"]
+        .as_array()
+        .is_some_and(|ls| ls.iter().any(|l| l == indexed_as));
     if !listed {
         return LangOutcome::Failed(format!("{indexed_as} is not among the indexed languages"));
     }

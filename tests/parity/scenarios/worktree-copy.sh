@@ -8,8 +8,7 @@ set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 SIDE=$1; dir=$2
 . "$PARITY_DIR/bin/lib.sh"
-side_env "$dir"; require_tool; fresh_dir "$dir"; make_side_dirs
-trap 'tool stop' EXIT
+side_env "$dir"; require_tool; own_run "$dir" repo wt; make_side_dirs || exit 1
 repo="$dir/repo"; wt="$dir/wt"
 clone_corpus "$repo" || exit 1
 db_name=$(tool db-name)
@@ -18,10 +17,13 @@ step() { echo "== $1"; }
 tool_job_ok() { tool jobs | grep -qx "end $1 $2 ok"; }
 
 step "index the main checkout"
-tool index "$repo" >/dev/null 2>&1; echo "exit $?"
+tool index "$repo" >/dev/null 2>&1; rc=$?; echo "exit $rc"
+[ "$rc" = 0 ] || exit "$rc"
 
 step "add worktree wt (branch parity-wt) and edit CodexMemory.swift in it"
-git -C "$repo" worktree add --quiet -b parity-wt "$wt" HEAD; echo "exit $?"
+mkdir "$wt" || exit 1
+git -C "$repo" worktree add --quiet -b parity-wt "$wt" HEAD; rc=$?; echo "exit $rc"
+[ "$rc" = 0 ] || exit "$rc"
 wt=$(cd "$wt" && pwd -P)
 printf '\nfunc parityWorktreeSymbol() -> String {\n    return "parity-worktree-marker"\n}\n' \
   >>"$wt/apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift"

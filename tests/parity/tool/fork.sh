@@ -17,7 +17,7 @@ bin="$PARITY_FORK/dist/bin/codegraph.js"
 [ -f "$bin" ] || { echo "fork: not built at $PARITY_FORK (run bin/prepare-fork.sh)" >&2; exit 3; }
 
 fork_env() {
-  env HOME="$PARITY_HOME" CODEGRAPH_STATE_DIR="$PARITY_STATE" CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 \
+  exec env HOME="$PARITY_HOME" CODEGRAPH_STATE_DIR="$PARITY_STATE" CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 \
     CODEGRAPH_NO_UPDATE_CHECK=1 CODEGRAPH_ALLOW_UNSAFE_NODE=1 NO_COLOR=1 \
     ${PARITY_IDLE_MS:+CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS=$PARITY_IDLE_MS} \
     ${PARITY_COLD_BUILD_DELAY_MS:+CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS=$PARITY_COLD_BUILD_DELAY_MS} \
@@ -57,11 +57,8 @@ case "$verb" in
     [ -n "$pid" ] && lsof -p "$pid" -Fn 2>/dev/null | awk -v s="/$db_name" \
       'substr($0, 1, 1) == "n" && substr($0, length($0) - length(s) + 1) == s { print substr($0, 2) }' | sort -u ;;
   stop)
-    # The server, then the builder (a builder whose server is gone exits by itself; this covers one that did not).
-    fork_env node "$bin" daemon --stop >/dev/null 2>&1
-    pid=$(pid_of "$PARITY_STATE/builder.pid")
-    [ -n "$pid" ] && kill "$pid" 2>/dev/null
-    exit 0 ;;
+    # Bounded identity checks and observed exits, not a best-effort signal or a daemon CLI acknowledgement.
+    fork_env node "$here/stop_owned.mjs" ;;
   *)
     echo "fork: unknown verb '$verb' (tool/tool.sh lists them)" >&2; exit 2 ;;
 esac

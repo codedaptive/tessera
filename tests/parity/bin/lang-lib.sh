@@ -1,5 +1,5 @@
 # Shared by bin/lang-fetch.sh and bin/lang-harness.sh (sourced, never run). Needs PARITY_DIR and harness.conf;
-# run_language and place_golden also need bin/lib.sh (tool, capture, side_env, make_side_dirs) and SIDE.
+# run_language and place_golden also need bin/lib.sh (tool, capture, side_env, own_run, make_side_dirs) and SIDE.
 # shellcheck shell=sh
 
 # sample_languages: every language in samples.tsv, in file order.
@@ -42,24 +42,25 @@ lang_queries() {
 
 # run_language <language> <run-dir> <sample> <commit>: clones the sample into <run-dir>/repo, builds its index and
 # answers every query into <run-dir>/raw, then writes the run's substitutions, <run-dir>/subst.tsv. Fails (and
-# answers nothing) when the clone or the index build fails.
-run_language() {
-  _run=$2; mkdir -p "$_run"; side_env "$_run"; make_side_dirs
-  git clone --quiet --no-checkout "$3" "$_run/repo" && git -C "$_run/repo" checkout --quiet --detach "$4" || return 1
-  capture "$_run/raw/index/build.txt" tool index "$_run/repo" || { tool stop; return 1; }
+# writes no query answers) when the clone or index build fails. A subshell owns cleanup even on early exit;
+# its stop failure reaches the language harness independently of the answer judge.
+run_language() (
+  _run=$2; side_env "$_run"; own_run "$_run" repo; make_side_dirs || exit 1
+  mkdir "$_run/repo" && git clone --quiet --no-checkout "$3" "$_run/repo" &&
+    git -C "$_run/repo" checkout --quiet --detach "$4" || exit 1
+  capture "$_run/raw/index/build.txt" tool index "$_run/repo" || exit 1
   lang_queries "$1" | while IFS= read -r line; do
     old_ifs=$IFS; IFS='	'; set -f; set -- $line; set +f; IFS=$old_ifs
     t=$1; id=$2; shift 2
     capture "$_run/raw/$t/$id.txt" tool query "$_run/repo" "$t" "$@"
   done
-  tool stop
   : >"$_run/subst.tsv"
   for pair in "RUN:$_run" "WORK:$PARITY_WORK" "FORK:$PARITY_WORK/fork" "HOME:$HOME"; do
     token="<${pair%%:*}>"; dir=${pair#*:}
     phys=$(cd "$dir" 2>/dev/null && pwd -P) || phys=$dir
     printf '%s\t%s\n%s\t%s\n%s\t%s\n' "$token" "$dir" "$token" "$phys" "$token" "/System/Volumes/Data$phys" >>"$_run/subst.tsv"
   done
-}
+)
 
 # golden_hash <dir>: one sha256 over every answer file under <dir> (its path and its bytes), in a fixed order.
 golden_hash() {
