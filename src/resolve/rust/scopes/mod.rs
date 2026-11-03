@@ -29,14 +29,17 @@ mod read_rust_scopes;
 mod rust_binding;
 mod rust_binding_at;
 mod rust_binding_kind;
+mod rust_bounds_of;
 mod rust_fn;
 mod rust_fn_at;
+mod rust_impl_at;
 mod rust_impl_block;
 mod rust_inner_block_at;
 mod rust_pattern_site;
 mod rust_scopes;
 mod simple_binding;
 mod skip_space;
+mod split_rust_top_level;
 mod split_top;
 mod top_colon;
 mod walk_pattern;
@@ -44,16 +47,21 @@ mod walk_top;
 mod word_at;
 mod word_hits;
 
+pub(crate) use angle_close::angle_close;
 pub(crate) use blank_rust_code::blank_rust_code;
 pub(crate) use ident_at::ident_at;
 pub(crate) use read_rust_scopes::read_rust_scopes;
 pub(crate) use rust_binding::RustBinding;
 pub(crate) use rust_binding_at::rust_binding_at;
 pub(crate) use rust_binding_kind::RustBindingKind;
+pub(crate) use rust_bounds_of::rust_bounds_of;
 pub(crate) use rust_fn_at::rust_fn_at;
+pub(crate) use rust_impl_at::rust_impl_at;
 pub(crate) use rust_inner_block_at::rust_inner_block_at;
+pub(crate) use rust_pattern_site::RustPatternSite;
 pub(crate) use rust_scopes::RustScopes;
 pub(crate) use skip_space::skip_space;
+pub(crate) use split_rust_top_level::split_rust_top_level;
 pub(crate) use word_hits::word_hits;
 
 #[cfg(test)]
@@ -101,13 +109,19 @@ mod read_rust_scopes_tests;
 #[cfg(test)]
 mod rust_binding_at_tests;
 #[cfg(test)]
+mod rust_bounds_of_tests;
+#[cfg(test)]
 mod rust_fn_at_tests;
+#[cfg(test)]
+mod rust_impl_at_tests;
 #[cfg(test)]
 mod rust_inner_block_at_tests;
 #[cfg(test)]
 mod simple_binding_tests;
 #[cfg(test)]
 mod skip_space_tests;
+#[cfg(test)]
+mod split_rust_top_level_tests;
 #[cfg(test)]
 mod split_top_tests;
 #[cfg(test)]
