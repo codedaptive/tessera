@@ -2,7 +2,7 @@ use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use crate::shared::test_support::TempDir;
-use crate::store::location::database_path;
+use crate::store::location::{database_path, DATABASE_FILENAME};
 use crate::store::Store;
 use crate::sync::{build_project_index, IndexOptions, IndexPhase, ResolutionOutcome};
 use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
@@ -10,6 +10,7 @@ use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
 #[test]
 fn builds_with_the_callers_batch_progress_and_resolution_settings() {
     let root = TempDir::new("sync-entry-build");
+    let db = database_path(&root.path);
     for name in ["a", "b", "c"] {
         std::fs::write(
             root.join(&format!("{name}.rs")),
@@ -27,6 +28,7 @@ fn builds_with_the_callers_batch_progress_and_resolution_settings() {
     let mut reports = Vec::new();
     let result = build_project_index(
         &root.path,
+        &db,
         &options,
         Duration::ZERO,
         &mut |p| reports.push(p.clone()),
@@ -46,7 +48,6 @@ fn builds_with_the_callers_batch_progress_and_resolution_settings() {
         .collect();
     assert_eq!(stored, [2, 3]);
     assert_eq!(reports[0].phase, IndexPhase::Scanning);
-    let db = database_path(&root.path);
     let store = Store::open_reader(&db).unwrap();
     assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().indexed_at, 41);
     let mut search = SearchWriter::open(&db).unwrap();
@@ -64,6 +65,7 @@ fn forwards_cancellation_without_taking_or_releasing_caller_locks() {
     let cancel = AtomicBool::new(true);
     let result = build_project_index(
         &root.path,
+        &db,
         &IndexOptions::default(),
         Duration::ZERO,
         &mut |_| {},
@@ -86,6 +88,7 @@ fn a_sidecar_open_failure_is_a_warning_not_a_failed_build() {
     std::fs::create_dir_all(search_sidecar_path(&db)).unwrap();
     let result = build_project_index(
         &root.path,
+        &db,
         &IndexOptions::default(),
         Duration::ZERO,
         &mut |_| {},
@@ -109,6 +112,7 @@ fn a_store_open_failure_does_not_open_a_search_writer() {
     std::fs::create_dir_all(&db).unwrap();
     let error = build_project_index(
         &root.path,
+        &db,
         &IndexOptions::default(),
         Duration::ZERO,
         &mut |_| {},
@@ -117,4 +121,32 @@ fn a_store_open_failure_does_not_open_a_search_writer() {
     .unwrap_err();
     assert!(error.warnings.is_empty());
     assert!(!search_sidecar_path(&db).exists());
+}
+
+#[test]
+fn pinned_target_build_scans_the_project_root_into_the_supplied_database() {
+    let root = TempDir::new("sync-pinned-build");
+    let home = TempDir::new("sync-pinned-build-home");
+    let db = home.join(DATABASE_FILENAME);
+    std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
+    let result = build_project_index(
+        &root.path,
+        &db,
+        &IndexOptions::default(),
+        Duration::ZERO,
+        &mut |_| {},
+        None,
+    )
+    .unwrap();
+    assert!(result.success && result.warnings.is_empty(), "{result:?}");
+    assert_eq!(result.files_indexed, 1);
+    let store = Store::open_reader(&db).unwrap();
+    assert!(store.file_by_path("a.rs").unwrap().is_some());
+    let mut search = SearchWriter::open(&db).unwrap();
+    assert_eq!(search.stamped().unwrap(), Some(store.revision().unwrap()));
+    assert!(
+        !database_path(&root.path).parent().unwrap().exists(),
+        "no database is created where a fresh selection would point"
+    );
+    assert!(!search_sidecar_path(&database_path(&root.path)).exists());
 }
