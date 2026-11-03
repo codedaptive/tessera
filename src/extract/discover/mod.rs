@@ -14,13 +14,20 @@ mod git;
 mod ignore;
 mod scan_config;
 mod scan_directory;
+mod scan_directory_with_options;
+mod scan_skip_stats;
+mod tally_skip;
 mod walk;
 
 pub use git::{discover_embedded_repo_roots, find_unindexed_ignored_repos, include_ignored_pattern_for};
 pub use ignore::{build_default_ignore, build_scope_ignore, DefaultIgnore, ScopeIgnore};
 pub use scan_config::ScanConfig;
 pub use scan_directory::scan_directory;
+pub use scan_directory_with_options::scan_directory_with_options;
+pub use scan_skip_stats::ScanSkipStats;
 pub use walk::is_codegraph_data_dir;
+
+use tally_skip::tally_skip;
 
 use git::{
     classify_git_dir, collect_git_files, find_ignored_embedded_repos, find_nested_git_repos, git_visible_files,
@@ -40,3 +47,7 @@ use walk::{
 mod scan_config_tests;
 #[cfg(test)]
 mod scan_directory_tests;
+#[cfg(test)]
+mod scan_directory_with_options_tests;
+#[cfg(test)]
+mod tally_skip_tests;
