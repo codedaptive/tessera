@@ -226,7 +226,7 @@ lines. Imported target IDs retain deduplicated discovery order, including cache 
   `.ts` barrel).
 - `JsImportResolver` and `ProjectConfig` hold per-run caches; one instance serves one context; build a new one when
   files change.
-- Source files are at most 150 lines (the charter), one public symbol each, a type's methods one per file; a source
+- Source files are one objective at roughly 150 lines of code (the charter as R-10 measures it), one public symbol each, a type's methods one per file; a source
   file has a sibling `_tests.rs`. Lead decision (2026-10-31): the small helpers of the U1/U2 modules that
   `load_workspace_packages_tests`, `create_edges_tests`, `load_project_aliases_tests`, `extract_import_mappings_tests`
   and `extract_re_exports_tests` exercise through their one entry point (`collect_path_deps`, `compile_glob`,
@@ -299,7 +299,7 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
 | Integration tests | `make zone-test-one DIR=tests/resolve` |
 | Type check | `make check` |
 | Format only this lane | `make fmt-one DIR=src/resolve/<folder>` or `DIR=tests/resolve` (never `make fmt`: it also rewrites `kernel/` through `src/lib.rs`) |
-| File length | `make lines DIR=src/resolve`: source files over 150 lines as rustfmt lays them out (S-32) |
+| File length | `make lines DIR=src/resolve`: source files over roughly 150 lines of code, counted as R-10 counts them |
 
 ## Next features, in order
 
