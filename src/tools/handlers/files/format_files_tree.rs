@@ -2,8 +2,7 @@
 
 use std::collections::HashMap;
 
-use crate::shared::FileRecord;
-use crate::tools::text::locale_compare;
+use crate::shared::{locale_compare, FileRecord};
 
 /// One entry of the tree: a directory, a file, or (when a path is both) both.
 #[derive(Default)]
@@ -17,7 +16,7 @@ struct Entry {
 }
 
 /// The fork's `formatFilesTree`: a count heading, then the files' paths as a tree drawn with `├── `, `└── ` and
-/// `│   `, directories before files at each level and each group by name (as `localeCompare` orders them), a file
+/// `│   `, directories before files at each level and each group by name using shared `locale_compare`, a file
 /// with its language and symbol count unless `include_metadata` is off. With `max_depth`, entries deeper than it
 /// (the top level is depth 1) are left out; NaN leaves nothing out, as in the fork.
 pub fn format_files_tree(

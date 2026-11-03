@@ -1,7 +1,19 @@
-use crate::shared::Language;
-use crate::tools::project::test_project::TestProject;
+use rusqlite::Connection;
+
+use crate::shared::{FileRecord, Language};
+use crate::store::location::database_path;
+use crate::tools::project::test_project::{file_record, TestProject};
 
 use super::read_status_facts::read_status_facts;
+
+/// Three files indexed at 4,000, 9,000 and 2,000: the latest is neither the first nor the last recorded.
+fn three_files_indexed_at_different_times() -> [FileRecord; 3] {
+    [
+        FileRecord { indexed_at: 4_000, ..file_record("src/a.rs", Language::Rust, 1) },
+        FileRecord { indexed_at: 9_000, ..file_record("src/b.rs", Language::Rust, 1) },
+        FileRecord { indexed_at: 2_000, ..file_record("src/c.rs", Language::Rust, 1) },
+    ]
+}
 
 #[test]
 fn reads_the_counts_by_name_the_size_and_the_latest_indexing() {
@@ -35,4 +47,43 @@ fn an_empty_index_has_no_latest_time_and_no_sidecar_says_so() {
     assert_eq!((facts.files, facts.last_indexed_ms), (0, None));
     assert!(!facts.search_sidecar);
     assert!(facts.nodes_by_kind.is_empty() && facts.files_by_language.is_empty());
+}
+
+#[test]
+fn tools_index_status_latest_time_is_the_largest_indexed_at_in_any_order() {
+    let records = three_files_indexed_at_different_times();
+    let project = TestProject::with_rows("status-latest-max", &[], &[], &records, false);
+    let facts = read_status_facts(&project.open()).unwrap();
+    assert_eq!(facts.last_indexed_ms, Some(9_000));
+}
+
+#[test]
+fn tools_index_status_latest_time_is_read_when_file_records_do_not_decode() {
+    let records = three_files_indexed_at_different_times();
+    let project = TestProject::with_rows("status-latest-undecodable", &[], &[], &records, false);
+    let conn = Connection::open(database_path(project.root())).unwrap();
+    conn.execute("UPDATE files SET content_hash = X'00' WHERE path = 'src/a.rs'", [])
+        .unwrap();
+    let opened = project.open();
+    let store = opened.graph().store();
+    assert!(store.all_files().is_err(), "the fixture must break a whole-record read");
+    assert_eq!(store.last_indexed_at().unwrap(), Some(9_000));
+    let facts = read_status_facts(&opened)
+        .expect("the latest time comes from the store's aggregate, not the file records");
+    assert_eq!((facts.files, facts.last_indexed_ms), (3, Some(9_000)));
+}
+
+#[test]
+fn tools_index_status_a_store_read_failure_is_the_store_error_text() {
+    let record = FileRecord {
+        indexed_at: 9_000,
+        ..file_record("src/a.rs", Language::Rust, 1)
+    };
+    let project = TestProject::with_rows("status-latest-text", &[], &[], &[record], false);
+    let conn = Connection::open(database_path(project.root())).unwrap();
+    conn.execute("UPDATE files SET indexed_at = 'later' WHERE path = 'src/a.rs'", [])
+        .unwrap();
+    let err = read_status_facts(&project.open()).unwrap_err();
+    assert!(err.starts_with("index row: column indexed_at holds "), "{err}");
+    assert!(err.ends_with(", expected integer"), "{err}");
 }
