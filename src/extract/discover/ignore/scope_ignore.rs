@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::DefaultIgnore;
 
 /// The fork's `ScopeIgnore`, built by `build_scope_ignore`. Ordinary paths get the root's matcher plus the folders

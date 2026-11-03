@@ -12,7 +12,7 @@ mod capture_name_ends;
 mod extract_liquid;
 mod find_tag_occurrences;
 mod group_text;
-mod json;
+pub(in crate::extract) mod json;
 mod liquid_block_tags;
 mod liquid_out;
 mod liquid_position;
