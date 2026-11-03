@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::extract::discover::collect_included_files;
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::is_codegraph_data_dir;
 use crate::extract::discover::optional_rules;
 use crate::extract::discover::read_gitignore_patterns;

@@ -1,6 +1,6 @@
 use crate::extract::discover::default_ignore_patterns;
 use crate::extract::discover::defaults_only_ignore;
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::gitlink_embedded_repo_skipped;
 use crate::extract::discover::DefaultIgnore;
 

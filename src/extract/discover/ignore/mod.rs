@@ -8,11 +8,6 @@ mod default_ignore;
 mod default_ignore_ignores;
 mod default_ignore_patterns;
 mod defaults_only_ignore;
-mod gitignore_rules;
-mod gitignore_rules_ancestor_ignored;
-mod gitignore_rules_from_lines;
-mod gitignore_rules_ignores;
-mod gitignore_rules_unignores;
 mod jvm_build_package_dirs;
 mod optional_rules;
 mod read_git_exclude_extra_patterns;
@@ -26,7 +21,6 @@ pub use build_scope_ignore::build_scope_ignore;
 pub use default_ignore::DefaultIgnore;
 pub(in crate::extract::discover) use default_ignore_patterns::default_ignore_patterns;
 pub(in crate::extract::discover) use defaults_only_ignore::defaults_only_ignore;
-pub(in crate::extract::discover) use gitignore_rules::GitignoreRules;
 pub(in crate::extract::discover) use jvm_build_package_dirs::JVM_BUILD_PACKAGE_DIRS;
 pub(in crate::extract::discover) use optional_rules::optional_rules;
 pub(in crate::extract::discover) use read_git_exclude_extra_patterns::read_git_exclude_extra_patterns;
@@ -47,16 +41,6 @@ mod default_ignore_ignores_tests;
 mod default_ignore_patterns_tests;
 #[cfg(test)]
 mod defaults_only_ignore_tests;
-#[cfg(test)]
-mod gitignore_rules_tests;
-#[cfg(test)]
-mod gitignore_rules_ancestor_ignored_tests;
-#[cfg(test)]
-mod gitignore_rules_from_lines_tests;
-#[cfg(test)]
-mod gitignore_rules_ignores_tests;
-#[cfg(test)]
-mod gitignore_rules_unignores_tests;
 #[cfg(test)]
 mod jvm_build_package_dirs_tests;
 #[cfg(test)]
