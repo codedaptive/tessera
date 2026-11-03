@@ -1,10 +1,10 @@
-//! `match_reference` falls to `match_fuzzy` after exact name for Swift and Objective-C (fork `matchReferenceInner`
-//! step 4); the other languages wait for their filters.
+//! `match_reference` enables the fuzzy last resort for Swift, Objective-C and Rust (fork `matchReferenceInner`
+//! step 4); Rust scope and call-shape guards reject ineligible namesakes.
 
 use super::match_reference;
 use crate::resolve::rust::RustMemo;
 use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{context_of, node, uref};
+use crate::resolve::test_support::{context_of, declared, node, rust_project, source_ref, uref};
 use crate::resolve::types::{ResolvedBy, UnresolvedRef};
 use crate::shared::{EdgeKind, Language, Node, NodeKind};
 
@@ -26,8 +26,13 @@ fn import(file: &str, language: Language) -> UnresolvedRef {
 }
 
 fn answer(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, ResolvedBy, f64)> {
-    match_reference(r, &context_of(nodes), &SwiftMemo::default(), &RustMemo::default())
-        .map(|m| (m.target_node_id, m.resolved_by, m.confidence))
+    match_reference(
+        r,
+        &context_of(nodes),
+        &SwiftMemo::default(),
+        &RustMemo::default(),
+    )
+    .map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
 
 #[test]
@@ -51,4 +56,58 @@ fn other_languages_have_no_fuzzy_match_yet() {
         vec![start("src/loader.ts", Language::Typescript)],
     );
     assert_eq!(ts, None);
+}
+
+/// The file and start line of what `match_reference` answers for the Rust call `name`, written at `text` in
+/// `caller_file` (whose `caller` makes it).
+fn rust_call(
+    files: &[(&str, &str)],
+    caller_file: &str,
+    text: &str,
+    name: &str,
+) -> Option<(String, u32)> {
+    use crate::resolve::context::ResolutionContext;
+    let ctx = rust_project(files);
+    let source = files
+        .iter()
+        .find(|(p, _)| *p == caller_file)
+        .map_or("", |(_, s)| *s);
+    let from = declared(&ctx, caller_file, "caller");
+    let r = source_ref(
+        source,
+        text,
+        name,
+        &from.id,
+        caller_file,
+        EdgeKind::Calls.into(),
+    );
+    match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default())
+        .and_then(|m| ctx.get_node_by_id(&m.target_node_id))
+        .map(|n| (n.file_path, n.start_line))
+}
+
+#[test]
+fn u3_rust_a_bare_call_names_no_free_function_it_does_not_bring_into_scope() {
+    // fork name-matcher.ts:29181 (isRustNameInScope): `helper()` with no `use` names no function of another module.
+    let files = [
+        ("src/util.rs", "pub fn helper() {}\n"),
+        ("src/caller.rs", "pub fn caller() {\n    helper();\n}\n"),
+    ];
+    assert_eq!(
+        rust_call(&files, "src/caller.rs", "helper()", "helper"),
+        None
+    );
+}
+
+#[test]
+fn u3_rust_a_bare_call_names_no_method_of_its_name() {
+    // fork name-matcher.ts:5964-5967,29206 (isRustGoCallTarget): a bare call cannot name a method in another file.
+    let files = [
+        (
+            "src/buf.rs",
+            "pub struct Buf;\nimpl Buf {\n    pub fn take(&self) {}\n}\n",
+        ),
+        ("src/caller.rs", "pub fn caller() {\n    take();\n}\n"),
+    ];
+    assert_eq!(rust_call(&files, "src/caller.rs", "take()", "take"), None);
 }

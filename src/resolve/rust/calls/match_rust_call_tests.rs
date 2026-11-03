@@ -6,6 +6,7 @@
 
 use super::match_rust_call::match_rust_call;
 use crate::resolve::context::{MemoryContext, ResolutionContext};
+use crate::resolve::rust::receivers::match_rust_typed_receiver_call;
 use crate::resolve::rust::types::RustCallResult;
 use crate::resolve::rust::{RustCx, RustMemo};
 use crate::resolve::test_support::{declared, rust_project, source_ref};
@@ -107,6 +108,78 @@ fn an_external_trait_alias_call_matches_the_impl_for_its_argument_type() {
         CALLS,
     );
     assert_eq!(target_of(match_rust_call(&r, cx)), Some(sink_flush.id));
+}
+
+/// A `heap` bound twice: `let heap= TopKHeap::new();` (line 10, the spelling fork name-matcher.ts:20264 reads), then
+/// `let heap = spare();` (line 11). `spare` is declared nowhere, so the later binding's initializer is unread: the
+/// call sees that binding, and the reader answers its line (`Unread`), never the earlier type.
+const SHADOW: &str = "pub struct TopKHeap;\nimpl TopKHeap {\n    pub fn new() -> Self { TopKHeap }\n}\npub struct Widget;\nimpl Widget {\n    pub fn frobnicate(&self) {}\n}\npub fn caller() {\n    let heap= TopKHeap::new();\n    let heap = spare();\n    heap.frobnicate();\n}\n";
+
+#[test]
+fn u3_an_unread_shadow_gives_its_binding_line_through_the_typed_reader() {
+    let ctx = rust_project(&[("src/lib.rs", SHADOW)]);
+    let memo = RustMemo::default();
+    let cx = RustCx {
+        ctx: &ctx,
+        memo: &memo,
+    };
+    let caller = declared(&ctx, "src/lib.rs", "caller");
+    let r = source_ref(
+        SHADOW,
+        "heap.frobnicate()",
+        "heap.frobnicate",
+        &caller.id,
+        "src/lib.rs",
+        CALLS,
+    );
+    let result = match_rust_typed_receiver_call("heap", "frobnicate", &r, cx);
+    assert!(matches!(result, RustCallResult::Unread(11)), "{result:?}");
+}
+
+#[test]
+fn u3_an_unread_shadow_gives_its_binding_line_through_the_dispatcher() {
+    let ctx = rust_project(&[("src/lib.rs", SHADOW)]);
+    let memo = RustMemo::default();
+    let cx = RustCx {
+        ctx: &ctx,
+        memo: &memo,
+    };
+    let caller = declared(&ctx, "src/lib.rs", "caller");
+    let r = source_ref(
+        SHADOW,
+        "heap.frobnicate()",
+        "heap.frobnicate",
+        &caller.id,
+        "src/lib.rs",
+        CALLS,
+    );
+    let result = match_rust_call(&r, cx);
+    assert!(matches!(result, RustCallResult::Unread(11)), "{result:?}");
+}
+
+/// The known-return control: `spare()` returns `Widget`, so the binding's type is authoritative and answers its method.
+const KNOWN_RETURN: &str = "pub struct Widget;\nimpl Widget {\n    pub fn frobnicate(&self) {}\n}\npub fn spare() -> Widget { Widget }\npub fn caller() {\n    let heap = spare();\n    heap.frobnicate();\n}\n";
+
+#[test]
+fn u3_a_known_return_binding_answers_its_types_method_authoritatively() {
+    let ctx = rust_project(&[("src/lib.rs", KNOWN_RETURN)]);
+    let memo = RustMemo::default();
+    let cx = RustCx {
+        ctx: &ctx,
+        memo: &memo,
+    };
+    let caller = declared(&ctx, "src/lib.rs", "caller");
+    let frobnicate = declared(&ctx, "src/lib.rs", "frobnicate");
+    let r = source_ref(
+        KNOWN_RETURN,
+        "heap.frobnicate()",
+        "heap.frobnicate",
+        &caller.id,
+        "src/lib.rs",
+        CALLS,
+    );
+    let result = match_rust_typed_receiver_call("heap", "frobnicate", &r, cx);
+    assert_eq!(target_of(result), Some(frobnicate.id));
 }
 
 /// Enhanced contract (two implementing types): each argument selects the impl its own type writes, never the other's.
