@@ -224,7 +224,7 @@ Each item says where the difference is recorded.
 
 1. **Explore history.** Explore does not keep the fork's per-session state in production. Repeated explore calls
    in one session are not deduplicated against earlier answers. Recorded: `team/settled.md` S-13;
-   `tools-explore-session-seam.md`; Kong's review K-10 note on `prior: None`.
+   `tools-explore-session-seam.md`; the S-13 note on `prior: None` in Kong's tools-explore review.
 2. **Status text.** The Backend line says PersistenceKit (SQLite) with the search sidecar. The journal mode always
    reads `wal`. There is no update notice. The command hints name `tessera`. The database-open error is ours. These
    are kept on purpose: the orchestrator ruled on 2026-10-31 (tools channel, ANSWER to the tools-project report,
