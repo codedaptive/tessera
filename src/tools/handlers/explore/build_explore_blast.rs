@@ -2,10 +2,9 @@
 use super::{
     explore_blast_file_list, explore_blast_more, explore_indirect_tests, gather::ExploreGather,
 };
-use crate::shared::NodeKind;
+use crate::shared::{is_test_file, NodeKind};
 use crate::tools::{
     graph::traversal::GraphTraverser, handlers::focus::in_focus, project::IndexedProject,
-    search::scoring::is_test_file,
 };
 use std::collections::HashSet;
 

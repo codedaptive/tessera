@@ -37,16 +37,16 @@ fmt-one:
 	  *) echo "fmt-one: DIR must be a folder under src/ or tests/"; exit 2 ;; \
 	esac
 
-# Charter rule 3 counted as the formatter lays each file out (S-32): every source file under DIR (test files left out)
-# longer than 150 lines once formatted, as `<formatted> <as written> <path>`. Reads stdin, so rustfmt neither follows
-# mod lines nor writes a file. Prints nothing when every file is within the limit; a file allowed past it says why in
-# its header (CHARTER rule 3).
+# Charter rule 3 as R-10 measures it (docs/RULINGS.md): every source file under DIR (test files left out) with more
+# than LINES_LIMIT lines of code, as `<code> <formatted> <as written> <path>`. A line of code is a statement: comments
+# and blank lines do not count, a wrapped statement counts once, statements packed onto one line count each
+# (scripts/code_lines.py says how it counts). 150 is a rough ceiling: whether a file is one objective is the lane's and
+# its reviewer's judgment. rustfmt reads stdin, so it neither follows mod lines nor writes a file. Prints nothing when
+# every file is within the ceiling.
+LINES_LIMIT ?= 150
 lines:
 	@test -n "$(DIR)" || { echo "lines: set DIR"; exit 2; }
-	@find "$(DIR)" -name '*.rs' ! -name '*_tests.rs' | sort | while read -r f; do \
-	  n=$$(rustfmt --edition 2021 < "$$f" | wc -l); \
-	  [ "$$n" -gt 150 ] && echo "$$n $$(wc -l < "$$f") $$f"; \
-	done; true
+	@find "$(DIR)" -name '*.rs' ! -name '*_tests.rs' | sort | xargs python3 "$(CURDIR)/scripts/code_lines.py" $(LINES_LIMIT)
 
 # The whole crate, for the orchestrator's merge gate (make zone-test).
 ZONE_TEST = $(CARGO) test

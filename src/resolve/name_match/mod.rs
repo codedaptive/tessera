@@ -27,6 +27,7 @@ mod receiver_type;
 mod shared_dir_depth;
 mod visibility;
 
+pub(crate) use call_chain::match_scoped_call_chain;
 pub use gate_language_match::gate_language_match;
 pub use match_by_exact_name::match_by_exact_name;
 pub use match_by_qualified_name::match_by_qualified_name;

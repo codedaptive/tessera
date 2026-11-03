@@ -1,0 +1,104 @@
+//! `match_rust_as_mut_chain_call`: declared lending pointers and pin-project fields decide these calls.
+
+use super::{match_rust_self_call, rust_field_declaration, rust_lent_call, rust_self_wrapper};
+use crate::resolve::rust::{
+    modules::rust_ref_offset,
+    scope::rust_scopes_of,
+    scopes::rust_binding_at,
+    types::{rust_captures, RustCallResult, RustWrittenType},
+    RustCx,
+};
+use crate::resolve::types::UnresolvedRef;
+
+pub(crate) fn match_rust_as_mut_chain_call(r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
+    let Some(scopes) = rust_scopes_of(&r.file_path, cx) else {
+        return RustCallResult::NotApplicable;
+    };
+    let at = rust_ref_offset(r, cx);
+    let Some(text) = scopes.code.get(at..) else {
+        return RustCallResult::NotApplicable;
+    };
+    let Some(m) = rust_captures(
+        &format!(
+            r"^(self|[a-z_]\w*)(?:\s*\.\s*([a-z_]\w*))?\s*\.\s*as_(?:mut|ref)\s*\(\s*\)\s*(\?)?\s*\.\s*{}\s*(?:\(|::<)",
+            regex::escape(&r.reference_name)
+        ),
+        text,
+    ) else {
+        return RustCallResult::NotApplicable;
+    };
+    let tried = !m[3].is_empty();
+    let Some(caller) = cx.ctx.get_node_by_id(&r.from_node_id) else {
+        return RustCallResult::NotApplicable;
+    };
+    if m[2].is_empty() && m[1] == "self" {
+        return pinned_self_call(tried, &caller, r, cx);
+    }
+    let text = if m[2].is_empty() {
+        rust_binding_at(&scopes, &m[1], at)
+            .filter(|(_, ambiguous)| !ambiguous)
+            .and_then(|(b, _)| b.ty.clone())
+    } else {
+        field_text(&scopes, at, &m, &caller, r, cx)
+    };
+    let Some(text) = text else {
+        return RustCallResult::NotApplicable;
+    };
+    rust_lent_call(
+        RustWrittenType {
+            text,
+            file: r.file_path.clone(),
+            at,
+            ..Default::default()
+        },
+        tried,
+        r,
+        cx,
+    )
+}
+
+/// `self.as_mut().m()` or `self.as_ref().m()` in a method whose `self` is a `Pin`: the caller's own method. With `?`, or any other self, the
+/// shape decides nothing.
+fn pinned_self_call(
+    tried: bool,
+    caller: &crate::shared::Node,
+    r: &UnresolvedRef,
+    cx: RustCx,
+) -> RustCallResult {
+    if !tried && rust_self_wrapper(caller).as_deref() == Some("Pin") {
+        RustCallResult::Answer(match_rust_self_call(&r.reference_name, r, cx))
+    } else {
+        RustCallResult::NotApplicable
+    }
+}
+
+fn field_text(
+    scopes: &crate::resolve::rust::scopes::RustScopes,
+    at: usize,
+    m: &[String],
+    caller: &crate::shared::Node,
+    r: &UnresolvedRef,
+    cx: RustCx,
+) -> Option<String> {
+    let projected = m[1] != "self";
+    if projected
+        && !rust_binding_at(scopes, &m[1], at)
+            .and_then(|(b, _)| b.init.as_ref())
+            .is_some_and(|v| {
+                v.starts_with("self.project()") || v.starts_with("self.as_mut().project()")
+            })
+    {
+        return None;
+    }
+    let owner = caller
+        .qualified_name
+        .rsplit_once("::")
+        .and_then(|p| p.0.rsplit("::").next())?;
+    rust_field_declaration(owner, &m[2], r, cx).map(|(text, pinned)| {
+        if projected && pinned {
+            format!("Pin<&mut {text}>")
+        } else {
+            text
+        }
+    })
+}

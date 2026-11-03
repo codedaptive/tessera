@@ -5,10 +5,13 @@ use super::closest_copy::closest_copy;
 use super::compute_path_proximity::compute_path_proximity;
 use super::find_best_match::find_best_match;
 use super::is_decisive_same_file_match::is_decisive_same_file_match;
+use super::method_call::rust_std_method_name;
 use super::visibility::is_lexically_reachable;
 use crate::resolve::context::ResolutionContext;
 use crate::resolve::objc::ObjcSite;
+use crate::resolve::rust::call_shape::{is_rust_call_target, rust_call_shape};
 use crate::resolve::rust::scope::is_rust_name_in_scope;
+use crate::resolve::rust::types::rust_captures;
 use crate::resolve::rust::{RustCx, RustMemo};
 use crate::resolve::swift::call_shape::SwiftCallSite;
 use crate::resolve::types::{
@@ -67,7 +70,8 @@ fn confidence(
 /// A bare Rust name keeps only the candidates in scope where it is written (`is_rust_name_in_scope`, read through the
 /// resolver's `rust` memo), before the ranking: the crate's own `pub(crate) type Result` then wins over a private
 /// namesake in another module. Rust also excludes lexically unreachable candidates before ranking, so a nested
-/// function cannot capture a bare call from outside its enclosing body.
+/// function cannot capture a bare call from outside its enclosing body. Rust's located source shape filters candidates:
+/// bare calls reject methods; std-named chain methods need `self`/`Self` or a receiver sharing the owner's word.
 pub fn match_by_exact_name(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -76,18 +80,17 @@ pub fn match_by_exact_name(
     let objc = ObjcSite::read(r, ctx);
     let swift = SwiftCallSite::read(r, ctx);
     let rust_bare = r.language == Language::Rust
-        && r.reference_name
-            .bytes()
-            .next()
-            .is_some_and(|c| c.is_ascii_alphabetic() || c == b'_')
-        && r.reference_name
-            .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || c == b'_');
+        && rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", &r.reference_name).is_some();
+    let shape = rust_call_shape(r, ctx);
     let in_scope = |n: &Node| !rust_bare || is_rust_name_in_scope(n, r, RustCx { ctx, memo: rust });
     let nodes: Vec<Node> = ctx
         .get_nodes_by_name(&r.reference_name)
         .into_iter()
-        .filter(|n| eligible(n, r) && objc.admits(n) && swift.admits(n, ctx) && in_scope(n))
+        .filter(|n| eligible(n, r))
+        .filter(|n| objc.admits(n))
+        .filter(|n| swift.admits(n, ctx))
+        .filter(|n| in_scope(n))
+        .filter(|n| is_rust_call_target(n, shape.as_ref(), rust_std_method_name(&n.name)))
         .filter(|n| r.language != Language::Rust || is_lexically_reachable(n, r, ctx))
         .collect();
     let nodes = swift.nearest(nodes);

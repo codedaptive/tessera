@@ -17,7 +17,7 @@ fn the_shared_path_preserves_typed_capture_and_overwrites_wire_focus() {
     };
     let tool = ProjectTool { name: "codegraph_files", definition: files_definition, answer: handle_files, worktree_notice: true };
     let mut captured = None;
-    let result = tool.call_with_answer(&call, |_, args, _| {
+    let result = tool.call_with_answer(&call, false, |_, args, _| {
         captured = Some(args["__cgSessionFocus"].clone());
         ToolResult::text("captured answer")
     }).unwrap();

@@ -2,8 +2,8 @@
 
 use super::change_counts::ChangeCounts;
 
-/// Everything the status text prints, read from one project (`read_status_facts`) so the rendering
-/// (`render_status`) is a pure function of it.
+/// The status measurements read from one project (`read_status_facts`). `render_status` combines these with
+/// a separately supplied worktree mismatch without reading the store or disk.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct StatusFacts {
     /// File records.
@@ -16,7 +16,7 @@ pub struct StatusFacts {
     pub db_bytes: u64,
     /// The latest `indexed_at` of any file, in milliseconds since the epoch; `None` when no file is indexed.
     pub last_indexed_ms: Option<i64>,
-    /// The working tree's changes since the index; `None` when they were not measured.
+    /// The working tree's changes since the index; `None` when the measurement is unavailable or fails.
     pub changes: Option<ChangeCounts>,
     /// Whether the project has a search sidecar to search with.
     pub search_sidecar: bool,

@@ -1,26 +1,50 @@
 //! Shared project admission and answer execution for ordinary tools and trusted session adapters.
+use super::{
+    not_indexed_text::not_indexed_text, project_tool::ProjectTool,
+    refuse_path_argument::refuse_path_argument,
+};
+use crate::server::{
+    anchor::{index_root_admission, select_index_root_for_call},
+    protocol::{ToolCall, ToolResult},
+};
+use crate::sync::{
+    detect_worktree_index_mismatch, worktree_mismatch_notice, SystemGit, WorktreeIndexMismatch,
+};
+use crate::tools::{
+    handlers::{error_result, focus::SESSION_FOCUS_ARG},
+    project::{with_indexed_project, IndexedProject},
+};
 use serde_json::{json, Map, Value};
-use crate::server::{anchor::index_root_admission, protocol::{ToolCall, ToolResult}};
-use crate::sync::{detect_worktree_index_mismatch, worktree_mismatch_notice, SystemGit, WorktreeIndexMismatch};
-use crate::tools::{handlers::{error_result, focus::SESSION_FOCUS_ARG}, project::{IndexedProject, with_indexed_project}};
-use super::{nearest_index_root::nearest_index_root, not_indexed_text::not_indexed_text, project_tool::ProjectTool, refuse_path_argument::refuse_path_argument};
 
 impl ProjectTool {
     /// In fork order: index-root admission, path checks, open, mismatch detection, trusted focus injection,
-    /// answer, then the successful answer's worktree notice. A captured capability stays off the wire map.
+    /// answer, then the successful answer's worktree notice. Builder presence and captured capabilities come
+    /// from typed context, not client-provided lookalike keys in the wire map.
     pub(crate) fn call_with_answer(
         &self,
         call: &ToolCall,
-        answer: impl FnOnce(&IndexedProject, &Map<String, Value>, Option<&WorktreeIndexMismatch>) -> ToolResult,
+        has_builder: bool,
+        answer: impl FnOnce(
+            &IndexedProject,
+            &Map<String, Value>,
+            Option<&WorktreeIndexMismatch>,
+        ) -> ToolResult,
     ) -> Result<ToolResult, String> {
-        let root = nearest_index_root(&call.project_path);
-        if let Some(refusal) = root.as_deref().and_then(|r| index_root_admission(&call.anchor, r)) {
+        let root = select_index_root_for_call(&call.project_path, has_builder);
+        if let Some(refusal) = root
+            .as_deref()
+            .and_then(|r| index_root_admission(&call.anchor, r))
+        {
             return Ok(ToolResult::text(refusal));
         }
         for name in ["path", "pattern"] {
-            if let Some(refused) = refuse_path_argument(&call.args, name) { return Ok(refused); }
+            if let Some(refused) = refuse_path_argument(&call.args, name) {
+                return Ok(refused);
+            }
         }
-        let Some(root) = root else { return Ok(ToolResult::text(not_indexed_text(&call.project_path))); };
+        let Some(root) = root else {
+            return Ok(ToolResult::text(not_indexed_text(&call.project_path)));
+        };
         let handle = match call.projects.open(&root) {
             Ok(handle) => handle,
             Err(message) => return Ok(error_result(&format!(
@@ -31,7 +55,9 @@ impl ProjectTool {
         // Even an empty trusted focus overwrites any client-provided internal key.
         let mut args = call.args.clone();
         args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));
-        let answered = with_indexed_project(handle.as_ref(), |project| answer(project, &args, mismatch.as_ref()));
+        let answered = with_indexed_project(handle.as_ref(), |project| {
+            answer(project, &args, mismatch.as_ref())
+        });
         let Some(mut result) = answered else {
             return Err(format!("the project at {} is not an indexed project: the server's table was not given open_indexed_project", root.display()));
         };

@@ -13,6 +13,7 @@ use super::{
 use crate::server::projects::ProjectHandle;
 use crate::tools::{
     explore::{
+        dedup::explore_dedup_enabled,
         diagnostics::get_explore_output_budget,
         session::{explore_project_key, ExploreProjectState},
     },
@@ -70,7 +71,7 @@ pub(crate) fn build_explore_with_capabilities(
         max_files: limits.pin_cap,
         prior,
         numbered: std::env::var("CODEGRAPH_EXPLORE_LINENUMS").ok().as_deref() != Some("0"),
-        dedup: std::env::var("CODEGRAPH_EXPLORE_DEDUP").ok().as_deref() != Some("0")
+        dedup: explore_dedup_enabled(std::env::var("CODEGRAPH_EXPLORE_DEDUP").ok().as_deref())
             && prior.is_some_and(|p| !p.calls.is_empty()),
         adaptive: !matches!(
             std::env::var("CODEGRAPH_ADAPTIVE_EXPLORE").ok().as_deref(),
