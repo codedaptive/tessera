@@ -3,7 +3,8 @@ mod entry_connection_ids;
 pub(crate) use entry_connection_ids::entry_connection_ids;
 mod explore_file_exists;
 use explore_file_exists::explore_file_exists;
-#[cfg(test)] mod explore_file_exists_tests;
+#[cfg(test)]
+mod explore_file_exists_tests;
 mod explore_gather;
 pub(crate) use explore_gather::ExploreGather;
 mod explore_query_tokens;
@@ -24,14 +25,45 @@ mod normalize_query_spelling;
 pub(crate) use normalize_query_spelling::normalize_query_spelling;
 mod seed_explore_names;
 pub(crate) use seed_explore_names::seed_explore_names;
-#[cfg(test)] mod gather_explore_tests;
-#[cfg(test)] mod entry_connection_ids_tests;
-#[cfg(test)] mod explore_query_tokens_tests;
-#[cfg(test)] mod normalize_query_spelling_tests;
-#[cfg(test)] mod is_identifier_shaped_token_tests;
-#[cfg(test)] mod is_precise_token_tests;
-#[cfg(test)] mod is_seed_test_path_tests;
-#[cfg(test)] mod is_type_kind_tests;
-#[cfg(test)] mod is_interface_owned_member_tests;
-#[cfg(test)] mod seed_explore_names_tests;
-#[cfg(test)] mod gather_errors_tests;
+#[cfg(test)]
+mod add_explore_glue_tests;
+#[cfg(test)]
+mod entry_connection_ids_tests;
+mod expand_explore_anchors;
+#[cfg(test)]
+mod expand_explore_anchors_tests;
+#[cfg(test)]
+mod explore_query_tokens_tests;
+#[cfg(test)]
+mod explore_seed_substrings_tests;
+#[cfg(test)]
+mod focus_explore_gather_tests;
+#[cfg(test)]
+mod gather_errors_tests;
+#[cfg(test)]
+mod gather_explore_tests;
+#[cfg(test)]
+mod is_identifier_shaped_token_tests;
+#[cfg(test)]
+mod is_interface_owned_member_tests;
+#[cfg(test)]
+mod is_precise_token_tests;
+#[cfg(test)]
+mod is_seed_test_path_tests;
+#[cfg(test)]
+mod is_type_kind_tests;
+#[cfg(test)]
+mod normalize_query_spelling_tests;
+#[cfg(test)]
+mod seed_explore_names_tests;
+#[cfg(test)]
+mod select_explore_name_seeds_tests;
+pub(crate) use expand_explore_anchors::expand_explore_anchors;
+mod focus_explore_gather;
+pub(crate) use focus_explore_gather::focus_explore_gather;
+mod add_explore_glue;
+pub(crate) use add_explore_glue::add_explore_glue;
+mod explore_seed_substrings;
+pub(crate) use explore_seed_substrings::explore_seed_substrings;
+mod select_explore_name_seeds;
+pub(crate) use select_explore_name_seeds::select_explore_name_seeds;

@@ -80,7 +80,11 @@ fn a_three_to_one_core_boosts_only_its_directory_not_a_similar_prefix() {
 fn a_core_below_three_times_the_runner_up_does_not_boost() {
     let dir = dominant_project("ctx-core-ratio", "lib/core/base.rs", 20, 7);
     let ranked = context_rerank(
-        &dir.open(), "core", &[], &[], vec![hit("lib/core/sibling.rs")],
+        &dir.open(),
+        "core",
+        &[],
+        &[],
+        vec![hit("lib/core/sibling.rs")],
     )
     .unwrap();
     assert_eq!(ranked[0].score, 10.0);
@@ -90,10 +94,8 @@ fn a_core_below_three_times_the_runner_up_does_not_boost() {
 fn a_root_level_dominant_file_has_no_directory_to_boost() {
     for path in ["base.rs", "/base.rs"] {
         let dir = dominant_project("ctx-core-root", path, 21, 7);
-        let ranked = context_rerank(
-            &dir.open(), "core", &[], &[], vec![hit("/sibling.rs")],
-        )
-        .unwrap();
+        let ranked =
+            context_rerank(&dir.open(), "core", &[], &[], vec![hit("/sibling.rs")]).unwrap();
         assert_eq!(ranked[0].score, 10.0, "{path}");
     }
 }
@@ -102,10 +104,8 @@ fn a_root_level_dominant_file_has_no_directory_to_boost() {
 fn a_dominant_file_read_error_is_not_an_unboosted_success() {
     let dir = context_retrieval_fixture("ctx-core-error");
     let project = dir.open();
-    let connection = rusqlite::Connection::open(
-        crate::store::location::database_path(dir.root()),
-    )
-    .unwrap();
+    let connection =
+        rusqlite::Connection::open(crate::store::location::database_path(dir.root())).unwrap();
     connection.execute("DROP TABLE edges", []).unwrap();
     assert!(context_rerank(&project, "core", &[], &[], vec![hit("lib/core.rs")]).is_err());
 }

@@ -13,6 +13,10 @@ impl ExploreDiagnostics {
             return;
         };
         // Whole limits representable as u64 use integer JSON; fractional limits keep floating-point JSON.
-        self.max_files = raw.to_string().parse::<u64>().map(Number::from).unwrap_or(number);
+        self.max_files = raw
+            .to_string()
+            .parse::<u64>()
+            .map(Number::from)
+            .unwrap_or(number);
     }
 }

@@ -1,14 +1,11 @@
 //! Camel-infix and compound candidates use the store's substring API, not tools-owned SQL.
+use super::context_substring_matches;
+use crate::shared::is_test_file;
 use crate::tools::{
     project::IndexedProject,
-    search::{
-        js_length,
-        rank::SearchResult,
-        scoring::{is_test_file, PathRelevanceQuery},
-    },
+    search::{js_length, rank::SearchResult, scoring::PathRelevanceQuery},
 };
 use std::collections::HashSet;
-use super::context_substring_matches;
 pub(super) fn context_camel_matches(
     project: &IndexedProject,
     query: &str,

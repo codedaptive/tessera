@@ -6,11 +6,13 @@ mod create_edges;
 mod edge_metadata;
 mod gate_rust_scope;
 mod has_any_possible_match;
+mod higher_confidence;
 mod import_strategy;
 mod is_chain_call;
 mod is_prerequisite;
 mod is_unresolved_js_member_call;
 mod match_name;
+mod match_rust_scoped_fallback;
 mod promote_edge_kind;
 mod reference_resolver;
 mod reference_resolver_new;
@@ -33,9 +35,13 @@ mod gate_rust_scope_tests;
 #[cfg(test)]
 mod has_any_possible_match_tests;
 #[cfg(test)]
+mod higher_confidence_tests;
+#[cfg(test)]
 mod is_unresolved_js_member_call_tests;
 #[cfg(test)]
 mod match_name_tests;
+#[cfg(test)]
+mod match_rust_scoped_fallback_tests;
 #[cfg(test)]
 mod resolve_all_tests;
 #[cfg(test)]
@@ -44,6 +50,8 @@ mod resolve_function_ref_tests;
 mod resolve_member_chain_tests;
 #[cfg(test)]
 mod resolve_one_qualified_supertype_tests;
+#[cfg(test)]
+mod resolve_one_scoped_fallback_tests;
 #[cfg(test)]
 mod resolve_one_tests;
 #[cfg(test)]

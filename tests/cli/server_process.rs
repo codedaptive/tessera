@@ -1,7 +1,6 @@
 //! `tessera serve --mcp` as hosts run it: real processes over a real socket. Each test has its own state dir
-//! (`CODEGRAPH_STATE_DIR`), so the machine's own server is never touched. The binary serves the tools lane's
-//! tools, which have no `codegraph_explore`, so a call of it proves the routing by its "Unknown tool" answer
-//! without needing an index.
+//! (`CODEGRAPH_STATE_DIR`), so the machine's own server is never touched. A deliberately unregistered tool
+//! probe proves request routing by its "Unknown tool" answer without triggering indexing.
 
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
@@ -144,11 +143,11 @@ fn launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() {
     let call = second.request(
         2,
         "tools/call",
-        json!({"name": "codegraph_explore", "arguments": {"projectPath": f.repo()}}),
+        json!({"name": "codegraph_test_unregistered_lifecycle_probe", "arguments": {"projectPath": f.repo()}}),
     );
     assert_eq!(
         call["error"]["message"],
-        json!("Unknown tool: codegraph_explore")
+        json!("Unknown tool: codegraph_test_unregistered_lifecycle_probe")
     );
     assert_eq!(f.server_lock().unwrap()["pid"], json!(server_pid));
 

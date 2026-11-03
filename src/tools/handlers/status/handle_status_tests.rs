@@ -1,7 +1,9 @@
+use rusqlite::Connection;
 use serde_json::Map;
 
-use crate::shared::Language;
-use crate::tools::project::test_project::TestProject;
+use crate::shared::{FileRecord, Language};
+use crate::store::location::database_path;
+use crate::tools::project::test_project::{file_record, TestProject};
 
 use super::handle_status::handle_status;
 
@@ -13,4 +15,48 @@ fn answers_the_status_text_of_the_project() {
     let text = &result.content[0].text;
     assert!(text.starts_with("**CodeGraph Status**\n\n**Files indexed:** 1\n**Total nodes:** 2\n"));
     assert!(text.ends_with("**Languages:**\n- rust: 1"), "{text}");
+}
+
+#[test]
+fn tools_index_status_line_names_the_latest_indexing_when_file_records_do_not_decode() {
+    let record = FileRecord {
+        indexed_at: 9_000,
+        ..file_record("src/a.rs", Language::Rust, 1)
+    };
+    let project = TestProject::with_rows("status-line-undecodable", &[], &[], &[record], false);
+    let conn = Connection::open(database_path(project.root())).unwrap();
+    conn.execute("UPDATE files SET content_hash = X'00'", []).unwrap();
+    let result = handle_status(&project.open(), &Map::new(), None);
+    let text = &result.content[0].text;
+    assert!(!result.is_error, "{text}");
+    assert!(text.contains("\n**Files indexed:** 1\n"), "{text}");
+    assert!(text.contains("\n**Latest file indexed:** 1970-01-01T00:00:09.000Z\n"), "{text}");
+}
+
+#[test]
+fn tools_index_status_an_empty_index_renders_the_latest_line_as_never() {
+    let project = TestProject::new("status-line-empty", &[], false);
+    let result = handle_status(&project.open(), &Map::new(), None);
+    let text = &result.content[0].text;
+    assert!(!result.is_error, "{text}");
+    assert!(text.contains("\n**Latest file indexed:** never\n"), "{text}");
+}
+
+#[test]
+fn tools_index_status_a_store_read_failure_answers_the_tool_failure_with_the_store_text() {
+    let record = FileRecord {
+        indexed_at: 9_000,
+        ..file_record("src/a.rs", Language::Rust, 1)
+    };
+    let project = TestProject::with_rows("status-line-text", &[], &[], &[record], false);
+    let conn = Connection::open(database_path(project.root())).unwrap();
+    conn.execute("UPDATE files SET indexed_at = 'later'", []).unwrap();
+    let result = handle_status(&project.open(), &Map::new(), None);
+    let text = &result.content[0].text;
+    assert!(result.is_error, "{text}");
+    assert!(
+        text.contains("Tool execution failed: index row: column indexed_at holds "),
+        "{text}"
+    );
+    assert!(text.contains(", expected integer. This is an internal codegraph error"), "{text}");
 }

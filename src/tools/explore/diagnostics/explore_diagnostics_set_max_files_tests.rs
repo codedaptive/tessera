@@ -22,7 +22,10 @@ fn start_and_whole_number_updates_keep_integer_json_numbers() {
         diagnostic.set_max_files(raw);
         let report = diagnostic.build_report("", 0, 13000, 0);
         assert_eq!(report["budget"]["maxFiles"].as_u64(), Some(expected));
-        assert_eq!(report["budget"]["maxFiles"].to_string(), expected.to_string());
+        assert_eq!(
+            report["budget"]["maxFiles"].to_string(),
+            expected.to_string()
+        );
     }
 }
 
@@ -32,6 +35,9 @@ fn invalid_limits_leave_the_last_valid_observation_unchanged() {
     diagnostic.set_max_files(2.5);
     for raw in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0] {
         diagnostic.set_max_files(raw);
-        assert_eq!(diagnostic.build_report("", 0, 13000, 0)["budget"]["maxFiles"], json!(2.5));
+        assert_eq!(
+            diagnostic.build_report("", 0, 13000, 0)["budget"]["maxFiles"],
+            json!(2.5)
+        );
     }
 }

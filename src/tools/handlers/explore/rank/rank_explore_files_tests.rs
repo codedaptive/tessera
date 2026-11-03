@@ -4,7 +4,9 @@ use crate::tools::explore::diagnostics::get_explore_output_budget;
 use crate::tools::graph::traversal::Subgraph;
 use crate::tools::handlers::explore::flow::ExploreFlow;
 use crate::tools::handlers::explore::gather::ExploreGather;
-use crate::tools::handlers::explore::rendering::{allocate_explore_budget, ExploreAllocationCandidate};
+use crate::tools::handlers::explore::rendering::{
+    allocate_explore_budget, ExploreAllocationCandidate,
+};
 use crate::tools::project::test_project::{file_record, TestProject};
 use std::collections::{HashMap, HashSet};
 
@@ -106,7 +108,13 @@ fn tied_rescue() -> (TestProject, ExploreGather, Vec<&'static str>) {
     let nodes: Vec<Node> = TIED
         .iter()
         .flat_map(|&(seed, seed_path, ty, ty_path)| {
-            [func(seed, seed, seed_path), Node { kind: NodeKind::Interface, ..func(ty, ty, ty_path) }]
+            [
+                func(seed, seed, seed_path),
+                Node {
+                    kind: NodeKind::Interface,
+                    ..func(ty, ty, ty_path)
+                },
+            ]
         })
         .collect();
     let edges: Vec<Edge> = TIED
@@ -133,7 +141,12 @@ fn tied_rescue() -> (TestProject, ExploreGather, Vec<&'static str>) {
     seeds.reverse();
     let order: Vec<(&str, &str, &str, &str)> = seeds
         .iter()
-        .map(|seed| *TIED.iter().find(|t| t.0 == seed.as_str()).expect("a tied seed"))
+        .map(|seed| {
+            *TIED
+                .iter()
+                .find(|t| t.0 == seed.as_str())
+                .expect("a tied seed")
+        })
         .collect();
     let expected: Vec<&'static str> = order.iter().map(|t| t.3).collect();
     let mut subgraph = Subgraph::default();
@@ -166,8 +179,8 @@ fn tied_rescue() -> (TestProject, ExploreGather, Vec<&'static str>) {
 #[test]
 fn tied_rescued_type_files_keep_the_seed_order_not_the_tier_set_order() {
     let (project, mut g, expected) = tied_rescue();
-    let ranked = rank_explore_files(&project.open(), &mut g, &ExploreFlow::default(), None)
-        .expect("rank");
+    let ranked =
+        rank_explore_files(&project.open(), &mut g, &ExploreFlow::default(), None).expect("rank");
     let types: Vec<&str> = ranked
         .files
         .iter()
@@ -180,8 +193,8 @@ fn tied_rescued_type_files_keep_the_seed_order_not_the_tier_set_order() {
 #[test]
 fn max_files_admits_the_type_the_first_seed_names_and_cliffs_the_other() {
     let (project, mut g, expected) = tied_rescue();
-    let ranked = rank_explore_files(&project.open(), &mut g, &ExploreFlow::default(), None)
-        .expect("rank");
+    let ranked =
+        rank_explore_files(&project.open(), &mut g, &ExploreFlow::default(), None).expect("rank");
     let candidates: Vec<ExploreAllocationCandidate> = ranked
         .files
         .iter()

@@ -1,9 +1,12 @@
-//! A trusted listing decision affects only follow-up text; production explore history remains untracked.
+//! An untracked explore answer using a trusted listing decision for follow-up text.
+use super::build_explore_with_capabilities::build_explore_with_capabilities;
 use crate::server::protocol::ToolResult;
 use crate::sync::WorktreeIndexMismatch;
-use crate::tools::{handlers::{required_string, tool_failure}, project::IndexedProject};
+use crate::tools::{
+    handlers::{required_string, tool_failure},
+    project::IndexedProject,
+};
 use serde_json::{Map, Value};
-use super::build_explore_with_capabilities::build_explore_with_capabilities;
 
 pub(crate) fn handle_explore_with_capabilities(
     project: &IndexedProject,

@@ -22,6 +22,8 @@ mod reachable_classes;
 mod receiver_link;
 mod receiver_names_owner;
 mod receiver_word_guess;
+mod rust_shared_receiver_call;
+mod rust_std_method_name;
 mod says_test_double;
 mod shares_receiver_word;
 mod split_camel_case;
@@ -29,6 +31,7 @@ mod split_method_ref;
 mod typed_receiver_call;
 
 pub(crate) use match_method_call::match_method_call;
+pub(crate) use rust_std_method_name::rust_std_method_name;
 pub(crate) use shares_receiver_word::shares_receiver_word;
 
 #[cfg(test)]
@@ -73,6 +76,10 @@ mod receiver_link_tests;
 mod receiver_names_owner_tests;
 #[cfg(test)]
 mod receiver_word_guess_tests;
+#[cfg(test)]
+mod rust_shared_receiver_call_tests;
+#[cfg(test)]
+mod rust_std_method_name_tests;
 #[cfg(test)]
 mod says_test_double_tests;
 #[cfg(test)]

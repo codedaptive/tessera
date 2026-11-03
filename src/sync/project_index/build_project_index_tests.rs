@@ -55,6 +55,41 @@ fn builds_with_the_callers_batch_progress_and_resolution_settings() {
 }
 
 #[test]
+fn scan_config_build_uses_one_snapshot_then_loads_again_for_the_next_build() {
+    use std::fs::{self, FileTimes};
+
+    let root = TempDir::new("scan-config-build-snapshot");
+    let config = root.join("codegraph.json");
+    fs::write(&config, r#"{"extensions":{".tmpl":"typescript"}}"#).unwrap();
+    fs::write(root.join("a.tmpl"), "export function alpha(): void {}\n").unwrap();
+    fs::write(root.join("b.tmpl"), "export function bravo(): void {}\n").unwrap();
+    let previous = fs::metadata(&config).unwrap().modified().unwrap();
+    let options = IndexOptions { threads: 1, window: 1, indexed_at: Some(41), ..IndexOptions::default() };
+    let first_db = root.join("first.db");
+    let mut edit_after_snapshot = |progress: &crate::sync::IndexProgress| {
+        if progress.phase == IndexPhase::Scanning {
+            fs::write(&config, r#"{"exclude":["b.tmpl"],"extensions":{".tmpl":"typescript"}}"#).unwrap();
+            // Advance by an hour so the next build invalidates the mtime cache without waiting.
+            fs::File::options().write(true).open(&config).unwrap()
+                .set_times(FileTimes::new().set_modified(previous + Duration::from_secs(3600))).unwrap();
+        }
+    };
+    let first = build_project_index(&root.path, &first_db, &options, Duration::ZERO, &mut edit_after_snapshot, None).unwrap();
+    assert!(first.success, "{first:?}");
+    let store = Store::open_reader(&first_db).unwrap();
+    assert!(!store.nodes_by_name("alpha").unwrap().is_empty());
+    assert!(!store.nodes_by_name("bravo").unwrap().is_empty(), "the current build keeps its snapshot");
+    assert_eq!(store.file_by_path("b.tmpl").unwrap().unwrap().indexed_at, 41);
+    let next_db = root.join("next.db");
+    let next = build_project_index(&root.path, &next_db, &options, Duration::ZERO, &mut |_| {}, None).unwrap();
+    assert!(next.success, "{next:?}");
+    let store = Store::open_reader(&next_db).unwrap();
+    assert!(store.file_by_path("a.tmpl").unwrap().is_some());
+    assert!(store.file_by_path("b.tmpl").unwrap().is_none(), "the next build loads a new snapshot");
+    assert!(options.scan.is_none());
+}
+
+#[test]
 fn forwards_cancellation_without_taking_or_releasing_caller_locks() {
     let root = TempDir::new("sync-entry-build-cancel");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();

@@ -1,15 +1,23 @@
 //! `Tool` requires these methods in one implementation; project execution is shared in `call_with_answer`.
-use serde_json::Value;
-use crate::server::protocol::{Tool, ToolCall, ToolResult};
 use super::project_tool::ProjectTool;
+use crate::server::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use serde_json::Value;
 
 impl Tool for ProjectTool {
-    fn name(&self) -> &str { self.name }
+    fn name(&self) -> &str {
+        self.name
+    }
 
-    fn definition(&self) -> Value { (self.definition)() }
+    fn definition(&self) -> Value {
+        (self.definition)()
+    }
 
-    /// Ordinary handlers receive the stable ProjectAnswer function through the shared project-call path.
+    /// Bare calls have no trusted engine context, so selection uses the no-builder rules.
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
-        self.call_with_answer(call, self.answer)
+        self.call_with_answer(call, false, self.answer)
+    }
+
+    fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
+        self.call_with_answer(call, session.has_builder, self.answer)
     }
 }

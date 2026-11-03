@@ -1,6 +1,6 @@
 //! Adaptive admission, body funding and source-order skeleton emission use call-local planning state, not shared history.
-use super::{AdaptiveSource, FileBudget, RenderContext, body_focus_lines, ALLOCATION_POLICY};
 use super::super::rank::ExploreFileGroup;
+use super::{body_focus_lines, AdaptiveSource, FileBudget, RenderContext, ALLOCATION_POLICY};
 mod adaptive_roles;
 use adaptive_roles::AdaptiveRoles;
 mod adaptive_body;
@@ -27,14 +27,25 @@ mod adaptive_signature;
 use adaptive_signature::adaptive_signature;
 mod emit_adaptive_source;
 pub(super) use emit_adaptive_source::emit_adaptive_source;
-#[cfg(test)] mod adaptive_fixture_tests;
-#[cfg(test)] mod collect_adaptive_roles_tests;
-#[cfg(test)] mod is_adaptive_callable_tests;
-#[cfg(test)] mod is_oversize_spine_file_tests;
-#[cfg(test)] mod adaptive_eligible_tests;
-#[cfg(test)] mod adaptive_body_priority_tests;
-#[cfg(test)] mod rank_adaptive_bodies_tests;
-#[cfg(test)] mod select_adaptive_bodies_tests;
-#[cfg(test)] mod adaptive_signature_line_tests;
-#[cfg(test)] mod adaptive_signature_tests;
-#[cfg(test)] mod emit_adaptive_source_tests;
+#[cfg(test)]
+mod adaptive_body_priority_tests;
+#[cfg(test)]
+mod adaptive_eligible_tests;
+#[cfg(test)]
+mod adaptive_fixture_tests;
+#[cfg(test)]
+mod adaptive_signature_line_tests;
+#[cfg(test)]
+mod adaptive_signature_tests;
+#[cfg(test)]
+mod collect_adaptive_roles_tests;
+#[cfg(test)]
+mod emit_adaptive_source_tests;
+#[cfg(test)]
+mod is_adaptive_callable_tests;
+#[cfg(test)]
+mod is_oversize_spine_file_tests;
+#[cfg(test)]
+mod rank_adaptive_bodies_tests;
+#[cfg(test)]
+mod select_adaptive_bodies_tests;
