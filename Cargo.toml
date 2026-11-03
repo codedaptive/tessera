@@ -54,6 +54,11 @@ tree-sitter-r = "=1.2.0"
 tree-sitter-luau = "=1.2.0"
 tree-sitter-language = "0.1"
 
+# Grammars for the languages the kernel lacks (R-5, S-5; extract's grammar-walker brief): each pinned exactly to the
+# revision the fork's wasm was built from, so Tessera parses as the fork does; a bump follows the fork's. These are
+# Tessera's own lines, not upstream's: the kernel block above stays as upstream has it.
+tree-sitter-erlang = "=0.19.0"
+
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
