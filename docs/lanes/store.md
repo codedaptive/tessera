@@ -135,7 +135,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   made). The call changed nothing and may be retried. False for every other error.
 - `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (1).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
-  `remove_database_files(db_path)`.
+  `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-19):
+  `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
+  `has_schemaless_db(project_root) -> bool`, `has_foreign_db_file(project_root) -> bool`,
+  `create_directory(project_root) -> io::Result<()>` (with the fork's ensureGitignore),
+  `remove_directory(project_root) -> io::Result<()>`; and (store-dir-name-public) `code_graph_dir_name() -> String`,
+  the fork's `codeGraphDirName()`: `CODEGRAPH_DIR` read on every call and validated as `database_path` validates it,
+  without the per-project WSL choice, and `DEFAULT_CODEGRAPH_DIR` (`.codegraph`).
 - `store::wsl`: `WslSharedIndexError`.
 - `store::reference_tail`: `reference_name_tail(name, kind)`, `module_tail(path)`, `member_tail(name)`;
   `import_path_keys(path)` takes the last two raw slash-separated segments (folder then file), raw name then stem,
@@ -191,7 +197,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - it asks SQLite for existing journal mode through a READ_ONLY connection before constructing the Kit connection,
     which would switch a non-WAL file to WAL. It never opens its own header descriptor: closing one could release
     a live connection's POSIX locks. Non-WAL and NOTADB/CORRUPT files are `SchemaVersion { found: 0 }` (S-22);
-    open/I/O failures are `Unreadable`. `tests/store/reader_lock.rs` asserts a reader's lock before and after another
+    open/I/O failures are `Unreadable`; SQLite's lock still held past the reader's `READER_BUSY_TIMEOUT_SECS` (5 s,
+    the same wait the Kit connection then gets) is the retryable `StoreError::Kit` (`is_busy`), never `Unreadable`
+    (S-27). `tests/store/reader_lock.rs` asserts a reader's lock before and after another
     reader opens; the probe's sibling tests check main-file bytes and mtime. SQLite-managed `-wal`/`-shm` creation
     beside a WAL-format file (including a damaged one) is allowed (S-24); missing and non-WAL inputs create nothing;
   - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
