@@ -110,7 +110,8 @@ Top-level files:
 
 Folders:
 
-- `discover/` file discovery: `scan_directory`, `scan_config`; `git/` (listings, embedded repos, gitlinks, submodules,
+- `discover/` file discovery: `scan_directory`, `scan_config`, `scan_directory_with_options` with `ScanSkipStats`
+  (per-file progress and unsupported-extension counts, tallied by `tally_skip`; extract-scan-stats); `git/` (listings, embedded repos, gitlinks, submodules,
   worktrees), `ignore/` (built-in defaults, build output below `src/`, workspace scope; the gitignore matcher itself
   is `crate::shared::GitignoreRules`, matched as npm `ignore` does, S-10), `walk/` (the directory walk, `include`,
   path helpers, `is_codegraph_data_dir`).
@@ -245,6 +246,9 @@ Tessera replaces the fork.
   `liquid/extract_liquid.rs`). The component extractors carry the kernel's errors from their script blocks
   (`sfc/fold_script_result.rs`) and the warnings for declined blocks.
 - **Discovery:** git is waited on without a timeout (the fork gives each call 5 to 60 s) (`discover/git/run_git.rs`).
+  `scan_directory_with_options` calls its progress callback synchronously, once per accepted file, where the fork's
+  `scanDirectoryAsync` reports from an async loop; the order and counts are the fork's. As in the fork, the fallback
+  walk's final `include` union adds files without progress events or skip counts.
 - **MyBatis:** U+FFFD where the fork keeps half a surrogate pair in its 200-unit SQL preview cut
   (`mybatis/preview_sql.rs`).
 - **Liquid:** a JSON template nested thousands deep is read (the fork overflows its stack and records `parse_error`);
