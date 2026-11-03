@@ -39,11 +39,11 @@ mod source_part;
 pub use source_part::SourcePart;
 mod source_view;
 pub use source_view::SourceView;
+mod source_line_cost;
+mod source_view_line;
+mod source_view_line_count;
 mod source_view_new;
 mod source_view_render;
-mod source_view_line_count;
-mod source_view_line;
-mod source_line_cost;
 pub use source_line_cost::source_line_cost;
 mod rendered_span_cost;
 pub use rendered_span_cost::rendered_span_cost;
@@ -70,6 +70,8 @@ pub use symbols_not_in_ranges::symbols_not_in_ranges;
 #[cfg(test)]
 mod bias_header_symbols_tests;
 #[cfg(test)]
+mod centered_window_of_tests;
+#[cfg(test)]
 mod elided_body_note_tests;
 #[cfg(test)]
 mod elided_wanted_spans_tests;
@@ -78,34 +80,29 @@ mod explore_completeness_notes_tests;
 #[cfg(test)]
 mod file_section_header_tests;
 #[cfg(test)]
+mod fill_source_parts_tests;
+#[cfg(test)]
 mod fit_explore_epilogue_tests;
 #[cfg(test)]
 mod format_gap_marker_tests;
+#[cfg(test)]
+mod head_window_of_tests;
 #[cfg(test)]
 mod join_parts_with_named_gaps_tests;
 #[cfg(test)]
 mod number_source_lines_tests;
 #[cfg(test)]
+mod prove_emitted_ranges_tests;
+#[cfg(test)]
 mod render_source_range_tests;
+#[cfg(test)]
+mod rendered_span_cost_tests;
 #[cfg(test)]
 mod room_for_lines_tests;
 #[cfg(test)]
 mod shortest_unique_suffixes_tests;
 #[cfg(test)]
 mod source_helpers_tests;
-#[cfg(test)]
-mod symbols_between_ranges_tests;
-#[cfg(test)]
-mod symbols_not_in_ranges_tests;
-#[cfg(test)] mod fill_source_parts_tests;
-#[cfg(test)]
-mod centered_window_of_tests;
-#[cfg(test)]
-mod head_window_of_tests;
-#[cfg(test)]
-mod prove_emitted_ranges_tests;
-#[cfg(test)]
-mod rendered_span_cost_tests;
 #[cfg(test)]
 mod source_line_cost_tests;
 #[cfg(test)]
@@ -116,5 +113,9 @@ mod source_view_line_tests;
 mod source_view_new_tests;
 #[cfg(test)]
 mod source_view_render_tests;
+#[cfg(test)]
+mod symbols_between_ranges_tests;
+#[cfg(test)]
+mod symbols_not_in_ranges_tests;
 #[cfg(test)]
 mod window_to_ceiling_tests;

@@ -1,4 +1,5 @@
 //! Camel-infix and compound candidates use the store's substring API, not tools-owned SQL.
+use super::context_substring_matches;
 use crate::tools::{
     project::IndexedProject,
     search::{
@@ -8,7 +9,6 @@ use crate::tools::{
     },
 };
 use std::collections::HashSet;
-use super::context_substring_matches;
 pub(super) fn context_camel_matches(
     project: &IndexedProject,
     query: &str,

@@ -21,7 +21,10 @@ fn a_missing_query_is_refused_as_a_required_argument() {
     );
     let result = handle_explore(&project.open(), &Map::new(), None);
     assert!(result.is_error);
-    assert_eq!(result.content[0].text, "Error: query must be a non-empty string");
+    assert_eq!(
+        result.content[0].text,
+        "Error: query must be a non-empty string"
+    );
 }
 
 #[test]
@@ -33,5 +36,8 @@ fn a_query_that_is_not_text_is_refused_the_same_way() {
     );
     let result = handle_explore(&project.open(), &args(json!({"query": 5})), None);
     assert!(result.is_error);
-    assert_eq!(result.content[0].text, "Error: query must be a non-empty string");
+    assert_eq!(
+        result.content[0].text,
+        "Error: query must be a non-empty string"
+    );
 }

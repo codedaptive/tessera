@@ -40,7 +40,9 @@ fn explicit_empty_kinds_use_the_pinned_text_fallback_in_order() {
 
 #[test]
 fn explicit_empty_kinds_leave_the_ordinary_channels_unrestricted() {
-    assert!(with_kinds(Some(Vec::new())).ordinary_node_kinds().is_empty());
+    assert!(with_kinds(Some(Vec::new()))
+        .ordinary_node_kinds()
+        .is_empty());
 }
 
 #[test]

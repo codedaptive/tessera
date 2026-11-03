@@ -42,7 +42,15 @@ pub fn explore_completeness_notes(
             if !(e.spine || e.importance >= 9.0)
                 || matches!(
                     e.kind.as_str(),
-                    "file" | "module" | "namespace" | "class" | "struct" | "union" | "interface" | "protocol" | "trait"
+                    "file"
+                        | "module"
+                        | "namespace"
+                        | "class"
+                        | "struct"
+                        | "union"
+                        | "interface"
+                        | "protocol"
+                        | "trait"
                 )
             {
                 continue;
