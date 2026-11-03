@@ -1,7 +1,6 @@
-//! `Tool` requires these methods together. Only the session entry reads listing policy; neither entry touches history.
-use super::explore_tool::ExploreTool;
+//! `Tool` requires these methods together. The session entry tracks completed answers after project admission.
+use super::{explore_tool::ExploreTool, handle_explore_in_session::handle_explore_in_session};
 use crate::server::protocol::{SessionCall, Tool, ToolCall, ToolResult};
-use crate::tools::handlers::explore::handle_explore_with_capabilities;
 use serde_json::Value;
 
 impl Tool for ExploreTool {
@@ -17,11 +16,15 @@ impl Tool for ExploreTool {
         self.project.call(call)
     }
 
-    fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
+    fn call_in_session(
+        &self,
+        call: &ToolCall,
+        session: &SessionCall<'_>,
+    ) -> Result<ToolResult, String> {
         let node_listed = session.allowlist.is_listed("codegraph_node");
         self.project
             .call_with_answer(call, session.has_builder, |project, args, mismatch| {
-                handle_explore_with_capabilities(project, args, mismatch, node_listed)
+                handle_explore_in_session(project, args, mismatch, session, node_listed)
             })
     }
 }
