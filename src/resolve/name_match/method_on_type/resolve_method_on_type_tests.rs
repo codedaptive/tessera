@@ -3,7 +3,7 @@
 use super::resolve_method_on_type::resolve_method_on_type;
 use crate::resolve::context::MemoryContext;
 use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{node, swift_project, uref};
+use crate::resolve::test_support::{node, rust_project, swift_project, uref};
 use crate::resolve::types::{ResolvedBy, UnresolvedRef};
 use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
 
@@ -178,4 +178,187 @@ fn a_method_of_another_language_family_is_not_the_types() {
     ));
     let r = call("Sources/A/Use.swift", EdgeKind::Calls.into());
     assert_eq!(target(&ctx, "Parser", "parse", &r), None);
+}
+
+#[test]
+fn u3_rust_the_inherent_method_answers_a_function_reference_beside_a_trait_method() {
+    use crate::resolve::context::ResolutionContext;
+    // fork name-matcher.ts:14221-14228: where one Rust type has the name, its inherent method is picked before a
+    // trait's of that name, which makes the one match a function reference needs (line 7 is the inherent `bar`).
+    let src = "pub struct Foo;\npub trait Tick { fn bar(&self); }\nimpl Tick for Foo {\n    fn bar(&self) {}\n}\nimpl Foo {\n    pub fn bar(&self) {}\n}\n";
+    let ctx = rust_project(&[("src/lib.rs", src)]);
+    let r = uref(
+        "caller",
+        "Foo::bar",
+        ReferenceKind::FunctionRef,
+        "src/lib.rs",
+        Language::Rust,
+        1,
+    );
+    let answer = resolve_method_on_type(
+        "Foo",
+        "bar",
+        &r,
+        &ctx,
+        &SwiftMemo::default(),
+        0.9,
+        ResolvedBy::InstanceMethod,
+    );
+    let line = answer
+        .and_then(|m| ctx.get_node_by_id(&m.target_node_id))
+        .map(|n| n.start_line);
+    assert_eq!(line, Some(7));
+}
+
+/// The file and start line of the method `resolve_method_on_type` answers for `type_name::method` in a Rust fixture.
+fn rust_target(
+    ctx: &MemoryContext,
+    type_name: &str,
+    method: &str,
+    r: &UnresolvedRef,
+    by: ResolvedBy,
+) -> Option<(String, u32)> {
+    use crate::resolve::context::ResolutionContext;
+    resolve_method_on_type(type_name, method, r, ctx, &SwiftMemo::default(), 0.9, by)
+        .and_then(|m| ctx.get_node_by_id(&m.target_node_id))
+        .map(|n| (n.file_path, n.start_line))
+}
+
+#[test]
+fn u3_rust_inherent_wins_a_same_file_mixed_pool_over_the_trait_method_written_first() {
+    // fork name-matcher.ts:14221-14228: the inherent `bar` (line 7) is picked before the trait impl written first (line 4).
+    let src = "pub struct Foo;\npub trait Tick { fn bar(&self); }\nimpl Tick for Foo {\n    fn bar(&self) {}\n}\nimpl Foo {\n    pub fn bar(&self) {}\n}\n";
+    let ctx = rust_project(&[("src/lib.rs", src)]);
+    let r = uref(
+        "caller",
+        "Foo::bar",
+        EdgeKind::Calls.into(),
+        "src/lib.rs",
+        Language::Rust,
+        1,
+    );
+    assert_eq!(
+        rust_target(&ctx, "Foo", "bar", &r, ResolvedBy::InstanceMethod),
+        Some(("src/lib.rs".to_string(), 7))
+    );
+}
+
+#[test]
+fn u3_rust_inherent_wins_over_a_trait_method_in_the_callers_own_file() {
+    // fork name-matcher.ts:14221-14228 runs before the same-file preference: the caller's file holds the trait impl,
+    // another file the inherent method, and the inherent one answers.
+    let ctx = rust_project(&[
+        (
+            "src/a.rs",
+            "pub struct Foo;\npub trait Tick { fn bar(&self); }\nimpl Tick for Foo {\n    fn bar(&self) {}\n}\n",
+        ),
+        ("src/b.rs", "use crate::a::Foo;\nimpl Foo {\n    pub fn bar(&self) {}\n}\n"),
+    ]);
+    let r = uref(
+        "caller",
+        "Foo::bar",
+        EdgeKind::Calls.into(),
+        "src/a.rs",
+        Language::Rust,
+        1,
+    );
+    assert_eq!(
+        rust_target(&ctx, "Foo", "bar", &r, ResolvedBy::InstanceMethod),
+        Some(("src/b.rs".to_string(), 3))
+    );
+}
+
+#[test]
+fn u3_rust_a_duplicate_declared_type_keeps_its_mixed_pool_open_for_a_function_reference() {
+    // fork name-matcher.ts:14225-14227: two declared types named `Foo` switch inherent-first off, so the three `bar`s stay
+    // a pool that a function reference cannot pick one of.
+    let ctx = rust_project(&[
+        (
+            "src/a.rs",
+            "pub struct Foo;\npub trait Tick { fn bar(&self); }\nimpl Tick for Foo {\n    fn bar(&self) {}\n}\nimpl Foo {\n    pub fn bar(&self) {}\n}\n",
+        ),
+        ("src/b.rs", "pub struct Foo;\nimpl Foo {\n    pub fn bar(&self) {}\n}\n"),
+    ]);
+    let r = uref(
+        "caller",
+        "Foo::bar",
+        ReferenceKind::FunctionRef,
+        "src/a.rs",
+        Language::Rust,
+        1,
+    );
+    assert_eq!(
+        rust_target(&ctx, "Foo", "bar", &r, ResolvedBy::InstanceMethod),
+        None
+    );
+}
+
+#[test]
+fn u3_rust_inherent_ignores_a_namesake_of_another_language_family() {
+    // The method's family is the reference's: a Kotlin `Foo::bar` is no candidate for a Rust reference.
+    let mut ctx = rust_project(&[(
+        "src/lib.rs",
+        "pub struct Foo;\nimpl Foo {\n    pub fn bar(&self) {}\n}\n",
+    )]);
+    ctx.add_node(node(
+        "kt",
+        NodeKind::Method,
+        "bar",
+        "Foo::bar",
+        "src/Foo.kt",
+        Language::Kotlin,
+        2,
+    ));
+    let r = uref(
+        "caller",
+        "Foo::bar",
+        ReferenceKind::FunctionRef,
+        "src/lib.rs",
+        Language::Rust,
+        1,
+    );
+    assert_eq!(
+        rust_target(&ctx, "Foo", "bar", &r, ResolvedBy::InstanceMethod),
+        Some(("src/lib.rs".to_string(), 3))
+    );
+}
+
+#[test]
+fn u3_rust_a_type_without_the_method_takes_the_trait_default_it_conforms_to() {
+    // fork: the type's own methods first, then its supertypes; `impl Tick for Foo` brings the default `bar`.
+    let ctx = rust_project(&[(
+        "src/lib.rs",
+        "pub struct Foo;\npub trait Tick {\n    fn bar(&self) {}\n}\nimpl Tick for Foo {}\n",
+    )]);
+    let r = uref(
+        "caller",
+        "Foo::bar",
+        EdgeKind::Calls.into(),
+        "src/lib.rs",
+        Language::Rust,
+        1,
+    );
+    assert_eq!(
+        rust_target(&ctx, "Foo", "bar", &r, ResolvedBy::InstanceMethod),
+        Some(("src/lib.rs".to_string(), 3))
+    );
+}
+
+#[test]
+fn u3_rust_the_types_own_method_answers_before_a_conformed_trait_default() {
+    // fork: own methods are searched before supertypes, so the inherent `bar` (line 7) beats the default (line 3).
+    let src = "pub struct Foo;\npub trait Tick {\n    fn bar(&self) {}\n}\nimpl Tick for Foo {}\nimpl Foo {\n    pub fn bar(&self) {}\n}\n";
+    let ctx = rust_project(&[("src/lib.rs", src)]);
+    let r = uref(
+        "caller",
+        "Foo::bar",
+        ReferenceKind::FunctionRef,
+        "src/lib.rs",
+        Language::Rust,
+        1,
+    );
+    assert_eq!(
+        rust_target(&ctx, "Foo", "bar", &r, ResolvedBy::InstanceMethod),
+        Some(("src/lib.rs".to_string(), 7))
+    );
 }

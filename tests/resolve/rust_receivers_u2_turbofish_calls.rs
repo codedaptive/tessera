@@ -6,8 +6,8 @@
 //! 2 free function and path call reach what they name (100-106): ported.
 //! 3 call on self or a field of self (108-110): ported.
 //! 4 chain through a turbofish path reaches what it returns (112-115, `Pool::<u8>::new().len()` at line 70):
-//!   NOT PORTED, U3. Its chain needs the fork's matchScopedCallChain (name-matcher.ts:29786-29792), the shared
-//!   call-chain strategy that U2 does not enable (U2 preflight AMBER ruling).
+//!   ported as U3 (`u3_a_chain_through_a_turbofish_path_keeps_each_len_edge`, below): the chain is the fork's
+//!   matchScopedCallChain (name-matcher.ts:29786-29792), which U3 enables for Rust.
 //! 5 keeps no type arguments in a call reference (117-124): ported in part. The `refName` metadata is the extractor's
 //!   and the resolver copies it onto the edge; the resolver-side assertion (the `calls` edges exist) and the
 //!   no-`::<` check on the edge metadata are both asserted here.
@@ -125,4 +125,24 @@ fn keeps_no_type_arguments_in_a_call_reference() {
         .map(str::to_string)
         .collect();
     assert_eq!(with_args, Vec::<String>::new());
+}
+
+#[test]
+fn u3_a_chain_through_a_turbofish_path_keeps_each_len_edge() {
+    // fork :112-115: `Pool::<u8>::new().len() + Pool::<u8>::create::<u16>().len()` makes two `.len()` edges, and both
+    // are kept (a call per edge, not one per target).
+    let g = Graph::index(FILES);
+    let mut targets: Vec<String> = g
+        .out_of(
+            |n| n.file_path == "src/main.rs" && n.name == "chains",
+            &[EdgeKind::Calls],
+        )
+        .into_iter()
+        .map(|(_, target)| target.qualified_name.clone())
+        .collect();
+    targets.sort();
+    assert_eq!(
+        targets,
+        ["Pool::create", "Pool::len", "Pool::len", "Pool::new"]
+    );
 }

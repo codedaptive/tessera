@@ -3,7 +3,7 @@
 //! file names and line numbers). Case map (fork `it` number, line):
 //! 1 match arm variant (626) · 2 &/Box/Rc/Arc (632) · 3 path type and let value (639) · 4 use-named type (645) ·
 //! 5 trait impl in scope (650) · 6 impl/dyn Trait (654) · 7 Self (658) · 8 external type (662) · 9 shadowed binding (666) ·
-//! 10 name-strategy fallback (670): NOT PORTED, U3 (the note above its place in this file) · 11 struct variant literal (677) ·
+//! 10 name-strategy fallback (670): ported as U3 (the `u3_` tests after the note in this file) · 11 struct variant literal (677) ·
 //! 12 type alias impl (681) · 13 impl over trait declaration (688) · 14 one type among path names (692) ·
 //! 15 trait hands call on (696) · 16 Arc-held Pin-only method (700) · 17 impl on Arc before held (704) ·
 //! 18 Rc downcast (708) · 19 use in calling block (712) · 20 impl for reference (717).
@@ -730,9 +730,28 @@ fn never_takes_the_type_of_a_declaration_an_inner_binding_shadows() {
     );
 }
 
-// fork :670-675 (case 10) is not ported here: its `e.ignite()` receiver is read from an unannotated `let` built by
-// a free function (`engine()`), and its `complete.rs` `runtime.complete()` needs the shared name-strategy fallback.
-// Both are U3 (shared method routing) per the U2 preflight ruling; the expectations stay as the fork writes them.
+// fork :670-675 (case 10): shared method routing covers an unread free-function initializer and an outside trait.
+// Both assertion groups below check the targets written by the fork.
+
+#[test]
+fn u3_a_value_built_by_a_free_function_takes_the_method_its_name_strategy_finds() {
+    // fork :670-675, first group: `let e = engine(); e.ignite();`; no declaration writes the type.
+    let g = Graph::index(FILES);
+    assert_eq!(
+        g.calls_at("src/fallback.rs", "go"),
+        ["src/fallback.rs@4", "src/fallback.rs@7"]
+    );
+}
+
+#[test]
+fn u3_a_value_known_only_by_an_outside_trait_takes_the_project_implementation() {
+    // fork :670-675, second group: a `Box<dyn netlib::Runtime>` is any implementation's, the project's among them.
+    let g = Graph::index(FILES);
+    assert_eq!(
+        g.calls_at("src/complete.rs", "check"),
+        ["src/complete.rs@4", "src/complete.rs@7"]
+    );
+}
 
 #[test]
 fn is_the_enum_method_for_a_value_a_struct_variant_literal_builds() {

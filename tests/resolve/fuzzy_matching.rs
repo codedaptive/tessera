@@ -1,5 +1,5 @@
 //! The fork's expected answers for the fuzzy last resort, through the whole pipeline (fuzzy-lexical-reach.test.ts's
-//! indexed case, fuzzy-case-sensitivity.test.ts's Java case). Fuzzy matching runs only for Swift and Objective-C here,
+//! indexed case, fuzzy-case-sensitivity.test.ts's Java case). Fuzzy matching runs only for Swift, Objective-C and Rust,
 //! so these TypeScript and Java cases pass without reaching it: they pin the fork's answer against a wrong edge once
 //! those languages get it. `match_fuzzy`'s own cases, fuzzy-lexical-reach's direct ones among them, are its unit tests.
 //!

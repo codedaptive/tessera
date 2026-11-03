@@ -1,4 +1,4 @@
-//! Rust-only method lookup; shared receiver strategies are not enabled here.
+//! Rust-exclusive method lookup; shared receiver routing lives in `name_match`.
 mod rust_type_method_fallback;
 pub(crate) use rust_type_method_fallback::rust_type_method_fallback;
 mod rust_alias_impl_methods;
