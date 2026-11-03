@@ -1,6 +1,6 @@
 //! `NodeCatalog`: the store's node catalog held in memory for the searches that are not full-text.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, BTreeMap};
 
 use crate::store::CatalogNode;
 
@@ -34,4 +34,6 @@ pub struct NodeCatalog {
     pub(super) lowered_paths_joined: String,
     /// The distinct runs of `[a-z0-9]` in the lowercased qualified names, newline-joined.
     pub(super) qualified_runs_joined: String,
+    /// Live identifier segments, in vocabulary primary-key order, replaced with the catalog's revision.
+    pub(super) live_segments: BTreeMap<String, Vec<String>>,
 }

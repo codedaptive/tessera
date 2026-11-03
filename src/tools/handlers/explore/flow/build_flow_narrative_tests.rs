@@ -1,0 +1,22 @@
+use super::*;
+use crate::{store::StoreError, tools::project::test_project::TestProject};
+#[test]
+fn single_token_and_empty_narrative_exits_still_propagate_pending_errors() {
+    let fixture = TestProject::with_rows("narrative-error", &[], &[], &[], false); let project = fixture.open();
+    project.graph().record_error(StoreError::ReadOnly); assert!(build_flow_narrative(&project, &mut ExploreFlow::default(), None, false).is_err());
+    project.graph().record_error(StoreError::ReadOnly); assert!(resolve_named_flow(&project, "alpha", None).is_err());
+}
+#[test]
+fn the_narrative_forwards_the_trusted_capability_to_runtime_boundaries() {
+    let node = super::super::rendering::explore_render_fixture_tests::sym("alpha", 1, 3);
+    let fixture = TestProject::with_rows("narrative-capability", &[node.clone()], &[], &[], false);
+    std::fs::write(fixture.root().join("a.ts"), "function alpha(action) {\n  this.handlers[action.type](action);\n}").unwrap();
+    let project = fixture.open();
+    let flow = || ExploreFlow { tokens: vec!["alpha".into(), "other".into()], named: vec![node.clone()], ..Default::default() };
+    let unlisted = build_flow_narrative(&project, &mut flow(), None, false).unwrap();
+    let listed = build_flow_narrative(&project, &mut flow(), None, true).unwrap();
+    assert!(unlisted.contains("**Dynamic boundaries"));
+    assert!(!unlisted.contains("codegraph_node"));
+    assert!(listed.contains("codegraph_explore or codegraph_node on a candidate;"));
+    assert_eq!(listed, unlisted.replace("codegraph_explore on a candidate", "codegraph_explore or codegraph_node on a candidate"));
+}
