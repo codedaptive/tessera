@@ -1,6 +1,6 @@
 //! Elided definitions precede frequent filler names in a bounded file header.
 use super::{ElidedSymbolRef, HeaderSymbols};
-use crate::tools::text::locale_compare;
+use crate::shared::locale_compare;
 pub fn bias_header_symbols(
     symbols: &[String],
     elided: &[ElidedSymbolRef],

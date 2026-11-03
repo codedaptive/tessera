@@ -4,9 +4,9 @@
 
 use std::collections::HashSet;
 
+use crate::shared::is_test_file;
 use crate::tools::search::scoring::{
-    extract_search_terms, is_test_file, normalize_name_token, score_path_relevance,
-    PathRelevanceQuery,
+    extract_search_terms, normalize_name_token, score_path_relevance, PathRelevanceQuery,
 };
 
 fn proj(tokens: &[&str]) -> HashSet<String> {

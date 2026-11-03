@@ -32,6 +32,7 @@ mod tool_explore_focus;
 mod tool_explore_repeat;
 mod tool_explore_skeleton;
 mod tool_explore_text;
+mod tool_index_root;
 mod tool_nav;
 mod tool_nav_rework;
 mod tool_node;

@@ -9,10 +9,6 @@ use super::status_facts::StatusFacts;
 /// size, the latest indexing time, and whether a search sidecar answers. Kinds and languages are listed by name,
 /// as the fork's `GROUP BY` lists them. The changes since the index are not measured here (`changes` is `None`).
 ///
-/// TODO(store-read: last_indexed_at): the latest time is the largest `indexed_at` of every file record, read whole
-/// (`Store::all_files`); the fork reads it in one aggregate (`SELECT MAX(indexed_at) AS last FROM files`), asked of
-/// the store lane.
-///
 /// An error is a store read that failed, in the store's words.
 pub fn read_status_facts(project: &IndexedProject) -> Result<StatusFacts, String> {
     let read = || -> Result<StatusFacts, StoreError> {
@@ -30,7 +26,8 @@ pub fn read_status_facts(project: &IndexedProject) -> Result<StatusFacts, String
             .map(|(language, n)| (language.as_str().to_string(), n))
             .collect();
         files_by_language.sort();
-        let last_indexed_ms = store.all_files()?.iter().map(|f| f.indexed_at).max();
+        // Project only the latest timestamp: status must not scan or decode whole file records for this value.
+        let last_indexed_ms = store.last_indexed_at()?;
         Ok(StatusFacts {
             files: counts.files,
             nodes: counts.nodes,

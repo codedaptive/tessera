@@ -1,6 +1,6 @@
 //! `codegraph_status` and `codegraph_files` end to end: a small repository indexed by sync's `index_repo` (with a
 //! search sidecar), opened by the server's open-project table through `open_indexed_project`, and called through
-//! the tools' `Tool`s as the server calls them.
+//! the registered tools' bare `Tool::call` entry.
 //!
 //! The answers are compared with the fork's MCP form (`handleStatus`, `handleFiles` in tools.ts at f2b04c92): its
 //! headings, line shapes, orders and texts. The parity goldens that run the same queries,
@@ -15,6 +15,7 @@ use serde_json::{json, Value};
 use tessera::server::anchor::RepoAnchor;
 use tessera::server::projects::{OpenProjects, ProjectOpener};
 use tessera::server::protocol::{ToolCall, ToolResult};
+use tessera::shared::locale_compare;
 use tessera::shared::test_support::TempDir;
 use tessera::shared::FileRecord;
 use tessera::store::location::database_path;
@@ -23,7 +24,6 @@ use tessera::sync::{index_repo, IndexOptions};
 use tessera::tools::project::open_indexed_project;
 use tessera::tools::registry::tool_registry;
 use tessera::tools::search::corpus::SearchWriter;
-use tessera::tools::text::locale_compare;
 
 /// A repository root, indexed, and the server's table over it.
 struct Indexed {
