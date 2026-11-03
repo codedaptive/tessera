@@ -21,6 +21,7 @@ mod builder_service_support;
 mod changes_since_index;
 mod git_hooks_real;
 mod index_determinism;
+mod index_discovery_summary;
 mod index_measurement;
 mod index_pipeline;
 mod index_resolution;
