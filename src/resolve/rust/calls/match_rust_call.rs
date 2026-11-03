@@ -36,6 +36,10 @@ fn decision(r: &UnresolvedRef, cx: RustCx) -> (RustCallResult, bool) {
     if let Some(m) = rust_captures(r"^(\w+)::(\w+)$", &r.reference_name) {
         return owner_path_decision(&m[1], &m[2], r, cx);
     }
+    // A factory chain needs its callee's return type, not ordinary type-path lookup; leave it to the shared scoped strategy.
+    if rust_captures(r"^.+::.+\(\)\.\w+$", &r.reference_name).is_some() {
+        return (RustCallResult::NotApplicable, false);
+    }
     if r.reference_name.contains("::") {
         return (
             RustCallResult::Answer(match_rust_type_path_method(r, cx)),

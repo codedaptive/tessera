@@ -38,7 +38,7 @@ fn reached(name: &str, line: u32) -> Option<(String, f64)> {
         Language::Swift,
         line,
     );
-    let m = match_method_call(&r, &ctx, &SwiftMemo::default())?;
+    let m = match_method_call(&r, &ctx, &SwiftMemo::default(), None)?;
     Some((
         ctx.get_node_by_id(&m.target_node_id)?.qualified_name,
         m.confidence,

@@ -156,8 +156,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
 ## Internal map
 - `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id and the version.
-- `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` at most 150
-  lines (charter rule 3). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
+- `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
+  150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::store::...`. Helpers are visible to the whole of `database`
   (`pub(in crate::store::database)`), no further; other folders reach them by module path.
   - `base/`: `store.rs` (the type, with the busy timeout its connection was opened with), `connection.rs` (the Kit

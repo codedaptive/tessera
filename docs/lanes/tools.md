@@ -92,8 +92,10 @@ One line per item. Paths are under `src/tools/` unless shown.
 
 **Explore** (`explore/`)
 
-- `ExploreSessionState`, `EXPLORE_SESSION_LIMITS`: `explore/session/`. Bounded per-session history. Not wired into
-  production ("Trusted session context").
+- `ExploreSessionState`, `EXPLORE_SESSION_LIMITS`: `explore/session/`. Bounded per-session history; production
+  explore records into it ("Trusted session context").
+- `explore_dedup_enabled()`: `explore/dedup/`. The fork's `exploreDedupEnabled`, the host's opt-in for cross-call
+  source suppression ("Trusted session context").
 - `ExploreLineRange`, `ExploreEmission`, `ExploreCallRecord`, `ExploreSessionView`, `ExploreProjectState`:
   `explore/session/`.
 - `symbols_in_spans()`: `explore/dedup/`. `symbols_not_in_ranges()`, `symbols_between_ranges()`: `explore/source/`.
@@ -113,7 +115,7 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 
 | MCP name | Handler file | State |
 |---|---|---|
-| `codegraph_explore` | `handlers/explore/handle_explore.rs`, `handle_explore_with_capabilities.rs`; `registry/explore_tool.rs`, `explore_tool_call.rs` | On main (tools-explore with tools-explore-split, 2026-11-03). |
+| `codegraph_explore` | `handlers/explore/handle_explore.rs`, `handle_explore_with_capabilities.rs`; `registry/explore_tool.rs`, `explore_tool_call.rs`, `handle_explore_in_session.rs` | On main (tools-explore with tools-explore-split; per-session history with tools-explore-session and tools-explore-dedup-optin, 2026-11-03). |
 | `codegraph_node` | `handlers/node/handle_node.rs` | On main. |
 | `codegraph_search` | `handlers/search/handle_search.rs` | On main. |
 | `codegraph_callers` | `handlers/callers/handle_callers.rs` | On main. |
@@ -142,14 +144,20 @@ tool-session context").
 - **Listing policy (S-25).** `SessionCall.allowlist` (`src/server/protocol/session_call.rs`) is the session's own
   `ToolAllowlist`. `registry/explore_tool_call.rs` calls
   `session.allowlist.is_listed("codegraph_node")` and passes the result to
-  `handle_explore_with_capabilities`. That result decides whether explore's follow-up text names
+  `registry/handle_explore_in_session.rs`. That result decides whether explore's follow-up text names
   `codegraph_node`. The plain `call` path passes `false` (`handlers/explore/handle_explore.rs`).
-- **Explore session state (S-13).** `SessionCall.session_state` is one empty slot per session. The tools-side type
-  `ExploreSessionState` (`explore/session/explore_session_state.rs`) is ready. Production does not use the slot yet:
-  `ExploreTool::call_in_session` reads only the allowlist, and `build_explore_with_capabilities` receives
-  `prior: None`. Nothing records a completed emission. The follow-up is feature `tools-explore-session`
-  (`design/Orc-Tessera/ledger/reports/requests/tools-explore-split.md`, part 2). Until then, explore does not keep
-  the fork's per-session history.
+- **Explore session state (S-13).** `SessionCall.session_state` is one slot per session. After project admission,
+  `registry/handle_explore_in_session.rs` fills it with an `ExploreSessionState`
+  (`explore/session/explore_session_state.rs`). It holds the slot's lock through the view, the build and the
+  recording, so two calls never build against the same old view. Every completed answer is recorded, empty ones
+  included; a validation or build failure records nothing. A slot holding another type, or a poisoned slot, is
+  left as it is and the call answers untracked. A bare `call` is untracked (tools-explore-session, 2026-11-03).
+- **Source dedup is opt-in** (the fork's `exploreDedupEnabled`, `src/mcp/explore-dedup.ts:71-84`).
+  `explore/dedup/explore_dedup_enabled.rs` reads `CODEGRAPH_EXPLORE_DEDUP` on every call. It is on only for `1`,
+  `true`, `on` or `yes` after JavaScript's trim and lowercase, and off when unset or anything else. Off, explore
+  re-serves source and the history keeps recording; on, a later call withholds source the session already
+  received. A connection is not a conversation boundary (subagents, compaction; fork #1620), so a host turns it
+  on only when one connection holds one durable context (tools-explore-dedup-optin, 2026-11-03; Kong K-15).
 - **Builder presence.** `SessionCall.has_builder` reports the engine's configuration, not readiness. It is set
   only from the engine. Tools pass it, through `call_in_session`, to the server's
   `select_index_root_for_call` for every project tool and explore (`registry/project_tool_call_with_answer.rs`);
@@ -167,10 +175,10 @@ come with tools-explore.
 |---|---|
 | `disk/` | `path_within_root`, the containment check for every project file read. |
 | `explore/context/` | Context assembly after retrieval: expansion, code blocks, call paths, formatting (fork `src/context/`). |
-| `explore/dedup/` | Symbols that overlap withheld spans. |
+| `explore/dedup/` | The dedup opt-in (`explore_dedup_enabled`) and the symbols that overlap withheld spans. |
 | `explore/diagnostics/` | Explore's diagnostics (fork `explore-diagnostics`). |
 | `explore/dynamic/` | Dynamic-boundary scanning for explore. |
-| `explore/session/` | `ExploreSessionState` and its bounds, view and recording (not yet wired; "Trusted session context"). |
+| `explore/session/` | `ExploreSessionState` and its bounds, view and recording (wired per session; "Trusted session context"). |
 | `explore/source/` | Source accounting: symbols between and outside delivered ranges, header symbols. |
 | `graph/reader/` | `GraphReader` and `InMemoryGraph`. |
 | `graph/store_reader/` | `StoreGraph`, the reader over the index database, and its symbol host. |
@@ -212,7 +220,7 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `src/mcp/tools.ts` status and files | `handlers/status/`, `handlers/files/` | On main. |
 | `src/mcp/tools.ts` node, search, callers, callees, impact | `handlers/node/` and the others | On main. |
 | `src/mcp/tools.ts` explore | `handlers/explore/` | On main. |
-| `src/mcp/explore-session-state.ts` | `explore/session/` | Ported; not wired ("Trusted session context"). |
+| `src/mcp/explore-session-state.ts` | `explore/session/` | On main, wired per session ("Trusted session context"). |
 | `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | On main. |
 | `queries-shared`, `grep`, `blast`, `orphans`, `suspects` | none | Not ported. |
 | `fresh` (answer and index freshness) | none | Not ported. |
@@ -223,9 +231,8 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 
 Each item says where the difference is recorded.
 
-1. **Explore history.** Explore does not keep the fork's per-session state in production. Repeated explore calls
-   in one session are not deduplicated against earlier answers. Recorded: `team/settled.md` S-13;
-   `tools-explore-session-seam.md`; the S-13 note on `prior: None` in Kong's tools-explore review.
+1. **Explore history.** Closed by tools-explore-session and tools-explore-dedup-optin: production explore keeps
+   the fork's per-session history, and source dedup is opt-in as the fork's ("Trusted session context").
 2. **Status text.** The Backend line says PersistenceKit (SQLite) with the search sidecar. The journal mode always
    reads `wal`. There is no update notice. The command hints name `tessera`. The database-open error is ours. These
    are kept on purpose: the orchestrator ruled on 2026-10-31 (tools channel, ANSWER to the tools-project report,
@@ -243,9 +250,9 @@ Each item says where the difference is recorded.
    later CLI feature. Ruled 2026-10-31 (the same ANSWER, item 4).
 7. **Deprioritize patterns.** Tools use an empty deprioritize list. The fork reads `codegraph.json`. The loader is
    extract's (`team/settled.md` S-10). Feature `tools-deprioritize` wires it.
-8. **Line limit.** S-32 counts lines as rustfmt lays them out, pending Bob's ruling (`team/questions.md` Q-1).
-   After `tools-explore-split` (Kong K-10), `make lines DIR=src/tools` lists only the test fixture
-   `graph/test_support/graph_fixture.rs`.
+8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
+   roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
+   statements count each. `make lines DIR=src/tools` lists nothing by that count.
 9. **Not ported.** `grep`, `blast`, `orphans`, `suspects`, the fresh and checkpoint flags, and dead-code. See "Tools served".
 10. **Did-you-mean and aggregation notes.** `handlers/symbols/find_all_symbols.rs` follows the fork's
     `findAllSymbols` by its own file comment. No golden comparison is recorded for it here.
@@ -263,8 +270,9 @@ make fmt-one DIR=src/tools/<folder>
 make zone-test-status
 ```
 
-`make lines` lists source files over 150 lines as formatted, test files left out (S-32); test-support files such as
-`graph/test_support/graph_fixture.rs` show up and count as test files. `make fmt-one` formats one folder under
+`make lines` lists source files over roughly 150 lines of code, test files left out, counted as R-10 counts them
+(`scripts/code_lines.py`). A test-support file such as `graph/test_support/graph_fixture.rs` would be listed if it
+grew past the ceiling, and still counts as a test file. `make fmt-one` formats one folder under
 `src/` or `tests/`. Lanes never run `make fmt`: it also rewrites `kernel/` through `src/lib.rs`'s `#[path]` lines. `zone-test-one` comes from codeteam's
 `zone.mk`, not from this repo's Makefile.
 
@@ -272,13 +280,12 @@ make zone-test-status
 
 In build order, as the orchestrator set it (tools channel #4869, #4908; `requests/tools-explore-split.md`,
 `tools-index-root.md`). tools-explore and tools-explore-split integrated together on 2026-11-03, then
-tools-index-root.
+tools-index-root, then tools-explore-session with tools-explore-dedup-optin.
 
-1. **tools-explore-session**: wire `ExploreTool::call_in_session` to the session slot, record completed emissions.
-2. **tools-status-changes**: the pending-changes line through `crate::sync::changes_since_index` (requested
+1. **tools-status-changes**: the pending-changes line through `crate::sync::changes_since_index` (requested
    2026-11-02 18:17; `ChangeCounts` exists as a struct, unused by the handler today).
-3. **tools-deprioritize**: `crate::extract::load_deprioritize_patterns(root)` where the fork's ranking reads
+2. **tools-deprioritize**: `crate::extract::load_deprioritize_patterns(root)` where the fork's ranking reads
    deprioritize, in search and explore scoring (requested 2026-11-02 18:57; `team/settled.md` S-10). The loader is on
    main (`src/extract/project_config/load_deprioritize_patterns.rs`).
-4. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
+3. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh` with the sync lane's freshness feature.

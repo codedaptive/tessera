@@ -246,8 +246,8 @@ Fork paths are at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph
   `store::location::database_path`; `build_project_index`, `sync_project_index` and `discard_project_index` take it
   unchanged (`build_project_index.rs:27-34`, `discard_project_index.rs:10-12`). The cold build job selects it once
   (`src/sync/builder/cold_build_job.rs:58`).
-- **S-32** (line 237): the 150-line limit counts lines as rustfmt lays them out (edition 2021, no config). Sync's
-  legacy file over the limit is "Known differences", item 1.
+- **S-32** (line 237), superseded by R-10 (`docs/RULINGS.md`, 2026-11-03): a file is one objective at roughly 150
+  lines of code; comments and blank lines do not count, and a wrapped statement counts once.
 
 Read and left out, because they name no sync API: S-7 (name matching in resolve), S-8 (`is_test_path`, which sync does
 not use; `rg "is_test_path|GitignoreRules" src/sync` finds nothing), S-13 and S-25 (explore session state and tool
@@ -255,12 +255,11 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 
 ## Known differences and open points
 
-1. **Legacy file over 150 lines as formatted.** `src/sync/index/extract_one.rs`: 133 lines as written, 158 as formatted.
-   I measured 158 with the `make lines` method (`rustfmt --edition 2021` on stdin, nothing written), which matches
-   `workcrews/sync/ledger/status.md`. Over by 8 lines. Split it when the lane next changes it (S-32).
-2. **`src/sync/builder/builder_test_support.rs` is test support.** 201 lines as written, 273 as formatted. S-32 and
-   CHARTER rule 3 count it as a test file. `make lines` still lists it, because the Makefile filter
-   (`Makefile:44-50`) excludes only `*_tests.rs`. Expect it in that list.
+1. **No file over the limit.** `src/sync/index/extract_one.rs` (158 lines as formatted, listed under S-32) has 68
+   lines of code by R-10's count, so it stays as it is.
+2. **`src/sync/builder/builder_test_support.rs` is test support.** CHARTER rule 3 counts it as a test file. At 137
+   lines of code by R-10's count it is under the ceiling. The Makefile filter leaves out only `*_tests.rs`, so it
+   would be listed if it grew past 150.
 3. **Open worktree_real failure.** `tests/sync/worktree_real.rs:54` expected a borrowed index and got `None` once, at
    baseline a3421676. Cause unknown. One diagnostic run passed (56 passed, 0 failed, 5 ignored, 17.46 s). The
    investigator recorded no reproduction. `workcrews/sync/ledger/issues.md` keeps it open. Four
@@ -301,8 +300,8 @@ make fmt-one DIR=src/sync/<folder>
 make zone-test-status
 ```
 
-- A filter is `CARGO_TEST_ARGS=<name>`. `make lines` lists files over 150 lines as formatted (item 2 explains
-  the test-support entry).
+- A filter is `CARGO_TEST_ARGS=<name>`. `make lines` lists files over roughly 150 lines of code, counted as R-10
+  counts them (item 2 covers the test-support file).
 - `make fmt-one DIR=src/sync/<folder>` formats one folder. Never `make fmt`: it also rewrites `kernel/` through the
   `#[path]` lines in `src/lib.rs` (`docs/lanes/tools.md`, "Validation commands").
 - The ignored measurement in `tests/sync/sync_measurement.rs` runs only when briefed, with `--release`. The heal brief

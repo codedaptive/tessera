@@ -11,10 +11,12 @@
 //! - `types` written-type readers, lexical type lookup and std method tables.
 //! - `values` types read from bindings, fields, patterns and call signatures.
 //! - `receivers` self, typed, lending and written-chain receiver evidence and matching.
-//! - `calls` Rust-exclusive method decisions; shared receiver and fuzzy strategies remain disabled for Rust.
+//! - `calls` Rust-exclusive method decisions, ahead of shared receiver and fuzzy strategies.
+//! - `call_shape` original-source syntax guards for shared exact and fuzzy candidates.
 //!
 //! What the rules read is kept in a `RustMemo` on the resolver (`ReferenceResolver::clear_caches` drops it).
 
+pub(crate) mod call_shape;
 pub(crate) mod calls;
 pub(crate) mod cargo;
 pub(crate) mod modules;

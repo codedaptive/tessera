@@ -224,3 +224,55 @@ fn more_candidates_than_the_ceiling_decline() {
     )
     .is_some());
 }
+
+/// A Rust file of a std-named `Pool::len` (line 3) and a caller on line 5 holding the chain `expr`, with `pool`
+/// declared nowhere. The reference names `len` at the column where `expr` writes it.
+fn chained_len(expr: &str) -> (crate::resolve::context::MemoryContext, UnresolvedRef) {
+    let prefix = "pub fn caller() -> Option<usize> { ";
+    let source = format!(
+        "pub struct Pool;\nimpl Pool {{\n    pub fn len(&self) -> usize {{ 0 }}\n}}\n{prefix}{expr} }}\n"
+    );
+    let mut ctx = crate::resolve::context::MemoryContext::default();
+    ctx.add_file("src/lib.rs", &source);
+    ctx.add_node(node(
+        "len-method",
+        NodeKind::Method,
+        "len",
+        "Pool::len",
+        "src/lib.rs",
+        Language::Rust,
+        3,
+    ));
+    let mut r = uref(
+        "caller",
+        "len",
+        EdgeKind::Calls.into(),
+        "src/lib.rs",
+        Language::Rust,
+        5,
+    );
+    r.column = u32::try_from(prefix.len() + expr.find("len").unwrap()).unwrap();
+    (ctx, r)
+}
+
+fn chained_len_target(expr: &str) -> Option<String> {
+    let (ctx, r) = chained_len(expr);
+    match_by_exact_name(&r, &ctx, &RustMemo::default()).map(|m| m.target_node_id)
+}
+
+#[test]
+fn u3_review_whitespace_exact_rejects_a_std_namesake_behind_a_spaced_unknown_factory_return() {
+    // fork name-matcher.ts:5897 and :5927-5953: `pool() ? .len()` names no receiver word, so the std-named `len` of
+    // `Pool` is no candidate. `pool` is declared nowhere, so no factory return vouches for it either.
+    assert_eq!(chained_len_target("pool() ? .len()"), None);
+}
+
+#[test]
+fn u3_review_whitespace_exact_keeps_the_unspaced_chain_as_its_control() {
+    // Control, fork name-matcher.ts:5897 and :5979: `pool()?.len()` names `pool`, which shares Pool's word, so
+    // Pool's `len` stays the candidate.
+    assert_eq!(
+        chained_len_target("pool()?.len()"),
+        Some("len-method".to_string())
+    );
+}
