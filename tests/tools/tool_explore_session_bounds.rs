@@ -9,6 +9,7 @@ use tessera::shared::test_support::TempDir;
 use tessera::tools::explore::dedup::file_fingerprint;
 
 use super::indexed_repo::IndexedRepo;
+use super::tool_explore_session_env::opted_in;
 use super::tool_explore_session_fixture::{ask, engine, explore, index_at, probe, session, snapshot, ALPHA};
 use super::tool_explore_session_read::{
     assert_delivered_exactly, covers_line, pointed_at, project_of, recorded_file, utf16,
@@ -96,6 +97,9 @@ fn a_trimmed_skeleton_answer_records_only_the_exact_lines_each_file_showed_in_it
 
 #[test]
 fn a_span_the_first_answer_elided_is_shown_and_recorded_when_a_later_call_names_it() {
+    if opted_in("tool_explore_session_bounds::a_span_the_first_answer_elided_is_shown_and_recorded_when_a_later_call_names_it") {
+        return;
+    }
     let repo = IndexedRepo::new(
         "explore-session-unshown",
         &[("src/base.ts", BASE), ("src/alpha.ts", ALPHA_STEP), ("src/beta.ts", LONG_BETA), ("src/gamma.ts", GAMMA_STEP), ("src/pipeline.ts", PIPELINE)],

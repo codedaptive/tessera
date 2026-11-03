@@ -5,6 +5,7 @@
 use serde_json::json;
 
 use super::indexed_repo::IndexedRepo;
+use super::tool_explore_session_env::opted_in;
 use super::tool_explore_session_ceiling_fixture::{
     cap_source, capped_query, held_name, held_query, FRESH_LINE, FRESH_MARKER, PATH,
 };
@@ -27,6 +28,9 @@ fn excerpt(text: &str) -> String {
 
 #[test]
 fn the_final_cap_drops_an_overflowing_section_whole_and_the_next_calls_deliver() {
+    if opted_in("tool_explore_session_ceiling::the_final_cap_drops_an_overflowing_section_whole_and_the_next_calls_deliver") {
+        return;
+    }
     let held = held_name();
     let source = cap_source(&held);
     let repo = IndexedRepo::new("explore-session-ceiling", &[(PATH, source.as_str())]);

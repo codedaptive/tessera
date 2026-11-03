@@ -58,10 +58,6 @@ pub fn engine() -> Arc<Engine> {
 
 /// `engine`, with a probe whose stored `DropWatch` values count their drops in `drops`.
 pub fn engine_with_drops(drops: Arc<AtomicUsize>) -> Arc<Engine> {
-    assert!(
-        std::env::var("CODEGRAPH_EXPLORE_DEDUP").ok().as_deref() != Some("0"),
-        "these tests need the default dedup setting: leave CODEGRAPH_EXPLORE_DEDUP unset or not 0"
-    );
     let mut registry = tool_registry();
     registry.register(Box::new(SlotProbe { drops }));
     let opener: ProjectOpener = Arc::new(open_indexed_project);

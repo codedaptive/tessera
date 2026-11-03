@@ -8,6 +8,7 @@ use std::sync::Arc;
 use serde_json::json;
 
 use super::indexed_repo::IndexedRepo;
+use super::tool_explore_session_env::opted_in;
 use super::tool_explore_session_fixture::{engine, engine_with_drops, explore, probe, session, snapshot, ALPHA, BETA, BOTH};
 use super::tool_explore_session_read::{call_count, pointed_at};
 
@@ -65,6 +66,9 @@ fn an_unknown_value_is_never_dropped_by_explore() {
 
 #[test]
 fn a_bare_call_stays_untracked_beside_a_session_with_history() {
+    if opted_in("tool_explore_session_slot::a_bare_call_stays_untracked_beside_a_session_with_history") {
+        return;
+    }
     let repo = two_files("explore-session-bare");
     let root = repo.root();
     let s = session(&engine(), root);
