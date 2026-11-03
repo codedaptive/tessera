@@ -63,6 +63,7 @@ From `src/extract/mod.rs` and the submodule `mod.rs` files it `pub use *`s:
 | `discover` | `scan_directory`, `ScanConfig` (`include`, `exclude`, `include_ignored`, `overrides`), `build_default_ignore`, `build_scope_ignore`, `DefaultIgnore`, `ScopeIgnore`, `discover_embedded_repo_roots`, `find_unindexed_ignored_repos`, `include_ignored_pattern_for`, `is_codegraph_data_dir` |
 | `generated` | `detect_generated_file`, `has_generated_header`, `is_generated_file` (a re-export of `crate::shared::is_generated_file`, kept for tools), `is_minified_content` (a re-export of `crate::shared::is_minified_content`, kept for resolve); see Boundary |
 | `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
+| `project_config` | the fork's `codegraph.json` loader (`project-config.ts`, S-10): `load_scan_config(root) -> ScanConfig` (the four discovery settings from one validated, mtime-cached snapshot; missing, unreadable or malformed config is `ScanConfig::default()`), `load_include_patterns`, `load_exclude_patterns`, `load_include_ignored_patterns`, `load_deprioritize_patterns` (each `(root) -> Vec<String>`), `load_extension_overrides(root) -> HashMap<String, Language>`, `add_include_ignored_patterns(root, &[String]) -> io::Result<usize>` (the config writer behind the fork's ignored-repository offer), `clear_project_config_cache()`, `PROJECT_CONFIG_FILENAME` (`codegraph.json`) |
 | `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
 
 Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `mybatis`, `sfc`, `liquid`) is
@@ -104,8 +105,11 @@ Top-level files:
 Folders:
 
 - `discover/` file discovery: `scan_directory`, `scan_config`; `git/` (listings, embedded repos, gitlinks, submodules,
-  worktrees), `ignore/` (gitignore rules matched as npm `ignore` does, built-in defaults, build output below `src/`,
-  workspace scope), `walk/` (the directory walk, `include`, path helpers, `is_codegraph_data_dir`).
+  worktrees), `ignore/` (built-in defaults, build output below `src/`, workspace scope; the gitignore matcher itself
+  is `crate::shared::GitignoreRules`, matched as npm `ignore` does, S-10), `walk/` (the directory walk, `include`,
+  path helpers, `is_codegraph_data_dir`).
+- `project_config/` the `codegraph.json` loader and writer: one mtime-cached parse per root shared by every field,
+  the fork's warnings for invalid values, extension overrides, and the include-ignored writer (two-space JSON).
 - `language/` language detection from the path and, when given, the content (Flow pragma, `.h` as C++ or
   Objective-C, `.inc` as Pascal, Play routes, Shopify JSON templates, OTP `.app` files, MPEG-TS sniffing).
 - `content/` the indexed text, its SHA-256 hash, UTF-8 validity, `utf16_prefix` (crate-internal).
