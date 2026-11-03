@@ -11,7 +11,7 @@ fn applies_each_folders_gitignore_to_its_own_subtree() {
         fs::write(root.join(rel), "x").unwrap();
     }
     fs::write(root.join("app/.gitignore"), "src/skip.ts\n").unwrap();
-    let mut files = scan_directory_walk(&root, &ScanConfig::default());
+    let mut files = scan_directory_walk(&root, &ScanConfig::default(), None, None);
     files.sort();
     assert_eq!(files, ["app/src/keep.ts", "other/src/skip.ts"]);
     fs::remove_dir_all(&root).unwrap();

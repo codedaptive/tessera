@@ -41,3 +41,21 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
 - Answer: nobody now. Each goes on the list in `docs/MOOT-KIT-ISSUES.md` and Tessera works around it. At each new Moot release the list is rechecked; a fixed problem is closed and its workaround removed.
 - Reason: Moot has many updates coming; patching a library mid-rewrite is wasted work.
 - Not chosen: patching the published library ourselves; filing requests and waiting on them.
+
+## R-7. `main` is pushed to origin after each promote, as a backup (Bob, 2026-11-02)
+- Question: `main` was held unpushed (56 commits ahead of `origin/main` at 40da120) for Bob to ship; who pushes, and when?
+- Answer: anyone who promotes pushes `main` to `origin` right after; the designer may push too. Plain fast-forward pushes only (global rule 1: no force push).
+- Reason: `codedaptive/tessera` is private; a push is a backup to GitHub, not a release.
+- Not chosen: holding `main` for Bob to ship.
+
+## R-8. objc, arkts and cfml are taken on, their grammar C vendored in the repo (Bob, 2026-11-02)
+- Question: grammar-languages question 4 (Orc-Tessera's `reports/grammar-languages-open-questions.md`:38-40): the objc, arkts and cfml grammars are 24 to 43 MB each; are they built, and are they vendored or fetched?
+- Answer: they are built, like every other language (R-5). Their grammar C is vendored in the repo as the other grammars are (question 2), at the pins question 2 names. They stay last in extract's grammar order, cfml last of all.
+- Reason: R-5 requires all of CodeGraph's languages before replacement; the repo is private and the size is acceptable.
+- Not chosen: fetching the grammar C at build time; leaving the three out.
+
+## R-9. The slop receipt is approved and built last (Bob, 2026-11-02)
+- Question: is `docs/SPEC-slop-receipt-2026-11-02.md` (erosion, verbosity, clones, `slop <path> [--base]`, `make slop-check`) part of Tessera, and when?
+- Answer: yes, as the spec says, with its proposed send-back bound as the defaults. It is the last thing built: after every other piece of work in the mission. It is not one of the Done conditions (MISSION "Done" 1-3).
+- Reason: it measures the change, and it reads the same walk parity is still proving; built last, it measures a settled tool.
+- Not chosen: building it alongside the rewrite; leaving it out.
