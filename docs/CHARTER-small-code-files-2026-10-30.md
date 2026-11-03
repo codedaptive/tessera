@@ -31,9 +31,11 @@ We avoid Large Code Files (Problematic):
 - The file is named after its symbol.
 
 ### Size limit
-- A source file is at most **150 lines**, comments included. Test files don't count.
-- When a file is over the limit, the zone lead decides how to split it.
-- **Exceptions:** the zone lead may approve a file past the limit. The file's header comment says why.
+- **One objective per file:** a source file does one discrete thing, small enough that updating or maintaining it fits in one context read.
+- About **150 lines of code** is the rough ceiling, not a gate: comments and blank lines don't count, the count is taken after default rustfmt, and one statement wrapped over several lines counts as one. Test files and test-support fixtures don't count (R-10).
+- Packing code onto long lines does not meet it; the reviewer judges the objective, not the count.
+- When a file holds more than one objective or runs well past the ceiling, the zone lead decides how to split it.
+- **Exceptions:** the zone lead may approve a file past the ceiling. The file's header comment says why.
 
 ### Where a function lives
 - A function lives at the lowest level that covers all its callers:

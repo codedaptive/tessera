@@ -59,3 +59,15 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
 - Answer: yes, as the spec says, with its proposed send-back bound as the defaults. It is the last thing built: after every other piece of work in the mission. It is not one of the Done conditions (MISSION "Done" 1-3).
 - Reason: it measures the change, and it reads the same walk parity is still proving; built last, it measures a settled tool.
 - Not chosen: building it alongside the rewrite; leaving it out.
+
+## R-10. A file does one discrete thing, at about 150 lines of code; comments excluded, a wrapped statement counts once (Bob, 2026-11-03)
+- Question: Q-1 (Kong's K-10 on tools-explore): does the charter's 150-line limit (CHARTER:34) count lines as written or as rustfmt lays them out, and are older files over it split now?
+- Answer:
+  - A source file does one discrete thing, small enough that updating or maintaining that thing fits in one context read.
+  - About 150 lines of code is the rough ceiling for that, not a gate. Comments and blank lines do not count. A single statement wrapped over several lines (a long string literal, a long signature) is one line of code however it is laid out.
+  - Count after rustfmt in its default settings, since that is how a reader sees the file, with the wrapped-statement rule on top.
+  - Kong judges the objective: a file that packs a 300-line function into 49 lines of 600 characters fails because it is not one small readable thing, not because of the count.
+  - The eight older files over the old count split when their lane next changes them. Test-support fixtures stay exempt. No line count in the push gate.
+  - S-32 is replaced by this; CHARTER:34-36 amended to match.
+- Reason: the charter exists so a maintainer reads a whole discrete thing in one pass; the count is a proxy for that, judged at review, not enforced by a gate.
+- Not chosen: physical lines as written (rewards packing); rustfmt's raw line count with comments (S-32, interim); comments included (CHARTER:34 as first written); a line count in the push gate.

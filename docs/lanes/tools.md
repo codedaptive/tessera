@@ -250,9 +250,9 @@ Each item says where the difference is recorded.
    later CLI feature. Ruled 2026-10-31 (the same ANSWER, item 4).
 7. **Deprioritize patterns.** Tools use an empty deprioritize list. The fork reads `codegraph.json`. The loader is
    extract's (`team/settled.md` S-10). Feature `tools-deprioritize` wires it.
-8. **Line limit.** S-32 counts lines as rustfmt lays them out, pending Bob's ruling (`team/questions.md` Q-1).
-   After `tools-explore-split` (Kong K-10), `make lines DIR=src/tools` lists only the test fixture
-   `graph/test_support/graph_fixture.rs`.
+8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
+   roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
+   statements count each. `make lines DIR=src/tools` lists nothing by that count.
 9. **Not ported.** `grep`, `blast`, `orphans`, `suspects`, the fresh and checkpoint flags, and dead-code. See "Tools served".
 10. **Did-you-mean and aggregation notes.** `handlers/symbols/find_all_symbols.rs` follows the fork's
     `findAllSymbols` by its own file comment. No golden comparison is recorded for it here.
@@ -270,8 +270,9 @@ make fmt-one DIR=src/tools/<folder>
 make zone-test-status
 ```
 
-`make lines` lists source files over 150 lines as formatted, test files left out (S-32); test-support files such as
-`graph/test_support/graph_fixture.rs` show up and count as test files. `make fmt-one` formats one folder under
+`make lines` lists source files over roughly 150 lines of code, test files left out, counted as R-10 counts them
+(`scripts/code_lines.py`). A test-support file such as `graph/test_support/graph_fixture.rs` would be listed if it
+grew past the ceiling, and still counts as a test file. `make fmt-one` formats one folder under
 `src/` or `tests/`. Lanes never run `make fmt`: it also rewrites `kernel/` through `src/lib.rs`'s `#[path]` lines. `zone-test-one` comes from codeteam's
 `zone.mk`, not from this repo's Makefile.
 

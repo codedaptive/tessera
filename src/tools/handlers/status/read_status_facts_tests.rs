@@ -4,6 +4,7 @@ use crate::shared::{FileRecord, Language};
 use crate::store::location::database_path;
 use crate::tools::project::test_project::{file_record, TestProject};
 
+use super::change_counts::ChangeCounts;
 use super::read_status_facts::read_status_facts;
 
 /// Three files indexed at 4,000, 9,000 and 2,000: the latest is neither the first nor the last recorded.
@@ -27,7 +28,14 @@ fn reads_the_counts_by_name_the_size_and_the_latest_indexing() {
     assert_eq!((facts.files, facts.nodes, facts.edges), (3, 6, 0));
     assert!(facts.db_bytes > 0);
     assert_eq!(facts.last_indexed_ms, Some(1_000));
-    assert_eq!(facts.changes, None);
+    assert_eq!(
+        facts.changes,
+        Some(ChangeCounts {
+            added: 0,
+            modified: 0,
+            removed: 3
+        })
+    );
     assert!(facts.search_sidecar);
     assert_eq!(facts.pending_references, 0);
     assert_eq!(
@@ -86,4 +94,35 @@ fn tools_index_status_a_store_read_failure_is_the_store_error_text() {
     let err = read_status_facts(&project.open()).unwrap_err();
     assert!(err.starts_with("index row: column indexed_at holds "), "{err}");
     assert!(err.ends_with(", expected integer"), "{err}");
+}
+
+#[test]
+fn tools_status_changes_an_empty_index_with_no_files_on_disk_measures_zero() {
+    let project = TestProject::new("status-changes-empty", &[], false);
+    let facts = read_status_facts(&project.open()).unwrap();
+    assert_eq!(facts.changes, Some(ChangeCounts::default()));
+}
+
+#[test]
+fn tools_status_changes_an_undecodable_file_hash_leaves_the_count_unknown_and_keeps_the_latest_time(
+) {
+    let records = three_files_indexed_at_different_times();
+    let project =
+        TestProject::with_rows("status-changes-hash-undecodable", &[], &[], &records, false);
+    let conn = Connection::open(database_path(project.root())).unwrap();
+    conn.execute(
+        "UPDATE files SET content_hash = X'00' WHERE path = 'src/a.rs'",
+        [],
+    )
+    .unwrap();
+    let opened = project.open();
+    assert!(
+        opened.graph().store().file_hashes().is_err(),
+        "the fixture must break the owner's hash read"
+    );
+    let facts = read_status_facts(&opened).expect("a failed measurement is not a failed status");
+    assert_eq!(
+        (facts.files, facts.last_indexed_ms, facts.changes),
+        (3, Some(9_000), None)
+    );
 }
