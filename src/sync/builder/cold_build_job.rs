@@ -7,6 +7,7 @@ use super::service_shared::ServiceShared;
 use crate::server::writer::{
     release_writer_lock, try_acquire_writer_lock, WriterAcquire, REBUILD_LOCK_FILE,
 };
+use crate::store::location::database_path;
 use crate::store::StoreError;
 use crate::sync::{
     build_project_index, classify_store_error, IndexOptions, IndexResult, ResolutionOutcome,
@@ -53,12 +54,15 @@ fn build(shared: &ServiceShared, root: &Path) -> Result<(), WatchSyncError> {
             )))
         }
     }
+    // Pin store/search placement for the shared build; the server lock APIs still resolve from `root`.
+    let db_path = database_path(root);
     let options = IndexOptions {
         files_per_batch: COLD_BUILD_FILES_PER_BATCH,
         ..IndexOptions::default()
     };
     let built = build_project_index(
         root,
+        &db_path,
         &options,
         shared.options.timing.store_busy_timeout,
         &mut |_| {},
