@@ -7,8 +7,10 @@ mod batch_order;
 mod cross_file_paths;
 mod store_graph;
 mod store_graph_close;
+mod store_graph_generated_file_predicate;
 mod store_graph_open;
 mod store_graph_reader;
+mod store_graph_record_error;
 mod store_graph_settle;
 mod store_graph_store;
 mod store_graph_take_error;
@@ -29,9 +31,13 @@ mod cross_file_paths_tests;
 #[cfg(test)]
 mod store_graph_close_tests;
 #[cfg(test)]
+mod store_graph_generated_file_predicate_tests;
+#[cfg(test)]
 mod store_graph_open_tests;
 #[cfg(test)]
 mod store_graph_reader_tests;
+#[cfg(test)]
+mod store_graph_record_error_tests;
 #[cfg(test)]
 mod store_graph_settle_tests;
 #[cfg(test)]

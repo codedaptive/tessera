@@ -15,8 +15,8 @@ fn last_reply(sent: &[BuilderToServer]) -> BuilderReply {
 
 #[test]
 fn each_request_gets_one_reply_with_its_id() {
-    let (service, recorded) = service("handle-request");
     let root = indexed_repo("handle-request-repo");
+    let (service, recorded) = service("handle-request");
     let key = root.to_string_lossy().into_owned();
     handle_request(&service.shared, BuilderRequest::Ensure { id: 1, project_path: key.clone(), anchor_root: None });
     let ensured = last_reply(&recorded.sent.all());

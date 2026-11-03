@@ -29,8 +29,10 @@ The module bridges, `src/server/mod.rs` and `src/cli/mod.rs`, are the export map
 The useful seams are deliberately smaller than the list of implementation files:
 
 - `protocol::{Session, serve_lines}`: one session's JSON-RPC dispatch and line transport.
-- `protocol::{Tool, ToolRegistry, ToolCall, ToolResult}`: tools register implementations of `Tool`;
+- `protocol::{Tool, ToolRegistry, ToolCall, SessionCall, ToolResult}`: tools register implementations of `Tool`;
   `ToolCall` carries guarded arguments, absolute project path, anchor, focus and shared project table.
+  `SessionCall` separately carries borrowed opaque session state, trusted builder presence and the session's
+  own `ToolAllowlist`.
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
 - `projects::{OpenProjects, ProjectOpener, ProjectHandle}`: open-on-demand table and handle contract.
   `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle.
@@ -48,8 +50,9 @@ The useful seams are deliberately smaller than the list of implementation files:
 ## Current serve wiring
 
 1. `src/cli/run.rs` supplies `tools::registry::tool_registry()` to `serve_command` and sets
-   `ServeEnv::builder_program` to the current executable. The registry currently registers only
-   `codegraph_status` and `codegraph_files`; registry plumbing does not make other tools available.
+   `ServeEnv::builder_program` to the current executable. The registry registers the tools the tools
+   lane has served so far (seven on main: status, files, search, node, callers, callees, impact;
+   `docs/lanes/tools.md`, "Tools served"); a tool is served only once tools registers it.
 2. `src/cli/serve_engine.rs` builds `OpenProjects` with `tools::project::open_indexed_project`.
    That opener supplies the tools lane's `IndexedProject`, not the server's test stand-in.
 3. `src/cli/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
@@ -122,8 +125,9 @@ reads terminal inputs separately through `src/cli/supports_unicode.rs`. Timing p
   are refused. Stored focus deduplicates entries, and `.` means no restriction. `ToolCall` carries it
   to the handler; finding/impact-specific filtering and presentation belong to the tools lane.
   An index still covers its whole worktree. Focus is not a smaller index or another repo anchor.
-- Wire arguments cannot supply the internal session focus/tools values: the session strips those
-  keys and substitutes its guarded absolute `projectPath` before dispatch.
+- Wire arguments cannot supply the internal session focus/tools/explore-state values: the session strips
+  `__cgSessionFocus`, `__cgSessionTools` and `_cgExploreSession`, and substitutes its guarded absolute
+  `projectPath` before dispatch. Trusted session state and builder presence do not come from wire arguments.
 - Without an explicit allowlist, default tools are listed and every registered tool is callable.
   An explicit allowlist replaces the listing and restricts calls to named short tool names.
   A proxy sends its own launcher's value, not the environment of whichever client started the server.
@@ -132,6 +136,42 @@ reads terminal inputs separately through `src/cli/supports_unicode.rs`. Timing p
 - `OpenProjects::release` removes the table entry, waits for existing users of that handle, then
   invokes its release hook, even if the root was not in the table. Another call may open a new handle.
   `codegraph/releaseProject` replies after release returns and is not checked against a session anchor.
+
+### Trusted tool-session context
+
+`server::protocol::SessionCall` is a borrowed, in-process context, separate from the unchanged `ToolCall`:
+
+```rust
+pub struct SessionCall<'a> {
+    pub session_state: &'a std::sync::Mutex<Option<Box<dyn std::any::Any + Send + Sync>>>,
+    pub has_builder: bool,
+    pub allowlist: &'a ToolAllowlist,
+}
+```
+
+`Session::shared` initializes its owned slot once with `session_state: std::sync::Mutex::new(None)`.
+All session constructors flow through `shared`. Calls borrow that same slot; sessions sharing an engine
+or project table still have distinct slots. The slot is not persisted, and dropping the session drops
+its stored value. The borrow prevents a context or slot reference from outliving the session.
+
+Tools choose the stored type, lock the mutex and downcast its boxed `Any` value to read or mutate it.
+The server neither knows that type nor implements explore state, eviction, recording or deduplication.
+Mutex poisoning has standard-library semantics; tools choose how to handle a failed lock.
+
+After the guard, allowlist and builder gate pass, dispatch invokes the object-safe trait method:
+
+```rust
+fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String>
+```
+
+Its default implementation returns `self.call(call)`, preserving existing tools and every `ToolCall`
+struct literal without migration. Tools needing session state, builder presence or the session's allowlist
+override this method.
+`has_builder` is set only from `self.engine.builder.is_some()`; it reports configuration, not readiness,
+and a wire argument named `has_builder` has no influence on it. `allowlist` borrows the session's own
+`ToolAllowlist`, the one `tools/list` and the call guard use, never a client key or the shared registry; a tool
+asks `allowlist.is_listed(name)`, the fork's `isToolServed` (S-25). The tools lane owns production consumers
+of this context; providing the seam does not itself enable explore behavior.
 
 The worktree hook matches `mcp__codegraph__` tools, preserves original tool-input keys and replaces
 `projectPath` with the git root of the payload's `cwd`. Unexpected payloads or git failures give no
@@ -182,22 +222,29 @@ These are responsibility mappings, not claims that every fork feature is registe
 
 ## Known differences and open points
 
-- **Ensure outcome is ignored (server-side gap):** `src/server/builder/builder_on_demand_project_builder.rs`
-  calls `BuilderClient::ensure` but discards its `ready`/`building`/`none` result. The dispatch in
-  `src/server/protocol/session_tools_call.rs` proceeds to the handler after this void-returning call.
-  There is no server response branch for building/unavailable status; the handler answers from whatever
-  index exists. The server must not be described as waiting until a new index is ready.
-- **Builder release has no reply timeout (sync-owned gap):** `BuilderClient::release` in
-  `src/sync/builder_process/builder_client_release.rs` calls its RPC helper with no deadline.
-  A live builder that never replies can leave that wait pending; exit/stop can still end it.
-  This concerns the builder-client release call, not every release API: the external
-  `control::request_project_release` takes a timeout and applies read timeouts to server waits.
+- **Ensure outcomes and metadata boundary:** the server-owned `ProjectBuilder` outcome propagates
+  `Ready`/`Building`/`None` to session dispatch. An already-open index held by the builder with cached
+  freshness skips ensure IPC when the selected index file exists, no `rebuild.pid` is present,
+  and no `.git` entry intervenes between the requested path and that index's root. `Building`
+  returns success-shaped guidance without running the handler, except when a decoded `rebuild.pid`
+  at the outcome root has mode `rebuild`, allowing the handler to use the existing index.
+  Unbuilt-directory and unseeded-worktree guidance use server-owned outcome metadata and local server
+  state, exercised through `RecordingBuilder`. The production adapter
+  (`src/server/builder/project_ensure_outcome_from_sync.rs`) maps sync's `NoIndex { worktree, unbuilt }`
+  to `None` with both optional notes kept: paths as sync spelled them, the unsafe reason verbatim. When
+  sync sends neither, `None` can still use a local `.git` stat fallback for worktree guidance. This does
+  not establish full index-selection parity or wait until a new index is ready.
+- **Builder release waits a bounded time:** `BuilderClient::release`
+  (`src/sync/builder_process/builder_client_release.rs`) waits for the builder's reply at most the
+  client's `stop_wait`, so shutdown does not hang on a builder that never replies; a timeout does not
+  confirm that the slot was released. The external `control::request_project_release` takes its own
+  timeout and applies read timeouts to server waits.
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
   registry contains only status/files. Focus infrastructure and the spec do not imply unregistered tools.
-- **Naming and hint drift:** S-6 names the executable `tessera` and retains `codegraph_*` MCP names.
-  `shared::PROGRAM_NAME` is `tessera`, while `src/cli/serve_info_text.rs` still suggests the fork's
-  executable and lists tools absent from the registry. `src/cli/serve_tty_text.rs` also names fork
-  installation/status commands. Those hints are not evidence that those commands work here.
+- **Executable naming and remaining hint coverage:** S-6 names the executable `tessera` and retains
+  `codegraph_*` MCP names. `src/cli/serve_info_text.rs` and `src/cli/serve_tty_text.rs` use
+  `shared::PROGRAM_NAME` (`tessera`) for executable hints. The explanatory text preserves the fork's
+  tool list and installation/status guidance; those hints do not imply registry or command coverage.
 - **Presentation/identity:** `protocol::server_info` reports name `codegraph` and this crate's version,
   not a pinned fork version. Terminal text omits fork color escapes and selects ASCII/Unicode glyphs.
   `Cargo.toml` enables JSON insertion-order preservation; sorted object keys are not a current gap.

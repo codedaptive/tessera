@@ -7,7 +7,7 @@ use crate::extract::discover::classify_git_dir;
 use crate::extract::discover::GitDirKind;
 use crate::extract::discover::defaults_only_ignore;
 use crate::extract::discover::find_ignored_embedded_repos;
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::gitlink_embedded_repo_skipped;
 use crate::extract::discover::ls_files_staged;
 use crate::extract::discover::normalize_path;

@@ -27,11 +27,11 @@ pub enum StoreError {
         /// The path asked for.
         path: PathBuf,
     },
-    /// A file the store cannot read: its header could not be read.
+    /// The index could not be read or decoded.
     Unreadable {
         /// The path asked for.
         path: PathBuf,
-        /// The operating system's message.
+        /// The underlying failure's message.
         reason: String,
     },
     /// The file's recorded format version is not the one this Tessera reads (0: no store version could be read:

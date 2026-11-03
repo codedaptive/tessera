@@ -6,8 +6,8 @@ use super::project_answer::ProjectAnswer;
 
 /// One tool that answers from an indexed project: its MCP name and definition, its handler, and whether a borrowed
 /// index's one-line notice goes before its answers (every tool but `codegraph_status`, which prints its own
-/// warning). `impl Tool for ProjectTool` does the part of the fork's `execute` around a handler that these tools
-/// need now (its `call` lists the steps); `fresh`, `checkpoint` and the staleness banner are not done yet.
+/// warning). `call_with_answer` shares the fork's project-admission and execution path with session-aware tool
+/// adapters without putting capabilities into arguments. `fresh`, `checkpoint` and the staleness banner are not done yet.
 pub struct ProjectTool {
     /// The MCP name.
     pub name: &'static str,

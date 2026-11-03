@@ -1,10 +1,11 @@
 //! Fixtures for the engine unit tests: hand-made nodes and edges, and a small project cold-built into a store.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
 use crate::store::{Store, StoreBatch};
 use crate::sync::git::fake_git::temp_dir;
+use crate::sync::git::test_dir::TestDir;
 use crate::sync::{index_repo, new_index_result, IndexOptions, NoSearchSink, SyncResult};
 
 /// A Rust function node `name` in `file` at `line`, its id `id`.
@@ -55,7 +56,7 @@ pub(super) fn call(source: &str, target: &str, ref_name: Option<&str>) -> Edge {
 }
 
 /// A fresh store in a temp folder holding exactly `nodes` and `edges` (no file records).
-pub(super) fn hand_store(name: &str, nodes: &[Node], edges: &[Edge]) -> (PathBuf, Store) {
+pub(super) fn hand_store(name: &str, nodes: &[Node], edges: &[Edge]) -> (TestDir, Store) {
     let dir = temp_dir(name);
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     store.write_batch(&StoreBatch { nodes, edges, ..StoreBatch::default() }).unwrap();
@@ -75,7 +76,7 @@ pub(super) fn put(root: &Path, rel: &str, body: &str) {
 
 /// A temp project (outside git, so discovery walks it) with `files`, cold-built into a store beside it with
 /// `indexed_at` 1 and its references resolved. Returns the project root and the store.
-pub(super) fn built(name: &str, files: &[(&str, &str)]) -> (PathBuf, Store) {
+pub(super) fn built(name: &str, files: &[(&str, &str)]) -> (TestDir, Store) {
     let dir = temp_dir(name);
     let root = dir.join("project");
     for (rel, body) in files {
@@ -84,7 +85,7 @@ pub(super) fn built(name: &str, files: &[(&str, &str)]) -> (PathBuf, Store) {
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     let options = IndexOptions { indexed_at: Some(1), threads: 2, ..IndexOptions::default() };
     index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
-    (root, store)
+    (dir.subdir("project"), store)
 }
 
 /// A sync result before any work, its re-extraction expecting `files`.

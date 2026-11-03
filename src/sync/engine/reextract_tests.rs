@@ -62,3 +62,20 @@ fn a_batch_of_files_calling_each_other_is_never_seen_absent_and_keeps_no_edge_fr
     assert!(dangling.is_empty(), "edges from the files' old nodes: {dangling:?}");
     assert_eq!(result.edges_reattached + result.references_resurrected, 0, "both callers are rewritten");
 }
+
+#[test]
+fn scan_config_low_level_reextract_default_reads_no_codegraph_json() {
+    let (root, store) = built("reextract-scan-config", &[("a.rs", "pub fn a() {}\n"), ("b.rs", "pub fn b() {}\n")]);
+    std::fs::write(root.join("codegraph.json"), r#"{"exclude":["b.rs"],"extensions":{".rs":"python"}}"#).unwrap();
+    put(&root, "b.rs", "pub fn b() {}\npub fn b2() {}\n");
+    let options = IndexOptions::default();
+    let run =
+        SyncRun { root: &root, store: &store, options: &options, indexed_at: 5, cancel: None, started: Instant::now() };
+    let paths = ["b.rs".to_string()];
+    let rewritten: HashSet<String> = paths.iter().cloned().collect();
+    let mut result = empty_sync_result(1);
+    let written = reextract(&run, &paths, &rewritten, &mut result, &mut |_| {}).unwrap();
+    assert_eq!(written, paths);
+    assert!(!store.nodes_by_name("b2").unwrap().is_empty(), "the zero-config reextract ignores the root's exclude");
+    assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, crate::shared::Language::Rust);
+}

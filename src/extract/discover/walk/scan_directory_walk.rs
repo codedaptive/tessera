@@ -5,13 +5,13 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::extract::discover::collect_included_files;
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::is_codegraph_data_dir;
 use crate::extract::discover::optional_rules;
 use crate::extract::discover::read_gitignore_patterns;
 use crate::extract::discover::relative_path;
 use crate::extract::discover::UniquePaths;
-use crate::extract::discover::{build_default_ignore, DefaultIgnore, ScanConfig};
+use crate::extract::discover::{build_default_ignore, tally_skip, DefaultIgnore, ScanConfig, ScanSkipStats};
 use crate::extract::is_source_file;
 
 /// One ignore matcher and the folder its patterns are relative to.
@@ -22,31 +22,55 @@ enum Scoped {
     Rules(PathBuf, GitignoreRules),
 }
 
+struct Walk<'a, 'progress, 'stats> {
+    root: &'a Path,
+    config: &'a ScanConfig,
+    files: UniquePaths,
+    visited: HashSet<PathBuf>,
+    count: usize,
+    on_progress: Option<&'progress mut dyn FnMut(usize, &str)>,
+    stats: Option<&'stats mut ScanSkipStats>,
+}
+
 /// The fork's `scanDirectoryWalk`: the source files below `root`, each folder's `.gitignore` applying to everything
 /// below it (the root's is in `build_default_ignore`, with the defaults, so a negation there overrides one), plus the
 /// project's `exclude` from the root; `.git` and index folders are never entered; symlinks are followed, each real
-/// folder once. Then the files `include` forces in.
-pub(in crate::extract::discover) fn scan_directory_walk(root: &Path, config: &ScanConfig) -> Vec<String> {
+/// folder once. The final `include` union adds no progress events, accepted-count increments or skip tallies:
+/// the fork performs this union outside its walk loop, unlike the git-side includes.
+pub(in crate::extract::discover) fn scan_directory_walk(
+    root: &Path,
+    config: &ScanConfig,
+    on_progress: Option<&mut dyn FnMut(usize, &str)>,
+    stats: Option<&mut ScanSkipStats>,
+) -> Vec<String> {
     let mut base = vec![Scoped::Default(root.to_path_buf(), build_default_ignore(root))];
     if let Some(exclude) = optional_rules(&config.exclude) {
         base.push(Scoped::Rules(root.to_path_buf(), exclude));
     }
-    let mut files = UniquePaths::default();
-    walk(root, root, config, &mut base, &mut HashSet::new(), &mut files);
+    let mut state = Walk {
+        root,
+        config,
+        files: UniquePaths::default(),
+        visited: HashSet::new(),
+        count: 0,
+        on_progress,
+        stats,
+    };
+    walk(root, &mut base, &mut state);
     for file in collect_included_files(root, config) {
-        files.insert(file);
+        state.files.insert(file);
     }
-    files.order
+    state.files.order
 }
 
-fn walk(root: &Path, dir: &Path, config: &ScanConfig, active: &mut Vec<Scoped>, visited: &mut HashSet<PathBuf>, files: &mut UniquePaths) {
+fn walk(dir: &Path, active: &mut Vec<Scoped>, state: &mut Walk<'_, '_, '_>) {
     let Ok(real) = fs::canonicalize(dir) else {
         return;
     };
-    if !visited.insert(real) {
+    if !state.visited.insert(real) {
         return;
     }
-    let pushed = dir != root && {
+    let pushed = dir != state.root && {
         let lines = read_gitignore_patterns(&dir.join(".gitignore"));
         let has = !lines.is_empty();
         if has {
@@ -60,27 +84,36 @@ fn walk(root: &Path, dir: &Path, config: &ScanConfig, active: &mut Vec<Scoped>, 
             if name == ".git" || is_codegraph_data_dir(&name) {
                 continue;
             }
-            let full = entry.path();
-            // Symlinks are followed; a broken one is skipped.
-            let Ok(metadata) = fs::metadata(&full) else {
-                continue;
-            };
-            if metadata.is_dir() {
-                if !is_ignored(&full, true, active) {
-                    walk(root, &full, config, active, visited, files);
-                }
-            } else if metadata.is_file() && !is_ignored(&full, false, active) {
-                let Some(rel) = relative_path(root, &full) else {
-                    continue;
-                };
-                if is_source_file(&rel, Some(&config.overrides), Some(root)) {
-                    files.insert(rel);
-                }
-            }
+            walk_entry(&entry.path(), active, state);
         }
     }
     if pushed {
         active.pop();
+    }
+}
+
+fn walk_entry(full: &Path, active: &mut Vec<Scoped>, state: &mut Walk<'_, '_, '_>) {
+    // Symlinks are followed; a broken one is skipped.
+    let Ok(metadata) = fs::metadata(full) else {
+        return;
+    };
+    if metadata.is_dir() {
+        if !is_ignored(full, true, active) {
+            walk(full, active, state);
+        }
+    } else if metadata.is_file() && !is_ignored(full, false, active) {
+        let Some(rel) = relative_path(state.root, full) else {
+            return;
+        };
+        if is_source_file(&rel, Some(&state.config.overrides), Some(state.root)) {
+            state.files.insert(rel.clone());
+            state.count += 1;
+            if let Some(progress) = state.on_progress.as_deref_mut() {
+                progress(state.count, &rel);
+            }
+        } else {
+            tally_skip(state.stats.as_deref_mut(), &rel);
+        }
     }
 }
 
