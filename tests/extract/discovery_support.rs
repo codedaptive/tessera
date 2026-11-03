@@ -3,40 +3,31 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Once;
 
 use tessera::extract::{scan_directory, ScanConfig};
+use tessera::shared::test_support::TempDir;
 
-static NEXT: AtomicUsize = AtomicUsize::new(0);
 static GIT_ENV: Once = Once::new();
 
 /// A temp folder removed on drop.
 pub struct TempTree {
     pub root: PathBuf,
+    // Keep the canonical root alive until the fixture drops, including during unwinding.
+    _owner: TempDir,
 }
 
-impl Drop for TempTree {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.root);
-    }
-}
-
-/// A fresh empty folder. Also points git at an empty global config, once per process, so the machine's own
-/// excludes, hooks or default branch cannot change what a test sees.
+/// A fresh empty folder with a canonical path, so it matches paths reported by git.
+/// Once per process, points git's global config at the null device and disables system config, so settings
+/// from those files do not affect the fixtures.
 pub fn temp_tree(name: &str) -> TempTree {
     GIT_ENV.call_once(|| {
-        let empty = std::env::temp_dir().join(format!("tessera-discovery-gitconfig-{}", std::process::id()));
-        fs::write(&empty, "").unwrap();
-        std::env::set_var("GIT_CONFIG_GLOBAL", &empty);
+        // The null device stays valid when fixtures overlap or unwind, without allocating a config file.
+        std::env::set_var("GIT_CONFIG_GLOBAL", if cfg!(windows) { "NUL" } else { "/dev/null" });
         std::env::set_var("GIT_CONFIG_NOSYSTEM", "1");
     });
-    let n = NEXT.fetch_add(1, Ordering::SeqCst);
-    let root = std::env::temp_dir().join(format!("tessera-discovery-{}-{name}-{n}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
-    fs::create_dir_all(&root).unwrap();
-    // The canonical path, since git prints canonical paths (macOS temp folders sit behind a symlink).
-    TempTree { root: fs::canonicalize(&root).unwrap() }
+    let owner = TempDir::new(&format!("discovery-{name}"));
+    TempTree { root: owner.path.clone(), _owner: owner }
 }
 
 /// Writes `body` to `root/rel`, creating its folders.

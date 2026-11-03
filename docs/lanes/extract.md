@@ -20,7 +20,8 @@ language lists), `file-scan` (discovery, language detection, hashing, limits, ge
 file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid` (Liquid and Shopify JSON),
 `stat-of-public` and `generated-shared` (`is_generated_file` moved to `crate::shared`), `extract-project-config`
 (the fork's `codegraph.json` loader and its include-ignored writer, on `crate::shared::GitignoreRules`, S-10),
-`extract-scan-stats` (scan progress and unsupported-extension counts for the CLI's index summary, S-18).
+`extract-scan-stats` (scan progress and unsupported-extension counts for the CLI's index summary, S-18),
+`extract-test-cleanup` (discovery test fixtures own their temporary files; the `is_generated_file` re-export removed).
 
 ## Boundary
 
@@ -44,13 +45,13 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
 - **Resolve:** links the references extract leaves. The fork's framework extractors (Spring, Drupal, Play, under its
   `src/resolution/frameworks/`) are resolve's; neither extract entry runs them. `cfnptr_scan_files` is for resolve's
   fn-pointer synthesizer (no caller yet). Resolve's test support calls `extract_file` and `detect_language`.
-- **Tools:** reads `is_generated_file` for search ranking, still through `crate::extract`
-  (`src/tools/graph/store_reader/store_lookup_host_symbol_lookup.rs:5`).
+- **Tools:** reads `is_generated_file` for search ranking from `crate::shared` directly
+  (`src/tools/graph/store_reader/store_graph_generated_file_predicate.rs:5`).
 - **`is_generated_file` and `is_minified_content` live in `crate::shared`** (`src/shared/is_generated_file.rs`,
-  `src/shared/is_minified_content.rs`); extract's `detect_generated_file` calls both there. `generated/mod.rs` keeps
-  one `pub use crate::shared::...;` for each only so that an outside import builds: tools' `is_generated_file` and
-  resolve's `is_minified_content` (`src/resolve/name_match/visibility/is_minified_script.rs:3`). Each line goes once
-  its lane imports `crate::shared` directly.
+  `src/shared/is_minified_content.rs`); extract's `detect_generated_file` calls both there, and tools and resolve
+  import them from `crate::shared`. extract-test-cleanup removed the `is_generated_file` re-export; the
+  `is_minified_content` one in `generated/mod.rs` has no user left (resolve imports `crate::shared` at
+  `src/resolve/name_match/visibility/is_minified_script.rs:4`) and goes with extract's next push.
 
 ## Public surface (`tessera::extract`)
 
@@ -67,7 +68,7 @@ From `src/extract/mod.rs` and the submodule `mod.rs` files it `pub use *`s:
 | `cfnptr_sweep` | `cfnptr_scan_files`, `CfnptrFileIn`, `CfnptrStructIn`, `CfnptrFacts`, `CfnptrField`, `CfnptrStructOut` |
 | `content` | `hash_content`, `indexed_text`, `is_valid_utf8` |
 | `discover` | `scan_directory`, `scan_directory_with_options(root, &ScanConfig, Option<&mut dyn FnMut(usize, &str)>, Option<&mut ScanSkipStats>) -> Vec<String>` (the same discovery, with per-file progress as the fork's scan loop reports it and caller-owned counts), `ScanSkipStats` (`unsupported_by_extension`: visible files `is_source_file` rejects, keyed by lowercase `path.extname`), `ScanConfig` (`include`, `exclude`, `include_ignored`, `overrides`), `build_default_ignore`, `build_scope_ignore`, `DefaultIgnore`, `ScopeIgnore`, `discover_embedded_repo_roots`, `find_unindexed_ignored_repos`, `include_ignored_pattern_for`, `is_codegraph_data_dir` |
-| `generated` | `detect_generated_file`, `has_generated_header`, `is_generated_file` (a re-export of `crate::shared::is_generated_file`, kept for tools), `is_minified_content` (a re-export of `crate::shared::is_minified_content`, kept for resolve); see Boundary |
+| `generated` | `detect_generated_file`, `has_generated_header`, `is_minified_content` (a re-export of `crate::shared::is_minified_content` with no user left; it goes with extract's next push); see Boundary |
 | `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
 | `project_config` | the fork's `codegraph.json` loader (`project-config.ts`, S-10): `load_scan_config(root) -> ScanConfig` (the four discovery settings from one validated, mtime-cached snapshot; missing, unreadable or malformed config is `ScanConfig::default()`), `load_include_patterns`, `load_exclude_patterns`, `load_include_ignored_patterns`, `load_deprioritize_patterns` (each `(root) -> Vec<String>`), `load_extension_overrides(root) -> HashMap<String, Language>`, `add_include_ignored_patterns(root, &[String]) -> io::Result<usize>` (the config writer behind the fork's ignored-repository offer), `clear_project_config_cache()`, `PROJECT_CONFIG_FILENAME` (`codegraph.json`) |
 | `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
