@@ -4,10 +4,6 @@ mod adaptive_decision;
 pub(crate) use adaptive_decision::AdaptiveDecision;
 mod adaptive_source;
 pub(crate) use adaptive_source::AdaptiveSource;
-mod allocate_explore_budget;
-pub(crate) use allocate_explore_budget::allocate_explore_budget;
-mod allocation_policy;
-pub(crate) use allocation_policy::ALLOCATION_POLICY;
 mod assemble_cluster_parts;
 pub(crate) use assemble_cluster_parts::assemble_cluster_parts;
 mod bare_section_text;
@@ -38,23 +34,12 @@ mod dedupe_source_parts;
 pub(crate) use dedupe_source_parts::dedupe_source_parts;
 mod exact_importance;
 pub(crate) use exact_importance::EXACT_IMPORTANCE;
-mod explore_allocation;
-pub(crate) use explore_allocation::ExploreAllocation;
-mod explore_allocation_candidate;
-pub(crate) use explore_allocation_candidate::ExploreAllocationCandidate;
-mod explore_allocation_policy;
-pub(crate) use explore_allocation_policy::ExploreAllocationPolicy;
-mod explore_allocation_reserved;
 mod explore_answer;
 pub use explore_answer::ExploreAnswer;
 mod explore_cluster;
 pub(crate) use explore_cluster::ExploreCluster;
 mod explore_range;
 pub(crate) use explore_range::ExploreRange;
-mod file_budget;
-pub(crate) use file_budget::FileBudget;
-mod file_render_budget;
-pub(crate) use file_render_budget::file_render_budget;
 mod file_section;
 pub(crate) use file_section::FileSection;
 mod file_snapshot;
@@ -63,8 +48,6 @@ mod finish_file_section;
 pub(crate) use finish_file_section::finish_file_section;
 mod note_cut_bodies;
 pub(crate) use note_cut_bodies::note_cut_bodies;
-mod owed_file_reservations;
-pub(crate) use owed_file_reservations::owed_file_reservations;
 mod parts_of_members;
 pub(crate) use parts_of_members::parts_of_members;
 mod plan_file_ranges;
@@ -83,12 +66,8 @@ mod render_ledger;
 pub(crate) use render_ledger::RenderLedger;
 mod rendered_members_cost;
 pub(crate) use rendered_members_cost::rendered_members_cost;
-mod reservation_guarantee;
-pub(crate) use reservation_guarantee::reservation_guarantee;
 mod restore_suppressed_source;
 pub(crate) use restore_suppressed_source::restore_suppressed_source;
-mod section_overhead;
-pub(crate) use section_overhead::section_overhead;
 mod section_ranges_of;
 pub(crate) use section_ranges_of::section_ranges_of;
 mod section_text;
@@ -101,39 +80,69 @@ mod spine_window_of;
 pub(crate) use spine_window_of::spine_window_of;
 mod wanted_from_nodes;
 pub(crate) use wanted_from_nodes::wanted_from_nodes;
-#[cfg(test)] pub(crate) mod explore_render_fixture_tests;
-#[cfg(test)] mod build_adaptive_source_tests;
-#[cfg(test)] mod adaptive_signature_offsets_tests;
-#[cfg(test)] mod allocate_explore_budget_tests;
-#[cfg(test)] mod assemble_cluster_parts_tests;
-#[cfg(test)] mod bare_section_text_tests;
-#[cfg(test)] mod body_focus_lines_tests;
-#[cfg(test)] mod build_adaptive_section_tests;
-#[cfg(test)] mod build_cluster_plan_tests;
-#[cfg(test)] mod build_cluster_section_tests;
-#[cfg(test)] mod build_whole_source_tests;
-#[cfg(test)] mod cluster_focus_lines_tests;
-#[cfg(test)] mod cluster_ranges_tests;
-#[cfg(test)] mod dedupe_source_parts_tests;
-#[cfg(test)] mod explore_allocation_reserved_tests;
-#[cfg(test)] mod file_render_budget_tests;
-#[cfg(test)] mod finish_file_section_tests;
-#[cfg(test)] mod note_cut_bodies_tests;
-#[cfg(test)] mod owed_file_reservations_tests;
-#[cfg(test)] mod parts_of_members_tests;
-#[cfg(test)] mod plan_file_ranges_tests;
-#[cfg(test)] mod prepare_file_section_tests;
-#[cfg(test)] mod read_explore_file_tests;
-#[cfg(test)] mod render_cluster_tests;
-#[cfg(test)] mod render_explore_files_tests;
-#[cfg(test)] mod rendered_members_cost_tests;
-#[cfg(test)] mod reservation_guarantee_tests;
-#[cfg(test)] mod restore_suppressed_source_tests;
-#[cfg(test)] mod section_overhead_tests;
-#[cfg(test)] mod section_ranges_of_tests;
-#[cfg(test)] mod section_text_tests;
-#[cfg(test)] mod select_source_clusters_tests;
-#[cfg(test)] mod shrink_cluster_tests;
-#[cfg(test)] mod spine_window_of_tests;
-#[cfg(test)] mod wanted_from_nodes_tests;
-#[cfg(test)] mod source_decode_tests;
+#[cfg(test)]
+mod adaptive_signature_offsets_tests;
+#[cfg(test)]
+mod assemble_cluster_parts_tests;
+#[cfg(test)]
+mod bare_section_text_tests;
+#[cfg(test)]
+mod body_focus_lines_tests;
+#[cfg(test)]
+mod build_adaptive_section_tests;
+#[cfg(test)]
+mod build_adaptive_source_tests;
+#[cfg(test)]
+mod build_cluster_plan_tests;
+#[cfg(test)]
+mod build_cluster_section_tests;
+#[cfg(test)]
+mod build_whole_source_tests;
+#[cfg(test)]
+mod cluster_focus_lines_tests;
+#[cfg(test)]
+mod cluster_ranges_tests;
+#[cfg(test)]
+mod dedupe_source_parts_tests;
+#[cfg(test)]
+pub(crate) mod explore_render_fixture_tests;
+#[cfg(test)]
+mod finish_file_section_tests;
+#[cfg(test)]
+mod note_cut_bodies_tests;
+#[cfg(test)]
+mod parts_of_members_tests;
+mod plan_explore_edge_ranges;
+#[cfg(test)]
+mod plan_explore_edge_ranges_tests;
+#[cfg(test)]
+mod plan_file_ranges_tests;
+#[cfg(test)]
+mod prepare_file_section_tests;
+#[cfg(test)]
+mod read_explore_file_tests;
+#[cfg(test)]
+mod render_cluster_tests;
+#[cfg(test)]
+mod render_explore_files_tests;
+#[cfg(test)]
+mod rendered_members_cost_tests;
+#[cfg(test)]
+mod restore_suppressed_source_tests;
+#[cfg(test)]
+mod section_ranges_of_tests;
+#[cfg(test)]
+mod section_text_tests;
+#[cfg(test)]
+mod select_source_clusters_tests;
+#[cfg(test)]
+mod shrink_cluster_tests;
+#[cfg(test)]
+mod source_decode_tests;
+#[cfg(test)]
+mod spine_window_of_tests;
+#[cfg(test)]
+mod wanted_from_nodes_tests;
+pub(crate) use plan_explore_edge_ranges::plan_explore_edge_ranges;
+mod budget;
+pub(crate) use budget::*;

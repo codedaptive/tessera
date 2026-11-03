@@ -42,11 +42,11 @@ mod explore_diagnostics_record_skip;
 mod explore_diagnostics_record_spendable;
 mod explore_diagnostics_set_allocation;
 mod explore_diagnostics_set_low_value_filtered;
-mod explore_diagnostics_set_relevance_gate;
-mod explore_diagnostics_set_score_floor;
 mod explore_diagnostics_set_max_files;
 #[cfg(test)]
 mod explore_diagnostics_set_max_files_tests;
+mod explore_diagnostics_set_relevance_gate;
+mod explore_diagnostics_set_score_floor;
 mod explore_diagnostics_start;
 mod explore_output_budget;
 pub use explore_output_budget::ExploreOutputBudget;

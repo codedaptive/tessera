@@ -21,7 +21,10 @@ fn ordinary_queries_do_not_invent_special_entries() {
 fn default_options_admit_an_exact_han_filename_and_not_a_longer_stem() {
     let dir = file_project(
         "special-han-default",
-        &[("示例模块.lua", Language::Lua), ("示例模块扩展.lua", Language::Lua)],
+        &[
+            ("示例模块.lua", Language::Lua),
+            ("示例模块扩展.lua", Language::Lua),
+        ],
     );
     let found = find_relevant_context(&dir.open(), "示例模块", &Default::default()).unwrap();
     assert_eq!(found.subgraph.roots, ["示例模块.lua"]);
@@ -65,7 +68,8 @@ fn a_dotted_han_stem_matches_with_or_without_its_extension() {
 #[test]
 fn an_exact_han_stem_survives_a_large_prefix_candidate_set() {
     let noise: Vec<String> = (0..24).map(|i| format!("深度模块扩展{i}.c")).collect();
-    let mut files: Vec<(&str, Language)> = noise.iter().map(|p| (p.as_str(), Language::C)).collect();
+    let mut files: Vec<(&str, Language)> =
+        noise.iter().map(|p| (p.as_str(), Language::C)).collect();
     files.push(("深度模块.svelte", Language::Svelte));
     let dir = file_project("special-han-prefix-set", &files);
     let found = find_relevant_context(&dir.open(), "深度模块", &Default::default()).unwrap();
@@ -76,7 +80,12 @@ fn an_exact_han_stem_survives_a_large_prefix_candidate_set() {
 fn an_exact_mixed_filename_leads_under_a_one_entry_cap() {
     let nodes = [
         file_node("用户Service.lua", "用户Service.lua", Language::Lua),
-        node("Service", NodeKind::Class, "Service.ts", Language::Typescript),
+        node(
+            "Service",
+            NodeKind::Class,
+            "Service.ts",
+            Language::Typescript,
+        ),
     ];
     let files = [
         file_record("用户Service.lua", Language::Lua, 1),
@@ -183,10 +192,17 @@ fn an_explicit_import_filter_admits_the_copybook_include() {
 
 #[test]
 fn an_explicit_default_kind_list_does_not_mean_the_option_was_unset() {
-    let han = file_project("special-explicit-default-han", &[("示例模块.lua", Language::Lua)]);
+    let han = file_project(
+        "special-explicit-default-han",
+        &[("示例模块.lua", Language::Lua)],
+    );
     let copybook = copybook_project("special-explicit-default-copybook");
     let opts = FindRelevantContextOptions {
-        node_kinds: Some(FindRelevantContextOptions::default().ordinary_node_kinds().to_vec()),
+        node_kinds: Some(
+            FindRelevantContextOptions::default()
+                .ordinary_node_kinds()
+                .to_vec(),
+        ),
         ..Default::default()
     };
     let found = find_relevant_context(&han.open(), "示例模块", &opts).unwrap();
@@ -199,9 +215,8 @@ fn an_explicit_default_kind_list_does_not_mean_the_option_was_unset() {
 #[test]
 fn a_disallowed_copybook_does_not_exclude_its_member_from_text_search() {
     let copybook = copybook_project("special-excluded-member");
-    let found = context_special_matches(
-        &copybook.open(), "CVACT01Y", Some(&[NodeKind::Function]),
-    ).unwrap();
+    let found =
+        context_special_matches(&copybook.open(), "CVACT01Y", Some(&[NodeKind::Function])).unwrap();
     assert!(found.copybooks.is_empty());
     assert!(found.members.is_empty());
 }

@@ -4,7 +4,12 @@ use crate::tools::explore::source::SourceView;
 pub(crate) fn adaptive_signature_line(view: &SourceView<'_>, node: &Node) -> u32 {
     for offset in 0..4 {
         let line = node.start_line.saturating_add(offset);
-        if view.line(line).is_some_and(|text| text.contains(&node.name)) { return line; }
+        if view
+            .line(line)
+            .is_some_and(|text| text.contains(&node.name))
+        {
+            return line;
+        }
     }
     node.start_line
 }

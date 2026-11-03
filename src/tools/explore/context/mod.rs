@@ -51,9 +51,9 @@ mod context_camel_matches;
 mod context_substring_matches;
 use context_substring_matches::context_substring_matches;
 #[cfg(test)]
-mod context_substring_matches_tests;
-#[cfg(test)]
 mod context_rerank_tests;
+#[cfg(test)]
+mod context_substring_matches_tests;
 use context_camel_matches::context_camel_matches;
 #[cfg(test)]
 mod context_camel_matches_tests;
