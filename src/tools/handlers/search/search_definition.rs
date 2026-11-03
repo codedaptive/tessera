@@ -2,6 +2,7 @@
 
 use serde_json::{json, Value};
 
+use crate::tools::handlers::focus::scope_property;
 use crate::tools::handlers::project_path_property::project_path_property;
 use crate::tools::handlers::read_only_annotations::read_only_annotations;
 
@@ -29,11 +30,7 @@ pub fn search_definition() -> Value {
                     "description": "Maximum results (default: 10)",
                     "default": 10,
                 },
-                "scope": {
-                    "type": "string",
-                    "description": "Results stay inside the directories this session was started with (--focus). Pass \"repo\" to search the whole repository for this call. Has no effect when the session has no focus.",
-                    "enum": ["focus", "repo"],
-                },
+                "scope": scope_property(),
                 "projectPath": project_path_property(),
             },
             "required": ["query"],

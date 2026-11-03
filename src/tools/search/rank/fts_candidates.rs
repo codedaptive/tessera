@@ -56,7 +56,7 @@ pub fn fts_candidates(
     let matched: Vec<(Node, Vec<Vec<u32>>, i64)> = nodes
         .into_iter()
         .filter_map(|node| {
-            let columns = node_columns(&node);
+            let columns = super::node_fts_columns(&node);
             let instances: Vec<Vec<u32>> = phrases
                 .iter()
                 .map(|p| phrase_column_instances(&columns, p, true))
@@ -102,18 +102,4 @@ pub fn fts_candidates(
             score: bm25.abs(),
         })
         .collect())
-}
-
-/// The node's `nodes_fts` columns, tokenized: id, name, qualified name, docstring, signature.
-fn node_columns(node: &Node) -> Vec<Vec<FtsToken>> {
-    [
-        node.id.as_str(),
-        node.name.as_str(),
-        node.qualified_name.as_str(),
-        node.docstring.as_deref().unwrap_or(""),
-        node.signature.as_deref().unwrap_or(""),
-    ]
-    .iter()
-    .map(|column| fts_tokens(column))
-    .collect()
 }

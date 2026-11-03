@@ -3,6 +3,7 @@
 use super::node_catalog::NodeCatalog;
 use super::rank_fixture::{node, RankIndex};
 use crate::shared::Node;
+use crate::store::Store;
 
 #[test]
 fn loads_every_page_in_row_order_and_reloads_only_after_a_commit() {
@@ -31,4 +32,31 @@ fn loads_every_page_in_row_order_and_reloads_only_after_a_commit() {
     assert_ne!(catalog.revision, loaded_at);
     assert_eq!(catalog.rows.last().unwrap().id, "late");
     assert_eq!(catalog.by_name["lately"].len(), 1);
+}
+
+#[test]
+fn live_segments_follow_each_committed_add_and_delete() {
+    let index = RankIndex::new(
+        "catalog-live-segments",
+        &[node("p", "ParseConfig", "a.rs")],
+        false,
+    );
+    let mut catalog = NodeCatalog::default();
+    catalog.refresh(&index.store).unwrap();
+    assert!(catalog.live_segments.contains_key("parse"));
+    index.write_more(&[node("w", "WidgetFactory", "b.rs")]);
+    catalog.refresh(&index.store).unwrap();
+    assert_eq!(
+        catalog.live_segments["factory"],
+        vec!["WidgetFactory".to_string()]
+    );
+    let writer = Store::open_writer(&index.dir.join("tessera.db")).unwrap();
+    assert_eq!(writer.delete_file_rows("a.rs").unwrap(), 1);
+    writer.close().unwrap();
+    catalog.refresh(&index.store).unwrap();
+    assert!(!catalog.live_segments.contains_key("parse"));
+    assert_eq!(
+        catalog.live_segments["widget"],
+        vec!["WidgetFactory".to_string()]
+    );
 }

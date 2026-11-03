@@ -40,7 +40,9 @@ impl NodeCatalog {
             })
             .collect();
         let qualified_runs_joined = joined(runs.iter().map(String::as_str));
+        let live_segments = super::build_live_name_segments::build_live_name_segments(&rows);
         NodeCatalog {
+            live_segments,
             revision,
             rows,
             by_id,

@@ -6,6 +6,7 @@
 //! orderings and formats several tools' answers share; `disk` is the containment check for reading project files.
 
 pub mod disk;
+pub mod explore;
 pub mod graph;
 pub mod handlers;
 pub mod project;
