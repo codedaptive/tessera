@@ -4,11 +4,15 @@ use serde_json::json;
 use tessera::shared::test_support::TempDir;
 
 use super::indexed_repo::IndexedRepo;
+use super::tool_explore_session_env::opted_in;
 use super::tool_explore_session_fixture::{ask, engine, explore, index_at, session, snapshot, ALPHA, BETA, BOTH};
 use super::tool_explore_session_read::{call_count, pointed_at, project_of};
 
 #[test]
 fn a_second_session_on_the_same_engine_starts_clean_and_leaves_the_first_alone() {
+    if opted_in("tool_explore_session_isolation::a_second_session_on_the_same_engine_starts_clean_and_leaves_the_first_alone") {
+        return;
+    }
     let repo = IndexedRepo::new("explore-session-second", &[("src/alpha.ts", ALPHA), ("src/beta.ts", BETA)]);
     let root = repo.root();
     let engine = engine();
@@ -26,6 +30,9 @@ fn a_second_session_on_the_same_engine_starts_clean_and_leaves_the_first_alone()
 
 #[test]
 fn aliases_and_subfolders_of_one_project_share_its_history_under_its_resolved_root() {
+    if opted_in("tool_explore_session_isolation::aliases_and_subfolders_of_one_project_share_its_history_under_its_resolved_root") {
+        return;
+    }
     let repo = IndexedRepo::new("explore-session-alias", &[("src/alpha.ts", ALPHA), ("src/beta.ts", BETA)]);
     let root = repo.root();
     let s = session(&engine(), root);
@@ -42,6 +49,9 @@ fn aliases_and_subfolders_of_one_project_share_its_history_under_its_resolved_ro
 
 #[test]
 fn two_projects_under_one_anchor_keep_separate_histories() {
+    if opted_in("tool_explore_session_isolation::two_projects_under_one_anchor_keep_separate_histories") {
+        return;
+    }
     let base = TempDir::new("explore-session-projects");
     for project in ["a", "b"] {
         index_at(&base.path.join(project), &[("src/alpha.ts", ALPHA), ("src/beta.ts", BETA)]);

@@ -9,7 +9,9 @@
 //! `codegraph_impact` (`tool_nav`) and `codegraph_node` (`tool_node`), over `indexed_repo`. `codegraph_explore` is
 //! answered through the registered `Tool` over real indexes (`tool_explore`, with its `tool_explore_*` siblings).
 //! `tool_explore_session_*` drive explore through a real server `Session::handle_line`, with the session slot read
-//! through a test probe `Tool` (`tool_explore_session_probe`) and built over `tool_explore_session_fixture`.
+//! through a test probe `Tool` (`tool_explore_session_probe`) and built over `tool_explore_session_fixture`. The dedup
+//! opt-in is read per call: `tool_explore_session_activation` runs each setting in a child process
+//! (`tool_explore_session_env`), and the existing dedup consumers run opted in the same way.
 
 mod fts5_oracle_corpus;
 mod fts5_oracle_table;
@@ -32,9 +34,11 @@ mod tool_explore_capabilities;
 mod tool_explore_errors;
 mod tool_explore_focus;
 mod tool_explore_repeat;
+mod tool_explore_session_activation;
 mod tool_explore_session_bounds;
 mod tool_explore_session_ceiling;
 mod tool_explore_session_ceiling_fixture;
+mod tool_explore_session_env;
 mod tool_explore_session_errors;
 mod tool_explore_session_fixture;
 mod tool_explore_session_helpers;
