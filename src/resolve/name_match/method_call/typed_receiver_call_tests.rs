@@ -3,7 +3,7 @@
 use super::typed_receiver_call::typed_receiver_call;
 use crate::resolve::context::{MemoryContext, ResolutionContext};
 use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{swift_project, uref};
+use crate::resolve::test_support::{rust_project, swift_project, uref};
 use crate::resolve::types::ResolvedBy;
 use crate::shared::{EdgeKind, Language};
 
@@ -46,7 +46,7 @@ fn typed(ctx: &MemoryContext, receiver: &str, method: &str, line: u32) -> Option
         Language::Swift,
         line,
     );
-    typed_receiver_call(receiver, method, &r, ctx, &SwiftMemo::default()).map(|answer| {
+    typed_receiver_call(receiver, method, &r, ctx, &SwiftMemo::default(), None).map(|answer| {
         answer.map(|m| {
             assert_eq!(
                 (m.confidence, m.resolved_by),
@@ -93,4 +93,25 @@ fn a_project_type_without_the_method_or_an_untyped_receiver_leaves_it_open() {
     let ctx = project();
     assert_eq!(typed(&ctx, "b", "missing", 7), None);
     assert_eq!(typed(&ctx, "unknown", "contains", 9), None);
+}
+
+#[test]
+fn u3_rust_a_local_built_by_a_constructor_reaches_its_types_method() {
+    // fork name-matcher.ts:20264: `let heap= TopKHeap::new()` (no space before `=`) types `heap.len()` as `TopKHeap::len`.
+    let src = "pub struct TopKHeap;\nimpl TopKHeap {\n    pub fn new() -> Self { TopKHeap }\n    pub fn len(&self) -> usize { 0 }\n}\npub fn built() -> usize {\n    let heap= TopKHeap::new();\n    heap.len()\n}\n";
+    let ctx = rust_project(&[("src/lib.rs", src)]);
+    let r = uref(
+        "caller",
+        "heap.len",
+        EdgeKind::Calls.into(),
+        "src/lib.rs",
+        Language::Rust,
+        8,
+    );
+    let answer = typed_receiver_call("heap", "len", &r, &ctx, &SwiftMemo::default(), None);
+    let target = answer
+        .flatten()
+        .and_then(|m| ctx.get_node_by_id(&m.target_node_id))
+        .map(|n| n.qualified_name);
+    assert_eq!(target, Some("TopKHeap::len".to_string()));
 }

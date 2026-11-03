@@ -4,11 +4,26 @@
 //! (`SymbolLookupHost`): exact names from the store, the node search on the store and its search sidecar.
 
 mod index_stat;
+mod indexed_project_context_segment_seeds;
+mod indexed_project_context_search_nodes;
+#[cfg(test)]
+mod indexed_project_context_search_nodes_tests;
+mod indexed_project_indexed_word_matches;
+mod indexed_project_unseen_explore_names;
+mod indexed_project_explore_miss_diagnostics;
+mod explore_miss_diagnostics;
+pub(crate) use explore_miss_diagnostics::ExploreMissDiagnostics;
 mod indexed_project;
 mod indexed_project_close;
+mod indexed_project_context_exact_matches;
+#[cfg(test)]
+mod indexed_project_context_exact_matches_tests;
 mod indexed_project_db_path;
 mod indexed_project_graph;
 mod indexed_project_open;
+mod indexed_project_project_name_tokens;
+#[cfg(test)]
+mod indexed_project_project_name_tokens_tests;
 mod indexed_project_opened_stat;
 mod indexed_project_root;
 mod indexed_project_search;
@@ -53,3 +68,11 @@ mod open_indexed_project_tests;
 mod stat_index_tests;
 #[cfg(test)]
 mod with_indexed_project_tests;
+#[cfg(test)]
+mod indexed_project_context_segment_seeds_tests;
+#[cfg(test)]
+mod indexed_project_explore_miss_diagnostics_tests;
+#[cfg(test)]
+mod indexed_project_indexed_word_matches_tests;
+#[cfg(test)]
+mod indexed_project_unseen_explore_names_tests;

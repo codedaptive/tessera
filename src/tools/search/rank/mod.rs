@@ -21,7 +21,17 @@ mod fts_candidates;
 mod fuzzy_candidates;
 mod like_candidates;
 mod node_catalog;
+mod build_live_name_segments;
+mod node_catalog_segment_seed_names;
+mod node_catalog_segment_candidate_names;
+mod node_catalog_has_lower_name;
+mod node_catalog_ordered_live_ids;
+mod node_fts_columns;
+pub(crate) use node_fts_columns::node_fts_columns;
 mod node_catalog_from_rows;
+mod node_catalog_context_candidates;
+#[cfg(test)]
+mod node_catalog_context_candidates_tests;
 mod node_catalog_refresh;
 mod phrase_column_instances;
 mod search_nodes;
@@ -80,5 +90,17 @@ mod phrase_column_instances_tests;
 mod search_nodes_tests;
 #[cfg(test)]
 mod search_options_default_tests;
+#[cfg(test)]
+mod build_live_name_segments_tests;
+#[cfg(test)]
+mod node_catalog_has_lower_name_tests;
+#[cfg(test)]
+mod node_catalog_ordered_live_ids_tests;
+#[cfg(test)]
+mod node_catalog_segment_candidate_names_tests;
+#[cfg(test)]
+mod node_catalog_segment_seed_names_tests;
+#[cfg(test)]
+mod node_fts_columns_tests;
 #[cfg(test)]
 mod sqlite_like_tests;

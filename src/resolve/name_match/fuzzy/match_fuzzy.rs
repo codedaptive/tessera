@@ -1,11 +1,18 @@
 //! `match_fuzzy`: the last resort, one callable by the name alone.
 
 use crate::resolve::context::ResolutionContext;
+use crate::resolve::name_match::method_call::rust_std_method_name;
 use crate::resolve::name_match::visibility::{is_lexically_reachable, is_visible_across_files};
 use crate::resolve::objc::ObjcSite;
+use crate::resolve::rust::{
+    call_shape::{is_rust_call_target, rust_call_shape},
+    scope::is_rust_name_in_scope,
+    types::rust_captures,
+    RustCx, RustMemo,
+};
 use crate::resolve::swift::call_shape::SwiftCallSite;
 use crate::resolve::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
 
 /// Whether `n` may be what `r` names on the fuzzy path: a function, method or class (an `instantiates` never makes a
 /// method), passing the Objective-C site filters (`ObjcSite`: C call syntax, sends to `self`/`super`, a source
@@ -31,23 +38,33 @@ fn admits(
         && (!value_ref || same_language_family(n.language, r.language))
 }
 
-/// Resolves by name as a last resort (fork `matchFuzzy`, its language-neutral part with the Swift and Objective-C
-/// filters): of the admitted candidates, the reference's own language's if it has any, else all. Exactly one is taken,
+/// Resolves by name as a last resort (fork `matchFuzzy`, with Swift, Objective-C and Rust filters): Rust's scope and
+/// original-source call shape filter candidates before unique-survivor selection. Of the admitted candidates, the
+/// reference's own language's if it has any, else all. Exactly one is taken,
 /// at 0.5 (0.3 from another language), and only when the reference's file can name it (`is_visible_across_files`)
 /// and its scope reaches it (`is_lexically_reachable`). Those checks sit on the one survivor, never on the set:
 /// dropping an unreachable namesake from a crowd would leave a lone guess and hand it every call of the name (vite's
 /// `resolve`, #1709).
 ///
-/// Names are matched exactly, as the fork does for every case-sensitive language. Its other languages' filters (Rust,
-/// Go, Python, Java, Kotlin, Dart, Ruby, CFML, VB.NET, C#, Scala, PHP, R, Solidity, C++ and the JS/TS guards) come
+/// Names are matched exactly, as the fork does for every case-sensitive language. Its other languages' filters (Go,
+/// Python, Java, Kotlin, Dart, Ruby, CFML, VB.NET, C#, Scala, PHP, R, Solidity, C++ and the JS/TS guards) come
 /// with their features, as does the case-insensitive lookup PHP, Pascal, CFML, COBOL and VB.NET need.
-pub(crate) fn match_fuzzy(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<ResolvedRef> {
+pub(crate) fn match_fuzzy(
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    rust: &RustMemo,
+) -> Option<ResolvedRef> {
     let objc = ObjcSite::read(r, ctx);
     let swift = SwiftCallSite::read(r, ctx);
+    let rust_bare = r.language == Language::Rust
+        && rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", &r.reference_name).is_some();
+    let shape = rust_call_shape(r, ctx);
     let admitted: Vec<Node> = ctx
         .get_nodes_by_name(&r.reference_name)
         .into_iter()
         .filter(|n| admits(n, r, &objc, &swift, ctx))
+        .filter(|n| !rust_bare || is_rust_name_in_scope(n, r, RustCx { ctx, memo: rust }))
+        .filter(|n| is_rust_call_target(n, shape.as_ref(), rust_std_method_name(&n.name)))
         .collect();
     let own = admitted.iter().filter(|n| n.language == r.language).count();
     let mut pool = admitted

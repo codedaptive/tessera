@@ -108,8 +108,7 @@ fn calls(file: &str, name: &str) -> Vec<String> {
 }
 
 #[test]
-#[ignore = "U3: after lexical filtering, rustGoCallShape must exclude same-name methods from bare calls"]
-fn chooses_the_imported_free_function_among_same_name_methods_and_functions() {
+fn u3_chooses_the_imported_free_function_among_same_name_methods_and_functions() {
     assert_eq!(calls("src/caller.rs", "imported"), [TAKE]);
 }
 
@@ -124,8 +123,7 @@ fn follows_an_alias_even_when_no_declaration_carries_its_local_name() {
 }
 
 #[test]
-#[ignore = "U3: rustGoCallShape must exclude same-name methods from bare-call candidates"]
-fn anchors_self_and_super_imports_on_the_current_module() {
+fn u3_anchors_self_and_super_imports_on_the_current_module() {
     assert_eq!(calls("src/child/mod.rs", "parent"), [TAKE]);
     assert_eq!(
         calls("src/child/mod.rs", "child"),
@@ -134,8 +132,7 @@ fn anchors_self_and_super_imports_on_the_current_module() {
 }
 
 #[test]
-#[ignore = "U3: rustGoCallShape must exclude same-name methods from bare-call candidates"]
-fn keeps_block_local_imports_in_their_own_scopes() {
+fn u3_keeps_block_local_imports_in_their_own_scopes() {
     assert_eq!(calls("src/scoped.rs", "first"), [TAKE]);
     assert_eq!(
         calls("src/scoped.rs", "second"),
@@ -154,16 +151,14 @@ fn does_not_replace_a_local_function_or_parameter_with_an_imported_function() {
 }
 
 #[test]
-#[ignore = "U3: after lexical filtering, rustGoCallShape must exclude same-name methods from bare calls"]
-fn non_shadowing_type_labels_generics_and_later_bindings_still_choose_a_free_function() {
+fn u3_non_shadowing_type_labels_generics_and_later_bindings_still_choose_a_free_function() {
     assert_eq!(calls("src/caller.rs", "type_label"), [TAKE]);
     assert_eq!(calls("src/caller.rs", "generic"), [TAKE]);
     assert_eq!(calls("src/caller.rs", "after_binding"), [TAKE]);
 }
 
 #[test]
-#[ignore = "U3: rustGoCallShape must exclude same-name methods from bare-call candidates"]
-fn lets_a_closer_use_shadow_an_outer_declaration_and_ignores_later_let_bindings() {
+fn u3_lets_a_closer_use_shadow_an_outer_declaration_and_ignores_later_let_bindings() {
     assert_eq!(calls("src/outer_shadow.rs", "imported_in_block"), [TAKE]);
     assert_eq!(calls("src/outer_shadow.rs", "inner_import"), [TAKE]);
     assert_eq!(calls("src/outer_shadow.rs", "before_binding"), [TAKE]);
@@ -206,8 +201,7 @@ fn reaches_an_inline_modules_function_through_the_modules_re_export() {
 }
 
 #[test]
-#[ignore = "U3: rustGoCallShape must exclude same-name methods from bare-call candidates"]
-fn takes_the_first_of_two_cfg_variants_of_the_imported_function() {
+fn u3_takes_the_first_of_two_cfg_variants_of_the_imported_function() {
     assert_eq!(
         calls("src/duplicate_call.rs", "duplicate_call"),
         ["function take src/duplicate.rs:2"]
@@ -244,8 +238,7 @@ fn binds_crate_root_functions_and_same_file_aliases() {
 
 /// The kernel, like the fork, emits UTF-16 columns, even after multibyte text.
 #[test]
-#[ignore = "U3: rustGoCallShape must exclude same-name methods from bare-call candidates"]
-fn reads_the_call_column_after_cyrillic_and_emoji_on_the_call_line() {
+fn u3_reads_the_call_column_after_cyrillic_and_emoji_on_the_call_line() {
     assert_eq!(calls("src/unicode.rs", "unicode"), [TAKE]);
 }
 

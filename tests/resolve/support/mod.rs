@@ -3,6 +3,7 @@
 
 pub mod e2e;
 pub mod rust_e2e;
+pub mod rust_u2_reads;
 mod scan;
 pub mod store_index;
 

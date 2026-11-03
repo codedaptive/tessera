@@ -71,8 +71,8 @@ Test-only items are not listed.
   (`project_index_error.rs`), the store error with the warnings gathered before it.
 - **index/:** `index_repo` (`index_repo.rs`), the cold-build engine; `IndexOptions` (`index_options.rs`);
   `IndexProgress`, `IndexPhase` (`index_progress.rs`, `index_phase.rs`); `IndexResult`, `IndexTimings`,
-  `ResolutionOutcome`; `FileBundle`, `FileOutcome`; `extract_one`, `run_extraction_pool`, `write_bundles`,
-  `kernel_error_entry`.
+  `ResolutionOutcome`; `UnsupportedExtensionCount { ext, count }` (`unsupported_extension_count.rs`);
+  `FileBundle`, `FileOutcome`; `extract_one`, `run_extraction_pool`, `write_bundles`, `kernel_error_entry`.
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
   `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count);
   `ChangesSinceIndexOptions` (`changes_since_index_options.rs`); `PendingChangeCounts`
@@ -226,9 +226,15 @@ Fork paths are at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph
   shutdown does not change.
 - **S-12** (line 95): `sync-ensure-none-fields` sets `unbuilt` only for a failed build. Unsafe-root refusal waits for
   worktree-seed (`src/sync/builder/ensure_root.rs:29,41`).
-- **S-18** (line 138): the CLI's progress contract is `IndexProgress` (`src/sync/index/index_progress.rs:8-16`). The
-  fork's `filesSkippedUnsupported` and `topUnsupportedExtensions` need a sync follow-up: `IndexResult` has neither
-  field today (`src/sync/index/index_result.rs:10-39`).
+- **S-18** (line 138): the CLI's progress contract is `IndexProgress` (`src/sync/index/index_progress.rs`); the
+  scanning phase reports each accepted file (count and path, total 0) on the calling thread. `IndexResult` carries
+  the fork's discovery summary (sync-unsupported-summary): `files_skipped_unsupported: Option<usize>` (every file
+  discovery rejected for its extension; ignored and excluded files are not counted) and
+  `top_unsupported_extensions: Option<Vec<UnsupportedExtensionCount>>` (the five most frequent, by count, ties by
+  `crate::shared::locale_compare`, S-35; non-ASCII ties are parity known difference 12). `None` means absent
+  metadata, not always zero: no unsupported files, a sync's re-extraction, or a cancel already requested when
+  discovery ends. A later cancel keeps both. Cancellation stops as before (`src/sync/index/summarize_scan_skips.rs`,
+  `index_repo.rs`). `files_unsupported` stays the extraction outcome, not discovery's rejections.
 - **S-20** (line 153): sync owns the git-hook API `init` and `uninit` use, and the fork's pending-reference sweep.
   `SyncResult` has no `pending_refs_*` fields today (`src/sync/engine/sync_result.rs:9-42`).
 - **S-23** (line 174): the loader is wired once, in sync's shared entry points. That is `project_scan_config`, used by
@@ -240,8 +246,8 @@ Fork paths are at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph
   `store::location::database_path`; `build_project_index`, `sync_project_index` and `discard_project_index` take it
   unchanged (`build_project_index.rs:27-34`, `discard_project_index.rs:10-12`). The cold build job selects it once
   (`src/sync/builder/cold_build_job.rs:58`).
-- **S-32** (line 237): the 150-line limit counts lines as rustfmt lays them out (edition 2021, no config). Sync's
-  legacy file over the limit is "Known differences", item 1.
+- **S-32** (line 237), superseded by R-10 (`docs/RULINGS.md`, 2026-11-03): a file is one objective at roughly 150
+  lines of code; comments and blank lines do not count, and a wrapped statement counts once.
 
 Read and left out, because they name no sync API: S-7 (name matching in resolve), S-8 (`is_test_path`, which sync does
 not use; `rg "is_test_path|GitignoreRules" src/sync` finds nothing), S-13 and S-25 (explore session state and tool
@@ -249,12 +255,11 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 
 ## Known differences and open points
 
-1. **Legacy file over 150 lines as formatted.** `src/sync/index/extract_one.rs`: 133 lines as written, 158 as formatted.
-   I measured 158 with the `make lines` method (`rustfmt --edition 2021` on stdin, nothing written), which matches
-   `workcrews/sync/ledger/status.md`. Over by 8 lines. Split it when the lane next changes it (S-32).
-2. **`src/sync/builder/builder_test_support.rs` is test support.** 201 lines as written, 273 as formatted. S-32 and
-   CHARTER rule 3 count it as a test file. `make lines` still lists it, because the Makefile filter
-   (`Makefile:44-50`) excludes only `*_tests.rs`. Expect it in that list.
+1. **No file over the limit.** `src/sync/index/extract_one.rs` (158 lines as formatted, listed under S-32) has 68
+   lines of code by R-10's count, so it stays as it is.
+2. **`src/sync/builder/builder_test_support.rs` is test support.** CHARTER rule 3 counts it as a test file. At 137
+   lines of code by R-10's count it is under the ceiling. The Makefile filter leaves out only `*_tests.rs`, so it
+   would be listed if it grew past 150.
 3. **Open worktree_real failure.** `tests/sync/worktree_real.rs:54` expected a borrowed index and got `None` once, at
    baseline a3421676. Cause unknown. One diagnostic run passed (56 passed, 0 failed, 5 ignored, 17.46 s). The
    investigator recorded no reproduction. `workcrews/sync/ledger/issues.md` keeps it open. Four
@@ -295,8 +300,8 @@ make fmt-one DIR=src/sync/<folder>
 make zone-test-status
 ```
 
-- A filter is `CARGO_TEST_ARGS=<name>`. `make lines` lists files over 150 lines as formatted (item 2 explains
-  the test-support entry).
+- A filter is `CARGO_TEST_ARGS=<name>`. `make lines` lists files over roughly 150 lines of code, counted as R-10
+  counts them (item 2 covers the test-support file).
 - `make fmt-one DIR=src/sync/<folder>` formats one folder. Never `make fmt`: it also rewrites `kernel/` through the
   `#[path]` lines in `src/lib.rs` (`docs/lanes/tools.md`, "Validation commands").
 - The ignored measurement in `tests/sync/sync_measurement.rs` runs only when briefed, with `--release`. The heal brief
@@ -306,17 +311,15 @@ make zone-test-status
 
 From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
 
-1. **sync-unsupported-summary** (4817, S-18): next, now that scan-config is integrated. Order `orders/sync-unsupported-summary.md`. Needs
-   extract's `scan_directory_with_options` and `ScanSkipStats` (`handoff.md`). Adds `filesSkippedUnsupported`,
-   `topUnsupportedExtensions` and scan progress; the fork's shape is read before the plan.
-2. **sync-resurrect-heal** (af9b36e0f623d15a9): paused until scan-config and the summary land. No edits yet. Scope:
+1. **sync-resurrect-heal** (af9b36e0f623d15a9): next, now that scan-config and the summary (S-18) have landed. No
+   edits yet. Scope:
    a zero-node heal, a size and whole-millisecond mtime pre-filter through `extract::stat_of`, a same-bytes stat
    refresh, and a 30 s cold-build timeout. The short sync timeout is unchanged. The before-and-after measurement is
    still missing.
-3. **Parked group 3** (`sync-resurrect-parked`): the bounded parked-reference retry through store's
+2. **Parked group 3** (`sync-resurrect-parked`): the bounded parked-reference retry through store's
    `requeue_retryable_parked_references` and `reference_tail::module_reference_keys` (store's read "S7" in
    `reports/sync-resurrect-design.md`, not settled S-7; on main), and the S-20 pending-only orphan sweep, with resolving
    and linking progress and `SyncResult.pending_refs_processed`, `_resolved` and `_unresolved`. Design:
    `reports/sync-resurrect-design.md`, `reports/sync-resurrect-parked-S20.md`.
-4. **After group 3:** the reopen design, then rebind, importers and workspace. The named backlog (registry, seed,
+3. **After group 3:** the reopen design, then rebind, importers and workspace. The named backlog (registry, seed,
    cold build, teardown, fresh, lifecycle CLI) is unchanged (`todo.md`, item 5).
