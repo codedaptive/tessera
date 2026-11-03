@@ -18,7 +18,8 @@ Built so far (one request each): `kernel-entry` (the kernel entry, the table dec
 language lists), `file-scan` (discovery, language detection, hashing, limits, generated detection, the file record),
 `preparse` (C, C++ and C# blanking, CommonJS `require`, C++ macro methods), `markup-file-level` (MyBatis XML and the
 file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid` (Liquid and Shopify JSON),
-`stat-of-public` and `generated-shared` (`is_generated_file` moved to `crate::shared`).
+`stat-of-public` and `generated-shared` (`is_generated_file` moved to `crate::shared`), `extract-project-config`
+(the fork's `codegraph.json` loader and its include-ignored writer, on `crate::shared::GitignoreRules`, S-10).
 
 ## Boundary
 
@@ -30,6 +31,10 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
 - **`src/shared` (the orchestrator's):** the data model extract fills (`Node`, `Edge`, `UnresolvedReference`,
   `ExtractionResult`, `ExtractionError`, `FileRecord`, `Language`).
 - **Store:** extract writes nothing to the database and opens no store.
+- **`codegraph.json`:** extract reads the project's config file (`load_*`, mtime-cached per root) and writes it in one
+  place only, `add_include_ignored_patterns`, which a caller runs when the user accepts the fork's ignored-repository
+  offer (server's CLI); nothing in extract writes it unasked. Wiring the loaded config into builds, syncs and the
+  watcher is sync's (S-23, sync-scan-config); `deprioritize` in ranking is tools' (tools-deprioritize).
 - **Sync:** calls extract per file (`src/sync/index/extract_one.rs`: `extract_file` for `KERNEL_LANGUAGES`,
   `extract_markup_file` for every other language) and maps a `KernelError` to the file's error entry
   (`src/sync/index/kernel_error_entry.rs`). Discovery's `ScanConfig`, `ScopeIgnore`, `build_scope_ignore`,
