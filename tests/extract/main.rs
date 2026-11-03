@@ -12,6 +12,7 @@
 mod discovery_git_repos;
 mod discovery_scope;
 mod discovery_support;
+mod discovery_support_tests;
 mod discovery_walk;
 mod discovery_workspaces;
 mod golden_case;

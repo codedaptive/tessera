@@ -10,8 +10,6 @@ mod has_generated_header;
 
 pub use detect_generated_file::detect_generated_file;
 pub use has_generated_header::has_generated_header;
-// Kept so tools' `use crate::extract::is_generated_file;` still builds until tools imports `crate::shared` directly.
-pub use crate::shared::is_generated_file;
 // Kept so resolve's `use crate::extract::is_minified_content;` (src/resolve/name_match/visibility/is_minified_script.rs)
 // still builds; removed once resolve imports `crate::shared` directly.
 pub use crate::shared::is_minified_content;
