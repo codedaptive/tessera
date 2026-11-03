@@ -32,3 +32,5 @@ mod project_tool_call_tests;
 mod refuse_path_argument_tests;
 #[cfg(test)]
 mod tool_registry_tests;
+#[cfg(test)]
+mod index_root_fixture_tests;

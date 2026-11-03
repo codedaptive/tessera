@@ -1,8 +1,7 @@
 //! Preserve entry-point priority and diversity while bounding context's selected nodes.
 use super::FindRelevantContextOptions;
-use crate::shared::NodeKind;
+use crate::shared::{is_test_file, NodeKind};
 use crate::tools::graph::traversal::Subgraph;
-use crate::tools::search::scoring::is_test_file;
 use std::collections::{HashMap, HashSet};
 fn priority(kind: NodeKind) -> usize {
     match kind {

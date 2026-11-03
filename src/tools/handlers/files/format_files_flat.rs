@@ -1,9 +1,8 @@
 //! `format_files_flat`: `codegraph_files` as a flat list.
 
-use crate::shared::FileRecord;
-use crate::tools::text::locale_compare;
+use crate::shared::{locale_compare, FileRecord};
 
-/// The fork's `formatFilesFlat`: a count heading, then one line per file by path (as `localeCompare` orders them),
+/// The fork's `formatFilesFlat`: a count heading, then one line per file by path using shared `locale_compare`,
 /// with its language and symbol count unless `include_metadata` is off.
 pub fn format_files_flat(files: &[&FileRecord], include_metadata: bool) -> String {
     let mut sorted = files.to_vec();

@@ -1,9 +1,10 @@
 //! Merge lexical evidence with the store-owned dominant-file answer and multi-term corroboration.
+use crate::shared::is_test_file;
 use crate::tools::{
     project::IndexedProject,
     search::{
         rank::SearchResult,
-        scoring::{extract_search_terms, is_distinctive_identifier, is_test_file},
+        scoring::{extract_search_terms, is_distinctive_identifier},
     },
 };
 use std::collections::HashSet;
