@@ -23,6 +23,9 @@ mod pool_shape;
 mod resolution_outcome;
 mod resolve_step;
 mod run_extraction_pool;
+mod scan_index_paths;
+mod summarize_scan_skips;
+mod unsupported_extension_count;
 mod with_bundle_batch;
 mod write_bundles;
 
@@ -38,6 +41,7 @@ pub use index_timings::IndexTimings;
 pub use kernel_error_entry::kernel_error_entry;
 pub use resolution_outcome::ResolutionOutcome;
 pub use run_extraction_pool::run_extraction_pool;
+pub use unsupported_extension_count::UnsupportedExtensionCount;
 pub use write_bundles::write_bundles;
 
 pub(in crate::sync) use count_bundle::count_bundle;
@@ -76,6 +80,10 @@ mod pool_shape_tests;
 mod resolve_step_tests;
 #[cfg(test)]
 mod run_extraction_pool_tests;
+#[cfg(test)]
+mod scan_index_paths_tests;
+#[cfg(test)]
+mod summarize_scan_skips_tests;
 #[cfg(test)]
 mod with_bundle_batch_tests;
 #[cfg(test)]

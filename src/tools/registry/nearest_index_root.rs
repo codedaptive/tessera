@@ -1,4 +1,4 @@
-//! `nearest_index_root`: the index a path is answered from.
+//! `nearest_index_root`: plain index discovery for the shared call selector.
 
 use std::path::{Path, PathBuf};
 
@@ -8,9 +8,8 @@ use crate::store::location::database_path;
 /// The fork's `findNearestCodeGraphRoot`: the nearest directory at or above `path` (absolute) holding an index
 /// file (`database_path`), canonical; `None` when no directory up to the file-system root does.
 ///
-/// The fork's `selectIndexRoot` adds rules on top of this walk (a sub-project index inside a git worktree does not
-/// shadow the worktree's own; with a builder, an index above a repository nested around the path is not the
-/// path's). Those are the server lane's to decide with its builder; this is the plain walk.
+/// The shared server `select_index_root_for_call` adds repository and builder rules on top of this plain walk.
+/// Both the server's ensure gate and the tool adapters use that selector to agree on the index they answer from.
 pub fn nearest_index_root(path: &Path) -> Option<PathBuf> {
     path.ancestors()
         .find(|dir| database_path(dir).is_file())

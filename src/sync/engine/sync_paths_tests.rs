@@ -26,8 +26,13 @@ fn only_the_named_files_that_changed_are_extracted_again() {
 #[test]
 fn a_named_file_the_project_now_excludes_leaves_the_index() {
     let (root, store) = built("sync-paths-excluded", &files());
-    let mut options = IndexOptions::default();
-    options.scan.exclude = vec!["b.rs".into()];
+    let options = IndexOptions {
+        scan: Some(crate::extract::ScanConfig {
+            exclude: vec!["b.rs".into()],
+            ..crate::extract::ScanConfig::default()
+        }),
+        ..IndexOptions::default()
+    };
     let changes = ChangeSet { changed: vec!["b.rs".into()], ..ChangeSet::default() };
     let mut sink = RecordingSearchSink::default();
     let result = sync_paths(&root, &store, &changes, &options, None, &mut sink, &mut |_| {}, None).unwrap();
@@ -71,4 +76,23 @@ fn a_given_scope_is_the_one_the_named_paths_are_judged_by() {
     let mut sink = RecordingSearchSink::default();
     let result = sync_paths(&root, &store, &changes, &options, Some(&scope), &mut sink, &mut |_| {}, None).unwrap();
     assert_eq!(result.removed, ["b.rs"], "the given matcher excludes b.rs; options.scan alone would keep it");
+}
+
+#[test]
+fn scan_config_low_level_sync_paths_default_reads_no_codegraph_json() {
+    let (root, store) = built("sync-paths-scan-config", &files());
+    std::fs::write(root.join("codegraph.json"), r#"{"exclude":["b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#).unwrap();
+    put(&root, "b.rs", "pub fn b() {}\npub fn b2() {}\n");
+    put(&root, "page.tmpl", "export function page(): void {}\n");
+    let changes = ChangeSet {
+        changed: vec!["b.rs".into(), "page.tmpl".into()],
+        ..ChangeSet::default()
+    };
+    let mut sink = RecordingSearchSink::default();
+    let result = sync_paths(&root, &store, &changes, &IndexOptions::default(), None, &mut sink, &mut |_| {}, None).unwrap();
+    assert_eq!(result.modified, ["b.rs"], "{result:?}");
+    assert!(result.removed.is_empty(), "the low-level default keeps the zero-config scope: {result:?}");
+    assert!(!store.nodes_by_name("b2").unwrap().is_empty());
+    assert!(store.file_by_path("page.tmpl").unwrap().is_none(), "no configured discovery overrides");
+    assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, crate::shared::Language::Rust);
 }

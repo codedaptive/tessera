@@ -31,7 +31,8 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `protocol::{Session, serve_lines}`: one session's JSON-RPC dispatch and line transport.
 - `protocol::{Tool, ToolRegistry, ToolCall, SessionCall, ToolResult}`: tools register implementations of `Tool`;
   `ToolCall` carries guarded arguments, absolute project path, anchor, focus and shared project table.
-  `SessionCall` separately carries borrowed opaque session state and trusted builder presence.
+  `SessionCall` separately carries borrowed opaque session state, trusted builder presence and the session's
+  own `ToolAllowlist`.
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
 - `projects::{OpenProjects, ProjectOpener, ProjectHandle}`: open-on-demand table and handle contract.
   `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle.
@@ -49,8 +50,9 @@ The useful seams are deliberately smaller than the list of implementation files:
 ## Current serve wiring
 
 1. `src/cli/run.rs` supplies `tools::registry::tool_registry()` to `serve_command` and sets
-   `ServeEnv::builder_program` to the current executable. The registry currently registers only
-   `codegraph_status` and `codegraph_files`; registry plumbing does not make other tools available.
+   `ServeEnv::builder_program` to the current executable. The registry registers the tools the tools
+   lane has served so far (seven on main: status, files, search, node, callers, callees, impact;
+   `docs/lanes/tools.md`, "Tools served"); a tool is served only once tools registers it.
 2. `src/cli/serve_engine.rs` builds `OpenProjects` with `tools::project::open_indexed_project`.
    That opener supplies the tools lane's `IndexedProject`, not the server's test stand-in.
 3. `src/cli/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
@@ -143,6 +145,7 @@ reads terminal inputs separately through `src/cli/supports_unicode.rs`. Timing p
 pub struct SessionCall<'a> {
     pub session_state: &'a std::sync::Mutex<Option<Box<dyn std::any::Any + Send + Sync>>>,
     pub has_builder: bool,
+    pub allowlist: &'a ToolAllowlist,
 }
 ```
 
@@ -162,9 +165,12 @@ fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<
 ```
 
 Its default implementation returns `self.call(call)`, preserving existing tools and every `ToolCall`
-struct literal without migration. Tools needing session state or builder presence override this method.
+struct literal without migration. Tools needing session state, builder presence or the session's allowlist
+override this method.
 `has_builder` is set only from `self.engine.builder.is_some()`; it reports configuration, not readiness,
-and a wire argument named `has_builder` has no influence on it. The tools lane owns production consumers
+and a wire argument named `has_builder` has no influence on it. `allowlist` borrows the session's own
+`ToolAllowlist`, the one `tools/list` and the call guard use, never a client key or the shared registry; a tool
+asks `allowlist.is_listed(name)`, the fork's `isToolServed` (S-25). The tools lane owns production consumers
 of this context; providing the seam does not itself enable explore behavior.
 
 The worktree hook matches `mcp__codegraph__` tools, preserves original tool-input keys and replaces

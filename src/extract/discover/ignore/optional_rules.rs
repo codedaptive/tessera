@@ -1,6 +1,6 @@
 //! `optional_rules`: the matcher for a configured pattern list, or none.
 
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 
 /// `None` for an empty list, the zero-config default that costs nothing; otherwise its rules. The fork's
 /// `loadIncludeMatcher`, `loadExcludeMatcher` and `loadIncludeIgnoredMatcher`, with the patterns passed in.

@@ -1,0 +1,326 @@
+# Sync lane (`src/sync`, `tests/sync`)
+
+## Purpose
+
+The sync lane keeps a code index in step with its worktree. It owns:
+
+- the live file watcher and the syncs it triggers (`src/sync/watcher/`, `src/sync/watch_sync/`);
+- incremental sync, whole tree or named paths (`src/sync/engine/`);
+- the cold build of a root (`src/sync/index/`) and the shared build, sync and discard operations callers use
+  (`src/sync/project_index/`);
+- the builder: its job queue on a QueueKit file (`src/sync/queue/`), its in-process service (`src/sync/builder/`),
+  and the process and client that run it (`src/sync/builder_process/`);
+- the worktree pieces that are ported: listing, borrowed-index detection, the nearest indexed sibling
+  (`src/sync/worktree/`), the git seam (`src/sync/git/`), and commit and dirty-path state (`src/sync/git_state/`);
+- git sync hooks (`src/sync/hooks/`) and the watch policy (`src/sync/policy/`).
+
+Fork areas it ports: the fork's `src/sync/` at f2b04c92 (five files: `git-hooks.ts`, `index.ts`, `watch-policy.ts`,
+`watcher.ts`, `worktree.ts`) and Tessera's host additions under `src/extensions/host/builder/` and
+`src/extensions/host/worktree-lifecycle/` (`workcrews/sync/ledger/reports/sync-breakdown.md`).
+The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned at f2b04c92.
+
+Status in one line: the engine, watcher, builder, queue, hooks, policy and scan-config wiring are on main;
+worktree seed, worktree cold build, teardown, registry, the fresh check and the lifecycle CLI are not ported.
+Checked against integration 6601d02 (sync-scan-config integrated), 2026-11-03.
+
+## Boundary
+
+**Owns:** `src/sync/` and `tests/sync/` (`rules/product.md`, "Each lane owns module folders under `src/`").
+
+**Consumes, by import.** Counted with `rg -n "crate::<module>\b" src/sync`. The first number counts lines, test files
+included; the bracketed number leaves test files out. These are line counts, not distinct uses.
+
+- `crate::store`: 87 [44]. `Store` and its opens, `store::location::database_path`, `remove_database_files`
+  (`src/sync/project_index/build_project_index.rs:8`).
+- `crate::extract`: 54 [26]. `ScanConfig`, `load_scan_config`, `scan_directory`, `build_scope_ignore`
+  (`src/sync/project_index/scan_policy/project_scan_config.rs:5`, `src/sync/engine/whole_tree_candidates.rs:7`).
+- `crate::resolve`: 6 [6]. The resolution step and dropped-edge resurrection (`src/sync/index/resolve_step.rs:8-10`,
+  `src/sync/engine/reattach_edges.rs:5`).
+- `crate::shared`: 82 [38]. `ExtractionError`, `PROGRAM_NAME` (`src/sync/watch_sync/sync_failure_reason.rs:3`), and the
+  git helpers `canonical_path` and `git_env_removes` (`src/sync/worktree/detect_worktree_index_mismatch.rs:7`,
+  `src/sync/git/system_git_run.rs`).
+- `crate::server`: 29 [13]. The writer and rebuild lock files and their checks, through `crate::server::writer`
+  and `crate::server::lockfile` (`src/sync/builder/cold_build_job.rs:7`, `src/sync/builder/open_job.rs:12`). The
+  lock record format is the server's (`docs/lanes/server.md`, "Lazy builder client and writer ownership").
+- `crate::tools`: 21 [8]. The search sidecar `SearchWriter`, `search_sidecar_path`, `SearchReader`
+  (`src/sync/project_index/build_project_index.rs:13`). Sync calls the writer through its `SearchSink` seam
+  (`src/sync/search/search_sink.rs`), which the tools lane implements
+  (`src/tools/search/corpus/writer/search_writer_sink.rs:11`).
+
+**Must not:**
+
+- Own transport, the CLI or the server's session and lock-record code. Those are the server lane's
+  (`docs/lanes/server.md`). `tessera builder` wiring is server's (server.md:80).
+- Own schema, SQL or store policy (`docs/lanes/store.md`, "Not here"). Sync calls `Store` methods and writes no SQL.
+- Parse or extract. Extraction is `crate::extract`'s; sync runs it on a pool (`src/sync/index/run_extraction_pool.rs`).
+- Write tool text, search ranking or notices (`docs/lanes/tools.md`).
+- Load `codegraph.json` itself. The only loader call is `load_scan_config`, inside `project_scan_config`
+  (`src/sync/project_index/scan_policy/project_scan_config.rs:17`).
+- Take or release a writer or rebuild lock in `build_project_index`, `sync_project_index` or
+  `discard_project_index`. Lock policy is the caller's (`sync_project_index.rs:19-21`,
+  `discard_project_index.rs:14-15`).
+- Copy a helper another lane needs. It moves to the lowest level covering its callers (CHARTER rule 6; S-10).
+
+## Public surface
+
+Re-exported from `src/sync/mod.rs` (`pub use <folder>::*`). The file is the module the folder's `mod.rs` names.
+Test-only items are not listed.
+
+- **project_index/:** `build_project_index`, `sync_project_index`, `discard_project_index`
+  (`build_project_index.rs`, `sync_project_index.rs`, `discard_project_index.rs`); `ProjectIndexError`
+  (`project_index_error.rs`), the store error with the warnings gathered before it.
+- **index/:** `index_repo` (`index_repo.rs`), the cold-build engine; `IndexOptions` (`index_options.rs`);
+  `IndexProgress`, `IndexPhase` (`index_progress.rs`, `index_phase.rs`); `IndexResult`, `IndexTimings`,
+  `ResolutionOutcome`; `UnsupportedExtensionCount { ext, count }` (`unsupported_extension_count.rs`);
+  `FileBundle`, `FileOutcome`; `extract_one`, `run_extraction_pool`, `write_bundles`, `kernel_error_entry`.
+- **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
+  `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count);
+  `ChangesSinceIndexOptions` (`changes_since_index_options.rs`); `PendingChangeCounts`
+  (`pending_change_counts.rs`).
+- **watcher/:** `FileWatcher` (`file_watcher.rs`), the live handle; `WatchOptions` (`watch_options.rs`); `ChangeSet`
+  (`change_set.rs`); `WatchStartError` (`watch_start_error.rs`).
+- **watch_sync/:** `WatchSync` (`watch_sync.rs`), the watcher joined to the engine; `WatchSyncOptions`,
+  `WatchSyncError`; `SyncRunner` (`sync_runner.rs`), the seam a host or test gives the driver; `sync_with_store`;
+  `PendingFile` (`pending_file.rs`, the stale-result banners); `is_file_state_current`, `classify_store_error`.
+- **builder/:** `BuilderService`, `BuilderServiceOptions` (`builder_service.rs`, `builder_service_options.rs`);
+  `BuilderRequest`, `BuilderToServer`, `BuilderReply`, `BuilderPush` (the JSON-line messages); `EnsureOutcome`,
+  `UnbuiltDirectory`; `BuilderFreshness`, `BuilderTimings`, `JobEvent`; `format_job_line`; `HousekeepingHook`
+  (`housekeeping_hook.rs`, kept but not called yet).
+- **builder_process/:** `run_builder` (`run_builder.rs`); `BuilderProcessOptions` (`builder_process_options.rs`);
+  `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side).
+- **queue/:** `BuilderQueue`, `BuilderQueueError`, `BUILDER_QUEUE_FILENAME` (`builder_queue.rs` and siblings);
+  `JobKind`, `QueuedJob`, `QueueState`; `QueueClock`, `SystemClock`.
+- **worktree/:** `detect_worktree_index_mismatch`, `WorktreeIndexMismatch`, `worktree_mismatch_notice`,
+  `worktree_mismatch_warning`; `git_worktree_root`, `git_common_dir`; `list_git_worktrees`, `GitWorktreeEntry`;
+  `pick_nearest_indexed_sibling`, `SiblingIndex`; `GitCommitDistance`, `CommitDistance`; `classify_nested_repository`,
+  `nested_repository_below`, `NestedRepository`, `NestedVerdict`.
+- **git/:** `Git` (trait), `GitAnswer`, `SystemGit` (`git.rs`, `git_answer.rs`, `system_git.rs`). Every git call goes
+  through `Git`.
+- **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
+  `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`.
+- **hooks/:** `install_git_sync_hook`, `remove_git_sync_hook`, `is_sync_hook_installed`, `is_git_repo`;
+  `GitHookName`, `GitHookResult`, `DEFAULT_SYNC_HOOKS`.
+- **policy/:** `watch_disabled_reason` (`watch_disabled_reason.rs`), `WatchProbe` (`watch_probe.rs`), `detect_wsl`,
+  `is_windows_drive_mount`, `parse_debounce_env`.
+- **search/:** `SearchSink` (`search_sink.rs`), the seam; `NoSearchSink`, `RecordingSearchSink`, `SinkCall`;
+  `discard_index` (`discard_index.rs`).
+
+**Entry points other lanes call, with their current signatures:**
+
+`build_project_index` (`src/sync/project_index/build_project_index.rs:27-34`):
+
+```rust
+pub fn build_project_index(
+    root: &Path,
+    db_path: &Path,
+    options: &IndexOptions<'_>,
+    store_busy_timeout: Duration,
+    progress: &mut dyn FnMut(&IndexProgress),
+    cancel: Option<&AtomicBool>,
+) -> Result<IndexResult, ProjectIndexError>
+```
+
+`sync_project_index` (`sync_project_index.rs:22-29`) takes the same parameters and returns
+`Result<SyncResult, ProjectIndexError>`.
+
+`discard_project_index` (`discard_project_index.rs:18`):
+
+```rust
+pub fn discard_project_index(db_path: &Path) -> io::Result<Option<String>>
+```
+
+`changes_since_index` (`src/sync/engine/changes_since_index.rs:36-40`):
+
+```rust
+pub fn changes_since_index(
+    root: &Path,
+    store: &Store,
+    options: &ChangesSinceIndexOptions<'_>,
+) -> Result<Option<PendingChangeCounts>, StoreError>
+```
+
+`run_builder` (`src/sync/builder_process/run_builder.rs:36-40`):
+
+```rust
+pub fn run_builder<R, W>(stdin: R, stdout: W, options: BuilderProcessOptions) -> i32
+where
+    R: Read + Send + 'static,
+    W: Write + Send + 'static,
+```
+
+`BuilderProcessOptions` (`builder_process_options.rs:10-20`) has the fields `service: BuilderServiceOptions`,
+`exit_grace: Duration`, `queue_busy_wait: Duration` and `queue_retry: Duration`.
+
+`detect_worktree_index_mismatch` (`src/sync/worktree/detect_worktree_index_mismatch.rs:18-22`):
+
+```rust
+pub fn detect_worktree_index_mismatch(
+    git: &dyn Git,
+    start_path: &Path,
+    index_root: &Path,
+) -> Option<WorktreeIndexMismatch>
+```
+
+**`IndexOptions.scan`** (`src/sync/index/index_options.rs:11-13`) is `pub scan: Option<ScanConfig>`. Per its doc,
+`None` loads `codegraph.json` at the project entry points, and `Some`, even empty, is authoritative. Low-level
+`index_repo`, `sync_repo` and `sync_paths` use zero-config settings without loading. The resolution is
+`project_scan_config` (`project_scan_config.rs:11-19`): `Some` is cloned, `None` calls `load_scan_config(root)` once
+per operation, with `root` the scan root, not the database's parent. Called from `build_project_index.rs:51-54` and
+`sync_project_with_store.rs:41`.
+
+**`WatchOptions.scan_config`** (`src/sync/watcher/watch_options.rs:15-17`) is
+`pub scan_config: Option<Arc<dyn Fn() -> ScanConfig + Send + Sync>>`. `None` falls back to
+`project_scan_config(&root, None)` (`src/sync/watcher/watch_state_new.rs:26-28`). The source is called at start and
+again when a scope file changes (`watch_options.rs:15-16`).
+
+## Module map
+
+| Folder | Holds |
+|---|---|
+| `builder/` | The in-process builder: held roots, job runner, JSON-line messages, service and threads. |
+| `builder_process/` | The builder as a process (`run_builder`) and the server's `BuilderClient`. |
+| `engine/` | Incremental sync: whole-tree and by-path reconcile, removal, resurrection, the bounded status count. |
+| `git/` | The `Git` trait, `GitAnswer`, `SystemGit`, and the bounded child-process wait. |
+| `git_state/` | Commit and dirty-path state kept in the store's metadata. |
+| `hooks/` | Git sync hooks: install, remove, detect, marker blocks. |
+| `index/` | Cold build: `index_repo`, extraction pool, bundle writes, resolution step, progress and results. |
+| `policy/` | Watch policy: whether the watcher runs, WSL and Windows-drive checks, debounce override. |
+| `project_index/` | Shared build, sync and discard; scan policy; search settlement; project errors. |
+| `queue/` | The job queue on a QueueKit file: job kinds, coalescing, retry, cancel, status. |
+| `search/` | The `SearchSink` seam, its no-op and recording sinks, the sidecar call points. |
+| `watch_sync/` | The watcher joined to the engine: sync scheduling, retry and degrade, re-arm, pending files. |
+| `watcher/` | The live watcher: `notify` setup, debounce, scope filter, git-operation holds, degrade. |
+| `worktree/` | Worktree listing, borrowed index, nested repositories, nearest indexed sibling. |
+
+## Fork to Rust mapping
+
+Fork paths are at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, from
+`git ls-tree -r --name-only f2b04c92 src/sync`. The lane breakdown is `workcrews/sync/ledger/reports/sync-breakdown.md`.
+
+| Fork file or area | Rust folder | State |
+|---|---|---|
+| `src/sync/index.ts` (33 lines; its header lists the components) | `index/`, `engine/`, `project_index/`, `git_state/` | Ported in pieces; `index/mod.rs` and `engine/mod.rs` cite the fork's `src/extraction/index.ts`. |
+| `src/sync/watcher.ts` (1238 lines): `FileWatcher` | `watcher/` | On main. |
+| `src/sync/watcher.ts`: scheduling, retry, degrade | `watch_sync/` | On main (`watch_sync/mod.rs` header). |
+| `src/sync/watch-policy.ts` (145 lines) | `policy/` | On main. |
+| `src/sync/git-hooks.ts` (333 lines) | `hooks/` | On main. Texts: "Known differences", item 9. |
+| `src/sync/worktree.ts` (286 lines) | `worktree/`, and `git/` | On main. |
+| `src/extensions/host/builder/queue.ts` | `queue/` | On main (`queue/mod.rs` header). |
+| `builder/service.ts`, `holder.ts`, `protocol.ts` | `builder/` | On main: the service, held roots and the JSON-line messages (`builder/mod.rs` header). |
+| `builder/main.ts`, `client.ts` | `builder_process/` | On main (`builder_process/mod.rs` header cites both). |
+| `worktree-lifecycle/git.ts`, listing half | `worktree/list_git_worktrees.rs` | On main (`worktree/mod.rs` header). |
+| `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | none | Not ported: worktree-seed (breakdown item 7). |
+| `worktree-lifecycle/cold-build.ts`, `teardown.ts` | none | Not ported: items 8 and 9. `builder/cold_build_job.rs` is the builder's root job. |
+| `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | none | Not ported: items 6 and 10. |
+| fresh check (`fresh/checkpoint.ts`) | none | Not ported; tools' `tools-fresh` (`docs/lanes/tools.md`, "Queue"). |
+
+## Settled points that bind sync
+
+- **S-6** (`team/settled.md:53`): the binary is `tessera`. Every command hint in git hook scripts and warnings uses
+  `crate::shared::PROGRAM_NAME`. Sync does so in `src/sync/hooks/marker_block.rs:16-19` and
+  `src/sync/watch_sync/sync_failure_reason.rs:3-9`.
+- **S-10** (line 81): `GitignoreRules` moves to `crate::shared`; the `codegraph.json` loader is extract's. Sync loads
+  settings only through `load_scan_config`, called from `project_scan_config` (`project_scan_config.rs:17`). The
+  wiring S-10 queued for sync is in place.
+- **S-11** (line 88): test temp cleanup in sync is test-only, a joining guard with an event-driven ceiling. Production
+  shutdown does not change.
+- **S-12** (line 95): `sync-ensure-none-fields` sets `unbuilt` only for a failed build. Unsafe-root refusal waits for
+  worktree-seed (`src/sync/builder/ensure_root.rs:29,41`).
+- **S-18** (line 138): the CLI's progress contract is `IndexProgress` (`src/sync/index/index_progress.rs`); the
+  scanning phase reports each accepted file (count and path, total 0) on the calling thread. `IndexResult` carries
+  the fork's discovery summary (sync-unsupported-summary): `files_skipped_unsupported: Option<usize>` (every file
+  discovery rejected for its extension; ignored and excluded files are not counted) and
+  `top_unsupported_extensions: Option<Vec<UnsupportedExtensionCount>>` (the five most frequent, by count, ties by
+  `crate::shared::locale_compare`, S-35; non-ASCII ties are parity known difference 12). `None` means absent
+  metadata, not always zero: no unsupported files, a sync's re-extraction, or a cancel already requested when
+  discovery ends. A later cancel keeps both. Cancellation stops as before (`src/sync/index/summarize_scan_skips.rs`,
+  `index_repo.rs`). `files_unsupported` stays the extraction outcome, not discovery's rejections.
+- **S-20** (line 153): sync owns the git-hook API `init` and `uninit` use, and the fork's pending-reference sweep.
+  `SyncResult` has no `pending_refs_*` fields today (`src/sync/engine/sync_result.rs:9-42`).
+- **S-23** (line 174): the loader is wired once, in sync's shared entry points. That is `project_scan_config`, used by
+  the build, the sync and the watcher. The CLI inherits it and has no loader of its own.
+- **S-26** (line 195): `tessera sync` releases the project, takes the writer lock, then calls `sync_project_index`.
+  That function leaves the locks to its caller. The fail-closed refusal belongs to the CLI path, which is server's
+  to build.
+- **S-30** (line 223): one index target per rebuild. The caller selects the database path once through
+  `store::location::database_path`; `build_project_index`, `sync_project_index` and `discard_project_index` take it
+  unchanged (`build_project_index.rs:27-34`, `discard_project_index.rs:10-12`). The cold build job selects it once
+  (`src/sync/builder/cold_build_job.rs:58`).
+- **S-32** (line 237): the 150-line limit counts lines as rustfmt lays them out (edition 2021, no config). Sync's
+  legacy file over the limit is "Known differences", item 1.
+
+Read and left out, because they name no sync API: S-7 (name matching in resolve), S-8 (`is_test_path`, which sync does
+not use; `rg "is_test_path|GitignoreRules" src/sync` finds nothing), S-13 and S-25 (explore session state and tool
+allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up indexes, for every lane).
+
+## Known differences and open points
+
+1. **Legacy file over 150 lines as formatted.** `src/sync/index/extract_one.rs`: 133 lines as written, 158 as formatted.
+   I measured 158 with the `make lines` method (`rustfmt --edition 2021` on stdin, nothing written), which matches
+   `workcrews/sync/ledger/status.md`. Over by 8 lines. Split it when the lane next changes it (S-32).
+2. **`src/sync/builder/builder_test_support.rs` is test support.** 201 lines as written, 273 as formatted. S-32 and
+   CHARTER rule 3 count it as a test file. `make lines` still lists it, because the Makefile filter
+   (`Makefile:44-50`) excludes only `*_tests.rs`. Expect it in that list.
+3. **Open worktree_real failure.** `tests/sync/worktree_real.rs:54` expected a borrowed index and got `None` once, at
+   baseline a3421676. Cause unknown. One diagnostic run passed (56 passed, 0 failed, 5 ignored, 17.46 s). The
+   investigator recorded no reproduction. `workcrews/sync/ledger/issues.md` keeps it open. Four
+   `[worktree_real trace]` lines are in HEAD and stay until final review. Do not fix by retry, timeout raise, ignore
+   or environment change (`issues.md`, "Disposition").
+4. **Fork difference on the live holder.** The fork's `codegraph sync` runs beside a live server without a release.
+   Tessera's sync asks for the release and fails closed (S-26).
+5. **Not ported.** `fresh`, the worktree registry, worktree-seed, worktree-cold-build, worktree-teardown and the
+   lifecycle CLI (breakdown items 5-10). `HousekeepingHook` (`src/sync/builder/housekeeping_hook.rs:1-8`) is kept by
+   the service but not called; the timer and pass are not built.
+6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1552-1597`, #1187) and the `pending_refs_*` fields are
+   absent. Pending-only recovery on an unchanged tree is not implemented. Parked as group 3.
+7. **Engine pieces not ported yet** (`reports/sync-engine-notes.md`, "Not ported", 2026-10-31; checked with `rg` over
+   `src/sync` on 2026-11-03): the definition delta and `resurrectStaleResolutionEdges`, Python resurrection,
+   `reopenReferencesThroughRemovedFiles`, the parked-reference requeue (store's `requeue_retryable_parked_references`
+   has no sync caller yet: parked group 3), `healZeroNodeRows` and the size and mtime pre-filter (both heal). Ported:
+   edges moved onto a replaced file's new nodes, or turned back into pending references when their target goes
+   (`engine/reattach_edges.rs`, `engine/remove_files.rs`).
+8. **Resolution runs in production.** A cold build and a sync end with `resolve_step` (`src/sync/index/resolve_step.rs`),
+   the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`). The
+   engine note of 2026-10-31 that says `NotRun` predates it.
+9. **Hook marker text.** The block markers keep the fork's `# >>> codegraph sync hook >>>` and
+   `# <<< codegraph sync hook <<<` (`hooks/hook_markers.rs:4-6`), so a block either tool installed is found and
+   replaced by the other; the commands inside use `PROGRAM_NAME` (S-6).
+10. **Heal comment.** The paused heal also fixes a stale cold-build comment in `builder_timings.rs`, after a read and
+    impact check (`reports/handoff.md`).
+
+## Validation commands
+
+Run through make from the lane's worktree (`rules/product.md`; `.claude/skills/zone-tests`).
+
+```sh
+make zone-test-one DIR=src/sync
+make zone-test-one DIR=tests/sync
+make check
+make lines DIR=src/sync
+make fmt-one DIR=src/sync/<folder>
+make zone-test-status
+```
+
+- A filter is `CARGO_TEST_ARGS=<name>`. `make lines` lists files over 150 lines as formatted (item 2 explains
+  the test-support entry).
+- `make fmt-one DIR=src/sync/<folder>` formats one folder. Never `make fmt`: it also rewrites `kernel/` through the
+  `#[path]` lines in `src/lib.rs` (`docs/lanes/tools.md`, "Validation commands").
+- The ignored measurement in `tests/sync/sync_measurement.rs` runs only when briefed, with `--release`. The heal brief
+  names the exact command (`handoff.md`).
+
+## Queue as of 2026-11-03
+
+From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
+
+1. **sync-resurrect-heal** (af9b36e0f623d15a9): next, now that scan-config and the summary (S-18) have landed. No
+   edits yet. Scope:
+   a zero-node heal, a size and whole-millisecond mtime pre-filter through `extract::stat_of`, a same-bytes stat
+   refresh, and a 30 s cold-build timeout. The short sync timeout is unchanged. The before-and-after measurement is
+   still missing.
+2. **Parked group 3** (`sync-resurrect-parked`): the bounded parked-reference retry through store's
+   `requeue_retryable_parked_references` and `reference_tail::module_reference_keys` (store's read "S7" in
+   `reports/sync-resurrect-design.md`, not settled S-7; on main), and the S-20 pending-only orphan sweep, with resolving
+   and linking progress and `SyncResult.pending_refs_processed`, `_resolved` and `_unresolved`. Design:
+   `reports/sync-resurrect-design.md`, `reports/sync-resurrect-parked-S20.md`.
+3. **After group 3:** the reopen design, then rebind, importers and workspace. The named backlog (registry, seed,
+   cold build, teardown, fresh, lifecycle CLI) is unchanged (`todo.md`, item 5).

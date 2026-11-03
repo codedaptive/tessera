@@ -2,8 +2,10 @@
 //! `cfnptr_scan_files`, which its Node layer exposes, in Rust form), the list of languages the kernel handles, the
 //! entry for the languages extracted without it (`extract_markup_file`: the Svelte, Vue, Astro and Razor
 //! components, Liquid, XML, and the file-level yaml, twig and properties), and finding and describing the files to index:
-//! discovery, language detection, content hashing, limits, generated detection and the `FileRecord` built from an
-//! extraction. Owned by the extract lane.
+//! project configuration, discovery, language detection, content hashing, limits, generated detection and the
+//! `FileRecord` built from an extraction. Public config loaders share a per-root mtime cache; `load_scan_config`
+//! supplies discovery's four settings, while `add_include_ignored_patterns` provides an explicit opt-in writer.
+//! Owned by the extract lane.
 
 mod build_file_record;
 mod cfnptr_sweep;
@@ -26,6 +28,7 @@ mod liquid;
 mod markup;
 mod mybatis;
 mod preparse;
+mod project_config;
 mod sfc;
 mod ts_side_languages;
 
@@ -42,6 +45,7 @@ pub use kernel_error::KernelError;
 pub use kernel_languages::KERNEL_LANGUAGES;
 pub use language::*;
 pub use limits::*;
+pub use project_config::*;
 pub use ts_side_languages::TS_SIDE_LANGUAGES;
 
 #[cfg(test)]

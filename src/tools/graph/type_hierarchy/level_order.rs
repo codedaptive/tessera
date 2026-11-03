@@ -2,10 +2,10 @@
 
 use super::hierarchy_entry::HierarchyEntry;
 use super::hierarchy_relation::HierarchyRelation;
-use crate::tools::text::locale_compare;
+use crate::shared::locale_compare;
 
 /// Sort one level: `extends` before `implements`, then by name, file path (both as `locale_compare`) and start
-/// line. Never by read order: two runs against the same index must draw the same tree.
+/// line. These keys stabilize the displayed tree; entries with equal keys retain their input order.
 pub(super) fn sort_level(level: &mut [HierarchyEntry]) {
     let rank = |e: &HierarchyEntry| u8::from(e.relation == HierarchyRelation::Implements);
     level.sort_by(|a, b| {
