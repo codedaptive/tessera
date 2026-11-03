@@ -40,7 +40,7 @@ Every other language, the framework resolvers and the synthesizers are later fea
 | `context` | `trait ResolutionContext` (12 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
-| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo`), `match_by_exact_name`, `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match` |
+| `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo` and `RustMemo`), `match_by_exact_name` (with `RustMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match` |
 | `import_resolver` | `JsImportResolver` (implements `ImportStrategy`), `ExportWant`, `REEXPORT_MAX_DEPTH`, `is_js_path_import_ref` |
 | `import_path` | `resolve_import_path`, `is_external_import`, `is_esm_language` |
 | `import_text` | `extract_import_mappings`, `extract_re_exports` (ES family; every other language returns none) |
@@ -82,6 +82,38 @@ let result = resolver.resolve_all(&refs);                    // prerequisites (i
 let edges = resolver.create_edges(&result.resolved);
 let more = resolver.unresolved_type_member_edges(&result.unresolved); // Swift `Type.member()` with an external member
 ```
+
+## Rust resolution
+
+From the resolve lane's report `workcrews/resolve/ledger/reports/resolve-rust-receivers.md`, "Exact guide integration
+text" (2026-11-03).
+
+Rust scope resolution (`resolve-rust-scope`) is implemented: Cargo crate/dependency readers, lexical bindings, scoped
+uses, module and re-export walking, prelude and private-item scope, renamed imports, and module-path resolution at 0.9
+by import.
+
+Rust receiver/type-method path resolution (`resolve-rust-receivers`) is implemented and independently reviewed. It adds
+Rust-specific typed, self, wrapped, pinned, lending, projected-field, written and chained receiver resolution;
+generic/Self and associated/type-path ownership checks; external-type and foreign-impl gates; and memo-aware typed
+visibility.
+
+Typed and loop-element readers share one syntax-only wrapper-root predicate while retaining their distinct wrapper
+sets, pass limits and leading-`::` behavior. Qualified project/dependency wrappers are not peeled as standard wrappers.
+
+Seven function-local-impl contracts are preserved under S-31 as kernel known difference 11: upstream `2008e2f3` lacks
+fork `68449718`. Their exact assertions remain ignored until the kernel subtree pull, with the top-level control
+active. No resolver compensation is used.
+
+Shared scoped-chain routing, shared inherent-first method ordering, receiver patterns, call-shape filtering and fuzzy
+enabling remain `resolve-rust-shared`, including the explicit turbofish-chain and unread-receiver deferrals and all
+seven U1 dispositions.
+
+Matcher surface: `match_reference(reference, context, SwiftMemo, RustMemo)` and
+`match_by_exact_name(reference, context, RustMemo)` read the resolver's Rust memo. `RustMemo` is public;
+`ReferenceResolver::clear_caches` clears scope evidence, typed-reference marks and retained receiver chains.
+
+Rust node/reference columns remain UTF-16 in the graph; readers convert to UTF-8 byte boundaries on original unblanked
+lines. Imported target IDs retain deduplicated discovery order, including cache hits.
 
 ## Internal map
 
@@ -252,8 +284,8 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
 | Unit tests of the lane | `make zone-test-one DIR=src/resolve` (a module: `DIR=src/resolve/import_path`) |
 | Integration tests | `make zone-test-one DIR=tests/resolve` |
 | Type check | `make check` |
-| Format only this lane | `rustfmt --edition 2021 src/resolve/mod.rs` and `tests/resolve/main.rs` (follows the module tree; `make fmt` formats the whole crate) |
-| File length | `find src/resolve -name '*.rs' ! -name '*_tests.rs' -exec wc -l {} + \| sort -n \| tail` |
+| Format only this lane | `make fmt-one DIR=src/resolve/<folder>` or `DIR=tests/resolve` (never `make fmt`: it also rewrites `kernel/` through `src/lib.rs`) |
+| File length | `make lines DIR=src/resolve`: source files over 150 lines as rustfmt lays them out (S-32) |
 
 ## Next features, in order
 
