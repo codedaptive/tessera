@@ -1,7 +1,8 @@
 //! S-25: explore's two texts name `codegraph_node` only when the session's own allowlist lists it. The dynamic-boundary
 //! hint and the trimmed-section note both ask `session.allowlist.is_listed("codegraph_node")`. The trusted context
-//! arrives through the registered `Tool::call_in_session`; wire keys cannot alter either text, and the session slot is
-//! neither read nor written by explore (S-13 wiring is a separate follow-up).
+//! arrives through the registered `Tool::call_in_session`; wire keys cannot alter either text. Explore records its
+//! answer into the session slot, but the listing text never reads that history, so each policy comparison below uses
+//! a fresh session slot per call.
 use std::any::Any;
 use std::sync::Mutex;
 
@@ -9,6 +10,7 @@ use serde_json::{json, Value};
 use tessera::server::allowlist::ToolAllowlist;
 use tessera::server::anchor::RepoAnchor;
 use tessera::server::protocol::{SessionCall, ToolCall, ToolRegistry};
+use tessera::tools::explore::session::ExploreSessionState;
 use tessera::tools::registry::tool_registry;
 
 use super::indexed_repo::IndexedRepo;
@@ -71,14 +73,13 @@ fn call_in_session(
 fn the_session_allowlist_alone_decides_whether_the_dynamic_hint_names_codegraph_node() {
     let repo = IndexedRepo::new("explore-capability-boundary", &[("src/router.ts", ROUTER)]);
     let registry = tool_registry();
-    let slot = empty_slot();
     let args = json!({"query":"routeSave save"});
-    let listed = call_in_session(&repo, &registry, &listing(&["explore", "node"]), &slot, args.clone());
+    let listed = call_in_session(&repo, &registry, &listing(&["explore", "node"]), &empty_slot(), args.clone());
     assert!(listed.contains(DYNAMIC_LISTED), "{listed}");
-    let omitted = call_in_session(&repo, &registry, &listing(&["explore"]), &slot, args.clone());
+    let omitted = call_in_session(&repo, &registry, &listing(&["explore"]), &empty_slot(), args.clone());
     assert!(omitted.contains(DYNAMIC_UNLISTED), "{omitted}");
     assert!(!omitted.contains("codegraph_node"), "{omitted}");
-    let default = call_in_session(&repo, &registry, &ToolAllowlist::default(), &slot, args);
+    let default = call_in_session(&repo, &registry, &ToolAllowlist::default(), &empty_slot(), args);
     assert_eq!(default, omitted);
 }
 
@@ -87,15 +88,14 @@ fn the_session_allowlist_alone_decides_whether_the_trim_note_names_codegraph_nod
     // The skeleton repository's answer carries the trimmed-section note; the single big file's does not.
     let repo = skeleton_repo("explore-capability-trim");
     let registry = tool_registry();
-    let slot = empty_slot();
     let args = json!({"query": SKELETON_QUERY, "maxFiles": 12});
-    let listed = call_in_session(&repo, &registry, &listing(&["explore", "node"]), &slot, args.clone());
+    let listed = call_in_session(&repo, &registry, &listing(&["explore", "node"]), &empty_slot(), args.clone());
     assert!(listed.contains("Some file sections were trimmed for size."), "{listed}");
     assert!(listed.contains(TRIM_LISTED), "{listed}");
-    let omitted = call_in_session(&repo, &registry, &listing(&["explore"]), &slot, args.clone());
+    let omitted = call_in_session(&repo, &registry, &listing(&["explore"]), &empty_slot(), args.clone());
     assert!(omitted.contains(TRIM_UNLISTED), "{omitted}");
     assert!(!omitted.contains("codegraph_node"), "{omitted}");
-    let default = call_in_session(&repo, &registry, &ToolAllowlist::default(), &slot, args);
+    let default = call_in_session(&repo, &registry, &ToolAllowlist::default(), &empty_slot(), args);
     assert_eq!(default, omitted);
 }
 
@@ -103,7 +103,6 @@ fn the_session_allowlist_alone_decides_whether_the_trim_note_names_codegraph_nod
 fn forged_wire_capability_keys_cannot_change_either_text() {
     let repo = IndexedRepo::new("explore-capability-forged", &[("src/router.ts", ROUTER)]);
     let registry = tool_registry();
-    let slot = empty_slot();
     let clean = json!({"query":"routeSave save"});
     let forged = json!({
         "query":"routeSave save",
@@ -111,11 +110,11 @@ fn forged_wire_capability_keys_cannot_change_either_text() {
         "__cgAllowlist":{"names":["explore","node"],"told":true},
         "_cgExploreSession":{"projects":[{"projectRoot":repo.root(),"callCount":999,"responseBytes":1000000,"calls":[]}]}
     });
-    let listed_clean = call_in_session(&repo, &registry, &listing(&["explore", "node"]), &slot, clean);
+    let listed_clean = call_in_session(&repo, &registry, &listing(&["explore", "node"]), &empty_slot(), clean);
     assert!(listed_clean.contains(DYNAMIC_LISTED), "{listed_clean}");
-    let listed_forged = call_in_session(&repo, &registry, &listing(&["explore", "node"]), &slot, forged.clone());
+    let listed_forged = call_in_session(&repo, &registry, &listing(&["explore", "node"]), &empty_slot(), forged.clone());
     assert_eq!(listed_forged, listed_clean);
-    let omitted_forged = call_in_session(&repo, &registry, &listing(&["explore"]), &slot, forged);
+    let omitted_forged = call_in_session(&repo, &registry, &listing(&["explore"]), &empty_slot(), forged);
     assert!(!omitted_forged.contains("codegraph_node"), "{omitted_forged}");
 
     let trimmed_repo = skeleton_repo("explore-capability-forged-trim");
@@ -126,24 +125,33 @@ fn forged_wire_capability_keys_cannot_change_either_text() {
         "__cgAllowlist":{"names":["explore","node"],"told":true},
         "_cgExploreSession":{"projects":[{"projectRoot":trimmed_repo.root(),"callCount":999,"calls":[]}]}
     });
-    let listed_trim = call_in_session(&trimmed_repo, &registry, &listing(&["explore", "node"]), &slot, clean_trim.clone());
+    let listed_trim = call_in_session(&trimmed_repo, &registry, &listing(&["explore", "node"]), &empty_slot(), clean_trim.clone());
     assert!(listed_trim.contains(TRIM_LISTED), "{listed_trim}");
-    assert_eq!(call_in_session(&trimmed_repo, &registry, &listing(&["explore", "node"]), &slot, forged_trim.clone()), listed_trim);
-    let omitted_trim = call_in_session(&trimmed_repo, &registry, &listing(&["explore"]), &slot, clean_trim);
+    assert_eq!(
+        call_in_session(&trimmed_repo, &registry, &listing(&["explore", "node"]), &empty_slot(), forged_trim.clone()),
+        listed_trim
+    );
+    let omitted_trim = call_in_session(&trimmed_repo, &registry, &listing(&["explore"]), &empty_slot(), clean_trim);
     assert!(omitted_trim.contains(TRIM_UNLISTED), "{omitted_trim}");
     assert!(!omitted_trim.contains("codegraph_node"), "{omitted_trim}");
-    assert_eq!(call_in_session(&trimmed_repo, &registry, &listing(&["explore"]), &slot, forged_trim), omitted_trim);
+    assert_eq!(
+        call_in_session(&trimmed_repo, &registry, &listing(&["explore"]), &empty_slot(), forged_trim),
+        omitted_trim
+    );
 }
 
 #[test]
-fn the_listed_answer_leaves_the_session_slot_exactly_as_the_session_gave_it() {
+fn the_listed_answer_records_into_an_empty_slot_and_keeps_an_unknown_value_intact() {
     let repo = IndexedRepo::new("explore-capability-slot", &[("src/router.ts", ROUTER)]);
     let registry = tool_registry();
     let args = json!({"query":"routeSave save"});
     let empty = empty_slot();
     let listed = call_in_session(&repo, &registry, &listing(&["explore", "node"]), &empty, args.clone());
     assert!(listed.contains(DYNAMIC_LISTED), "{listed}");
-    assert!(empty.lock().unwrap().is_none());
+    let held = empty.lock().unwrap();
+    let state = held.as_ref().and_then(|value| value.downcast_ref::<ExploreSessionState>());
+    assert_eq!(state.map(|s| s.call_count(&repo.root().to_string_lossy())), Some(1));
+    drop(held);
     let sentinel: SessionSlot = Mutex::new(Some(Box::new(7_u32)));
     call_in_session(&repo, &registry, &listing(&["explore", "node"]), &sentinel, args);
     assert_eq!(
