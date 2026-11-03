@@ -59,3 +59,9 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
 - Answer: yes, as the spec says, with its proposed send-back bound as the defaults. It is the last thing built: after every other piece of work in the mission. It is not one of the Done conditions (MISSION "Done" 1-3).
 - Reason: it measures the change, and it reads the same walk parity is still proving; built last, it measures a settled tool.
 - Not chosen: building it alongside the rewrite; leaving it out.
+
+## R-10. A file is one objective, at roughly 150 lines of code; comments do not count, and a wrapped statement counts once (Bob, 2026-11-03)
+- Question: Q-1 (Kong's K-10 on tools-explore): does the charter's 150-line limit (CHARTER:34) count lines as written or as rustfmt lays them out, and are older files over it split now?
+- Answer: the limit is "one objective", at approximately 150 lines of code. Comments and blank lines are not lines of code. A line of code is a statement: one statement wrapped across several lines to stay readable is still one line, and several statements packed onto one line are still several. 150 is a rough ceiling, not an exact count. The test is the purpose: a small file that does one discrete thing, so that whoever updates or maintains that thing fits all of it in context.
+- Reason: the charter exists so a maintainer reads a whole discrete thing in one pass; neither the physical line count nor the formatter's layout is that measure.
+- Not chosen: physical lines as written (rewards packing); lines as rustfmt lays them out (S-32, interim; counts wrapping and comments against the file); comments included (CHARTER:34 as written).
