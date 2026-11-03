@@ -73,7 +73,14 @@ fn chain_node() -> Node {
 /// Child extends Base, and three more classes extend Base too: Child is a sibling of a polymorphic family.
 fn family_store(label: &str) -> TestProject {
     let mut rows = child_nodes();
-    rows.push(sym("base:Base", "Base", NodeKind::Class, "src/base.ts", 1, 2));
+    rows.push(sym(
+        "base:Base",
+        "Base",
+        NodeKind::Class,
+        "src/base.ts",
+        1,
+        2,
+    ));
     rows.push(sym("a:A", "A", NodeKind::Class, "src/others.ts", 1, 2));
     rows.push(sym("b:B", "B", NodeKind::Class, "src/others.ts", 3, 4));
     rows.push(sym("c:C", "C", NodeKind::Class, "src/others.ts", 5, 6));

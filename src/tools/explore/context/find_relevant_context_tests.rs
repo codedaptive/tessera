@@ -82,14 +82,28 @@ fn a_pending_graph_failure_is_reported_before_empty_or_zero_budget_success() {
     let project = dir.open();
     for (query, opts) in [
         ("", FindRelevantContextOptions::default()),
-        ("missing", FindRelevantContextOptions { search_limit: 0, ..Default::default() }),
-        ("missing", FindRelevantContextOptions { max_nodes: 0, ..Default::default() }),
+        (
+            "missing",
+            FindRelevantContextOptions {
+                search_limit: 0,
+                ..Default::default()
+            },
+        ),
+        (
+            "missing",
+            FindRelevantContextOptions {
+                max_nodes: 0,
+                ..Default::default()
+            },
+        ),
         ("missing", FindRelevantContextOptions::default()),
     ] {
-        project.graph().record_error(crate::store::StoreError::Unreadable {
-            path: crate::store::location::database_path(dir.root()),
-            reason: "context read failed".into(),
-        });
+        project
+            .graph()
+            .record_error(crate::store::StoreError::Unreadable {
+                path: crate::store::location::database_path(dir.root()),
+                reason: "context read failed".into(),
+            });
         let reason = find_relevant_context(&project, query, &opts).unwrap_err();
         assert!(reason.contains("context read failed"), "{reason}");
         assert!(project.graph().take_error().is_none());
@@ -101,14 +115,16 @@ fn malformed_live_rows_are_errors_even_when_the_query_would_miss() {
     let dir = TestProject::with_rows(
         "explore-live-error",
         &[node("leaf", NodeKind::Function, "src/a.rs", Language::Rust)],
-        &[], &[], false,
+        &[],
+        &[],
+        false,
     );
     let project = dir.open();
-    let connection = rusqlite::Connection::open(
-        crate::store::location::database_path(dir.root()),
-    )
-    .unwrap();
-    connection.execute("UPDATE nodes SET kind = 'invalid_kind'", []).unwrap();
+    let connection =
+        rusqlite::Connection::open(crate::store::location::database_path(dir.root())).unwrap();
+    connection
+        .execute("UPDATE nodes SET kind = 'invalid_kind'", [])
+        .unwrap();
     assert!(find_relevant_context(&project, "zzmissing", &Default::default()).is_err());
 }
 
@@ -116,8 +132,15 @@ fn malformed_live_rows_are_errors_even_when_the_query_would_miss() {
 fn an_unreadable_sidecar_is_an_error_not_a_successful_context_fallback() {
     let dir = TestProject::with_rows(
         "context-sidecar-open-error",
-        &[node("AlphaService", NodeKind::Class, "src/a.rs", Language::Rust)],
-        &[], &[], false,
+        &[node(
+            "AlphaService",
+            NodeKind::Class,
+            "src/a.rs",
+            Language::Rust,
+        )],
+        &[],
+        &[],
+        false,
     );
     let project = dir.open();
     let sidecar = crate::tools::search::corpus::search_sidecar_path(
@@ -131,8 +154,15 @@ fn an_unreadable_sidecar_is_an_error_not_a_successful_context_fallback() {
 fn a_discarded_reader_is_an_error_not_a_successful_context_fallback() {
     let dir = TestProject::with_rows(
         "context-sidecar-refresh-error",
-        &[node("AlphaService", NodeKind::Class, "src/a.rs", Language::Rust)],
-        &[], &[], true,
+        &[node(
+            "AlphaService",
+            NodeKind::Class,
+            "src/a.rs",
+            Language::Rust,
+        )],
+        &[],
+        &[],
+        true,
     );
     let project = dir.open();
     let db = crate::store::location::database_path(dir.root());
@@ -145,8 +175,15 @@ fn a_discarded_reader_is_an_error_not_a_successful_context_fallback() {
 fn a_prefix_query_failure_is_an_error_even_if_like_can_find_the_symbol() {
     let dir = TestProject::with_rows(
         "context-sidecar-prefix-error",
-        &[node("AlphaService", NodeKind::Class, "src/a.rs", Language::Rust)],
-        &[], &[], true,
+        &[node(
+            "AlphaService",
+            NodeKind::Class,
+            "src/a.rs",
+            Language::Rust,
+        )],
+        &[],
+        &[],
+        true,
     );
     let project = dir.open();
     let sidecar = crate::tools::search::corpus::search_sidecar_path(

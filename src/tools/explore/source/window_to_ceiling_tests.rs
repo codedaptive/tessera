@@ -1,4 +1,4 @@
-use super::{window_to_ceiling, SourceView, SourcePart};
+use super::{window_to_ceiling, SourcePart, SourceView};
 use crate::tools::explore::session::ExploreLineRange;
 
 fn ranges(parts: &[SourcePart]) -> Vec<ExploreLineRange> {
@@ -36,7 +36,9 @@ fn a_far_focus_line_keeps_a_window_around_it_inside_the_ceiling() {
         .collect::<Vec<_>>()
         .join("\n");
     let view = SourceView::new(&text, false);
-    let parts = [view.render(ExploreLineRange { start: 1, end: 200 }).unwrap()];
+    let parts = [view
+        .render(ExploreLineRange { start: 1, end: 200 })
+        .unwrap()];
     let out = window_to_ceiling(&view, &parts, 600, &[150]);
     let kept = ranges(&out);
     assert!(kept.iter().any(|r| r.start <= 150 && 150 <= r.end));
