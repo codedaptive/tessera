@@ -12,6 +12,7 @@ use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::test_service::TestService;
 use super::{BuilderService, BuilderServiceOptions, BuilderTimings, BuilderToServer};
+use crate::server::writer::writer_pid_path;
 use crate::store::location::database_path;
 use crate::store::Store;
 use crate::sync::git::fake_git::temp_dir;
@@ -182,10 +183,13 @@ impl OtherProcess {
         OtherProcess(Command::new("sleep").arg("60").spawn().unwrap())
     }
 
-    /// Writes its record into `<root>/.codegraph/<lock_file>`, as that process would have taken the lock.
+    /// Writes its record to the lock path `writer_pid_path` gives for `root` and `lock_file`, as that process would
+    /// have taken the lock.
     pub(super) fn holds(&self, root: &Path, lock_file: &str) {
         let record = format!("{{\"pid\":{},\"mode\":\"direct\",\"startedAt\":1}}\n", self.0.id());
-        write(root, &format!(".codegraph/{lock_file}"), &record);
+        let path = writer_pid_path(root, lock_file);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, record).unwrap();
     }
 }
 
