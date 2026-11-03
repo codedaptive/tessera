@@ -1,7 +1,10 @@
 //! Fixtures: a project of small files held in a `MemoryContext`, resolved through the public surface
 //! (`ReferenceResolver` with a `JsImportResolver`).
 
+pub mod e2e;
+pub mod rust_e2e;
 mod scan;
+pub mod store_index;
 
 use serde_json::Value;
 use tessera::resolve::context::MemoryContext;

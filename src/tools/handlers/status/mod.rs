@@ -1,0 +1,24 @@
+//! `codegraph_status`: the index's health, as the fork's `handleStatus` prints it.
+
+mod change_counts;
+mod handle_status;
+mod read_status_facts;
+mod render_status;
+mod status_definition;
+mod status_facts;
+
+pub use change_counts::ChangeCounts;
+pub use handle_status::handle_status;
+pub use read_status_facts::read_status_facts;
+pub use render_status::render_status;
+pub use status_definition::status_definition;
+pub use status_facts::StatusFacts;
+
+#[cfg(test)]
+mod handle_status_tests;
+#[cfg(test)]
+mod read_status_facts_tests;
+#[cfg(test)]
+mod render_status_tests;
+#[cfg(test)]
+mod status_definition_tests;

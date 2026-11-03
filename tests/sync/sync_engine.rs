@@ -1,15 +1,16 @@
 //! The sync engine end to end: a small multi-language repository cold-built into a store, then edited, added to
 //! and deleted from on disk, and synced, whole-tree and by named paths. The synced store is compared row by row
-//! with a cold build of the final tree, and the search sidecar's calls are checked against a reader that sees only
-//! committed rows.
+//! (files, nodes, edges, references, the pending count) with a cold build of the final tree, after a sync writing
+//! several files per transaction, two of them calling each other; the search sidecar's calls, and every step of a
+//! sync, are checked against a reader that sees only committed rows.
 
 use std::path::Path;
 
-use tessera::shared::Node;
+use tessera::shared::{EdgeKind, Node, ReferenceKind, UnresolvedReference};
 use tessera::store::Store;
 use tessera::sync::{
-    index_repo, sync_paths, sync_repo, ChangeSet, IndexOptions, NoSearchSink, RecordingSearchSink, SearchSink,
-    SinkCall, SystemGit, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
+    index_repo, sync_paths, sync_repo, ChangeSet, IndexOptions, IndexProgress, NoSearchSink, RecordingSearchSink,
+    SearchSink, SinkCall, SystemGit, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
 };
 
 use crate::support::{git, temp_tree, write};
@@ -30,8 +31,20 @@ fn change(root: &Path) {
     std::fs::remove_file(root.join("Sources/App/Model.swift")).unwrap();
 }
 
+/// Edit both Rust files so each calls into the other, every node moved down a line: the old `greet` to `helper`
+/// edge is from a node this sync deletes, in the same batch as its target's file.
+fn change_callers(root: &Path) {
+    write(root, "src/greet.rs", "// edited\npub fn greet() {\n    helper();\n}\n\npub fn wave() {}\n");
+    write(root, "src/helper.rs", "// edited\npub fn helper() {\n    wave();\n}\n");
+}
+
 fn options() -> IndexOptions<'static> {
     IndexOptions { indexed_at: Some(1_000), threads: 2, ..IndexOptions::default() }
+}
+
+/// `options` writing four files per transaction, so the edited files share one replace.
+fn batched() -> IndexOptions<'static> {
+    IndexOptions { files_per_batch: 4, ..options() }
 }
 
 fn build(root: &Path, db: &Path) -> Store {
@@ -41,16 +54,22 @@ fn build(root: &Path, db: &Path) -> Store {
     store
 }
 
-/// Every file record, node and edge, as sorted lines.
+/// Every file record, node, edge and reference (its database row id left out), as sorted lines, and the count of
+/// pending references.
 fn snapshot(store: &Store) -> Vec<String> {
+    let kinds: Vec<ReferenceKind> =
+        EdgeKind::ALL.iter().map(|kind| ReferenceKind::Edge(*kind)).chain([ReferenceKind::FunctionRef]).collect();
     let mut rows = Vec::new();
     for file in store.all_files().unwrap() {
         rows.push(format!("{file:?}"));
         let nodes = store.nodes_by_file(&file.path).unwrap();
         let ids: Vec<&str> = nodes.iter().map(|n| n.id.as_str()).collect();
         rows.extend(store.edges_out_of(&ids, &[]).unwrap().iter().map(|e| format!("{e:?}")));
+        let references = store.references_from_nodes(&ids, &kinds).unwrap();
+        rows.extend(references.into_iter().map(|r| format!("{:?}", UnresolvedReference { row_id: None, ..r })));
         rows.extend(nodes.iter().map(|n| format!("{n:?}")));
     }
+    rows.push(format!("pending references: {}", store.counts().unwrap().pending_references));
     rows.sort();
     rows
 }
@@ -82,6 +101,9 @@ impl SearchSink for CommittedView {
     fn discard(&mut self, db_path: &Path) -> Result<(), String> {
         self.calls.discard(db_path)
     }
+    fn stamp(&mut self, revision: u64) -> Result<(), String> {
+        self.calls.stamp(revision)
+    }
 }
 
 #[test]
@@ -92,30 +114,53 @@ fn an_edit_an_add_and_a_delete_sync_to_what_a_cold_build_of_the_final_tree_store
     let db = tree.root.join("index.db");
     let store = build(&root, &db);
     change(&root);
+    change_callers(&root);
     let reader = Store::open_reader(&db).unwrap();
     let mut sink = CommittedView { calls: RecordingSearchSink::default(), reader, seen_at_begin: None };
-    let result = sync_repo(&root, &store, &options(), &mut sink, &mut |_| {}, None).unwrap();
+    let result = sync_repo(&root, &store, &batched(), &mut sink, &mut |_| {}, None).unwrap();
 
     assert!(result.success && result.warnings.is_empty(), "{result:?}");
     assert_eq!(result.added, ["tools/run.py"]);
-    assert_eq!(result.modified, ["web/app.ts"]);
+    assert_eq!(result.modified, ["src/greet.rs", "src/helper.rs", "web/app.ts"]);
     assert_eq!(result.removed, ["Sources/App/Model.swift"]);
-    assert_eq!(result.unchanged, 3);
+    assert_eq!(result.unchanged, 1);
     let cold = build(&root, &tree.root.join("cold.db"));
     assert_eq!(snapshot(&store), snapshot(&cold));
 
     let ids = |path: &str| store.nodes_by_file(path).unwrap().into_iter().map(|n| n.id).collect::<Vec<_>>();
-    assert_eq!(
-        sink.calls.calls,
-        vec![
-            SinkCall::Begin,
-            SinkCall::ReplaceFile { path: "tools/run.py".into(), node_ids: ids("tools/run.py") },
-            SinkCall::ReplaceFile { path: "web/app.ts".into(), node_ids: ids("web/app.ts") },
-            SinkCall::RemoveFile { path: "Sources/App/Model.swift".into() },
-            SinkCall::Commit,
-        ]
-    );
+    let replaced = ["tools/run.py", "src/greet.rs", "src/helper.rs", "web/app.ts"];
+    let mut expected = vec![SinkCall::Begin];
+    expected.extend(replaced.iter().map(|path| SinkCall::ReplaceFile { path: (*path).into(), node_ids: ids(path) }));
+    expected.extend([
+        SinkCall::RemoveFile { path: "Sources/App/Model.swift".into() },
+        SinkCall::Stamp { revision: store.revision().unwrap() },
+        SinkCall::Commit,
+    ]);
+    assert_eq!(sink.calls.calls, expected);
     assert_eq!(sink.seen_at_begin, Some(cold.file_hashes().unwrap()), "the batch starts after the store's commits");
+}
+
+#[test]
+fn a_reader_never_sees_a_replaced_file_absent() {
+    let tree = temp_tree("sync-engine-committed");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let db = tree.root.join("index.db");
+    let store = build(&root, &db);
+    change(&root);
+    change_callers(&root);
+    let reader = Store::open_reader(&db).unwrap();
+    let replaced = ["src/greet.rs", "src/helper.rs", "web/app.ts"];
+    let mut absent = Vec::new();
+    // Every progress call runs between the sync's transactions: the reader sees only what they committed.
+    let mut look = |p: &IndexProgress| {
+        let seen = reader.file_hashes().unwrap();
+        let missing = replaced.iter().filter(|path| !seen.iter().any(|(s, _)| s == *path));
+        absent.extend(missing.map(|path| format!("{path} at {:?} {}", p.phase, p.current)));
+    };
+    let result = sync_repo(&root, &store, &batched(), &mut NoSearchSink, &mut look, None).unwrap();
+    assert!(result.success, "{result:?}");
+    assert!(absent.is_empty(), "a reader saw a file absent mid-replace: {absent:?}");
 }
 
 #[test]
@@ -134,7 +179,7 @@ fn named_paths_sync_only_what_changed_and_an_unchanged_one_costs_no_work() {
     };
     let later = IndexOptions { indexed_at: Some(2_000), ..options() };
     let mut sink = RecordingSearchSink::default();
-    let result = sync_paths(&root, &store, &changes, &later, &mut sink, &mut |_| {}, None).unwrap();
+    let result = sync_paths(&root, &store, &changes, &later, None, &mut sink, &mut |_| {}, None).unwrap();
 
     assert!(result.success, "{result:?}");
     assert_eq!((result.files_checked, result.unchanged), (4, 1));

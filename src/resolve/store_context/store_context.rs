@@ -1,0 +1,28 @@
+//! `StoreContext`: a `ResolutionContext` over the store and the project root.
+
+use std::path::PathBuf;
+use std::sync::Mutex;
+
+use super::context_memo::ContextMemo;
+use super::ContextProfile;
+use crate::store::{Store, StoreError};
+
+/// The `ResolutionContext` a build resolves against (the fork's store-backed context): the graph reads go to the
+/// index database, the file reads (`read_file`, `file_exists`, `is_directory`, `list_directories`) to the project
+/// root on disk, indexed or not. Build it with `StoreContext::new` (or `with_memo_bounds`), one per resolution run.
+///
+/// Each method remembers its answers in a bounded per-run memo (`MemoBounds`), as the fork's resolver caches its
+/// context's reads. The memos hold while only the store driver writes: it writes edges and reference rows, never
+/// nodes or files, and drops the supertype answers its writes change (`forget_supertypes`). A context kept across
+/// another writer's changes to the nodes, the files or the disk may answer from before them.
+///
+/// The trait's reads cannot fail, so a store error makes the read answer empty and is kept: the first one waits in
+/// `take_error`, which the store driver checks after each batch. Every call and every read behind it is counted
+/// in `profile`.
+pub struct StoreContext<'a> {
+    pub(super) store: &'a Store,
+    pub(super) root: PathBuf,
+    pub(super) error: Mutex<Option<StoreError>>,
+    pub(super) profile: Mutex<ContextProfile>,
+    pub(super) memo: Mutex<ContextMemo>,
+}

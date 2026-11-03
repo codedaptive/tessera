@@ -1,5 +1,5 @@
 use crate::extract::discover::default_ignore_patterns;
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::DefaultIgnore;
 
 fn with_project(lines: &[&str]) -> DefaultIgnore {

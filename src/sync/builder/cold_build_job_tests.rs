@@ -1,0 +1,106 @@
+use super::builder_test_support::{has_node, idle_shared, node_id, repo, search_ids, OtherProcess};
+use super::cold_build_job::{build_outcome, cold_build_job, COLD_BUILD_FILES_PER_BATCH};
+use crate::server::writer::{read_writer_lock, REBUILD_LOCK_FILE};
+use crate::store::location::database_path;
+use crate::store::StoreError;
+use crate::sync::{new_index_result, ResolutionOutcome, WatchSyncError};
+use crate::tools::search::corpus::search_sidecar_path;
+
+#[test]
+fn a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
+    let root = repo("cold-build-repo");
+    let (shared, _) = idle_shared("cold-build");
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().building.insert(key.clone());
+    assert_eq!(cold_build_job(&shared, &key), Ok(()));
+    assert!(has_node(&root, "src/a.rs", "a"));
+    assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
+    let state = shared.lock();
+    assert!(state.building.is_empty() && state.failed_builds.is_empty());
+}
+
+#[test]
+fn a_build_another_process_is_running_is_contention_not_a_failed_build() {
+    let root = repo("cold-build-busy-repo");
+    let other = OtherProcess::start();
+    let (shared, _) = idle_shared("cold-build-busy");
+    other.holds(&root, REBUILD_LOCK_FILE);
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().building.insert(key.clone());
+    assert_eq!(
+        cold_build_job(&shared, &key),
+        Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into()))
+    );
+    let state = shared.lock();
+    assert!(state.building.is_empty() && state.failed_builds.is_empty(), "a later ensure asks again");
+}
+
+#[test]
+fn a_build_that_is_not_a_success_is_a_failed_build_that_says_why() {
+    let mut result = new_index_result(1, 0.0);
+    result.success = true;
+    assert_eq!(build_outcome(Ok(result.clone())), Ok(()));
+    result.success = false;
+    result.resolution = ResolutionOutcome::Failed { error: "disk I/O error".into() };
+    assert_eq!(
+        build_outcome(Ok(result.clone())),
+        Err(WatchSyncError::Failed("the cold build failed: resolution stopped: disk I/O error".into()))
+    );
+    result.resolution = ResolutionOutcome::NotRun { reason: "cancelled".into() };
+    assert_eq!(
+        build_outcome(Ok(result)),
+        Err(WatchSyncError::Failed("the cold build failed: it did not run to the end".into()))
+    );
+    assert_eq!(
+        build_outcome(Err(StoreError::ReadOnly)),
+        Err(WatchSyncError::Failed(
+            "the cold build failed: the index was opened for reading; writes need the builder".into()
+        ))
+    );
+}
+
+#[test]
+fn a_failed_build_is_remembered_so_ensure_answers_none() {
+    let root = repo("cold-build-failed-repo");
+    let (shared, _) = idle_shared("cold-build-failed");
+    // A folder where the index file should be: the store cannot open it, so the build fails.
+    std::fs::create_dir_all(database_path(&root)).unwrap();
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().building.insert(key.clone());
+    assert!(matches!(cold_build_job(&shared, &key), Err(WatchSyncError::Failed(_))));
+    assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
+    let state = shared.lock();
+    assert!(state.building.is_empty() && state.failed_builds.contains(&key));
+}
+
+#[test]
+fn a_cold_build_rebuilds_the_search_sidecar_beside_the_index() {
+    let root = repo("cold-build-search-repo");
+    let (shared, recorded) = idle_shared("cold-build-search");
+    let key = root.to_string_lossy().into_owned();
+    assert_eq!(cold_build_job(&shared, &key), Ok(()));
+    assert!(search_sidecar_path(&database_path(&root)).is_file());
+    assert_eq!(search_ids(&root, "a").map(|ids| ids.contains(&node_id(&root, "src/a.rs", "a"))), Some(true));
+    assert!(recorded.logs.all().iter().all(|line| !line.contains("search sidecar")), "{:?}", recorded.logs.all());
+}
+
+#[test]
+fn a_sidecar_that_cannot_open_leaves_the_build_done_and_logs_the_warning() {
+    let root = repo("cold-build-search-blocked-repo");
+    let (shared, recorded) = idle_shared("cold-build-search-blocked");
+    // A folder where the sidecar file should be: SQLite cannot open it.
+    std::fs::create_dir_all(search_sidecar_path(&database_path(&root))).unwrap();
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().building.insert(key.clone());
+    assert_eq!(cold_build_job(&shared, &key), Ok(()));
+    assert!(has_node(&root, "src/a.rs", "a"));
+    let logs = recorded.logs.all();
+    let warned = format!("{key}: search sidecar: open failed");
+    assert!(logs.iter().any(|line| line.starts_with(&warned)), "{logs:?}");
+    assert!(shared.lock().failed_builds.is_empty());
+}
+
+#[test]
+fn cold_builds_write_the_stores_bulk_bound_per_transaction() {
+    assert_eq!(COLD_BUILD_FILES_PER_BATCH, 200);
+}

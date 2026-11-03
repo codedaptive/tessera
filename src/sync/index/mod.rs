@@ -21,9 +21,9 @@ mod new_index_result;
 mod now_ms;
 mod pool_shape;
 mod resolution_outcome;
-mod resolve_pending;
 mod resolve_step;
 mod run_extraction_pool;
+mod with_bundle_batch;
 mod write_bundles;
 
 pub use extract_one::extract_one;
@@ -37,7 +37,6 @@ pub use index_result::IndexResult;
 pub use index_timings::IndexTimings;
 pub use kernel_error_entry::kernel_error_entry;
 pub use resolution_outcome::ResolutionOutcome;
-pub use resolve_pending::resolve_pending;
 pub use run_extraction_pool::run_extraction_pool;
 pub use write_bundles::write_bundles;
 
@@ -48,6 +47,7 @@ pub(in crate::sync) use new_index_result::new_index_result;
 pub(in crate::sync) use now_ms::now_ms;
 pub(in crate::sync) use pool_shape::pool_shape;
 pub(in crate::sync) use resolve_step::resolve_step;
+pub(in crate::sync) use with_bundle_batch::with_bundle_batch;
 
 #[cfg(test)]
 mod index_test_support;
@@ -73,10 +73,10 @@ mod now_ms_tests;
 #[cfg(test)]
 mod pool_shape_tests;
 #[cfg(test)]
-mod resolve_pending_tests;
-#[cfg(test)]
 mod resolve_step_tests;
 #[cfg(test)]
 mod run_extraction_pool_tests;
+#[cfg(test)]
+mod with_bundle_batch_tests;
 #[cfg(test)]
 mod write_bundles_tests;

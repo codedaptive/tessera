@@ -1,11 +1,7 @@
 //! The `tessera botlink` command line.
 
 use super::{local_socket_address, parse_call_arguments, BotRequest, BotVerb};
-
-/// The forms the command takes, quoted in each usage error.
-const USAGE: &str =
-    "usage: tessera botlink ping | list | call <tool> ['<json object>'] [--args '<json object>'] \
-[--<key> <value>]... | rpc ['<json-rpc frame>'], each with an optional --socket <socket path>";
+use crate::shared::PROGRAM_NAME;
 
 /// The request `args` (after `botlink`) make, or the usage error to exit 64 with. The first token is the
 /// operation (`ping`, `list`, `call`, `rpc`); `--socket <path>` (or `--socket=<path>`) may come anywhere after
@@ -14,12 +10,16 @@ const USAGE: &str =
 /// else; `call` takes the tool name and its arguments (`parse_call_arguments`); `rpc` takes at most one frame
 /// (none: read from stdin). Everything is checked here, before anything connects.
 pub fn parse_bot_args(args: &[String]) -> Result<BotRequest, String> {
+    let usage = format!(
+        "usage: {PROGRAM_NAME} botlink ping | list | call <tool> ['<json object>'] [--args '<json object>'] \
+[--<key> <value>]... | rpc ['<json-rpc frame>'], each with an optional --socket <socket path>"
+    );
     let Some((verb, rest)) = args.split_first() else {
-        return Err(format!("botlink needs an operation. {USAGE}"));
+        return Err(format!("botlink needs an operation. {usage}"));
     };
     let (socket, rest) = take_socket(rest)?;
     let unexpected =
-        |token: &String| format!("unexpected argument '{token}' for 'botlink {verb}'. {USAGE}");
+        |token: &String| format!("unexpected argument '{token}' for 'botlink {verb}'. {usage}");
     let verb = match verb.as_str() {
         "ping" | "list" => {
             if let Some(token) = rest.first() {
@@ -36,7 +36,7 @@ pub fn parse_bot_args(args: &[String]) -> Result<BotRequest, String> {
                 tool: tool.clone(),
                 arguments: parse_call_arguments(tokens)?,
             },
-            _ => return Err(format!("'botlink call' needs a tool name. {USAGE}")),
+            _ => return Err(format!("'botlink call' needs a tool name. {usage}")),
         },
         "rpc" => match rest.as_slice() {
             [] => BotVerb::Rpc { frame: None },
@@ -46,7 +46,7 @@ pub fn parse_bot_args(args: &[String]) -> Result<BotRequest, String> {
             [frame] => return Err(unexpected(frame)),
             [_, extra, ..] => return Err(unexpected(extra)),
         },
-        other => return Err(format!("unknown botlink operation '{other}'. {USAGE}")),
+        other => return Err(format!("unknown botlink operation '{other}'. {usage}")),
     };
     let socket = match socket {
         None => None,

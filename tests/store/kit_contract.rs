@@ -2,17 +2,18 @@
 //! Kit update that changes it fails here, not silently in the server:
 //! - the Kit's `open` writes to the file: it waits for a writer's lock, which is why a reader skips it;
 //! - `SqliteStorage::new` creates a missing file, which is why a reader checks the file exists first;
-//! - the connection setup switches a file to WAL, which is why a reader checks the header first;
+//! - the connection setup switches a file to WAL, which is why a reader checks WAL status read-only first;
 //! - the writer refuses a newer file before the Kit's `open` writes this version's tables into it;
 //! - a reader that skips `open` still reads committed rows exactly while the writer holds a transaction;
-//! - the version a reader checks comes from the Kit's ledger, by the store's kit id.
+//! - the version a reader checks comes from the Kit's ledger, by the store's kit id;
+//! - a projection, predicate and order on `"rowid"` read SQLite's row key, which the node catalog pages by.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
 use persistence_kit::{
-    BackendConfiguration, EstateConfiguration, RowKey, SchemaDeclaration, SqliteStorage, Storage,
-    TypedValue,
+    BackendConfiguration, Column, EstateConfiguration, OrderClause, RowKey, SchemaDeclaration,
+    SqliteStorage, Storage, StoragePredicate, TypedValue,
 };
 use tessera::store::schema::{store_schema, STORE_KIT_ID, STORE_SCHEMA_VERSION};
 use tessera::store::{Store, StoreBatch, StoreError};
@@ -143,16 +144,68 @@ fn the_reader_checks_the_version_recorded_under_the_stores_kit_id() {
 }
 
 #[test]
-fn the_kits_connection_switches_a_file_to_wal_so_a_reader_checks_the_header() {
+fn the_kits_connection_switches_a_file_to_wal_so_a_reader_checks_wal_status_first() {
     let dir = TempDir::new("kit-wal");
     let path = dir.join("empty.db");
     std::fs::write(&path, b"").expect("write");
     drop(kit(&path, 1.0));
     // `PRAGMA journal_mode=WAL` on connect turned the empty file into a WAL database (header bytes 18-19 are 2).
-    // If this fails, the Kit no longer changes a file on connect, and the reader's header check could go.
+    // If this fails, the Kit no longer changes a file on connect, and the reader's WAL-status check could go.
     let bytes = std::fs::read(&path).expect("read");
     assert!(
         bytes.len() >= 20 && bytes[18..20] == [2, 2],
         "the Kit's connection no longer switches to WAL"
+    );
+}
+
+#[test]
+fn a_quoted_rowid_reads_sqlites_row_key_so_the_catalog_can_page_by_it() {
+    let dir = TempDir::new("kit-rowid");
+    let store = Store::open_writer(&dir.index()).expect("open the writer");
+    let nodes = [
+        node("n1", "a", "a.rs", 1),
+        node("n2", "b", "a.rs", 2),
+        node("n3", "c", "a.rs", 3),
+    ];
+    store
+        .write_batch(&StoreBatch {
+            nodes: &nodes,
+            ..StoreBatch::default()
+        })
+        .expect("write");
+    let raw = rusqlite::Connection::open(dir.index()).expect("a raw connection");
+    let first: i64 = raw
+        .query_row("SELECT rowid FROM nodes WHERE id = 'n1'", [], |r| r.get(0))
+        .expect("n1's rowid");
+    // If SQLite took `"rowid"` as a string literal, the projection would read text and the predicate match all.
+    let after_first = StoragePredicate::Gt(Column::new("nodes", "rowid"), TypedValue::Int(first));
+    let order = [OrderClause::descending(Column::new("nodes", "rowid"))];
+    let found = kit(&dir.index(), 1.0)
+        .row_store()
+        .query_projected(
+            "nodes",
+            &["rowid", "id"],
+            Some(&after_first),
+            &order,
+            None,
+            None,
+        )
+        .expect("query");
+    let read: Vec<(Option<&TypedValue>, Option<&TypedValue>)> = found
+        .iter()
+        .map(|r| (r.get("rowid"), r.get("id")))
+        .collect();
+    assert_eq!(
+        read,
+        [
+            (
+                Some(&TypedValue::Int(first + 2)),
+                Some(&TypedValue::Text("n3".into()))
+            ),
+            (
+                Some(&TypedValue::Int(first + 1)),
+                Some(&TypedValue::Text("n2".into()))
+            ),
+        ]
     );
 }

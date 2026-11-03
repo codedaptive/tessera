@@ -1,0 +1,25 @@
+//! What the server asks of the index builder.
+
+use super::ProjectEnsureOutcome;
+use std::path::Path;
+
+/// The server's side of the index builder: the builder does every index write and the server is its only
+/// client (docs/SPEC-codegraph-server-2026-10-30.md item 9). An engine asks it to `ensure` when a call's index
+/// is not already open and held, or may need a seed or rebuild. Its table asks it to `release` roots it lets
+/// go of; whoever made the engine `stop`s it once the engine has shut down. A builder that cannot help answers `None`.
+pub trait ProjectBuilder: Send + Sync {
+    /// Have the index that answers `project_path` held, or its build queued, for a session anchored at
+    /// `anchor_root`. Returns once the builder has answered (or given up), with its lifecycle outcome.
+    fn ensure(&self, project_path: &Path, anchor_root: &Path) -> ProjectEnsureOutcome;
+
+    /// The last freshness pushed for `root`, read locally without starting a client or doing IPC.
+    fn freshness(&self, _root: &Path) -> Option<crate::sync::BuilderFreshness> {
+        None
+    }
+
+    /// Let go of `root`: the builder stops its watcher and frees its writer slot. Returns once it has.
+    fn release(&self, root: &Path);
+
+    /// Stop the builder for good; a later `ensure` or `release` does nothing.
+    fn stop(&self);
+}

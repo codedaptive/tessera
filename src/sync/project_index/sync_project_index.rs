@@ -1,0 +1,56 @@
+//! `sync_project_index`: a one-shot incremental sync with a store and search sidecar.
+
+use std::path::Path;
+use std::sync::atomic::AtomicBool;
+use std::time::Duration;
+
+use super::{sync_project_with_store, ProjectIndexError};
+use crate::store::Store;
+use crate::sync::{ChangeSet, IndexOptions, IndexProgress, SyncResult};
+
+/// Reconciles the project's whole tree through the same composition used by retained builder jobs. Opens a store
+/// with `store_busy_timeout`, checks/opens the search writer, syncs, compacts its delta when due and settles it, then
+/// closes both writers. Sidecar failures are result warnings; store failures are errors. `options`, progress and
+/// cancellation reach the engine unchanged. Default options keep sync transactions to one file.
+/// The caller selects `db_path` once through `database_path`; the store and search use that database file
+/// unchanged, without selecting a location. `root` remains the project scan root, not the database's parent.
+///
+/// Lock policy belongs to the caller: no writer or rebuild lock is acquired, checked or released here. A builder
+/// with an already-held store uses the shared borrowed-store composition rather than closing its hold per sync.
+/// If both the engine and store close fail, the engine error remains primary.
+pub fn sync_project_index(
+    root: &Path,
+    db_path: &Path,
+    options: &IndexOptions<'_>,
+    store_busy_timeout: Duration,
+    progress: &mut dyn FnMut(&IndexProgress),
+    cancel: Option<&AtomicBool>,
+) -> Result<SyncResult, ProjectIndexError> {
+    let store = Store::open_writer_with_busy_timeout(db_path, store_busy_timeout)
+        .map_err(|error| ProjectIndexError {
+            error,
+            warnings: Vec::new(),
+        })?;
+    let mut search = None;
+    let changes = ChangeSet {
+        full_rescan: true,
+        ..ChangeSet::default()
+    };
+    let synced = sync_project_with_store(
+        root,
+        &store,
+        &mut search,
+        &changes,
+        options,
+        progress,
+        cancel,
+    );
+    let closed = store.close();
+    drop(search);
+    synced.and_then(|result| {
+        closed.map(|()| result).map_err(|error| ProjectIndexError {
+            error,
+            warnings: Vec::new(),
+        })
+    })
+}

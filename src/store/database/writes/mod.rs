@@ -1,0 +1,65 @@
+//! The writes: batches of rows, deleting or replacing a file's rows, parking, re-opening and deleting references,
+//! deleting edges or turning them back into references, metadata.
+
+pub(super) mod batch_report;
+pub(super) mod delete_edge_rows;
+pub(super) mod delete_edges_by_id;
+pub(super) mod delete_file_rows;
+pub(super) mod delete_references_by_row_id;
+pub(super) mod delete_rows_of_file;
+pub(super) mod insert_edges;
+pub(super) mod insert_nodes;
+pub(super) mod node_values;
+pub(super) mod park_references;
+pub(super) mod reference_values;
+pub(super) mod replace_edges_with_references;
+pub(super) mod replace_file_rows;
+pub(super) mod replace_report;
+pub(super) mod requeue_parked_references;
+pub(super) mod requeue_parked_references_by_language;
+pub(super) mod requeue_retryable_parked_references;
+pub(super) mod retryable_parked_ids;
+pub(super) mod retryable_receiver_rows;
+pub(super) mod set_metadata;
+pub(super) mod store_batch;
+pub(super) mod write_batch;
+pub(super) mod write_rows;
+
+pub use batch_report::BatchReport;
+pub use replace_report::ReplaceReport;
+pub use store_batch::StoreBatch;
+
+#[cfg(test)]
+mod delete_edges_by_id_tests;
+#[cfg(test)]
+mod delete_file_rows_tests;
+#[cfg(test)]
+mod delete_references_by_row_id_tests;
+#[cfg(test)]
+mod insert_edges_tests;
+#[cfg(test)]
+mod insert_nodes_tests;
+#[cfg(test)]
+mod node_values_tests;
+#[cfg(test)]
+mod park_references_tests;
+#[cfg(test)]
+mod reference_values_tests;
+#[cfg(test)]
+mod replace_edges_with_references_tests;
+#[cfg(test)]
+mod replace_file_rows_tests;
+#[cfg(test)]
+mod requeue_parked_references_by_language_tests;
+#[cfg(test)]
+mod requeue_parked_references_tests;
+#[cfg(test)]
+mod requeue_retryable_parked_references_tests;
+#[cfg(test)]
+mod retryable_parked_ids_tests;
+#[cfg(test)]
+mod retryable_receiver_rows_tests;
+#[cfg(test)]
+mod set_metadata_tests;
+#[cfg(test)]
+mod write_batch_tests;

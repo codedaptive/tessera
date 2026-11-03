@@ -1,6 +1,8 @@
 //! Port of resolution.test.ts "Name Matcher" and "Ubiquitous-name ceiling" cases, over `MemoryContext`.
 
 use super::match_reference;
+use crate::resolve::rust::RustMemo;
+use crate::resolve::swift::type_visibility::SwiftMemo;
 use crate::resolve::test_support::{context_of, node, uref};
 use crate::resolve::types::{ResolvedBy, UnresolvedRef};
 use crate::shared::{EdgeKind, Language, Node, NodeKind};
@@ -21,7 +23,8 @@ fn method(
 }
 
 fn answer(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, ResolvedBy, f64)> {
-    match_reference(r, &context_of(nodes)).map(|m| (m.target_node_id, m.resolved_by, m.confidence))
+    match_reference(r, &context_of(nodes), &SwiftMemo::default(), &RustMemo::default())
+        .map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
 
 #[test]
@@ -255,4 +258,74 @@ fn a_type_never_inherits_from_itself() {
         1,
     );
     assert_eq!(answer(&r, vec![class]), None);
+}
+
+#[test]
+fn swift_chained_and_member_calls_go_through_the_receiver_strategies() {
+    use crate::resolve::context::ResolutionContext;
+    use crate::resolve::test_support::swift_project;
+    let ctx = swift_project(&[(
+        "Sources/A/T.swift",
+        "final class Reader {\n    func read() -> Int { 0 }\n}\nfinal class Tape {\n    func read() -> Int { 1 }\n}\n",
+    )]);
+    let reached = |name: &str| {
+        let r = call(name, "Sources/A/Use.swift", Language::Swift, 1);
+        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default()).map(|m| {
+            (
+                ctx.get_node_by_id(&m.target_node_id)
+                    .unwrap()
+                    .qualified_name,
+                m.resolved_by,
+                m.confidence,
+            )
+        })
+    };
+    assert_eq!(
+        reached("Tape().read"),
+        Some(("Tape::read".into(), ResolvedBy::InstanceMethod, 0.85))
+    );
+    assert_eq!(
+        reached("tape.read"),
+        Some(("Tape::read".into(), ResolvedBy::InstanceMethod, 0.8))
+    );
+    assert_eq!(
+        reached("Reader.read"),
+        Some(("Reader::read".into(), ResolvedBy::QualifiedName, 0.85))
+    );
+}
+
+#[test]
+fn another_language_keeps_the_class_method_match() {
+    let nodes = vec![
+        node(
+            "c",
+            NodeKind::Class,
+            "User",
+            "user.ts::User",
+            "user.ts",
+            Language::Typescript,
+            1,
+        ),
+        method(
+            "s",
+            "save",
+            "user.ts::User::save",
+            "user.ts",
+            Language::Typescript,
+            2,
+        ),
+    ];
+    let got = answer(
+        &call("User.save", "main.ts", Language::Typescript, 1),
+        nodes.clone(),
+    );
+    assert_eq!(got, Some(("s".into(), ResolvedBy::QualifiedName, 0.9)));
+    // No capitalized-receiver guess outside Swift: `user.save` names no class.
+    assert_eq!(
+        answer(
+            &call("user.save", "main.ts", Language::Typescript, 1),
+            nodes
+        ),
+        None
+    );
 }

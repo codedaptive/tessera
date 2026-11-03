@@ -4,41 +4,29 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver};
 use std::sync::Once;
 use std::time::Duration;
 
+use tessera::shared::test_support::TempDir;
 use tessera::sync::{ChangeSet, FileWatcher, WatchOptions, WatchProbe};
-
-static NEXT: AtomicUsize = AtomicUsize::new(0);
 static GIT_ENV: Once = Once::new();
 
 /// A temp folder removed on drop.
 pub struct TempTree {
     pub root: PathBuf,
-}
-
-impl Drop for TempTree {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.root);
-    }
+    _dir: TempDir,
 }
 
 /// A fresh empty folder, canonical (macOS temp folders sit behind a symlink, and the watcher reports real paths).
-/// Also points git at an empty global config once per process, so the machine's own config cannot change a test.
+/// Also points git at the null device once per process: an empty global config without a scratch file to own.
 pub fn temp_tree(name: &str) -> TempTree {
     GIT_ENV.call_once(|| {
-        let empty = std::env::temp_dir().join(format!("tessera-sync-gitconfig-{}", std::process::id()));
-        fs::write(&empty, "").unwrap();
-        std::env::set_var("GIT_CONFIG_GLOBAL", &empty);
+        std::env::set_var("GIT_CONFIG_GLOBAL", if cfg!(windows) { "NUL" } else { "/dev/null" });
         std::env::set_var("GIT_CONFIG_NOSYSTEM", "1");
     });
-    let n = NEXT.fetch_add(1, Ordering::SeqCst);
-    let root = std::env::temp_dir().join(format!("tessera-sync-{}-{name}-{n}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
-    fs::create_dir_all(&root).unwrap();
-    TempTree { root: fs::canonicalize(&root).unwrap() }
+    let dir = TempDir::new(&format!("sync-{name}"));
+    TempTree { root: dir.path.clone(), _dir: dir }
 }
 
 /// Writes `body` to `root/rel`, creating its folders.
@@ -46,6 +34,20 @@ pub fn write(root: &Path, rel: &str, body: &str) {
     let path = root.join(rel);
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(path, body).unwrap();
+}
+
+/// Copies the folder `from` to `to`, recursively (for the measurements' copy of `src/`).
+pub fn copy_tree(from: &Path, to: &Path) {
+    fs::create_dir_all(to).unwrap();
+    for entry in fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let target = to.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_tree(&entry.path(), &target);
+        } else {
+            fs::copy(entry.path(), target).unwrap();
+        }
+    }
 }
 
 /// Runs git in `cwd` with a test identity; panics when it fails. Returns its trimmed stdout.

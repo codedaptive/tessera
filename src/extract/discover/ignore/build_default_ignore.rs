@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use crate::extract::discover::default_ignore_patterns;
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::read_git_exclude_extra_patterns;
 use crate::extract::discover::read_gitignore_patterns;
 use crate::extract::discover::DefaultIgnore;

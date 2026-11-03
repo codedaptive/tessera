@@ -9,25 +9,44 @@
 //! - `index`: the cold build of a repository root into the store: discovery, extraction on a bounded pool of
 //!   threads, writes, resolution.
 //! - `search`: where the builder calls the search sidecar, through the `SearchSink` seam.
+//! - `project_index`: shared store/search build, discard and sync operations; callers own lock policy.
 //! - `git_state`: the commit the index was brought up to date at and the uncommitted paths it holds.
 //! - `engine`: the incremental sync of an index with its tree, whole or by named paths.
+//! - `watch_sync`: the live watcher joined to the engine: change sets run syncs, pending files for the stale-result
+//!   banners, retry and degrade on contention or failure, re-arm after contention.
+//! - `queue`: the index builder's job queue on a QueueKit file: job kinds, SYNC class before cold builds,
+//!   coalesced syncs, the catch-up retry, cancel, status, and the jobs a dead builder left.
+//! - `builder`: the index builder's logic in process: its messages to and from the server (JSON lines), the held
+//!   roots, and the job runner over the queue.
+//! - `builder_process`: the index builder as a process (`run_builder`, JSON lines on stdin and stdout, one per state
+//!   folder) and the server's client that starts it and keeps it running (`BuilderClient`).
 
+mod builder;
+mod builder_process;
 mod engine;
 mod git;
 mod git_state;
 mod hooks;
 mod index;
 mod policy;
+mod project_index;
+mod queue;
 mod search;
+mod watch_sync;
 mod watcher;
 mod worktree;
 
+pub use builder::*;
+pub use builder_process::*;
 pub use engine::*;
 pub use git::*;
 pub use git_state::*;
 pub use hooks::*;
 pub use index::*;
 pub use policy::*;
+pub use project_index::*;
+pub use queue::*;
 pub use search::*;
+pub use watch_sync::*;
 pub use watcher::*;
 pub use worktree::*;

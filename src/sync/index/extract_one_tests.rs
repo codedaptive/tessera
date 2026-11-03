@@ -144,3 +144,19 @@ fn a_ts_file_that_is_a_video_stream_is_skipped_without_a_record() {
     assert_eq!(bundle.outcome, FileOutcome::Skipped);
     assert!(bundle.record.is_none() && bundle.errors.is_empty());
 }
+
+#[test]
+fn every_reference_carries_its_file_path_and_language() {
+    // The fork's `filePath: ref.filePath ?? filePath, language: ref.language ?? language`: without them the store
+    // writes `''` and `'unknown'`, and resolution treats the reference as cross-language.
+    let root = temp_dir("extract-one-references");
+    write(&root, "Sources/App/Model.swift", b"class Model {\n    func load() { save() }\n    func save() {}\n}\n");
+    write(&root, "web/app.ts", b"export function render(): void { helper(); }\nfunction helper() {}\n");
+    for (rel, language) in [("Sources/App/Model.swift", Language::Swift), ("web/app.ts", Language::Typescript)] {
+        let bundle = one(&root, rel);
+        assert!(!bundle.references.is_empty(), "{rel}: a call to resolve");
+        for r in &bundle.references {
+            assert_eq!((r.file_path.as_deref(), r.language), (Some(rel), Some(language)), "{r:?}");
+        }
+    }
+}

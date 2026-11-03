@@ -1,0 +1,26 @@
+//! Pick protected clusters before source-order emission, trimming the weakest selection rather than whole files.
+use crate::tools::{search::js_length,explore::{source::{prove_emitted_ranges,ExploreWantedSpan},session::ExploreLineRange}};
+use super::{RenderContext,FileBudget,BuiltSource,build_cluster_plan,select_source_clusters,assemble_cluster_parts,render_cluster,cluster_focus_lines,note_cut_bodies,section_ranges_of,ALLOCATION_POLICY};
+use super::super::rank::ExploreFileGroup;
+pub(crate) fn build_cluster_section(ctx:&RenderContext<'_>,group:&ExploreFileGroup,content:&str,budget:&FileBudget,served:Vec<ExploreLineRange>)->Option<BuiltSource> {
+ let plan=build_cluster_plan(ctx,group,content,served);if plan.clusters.is_empty() {return None;}
+ let mut selected=select_source_clusters(&plan,budget);let projected=selected.iter().map(|(_,r)|js_length(&super::bare_section_text(&r.parts))).sum::<usize>()+selected.len().saturating_sub(1)*crate::tools::explore::source::BARE_GAP_MARKER.len();
+ let gap_budget=budget.allowance.min(budget.funded).max(projected);let language=group.nodes.first().map_or(0,|n|n.language.to_string().len());let mut assembled=assemble_cluster_parts(ctx,&plan,&selected,gap_budget);let mut reshrunk=std::collections::HashSet::new();
+ let mut rank=selected.iter().map(|(i,_)|*i).collect::<Vec<_>>();rank.sort_by(|&i,&j|{let(a,b)=(&plan.clusters[i],&plan.clusters[j]);b.max_importance.total_cmp(&a.max_importance).then(b.score.total_cmp(&a.score))});
+ while selected.len()>1&&js_length(&assembled.0)+2+js_length(&assembled.1)+language+11>budget.remaining_render {
+  let Some(&weakest)=rank.iter().rev().find(|i|selected.iter().any(|(k,_)|k==*i)) else {break;};
+  let Some(at)=selected.iter().position(|(i,_)|*i==weakest) else {break;};let current=js_length(&super::bare_section_text(&selected[at].1.parts));let over=js_length(&assembled.0)+2+js_length(&assembled.1)+language+11-budget.remaining_render;let room=current.saturating_sub(over);
+  let mut reduced=false;if room>=ALLOCATION_POLICY.min_chars&&reshrunk.insert(weakest) {let next=render_cluster(&plan,&plan.clusters[weakest],room,room,None);let size=js_length(&super::bare_section_text(&next.parts));if size>0&&size<current {selected[at].1=next;reduced=true;}}
+  if !reduced {selected.remove(at);}assembled=assemble_cluster_parts(ctx,&plan,&selected,gap_budget);
+ }
+ if selected.len()==1&&js_length(&assembled.0)+2+js_length(&assembled.1)+language+11>budget.remaining_render {
+  let i=selected[0].0;let room=budget.remaining_render.saturating_sub(js_length(&assembled.0)+2+language+11);let mut next=render_cluster(&plan,&plan.clusters[i],room,room,None);let focus=cluster_focus_lines(&plan,&plan.clusters[i]);
+  while next.parts.len()>1&&js_length(&super::bare_section_text(&next.parts))>room {let drop=next.parts.iter().rposition(|p|!focus.iter().any(|&line|line>=p.range.start&&line<=p.range.end)).unwrap_or(next.parts.len()-1);next.parts.remove(drop);next.parts=note_cut_bodies(&plan,&next.parts,&next.parts,&plan.clusters[i],&focus);next.shrunk=true;}
+  selected[0].1=next;assembled=assemble_cluster_parts(ctx,&plan,&selected,gap_budget);
+ }
+ if js_length(&assembled.0)+2+js_length(&assembled.1)+language+11>budget.remaining_render {return None;}
+ let (header,body,parts,covered)=assembled;let clipped=selected.len()<plan.clusters.len()||selected.iter().any(|(_,r)|r.shrunk);
+ let full_parts=if body.is_empty() {selected.iter().flat_map(|(i,_)|section_ranges_of(&plan,plan.clusters[*i].start,plan.clusters[*i].end)).filter_map(|r|plan.view.render(r)).collect::<Vec<_>>()} else {Vec::new()};
+ let wanted=plan.ranges.iter().map(|r|ExploreWantedSpan{name:r.name.clone(),kind:r.kind.clone(),start:r.start,end:r.end,importance:r.importance,spine:r.spine,qualified_name:r.qualified_name.clone()}).collect();
+ Some(BuiltSource{header,parts,body,covered,wanted,clipped,mode:"clusters".into(),full_body:super::bare_section_text(&full_parts),full_ranges:full_parts.iter().map(|p|p.range).collect(),full_proof_ranges:prove_emitted_ranges(&plan.view,&full_parts)})
+}
