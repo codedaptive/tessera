@@ -26,7 +26,9 @@ fn a_reader_counts_disk_changes_without_updating_the_index_and_returns_unknown_a
     assert!(result.success, "{result:?}");
     let reader = Store::open_reader(&db).unwrap();
     let before = (writer.revision().unwrap(), writer.all_files().unwrap(), writer.counts().unwrap());
-    let options = ChangesSinceIndexOptions::default();
+    // Give successful fixture counts explicit finite completion headroom; the zero/tiny options below
+    // separately exercise deadline behavior.
+    let options = ChangesSinceIndexOptions { timeout: Duration::from_secs(90), ..Default::default() };
     assert_eq!(changes_since_index(&root, &reader, &options).unwrap(), Some(PendingChangeCounts::default()));
 
     write(&root, "changed.rs", "pub fn after() {}\npub fn another() {}\n");
