@@ -17,6 +17,7 @@ use crate::tools::search::corpus::SearchWriter;
 /// The caller keeps generation/ownership policy and decides whether to retain or drop the returned writer.
 /// Search opens and cleanup use `store.path()`; `root` is only the project scan root. A retained search writer
 /// must belong to this same store's database path: the caller keeps that pair coherent across calls.
+/// An absent scan override loads `root`'s config once per call; an explicit scan replaces it, even when empty.
 pub(in crate::sync) fn sync_project_with_store(
     root: &Path,
     store: &Store,
@@ -36,7 +37,11 @@ pub(in crate::sync) fn sync_project_with_store(
         Some(writer) => writer,
         None => &mut no_search,
     };
-    let mut result = match sync_paths(root, store, changes, options, None, sink, progress, cancel) {
+    let options = IndexOptions {
+        scan: Some(super::project_scan_config(root, options.scan.as_ref())),
+        ..options.clone()
+    };
+    let mut result = match sync_paths(root, store, changes, &options, None, sink, progress, cancel) {
         Ok(result) => result,
         Err(error) => {
             // Store commits may have succeeded without their sidecar batches; the next open must rebuild.

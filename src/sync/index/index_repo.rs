@@ -12,22 +12,22 @@ use super::now_ms::now_ms;
 use super::pool_shape::pool_shape;
 use super::resolve_step::resolve_step;
 use super::{
-    extract_one, run_extraction_pool, write_bundles, FileBundle, IndexOptions, IndexPhase, IndexProgress, IndexResult,
-    ResolutionOutcome,
+    extract_one, run_extraction_pool, write_bundles, FileBundle, IndexOptions, IndexPhase,
+    IndexProgress, IndexResult, ResolutionOutcome,
 };
 use crate::extract::scan_directory;
 use crate::store::{Store, StoreError};
 use crate::sync::{begin_git_index_state, finish_git_index_state, rebuild_search, SearchSink};
 
-/// The fork's `indexAll`, without its framework passes: discovers the files under `root` (nothing skipped on a cold
-/// build), sorts them, extracts them with `extract_one` on `run_extraction_pool`'s threads, and writes them through
+/// The fork's `indexAll`, without its framework passes: discovers the in-scope files under `root`, sorts them,
+/// extracts every discovered file with `extract_one` on `run_extraction_pool`'s threads, and writes them through
 /// the store's writer in discovery order, `files_per_batch` files per transaction, while later files are still
 /// being extracted; then, unless `options.resolve` is off, resolves the stored references over the store
 /// (`resolve_step`). `store` is expected empty (a cold build deletes no row it did not write: resolution deletes
 /// only the reference rows it resolved). `progress` is called on this thread: once for scanning, once per file
 /// extracted and per batch written, and before and after resolution. `cancel`, once set, stops the build after the
 /// file being handed over: what was written stays written, resolution does not run, and the result says
-/// `cancelled`.
+/// `cancelled`. An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
 ///
 /// Around the writes: with `options.git`, the git state is begun before discovery and, when the build succeeded,
 /// finished (`begin_git_index_state`, `finish_git_index_state`, as a full write). After them, cancelled or not,
@@ -48,7 +48,10 @@ pub fn index_repo(
     let cancelled = || cancel.is_some_and(|flag| flag.load(Ordering::SeqCst));
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
     let git_state = match options.git {
-        Some(git) => Some((git, begin_git_index_state(store, git, root, true, indexed_at)?)),
+        Some(git) => Some((
+            git,
+            begin_git_index_state(store, git, root, true, indexed_at)?,
+        )),
         None => None,
     };
     progress(&IndexProgress {
@@ -57,18 +60,22 @@ pub fn index_repo(
         total: 0,
         current_file: None,
     });
-    let mut paths = scan_directory(root, &options.scan);
+    let scan = options.scan.clone().unwrap_or_default();
+    let mut paths = scan_directory(root, &scan);
     paths.sort();
     let total = paths.len();
     let mut result = new_index_result(total, elapsed_ms(started.elapsed()));
     let (threads, window) = pool_shape(options);
     let per_batch = options.files_per_batch.max(1);
-    let overrides = &options.scan.overrides;
+    let overrides = &scan.overrides;
     let (mut buffer, mut written, mut failure) = (Vec::with_capacity(per_batch), 0, None);
     let mut write = |bundles: &[FileBundle]| write_bundles(store, bundles);
     let extract = |i: usize| {
         let began = Instant::now();
-        (extract_one(root, &paths[i], overrides, indexed_at), began.elapsed())
+        (
+            extract_one(root, &paths[i], overrides, indexed_at),
+            began.elapsed(),
+        )
     };
     run_extraction_pool(
         total,
@@ -87,7 +94,13 @@ pub fn index_repo(
             });
             buffer.push(bundle);
             if buffer.len() >= per_batch {
-                if let Err(err) = flush_bundles(&mut buffer, &mut write, &mut result, &mut written, &mut *progress) {
+                if let Err(err) = flush_bundles(
+                    &mut buffer,
+                    &mut write,
+                    &mut result,
+                    &mut written,
+                    &mut *progress,
+                ) {
                     failure = Some(err);
                     return false;
                 }

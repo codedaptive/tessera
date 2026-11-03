@@ -145,6 +145,21 @@ fn an_unchanged_tree_does_not_resolve_again() {
     assert_eq!(snapshot(&store), before);
 }
 
+#[test]
+fn scan_config_low_level_sync_repo_default_reads_no_codegraph_json() {
+    let (root, store) = built("sync-repo-scan-config", &FILES);
+    std::fs::write(root.join("codegraph.json"), r#"{"exclude":["b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#).unwrap();
+    put(&root, "page.tmpl", "export function page(): void {}\n");
+    put(&root, "b.rs", "pub fn helper() {}\npub fn added() {}\n");
+    let result = sync_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    assert!(result.removed.is_empty(), "the low-level default keeps the zero-config scope: {result:?}");
+    assert!(store.file_by_path("b.rs").unwrap().is_some());
+    assert!(store.file_by_path("page.tmpl").unwrap().is_none(), "no configured discovery overrides");
+    assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, crate::shared::Language::Rust);
+    assert!(!store.nodes_by_name("added").unwrap().is_empty());
+}
+
 fn a_id(store: &Store) -> String {
     store.nodes_by_name("a").unwrap()[0].id.clone()
 }

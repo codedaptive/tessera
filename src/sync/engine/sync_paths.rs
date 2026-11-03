@@ -16,15 +16,15 @@ use crate::sync::{now_ms, sync_repo, ChangeSet, IndexOptions, IndexProgress, Sea
 /// The fork's `sync` with scoped paths (the watcher's fast path): the paths `changes` names, added, changed and
 /// removed alike (the watcher's lists are hints; disk and the store decide), are reconciled with the same per-path
 /// steps as `sync_repo`, without a discovery walk. A path counts as present only when it exists and discovery would
-/// keep it (`is_source_file` with `options.scan.overrides`, and the scope matcher), so a path the project has just
-/// excluded leaves the index as a whole-tree sync would remove it. A named file whose content hash matches its
-/// record costs a read and a hash, nothing more.
+/// keep it (the effective scan's overrides and the scope matcher), so a path the project has just excluded leaves
+/// the index as a whole-tree sync would remove it. A named file whose content hash matches its record costs a read
+/// and a hash, nothing more. An absent scan uses zero-config settings here, never a config file load.
 ///
-/// `scope` is the matcher to judge the paths by: the live watcher's own (`FileWatcher::scope`), which it already
-/// built from the same settings, so a sync does not pay for another `build_scope_ignore` (one `git ls-files` pass,
-/// 50 to 140 ms on this repository). `None` builds it from `options.scan`. The caller that gives one keeps it in
-/// step with `options.scan`: the watcher rebuilds its matcher whenever a scope file changes, and that change also
-/// asks for a full rescan, which never reads `scope`.
+/// A supplied `scope` judges named paths without another `build_scope_ignore` and its `git ls-files` pass.
+/// `FileWatcher::scope` supplies the watcher's current matcher; the caller must keep it coherent with the effective
+/// scan, including any injected watcher settings. No watcher source is propagated into `options` here. `None`
+/// builds the matcher from the effective scan. Scope-file changes rebuild the watcher's matcher and request a
+/// full rescan, which never reads the supplied `scope`.
 ///
 /// A change set with `full_rescan` does not describe the change fully, so it runs `sync_repo` instead. The other
 /// arguments and the errors are `sync_repo`'s; the git state, with `options.git`, is recorded as a partial write.
@@ -43,24 +43,45 @@ pub fn sync_paths(
         return sync_repo(root, store, options, search, progress, cancel);
     }
     let started = Instant::now();
-    let named: BTreeSet<&String> = changes.added.iter().chain(&changes.changed).chain(&changes.removed).collect();
+    let scan = options.scan.clone().unwrap_or_default();
+    let named: BTreeSet<&String> = changes
+        .added
+        .iter()
+        .chain(&changes.changed)
+        .chain(&changes.removed)
+        .collect();
     let built;
     let scope = match scope {
         Some(scope) => scope,
         None => {
-            built = build_scope_ignore(root, &options.scan, None);
+            built = build_scope_ignore(root, &scan, None);
             &built
         }
     };
-    let overrides = Some(&options.scan.overrides);
+    let overrides = Some(&scan.overrides);
     let mut candidates = Vec::with_capacity(named.len());
     for path in &named {
         let tracked_hash = store.file_by_path(path)?.map(|record| record.content_hash);
         let in_scope = is_source_file(path, overrides, Some(root)) && !scope.ignores(path);
-        candidates.push(SyncCandidate { path: path.to_string(), tracked_hash, in_scope });
+        candidates.push(SyncCandidate {
+            path: path.to_string(),
+            tracked_hash,
+            in_scope,
+        });
     }
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
-    let run = SyncRun { root, store, options, indexed_at, cancel, started };
-    let scope = SyncScope { candidates, files_checked: named.len(), full: false };
+    let run = SyncRun {
+        root,
+        store,
+        options,
+        indexed_at,
+        cancel,
+        started,
+    };
+    let scope = SyncScope {
+        candidates,
+        files_checked: named.len(),
+        full: false,
+    };
     run_sync(&run, scope, search, progress)
 }

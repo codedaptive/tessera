@@ -120,3 +120,39 @@ fn second_process() {
     drop(service);
     let _ = writer.join();
 }
+
+#[test]
+fn scan_config_ensure_builds_without_the_root_excluded_files() {
+    let tree = temp_tree("builder-service-scan-config");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    write(&repo, "gen/b.rs", "pub fn b() {}\n");
+    write(&repo, "codegraph.json", r#"{"exclude":["gen/"]}"#);
+    let root = repo.to_string_lossy().into_owned();
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+
+    assert_eq!(wire.request("ensure", json!({ "projectPath": root }))["result"], json!({ "kind": "building", "root": root }));
+    assert!(jobs.wait_ended_ok("cold-build", &root), "the cold build ran: {:?}", jobs.all());
+    assert!(has_node(&repo, "src/a.rs", "a"));
+    assert!(!has_node(&repo, "gen/b.rs", "b"), "the builder's cold build follows the root's exclude");
+    assert_eq!(wire.request("ensure", json!({ "projectPath": root }))["result"]["kind"], "ready");
+    assert_eq!(wire.request("caughtUp", json!({ "root": root }))["ok"], true);
+    write(&repo, "gen/b.rs", "pub fn b() {}\npub fn b2() {}\n");
+    write(&repo, "src/a.rs", "pub fn a() {}\npub fn a2() {}\n");
+    let pending = |state: &Value| {
+        state["pendingFiles"]
+            .as_array()
+            .is_some_and(|files| files.contains(&json!("src/a.rs")))
+    };
+    assert!(wire.wait_for(|seen| {
+        let after = seen
+            .iter()
+            .skip_while(|m| !(m["op"] == "freshness" && pending(&m["state"])));
+        after.into_iter().any(|m| m["op"] == "freshness" && m["state"]["pendingFiles"] == json!([]))
+    }));
+    assert!(jobs.ended_ok("watch-sync", &root), "the configured watcher queued the sync: {:?}", jobs.all());
+    assert!(has_node(&repo, "src/a.rs", "a2"));
+    assert!(!has_node(&repo, "gen/b.rs", "b2"), "the watch-sync shares the cold build's scope");
+    wire.close();
+    serving.join().unwrap();
+}

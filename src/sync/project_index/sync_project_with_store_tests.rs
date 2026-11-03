@@ -85,6 +85,53 @@ fn a_partial_sync_keeps_the_writer_and_the_unmentioned_files_for_a_full_sync() {
 }
 
 #[test]
+fn scan_config_borrowed_sync_reloads_each_operation_and_preserves_explicit_authority() {
+    use std::fs::{self, FileTimes};
+
+    let root = TempDir::new("scan-config-borrowed");
+    let home = TempDir::new("scan-config-borrowed-db");
+    let db = home.join(DATABASE_FILENAME);
+    let config = root.join("codegraph.json");
+    fs::write(&config, r#"{"exclude":["a.rs"],"extensions":{".tmpl":"typescript"}}"#).unwrap();
+    fs::write(home.join("codegraph.json"), r#"{"exclude":["page.tmpl"]}"#).unwrap();
+    fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
+    fs::write(root.join("page.tmpl"), "export function page(): void {}\n").unwrap();
+    let store = Store::open_writer(&db).unwrap();
+    let mut search = None;
+    let options = IndexOptions { indexed_at: Some(77), resolve: false, ..IndexOptions::default() };
+    let full = ChangeSet { full_rescan: true, ..ChangeSet::default() };
+    let first = sync_project_with_store(&root.path, &store, &mut search, &full, &options, &mut |_| {}, None).unwrap();
+    assert_eq!(first.added, ["page.tmpl"]);
+    assert_eq!(store.file_by_path("page.tmpl").unwrap().unwrap().language, crate::shared::Language::Typescript);
+    assert!(store.file_by_path("a.rs").unwrap().is_none());
+    let previous = fs::metadata(&config).unwrap().modified().unwrap();
+    fs::write(&config, r#"{"extensions":{".tmpl":"typescript"}}"#).unwrap();
+    // Advance by an hour so the next sync invalidates the mtime cache without waiting.
+    fs::File::options().write(true).open(&config).unwrap()
+        .set_times(FileTimes::new().set_modified(previous + Duration::from_secs(3600))).unwrap();
+    fs::write(root.join("page.tmpl"), "export function edited(): void {}\n").unwrap();
+    let named = ChangeSet { changed: vec!["a.rs".into(), "page.tmpl".into()], ..ChangeSet::default() };
+    let next = sync_project_with_store(&root.path, &store, &mut search, &named, &options, &mut |_| {}, None).unwrap();
+    assert_eq!(next.added, ["a.rs"]);
+    assert_eq!(next.modified, ["page.tmpl"]);
+    assert!(!store.nodes_by_name("edited").unwrap().is_empty());
+    assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().indexed_at, 77);
+    assert!(matches!(next.extraction.resolution, crate::sync::ResolutionOutcome::NotRun { .. }));
+    let empty = IndexOptions { scan: Some(crate::extract::ScanConfig::default()), ..options.clone() };
+    let explicit = sync_project_with_store(&root.path, &store, &mut search, &full, &empty, &mut |_| {}, None).unwrap();
+    assert_eq!(explicit.removed, ["page.tmpl"], "an empty override discards the root's extension map");
+    let excluding = IndexOptions {
+        scan: Some(crate::extract::ScanConfig { exclude: vec!["a.rs".into()], ..Default::default() }),
+        ..options.clone()
+    };
+    let explicit = sync_project_with_store(&root.path, &store, &mut search, &full, &excluding, &mut |_| {}, None).unwrap();
+    assert_eq!(explicit.removed, ["a.rs"], "explicit exclusions replace the root's settings");
+    assert!(options.scan.is_none(), "the caller's default intent remains reusable");
+    assert!(search.is_some());
+    assert_eq!(search.as_mut().unwrap().stamped().unwrap(), Some(store.revision().unwrap()));
+}
+
+#[test]
 fn a_store_error_discards_the_writer_and_preserves_the_typed_cause() {
     let root = TempDir::new("sync-entry-held-error");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
