@@ -55,7 +55,8 @@ One line per item. Paths are under `src/tools/` unless shown.
 - `ProjectTool`: `registry/project_tool.rs`. A handler served as the server's `Tool`; shares the admission path in
   `registry/project_tool_call_with_answer.rs`.
 - `ProjectAnswer`: `registry/project_answer.rs`. The answer function a project tool is served by.
-- `nearest_index_root()`: `registry/nearest_index_root.rs`. The plain index-root walk ("Known differences and open points", item 4).
+- `nearest_index_root()`: `registry/nearest_index_root.rs`. The plain index-root walk the server's
+  `select_index_root_for_call` builds on.
 - `refuse_path_argument()`, `not_indexed_text()`: `registry/`. Refusal and not-indexed answers.
 
 **Project** (`project/`)
@@ -102,9 +103,8 @@ One line per item. Paths are under `src/tools/` unless shown.
 - `SearchReader`, `SearchWriter`: `search/corpus/`. The search sidecar's reader (server side) and writer (builder side).
 - `tokenize`, `rank`, `scoring`, `query`, `paths`, `segments`: `search/`. Pure functions (`search/mod.rs` header).
 - `path_within_root()`: `disk/path_within_root.rs`. The containment check for reading project files.
-- `locale_compare()`, `truncate_output()`, `megabytes_fixed_two()`, `number_source_lines()`, `follow_up_name()`:
-  `text/`. Ordering and formatting shared by several answers. `locale_compare()` has moved up to
-  `crate::shared::locale_compare` (S-35); the tools copy goes with `tools-index-root` ("Queue").
+- `truncate_output()`, `megabytes_fixed_two()`, `number_source_lines()`, `follow_up_name()`: `text/`. Formatting
+  shared by several answers. Names and paths are sorted with `crate::shared::locale_compare` (S-35).
 
 ## Tools served
 
@@ -151,8 +151,9 @@ tool-session context").
   (`design/Orc-Tessera/ledger/reports/requests/tools-explore-split.md`, part 2). Until then, explore does not keep
   the fork's per-session history.
 - **Builder presence.** `SessionCall.has_builder` reports the engine's configuration, not readiness. It is set
-  only from the engine. `tools-index-root` will read it through `call_in_session`
-  (`requests/tools-index-root.md`). The plain `ToolCall` carries no such flag.
+  only from the engine. Tools pass it, through `call_in_session`, to the server's
+  `select_index_root_for_call` for every project tool and explore (`registry/project_tool_call_with_answer.rs`);
+  a bare `call` uses the no-builder rules. The plain `ToolCall` carries no such flag.
 
 The server strips `__cgSessionFocus`, `__cgSessionTools` and `_cgExploreSession` from wire arguments, and a wire
 argument named `has_builder` has no influence on `SessionCall.has_builder` (`docs/lanes/server.md`).
@@ -230,14 +231,14 @@ Each item says where the difference is recorded.
    are kept on purpose: the orchestrator ruled on 2026-10-31 (tools channel, ANSWER to the tools-project report,
    item 3) and listed them as parity known differences. "Changes since index" always reads as unknown: that is a
    gap, closed by `tools-status-changes`; Auto-sync and Pending sync come with `tools-fresh`.
-3. **Latest index time.** Status reads the maximum `indexed_at` over every file record. A TODO in
-   `handlers/status/read_status_facts.rs` waits on `Store::last_indexed_at`, which is on the exchange and main
-   (`src/store/database/reads/last_indexed_at.rs`). Switching is feature `tools-index-root`, item 2.
-4. **Index root.** Tools use the plain walk (`registry/nearest_index_root.rs`). The fork's `selectIndexRoot` rules
-   are in the server's `select_index_root_for_call` (`src/server/anchor/`). Feature `tools-index-root`, item 1.
-5. **Shared helpers.** `search/scoring/is_test_file.rs` is still a tools copy beside `src/shared/is_test_file.rs`
-   (feature `tools-index-root`, item 3), and `text/locale_compare.rs` beside `src/shared/locale_compare.rs`
-   (S-35; it orders printable ASCII as ICU does, other characters by code point: parity known difference 12).
+3. **Latest index time.** Closed by tools-index-root: status reads `Store::last_indexed_at`
+   (`handlers/status/read_status_facts.rs`), the fork's aggregate.
+4. **Index root.** Closed by tools-index-root: each tool call selects its index root with the server's
+   `select_index_root_for_call` (the fork's `selectIndexRoot` rules, `src/server/anchor/`) and the session's trusted
+   `has_builder`.
+5. **Shared helpers.** Tools use `crate::shared::is_test_file` and `crate::shared::locale_compare`; the tools copies
+   are gone (tools-index-root). `locale_compare` orders printable ASCII as ICU does and other characters by code
+   point (S-35, parity known difference 12).
 6. **Golden form.** Tools follow the MCP text form of the goldens (`**Files (46)**` items). The CLI forms are a
    later CLI feature. Ruled 2026-10-31 (the same ANSWER, item 4).
 7. **Deprioritize patterns.** Tools use an empty deprioritize list. The fork reads `codegraph.json`. The loader is
@@ -270,16 +271,14 @@ make zone-test-status
 ## Queue as of 2026-11-03
 
 In build order, as the orchestrator set it (tools channel #4869, #4908; `requests/tools-explore-split.md`,
-`tools-index-root.md`). tools-explore and tools-explore-split integrated together on 2026-11-03.
+`tools-index-root.md`). tools-explore and tools-explore-split integrated together on 2026-11-03, then
+tools-index-root.
 
-1. **tools-index-root**: the same lead resumes after the split (it handed back with no edits on 2026-11-02): index
-   root through `select_index_root_for_call`; status reads `last_indexed_at`; `is_test_file` and `locale_compare`
-   from `crate::shared`, with the tools copies deleted (S-35).
-2. **tools-explore-session**: wire `ExploreTool::call_in_session` to the session slot, record completed emissions.
-3. **tools-status-changes**: the pending-changes line through `crate::sync::changes_since_index` (requested
+1. **tools-explore-session**: wire `ExploreTool::call_in_session` to the session slot, record completed emissions.
+2. **tools-status-changes**: the pending-changes line through `crate::sync::changes_since_index` (requested
    2026-11-02 18:17; `ChangeCounts` exists as a struct, unused by the handler today).
-4. **tools-deprioritize**: `crate::extract::load_deprioritize_patterns(root)` where the fork's ranking reads
+3. **tools-deprioritize**: `crate::extract::load_deprioritize_patterns(root)` where the fork's ranking reads
    deprioritize, in search and explore scoring (requested 2026-11-02 18:57; `team/settled.md` S-10). The loader is on
    main (`src/extract/project_config/load_deprioritize_patterns.rs`).
-5. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
+4. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh` with the sync lane's freshness feature.
