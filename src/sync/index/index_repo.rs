@@ -11,21 +11,23 @@ use super::new_index_result::new_index_result;
 use super::now_ms::now_ms;
 use super::pool_shape::pool_shape;
 use super::resolve_step::resolve_step;
+use super::scan_index_paths::scan_index_paths;
+use super::summarize_scan_skips::summarize_scan_skips;
 use super::{
     extract_one, run_extraction_pool, write_bundles, FileBundle, IndexOptions, IndexPhase,
     IndexProgress, IndexResult, ResolutionOutcome,
 };
-use crate::extract::scan_directory;
+use crate::extract::ScanSkipStats;
 use crate::store::{Store, StoreError};
 use crate::sync::{begin_git_index_state, finish_git_index_state, rebuild_search, SearchSink};
 
 /// The fork's `indexAll`, without its framework passes: discovers the in-scope files under `root`, sorts them,
 /// extracts every discovered file with `extract_one` on `run_extraction_pool`'s threads, and writes them through
-/// the store's writer in discovery order, `files_per_batch` files per transaction, while later files are still
+/// the store's writer in sorted path order, `files_per_batch` files per transaction, while later files are still
 /// being extracted; then, unless `options.resolve` is off, resolves the stored references over the store
 /// (`resolve_step`). `store` is expected empty (a cold build deletes no row it did not write: resolution deletes
-/// only the reference rows it resolved). `progress` is called on this thread: once for scanning, once per file
-/// extracted and per batch written, and before and after resolution. `cancel`, once set, stops the build after the
+/// only the reference rows it resolved). `progress` is called on this thread: initially and per accepted file in
+/// discovery's loop, per file extracted and per batch written, and before and after resolution. `cancel` stops after the
 /// file being handed over: what was written stays written, resolution does not run, and the result says
 /// `cancelled`. An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
 ///
@@ -54,17 +56,18 @@ pub fn index_repo(
         )),
         None => None,
     };
-    progress(&IndexProgress {
-        phase: IndexPhase::Scanning,
-        current: 0,
-        total: 0,
-        current_file: None,
-    });
     let scan = options.scan.clone().unwrap_or_default();
-    let mut paths = scan_directory(root, &scan);
+    let mut stats = ScanSkipStats::default();
+    let mut paths = scan_index_paths(root, &scan, progress, &mut stats);
     paths.sort();
     let total = paths.len();
     let mut result = new_index_result(total, elapsed_ms(started.elapsed()));
+    // Omit the fork's discovery summary if cancellation is already requested; this snapshot controls metadata
+    // only, not stopping: the pool still hands over its first file, if any, before checking cancellation.
+    if !cancelled() {
+        (result.files_skipped_unsupported, result.top_unsupported_extensions) =
+            summarize_scan_skips(&stats);
+    }
     let (threads, window) = pool_shape(options);
     let per_batch = options.files_per_batch.max(1);
     let overrides = &scan.overrides;
