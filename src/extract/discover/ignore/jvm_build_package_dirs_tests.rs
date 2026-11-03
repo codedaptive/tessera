@@ -1,4 +1,4 @@
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::JVM_BUILD_PACKAGE_DIRS;
 
 #[test]

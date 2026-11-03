@@ -1,7 +1,7 @@
 use std::fs;
 
 use crate::extract::discover::find_ignored_embedded_repos;
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::run_git;
 
 #[test]
