@@ -21,7 +21,13 @@ impl WatchState {
         on_change: Box<dyn FnMut(ChangeSet) + Send>,
         shared: Arc<SharedStatus>,
     ) -> WatchState {
-        let filter = EventFilter::build(root, options.scan_config.clone());
+        // Bind the loader to this root, not its first result, so scope rebuilds can pick up config edits.
+        // An injected source stays authoritative and live; it does not configure the builder's sync jobs.
+        let source = options.scan_config.clone().unwrap_or_else(|| {
+            let root = root.to_path_buf();
+            Arc::new(move || crate::sync::project_index::project_scan_config(&root, None))
+        });
+        let filter = EventFilter::build(root, source);
         *shared.scope.lock().unwrap_or_else(|e| e.into_inner()) = Some(filter.scope.clone());
         WatchState {
             root: root.to_path_buf(),

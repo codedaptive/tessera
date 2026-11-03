@@ -1,11 +1,11 @@
 //! Worktree awareness against real git: the listing with HEADs, common dirs, a borrowed index, a nested clone, and
 //! the nearest indexed sibling by real commit distance.
 
-use std::fs;
+use std::{fs, path::{Path, PathBuf}, sync::Mutex, time::{Duration, Instant}};
 
 use tessera::sync::{
     detect_worktree_index_mismatch, git_common_dir, git_worktree_root, list_git_worktrees, nested_repository_below,
-    pick_nearest_indexed_sibling, GitCommitDistance, SiblingIndex, SystemGit,
+    pick_nearest_indexed_sibling, Git, GitAnswer, GitCommitDistance, SiblingIndex, SystemGit,
 };
 
 use crate::support::{git, temp_tree, write};
@@ -43,6 +43,7 @@ fn lists_worktrees_and_picks_the_nearest_indexed_sibling() {
 
 #[test]
 fn a_borrowed_index_is_flagged_and_a_nested_clone_is_not() {
+    println!("[worktree_real trace] env before fixture: {}", git_env_presence());
     let tree = temp_tree("worktree-borrowed");
     let main = tree.root.clone();
     git(&main, &["init", "-q"]);
@@ -51,14 +52,117 @@ fn a_borrowed_index_is_flagged_and_a_nested_clone_is_not() {
     git(&main, &["commit", "-q", "-m", "one"]);
     git(&main, &["worktree", "add", "-q", ".claude/worktrees/x"]);
     let wt = main.join(".claude/worktrees/x");
-    let mismatch = detect_worktree_index_mismatch(&SystemGit, &wt, &main).expect("borrowed");
+    println!("[worktree_real trace] env after setup: {}", git_env_presence());
+    let recorder = RecordingGit::default();
+    recorder.enter("borrowed_detect");
+    let detected = detect_worktree_index_mismatch(&recorder, &wt, &main);
+    recorder.print_trace("borrowed_detect");
+    let mismatch = detected.expect("borrowed");
     assert_eq!((mismatch.worktree_root, mismatch.index_root), (wt.clone(), main.clone()));
 
     let clone = main.join("vendor/lib");
     fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
-    assert_eq!(detect_worktree_index_mismatch(&SystemGit, &clone, &main), None);
-    let nested = nested_repository_below(&SystemGit, &clone.join("src/x.rs"), &main).expect("nested");
+    recorder.enter("clone_detect");
+    let clone_mismatch = detect_worktree_index_mismatch(&recorder, &clone, &main);
+    recorder.print_trace("clone_detect");
+    assert_eq!(clone_mismatch, None);
+    recorder.enter("clone_nested");
+    let nested_found = nested_repository_below(&recorder, &clone.join("src/x.rs"), &main);
+    recorder.print_trace("clone_nested");
+    let nested = nested_found.expect("nested");
     assert_eq!(nested.rel_path, "vendor/lib");
-    assert_eq!(nested_repository_below(&SystemGit, &wt, &main), None, "a linked worktree is the same repository");
+    recorder.enter("worktree_nested");
+    let worktree_nested = nested_repository_below(&recorder, &wt, &main);
+    recorder.print_trace("worktree_nested");
+    assert_eq!(worktree_nested, None, "a linked worktree is the same repository");
+}
+
+/// The allowlisted git variables, by name. Only whether each is set is ever reported, never its value.
+const GIT_ENV_NAMES: &[&str] = &[
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_COMMON_DIR",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_CEILING_DIRECTORIES",
+    "GIT_DISCOVERY_ACROSS_FILESYSTEM",
+    "GIT_NAMESPACE",
+    "GIT_CONFIG",
+    "GIT_CONFIG_PARAMETERS",
+    "GIT_CONFIG_COUNT",
+    "GIT_CONFIG_GLOBAL",
+    "GIT_CONFIG_SYSTEM",
+    "GIT_CONFIG_NOSYSTEM",
+];
+
+/// Presence of each allowlisted name, plus separate presence flags for numbered config keys and values.
+fn git_env_presence() -> String {
+    let named = GIT_ENV_NAMES.iter().map(|name| format!("{name}={}", std::env::var_os(name).is_some()));
+    let numbered = ["GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"].into_iter().map(|prefix| {
+        let present = std::env::vars_os().any(|(name, _)| is_numbered(&name.to_string_lossy(), prefix));
+        format!("{prefix}<n>={present}")
+    });
+    named.chain(numbered).collect::<Vec<_>>().join(" ")
+}
+
+fn is_numbered(name: &str, prefix: &str) -> bool {
+    name.strip_prefix(prefix).is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Delegates each `run` exactly once to `SystemGit` and keeps what was asked, what came back and how long it took,
+/// under the phase label set before the call. The answer is returned unchanged, with `SystemGit`'s 5 s bound.
+/// Records only calls made through this wrapper, not fixture setup commands; it issues no extra git calls.
+#[derive(Default)]
+struct RecordingGit {
+    phase: Mutex<&'static str>,
+    calls: Mutex<Vec<CallRecord>>,
+}
+
+struct CallRecord {
+    phase: &'static str,
+    cwd: PathBuf,
+    args: Vec<String>,
+    answer: GitAnswer,
+    elapsed: Duration,
+}
+
+impl RecordingGit {
+    fn enter(&self, phase: &'static str) {
+        *self.phase.lock().unwrap() = phase;
+    }
+
+    /// Prints all calls recorded so far before the next assertion can fail. Repeated lines are cumulative
+    /// trace output, not additional git executions; `call` numbers keep their identity across phase dumps.
+    fn print_trace(&self, reached: &str) {
+        println!("[worktree_real trace] reached {reached}");
+        for (n, call) in self.calls.lock().unwrap().iter().enumerate() {
+            println!(
+                "[worktree_real trace] call {n} phase={} cwd={} args={:?} elapsed={:?} answer={:?}",
+                call.phase,
+                call.cwd.display(),
+                call.args,
+                call.elapsed,
+                call.answer
+            );
+        }
+    }
+}
+
+impl Git for RecordingGit {
+    fn run(&self, cwd: &Path, args: &[&str]) -> GitAnswer {
+        let phase = *self.phase.lock().unwrap();
+        let start = Instant::now();
+        let answer = SystemGit.run(cwd, args);
+        let elapsed = start.elapsed();
+        self.calls.lock().unwrap().push(CallRecord {
+            phase,
+            cwd: cwd.to_path_buf(),
+            args: args.iter().map(|arg| arg.to_string()).collect(),
+            answer: answer.clone(),
+            elapsed,
+        });
+        answer
+    }
 }

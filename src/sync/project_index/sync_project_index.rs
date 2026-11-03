@@ -10,7 +10,8 @@ use crate::sync::{ChangeSet, IndexOptions, IndexProgress, SyncResult};
 
 /// Reconciles the project's whole tree through the same composition used by retained builder jobs. Opens a store
 /// with `store_busy_timeout`, checks/opens the search writer, syncs, compacts its delta when due and settles it, then
-/// closes both writers. Sidecar failures are result warnings; store failures are errors. `options`, progress and
+/// closes both writers. Sidecar failures are result warnings; store failures are errors. An absent scan override
+/// loads `root`'s config once per sync; an explicit scan replaces it, even when empty. Other options, progress and
 /// cancellation reach the engine unchanged. Default options keep sync transactions to one file.
 /// The caller selects `db_path` once through `database_path`; the store and search use that database file
 /// unchanged, without selecting a location. `root` remains the project scan root, not the database's parent.

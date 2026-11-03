@@ -1,4 +1,4 @@
-use super::builder_test_support::{has_node, idle_shared, node_id, repo, search_ids, OtherProcess};
+use super::builder_test_support::{has_node, idle_shared, node_id, repo, search_ids, write, OtherProcess};
 use super::cold_build_job::{build_outcome, cold_build_job, COLD_BUILD_FILES_PER_BATCH};
 use crate::server::writer::{read_writer_lock, REBUILD_LOCK_FILE};
 use crate::store::location::database_path;
@@ -103,4 +103,17 @@ fn a_sidecar_that_cannot_open_leaves_the_build_done_and_logs_the_warning() {
 #[test]
 fn cold_builds_write_the_stores_bulk_bound_per_transaction() {
     assert_eq!(COLD_BUILD_FILES_PER_BATCH, 200);
+}
+
+#[test]
+fn scan_config_cold_build_skips_what_the_root_config_excludes() {
+    let root = repo("cold-build-scan-config-repo");
+    write(&root, "src/skip.rs", "pub fn skip() {}\n");
+    write(&root, "codegraph.json", r#"{"exclude":["src/skip.rs"]}"#);
+    let (shared, _) = idle_shared("cold-build-scan-config");
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().building.insert(key.clone());
+    assert_eq!(cold_build_job(&shared, &key), Ok(()));
+    assert!(has_node(&root, "src/a.rs", "a"));
+    assert!(!has_node(&root, "src/skip.rs", "skip"), "the root's exclude keeps the file out of the cold build");
 }

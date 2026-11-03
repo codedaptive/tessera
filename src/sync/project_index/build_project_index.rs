@@ -19,7 +19,8 @@ use crate::tools::search::corpus::SearchWriter;
 /// this function neither takes nor releases them.
 ///
 /// `options` controls extraction, resolution and transaction size. Builder cold builds use 200 files per batch;
-/// `IndexOptions::default()` uses one. Progress and cancellation are forwarded unchanged. The writer store uses
+/// `IndexOptions::default()` uses one. An absent scan override loads `root`'s config once for this build; an
+/// explicit scan replaces it, even when empty. Progress and cancellation are forwarded unchanged. The writer uses
 /// `store_busy_timeout` and is closed on every engine outcome. A search failure degrades to warnings, not a failed
 /// build; discarding a lagging sidecar is attempted, with a warning on failure. Cancellation alone is not lag.
 /// An engine error takes precedence over a close error, with failed-discard diagnostics in the returned error.
@@ -47,7 +48,11 @@ pub fn build_project_index(
         Some(writer) => writer,
         None => &mut no_search,
     };
-    let indexed = index_repo(root, &store, options, sink, progress, cancel);
+    let options = IndexOptions {
+        scan: Some(super::project_scan_config(root, options.scan.as_ref())),
+        ..options.clone()
+    };
+    let indexed = index_repo(root, &store, &options, sink, progress, cancel);
     // Close before settlement, as for a builder cold build; still settle when either operation failed.
     let closed = store.close();
     let mut result = match indexed {
