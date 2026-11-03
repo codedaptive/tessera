@@ -1,23 +1,28 @@
-//! An unreaped creation handle authorizes group signalling; exit proof requires a reaped leader and an absent group.
+//! An unreaped creation handle authorizes signalling; exit proof requires kernel reaping and an absent group.
 use std::process::{Child, Command};
 use std::time::{Duration, Instant};
 
-use super::{guard_command, guard_group_absent, GuardEvent, GuardProcess, GuardSignal};
+use super::{
+    guard_command, guard_observation_round, GuardEvent, GuardObservationController,
+    GuardProbeProof, GuardProcess, GuardSignal,
+};
 
 pub fn guard_observe(
     process: &mut GuardProcess,
     commands: &mut Vec<Child>,
     signal: GuardSignal,
+    probe_errno: Option<Option<i32>>,
     events: &mut Vec<GuardEvent>,
     deadline: Instant,
-) -> Result<(), String> {
+    mut script: Option<&mut GuardObservationController>,
+) -> Result<GuardProbeProof, String> {
     let pid = process.child.id();
     // No try_wait precedes this signal: even an exited leader still reserves its creation PID.
     // Descendants inherit the group made at spawn; a pid file never grants this authority.
     if process.status.is_none() {
         events.push(GuardEvent::Signal(pid));
-        if matches!(signal, GuardSignal::Kill) {
-            guard_command(
+        let outcome = match signal {
+            GuardSignal::Kill => Some(guard_command(
                 commands,
                 Command::new("/bin/sh").args([
                     "-c",
@@ -26,24 +31,40 @@ pub fn guard_observe(
                     &pid.to_string(),
                 ]),
                 deadline,
-            )?;
+            )),
+            GuardSignal::ClaimSuccess => None,
+        };
+        events.push(GuardEvent::SignalOutcome(pid, outcome.clone()));
+        if let Some(result) = outcome {
+            result?;
         }
     }
+    let mut last_status = None;
+    let mut seen = Vec::new();
     loop {
-        if process.status.is_none() {
-            process.status = process
+        let status = match process.status {
+            Some(status) => Ok(Some(status)),
+            None => process
                 .child
                 .try_wait()
-                .map_err(|e| format!("cannot reap owned pid {pid}: {e}"))?;
+                .map_err(|e| format!("cannot reap owned pid {pid}: {e}")),
+        };
+        if last_status.as_ref() != Some(&status) {
+            events.push(GuardEvent::ChildStatus(pid, status.clone()));
+            last_status = Some(status.clone());
         }
-        // Once reaped, never signal that numeric group again. A reused group can only cause retention.
-        if process.status.is_some() && guard_group_absent(commands, pid, deadline)? {
-            events.push(GuardEvent::GroupExited(pid));
-            events.push(GuardEvent::ExitProved(pid));
-            return Ok(());
-        }
-        if Instant::now() >= deadline {
-            return Err(format!("exit is unproved for owned pid/group {pid}"));
+        process.status = status?;
+        // Once reaped, never signal that numeric group again. A reused group can only cause retention, and a
+        // group not yet proved absent stays pending: it is only probed again, within this same deadline.
+        if let Some(proof) = guard_observation_round(
+            process,
+            probe_errno,
+            events,
+            deadline,
+            script.as_deref_mut(),
+            &mut seen,
+        )? {
+            return Ok(proof);
         }
         std::thread::sleep(Duration::from_millis(5));
     }
