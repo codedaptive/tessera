@@ -5,8 +5,9 @@
 //! `ignore` matcher does on these points: case-insensitively, braces literal, and a path under an ignored folder
 //! stays ignored.
 //!
-//! `ignore/` holds the matching, `git/` the git-backed listing, `walk/` the directory walk and the path helpers. The
-//! crate-internal items are brought in here so each file names them by one path, `crate::extract::discover::<item>`.
+//! `ignore/` composes discovery rules using `crate::shared::GitignoreRules`, the generic pattern matcher;
+//! `git/` holds the git-backed listing, `walk/` the directory walk and path helpers. Discovery's crate-internal
+//! items are brought in here so each file names them by one path, `crate::extract::discover::<item>`.
 //! `is_codegraph_data_dir` is public, as `crate::extract::is_codegraph_data_dir`, for sync's watcher.
 
 mod git;
@@ -29,7 +30,7 @@ use git::{
 };
 use ignore::{
     build_output_folder_under_src, default_ignore_patterns, defaults_only_ignore, optional_rules,
-    read_git_exclude_extra_patterns, read_gitignore_patterns, GitignoreRules, JVM_BUILD_PACKAGE_DIRS,
+    read_git_exclude_extra_patterns, read_gitignore_patterns, JVM_BUILD_PACKAGE_DIRS,
 };
 use walk::{
     collect_included_files, include_static_roots, normalize_path, relative_path, scan_directory_walk, UniquePaths,

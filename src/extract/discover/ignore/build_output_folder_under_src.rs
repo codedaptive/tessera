@@ -2,7 +2,7 @@
 
 use std::sync::LazyLock;
 
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::JVM_BUILD_PACKAGE_DIRS;
 
 /// Source no compiler or bundler writes into a build folder: TypeScript (and its module and ArkTS variants), JSX,

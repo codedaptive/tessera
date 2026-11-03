@@ -1,5 +1,5 @@
 use crate::extract::discover::default_ignore_patterns;
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 
 #[test]
 fn lists_the_dirs_then_globs_then_the_reincludes() {

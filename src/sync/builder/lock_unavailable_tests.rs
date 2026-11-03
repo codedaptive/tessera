@@ -1,6 +1,6 @@
-use super::builder_test_support::{repo, write, OtherProcess};
+use super::builder_test_support::{repo, OtherProcess};
 use super::lock_unavailable::lock_unavailable;
-use crate::server::writer::{REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use crate::server::writer::{writer_pid_path, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use crate::sync::WatchSyncError;
 
 #[test]
@@ -8,7 +8,9 @@ fn a_free_root_or_one_this_process_writes_is_available() {
     let root = repo("lock-free");
     assert_eq!(lock_unavailable(&root), None);
     let own = format!("{{\"pid\":{},\"mode\":\"builder\",\"startedAt\":1}}\n", std::process::id());
-    write(&root, ".codegraph/writer.pid", &own);
+    let path = writer_pid_path(&root, WRITER_LOCK_FILE);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, own).unwrap();
     assert_eq!(lock_unavailable(&root), None);
 }
 
