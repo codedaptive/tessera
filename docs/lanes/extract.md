@@ -19,7 +19,8 @@ language lists), `file-scan` (discovery, language detection, hashing, limits, ge
 `preparse` (C, C++ and C# blanking, CommonJS `require`, C++ macro methods), `markup-file-level` (MyBatis XML and the
 file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid` (Liquid and Shopify JSON),
 `stat-of-public` and `generated-shared` (`is_generated_file` moved to `crate::shared`), `extract-project-config`
-(the fork's `codegraph.json` loader and its include-ignored writer, on `crate::shared::GitignoreRules`, S-10).
+(the fork's `codegraph.json` loader and its include-ignored writer, on `crate::shared::GitignoreRules`, S-10),
+`extract-scan-stats` (scan progress and unsupported-extension counts for the CLI's index summary, S-18).
 
 ## Boundary
 
@@ -65,7 +66,7 @@ From `src/extract/mod.rs` and the submodule `mod.rs` files it `pub use *`s:
 | `build_file_record` | `build_file_record(file_path, content, language, &SourceStat, &ExtractionResult, indexed_at) -> FileRecord` |
 | `cfnptr_sweep` | `cfnptr_scan_files`, `CfnptrFileIn`, `CfnptrStructIn`, `CfnptrFacts`, `CfnptrField`, `CfnptrStructOut` |
 | `content` | `hash_content`, `indexed_text`, `is_valid_utf8` |
-| `discover` | `scan_directory`, `ScanConfig` (`include`, `exclude`, `include_ignored`, `overrides`), `build_default_ignore`, `build_scope_ignore`, `DefaultIgnore`, `ScopeIgnore`, `discover_embedded_repo_roots`, `find_unindexed_ignored_repos`, `include_ignored_pattern_for`, `is_codegraph_data_dir` |
+| `discover` | `scan_directory`, `scan_directory_with_options(root, &ScanConfig, Option<&mut dyn FnMut(usize, &str)>, Option<&mut ScanSkipStats>) -> Vec<String>` (the same discovery, with per-file progress as the fork's scan loop reports it and caller-owned counts), `ScanSkipStats` (`unsupported_by_extension`: visible files `is_source_file` rejects, keyed by lowercase `path.extname`), `ScanConfig` (`include`, `exclude`, `include_ignored`, `overrides`), `build_default_ignore`, `build_scope_ignore`, `DefaultIgnore`, `ScopeIgnore`, `discover_embedded_repo_roots`, `find_unindexed_ignored_repos`, `include_ignored_pattern_for`, `is_codegraph_data_dir` |
 | `generated` | `detect_generated_file`, `has_generated_header`, `is_generated_file` (a re-export of `crate::shared::is_generated_file`, kept for tools), `is_minified_content` (a re-export of `crate::shared::is_minified_content`, kept for resolve); see Boundary |
 | `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
 | `project_config` | the fork's `codegraph.json` loader (`project-config.ts`, S-10): `load_scan_config(root) -> ScanConfig` (the four discovery settings from one validated, mtime-cached snapshot; missing, unreadable or malformed config is `ScanConfig::default()`), `load_include_patterns`, `load_exclude_patterns`, `load_include_ignored_patterns`, `load_deprioritize_patterns` (each `(root) -> Vec<String>`), `load_extension_overrides(root) -> HashMap<String, Language>`, `add_include_ignored_patterns(root, &[String]) -> io::Result<usize>` (the config writer behind the fork's ignored-repository offer), `clear_project_config_cache()`, `PROJECT_CONFIG_FILENAME` (`codegraph.json`) |
