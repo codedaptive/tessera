@@ -1,0 +1,31 @@
+//! Sibling unit tests of `rust_captures`: the owned groups of a regex match, the whole match first, an unmatched optional group
+//! as empty text. A pattern that does not compile and a text it does not match give none.
+
+use super::rust_captures::rust_captures;
+
+#[test]
+fn the_whole_match_comes_first_then_each_group() {
+    assert_eq!(
+        rust_captures(r"^(\w+)::(\w+)$", "std::fmt"),
+        Some(vec!["std::fmt".into(), "std".into(), "fmt".into()])
+    );
+}
+
+/// Enhanced control (unmatched optional group): a group that did not take part is empty text, not absent.
+#[test]
+fn an_unmatched_optional_group_is_empty_text() {
+    assert_eq!(
+        rust_captures(r"^(a)(b)?c$", "ac"),
+        Some(vec!["ac".into(), "a".into(), String::new()])
+    );
+}
+
+#[test]
+fn a_text_the_pattern_does_not_match_gives_none() {
+    assert_eq!(rust_captures(r"^x", "y"), None);
+}
+
+#[test]
+fn a_pattern_that_does_not_compile_gives_none() {
+    assert_eq!(rust_captures("(", "anything"), None);
+}
