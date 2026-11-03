@@ -34,7 +34,12 @@ pub(crate) use is_rust_name_from_std::is_rust_name_from_std;
 pub(crate) use is_rust_name_in_scope::is_rust_name_in_scope;
 pub(crate) use is_rust_trait_impl_method::is_rust_trait_impl_method;
 pub(crate) use match_rust_use_bound_name::match_rust_use_bound_name;
+pub(crate) use parse_rust_impl_header::parse_rust_impl_header;
+pub(crate) use rust_impl_line_at::rust_impl_line_at;
 pub(crate) use rust_path_target::rust_path_target;
+pub(crate) use rust_scoped_key::rust_scoped_key;
+pub(crate) use rust_scopes_of::rust_scopes_of;
+pub(crate) use rust_trait_impl_header::rust_trait_impl_header;
 
 #[cfg(test)]
 mod declares_rust_variant_tests;

@@ -71,8 +71,8 @@ Test-only items are not listed.
   (`project_index_error.rs`), the store error with the warnings gathered before it.
 - **index/:** `index_repo` (`index_repo.rs`), the cold-build engine; `IndexOptions` (`index_options.rs`);
   `IndexProgress`, `IndexPhase` (`index_progress.rs`, `index_phase.rs`); `IndexResult`, `IndexTimings`,
-  `ResolutionOutcome`; `FileBundle`, `FileOutcome`; `extract_one`, `run_extraction_pool`, `write_bundles`,
-  `kernel_error_entry`.
+  `ResolutionOutcome`; `UnsupportedExtensionCount { ext, count }` (`unsupported_extension_count.rs`);
+  `FileBundle`, `FileOutcome`; `extract_one`, `run_extraction_pool`, `write_bundles`, `kernel_error_entry`.
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
   `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count);
   `ChangesSinceIndexOptions` (`changes_since_index_options.rs`); `PendingChangeCounts`
@@ -226,9 +226,15 @@ Fork paths are at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph
   shutdown does not change.
 - **S-12** (line 95): `sync-ensure-none-fields` sets `unbuilt` only for a failed build. Unsafe-root refusal waits for
   worktree-seed (`src/sync/builder/ensure_root.rs:29,41`).
-- **S-18** (line 138): the CLI's progress contract is `IndexProgress` (`src/sync/index/index_progress.rs:8-16`). The
-  fork's `filesSkippedUnsupported` and `topUnsupportedExtensions` need a sync follow-up: `IndexResult` has neither
-  field today (`src/sync/index/index_result.rs:10-39`).
+- **S-18** (line 138): the CLI's progress contract is `IndexProgress` (`src/sync/index/index_progress.rs`); the
+  scanning phase reports each accepted file (count and path, total 0) on the calling thread. `IndexResult` carries
+  the fork's discovery summary (sync-unsupported-summary): `files_skipped_unsupported: Option<usize>` (every file
+  discovery rejected for its extension; ignored and excluded files are not counted) and
+  `top_unsupported_extensions: Option<Vec<UnsupportedExtensionCount>>` (the five most frequent, by count, ties by
+  `crate::shared::locale_compare`, S-35; non-ASCII ties are parity known difference 12). `None` means absent
+  metadata, not always zero: no unsupported files, a sync's re-extraction, or a cancel already requested when
+  discovery ends. A later cancel keeps both. Cancellation stops as before (`src/sync/index/summarize_scan_skips.rs`,
+  `index_repo.rs`). `files_unsupported` stays the extraction outcome, not discovery's rejections.
 - **S-20** (line 153): sync owns the git-hook API `init` and `uninit` use, and the fork's pending-reference sweep.
   `SyncResult` has no `pending_refs_*` fields today (`src/sync/engine/sync_result.rs:9-42`).
 - **S-23** (line 174): the loader is wired once, in sync's shared entry points. That is `project_scan_config`, used by
@@ -306,17 +312,15 @@ make zone-test-status
 
 From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
 
-1. **sync-unsupported-summary** (4817, S-18): next, now that scan-config is integrated. Order `orders/sync-unsupported-summary.md`. Needs
-   extract's `scan_directory_with_options` and `ScanSkipStats` (`handoff.md`). Adds `filesSkippedUnsupported`,
-   `topUnsupportedExtensions` and scan progress; the fork's shape is read before the plan.
-2. **sync-resurrect-heal** (af9b36e0f623d15a9): paused until scan-config and the summary land. No edits yet. Scope:
+1. **sync-resurrect-heal** (af9b36e0f623d15a9): next, now that scan-config and the summary (S-18) have landed. No
+   edits yet. Scope:
    a zero-node heal, a size and whole-millisecond mtime pre-filter through `extract::stat_of`, a same-bytes stat
    refresh, and a 30 s cold-build timeout. The short sync timeout is unchanged. The before-and-after measurement is
    still missing.
-3. **Parked group 3** (`sync-resurrect-parked`): the bounded parked-reference retry through store's
+2. **Parked group 3** (`sync-resurrect-parked`): the bounded parked-reference retry through store's
    `requeue_retryable_parked_references` and `reference_tail::module_reference_keys` (store's read "S7" in
    `reports/sync-resurrect-design.md`, not settled S-7; on main), and the S-20 pending-only orphan sweep, with resolving
    and linking progress and `SyncResult.pending_refs_processed`, `_resolved` and `_unresolved`. Design:
    `reports/sync-resurrect-design.md`, `reports/sync-resurrect-parked-S20.md`.
-4. **After group 3:** the reopen design, then rebind, importers and workspace. The named backlog (registry, seed,
+3. **After group 3:** the reopen design, then rebind, importers and workspace. The named backlog (registry, seed,
    cold build, teardown, fresh, lifecycle CLI) is unchanged (`todo.md`, item 5).
