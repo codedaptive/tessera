@@ -17,15 +17,17 @@ fn a_store_write_that_fails_ends_the_build_with_its_error() {
     assert!(outcome.is_err(), "a reader cannot be written: {outcome:?}");
 }
 
-/// A folder outside any git repository (discovery walks it), with two good Rust files and one the kernel defers.
-fn project(name: &str) -> (std::path::PathBuf, Store) {
+/// A folder outside git (discovery walks it), with a Rust module root, two good modules and an undeclared file the
+/// kernel defers. The root declares only the valid modules, so `a`'s cross-file import is a real Rust binding.
+fn project(name: &str) -> (crate::sync::git::test_dir::TestDir, Store) {
     let dir = temp_dir(name);
     let root = dir.join("project");
-    write(&root, "src/a.rs", "pub fn a() { b(); }\n");
+    write(&root, "src/a.rs", "use crate::b::b;\npub fn a() { b(); }\n");
+    write(&root, "src/lib.rs", "mod a;\nmod b;\n");
     write(&root, "src/b.rs", "pub fn b() {}\n");
     write(&root, "src/broken.rs", "fn broken( {\n");
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
-    (root, store)
+    (dir.subdir("project"), store)
 }
 
 #[test]
@@ -40,15 +42,15 @@ fn builds_every_file_and_counts_each_outcome() {
     let mut report = |p: &IndexProgress| reports.push(p.clone());
     let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut report, None).unwrap();
     assert!(result.success && !result.cancelled);
-    assert_eq!(result.files_discovered, 3);
+    assert_eq!(result.files_discovered, 4);
     assert_eq!(
         (result.files_indexed, result.files_errored, result.files_skipped),
-        (2, 1, 0)
+        (3, 1, 0)
     );
     assert_eq!(result.errors.len(), 1);
     assert_eq!(result.errors[0].code.as_deref(), Some("kernel_defer"));
     let counts = store.counts().unwrap();
-    assert_eq!(counts.files, 3, "the deferred file is recorded too");
+    assert_eq!(counts.files, 4, "the module root and deferred file are recorded too");
     assert_eq!(
         (counts.nodes, counts.edges),
         (result.nodes_created, result.edges_created)
@@ -62,21 +64,21 @@ fn builds_every_file_and_counts_each_outcome() {
     assert_eq!(reports.first().map(|p| p.phase), Some(IndexPhase::Scanning));
     let parsed: Vec<_> = reports.iter().filter(|p| p.phase == IndexPhase::Parsing).collect();
     let files: Vec<_> = parsed.iter().map(|p| p.current_file.clone().unwrap()).collect();
-    assert_eq!(files, vec!["src/a.rs", "src/b.rs", "src/broken.rs"], "discovery order");
+    assert_eq!(files, vec!["src/a.rs", "src/b.rs", "src/broken.rs", "src/lib.rs"], "discovery order");
     assert_eq!(
         reports
             .iter()
             .filter(|p| p.phase == IndexPhase::Storing)
             .last()
             .map(|p| p.current),
-        Some(3)
+        Some(4)
     );
 }
 
 #[test]
 fn several_files_per_transaction_store_the_same_rows() {
     let (root, one_by_one) = project("index-repo-one");
-    let (_, batched) = project("index-repo-batched");
+    let (_batched_root, batched) = project("index-repo-batched");
     let single = IndexOptions {
         indexed_at: Some(7),
         ..IndexOptions::default()

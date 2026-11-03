@@ -1,4 +1,6 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
+
+use crate::sync::git::test_dir::TestDir;
 
 use super::index_test_support::{empty_result, store_in, write};
 use super::resolve_step::resolve_step;
@@ -11,7 +13,7 @@ use crate::sync::NoSearchSink;
 /// A TypeScript project whose `run` calls `helper` through an import and calls `ghost`, which nothing defines,
 /// built into a store with resolution off: its references are pending. Returns the root, the store and the build's
 /// result.
-fn unresolved(name: &str) -> (PathBuf, Store, IndexResult) {
+fn unresolved(name: &str) -> (TestDir, Store, IndexResult) {
     let dir = temp_dir(name);
     let root = dir.join("project");
     write(&root, "a.ts", "import { helper } from './u';\nexport function run() {\n  helper();\n  ghost();\n}\n");
@@ -20,7 +22,7 @@ fn unresolved(name: &str) -> (PathBuf, Store, IndexResult) {
     let options = IndexOptions { resolve: false, ..IndexOptions::default() };
     let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert!(store.counts().unwrap().pending_references >= 2, "{result:?}");
-    (root, store, result)
+    (dir.subdir("project"), store, result)
 }
 
 fn step(store: &Store, root: &Path, options: &IndexOptions, result: &mut IndexResult) -> (ResolutionOutcome, Vec<IndexProgress>) {

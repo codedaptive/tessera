@@ -1,15 +1,13 @@
 //! `sync_repo`: bring the index of a repository root in step with the whole tree on disk.
 
-use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
 use super::run_sync::run_sync;
-use super::sync_candidate::SyncCandidate;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
-use crate::extract::scan_directory;
+use super::whole_tree_candidates::whole_tree_candidates;
 use crate::store::{Store, StoreError};
 use crate::sync::{now_ms, IndexOptions, IndexProgress, SearchSink, SyncResult};
 
@@ -34,23 +32,7 @@ pub fn sync_repo(
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, StoreError> {
     let started = Instant::now();
-    let mut tracked: BTreeMap<String, String> = store.file_hashes()?.into_iter().collect();
-    let paths = scan_directory(root, &options.scan);
-    let files_checked = paths.len();
-    let mut candidates: Vec<SyncCandidate> = paths
-        .into_iter()
-        .map(|path| {
-            let tracked_hash = tracked.remove(&path);
-            SyncCandidate { path, tracked_hash, in_scope: true }
-        })
-        .collect();
-    candidates.extend(tracked.into_iter().map(|(path, hash)| SyncCandidate {
-        path,
-        tracked_hash: Some(hash),
-        in_scope: false,
-    }));
-    candidates.sort_by(|a, b| a.path.cmp(&b.path));
-    candidates.dedup_by(|a, b| a.path == b.path);
+    let (candidates, files_checked) = whole_tree_candidates(root, store.file_hashes()?, &options.scan);
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
     let run = SyncRun { root, store, options, indexed_at, cancel, started };
     run_sync(&run, SyncScope { candidates, files_checked, full: true }, search, progress)

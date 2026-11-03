@@ -13,7 +13,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
 ## Boundary
 - **Owns:** `src/store/`, `tests/store/`.
-- **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0). No other SQLite crate, no raw SQL.
+- **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0) for ordinary database access.
+  S-19 permits exactly two read-only `rusqlite` 0.31 engine checks in `location/probe_schema.rs` and
+  `location/probe_wal.rs`: the nodes-table probe and existing WAL status. No other production direct engine SQL is permitted.
 - **Not here:** traversal algorithms and text search (tools lane; CorpusKit for search), the builder queue (sync).
 
 ## Public surface
@@ -68,7 +70,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     SQLite `LIKE '%substring%'`, optional `NOT LIKE 'substring%'` prefix exclusion, optional kinds AND languages,
     ordered by SQLite name length. Equal lengths retain native scan order, not lexical name order. `%`/`_` remain
     wildcards, ASCII case is folded and Unicode case is not. `limit: i64` defaults to 30; 0 means none, negative
-    means unbounded. Every hit carries the full node and score 1.0. This is the scan, not the deferred accelerator;
+    means unbounded. Every hit carries the full node and score 1.0. Eligible reader calls use the store-owned
+    in-memory name index; other calls keep the native scan (see Name-substring index below);
   - `dominant_file() -> Result<Option<DominantFileResult>, StoreError>`: all files ranked by in-file edges descending,
     then path; store filters indexed generated flags, shared **wide** `is_test_file` (tests/examples/samples/fixtures/
     benchmarks/demos), singular `__test__/` folders and shared generated paths. Candidate batches of 20 continue
@@ -121,7 +124,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     nodes by name, the edges into them, their source nodes.
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`.
-- Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
+- Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
   `ReplaceReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge, source_file_path,
   source_language }`, `ImportInto { file_path, language, ref_name: Option<String> }`,
   `NameSubstringOptions { kinds: Vec<NodeKind>, languages: Vec<Language>, limit: i64, exclude_prefix: bool }`,
@@ -132,7 +135,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   made). The call changed nothing and may be retried. False for every other error.
 - `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (1).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
-  `remove_database_files(db_path)`.
+  `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-19):
+  `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
+  `has_schemaless_db(project_root) -> bool`, `has_foreign_db_file(project_root) -> bool`,
+  `create_directory(project_root) -> io::Result<()>` (with the fork's ensureGitignore),
+  `remove_directory(project_root) -> io::Result<()>`; and (store-dir-name-public) `code_graph_dir_name() -> String`,
+  the fork's `codeGraphDirName()`: `CODEGRAPH_DIR` read on every call and validated as `database_path` validates it,
+  without the per-project WSL choice, and `DEFAULT_CODEGRAPH_DIR` (`.codegraph`).
 - `store::wsl`: `WslSharedIndexError`.
 - `store::reference_tail`: `reference_name_tail(name, kind)`, `module_tail(path)`, `member_tail(name)`;
   `import_path_keys(path)` takes the last two raw slash-separated segments (folder then file), raw name then stem,
@@ -167,7 +176,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `max_edge_id`, `resolution_edges_by_source_language` and `resolution_edges_by_target_name`
     (`resolution_edge.rs`), `imports_into` (`import_into.rs`) and `resolution_edges_through`;
     helpers `kept_target_names`, `edge_source_nodes`, `json_ref_name`, `through_names`;
-  - `explore/`: name-substring options/matches and the LIKE read; dominant-file result, one-pass graph ranking,
+  - `explore/`: name-substring options/matches, the reader-only name index and native LIKE fallback;
+    dominant-file result, one-pass graph ranking,
     wide low-value filter, bounded generated-flag probes and the reader-only revision memo;
   - `counts/`: `counts` (`graph_counts.rs`), `node_kind_counts`, `edge_kind_counts`, `file_language_counts`; helper
     `value_counts`;
@@ -182,8 +192,16 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 ## Invariants
 - **Every column is `Int` or `Text`.** A reader that skips the Kit's `open` therefore decodes every row exactly.
   `store_schema_tests` guards this.
-- **A reader never writes to the file:**
+- **A reader never writes to the main database file:**
   - it checks that the file exists, because the Kit would create it;
+  - it asks SQLite for existing journal mode through a READ_ONLY connection before constructing the Kit connection,
+    which would switch a non-WAL file to WAL. It never opens its own header descriptor: closing one could release
+    a live connection's POSIX locks. Non-WAL and NOTADB/CORRUPT files are `SchemaVersion { found: 0 }` (S-22);
+    open/I/O failures are `Unreadable`; SQLite's lock still held past the reader's `READER_BUSY_TIMEOUT_SECS` (5 s,
+    the same wait the Kit connection then gets) is the retryable `StoreError::Kit` (`is_busy`), never `Unreadable`
+    (S-27). `tests/store/reader_lock.rs` asserts a reader's lock before and after another
+    reader opens; the probe's sibling tests check main-file bytes and mtime. SQLite-managed `-wal`/`-shm` creation
+    beside a WAL-format file (including a damaged one) is allowed (S-24); missing and non-WAL inputs create nothing;
   - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
   - it reads the version with a plain query.
 
@@ -237,6 +255,36 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - unknown enum text is `RowError::UnknownValue`.
 - **The index file is `tessera.db`,** never the fork's `codegraph.db`, so both tools can index one project side by
   side.
+
+## Name-substring index
+- `nodes_by_name_substring` accelerates reader calls with a nonempty filter wholly within the fork's 13
+  definition/callable/seed kinds, no language filter, and a nonempty pattern without `%` or NUL. Writers always
+  use SQL, including inside their transactions. Patterns or parameter lists near SQLite's size limits also
+  keep SQL and its errors. NUL-bearing names disable the index for that revision. U+FFFE/U+FFFF in a name
+  also disable it, and those two scalars in a pattern retain SQL: SQLite LIKE decodes them as U+FFFD,
+  whereas Rust literal/regex search does not.
+- `build_name_substring_index` loads the supported names in one projected query per reader revision. ASCII-folded
+  duplicate names share one NUL-separated haystack span and retain every node id, kind, scalar length and rowid.
+  Literal words use string search; `_` uses a Unicode-aware matcher excluding the separator. Hits, not the whole
+  graph, are sorted and rehydrated, preserving complete node values and score 1.0.
+- **Tie-order choice and proof:** PersistenceKit has no EXPLAIN port. Rather than assume that all kind filters
+  use the same plan, `name_substring_scan_order` calibrates once per exact kind-list shape per revision with an
+  unordered `id, updated_at` projection and the kind predicate. Unindexed `updated_at` prevents the id-only
+  covering-index trap: like `nodes.*`, the probe must fetch table rows. Leading-wildcard LIKE and NOT LIKE
+  provide no index bounds. The order must equal either kind/file/start-line/id or rowid order; anything else
+  keeps SQL. The SQL fallback performs length ordering and LIMIT in Rust, so those do not affect its native
+  scan plan. The calibration is a name-free projection, not another load of the name haystack and not a scan
+  per word. `tests/store/name_substring_index.rs` compares exact ordered results with **full-row** LIKE SQL,
+  across the fork's patterns, Unicode/ASCII cases, all/single/multiple/repeated kinds, prefix exclusion, and
+  signed limits, under statistics proving both table and kind-index plans. It does not use id-only SQL as an oracle.
+  `name_substring_acceleration_tests.rs` additionally checks the retained order for every oracle kind shape
+  under both forced plans and counts absent-word reads to rule out silent SQL fallback.
+- **S-16 lifetime:** `Store::name_substring_memo` is retained only on readers, keyed by `Store::revision`, including
+  an unindexable state and per-shape unsupported orders. New stores start empty and reconnect clears it. Revision
+  checks bracket building, order calibration and rehydration; a concurrent committed write retries the read so a
+  mixed-commit answer is neither returned nor retained. Metadata-only changes and rollbacks leave the index valid.
+  Sibling tests count the single name load across words and filter shapes, prove writer nonretention and rollback
+  visibility, and inject commits after each read stage to prove retry and next-call visibility.
 
 ## Bulk load
 - **No new API.** `StoreBatch` takes any number of files' rows, and the builder's `write_bundles` already gathers

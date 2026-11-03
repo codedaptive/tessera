@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use crate::sync::git::test_dir::TestDir;
 
 use super::super::builder_test_support::{indexed_repo, node_id, search_ids};
 use super::compact_search::compact_search;
@@ -23,7 +23,7 @@ fn ghosts(like: &Node, count: usize) -> Vec<Node> {
 
 /// An indexed repository's store, and its sidecar's writer rebuilt from the store and then given one committed batch
 /// of `ghost_count` nodes the store does not hold: that many rows outside the base.
-fn synced(name: &str, ghost_count: usize) -> (PathBuf, Store, SearchWriter) {
+fn synced(name: &str, ghost_count: usize) -> (TestDir, Store, SearchWriter) {
     let root = indexed_repo(name);
     let db = database_path(&root);
     let store = Store::open_writer(&db).unwrap();
