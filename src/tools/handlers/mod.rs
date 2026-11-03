@@ -5,6 +5,7 @@
 
 pub mod callees;
 pub mod callers;
+pub mod explore;
 pub mod files;
 pub(crate) mod focus;
 pub mod impact;
