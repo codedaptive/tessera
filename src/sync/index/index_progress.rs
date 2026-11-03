@@ -12,6 +12,6 @@ pub struct IndexProgress {
     pub current: usize,
     /// How many the step has in all; 0 while scanning, when it is not known yet.
     pub total: usize,
-    /// The file just finished, during `Parsing`.
+    /// The accepted file just found during `Scanning`, or the file just finished during `Parsing`.
     pub current_file: Option<String>,
 }
