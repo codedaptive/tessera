@@ -1,17 +1,22 @@
 //! The tools as the server serves them: `tool_registry` builds the `ToolRegistry` the CLI's `serve` hands the
-//! server. Project-backed tools share `ProjectTool::call_with_answer`; explore adds trusted session listing text
-//! without changing project admission or recording session history.
+//! server. Project-backed tools share `ProjectTool::call_with_answer`; explore adds trusted listing text and
+//! per-session emission history after that shared project admission.
 
+mod explore_tool;
+mod explore_tool_call;
+#[cfg(test)]
+mod explore_tool_call_tests;
+mod handle_explore_in_session;
+#[cfg(test)]
+mod handle_explore_in_session_tests;
 mod nearest_index_root;
 mod not_indexed_text;
 mod project_answer;
 mod project_tool;
 mod project_tool_call;
 mod project_tool_call_with_answer;
-mod explore_tool;
-mod explore_tool_call;
-#[cfg(test)] mod project_tool_call_with_answer_tests;
-#[cfg(test)] mod explore_tool_call_tests;
+#[cfg(test)]
+mod project_tool_call_with_answer_tests;
 mod refuse_path_argument;
 mod tool_registry;
 
@@ -23,6 +28,8 @@ pub use refuse_path_argument::refuse_path_argument;
 pub use tool_registry::tool_registry;
 
 #[cfg(test)]
+mod index_root_fixture_tests;
+#[cfg(test)]
 mod nearest_index_root_tests;
 #[cfg(test)]
 mod not_indexed_text_tests;
@@ -32,5 +39,3 @@ mod project_tool_call_tests;
 mod refuse_path_argument_tests;
 #[cfg(test)]
 mod tool_registry_tests;
-#[cfg(test)]
-mod index_root_fixture_tests;
