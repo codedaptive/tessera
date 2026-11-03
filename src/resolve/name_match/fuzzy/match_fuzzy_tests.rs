@@ -3,6 +3,7 @@
 
 use super::match_fuzzy::match_fuzzy;
 use crate::resolve::context::MemoryContext;
+use crate::resolve::rust::RustMemo;
 use crate::resolve::test_support::{context_of, node, uref};
 use crate::resolve::types::{ResolvedBy, UnresolvedRef};
 use crate::shared::{EdgeKind, Language, Node, NodeKind, Visibility};
@@ -34,7 +35,7 @@ fn call(name: &str, file: &str, line: u32, language: Language) -> UnresolvedRef 
 }
 
 fn target(r: &UnresolvedRef, ctx: &MemoryContext) -> Option<String> {
-    match_fuzzy(r, ctx).map(|m| m.target_node_id)
+    match_fuzzy(r, ctx, &RustMemo::default()).map(|m| m.target_node_id)
 }
 
 /// fuzzy-lexical-reach.test.ts: `build.ts` nests a `resolve` closure in `build`; `PluginContainer` has a method.
@@ -125,6 +126,7 @@ fn resolves_a_lone_reachable_method_as_before() {
     let got = match_fuzzy(
         &call("resolve", "vite.config.js", 3, Language::Typescript),
         &ctx,
+        &RustMemo::default(),
     );
     assert_eq!(
         got.as_ref().map(|m| m.target_node_id.as_str()),
@@ -161,7 +163,7 @@ fn another_language_is_taken_only_when_the_own_has_none_and_then_at_0_3() {
         target(&r, &context_of(vec![swift.clone(), objc.clone()])).as_deref(),
         Some("s")
     );
-    let got = match_fuzzy(&r, &context_of(vec![objc]));
+    let got = match_fuzzy(&r, &context_of(vec![objc]), &RustMemo::default());
     assert_eq!(
         got.map(|m| (m.target_node_id, m.confidence)),
         Some(("o".into(), 0.3))
@@ -296,4 +298,49 @@ fn an_objc_c_call_never_names_a_method() {
     let mut r = call("completionHandler", "SD/Use.m", 2, Language::Objc);
     r.column = 2;
     assert_eq!(target(&r, &ctx), None);
+}
+
+/// A Rust file of a std-named `Pool::len` (line 3) and a caller on line 5 holding the chain `expr`, with `pool`
+/// declared nowhere. The reference names `len` at the column where `expr` writes it.
+fn chained_len(expr: &str) -> (MemoryContext, UnresolvedRef) {
+    let prefix = "pub fn caller() -> Option<usize> { ";
+    let source = format!(
+        "pub struct Pool;\nimpl Pool {{\n    pub fn len(&self) -> usize {{ 0 }}\n}}\n{prefix}{expr} }}\n"
+    );
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("src/lib.rs", &source);
+    ctx.add_node(node(
+        "len-method",
+        NodeKind::Method,
+        "len",
+        "Pool::len",
+        "src/lib.rs",
+        Language::Rust,
+        3,
+    ));
+    let mut r = call("len", "src/lib.rs", 5, Language::Rust);
+    r.column = u32::try_from(prefix.len() + expr.find("len").unwrap()).unwrap();
+    (ctx, r)
+}
+
+fn chained_len_target(expr: &str) -> Option<String> {
+    let (ctx, r) = chained_len(expr);
+    target(&r, &ctx)
+}
+
+#[test]
+fn u3_review_whitespace_fuzzy_rejects_a_std_namesake_behind_a_spaced_unknown_factory_return() {
+    // fork name-matcher.ts:5897 and :5927-5953 (the shape the fuzzy filter reads, rustGoShape at 29161-29206): the
+    // spaced `pool() ? .len()` names no receiver word, so the std-named `Pool::len` is no unique survivor.
+    assert_eq!(chained_len_target("pool() ? .len()"), None);
+}
+
+#[test]
+fn u3_review_whitespace_fuzzy_keeps_the_unspaced_chain_as_its_control() {
+    // Control, fork name-matcher.ts:5897 and :5979: `pool()?.len()` names `pool`, which shares Pool's word, so the
+    // lone candidate survives.
+    assert_eq!(
+        chained_len_target("pool()?.len()"),
+        Some("len-method".to_string())
+    );
 }

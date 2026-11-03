@@ -1,8 +1,10 @@
 //! `ReferenceResolver::resolve_one`: resolve one reference.
 
 use super::has_any_possible_match::has_any_possible_match;
+use super::higher_confidence::higher_confidence;
 use super::is_chain_call::is_chain_call;
 use super::is_unresolved_js_member_call::is_unresolved_js_member_call;
+use super::match_rust_scoped_fallback::match_rust_scoped_fallback;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
 use crate::resolve::name_match::{gate_language_match, match_reference};
@@ -14,14 +16,6 @@ use crate::resolve::swift::type_visibility::{
 use crate::resolve::type_parameters::gate_type_parameter;
 use crate::resolve::types::{is_inheritance_ref, ResolvedRef, UnresolvedRef};
 use crate::shared::{Language, NodeKind, ReferenceKind};
-
-/// The higher confidence wins; the first of two equal ones stays (the fork's `reduce`).
-fn higher(best: Option<ResolvedRef>, next: Option<ResolvedRef>) -> Option<ResolvedRef> {
-    match (best, next) {
-        (Some(a), Some(b)) => Some(if b.confidence > a.confidence { b } else { a }),
-        (a, b) => a.or(b),
-    }
-}
 
 impl ReferenceResolver<'_> {
     /// The import strategy's answer, passed through the language gate: for a Rust path, the item it names through the
@@ -96,7 +90,7 @@ impl ReferenceResolver<'_> {
     /// The strategies (the spine of the fork's `resolveOneInner`). A name nothing carries is dropped unless the
     /// import strategy admits it. A `function_ref` has its own path. Otherwise the import answer (returned at once
     /// from 0.9) and the name match, when its target is visible from the reference's file, compete, the higher
-    /// confidence winning.
+    /// confidence winning. If neither answers, only a validated Rust scoped-chain retry may supply a result.
     fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         // A bare Rust name a `use` renames, or a local binds where it is written, is what the scope says: the renamed
         // item, which no declaration carries by that name (the pre-filter would drop it), or the local (nothing).
@@ -131,14 +125,20 @@ impl ReferenceResolver<'_> {
             let found = match_reference(r, self.ctx, &self.swift, &self.rust);
             return gate_language_match(found, r, self.ctx);
         }
+        self.ordinary_or_scoped_match(r)
+    }
+
+    /// Only an empty ordinary candidate set permits the scoped-only retry; outer gates still decide its answer.
+    fn ordinary_or_scoped_match(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         let imported = self.via_import(r);
         if imported.as_ref().is_some_and(|i| i.confidence >= 0.9) {
             return imported;
         }
-        higher(imported, self.visible_name_match(r))
+        higher_confidence(imported, self.visible_name_match(r))
+            .or_else(|| match_rust_scoped_fallback(r, self.ctx, &self.swift))
     }
 
-    /// Visibility rejection leaves the import answer or nothing, never a runner-up. Rust reads the resolver's typed mark.
+    /// No ordinary name runner-up after visibility rejection; the import or scoped retry may answer. Rust uses typed marks.
     fn visible_name_match(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         self.match_name(r).filter(|m| {
             self.ctx
