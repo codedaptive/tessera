@@ -114,3 +114,9 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
   - `prune_done`'s deletion through `RowStore` goes (R-13). Done rows accumulate meanwhile; a production version may be tested without the cleanup.
 - Reason: the cleanup is not needed for a while, and a seam in place now means taking the Kit's call later is a one-function change.
 - Not chosen: an R-13 exception for `prune_done`; discarding and recreating the queue file (S-53's fallback).
+
+## R-15. The server runs a daily maintenance window (Bob, 2026-11-04)
+- Question: the machine server never stops for being idle (`src/server/daemon/daemon.rs:11-14`); should it do proactive upkeep, and how is "nightly" defined on a machine that sleeps?
+- Answer: yes, as server spec items 15-18: due every 24 hours, run at the first 30 minutes with no client calls (and at server start when overdue); done by the builder at the lowest priority; queue cleanup, WAL TRUNCATE checkpoints, removal of gone worktrees' indexes, pinned worktrees brought current, a Kit release check; a record of each window in the state directory, kept out of tool answers until parity.
+- Reason: the server is the one process that is up whenever the machine is in use; doing upkeep ahead of need keeps the first call of the day fast and the disk tidy.
+- Not chosen: a wall-clock nightly time (a sleeping laptop never runs it); maintenance at normal builder priority (it would delay a morning sync); a line in `codegraph_status` now (it would break Done 1); waiting until after parity (Bob: build it now).
