@@ -68,7 +68,6 @@ fn meta_values() -> BTreeMap<String, TypedValue> {
         ("total_tokens".to_string(), int(0)),
         ("base_generation".to_string(), int(0)),
         ("delta_generation".to_string(), int(0)),
-        ("delta_pads".to_string(), int(0)),
     ])
 }
 
@@ -84,7 +83,6 @@ fn a_column_of_another_type_is_an_error_naming_the_table() {
         ("total_tokens".to_string(), int(0)),
         ("base_generation".to_string(), int(0)),
         ("delta_generation".to_string(), int(0)),
-        ("delta_pads".to_string(), int(0)),
     ]);
     let rows = storage.row_store();
     rows.insert("search_meta", values).unwrap();

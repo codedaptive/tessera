@@ -39,3 +39,5 @@ mod read_status_facts_with_measure_tests;
 mod render_status_tests;
 #[cfg(test)]
 mod status_definition_tests;
+#[cfg(test)]
+mod status_owner_route_audit_tests;
