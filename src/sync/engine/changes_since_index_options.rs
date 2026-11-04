@@ -13,9 +13,12 @@ pub struct ChangesSinceIndexOptions<'a> {
     pub scan: ScanConfig,
     /// The first pending caller's wait budget (the fork's `MEASURE_TIMEOUT_MS`), measured by the greater of elapsed
     /// `clock` time and wall time. At expiry all sharers answer unknown; the worker stops at its next checkpoint.
-    /// A join is looked up before zero-budget or worker-cap rejection, so a joiner's budget does not bound its wait.
+    /// The budget excludes the wait for the registry lock. A join is looked up before zero-budget or worker-cap
+    /// rejection, so a joiner's budget does not bound its wait.
     pub timeout: Duration,
-    /// An injectable deadline clock, sampled only on the first pending caller's thread; joiners' clocks are not
-    /// sampled. Wall time also bounds the owner's wait.
+    /// An injectable deadline clock, sampled after admission releases the registry lock on every non-join,
+    /// non-ending path with a resolved root and again while an owner waits; joiners' clocks are not sampled.
+    /// Re-entry on another root is allowed, but re-entry on the same pending root deadlocks and is unsupported.
+    /// Wall time also measures the wait.
     pub clock: &'a (dyn Fn() -> Instant + Sync),
 }
