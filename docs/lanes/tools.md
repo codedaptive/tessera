@@ -102,6 +102,14 @@ One line per item. Paths are under `src/tools/` unless shown.
 **Search, disk and text**
 
 - `SearchReader`, `SearchWriter`: `search/corpus/`. The search sidecar's reader (server side) and writer (builder side).
+  Sidecar format 3 (tools-kit-recheck, R-13): index, term map and match sets come from CorpusKit (`build_index`,
+  `query_pairs` with `exhaustive_scan`); no `search_terms` table and no padding documents; prefix expansion is a range
+  over the tiers' term maps; format 1 and 2 sidecars migrate to 3 with the same answers. MOOT-KIT-ISSUES 7, 8, 11 closed.
+- `search_nodes_js_limit`: `search/rank/` and `IndexedProject::search_nodes_js_limit(query, kinds, limit: f64)`. The
+  fork's `searchNodes` for any JS-number limit (S-45 rule 3; caller: server's CLI `query`). It ports `queries.ts:1777,
+  1934, 1973, 2169` with SQLite's LIMIT coercion: an integer in [-2^63, 2^63) is a limit (negative is none, 0 returns
+  nothing); NaN, infinities and fractions are `Err("datatype mismatch")` where the fork throws. The `usize` entries
+  share its core and are unchanged.
 - `tokenize`, `rank`, `scoring`, `query`, `paths`, `segments`: `search/`. Pure functions (`search/mod.rs` header).
 - `path_within_root()`: `disk/path_within_root.rs`. The containment check for reading project files.
 - `truncate_output()`, `megabytes_fixed_two()`, `number_source_lines()`, `follow_up_name()`: `text/`. Formatting
@@ -223,7 +231,7 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | On main. |
 | `queries-shared`, `grep`, `blast`, `orphans`, `suspects` | none | Not ported. |
 | `fresh` (answer and index freshness) | none | Not ported. |
-| `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Loader on main; tools does not call it yet (`tools-deprioritize`). |
+| `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
 | `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools' (`team/settled.md` S-15). |
 
 ## Known differences and open points
@@ -249,8 +257,10 @@ Each item says where the difference is recorded.
    point (S-35, parity known difference 12).
 6. **Golden form.** Tools follow the MCP text form of the goldens (`**Files (46)**` items). The CLI forms are a
    later CLI feature. Ruled 2026-10-31 (the same ANSWER, item 4).
-7. **Deprioritize patterns.** Tools use an empty deprioritize list. The fork reads `codegraph.json`. The loader is
-   extract's (`team/settled.md` S-10). Feature `tools-deprioritize` wires it.
+7. **Deprioritize patterns.** Wired by tools-deprioritize: `crate::extract::load_deprioritize_patterns(root)` on every
+   call (S-10), matched with the shared `GitignoreRules`, feeds the scoring in `search_nodes_limited` (so `search_nodes`
+   and `search_nodes_js_limit`, as the fork's one `searchNodes` path, `index.ts:289`, `queries.ts:1887-1904`),
+   `context_search_nodes` and `context_camel_matches`. No group-level explore penalty.
 8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
    roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
    statements count each. `make lines DIR=src/tools` lists nothing by that count.
@@ -281,16 +291,17 @@ Status tests (tools-status-tests-parallel, K-16): a `tests/tools` test that call
 `let _status = status_calls();` (one process-wide lock; dropping the guard runs
 `crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`), and an audit
 test enforces it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
-`handle_status_with_measure` (`cfg(test)`).
+`handle_status_with_measure` (`cfg(test)`). The audit that every status-calling test takes the lock is its own test file,
+`handlers/status/status_owner_route_audit_tests.rs` (S-47: a `<name>_tests.rs` file tests only `<name>.rs`).
 
 ## Queue as of 2026-11-03
 
 In build order, as the orchestrator set it (tools channel #4869, #4908; `requests/tools-explore-split.md`,
 `tools-index-root.md`). tools-explore and tools-explore-split integrated together on 2026-11-03, then
-tools-index-root, then tools-explore-session with tools-explore-dedup-optin, then tools-status-changes.
+tools-index-root, then tools-explore-session with tools-explore-dedup-optin, then tools-status-changes, then (2026-11-04)
+tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-test-tidy.
 
-1. **tools-deprioritize**: `crate::extract::load_deprioritize_patterns(root)` where the fork's ranking reads
-   deprioritize, in search and explore scoring (requested 2026-11-02 18:57; `team/settled.md` S-10). The loader is on
-   main (`src/extract/project_config/load_deprioritize_patterns.rs`).
+1. **tools-cli-nav-entries** (S-48): a fork-shaped JSON form of search results and a JS-number node offset, using
+   `crate::shared::js_number_string`.
 2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh` with the sync lane's freshness feature.
