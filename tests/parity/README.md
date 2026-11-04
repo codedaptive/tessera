@@ -55,13 +55,15 @@ keeps its resources even if the parent stops safely. A scenario failure or an un
 harness fail.
 
 The fork stop validates readable, single-link regular JSON PID files, then checks each live process's birth stamp,
-entry/role and inherited isolated state/home. Two observations must agree, and evidence retained across a timeout
-retry rejects identity changes. Real launches (`codegraph.js serve --mcp` and the forked
+entry/role and inherited isolated state/home. Two observations must agree, and evidence retained across a retry
+rejects identity changes. Real launches (`codegraph.js serve --mcp` and the forked
 `dist/extensions/host/builder/main.js`) and tiny regression stand-ins have distinct exact command checks.
 It stops the server before the builder to prevent restarts, polls after TERM for a 750 ms window, and escalates only
 the same owned identity to KILL with another 750 ms window. Identity checks can extend those windows; each `ps` child
-is capped at 2 s to tolerate shared-host latency. A timed-out identity lookup gets one fresh attempt. Both roles,
-retries and pre-signal checks share a 20 s stop budget, so retries cannot extend cleanup indefinitely.
+is capped at 2 s to tolerate shared-host latency. Timeouts and nonempty unmatched rows share one fresh attempt.
+Only an owned target's observation after an actual TERM/KILL attempt may follow a final unmatched-row failure with
+one native signal-0 probe: only its typed ESRCH independently proves absence, never the malformed row. Both roles,
+retries, pre-signal checks and this proof share a 20 s stop budget, checked before and after that probe.
 It does not call the potentially hanging `daemon --stop`. Missing records or dead PIDs need no signal; positively
 unrelated processes are left alone. Malformed, linked or unreadable records, unknown or inconsistent identities,
 a timeout after the retry, exhausted budget or unproven exit fails explicitly and retains affected resources.

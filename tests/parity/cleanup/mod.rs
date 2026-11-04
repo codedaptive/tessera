@@ -40,11 +40,13 @@ mod guard_probe_proof;
 mod guard_probe_restore;
 mod guard_process;
 mod guard_reap_commands;
+mod guard_reaper;
 mod guard_registry;
 mod guard_replay;
 mod guard_report;
 mod guard_signal;
 mod guard_spawn;
+mod guard_spawn_reaped;
 mod guard_stop;
 mod guard_teardown;
 mod guard_teardown_with;
@@ -65,6 +67,7 @@ mod shim_evidence;
 mod shim_evidence_drop;
 mod shim_reservations;
 mod spawn_detached;
+mod spawn_detached_reaped;
 mod term_group;
 mod trace_wrappers;
 mod wait_until;
@@ -106,6 +109,7 @@ pub use guard_replay::guard_replay;
 pub use guard_report::GuardReport;
 pub use guard_signal::GuardSignal;
 pub use guard_spawn::guard_spawn;
+pub use guard_spawn_reaped::guard_spawn_reaped;
 pub use guard_stop::guard_stop;
 pub use guard_teardown::guard_teardown;
 pub use guard_teardown_with::guard_teardown_with;
@@ -123,6 +127,7 @@ pub use sh_run::ShRun;
 pub use shim_evidence::ShimEvidence;
 pub use shim_reservations::shim_reservations;
 pub use spawn_detached::spawn_detached;
+pub use spawn_detached_reaped::spawn_detached_reaped;
 pub use term_group::term_group;
 pub use trace_wrappers::trace_wrappers;
 pub use wait_until::wait_until;
@@ -131,6 +136,8 @@ pub use wait_until::wait_until;
 mod dir_drop_tests;
 #[cfg(test)]
 mod fork_stop_tests;
+#[cfg(test)]
+mod guard_reaper_tests;
 #[cfg(test)]
 mod guard_regressions;
 #[cfg(test)]

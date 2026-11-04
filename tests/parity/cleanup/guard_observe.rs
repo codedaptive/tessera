@@ -17,8 +17,8 @@ pub fn guard_observe(
     mut script: Option<&mut GuardObservationController>,
 ) -> Result<GuardProbeProof, String> {
     let pid = process.child.id();
-    // No try_wait precedes this signal: even an exited leader still reserves its creation PID.
-    // Descendants inherit the group made at spawn; a pid file never grants this authority.
+    // Non-opted leaders reserve the group id until teardown reaps them, including after exit, so descendants can
+    // be signalled. An opted-in leader reaped on exit skips signalling; teardown must still prove group absence.
     if process.status.is_none() {
         events.push(GuardEvent::Signal(pid));
         let outcome = match signal {

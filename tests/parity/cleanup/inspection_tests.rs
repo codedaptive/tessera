@@ -13,6 +13,12 @@ use super::{
     shim_reservations, spawn_detached, trace_wrappers, wait_until, Reaper, ShimEvidence,
 };
 
+#[path = "snapshot_diagnostics_tests.rs"]
+mod snapshot_diagnostics_tests;
+#[cfg(target_os = "macos")]
+#[path = "snapshot_revalidation_tests.rs"]
+mod snapshot_revalidation_tests;
+
 /// The whole stop budget of tool/stop_budget.mjs. A hang guard only: each ps child has its own 2 s cap.
 const STOP_BUDGET: Duration = Duration::from_secs(20);
 
@@ -36,7 +42,7 @@ fn cleanup_inspection_retries_a_transient_ps_timeout_and_stops_the_owned_server_
     let stop = run_sh(&adapter(), &["fork", "stop"], &shim_env);
     assert_eq!(
         stop.code, 0,
-        "a transient ps timeout was not retried: {}",
+        "the stop failed after an initially timed-out ps lookup: {}",
         stop.stderr
     );
     assert!(

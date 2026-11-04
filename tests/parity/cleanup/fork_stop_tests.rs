@@ -6,7 +6,9 @@ use std::path::{Path, PathBuf};
 
 use crate::test_dir::TestDir;
 
-use super::{install_fake_fork, is_alive, run_sh, spawn_detached, wait_until, Reaper};
+use super::{
+    install_fake_fork, is_alive, run_sh, spawn_detached, spawn_detached_reaped, wait_until, Reaper,
+};
 
 /// The fork adapter, as the harness runs it.
 pub(super) fn adapter() -> PathBuf {
@@ -55,6 +57,24 @@ pub(super) fn start(
     )
 }
 
+/// Opts successful-stop stand-ins in to exit reaping to narrow the zombie window seen by the adapter.
+fn start_reaped(
+    root: &Path,
+    fork: &Path,
+    state: &Path,
+    role: &str,
+    mode: &str,
+    env: &[(String, String)],
+) -> u32 {
+    let bin = fork.join("dist/bin/codegraph.js").display().to_string();
+    let state = state.display().to_string();
+    spawn_detached_reaped(
+        root,
+        &["node", bin.as_str(), "hold", role, state.as_str(), mode],
+        env,
+    )
+}
+
 /// Whether the fake process under `role` has written its pid file.
 pub(super) fn started(state: &Path, role: &str) -> bool {
     wait_until(10, || state.join(format!("{role}.pid")).exists())
@@ -72,8 +92,8 @@ fn write_pid_file(state: &Path, role: &str, pid: u32) {
 fn server_and_builder_are_stopped(mode: &str) {
     let root = TestDir::new(&format!("cleanup-fork-{mode}"));
     let (fork, state, env) = fork_setup(&root.path);
-    let server = start(&root.path, &fork, &state, "server", mode, &env);
-    let builder = start(&root.path, &fork, &state, "builder", mode, &env);
+    let server = start_reaped(&root.path, &fork, &state, "server", mode, &env);
+    let builder = start_reaped(&root.path, &fork, &state, "builder", mode, &env);
     let _reaped = Reaper {
         root: root.path.clone(),
     };
@@ -148,8 +168,8 @@ fn cleanup_fork_stop_observes_the_real_server_and_builder_launch_shapes() {
     fs::copy(fork.join("dist/bin/codegraph.js"), &builder_entry).unwrap();
     let cli = fork.join("dist/bin/codegraph.js").display().to_string();
     let builder_entry = builder_entry.display().to_string();
-    let server = spawn_detached(&root.path, &["node", &cli, "serve", "--mcp"], &env);
-    let builder = spawn_detached(&root.path, &["node", &builder_entry], &env);
+    let server = spawn_detached_reaped(&root.path, &["node", &cli, "serve", "--mcp"], &env);
+    let builder = spawn_detached_reaped(&root.path, &["node", &builder_entry], &env);
     let _reaped = Reaper {
         root: root.path.clone(),
     };

@@ -27,8 +27,8 @@ function positivelyOther({ uid, args, env }, state) {
 
 // A PID is only a locator. Ownership also needs the exact entry/role AND the inherited isolated
 // state/home. A shared fork checkout alone cannot distinguish this run from another run.
-export function process_identity(pid, role, { fork, state, home }, budget) {
-  const snapshot = process_snapshot(pid, budget);
+export function process_identity(pid, role, { fork, state, home }, budget, { postSignalOwned = false } = {}) {
+  const snapshot = process_snapshot(pid, budget, { postSignalOwned });
   if (snapshot.kind === 'gone') return snapshot;
   const { stamp, args, env } = snapshot;
   if (positivelyOther(snapshot, state)) return { kind: 'other', stamp };
