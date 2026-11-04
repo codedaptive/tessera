@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 /// The fork's client constants (`client.ts`), each a field so a test can shorten it. `Default` gives the fork's
-/// values, the up wait lengthened to cover a dead builder's queue lease.
+/// values.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BuilderClientTimings {
     /// The first wait before a restart, doubled per quick failure up to `restart_max`.
@@ -13,8 +13,7 @@ pub struct BuilderClientTimings {
     pub stable_run: Duration,
     /// How long a request waits for a builder that is starting or restarting before it answers as failed.
     pub up_wait: Duration,
-    /// The longest an `ensure` waits for its answer once sent: only a wedged builder takes this long, since the
-    /// builder bounds its own waits.
+    /// The reply wait after an `ensure` or `clean_up_queue` request is sent; the separate up wait applies first.
     pub ensure_timeout: Duration,
     /// How long `stop` waits for the builder to exit once its stdin is closed.
     pub stop_wait: Duration,

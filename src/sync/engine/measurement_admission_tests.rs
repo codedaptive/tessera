@@ -128,6 +128,55 @@ fn a_caller_blocked_on_the_registry_lock_joins_and_drops_its_phase_sender_withou
 }
 
 #[test]
+fn a_caller_on_a_distinct_root_blocked_on_the_registry_lock_becomes_owner_and_takes_a_slot() {
+    static REGISTRY: MeasurementRegistry = MeasurementRegistry::new();
+    let (release, held) = mpsc::channel::<()>();
+    let (answer, answered) = mpsc::channel();
+    let caller = REGISTRY.with_admission_locked(|| {
+        let contended = REGISTRY.contended.load(Ordering::SeqCst);
+        let caller = std::thread::spawn(move || {
+            let result = bounded_measurement(
+                &REGISTRY,
+                Path::new("measure/distinct"),
+                Path::new("pinned.db"),
+                Duration::from_secs(60),
+                &Instant::now,
+                move |_, _| {
+                    let _ = held.recv();
+                    Ok(Some(counts(7)))
+                },
+            );
+            let _ = answer.send(result);
+        });
+        assert!(
+            wait_until(|| REGISTRY.contended.load(Ordering::SeqCst) == contended + 1),
+            "the caller finds the registry lock held and waits for it"
+        );
+        assert!(
+            matches!(answered.try_recv(), Err(TryRecvError::Empty)),
+            "a distinct-root caller waits for the registry lock instead of answering unknown"
+        );
+        caller
+    });
+    // Released: no root is pending, so the waiting caller is admitted as owner and its worker takes one slot.
+    assert!(
+        wait_until(|| REGISTRY.unfinished() == 1),
+        "once the lock is released the caller becomes owner and its worker occupies one slot"
+    );
+    drop(release);
+    let result = answered
+        .recv_timeout(LIMIT)
+        .expect("the owner answers once its work is released");
+    caller.join().unwrap();
+    REGISTRY.end();
+    assert_eq!(
+        result.unwrap(),
+        Some(counts(7)),
+        "the distinct-root caller measures rather than answering unknown"
+    );
+}
+
+#[test]
 fn the_owner_samples_its_clock_only_while_the_registry_is_unlocked() {
     static REGISTRY: MeasurementRegistry = MeasurementRegistry::new();
     let samples = AtomicUsize::new(0);

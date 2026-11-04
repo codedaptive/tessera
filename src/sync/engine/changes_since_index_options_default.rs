@@ -1,16 +1,18 @@
 //! `ChangesSinceIndexOptions::default`: the fork's status probe settings.
 
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use super::changes_since_index_options::ChangesSinceIndexOptions;
+use super::default_measurement_timeout::DEFAULT_MEASUREMENT_TIMEOUT;
+use super::load_timeout::load_timeout;
 use crate::extract::ScanConfig;
-
-/// The fork's `MEASURE_TIMEOUT_MS` (`src/mcp/index-freshness.ts`): its change count may fall back to a full scan of
-/// a huge tree, and a status answer must not wait on it.
-const MEASURE_TIMEOUT: Duration = Duration::from_millis(8_000);
 
 impl Default for ChangesSinceIndexOptions<'_> {
     fn default() -> Self {
-        ChangesSinceIndexOptions { scan: ScanConfig::default(), timeout: MEASURE_TIMEOUT, clock: &Instant::now }
+        ChangesSinceIndexOptions {
+            scan: ScanConfig::default(),
+            timeout: load_timeout(&DEFAULT_MEASUREMENT_TIMEOUT),
+            clock: &Instant::now,
+        }
     }
 }
