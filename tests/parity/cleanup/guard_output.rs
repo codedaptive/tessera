@@ -23,6 +23,10 @@ fn guard_output_with(
     let fixture = fixtures
         .get_mut(root)
         .ok_or("fixture has no creation record")?;
+    // Collection can report refusal directly instead of inspecting the off-lock owner's empty placeholder.
+    if fixture.in_teardown {
+        return Err("lookup collection refused: teardown in progress".to_string());
+    }
     let index = fixture
         .processes
         .iter()

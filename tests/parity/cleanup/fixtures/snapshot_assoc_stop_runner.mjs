@@ -89,6 +89,8 @@ const failsafe = setTimeout(() => {
 // A clean stop writes no failure line: it finishes when its own timers drain, so the failsafe must not hold the loop open.
 failsafe.unref();
 process.on('beforeExit', () => finished());
+// The imported stop gets its own empty option list, not this runner's root and scenario arguments.
+process.argv = [process.argv[0], path.join(root, 'tool', 'stop_owned.mjs')];
 await import(pathToFileURL(path.join(root, 'tool', 'stop_owned.mjs')).href);
 await stopped;
 clearTimeout(failsafe);

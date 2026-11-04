@@ -58,7 +58,12 @@ case "$verb" in
       'substr($0, 1, 1) == "n" && substr($0, length($0) - length(s) + 1) == s { print substr($0, 2) }' | sort -u ;;
   stop)
     # Bounded identity checks and observed exits, not a best-effort signal or a daemon CLI acknowledgement.
-    fork_env node "$here/stop_owned.mjs" ;;
+    if [ "$#" -ne 0 ]; then
+      [ "$#" -eq 2 ] && [ "$1" = --test-clock ] || {
+        echo "fork: stop accepts only --test-clock <module path>" >&2; exit 2;
+      }
+    fi
+    fork_env node "$here/stop_owned.mjs" "$@" ;;
   *)
     echo "fork: unknown verb '$verb' (tool/tool.sh lists them)" >&2; exit 2 ;;
 esac

@@ -285,6 +285,7 @@ fn fork_stop(env: &[(String, String)]) -> ShRun {
 
 #[test]
 fn cleanup_ownership_fork_stop_fails_when_a_builder_pid_file_is_malformed() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("cleanup-own-pid-malformed");
     let (fork, state, env) = fork_setup(&root.path);
     start_builder(&root.path, &fork, &state, &env);
@@ -302,6 +303,7 @@ fn cleanup_ownership_fork_stop_fails_when_a_builder_pid_file_is_malformed() {
 
 #[test]
 fn cleanup_ownership_fork_stop_fails_when_a_builder_pid_file_is_unreadable() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("cleanup-own-pid-unreadable");
     let (fork, state, env) = fork_setup(&root.path);
     start_builder(&root.path, &fork, &state, &env);
@@ -324,6 +326,7 @@ fn cleanup_ownership_fork_stop_fails_when_a_builder_pid_file_is_unreadable() {
 
 #[test]
 fn cleanup_ownership_fork_stop_does_not_signal_a_process_a_linked_pid_file_names() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("cleanup-own-pid-link");
     let (_fork, state, env) = fork_setup(&root.path);
     let unrelated = spawn_detached(&root.path, &["sleep", "300"], &env);

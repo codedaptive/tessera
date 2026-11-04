@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use super::guard_reaper::guard_reap_entry;
-use super::guard_spawn::guard_spawn_registered;
+use super::guard_spawn_registered::guard_spawn_registered;
 
 pub fn guard_spawn_reaped(root: &Path, command: &mut Command) -> io::Result<(u32, u64)> {
     let (pid, token) = guard_spawn_registered(root, command, true)?;

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { safe_path } from '../bin/safe_path.mjs';
 import { process_identity } from './process_identity.mjs';
 import { stop_budget } from './stop_budget.mjs';
@@ -28,19 +29,19 @@ function readPid(state, role) {
   }
 }
 
-async function terminate(target, context, budget, role = target?.role) {
+async function terminate(target, context, budget, now, role = target?.role) {
   if (!target || target.kind !== 'owned') return;
   stage.role = role;
-  const observe = postSignalOwned => {
-    const current = process_identity(target.pid, target.role, context, budget, { postSignalOwned });
-    if (current.kind === 'gone') return false;
+  const observe = options => {
+    const current = process_identity(target.pid, target.role, context, budget, options);
+    if (current.kind === 'gone' || current.kind === 'unobserved') return current;
     if (current.kind !== 'owned' || current.stamp !== target.stamp) {
       throw new Error(`process identity changed: ${target.pid}`);
     }
-    return true;
+    return current;
   };
   const signal = name => {
-    if (!observe(false)) return false;
+    if (observe({ postSignalOwned: false }).kind === 'gone') return false;
     budget();
     try {
       process.kill(target.pid, name);
@@ -49,18 +50,29 @@ async function terminate(target, context, budget, role = target?.role) {
     }
     return true;
   };
-  // 750 ms lets normal shutdown release handles; KILL gets another 750 ms. Inspections,
-  // retries and both roles also consume the single stop deadline, including pre-signal checks.
+  // 750 ms lets normal shutdown release handles; KILL gets another 750 ms. An unmatched row
+  // proves nothing: start polls only within the window, retaining the first error of each unbroken
+  // unobserved run. An owned observation clears it; the shared budget also bounds the work.
+  let unobservedError;
   for (const name of ['SIGTERM', 'SIGKILL']) {
     stage.phase = `pre-${name}`;
     // Scope proof permission to this phase's actual signal attempt, not a previous phase's signal.
     const postSignalOwned = signal(name);
+    unobservedError = undefined;
     stage.phase = `post-${name}`;
-    const until = performance.now() + 750;
+    const until = now() + 750;
     do {
-      if (!observe(postSignalOwned)) return;
+      if (now() >= until) break;
+      const current = observe(postSignalOwned === true
+        ? { postSignalOwned, unobservedOnUnmatchedRow: true } : { postSignalOwned });
+      if (current.kind === 'gone') return;
+      unobservedError = current.kind === 'unobserved' ? unobservedError ?? current.error : undefined;
       await new Promise(resolve => setTimeout(resolve, Math.min(40, budget())));
-    } while (performance.now() < until);
+    } while (now() < until);
+  }
+  if (unobservedError) {
+    budget();
+    throw unobservedError;
   }
   throw new Error(`termination unproven: ${target.role} pid ${target.pid}`);
 }
@@ -68,7 +80,13 @@ async function terminate(target, context, budget, role = target?.role) {
 // Do not invoke `daemon --stop`: an unresponsive CLI would make cleanup unbounded, and its
 // exit code says nothing about the builder. Inspect the actual run identities and observe both exits.
 async function stop_owned() {
-  const budget = stop_budget();
+  const args = process.argv.slice(2);
+  if (args.length !== 0 && (args.length !== 2 || args[0] !== '--test-clock')) {
+    throw new Error('stop accepts only --test-clock <module path>');
+  }
+  // Keep scheduler-stall tests explicit; ps children still use their unchanged real timeout.
+  const now = args.length ? (await import(pathToFileURL(path.resolve(args[1])).href)).now : () => performance.now();
+  const budget = args.length ? stop_budget(20000, now) : stop_budget();
   const context = {
     fork: process.env.PARITY_FORK,
     state: process.env.PARITY_STATE,
@@ -91,10 +109,10 @@ async function stop_owned() {
   // a builder we just killed; retain the original builder identity even if it removes its PID early.
   const server = inspect('server');
   const builder = inspect('builder');
-  await terminate(server, context, budget);
+  await terminate(server, context, budget, now);
   const finalBuilder = inspect('builder', 'final-builder');
-  await terminate(builder, context, budget);
-  if (finalBuilder && finalBuilder.pid !== builder?.pid) await terminate(finalBuilder, context, budget, 'final-builder');
+  await terminate(builder, context, budget, now);
+  if (finalBuilder && finalBuilder.pid !== builder?.pid) await terminate(finalBuilder, context, budget, now, 'final-builder');
   budget();
 }
 

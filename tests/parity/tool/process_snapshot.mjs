@@ -236,8 +236,9 @@ function annotate(error, pid, trace, elapsed, left) {
     + (kind === 'unreadable-row' ? ` row=unmatched ${trace.shape ?? ''}` : '')).slice(0, 1960);
 }
 
-// Attach an allowlisted diagnostic annotation when possible; rethrow the original error and policy fields.
-export function process_snapshot(pid, budget = stop_budget(), { postSignalOwned = false } = {}) {
+// Attach an allowlisted diagnostic when possible; the default still throws the original error.
+// Opted-in post-signal callers get an unobserved result for a final branded row, not proof of exit.
+export function process_snapshot(pid, budget = stop_budget(), { postSignalOwned = false, unobservedOnUnmatchedRow = false } = {}) {
   const trace = { began: performance.now(), probe: 'not-eligible' };
   try {
     return attempts(pid, budget, trace, postSignalOwned);
@@ -247,6 +248,10 @@ export function process_snapshot(pid, budget = stop_budget(), { postSignalOwned 
       annotate(error, pid, trace, elapsed, remaining(budget));
     } catch {
       // Refused annotations or other diagnostic failures must retain the original error and policy fields.
+    }
+    if (unobservedOnUnmatchedRow === true && postSignalOwned === true && unmatchedRowErrors.has(error)) {
+      budget();
+      return { kind: 'unobserved', error };
     }
     throw error;
   }

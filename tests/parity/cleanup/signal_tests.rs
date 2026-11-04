@@ -18,6 +18,7 @@ fn pid_in(path: &Path) -> Option<u32> {
 
 #[test]
 fn cleanup_a_scenario_stopped_by_sigterm_removes_its_repo_and_stops_the_tool() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("cleanup-sigterm");
     let commit = build_sandbox(&root.path, &["sync-after-edits"]);
     let mut env = base_env(&root.path, &commit);

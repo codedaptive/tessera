@@ -72,6 +72,7 @@ fn fixture_state(path: &Path) -> (usize, Vec<GuardProbeProof>, Vec<GuardEvent>) 
 
 #[test]
 fn guard_output_injected_unknown_then_real_esrch_before_deadline_collects_and_defers_delete() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-output-recover");
     let path = root.path.clone();
     let pid = lookup(&path);
@@ -164,6 +165,7 @@ fn guard_output_injected_unknown_then_real_esrch_before_deadline_collects_and_de
 
 #[test]
 fn guard_output_persistent_unknown_at_the_deadline_retains_root_and_pending_child() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-output-unknown");
     let path = root.path.clone();
     let pid = lookup(&path);
@@ -225,6 +227,7 @@ fn guard_output_persistent_unknown_at_the_deadline_retains_root_and_pending_chil
 
 #[test]
 fn guard_output_kernel_esrch_at_or_after_the_logical_deadline_never_publishes_output() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     for after in [
         GuardObservationClock::AtDeadline,
         GuardObservationClock::AfterDeadline(ms(10)),

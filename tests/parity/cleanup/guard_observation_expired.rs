@@ -1,4 +1,4 @@
-//! Whether the fixture's observation deadline has been reached, and by which clock. Without a script this is the real
+//! Whether the supplied observation deadline has been reached, and by which clock. Without a script this is the real
 //! clock. A script's logical clock can end an observation early but never extend it: the real deadline stays the hard
 //! cap, so a script whose leader is never reaped still fails closed. A script that has run out reads as the deadline.
 use std::time::Instant;

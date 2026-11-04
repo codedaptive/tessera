@@ -12,7 +12,7 @@ use std::time::Duration;
 use crate::test_dir::TestDir;
 
 use super::guard_reaper::guard_reap_entry;
-use super::guard_spawn::guard_spawn_registered;
+use super::guard_spawn_registered::guard_spawn_registered;
 use super::{
     clean_command, guard_env, guard_registry, guard_spawn_reaped, guard_teardown, is_alive,
     spawn_detached, spawn_detached_reaped, wait_until, GuardEvent,
@@ -88,6 +88,7 @@ fn read_pid(path: &Path) -> Option<u32> {
 
 #[test]
 fn an_opted_in_child_that_exits_on_sigterm_is_reaped_before_any_teardown() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-reaper-sigterm");
     let ready = root.path.join("ready");
     let pid = spawn_detached_reaped(
@@ -127,6 +128,7 @@ fn an_opted_in_child_that_exits_on_sigterm_is_reaped_before_any_teardown() {
 /// own token, proving the entry was reapable all along.
 #[test]
 fn a_stale_token_never_selects_a_later_entry() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-reaper-stale");
     let env = guard_env();
     let (pid_a, tok_a) = guard_spawn_reaped(
@@ -180,6 +182,7 @@ fn a_stale_token_never_selects_a_later_entry() {
 
 #[test]
 fn a_non_opted_leader_that_exits_first_still_has_its_group_signalled_at_teardown() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-reaper-non-opted");
     let ack = root.path.join("child.pid");
     let leader = spawn_detached(
@@ -217,6 +220,7 @@ fn a_non_opted_leader_that_exits_first_still_has_its_group_signalled_at_teardown
 /// zombie, so kill(pid, 0) succeeds until teardown reaps it.
 #[test]
 fn a_non_opted_child_that_exits_stays_a_zombie_until_teardown() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-reaper-zombie");
     let pid = spawn_detached(&root.path, &["/bin/sh", "-c", "exit 0"], &guard_env());
     assert!(wait_until(5, || !is_alive(pid)), "{pid} did not exit");

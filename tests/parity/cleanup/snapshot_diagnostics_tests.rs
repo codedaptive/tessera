@@ -74,6 +74,7 @@ fn stop_hides_untrusted_pid_json_when_record_validation_fails() {
     assert_field(&stop.stderr, "kind", "generic");
 }
 
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_an_empty_successful_ps_output_by_shape() {
     let root = TestDir::new("snapshot-diag-empty");
@@ -109,6 +110,7 @@ fn stop_names_an_empty_successful_ps_output_by_shape() {
     assert_timing(&stop.stderr);
 }
 
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_a_nonempty_unmatched_ps_row_by_shape_and_hides_its_text() {
     let root = TestDir::new("snapshot-diag-malformed");
@@ -146,6 +148,7 @@ fn stop_names_a_nonempty_unmatched_ps_row_by_shape_and_hides_its_text() {
     assert_timing(&stop.stderr);
 }
 
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_a_failing_ps_child_by_status_and_hides_its_stderr() {
     let root = TestDir::new("snapshot-diag-exit");
@@ -190,6 +193,7 @@ fn stop_names_a_failing_ps_child_by_status_and_hides_its_stderr() {
 }
 
 // slow: each lookup holds its ps child to the 2 s cap, so one stop spends two caps (about 4 s) before it fails.
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_a_timed_out_ps_child_with_its_cap_signal_and_both_attempts() {
     let root = TestDir::new("snapshot-diag-timeout");
@@ -228,6 +232,7 @@ fn stop_names_a_timed_out_ps_child_with_its_cap_signal_and_both_attempts() {
     assert_timing(&stop.stderr);
 }
 
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_the_post_term_stage_of_a_server_that_keeps_running() {
     let root = TestDir::new("snapshot-diag-post-term");
@@ -261,6 +266,7 @@ fn stop_names_the_post_term_stage_of_a_server_that_keeps_running() {
     assert_timing(&stop.stderr);
 }
 
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_the_builder_stage_when_its_first_lookup_fails() {
     let root = TestDir::new("snapshot-diag-builder");
@@ -293,6 +299,7 @@ fn stop_names_the_builder_stage_when_its_first_lookup_fails() {
     assert_timing(&stop.stderr);
 }
 
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_the_final_builder_stage_after_the_server_is_gone() {
     let root = TestDir::new("snapshot-diag-final-builder");
@@ -333,6 +340,7 @@ fn stop_names_the_final_builder_stage_after_the_server_is_gone() {
 /// A well-formed darwin ps row for this run's own uid, whose command ends in a synthetic secret and carries no
 /// environment: the stop must refuse the identity, and the failure must name the stage without repeating the row.
 #[cfg(target_os = "macos")]
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_a_well_formed_row_that_fails_ownership_without_its_values() {
     use std::fs;
@@ -912,4 +920,68 @@ fn stop_carries_the_option_on_an_injected_post_kill_question_after_the_kill() {
     let root = TestDir::new("snapshot-assoc-injected-post-kill-option");
     let stop = run_stop(&root.path, Some(6));
     assert_options(&stop, "F,F,F,T,F,T");
+}
+
+/// The runner's printed facts, one `key=value` line each.
+struct BudgetFacts(String);
+
+impl BudgetFacts {
+    fn get(&self, key: &str) -> Option<&str> {
+        let prefix = format!("{key}=");
+        self.0
+            .lines()
+            .find_map(|line| line.strip_prefix(prefix.as_str()))
+    }
+}
+
+/// Runs `fixtures/stop_budget_runner.mjs` against the real tool/stop_budget.mjs and returns its `key=value` lines.
+fn budget_facts(mode: &str) -> BudgetFacts {
+    let tests = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
+    let output = std::process::Command::new("node")
+        .arg(tests.join("cleanup/fixtures/stop_budget_runner.mjs"))
+        .arg(tests.join("tool/stop_budget.mjs"))
+        .arg(mode)
+        .output()
+        .expect("node runs");
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    assert!(
+        output.status.success() && stdout.contains("total="),
+        "the budget runner did not finish {mode}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    BudgetFacts(stdout)
+}
+
+/// The production default stays 20 s on the default clock (the global performance.now), each call capped by its
+/// argument, and an exhausted budget throws the message process_snapshot classifies as kind=deadline.
+#[test]
+fn stop_budget_defaults_to_twenty_seconds_on_performance_now_and_throws_once_exhausted() {
+    let virtual_clock = budget_facts("virtual");
+    let pins = [
+        ("total", "20000"),
+        ("capped", "2000"),
+        ("explicit", "5000"),
+        ("last", "1"),
+        ("last_capped", "1"),
+        ("under_one", "stop deadline exhausted"),
+        ("expired", "stop deadline exhausted"),
+    ];
+    for (key, want) in pins {
+        assert_eq!(
+            virtual_clock.get(key),
+            Some(want),
+            "stop_budget() on the default clock: {key} is not {want}"
+        );
+    }
+    let real = budget_facts("real");
+    let total = real.get("total").and_then(|value| value.parse::<u64>().ok());
+    assert!(
+        matches!(total, Some(ms) if (19000..=20000).contains(&ms)),
+        "stop_budget() on the real performance.now does not start near 20000 ms: {total:?}"
+    );
+    assert_eq!(
+        real.get("capped"),
+        Some("2000"),
+        "a fresh real-clock budget does not cap a call at 2000 ms"
+    );
 }

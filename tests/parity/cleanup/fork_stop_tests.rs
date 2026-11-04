@@ -115,12 +115,14 @@ fn server_and_builder_are_stopped(mode: &str) {
 
 #[test]
 fn cleanup_fork_stop_ends_a_server_and_a_builder_that_respond_to_term() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     server_and_builder_are_stopped("respond");
 }
 
 // slow: a process that ignores TERM is escalated to KILL only after the adapter's bounded grace period.
 #[test]
 fn cleanup_fork_stop_escalates_past_a_server_and_a_builder_that_ignore_term() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     server_and_builder_are_stopped("ignore");
 }
 
@@ -143,16 +145,19 @@ fn unrelated_process_survives(role: &str) {
 
 #[test]
 fn cleanup_fork_stop_leaves_an_unrelated_process_named_by_the_builder_pid_alone() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     unrelated_process_survives("builder");
 }
 
 #[test]
 fn cleanup_fork_stop_leaves_an_unrelated_process_named_by_the_server_pid_alone() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     unrelated_process_survives("server");
 }
 
 #[test]
 fn cleanup_fork_stop_observes_the_real_server_and_builder_launch_shapes() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("cleanup-fork-real-shapes");
     let (fork, state, mut env) = fork_setup(&root.path);
     env.push((
@@ -185,6 +190,7 @@ fn cleanup_fork_stop_observes_the_real_server_and_builder_launch_shapes() {
 
 #[test]
 fn cleanup_fork_stop_does_not_adopt_another_run_using_the_same_fork() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("cleanup-fork-other-run");
     let (fork, state, env) = fork_setup(&root.path);
     let other_state = root.path.join("other-state");
@@ -225,6 +231,7 @@ fn cleanup_fork_stop_does_not_adopt_another_run_using_the_same_fork() {
 
 #[test]
 fn cleanup_fork_stop_rejects_an_unknown_node_identity_without_signalling_it() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("cleanup-fork-unknown");
     let (fork, state, env) = fork_setup(&root.path);
     let other_state = root.path.join("unknown-state");
@@ -246,6 +253,7 @@ fn cleanup_fork_stop_rejects_an_unknown_node_identity_without_signalling_it() {
 
 #[test]
 fn cleanup_fork_stop_accepts_pid_files_naming_processes_already_gone() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("cleanup-fork-stale");
     let (_fork, state, env) = fork_setup(&root.path);
     let gone = spawn_detached(&root.path, &["true"], &env);

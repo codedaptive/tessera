@@ -1,14 +1,13 @@
-//! Restore real OS observation for a retained fixture without creating a new ownership record.
+//! Restore OS observation without replacing ownership; wait at most 20 s for teardown, then diagnose and return.
 use std::path::Path;
 
-use super::guard_registry;
+use super::guard_registry_ready;
 
 pub fn guard_probe_restore(root: &Path) {
-    if let Some(fixture) = guard_registry()
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .get_mut(root)
-    {
+    let Ok(mut fixtures) = guard_registry_ready(root) else {
+        return;
+    };
+    if let Some(fixture) = fixtures.get_mut(root) {
         fixture.probe_errno = None;
     }
 }

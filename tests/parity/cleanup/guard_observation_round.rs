@@ -1,4 +1,4 @@
-//! One step of an owned group's observation, inside the fixture's one observation deadline. The deadline is read
+//! One step of an owned group's observation, inside the supplied observation deadline. The deadline is read
 //! before a probe and again after it, so an absence that finishes at or after the deadline cannot prove exit. Only a
 //! kernel ESRCH completes. An unreaped leader, a present group, an unknown answer (EPERM, EIO, no errno) or an
 //! injected absence stays pending and is observed again while time remains; an unknown is never read as absence.
@@ -58,7 +58,7 @@ pub fn guard_observation_round(
 
 /// Without a script, the fixture's own probe (the kernel, or its injected errno). A script answers with its next step,
 /// records every fact it gave with its source, and fails closed with an unknown answer once it has run out. A
-/// `RealKernelUntilAbsent` step asks the kernel on each probe and stays queued until it reports an absence.
+/// `RealKernelUntilAbsent` stays queued until kernel absence; `RealKernelAfterStall` sleeps before one kernel probe.
 fn capture(
     script: Option<&mut GuardObservationController>,
     pgid: u32,
@@ -73,6 +73,10 @@ fn capture(
                 GuardObservationProbe::InjectedError(errno) => {
                     guard_probe_capture(pgid, Some(errno))
                 }
+                GuardObservationProbe::RealKernelAfterStall(stall) => {
+                    std::thread::sleep(stall);
+                    guard_probe_capture(pgid, None)
+                }
                 GuardObservationProbe::RealKernel
                 | GuardObservationProbe::RealKernelUntilAbsent => guard_probe_capture(pgid, None),
             };
@@ -80,9 +84,9 @@ fn capture(
                 GuardObservationProbe::RealKernelUntilAbsent => {
                     guard_observation_kernel_pending(script, step, &fact)
                 }
-                GuardObservationProbe::InjectedError(_) | GuardObservationProbe::RealKernel => {
-                    script.current = Some(step)
-                }
+                GuardObservationProbe::InjectedError(_)
+                | GuardObservationProbe::RealKernel
+                | GuardObservationProbe::RealKernelAfterStall(_) => script.current = Some(step),
             }
             fact
         }

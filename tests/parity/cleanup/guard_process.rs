@@ -1,5 +1,5 @@
-//! A creation-owned group leader. Non-opted leaders reserve the group id until teardown reaps them; opted-in
-//! leaders may be reaped by a waiter after exit; then teardown must prove group absence without signalling that id.
+//! A creation-owned group leader. An unreaped leader retains its PID, preventing its reuse as a new group ID;
+//! opted-in leaders may be reaped by a waiter after exit, so teardown must then prove absence without signalling it.
 use std::process::{Child, ExitStatus};
 
 pub struct GuardProcess {

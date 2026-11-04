@@ -9,6 +9,10 @@ pub(super) fn guard_reap_entry(root: &Path, token: u64) -> bool {
     let Some(fixture) = fixtures.get_mut(root) else {
         return false;
     };
+    // The off-lock teardown owns these handles; an emptied marked entry is never a token match.
+    if fixture.in_teardown {
+        return false;
+    }
     let Some(process) = fixture
         .processes
         .iter_mut()

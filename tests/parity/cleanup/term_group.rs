@@ -3,10 +3,13 @@ use std::path::Path;
 use std::process::Command;
 use std::time::{Duration, Instant};
 
-use super::{guard_command, guard_registry};
+use super::{guard_command, guard_registry_ready};
 
 pub fn term_group(root: &Path, pgid: u32) {
-    let mut fixtures = guard_registry().lock().unwrap_or_else(|e| e.into_inner());
+    // This void API waits at most 20 s for teardown; expiry emits a diagnostic without signalling or panicking.
+    let Ok(mut fixtures) = guard_registry_ready(root) else {
+        return;
+    };
     let fixture = fixtures
         .get_mut(root)
         .expect("the scenario has creation ownership");

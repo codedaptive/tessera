@@ -20,6 +20,7 @@ mod guard_event;
 mod guard_evidence_pid;
 mod guard_fixture;
 mod guard_force_stop;
+mod guard_hang_guard_set;
 mod guard_observation_clock;
 mod guard_observation_clock_at;
 mod guard_observation_controller;
@@ -35,18 +36,20 @@ mod guard_probe_capture;
 mod guard_probe_classify;
 mod guard_probe_fact;
 mod guard_probe_group_absent;
-mod guard_probe_inject;
 mod guard_probe_proof;
 mod guard_probe_restore;
 mod guard_process;
 mod guard_reap_commands;
+mod guard_reap_inspections;
 mod guard_reaper;
 mod guard_registry;
+mod guard_registry_ready;
 mod guard_replay;
 mod guard_report;
 mod guard_signal;
 mod guard_spawn;
 mod guard_spawn_reaped;
+mod guard_spawn_registered;
 mod guard_stop;
 mod guard_teardown;
 mod guard_teardown_with;
@@ -85,6 +88,7 @@ pub use guard_event::GuardEvent;
 pub use guard_evidence_pid::guard_evidence_pid;
 pub use guard_fixture::GuardFixture;
 pub use guard_force_stop::guard_force_stop;
+pub use guard_hang_guard_set::guard_hang_guard_set;
 pub use guard_observation_clock::GuardObservationClock;
 pub use guard_observation_controller::GuardObservationController;
 pub use guard_observation_expired::guard_observation_expired;
@@ -99,12 +103,13 @@ pub use guard_probe_capture::guard_probe_capture;
 pub use guard_probe_classify::guard_probe_classify;
 pub use guard_probe_fact::GuardProbeFact;
 pub use guard_probe_group_absent::guard_probe_group_absent;
-pub use guard_probe_inject::guard_probe_inject;
 pub use guard_probe_proof::GuardProbeProof;
 pub use guard_probe_restore::guard_probe_restore;
 pub use guard_process::GuardProcess;
 pub use guard_reap_commands::guard_reap_commands;
+pub use guard_reap_inspections::guard_reap_inspections;
 pub use guard_registry::guard_registry;
+pub use guard_registry_ready::guard_registry_ready;
 pub use guard_replay::guard_replay;
 pub use guard_report::GuardReport;
 pub use guard_signal::GuardSignal;
@@ -141,6 +146,8 @@ mod guard_reaper_tests;
 #[cfg(test)]
 mod guard_regressions;
 #[cfg(test)]
+mod guard_teardown_lock_tests;
+#[cfg(test)]
 mod inspection_tests;
 #[cfg(test)]
 mod lang_harness_tests;
@@ -154,3 +161,5 @@ mod scenario_tests;
 mod shim_evidence_tests;
 #[cfg(test)]
 mod signal_tests;
+#[cfg(all(test, target_os = "macos"))]
+mod stop_poll_tests;

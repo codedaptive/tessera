@@ -9,9 +9,10 @@ use crate::test_dir::TestDir;
 
 use super::{
     clean_command, guard_audit, guard_env, guard_evidence_pid, guard_force_stop,
-    guard_probe_classify, guard_probe_group_absent, guard_probe_inject, guard_probe_restore,
-    guard_registry, guard_replay, guard_spawn, guard_teardown, is_alive, spawn_detached,
-    wait_until, GuardEvent, GuardReport, GuardSignal, Reaper,
+    guard_observation_script, guard_probe_classify, guard_probe_group_absent, guard_registry,
+    guard_replay, guard_spawn, guard_teardown, guard_teardown_with, is_alive, spawn_detached,
+    wait_until, GuardEvent, GuardObservationClock, GuardObservationController,
+    GuardObservationProbe, GuardObservationStep, GuardReport, GuardSignal, Reaper,
 };
 
 #[path = "guard_observation_tests.rs"]
@@ -37,6 +38,7 @@ fn assert_order(events: &[GuardEvent], pid: u32) {
 
 #[test]
 fn guard_first_child_is_stopped_before_its_folder_when_setup_panics() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let mut made = PathBuf::new();
     let mut pids = Vec::new();
     let mut audit = None;
@@ -66,6 +68,7 @@ fn guard_first_child_is_stopped_before_its_folder_when_setup_panics() {
 
 #[test]
 fn guard_first_child_is_stopped_before_its_folder_when_setup_returns_an_error() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-error");
     let path = root.path.clone();
     let audit = guard_audit(&path);
@@ -87,6 +90,7 @@ fn guard_first_child_is_stopped_before_its_folder_when_setup_returns_an_error() 
 
 #[test]
 fn guard_a_failed_second_spawn_keeps_the_first_result_owned() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-second-spawn");
     let path = root.path.clone();
     let pid = spawn_detached(&path, &["sleep", "300"], &guard_env());
@@ -108,6 +112,7 @@ fn guard_a_failed_second_spawn_keeps_the_first_result_owned() {
 
 #[test]
 fn guard_teardown_observes_each_exit_before_it_deletes_the_folder() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-ordering");
     let first = spawn_detached(&root.path, &["sleep", "300"], &guard_env());
     let second = spawn_detached(&root.path, &["sleep", "300"], &guard_env());
@@ -126,6 +131,7 @@ fn guard_teardown_observes_each_exit_before_it_deletes_the_folder() {
 
 #[test]
 fn guard_an_unproved_stop_during_an_unwind_keeps_the_folder() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-unproved");
     let path = root.path.clone();
     let audit = guard_audit(&path);
@@ -180,6 +186,7 @@ fn guard_an_unproved_stop_during_an_unwind_keeps_the_folder() {
 
 #[test]
 fn guard_a_live_pid_that_is_not_the_owned_process_is_never_signalled() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-identity");
     let outside = TestDir::new("guard-identity-foreign");
     let owned = spawn_detached(&root.path, &["sleep", "300"], &guard_env());
@@ -220,6 +227,7 @@ fn guard_a_live_pid_that_is_not_the_owned_process_is_never_signalled() {
 
 #[test]
 fn guard_a_tool_named_only_by_a_pid_file_is_never_signalled() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-pid-file");
     let outside = TestDir::new("guard-pid-file-foreign");
     let tool = spawn_detached(&outside.path, &["sleep", "300"], &guard_env());
@@ -326,6 +334,27 @@ fn read_ack(ack: &Path) -> Result<u32, String> {
                 Err("ack pid is not a child identity".to_string())
             }
         })
+}
+
+/// One `probe` once the leader is reaped, then a logical point past the deadline, so a pending answer ends the
+/// observation by the scripted clock instead of the real one.
+fn probe_then_expired(root: &Path, probe: GuardObservationProbe) -> GuardObservationController {
+    let ms = Duration::from_millis;
+    guard_observation_script(
+        root,
+        vec![
+            GuardObservationStep {
+                probe,
+                before: GuardObservationClock::BeforeDeadline(ms(200)),
+                after: GuardObservationClock::BeforeDeadline(ms(150)),
+            },
+            GuardObservationStep {
+                probe: GuardObservationProbe::RealKernel,
+                before: GuardObservationClock::AfterDeadline(ms(10)),
+                after: GuardObservationClock::AfterDeadline(ms(10)),
+            },
+        ],
+    )
 }
 
 fn root_absent(path: &Path) -> Result<bool, String> {
@@ -667,6 +696,7 @@ impl Drop for OwnedRelease {
 
 #[test]
 fn guard_leader_reaped_while_child_live_retains_root_until_owned_release() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let release = TestDir::new("guard-reaped-leader-release");
     let root = TestDir::new("guard-reaped-leader");
     let path = root.path.clone();
@@ -700,7 +730,9 @@ fn guard_leader_reaped_while_child_live_retains_root_until_owned_release() {
     );
     let child_before = observe(&path, child, phase_deadline());
     let child_live_before = matches!(child_before, Seen::Live { .. });
-    let report = guard_replay(&path, GuardSignal::Kill, &[]);
+    // The group stays present while the child holds it, so the scripted point past the deadline ends observation.
+    let mut script = probe_then_expired(&path, GuardObservationProbe::RealKernel);
+    let report = guard_teardown_with(&path, true, Some(&mut script));
     let kept = path.exists();
     let child_after = observe(&path, child, phase_deadline());
     let child_live_after = matches!(child_after, Seen::Live { .. });
@@ -772,6 +804,7 @@ fn guard_probe_group_rejects_pids_that_cannot_name_a_group() {
 
 #[test]
 fn guard_probe_group_is_present_while_a_member_lives_and_absent_once_reaped() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-probe-group");
     let path = root.path.clone();
     let leader = spawn_detached(&path, &["sleep", "300"], &guard_env());
@@ -786,6 +819,7 @@ fn guard_probe_group_is_present_while_a_member_lives_and_absent_once_reaped() {
 
 #[test]
 fn guard_completed_proof_survives_observation_only_teardown_without_new_numeric_probes() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-completed-proof");
     let path = root.path.clone();
     let leader = spawn_detached(&path, &["sleep", "300"], &guard_env());
@@ -797,9 +831,9 @@ fn guard_completed_proof_survives_observation_only_teardown_without_new_numeric_
     };
     let kept = root_absent(&path);
     // Any renewed group observation would now fail: a completed numeric identity must not be consulted again.
-    guard_probe_inject(&path, Some(libc::EIO));
-    let removed = guard_teardown(&path, true);
-    guard_probe_restore(&path);
+    let mut script =
+        probe_then_expired(&path, GuardObservationProbe::InjectedError(Some(libc::EIO)));
+    let removed = guard_teardown_with(&path, true, Some(&mut script));
     let finish = settle(&path);
     assert!(observed.diagnostic.is_none(), "{observed:?}");
     assert_eq!(
@@ -837,14 +871,16 @@ fn guard_completed_proof_survives_observation_only_teardown_without_new_numeric_
 
 #[test]
 fn guard_completed_proof_survives_later_observation_and_deletion_failures() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-proof-retention");
     let path = root.path.clone();
     let first = spawn_detached(&path, &["sleep", "300"], &guard_env());
     let first_stop = guard_teardown(&path, false);
     assert!(first_stop.diagnostic.is_none(), "{first_stop:?}");
     let second = spawn_detached(&path, &["sleep", "300"], &guard_env());
-    guard_probe_inject(&path, Some(libc::EIO));
-    let unproved = guard_teardown(&path, true);
+    let mut script =
+        probe_then_expired(&path, GuardObservationProbe::InjectedError(Some(libc::EIO)));
+    let unproved = guard_teardown_with(&path, true, Some(&mut script));
     let after_observation_failure = guard_registry()
         .lock()
         .unwrap_or_else(|e| e.into_inner())
@@ -853,7 +889,6 @@ fn guard_completed_proof_survives_later_observation_and_deletion_failures() {
         .completed
         .clone();
     let kept_after_observation = root_absent(&path);
-    guard_probe_restore(&path);
     let recovered = guard_teardown(&path, false);
     assert!(recovered.diagnostic.is_none(), "{recovered:?}");
     let before_delete = guard_registry()
@@ -919,11 +954,13 @@ fn guard_completed_proof_survives_later_observation_and_deletion_failures() {
 
 #[test]
 fn guard_unknown_probe_status_retains_the_folder_and_its_child() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     unknown_probe_retains_the_folder(None);
 }
 
 #[test]
 fn guard_unknown_probe_errno_retains_the_folder_and_its_child() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     unknown_probe_retains_the_folder(Some(libc::EIO));
 }
 
@@ -931,10 +968,11 @@ fn unknown_probe_retains_the_folder(errno: Option<i32>) {
     let root = TestDir::new("guard-probe-unknown");
     let path = root.path.clone();
     spawn_detached(&path, &["sleep", "300"], &guard_env());
-    guard_probe_inject(&path, errno);
-    let report = guard_replay(&path, GuardSignal::Kill, &[]);
+    // A fresh fixture already has the Kill signal and no unowned pids, the setup guard_replay would apply.
+    let mut script =
+        probe_then_expired(&path, GuardObservationProbe::InjectedError(errno));
+    let report = guard_teardown_with(&path, true, Some(&mut script));
     let kept = path.exists();
-    guard_probe_restore(&path);
     let finish = settle(&path);
     assert!(kept, "an unknown probe deleted the folder: {report:?}");
     assert!(
@@ -976,16 +1014,19 @@ fn unknown_probe_retains_the_folder(errno: Option<i32>) {
 
 #[test]
 fn guard_real_descendant_exit_is_observed_before_normal_sandbox_deletion() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     guard_descendant_exit_before_delete(false);
 }
 
 #[test]
 fn guard_real_descendant_exit_is_observed_before_unwind_sandbox_deletion() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     guard_descendant_exit_before_delete(true);
 }
 
 #[test]
 fn guard_a_claimed_success_retains_live_resources_and_returns_a_path_diagnostic() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
     let root = TestDir::new("guard-unproved-return");
     let path = root.path.clone();
     let pid = spawn_detached(&path, &["sleep", "300"], &guard_env());

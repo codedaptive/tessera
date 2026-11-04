@@ -25,9 +25,12 @@ use super::{
 
 /// Two lookups, at most four stage lines each.
 const MAX_TRACE_LINES: usize = 8;
+// The S-34 stop budget is a hang guard: the held path may be slow, and readiness is the event, not elapsed time.
+const STARTUP_HANG_GUARD_SECS: u64 = 20;
 /// Stage lines carry an event, invocation number and optional hold/free or latency detail, never argv or environment.
 const MAX_TRACE_LINE: usize = 80;
 
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host
 #[test]
 fn transient_kill_in_node_startup_does_not_rehold_a_later_lookup() {
     let root = TestDir::new("shim-evidence-transient");
@@ -56,6 +59,7 @@ fn transient_kill_in_node_startup_does_not_rehold_a_later_lookup() {
     );
 }
 
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host
 #[test]
 fn persistent_holds_every_lookup_after_a_killed_start() {
     let root = TestDir::new("shim-evidence-persistent");
@@ -84,6 +88,7 @@ fn persistent_holds_every_lookup_after_a_killed_start() {
     );
 }
 
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host
 #[test]
 fn stages_name_where_each_lookup_stopped_within_a_bound() {
     let root = TestDir::new("shim-evidence-stages");
@@ -237,7 +242,7 @@ fn lookup(root: &Path, env: &[(String, String)]) -> Command {
     command
 }
 
-/// Starts an owned lookup group and waits boundedly for Node startup readiness, before the held script logs Node entry.
+/// Starts an owned lookup group and waits for proxy readiness under the 20 s hang guard, before the held script logs Node entry.
 /// Whether readiness arrives or times out, attempts teardown and asserts exit proof; failure retains the fixture.
 fn kill_in_node_startup(root: &Path, env: &[(String, String)], ready: &Path) {
     guard_spawn(
@@ -247,12 +252,12 @@ fn kill_in_node_startup(root: &Path, env: &[(String, String)], ready: &Path) {
             .stderr(Stdio::null()),
     )
     .expect("the first lookup starts with creation ownership");
-    let reached = wait_until(10, || ready.exists());
+    let reached = wait_until(STARTUP_HANG_GUARD_SECS, || ready.exists());
     let stopped = guard_teardown(root, false);
     assert!(stopped.diagnostic.is_none(), "{stopped:?}");
     assert!(
         reached,
-        "the first lookup never reached Node startup; trace:\n{}",
+        "the first held lookup never reached the Node startup proxy (before Node) within the 20 s hang guard; trace:\n{}",
         read_shim_trace(root)
     );
 }
@@ -343,6 +348,7 @@ fn new_allocation_past_known_reservations_makes_one_external_mkdir_call() {
 /// Concurrent uniqueness: several lookups race on one stand-in folder. Each takes its own slot, the slots are exactly
 /// 1 to n with none lost or repeated, and exactly one invocation (the first) selects the transient hold. Losing a race
 /// for a slot is allowed and is not counted.
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host
 #[test]
 fn racing_wrappers_on_one_folder_reserve_unique_slots_and_hold_once() {
     let root = TestDir::new("shim-evidence-racing");

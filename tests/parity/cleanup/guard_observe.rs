@@ -13,12 +13,13 @@ pub fn guard_observe(
     signal: GuardSignal,
     probe_errno: Option<Option<i32>>,
     events: &mut Vec<GuardEvent>,
-    deadline: Instant,
+    deadline: &mut Option<Instant>,
+    guard: Duration,
     mut script: Option<&mut GuardObservationController>,
 ) -> Result<GuardProbeProof, String> {
     let pid = process.child.id();
-    // Non-opted leaders reserve the group id until teardown reaps them, including after exit, so descendants can
-    // be signalled. An opted-in leader reaped on exit skips signalling; teardown must still prove group absence.
+    // An unreaped leader retains its PID, preventing reuse as a new group ID while descendants are signalled.
+    // An opted-in leader reaped on exit skips signalling; teardown must still prove group absence.
     if process.status.is_none() {
         events.push(GuardEvent::Signal(pid));
         let outcome = match signal {
@@ -30,15 +31,23 @@ pub fn guard_observe(
                     "sh",
                     &pid.to_string(),
                 ]),
-                deadline,
+                // Kill shell completion has its own S-34 hang guard, not the fixture's observation allowance.
+                Instant::now() + Duration::from_secs(20),
             )),
             GuardSignal::ClaimSuccess => None,
         };
         events.push(GuardEvent::SignalOutcome(pid, outcome.clone()));
+        if matches!(signal, GuardSignal::Kill) {
+            // Start the shared observation deadline after the first kill shell returns; later kills never refresh it.
+            // A shell error is returned below rather than treated as proof that a signal was delivered.
+            deadline.get_or_insert_with(|| Instant::now() + guard);
+        }
         if let Some(result) = outcome {
             result?;
         }
     }
+    // A reaped leader sends no kill: its local guard must not spend a later group's shared observation budget.
+    let deadline = deadline.unwrap_or_else(|| Instant::now() + guard);
     let mut last_status = None;
     let mut seen = Vec::new();
     loop {
