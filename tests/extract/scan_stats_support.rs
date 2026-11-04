@@ -35,9 +35,8 @@ impl Drop for Tree {
 /// cannot change what a test sees.
 pub fn tree(name: &str) -> Tree {
     GIT_ENV.call_once(|| {
-        let empty = std::env::temp_dir().join(format!("tessera-scan-stats-gitconfig-{}", std::process::id()));
-        fs::write(&empty, "").unwrap();
-        std::env::set_var("GIT_CONFIG_GLOBAL", &empty);
+        // The null device needs no temp-file owner and stays usable when overlapping fixtures drop.
+        std::env::set_var("GIT_CONFIG_GLOBAL", if cfg!(windows) { "NUL" } else { "/dev/null" });
         std::env::set_var("GIT_CONFIG_NOSYSTEM", "1");
     });
     let n = NEXT.fetch_add(1, Ordering::SeqCst);

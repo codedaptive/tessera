@@ -1,0 +1,14 @@
+//! The identifier a JS/TS string literal spells (f2b04c92 tree-sitter.ts:707-716).
+
+use super::is_js_member_chain;
+use ::tree_sitter::Node;
+
+/// `'svc'` or `"getItems"` give the text between the quotes. None for anything else, including a string with an
+/// escape or a character no identifier can hold.
+pub(crate) fn quoted_identifier(node: Option<Node>, source: &str) -> Option<String> {
+    let node = node.filter(|n| n.kind() == "string")?;
+    let text = &source[node.byte_range()];
+    let quote = text.chars().next().filter(|q| matches!(q, '\'' | '"'))?;
+    let inner = text.strip_prefix(quote)?.strip_suffix(quote)?;
+    (!inner.contains('.') && is_js_member_chain(inner, 0)).then(|| inner.to_string())
+}
