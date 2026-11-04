@@ -1,7 +1,23 @@
 use super::search_reader::SearchReader;
 use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::node;
-use crate::tools::search::corpus::SearchWriter;
+use crate::tools::search::corpus::corpus_test_support::{node, padded_legacy_sidecar};
+use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+
+#[test]
+fn a_padded_format_two_sidecar_expands_to_its_real_terms_only_before_and_after_migration() {
+    let dir = TempDir::new("reader-expand-padded");
+    let db = dir.join("tessera.db");
+    padded_legacy_sidecar(&search_sidecar_path(&db), 2);
+    let real = ["alpha", "alphabet", "beta", "gamma"];
+    let mut reader = SearchReader::open(&db).unwrap().unwrap();
+    assert_eq!(reader.expand_prefix("").unwrap(), real);
+    assert!(reader.expand_prefix(" ").unwrap().is_empty());
+    drop(reader);
+    drop(SearchWriter::open(&db).unwrap());
+    let mut migrated = SearchReader::open(&db).unwrap().unwrap();
+    assert_eq!(migrated.expand_prefix("").unwrap(), real);
+    assert!(migrated.expand_prefix(" ").unwrap().is_empty());
+}
 
 #[test]
 fn a_prefix_expands_to_every_term_it_starts_and_no_other() {
@@ -16,11 +32,50 @@ fn a_prefix_expands_to_every_term_it_starts_and_no_other() {
         node("n4", "get\u{F0000}x", "a.ts"),
     ];
     writer.rebuild(&nodes).unwrap();
-    let reader = SearchReader::open(&db).unwrap().unwrap();
+    let mut reader = SearchReader::open(&db).unwrap().unwrap();
     assert_eq!(
         reader.expand_prefix("get").unwrap(),
         ["get", "getter", "get\u{F0000}x"]
     );
     assert_eq!(reader.expand_prefix("ge").unwrap().len(), 4);
     assert!(reader.expand_prefix("gz").unwrap().is_empty());
+}
+
+#[test]
+fn base_and_delta_terms_join_once_each_in_order() {
+    let dir = TempDir::new("reader-expand-union");
+    let db = dir.join("tessera.db");
+    let mut writer = SearchWriter::open(&db).unwrap();
+    writer.rebuild(&[node("n1", "alpha", "a.ts")]).unwrap();
+    let mut reader = SearchReader::open(&db).unwrap().unwrap();
+    writer.begin().unwrap();
+    writer
+        .replace_file(
+            "b.ts",
+            &[node("n2", "alphabet", "b.ts"), node("n3", "alpha", "b.ts")],
+        )
+        .unwrap();
+    writer.commit().unwrap();
+    assert_eq!(reader.expand_prefix("alph").unwrap(), ["alpha", "alphabet"]);
+}
+
+#[test]
+fn a_term_only_a_replaced_delta_node_held_no_longer_expands() {
+    let dir = TempDir::new("reader-expand-replaced");
+    let db = dir.join("tessera.db");
+    let mut writer = SearchWriter::open(&db).unwrap();
+    writer.rebuild(&[node("n1", "alpha", "a.ts")]).unwrap();
+    let mut reader = SearchReader::open(&db).unwrap().unwrap();
+    writer.begin().unwrap();
+    writer
+        .replace_file("b.ts", &[node("n2", "zebrafish", "b.ts")])
+        .unwrap();
+    writer.commit().unwrap();
+    assert_eq!(reader.expand_prefix("zebra").unwrap(), ["zebrafish"]);
+    writer.begin().unwrap();
+    writer
+        .replace_file("b.ts", &[node("n2", "yak", "b.ts")])
+        .unwrap();
+    writer.commit().unwrap();
+    assert!(reader.expand_prefix("zebra").unwrap().is_empty());
 }

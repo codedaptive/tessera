@@ -15,6 +15,7 @@ mod index_support;
 mod index_commands;
 mod install_liveness_watchdog;
 mod install_ppid_watchdog;
+mod nav_commands;
 mod parse_serve_args;
 mod run;
 mod run_server_process;

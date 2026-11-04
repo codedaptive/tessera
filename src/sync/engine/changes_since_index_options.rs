@@ -4,15 +4,21 @@ use std::time::{Duration, Instant};
 
 use crate::extract::ScanConfig;
 
-/// The settings of one `changes_since_index` count. `ChangesSinceIndexOptions::default()` is the fork's status
-/// probe: zero-config discovery, an 8 second bound, the system clock.
+/// Settings used when `changes_since_index` starts a new pending measurement. Calls joining the same lexically
+/// resolved root inherit the first pending call's scan, index path, timeout and clock; their own options are ignored.
+/// `ChangesSinceIndexOptions::default()` uses zero-config discovery, an 8 second bound and the system clock.
 pub struct ChangesSinceIndexOptions<'a> {
     /// The project's discovery settings, as the build and sync of the same index use them. Status uses these
     /// full-scan candidates, skipping discovered files that cannot be read even if they have since disappeared.
     pub scan: ScanConfig,
-    /// The caller's wait budget (the fork's `MEASURE_TIMEOUT_MS`), measured by the greater of elapsed `clock`
-    /// time and wall time. At expiry the caller answers unknown; the worker stops at its next checkpoint.
+    /// The first pending caller's wait budget (the fork's `MEASURE_TIMEOUT_MS`), measured by the greater of elapsed
+    /// `clock` time and wall time. At expiry all sharers answer unknown; the worker stops at its next checkpoint.
+    /// The budget excludes the wait for the registry lock. A join is looked up before zero-budget or worker-cap
+    /// rejection, so a joiner's budget does not bound its wait.
     pub timeout: Duration,
-    /// An injectable deadline clock, sampled on the caller thread; wall time also bounds the wait.
+    /// An injectable deadline clock, sampled after admission releases the registry lock on every non-join,
+    /// non-ending path with a resolved root and again while an owner waits; joiners' clocks are not sampled.
+    /// Re-entry on another root is allowed, but re-entry on the same pending root deadlocks and is unsupported.
+    /// Wall time also measures the wait.
     pub clock: &'a (dyn Fn() -> Instant + Sync),
 }

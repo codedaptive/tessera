@@ -172,9 +172,9 @@ fn a_discarded_reader_is_an_error_not_a_successful_context_fallback() {
 }
 
 #[test]
-fn a_prefix_query_failure_is_an_error_even_if_like_can_find_the_symbol() {
+fn a_sidecar_read_failure_is_an_error_even_if_like_can_find_the_symbol() {
     let dir = TestProject::with_rows(
-        "context-sidecar-prefix-error",
+        "context-sidecar-read-error",
         &[node(
             "AlphaService",
             NodeKind::Class,
@@ -190,6 +190,7 @@ fn a_prefix_query_failure_is_an_error_even_if_like_can_find_the_symbol() {
         &crate::store::location::database_path(dir.root()),
     );
     let connection = rusqlite::Connection::open(sidecar).unwrap();
-    connection.execute("DROP TABLE search_terms", []).unwrap();
+    // Every reader call reads search_meta first (its generation check), so this breaks the sidecar read.
+    connection.execute("DROP TABLE search_meta", []).unwrap();
     assert!(find_relevant_context(&project, "AlphaService", &Default::default()).is_err());
 }

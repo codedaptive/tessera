@@ -1,10 +1,12 @@
 //! `serve --mcp` end to end through the CLI's `serve_command`, with a fake tool: launch settings (the anchor
 //! from `-p` or the working directory, `--focus`) reach the session and the tool. `worktree_hook` runs the
 //! binary's `worktree-hook` command; `server_process` runs `serve --mcp` as hosts do, with the machine server;
-//! `botlink` runs the binary's `botlink` operations against a machine server.
+//! `botlink` runs the binary's `botlink` operations against a machine server; `nav` runs the binary's `node`,
+//! `files`, `callers`, `callees` and `impact` commands.
 
 mod index_commands;
 mod botlink;
+mod nav;
 mod server_process;
 mod worktree_hook;
 
@@ -28,7 +30,8 @@ fn executable_hints_use_program_name_in_top_level_usage() {
         String::from_utf8(out.stderr).unwrap(),
         format!(
             "Usage: {PROGRAM_NAME} serve --mcp [--focus <dir>]... [-p <path>] | {PROGRAM_NAME} daemon [--stop] | {PROGRAM_NAME} \
-             botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder | {PROGRAM_NAME} init|uninit|index|sync [path]\n"
+             botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder | {PROGRAM_NAME} init|uninit|index|sync [path] \
+             | {PROGRAM_NAME} node|files|callers|callees|impact [args]\n"
         )
     );
 }

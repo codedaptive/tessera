@@ -5,9 +5,9 @@ use super::search_reader::SearchReader;
 use crate::tools::search::rank::Fts5CorpusStats;
 
 impl SearchReader {
-    /// The corpus totals FTS5's bm25() reads, after a generation check (`refresh`): live nodes and their tokens in
-    /// all columns, kept by the writer in `search_meta` (the Kit gives no length sum, docs/MOOT-KIT-ISSUES.md item
-    /// 13). Padding documents are not counted.
+    /// The corpus totals FTS5's bm25() reads, after a generation check (`refresh_view`): live nodes and their tokens
+    /// in all columns, kept by the writer in `search_meta` (the Kit gives no length sum, docs/MOOT-KIT-ISSUES.md
+    /// item 13).
     pub fn corpus_stats(&mut self) -> Result<Fts5CorpusStats, String> {
         let view = refresh_view(
             &self.sidecar,

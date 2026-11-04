@@ -1,8 +1,34 @@
 use super::phrase_matches::PhraseMatches;
 use super::search_reader::SearchReader;
 use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::node;
-use crate::tools::search::corpus::SearchWriter;
+use crate::tools::search::corpus::corpus_test_support::{node, padded_legacy_sidecar};
+use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+
+/// The phrase answers a padded format-1 or format-2 sidecar must give (`padded_legacy_sidecar`): real node ids only.
+fn assert_padded_answers(reader: &mut SearchReader) {
+    assert_eq!(
+        reader.phrase_matches(&tokens("alpha"), true).unwrap(),
+        matches(&["n1", "n3"], 1, 1)
+    );
+    assert_eq!(
+        reader.phrase_matches(&tokens("gamma"), false).unwrap(),
+        matches(&["n2"], 1, 0)
+    );
+    assert_eq!(
+        reader.phrase_matches(&[String::new()], true).unwrap(),
+        matches(&["n1", "n2", "n3"], 2, 1)
+    );
+}
+
+#[test]
+fn a_padded_format_two_sidecar_matches_real_nodes_only_before_and_after_migration() {
+    let dir = TempDir::new("reader-phrase-padded");
+    let db = dir.join("tessera.db");
+    padded_legacy_sidecar(&search_sidecar_path(&db), 2);
+    assert_padded_answers(&mut SearchReader::open(&db).unwrap().unwrap());
+    drop(SearchWriter::open(&db).unwrap());
+    assert_padded_answers(&mut SearchReader::open(&db).unwrap().unwrap());
+}
 
 fn tokens(text: &str) -> Vec<String> {
     text.split(' ').map(str::to_string).collect()

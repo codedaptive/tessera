@@ -126,7 +126,7 @@ fn a_rebuild_replaces_the_base_a_reader_has_open() {
 
 #[test]
 fn a_term_in_every_node_is_found_in_both_tiers() {
-    // Risk R7: without padding the Kit's impact for such a term rounds to 0 and nothing matches.
+    // The Kit's impact for this term rounds to 0; exhaustive_scan still finds its postings.
     let nodes: Vec<Node> = (0..300)
         .map(|i| func(&format!("n{i}"), "common", "a.rs"))
         .collect();
