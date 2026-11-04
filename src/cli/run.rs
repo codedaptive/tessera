@@ -18,8 +18,9 @@ use std::io::IsTerminal;
 /// shows or stops the machine server. `botlink` (also run when the binary is invoked as `tessera-botLink`,
 /// `botlink_argv`) runs one MCP operation against the machine server from the working directory, printing one
 /// JSON value. `worktree-hook` runs the hook on stdio. `builder` runs the index builder of the state dir on
-/// stdio until stdin closes (the process the server's `BuilderClient` starts). No command, or another one,
-/// prints the usage or commander's error to stderr and gives 1.
+/// stdio until stdin closes (the process the server's `BuilderClient` starts). `init`, `uninit`, `index` and
+/// `sync` maintain a project's index through owner APIs. No command, or another one, prints the usage or
+/// commander's error to stderr and gives 1.
 pub fn run(args: Vec<String>) -> i32 {
     // First, before anything can take time: a launcher killed in the next moments re-parents this process,
     // and the parent-pid watchdog must compare against the parent it was started by.
@@ -28,7 +29,7 @@ pub fn run(args: Vec<String>) -> i32 {
     let Some(command) = args.first() else {
         eprintln!(
             "Usage: {PROGRAM_NAME} serve --mcp [--focus <dir>]... [-p <path>] | {PROGRAM_NAME} daemon [--stop] | {PROGRAM_NAME} \
-botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder"
+botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder | {PROGRAM_NAME} init|uninit|index|sync [path]"
         );
         return 1;
     };
@@ -37,32 +38,48 @@ botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} build
     }
     let mut env = ServeEnv::from_process(&|name| std::env::var(name).ok(), parent_pid);
     env.builder_program = std::env::current_exe().ok();
-    if command == "botlink" {
-        let cwd = std::env::current_dir().ok();
-        let (mut stdin, mut stdout) = (std::io::stdin().lock(), std::io::stdout().lock());
-        return botlink_command(&args[1..], &env, cwd.as_deref(), &mut stdin, &mut stdout);
+    dispatch_command(command, &args[1..], &env)
+}
+
+fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
+    match command {
+        "botlink" => {
+            let cwd = std::env::current_dir().ok();
+            let (mut stdin, mut stdout) = (std::io::stdin().lock(), std::io::stdout().lock());
+            botlink_command(args, env, cwd.as_deref(), &mut stdin, &mut stdout)
+        },
+        "daemon" | "daemons" => {
+            let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
+            daemon_command(args, env, &glyphs_for_terminal(), &mut out, &mut err)
+        },
+        "builder" => {
+            // The handles, not their locks: `run_builder` reads stdin on its own thread, so the streams are 'static.
+            builder_command(env, std::io::stdin(), std::io::stdout(), &mut std::io::stderr())
+        },
+        "init" | "uninit" | "index" | "sync" => run_maintenance(command, args, env),
+        "serve" => run_serve(args, env),
+        _ => {
+            if command.starts_with('-') {
+                eprintln!("error: unknown option '{command}'");
+            } else {
+                eprintln!("error: unknown command '{command}'");
+            }
+            1
+        },
     }
-    if command == "daemon" || command == "daemons" {
-        let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
-        return daemon_command(&args[1..], &env, &glyphs_for_terminal(), &mut out, &mut err);
-    }
-    if command == "builder" {
-        // The handles, not their locks: `run_builder` reads stdin on its own thread, so the streams are 'static.
-        return builder_command(
-            &env,
-            std::io::stdin(),
-            std::io::stdout(),
-            &mut std::io::stderr(),
-        );
-    }
-    if command != "serve" {
-        if command.starts_with('-') {
-            eprintln!("error: unknown option '{command}'");
-        } else {
-            eprintln!("error: unknown command '{command}'");
-        }
-        return 1;
-    }
+}
+
+fn run_maintenance(command: &str, args: &[String], env: &ServeEnv) -> i32 {
+    let cwd = match std::env::current_dir() {
+        Ok(cwd) => cwd,
+        Err(error) => { eprintln!("cannot read the working directory: {error}"); return 1; }
+    };
+    super::index_maintenance_command(command, args, &cwd, env,
+        &glyphs_for_terminal(), &mut std::io::stdin().lock(),
+        &mut std::io::stdout(), &mut std::io::stderr())
+}
+
+fn run_serve(args: &[String], env: &ServeEnv) -> i32 {
     let cwd = match std::env::current_dir() {
         Ok(cwd) => cwd,
         Err(e) => {
@@ -75,10 +92,10 @@ botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} build
     let interactive = stdin.is_terminal();
     let mut stderr = std::io::stderr();
     serve_command(
-        &args[1..],
+        args,
         &cwd,
         tool_registry(),
-        &env,
+        env,
         interactive,
         stdin.lock(),
         std::io::stdout(),
