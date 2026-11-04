@@ -16,17 +16,20 @@ use crate::resolve::types::{same_language_family, ResolvedRef, UnresolvedRef};
 /// here with no edge; then a receiver named after a class (`capitalized_receiver_strategy`); then a guess by the
 /// method's name (`method_name_strategy`).
 ///
-/// The fork's language branches (JS/TS fields, browser globals and imports, Go packages and field chains, Rust `self`,
-/// typed receivers and paths, C++ declarations and namespaces, Java, Kotlin, Python, PHP, Dart, Scala, VB.NET, C#)
-/// come with those languages; the caller asks this for Swift only.
+/// Rust-exclusive self, typed-receiver and path decisions run before this strategy; an unread binding's line is
+/// retained for the shared inference. The caller enables this for Swift and Rust only; other languages' exclusive
+/// guards come with their features.
 pub(crate) fn match_method_call(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
+    rust_binding_line: Option<usize>,
 ) -> Option<ResolvedRef> {
     let (receiver, method, dotted) = split_method_ref(&r.reference_name)?;
     if dotted {
-        if let Some(decided) = typed_receiver_call(receiver, method, r, ctx, swift) {
+        if let Some(decided) =
+            typed_receiver_call(receiver, method, r, ctx, swift, rust_binding_line)
+        {
             return decided;
         }
     }

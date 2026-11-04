@@ -22,9 +22,13 @@
 //! - `import { default as X }` extraction (import-default-as 25-56): ported as unit tests in src/resolve/import_text;
 //! - swift-try-await-condition, swift-enum-multi-case, objc-implementation-docs, and the extraction halves of the other
 //!   swift-*/objc-* tests: extraction, the extract lane's;
-//! - swift-objc-bridge and swift-objc-bridge-resolver: the bridge's only caller is the swift-objc framework resolver, and
-//!   framework resolvers are later features;
-//! - swiftui-viewer-noise: the viewer's effects and entry points (ui-server), not resolution.
+//! - swiftui-viewer-noise: its resolution half is in `frameworks_swift`; the viewer's effects and entry points (ui-server)
+//!   are not resolution.
+//!
+//! The registered framework tests cover the registry and driver's framework-answer contract (`frameworks_registry`),
+//! SwiftUI and UIKit (`frameworks_swift`), and Vapor (`frameworks_vapor`), using `frameworks_support` fixtures.
+//! The Rust, Swift–Objective-C bridge, Cargo workspace, five-resolver registry and parity-pin detection test files are
+//! preserved but unregistered; this test target does not execute those contracts.
 
 mod aliases;
 mod base_url_apps;
@@ -33,6 +37,10 @@ mod commonjs;
 mod cross_file_visibility;
 mod default_imports;
 mod export_bindings;
+mod frameworks_registry;
+mod frameworks_support;
+mod frameworks_swift;
+mod frameworks_vapor;
 mod fuzzy_matching;
 mod member_chains;
 mod named_re_exports;
@@ -42,7 +50,6 @@ mod re_export_chains;
 mod rust_associated_item_scope;
 mod rust_crate_path_calls;
 mod rust_crate_roots;
-// Both rust-declared-type-scope cases need U2's Pin/as_mut receiver-type lookup; their binding readers have unit tests.
 mod rust_enum_variant_reference;
 mod rust_glob_use_items;
 mod rust_lexical_scope;
@@ -50,7 +57,28 @@ mod rust_module_path_call;
 mod rust_path_same_file;
 mod rust_prelude_scope;
 mod rust_private_item_scope;
+mod rust_receivers_u2_as_mut_chains;
+mod rust_receivers_u2_assoc_qualified_self;
+mod rust_receivers_u2_crate_path_calls;
+mod rust_receivers_u2_declared_type_scope;
+mod rust_receivers_u2_enum_assoc_fn;
+mod rust_receivers_u2_foreign_impl_calls;
+mod rust_receivers_u2_generic_bound_paths;
+mod rust_receivers_u2_impl_in_fn_body;
+mod rust_receivers_u2_loop_tuple_field_types;
+mod rust_receivers_u2_method_value_types;
+mod rust_receivers_u2_receiver_chains;
+mod rust_receivers_u2_self_associated_type;
+mod rust_receivers_u2_self_field_types;
+mod rust_receivers_u2_self_owner;
+mod rust_receivers_u2_self_path_calls;
+mod rust_receivers_u2_turbofish_calls;
+mod rust_receivers_u2_typed_receivers;
+mod rust_receivers_u2_utf16_receivers;
+mod rust_receivers_u2_wrapped_self_calls;
+mod rust_receivers_u2_written_receivers;
 mod rust_review_regressions;
+mod rust_shared_u3;
 mod rust_type_scope;
 mod rust_unicode_scope;
 mod rust_use_call;

@@ -1,6 +1,6 @@
 //! `match_reference`: resolve one reference by name.
 
-use super::call_chain::match_dotted_call_chain;
+use super::call_chain::{match_dotted_call_chain, match_scoped_call_chain};
 use super::fuzzy::match_fuzzy;
 use super::gate_language_match::gate_language_match;
 use super::match_by_exact_name::match_by_exact_name;
@@ -8,57 +8,63 @@ use super::match_by_qualified_name::match_by_qualified_name;
 use super::match_class_method::match_class_method;
 use super::method_call::match_method_call;
 use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::RustMemo;
+use crate::resolve::rust::{calls::match_rust_call, types::RustCallResult, RustCx, RustMemo};
 use crate::resolve::swift::type_visibility::SwiftMemo;
 use crate::resolve::types::{is_inheritance_ref, ResolvedRef, UnresolvedRef};
 use crate::shared::Language;
 
-/// The languages whose member calls go through `match_method_call` and whose chained calls through
-/// `match_dotted_call_chain`: those whose language branches of the fork's `matchMethodCall` are ported. Every other
-/// language keeps `match_class_method` until its feature ports its guards (strategy 3's guess by name, unguarded,
-/// would bind a JS `list.push()` to a project's lone `push`).
-fn has_receiver_strategies(language: Language) -> bool {
-    language == Language::Swift
+fn match_chain(
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    swift: &SwiftMemo,
+) -> Option<ResolvedRef> {
+    match r.language {
+        Language::Rust => match_scoped_call_chain(r, ctx, swift),
+        Language::Swift => match_dotted_call_chain(r, ctx, swift),
+        _ => None,
+    }
 }
 
-/// The languages that fall to `match_fuzzy` after exact name: those whose filters of the fork's `matchFuzzy` are all
-/// ported. Rust waits for its call-shape filters, the rest for their features.
+/// Only languages with their exclusive receiver guards ported may use shared receiver-name guesses.
+fn match_receiver(
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    swift: &SwiftMemo,
+    rust_binding_line: Option<usize>,
+) -> Option<ResolvedRef> {
+    match r.language {
+        Language::Swift | Language::Rust => match_method_call(r, ctx, swift, rust_binding_line),
+        _ => match_class_method(r, ctx),
+    }
+}
+
+/// Only languages with their complete fuzzy candidate filters ported may take the unique-name last resort.
 fn has_fuzzy_match(language: Language) -> bool {
-    matches!(language, Language::Swift | Language::Objc)
+    matches!(language, Language::Swift | Language::Objc | Language::Rust)
 }
 
-/// Tries, in the fork's `matchReferenceInner` order: qualified name; for Swift a chained call on a constructed value or
-/// a factory's result (`match_dotted_call_chain`) and then a member call through its receiver (`match_method_call`),
-/// for the other languages `Receiver.method` through its class (`match_class_method`); then exact name; then, for Swift
-/// and Objective-C, the fuzzy last resort (`match_fuzzy`). The first answer is checked against the language boundary.
-/// A type never inherits from itself: an `extends`/`implements` result that targets the reference's own node is
-/// dropped (the fork looks for another type of that name; that is later work). `swift` is the resolver's Swift memo,
-/// which the supertype walk reads extended conformances through; `rust` the resolver's Rust memo, which exact-name
-/// matching reads a bare Rust name's scope through.
+/// Rust-exclusive decisions answer first, including authoritative no-targets; unread binding lines remain evidence
+/// for shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver, exact name, and (Swift,
+/// Objective-C, Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. All shared answers cross
+/// the language gate, and a type never inherits from itself. The resolver memos retain scope and typed visibility.
 pub fn match_reference(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
     rust: &RustMemo,
 ) -> Option<ResolvedRef> {
-    let receivers = has_receiver_strategies(r.language);
+    let rust_binding_line = match match_rust_call(r, RustCx { ctx, memo: rust }) {
+        RustCallResult::Answer(found) => return gate_language_match(found, r, ctx),
+        RustCallResult::Unread(line) => Some(line),
+        RustCallResult::NotApplicable => None,
+    };
     let found = match_by_qualified_name(r, ctx)
-        .or_else(|| {
-            receivers
-                .then(|| match_dotted_call_chain(r, ctx, swift))
-                .flatten()
-        })
-        .or_else(|| {
-            if receivers {
-                match_method_call(r, ctx, swift)
-            } else {
-                match_class_method(r, ctx)
-            }
-        })
+        .or_else(|| match_chain(r, ctx, swift))
+        .or_else(|| match_receiver(r, ctx, swift, rust_binding_line))
         .or_else(|| match_by_exact_name(r, ctx, rust))
         .or_else(|| {
             has_fuzzy_match(r.language)
-                .then(|| match_fuzzy(r, ctx))
+                .then(|| match_fuzzy(r, ctx, rust))
                 .flatten()
         });
     gate_language_match(found, r, ctx)

@@ -1,13 +1,12 @@
 //! Scoring: the fork's query-utils.ts and the rescoring arithmetic of `searchNodes` (queries.ts:1886-1904), so the
 //! ranking step only plugs them in. `search_score` is one candidate's final score; the rest are its terms and the
-//! helpers explore shares (`extract_search_terms`, `is_test_file`, `is_distinctive_identifier`, ...).
+//! helpers explore shares (`extract_search_terms`, `is_distinctive_identifier`, ...).
 
 mod deprioritized_name_bonus_scale;
 mod derive_project_name_tokens;
 mod extract_search_terms;
 mod is_distinctive_identifier;
 mod is_stop_word;
-mod is_test_file;
 mod kind_bonus;
 mod name_match_bonus;
 mod normalize_name_token;
@@ -25,7 +24,6 @@ pub use derive_project_name_tokens::derive_project_name_tokens;
 pub use extract_search_terms::extract_search_terms;
 pub use is_distinctive_identifier::is_distinctive_identifier;
 pub use is_stop_word::is_stop_word;
-pub use is_test_file::is_test_file;
 pub use kind_bonus::kind_bonus;
 pub use name_match_bonus::name_match_bonus;
 pub use normalize_name_token::normalize_name_token;
@@ -44,8 +42,6 @@ mod extract_search_terms_tests;
 mod is_distinctive_identifier_tests;
 #[cfg(test)]
 mod is_stop_word_tests;
-#[cfg(test)]
-mod is_test_file_tests;
 #[cfg(test)]
 mod kind_bonus_tests;
 #[cfg(test)]

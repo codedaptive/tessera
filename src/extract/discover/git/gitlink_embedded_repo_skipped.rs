@@ -1,6 +1,6 @@
 //! `gitlink_embedded_repo_skipped`: whether a tracked gitlink's repo stays out of the index.
 
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::normalize_path;
 use crate::extract::discover::DefaultIgnore;
 

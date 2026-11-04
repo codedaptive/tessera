@@ -4,7 +4,7 @@ use std::path::Path;
 
 use crate::extract::discover::defaults_only_ignore;
 use crate::extract::discover::find_nested_git_repos;
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 use crate::extract::discover::list_ignored_dirs;
 use crate::extract::discover::normalize_path;
 

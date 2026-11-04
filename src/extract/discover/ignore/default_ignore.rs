@@ -1,6 +1,6 @@
 //! `DefaultIgnore`: the built-in defaults merged with a repo's own root ignore rules.
 
-use crate::extract::discover::GitignoreRules;
+use crate::shared::GitignoreRules;
 
 /// The fork's `buildDefaultIgnore` matcher (built by `build_default_ignore`): the built-in defaults plus the root
 /// `.gitignore`, `.git/info/exclude` and `core.excludesFile`, with the build-output-under-`src` rule on top. A

@@ -1,9 +1,9 @@
 //! `IndexResult`: what a cold build did.
 
-use super::{IndexTimings, ResolutionOutcome};
+use super::{IndexTimings, ResolutionOutcome, UnsupportedExtensionCount};
 use crate::shared::ExtractionError;
 
-/// The fork's `IndexResult`, for `index_repo`. The file counts add up to `files_discovered` when the build ran to the
+/// The fork's `IndexResult`, for `index_repo`. The extraction counts add up to `files_discovered` when the build ran to the
 /// end: `files_indexed + files_unsupported + files_skipped + files_errored`. The row counts are what the store's
 /// writer reports it wrote.
 #[derive(Debug, Clone, PartialEq)]
@@ -12,8 +12,15 @@ pub struct IndexResult {
     pub success: bool,
     /// The build was cancelled; what was written before stays written.
     pub cancelled: bool,
-    /// Files discovery found.
+    /// Files discovery accepted.
     pub files_discovered: usize,
+    /// Visible, nonexcluded files with a nonempty suffix that discovery rejected as unsupported, separate from
+    /// the extraction counts. Absent for a zero tally, sync re-extraction, or cancellation already requested at
+    /// the post-discovery metadata snapshot.
+    pub files_skipped_unsupported: Option<usize>,
+    /// At most five unsupported extensions, by descending count then shared locale order; present with the
+    /// nonzero discovery total and absent whenever `files_skipped_unsupported` is absent.
+    pub top_unsupported_extensions: Option<Vec<UnsupportedExtensionCount>>,
     /// Files extracted and stored, oversize ones (stored under their stamp) included.
     pub files_indexed: usize,
     /// Files stored without nodes because no extractor serves their language yet.
@@ -29,7 +36,7 @@ pub struct IndexResult {
     pub edges_created: usize,
     /// Unresolved references written.
     pub references_stored: usize,
-    /// Every file's errors and warnings, in discovery order.
+    /// Every file's errors and warnings, in sorted path order.
     pub errors: Vec<ExtractionError>,
     /// Whether resolution ran, and what it did.
     pub resolution: ResolutionOutcome,

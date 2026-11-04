@@ -1,4 +1,4 @@
-//! `RustMemo`: what the Rust scope rules have read and worked out, kept for one resolver.
+//! `RustMemo`: Rust scope and receiver evidence and decisions, kept for one resolver.
 
 use std::collections::{BTreeSet, HashSet};
 use std::sync::{Arc, Mutex};
@@ -10,8 +10,8 @@ use crate::resolve::memo::Memo;
 
 /// The fork's per-context `WeakMap` memos of the Rust rules (`RUST_CRATES`, `RUST_CRATE_GRAPHS`, `RUST_USES`,
 /// `RUST_SCOPES`, `RUST_USE_ITEMS`, `RUST_VISIBLE_ITEMS`, `RUST_GLOB_ITEMS`, `RUST_PATH_TARGETS`, `RUST_SCOPED_REFS`),
-/// one per resolver: dropped with `clear` when the graph changes. Every entry is read from the context alone, so a
-/// memo serves one context. Unlike the fork's 64-file `RUST_SCOPES`, read files are kept for the resolver's life.
+/// plus typed-reference marks and receiver chains, one per resolver: `clear` drops them when the graph changes.
+/// A memo serves one context. Unlike the fork's 64-file `RUST_SCOPES`, read files are kept for the resolver's life.
 #[derive(Debug, Default)]
 pub struct RustMemo {
     /// The workspace's crate names → member directories, under the key `""`.
@@ -33,4 +33,8 @@ pub struct RustMemo {
     pub(crate) path_targets: Memo<Option<String>>,
     /// The references `match_rust_use_bound_name` answered from the scope around them, by `scoped_key`.
     pub(crate) scoped: Mutex<HashSet<String>>,
+    /// Successful decisions requiring typed visibility, keyed by the normalized reference's identity.
+    pub(crate) typed: Mutex<HashSet<String>>,
+    /// Receiver links retained when the driver resolves a chained call by its bare name.
+    pub(crate) chains: Memo<Vec<String>>,
 }

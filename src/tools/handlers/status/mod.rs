@@ -2,6 +2,7 @@
 
 mod change_counts;
 mod handle_status;
+mod read_status_changes;
 mod read_status_facts;
 mod render_status;
 mod status_definition;
@@ -16,6 +17,8 @@ pub use status_facts::StatusFacts;
 
 #[cfg(test)]
 mod handle_status_tests;
+#[cfg(test)]
+mod read_status_changes_tests;
 #[cfg(test)]
 mod read_status_facts_tests;
 #[cfg(test)]

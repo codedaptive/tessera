@@ -1,8 +1,8 @@
 //! `PathRelevanceQuery::score`: the path half of the fork's `scorePathRelevance` (query-utils.ts:298-336).
 
-use crate::shared::posix_basename;
 use super::posix_dirname::posix_dirname;
-use crate::tools::search::scoring::{is_test_file, PathRelevanceQuery};
+use crate::shared::{is_test_file, posix_basename};
+use crate::tools::search::scoring::PathRelevanceQuery;
 
 /// The penalty for an off-target path (a test file for a query not about tests, or a deprioritized path).
 const OFF_TARGET_PENALTY: i32 = 15;

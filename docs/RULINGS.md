@@ -41,3 +41,33 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
 - Answer: nobody now. Each goes on the list in `docs/MOOT-KIT-ISSUES.md` and Tessera works around it. At each new Moot release the list is rechecked; a fixed problem is closed and its workaround removed.
 - Reason: Moot has many updates coming; patching a library mid-rewrite is wasted work.
 - Not chosen: patching the published library ourselves; filing requests and waiting on them.
+
+## R-7. `main` is pushed to origin after each promote, as a backup (Bob, 2026-11-02)
+- Question: `main` was held unpushed (56 commits ahead of `origin/main` at 40da120) for Bob to ship; who pushes, and when?
+- Answer: anyone who promotes pushes `main` to `origin` right after; the designer may push too. Plain fast-forward pushes only (global rule 1: no force push).
+- Reason: `codedaptive/tessera` is private; a push is a backup to GitHub, not a release.
+- Not chosen: holding `main` for Bob to ship.
+
+## R-8. objc, arkts and cfml are taken on, their grammar C vendored in the repo (Bob, 2026-11-02)
+- Question: grammar-languages question 4 (Orc-Tessera's `reports/grammar-languages-open-questions.md`:38-40): the objc, arkts and cfml grammars are 24 to 43 MB each; are they built, and are they vendored or fetched?
+- Answer: they are built, like every other language (R-5). Their grammar C is vendored in the repo as the other grammars are (question 2), at the pins question 2 names. They stay last in extract's grammar order, cfml last of all.
+- Reason: R-5 requires all of CodeGraph's languages before replacement; the repo is private and the size is acceptable.
+- Not chosen: fetching the grammar C at build time; leaving the three out.
+
+## R-9. The slop receipt is approved and built last (Bob, 2026-11-02)
+- Question: is `docs/SPEC-slop-receipt-2026-11-02.md` (erosion, verbosity, clones, `slop <path> [--base]`, `make slop-check`) part of Tessera, and when?
+- Answer: yes, as the spec says, with its proposed send-back bound as the defaults. It is the last thing built: after every other piece of work in the mission. It is not one of the Done conditions (MISSION "Done" 1-3).
+- Reason: it measures the change, and it reads the same walk parity is still proving; built last, it measures a settled tool.
+- Not chosen: building it alongside the rewrite; leaving it out.
+
+## R-10. A file does one discrete thing, at about 150 lines of code; comments excluded, a wrapped statement counts once (Bob, 2026-11-03)
+- Question: Q-1 (Kong's K-10 on tools-explore): does the charter's 150-line limit (CHARTER:34) count lines as written or as rustfmt lays them out, and are older files over it split now?
+- Answer:
+  - A source file does one discrete thing, small enough that updating or maintaining that thing fits in one context read.
+  - About 150 lines of code is the rough ceiling for that, not a gate. Comments and blank lines do not count. A single statement wrapped over several lines (a long string literal, a long signature) is one line of code however it is laid out.
+  - Count after rustfmt in its default settings, since that is how a reader sees the file, with the wrapped-statement rule on top.
+  - Kong judges the objective: a file that packs a 300-line function into 49 lines of 600 characters fails because it is not one small readable thing, not because of the count.
+  - The eight older files over the old count split when their lane next changes them. Test-support fixtures stay exempt. No line count in the push gate.
+  - S-32 is replaced by this; CHARTER:34-36 amended to match.
+- Reason: the charter exists so a maintainer reads a whole discrete thing in one pass; the count is a proxy for that, judged at review, not enforced by a gate.
+- Not chosen: physical lines as written (rewards packing); rustfmt's raw line count with comments (S-32, interim); comments included (CHARTER:34 as first written); a line count in the push gate.

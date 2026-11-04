@@ -3,21 +3,22 @@
 use crate::extract::ScanConfig;
 use crate::sync::Git;
 
-/// The settings of one cold build. `IndexOptions::default()` is the zero-config build: every core but one
-/// extracting, one file per transaction, the clock read once at the start, the stored references resolved over the
-/// store (as the fork's `indexAll` does), and no git state recorded. A sync (`sync_repo`, `sync_paths`) takes the
-/// same settings.
+/// The settings of one cold build. Defaults use every core but one for extraction (at least one), one file per
+/// transaction, the clock read once at the start, stored references resolved over the store, and no git state
+/// recorded. A sync (`sync_repo`, `sync_paths`) takes the same settings.
+#[derive(Clone)]
 pub struct IndexOptions<'a> {
-    /// The project's discovery settings (`codegraph.json`'s `include`, `exclude`, `includeIgnored`, `extensions`).
-    pub scan: ScanConfig,
+    /// Explicit discovery settings, authoritative even when empty. `None` loads `codegraph.json` at the project
+    /// entry points; low-level `index_repo`, `sync_repo` and `sync_paths` use zero-config settings without loading.
+    pub scan: Option<ScanConfig>,
     /// Extraction threads; 0 is the machine's parallelism less one (the calling thread writes), at least one.
     pub threads: usize,
     /// How many files may be extracted ahead of the writer; 0 is four per thread. Results wait in discovery order
     /// for the writer, so this bounds what a build holds in memory however slow one file is.
     pub window: usize,
-    /// File bundles per store transaction; 0 is 1. One file per transaction is the store's policy for its readers
-    /// (each hold on SQLite's write lock stays short) until the store lane's `store-write-batching` gives its bulk
-    /// path; `Store::write_batch` takes several, and a larger value trades readers' wait for build speed.
+    /// File bundles per store transaction; 0 is 1 to keep write transactions short for concurrent readers.
+    /// `Store::write_batch` accepts several files in one transaction; a larger value trades transaction size
+    /// and lock duration for fewer commits.
     pub files_per_batch: usize,
     /// The `indexed_at` every record gets, in milliseconds since the epoch; `None` reads the clock once at the
     /// start. Fixed, two builds of the same tree store the same rows.
@@ -36,7 +37,7 @@ pub struct IndexOptions<'a> {
 impl Default for IndexOptions<'_> {
     fn default() -> Self {
         IndexOptions {
-            scan: ScanConfig::default(),
+            scan: None,
             threads: 0,
             window: 0,
             files_per_batch: 0,
