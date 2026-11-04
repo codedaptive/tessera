@@ -1,11 +1,12 @@
 //! Resolution in a cold build and in a sync, over the store: a small Swift and TypeScript repository is cold-built,
 //! its calls and type references read back as edges by name, only the failures left as (parked) references; one
 //! file is edited and synced, and the store equals a cold build of the final tree, edges included; a cold build
-//! reports its resolution after each batch.
+//! reports its resolution after each batch, and with the default batch at least every 100 references tried; a
+//! default cold build of a Swift tree spanning several batches in each pass stores the same graph as one batch.
 
 use std::path::Path;
 
-use tessera::shared::{EdgeKind, Language, ReferenceKind};
+use tessera::shared::{EdgeKind, Language, ReferenceKind, UnresolvedReference};
 use tessera::store::Store;
 use tessera::sync::{index_repo, sync_repo, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, ResolutionOutcome};
 
@@ -147,4 +148,122 @@ fn a_cold_build_reports_its_resolution_batch_by_batch() {
     assert_eq!(resolving.last().map(|r| r.0), Some(run.stats.total));
     assert!(resolving.windows(2).all(|w| w[0].0 < w[1].0), "the count only grows: {resolving:?}");
     assert!(resolving.iter().all(|r| r.1 == result.references_stored));
+}
+
+/// `files` TypeScript files, each declaring `target<i>` and a `caller<i>` that calls it `calls` times, one call a
+/// line: `files * calls` call references, all in the non-prerequisite pass and cheap to resolve.
+fn many_calls(root: &Path, files: usize, calls: usize) {
+    for i in 0..files {
+        let body = format!("  target{i}();\n").repeat(calls);
+        let source = format!("export function target{i}(): void {{}}\n\nexport function caller{i}(): void {{\n{body}}}\n");
+        write(root, &format!("web/calls{i}.ts"), &source);
+    }
+}
+
+#[test]
+fn a_default_cold_build_reports_resolution_at_least_every_100_references() {
+    const MAX_GAP: usize = 100;
+    let tree = temp_tree("index-resolution-default-batch");
+    let root = tree.root.join("repo");
+    many_calls(&root, 4, 400);
+    let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
+    let mut resolving = Vec::new();
+    let mut progress = |p: &IndexProgress| {
+        if p.phase == IndexPhase::Resolving {
+            resolving.push(p.current);
+        }
+    };
+    let options = IndexOptions { indexed_at: Some(1_000), threads: 2, ..IndexOptions::default() };
+    let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut progress, None).unwrap();
+    let ResolutionOutcome::Ran(run) = &result.resolution else {
+        panic!("{:?}", result.resolution)
+    };
+    assert!(run.stats.total >= 1_600, "the fixture's calls were all tried: {run:?}");
+    assert_eq!(resolving.first(), Some(&0), "{resolving:?}");
+    assert!(
+        resolving.windows(2).all(|w| w[1] <= w[0] + MAX_GAP),
+        "a Resolving report at least every {MAX_GAP} references tried: {resolving:?}"
+    );
+    assert_eq!(resolving.last(), Some(&run.stats.total), "{resolving:?}");
+}
+
+/// `files` Swift files. File `i` declares a protocol `Proto<i>`, a `Base<i>` conforming to a protocol, with an
+/// instance method and a static factory, a `Child<i>` that extends a base and conforms to two protocols, each
+/// declared elsewhere in the tree, and a free
+/// function `helper<i>`. `Child<i>.run<i>` calls an inherited method (a supertype read), a method on a typed
+/// receiver, a `Type.member` that resolves, a `Type.member` that does not (a `references` edge from the failure), a
+/// free function and a name nothing declares, each declared in another file, so related references fall into
+/// different batches of 100.
+fn swift_hierarchy(root: &Path, files: usize) {
+    for i in 0..files {
+        let (j, k, m) = ((i + files / 2) % files, (i + 7) % files, (i + 13) % files);
+        let source = format!(
+            "import Foundation\n\n\
+             protocol Proto{i} {{\n    func act{i}()\n}}\n\n\
+             class Base{i}: Proto{m} {{\n    func act{m}() {{}}\n    func base{i}() {{}}\n    \
+             static func make{i}() -> Base{i} {{ Base{i}() }}\n}}\n\n\
+             class Child{i}: Base{j}, Proto{k}, Proto{j} {{\n    func act{k}() {{}}\n\n    \
+             func run{i}(other: Base{m}) {{\n        base{j}()\n        other.base{m}()\n        \
+             _ = Base{m}.make{m}()\n        Base{k}.missing{i}()\n        helper{m}()\n        vanish{i}()\n    }}\n}}\n\n\
+             func helper{i}() {{}}\n"
+        );
+        write(root, &format!("Sources/App/Mod{i:03}.swift"), &source);
+    }
+}
+
+/// Every reference row left (pending or parked), all kinds, every field but the row id, as sorted lines.
+fn references_left(store: &Store) -> Vec<String> {
+    let mut kinds: Vec<ReferenceKind> = EdgeKind::ALL.iter().map(|k| ReferenceKind::Edge(*k)).collect();
+    kinds.push(ReferenceKind::FunctionRef);
+    let mut rows = Vec::new();
+    for file in store.all_files().unwrap() {
+        for node in store.nodes_by_file(&file.path).unwrap() {
+            for r in store.references_from(&node.id, &kinds).unwrap() {
+                rows.push(format!("{:?}", UnresolvedReference { row_id: None, ..r }));
+            }
+        }
+    }
+    rows.sort();
+    rows
+}
+
+/// Cold-builds `root` into `db` with `resolve_batch` (0: the default): the store, the references the build stored
+/// and its `Resolving` reports.
+fn build_swift(root: &Path, db: &Path, resolve_batch: usize) -> (Store, usize, Vec<usize>) {
+    let store = Store::open_writer(db).unwrap();
+    let mut resolving = Vec::new();
+    let mut progress = |p: &IndexProgress| {
+        if p.phase == IndexPhase::Resolving {
+            resolving.push(p.current);
+        }
+    };
+    let options = IndexOptions { indexed_at: Some(1_000), threads: 2, resolve_batch, ..IndexOptions::default() };
+    let result = index_repo(root, &store, &options, &mut NoSearchSink, &mut progress, None).unwrap();
+    assert!(result.success && matches!(result.resolution, ResolutionOutcome::Ran(_)), "{result:?}");
+    (store, result.references_stored, resolving)
+}
+
+#[test]
+fn a_default_cold_build_of_swift_resolves_the_same_graph_as_one_batch() {
+    let tree = temp_tree("index-resolution-swift-batches");
+    let root = tree.root.join("repo");
+    swift_hierarchy(&root, 60);
+    let (one, one_stored, one_reports) = build_swift(&root, &tree.root.join("one.db"), 1_000_000);
+    let (default, stored, reports) = build_swift(&root, &tree.root.join("default.db"), 0);
+
+    // One batch a pass reports 0, the prerequisite pass's total, then both passes' total.
+    assert_eq!(one_reports.len(), 3, "{one_reports:?}");
+    let (prerequisites, total) = (one_reports[1], one_reports[2]);
+    assert!(prerequisites > 200 && total - prerequisites > 200, "both passes cross the boundary: {one_reports:?}");
+    assert_eq!(stored, one_stored);
+    assert_eq!(reports.last(), Some(&total), "{reports:?}");
+    let first_pass = reports.iter().filter(|&&c| c > 0 && c <= prerequisites).count();
+    let second_pass = reports.iter().filter(|&&c| c > prerequisites).count();
+    assert!(first_pass > 2 && second_pass > 2, "batches a pass {first_pass} {second_pass}: {reports:?}");
+
+    let (graph, one_graph) = (snapshot(&default), snapshot(&one));
+    let differing: Vec<_> = graph.iter().zip(&one_graph).filter(|(a, b)| a != b).take(5).collect();
+    assert!(graph.len() == one_graph.len() && differing.is_empty(), "first differing rows: {differing:?}");
+    assert_eq!(references_left(&default), references_left(&one));
+    assert_eq!(default.counts().unwrap(), one.counts().unwrap(), "references stored {stored}");
 }

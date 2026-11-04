@@ -17,7 +17,7 @@ use super::changes_since_index_options::ChangesSinceIndexOptions;
 use super::engine_test_support::{built, put};
 use super::measurement_phase::MeasurementPhase;
 use super::measurement_stop::MeasurementStop;
-use super::measurement_test_support::{database_of, database_reader, probe, wait_until, LIMIT};
+use super::measurement_test_support::{database_of, database_reader, probe, wait_until, LIMIT, LONG};
 use super::pending_change_counts::PendingChangeCounts;
 use crate::store::StoreError;
 
@@ -27,9 +27,6 @@ const FILES: [(&str, &str); 4] = [
     ("c.rs", "pub fn c() {}\n"),
     ("keep/d.rs", "pub fn d() {}\n"),
 ];
-
-// Give held callers more completion headroom than the `LIMIT`-bounded shutdown coordination waits.
-const LONG: Duration = Duration::from_secs(60);
 
 // How long shutdown is watched for an early return while a phase is held. A correct shutdown never returns in it.
 const WINDOW: Duration = Duration::from_millis(200);
@@ -118,14 +115,23 @@ impl HeldCall {
         }
     }
 
+    /// Guards real work before the held phase against hanging; this is not a measurement deadline.
+    #[track_caller]
     fn wait_reached(&self) {
         self.reached
-            .recv_timeout(LIMIT)
+            .recv_timeout(LONG + LIMIT)
             .expect("the worker reaches the held phase");
     }
 
+    #[track_caller]
     fn answer(&mut self) -> Answer {
-        let answer = self.answer.recv_timeout(LIMIT).expect("the caller answers");
+        self.answer_within(LIMIT)
+    }
+
+    /// Uses a hang guard separate from the owner's measurement budget and scheduling delays.
+    #[track_caller]
+    fn answer_within(&mut self, bound: Duration) -> Answer {
+        let answer = self.answer.recv_timeout(bound).expect("the caller answers");
         if let Some(caller) = self.caller.take() {
             caller.join().unwrap();
         }
@@ -194,6 +200,7 @@ fn shutdown_in_background(held: &[&HeldCall]) -> Shutdown {
     }
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn ending_with_no_live_measurement_returns_and_a_later_measurement_counts() {
     let _probe = probe();
@@ -207,7 +214,10 @@ fn ending_with_no_live_measurement_returns_and_a_later_measurement_counts() {
     let counted = changes_since_index(
         &root,
         &database_reader(&database),
-        &ChangesSinceIndexOptions::default(),
+        &ChangesSinceIndexOptions {
+            timeout: LONG,
+            ..ChangesSinceIndexOptions::default()
+        },
     );
     assert_eq!(
         counted.unwrap(),
@@ -216,6 +226,7 @@ fn ending_with_no_live_measurement_returns_and_a_later_measurement_counts() {
     );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn ending_waits_for_a_held_phase_and_a_stopped_worker_runs_no_later_phase() {
     let _probe = probe();
@@ -256,6 +267,7 @@ fn ending_waits_for_a_held_phase_and_a_stopped_worker_runs_no_later_phase() {
     }
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn ending_settles_an_active_waiter_while_its_worker_is_still_held() {
     let _probe = probe();
@@ -281,6 +293,7 @@ fn ending_settles_an_active_waiter_while_its_worker_is_still_held() {
     );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn ending_stops_an_abandoned_worker_and_frees_both_slots_for_later_work() {
     let _probe = probe();
@@ -354,11 +367,12 @@ fn ending_stops_an_abandoned_worker_and_frees_both_slots_for_later_work() {
     );
     again.release();
     second.release();
-    let _ = again.answer();
-    let _ = second.answer();
+    let _ = again.answer_within(LONG + LIMIT);
+    let _ = second.answer_within(LONG + LIMIT);
     crate::sync::end_freshness_measurements();
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
     struct WorkerExit {
@@ -389,7 +403,17 @@ fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
     let database = database_of(&root);
     let recorded = Arc::new(Mutex::new(Vec::new()));
     let log = recorded.clone();
-    let (at_exit, joining, slots, premature, returned, exited, answer) = std::thread::scope(|scope| {
+    let (
+        classified,
+        at_exit,
+        joining,
+        slots,
+        premature,
+        returned,
+        exited,
+        answer,
+    ) = std::thread::scope(|scope| {
+        let (classified_tx, classified) = mpsc::channel();
         let (entering, at_exit) = mpsc::channel();
         let (release, released) = mpsc::channel();
         let (exited, exit_seen) = mpsc::channel();
@@ -404,6 +428,7 @@ fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
                 WORKER_EXIT.with(|exit| *exit.borrow_mut() = on_exit.lock().unwrap().take());
                 // Stop synchronously after a real result, with no wait or block in the count hook.
                 stop.request();
+                let _ = classified_tx.send(());
             }
         });
         let caller = scope.spawn(move || {
@@ -413,6 +438,8 @@ fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
             };
             changes_since_index_with_phases(&root, &database_reader(&database), &options, hook)
         });
+        // Discovery and hashing need LONG + LIMIT; reaching thread exit then needs only LIMIT for coordination.
+        let classified = classified.recv_timeout(LONG + LIMIT).is_ok();
         let at_exit = at_exit.recv_timeout(LIMIT).is_ok();
         // Only thread teardown is held: classification has stopped and the count hook has returned.
         let mut done = shutdown_in_background(&[]);
@@ -426,8 +453,18 @@ fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
         let exited = exit_seen.try_recv().is_ok();
         let answer = caller.join().unwrap();
         drop(done);
-        (at_exit, joining, slots, premature, returned, exited, answer)
+        (
+            classified,
+            at_exit,
+            joining,
+            slots,
+            premature,
+            returned,
+            exited,
+            answer,
+        )
     });
+    assert!(classified, "the worker classified its first candidate");
     assert!(
         at_exit,
         "the actual measurement thread entered its exit destructor"
@@ -479,6 +516,7 @@ fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
     );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn a_measurement_after_ending_counts_the_disk_and_joins_nothing_stale() {
     let _probe = probe();
@@ -506,7 +544,10 @@ fn a_measurement_after_ending_counts_the_disk_and_joins_nothing_stale() {
     let counted = changes_since_index(
         &root,
         &database_reader(&database),
-        &ChangesSinceIndexOptions::default(),
+        &ChangesSinceIndexOptions {
+            timeout: LONG,
+            ..ChangesSinceIndexOptions::default()
+        },
     );
     assert_eq!(
         counted.unwrap(),

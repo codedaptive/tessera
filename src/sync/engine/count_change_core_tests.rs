@@ -6,7 +6,7 @@ use super::count_changes_since_index::count_changes_since_index_with_phases;
 use super::engine_test_support::{built, put};
 use super::measurement_phase::{MeasurementPhase, PhaseHook};
 use super::measurement_stop::MeasurementStop;
-use super::measurement_test_support::{database_of, database_reader, probe};
+use super::measurement_test_support::{database_of, database_reader, probe, LONG};
 use super::{ChangesSinceIndexOptions, PendingChangeCounts};
 use crate::extract::{hash_content, ScanConfig};
 use crate::store::{StoreBatch, StoreError};
@@ -50,6 +50,7 @@ fn classified_observes_applied_results_before_the_next_candidate() {
     );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn inline_and_worker_load_tracked_hashes_before_discovery() {
     let _probe = probe();
@@ -78,7 +79,10 @@ fn inline_and_worker_load_tracked_hashes_before_discovery() {
             changes_since_index_with_phases(
                 &root,
                 &reader,
-                &ChangesSinceIndexOptions::default(),
+                &ChangesSinceIndexOptions {
+                    timeout: LONG,
+                    ..ChangesSinceIndexOptions::default()
+                },
                 hook,
             )
             .unwrap()
