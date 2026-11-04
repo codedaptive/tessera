@@ -68,6 +68,8 @@ pub use sync_result::SyncResult;
 mod engine_test_support;
 #[cfg(test)]
 mod measurement_test_support;
+#[cfg(test)]
+pub(crate) use measurement_test_support::probe as measurement_test_lock;
 
 #[cfg(test)]
 mod bounded_measurement_tests;
@@ -105,6 +107,8 @@ mod measurement_settlement_tests;
 mod measurement_shutdown_tests;
 #[cfg(test)]
 mod measurement_stop_tests;
+#[cfg(test)]
+mod measurement_test_support_tests;
 #[cfg(test)]
 mod measurement_worker_tests;
 #[cfg(test)]

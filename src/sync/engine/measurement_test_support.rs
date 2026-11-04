@@ -23,10 +23,11 @@ impl Drop for EndMeasurements {
 /// How long a deterministic wait may take before its test fails instead of hanging.
 pub(super) const LIMIT: Duration = Duration::from_secs(10);
 
-/// Serializes the tests that share the status registry, and survives an earlier test's panic.
-pub(super) static PROBES: Mutex<()> = Mutex::new(());
+/// Serializes tests sharing the status registry, including other modules' unit tests such as server daemon-stop tests.
+/// Those tests acquire it as `crate::sync::measurement_test_lock()`, which recovers from a poisoned lock.
+pub(crate) static PROBES: Mutex<()> = Mutex::new(());
 
-pub(super) fn probe() -> MutexGuard<'static, ()> {
+pub(crate) fn probe() -> MutexGuard<'static, ()> {
     PROBES.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -38,7 +39,7 @@ pub(super) fn database_reader(database: &std::path::Path) -> Store {
     Store::open_reader(database).unwrap()
 }
 
-/// A caller clock. Its second sample, the first taken after the worker is spawned, reports on the receiver that
+/// A caller clock. Its second sample reports on the receiver that
 /// `new` returns, waits until the sender `new` returns is dropped, then answers `after` for that sample only.
 /// All other samples answer `start`.
 pub(super) struct Hold {

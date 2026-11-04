@@ -1,10 +1,11 @@
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{mpsc, Mutex};
+use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::bounded_measurement::bounded_measurement;
 use super::measurement_registry::MeasurementRegistry;
+use super::measurement_test_support::{wait_until, LIMIT};
 use super::PendingChangeCounts;
 use crate::store::StoreError;
 
@@ -230,40 +231,87 @@ fn the_slot_is_held_until_the_final_answer_is_received() {
 }
 
 #[test]
-fn a_contended_registry_answers_unknown_without_waiting_for_its_lock() {
+fn a_same_root_caller_blocked_on_the_registry_lock_joins_the_pending_measurement() {
     static ACTIVE: MeasurementRegistry = MeasurementRegistry::new();
-    let (answer, answered) = mpsc::channel();
-    let mut caller = None;
-    let result = ACTIVE.with_admission_locked(|| {
-        caller = Some(std::thread::spawn(move || {
-            answer
-                .send(bounded_measurement(
-                    &ACTIVE,
-                    root("measure/a"),
-                    Path::new("index.db"),
-                    Duration::from_secs(60),
-                    &Instant::now,
-                    |_, _| {
-                        panic!("registry contention must not start a worker");
-                    },
-                ))
-                .unwrap();
-        }));
-        // Read before the lock is released, so blocking admission would fail rather than strand the test.
-        answered.recv_timeout(Duration::from_secs(1))
+    let (release, held) = mpsc::channel::<()>();
+    let runs = Arc::new(AtomicUsize::new(0));
+    let owner_runs = runs.clone();
+    let owner = std::thread::spawn(move || {
+        bounded_measurement(
+            &ACTIVE,
+            root("measure/a"),
+            Path::new("index.db"),
+            Duration::from_secs(60),
+            &Instant::now,
+            move |_, _| {
+                owner_runs.fetch_add(1, Ordering::SeqCst);
+                let _ = held.recv();
+                Ok(Some(PendingChangeCounts {
+                    added: 7,
+                    ..Default::default()
+                }))
+            },
+        )
     });
-    caller.unwrap().join().unwrap();
-    assert_eq!(
-        result
-            .expect("admission must not wait for the registry lock")
-            .unwrap(),
-        None
+    assert!(
+        wait_until(|| ACTIVE.waiters(root("measure/a")) == 1),
+        "the owner's measurement is in flight"
     );
-    assert!(ACTIVE.is_idle());
+    let (answer, answered) = mpsc::channel();
+    let caller = ACTIVE.with_admission_locked(|| {
+        let contended = ACTIVE.contended.load(Ordering::SeqCst);
+        let caller = std::thread::spawn(move || {
+            let _ = answer.send(bounded_measurement(
+                &ACTIVE,
+                root("measure/a"),
+                Path::new("index.db"),
+                Duration::from_secs(60),
+                &Instant::now,
+                |_, _| {
+                    panic!("a joined caller must not start a worker");
+                },
+            ));
+        });
+        // The counter moves only when the caller's first attempt found the lock held, which this closure still
+        // holds: the caller met the held lock and is now waiting for it.
+        assert!(
+            wait_until(|| ACTIVE.contended.load(Ordering::SeqCst) == contended + 1),
+            "the caller finds the registry lock held and waits for it"
+        );
+        // A waiting caller has not answered: it neither took unknown nor got past admission.
+        assert!(
+            matches!(answered.try_recv(), Err(mpsc::TryRecvError::Empty)),
+            "a same-root caller waits for the registry lock instead of answering"
+        );
+        caller
+    });
+    // Released: the waiting caller takes the lock, finds the root pending and joins it.
+    assert!(
+        wait_until(|| ACTIVE.waiters(root("measure/a")) == 2),
+        "once the lock is released the caller joins the pending measurement"
+    );
+    drop(release);
+    let expected = Some(PendingChangeCounts {
+        added: 7,
+        ..Default::default()
+    });
+    assert_eq!(owner.join().unwrap().unwrap(), expected);
+    assert_eq!(
+        answered
+            .recv_timeout(LIMIT)
+            .expect("the joined caller is settled with the owner's answer")
+            .unwrap(),
+        expected,
+        "the joined caller takes the one measurement's answer"
+    );
+    caller.join().unwrap();
+    assert_eq!(runs.load(Ordering::SeqCst), 1, "one work invocation serves the root");
+    assert!(wait_until(|| ACTIVE.is_idle()), "no pending root or live thread remains");
+    ACTIVE.end();
 }
 
 #[test]
-fn a_poisoned_registry_answers_unknown_without_starting_a_worker() {
+fn a_poisoned_registry_still_admits_an_owner() {
     static ACTIVE: MeasurementRegistry = MeasurementRegistry::new();
     assert!(std::thread::spawn(
         || ACTIVE.with_admission_locked(|| -> () { panic!("poison this test's registry") })
@@ -271,6 +319,8 @@ fn a_poisoned_registry_answers_unknown_without_starting_a_worker() {
     .join()
     .is_err());
     assert!(ACTIVE.is_poisoned());
+    let runs = Arc::new(AtomicUsize::new(0));
+    let work_runs = runs.clone();
     assert_eq!(
         bounded_measurement(
             &ACTIVE,
@@ -278,13 +328,24 @@ fn a_poisoned_registry_answers_unknown_without_starting_a_worker() {
             Path::new("index.db"),
             Duration::from_secs(1),
             &Instant::now,
-            |_, _| {
-                panic!("a poisoned registry must not start a worker");
+            move |_, _| {
+                work_runs.fetch_add(1, Ordering::SeqCst);
+                Ok(Some(PendingChangeCounts {
+                    added: 3,
+                    ..Default::default()
+                }))
             }
         )
         .unwrap(),
-        None
+        Some(PendingChangeCounts {
+            added: 3,
+            ..Default::default()
+        }),
+        "the poisoned lock is recovered and the owner is admitted"
     );
+    assert_eq!(runs.load(Ordering::SeqCst), 1, "the work runs once");
+    assert!(wait_until(|| ACTIVE.is_idle()), "no pending root or live thread remains");
+    ACTIVE.end();
 }
 
 #[test]
