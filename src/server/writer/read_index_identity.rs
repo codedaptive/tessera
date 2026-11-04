@@ -1,18 +1,10 @@
-//! Reading a project's index identity.
+//! Reading a project's legacy index identity.
 
-use super::IndexIdentity;
-use std::os::unix::fs::MetadataExt;
+use super::{read_index_identity_at_database, IndexIdentity};
 use std::path::Path;
 
-/// The `IndexIdentity` of the index at `project_root`, None when the folder or the database cannot be read
-/// (no database yet). The database is read with one stat, so its identity and link count describe one file.
+/// The identity of `<project_root>/.codegraph/codegraph.db`, or none when its metadata cannot be read.
+/// This root-based API retains the fork's identity location; selected-target callers supply their database.
 pub fn read_index_identity(project_root: &Path) -> Option<IndexIdentity> {
-    let dir = project_root.join(".codegraph");
-    let dir_meta = std::fs::metadata(&dir).ok()?;
-    let db = std::fs::metadata(dir.join("codegraph.db")).ok()?;
-    Some(IndexIdentity {
-        dir_id: format!("{}:{}", dir_meta.dev(), dir_meta.ino()),
-        db_id: format!("{}:{}", db.dev(), db.ino()),
-        db_links: db.nlink(),
-    })
+    read_index_identity_at_database(&project_root.join(".codegraph/codegraph.db"))
 }

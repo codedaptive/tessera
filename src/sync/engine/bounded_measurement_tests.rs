@@ -1,113 +1,149 @@
+use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::mpsc;
-use std::sync::Mutex;
-use std::thread::JoinHandle;
+use std::sync::{mpsc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::bounded_measurement::bounded_measurement;
+use super::measurement_registry::MeasurementRegistry;
 use super::PendingChangeCounts;
 use crate::store::StoreError;
 
-fn unfinished(workers: &Mutex<Vec<JoinHandle<()>>>) -> usize {
-    workers.lock().unwrap().iter().filter(|worker| !worker.is_finished()).count()
-}
-
-fn idle(workers: &Mutex<Vec<JoinHandle<()>>>) {
-    let deadline = Instant::now() + Duration::from_secs(1);
-    loop {
-        let mut workers = workers.lock().unwrap();
-        if workers.iter().all(JoinHandle::is_finished) {
-            for worker in workers.drain(..) {
-                worker.join().unwrap();
-            }
-            return;
-        }
-        drop(workers);
-        assert!(Instant::now() < deadline, "the released measurement worker must exit");
-        std::thread::yield_now();
-    }
+// Distinct roots: a call on a root already in flight joins that measurement instead of taking a slot.
+fn root(name: &str) -> &Path {
+    Path::new(name)
 }
 
 #[test]
 fn the_deadline_returns_unknown_while_discovery_is_still_blocked() {
-    static ACTIVE: Mutex<Vec<JoinHandle<()>>> = Mutex::new(Vec::new());
+    static ACTIVE: MeasurementRegistry = MeasurementRegistry::new();
     let (release, blocked) = mpsc::channel();
     let (began, started) = mpsc::channel();
     let before = Instant::now();
-    let result = bounded_measurement(&ACTIVE, Duration::from_millis(20), &Instant::now, move |_| {
-        began.send(()).unwrap();
-        // Models discovery or a store read that cannot cooperatively check the deadline.
-        let _ = blocked.recv();
-        Ok(Some(PendingChangeCounts { added: 9, ..Default::default() }))
-    });
+    let result = bounded_measurement(
+        &ACTIVE,
+        root("measure/a"),
+        Path::new("index.db"),
+        Duration::from_millis(20),
+        &Instant::now,
+        move |_, _| {
+            began.send(()).unwrap();
+            // Models discovery or a store read that cannot cooperatively check the deadline.
+            let _ = blocked.recv();
+            Ok(Some(PendingChangeCounts {
+                added: 9,
+                ..Default::default()
+            }))
+        },
+    );
     let elapsed = before.elapsed();
     // Release before asserting, so even a failing assertion cannot strand the worker.
     let _ = release.send(());
-    idle(&ACTIVE);
-    assert_eq!(result.unwrap(), None, "a late count is unknown, not a partial answer");
-    assert!(elapsed < Duration::from_secs(1), "the caller must not join blocked discovery");
-    assert!(started.try_recv().is_ok(), "the blocked discovery actually started");
+    ACTIVE.end();
+    assert_eq!(
+        result.unwrap(),
+        None,
+        "a late count is unknown, not a partial answer"
+    );
+    assert!(
+        elapsed < Duration::from_secs(1),
+        "the caller must not join blocked discovery"
+    );
+    assert!(
+        started.try_recv().is_ok(),
+        "the blocked discovery actually started"
+    );
 }
 
 #[test]
 fn timed_out_workers_keep_the_two_slots_until_they_exit() {
-    static ACTIVE: Mutex<Vec<JoinHandle<()>>> = Mutex::new(Vec::new());
+    static ACTIVE: MeasurementRegistry = MeasurementRegistry::new();
     let mut releases = Vec::new();
-    for _ in 0..2 {
+    for name in ["measure/a", "measure/b"] {
         let (release, blocked) = mpsc::channel();
         releases.push(release);
         assert_eq!(
-            bounded_measurement(&ACTIVE, Duration::from_millis(20), &Instant::now, move |_| {
-                let _ = blocked.recv();
-                Ok(Some(PendingChangeCounts::default()))
-            }).unwrap(),
+            bounded_measurement(
+                &ACTIVE,
+                root(name),
+                Path::new("index.db"),
+                Duration::from_millis(20),
+                &Instant::now,
+                move |_, _| {
+                    let _ = blocked.recv();
+                    Ok(Some(PendingChangeCounts::default()))
+                }
+            )
+            .unwrap(),
             None
         );
     }
-    let held = unfinished(&ACTIVE);
-    let third = bounded_measurement(&ACTIVE, Duration::from_secs(1), &Instant::now, |_| {
-        panic!("a third measurement must not be started");
-    });
+    let held = ACTIVE.unfinished();
+    let third = bounded_measurement(
+        &ACTIVE,
+        root("measure/c"),
+        Path::new("index.db"),
+        Duration::from_secs(1),
+        &Instant::now,
+        |_, _| {
+            panic!("a third measurement must not be started");
+        },
+    );
     for release in releases {
         let _ = release.send(());
     }
-    idle(&ACTIVE);
+    ACTIVE.end();
     assert_eq!(held, 2);
     assert_eq!(third.unwrap(), None);
     assert_eq!(
-        bounded_measurement(&ACTIVE, Duration::from_secs(1), &Instant::now, |_| {
-            Ok(Some(PendingChangeCounts::default()))
-        }).unwrap(),
+        bounded_measurement(
+            &ACTIVE,
+            root("measure/c"),
+            Path::new("index.db"),
+            Duration::from_secs(1),
+            &Instant::now,
+            |_, _| { Ok(Some(PendingChangeCounts::default())) }
+        )
+        .unwrap(),
         Some(PendingChangeCounts::default()),
         "exited workers release their slots"
     );
-    idle(&ACTIVE);
+    ACTIVE.end();
 }
 
 #[test]
 fn progress_checks_the_injected_clock_and_unknown_drops_the_receiver() {
-    static ACTIVE: Mutex<Vec<JoinHandle<()>>> = Mutex::new(Vec::new());
+    static ACTIVE: MeasurementRegistry = MeasurementRegistry::new();
     let start = Instant::now();
     let ticks = AtomicUsize::new(0);
     let clock = || start + Duration::from_secs(ticks.fetch_add(1, Ordering::SeqCst) as u64);
     let (ended, finished) = mpsc::channel();
-    let result = bounded_measurement(&ACTIVE, Duration::from_secs(3), &clock, move |progress| {
-        let mut checkpoints = 0;
-        while progress.send(Ok(None)).is_ok() {
-            checkpoints += 1;
-        }
-        ended.send(checkpoints).unwrap();
-        Ok(None)
-    });
+    let result = bounded_measurement(
+        &ACTIVE,
+        root("measure/a"),
+        Path::new("index.db"),
+        Duration::from_secs(3),
+        &clock,
+        move |progress, _| {
+            let mut checkpoints = 0;
+            while progress.send(Ok(None)).is_ok() {
+                checkpoints += 1;
+            }
+            ended.send(checkpoints).unwrap();
+            Ok(None)
+        },
+    );
     let checkpoints = finished.recv_timeout(Duration::from_secs(1)).unwrap();
-    idle(&ACTIVE);
+    ACTIVE.end();
     assert_eq!(result.unwrap(), None);
-    assert!(checkpoints > 0, "the deadline was reached during the count, not at entry");
+    assert!(
+        checkpoints > 0,
+        "the deadline was reached during the count, not at entry"
+    );
 }
 
 #[test]
 fn the_slot_is_held_until_the_final_answer_is_received() {
-    static ACTIVE: Mutex<Vec<JoinHandle<()>>> = Mutex::new(Vec::new());
+    static ACTIVE: MeasurementRegistry = MeasurementRegistry::new();
     let gate = Mutex::new(());
     let hold = gate.lock().unwrap();
     let start = Instant::now();
@@ -126,27 +162,51 @@ fn the_slot_is_held_until_the_final_answer_is_received() {
     let (third_release, third_held) = mpsc::channel::<()>();
     let (held, third_admitted, ready_signalled) = std::thread::scope(|scope| {
         scope.spawn(move || {
-            bounded_measurement(&ACTIVE, Duration::from_secs(60), &clock, move |_| {
-                let _ = ready.send(());
-                Ok(Some(PendingChangeCounts { added: 1, ..Default::default() }))
-            })
+            bounded_measurement(
+                &ACTIVE,
+                root("measure/a"),
+                Path::new("index.db"),
+                Duration::from_secs(60),
+                &clock,
+                move |_, _| {
+                    let _ = ready.send(());
+                    Ok(Some(PendingChangeCounts {
+                        added: 1,
+                        ..Default::default()
+                    }))
+                },
+            )
         });
         let ready_signalled = ready_seen.recv_timeout(Duration::from_secs(5)).is_ok();
         // Wait for the slot to be released, or for the deadline, so a held slot is observed rather than assumed.
         let deadline = Instant::now() + Duration::from_secs(1);
-        while unfinished(&ACTIVE) != 0 && Instant::now() < deadline {
+        while ACTIVE.unfinished() != 0 && Instant::now() < deadline {
             std::thread::yield_now();
         }
-        let held = unfinished(&ACTIVE);
-        let _ = bounded_measurement(&ACTIVE, Duration::from_millis(50), &Instant::now, move |_| {
-            let _ = second_held.recv();
-            Ok(None)
-        });
-        let _ = bounded_measurement(&ACTIVE, Duration::from_millis(50), &Instant::now, move |_| {
-            let _ = third_started.send(());
-            let _ = third_held.recv();
-            Ok(None)
-        });
+        let held = ACTIVE.unfinished();
+        let _ = bounded_measurement(
+            &ACTIVE,
+            root("measure/b"),
+            Path::new("index.db"),
+            Duration::from_millis(50),
+            &Instant::now,
+            move |_, _| {
+                let _ = second_held.recv();
+                Ok(None)
+            },
+        );
+        let _ = bounded_measurement(
+            &ACTIVE,
+            root("measure/c"),
+            Path::new("index.db"),
+            Duration::from_millis(50),
+            &Instant::now,
+            move |_, _| {
+                let _ = third_started.send(());
+                let _ = third_held.recv();
+                Ok(None)
+            },
+        );
         let third_admitted = third_seen.recv_timeout(Duration::from_secs(1)).is_ok();
         // Release every blocked party before any assertion, so a failing assertion cannot strand a worker.
         drop(hold);
@@ -154,53 +214,102 @@ fn the_slot_is_held_until_the_final_answer_is_received() {
         let _ = third_release.send(());
         (held, third_admitted, ready_signalled)
     });
-    assert!(ready_signalled, "the work callback must return its final answer");
-    assert_eq!(held, 1, "the slot is held until the final answer is received, not when the work returns");
-    assert!(!third_admitted, "a third measurement must not start while two workers are live");
-    idle(&ACTIVE);
+    assert!(
+        ready_signalled,
+        "the work callback must return its final answer"
+    );
+    assert_eq!(
+        held, 1,
+        "the slot is held until the final answer is received, not when the work returns"
+    );
+    assert!(
+        !third_admitted,
+        "a third measurement must not start while two workers are live"
+    );
+    ACTIVE.end();
 }
 
 #[test]
 fn a_contended_registry_answers_unknown_without_waiting_for_its_lock() {
-    static ACTIVE: Mutex<Vec<JoinHandle<()>>> = Mutex::new(Vec::new());
-    let hold = ACTIVE.lock().unwrap();
+    static ACTIVE: MeasurementRegistry = MeasurementRegistry::new();
     let (answer, answered) = mpsc::channel();
-    let result = std::thread::scope(|scope| {
-        scope.spawn(move || {
-            answer.send(bounded_measurement(&ACTIVE, Duration::from_secs(60), &Instant::now, |_| {
-                panic!("registry contention must not start a worker");
-            })).unwrap();
-        });
-        let result = answered.recv_timeout(Duration::from_secs(1));
-        // Release before the scoped join, so blocking admission would fail rather than strand the test.
-        drop(hold);
-        result
+    let mut caller = None;
+    let result = ACTIVE.with_admission_locked(|| {
+        caller = Some(std::thread::spawn(move || {
+            answer
+                .send(bounded_measurement(
+                    &ACTIVE,
+                    root("measure/a"),
+                    Path::new("index.db"),
+                    Duration::from_secs(60),
+                    &Instant::now,
+                    |_, _| {
+                        panic!("registry contention must not start a worker");
+                    },
+                ))
+                .unwrap();
+        }));
+        // Read before the lock is released, so blocking admission would fail rather than strand the test.
+        answered.recv_timeout(Duration::from_secs(1))
     });
-    assert_eq!(result.expect("admission must not wait for the registry lock").unwrap(), None);
-    assert!(ACTIVE.lock().unwrap().is_empty());
+    caller.unwrap().join().unwrap();
+    assert_eq!(
+        result
+            .expect("admission must not wait for the registry lock")
+            .unwrap(),
+        None
+    );
+    assert!(ACTIVE.is_idle());
 }
 
 #[test]
 fn a_poisoned_registry_answers_unknown_without_starting_a_worker() {
-    static ACTIVE: Mutex<Vec<JoinHandle<()>>> = Mutex::new(Vec::new());
-    assert!(std::thread::spawn(|| {
-        let _hold = ACTIVE.lock().unwrap();
-        panic!("poison this test's registry");
-    }).join().is_err());
+    static ACTIVE: MeasurementRegistry = MeasurementRegistry::new();
+    assert!(std::thread::spawn(
+        || ACTIVE.with_admission_locked(|| -> () { panic!("poison this test's registry") })
+    )
+    .join()
+    .is_err());
     assert!(ACTIVE.is_poisoned());
     assert_eq!(
-        bounded_measurement(&ACTIVE, Duration::from_secs(1), &Instant::now, |_| {
-            panic!("a poisoned registry must not start a worker");
-        }).unwrap(),
+        bounded_measurement(
+            &ACTIVE,
+            root("measure/a"),
+            Path::new("index.db"),
+            Duration::from_secs(1),
+            &Instant::now,
+            |_, _| {
+                panic!("a poisoned registry must not start a worker");
+            }
+        )
+        .unwrap(),
         None
     );
 }
 
 #[test]
 fn store_errors_are_returned_and_worker_unknown_is_not_an_empty_count() {
-    static ACTIVE: Mutex<Vec<JoinHandle<()>>> = Mutex::new(Vec::new());
-    let result = bounded_measurement(&ACTIVE, Duration::from_secs(1), &Instant::now, |_| Err(StoreError::ReadOnly));
+    static ACTIVE: MeasurementRegistry = MeasurementRegistry::new();
+    let result = bounded_measurement(
+        &ACTIVE,
+        root("measure/a"),
+        Path::new("index.db"),
+        Duration::from_secs(1),
+        &Instant::now,
+        |_, _| Err(StoreError::ReadOnly),
+    );
     assert!(matches!(result, Err(StoreError::ReadOnly)));
-    assert_eq!(bounded_measurement(&ACTIVE, Duration::from_secs(1), &Instant::now, |_| Ok(None)).unwrap(), None);
-    idle(&ACTIVE);
+    assert_eq!(
+        bounded_measurement(
+            &ACTIVE,
+            root("measure/a"),
+            Path::new("index.db"),
+            Duration::from_secs(1),
+            &Instant::now,
+            |_, _| Ok(None)
+        )
+        .unwrap(),
+        None
+    );
+    ACTIVE.end();
 }

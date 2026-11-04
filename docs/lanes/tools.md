@@ -55,8 +55,9 @@ One line per item. Paths are under `src/tools/` unless shown.
 - `ProjectTool`: `registry/project_tool.rs`. A handler served as the server's `Tool`; shares the admission path in
   `registry/project_tool_call_with_answer.rs`.
 - `ProjectAnswer`: `registry/project_answer.rs`. The answer function a project tool is served by.
-- `nearest_index_root()`: `registry/nearest_index_root.rs`. The plain index-root walk the server's
-  `select_index_root_for_call` builds on.
+- `nearest_index_root()`: `registry/nearest_index_root.rs`. A plain index-root walk with no caller since
+  server-cli-index: the server's `select_index_root_for_call` uses its own schema-aware
+  `server::anchor::nearest_index_root`. Tools deletes it (tools-nearest-root-drop).
 - `refuse_path_argument()`, `not_indexed_text()`: `registry/`. Refusal and not-indexed answers.
 
 **Project** (`project/`)
