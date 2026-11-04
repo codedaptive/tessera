@@ -6,7 +6,9 @@ use std::sync::{Arc, Mutex};
 use std::thread::ThreadId;
 use std::time::Duration;
 
-use super::changes_since_index::{changes_since_index, changes_since_index_with_phases};
+use super::changes_since_index::{
+    changes_since_index, changes_since_index_with_phases, ACTIVE_MEASUREMENTS,
+};
 use super::changes_since_index_options::ChangesSinceIndexOptions;
 use super::count_changes_since_index::count_changes_since_index_with_phases;
 use super::engine_test_support::{built, put, snapshot};
@@ -237,11 +239,25 @@ fn answers_while_both_measurement_slots_are_held() {
     let _end = super::measurement_test_support::EndMeasurements;
     put(&third, "e.rs", "pub fn e() {}\n");
     let mut first_held = held_bounded(first.to_path_buf(), candidate("a.rs"));
-    let mut second_held = held_bounded(second.to_path_buf(), candidate("a.rs"));
     first_held.wait_reached();
+    assert_eq!(ACTIVE_MEASUREMENTS.unfinished(), 1, "the first measurement holds one slot");
+    // Admission try-locks the registry and refuses rather than waits. The first worker reaches its candidate hook
+    // only after its progress send, which the owner receives once admission has returned, so the second caller
+    // starts only after the first is admitted.
+    let mut second_held = held_bounded(second.to_path_buf(), candidate("a.rs"));
     second_held.wait_reached();
+    assert_eq!(
+        ACTIVE_MEASUREMENTS.unfinished(),
+        2,
+        "both measurements hold a slot before the inline count"
+    );
     let third_root = third.to_path_buf();
     let inline = count_now(&third_root, &database_of(&third_root));
+    assert_eq!(
+        ACTIVE_MEASUREMENTS.unfinished(),
+        2,
+        "both slots are still held after the inline count"
+    );
     assert_eq!(
         inline.unwrap(),
         counts(1, 0, 0),
