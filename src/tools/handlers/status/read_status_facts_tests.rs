@@ -133,8 +133,10 @@ fn tools_index_status_a_store_read_failure_is_the_store_error_text() {
     assert!(err.ends_with(", expected integer"), "{err}");
 }
 
+/// On an empty index, injected `measured(0, 0, 0)` reaches `StatusFacts::changes` as counts, not unknown.
+/// The owner-backed empty-index test is in `tests/tools/tool_status_changes.rs`.
 #[test]
-fn tools_status_changes_an_empty_index_with_no_files_on_disk_measures_zero() {
+fn tools_status_changes_an_empty_index_keeps_an_injected_zero_measurement_in_the_facts() {
     let project = TestProject::new("status-changes-empty", &[], false);
     let facts =
         read_status_facts_with_measure(&project.open(), |_, _, _| measured(0, 0, 0)).unwrap();

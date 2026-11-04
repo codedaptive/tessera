@@ -11,7 +11,7 @@ use super::status_calls::status_calls;
 const TOOL: &[u8] = b"codegraph_status";
 const LOCK: &[u8] = b"status_calls()";
 /// The fewest status-calling tests the audit expects to find, so a parser that finds none cannot pass.
-const AT_LEAST: usize = 9;
+const AT_LEAST: usize = 10;
 
 /// A source file at the same byte offsets in two forms. `code` has its comments blanked; `shape` also blanks the
 /// insides of string and char literals, so its braces and `fn` keywords are real code.
