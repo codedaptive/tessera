@@ -1,0 +1,93 @@
+//! The fork's command bodies (`codegraph.ts:2453-2464`, `2589-2600`): the defaults (`limit || '20'`,
+//! `depth || '2'`), the not-found answer from the top five search names, and the file note.
+
+use super::graph_command;
+use crate::cli::nav_commands::support::NavArgs;
+use crate::cli::UNICODE_GLYPHS as G;
+use crate::shared::{Edge, Node};
+use crate::tools::project::test_project::TestProject;
+use serde_json::{json, Value};
+
+fn node(id: &str, name: &str, path: &str) -> Node {
+    serde_json::from_value(json!({
+        "id": id, "kind": "function", "name": name, "qualifiedName": name, "filePath": path,
+        "language": "typescript", "startLine": 1, "endLine": 2, "startColumn": 0, "endColumn": 0, "updatedAt": 0,
+    }))
+    .unwrap()
+}
+
+/// `parseToken` (lex.ts) called by `caller` (main.ts).
+fn project() -> TestProject {
+    let nodes = [node("p", "parseToken", "lex.ts"), node("c", "caller", "main.ts")];
+    let edges: Vec<Edge> = vec![serde_json::from_value(json!({"source": "c", "target": "p", "kind": "calls"})).unwrap()];
+    TestProject::with_rows("nav-graph-command", &nodes, &edges, &[], true)
+}
+
+/// `command symbol` with `options` (long key, value): status and stdout.
+fn run(command: &str, symbol: &str, options: &[(&str, &str)]) -> (i32, String) {
+    let p = project();
+    let project = p.open();
+    let args = NavArgs {
+        options: options.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
+        positionals: vec![symbol.to_string()],
+    };
+    let mut out = Vec::new();
+    let status = graph_command(command, &project, p.root(), &args, &G, &mut out).unwrap();
+    project.close().unwrap();
+    (status, String::from_utf8(out).unwrap())
+}
+
+fn json_answer(command: &str, symbol: &str, options: &[(&str, &str)]) -> Value {
+    let mut options = options.to_vec();
+    options.push(("--json", "true"));
+    let (status, out) = run(command, symbol, &options);
+    assert_eq!(status, 0, "{out}");
+    serde_json::from_str(&out).unwrap_or_else(|e| panic!("{e}: {out}"))
+}
+
+#[test]
+fn an_unknown_symbol_is_an_info_answer_that_succeeds() {
+    for command in ["callers", "callees", "impact"] {
+        assert_eq!(run(command, "zzzq", &[]), (0, format!("{} Symbol \"zzzq\" not found\n", G.info)), "{command}");
+    }
+}
+
+#[test]
+fn a_near_miss_suggests_the_searchs_names() {
+    assert_eq!(
+        run("callers", "parseTok", &[]),
+        (0, format!("{} Symbol \"parseTok\" not found — did you mean: parseToken?\n", G.info))
+    );
+}
+
+#[test]
+fn the_limit_defaults_to_twenty_when_absent_or_empty() {
+    for options in [vec![], vec![("--limit", "")]] {
+        let out = json_answer("callers", "parseToken", &options);
+        assert_eq!((&out["limit"], &out["definitions"][0]["limit"]), (&json!(20), &json!(20)), "{options:?}");
+        assert_eq!(out["total"], 1);
+    }
+    assert_eq!(json_answer("callees", "caller", &[("--limit", "abc")])["limit"], Value::Null);
+    assert_eq!(json_answer("callees", "caller", &[("--limit", "7up")])["limit"], 7);
+}
+
+#[test]
+fn the_depth_defaults_to_two_when_absent_or_empty() {
+    for options in [vec![], vec![("--depth", "")]] {
+        assert_eq!(json_answer("impact", "parseToken", &options)["depth"], 2, "{options:?}");
+    }
+    assert_eq!(json_answer("impact", "parseToken", &[("--depth", "0")])["depth"], 1);
+    assert_eq!(json_answer("impact", "parseToken", &[("--depth", "x")])["depth"], Value::Null);
+}
+
+#[test]
+fn a_file_no_definition_matches_shows_all_with_the_note() {
+    let note = "no definition of \"parseToken\" matches file \"nope.ts\" — showing all definitions instead.";
+    let out = json_answer("callers", "parseToken", &[("--file", "nope.ts")]);
+    assert_eq!((&out["file"], &out["filteredOut"], &out["note"]), (&json!("nope.ts"), &json!(true), &json!(note)));
+    let (_, text) = run("callers", "parseToken", &[("--file", "nope.ts")]);
+    assert!(text.starts_with(&format!("{} {note}\n\nCallers of \"parseToken\" (1):\n", G.warn)), "{text}");
+    let matched = json_answer("callers", "parseToken", &[("--file", "lex.ts")]);
+    assert_eq!((&matched["file"], &matched["filteredOut"]), (&json!("lex.ts"), &json!(false)));
+    assert!(matched.get("note").is_none());
+}
