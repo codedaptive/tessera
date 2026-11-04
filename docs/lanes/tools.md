@@ -28,8 +28,9 @@ orphans and suspects are not ported. "Tools served" has the table.
 - `crate::server`: `Tool`, `ToolCall`, `SessionCall`, `ToolRegistry` (`src/server/protocol/`); `OpenProjects`
   and `ProjectHandle` (`src/server/projects/`); `project_as_any`; `index_root_admission`; `ToolAllowlist`.
 - `crate::sync`: `detect_worktree_index_mismatch`, `worktree_mismatch_notice`, `WorktreeIndexMismatch`,
-  `SystemGit` (`src/tools/registry/project_tool_call_with_answer.rs`), and `SearchSink`. Sync owns the builder
-  and every index write.
+  `SystemGit` (`src/tools/registry/project_tool_call_with_answer.rs`), `SearchSink`, and `changes_since_index`
+  with `ChangesSinceIndexOptions` and `PendingChangeCounts` (`handlers/status/read_status_changes.rs`). Sync owns
+  the builder, every index write and the change measurement.
 - `crate::shared`: `Node`, `Edge`, `NodeKind`, `EdgeKind`, `Language`, `FileRecord`, `is_test_path`,
   `is_generated_file`, `iso_utc`, `PROGRAM_NAME` and the git helpers.
 - `crate::extract` and `crate::resolve`: a few helpers (`stat_of`, `hash_content`, `utf`, `strip_comments`).
@@ -193,7 +194,7 @@ come with tools-explore.
 | `handlers/focus/` | Session focus: prefixes, in-focus tests, nothing-in-focus text. |
 | `handlers/node/` | `codegraph_node`: file and symbol modes, trail, container outline, stale-file notice. |
 | `handlers/search/` | `codegraph_search`: hits and their formatting. |
-| `handlers/status/` | `codegraph_status`: facts, change counts (struct only), rendering. |
+| `handlers/status/` | `codegraph_status`: facts, the changes since the index (measured by sync), rendering. |
 | `handlers/symbols/` | `find_all_symbols` and the did-you-mean and aggregation notes; shared neighbour and node-list text. |
 | `project/` | `IndexedProject`, its opener, the handle downcast, and index stat. |
 | `registry/` | `tool_registry`, `ProjectTool`, `ExploreTool`, index-root and refusal text. |
@@ -234,8 +235,10 @@ Each item says where the difference is recorded.
 2. **Status text.** The Backend line says PersistenceKit (SQLite) with the search sidecar. The journal mode always
    reads `wal`. There is no update notice. The command hints name `tessera`. The database-open error is ours. These
    are kept on purpose: the orchestrator ruled on 2026-10-31 (tools channel, ANSWER to the tools-project report,
-   item 3) and listed them as parity known differences. "Changes since index" always reads as unknown: that is a
-   gap, closed by `tools-status-changes`; Auto-sync and Pending sync come with `tools-fresh`.
+   item 3) and listed them as parity known differences. "Changes since index" is measured by
+   `crate::sync::changes_since_index` against the open project's own root and reader, with sync's default options
+   (tools-status-changes). Zero counts print as counts; only a measurement that is unavailable or fails prints the
+   fork's unknown text. Auto-sync and Pending sync come with `tools-fresh`.
 3. **Latest index time.** Closed by tools-index-root: status reads `Store::last_indexed_at`
    (`handlers/status/read_status_facts.rs`), the fork's aggregate.
 4. **Index root.** Closed by tools-index-root: each tool call selects its index root with the server's
@@ -274,16 +277,20 @@ grew past the ceiling, and still counts as a test file. `make fmt-one` formats o
 `src/` or `tests/`. Lanes never run `make fmt`: it also rewrites `kernel/` through `src/lib.rs`'s `#[path]` lines. `zone-test-one` comes from codeteam's
 `zone.mk`, not from this repo's Makefile.
 
+Status tests (tools-status-tests-parallel, K-16): a `tests/tools` test that calls `codegraph_status` first binds
+`let _status = status_calls();` (one process-wide lock; dropping the guard runs
+`crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`), and an audit
+test enforces it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
+`handle_status_with_measure` (`cfg(test)`).
+
 ## Queue as of 2026-11-03
 
 In build order, as the orchestrator set it (tools channel #4869, #4908; `requests/tools-explore-split.md`,
 `tools-index-root.md`). tools-explore and tools-explore-split integrated together on 2026-11-03, then
-tools-index-root, then tools-explore-session with tools-explore-dedup-optin.
+tools-index-root, then tools-explore-session with tools-explore-dedup-optin, then tools-status-changes.
 
-1. **tools-status-changes**: the pending-changes line through `crate::sync::changes_since_index` (requested
-   2026-11-02 18:17; `ChangeCounts` exists as a struct, unused by the handler today).
-2. **tools-deprioritize**: `crate::extract::load_deprioritize_patterns(root)` where the fork's ranking reads
+1. **tools-deprioritize**: `crate::extract::load_deprioritize_patterns(root)` where the fork's ranking reads
    deprioritize, in search and explore scoring (requested 2026-11-02 18:57; `team/settled.md` S-10). The loader is on
    main (`src/extract/project_config/load_deprioritize_patterns.rs`).
-3. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
+2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh` with the sync lane's freshness feature.
