@@ -11,6 +11,7 @@ use crate::store::database::base::is_wal_database::is_wal_database;
 use crate::store::database::base::kit_storage::kit_storage;
 use crate::store::database::base::store::Store;
 use crate::store::database::base::store_error::StoreError;
+use crate::store::database::wal::wal_heal_thread::WalHealThread;
 use crate::store::schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION};
 
 /// How long the read-only WAL check and the Kit connection each wait for SQLite's lock. A reader takes no
@@ -20,6 +21,7 @@ const READER_BUSY_TIMEOUT_SECS: f64 = 5.0;
 impl Store {
     /// Open the index at `path` for reading. The reader writes nothing to the main database file:
     /// SQLite may create its own WAL/shared-memory sidecars for a WAL-format file, even a damaged one.
+    /// A reader starts no Kit WAL maintenance: only writer opens heal oversized WALs, as in the fork.
     /// - a missing file is `StoreError::NoIndex` (the Kit would create an empty one);
     /// - an open or I/O failure in the read-only WAL check is `StoreError::Unreadable`;
     /// - contention past the reader's busy timeout is a retryable `StoreError::Kit`;
@@ -62,6 +64,7 @@ impl Store {
             dominant_file_memo: Mutex::new(None),
             name_substring_memo: Mutex::new(None),
             busy_timeout_secs: READER_BUSY_TIMEOUT_SECS,
+            wal_heal: WalHealThread::idle(),
         })
     }
 }

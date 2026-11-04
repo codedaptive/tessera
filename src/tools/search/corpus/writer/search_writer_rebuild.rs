@@ -13,7 +13,8 @@ use crate::tools::search::corpus::remove_base_files::remove_base_files;
 
 impl SearchWriter {
     /// Replace the whole corpus with `nodes`, every node the store holds (after a full index). In order: a new base
-    /// tier file for the next generation (`build_base`); the sidecar's tables pointed at it in one transaction
+    /// tier file for the next generation (`build_base`, shard merged into a Kit store); the sidecar's document rows
+    /// and live corpus totals pointed at it in one transaction
     /// (`write_base_tables`), which is the moment readers switch; the delta tier emptied; older base files deleted.
     /// A crash between two steps leaves a sidecar readers still read correctly: until the tables switch they use the
     /// old base, and after it they drop delta postings no live row names. A batch left open is rolled back first.

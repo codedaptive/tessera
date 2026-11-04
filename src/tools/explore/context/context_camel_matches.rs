@@ -15,6 +15,7 @@ pub(super) fn context_camel_matches(
 ) -> Result<(), String> {
     let test = query.to_lowercase().contains("test") || query.to_lowercase().contains("spec");
     let path = PathRelevanceQuery::new(query, None);
+    let deprioritized = project.deprioritized_paths();
     let mut known = results
         .iter()
         .map(|r| r.node.id.clone())
@@ -58,7 +59,12 @@ pub(super) fn context_camel_matches(
             let score = 8.0
                 + (6.0 - (js_length(&r.node.name) as f64 - js_length(&title) as f64) / 4.0)
                     .max(0.0)
-                + path.score(&r.node.file_path, false) as f64;
+                + path.score(
+                    &r.node.file_path,
+                    deprioritized
+                        .as_ref()
+                        .is_some_and(|matches| matches(&r.node.file_path)),
+                ) as f64;
             candidates.push(SearchResult {
                 node: r.node,
                 score,
@@ -118,7 +124,12 @@ pub(super) fn context_camel_matches(
             .map(|(node, terms)| SearchResult {
                 score: 10.0
                     + (terms.len() - 1) as f64 * 20.0
-                    + path.score(&node.file_path, false) as f64
+                    + path.score(
+                        &node.file_path,
+                        deprioritized
+                            .as_ref()
+                            .is_some_and(|matches| matches(&node.file_path)),
+                    ) as f64
                     + (6.0 - js_length(&node.name) as f64 / 8.0).max(0.0),
                 node,
             })

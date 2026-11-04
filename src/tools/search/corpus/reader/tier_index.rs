@@ -1,13 +1,17 @@
 //! `TierIndex`: one tier's postings as a reader holds them.
 
-use corpus_kit::engine::InvertedIndexStore;
+use std::collections::HashMap;
 
-/// A read-only Kit store on a base or delta file, with the documents it held when opened (padding included), the
-/// `k` that makes `top_k` return every match.
+use corpus_kit::engine::InvertedIndex;
+
+/// An in-memory snapshot of a base or delta tier, loaded through the Kit's `build_index`. A reader loads a new
+/// snapshot when the tier's generation changes; later writes or deletion of the file do not alter this one.
 pub(super) struct TierIndex {
-    /// The Kit's store; it caches the whole built index from its first query on and never sees later writes
-    /// (docs/MOOT-KIT-ISSUES.md item 5), so a reader opens a new one when the tier's generation changes.
-    pub(super) store: InvertedIndexStore,
-    /// The Kit's document count at open.
-    pub(super) documents: usize,
+    /// The Kit's built postings, including zero-impact postings.
+    pub(super) index: InvertedIndex,
+    /// The term-to-id map returned with the built index.
+    pub(super) terms: HashMap<String, u32>,
+    /// The term map's keys with at least one FTS5 token, sorted ascending by UTF-8 bytes for prefix ranges.
+    /// Format-1/2 padding uses the tokenless term " "; format 3 adds no padding.
+    pub(super) vocabulary: Vec<String>,
 }
