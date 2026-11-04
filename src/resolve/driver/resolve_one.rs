@@ -1,13 +1,9 @@
 //! `ReferenceResolver::resolve_one`: resolve one reference.
 
 use super::has_any_possible_match::has_any_possible_match;
-use super::higher_confidence::higher_confidence;
-use super::is_chain_call::is_chain_call;
-use super::is_unresolved_js_member_call::is_unresolved_js_member_call;
-use super::match_rust_scoped_fallback::match_rust_scoped_fallback;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
-use crate::resolve::name_match::{gate_language_match, match_reference};
+use crate::resolve::name_match::gate_language_match;
 use crate::resolve::rust::scope::match_rust_use_bound_name;
 use crate::resolve::rust::RustCx;
 use crate::resolve::swift::type_visibility::{
@@ -20,7 +16,7 @@ use crate::shared::{Language, NodeKind, ReferenceKind};
 impl ReferenceResolver<'_> {
     /// The import strategy's answer, passed through the language gate: for a Rust path, the item it names through the
     /// modules (`via_rust_path`) first.
-    fn via_import(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+    pub(super) fn via_import(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         if let Some(path) = self.via_rust_path(r) {
             return gate_language_match(Some(path), r, self.ctx);
         }
@@ -48,7 +44,7 @@ impl ReferenceResolver<'_> {
     /// `a.b.c()` in script: through the import only when `a` is a namespace import and the target is a callable or a
     /// value; otherwise nothing (the fork's `matchObjectPathCall`, an object literal hung on a path, is a later feature,
     /// so neither the import nor a name match may link the root).
-    fn resolve_member_chain(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+    pub(super) fn resolve_member_chain(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         let root = r.reference_name.split('.').next()?;
         if !self.imports?.binds_namespace(r, root, self.ctx) {
             return None;
@@ -87,10 +83,8 @@ impl ReferenceResolver<'_> {
         self.gate_rust_scope(found, r)
     }
 
-    /// The strategies (the spine of the fork's `resolveOneInner`). A name nothing carries is dropped unless the
-    /// import strategy admits it. A `function_ref` has its own path. Otherwise the import answer (returned at once
-    /// from 0.9) and the name match, when its target is visible from the reference's file, compete, the higher
-    /// confidence winning. If neither answers, only a validated Rust scoped-chain retry may supply a result.
+    /// Authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted function value bypasses
+    /// framework resolution; other admitted references enter the framework pass before ordinary routing.
     fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         // A bare Rust name a `use` renames, or a local binds where it is written, is what the scope says: the renamed
         // item, which no declaration carries by that name (the pre-filter would drop it), or the local (nothing).
@@ -111,35 +105,23 @@ impl ReferenceResolver<'_> {
             let found = resolve_swift_qualified_supertype(r, self.ctx, &self.swift);
             return gate_language_match(found, r, self.ctx);
         }
-        let admitted = self.imports.is_some_and(|i| i.admits(r, self.ctx));
+        let admitted = self.imports.is_some_and(|i| i.admits(r, self.ctx))
+            || self
+                .frameworks_for(r.language)
+                .iter()
+                .any(|framework| framework.claims_reference(&r.reference_name));
         if !admitted && !has_any_possible_match(&r.reference_name, self.ctx) {
             return None;
         }
         if r.reference_kind == ReferenceKind::FunctionRef {
             return self.resolve_function_value(r);
         }
-        if is_unresolved_js_member_call(r) {
-            return self.resolve_member_chain(r);
-        }
-        if is_chain_call(r) {
-            let found = match_reference(r, self.ctx, &self.swift, &self.rust);
-            return gate_language_match(found, r, self.ctx);
-        }
-        self.ordinary_or_scoped_match(r)
+        self.resolve_framework_or_ordinary(r)
     }
 
-    /// Only an empty ordinary candidate set permits the scoped-only retry; outer gates still decide its answer.
-    fn ordinary_or_scoped_match(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
-        let imported = self.via_import(r);
-        if imported.as_ref().is_some_and(|i| i.confidence >= 0.9) {
-            return imported;
-        }
-        higher_confidence(imported, self.visible_name_match(r))
-            .or_else(|| match_rust_scoped_fallback(r, self.ctx, &self.swift))
-    }
-
-    /// No ordinary name runner-up after visibility rejection; the import or scoped retry may answer. Rust uses typed marks.
-    fn visible_name_match(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+    /// No ordinary name runner-up after visibility rejection; a retained framework, import or scoped retry may answer.
+    /// Rust uses typed marks.
+    pub(super) fn visible_name_match(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         self.match_name(r).filter(|m| {
             self.ctx
                 .get_node_by_id(&m.target_node_id)
