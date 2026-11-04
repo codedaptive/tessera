@@ -7,7 +7,7 @@ use index_command_busy_timeout::INDEX_COMMAND_BUSY_TIMEOUT;
 mod build_index;
 use build_index::build_index;
 mod resolve_project_path;
-use resolve_project_path::resolve_project_path;
+pub(crate) use resolve_project_path::resolve_project_path;
 mod with_index_writer;
 use with_index_writer::with_index_writer;
 mod effective_home;

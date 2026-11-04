@@ -1,6 +1,7 @@
 //! `js_value_string`: JavaScript's `String(value)` for a value `JSON.parse` gives.
 
-use super::super::super::js::js_number_string;
+use crate::shared::js_number_string;
+
 use super::{JsonKind, JsonValue};
 
 /// How deep nested arrays are joined. JavaScript joins deeper, until its stack runs out; past this depth an array

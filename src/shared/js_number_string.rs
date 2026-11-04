@@ -3,7 +3,7 @@
 /// `value` as JavaScript writes it: the shortest digits that read back to it, plainly from 1e-7 up to below 1e21
 /// (`100`, `1.5`, `0.000001`) and in exponent form outside that (`1e+21`, `1.5e-7`); `0` for either zero, and
 /// `NaN`, `Infinity` and `-Infinity` by name.
-pub(crate) fn js_number_string(value: f64) -> String {
+pub fn js_number_string(value: f64) -> String {
     if value.is_nan() {
         return "NaN".to_string();
     }
