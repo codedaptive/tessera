@@ -1,7 +1,6 @@
-//! The fallback for a self-inheritance match, through the public `match_reference`. A type that names a supertype of its
-//! own name is given the other type of that name the fork's `otherSupertypeNamed` picks (name-matcher.ts 29368–29387):
-//! the caller is left out; the candidates are supertypes of the same code family; several are narrowed to the declaring
-//! file, then (for `implements`) to a protocol, interface or trait; exactly one is the answer, at 0.8, `qualified-name`.
+//! The self-inheritance fallback and reading a written supertype qualifier at its UTF-16 column (fork
+//! `f2b04c92:src/resolution/name-matcher.ts` 29368–29387). The fallback excludes the caller, narrows namesakes by code
+//! family and declaring file, and prefers traits for implements references; exactly one answers at 0.8, `qualified-name`.
 
 use super::match_reference;
 use crate::resolve::context::MemoryContext;
@@ -173,4 +172,61 @@ fn part_b_for_implements_two_traits_in_the_declaring_file_stay_ambiguous() {
         vec![caller, first, second],
     );
     assert_eq!(got.map(|m| m.target_node_id), None);
+}
+
+fn declared(file: &str, qualified: &str) -> Node {
+    node(
+        &format!("class:{file}:Same:3"),
+        NodeKind::Class,
+        "Same",
+        qualified,
+        file,
+        Language::Scala,
+        3,
+    )
+}
+
+fn caller() -> Node {
+    node(
+        "class:a/Base.scala:Same:1",
+        NodeKind::Class,
+        "Same",
+        "Same",
+        "a/Base.scala",
+        Language::Scala,
+        1,
+    )
+}
+
+fn extends_at(from: &str, file: &str, column: u32) -> UnresolvedRef {
+    let mut r = uref(
+        from,
+        "Same",
+        EdgeKind::Extends.into(),
+        file,
+        Language::Scala,
+        1,
+    );
+    r.column = column;
+    r
+}
+
+#[test]
+fn part_b_the_qualifier_is_read_at_the_utf16_column_after_a_non_bmp_character() {
+    // `\u{1F600}` is two UTF-16 units and four UTF-8 bytes. The reference's name starts at UTF-16 column 25 (after
+    // `// 😀 class Same extends `); a byte index would land inside `extends` and read no qualifier.
+    let cats = declared("cats/Same.scala", "Same");
+    let dogs = declared("dogs/Same.scala", "Same");
+    let expected = cats.id.clone();
+    let r = extends_at(&caller().id, "a/Base.scala", 25);
+    let got = ask(
+        &r,
+        &[
+            ("a/Base.scala", "// \u{1F600} class Same extends cats.Same\n"),
+            ("cats/Same.scala", "package cats\n\nclass Same {}\n"),
+            ("dogs/Same.scala", "package dogs\n\nclass Same {}\n"),
+        ],
+        vec![caller(), cats, dogs],
+    );
+    assert_eq!(got.map(|m| m.target_node_id), Some(expected));
 }
