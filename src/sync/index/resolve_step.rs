@@ -10,9 +10,12 @@ use crate::resolve::store_context::StoreContext;
 use crate::resolve::store_driver::resolve_store_references_with_progress;
 use crate::store::Store;
 
-/// Pending references read per resolution batch when `IndexOptions::resolve_batch` is 0: large enough that the
-/// per-batch transaction is a small share of the work, small enough to keep one batch's references in memory.
-const DEFAULT_RESOLVE_BATCH: usize = 5_000;
+/// Pending references per batch when `IndexOptions::resolve_batch` is 0. Each persisted batch reports progress;
+/// the CLI's command watchdog watches progress and database/WAL changes for liveness. A smaller batch makes
+/// progress more frequent: at the measured debug-build rate of up to about 95 ms per Rust reference at load ~60,
+/// 100 references take about 10 s, leaving room under the watchdog's default 60 s timeout for heavier load.
+/// This is not a deadline: reference costs, writes, load and the configurable watchdog timeout can vary.
+const DEFAULT_RESOLVE_BATCH: usize = 100;
 
 /// Resolves every pending reference in `store` when the build was not cancelled and `options.resolve` is set:
 /// `resolve_store_references_with_progress` over a fresh `StoreContext` on `store` and `root`, with a fresh
