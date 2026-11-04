@@ -6,7 +6,7 @@ use super::measurement_registry::MeasurementRegistry;
 
 impl MeasurementRegistry {
     pub(super) fn end(&self) {
-        // Serialize shutdowns; admissions use try_lock and never wait behind a native worker call.
+        // Serialize shutdowns; no holder of state waits on a native worker call, since end releases it before joining.
         let _ending = self.ending.lock().unwrap_or_else(PoisonError::into_inner);
         let handles = {
             let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);

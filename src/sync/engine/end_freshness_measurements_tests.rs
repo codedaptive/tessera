@@ -335,7 +335,7 @@ fn ending_stops_an_abandoned_worker_and_frees_both_slots_for_later_work() {
         "the waiting caller is answered unknown"
     );
 
-    // Both slots are free: two more held workers start, and a third root is refused without waiting.
+    // Both slots are free: two more held workers start, and a third root is refused rather than waiting for a slot.
     let mut again = HeldCall::start(&root, &database, MeasurementPhase::Hashes, false);
     again.wait_reached();
     let mut second = HeldCall::start(
