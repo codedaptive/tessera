@@ -1,15 +1,14 @@
-//! An unreaped creation handle authorizes signalling; exit proof requires kernel reaping and an absent group.
-use std::process::{Child, Command};
+//! An unreaped creation handle authorizes the group signal through unsafe libc FFI.
+//! Exit proof requires kernel reaping and an absent group.
 use std::time::{Duration, Instant};
 
 use super::{
-    guard_command, guard_observation_round, GuardEvent, GuardObservationController,
-    GuardProbeProof, GuardProcess, GuardSignal,
+    guard_observation_round, GuardEvent, GuardObservationController, GuardProbeProof, GuardProcess,
+    GuardSignal,
 };
 
 pub fn guard_observe(
     process: &mut GuardProcess,
-    commands: &mut Vec<Child>,
     signal: GuardSignal,
     probe_errno: Option<Option<i32>>,
     events: &mut Vec<GuardEvent>,
@@ -18,32 +17,26 @@ pub fn guard_observe(
     mut script: Option<&mut GuardObservationController>,
 ) -> Result<GuardProbeProof, String> {
     let pid = process.child.id();
-    // An unreaped leader retains its PID, preventing reuse as a new group ID while descendants are signalled.
-    // An opted-in leader reaped on exit skips signalling; teardown must still prove group absence.
+    // An unreaped leader retains its PID, pinning the group ID while descendants are signalled.
+    // A leader already reaped by the opt-in reaper skips signalling; group absence still needs proof.
     if process.status.is_none() {
         events.push(GuardEvent::Signal(pid));
         let outcome = match signal {
-            GuardSignal::Kill => Some(guard_command(
-                commands,
-                Command::new("/bin/sh").args([
-                    "-c",
-                    "kill -KILL -- \"-$1\"",
-                    "sh",
-                    &pid.to_string(),
-                ]),
-                // Kill shell completion has its own S-34 hang guard, not the fixture's observation allowance.
-                Instant::now() + Duration::from_secs(20),
-            )),
+            GuardSignal::Kill => {
+                // SAFETY: kill takes only integers; the unreaped creation handle pins the target group ID.
+                Some(if unsafe { libc::kill(-(pid as libc::pid_t), libc::SIGKILL) } == 0 {
+                    Ok(())
+                } else {
+                    Err(std::io::Error::last_os_error().raw_os_error().unwrap())
+                })
+            }
             GuardSignal::ClaimSuccess => None,
         };
-        events.push(GuardEvent::SignalOutcome(pid, outcome.clone()));
+        events.push(GuardEvent::SignalOutcome(pid, outcome));
         if matches!(signal, GuardSignal::Kill) {
-            // Start the shared observation deadline after the first kill shell returns; later kills never refresh it.
-            // A shell error is returned below rather than treated as proof that a signal was delivered.
+            // Start the shared observation deadline after the first kill returns; later kills never refresh it.
+            // Neither success nor errno proves exit; both proceed to kernel-status and group observation.
             deadline.get_or_insert_with(|| Instant::now() + guard);
-        }
-        if let Some(result) = outcome {
-            result?;
         }
     }
     // A reaped leader sends no kill: its local guard must not spend a later group's shared observation budget.

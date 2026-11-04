@@ -1,15 +1,13 @@
 //! Sends the test's SIGTERM only while its creation-owned, unreaped leader still anchors the group identity.
+//! Signals in-process through unsafe libc FFI, so a starved host cannot delay the send behind a spawned shell.
 use std::path::Path;
-use std::process::Command;
-use std::time::{Duration, Instant};
 
-use super::{guard_command, guard_registry_ready};
+use super::guard_registry_ready;
 
 pub fn term_group(root: &Path, pgid: u32) {
-    // This void API waits at most 20 s for teardown; expiry emits a diagnostic without signalling or panicking.
-    let Ok(mut fixtures) = guard_registry_ready(root) else {
-        return;
-    };
+    // Waits at most 20 s for an owner busy off the lock (teardown or collection); expiry panics with its diagnostic.
+    let mut fixtures =
+        guard_registry_ready(root).unwrap_or_else(|diagnostic| panic!("{diagnostic}"));
     let fixture = fixtures
         .get_mut(root)
         .expect("the scenario has creation ownership");
@@ -19,14 +17,13 @@ pub fn term_group(root: &Path, pgid: u32) {
         }),
         "SIGTERM requires an unreaped creation-owned group leader"
     );
-    let status = guard_command(
-        &mut fixture.commands,
-        Command::new("/bin/sh").args(["-c", "kill -TERM -- \"-$1\"", "sh", &pgid.to_string()]),
-        Instant::now() + Duration::from_secs(2),
-    )
-    .expect("the SIGTERM command ends");
-    assert!(
-        status.success(),
-        "could not send SIGTERM to process group {pgid}"
-    );
+    // SAFETY: kill takes only integers; the unreaped creation handle pins the target group ID.
+    // The send is not exit proof: the caller still observes the group's exit.
+    if unsafe { libc::kill(-(pgid as libc::pid_t), libc::SIGTERM) } == -1 {
+        // Nothing runs between kill and this read, so errno is still kill's.
+        panic!(
+            "could not send SIGTERM to process group {pgid}: {}",
+            std::io::Error::last_os_error()
+        );
+    }
 }

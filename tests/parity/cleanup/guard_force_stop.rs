@@ -1,13 +1,14 @@
-//! Release only a regression's own retained fixture, using its original Child handles, after recording its evidence.
+//! Release only a regression's retained fixture using its original Child handles after recording its evidence.
+//! Wait at most 20 s for an owner tearing down or collecting; expiry panics without changing its handles.
 use std::path::Path;
 
 use super::{guard_registry_ready, guard_teardown, GuardSignal};
 
 pub fn guard_force_stop(root: &Path) {
     {
-        // Wait boundedly (20 s) for a local teardown owner; expiry diagnoses and leaves its handles untouched.
-        let Ok(mut fixtures) = guard_registry_ready(root) else {
-            return;
+        let mut fixtures = match guard_registry_ready(root) {
+            Ok(fixtures) => fixtures,
+            Err(diagnostic) => panic!("{diagnostic}"),
         };
         let fixture = fixtures.entry(root.to_path_buf()).or_default();
         fixture.signal = GuardSignal::Kill;

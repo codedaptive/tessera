@@ -14,7 +14,6 @@ mod fake_log;
 mod fork_commit;
 mod git;
 mod guard_audit;
-mod guard_command;
 mod guard_env;
 mod guard_event;
 mod guard_evidence_pid;
@@ -82,7 +81,6 @@ pub use commit_tree::commit_tree;
 pub use fake_log::fake_log;
 pub use fork_commit::FORK_COMMIT;
 pub use guard_audit::guard_audit;
-pub use guard_command::guard_command;
 pub use guard_env::guard_env;
 pub use guard_event::GuardEvent;
 pub use guard_evidence_pid::guard_evidence_pid;
@@ -143,6 +141,8 @@ mod dir_drop_tests;
 mod fork_stop_tests;
 #[cfg(test)]
 mod guard_reaper_tests;
+#[cfg(test)]
+mod guard_registry_ready_tests;
 #[cfg(test)]
 mod guard_regressions;
 #[cfg(test)]

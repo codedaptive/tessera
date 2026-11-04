@@ -17,7 +17,7 @@ pub fn guard_teardown_with(
         let mut fixtures = guard_registry().lock().unwrap_or_else(|e| e.into_inner());
         let fixture = fixtures.entry(root.to_path_buf()).or_default();
         if fixture.in_teardown {
-            // A concurrent teardown reports retention without changing either the entry or its off-lock owner.
+            // A concurrent teardown or collection retains ownership; report without changing the entry or owner.
             return GuardReport {
                 events: fixture.events.clone(),
                 diagnostic: Some(format!("retained fixture {}: teardown in progress", root.display())),

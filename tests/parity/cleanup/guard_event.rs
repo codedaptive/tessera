@@ -7,8 +7,9 @@ use super::{GuardProbeFact, GuardProbeProof};
 #[derive(Clone, Debug, PartialEq)]
 pub enum GuardEvent {
     Signal(u32),
-    /// None is the controlled ClaimSuccess backend, not an actual signal result.
-    SignalOutcome(u32, Option<Result<ExitStatus, String>>),
+    /// Ok(()) means kill returned 0; Err(errno) means kill returned -1 with that errno.
+    /// None is the controlled ClaimSuccess backend, not an actual signal result. No outcome proves exit.
+    SignalOutcome(u32, Option<Result<(), i32>>),
     ChildStatus(u32, Result<Option<ExitStatus>, String>),
     GroupProbe(GuardProbeFact),
     GroupExited(u32),

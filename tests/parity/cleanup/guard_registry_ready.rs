@@ -1,4 +1,4 @@
-//! Wait for one root's off-lock owner without inspecting its emptied entry; expiry leaves it untouched.
+//! Wait while a root is busy off the lock (teardown or collection); expiry reports retention without mutation.
 use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -14,16 +14,19 @@ pub fn guard_registry_ready(
     let deadline = Instant::now() + Duration::from_secs(20);
     loop {
         let fixtures = guard_registry().lock().unwrap_or_else(|e| e.into_inner());
-        if !fixtures.get(root).is_some_and(|fixture| fixture.in_teardown) {
+        if !fixtures
+            .get(root)
+            .is_some_and(|fixture| fixture.in_teardown)
+        {
             return Ok(fixtures);
         }
         drop(fixtures);
         if Instant::now() >= deadline {
             let diagnostic = format!(
-                "retained fixture {}: teardown in progress after 20 s hang guard",
+                "retained fixture {}: busy off the lock (teardown or collection) after 20 s hang guard",
                 root.display()
             );
-            // Void callers return without touching the entry; keep their failure observable without panicking.
+            // Best effort: a diagnostic write failure must not replace the retention error.
             let _ = writeln!(std::io::stderr().lock(), "{diagnostic}");
             return Err(diagnostic);
         }

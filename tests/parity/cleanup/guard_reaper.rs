@@ -9,7 +9,7 @@ pub(super) fn guard_reap_entry(root: &Path, token: u64) -> bool {
     let Some(fixture) = fixtures.get_mut(root) else {
         return false;
     };
-    // The off-lock teardown owns these handles; an emptied marked entry is never a token match.
+    // Teardown or collection owns a handle off-lock; do not reap from a marked entry.
     if fixture.in_teardown {
         return false;
     }

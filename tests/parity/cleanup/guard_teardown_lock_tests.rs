@@ -15,11 +15,14 @@ use super::{
     spawn_detached, GuardEvent, GuardReport,
 };
 
-/// How long a registry user may take while another root's teardown is parked.
-const HANG_GUARD: Duration = Duration::from_secs(5);
-/// How long the parked teardown may take to reach its seam, or a blocked call to finish once it is released.
-const PARK_GUARD: Duration = Duration::from_secs(60);
-/// The ps evidence allowance, shorter than the time a blocked call spends behind a parked teardown.
+/// How long a registry user may take while another root's teardown is parked: the 60 s fixture hang guard these
+/// tests run around, above Darwin's 20-40 s EPERM window, so another root's teardown that sits in that window is not
+/// mistaken for one blocked on the lock.
+const HANG_GUARD: Duration = Duration::from_secs(60);
+/// How long the parked teardown may take to reach its seam, or a blocked call to finish once it is released. Strictly
+/// longer than HANG_GUARD, so the seam cannot release itself while a caller is still waiting out HANG_GUARD.
+const PARK_GUARD: Duration = Duration::from_secs(90);
+/// The ps evidence allowance, far shorter than HANG_GUARD, the time a blocked call spends behind a parked teardown.
 const EVIDENCE_ALLOWANCE: Duration = Duration::from_secs(1);
 
 /// A teardown of `root` stopped at its seam: it holds the fixture and waits for `release` before it observes.
@@ -96,7 +99,7 @@ fn proved(report: &GuardReport, pid: u32) -> bool {
 
 #[test]
 fn teardown_does_not_hold_the_registry_lock_while_observing() {
-    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
+    // slow: on a starved host, up to the 90 s PARK_GUARD to park, the 60 s HANG_GUARD, then PARK_GUARD to finish
     let r1 = TestDir::new("guard-lock-parked");
     let r2 = TestDir::new("guard-lock-other");
     let first_pid = sleeper(&r1.path);
@@ -117,7 +120,7 @@ fn teardown_does_not_hold_the_registry_lock_while_observing() {
 
 #[test]
 fn a_same_root_spawn_during_teardown_is_refused() {
-    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
+    // slow: on a starved host, up to the 90 s PARK_GUARD to park, the 60 s HANG_GUARD, then PARK_GUARD to finish
     let r1 = TestDir::new("guard-lock-spawn");
     let first_pid = sleeper(&r1.path);
     let parked = park(&r1.path);
@@ -146,7 +149,7 @@ fn a_same_root_spawn_during_teardown_is_refused() {
 
 #[test]
 fn a_second_teardown_of_the_same_root_reports_in_progress_and_deletes_nothing() {
-    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
+    // slow: on a starved host, up to the 90 s PARK_GUARD to park, the 60 s HANG_GUARD, then PARK_GUARD to finish
     let r1 = TestDir::new("guard-lock-second");
     let first_pid = sleeper(&r1.path);
     let parked = park(&r1.path);
@@ -174,7 +177,7 @@ fn a_second_teardown_of_the_same_root_reports_in_progress_and_deletes_nothing() 
 
 #[test]
 fn a_panic_during_off_lock_observation_returns_every_handle_to_the_fixture() {
-    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
+    // slow: both teardowns may wait up to the 60 s fixture hang guard on a starved host
     let r1 = TestDir::new("guard-lock-panic");
     let path = r1.path.clone();
     let pid = sleeper(&path);
@@ -206,7 +209,7 @@ fn a_panic_during_off_lock_observation_returns_every_handle_to_the_fixture() {
 
 #[test]
 fn guard_evidence_pid_charges_its_deadline_only_after_it_has_the_lock() {
-    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
+    // slow: on a starved host, up to the 90 s PARK_GUARD to park, the 60 s HANG_GUARD, then PARK_GUARD to finish
     let r1 = TestDir::new("guard-lock-evidence-parked");
     let r2 = TestDir::new("guard-lock-evidence");
     let first_pid = sleeper(&r1.path);

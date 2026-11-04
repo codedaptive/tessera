@@ -348,7 +348,7 @@ fn new_allocation_past_known_reservations_makes_one_external_mkdir_call() {
 /// Concurrent uniqueness: several lookups race on one stand-in folder. Each takes its own slot, the slots are exactly
 /// 1 to n with none lost or repeated, and exactly one invocation (the first) selects the transient hold. Losing a race
 /// for a slot is allowed and is not counted.
-// slow: teardown may wait up to the 60 s fixture hang guard on a starved host
+// slow: each lookup's collection and teardown may wait up to their 60 s fixture hang guard on a starved host
 #[test]
 fn racing_wrappers_on_one_folder_reserve_unique_slots_and_hold_once() {
     let root = TestDir::new("shim-evidence-racing");

@@ -30,10 +30,11 @@ pub fn guard_stop(
             ));
         }
     }
-    // Reap and each kill shell keep separate 20 s S-34 hang guards; only kernel-exit observation gets 60 s.
+    // Command and inspection reaping share a 20 s S-34 hang guard; only kernel-exit observation gets 60 s.
     // ClaimSuccess sends no kill and keeps its short fixture-wide deadline starting before command reaping.
     let allowance = match fixture.signal {
-        GuardSignal::Kill => fixture.hang_guard.unwrap_or(HANG_GUARD),
+        // A test override covers one Kill teardown only, so a recovery teardown gets the full 60 s guard.
+        GuardSignal::Kill => fixture.hang_guard.take().unwrap_or(HANG_GUARD),
         GuardSignal::ClaimSuccess => Duration::from_millis(100),
     };
     let mut deadline = match fixture.signal {
@@ -47,7 +48,6 @@ pub fn guard_stop(
     while let Some(process) = fixture.processes.first_mut() {
         let proof = guard_observe(
             process,
-            &mut fixture.commands,
             fixture.signal,
             fixture.probe_errno,
             &mut fixture.events,

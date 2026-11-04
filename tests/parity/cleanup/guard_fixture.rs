@@ -17,7 +17,7 @@ pub struct GuardFixture {
     pub unowned: Vec<u32>,
     pub signal: GuardSignal,
     pub probe_errno: Option<Option<i32>>,
-    // Test-only kernel-exit observation override; None uses the fixture-only 60 s hang guard.
+    // Test-only kernel-exit observation override, consumed by the next Kill teardown; None uses the 60 s hang guard.
     pub hang_guard: Option<Duration>,
     pub events: Vec<GuardEvent>,
     pub audit: Option<Arc<Mutex<Vec<GuardEvent>>>>,
