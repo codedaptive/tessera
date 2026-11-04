@@ -1,0 +1,109 @@
+use super::offer_watch_fallback;
+use crate::cli::ASCII_GLYPHS;
+use crate::shared::{test_repo::{TempDir, init_repo}, PROGRAM_NAME};
+use crate::sync::{WatchProbe, SystemGit, is_sync_hook_installed, DEFAULT_SYNC_HOOKS};
+use std::collections::HashMap;
+use std::io::Cursor;
+use std::path::Path;
+
+/// The disabled-watcher notice (ASCII glyphs) that opens every offer.
+fn watch_notice() -> String {
+    "[!] Live file watching is disabled here — CODEGRAPH_NO_WATCH=1 is set.\n\
+     [i] Until you re-sync, the CodeGraph index stays frozen — it will not pick up edits on its own.\n".to_string()
+}
+
+fn prompt() -> String {
+    format!("How should CodeGraph keep its index fresh?\n\
+        1. Sync on git commit / pull / checkout (installs git hooks (recommended))\n\
+        2. I'll run `{PROGRAM_NAME} sync` myself (fully manual)\n")
+}
+
+fn manual_guidance() -> String {
+    format!("[i] Run `{PROGRAM_NAME} sync` after changing files to refresh the index.\n")
+}
+
+/// What the offer prints for `root` with `yes` and `answer` as the only input, with the watcher disabled.
+fn offer_text(root: &Path, yes: bool, answer: &str) -> String {
+    let mut out = Vec::new();
+    offer_watch_fallback(root, yes, &SystemGit, &probe(true), &mut Cursor::new(answer), &ASCII_GLYPHS, &mut out).unwrap();
+    String::from_utf8(out).unwrap()
+}
+
+fn probe(disabled: bool) -> WatchProbe {
+    WatchProbe { env: Some(HashMap::from([("CODEGRAPH_NO_WATCH".into(), if disabled { "1" } else { "0" }.into())])), is_wsl: Some(false) }
+}
+#[test]
+fn running_watcher_is_silent_and_a_plain_directory_gets_manual_guidance() {
+    let tmp = TempDir::new("cli-watch-fallback");
+    let mut out = Vec::new();
+    offer_watch_fallback(&tmp.path, true, &SystemGit, &probe(false), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
+    assert!(out.is_empty());
+    offer_watch_fallback(&tmp.path, true, &SystemGit, &probe(true), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
+    let text = String::from_utf8(out).unwrap();
+    assert!(text.contains("Live file watching is disabled here — CODEGRAPH_NO_WATCH=1 is set."));
+    assert!(text.contains(&format!("Run `{PROGRAM_NAME} sync` after changing files")));
+}
+#[test]
+fn yes_installs_owned_hooks_and_an_existing_install_is_not_offered_again() {
+    let tmp = TempDir::new("cli-watch-hooks"); let root = init_repo(&tmp.join("repo"));
+    let mut out = Vec::new();
+    offer_watch_fallback(&root, true, &SystemGit, &probe(true), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
+    assert!(is_sync_hook_installed(&SystemGit, &root, &DEFAULT_SYNC_HOOKS));
+    assert!(String::from_utf8(out).unwrap().contains("Installed git post-commit, post-merge, post-checkout hooks"));
+    let mut out = Vec::new();
+    offer_watch_fallback(&root, false, &SystemGit, &probe(true), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
+    assert!(String::from_utf8(out).unwrap().contains("Git sync hooks are already installed"));
+}
+#[test]
+fn cancelling_or_selecting_manual_never_installs_a_hook() {
+    let tmp = TempDir::new("cli-watch-manual"); let root = init_repo(&tmp.join("repo"));
+    for answer in ["", "2\n"] {
+        let mut out = Vec::new();
+        offer_watch_fallback(&root, false, &SystemGit, &probe(true), &mut Cursor::new(answer), &ASCII_GLYPHS, &mut out).unwrap();
+        assert!(String::from_utf8(out).unwrap().contains(&format!("`{PROGRAM_NAME} sync`")));
+        assert!(!is_sync_hook_installed(&SystemGit, &root, &DEFAULT_SYNC_HOOKS));
+    }
+}
+#[test]
+fn the_prompt_lists_both_choices_and_answer_two_gives_manual_guidance() {
+    let tmp = TempDir::new("cli-watch-prompt"); let root = init_repo(&tmp.join("repo"));
+    assert_eq!(offer_text(&root, false, "2\n"), format!("{}{}{}", watch_notice(), prompt(), manual_guidance()));
+}
+#[test]
+fn end_of_input_an_interrupt_and_an_escape_each_skip_the_offer() {
+    let tmp = TempDir::new("cli-watch-skip"); let root = init_repo(&tmp.join("repo"));
+    let skipped = format!("[i] Skipped — run `{PROGRAM_NAME} sync` after changes to refresh the index.\n");
+    for answer in ["", "\u{3}\n", "\u{1b}[A\n"] {
+        assert_eq!(offer_text(&root, false, answer), format!("{}{}{}", watch_notice(), prompt(), skipped), "answer {answer:?}");
+        assert!(!is_sync_hook_installed(&SystemGit, &root, &DEFAULT_SYNC_HOOKS));
+    }
+}
+#[test]
+fn answer_one_installs_the_default_hooks_after_the_prompt() {
+    let tmp = TempDir::new("cli-watch-answer-one"); let root = init_repo(&tmp.join("repo"));
+    assert_eq!(offer_text(&root, false, "1\n"), format!("{}{}[OK] Installed git post-commit, post-merge, post-checkout hooks — the index refreshes in the background after each.\n[i] Run `{PROGRAM_NAME} sync` anytime to refresh immediately.\n", watch_notice(), prompt()));
+    assert!(is_sync_hook_installed(&SystemGit, &root, &DEFAULT_SYNC_HOOKS));
+}
+#[test]
+fn a_plain_directory_gets_manual_guidance_without_a_prompt() {
+    let tmp = TempDir::new("cli-watch-plain-prompt");
+    assert_eq!(offer_text(&tmp.path, false, "1\n"), format!("{}{}", watch_notice(), manual_guidance()));
+}
+#[test]
+fn a_hooks_folder_that_cannot_be_created_is_a_warning_and_no_hook_is_written() {
+    let tmp = TempDir::new("cli-watch-hooks-blocked"); let root = init_repo(&tmp.join("repo"));
+    let hooks = root.join(".git").join("hooks");
+    std::fs::remove_dir_all(&hooks).unwrap();
+    std::fs::write(&hooks, "not a folder").unwrap();
+    assert_eq!(offer_text(&root, true, ""), format!("{}[!] Could not install git hooks (could not access the git hooks directory). Run `{PROGRAM_NAME} sync` after changes instead.\n", watch_notice()));
+    assert_eq!(std::fs::read_to_string(&hooks).unwrap(), "not a folder");
+}
+#[test]
+fn a_non_shell_hook_is_left_unchanged_and_named_after_the_others_install() {
+    let tmp = TempDir::new("cli-watch-non-shell"); let root = init_repo(&tmp.join("repo"));
+    let hook = root.join(".git").join("hooks").join("post-commit");
+    let user = "#!/usr/bin/env python3\nprint('user')\n";
+    std::fs::write(&hook, user).unwrap();
+    assert_eq!(offer_text(&root, true, ""), format!("{}[OK] Installed git post-merge, post-checkout hooks — the index refreshes in the background after each.\n[i] Run `{PROGRAM_NAME} sync` anytime to refresh immediately.\n[!] Left your post-commit hook unchanged — it is not a shell script. Add `{PROGRAM_NAME} sync {}` to it to refresh the index there too.\n", watch_notice(), root.display()));
+    assert_eq!(std::fs::read_to_string(&hook).unwrap(), user);
+}

@@ -1,4 +1,4 @@
-//! Fixtures for the session's builder gate, using marker files and read-only stand-in handles, never a real build.
+//! Fixtures for the session's builder gate, using schema-bearing empty indexes and stand-in handles, never a real build.
 
 use super::{Session, Tool, ToolCall, ToolRegistry, ToolResult};
 use crate::server::anchor::resolve_repo_anchor;
@@ -26,8 +26,8 @@ pub(super) fn none() -> ProjectEnsureOutcome {
 pub(super) fn marker(root: &Path) {
     let path = database_path(root);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    // The gate only stats this file; FakeProject ensures no test opens it as a database.
-    std::fs::write(path, b"index marker, not a database").unwrap();
+    // Index selection requires the real schema even though tool calls use FakeProject handles.
+    crate::store::Store::open_writer(&path).unwrap().close().unwrap();
 }
 
 pub(super) fn fresh(root: &Path) -> BuilderFreshness {
