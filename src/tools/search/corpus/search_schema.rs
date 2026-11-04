@@ -10,27 +10,42 @@ use super::search_schema_version::SEARCH_SCHEMA_VERSION;
 
 /// The declaration the writer passes to `Storage::open`. Every column is `Int` or `Text`, so a reader that never
 /// calls `open` decodes every row exactly (as `Store::open_reader` relies on for the store):
-/// - `search_terms(term)`: every token ever posted, for prefix expansion (the Kit has no vocabulary read). Rebuild
-///   replaces it; a sync only adds, and a stale term is harmless (it matches no posting);
 /// - `search_docs(node_id, file_path, length, tier)`: one row per node posted since the last rebuild, live or
 ///   retired (`DocTier`); what a file's re-sync must retire, and the length the corpus totals subtract;
-/// - `search_meta`: one row (`id` 1), the corpus totals, the tier generations and the store revision stamped
-///   (`SearchMeta`). `store_revision` is nullable and came with format 2: the migration from 1 adds it (the Kit skips
-///   a column already there, so a fresh file, created at the latest layout, is unchanged by it).
+/// - `search_meta`: one row (`id` 1), the live corpus totals (docs/MOOT-KIT-ISSUES.md item 13), the tier generations
+///   and the nullable store revision stamp (`SearchMeta`).
+///
+/// Migrations add the format-2 revision stamp and bring formats 1 and 2 to format 3. The Kit skips an added column
+/// already present, a missing dropped table and a missing dropped column, so these also work on a fresh file.
 pub(super) fn search_schema() -> SchemaDeclaration {
     SchemaDeclaration::new(
         SEARCH_KIT_ID,
         SEARCH_SCHEMA_VERSION,
-        vec![terms_table(), docs_table(), meta_table()],
+        vec![docs_table(), meta_table()],
     )
-    .with_migrations(vec![Migration {
-        from_version: 1,
-        to_version: 2,
-        operations: vec![SchemaOperation::AddColumn {
-            table: "search_meta".into(),
-            column: store_revision_column(),
-        }],
-    }])
+    .with_migrations(vec![
+        Migration {
+            from_version: 1,
+            to_version: 2,
+            operations: vec![SchemaOperation::AddColumn {
+                table: "search_meta".into(),
+                column: store_revision_column(),
+            }],
+        },
+        Migration {
+            from_version: 2,
+            to_version: 3,
+            operations: vec![
+                SchemaOperation::DropTable {
+                    name: "search_terms".into(),
+                },
+                SchemaOperation::DropColumn {
+                    table: "search_meta".into(),
+                    column_name: "delta_pads".into(),
+                },
+            ],
+        },
+    ])
     .with_indices(vec![
         IndexDeclaration::new(
             "idx_search_docs_file",
@@ -39,10 +54,6 @@ pub(super) fn search_schema() -> SchemaDeclaration {
         ),
         IndexDeclaration::new("idx_search_docs_tier", "search_docs", vec!["tier".into()]),
     ])
-}
-
-fn terms_table() -> TableDeclaration {
-    TableDeclaration::new("search_terms", vec![Col::text("term")], vec!["term".into()])
 }
 
 fn docs_table() -> TableDeclaration {
@@ -67,7 +78,6 @@ fn meta_table() -> TableDeclaration {
             Col::int("total_tokens"),
             Col::int("base_generation"),
             Col::int("delta_generation"),
-            Col::int("delta_pads"),
             store_revision_column(),
         ],
         vec!["id".into()],

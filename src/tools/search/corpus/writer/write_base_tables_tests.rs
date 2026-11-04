@@ -1,7 +1,7 @@
 use super::open_writer_handles::open_writer_handles;
 use super::write_base_tables::write_base_tables;
 use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{docs_of, meta_of, terms_of};
+use crate::tools::search::corpus::corpus_test_support::{docs_of, meta_of};
 use crate::tools::search::corpus::doc_row::doc_row;
 use crate::tools::search::corpus::doc_tier::DocTier;
 use crate::tools::search::corpus::search_meta::SearchMeta;
@@ -11,7 +11,7 @@ fn tokens(text: &str) -> Vec<String> {
 }
 
 #[test]
-fn the_tables_become_exactly_the_rebuilds_rows_and_terms() {
+fn the_tables_become_exactly_the_rebuilds_rows_and_totals() {
     let dir = TempDir::new("write-base-tables");
     let sidecar = dir.join("tessera-search.db");
     let handles = open_writer_handles(&sidecar).unwrap();
@@ -20,7 +20,6 @@ fn the_tables_become_exactly_the_rebuilds_rows_and_terms() {
         .unwrap();
     let old = SearchMeta {
         delta_generation: 7,
-        delta_pads: 2,
         store_revision: Some(9),
         ..SearchMeta::default()
     };
@@ -36,12 +35,10 @@ fn the_tables_become_exactly_the_rebuilds_rows_and_terms() {
         total_tokens: 5,
         base_generation: 4,
         delta_generation: 8,
-        delta_pads: 0,
         store_revision: None,
     };
     assert_eq!(meta, expected);
     assert_eq!(meta_of(&sidecar), Some(expected));
     let ids: Vec<(String, i64)> = docs_of(&sidecar).into_iter().map(|d| (d.0, d.3)).collect();
     assert_eq!(ids, [("n1".to_string(), 0), ("n2".to_string(), 0)]);
-    assert_eq!(terms_of(&sidecar), ["get", "name", "set", "user"]);
 }
