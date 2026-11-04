@@ -1,7 +1,8 @@
-//! The "Changes since index" line of `codegraph_status` over a real repository: `index_repo` indexes it, the test edits
-//! it on disk, and the registered status `Tool` answers from the server's table (`IndexedRepo`). Each count is measured
-//! on the disk at the call, from the index's root whatever path the call names, and a failed measurement is unknown
-//! while a failed store read is still the tool's failure. Status calls share a lock through measurement cleanup.
+//! The "Changes since index" line of `codegraph_status` over real repositories: `index_repo` indexes populated or empty
+//! roots, tests leave them unchanged or edit them, and the registered status `Tool` answers from the server's table
+//! (`IndexedRepo`). Each count is measured on disk at the call, from the index's root whatever path the call names.
+//! A failed measurement is unknown, while a failed store read is still the tool's failure. Status calls share a lock
+//! through measurement cleanup.
 
 use std::path::Path;
 
@@ -79,6 +80,15 @@ fn tools_status_changes_an_unchanged_indexed_repo_renders_zero_counts() {
     );
     let _status = status_calls();
     let text = repo.text("codegraph_status", json!({}));
+    assert!(text.contains("\n**Changes since index:** 0 added, 0 modified, 0 removed\n"), "{text}");
+}
+
+#[test]
+fn tools_status_changes_an_empty_index_with_no_files_on_disk_measures_zero() {
+    let repo = IndexedRepo::new("status-changes-empty", &[]);
+    let _status = status_calls();
+    let text = repo.text("codegraph_status", json!({}));
+    assert!(text.contains("\n**Files indexed:** 0\n"), "{text}");
     assert!(text.contains("\n**Changes since index:** 0 added, 0 modified, 0 removed\n"), "{text}");
 }
 
