@@ -1,8 +1,15 @@
 //! `rust_use_path`: the innermost written use binding, including outside dependencies.
 
+use std::sync::LazyLock;
+
 use crate::resolve::rust::scopes::split_rust_top_level;
 use crate::resolve::rust::types::rust_captures;
 use crate::resolve::rust::{scope::rust_scopes_of, scopes::rust_inner_block_at, RustCx};
+
+// Reuse the compiled regex to avoid per-lookup compilation; a compile error yields no path.
+// Cap each matched use tree at 2000 characters to bound per-statement parsing work.
+static USE_PATH: LazyLock<Result<regex::Regex, regex::Error>> =
+    LazyLock::new(|| regex::Regex::new(r"(?:^|[;{}\s])use\s+([^;]{1,2000});"));
 
 fn expand(tree: &str, prefix: &[String], name: &str) -> Option<Vec<String>> {
     let text = tree.trim().trim_start_matches("::");
@@ -51,8 +58,7 @@ pub(crate) fn rust_use_path(
     cx: RustCx,
 ) -> Option<Vec<String>> {
     let scopes = rust_scopes_of(file, cx)?;
-    // Cap each matched use tree at 2000 characters to bound per-statement parsing work.
-    let re = regex::Regex::new(r"(?:^|[;{}\s])use\s+([^;]{1,2000});").ok()?;
+    let re = USE_PATH.as_ref().ok()?;
     let mut best = None;
     let mut best_open = None;
     for m in re.captures_iter(&scopes.code) {

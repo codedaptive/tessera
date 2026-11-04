@@ -1,0 +1,67 @@
+//! Select only value positions, excluding parameter storage and destructuring aliases.
+
+use super::CaptureMode;
+use ::tree_sitter::Node;
+
+pub(crate) fn candidate_values<'t>(
+    node: Node<'t>,
+    mode: CaptureMode,
+    field: Option<&str>,
+    source: &str,
+) -> Vec<Node<'t>> {
+    let last = || node.named_child(node.named_child_count().saturating_sub(1));
+    let selected = || field.and_then(|f| node.child_by_field_name(f));
+    match mode {
+        CaptureMode::Args | CaptureMode::List => {
+            let mut cursor = node.walk();
+            node.named_children(&mut cursor).collect()
+        }
+        CaptureMode::Rhs => {
+            let Some(rhs) = (if field.is_some() { selected() } else { last() }) else {
+                return vec![];
+            };
+            let lhs = node
+                .child_by_field_name("left")
+                .or_else(|| node.child_by_field_name("lhs"))
+                .or_else(|| node.child_by_field_name("target"))
+                .or_else(|| {
+                    (node.named_child_count() >= 2)
+                        .then(|| node.named_child(0))
+                        .flatten()
+                });
+            if lhs.is_some_and(|lhs| {
+                let text = source[lhs.byte_range()].trim_end();
+                let start = text
+                    .rfind(|c: char| !c.is_ascii_alphanumeric() && c != '_' && c != '$')
+                    .map_or(0, |i| i + 1);
+                !text[start..].is_empty() && text[start..] == *source[rhs.byte_range()].trim()
+            }) {
+                return vec![];
+            }
+            vec![rhs]
+        }
+        CaptureMode::Value => selected().or_else(last).into_iter().collect(),
+        CaptureMode::Varinit => {
+            let name = node
+                .child_by_field_name("name")
+                .or_else(|| node.child_by_field_name("pattern"));
+            if name.is_some_and(|n| {
+                matches!(
+                    n.kind(),
+                    "object_pattern" | "array_pattern" | "tuple_pattern" | "struct_pattern"
+                )
+            }) {
+                return vec![];
+            }
+            if field.is_some() {
+                return selected().into_iter().collect();
+            }
+            last()
+                .filter(|n| {
+                    node.named_child_count() >= 2 && name.is_none_or(|name| n.id() != name.id())
+                })
+                .into_iter()
+                .collect()
+        }
+    }
+}

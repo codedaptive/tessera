@@ -1,0 +1,72 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/m.erl",
+      "kind": "file",
+      "name": "m.erl",
+      "qualifiedName": "src/m.erl",
+      "filePath": "src/m.erl",
+      "language": "erlang",
+      "startLine": 1,
+      "endLine": 10,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "namespace:a6d6c992040aaff82be1bb3177a8626e",
+      "kind": "namespace",
+      "name": "m",
+      "qualifiedName": "m",
+      "filePath": "src/m.erl",
+      "language": "erlang",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 11
+    },
+    {
+      "id": "function:6ed0dff78901d7c4be907a6723058a3c",
+      "kind": "function",
+      "name": "classify",
+      "qualifiedName": "m::classify/1",
+      "filePath": "src/m.erl",
+      "language": "erlang",
+      "startLine": 4,
+      "endLine": 9,
+      "startColumn": 0,
+      "endColumn": 9,
+      "signature": "classify(X) when is_atom(X)",
+      "isExported": true
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/m.erl",
+      "target": "namespace:a6d6c992040aaff82be1bb3177a8626e",
+      "kind": "contains"
+    },
+    {
+      "source": "namespace:a6d6c992040aaff82be1bb3177a8626e",
+      "target": "function:6ed0dff78901d7c4be907a6723058a3c",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "function:6ed0dff78901d7c4be907a6723058a3c",
+      "referenceName": "is_atom/1",
+      "referenceKind": "calls",
+      "line": 4,
+      "column": 17
+    },
+    {
+      "fromNodeId": "function:6ed0dff78901d7c4be907a6723058a3c",
+      "referenceName": "is_binary/1",
+      "referenceKind": "calls",
+      "line": 6,
+      "column": 17
+    }
+  ],
+  "errors": []
+}

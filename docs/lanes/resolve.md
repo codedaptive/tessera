@@ -133,7 +133,7 @@ lines. Imported target IDs retain deduplicated discovery order, including cache 
 ## Framework resolution
 
 Framework resolution is implemented for SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`). The default
-registry holds four resolvers in the fork's order (index.ts:83-88): uikit, vapor, swift-objc-bridge, swiftui. The
+registry holds four resolvers in the fork's order (index.ts:84-88): SwiftUI, UIKit, Vapor, swift-objc-bridge. The
 bridge is `resolve-frameworks-swift-objc`; the Rust and Cargo workspace resolvers are a separate feature
 (`resolve-frameworks-rust-cargo`). Framework
 candidates come before ordinary import and name competition. Authoritative entry paths and the existing outer gates
@@ -295,7 +295,7 @@ to both products, it brings its guards.
 
 **Swift-Objective-C bridge candidate cache (S-54).** The bridge holds one ordered snapshot of the indexed Objective-C methods and the reverse map built from it. `ResolutionContext` has no stable identity, so the methods are enumerated on every lookup and the map is rebuilt whenever the snapshot differs, as when the context changes. `clear_caches` empties it. The fork instead keeps one `WeakMap` entry per context and builds it once (swift-objc.ts:42-53, 116-141). Answers are the same. A stable context identity opens only if a measurement shows the re-scan costs real time.
 
-**Bridge candidate order.** Bridge candidates are sorted by file path, then line, keeping index order on ties; the fork uses `getNodesByKind` index order.
+**Bridge candidate order.** Bridge candidates are sorted by file path, then line, keeping index order on ties. The fork gives the same order (`getNodesByKind`, queries.ts:1545 `ORDER BY file_path, start_line, id`), so this is not a difference.
 
 Deliberate divergences: path handling is project-relative strings (no `path` module, no absolute root); the
 pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules (`isVisibleAcrossFiles`'
