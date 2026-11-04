@@ -24,6 +24,7 @@ impl IndexedProject {
             &SearchOptions {
                 kinds: kinds.to_vec(),
                 limit,
+                deprioritized: self.deprioritized_paths(),
                 ..self.search_options.clone()
             },
         )?;
