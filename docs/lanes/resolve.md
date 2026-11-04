@@ -133,8 +133,9 @@ lines. Imported target IDs retain deduplicated discovery order, including cache 
 ## Framework resolution
 
 Framework resolution is implemented for SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`). The default
-registry holds these three resolvers, in the fork's order. The Swift-Objective-C bridge, Rust and Cargo workspace
-resolvers are separate features (`resolve-frameworks-swift-objc`, `resolve-frameworks-rust-cargo`). Framework
+registry holds four resolvers in the fork's order (index.ts:83-88): uikit, vapor, swift-objc-bridge, swiftui. The
+bridge is `resolve-frameworks-swift-objc`; the Rust and Cargo workspace resolvers are a separate feature
+(`resolve-frameworks-rust-cargo`). Framework
 candidates come before ordinary import and name competition. Authoritative entry paths and the existing outer gates
 (Swift visibility, generic parameters, Rust scope) still apply.
 
@@ -290,11 +291,17 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
 | `index.ts` `getSupertypeNodes`/`getUnresolvedSupertypeNames` context reads, `resolveAndPersistBatched` (core) | `store_context/`, `store_driver/` |
 
+**Self-inheritance namesakes (`name_match::other_supertype_named`, fork `otherSupertypeNamed`/`ownerPathOf`, name-matcher.ts at f2b04c92).** Sometimes the language-gated answer of `match_reference` is the caller itself and the reference is an inheritance reference (extends or implements). Then the matcher does not simply drop it; it looks for another declaration with the reference's terminal name, splitting left to right on `::` and then on `.` within the last piece. A candidate must not be the caller, must be a supertype-eligible kind in the caller's language family, and must agree with the written qualifier. The qualifier is read at the reference's UTF-16 column and compared through `owner_path_of`'s package/owner path. Same-file candidates are preferred. For `implements`, protocol, interface and trait kinds are preferred. Only a unique remaining candidate answers, at confidence 0.8 with resolvedBy `qualified-name`; none or several is no answer. This resolves an Objective-C header such as `@interface SDDiskCache : NSObject <SDDiskCache>` to its same-named protocol.
+
+**Swift-Objective-C bridge candidate cache (S-54).** The bridge holds one ordered snapshot of the indexed Objective-C methods and the reverse map built from it. `ResolutionContext` has no stable identity, so the methods are enumerated on every lookup and the map is rebuilt whenever the snapshot differs, as when the context changes. `clear_caches` empties it. The fork instead keeps one `WeakMap` entry per context and builds it once (swift-objc.ts:42-53, 116-141). Answers are the same. A stable context identity opens only if a measurement shows the re-scan costs real time.
+
+**Bridge candidate order.** Bridge candidates are sorted by file path, then line, keeping index order on ties; the fork uses `getNodesByKind` index order.
+
 Deliberate divergences: path handling is project-relative strings (no `path` module, no absolute root); the
 pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules (`isVisibleAcrossFiles`'
 Go, Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
 fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
-and VB.NET need), the bridge evidence of the cross-language gate and `otherSupertypeNamed` are not in name matching yet; Python/Go dotted
+and VB.NET need) and the bridge evidence of the cross-language gate are not in name matching yet; Python/Go dotted
 `function_ref` members and `this.` members return nothing; an ambient module declaration, an object-literal member and
 an imported instance member are not resolved (each is in a later feature): a member call two names deep on an imported
 constant (`api.call()`) links the constant, 0.9, where the fork tries the object-literal member and the value's type
