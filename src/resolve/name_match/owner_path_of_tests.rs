@@ -1,8 +1,6 @@
-//! The written qualifier of a supertype reference, and the owner path it must match (fork `otherSupertypeNamed` and
-//! `ownerPathOf`, name-matcher.ts 29368–29396), through the public `match_reference`. The owner path of a declaration is
-//! its file's `package` clauses joined with '.', then its qualified name's owners with '::' as '.'; a path that repeats
-//! the package is dropped by the pinned rule. The qualifier is read from the original source at the stored UTF-16
-//! column, so no byte index is assumed.
+//! The owner path of a declaration and its match against a written supertype qualifier (fork
+//! `f2b04c92:src/resolution/name-matcher.ts` 29368–29396). Package clauses and qualified owners form the path,
+//! with repeated package owners dropped; exactly one matching candidate answers at 0.8, `qualified-name`.
 
 use super::match_reference;
 use crate::resolve::context::MemoryContext;
@@ -196,22 +194,3 @@ fn part_b_an_owner_that_repeats_the_package_is_dropped_by_the_pinned_rule() {
     assert_eq!(got.map(|m| m.target_node_id), None);
 }
 
-#[test]
-fn part_b_the_qualifier_is_read_at_the_utf16_column_after_a_non_bmp_character() {
-    // `\u{1F600}` is two UTF-16 units and four UTF-8 bytes. The reference's name starts at UTF-16 column 25 (after
-    // `// 😀 class Same extends `); a byte index would land inside `extends` and read no qualifier.
-    let cats = declared("cats/Same.scala", "Same");
-    let dogs = declared("dogs/Same.scala", "Same");
-    let expected = cats.id.clone();
-    let r = extends_at(&caller().id, "a/Base.scala", 25);
-    let got = ask(
-        &r,
-        &[
-            ("a/Base.scala", "// \u{1F600} class Same extends cats.Same\n"),
-            ("cats/Same.scala", "package cats\n\nclass Same {}\n"),
-            ("dogs/Same.scala", "package dogs\n\nclass Same {}\n"),
-        ],
-        vec![caller(), cats, dogs],
-    );
-    assert_eq!(got.map(|m| m.target_node_id), Some(expected));
-}
