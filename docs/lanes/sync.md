@@ -91,7 +91,8 @@ Test-only items are not listed.
 - **builder_process/:** `run_builder` (`run_builder.rs`); `BuilderProcessOptions` (`builder_process_options.rs`);
   `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side).
 - **queue/:** `BuilderQueue`, `BuilderQueueError`, `BUILDER_QUEUE_FILENAME` (`builder_queue.rs` and siblings);
-  `JobKind`, `QueuedJob`, `QueueState`; `QueueClock`, `SystemClock`.
+  `JobKind`, `QueuedJob`, `QueueState`; `QueueClock`, `SystemClock`; `BUILDER_LEASE_TTL` (3 s,
+  `builder_lease_ttl.rs`, re-exported for `builder_process`).
 - **worktree/:** `detect_worktree_index_mismatch`, `WorktreeIndexMismatch`, `worktree_mismatch_notice`,
   `worktree_mismatch_warning`; `git_worktree_root`, `git_common_dir`; `list_git_worktrees`, `GitWorktreeEntry`;
   `pick_nearest_indexed_sibling`, `SiblingIndex`; `GitCommitDistance`, `CommitDistance`; `classify_nested_repository`,
@@ -131,9 +132,12 @@ pub fn build_project_index(
 pub fn discard_project_index(db_path: &Path) -> io::Result<Option<String>>
 ```
 
-`changes_since_index` (`src/sync/engine/changes_since_index.rs:29-33`), the status tool's count. It is the fork's
-`measurePendingChanges`. It runs in a worker, with at most two live workers and an 8 s default bound, and `None`
-means unknown. Overlapping calls on one lexically resolved root share the first call's worker and answer (K-17).
+`changes_since_index` (`src/sync/engine/changes_since_index.rs:31-35`), the status tool's count. It is the fork's
+`measurePendingChanges`. It runs in a worker, with at most two live workers and a default bound of 8 s (the fork's
+`MEASURE_TIMEOUT_MS`), and `None` means unknown. A test process can set the default bound with
+`set_default_measurement_timeout(Duration)` (`set_default_measurement_timeout.rs:11`), the fork's `timeoutMs`. It is
+process-wide, options already built keep their timeout, and production never calls it. Don't call it in the crate's
+unit-test binary; serialise it with `end_freshness_measurements()` callers. Overlapping calls on one lexically resolved root share the first call's worker and answer (K-17).
 Admission takes the registry with a blocking, poison-recovering lock, so a same-root caller always joins and lock
 contention never answers unknown (S-44). The 8 s bound starts after admission: it does not count the wait for the
 registry lock. The caller's clock is sampled once, by the owner, after the lock is released; joiners never sample.
@@ -176,7 +180,18 @@ where
 ```
 
 `BuilderProcessOptions` (`builder_process_options.rs:10-20`) has the fields `service: BuilderServiceOptions`,
-`exit_grace: Duration`, `queue_busy_wait: Duration` and `queue_retry: Duration`.
+`exit_grace: Duration`, `queue_busy_wait: Duration` and `queue_retry: Duration`. With `queue_busy_wait`, a dead
+builder's lease is waited out for its 3 s TTL plus 1 s (4 s); the client's up wait is the fork's 8 s (S-52).
+
+The queue's lease is 3 s. Once that lease lapses, `builder.pid` is what keeps a second builder process off a live
+builder's jobs. So a caller of `BuilderQueue::open` or `BuilderService::start` outside `run_builder` must hold the
+state folder's `builder.pid` (a residual risk, accepted by the coordinator, 2026-11-04). A second open of one queue
+file in one process is `Busy`.
+
+Finished jobs stay in the queue file (S-53, R-14) until QueueKit publishes a delete-done call (moot #8741).
+`BuilderClient::clean_up_queue(&self) -> Result<usize, WatchSyncError>` asks the builder to run its queue clean-up
+(op `cleanUpQueue`, Tessera's own, answered `{ "removed": n }`). Until then it is a no-op that returns 0. Sync does
+not schedule it: the server's maintenance window does (R-15).
 
 `detect_worktree_index_mismatch` (`src/sync/worktree/detect_worktree_index_mismatch.rs:18-22`):
 
