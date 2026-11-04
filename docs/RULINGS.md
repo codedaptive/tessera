@@ -92,3 +92,14 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
   - A lane that believes the Kit cannot give an answer reads the Kit through first and names the answer at stake (tool, input, the fork's output), not a missing mechanism. Kit bugs (MOOT-KIT-ISSUES 4) are still worked around inside the Kit under R-6.
 - Reason: the gaps were in our reading of the Kit, not in the Kit (`design/Designer-Tessera/ledger/reports/persistencekit-everything.md`); copying the fork's SQL tricks rebuilds the dependency R-2 chose to leave.
 - Not chosen: narrow `rusqlite` side doors, one file each (S-19, S-46); asking Moot for per-connection pragmas or a standalone checkpoint.
+
+## R-13. Standing rule: all work flows through the Moot Kits; no side doors (Bob, 2026-11-04)
+- Question: what does a lane do when it believes a Moot Kit (PersistenceKit, QueueKit, CorpusKit, or any other) cannot do something it needs?
+- Answer:
+  - A Kit that "can't do something" almost always means its code was not read. Before a lane says so, it reads the Kit's source and its docs (`AGENT_MAP.md`, `DETAILS.md`) and names the answer at stake (tool, input, the fork's output), not a missing mechanism.
+  - All work in a Kit's domain flows through that Kit's public surface: the index store through PersistenceKit, the builder queue through QueueKit, search through CorpusKit.
+  - No side doors: no direct SQLite or other engine access beside a Kit, no reading or writing a Kit's own tables or files behind its API, no second implementation beside the Kit of what the Kit does.
+  - R-6 stands for real Kit bugs (listed in `docs/MOOT-KIT-ISSUES.md`, never patched), but a workaround now stays inside the Kit's API.
+  - Every open entry in `docs/MOOT-KIT-ISSUES.md` is rechecked by the lane that filed it against the Kit's source; an entry that is a misreading is closed, and a workaround that goes around a Kit is reworked onto it. R-12 is this rule applied to PersistenceKit.
+- Reason: Tessera is built on the Moot Kits (MISSION:38) so that it shares one tested foundation with Moot and ports to Swift with it; a side door is a second foundation nobody tested, and R-12 showed our listed gaps were our misreadings.
+- Not chosen: side doors one file each, approved case by case (S-19, S-46); trusting a lane's "the Kit can't" without the Kit's source cited.
