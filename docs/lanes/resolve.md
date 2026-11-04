@@ -19,8 +19,9 @@ then Swift and Objective-C name matching (`resolve-swift-objc`), the store-backe
 the cross-file visibility check on the name match the driver settles on (not on the TS/JS/Python chain-call path) and
 the fuzzy last resort for Swift and Objective-C
 (`resolve-method-matching-visibility-fuzzy`); then Rust: scope, receivers and shared method matching
-(`resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`; "Rust resolution").
-Every other language, the framework resolvers and the synthesizers are later features (the list is at the end).
+(`resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`; "Rust resolution"); then the framework
+registry with SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`; "Framework resolution").
+Every other language, the other framework resolvers and the synthesizers are later features (the list is at the end).
 
 ## Boundary
 
@@ -128,6 +129,27 @@ Matcher surface: `match_reference(reference, context, SwiftMemo, RustMemo)` and
 
 Rust node/reference columns remain UTF-16 in the graph; readers convert to UTF-8 byte boundaries on original unblanked
 lines. Imported target IDs retain deduplicated discovery order, including cache hits.
+
+## Framework resolution
+
+Framework resolution is implemented for SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`). The default
+registry holds these three resolvers, in the fork's order. The Swift-Objective-C bridge, Rust and Cargo workspace
+resolvers are separate features (`resolve-frameworks-swift-objc`, `resolve-frameworks-rust-cargo`). Framework
+candidates come before ordinary import and name competition. Authoritative entry paths and the existing outer gates
+(Swift visibility, generic parameters, Rust scope) still apply.
+
+`FrameworkRegistry::detect` selects resolvers from the current context and isolates a failing detector.
+`extract_frameworks(file, content, language, detected) -> FrameworkExtractionResult` returns framework nodes and
+references, in detection order, for the caller to convert and persist. Extraction uses the frameworks' extraction
+languages; resolution uses `resolve_languages` when supplied, including an explicitly empty override.
+`ReferenceResolver::new` detects the defaults. `with_frameworks` replaces the registry and detects again.
+`initialize` clears the caches and detects again. `clear_caches` alone keeps the detection.
+
+The resolve tests compose the kernel, frameworks and store inside this lane. Product-wide wiring of framework
+extraction is not done yet: it belongs to the extract lane (`src/extract/extract_file.rs`) and the sync lane
+(`src/sync/index/extract_one.rs`). The fork's two Markdown import guards are omitted (S-37). Nothing in the pinned
+fork produces Markdown-language nodes, so no answer changes. The code-family gate stays. If Markdown support comes
+to both products, it brings its guards.
 
 ## Internal map
 
@@ -311,7 +333,10 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done), 7a. `resolve-method-matching` (groups `swift-receivers` and
    `visibility-fuzzy` and `rust-shared` done),
    8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang, R)
-11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`,
+11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`
+   (`resolve-frameworks-registry-swift` done; `resolve-frameworks-swift-objc` and `resolve-frameworks-rust-cargo`
+   next, before items 2 to 10, then `resolve-synthesis-swift-rust`, as the Done test needs; the other frameworks
+   later),
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)
 
 ## Doc drift
