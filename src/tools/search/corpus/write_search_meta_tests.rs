@@ -19,7 +19,6 @@ fn the_row_written_is_the_row_read_and_a_second_write_replaces_it() {
         total_tokens: 40,
         base_generation: 2,
         delta_generation: 5,
-        delta_pads: 1,
         store_revision: None,
     };
     write_search_meta(rows.as_ref(), &meta).unwrap();

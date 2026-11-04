@@ -21,7 +21,6 @@ pub(super) fn read_search_meta(rows: &dyn RowStore) -> Result<Option<SearchMeta>
         total_tokens: int("total_tokens")?,
         base_generation: int("base_generation")?,
         delta_generation: int("delta_generation")?,
-        delta_pads: int("delta_pads")?,
         store_revision: store_revision(row)?,
     }))
 }

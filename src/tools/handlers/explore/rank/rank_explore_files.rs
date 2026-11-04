@@ -1,4 +1,4 @@
-//! Relative floor, restart mass, buried signature-type rescue and the pinned file comparator.
+//! Composes relative floor, restart mass, signature-type rescue and pinned comparator stages, each in its own file.
 use super::super::{flow::ExploreFlow, gather::ExploreGather};
 use super::{group_explore_files, RankedExplore};
 use crate::tools::project::IndexedProject;
