@@ -62,14 +62,15 @@ fn a_failed_reader_is_reported_and_released_without_changing_legacy_fallback() {
 }
 
 #[test]
-fn a_prefix_query_failure_cannot_be_hidden_by_a_successful_like_match() {
-    let dir = fixture("context-search-prefix-error", true);
+fn a_sidecar_read_failure_cannot_be_hidden_by_a_successful_like_match() {
+    let dir = fixture("context-search-sidecar-read-error", true);
     let project = dir.open();
     let connection = rusqlite::Connection::open(
         search_sidecar_path(&database_path(dir.root())),
     )
     .unwrap();
-    connection.execute("DROP TABLE search_terms", []).unwrap();
+    // Every reader call reads search_meta first (its generation check), so this breaks the sidecar read.
+    connection.execute("DROP TABLE search_meta", []).unwrap();
     let reason = project.context_search_nodes("alpha", &[], 10).unwrap_err();
     assert!(reason.contains("full-text"), "{reason}");
 }
