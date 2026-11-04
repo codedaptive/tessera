@@ -7,6 +7,7 @@ mod git_answer;
 mod git_answer_stdout;
 mod system_git;
 mod system_git_run;
+mod system_git_run_within;
 
 pub use git::Git;
 pub use git_answer::GitAnswer;
@@ -38,3 +39,5 @@ mod test_dir_subdir_tests;
 mod git_answer_stdout_tests;
 #[cfg(test)]
 mod system_git_run_tests;
+#[cfg(test)]
+mod system_git_run_within_tests;
