@@ -2,6 +2,7 @@
 
 use super::botlink::{botlink_argv, botlink_command};
 use super::ServeEnv;
+use super::nav_commands::{nav_command, support::strip_color_flags};
 use super::{
     builder_command, daemon_command, glyphs_for_terminal, serve_command, worktree_hook_command,
 };
@@ -19,17 +20,20 @@ use std::io::IsTerminal;
 /// `botlink_argv`) runs one MCP operation against the machine server from the working directory, printing one
 /// JSON value. `worktree-hook` runs the hook on stdio. `builder` runs the index builder of the state dir on
 /// stdio until stdin closes (the process the server's `BuilderClient` starts). `init`, `uninit`, `index` and
-/// `sync` maintain a project's index through owner APIs. No command, or another one, prints the usage or
-/// commander's error to stderr and gives 1.
+/// `sync` maintain a project's index through owner APIs. `node`, `files`, `callers`, `callees` and `impact`
+/// navigate an existing index; each accepts `-h` or `--help` for command help. Every exact `--color` or
+/// `--no-color` token is removed before dispatch. No command prints usage to stderr; an unknown command or option
+/// prints an error to stderr. Both return 1.
 pub fn run(args: Vec<String>) -> i32 {
     // First, before anything can take time: a launcher killed in the next moments re-parents this process,
     // and the parent-pid watchdog must compare against the parent it was started by.
     let parent_pid = current_parent_pid();
-    let args = botlink_argv(std::env::args().next().as_deref(), args);
+    let args = botlink_argv(std::env::args().next().as_deref(), strip_color_flags(args));
     let Some(command) = args.first() else {
         eprintln!(
             "Usage: {PROGRAM_NAME} serve --mcp [--focus <dir>]... [-p <path>] | {PROGRAM_NAME} daemon [--stop] | {PROGRAM_NAME} \
-botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder | {PROGRAM_NAME} init|uninit|index|sync [path]"
+botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder | {PROGRAM_NAME} init|uninit|index|sync [path] \
+| {PROGRAM_NAME} node|files|callers|callees|impact [args]"
         );
         return 1;
     };
@@ -58,6 +62,7 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         },
         "init" | "uninit" | "index" | "sync" => run_maintenance(command, args, env),
         "serve" => run_serve(args, env),
+        "node" | "files" | "callers" | "callees" | "impact" => run_navigation(command, args),
         _ => {
             if command.starts_with('-') {
                 eprintln!("error: unknown option '{command}'");
@@ -67,6 +72,21 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
             1
         },
     }
+}
+
+fn run_navigation(command: &str, args: &[String]) -> i32 {
+    let cwd = match std::env::current_dir() {
+        Ok(cwd) => cwd,
+        Err(error) => {
+            eprintln!("{} cannot read the working directory: {error}", glyphs_for_terminal().err);
+            return 1;
+        }
+    };
+    nav_command(command, args, &cwd, &glyphs_for_terminal(),
+        &mut std::io::stdout(), &mut std::io::stderr()).unwrap_or_else(|| {
+        eprintln!("error: unknown command '{command}'");
+        1
+    })
 }
 
 fn run_maintenance(command: &str, args: &[String], env: &ServeEnv) -> i32 {
