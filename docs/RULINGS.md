@@ -71,3 +71,35 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
   - S-32 is replaced by this; CHARTER:34-36 amended to match.
 - Reason: the charter exists so a maintainer reads a whole discrete thing in one pass; the count is a proxy for that, judged at review, not enforced by a gate.
 - Not chosen: physical lines as written (rewards packing); rustfmt's raw line count with comments (S-32, interim); comments included (CHARTER:34 as first written); a line count in the push gate.
+
+## R-11. Nothing goes to Bob until Tessera matches the fork; the fork's code decides (Bob, 2026-11-04)
+- Question: what does the team bring to Bob before Done (MISSION:45-49)?
+- Answer:
+  - Nothing. Until Tessera compiles and gives the fork's answers (Done 1-3), the team makes every choice.
+  - The fork's code decides behaviour. What the fork does, Tessera does, odd edges included (S-45's NaN flags are the model).
+  - Where another requirement of the mission (upstream's kernel, the Moot Kits, the charter) cannot be met by copying the fork, the team takes the route that keeps the fork's answers, records it (`team/settled.md`, `docs/MOOT-KIT-ISSUES.md` under R-6, a known difference under R-1) and goes on.
+  - What the documents and the fork leave open: Orc-Tessera decides, as it does now; anything that reaches the designer, the designer decides by the documents and common sense, recorded in `team/settled.md`. `team/questions.md` stays empty.
+  - A choice that would change a governing document (the mission, the charter, a spec) is not made. The team works within the documents as written, and the proposed change goes on the designer's after-parity list (`design/Designer-Tessera/ledger/reports/after-parity.md`), for Bob once Done is met.
+- Reason: Tessera is a port; the reference program answers almost every question, and Bob's judgment is worth most once there is a working program to judge.
+- Not chosen: bringing house, Kit and counting choices to Bob as they arise (as R-3, R-6, R-7, R-8 and R-10 did); a periodic batch of questions.
+
+## R-12. PersistenceKit carries the whole store; no `rusqlite` in production code (Bob, 2026-11-04)
+- Question: may the store reach past PersistenceKit to SQLite (`rusqlite`) where the Kit lacks a mechanism the fork uses (S-19 and its amendment, S-46; `docs/MOOT-KIT-ISSUES.md` 17-18)?
+- Answer:
+  - No. PersistenceKit can do everything Tessera needs; every database access in production code goes through it.
+  - What must match is the fork's answers and behaviour (R-2, MISSION "Done" 1-2), not its mechanisms. A read-only `sqlite_master` probe, a WAL-header read, a PASSIVE checkpoint, `journal_size_limit`, a `data_version` memo key or a page-cache size is not an answer; the store gets the same answer through the Kit's surface (`Storage`, `RowStore`, `DatasetStore`, `StorageIntrospection`, `transaction`, `perform_maintenance`, `current_schema_version_for`).
+  - S-19 (with its amendment) and S-46 are withdrawn: the store reworks `probe_schema` and `probe_wal` onto the Kit, `checkpoint_wal` is not built, and `rusqlite` returns to dev-dependencies (test oracles and fixture-making only).
+  - A lane that believes the Kit cannot give an answer reads the Kit through first and names the answer at stake (tool, input, the fork's output), not a missing mechanism. Kit bugs (MOOT-KIT-ISSUES 4) are still worked around inside the Kit under R-6.
+- Reason: the gaps were in our reading of the Kit, not in the Kit (`design/Designer-Tessera/ledger/reports/persistencekit-everything.md`); copying the fork's SQL tricks rebuilds the dependency R-2 chose to leave.
+- Not chosen: narrow `rusqlite` side doors, one file each (S-19, S-46); asking Moot for per-connection pragmas or a standalone checkpoint.
+
+## R-13. Standing rule: all work flows through the Moot Kits; no side doors (Bob, 2026-11-04)
+- Question: what does a lane do when it believes a Moot Kit (PersistenceKit, QueueKit, CorpusKit, or any other) cannot do something it needs?
+- Answer:
+  - A Kit that "can't do something" almost always means its code was not read. Before a lane says so, it reads the Kit's source and its docs (`AGENT_MAP.md`, `DETAILS.md`) and names the answer at stake (tool, input, the fork's output), not a missing mechanism.
+  - All work in a Kit's domain flows through that Kit's public surface: the index store through PersistenceKit, the builder queue through QueueKit, search through CorpusKit.
+  - No side doors: no direct SQLite or other engine access beside a Kit, no reading or writing a Kit's own tables or files behind its API, no second implementation beside the Kit of what the Kit does.
+  - R-6 stands for real Kit bugs (listed in `docs/MOOT-KIT-ISSUES.md`, never patched), but a workaround now stays inside the Kit's API.
+  - Every open entry in `docs/MOOT-KIT-ISSUES.md` is rechecked by the lane that filed it against the Kit's source; an entry that is a misreading is closed, and a workaround that goes around a Kit is reworked onto it. R-12 is this rule applied to PersistenceKit.
+- Reason: Tessera is built on the Moot Kits (MISSION:38) so that it shares one tested foundation with Moot and ports to Swift with it; a side door is a second foundation nobody tested, and R-12 showed our listed gaps were our misreadings.
+- Not chosen: side doors one file each, approved case by case (S-19, S-46); trusting a lane's "the Kit can't" without the Kit's source cited.
