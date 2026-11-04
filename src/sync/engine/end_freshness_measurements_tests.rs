@@ -403,7 +403,17 @@ fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
     let database = database_of(&root);
     let recorded = Arc::new(Mutex::new(Vec::new()));
     let log = recorded.clone();
-    let (at_exit, joining, slots, premature, returned, exited, answer) = std::thread::scope(|scope| {
+    let (
+        classified,
+        at_exit,
+        joining,
+        slots,
+        premature,
+        returned,
+        exited,
+        answer,
+    ) = std::thread::scope(|scope| {
+        let (classified_tx, classified) = mpsc::channel();
         let (entering, at_exit) = mpsc::channel();
         let (release, released) = mpsc::channel();
         let (exited, exit_seen) = mpsc::channel();
@@ -418,6 +428,7 @@ fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
                 WORKER_EXIT.with(|exit| *exit.borrow_mut() = on_exit.lock().unwrap().take());
                 // Stop synchronously after a real result, with no wait or block in the count hook.
                 stop.request();
+                let _ = classified_tx.send(());
             }
         });
         let caller = scope.spawn(move || {
@@ -427,6 +438,8 @@ fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
             };
             changes_since_index_with_phases(&root, &database_reader(&database), &options, hook)
         });
+        // Discovery and hashing need LONG + LIMIT; reaching thread exit then needs only LIMIT for coordination.
+        let classified = classified.recv_timeout(LONG + LIMIT).is_ok();
         let at_exit = at_exit.recv_timeout(LIMIT).is_ok();
         // Only thread teardown is held: classification has stopped and the count hook has returned.
         let mut done = shutdown_in_background(&[]);
@@ -440,8 +453,18 @@ fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
         let exited = exit_seen.try_recv().is_ok();
         let answer = caller.join().unwrap();
         drop(done);
-        (at_exit, joining, slots, premature, returned, exited, answer)
+        (
+            classified,
+            at_exit,
+            joining,
+            slots,
+            premature,
+            returned,
+            exited,
+            answer,
+        )
     });
+    assert!(classified, "the worker classified its first candidate");
     assert!(
         at_exit,
         "the actual measurement thread entered its exit destructor"
