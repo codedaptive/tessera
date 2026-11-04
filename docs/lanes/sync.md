@@ -328,6 +328,14 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    replaced by the other; the commands inside use `PROGRAM_NAME` (S-6).
 10. **Heal comment.** The paused heal also fixes a stale cold-build comment in `builder_timings.rs`, after a read and
     impact check (`reports/handoff.md`).
+11. **Resolution batch of 100 (K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 100 (`src/sync/index/resolve_step.rs:18`).
+    The fork's default is 5,000 (`resolveAndPersistBatched`, `src/resolution/index.ts:2562`), and the fork stays
+    alive on a slow batch by yielding after every reference (`index.ts:2363-2367`), not through batch size. Tessera
+    reports progress only after each saved batch, and the CLI watchdog (60 s with no progress and no database or WAL
+    change) killed init during a silent 5,000-reference batch. At 100, the watchdog fires only when references cost
+    over about 600 ms each; the measured debug rate is about 95 ms. The graph is the same whatever the batch size
+    (`tests/sync/index_resolution.rs:246`). A 5,000-reference resolution now commits 50 times instead of once; no
+    timing has been recorded for that.
 
 ## Validation commands
 
