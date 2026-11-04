@@ -10,12 +10,15 @@ use crate::shared::test_repo::init_repo;
 use crate::shared::test_support::TempDir;
 use crate::shared::Language;
 use crate::store::location::{database_path, remove_database_files};
+use crate::tools::handlers::status::{handle_status_with_measure, status_definition};
 use crate::tools::project::open_indexed_project;
 use crate::tools::project::test_project::TestProject;
 
 use super::index_root_fixture_tests::{
     answer, index_at, open_table, sentinel_kept, sentinel_slot, wire_call, Form, FORMS,
 };
+use super::project_answer::ProjectAnswer;
+use super::project_tool::ProjectTool;
 use super::tool_registry::tool_registry;
 
 /// A call of `tool` on `path` with `args`, in a session anchored (outside git) at `anchor`, over `projects`.
@@ -29,7 +32,15 @@ fn call(
     let Value::Object(args) = args else {
         panic!("not an object")
     };
-    let call = ToolCall {
+    tool_registry()
+        .get(tool)
+        .expect("the tool")
+        .call(&tool_call(path, anchor, args, projects))
+}
+
+/// The wire call `call` sends: `path` as the project path, `anchor` as the session's anchor, no focus.
+fn tool_call(path: &Path, anchor: &Path, args: Map<String, Value>, projects: Arc<OpenProjects>) -> ToolCall {
+    ToolCall {
         project_path: path.to_path_buf(),
         focus: Vec::new(),
         args,
@@ -39,8 +50,7 @@ fn call(
             common_dir: None,
         },
         projects,
-    };
-    tool_registry().get(tool).expect("the tool").call(&call)
+    }
 }
 
 fn indexed() -> Arc<OpenProjects> {
@@ -57,12 +67,20 @@ fn answers_from_the_nearest_index_through_the_servers_table() {
     let project = TestProject::new("tool-call", &[("src/a.rs", Language::Rust, 2)], false);
     let projects = indexed();
     let inside = project.root().join("src");
-    let status = call(
-        "codegraph_status",
-        &inside,
-        project.root(),
-        json!({}),
-        projects.clone(),
+    // The status measurement is injected: the owner is not reached, and the admission is the table's.
+    let status_answer: ProjectAnswer = |project, args, mismatch| {
+        handle_status_with_measure(project, args, mismatch, |_, _, _| Ok(None))
+    };
+    let status = ProjectTool {
+        name: "codegraph_status",
+        definition: status_definition,
+        answer: status_answer,
+        worktree_notice: false,
+    }
+    .call_with_answer(
+        &tool_call(&inside, project.root(), Map::new(), projects.clone()),
+        false,
+        status_answer,
     )
     .unwrap();
     assert!(text(&status).starts_with("**CodeGraph Status**\n\n**Files indexed:** 1\n"));

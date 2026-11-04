@@ -1,7 +1,7 @@
 //! The "Changes since index" line of `codegraph_status` over a real repository: `index_repo` indexes it, the test edits
 //! it on disk, and the registered status `Tool` answers from the server's table (`IndexedRepo`). Each count is measured
 //! on the disk at the call, from the index's root whatever path the call names, and a failed measurement is unknown
-//! while a failed store read is still the tool's failure.
+//! while a failed store read is still the tool's failure. Status calls share a lock through measurement cleanup.
 
 use std::path::Path;
 
@@ -14,6 +14,11 @@ use tessera::store::location::database_path;
 use tessera::tools::registry::tool_registry;
 
 use super::indexed_repo::IndexedRepo;
+
+pub(crate) mod status_calls;
+mod status_lock_audit;
+
+use status_calls::status_calls;
 
 const UNKNOWN: &str = "**Changes since index:** unknown (measurement timed out or failed; do not assume the index is current)";
 
@@ -61,6 +66,7 @@ fn tools_status_changes_render_the_added_modified_and_removed_counts_of_a_real_r
     for gone in ["src/gone_a.rs", "src/gone_b.rs", "src/gone_c.rs"] {
         std::fs::remove_file(repo.root().join(gone)).unwrap();
     }
+    let _status = status_calls();
     let text = repo.text("codegraph_status", json!({}));
     assert!(text.contains("\n**Changes since index:** 2 added, 1 modified, 3 removed\n"), "{text}");
 }
@@ -71,6 +77,7 @@ fn tools_status_changes_an_unchanged_indexed_repo_renders_zero_counts() {
         "status-changes-unchanged",
         &[("src/keep.rs", "pub fn keep() {}\n"), ("src/other.rs", "pub fn other() {}\n")],
     );
+    let _status = status_calls();
     let text = repo.text("codegraph_status", json!({}));
     assert!(text.contains("\n**Changes since index:** 0 added, 0 modified, 0 removed\n"), "{text}");
 }
@@ -89,6 +96,7 @@ fn tools_status_changes_a_nested_project_path_measures_the_whole_index_root() {
     write(repo.root(), "root_a.py", "def root_a():\n    return 4\n");
     write(repo.root(), "root_b.py", "def root_b():\n    return 5\n");
     std::fs::remove_file(repo.root().join("old.py")).unwrap();
+    let _status = status_calls();
     let result = status_from(&repo, &repo.root().join("src"), json!({}));
     let text = &result.content[0].text;
     assert!(!result.is_error, "{text}");
@@ -102,6 +110,7 @@ fn tools_status_changes_forged_arguments_cannot_redirect_the_measurement() {
     let decoy = TempDir::new("status-changes-decoy");
     write(repo.root(), "src/extra.rs", "pub fn extra() {}\n");
     let decoy_text = decoy.path.display().to_string();
+    let _status = status_calls();
     let result = status_from(
         &repo,
         repo.root(),
@@ -121,6 +130,7 @@ fn tools_status_changes_an_undecodable_file_hash_answers_the_status_with_unknown
     );
     let conn = Connection::open(database_path(repo.root())).unwrap();
     conn.execute("UPDATE files SET content_hash = X'00'", []).unwrap();
+    let _status = status_calls();
     let result = status_from(&repo, repo.root(), json!({}));
     let text = &result.content[0].text;
     assert!(!result.is_error, "{text}");
@@ -133,6 +143,7 @@ fn tools_status_changes_an_unrelated_indexed_at_error_is_still_a_tool_failure() 
     let repo = IndexedRepo::new("status-changes-indexed-at", &[("src/a.rs", "pub fn a() {}\n")]);
     let conn = Connection::open(database_path(repo.root())).unwrap();
     conn.execute("UPDATE files SET indexed_at = 'later'", []).unwrap();
+    let _status = status_calls();
     let result = status_from(&repo, repo.root(), json!({}));
     let text = &result.content[0].text;
     assert!(result.is_error, "{text}");

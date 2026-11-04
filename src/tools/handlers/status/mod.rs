@@ -2,8 +2,13 @@
 
 mod change_counts;
 mod handle_status;
+mod handle_status_result;
+// The handler over a supplied measure serves only unit tests; runtime status measures through `handle_status`.
+#[cfg(test)]
+mod handle_status_with_measure;
 mod read_status_changes;
 mod read_status_facts;
+mod read_status_facts_with_measure;
 mod render_status;
 mod status_definition;
 mod status_facts;
@@ -16,11 +21,20 @@ pub use status_definition::status_definition;
 pub use status_facts::StatusFacts;
 
 #[cfg(test)]
+pub(crate) use handle_status_with_measure::handle_status_with_measure;
+
+#[cfg(test)]
+mod handle_status_result_tests;
+#[cfg(test)]
 mod handle_status_tests;
+#[cfg(test)]
+mod handle_status_with_measure_tests;
 #[cfg(test)]
 mod read_status_changes_tests;
 #[cfg(test)]
 mod read_status_facts_tests;
+#[cfg(test)]
+mod read_status_facts_with_measure_tests;
 #[cfg(test)]
 mod render_status_tests;
 #[cfg(test)]
