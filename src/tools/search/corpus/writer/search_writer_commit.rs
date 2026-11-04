@@ -1,15 +1,13 @@
 //! `SearchWriter::commit`.
 
 use super::search_writer::SearchWriter;
-use crate::tools::search::corpus::pad_item::pad_item;
-use crate::tools::search::corpus::pads_for::pads_for;
 use crate::tools::search::corpus::write_search_meta::write_search_meta;
 
 impl SearchWriter {
-    /// End the batch `begin` started: top up the delta tier's padding (`pads_for`), bump the delta generation so
-    /// readers reload the delta, write the totals, and commit the delta tier, then the sidecar. The sidecar commits
-    /// last because readers take it as the truth: if it fails after the delta committed, the delta holds postings no
-    /// live `search_docs` row names, and readers drop them.
+    /// End the batch `begin` started: bump the delta generation so readers reload the delta, write the live corpus
+    /// totals, and commit the delta tier, then the sidecar. The sidecar commits last because readers take it as the
+    /// truth: if it fails after the delta committed, the delta holds postings no live `search_docs` row names, and
+    /// readers drop them.
     ///
     /// An error before the delta commits rolls both back. A failed sidecar commit closes the writer's connections
     /// instead: PersistenceKit may leave that transaction open with nothing to roll it back
@@ -19,16 +17,6 @@ impl SearchWriter {
             return Err("search sidecar: commit without begin".to_string());
         };
         let prepared = (|| {
-            let posted = handles.delta.document_count() as i64;
-            let needed = pads_for(posted - meta.delta_pads);
-            for index in meta.delta_pads..needed {
-                let (id, tokens) = pad_item(index);
-                handles
-                    .delta
-                    .index(&id, &tokens, "")
-                    .map_err(|err| format!("search sidecar: padding the delta tier: {err}"))?;
-            }
-            meta.delta_pads = meta.delta_pads.max(needed);
             meta.delta_generation += 1;
             write_search_meta(handles.rows.as_ref(), meta)?;
             handles

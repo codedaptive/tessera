@@ -3,11 +3,7 @@
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::node_catalog::NodeCatalog;
-use crate::tools::search::js_length;
-use crate::tools::search::query::{bounded_edit_distance, passes_name_filters};
-
-/// Nodes looked up per surviving name, as the fork's `LIMIT 5`.
-const PER_NAME: usize = 5;
+use super::fuzzy_candidate_page::fuzzy_candidate_page;
 
 /// The last fallback, when FTS and LIKE found nothing: names within a small edit distance of `text`, lowercased on
 /// both sides (2 for a `text` over 4 UTF-16 units, else 1; `bounded_edit_distance`). The distinct names are tried in
@@ -20,48 +16,5 @@ pub fn fuzzy_candidates(
     filters: &CandidateFilters,
     limit: usize,
 ) -> Vec<Candidate> {
-    let lowered = text.to_lowercase();
-    let max_dist = if js_length(&lowered) <= 4 { 1 } else { 2 };
-    let mut near: Vec<(usize, usize)> = catalog
-        .lowered_names
-        .iter()
-        .enumerate()
-        .filter_map(|(at, name)| {
-            let dist = bounded_edit_distance(name, &lowered, max_dist);
-            (dist <= max_dist).then_some((at, dist))
-        })
-        .collect();
-    near.sort_by_key(|&(_, dist)| dist);
-    if filters.fields.is_none() {
-        near.truncate((limit * 2).max(50));
-    }
-    let mut out: Vec<Candidate> = Vec::new();
-    for (at, dist) in near {
-        if out.len() >= limit {
-            break;
-        }
-        let name = &catalog.names[at];
-        if let Some(fields) = &filters.fields {
-            if !passes_name_filters(name, fields) {
-                continue;
-            }
-        }
-        let rows = catalog.by_name.get(name).map(Vec::as_slice).unwrap_or(&[]);
-        let admitted = rows
-            .iter()
-            .map(|&r| &catalog.rows[r])
-            .filter(|row| filters.admits(row.kind, row.language, &row.name, &row.file_path))
-            .take(PER_NAME);
-        for row in admitted {
-            // Names are distinct, so a node is never offered twice; the fork's `seen` set never fires.
-            out.push(Candidate {
-                id: row.id.clone(),
-                score: 1.0 / (1.0 + dist as f64),
-            });
-            if out.len() >= limit {
-                break;
-            }
-        }
-    }
-    out
+    fuzzy_candidate_page(catalog, text, filters, || (limit * 2).max(50), limit)
 }

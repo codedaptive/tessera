@@ -1,7 +1,7 @@
 use super::search_writer::SearchWriter;
 use crate::shared::test_support::TempDir;
 use crate::tools::search::corpus::corpus_test_support::{
-    docs_of, kit_hits, meta_of, node, terms_of,
+    docs_of, kit_document_count, kit_hits, meta_of, node,
 };
 use crate::tools::search::corpus::search_meta::SearchMeta;
 
@@ -27,22 +27,17 @@ fn a_rebuild_writes_a_base_the_tables_and_the_totals() {
             total_tokens: 10,
             base_generation: 1,
             delta_generation: 1,
-            delta_pads: 0,
             store_revision: None,
         })
     );
-    assert_eq!(
-        terms_of(&sidecar),
-        ["a", "b", "getuser", "n1", "n2", "setuser", "ts"]
-    );
-    assert_eq!(
-        kit_hits(&dir.join("tessera-search-base-1.db"), "ts"),
-        ["n1", "n2"]
-    );
+    let base = dir.join("tessera-search-base-1.db");
+    assert_eq!(kit_hits(&base, "ts"), ["n1", "n2"]);
+    // The base holds the nodes and nothing else: no padding documents.
+    assert_eq!(kit_document_count(&base), 2);
 }
 
 #[test]
-fn a_second_rebuild_moves_to_a_new_base_and_clears_the_delta_and_stale_terms() {
+fn a_second_rebuild_moves_to_a_new_base_and_clears_the_delta() {
     let dir = TempDir::new("writer-rebuild-again");
     let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
     writer.rebuild(&[node("n1", "old", "a.ts")]).unwrap();
@@ -66,8 +61,9 @@ fn a_second_rebuild_moves_to_a_new_base_and_clears_the_delta_and_stale_terms() {
     );
     assert!(kit_hits(&dir.join("tessera-search-base-2.db"), "fresh").is_empty());
     assert!(kit_hits(&dir.join("tessera-search-delta.db"), "synced").is_empty());
+    assert_eq!(kit_document_count(&dir.join("tessera-search-delta.db")), 0);
+    assert_eq!(kit_document_count(&dir.join("tessera-search-base-2.db")), 1);
     assert_eq!(docs_of(&writer.sidecar).len(), 1);
-    assert!(!terms_of(&writer.sidecar).contains(&"old".to_string()));
     let meta = meta_of(&writer.sidecar).unwrap();
     assert_eq!(
         (meta.documents, meta.base_generation, meta.delta_generation),

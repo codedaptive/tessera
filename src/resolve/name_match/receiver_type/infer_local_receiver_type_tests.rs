@@ -1,7 +1,7 @@
-//! A Swift receiver's type from its declaration in the function around the call.
+//! A Swift or Rust receiver's type from its declaration in the function around the call.
 
 use super::infer_local_receiver_type::infer_local_receiver_type;
-use crate::resolve::test_support::{swift_project, uref};
+use crate::resolve::test_support::{rust_project, swift_project, uref};
 use crate::shared::{EdgeKind, Language};
 
 const FILE: &str = "struct Holder {
@@ -71,4 +71,93 @@ fn another_language_or_an_unknown_file_answers_nothing() {
         5,
     );
     assert_eq!(infer_local_receiver_type("heap", &r, &ctx), None);
+}
+
+/// Rust declarations: a constructed local (line 7), a `&mut` annotation (line 11), a typed parameter (line 14), and
+/// a function (lines 17-19) that uses a local of another function. The constructed local is written `let heap= ...`
+/// with no space before `=`: fork name-matcher.ts:20264 matches an unannotated binding only in that spelling.
+const RUST: &str = "pub struct TopKHeap;
+pub struct ProjectType;
+impl TopKHeap {
+    pub fn new() -> Self { TopKHeap }
+}
+pub fn built() -> usize {
+    let heap= TopKHeap::new();
+    heap.len()
+}
+pub fn annotated() -> usize {
+    let heap: &mut TopKHeap = other();
+    heap.len()
+}
+pub fn parameter(p: &ProjectType) -> usize {
+    p.len()
+}
+pub fn elsewhere() -> usize {
+    heap.len()
+}
+";
+
+fn rust_infer(receiver: &str, line: u32) -> Option<String> {
+    let ctx = rust_project(&[("src/lib.rs", RUST)]);
+    let r = uref(
+        "c",
+        "x.y",
+        EdgeKind::Calls.into(),
+        "src/lib.rs",
+        Language::Rust,
+        line,
+    );
+    infer_local_receiver_type(receiver, &r, &ctx)
+}
+
+#[test]
+fn u3_rust_a_constructed_local_gives_its_type() {
+    // fork name-matcher.ts:20264: `let heap= TopKHeap::new()`, the spelling the unannotated pattern reads.
+    assert_eq!(rust_infer("heap", 8).as_deref(), Some("TopKHeap"));
+}
+
+/// The constructed local written with a space before `=`, as `let heap = TopKHeap::new();`.
+const SPACED: &str = "pub struct TopKHeap;
+impl TopKHeap {
+    pub fn new() -> Self { TopKHeap }
+}
+pub fn spaced() -> usize {
+    let heap = TopKHeap::new();
+    heap.len()
+}
+";
+
+#[test]
+fn u3_rust_a_constructed_local_written_with_a_space_before_equals_gives_no_type() {
+    // Control, fork name-matcher.ts:20264: the unannotated pattern has no `\s*` before `=`, so this spelling is no
+    // evidence for the shared inferrer. The whole resolver may still resolve the call through U2's reader; only the
+    // inferrer's answer is asserted here.
+    let ctx = rust_project(&[("src/lib.rs", SPACED)]);
+    let r = uref(
+        "c",
+        "x.y",
+        EdgeKind::Calls.into(),
+        "src/lib.rs",
+        Language::Rust,
+        7,
+    );
+    assert_eq!(infer_local_receiver_type("heap", &r, &ctx), None);
+}
+
+#[test]
+fn u3_rust_a_reference_annotation_gives_its_type() {
+    // fork name-matcher.ts:20268: `heap: &mut TopKHeap`, the annotation of a binding whose value is no type.
+    assert_eq!(rust_infer("heap", 12).as_deref(), Some("TopKHeap"));
+}
+
+#[test]
+fn u3_rust_a_typed_parameter_gives_its_type() {
+    // fork name-matcher.ts:20268: `p: &ProjectType`, a parameter of the calling function.
+    assert_eq!(rust_infer("p", 15).as_deref(), Some("ProjectType"));
+}
+
+#[test]
+fn u3_rust_a_declaration_in_another_function_is_not_read() {
+    // Control: a local of `built` cannot type `heap` in `elsewhere`; the scan is bounded to the enclosing function.
+    assert_eq!(rust_infer("heap", 18), None);
 }

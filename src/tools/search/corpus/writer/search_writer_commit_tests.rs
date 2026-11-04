@@ -1,7 +1,9 @@
 use super::search_writer::SearchWriter;
 use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{docs_of, kit_hits, meta_of, node};
-use crate::tools::search::corpus::pads_for::pads_for;
+use crate::tools::search::corpus::corpus_test_support::{
+    docs_of, kit_document_count, kit_hits, meta_of, node,
+};
+use crate::tools::search::corpus::SearchReader;
 
 #[test]
 fn a_commit_without_a_rebuild_starts_a_corpus_with_no_base() {
@@ -17,24 +19,30 @@ fn a_commit_without_a_rebuild_starts_a_corpus_with_no_base() {
         (meta.documents, meta.base_generation, meta.delta_generation),
         (1, 0, 1)
     );
-    assert_eq!(meta.delta_pads, 1);
+    assert_eq!(kit_document_count(&dir.join("tessera-search-delta.db")), 1);
 }
 
 #[test]
-fn the_delta_is_padded_as_it_grows_so_a_term_in_every_node_stays_reachable() {
-    let dir = TempDir::new("writer-commit-pads");
-    let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
-    let nodes: Vec<_> = (0..250)
+fn the_delta_holds_exactly_the_posted_nodes_and_a_term_in_all_of_them_is_found() {
+    let dir = TempDir::new("writer-commit-no-pads");
+    let db = dir.join("tessera.db");
+    let mut writer = SearchWriter::open(&db).unwrap();
+    let nodes: Vec<_> = (0..300)
         .map(|i| node(&format!("n{i}"), "common", "a.ts"))
         .collect();
     writer.begin().unwrap();
     writer.replace_file("a.ts", &nodes).unwrap();
     writer.commit().unwrap();
-    assert_eq!(meta_of(&writer.sidecar).unwrap().delta_pads, pads_for(250));
-    assert_eq!(
-        kit_hits(&dir.join("tessera-search-delta.db"), "common").len(),
-        250
-    );
+    let delta = dir.join("tessera-search-delta.db");
+    assert_eq!(kit_document_count(&delta), 300);
+    assert_eq!(kit_hits(&delta, "common").len(), 300);
+    // The term's Kit impact rounds to 0 here; exhaustive_scan still finds its postings.
+    let found = SearchReader::open(&db)
+        .unwrap()
+        .unwrap()
+        .phrase_matches(&["common".to_string()], false)
+        .unwrap();
+    assert_eq!((found.ids.len(), found.base, found.delta), (300, 0, 300));
 }
 
 #[test]

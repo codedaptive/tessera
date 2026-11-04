@@ -2,6 +2,7 @@
 
 use super::is_method_owner_kind::is_method_owner_kind;
 use super::is_undeclared_type_name::is_undeclared_type_name;
+use super::rust_shared_receiver_call::rust_shared_receiver_call;
 use crate::resolve::context::ResolutionContext;
 use crate::resolve::name_match::method_on_type::resolve_method_on_type;
 use crate::resolve::name_match::receiver_type::{
@@ -10,20 +11,15 @@ use crate::resolve::name_match::receiver_type::{
 };
 use crate::resolve::swift::type_visibility::SwiftMemo;
 use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use crate::shared::Language;
 
-/// A dotted call's receiver typed by its declaration, and the method looked up on that type (fork `matchMethodCall`'s
-/// inference block, #1108): a local or parameter of the calling function, else (member-typed languages) a field or
-/// property of the class around it; a type parameter stands for its bound. `Some(answer)` when the type decides:
-/// the method found on it (0.9, instance-method), or no edge when the receiver's type is a built-in (a lowercase
-/// member type), an unbounded type parameter, or a type the project does not declare (`let d = JSONDecoder()`).
-/// `None` when nothing types the receiver, or a project type lacks the method, and the strategies after this decide.
-pub(crate) fn typed_receiver_call(
+/// A local type, else a member type and its generic bound. Outer `None` means no evidence; `Some(None)` is a built-in
+/// member or an unbounded type parameter, which cannot name a project method.
+fn inferred_receiver(
     receiver: &str,
-    method: &str,
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
-    swift: &SwiftMemo,
-) -> Option<Option<ResolvedRef>> {
+) -> Option<Option<String>> {
     let member_typed = is_member_typed_language(r.language);
     let mut inferred = infer_local_receiver_type(receiver, r, ctx);
     if inferred.is_none() && member_typed {
@@ -35,19 +31,38 @@ pub(crate) fn typed_receiver_call(
             return Some(None);
         }
     }
-    let mut type_name = inferred?;
+    let type_name = inferred?;
     if member_typed
         && !ctx
             .get_nodes_by_name(&type_name)
             .iter()
             .any(is_method_owner_kind)
     {
-        match type_parameter_bound(&type_name, r, ctx) {
-            Some(None) => return Some(None),
-            Some(Some(bound)) => type_name = bound,
-            None => {}
+        if let Some(bound) = type_parameter_bound(&type_name, r, ctx) {
+            return Some(bound);
         }
     }
+    Some(Some(type_name))
+}
+
+/// A dotted call's receiver typed by its declaration, and the method looked up on that type (fork `matchMethodCall`'s
+/// inference block): a local or parameter, else (member-typed languages) a field/property or its type-parameter bound.
+/// Rust pairs the shared declaration with the binding line the exclusive reader could not type. `Some(answer)`
+/// decides the call, including an outside type's no-target; `None` leaves the remaining shared strategies open.
+pub(crate) fn typed_receiver_call(
+    receiver: &str,
+    method: &str,
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    swift: &SwiftMemo,
+    rust_binding_line: Option<usize>,
+) -> Option<Option<ResolvedRef>> {
+    if r.language == Language::Rust {
+        return rust_shared_receiver_call(receiver, method, r, ctx, swift, rust_binding_line);
+    }
+    let Some(type_name) = inferred_receiver(receiver, r, ctx)? else {
+        return Some(None);
+    };
     if let Some(found) = resolve_method_on_type(
         &type_name,
         method,

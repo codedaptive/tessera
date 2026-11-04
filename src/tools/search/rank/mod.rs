@@ -1,7 +1,9 @@
 //! Rank: the fork's node search (`searchNodes`, queries.ts:1777-1907) on the store and the search sidecar.
 //!
-//! `search_nodes` runs it in the fork's order: the candidate sources in turn (`fts_candidates`, `like_candidates`,
-//! `fuzzy_candidates`, `filter_only_candidates`), the `exact_name_supplement`, then the rescoring of `scoring`. FTS
+//! `search_nodes` and `search_nodes_js_limit` share `search_nodes_core`: filter-only for empty text, otherwise FTS,
+//! LIKE and fuzzy in turn (`fts_candidate_page`, `like_candidates`, `fuzzy_candidate_page`), followed by the
+//! `exact_name_supplement` and rescoring. `SearchBudgets` applies `sqlite_limit` or `filtered_page_limit` and the
+//! final cut; `like_gate_rejects` checks the LIKE gate before its limit. FTS
 //! candidates come from the sidecar and are scored with FTS5's bm25() as the fork calls it (`bm25(nodes_fts, 0, 20,
 //! 5, 1, 2)`), computed from corpus statistics and a row's tokens (`fts5_bm25`, `phrase_column_instances`) rather
 //! than read from an FTS5 table. The other sources read the `NodeCatalog`, the store's catalog held in memory.
@@ -21,10 +23,39 @@ mod fts_candidates;
 mod fuzzy_candidates;
 mod like_candidates;
 mod node_catalog;
+mod build_live_name_segments;
+mod node_catalog_segment_seed_names;
+mod node_catalog_segment_candidate_names;
+mod node_catalog_has_lower_name;
+mod node_catalog_ordered_live_ids;
+mod node_fts_columns;
+pub(crate) use node_fts_columns::node_fts_columns;
 mod node_catalog_from_rows;
+mod node_catalog_context_candidates;
+#[cfg(test)]
+mod node_catalog_context_candidates_tests;
 mod node_catalog_refresh;
 mod phrase_column_instances;
 mod search_nodes;
+mod search_nodes_core;
+mod search_nodes_js_limit;
+mod search_limit;
+mod sqlite_limit;
+mod filtered_page_limit;
+mod search_budgets;
+mod search_budgets_of;
+mod search_budgets_filter_only;
+mod search_budgets_fts;
+mod search_budgets_like;
+mod search_budgets_fuzzy_cap;
+mod search_budgets_fuzzy_stop;
+mod search_budgets_kept;
+mod fts_candidate_page;
+mod fuzzy_candidate_page;
+mod like_gate_rejects;
+pub(crate) use search_limit::SearchLimit;
+pub(crate) use search_nodes_core::search_nodes_core;
+pub use search_nodes_js_limit::search_nodes_js_limit;
 mod search_options;
 mod search_options_default;
 mod search_result;
@@ -81,4 +112,48 @@ mod search_nodes_tests;
 #[cfg(test)]
 mod search_options_default_tests;
 #[cfg(test)]
+mod build_live_name_segments_tests;
+#[cfg(test)]
+mod node_catalog_has_lower_name_tests;
+#[cfg(test)]
+mod node_catalog_ordered_live_ids_tests;
+#[cfg(test)]
+mod node_catalog_segment_candidate_names_tests;
+#[cfg(test)]
+mod node_catalog_segment_seed_names_tests;
+#[cfg(test)]
+mod node_fts_columns_tests;
+#[cfg(test)]
 mod sqlite_like_tests;
+#[cfg(test)]
+mod search_nodes_js_limit_tests;
+#[cfg(test)]
+mod sqlite_limit_tests;
+#[cfg(test)]
+mod filtered_page_limit_tests;
+#[cfg(test)]
+mod search_budgets_kept_tests;
+#[cfg(test)]
+mod fts_candidate_page_tests;
+#[cfg(test)]
+mod fuzzy_candidate_page_tests;
+#[cfg(test)]
+mod like_gate_rejects_tests;
+#[cfg(test)]
+mod search_nodes_core_tests;
+#[cfg(test)]
+mod search_nodes_usize_max_tests;
+#[cfg(test)]
+mod fuzzy_candidates_usize_max_tests;
+#[cfg(test)]
+mod search_budgets_of_tests;
+#[cfg(test)]
+mod search_budgets_filter_only_tests;
+#[cfg(test)]
+mod search_budgets_fts_tests;
+#[cfg(test)]
+mod search_budgets_like_tests;
+#[cfg(test)]
+mod search_budgets_fuzzy_cap_tests;
+#[cfg(test)]
+mod search_budgets_fuzzy_stop_tests;

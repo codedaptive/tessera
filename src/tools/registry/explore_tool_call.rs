@@ -1,0 +1,30 @@
+//! `Tool` requires these methods together. The session entry tracks completed answers after project admission.
+use super::{explore_tool::ExploreTool, handle_explore_in_session::handle_explore_in_session};
+use crate::server::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use serde_json::Value;
+
+impl Tool for ExploreTool {
+    fn name(&self) -> &str {
+        self.project.name
+    }
+
+    fn definition(&self) -> Value {
+        (self.project.definition)()
+    }
+
+    fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
+        self.project.call(call)
+    }
+
+    fn call_in_session(
+        &self,
+        call: &ToolCall,
+        session: &SessionCall<'_>,
+    ) -> Result<ToolResult, String> {
+        let node_listed = session.allowlist.is_listed("codegraph_node");
+        self.project
+            .call_with_answer(call, session.has_builder, |project, args, mismatch| {
+                handle_explore_in_session(project, args, mismatch, session, node_listed)
+            })
+    }
+}

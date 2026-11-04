@@ -1,0 +1,30 @@
+//! Vapor extraction runs use-routes, on-routes and closure-routes in fork discovery order.
+
+use super::{
+    vapor_closure_routes::vapor_closure_routes, vapor_group_prefixes::vapor_group_prefixes,
+    vapor_on_routes::vapor_on_routes, vapor_receiver_types::vapor_receiver_types,
+    vapor_use_routes::vapor_use_routes,
+};
+use crate::resolve::{
+    frameworks::FrameworkExtractionResult,
+    strip_comments::{strip_comments_for_regex, CommentLang},
+};
+
+pub(super) fn extract_vapor(file: &str, content: &str) -> FrameworkExtractionResult {
+    if !file.ends_with(".swift") {
+        return FrameworkExtractionResult::default();
+    }
+    let safe = strip_comments_for_regex(content, CommentLang::Swift);
+    let groups = vapor_group_prefixes(&safe);
+    let receivers = vapor_receiver_types(&safe);
+    // Keep pass order rather than globally sorting by source location: it also determines reference discovery order.
+    let mut result = vapor_use_routes(file, content, &safe, &groups, &receivers);
+    for batch in [
+        vapor_on_routes(file, content, &safe, &groups, &receivers),
+        vapor_closure_routes(file, content, &safe, &groups),
+    ] {
+        result.nodes.extend(batch.nodes);
+        result.references.extend(batch.references);
+    }
+    result
+}

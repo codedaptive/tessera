@@ -22,7 +22,9 @@ mod is_minified_content;
 mod is_test_file;
 mod is_test_path;
 mod iso_utc;
+mod js_number_string;
 mod language;
+mod locale_compare;
 mod node;
 mod node_kind;
 mod posix_basename;
@@ -54,7 +56,9 @@ pub use is_minified_content::is_minified_content;
 pub use is_test_file::is_test_file;
 pub use is_test_path::is_test_path;
 pub use iso_utc::iso_utc;
+pub use js_number_string::js_number_string;
 pub use language::Language;
+pub use locale_compare::locale_compare;
 pub use node::Node;
 pub use node_kind::NodeKind;
 pub use posix_basename::posix_basename;
@@ -98,7 +102,11 @@ mod is_test_path_tests;
 #[cfg(test)]
 mod iso_utc_tests;
 #[cfg(test)]
+mod js_number_string_tests;
+#[cfg(test)]
 mod language_tests;
+#[cfg(test)]
+mod locale_compare_tests;
 #[cfg(test)]
 mod node_kind_tests;
 #[cfg(test)]

@@ -148,11 +148,17 @@ fn invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_runs() {
     assert_eq!(code, 0, "{out:?}");
     let out = out.unwrap();
     assert_eq!(out["transport"], json!("socket"));
-    // The server the link started is the binary's own. It serves the tools lane's tools, but none of them is on
-    // the default surface (`DEFAULT_MCP_TOOLS`: explore alone), so a session with no allowlist lists none.
-    assert_eq!(out["toolCount"], json!(0));
+    // The binary's own server lists exactly explore for a session without an explicit allowlist.
+    assert_eq!(out["toolCount"], json!(1));
     let (code, out) = run(&link, &["botlink", "list"], &r.repo(), &state, &[]);
-    assert_eq!((code, out), (0, Some(json!({"tools": []}))));
+    assert_eq!(code, 0, "{out:?}");
+    let out = out.unwrap();
+    let tools = out["tools"].as_array().unwrap();
+    assert_eq!(tools.len(), 1, "{out}");
+    assert_eq!(tools[0]["name"], json!("codegraph_explore"));
+    assert!(!tools[0]["description"].as_str().unwrap().is_empty());
+    assert!(tools[0]["inputSchema"].is_object());
+    assert_eq!(tools[0]["inputSchema"]["type"], json!("object"));
 }
 
 /// Stops the server published in the state dir when dropped, so no test leaves a process behind.

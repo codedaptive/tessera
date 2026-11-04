@@ -1,6 +1,6 @@
 //! `codegraph_status` and `codegraph_files` end to end: a small repository indexed by sync's `index_repo` (with a
 //! search sidecar), opened by the server's open-project table through `open_indexed_project`, and called through
-//! the tools' `Tool`s as the server calls them.
+//! the registered tools' bare `Tool::call` entry; status calls share a lock through measurement cleanup.
 //!
 //! The answers are compared with the fork's MCP form (`handleStatus`, `handleFiles` in tools.ts at f2b04c92): its
 //! headings, line shapes, orders and texts. The parity goldens that run the same queries,
@@ -15,6 +15,7 @@ use serde_json::{json, Value};
 use tessera::server::anchor::RepoAnchor;
 use tessera::server::projects::{OpenProjects, ProjectOpener};
 use tessera::server::protocol::{ToolCall, ToolResult};
+use tessera::shared::locale_compare;
 use tessera::shared::test_support::TempDir;
 use tessera::shared::FileRecord;
 use tessera::store::location::database_path;
@@ -23,7 +24,8 @@ use tessera::sync::{index_repo, IndexOptions};
 use tessera::tools::project::open_indexed_project;
 use tessera::tools::registry::tool_registry;
 use tessera::tools::search::corpus::SearchWriter;
-use tessera::tools::text::locale_compare;
+
+use super::tool_status_changes::status_calls::status_calls;
 
 /// A repository root, indexed, and the server's table over it.
 struct Indexed {
@@ -105,6 +107,7 @@ impl Indexed {
 fn status_is_the_forks_heading_counts_and_sections() {
     // The query of golden status/text.txt (`status .`).
     let repo = indexed("status");
+    let _status = status_calls();
     let text = repo.text("codegraph_status", json!({}));
     let lines: Vec<&str> = text.lines().collect();
     assert_eq!(lines[..2], ["**CodeGraph Status**", ""]);
@@ -212,6 +215,7 @@ fn files_pattern_keeps_the_matching_paths() {
 #[test]
 fn one_table_holds_one_project_for_both_tools() {
     let repo = indexed("shared");
+    let _status = status_calls();
     repo.call("codegraph_status", json!({}));
     repo.call("codegraph_files", json!({}));
     let roots: Vec<PathBuf> = repo.projects.roots();

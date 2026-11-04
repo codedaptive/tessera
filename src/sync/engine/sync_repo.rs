@@ -16,7 +16,8 @@ use crate::sync::{now_ms, IndexOptions, IndexProgress, SearchSink, SyncResult};
 /// (`file_hashes`) that discovery no longer lists, is classified by its content hash: added, modified, removed or
 /// unchanged. Removed files' rows are deleted, added and modified files are extracted again and their rows
 /// replaced, the pending references are resolved unless `options.resolve` is off, and `search` gets one batch after
-/// the store's commits (see `run_sync`). Unchanged files cost a read and a hash, nothing more.
+/// the store's commits (see `run_sync`). Unchanged files cost a read and a hash, nothing more. An absent scan
+/// uses zero-config settings here; only project entry points load `codegraph.json`.
 ///
 /// `options` are a cold build's: threads, window, `files_per_batch`, `indexed_at` (the clock read once when
 /// `None`), resolve, `resolve_batch`, git. `progress` is called on this thread, `cancel` stops after the file being
@@ -32,8 +33,25 @@ pub fn sync_repo(
     cancel: Option<&AtomicBool>,
 ) -> Result<SyncResult, StoreError> {
     let started = Instant::now();
-    let (candidates, files_checked) = whole_tree_candidates(root, store.file_hashes()?, &options.scan);
+    let scan = options.scan.clone().unwrap_or_default();
+    let (candidates, files_checked) = whole_tree_candidates(root, store.file_hashes()?, &scan);
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
-    let run = SyncRun { root, store, options, indexed_at, cancel, started };
-    run_sync(&run, SyncScope { candidates, files_checked, full: true }, search, progress)
+    let run = SyncRun {
+        root,
+        store,
+        options,
+        indexed_at,
+        cancel,
+        started,
+    };
+    run_sync(
+        &run,
+        SyncScope {
+            candidates,
+            files_checked,
+            full: true,
+        },
+        search,
+        progress,
+    )
 }
