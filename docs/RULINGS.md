@@ -82,3 +82,13 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
   - A choice that would change a governing document (the mission, the charter, a spec) is not made. The team works within the documents as written, and the proposed change goes on the designer's after-parity list (`design/Designer-Tessera/ledger/reports/after-parity.md`), for Bob once Done is met.
 - Reason: Tessera is a port; the reference program answers almost every question, and Bob's judgment is worth most once there is a working program to judge.
 - Not chosen: bringing house, Kit and counting choices to Bob as they arise (as R-3, R-6, R-7, R-8 and R-10 did); a periodic batch of questions.
+
+## R-12. PersistenceKit carries the whole store; no `rusqlite` in production code (Bob, 2026-11-04)
+- Question: may the store reach past PersistenceKit to SQLite (`rusqlite`) where the Kit lacks a mechanism the fork uses (S-19 and its amendment, S-46; `docs/MOOT-KIT-ISSUES.md` 17-18)?
+- Answer:
+  - No. PersistenceKit can do everything Tessera needs; every database access in production code goes through it.
+  - What must match is the fork's answers and behaviour (R-2, MISSION "Done" 1-2), not its mechanisms. A read-only `sqlite_master` probe, a WAL-header read, a PASSIVE checkpoint, `journal_size_limit`, a `data_version` memo key or a page-cache size is not an answer; the store gets the same answer through the Kit's surface (`Storage`, `RowStore`, `DatasetStore`, `StorageIntrospection`, `transaction`, `perform_maintenance`, `current_schema_version_for`).
+  - S-19 (with its amendment) and S-46 are withdrawn: the store reworks `probe_schema` and `probe_wal` onto the Kit, `checkpoint_wal` is not built, and `rusqlite` returns to dev-dependencies (test oracles and fixture-making only).
+  - A lane that believes the Kit cannot give an answer reads the Kit through first and names the answer at stake (tool, input, the fork's output), not a missing mechanism. Kit bugs (MOOT-KIT-ISSUES 4) are still worked around inside the Kit under R-6.
+- Reason: the gaps were in our reading of the Kit, not in the Kit (`design/Designer-Tessera/ledger/reports/persistencekit-everything.md`); copying the fork's SQL tricks rebuilds the dependency R-2 chose to leave.
+- Not chosen: narrow `rusqlite` side doors, one file each (S-19, S-46); asking Moot for per-connection pragmas or a standalone checkpoint.
