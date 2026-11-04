@@ -13,9 +13,9 @@ use super::status_facts::StatusFacts;
 /// Where Tessera differs, on purpose: the backend line names PersistenceKit's SQLite and whether a search sidecar
 /// answers (the fork names node:sqlite and FTS5); the journal mode is always WAL, since the store refuses any other
 /// file; there is no update notice (Tessera has no update check); the command a hint names is `PROGRAM_NAME`'s.
-/// With no measurement (`facts.changes` is `None`, as `read_status_facts` leaves it until sync measures the
-/// changes) the changes line is the fork's own text for a measurement that failed, kept word for word.
-/// The fork's auto-sync and pending-sync sections, read from its watcher, come with the builder's freshness.
+/// When the changes measurement is unavailable or fails (`facts.changes` is `None`), the changes line is the fork's
+/// own text for an unknown measurement, kept word for word.
+/// This renderer does not emit the fork's watcher-based auto-sync and pending-sync sections.
 pub fn render_status(facts: &StatusFacts, mismatch: Option<&WorktreeIndexMismatch>) -> String {
     let mut lines: Vec<String> = vec!["**CodeGraph Status**".into(), String::new()];
     if let Some(mismatch) = mismatch {

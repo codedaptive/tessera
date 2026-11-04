@@ -53,4 +53,5 @@ mod tool_index_root;
 mod tool_nav;
 mod tool_nav_rework;
 mod tool_node;
+mod tool_status_changes;
 mod tool_status_files;
