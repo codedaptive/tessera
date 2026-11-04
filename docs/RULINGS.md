@@ -121,9 +121,16 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
 - Reason: the server is the one process that is up whenever the machine is in use; doing upkeep ahead of need keeps the first call of the day fast and the disk tidy.
 - Not chosen: a wall-clock nightly time (a sleeping laptop never runs it); maintenance at normal builder priority (it would delay a morning sync); a line in `codegraph_status` now (it would break Done 1); waiting until after parity (Bob: build it now).
 
-## R-16. Kong runs the full test runs (Bob, 2026-11-04)
+## R-16. Kong runs the full test runs (Bob, 2026-11-04) — WITHDRAWN, replaced by R-17
 - Question: who runs the whole suite (`make zone-test`) and the end-to-end smoke run (init a real repo, then status, search and callers through botlink)? `product.md:27` gives the whole suite to the orchestrator alone, and nobody ran the binary end to end until the designer's smoke run found init wedging (BUG #5374, `design/Designer-Tessera/ledger/reports/smoke-2026-11-04.md`).
 - Answer: Kong. On exchange, each feature Kong reviews gets the whole suite and the smoke run at its tip, and the records go in Kong's review; a red suite or a failed smoke run is a finding like any other. The orchestrator stops running the whole suite and reads Kong's records at the merge gate.
 - Reason: Kong already looks at every feature on exchange, so the run that proves the merged product works belongs at the same seat; the per-piece tests (6049 green) did not catch a product that wedges.
 - Not chosen: the orchestrator keeping the run (it routes and gates; a long run in its turn stalls routing); the smoke run as a separate canary seat (one more session for one command); leads running the whole suite (they see one lane, not the merged product).
 - Note: `product.md:27` ("orchestrator only") is harness text and still says the old thing; Bob changes it.
+
+## R-17. The orchestrator runs the whole suite, as product.md says; Kong reviews features (Bob, 2026-11-04)
+- Question: R-16 moved the whole suite to Kong; `product.md:27` already gives it to the orchestrator ("Whole suite (orchestrator only, merged result) | `make zone-test`"), and the general log shows no orchestrator run of it.
+- Answer: the orchestrator runs `make zone-test` and the end-to-end smoke run (recipe: `design/Designer-Tessera/ledger/reports/smoke-2026-11-04.md`) on the merged result, as product.md says. Kong reviews each feature, as before. R-16 is withdrawn.
+- Also: the init wedge (K-28, BUG #5374) is a sync bug fixed in its order `sync-init-wedge`; it holds no other feature's promote, and the Done-1 burn-down starts now against the integration tip, the wedge counting as mismatches like any other. Earlier text tying either to the wedge fix (#5374's "before the Done-1 burndown", #5321's wait on parity-cleanup) is withdrawn.
+- Reason: the document already answered who runs the suite; the gap was that it was not being done, which is the orchestrator's job to correct, not a new ruling's. The burn-down is the measurement; holding it for a fix leaves no measurement.
+- Not chosen: keeping R-16 (it contradicted product.md).
