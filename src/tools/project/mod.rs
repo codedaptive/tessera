@@ -2,6 +2,7 @@
 //! indexed project, its opener (`open_indexed_project`), the seam from a handle back to it (`with_indexed_project`)
 //! and the stat of its index files (`IndexStat`, `stat_index`). `IndexedProject` is also the symbol lookup's host
 //! (`SymbolLookupHost`): exact names from the store, the node search on the store and its search sidecar.
+//! `IndexedProject::search_nodes` and `IndexedProject::search_nodes_js_limit` share `search_nodes_limited`.
 
 mod index_stat;
 mod indexed_project_context_segment_seeds;
@@ -28,6 +29,8 @@ mod indexed_project_opened_stat;
 mod indexed_project_root;
 mod indexed_project_search;
 mod indexed_project_search_nodes;
+mod indexed_project_search_nodes_limited;
+mod indexed_project_search_nodes_js_limit;
 mod indexed_project_symbol_lookup;
 mod open_indexed_project;
 mod stat_index;
@@ -76,3 +79,9 @@ mod indexed_project_explore_miss_diagnostics_tests;
 mod indexed_project_indexed_word_matches_tests;
 #[cfg(test)]
 mod indexed_project_unseen_explore_names_tests;
+#[cfg(test)]
+mod indexed_project_search_nodes_js_limit_tests;
+#[cfg(test)]
+mod indexed_project_search_nodes_limited_tests;
+#[cfg(test)]
+mod indexed_project_search_nodes_usize_max_tests;

@@ -1,9 +1,7 @@
 //! `IndexedProject::search_nodes`.
 
-use std::sync::PoisonError;
-
 use crate::shared::NodeKind;
-use crate::tools::search::rank::{search_nodes, SearchOptions, SearchResult};
+use crate::tools::search::rank::{SearchLimit, SearchResult};
 
 use super::indexed_project::IndexedProject;
 
@@ -18,21 +16,6 @@ impl IndexedProject {
         kinds: &[NodeKind],
         limit: usize,
     ) -> Result<Vec<SearchResult>, String> {
-        let options = SearchOptions {
-            kinds: kinds.to_vec(),
-            limit,
-            ..self.search_options.clone()
-        };
-        let store = self.graph.store();
-        match self.search() {
-            Ok(mut reader) => {
-                let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-                search_nodes(store, &mut catalog, &mut reader, query, &options)
-            }
-            Err(_) => {
-                let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);
-                search_nodes(store, &mut catalog, &mut None, query, &options)
-            }
-        }
+        self.search_nodes_limited(query, kinds, SearchLimit::Count(limit))
     }
 }
