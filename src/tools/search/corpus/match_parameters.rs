@@ -2,9 +2,6 @@
 
 use corpus_kit::engine::BM25Parameters;
 
-/// The Kit's score is never used (search-rank recomputes FTS5's bm25), only which documents it returns, and it
-/// returns a posting only when its quantized impact is above 0. With `b` 0 the impact of a posting with term
-/// frequency `tf` is `idf · tf·(k1+1)/(tf+k1)`, at least `idf` for any `k1 ≥ 0`, so it depends on the term alone,
-/// not on the document's length: a long document cannot quantize to 0 where a short one does. `pads_for` keeps the
-/// idf itself away from 0. `k1` is FTS5's 1.2; any value works.
+/// The Kit's score is unused (search-rank recomputes FTS5's bm25). Readers take match sets from `exhaustive_scan`,
+/// which returns every posting whatever its impact, so any parameters work; `b` 0 and `k1` 1.2 are kept.
 pub(super) const MATCH_PARAMETERS: BM25Parameters = BM25Parameters { k1: 1.2, b: 0.0 };

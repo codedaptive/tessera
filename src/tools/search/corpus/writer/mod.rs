@@ -1,5 +1,6 @@
 //! The writer half of the sidecar: `SearchWriter`, one file per method, and the helpers only it uses (opening its
-//! connections, retiring a file's rows, writing a rebuild's tables).
+//! connections, retiring a file's document rows, writing a rebuild's document rows and live corpus totals). Postings
+//! go through the Kit's public store and shard APIs; Tessera's rows go through PersistenceKit's `RowStore`.
 
 mod open_writer_handles;
 mod retire_docs;

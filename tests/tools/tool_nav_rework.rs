@@ -1,5 +1,6 @@
 //! Regressions for tools-nav's pinned MCP handlers (f2b04c92 tools.ts), extending the
 //! search/memory-store, callers/insert-entry, callees/insert-entry and impact/dispatch-depth1 query shapes.
+//! Status calls share a lock through measurement cleanup.
 
 use serde_json::{json, Value};
 use tessera::server::anchor::RepoAnchor;
@@ -7,6 +8,7 @@ use tessera::server::protocol::{ToolCall, ToolResult};
 use tessera::store::location::database_path;
 use tessera::tools::registry::tool_registry;
 
+use super::tool_status_changes::status_calls::status_calls;
 use crate::indexed_repo::IndexedRepo;
 
 const CORE: &str = "pub fn leaf() {}\npub fn first() { leaf(); }\npub fn second() { leaf(); }\n";
@@ -226,6 +228,7 @@ fn callers_and_impact_keep_outside_results_while_node_and_callees_ignore_focus()
             repo.text(tool, args)
         );
     }
+    let _status = status_calls();
     for tool in ["codegraph_status", "codegraph_files"] {
         assert_eq!(
             text(&repo, tool, json!({}), &["peripheral"]),
