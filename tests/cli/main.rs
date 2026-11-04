@@ -3,6 +3,7 @@
 //! binary's `worktree-hook` command; `server_process` runs `serve --mcp` as hosts do, with the machine server;
 //! `botlink` runs the binary's `botlink` operations against a machine server.
 
+mod index_commands;
 mod botlink;
 mod server_process;
 mod worktree_hook;
@@ -27,7 +28,7 @@ fn executable_hints_use_program_name_in_top_level_usage() {
         String::from_utf8(out.stderr).unwrap(),
         format!(
             "Usage: {PROGRAM_NAME} serve --mcp [--focus <dir>]... [-p <path>] | {PROGRAM_NAME} daemon [--stop] | {PROGRAM_NAME} \
-             botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder\n"
+             botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder | {PROGRAM_NAME} init|uninit|index|sync [path]\n"
         )
     );
 }

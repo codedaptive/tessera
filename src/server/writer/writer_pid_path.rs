@@ -1,10 +1,11 @@
 //! Where a project's writer lock lives.
 
+use crate::store::location::code_graph_dir;
 use std::path::{Path, PathBuf};
 
-/// `<root>/.codegraph/<lock_file>`, with `root` by its real path (as written when it cannot be resolved), as
-/// the fork's `getWriterPidPath`: every spelling of one project names one lock.
+/// The lock in the owner's selected data directory, as the fork's `getWriterPidPath`. Resolvable project
+/// spellings share their canonical root; an unresolved root is kept as written.
 pub fn writer_pid_path(project_root: &Path, lock_file: &str) -> PathBuf {
     let root = std::fs::canonicalize(project_root).unwrap_or_else(|_| project_root.to_path_buf());
-    root.join(".codegraph").join(lock_file)
+    code_graph_dir(&root).join(lock_file)
 }
