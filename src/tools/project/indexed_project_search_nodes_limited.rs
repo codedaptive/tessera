@@ -9,6 +9,9 @@ use super::indexed_project::IndexedProject;
 
 impl IndexedProject {
     /// Search with the supplied kinds and limit, the project's settings and catalog, and its sidecar if available.
+    /// Read the project's current `deprioritize` patterns once per call to damp ranking for both `search_nodes`
+    /// (count) and `search_nodes_js_limit` (JS number), matching the fork's single searchNodes scoring path
+    /// (queries.ts:1887-1904).
     /// If opening the sidecar fails, search without it; recover a poisoned catalog lock for the next refresh.
     pub(crate) fn search_nodes_limited(
         &self,
@@ -18,6 +21,7 @@ impl IndexedProject {
     ) -> Result<Vec<SearchResult>, String> {
         let options = SearchOptions {
             kinds: kinds.to_vec(),
+            deprioritized: self.deprioritized_paths(),
             ..self.search_options.clone()
         };
         let store = self.graph.store();

@@ -13,6 +13,8 @@
 //! opt-in is read per call: `tool_explore_session_activation` runs each setting in a child process
 //! (`tool_explore_session_env`), and the existing dedup consumers run opted in the same way.
 
+mod deprioritize_config;
+mod deprioritize_fixture;
 mod fts5_oracle_corpus;
 mod fts5_oracle_table;
 mod index;
