@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 /// The fork's client constants (`client.ts`), each a field so a test can shorten it. `Default` gives the fork's
-/// values, the up wait lengthened to cover a dead builder's queue lease.
+/// values.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BuilderClientTimings {
     /// The first wait before a restart, doubled per quick failure up to `restart_max`.

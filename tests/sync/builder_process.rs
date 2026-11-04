@@ -44,8 +44,8 @@ fn the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
     assert_eq!(builder_pid_file(&state), None);
 }
 
-// slow: about 15 s by design. The killed builder's queue lease (QueueKit's drain lease) lapses only after its 15 s TTL,
-// and its replacement waits that out before it says `ready`.
+// slow: the killed builder's queue lease lapses within the builder lease's 3 s TTL; its replacement waits that out
+// before saying `ready`, then takes the held roots again.
 #[test]
 fn a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_the_roots_again() {
     let tree = temp_tree("builder-process-kill");

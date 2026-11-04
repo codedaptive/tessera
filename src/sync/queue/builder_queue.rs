@@ -4,7 +4,9 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use queuekit::{PersistenceKitBackend, QueueCheckpointLease, QueueKit};
+use queuekit::{PersistenceKitBackend, QueueKit};
+
+use super::builder_lease::BuilderLease;
 
 use super::{QueueClock, QueuedJob};
 
@@ -28,6 +30,6 @@ pub struct BuilderQueue {
     pub(super) running_cancelled: bool,
     /// The stamp of the last job written or read back (`next_stamp`).
     pub(super) last_stamp: (i64, i32),
-    /// Released when the queue is dropped (the Kit's heartbeat thread stops and removes the lease file).
-    pub(super) _lease: QueueCheckpointLease,
+    /// Released when the queue is dropped: its heartbeat thread stops and releases the Kit lease.
+    pub(super) _lease: BuilderLease,
 }
