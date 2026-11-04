@@ -74,7 +74,9 @@ Test-only items are not listed.
   `ResolutionOutcome`; `UnsupportedExtensionCount { ext, count }` (`unsupported_extension_count.rs`);
   `FileBundle`, `FileOutcome`; `extract_one`, `run_extraction_pool`, `write_bundles`, `kernel_error_entry`.
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
-  `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count);
+  `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count,
+  shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
+  `end_freshness_measurements` (`end_freshness_measurements.rs`, stop and join every live count, S-40);
   `ChangesSinceIndexOptions` (`changes_since_index_options.rs`); `PendingChangeCounts`
   (`pending_change_counts.rs`).
 - **watcher/:** `FileWatcher` (`file_watcher.rs`), the live handle; `WatchOptions` (`watch_options.rs`); `ChangeSet`
@@ -129,7 +131,11 @@ pub fn build_project_index(
 pub fn discard_project_index(db_path: &Path) -> io::Result<Option<String>>
 ```
 
-`changes_since_index` (`src/sync/engine/changes_since_index.rs:36-40`):
+`changes_since_index` (`src/sync/engine/changes_since_index.rs:29-33`), the status tool's count. It is the fork's
+`measurePendingChanges`. It runs in a worker, with at most two live workers and an 8 s default bound, and `None`
+means unknown. Overlapping calls on one lexically resolved root share the first call's worker and answer (K-17).
+Only one sharer gets a store error as it was. The others get `StoreError::Unreadable`, with the index path and the
+original message (S-40).
 
 ```rust
 pub fn changes_since_index(
@@ -138,6 +144,19 @@ pub fn changes_since_index(
     options: &ChangesSinceIndexOptions<'_>,
 ) -> Result<Option<PendingChangeCounts>, StoreError>
 ```
+
+`count_changes_since_index` (`count_changes_since_index.rs:14-18`) is the same count, as the CLI's `status` calls
+`getChangedFiles`. It runs on the caller's thread and connection, with no worker, bound or slot. Both share one
+core (`count_change_core.rs`).
+
+```rust
+pub fn count_changes_since_index(root: &Path, store: &Store, scan: &ScanConfig) -> Result<PendingChangeCounts, StoreError>
+```
+
+`end_freshness_measurements()` (`end_freshness_measurements.rs:8`) is the fork's `endFreshnessMeasurements`, for a
+server about to exit and for tests. It asks every live worker to stop, then waits until each has exited. A worker
+inside a native store or file call finishes that call first, so there is no total time bound (S-40). New calls
+answer unknown while it runs.
 
 `run_builder` (`src/sync/builder_process/run_builder.rs:36-40`):
 
