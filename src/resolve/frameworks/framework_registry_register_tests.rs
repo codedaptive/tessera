@@ -14,7 +14,7 @@ fn replacement_removes_the_old_position_and_appends_the_new_resolver() {
             .iter()
             .map(|framework| framework.name())
             .collect::<Vec<_>>(),
-        ["uikit", "vapor", "swiftui"]
+        ["uikit", "vapor", "swift-objc-bridge", "swiftui"]
     );
     assert_eq!(
         registry
