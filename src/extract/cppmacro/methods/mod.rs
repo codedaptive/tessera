@@ -10,6 +10,7 @@ mod macro_method_id;
 mod macros;
 
 pub(crate) use append_cpp_macro_methods::append_cpp_macro_methods;
+pub(crate) use heads::strip_cpp_template_args;
 pub(crate) use compose_qualified_name::compose_qualified_name;
 pub(crate) use cpp_macro_methods::cpp_macro_methods;
 pub(crate) use macro_method_id::macro_method_id;
