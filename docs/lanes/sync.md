@@ -134,6 +134,10 @@ pub fn discard_project_index(db_path: &Path) -> io::Result<Option<String>>
 `changes_since_index` (`src/sync/engine/changes_since_index.rs:29-33`), the status tool's count. It is the fork's
 `measurePendingChanges`. It runs in a worker, with at most two live workers and an 8 s default bound, and `None`
 means unknown. Overlapping calls on one lexically resolved root share the first call's worker and answer (K-17).
+Admission takes the registry with a blocking, poison-recovering lock, so a same-root caller always joins and lock
+contention never answers unknown (S-44). The 8 s bound starts after admission: it does not count the wait for the
+registry lock. The caller's clock is sampled once, by the owner, after the lock is released; joiners never sample.
+A clock that re-enters measurement on the same root is unsupported (it deadlocks); another root is fine.
 Only one sharer gets a store error as it was. The others get `StoreError::Unreadable`, with the index path and the
 original message (S-40).
 
@@ -157,6 +161,10 @@ pub fn count_changes_since_index(root: &Path, store: &Store, scan: &ScanConfig) 
 server about to exit and for tests. It asks every live worker to stop, then waits until each has exited. A worker
 inside a native store or file call finishes that call first, so there is no total time bound (S-40). New calls
 answer unknown while it runs.
+
+`measurement_test_lock()` (`engine/measurement_test_support.rs`, `#[cfg(test)] pub(crate)`, re-exported as
+`crate::sync::measurement_test_lock`): the poison-recovering guard serializing unit tests that share the
+measurement registry; server's daemon-stop tests hold it while `Engine::stop` calls `end_freshness_measurements` (#5308).
 
 `run_builder` (`src/sync/builder_process/run_builder.rs:36-40`):
 

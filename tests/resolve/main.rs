@@ -26,9 +26,10 @@
 //!   are not resolution.
 //!
 //! The registered framework tests cover the registry and driver's framework-answer contract (`frameworks_registry`),
-//! SwiftUI and UIKit (`frameworks_swift`), and Vapor (`frameworks_vapor`), using `frameworks_support` fixtures.
-//! The Rust, Swift–Objective-C bridge, Cargo workspace, five-resolver registry and parity-pin detection test files are
-//! preserved but unregistered; this test target does not execute those contracts.
+//! SwiftUI and UIKit (`frameworks_swift`), Vapor (`frameworks_vapor`) and the Swift–Objective-C bridge
+//! (`frameworks_bridge`), using `frameworks_support` fixtures. The Rust, Cargo workspace, five-resolver registry and
+//! parity-pin detection test files are not in this repository: the resolve lane's escrow holds them, and this test
+//! target does not execute them.
 
 mod aliases;
 mod base_url_apps;
@@ -37,6 +38,7 @@ mod commonjs;
 mod cross_file_visibility;
 mod default_imports;
 mod export_bindings;
+mod frameworks_bridge;
 mod frameworks_registry;
 mod frameworks_support;
 mod frameworks_swift;

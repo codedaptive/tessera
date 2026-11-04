@@ -7,6 +7,7 @@ use super::match_by_exact_name::match_by_exact_name;
 use super::match_by_qualified_name::match_by_qualified_name;
 use super::match_class_method::match_class_method;
 use super::method_call::match_method_call;
+use super::other_supertype_named::other_supertype_named;
 use crate::resolve::context::ResolutionContext;
 use crate::resolve::rust::{calls::match_rust_call, types::RustCallResult, RustCx, RustMemo};
 use crate::resolve::swift::type_visibility::SwiftMemo;
@@ -46,7 +47,9 @@ fn has_fuzzy_match(language: Language) -> bool {
 /// Rust-exclusive decisions answer first, including authoritative no-targets; unread binding lines remain evidence
 /// for shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver, exact name, and (Swift,
 /// Objective-C, Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. All shared answers cross
-/// the language gate, and a type never inherits from itself. The resolver memos retain scope and typed visibility.
+/// the language gate. A self-inheritance match falls back to a unique eligible namesake, filtered by any written
+/// qualifier and preferred by same file, then by conformance kind for implements; it scores 0.8 as qualified-name.
+/// The resolver memos retain scope and typed visibility.
 pub fn match_reference(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -67,6 +70,9 @@ pub fn match_reference(
                 .then(|| match_fuzzy(r, ctx, rust))
                 .flatten()
         });
-    gate_language_match(found, r, ctx)
-        .filter(|m| !(m.target_node_id == r.from_node_id && is_inheritance_ref(r)))
+    let found = gate_language_match(found, r, ctx)?;
+    if found.target_node_id == r.from_node_id && is_inheritance_ref(r) {
+        return other_supertype_named(r, ctx);
+    }
+    Some(found)
 }

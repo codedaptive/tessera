@@ -17,6 +17,7 @@ mod resolving_frameworks;
 mod route_node;
 mod source_site;
 mod swift;
+mod swift_objc;
 
 pub use applicable_frameworks::applicable_frameworks;
 pub use extract_frameworks::extract_frameworks;
