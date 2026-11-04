@@ -1,7 +1,7 @@
 //! The identity of a project's index.
 
-/// The physical index of a project as it is now (`read_index_identity`): the `dev:ino` of its `.codegraph`
-/// folder and of its `codegraph.db`, and the database's hard-link count.
+/// The physical identity of an index: the `dev:ino` of its parent folder and database, and the database's
+/// hard-link count. Readers may use an explicit database or the root-based legacy identity location.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IndexIdentity {
     pub dir_id: String,

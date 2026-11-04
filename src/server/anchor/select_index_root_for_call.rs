@@ -3,15 +3,15 @@
 use super::git_root_by_stat::git_root_by_stat;
 use crate::shared::git::canonical_with_missing_tail;
 use crate::sync::{classify_nested_repository, NestedVerdict, SystemGit};
-use crate::tools::registry::nearest_index_root;
+use super::nearest_index_root;
 use std::path::{Path, PathBuf};
 
-/// Selects an index file by the real location of `project_path`, preserving any missing tail.
+/// Selects an initialized project root by the real location of `project_path`, preserving any missing tail.
 /// In both contexts a subproject index below a git root is skipped in favor of the nearest index at or
 /// above that root. Without a builder an ancestor's index may stand, even across a repository boundary.
 /// With a builder, a candidate above a `.git` entry must belong to the same repository: a nested or
 /// unknown git verdict selects nothing. A linked worktree may still borrow its own repository's index.
-/// Only that boundary check runs git; ordinary calls use the shared stat-only discovery helper.
+/// Only that boundary check runs git; ordinary calls use the shared schema-aware initialization probe.
 pub fn select_index_root_for_call(project_path: &Path, has_builder: bool) -> Option<PathBuf> {
     let real = canonical_with_missing_tail(project_path);
     let mut candidate = nearest_index_root(&real)?;
