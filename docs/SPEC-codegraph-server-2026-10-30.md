@@ -40,7 +40,7 @@ Decided by Bob, 2026-10-30. Contains only those decisions.
 
 ## Maintenance (Bob, 2026-11-04, R-15)
 
-15. **The server runs a daily maintenance window.** It falls due once 24 hours have passed since the last one finished, and runs at the first moment after that when no client has made a call for 30 minutes; it also falls due at server start when the last one is more than 24 hours old. No wall-clock schedule: a machine asleep at night catches up when it wakes.
+15. **The server runs a daily maintenance window.** It falls due once 24 hours have passed since the last one finished, and runs at the first moment after that when no client has made a call for 30 minutes; it also falls due at server start when the last one is more than 24 hours old. No wall-clock schedule: a machine asleep at night catches up when it wakes. If no 30-minute quiet spell comes within 48 hours of the last window, it runs anyway, still at the lowest priority (item 16).
 16. **Maintenance work goes through the builder, at the lowest priority:** behind cold builds, catch-ups and syncs (item 10). A client call that needs the builder never waits on maintenance.
 17. **The work, in order:**
    - the builder queue's done-row cleanup (R-14; a no-op until QueueKit's drain call is published);
