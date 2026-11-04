@@ -20,9 +20,11 @@ mod classify_discovered_path;
 mod classify_path;
 mod count_change_core;
 mod count_changes_since_index;
+mod default_measurement_timeout;
 mod end_freshness_measurements;
 mod incoming_edge;
 mod incoming_edges;
+mod load_timeout;
 mod measurement_admission;
 mod measurement_pending;
 #[cfg(test)]
@@ -45,6 +47,8 @@ mod remove_tracked;
 mod replace_bundles;
 mod replacement_report;
 mod run_sync;
+mod set_default_measurement_timeout;
+mod store_timeout;
 mod sync_candidate;
 mod sync_paths;
 mod sync_plan;
@@ -60,6 +64,7 @@ pub use changes_since_index_options::ChangesSinceIndexOptions;
 pub use count_changes_since_index::count_changes_since_index;
 pub use end_freshness_measurements::end_freshness_measurements;
 pub use pending_change_counts::PendingChangeCounts;
+pub use set_default_measurement_timeout::set_default_measurement_timeout;
 pub use sync_paths::sync_paths;
 pub use sync_repo::sync_repo;
 pub use sync_result::SyncResult;
@@ -68,6 +73,8 @@ pub use sync_result::SyncResult;
 mod engine_test_support;
 #[cfg(test)]
 mod measurement_test_support;
+#[cfg(test)]
+pub(crate) use measurement_test_support::probe as measurement_test_lock;
 
 #[cfg(test)]
 mod bounded_measurement_tests;
@@ -86,9 +93,13 @@ mod count_change_core_tests;
 #[cfg(test)]
 mod count_changes_since_index_tests;
 #[cfg(test)]
+mod default_measurement_timeout_tests;
+#[cfg(test)]
 mod end_freshness_measurements_tests;
 #[cfg(test)]
 mod incoming_edges_tests;
+#[cfg(test)]
+mod load_timeout_tests;
 #[cfg(test)]
 mod measurement_admission_tests;
 #[cfg(test)]
@@ -105,6 +116,8 @@ mod measurement_settlement_tests;
 mod measurement_shutdown_tests;
 #[cfg(test)]
 mod measurement_stop_tests;
+#[cfg(test)]
+mod measurement_test_support_tests;
 #[cfg(test)]
 mod measurement_worker_tests;
 #[cfg(test)]
@@ -127,6 +140,10 @@ mod remove_tracked_tests;
 mod replace_bundles_tests;
 #[cfg(test)]
 mod run_sync_tests;
+#[cfg(test)]
+mod set_default_measurement_timeout_tests;
+#[cfg(test)]
+mod store_timeout_tests;
 #[cfg(test)]
 mod sync_paths_tests;
 #[cfg(test)]

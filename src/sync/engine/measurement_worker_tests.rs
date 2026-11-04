@@ -7,7 +7,7 @@ use super::engine_test_support::{built, put};
 use super::measurement_phase::{MeasurementPhase, PhaseHook};
 use super::measurement_stop::MeasurementStop;
 use super::measurement_test_support::{
-    database_of, database_reader, probe, wait_until, EndMeasurements, HeldCaller,
+    database_of, database_reader, probe, wait_until, EndMeasurements, HeldCaller, LIMIT, LONG,
 };
 use super::measurement_worker::measurement_worker;
 use super::{changes_since_index, ChangesSinceIndexOptions, PendingChangeCounts};
@@ -70,6 +70,7 @@ fn a_completion_observation_adds_no_cancellation_or_progress_boundary() {
     );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn real_shared_counts_use_one_worker_and_the_first_scan_index_and_clock() {
     let _probe = probe();
@@ -94,7 +95,7 @@ fn real_shared_counts_use_one_worker_and_the_first_scan_index_and_clock() {
             hold(phase, stop);
         });
         let options = ChangesSinceIndexOptions {
-            timeout: Duration::from_secs(60),
+            timeout: LONG,
             ..Default::default()
         };
         changes_since_index_with_phases(&worker_root, &database_reader(&database), &options, hook)
@@ -122,7 +123,7 @@ fn real_shared_counts_use_one_worker_and_the_first_scan_index_and_clock() {
         });
         let joined = wait_until(|| ACTIVE_MEASUREMENTS.waiters(&root) == 2);
         let slots = ACTIVE_MEASUREMENTS.unfinished();
-        let first = owner.finish();
+        let first = owner.finish_within(LONG + LIMIT);
         (joined, slots, first, late.join().unwrap())
     });
     crate::sync::end_freshness_measurements();
@@ -146,7 +147,10 @@ fn real_shared_counts_use_one_worker_and_the_first_scan_index_and_clock() {
         changes_since_index(
             &root,
             &database_reader(&database_of(&root)),
-            &ChangesSinceIndexOptions::default()
+            &ChangesSinceIndexOptions {
+                timeout: LONG,
+                ..ChangesSinceIndexOptions::default()
+            }
         )
         .unwrap(),
         Some(PendingChangeCounts {

@@ -2,10 +2,12 @@
 //! extractor, the framework extraction (`extract_frameworks`), the driver and the edge writer; it is not the product's
 //! build path: product extraction/sync integration is outside this composition. `fake` is a configurable framework
 //! for the driver's contracts; `store` composes `StoreBatch` and `resolve_store_references` with framework extraction.
-//! The preserved Cargo `workspace` helper is unregistered and unused by these tests. Test-only: no product code lives here.
+//! No Cargo `workspace` helper is in this repository (the resolve lane's escrow holds it), and nothing here uses one.
+//! Test-only: no product code lives here.
 //!
 //! Objective-C is not bound by the kernel here, so Objective-C nodes and their references are modelled by hand
-//! (`hand_node`, `Project::objc_call`) and carry `Language::Objc`: the label says what they are, not what a parser saw.
+//! (`hand_node`, `Project::objc_call`, `store_run_with_refs`) and carry `Language::Objc`: the label says what they are,
+//! not what a parser saw.
 
 mod built;
 mod fake;
@@ -15,7 +17,7 @@ mod store;
 pub use built::Built;
 pub use fake::{Fake, Log};
 pub use project::Project;
-pub use store::{persist, store_edges, store_run, Stored};
+pub use store::{persist, store_edges, store_run, store_run_with_refs, Stored};
 
 use tessera::resolve::types::UnresolvedRef;
 use tessera::shared::{Language, Node, NodeKind, ReferenceKind};

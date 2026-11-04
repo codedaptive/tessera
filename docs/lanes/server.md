@@ -92,6 +92,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
 | `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
 | `tessera uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
+| `tessera node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav) over the tools entries, with commander's flags; numeric flags give the fork's result for every input (S-45); `-h`/`--help` print commander's help on stdout, exit 0. |
 
 `init` accepts `-f`/`--force`, `-v`/`--verbose`, `-y`/`--yes` and legacy `-i`/`--index`.
 `index` accepts `-f`/`--force`, `-q`/`--quiet` and `-v`/`--verbose`; quiet wins over verbose
@@ -99,6 +100,9 @@ but does not hide admission/release refusals. Init and index refuse a filesystem
 of home unless forced. Init repairs an empty or schema-less database but leaves proven foreign bytes alone.
 Bare `index`, `sync` and `uninit` walk upward through the schema-aware shared root helper; init and
 explicit index paths never do. `status` is not a CLI command in this surface.
+`--color`/`--no-color` are stripped from any argv position for every command before dispatch (fork `codegraph.ts:176`); no
+ANSI is written and `NO_COLOR`/`FORCE_COLOR` are ignored. `query` is not dispatched yet: it waits for tools' CLI entries
+(S-48, `tools-cli-nav-entries`), and `node --offset` at or past 2^64 is an ignored test carrying the fork's text until then.
 
 Full index holds `rebuild.pid`, asks the existing machine server to release the canonical project root,
 then takes `writer.pid` through owner discard/build. No server is stopped. Failed release confirmation
@@ -294,6 +298,7 @@ These are responsibility mappings, not claims that every fork feature is registe
   client's `stop_wait`, so shutdown does not hang on a builder that never replies; a timeout does not
   confirm that the slot was released. The external `control::request_project_release` takes its own
   timeout and applies read timeouts to server waits.
+- **Load flake:** `tests/cli/server_process.rs:54` (reconnect wait, 10 s per reply) can fail under heavy load; a lane follow-up.
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
   registry contains only status/files. Focus infrastructure and the spec do not imply unregistered tools.
 - **Executable naming and remaining hint coverage:** S-6 names the executable `tessera` and retains
