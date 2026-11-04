@@ -341,7 +341,7 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
    `visibility-fuzzy` and `rust-shared` done),
    8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang, R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`
-   (`resolve-frameworks-registry-swift` done; `resolve-frameworks-swift-objc` and `resolve-frameworks-rust-cargo`
+   (`resolve-frameworks-registry-swift` and `resolve-frameworks-swift-objc` done; `resolve-frameworks-rust-cargo`
    next, before items 2 to 10, then `resolve-synthesis-swift-rust`, as the Done test needs; the other frameworks
    later),
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)
