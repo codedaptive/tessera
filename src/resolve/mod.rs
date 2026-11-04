@@ -12,6 +12,7 @@
 
 pub mod context;
 pub mod driver;
+pub mod frameworks;
 pub mod import_path;
 pub mod import_resolver;
 pub mod import_text;
