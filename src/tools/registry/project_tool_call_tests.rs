@@ -9,6 +9,7 @@ use crate::server::protocol::{ToolCall, ToolResult};
 use crate::shared::test_repo::init_repo;
 use crate::shared::test_support::TempDir;
 use crate::shared::Language;
+use crate::store::location::{database_path, remove_database_files};
 use crate::tools::project::open_indexed_project;
 use crate::tools::project::test_project::TestProject;
 
@@ -134,11 +135,14 @@ fn a_bad_path_argument_is_refused_before_the_index_is_looked_for() {
 #[test]
 fn an_index_that_will_not_open_is_the_database_open_failure() {
     let project = TestProject::new("tool-call-broken", &[("a.rs", Language::Rust, 1)], false);
-    std::fs::write(
-        project.root().join(".codegraph/tessera.db"),
-        b"not a database",
-    )
-    .unwrap();
+    // The index probe admits a file with a `nodes` table, and the store's reader refuses a database not in WAL
+    // mode: an index the walk selects that the store cannot open.
+    let db = database_path(project.root());
+    remove_database_files(&db).unwrap();
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute_batch("CREATE TABLE nodes(id INTEGER)")
+        .unwrap();
     let result = call(
         "codegraph_status",
         project.root(),
