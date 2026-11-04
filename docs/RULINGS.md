@@ -71,3 +71,14 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
   - S-32 is replaced by this; CHARTER:34-36 amended to match.
 - Reason: the charter exists so a maintainer reads a whole discrete thing in one pass; the count is a proxy for that, judged at review, not enforced by a gate.
 - Not chosen: physical lines as written (rewards packing); rustfmt's raw line count with comments (S-32, interim); comments included (CHARTER:34 as first written); a line count in the push gate.
+
+## R-11. Nothing goes to Bob until Tessera matches the fork; the fork's code decides (Bob, 2026-11-04)
+- Question: what does the team bring to Bob before Done (MISSION:45-49)?
+- Answer:
+  - Nothing. Until Tessera compiles and gives the fork's answers (Done 1-3), the team makes every choice.
+  - The fork's code decides behaviour. What the fork does, Tessera does, odd edges included (S-45's NaN flags are the model).
+  - Where another requirement of the mission (upstream's kernel, the Moot Kits, the charter) cannot be met by copying the fork, the team takes the route that keeps the fork's answers, records it (`team/settled.md`, `docs/MOOT-KIT-ISSUES.md` under R-6, a known difference under R-1) and goes on.
+  - What the documents and the fork leave open: Orc-Tessera decides, as it does now; anything that reaches the designer, the designer decides by the documents and common sense, recorded in `team/settled.md`. `team/questions.md` stays empty.
+  - A choice that would change a governing document (the mission, the charter, a spec) is not made. The team works within the documents as written, and the proposed change goes on the designer's after-parity list (`design/Designer-Tessera/ledger/reports/after-parity.md`), for Bob once Done is met.
+- Reason: Tessera is a port; the reference program answers almost every question, and Bob's judgment is worth most once there is a working program to judge.
+- Not chosen: bringing house, Kit and counting choices to Bob as they arise (as R-3, R-6, R-7, R-8 and R-10 did); a periodic batch of questions.
