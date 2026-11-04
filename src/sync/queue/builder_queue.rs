@@ -32,4 +32,6 @@ pub struct BuilderQueue {
     pub(super) last_stamp: (i64, i32),
     /// Released when the queue is dropped: its heartbeat thread stops and releases the Kit lease.
     pub(super) _lease: BuilderLease,
+    #[cfg(test)]
+    pub(crate) clean_ups: usize,
 }

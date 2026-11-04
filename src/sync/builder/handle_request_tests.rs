@@ -1,7 +1,13 @@
-use super::builder_test_support::{indexed_repo, service};
+use std::path::Path;
+use std::sync::Arc;
+
+use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
+use queuekit::{PersistenceKitBackend, QueueBackend};
+
+use super::builder_test_support::{idle_shared, indexed_repo, service};
 use super::handle_request::{handle_request, reply};
 use super::{BuilderReply, BuilderRequest, BuilderToServer};
-use crate::sync::WatchSyncError;
+use crate::sync::{JobKind, WatchSyncError, BUILDER_QUEUE_FILENAME};
 
 fn last_reply(sent: &[BuilderToServer]) -> BuilderReply {
     sent.iter()
@@ -39,4 +45,31 @@ fn a_failure_names_its_error_as_the_forks_client_reads_it() {
     assert_eq!(failed.error.as_deref(), Some("/nowhere is not held by the index builder"));
     let busy = reply(8, Err(WatchSyncError::LockUnavailable("held".into())));
     assert_eq!((busy.error.as_deref(), busy.error_name.as_deref()), (Some("held"), Some("LockUnavailableError")));
+}
+
+/// The ids of the done rows in the queue file of `state_dir`, read on a connection of the test's own.
+fn done_ids(state_dir: &Path) -> Vec<String> {
+    let path = state_dir.join(BUILDER_QUEUE_FILENAME).to_string_lossy().into_owned();
+    let backend = BackendConfiguration::Sqlite { path, busy_timeout_secs: 5.0 };
+    let storage: Arc<dyn Storage> = Arc::new(SqliteStorage::new(EstateConfiguration::new(RowKey::nil(), backend)).unwrap());
+    PersistenceKitBackend::new(storage).completed(None).unwrap().into_iter().map(|job| job.id.0).collect()
+}
+
+#[test]
+fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
+    let (shared, recorded) = idle_shared("handle-request-clean-up");
+    let done = {
+        let mut state = shared.lock();
+        let id = state.queue.enqueue(JobKind::Sync, "/a", &[]).unwrap();
+        state.queue.lease().unwrap();
+        state.queue.complete(&id).unwrap();
+        id
+    };
+    assert_eq!(done_ids(&recorded.options.state_dir), [done.clone()]);
+
+    handle_request(&shared, BuilderRequest::CleanUpQueue { id: 5 });
+
+    assert_eq!(recorded.sent.all(), [BuilderToServer::Reply(reply(5, Ok(Some(serde_json::json!({ "removed": 0 })))))]);
+    assert_eq!(shared.lock().queue.clean_ups, 1, "the queue's clean-up seam ran once");
+    assert_eq!(done_ids(&recorded.options.state_dir), [done], "the done row stays");
 }

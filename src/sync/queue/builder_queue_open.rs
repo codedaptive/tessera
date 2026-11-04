@@ -32,6 +32,8 @@ impl BuilderQueue {
             running_cancelled: false,
             last_stamp: (0, 0),
             _lease: lease,
+            #[cfg(test)]
+            clean_ups: 0,
         };
         queue.intake()?;
         Ok(queue)

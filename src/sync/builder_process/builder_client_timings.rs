@@ -13,8 +13,7 @@ pub struct BuilderClientTimings {
     pub stable_run: Duration,
     /// How long a request waits for a builder that is starting or restarting before it answers as failed.
     pub up_wait: Duration,
-    /// The longest an `ensure` waits for its answer once sent: only a wedged builder takes this long, since the
-    /// builder bounds its own waits.
+    /// The reply wait after an `ensure` or `clean_up_queue` request is sent; the separate up wait applies first.
     pub ensure_timeout: Duration,
     /// How long `stop` waits for the builder to exit once its stdin is closed.
     pub stop_wait: Duration,
