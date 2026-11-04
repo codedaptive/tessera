@@ -45,13 +45,12 @@ pub fn client_options(state_dir: &Path, up_wait: Duration) -> BuilderClientOptio
 }
 
 /// The builder process's options: the real ones for `state_dir` (job lines to its `builder.log`), with the builder
-/// service tests' fast timings, fixed watch policy and quiet log.
+/// service tests' fast timings and fixed watch policy, keeping diagnostics on stderr.
 pub fn process_options(state_dir: &Path) -> BuilderProcessOptions {
     let mut options = BuilderProcessOptions::new(state_dir);
     let fixed = service_options(state_dir, mpsc::channel().0, Arc::new(JobLines::default()));
     options.service.watch_options = fixed.watch_options;
     options.service.timing = fixed.timing;
-    options.service.log = fixed.log;
     options
 }
 
