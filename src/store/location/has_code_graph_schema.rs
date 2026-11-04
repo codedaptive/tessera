@@ -9,12 +9,13 @@ use std::time::SystemTime;
 use super::probe_schema::probe_schema;
 use super::schema_probe_result::SchemaProbeResult;
 
-// SQLite's file header is 100 bytes; a shorter file cannot hold the nodes schema.
+// SQLite's file header is 100 bytes; a shorter file cannot hold the store version.
 const SQLITE_HEADER_SIZE: u64 = 100;
 type Cache = HashMap<PathBuf, (SystemTime, u64, bool)>;
 
-/// Reject nonfiles and short files before opening SQLite. For a large enough file, an inspection
-/// failure other than NOTADB conservatively counts as initialized, just like a proven nodes table.
+/// Reject nonfiles and short files before the Kit reads the store version. A nonzero version or an unknown
+/// inspection counts as initialized; NOTADB or version 0 (including a failed read) does not. The probe may
+/// switch a SQLite file to WAL, but never deletes it.
 pub(super) fn has_code_graph_schema(path: &Path, metadata: &Metadata) -> bool {
     if !metadata.is_file() || metadata.len() < SQLITE_HEADER_SIZE {
         return false;

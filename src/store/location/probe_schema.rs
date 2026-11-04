@@ -1,33 +1,29 @@
-//! `probe_schema`: the narrowly authorized read-only SQLite schema adapter (S-19).
+//! `probe_schema`: inspect the store version through PersistenceKit.
 
 use std::path::Path;
-use std::time::Duration;
 
-use rusqlite::{Connection, Error, ErrorCode, OpenFlags};
+use persistence_kit::Storage;
+
+use crate::store::database::{kit_storage, READER_BUSY_TIMEOUT_SECS};
+use crate::store::schema::STORE_KIT_ID;
 
 use super::schema_probe_result::SchemaProbeResult;
 
-/// Inspect through SQLite itself, never through a separate file/header descriptor: closing any
-/// such descriptor could release this process's existing writer's POSIX locks. PersistenceKit's
-/// constructor unconditionally switches journal mode, so this adapter uses its same SQLite binding
-/// with READ_ONLY instead. The local connection is dropped on every return path.
+/// The Kit uses SQLite's own descriptors, so a live connection's POSIX locks survive this connection's close.
+/// The Kit refuses symlinked paths and switches non-WAL SQLite files to WAL, a known difference (S-49).
+/// Version 0 means no store version could be read, not proof of no schema: the Kit also returns 0 on read failure.
+/// Check for an existing file first because the Kit would create a missing one. Never deletes the file.
 pub(super) fn probe_schema(path: &Path) -> SchemaProbeResult {
-    let inspect = || -> rusqlite::Result<()> {
-        let connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-        // Hot path resolution must not wait for a writer; contention is an unknown result.
-        connection.busy_timeout(Duration::ZERO)?;
-        connection.query_row(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'nodes'",
-            [],
-            |_| Ok(()),
-        )
-    };
-    match inspect() {
-        Ok(()) => SchemaProbeResult::Schema,
-        Err(Error::QueryReturnedNoRows) => SchemaProbeResult::NoSchema,
-        Err(error) if error.sqlite_error_code() == Some(ErrorCode::NotADatabase) => {
-            SchemaProbeResult::NotSqlite
-        }
+    if !path.is_file() {
+        return SchemaProbeResult::Unknown;
+    }
+    match kit_storage(path, READER_BUSY_TIMEOUT_SECS) {
+        Err(error) if error.is_not_a_database() => SchemaProbeResult::NotSqlite,
         Err(_) => SchemaProbeResult::Unknown,
+        Ok(storage) => match storage.current_schema_version_for(STORE_KIT_ID) {
+            Ok(0) => SchemaProbeResult::NoSchema,
+            Ok(_) => SchemaProbeResult::Schema,
+            Err(_) => SchemaProbeResult::Unknown,
+        },
     }
 }

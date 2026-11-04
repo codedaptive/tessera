@@ -2,7 +2,7 @@
 //! Kit update that changes it fails here, not silently in the server:
 //! - the Kit's `open` writes to the file: it waits for a writer's lock, which is why a reader skips it;
 //! - `SqliteStorage::new` creates a missing file, which is why a reader checks the file exists first;
-//! - the connection setup switches a file to WAL, which is why a reader checks WAL status read-only first;
+//! - the connection setup switches a file to WAL, which a reader and the location probe accept (S-49);
 //! - the writer refuses a newer file before the Kit's `open` writes this version's tables into it;
 //! - a reader that skips `open` still reads committed rows exactly while the writer holds a transaction;
 //! - the version a reader checks comes from the Kit's ledger, by the store's kit id;
@@ -144,13 +144,13 @@ fn the_reader_checks_the_version_recorded_under_the_stores_kit_id() {
 }
 
 #[test]
-fn the_kits_connection_switches_a_file_to_wal_so_a_reader_checks_wal_status_first() {
+fn the_kits_connection_switches_a_file_to_wal_on_connect() {
     let dir = TempDir::new("kit-wal");
     let path = dir.join("empty.db");
     std::fs::write(&path, b"").expect("write");
     drop(kit(&path, 1.0));
     // `PRAGMA journal_mode=WAL` on connect turned the empty file into a WAL database (header bytes 18-19 are 2).
-    // If this fails, the Kit no longer changes a file on connect, and the reader's WAL-status check could go.
+    // A reader or location probe may similarly switch a stray SQLite file to WAL (S-49).
     let bytes = std::fs::read(&path).expect("read");
     assert!(
         bytes.len() >= 20 && bytes[18..20] == [2, 2],

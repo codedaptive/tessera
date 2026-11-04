@@ -13,6 +13,8 @@ mod search;
 mod wal;
 mod writes;
 
+pub(in crate::store) use base::kit_storage::kit_storage;
+pub(in crate::store) use base::reader_busy_timeout_secs::READER_BUSY_TIMEOUT_SECS;
 pub use base::{Store, StoreError};
 pub use counts::GraphCounts;
 pub use explore::{DominantFileResult, NameSubstringMatch, NameSubstringOptions};

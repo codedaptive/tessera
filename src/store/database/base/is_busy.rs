@@ -4,17 +4,17 @@ use persistence_kit::StorageError;
 
 use crate::store::database::base::store_error::StoreError;
 
-/// SQLite's message for `SQLITE_BUSY`, which rusqlite passes on and PersistenceKit wraps as
+/// SQLite's message for `SQLITE_BUSY`, which the Kit's SQLite binding passes on and PersistenceKit wraps as
 /// `StorageError::BackendError { underlying }` (v1.1.0 has no error kind of its own for it, and no Kit change is
 /// made: `docs/MOOT-KIT-ISSUES.md`). The Kit prefixes some messages with what it was doing, so this is matched
 /// anywhere in the text.
 const SQLITE_BUSY_MESSAGE: &str = "database is locked";
 
 impl StoreError {
-    /// True when the call failed because another connection held SQLite's lock for longer than the store's busy
-    /// timeout (`Store::open_writer_with_busy_timeout`): the call changed nothing and may be retried once the
-    /// other writer is done. False for every other failure. A caller retrying with backoff tests this rather than
-    /// the message.
+    /// True when the call failed with SQLite's busy message: another connection held SQLite's lock for longer than
+    /// the store's busy timeout (`Store::open_writer_with_busy_timeout`), so the call may be retried once the other
+    /// writer is done. False for every other failure. A caller retrying with backoff tests this rather than the
+    /// message.
     pub fn is_busy(&self) -> bool {
         match self {
             StoreError::Kit(StorageError::BackendError { underlying }) => {

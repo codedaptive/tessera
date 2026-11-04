@@ -1,29 +1,100 @@
-//! Read-only probing leaves rollback-mode files unchanged and preserves a live writer's locks.
+//! What the probe answers for each kind of path, and that probing preserves a live writer's locks.
 
 use super::probe_schema::probe_schema;
 use super::schema_probe_result::SchemaProbeResult;
+use crate::store::schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION};
 use crate::store::test_dir::TestDir;
 use rusqlite::Connection;
 
 #[test]
-fn read_only_probe_does_not_switch_journal_mode_or_rewrite_a_tableless_file() {
-    let root = TestDir::new("probe-readonly");
+fn a_tableless_sqlite_file_is_no_schema() {
+    let root = TestDir::new("probe-tableless");
     let path = root.join("fixture.db");
     Connection::open(&path)
         .unwrap()
         .execute_batch("CREATE TABLE fixture(x); DROP TABLE fixture;")
         .unwrap();
-    let before = std::fs::read(&path).unwrap();
-    let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
     assert_eq!(probe_schema(&path), SchemaProbeResult::NoSchema);
-    assert_eq!(std::fs::read(&path).unwrap(), before);
-    assert_eq!(
-        std::fs::metadata(&path).unwrap().modified().unwrap(),
-        modified
-    );
-    assert!(!root.join("fixture.db-wal").exists());
-    assert!(!root.join("fixture.db-shm").exists());
-    std::fs::remove_file(&path).unwrap();
+}
+
+#[test]
+fn a_missing_file_or_a_directory_is_unknown_and_nothing_is_created() {
+    let root = TestDir::new("probe-not-a-file");
+    let missing = root.join("missing.db");
+    assert_eq!(probe_schema(&missing), SchemaProbeResult::Unknown);
+    assert!(!missing.exists());
+    let nested = root.join("missing-parent/index.db");
+    assert_eq!(probe_schema(&nested), SchemaProbeResult::Unknown);
+    assert!(!root.join("missing-parent").exists());
+    let folder = root.join("folder.db");
+    std::fs::create_dir(&folder).unwrap();
+    assert_eq!(probe_schema(&folder), SchemaProbeResult::Unknown);
+    assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 1);
+}
+
+#[test]
+fn nonempty_files_that_are_not_sqlite_are_not_sqlite() {
+    let root = TestDir::new("probe-not-sqlite");
+    let path = root.join("fixture.db");
+    for bytes in [b"hello".to_vec(), vec![b'x'; 4096]] {
+        std::fs::write(&path, &bytes).unwrap();
+        assert_eq!(probe_schema(&path), SchemaProbeResult::NotSqlite);
+    }
+}
+
+#[test]
+fn a_store_and_a_store_recorded_at_a_newer_version_are_schema() {
+    use crate::store::Store;
+    use persistence_kit::{
+        BackendConfiguration, EstateConfiguration, RowKey, SchemaDeclaration, SqliteStorage,
+        Storage,
+    };
+
+    let root = TestDir::new("probe-store");
+    let store = root.join("store.db");
+    drop(Store::open_writer(&store).unwrap());
+    assert_eq!(probe_schema(&store), SchemaProbeResult::Schema);
+    let newer = root.join("newer.db");
+    let backend = BackendConfiguration::Sqlite {
+        path: newer.to_str().unwrap().to_string(),
+        busy_timeout_secs: 1.0,
+    };
+    SqliteStorage::new(EstateConfiguration::new(RowKey::nil(), backend))
+        .unwrap()
+        .open(&SchemaDeclaration::new(
+            STORE_KIT_ID,
+            STORE_SCHEMA_VERSION + 1,
+            vec![],
+        ))
+        .unwrap();
+    assert_eq!(probe_schema(&newer), SchemaProbeResult::Schema);
+}
+
+// Known difference under S-49 (Orc #5296): the Kit refuses a symlinked path, so the probe cannot inspect it.
+#[cfg(unix)]
+#[test]
+fn a_symlinked_path_is_unknown_whatever_it_points_to() {
+    use crate::store::Store;
+
+    let root = TestDir::new("probe-symlink");
+    let schemaless = root.join("schemaless.db");
+    Connection::open(&schemaless)
+        .unwrap()
+        .execute_batch("CREATE TABLE fixture(x); DROP TABLE fixture;")
+        .unwrap();
+    let store = root.join("store.db");
+    drop(Store::open_writer(&store).unwrap());
+    let link = root.join("link.db");
+    for target in [&schemaless, &store] {
+        std::os::unix::fs::symlink(target, &link).unwrap();
+        assert_eq!(
+            probe_schema(&link),
+            SchemaProbeResult::Unknown,
+            "{}",
+            target.display()
+        );
+        std::fs::remove_file(&link).unwrap();
+    }
 }
 
 #[cfg(unix)]
