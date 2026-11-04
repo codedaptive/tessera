@@ -20,8 +20,10 @@ use crate::sync::git::test_dir::TestDir;
 use crate::sync::{index_repo, BuilderQueue, IndexOptions, NoSearchSink, SystemClock, WatchOptions, WatchProbe, WatchSyncOptions};
 use crate::tools::search::corpus::SearchReader;
 
-/// How long any one wait of a builder test may take before it fails.
+/// Hang guard for coordination waits.
 pub(super) const LIMIT: Duration = Duration::from_secs(10);
+/// Hang guard for real work under load, such as a queued open, cold build, or catch-up.
+pub(super) const LONG: Duration = Duration::from_secs(60);
 
 /// Items a service hands out, which a test waits on.
 pub(super) struct Recorder<T> {
@@ -45,7 +47,11 @@ impl<T: Clone> Recorder<T> {
 
     /// Waits until `check` holds for the items so far, at most `LIMIT`; whether it did.
     pub(super) fn wait_for(&self, check: impl Fn(&[T]) -> bool) -> bool {
-        let deadline = Instant::now() + LIMIT;
+        self.wait_for_within(LIMIT, check)
+    }
+
+    pub(super) fn wait_for_within(&self, bound: Duration, check: impl Fn(&[T]) -> bool) -> bool {
+        let deadline = Instant::now() + bound;
         let mut items = self.items.lock().unwrap();
         while !check(&items) {
             let now = Instant::now();
@@ -106,7 +112,7 @@ pub(super) fn service(name: &str) -> (TestService, Recorded) {
 
 /// `service` with its options changed by `edit` first.
 pub(super) fn service_with(name: &str, edit: impl FnOnce(&mut BuilderServiceOptions)) -> (TestService, Recorded) {
-    let mut recorded = recorded(name, LIMIT);
+    let mut recorded = recorded(name, LONG);
     edit(&mut recorded.options);
     (TestService(BuilderService::start(recorded.options.clone()).unwrap()), recorded)
 }
@@ -128,7 +134,7 @@ pub(super) fn idle_shared(name: &str) -> (Arc<ServiceShared>, Recorded) {
 
 /// `idle_shared` with its options changed by `edit` first.
 pub(super) fn idle_shared_with(name: &str, edit: impl FnOnce(&mut BuilderServiceOptions)) -> (Arc<ServiceShared>, Recorded) {
-    let mut recorded = recorded(name, LIMIT);
+    let mut recorded = recorded(name, LONG);
     edit(&mut recorded.options);
     let queue = BuilderQueue::open(&recorded.options.state_dir, Arc::new(SystemClock)).unwrap();
     (Arc::new(ServiceShared::new(recorded.options.clone(), ServiceState::new(queue))), recorded)

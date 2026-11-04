@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use super::builder_test_support::{indexed_repo, recorded, repo, LIMIT};
+use super::builder_test_support::{indexed_repo, recorded, repo, LONG};
 use super::caught_up::caught_up;
 use super::hold_phase::HoldPhase;
 use super::hold_result::HoldResult;
@@ -12,7 +12,7 @@ use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
 #[test]
 fn an_indexed_root_is_held_once_however_often_it_is_asked() {
     let root = indexed_repo("hold-twice-repo");
-    let recorded = recorded("hold-twice", LIMIT);
+    let recorded = recorded("hold-twice", LONG);
     let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
     assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
     assert_eq!(hold_root(&service.shared, &root.join("src").join("..")), HoldResult::Held);
@@ -35,7 +35,7 @@ fn an_open_that_outlasts_the_wait_answers_opening_and_carries_on() {
 #[test]
 fn a_root_with_no_index_fails_and_the_next_hold_tries_again() {
     let root = repo("hold-no-index-repo");
-    let recorded = recorded("hold-no-index", LIMIT);
+    let recorded = recorded("hold-no-index", LONG);
     let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
     let key = root.to_string_lossy().into_owned();
     assert_eq!(hold_root(&service.shared, &root), HoldResult::Failed(format!("{key} has no index")));

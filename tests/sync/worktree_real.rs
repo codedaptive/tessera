@@ -8,7 +8,7 @@ use tessera::sync::{
     pick_nearest_indexed_sibling, Git, GitAnswer, GitCommitDistance, SiblingIndex, SystemGit,
 };
 
-use crate::support::{git, temp_tree, write};
+use crate::support::{git, temp_tree, write, REAL_GIT_HANG_GUARD};
 
 #[test]
 fn lists_worktrees_and_picks_the_nearest_indexed_sibling() {
@@ -112,7 +112,7 @@ fn is_numbered(name: &str, prefix: &str) -> bool {
 }
 
 /// Delegates each `run` exactly once to `SystemGit` and keeps what was asked, what came back and how long it took,
-/// under the phase label set before the call. The answer is returned unchanged, with `SystemGit`'s 5 s bound.
+/// under the phase label set before the call. The answer is returned unchanged, with the shared real-git hang guard.
 /// Records only calls made through this wrapper, not fixture setup commands; it issues no extra git calls.
 #[derive(Default)]
 struct RecordingGit {
@@ -154,7 +154,7 @@ impl Git for RecordingGit {
     fn run(&self, cwd: &Path, args: &[&str]) -> GitAnswer {
         let phase = *self.phase.lock().unwrap();
         let start = Instant::now();
-        let answer = SystemGit.run(cwd, args);
+        let answer = SystemGit.run_within(cwd, args, REAL_GIT_HANG_GUARD);
         let elapsed = start.elapsed();
         self.calls.lock().unwrap().push(CallRecord {
             phase,

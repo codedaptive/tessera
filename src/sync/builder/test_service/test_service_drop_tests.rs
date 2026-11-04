@@ -1,6 +1,6 @@
 use std::sync::{mpsc, Arc, Mutex, Weak};
 
-use super::super::builder_test_support::{indexed_repo, recorded, LIMIT};
+use super::super::builder_test_support::{indexed_repo, recorded, LIMIT, LONG};
 use super::super::hold_root::hold_root;
 use super::super::service_shared::ServiceShared;
 use super::super::BuilderService;
@@ -14,7 +14,7 @@ fn teardown_waits_for_a_running_jobs_end_before_removing_its_tree_on_success_and
         let (send, take) = mpsc::channel();
         let outcome = std::panic::catch_unwind(move || {
             let root = indexed_repo("service-end-event-repo");
-            let mut fixture = recorded("service-end-event", LIMIT);
+            let mut fixture = recorded("service-end-event", LONG);
             let shared: Arc<Mutex<Option<Weak<ServiceShared>>>> = Arc::default();
             let for_job = shared.clone();
             let path = root.to_path_buf();
@@ -42,7 +42,7 @@ fn teardown_waits_for_a_running_jobs_end_before_removing_its_tree_on_success_and
             let service = TestService(BuilderService::start(fixture.options.clone()).unwrap());
             *shared.lock().unwrap() = Some(Arc::downgrade(&service.shared));
             hold_root(&service.shared, &root);
-            starting.recv_timeout(LIMIT).expect("catch-up is running before teardown");
+            starting.recv_timeout(LONG).expect("catch-up is running before teardown");
             send.send((root.to_path_buf(), ending)).unwrap();
             if panics {
                 panic!("exercise service teardown while a job is running");

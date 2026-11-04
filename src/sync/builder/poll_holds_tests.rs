@@ -1,4 +1,4 @@
-use super::builder_test_support::{indexed_repo, service, OtherProcess};
+use super::builder_test_support::{indexed_repo, service, OtherProcess, LONG};
 use super::caught_up::caught_up;
 use super::hold_root::hold_root;
 use super::{BuilderFreshness, BuilderPush, BuilderToServer};
@@ -21,10 +21,10 @@ fn the_thread_pushes_a_held_roots_state_and_takes_over_once_another_writer_is_go
     let other = OtherProcess::start();
     other.holds(&root, WRITER_LOCK_FILE);
     hold_root(&service.shared, &root);
-    assert!(recorded.sent.wait_for(|sent| pushes(sent).iter().any(|s| s.root == key && !s.watching)));
+    assert!(recorded.sent.wait_for_within(LONG, |sent| pushes(sent).iter().any(|s| s.root == key && !s.watching)));
     drop(other);
-    assert!(recorded.jobs.wait_for(|lines| lines.iter().any(|l| l.ends_with(&format!("job end catch-up {key} ok")))));
+    assert!(recorded.jobs.wait_for_within(LONG, |lines| lines.iter().any(|l| l.ends_with(&format!("job end catch-up {key} ok")))));
     caught_up(&service.shared, &key);
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
-    assert!(recorded.sent.wait_for(|sent| pushes(sent).iter().any(|s| s.root == key && s.watching)));
+    assert!(recorded.sent.wait_for_within(LONG, |sent| pushes(sent).iter().any(|s| s.root == key && s.watching)));
 }
