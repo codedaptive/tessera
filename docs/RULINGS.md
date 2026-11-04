@@ -104,3 +104,12 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
   - Every open entry in `docs/MOOT-KIT-ISSUES.md` is rechecked by the lane that filed it against the Kit's source; an entry that is a misreading is closed, and a workaround that goes around a Kit is reworked onto it. R-12 is this rule applied to PersistenceKit.
 - Reason: Tessera is built on the Moot Kits (MISSION:38) so that it shares one tested foundation with Moot and ports to Swift with it; a side door is a second foundation nobody tested, and R-12 showed our listed gaps were our misreadings.
 - Not chosen: side doors one file each, approved case by case (S-19, S-46); trusting a lane's "the Kit can't" without the Kit's source cited.
+
+## R-14. The builder queue's done rows are cleaned through a stub seam until QueueKit's drain call arrives (Bob, 2026-11-04)
+- Question: QueueKit has no call that deletes done rows, in v1.1.0 or on develop (Backporter, moot #8741); `prune_done` deleted them behind the Kit's API (S-53). What does sync do meanwhile?
+- Answer:
+  - QueueKit will get a drain call. Until it does, sync keeps one cleanup function, called on launch and nightly, whose body is a no-op stub: it deletes nothing and touches no Kit table.
+  - When the Kit's drain call is published, the stub's body calls it; no caller changes.
+  - `prune_done`'s deletion through `RowStore` goes (R-13). Done rows accumulate meanwhile; a production version may be tested without the cleanup.
+- Reason: the cleanup is not needed for a while, and a seam in place now means taking the Kit's call later is a one-function change.
+- Not chosen: an R-13 exception for `prune_done`; discarding and recreating the queue file (S-53's fallback).
