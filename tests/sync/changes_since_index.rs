@@ -1,18 +1,23 @@
 //! A status probe of a cold-built index after disk changes, through the public read-only surface.
 
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use tessera::store::Store;
 use tessera::sync::{
     changes_since_index, count_changes_since_index, end_freshness_measurements, index_repo,
-    ChangesSinceIndexOptions, IndexOptions, NoSearchSink, PendingChangeCounts,
+    set_default_measurement_timeout, ChangesSinceIndexOptions, IndexOptions, NoSearchSink, PendingChangeCounts,
 };
 
 use crate::support::{git, temp_tree, write};
 
+/// Both tests end the process's freshness measurements, which would stop the other's measurement in flight.
+static MEASUREMENTS: Mutex<()> = Mutex::new(());
+
 #[test]
 fn a_reader_counts_disk_changes_without_updating_the_index_and_returns_unknown_at_the_bound() {
+    let _measurements = MEASUREMENTS.lock().unwrap_or_else(PoisonError::into_inner);
     let tree = temp_tree("changes-since-index");
     let root = tree.root.join("repo");
     write(&root, "changed.rs", "pub fn before() {}\n");
@@ -103,4 +108,47 @@ fn a_reader_counts_disk_changes_without_updating_the_index_and_returns_unknown_a
         ),
         before
     );
+}
+
+#[test]
+fn the_set_default_bound_reaches_later_default_options_and_earlier_ones_keep_theirs() {
+    let _measurements = MEASUREMENTS.lock().unwrap_or_else(PoisonError::into_inner);
+    let tree = temp_tree("changes-since-index-default-bound");
+    let root = tree.root.join("repo");
+    write(&root, "keep.rs", "pub fn keep() {}\n");
+    git(&root, &["init", "-q"]);
+    let db = tree.root.join("index.db");
+    let writer = Store::open_writer(&db).unwrap();
+    let build = IndexOptions {
+        threads: 2,
+        indexed_at: Some(1),
+        ..IndexOptions::default()
+    };
+    let result = index_repo(&root, &writer, &build, &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert!(result.success, "{result:?}");
+    let reader = Store::open_reader(&db).unwrap();
+    write(&root, "new.rs", "pub fn added() {}\n");
+    end_freshness_measurements();
+
+    set_default_measurement_timeout(Duration::from_secs(90));
+    assert_eq!(ChangesSinceIndexOptions::default().timeout, Duration::from_secs(90));
+    assert_eq!(
+        changes_since_index(&root, &reader, &ChangesSinceIndexOptions::default()).unwrap(),
+        Some(PendingChangeCounts {
+            added: 1,
+            modified: 0,
+            removed: 0
+        })
+    );
+
+    let early = ChangesSinceIndexOptions::default();
+    set_default_measurement_timeout(Duration::ZERO);
+    assert_eq!(
+        changes_since_index(&root, &reader, &ChangesSinceIndexOptions::default()).unwrap(),
+        None
+    );
+    assert_eq!(early.timeout, Duration::from_secs(90));
+
+    set_default_measurement_timeout(Duration::from_millis(8_000));
+    end_freshness_measurements();
 }
