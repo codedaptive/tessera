@@ -110,6 +110,7 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
 - Answer:
   - QueueKit will get a drain call. Until it does, sync keeps one cleanup function, called on launch and nightly, whose body is a no-op stub: it deletes nothing and touches no Kit table.
   - When the Kit's drain call is published, the stub's body calls it; no caller changes.
+  - The nightly call is the server's: the machine server never stops for being idle (`src/server/daemon/daemon.rs:11-14`), so it runs the nightly timer and asks the builder, the only writer (server spec 9), to do the cleanup; "on launch" is the server's start, which also catches a night missed while the machine was off. (Bob, 2026-11-04, added the same day.)
   - `prune_done`'s deletion through `RowStore` goes (R-13). Done rows accumulate meanwhile; a production version may be tested without the cleanup.
 - Reason: the cleanup is not needed for a while, and a seam in place now means taking the Kit's call later is a one-function change.
 - Not chosen: an R-13 exception for `prune_done`; discarding and recreating the queue file (S-53's fallback).
