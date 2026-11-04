@@ -1,7 +1,7 @@
 //! Extract: the entry point to the parsing kernel mounted in `lib.rs` (upstream's `extract_file` and
 //! `cfnptr_scan_files`, which its Node layer exposes, in Rust form), the list of languages the kernel handles, the
 //! entry for the languages extracted without it (`extract_markup_file`: the Svelte, Vue, Astro and Razor
-//! components, Liquid, XML, and the file-level yaml, twig and properties), and finding and describing the files to index:
+//! components, Liquid, XML, native grammar-driven Erlang, and the file-level yaml, twig and properties), and finding and describing the files to index:
 //! project configuration, discovery, language detection, content hashing, limits, generated detection and the
 //! `FileRecord` built from an extraction. Public config loaders share a per-root mtime cache; `load_scan_config`
 //! supplies discovery's four settings, while `add_include_ignored_patterns` provides an explicit opt-in writer.
@@ -14,6 +14,7 @@ mod content;
 mod cppmacro;
 mod decode;
 mod discover;
+mod erlang;
 mod extract_file;
 mod extract_markup_file;
 mod extraction_version;
@@ -31,6 +32,7 @@ mod preparse;
 mod project_config;
 mod sfc;
 mod ts_side_languages;
+mod tree_sitter;
 
 pub use build_file_record::build_file_record;
 pub use cfnptr_sweep::*;

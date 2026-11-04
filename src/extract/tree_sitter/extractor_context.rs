@@ -1,0 +1,37 @@
+//! Per-extraction state shared with language hooks. No source/path memo outlives this extraction.
+
+use super::{CppBraceState, HookCaptureFrame, LanguageExtractor};
+use crate::{ids::NodeIdAllocator, shared::ExtractionResult};
+use std::collections::HashMap;
+
+pub(crate) struct ExtractorContext<'a> {
+    pub file_path: &'a str,
+    pub source: &'a str,
+    pub source_as_written: &'a str,
+    pub extractor: &'a dyn LanguageExtractor,
+    pub result: ExtractionResult,
+    pub node_stack: Vec<String>,
+    pub ids: NodeIdAllocator,
+    pub line_starts: Vec<usize>,
+    pub dependencies: super::dependencies::DependencyState,
+    /// One frame per active main-visitor hook call, innermost last; `walk_initializer` records its root here.
+    pub hook_frames: Vec<HookCaptureFrame>,
+    /// Memo for `owned_object_value`'s per-file gate: the minified-content scan reads the whole source.
+    pub owns_objects: std::cell::OnceCell<bool>,
+    /// C++ namespaces around the walk, outermost first; they lead every qualified name (tree-sitter.ts:2205-2225).
+    pub namespace_prefix: Vec<String>,
+    /// Owner ID to the qualified name that replaces the scope before it: a written scope or an object path.
+    pub object_path_owners: HashMap<String, String>,
+    /// Struct, union, enum or class ID to the scope ID it was created in, for lexical impl-target lookup.
+    pub type_parent_ids: HashMap<String, String>,
+    /// The re-export as-written verdict, asked at most once per file and only for a changed source.
+    pub re_exports_as_written: Option<bool>,
+    /// Import nodes minted by re-exports: they are not symbols for the parse-error warning.
+    pub re_export_imports: usize,
+    /// Visit a class, struct, union or enum defined in a variable declaration's type before the variables:
+    /// enabled for C, and for C++ on a clean tree or one walked in brace scopes.
+    pub walk_declared_types: bool,
+    /// Set only for a C++ tree with errors whose source braces balance: the walk then takes namespaces and
+    /// enclosing classes from the braces (tree-sitter.ts:1015-1017, 1498-1556).
+    pub cpp_brace: Option<CppBraceState>,
+}

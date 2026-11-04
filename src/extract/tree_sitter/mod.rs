@@ -1,0 +1,156 @@
+//! Grammar-driven native extraction and the controlled context used by language hooks.
+
+mod add_ref;
+mod core_state;
+mod create_node;
+mod declarations;
+mod declaration_kind;
+mod dependencies;
+mod docstring_for;
+mod emit_import_binding_refs;
+mod execution;
+mod extract_call;
+mod extract_callable;
+mod extract_data_member;
+mod extract_file_package;
+mod extract_import;
+mod extract_local_object;
+mod extract_name;
+mod extract_object_members;
+mod extract_structure;
+mod extract_tree_sitter;
+mod extract_type_annotations;
+mod extract_type_refs_from_subtree;
+mod extract_variable;
+mod extractor_context;
+mod filtered_docstring;
+mod import_info;
+mod initializer_signature;
+mod inside_class;
+mod is_owned_object_kind;
+mod language_extractor;
+mod language_hooks;
+mod members_types;
+mod metadata_hooks;
+mod node_extra;
+mod owned_member;
+mod owned_object;
+mod owned_object_value;
+mod pop_scope;
+mod position;
+mod push_scope;
+mod symbol_metadata;
+mod visit_function_body;
+mod visit_node;
+mod visit_parameter_defaults;
+mod value_declarations;
+mod walk_initializer;
+mod walker_options;
+
+pub(crate) use filtered_docstring::filtered_docstring;
+pub(crate) use initializer_signature::initializer_signature;
+pub(crate) use is_owned_object_kind::is_owned_object_kind;
+pub(crate) use owned_member::owned_member;
+pub(crate) use owned_object::owned_object;
+#[cfg(test)]
+mod extract_local_object_tests;
+#[cfg(test)]
+mod extract_object_members_tests;
+#[cfg(test)]
+mod filtered_docstring_tests;
+#[cfg(test)]
+mod initializer_signature_tests;
+#[cfg(test)]
+mod is_owned_object_kind_tests;
+#[cfg(test)]
+mod owned_member_tests;
+#[cfg(test)]
+mod owned_object_tests;
+#[cfg(test)]
+mod owned_object_value_tests;
+
+pub(crate) use core_state::{
+    CppBraceState, DispatchOutcome, ExtractedNodeIndex, HookCaptureFrame, ImportHookOutcome, MemberForm, WalkedSyntaxIds,
+};
+pub(crate) use declaration_kind::declaration_kind;
+pub(crate) use declarations::{react_component_hoc, swift_property_info};
+pub(crate) use docstring_for::docstring_for;
+pub(crate) use extract_name::extract_name;
+pub(crate) use extract_tree_sitter::extract_tree_sitter;
+pub(crate) use extractor_context::ExtractorContext;
+pub(crate) use import_info::ImportInfo;
+pub(crate) use language_extractor::LanguageExtractor;
+pub(crate) use language_hooks::LanguageHooks;
+pub(crate) use metadata_hooks::MetadataHooks;
+pub(crate) use node_extra::NodeExtra;
+pub(crate) use symbol_metadata::symbol_metadata;
+pub(crate) use walker_options::WalkerOptions;
+
+#[cfg(test)]
+mod add_ref_tests;
+#[cfg(test)]
+mod callable_test_support;
+#[cfg(test)]
+mod create_node_tests;
+#[cfg(test)]
+mod declaration_kind_tests;
+#[cfg(test)]
+mod docstring_for_tests;
+#[cfg(test)]
+mod emit_import_binding_refs_tests;
+#[cfg(test)]
+mod extract_call_tests;
+#[cfg(test)]
+mod extract_callable_tests;
+#[cfg(test)]
+mod extract_data_member_tests;
+#[cfg(test)]
+mod extract_file_package_tests;
+#[cfg(test)]
+mod extract_import_tests;
+#[cfg(test)]
+mod extract_name_tests;
+#[cfg(test)]
+mod extract_structure_tests;
+#[cfg(test)]
+mod extract_tree_sitter_tests;
+#[cfg(test)]
+mod extract_type_annotations_tests;
+#[cfg(test)]
+mod extract_type_refs_from_subtree_tests;
+#[cfg(test)]
+mod extract_variable_tests;
+#[cfg(test)]
+mod extractor_context_tests;
+#[cfg(test)]
+mod inside_class_tests;
+#[cfg(test)]
+mod language_extractor_tests;
+#[cfg(test)]
+mod language_hooks_tests;
+#[cfg(test)]
+mod metadata_hooks_tests;
+#[cfg(test)]
+mod pop_scope_tests;
+#[cfg(test)]
+mod position_tests;
+#[cfg(test)]
+mod push_scope_tests;
+#[cfg(test)]
+mod rust_test_extractor;
+#[cfg(test)]
+mod symbol_metadata_tests;
+#[cfg(test)]
+mod test_context;
+#[cfg(test)]
+mod test_support;
+#[cfg(test)]
+mod tree_sitter_extractor_tests;
+#[cfg(test)]
+mod visit_function_body_tests;
+#[cfg(test)]
+mod visit_node_tests;
+#[cfg(test)]
+mod visit_parameter_defaults_tests;
+#[cfg(test)]
+mod walk_initializer_tests;
