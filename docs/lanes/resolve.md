@@ -18,7 +18,8 @@ then Swift and Objective-C name matching (`resolve-swift-objc`), the store-backe
 (`resolve-store-context`), for Swift the shared instance-method machinery (`resolve-method-matching-swift-receivers`), and
 the cross-file visibility check on the name match the driver settles on (not on the TS/JS/Python chain-call path) and
 the fuzzy last resort for Swift and Objective-C
-(`resolve-method-matching-visibility-fuzzy`).
+(`resolve-method-matching-visibility-fuzzy`); then Rust: scope, receivers and shared method matching
+(`resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`; "Rust resolution").
 Every other language, the framework resolvers and the synthesizers are later features (the list is at the end).
 
 ## Boundary
@@ -85,8 +86,8 @@ let more = resolver.unresolved_type_member_edges(&result.unresolved); // Swift `
 
 ## Rust resolution
 
-From the resolve lane's report `workcrews/resolve/ledger/reports/resolve-rust-receivers.md`, "Exact guide integration
-text" (2026-11-03).
+From the resolve lane's reports `workcrews/resolve/ledger/reports/resolve-rust-receivers.md`, "Exact guide
+integration text", and `resolve-rust-shared.md`, "Exact guide paragraphs" (2026-11-03).
 
 Rust scope resolution (`resolve-rust-scope`) is implemented: Cargo crate/dependency readers, lexical bindings, scoped
 uses, module and re-export walking, prelude and private-item scope, renamed imports, and module-path resolution at 0.9
@@ -104,9 +105,22 @@ Seven function-local-impl contracts are preserved under S-31 as kernel known dif
 fork `68449718`. Their exact assertions remain ignored until the kernel subtree pull, with the top-level control
 active. No resolver compensation is used.
 
-Shared scoped-chain routing, shared inherent-first method ordering, receiver patterns, call-shape filtering and fuzzy
-enabling remain `resolve-rust-shared`, including the explicit turbofish-chain and unread-receiver deferrals and all
-seven U1 dispositions.
+Rust shared method matching (`resolve-rust-shared`) is implemented and independently reviewed. Rust uses
+`match_scoped_call_chain` for `Cls::factory().method`, validating the factory’s declared return type or `self`
+marker and resolving its method or a supertype’s at 0.85. Rust does not use Swift’s dotted-chain strategy.
+
+Shared receiver routing is enabled for Swift and Rust; fuzzy matching is enabled for Swift, Objective-C and Rust.
+Rust scope and original-source call-shape filters run before exact ranking and fuzzy unique-survivor selection.
+Rust’s broad shared standard-method list remains separate from typed-owner tables.
+
+Rust-exclusive decisions run first: `Answer(None)` remains authoritative, `Unread(binding_line)` retains binding
+evidence for shared inference, and `NotApplicable` leaves shared routing open. Rust prefers inherent methods in a
+mixed inherent/trait pool only when at most one declared Rust type has the name, before function-reference
+ambiguity and call-site-file preference.
+
+A Rust scoped-chain retry runs only after ordinary import and visible-name matching both return no candidate. It
+invokes only `match_scoped_call_chain` and the language gate; ordinary qualified, exact and fuzzy answers gain no
+exemption. The outer Swift type, generic-parameter and Rust scope gates still apply.
 
 Matcher surface: `match_reference(reference, context, SwiftMemo, RustMemo)` and
 `match_by_exact_name(reference, context, RustMemo)` read the resolver's Rust memo. `RustMemo` is public;
@@ -139,8 +153,8 @@ lines. Imported target IDs retain deduplicated discovery order, including cache 
     `is_visible_across_files`: whether another file can name a declaration at all (a minified script's, a test suite's
     from production code, an Objective-C source file's own C types and globals, a `private` one in Kotlin, Java, C#,
     Swift, Scala and PHP are not).
-  - `fuzzy/` `match_fuzzy`: after exact name, for Swift and Objective-C only (`has_fuzzy_match`), the one callable of
-    the name that passes the Swift and Objective-C site filters, at 0.5 (0.3 from another language), when it is visible
+  - `fuzzy/` `match_fuzzy`: after exact name, for Swift, Objective-C and Rust only (`has_fuzzy_match`), the one
+    callable of the name that passes the Swift, Objective-C or Rust site filters, at 0.5 (0.3 from another language), when it is visible
     and lexically reachable.
 - `driver/` fork `index.ts` core: the pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
@@ -212,7 +226,7 @@ lines. Imported target IDs retain deduplicated discovery order, including cache 
   `.ts` barrel).
 - `JsImportResolver` and `ProjectConfig` hold per-run caches; one instance serves one context; build a new one when
   files change.
-- Source files are at most 150 lines (the charter), one public symbol each, a type's methods one per file; a source
+- Source files are one objective at roughly 150 lines of code (the charter as R-10 measures it), one public symbol each, a type's methods one per file; a source
   file has a sibling `_tests.rs`. Lead decision (2026-10-31): the small helpers of the U1/U2 modules that
   `load_workspace_packages_tests`, `create_edges_tests`, `load_project_aliases_tests`, `extract_import_mappings_tests`
   and `extract_re_exports_tests` exercise through their one entry point (`collect_path_deps`, `compile_glob`,
@@ -257,7 +271,7 @@ lines. Imported target IDs retain deduplicated discovery order, including cache 
 Deliberate divergences: path handling is project-relative strings (no `path` module, no absolute root); the
 pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules (`isVisibleAcrossFiles`'
 Go, Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
-fuzzy matching for languages other than Swift and Objective-C (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
+fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
 and VB.NET need), the bridge evidence of the cross-language gate and `otherSupertypeNamed` are not in name matching yet; Python/Go dotted
 `function_ref` members and `this.` members return nothing; an ambient module declaration, an object-literal member and
 an imported instance member are not resolved (each is in a later feature): a member call two names deep on an imported
@@ -285,7 +299,7 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
 | Integration tests | `make zone-test-one DIR=tests/resolve` |
 | Type check | `make check` |
 | Format only this lane | `make fmt-one DIR=src/resolve/<folder>` or `DIR=tests/resolve` (never `make fmt`: it also rewrites `kernel/` through `src/lib.rs`) |
-| File length | `make lines DIR=src/resolve`: source files over 150 lines as rustfmt lays them out (S-32) |
+| File length | `make lines DIR=src/resolve`: source files over roughly 150 lines of code, counted as R-10 counts them |
 
 ## Next features, in order
 
@@ -295,8 +309,8 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
    ambient modules, object-literal and instance members, the out-of-repo import gate)
 3. `resolve-python` (with `matchMemberFunctionRef`'s Python half), 4. `resolve-go` (with its Go half), 5. `resolve-jvm`,
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done), 7a. `resolve-method-matching` (groups `swift-receivers` and
-   `visibility-fuzzy` done; next `rust-shared`),
-   8. `resolve-rust`, 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang, R)
+   `visibility-fuzzy` and `rust-shared` done),
+   8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang, R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`,
 13. `resolve-sync` (module-importers and the reopen/retry paths; needs a store trait)
 
