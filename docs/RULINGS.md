@@ -134,3 +134,13 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
 - Also: the init wedge (K-28, BUG #5374) is a sync bug fixed in its order `sync-init-wedge`; it holds no other feature's promote, and the Done-1 burn-down starts now against the integration tip, the wedge counting as mismatches like any other. Earlier text tying either to the wedge fix (#5374's "before the Done-1 burndown", #5321's wait on parity-cleanup) is withdrawn.
 - Reason: the document already answered who runs the suite; the gap was that it was not being done, which is the orchestrator's job to correct, not a new ruling's. The burn-down is the measurement; holding it for a fix leaves no measurement.
 - Not chosen: keeping R-16 (it contradicted product.md).
+
+## R-18. The reference is codegraph-hub 1.6.2-sm.12 (fork commit 4fdda779) (Bob, 2026-11-04)
+- Question: which fork commit do Tessera's answers match? Until now `f2b04c92` (`tests/parity/harness.conf` FORK_COMMIT, the settled entries' citations). Bob, 2026-11-04: "our version of codegraph-hub is now stable for you to use and for you to test against for verification of what you are building."
+- Answer: the reference is codegraph-hub 1.6.2-sm.12, commit `4fdda779` of `team-codegraph/design/codegraph-ours` (release `team-codegraph/releases/colbymchenry-codegraph-1.6.2-sm.12`, the `codegraph` installed on this machine).
+  1. Parity: FORK_COMMIT becomes `4fdda779` and the fork's goldens are regenerated at it before the first Done-1 burn-down count; the corpus pin (mootx01-ce `4e076e80`) stays.
+  2. Lanes read the fork's source at `4fdda779` from now on. A settled entry citing `f2b04c92` stands unless the cited fork code changed in the range; then the code at `4fdda779` wins, and the gap is a parity difference to fix, not a question.
+  3. The delta `f2b04c92..4fdda779` (54 commits, 178 source files) is listed by lane in `design/Designer-Tessera/ledger/reports/fork-delta-f2b04c92-4fdda779.md`. Each lane checks its files against the features it has done and orders the catch-up; the MISSION's "Left out" (installer, upgrade, telemetry, UI, hub-release) stays out. The new CLI commands `cycles` and `implementations` join the surface Tessera must match.
+  4. The reference moves to a later hub release only by a ruling naming it, so the target never moves under a run.
+- Reason: MISSION-tessera-2026-10-30.md:23 says Tessera matches "the current TypeScript fork", and the hub is now that fork, stable and installed; measuring against `f2b04c92` would count parity with a fork nobody runs.
+- Not chosen: finish Done 1 against `f2b04c92` and catch up afterwards (parity with a superseded fork, then the work twice); follow the hub's tip as it moves (a moving target mid-run).
