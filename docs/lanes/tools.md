@@ -73,6 +73,14 @@ One line per item. Paths are under `src/tools/` unless shown.
 - `StoreGraph`: `graph/store_reader/`. A `GraphReader` over the index database.
 - `SymbolLookupHost` (trait), `lookup_symbol_nodes()`, `qualified_symbol_matches()`: `graph/symbol_lookup/`.
 - Traversal (callers, callees, impact, paths): `graph/traversal/`.
+- Call sites (tools-callers-call-sites, fork 4fdda779 `src/graph/call-sites.ts`): `GraphTraverser::get_call_sites(node_id,
+  CallSiteDirection)` gives `CallSiteRow { node, edges, recursive }`; `call_site_lines` (positive, ascending, once each)
+  and `format_call_site_lines(lines, max)` (`4, 5, ..., 13, +20 more`): `graph/call_sites/`. `codegraph_callers` lists each
+  caller at its call-site lines, up to 10 then `+N more`, or the declaration line when no edge has a line; callers and
+  callees mark a self-call ` — calls itself`; the "Outside focus" lines keep the declaration line. The
+  `codegraph_node` trail lists callers at their call sites (up to 3) and shows a recursive symbol once among its callers
+  with `, calls itself`. `get_callers` and `get_callees` are unchanged, so explore, blast and impact read as before. The
+  CLI half is server's (`--json` rows carry `lines` and `recursive`; the edges are `definitions[].edges`, K-40).
 
 **Handlers** (`handlers/`)
 
