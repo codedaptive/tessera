@@ -193,6 +193,15 @@ where
 `exit_grace: Duration`, `queue_busy_wait: Duration` and `queue_retry: Duration`. With `queue_busy_wait`, a dead
 builder's lease is waited out for its 3 s TTL plus 1 s (4 s); the client's up wait is the fork's 8 s (S-52).
 
+The builder's shutdown follows the fork (S-64, sync-builder-ends-with-server; fork 4fdda779
+`builder/main.ts:148-175`, `service.ts:190-206`):
+- **Signals.** SIGTERM and SIGINT handlers are installed before `builder.pid` and give grace 0. A closed pipe gives the 30 s `exit_grace`, unless a signal was already recorded. The first shutdown wins, so a SIGTERM after the pipe closed is ignored and the grace runs: the parity adapter signals the builder after the server, as the fork's harness does.
+- **Every path.** Shutdown is idempotent: stop, remove `builder.pid`, exit 0.
+- **The queue.** It closes at once and refuses enqueue, retry and lease (`BuilderQueue::close`, `BuilderQueueError::Stopping`). Waiting rows stay in the durable QueueKit file (R-13), where the fork's in-memory queue drops them; their waiters still fail with the stopping error.
+- **Holds.** Hold teardown is bounded at 2 s (`builder_service_stop.rs:13`). A root still busy is left held, with one "left held" line, which is Tessera's own text.
+- **API.** `BuilderService::stop(&self, Duration) -> Instant` and `BuilderProcessOptions.stop_signal`.
+- **Not yet.** The fork's `fences.releaseAll()` in stop (service.ts:204) comes with sync-builder-fences (S-67). Meanwhile a dead pid's fence reads as not live (`lock_unavailable.rs:12-18`).
+
 The queue's lease is 3 s. Once that lease lapses, `builder.pid` is what keeps a second builder process off a live
 builder's jobs. So a caller of `BuilderQueue::open` or `BuilderService::start` outside `run_builder` must hold the
 state folder's `builder.pid` (a residual risk, accepted by the coordinator, 2026-11-04). A second open of one queue

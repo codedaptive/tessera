@@ -14,8 +14,8 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 - `src/context/` into `src/tools/explore/context/`: context assembly and formatting for explore.
 - The tool handlers in `src/mcp/tools.ts` into `src/tools/handlers/`, one folder per tool.
 
-Status in one line: status, files, search, node, callers, callees, impact and explore are on main; grep, blast,
-orphans and suspects are not ported. "Tools served" has the table.
+Status in one line: status, files, search, node, callers, callees, impact and explore are on main; grep is on
+integration (tools-grep); blast, orphans and suspects are not ported. "Tools served" has the table.
 
 ## Boundary
 
@@ -89,7 +89,8 @@ One line per item. Paths are under `src/tools/` unless shown.
   (tools-cli-nav-entries, S-48): an MCP `offset` is floored, never saturated; a `:N` or `#LN` suffix is read as a JS
   `Number` and kept when finite and above 0; the past-end sentence prints the offset with `crate::shared::js_number_string`
   (`18446744073709552000`, `1e+300`). `handle_node_js_offset(project, args, offset, mismatch)` is the CLI's entry for a
-  parseInt offset, Infinity included; `handle_node` delegates to it.
+  parseInt offset, Infinity included; `handle_node` delegates to it. An MCP number beyond f64 (`1e400`) never reaches
+  it: serde_json refuses the whole line, known difference 16 (S-70).
 - `search_results_json(&[SearchResult])`: `search/rank/`. The fork's `query --json` text, `JSON.stringify(results, null, 2)`
   (codegraph.ts:1413), node fields in rowToNode order; its caller is server's CLI `query`.
 - `handle_callers()`, `callers_definition()`: `handlers/callers/`.
@@ -148,7 +149,7 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 | `codegraph_impact` | `handlers/impact/handle_impact.rs` | On main. |
 | `codegraph_files` | `handlers/files/handle_files.rs` | On main. |
 | `codegraph_status` | `handlers/status/handle_status.rs` | On main. |
-| `codegraph_grep` | none | Not yet ported. |
+| `codegraph_grep` | `handlers/grep/grep_tool.rs`, `grep/` | On integration (tools-grep). Explore-only surface, listed after `codegraph_files`. |
 | `codegraph_blast` | none | Not yet ported. |
 | `codegraph_orphans` | none | Not yet ported. |
 | `codegraph_suspects` | none | Not yet ported. |
@@ -247,7 +248,8 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `src/mcp/tools.ts` explore | `handlers/explore/` | On main. |
 | `src/mcp/explore-session-state.ts` | `explore/session/` | On main, wired per session ("Trusted session context"). |
 | `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | On main. |
-| `queries-shared`, `grep`, `blast`, `orphans`, `suspects` | none | Not ported. |
+| `queries-shared` (the part grep uses), `grep` | `queries_shared/`, `grep/` | On integration (tools-grep). |
+| `blast`, `orphans`, `suspects` | none | Not ported. |
 | `fresh` (answer and index freshness) | none | Not ported. |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
 | `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools' (`team/settled.md` S-15). |
@@ -282,7 +284,7 @@ Each item says where the difference is recorded.
 8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
    roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
    statements count each. `make lines DIR=src/tools` lists nothing by that count.
-9. **Not ported.** `grep`, `blast`, `orphans`, `suspects`, the fresh and checkpoint flags, and dead-code. See "Tools served".
+9. **Not ported.** `blast`, `orphans`, `suspects`, the fresh and checkpoint flags, and dead-code. See "Tools served".
 10. **Did-you-mean and aggregation notes.** `handlers/symbols/find_all_symbols.rs` follows the fork's
     `findAllSymbols` by its own file comment. No golden comparison is recorded for it here.
 
@@ -315,6 +317,20 @@ test enforces it. Unit tests read through the injected-measure seams `read_statu
 tests measure with a bound a loaded machine cannot miss; production keeps 8 s. Never set that default from a `src`
 unit test: the lib test binary would race sync's two 8 s default assertions.
 
+## codegraph_grep (tools-grep)
+- **The search.** `grep_index(project, pattern, &GrepOptions) -> Result<GrepResult, GrepError>` (`src/tools/grep/`). It is ripgrep-backed: `CODEGRAPH_RG` first, then `rg` on the PATH.
+- **Options.** `in`, `fixed`, `ignore_case` and `strict`, a 300-hit cap, `json`, and session focus.
+- **Each hit** carries its enclosing symbol and in-degree. There is a stale-file group.
+- **Renderers.** `format::{format_grep_result, zero_hit_note, grep_result_json}`.
+- **Search root.** grep searches `nearest_index_root(projectPath)`, as the fork's handler does.
+- **Shared predicate.** `queries_shared::is_candidate_edge` and `DECLARED_INSTANCE_CONFIDENCE`; tools-suspects reuses them.
+- **Known differences.**
+  - Non-ASCII path order (S-35, known difference 12).
+  - The 160-unit cut on an astral character gives U+FFFD in MCP text (S-69, known difference 15).
+  - rg batches run one after another; the hits kept are the same.
+  - The fork's win32 path branch is not ported.
+- **Sensitive paths.** The fork's sensitive-directory refusal at grep's two checks (grep-mcp.ts:45, 50) comes with tools-sensitive-path (S-71).
+
 ## Queue as of 2026-11-03
 
 In build order, as the orchestrator set it (tools channel #4869, #4908; `requests/tools-explore-split.md`,
@@ -323,5 +339,5 @@ tools-index-root, then tools-explore-session with tools-explore-dedup-optin, the
 tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-test-tidy.
 
 1. **tools-cli-nav-entries** (S-48): done, integrated 2026-11-05 (122f2e2b); server wires the CLI half.
-2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
+2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (integrated 2026-11-05), `tools-blast` (blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh` with the sync lane's freshness feature.
