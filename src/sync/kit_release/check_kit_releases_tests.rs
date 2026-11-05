@@ -15,6 +15,16 @@ fn ls_remote_call(path: &str) -> (PathBuf, Vec<String>) {
 }
 
 #[test]
+fn reports_newer_published_tag_with_build_metadata() {
+    let git = FakeGit::new(|_: &Path, _: &[&str]| tags(&["v1.1.0+build.1", "v1.2.0+build.7"]));
+    assert_eq!(
+        check_kit_releases(&git, "a|v1.1.0+build.1|/r/a"),
+        Ok("a: newer than v1.1.0+build.1: v1.2.0+build.7".to_string())
+    );
+    assert_eq!(*git.calls.borrow(), [ls_remote_call("/r/a")]);
+}
+
+#[test]
 fn no_entries_is_ok_and_asks_git_nothing() {
     let git = FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Unavailable);
     assert_eq!(check_kit_releases(&git, ""), Ok("no Kit repositories recorded".to_string()));
