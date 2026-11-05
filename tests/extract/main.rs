@@ -11,6 +11,7 @@
 //! Erlang tests exercise the grammar-driven route through `extract_markup_file`: fork extraction cases, ordered
 //! goldens excluding only duration/timestamps, and extraction preconditions for resolution, not resolved edges.
 //! Discovery and scan fixture lifecycle tests cover cleanup, overlapping roots and Git configuration isolation.
+//! Framework wiring tests cover the public per-file entry, framework ordering and Vapor route extraction.
 
 mod discovery_git_repos;
 mod discovery_scope;
@@ -29,6 +30,7 @@ mod erlang_macros;
 mod erlang_records_imports;
 mod erlang_resolution_preconditions;
 mod erlang_support;
+mod frameworks_wiring;
 mod golden_case;
 mod jsonc_crate_comparison;
 mod kernel_fixtures;
