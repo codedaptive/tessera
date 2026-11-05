@@ -1,9 +1,16 @@
-use super::builder_test_support::{has_node, idle_shared, node_id, repo, search_ids, write, OtherProcess};
-use super::cold_build_job::{build_outcome, cold_build_job, COLD_BUILD_FILES_PER_BATCH};
-use crate::server::writer::{read_writer_lock, REBUILD_LOCK_FILE};
+use std::path::PathBuf;
+use std::time::Duration;
+
+use super::builder_test_support::{
+    has_node, idle_shared, idle_shared_with, node_id, repo, search_ids, write, OtherProcess,
+};
+use super::cold_build_job::{build_outcome, build_with, cold_build_job, COLD_BUILD_FILES_PER_BATCH};
+use crate::server::writer::{
+    read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire, REBUILD_LOCK_FILE,
+};
 use crate::store::location::database_path;
 use crate::store::StoreError;
-use crate::sync::{new_index_result, ResolutionOutcome, WatchSyncError};
+use crate::sync::{new_index_result, ProjectIndexError, ResolutionOutcome, WatchSyncError};
 use crate::tools::search::corpus::search_sidecar_path;
 
 #[test]
@@ -116,4 +123,46 @@ fn scan_config_cold_build_skips_what_the_root_config_excludes() {
     assert_eq!(cold_build_job(&shared, &key), Ok(()));
     assert!(has_node(&root, "src/a.rs", "a"));
     assert!(!has_node(&root, "src/skip.rs", "skip"), "the root's exclude keeps the file out of the cold build");
+}
+
+#[test]
+fn a_cold_build_gives_the_shared_build_a_30_s_writer_timeout_not_the_short_sync_one() {
+    let root = repo("cold-build-busy-timeout-repo");
+    let (shared, _) = idle_shared_with("cold-build-busy-timeout", |options| {
+        options.timing.store_busy_timeout = Duration::from_millis(250);
+    });
+    let mut seen: Option<(Duration, PathBuf, usize)> = None;
+    let built = build_with(&shared, &root, |_, db_path, options, store_busy_timeout, _, _| {
+        seen = Some((store_busy_timeout, db_path.to_path_buf(), options.files_per_batch));
+        let mut result = new_index_result(0, 0.0);
+        result.success = true;
+        Ok(result)
+    });
+    assert_eq!(built, Ok(()));
+    let (store_busy_timeout, db_path, files_per_batch) = seen.expect("the shared build ran");
+    // A literal, not a constant: `Store::open_writer`'s writer policy, not the hold's configured 250 ms.
+    assert_eq!(store_busy_timeout, Duration::from_secs(30));
+    assert_eq!(db_path, database_path(&root));
+    assert_eq!(files_per_batch, COLD_BUILD_FILES_PER_BATCH);
+}
+
+#[test]
+fn the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
+    let root = repo("cold-build-seam-failed-repo");
+    let (shared, recorded) = idle_shared("cold-build-seam-failed");
+    let mut held_during = false;
+    let built = build_with(&shared, &root, |_, _, _, _, _, _| {
+        held_during = read_writer_lock(&root, REBUILD_LOCK_FILE).is_some();
+        Err(ProjectIndexError { error: StoreError::ReadOnly, warnings: vec!["discard failed".into()] })
+    });
+    assert!(matches!(built, Err(WatchSyncError::Failed(_))), "{built:?}");
+    assert!(held_during, "the shared build runs with rebuild.pid taken");
+    assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
+    assert!(matches!(
+        try_acquire_writer_lock(&root, "cold-build", REBUILD_LOCK_FILE),
+        Ok(WriterAcquire::Acquired { .. })
+    ));
+    release_writer_lock(&root, REBUILD_LOCK_FILE);
+    let warned = format!("{}: discard failed", root.display());
+    assert!(recorded.logs.all().contains(&warned), "{:?}", recorded.logs.all());
 }

@@ -104,3 +104,61 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
   - Every open entry in `docs/MOOT-KIT-ISSUES.md` is rechecked by the lane that filed it against the Kit's source; an entry that is a misreading is closed, and a workaround that goes around a Kit is reworked onto it. R-12 is this rule applied to PersistenceKit.
 - Reason: Tessera is built on the Moot Kits (MISSION:38) so that it shares one tested foundation with Moot and ports to Swift with it; a side door is a second foundation nobody tested, and R-12 showed our listed gaps were our misreadings.
 - Not chosen: side doors one file each, approved case by case (S-19, S-46); trusting a lane's "the Kit can't" without the Kit's source cited.
+
+## R-14. The builder queue's done rows are cleaned through a stub seam until QueueKit's drain call arrives (Bob, 2026-11-04)
+- Question: QueueKit has no call that deletes done rows, in v1.1.0 or on develop (Backporter, moot #8741); `prune_done` deleted them behind the Kit's API (S-53). What does sync do meanwhile?
+- Answer:
+  - QueueKit will get a drain call. Until it does, sync keeps one cleanup function, called on launch and nightly, whose body is a no-op stub: it deletes nothing and touches no Kit table.
+  - When the Kit's drain call is published, the stub's body calls it; no caller changes.
+  - The nightly call is the server's: the machine server never stops for being idle (`src/server/daemon/daemon.rs:11-14`), so it runs the nightly timer and asks the builder, the only writer (server spec 9), to do the cleanup; "on launch" is the server's start, which also catches a night missed while the machine was off. (Bob, 2026-11-04, added the same day.)
+  - `prune_done`'s deletion through `RowStore` goes (R-13). Done rows accumulate meanwhile; a production version may be tested without the cleanup.
+- Reason: the cleanup is not needed for a while, and a seam in place now means taking the Kit's call later is a one-function change.
+- Not chosen: an R-13 exception for `prune_done`; discarding and recreating the queue file (S-53's fallback).
+
+## R-15. The server runs a daily maintenance window (Bob, 2026-11-04)
+- Question: the machine server never stops for being idle (`src/server/daemon/daemon.rs:11-14`); should it do proactive upkeep, and how is "nightly" defined on a machine that sleeps?
+- Answer: yes, as server spec items 15-18: due every 24 hours, run at the first 30 minutes with no client calls (and at server start when overdue), and run anyway at 48 hours when no quiet spell comes; done by the builder at the lowest priority; queue cleanup, WAL TRUNCATE checkpoints, removal of gone worktrees' indexes, pinned worktrees brought current, a Kit release check; a record of each window in the state directory, kept out of tool answers until parity.
+- Reason: the server is the one process that is up whenever the machine is in use; doing upkeep ahead of need keeps the first call of the day fast and the disk tidy.
+- Not chosen: a wall-clock nightly time (a sleeping laptop never runs it); maintenance at normal builder priority (it would delay a morning sync); a line in `codegraph_status` now (it would break Done 1); waiting until after parity (Bob: build it now).
+
+## R-16. Kong runs the full test runs (Bob, 2026-11-04) — WITHDRAWN, replaced by R-17
+- Question: who runs the whole suite (`make zone-test`) and the end-to-end smoke run (init a real repo, then status, search and callers through botlink)? `product.md:27` gives the whole suite to the orchestrator alone, and nobody ran the binary end to end until the designer's smoke run found init wedging (BUG #5374, `design/Designer-Tessera/ledger/reports/smoke-2026-11-04.md`).
+- Answer: Kong. On exchange, each feature Kong reviews gets the whole suite and the smoke run at its tip, and the records go in Kong's review; a red suite or a failed smoke run is a finding like any other. The orchestrator stops running the whole suite and reads Kong's records at the merge gate.
+- Reason: Kong already looks at every feature on exchange, so the run that proves the merged product works belongs at the same seat; the per-piece tests (6049 green) did not catch a product that wedges.
+- Not chosen: the orchestrator keeping the run (it routes and gates; a long run in its turn stalls routing); the smoke run as a separate canary seat (one more session for one command); leads running the whole suite (they see one lane, not the merged product).
+- Note: `product.md:27` ("orchestrator only") is harness text and still says the old thing; Bob changes it.
+
+## R-17. The orchestrator runs the whole suite, as product.md says; Kong reviews features (Bob, 2026-11-04)
+- Question: R-16 moved the whole suite to Kong; `product.md:27` already gives it to the orchestrator ("Whole suite (orchestrator only, merged result) | `make zone-test`"), and the general log shows no orchestrator run of it.
+- Answer: the orchestrator runs `make zone-test` and the end-to-end smoke run (recipe: `design/Designer-Tessera/ledger/reports/smoke-2026-11-04.md`) on the merged result, as product.md says. Kong reviews each feature, as before. R-16 is withdrawn.
+- Also: the init wedge (K-28, BUG #5374) is a sync bug fixed in its order `sync-init-wedge`; it holds no other feature's promote, and the Done-1 burn-down starts now against the integration tip, the wedge counting as mismatches like any other. Earlier text tying either to the wedge fix (#5374's "before the Done-1 burndown", #5321's wait on parity-cleanup) is withdrawn.
+- Reason: the document already answered who runs the suite; the gap was that it was not being done, which is the orchestrator's job to correct, not a new ruling's. The burn-down is the measurement; holding it for a fix leaves no measurement.
+- Not chosen: keeping R-16 (it contradicted product.md).
+
+## R-18. The reference is codegraph-hub 1.6.2-sm.12 (fork commit 4fdda779) (Bob, 2026-11-04)
+- Question: which fork commit do Tessera's answers match? Until now `f2b04c92` (`tests/parity/harness.conf` FORK_COMMIT, the settled entries' citations). Bob, 2026-11-04: "our version of codegraph-hub is now stable for you to use and for you to test against for verification of what you are building."
+- Answer: the reference is codegraph-hub 1.6.2-sm.12, commit `4fdda779` of `team-codegraph/design/codegraph-ours` (release `team-codegraph/releases/colbymchenry-codegraph-1.6.2-sm.12`, the `codegraph` installed on this machine).
+  1. Parity: FORK_COMMIT becomes `4fdda779` and the fork's goldens are regenerated at it before the first Done-1 burn-down count; the corpus pin (mootx01-ce `4e076e80`) stays.
+  2. Lanes read the fork's source at `4fdda779` from now on. A settled entry citing `f2b04c92` stands unless the cited fork code changed in the range; then the code at `4fdda779` wins, and the gap is a parity difference to fix, not a question.
+  3. The delta `f2b04c92..4fdda779` (54 commits, 178 source files) is listed by lane in `design/Designer-Tessera/ledger/reports/fork-delta-f2b04c92-4fdda779.md`. Each lane checks its files against the features it has done and orders the catch-up; the MISSION's "Left out" (installer, upgrade, telemetry, UI, hub-release) stays out. The new CLI commands `cycles` and `implementations` join the surface Tessera must match.
+  4. The reference moves to a later hub release only by a ruling naming it, so the target never moves under a run.
+- Reason: MISSION-tessera-2026-10-30.md:23 says Tessera matches "the current TypeScript fork", and the hub is now that fork, stable and installed; measuring against `f2b04c92` would count parity with a fork nobody runs.
+- Not chosen: finish Done 1 against `f2b04c92` and catch up afterwards (parity with a superseded fork, then the work twice); follow the hub's tip as it moves (a moving target mid-run).
+
+## R-19. Maintenance: a client waits at most for the one short step already running; the Kit release check reads the published repos' tags (2026-11-04)
+- Question: (1) server spec 16 says a client call that needs the builder never waits on maintenance, but the builder runs one job to its end (`src/sync/builder/run_jobs.rs:15-18`); is "waits at most for one step" the reading? (2) Spec 17's last step needs a source for "a newer published Moot Kit release". Orc-Tessera #5505, from `workcrews/sync/ledger/reports/sync-maintenance-job-preflight-red.md` P2.
+- Answer:
+  1. Yes. Maintenance is queued as one job per step, and the TRUNCATE step as one job per index, all at the lowest class, so a client job never queues behind maintenance and waits at most for the one short step already running. Index work a step finds (a pinned worktree to bring current, spec 13) is queued as an ordinary sync job at its own class, not run inside maintenance.
+  2. The release source is the published repos' tags. The build records, for each Kit dependency (moot-system: PersistenceKit, QueueKit; moot-memory: CorpusKit), the release it was built from (today v1.1.0) and the checkout path in `Cargo.toml`. The step runs `git ls-remote --tags` on each checkout's `origin` through `Git::run` (its 5 s bound), takes the `v<semver>` tags, and records any release newer than the built one. A failure (offline, timeout, no checkout) is a recorded failed step (spec 18). The step only records: nothing is fetched, rebuilt or shown in tool answers before parity.
+- Reason: (1) the builder is single-job by design (spec 10); per-step jobs give the bound without a second writer beside the builder, and a TRUNCATE on one index is short. (2) A release is published when its tag is on the published repo; `ls-remote` sees it without changing the checkout, and the paths are already fixed in `Cargo.toml` (every worktree is on this machine).
+- Not chosen: (1) a separate maintenance thread (a second writer path beside the builder for index work); one whole-window job (a client could wait for the window). (2) the local checkout's tags (they show only what someone fetched); `docs/MOOT-KIT-ISSUES.md`'s recorded version (a document, not a source of releases); fetching or pulling (changes a checkout other teams' builds read).
+- Gap: SPEC-codegraph-server-2026-10-30.md item 16, "never waits on maintenance", should say "never queues behind maintenance; at most it waits for the one maintenance step already running". The text changes when Bob agrees.
+
+## R-20. Builds run debug; the kernel's vendored grammars compile once, in their own crate (Bob, 2026-11-04, codeteam #5562)
+- Question: when do builds and tests use `--release`, and how do new worktrees stop recompiling the kernel's five vendored C grammars?
+- Answer:
+  1. `--release` is for final performance testing only, and Bob says when that is. Every other build and test runs debug, through `make zone-test-one` and `make check`. Sessions get a quick release profile from codeteam (no LTO, 16 codegen units) so an accidental `--release` is not an hour; the shipping build keeps `Cargo.toml`'s settings.
+  2. The kernel never changes, so its vendored grammars (kotlin, lua, scala, swift, dart), today compiled as C by the root `build.rs` in every new worktree, move into a small crate at the repo root, `kernel-grammars/`. Its `build.rs` compiles `../kernel/grammars/<name>/parser.c` and `scanner.c` with upstream's flags, and its lib exposes the `tree_sitter_<name>()` functions. `Cargo.toml` depends on it by the absolute path `/Users/bob/devlop/team-tessera/kernel/current/kernel-grammars`, a read-only checkout codeteam keeps (the kernel pin); after the feature lands on main, Orc-Tessera asks codeteam to repin it (`codeteam repin teams/tessera.toml kernel`). Nobody edits the pin checkout. Orc-Tessera's feature `kernel-grammars`.
+- Reason: every worktree sees the same path, so cargo reuses the compiled grammars from its warm clone; debug builds keep the edit-test loop short.
+- Not chosen: per-worktree grammar builds (the cost repeats in every worktree); routine release builds (slow, and they measure nothing until performance testing).
+- Note: the kernel stays used unchanged (MISSION "What it's built from" 1); the new crate only compiles its files. A timing comparison such as the init time in `design/Designer-Tessera/ledger/reports/verify-hub-2026-11-04.md` is a debug-build observation, not a performance result.

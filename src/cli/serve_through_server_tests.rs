@@ -5,6 +5,7 @@ use std::io::Cursor;
 
 #[test]
 fn a_relative_state_dir_is_reported_and_the_session_served_directly() {
+    let _measurements = crate::sync::measurement_test_lock();
     let env = ServeEnv {
         mode: ServeMode::Proxy,
         state_dir: Some("relative/state".into()),

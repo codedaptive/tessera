@@ -106,6 +106,13 @@ pub fn builder_pid_file(state_dir: &Path) -> Option<u64> {
     serde_json::from_str::<serde_json::Value>(&text).ok()?["pid"].as_u64()
 }
 
+/// A large cold-build fixture, sized to keep the real builder busy through a signal.
+pub fn big_cold_build_fixture(repo: &Path) {
+    for n in 0..2_000 {
+        crate::support::write(repo, &format!("src/m{n}.rs"), &format!("pub fn f{n}() {{ g{n}(); }}\npub fn g{n}() {{}}\n"));
+    }
+}
+
 /// Cold-builds `repo` into its own index in this process.
 pub fn index(repo: &Path) {
     let store = Store::open_writer(&database_path(repo)).unwrap();

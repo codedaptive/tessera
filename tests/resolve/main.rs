@@ -33,6 +33,9 @@
 //! (`frameworks_global_registry`) and the default detectors on the parity pin (`frameworks_detection`), using
 //! `frameworks_support` fixtures. Self-inheritance namesakes are covered by the name-match unit tests, including
 //! `other_supertype_named_tests` and `owner_path_of_tests`, and by `frameworks_bridge`.
+//!
+//! Callback-edge synthesis, the interface-impl pass (`synthesis_*`, over `support::synth_index`), ports the fork's
+//! resolution.test.ts (at 4fdda779) 1145-1189, 1191-1242 and the fan-out half of 1398-1419 (`synthesis_interface`).
 
 mod aliases;
 mod base_url_apps;
@@ -111,5 +114,9 @@ mod swift_try_initialized_locals;
 mod swift_type_path_calls;
 mod swift_type_visibility;
 mod swift_wrapped_call_receivers;
+mod synthesis_core;
+mod synthesis_interface;
+mod synthesis_interface_cap;
+mod synthesis_store_entry;
 mod workspace_entries;
 mod workspace_nested;

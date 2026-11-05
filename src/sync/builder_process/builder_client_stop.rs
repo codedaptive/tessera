@@ -6,10 +6,9 @@ use super::BuilderClient;
 use crate::sync::WatchSyncError;
 
 impl BuilderClient {
-    /// The fork's `stop`: nothing restarts any more, the builder's stdin is closed (it exits once its running job
-    /// had its grace), and this waits at most the stop wait for it to exit; a builder still in its job after that is
-    /// left to end on its own. Every request still waiting fails with "the index builder was stopped", and later ones
-    /// answer as failed at once. Idempotent.
+    /// The fork's `stop`: nothing restarts any more and the builder's stdin is closed. The client waits up to the
+    /// stop wait for the child, then joins its supervisor; a child still running is left to exit on its own. Pending
+    /// requests without an answer fail with "the index builder was stopped", and later ones fail at once. Idempotent.
     pub fn stop(&self) {
         let shared = &self.shared;
         let mut state = shared.lock();

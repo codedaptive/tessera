@@ -107,8 +107,8 @@ impl Wire {
     }
 }
 
-/// Options on fast timings (own retry 50 ms, poll 20 ms) and a fixed watch policy (on, 200 ms debounce); messages
-/// go to `send` as lines, job lines to `jobs`.
+/// Options with fast retry and poll periods (50 ms and 20 ms), an open hang guard for queued work, and a fixed watch
+/// policy (on, 200 ms debounce); messages go to `send` as lines, job lines to `jobs`.
 pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> BuilderServiceOptions {
     let send = Mutex::new(send);
     BuilderServiceOptions {
@@ -124,12 +124,14 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
             WatchSyncOptions { watch, ..WatchSyncOptions::default() }
         }),
         timing: BuilderTimings {
+            open_wait: LIMIT,
             own_retry: Duration::from_millis(50),
             poll: Duration::from_millis(20),
             ..BuilderTimings::default()
         },
         clock: Arc::new(SystemClock),
         housekeeping: None,
+        kit_releases: Arc::new(|| Ok("no Kit repositories recorded".into())),
     }
 }
 
@@ -150,7 +152,7 @@ pub fn in_process_with(
     let jobs = Arc::new(JobLines::default());
     let mut options = options(state_dir, to_wire, jobs.clone());
     edit(&mut options);
-    let mut service = BuilderService::start(options).unwrap();
+    let service = BuilderService::start(options).unwrap();
     let requests = Arc::new(Mutex::new(Some(requests)));
     let (ended, finished) = mpsc::channel();
     let serving = TestServiceThread {

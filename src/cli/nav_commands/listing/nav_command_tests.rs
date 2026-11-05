@@ -17,6 +17,15 @@ fn refused(text: &str) -> (Option<i32>, String, String) {
 }
 
 #[test]
+fn query_is_answered_and_needs_an_index() {
+    let tmp = TempDir::new("nav-query-uninit");
+    let path = tmp.path.to_str().unwrap();
+    let text = format!("{} CodeGraph not initialized in {path}", UNICODE_GLYPHS.err);
+    assert_eq!(nav("query", &["x"], &tmp.path), refused(&text));
+    assert_eq!(nav("query", &["x", "-p", path, "-j"], Path::new("/")), refused(&text));
+}
+
+#[test]
 fn callers_callees_and_impact_are_answered_and_need_an_index() {
     let tmp = TempDir::new("nav-graph-uninit");
     let path = tmp.path.to_str().unwrap();
@@ -155,6 +164,7 @@ fn help_is_the_commands_help_on_stdout_with_status_zero_and_no_index_needed() {
         ("callers", "callers [options] <symbol>"),
         ("callees", "callees [options] <symbol>"),
         ("impact", "impact [options] <symbol>"),
+        ("query", "query [options] <search>"),
     ] {
         for args in [vec!["-h"], vec!["--help"], vec!["x", "--bogus", "-h"]] {
             let (code, out, err) = nav(command, &args, &tmp.path);

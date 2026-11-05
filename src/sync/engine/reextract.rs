@@ -8,13 +8,16 @@ use super::replace_bundles::replace_bundles;
 use super::sync_run::SyncRun;
 use crate::store::{BatchReport, StoreError};
 use crate::sync::SyncResult;
+use crate::sync::index::frameworks_named;
 use crate::sync::{
     count_bundle, elapsed_ms, extract_one, flush_bundles, pool_shape, run_extraction_pool, FileBundle,
     FileOutcome, IndexPhase, IndexProgress,
 };
 
 /// The fork's "index changed files" loop, on the cold build's pieces: `paths` are extracted with `extract_one` on
-/// `run_extraction_pool`'s threads and handed over in order; for each, `prepare_replacement` adds the edges and
+/// `run_extraction_pool`'s threads with the detected `frameworks` rebuilt per file, then handed over in order
+/// (the fork's parse handoff, `4fdda779`, `src/extraction/index.ts`:2618-2622).
+/// For each, `prepare_replacement` adds the edges and
 /// references other files' edges into it become (sources in `rewritten`, the files this sync removes or extracts
 /// again, left out), and the bundles are written `files_per_batch` per transaction, each transaction deleting the
 /// batch's old rows and writing its new ones (`replace_bundles` through `flush_bundles`), counted into
@@ -28,6 +31,7 @@ pub(super) fn reextract(
     rewritten: &HashSet<String>,
     result: &mut SyncResult,
     progress: &mut dyn FnMut(&IndexProgress),
+    frameworks: &[String],
 ) -> Result<Vec<String>, StoreError> {
     let (threads, window) = pool_shape(run.options);
     let per_batch = run.options.files_per_batch.max(1);
@@ -52,7 +56,7 @@ pub(super) fn reextract(
     let extract = |i: usize| {
         let began = Instant::now();
         (
-            extract_one(root, &paths[i], overrides, indexed_at),
+            extract_one(root, &paths[i], overrides, indexed_at, &frameworks_named(frameworks)),
             began.elapsed(),
         )
     };

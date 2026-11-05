@@ -14,10 +14,11 @@ The sync lane keeps a code index in step with its worktree. It owns:
   (`src/sync/worktree/`), the git seam (`src/sync/git/`), and commit and dirty-path state (`src/sync/git_state/`);
 - git sync hooks (`src/sync/hooks/`) and the watch policy (`src/sync/policy/`).
 
-Fork areas it ports: the fork's `src/sync/` at f2b04c92 (five files: `git-hooks.ts`, `index.ts`, `watch-policy.ts`,
+Fork areas it ports: the fork's `src/sync/` at 4fdda779 (R-18; the same five files: `git-hooks.ts`, `index.ts`, `watch-policy.ts`,
 `watcher.ts`, `worktree.ts`) and Tessera's host additions under `src/extensions/host/builder/` and
 `src/extensions/host/worktree-lifecycle/` (`workcrews/sync/ledger/reports/sync-breakdown.md`).
-The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned at f2b04c92.
+The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned at 4fdda779 (codegraph-hub 1.6.2-sm.12, R-18).
+Citations naming `f2b04c92` lines stay true for that commit; the changes are in `workcrews/sync/ledger/reports/sync-r18-catchup.md`.
 
 Status in one line: the engine, watcher, builder, queue, hooks, policy and scan-config wiring are on main;
 worktree seed, worktree cold build, teardown, registry, the fresh check and the lifecycle CLI are not ported.
@@ -73,6 +74,12 @@ Test-only items are not listed.
   `IndexProgress`, `IndexPhase` (`index_progress.rs`, `index_phase.rs`); `IndexResult`, `IndexTimings`,
   `ResolutionOutcome`; `UnsupportedExtensionCount { ext, count }` (`unsupported_extension_count.rs`);
   `FileBundle`, `FileOutcome`; `extract_one`, `run_extraction_pool`, `write_bundles`, `kernel_error_entry`.
+  `FileOutcome` follows the fork's per-file count (sync-files-errored-count, fork 4fdda779 index.ts:2702-2720): a
+  `parser_error` is `Errored`; nodes > 0 is `Indexed`; zero nodes with an error-severity entry is `Errored`
+  (`files_errored`); zero nodes in yaml, twig or properties (tracked at file level) is `Indexed`; otherwise `Empty`
+  (recorded, counted in `files_skipped`). Still open (R-11 gaps, sync follow-ups): `SyncResult.failed` omits
+  error-bearing files (index.ts:4081), and a grammar-unavailable file stores a zero-node row where the fork stores
+  none (index.ts:2671).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
   `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count,
   shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
@@ -97,8 +104,11 @@ Test-only items are not listed.
   `worktree_mismatch_warning`; `git_worktree_root`, `git_common_dir`; `list_git_worktrees`, `GitWorktreeEntry`;
   `pick_nearest_indexed_sibling`, `SiblingIndex`; `GitCommitDistance`, `CommitDistance`; `classify_nested_repository`,
   `nested_repository_below`, `NestedRepository`, `NestedVerdict`.
-- **git/:** `Git` (trait), `GitAnswer`, `SystemGit` (`git.rs`, `git_answer.rs`, `system_git.rs`). Every git call goes
-  through `Git`.
+- **git/:** `Git` (trait), `GitAnswer`, `SystemGit` (`git.rs`, `git_answer.rs`, `system_git.rs`), and
+  `SystemGit::run_within(cwd, args, bound)` (`system_git_run_within.rs`). Every production git call goes through
+  `Git::run`, which is `run_within` at `GIT_TIMEOUT` (5 s, `system_git_run.rs`). `run_within` is the one bounded
+  alternative, for callers that need another bound, such as test fixtures under load (`PatientGit`,
+  `REAL_GIT_HANG_GUARD` 60 s; S-34, S-50).
 - **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`.
 - **hooks/:** `install_git_sync_hook`, `remove_git_sync_hook`, `is_sync_hook_installed`, `is_git_repo`;
@@ -236,8 +246,9 @@ again when a scope file changes (`watch_options.rs:15-16`).
 
 ## Fork to Rust mapping
 
-Fork paths are at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, from
-`git ls-tree -r --name-only f2b04c92 src/sync`. The lane breakdown is `workcrews/sync/ledger/reports/sync-breakdown.md`.
+This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, from
+`git ls-tree -r --name-only f2b04c92 src/sync`. R-18 moved the reference to 4fdda779; what changed is in
+`workcrews/sync/ledger/reports/sync-r18-catchup.md`. The lane breakdown is `workcrews/sync/ledger/reports/sync-breakdown.md`.
 
 | Fork file or area | Rust folder | State |
 |---|---|---|

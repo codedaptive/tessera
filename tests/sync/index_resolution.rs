@@ -6,6 +6,7 @@
 
 use std::path::Path;
 
+use tessera::resolve::synthesis::synth_passes;
 use tessera::shared::{EdgeKind, Language, ReferenceKind, UnresolvedReference};
 use tessera::store::Store;
 use tessera::sync::{index_repo, sync_repo, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, ResolutionOutcome};
@@ -124,6 +125,61 @@ fn an_edit_one_file_sync_stores_what_a_cold_build_of_the_final_tree_does() {
     assert_eq!(store.counts().unwrap(), cold.counts().unwrap());
     assert_eq!(targets(&store, "render", EdgeKind::Calls), ["helper", "helper"]);
     assert_eq!(targets(&store, "load", EdgeKind::Calls), ["persist"]);
+}
+
+// slow: a cold build and a sync both extract and resolve a real Rust fixture.
+#[test]
+fn cold_build_synthesizes_but_following_sync_does_not() {
+    let tree = temp_tree("index-resolution-synthesis");
+    let root = tree.root.join("repo");
+    let source = "pub union Reg { pub raw: u32 }\n\
+                  pub struct Ctl { pub n: u32 }\n\
+                  pub trait Describe { fn describe(&self) -> String; }\n\
+                  impl Describe for Reg { fn describe(&self) -> String { \"reg\".into() } }\n\
+                  impl Describe for Ctl { fn describe(&self) -> String { \"ctl\".into() } }\n";
+    write(&root, "lib.rs", source);
+    let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
+    let cold = index_repo(&root, &store, &options(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    let ResolutionOutcome::Ran(run) = &cold.resolution else {
+        panic!("{:?}", cold.resolution)
+    };
+    assert!(run.stats.by_method.get("callback-synthesis").is_some_and(|&n| n > 0), "{:?}", run.stats.by_method);
+
+    write(&root, "lib.rs", &format!("{source}\n// edited\n"));
+    let synced = sync_repo(&root, &store, &options(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert_eq!(synced.modified, ["lib.rs"]);
+    let ResolutionOutcome::Ran(run) = &synced.extraction.resolution else {
+        panic!("{:?}", synced.extraction.resolution)
+    };
+    assert!(!run.stats.by_method.contains_key("callback-synthesis"), "{:?}", run.stats.by_method);
+}
+
+// slow: a cold build and a sync both extract and resolve a real repository.
+#[test]
+fn cold_build_reports_linking_after_resolution_but_sync_does_not() {
+    let tree = temp_tree("index-resolution-linking-progress");
+    let root = tree.root.join("repo");
+    repository(&root);
+    let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
+    let mut reports = Vec::new();
+    let cold = index_repo(&root, &store, &options(), &mut NoSearchSink, &mut |p| reports.push(p.clone()), None).unwrap();
+    assert!(cold.success && matches!(cold.resolution, ResolutionOutcome::Ran(_)), "{cold:?}");
+    let first_linking = reports.iter().position(|p| p.phase == IndexPhase::Linking).unwrap();
+    let last_resolving = reports.iter().rposition(|p| p.phase == IndexPhase::Resolving).unwrap();
+    assert!(first_linking > last_resolving, "{reports:?}");
+    let steps = synth_passes().len() + 4;
+    let linking: Vec<_> = reports.iter().filter(|p| p.phase == IndexPhase::Linking).cloned().collect();
+    assert_eq!(linking, [
+        IndexProgress { phase: IndexPhase::Linking, current: 0, total: steps, current_file: None },
+        IndexProgress { phase: IndexPhase::Linking, current: steps, total: steps, current_file: None },
+    ]);
+
+    write(&root, "web/app.ts", &format!("{APP}\n// edited\n"));
+    let mut synced_reports = Vec::new();
+    let synced = sync_repo(&root, &store, &options(), &mut NoSearchSink, &mut |p| synced_reports.push(p.clone()), None).unwrap();
+    assert!(synced.success && matches!(synced.extraction.resolution, ResolutionOutcome::Ran(_)), "{synced:?}");
+    assert_eq!(synced.modified, ["web/app.ts"]);
+    assert!(synced_reports.iter().all(|p| p.phase != IndexPhase::Linking), "{synced_reports:?}");
 }
 
 #[test]

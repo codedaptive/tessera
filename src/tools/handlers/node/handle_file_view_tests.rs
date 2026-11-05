@@ -36,7 +36,7 @@ fn project(label: &str) -> TestProject {
 fn view(
     project: &TestProject,
     file: &str,
-    offset: Option<usize>,
+    offset: Option<f64>,
     limit: Option<usize>,
     symbols: bool,
 ) -> String {
@@ -63,14 +63,14 @@ fn a_window_says_its_range_and_a_line_suffix_sets_it() {
          3\tpub fn dispatch() {\n4\t    a::run();\n\n\
          (lines 3–4 of 6 — pass `offset`/`limit` for another range, or `codegraph_node <symbol>` for one symbol in full)";
     assert_eq!(
-        view(&project, "src/commands/mod.rs", Some(3), Some(2), false),
+        view(&project, "src/commands/mod.rs", Some(3.0), Some(2), false),
         expected
     );
     assert_eq!(
         view(&project, "src/commands/mod.rs:3-4", None, None, false),
         expected
     );
-    let past = view(&project, "src/commands/mod.rs", Some(9), None, false);
+    let past = view(&project, "src/commands/mod.rs", Some(9.0), None, false);
     assert_eq!(past, "**src/commands/mod.rs** has 6 lines — offset 9 is past the end. used by 1 file: src/main.rs");
 }
 

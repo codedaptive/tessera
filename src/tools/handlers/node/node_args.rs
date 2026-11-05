@@ -9,9 +9,9 @@ pub struct NodeArgs {
     pub file: Option<String>,
     /// `line`, when it is a number above 0.
     pub line: Option<f64>,
-    /// `offset`, when it is a number above 0, cut to a whole number.
-    pub offset: Option<usize>,
-    /// `limit`, when it is a number above 0, cut to a whole number.
+    /// `offset`, when above 0, floored and kept as a JavaScript number so past-end output preserves large values.
+    pub offset: Option<f64>,
+    /// `limit`, when above 0, floored and saturated to `usize`: it bounds a line count, not printed output.
     pub limit: Option<usize>,
     /// `includeCode`: true only when the call says `true`.
     pub include_code: bool,

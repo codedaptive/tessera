@@ -1,9 +1,9 @@
 //! `codegraph_search`, `codegraph_callers`, `codegraph_callees` and `codegraph_impact` end to end: a small Rust
 //! repository indexed by sync's `index_repo`, called through the tools' `Tool`s as the server calls them.
 //!
-//! The answers follow the fork's MCP form (`handleSearch`, `handleCallers`, `handleCallees`, `handleImpact` in
-//! tools.ts at f2b04c92). Each test names the parity golden whose query it runs (`tests/parity/queries.tsv`); those
-//! goldens are the fork's CLI (`codegraph query`, `callers`, ...), whose text is the CLI's own.
+//! The answers follow the fork's MCP form (`handleSearch` and `handleImpact` in tools.ts at f2b04c92;
+//! `handleCallers` and `handleCallees` at 4fdda779). Some tests name a parity golden whose query shape they use
+//! (`tests/parity/queries.tsv`); those goldens are the fork's CLI, whose text is the CLI's own.
 
 use serde_json::json;
 
@@ -84,8 +84,8 @@ fn callers_list_the_calling_functions() {
     assert_eq!(
         lines,
         [
-            "- area (function) - src/lib.rs:2",
-            "- report (function) - src/lib.rs:8"
+            "- area (function) - src/lib.rs:3",
+            "- report (function) - src/lib.rs:9"
         ]
     );
     let cut = repo.text("codegraph_callers", json!({"symbol": "helper", "limit": 1}));
@@ -110,7 +110,7 @@ fn callers_of_a_shared_name_are_per_definition_and_file_narrows() {
     );
     assert!(narrowed.starts_with("**Callers of area ("), "{narrowed}");
     assert!(
-        list_lines(&narrowed).contains(&"- report (function) - src/lib.rs:8"),
+        list_lines(&narrowed).contains(&"- report (function) - src/lib.rs:9"),
         "{narrowed}"
     );
     assert!(!narrowed.contains("Aggregated results"), "{narrowed}");

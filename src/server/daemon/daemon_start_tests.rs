@@ -15,6 +15,7 @@ pub fn engine() -> Engine {
 
 #[test]
 fn takes_the_lock_listens_and_greets_every_connection_with_its_hello() {
+    let _measurements = crate::sync::measurement_test_lock();
     let tmp = TempDir::new("daemon-start");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let daemon = Daemon::start(&paths, engine(), "9.9.9", None).unwrap();
@@ -46,6 +47,7 @@ fn takes_the_lock_listens_and_greets_every_connection_with_its_hello() {
 
 #[test]
 fn a_second_server_for_the_state_dir_is_refused_naming_the_holder() {
+    let _measurements = crate::sync::measurement_test_lock();
     let tmp = TempDir::new("daemon-taken");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let first = Daemon::start(&paths, engine(), "1", None).unwrap();

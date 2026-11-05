@@ -5,13 +5,13 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use super::hold_phase::HoldPhase;
+use super::open_index_writer::open_index_writer;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use super::start_hold_watch::start_hold_watch;
 use super::stop_watch::stop_watch;
 use crate::server::writer::{release_writer_lock, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
 use crate::store::location::database_path;
-use crate::store::Store;
 use crate::sync::{classify_store_error, JobKind, WatchSyncError};
 
 /// The fork's `openWritable` and what follows it: take `writer.pid` of `root` with mode `builder`, open the index
@@ -43,8 +43,7 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str) -> Result<(), Wa
         }
         Ok(WriterAcquire::Acquired { .. }) => {}
     }
-    let busy_timeout = shared.options.timing.store_busy_timeout;
-    let store = match Store::open_writer_with_busy_timeout(&database_path(path), busy_timeout) {
+    let store = match open_index_writer(&database_path(path), shared.options.timing.store_busy_timeout) {
         Ok(store) => Arc::new(store),
         Err(e) => {
             release_writer_lock(path, WRITER_LOCK_FILE);
@@ -77,13 +76,14 @@ pub(super) fn open_job(shared: &Arc<ServiceShared>, root: &str) -> Result<(), Wa
     Ok(())
 }
 
-/// Records the failed open on the hold (its `hold_root` caller answers with it), logs it (an open that outlasted
-/// the caller's wait has no caller left to tell), and fails the job with it.
+/// Calls the diagnostic log without the state lock before publishing the failed open, so a `hold_root` caller
+/// that observes this hold's failed phase does so after the log callback returns. Records the failure if the
+/// generation still exists, notifies waiters, and fails the job with it.
 fn failed(shared: &ServiceShared, key: &str, generation: u64, message: String) -> Result<(), WatchSyncError> {
+    shared.log(&format!("Could not hold {key}: {message}"));
     if let Some(hold) = shared.lock().hold_mut(key, generation) {
         hold.phase = HoldPhase::Failed(message.clone());
     }
     shared.notify();
-    shared.log(&format!("Could not hold {key}: {message}"));
     Err(WatchSyncError::Failed(message))
 }

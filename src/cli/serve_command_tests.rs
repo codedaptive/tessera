@@ -28,6 +28,7 @@ fn serve(a: &[&str], interactive: bool, input: &str) -> (i32, String, String) {
 
 #[test]
 fn with_mcp_it_serves_stdin_until_it_closes() {
+    let _measurements = crate::sync::measurement_test_lock();
     let (code, out, err) = serve(
         &["--mcp"],
         false,
@@ -39,6 +40,7 @@ fn with_mcp_it_serves_stdin_until_it_closes() {
 
 #[test]
 fn without_mcp_it_prints_the_info_text_and_succeeds() {
+    let _measurements = crate::sync::measurement_test_lock();
     let (code, out, err) = serve(&[], false, "");
     assert_eq!(code, 0);
     assert!(out.is_empty());
@@ -50,6 +52,7 @@ fn without_mcp_it_prints_the_info_text_and_succeeds() {
 
 #[test]
 fn on_a_terminal_it_explains_instead_of_waiting() {
+    let _measurements = crate::sync::measurement_test_lock();
     let (code, out, err) = serve(
         &["--mcp"],
         true,
@@ -62,6 +65,7 @@ fn on_a_terminal_it_explains_instead_of_waiting() {
 
 #[test]
 fn a_bad_option_or_focus_fails_with_the_message() {
+    let _measurements = crate::sync::measurement_test_lock();
     let (code, out, err) = serve(&["--mcp", "--bogus"], false, "");
     assert_eq!((code, out.as_str()), (1, ""));
     assert_eq!(err, "error: unknown option '--bogus'\n");

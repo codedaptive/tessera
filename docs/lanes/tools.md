@@ -4,7 +4,7 @@
 
 The tools lane holds each MCP tool's logic and its output text. The agent reads these answers when it calls a
 `codegraph_*` tool. Tessera is one Rust crate, a rewrite of CodeGraph; the target is the same tools and output
-text as the pinned TypeScript fork at commit f2b04c92 (`docs/MISSION-tessera-2026-10-30.md:23-25`,
+text as the pinned TypeScript fork at commit 4fdda779, codegraph-hub 1.6.2-sm.12 (R-18; `docs/MISSION-tessera-2026-10-30.md:23-25`,
 `docs/RULINGS.md` R-5 and R-1, `team/settled.md` S-6).
 
 The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown.md`, `src/tools/mod.rs`):
@@ -73,11 +73,25 @@ One line per item. Paths are under `src/tools/` unless shown.
 - `StoreGraph`: `graph/store_reader/`. A `GraphReader` over the index database.
 - `SymbolLookupHost` (trait), `lookup_symbol_nodes()`, `qualified_symbol_matches()`: `graph/symbol_lookup/`.
 - Traversal (callers, callees, impact, paths): `graph/traversal/`.
+- Call sites (tools-callers-call-sites, fork 4fdda779 `src/graph/call-sites.ts`): `GraphTraverser::get_call_sites(node_id,
+  CallSiteDirection)` gives `CallSiteRow { node, edges, recursive }`; `call_site_lines` (positive, ascending, once each)
+  and `format_call_site_lines(lines, max)` (`4, 5, ..., 13, +20 more`): `graph/call_sites/`. `codegraph_callers` lists each
+  caller at its call-site lines, up to 10 then `+N more`, or the declaration line when no edge has a line; callers and
+  callees mark a self-call ` — calls itself`; the "Outside focus" lines keep the declaration line. The
+  `codegraph_node` trail lists callers at their call sites (up to 3) and shows a recursive symbol once among its callers
+  with `, calls itself`. `get_callers` and `get_callees` are unchanged, so explore, blast and impact read as before. The
+  CLI half is server's (`--json` rows carry `lines` and `recursive`; the edges are `definitions[].edges`, K-40).
 
 **Handlers** (`handlers/`)
 
 - `handle_search()`, `search_definition()`: `handlers/search/`.
-- `handle_node()`, `node_definition()`, `NodeArgs`: `handlers/node/`.
+- `handle_node()`, `node_definition()`, `NodeArgs`: `handlers/node/`. `codegraph_node` keeps `offset` as a JS number end to end
+  (tools-cli-nav-entries, S-48): an MCP `offset` is floored, never saturated; a `:N` or `#LN` suffix is read as a JS
+  `Number` and kept when finite and above 0; the past-end sentence prints the offset with `crate::shared::js_number_string`
+  (`18446744073709552000`, `1e+300`). `handle_node_js_offset(project, args, offset, mismatch)` is the CLI's entry for a
+  parseInt offset, Infinity included; `handle_node` delegates to it.
+- `search_results_json(&[SearchResult])`: `search/rank/`. The fork's `query --json` text, `JSON.stringify(results, null, 2)`
+  (codegraph.ts:1413), node fields in rowToNode order; its caller is server's CLI `query`.
 - `handle_callers()`, `callers_definition()`: `handlers/callers/`.
 - `handle_callees()`, `callees_definition()`: `handlers/callees/`.
 - `handle_impact()`, `impact_definition()`: `handlers/impact/`.
@@ -105,6 +119,10 @@ One line per item. Paths are under `src/tools/` unless shown.
   Sidecar format 3 (tools-kit-recheck, R-13): index, term map and match sets come from CorpusKit (`build_index`,
   `query_pairs` with `exhaustive_scan`); no `search_terms` table and no padding documents; prefix expansion is a range
   over the tiers' term maps; format 1 and 2 sidecars migrate to 3 with the same answers. MOOT-KIT-ISSUES 7, 8, 11 closed.
+  A base build (`build_base`) writes under `<base>.tmp`; after closing the CorpusKit connection it folds the building
+  WAL through `crate::shared::checkpoint_wal_only` (checkpoint only, no VACUUM; S-63), and after the last connection
+  closes a stat of `<base>.tmp-wal` refuses a nonempty WAL or a failed stat before the rename (K-23, S-49 rule 2). A
+  refused build tries to remove its shard and temporary store.
 - `search_nodes_js_limit`: `search/rank/` and `IndexedProject::search_nodes_js_limit(query, kinds, limit: f64)`. The
   fork's `searchNodes` for any JS-number limit (S-45 rule 3; caller: server's CLI `query`). It ports `queries.ts:1777,
   1934, 1973, 2169` with SQLite's LIMIT coercion: an integer in [-2^63, 2^63) is a limit (negative is none, 0 returns
@@ -292,7 +310,10 @@ Status tests (tools-status-tests-parallel, K-16): a `tests/tools` test that call
 `crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`), and an audit
 test enforces it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
 `handle_status_with_measure` (`cfg(test)`). The audit that every status-calling test takes the lock is its own test file,
-`handlers/status/status_owner_route_audit_tests.rs` (S-47: a `<name>_tests.rs` file tests only `<name>.rs`).
+`handlers/status/status_owner_route_audit_tests.rs` (S-47: a `<name>_tests.rs` file tests only `<name>.rs`). `status_calls()` also sets
+`crate::sync::set_default_measurement_timeout` to 60 s while held (tools-status-test-bound), so the status-count
+tests measure with a bound a loaded machine cannot miss; production keeps 8 s. Never set that default from a `src`
+unit test: the lib test binary would race sync's two 8 s default assertions.
 
 ## Queue as of 2026-11-03
 
@@ -301,7 +322,6 @@ In build order, as the orchestrator set it (tools channel #4869, #4908; `request
 tools-index-root, then tools-explore-session with tools-explore-dedup-optin, then tools-status-changes, then (2026-11-04)
 tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-test-tidy.
 
-1. **tools-cli-nav-entries** (S-48): a fork-shaped JSON form of search results and a JS-number node offset, using
-   `crate::shared::js_number_string`.
+1. **tools-cli-nav-entries** (S-48): done, integrated 2026-11-05 (122f2e2b); server wires the CLI half.
 2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh` with the sync lane's freshness feature.

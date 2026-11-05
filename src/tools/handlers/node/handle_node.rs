@@ -4,54 +4,16 @@ use serde_json::{Map, Value};
 
 use crate::server::protocol::ToolResult;
 use crate::sync::WorktreeIndexMismatch;
-use crate::tools::handlers::symbols::find_symbol_matches;
-use crate::tools::handlers::{required_string, tool_failure};
 use crate::tools::project::IndexedProject;
-use crate::tools::text::truncate_output;
 
-use super::handle_file_view::handle_file_view;
-use super::narrow_matches::narrow_matches;
-use super::read_node_args::read_node_args;
-use super::render_definitions::render_definitions;
-use super::render_node_section::render_node_section;
+use super::handle_node_js_offset::handle_node_js_offset;
 
-/// The fork's `handleNode`. A `file` with no `symbol` is the file mode (`handle_file_view`). Otherwise `symbol` is
-/// required (as given, untrimmed); its definitions (`find_symbol_matches`), when several, narrow by `file` and
-/// `line` (`narrow_matches`). One definition is its section (`render_node_section`); several are
-/// `render_definitions`. No definition is the fork's sentence, with no did-you-mean (the fork's node lookup offers
-/// none). A store read that failed on the way is the fork's tool failure. The worktree notice is the caller's
-/// (`_mismatch` is unread).
+/// The fork's `handleNode` on the call's own arguments: `args["offset"]`, when it is a JSON number, is the
+/// JavaScript offset `handle_node_js_offset` reads (above 0, floored, never saturated).
 pub fn handle_node(
     project: &IndexedProject,
     args: &Map<String, Value>,
-    _mismatch: Option<&WorktreeIndexMismatch>,
+    mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {
-    let read = read_node_args(args);
-    if read.symbol.is_empty() {
-        if let Some(file) = read.file.as_deref() {
-            return handle_file_view(project, file, read.offset, read.limit, read.symbols_only);
-        }
-    }
-    let symbol = match required_string(args, "symbol") {
-        Ok(symbol) => symbol,
-        Err(refused) => return refused,
-    };
-    let mut matches = find_symbol_matches(project, symbol);
-    if let Some(err) = project.graph().take_error() {
-        return tool_failure(&err.to_string());
-    }
-    if matches.is_empty() {
-        return ToolResult::text(format!("Symbol \"{symbol}\" not found in the codebase"));
-    }
-    if matches.len() > 1 && (read.file.is_some() || read.line.is_some()) {
-        matches = narrow_matches(matches, read.file.as_deref(), read.line);
-    }
-    let text = match matches.as_slice() {
-        [one] => truncate_output(&render_node_section(project, one, read.include_code)),
-        several => render_definitions(project, symbol, several, read.include_code),
-    };
-    if let Some(err) = project.graph().take_error() {
-        return tool_failure(&err.to_string());
-    }
-    ToolResult::text(text)
+    handle_node_js_offset(project, args, args.get("offset").and_then(Value::as_f64), mismatch)
 }

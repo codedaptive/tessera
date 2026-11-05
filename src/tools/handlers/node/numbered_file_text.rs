@@ -1,5 +1,6 @@
 //! `numbered_file_text`: a file's text read like the Read tool.
 
+use crate::shared::js_number_string;
 use crate::tools::search::js_length;
 
 /// The most UTF-16 units of a file read: the explore answer's proven-safe ceiling.
@@ -9,24 +10,31 @@ const DEFAULT_LIMIT: usize = 2_000;
 
 /// The source part of the fork's `handleFileView`: `content` split on `\n` as Read splits it (a final newline makes
 /// a last empty line, numbered too), under `**<path>** — <n> lines, <symbols> symbol(s) · <deps>`, numbered
-/// `<n>\t<line>` from `offset` (default 1), at most `limit` lines (default 2,000) and within 38,000 UTF-16 units
-/// (always at least one line); a line saying the range shown follows when it is not the whole file. An offset past
-/// the end has the fork's sentence.
+/// `<n>\t<line>` from `offset` (a JavaScript number, default 1, at least 1), at most `limit` lines (default 2,000)
+/// and within 38,000 UTF-16 units (always at least one line); a line saying the range shown follows when it is not
+/// the whole file. An offset past the end has the fork's sentence, the offset printed as JavaScript prints it
+/// (`js_number_string`: `Infinity`, `1e+300`).
 pub fn numbered_file_text(
     path: &str,
     content: &str,
     symbols: usize,
     deps: &str,
-    offset: Option<usize>,
+    offset: Option<f64>,
     limit: Option<usize>,
 ) -> String {
     let file_lines: Vec<&str> = content.split('\n').collect();
     let total = file_lines.len();
-    let offset = offset.unwrap_or(1).max(1);
-    if offset > total {
+    let offset = offset.unwrap_or(1.0).max(1.0);
+    if offset > total as f64 {
         let s = if total == 1 { "" } else { "s" };
-        return format!("**{path}** has {total} line{s} — offset {offset} is past the end. {deps}");
+        return format!(
+            "**{path}** has {total} line{s} — offset {} is past the end. {deps}",
+            js_number_string(offset)
+        );
     }
+    // Check past-end offsets before casting so their JavaScript spelling is preserved; the cast supplies an index.
+    // Whole offsets in range stay exact; a fractional offset is truncated.
+    let offset = offset as usize;
     let max_lines = limit.unwrap_or(DEFAULT_LIMIT).max(1);
     let plural = if symbols == 1 { "" } else { "s" };
     let header = format!("**{path}** — {total} lines, {symbols} symbol{plural} · {deps}");

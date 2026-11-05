@@ -30,6 +30,7 @@ fn never_start(_: &ServerPaths) -> std::io::Result<()> {
 
 #[test]
 fn a_running_server_is_found_and_a_newer_one_is_never_replaced() {
+    let _measurements = crate::sync::measurement_test_lock();
     let tmp = TempDir::new("find-running");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let daemon = Daemon::start(&paths, engine(), "7.0.0", None).unwrap();
@@ -45,6 +46,7 @@ fn a_running_server_is_found_and_a_newer_one_is_never_replaced() {
 
 #[test]
 fn an_older_server_is_offered_for_replacement_and_kept_when_it_stays() {
+    let _measurements = crate::sync::measurement_test_lock();
     let tmp = TempDir::new("find-older");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let daemon = Daemon::start(&paths, engine(), "7.0.0", None).unwrap();
@@ -60,6 +62,7 @@ fn an_older_server_is_offered_for_replacement_and_kept_when_it_stays() {
 
 #[test]
 fn with_no_server_it_asks_creates_the_state_dir_starts_one_and_connects() {
+    let _measurements = crate::sync::measurement_test_lock();
     let tmp = TempDir::new("find-start");
     let state = tmp.join("state");
     let started: Mutex<Option<Daemon>> = Mutex::new(None);

@@ -4,7 +4,9 @@ use std::collections::HashSet;
 
 use super::reconcile::reconcile;
 use super::reextract::reextract;
+use super::refresh_stats::refresh_stats;
 use super::remove_files::remove_files;
+use super::sync_framework_names::sync_framework_names;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
 use crate::store::StoreError;
@@ -18,15 +20,21 @@ use crate::sync::{
 const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, so no reference can bind differently";
 
 /// The fork's `sync` after its walk: with `options.git`, the git state is begun (a full write when `scope.full`);
-/// the candidates are classified (`reconcile`); removed files leave the index first (`remove_files`), then added
-/// and modified ones are extracted again (`reextract`), each write one transaction that deletes the old rows and
-/// writes the new ones. Edges into a removed or replaced file from another file this sync removes or extracts
-/// again are dropped, not moved or resurrected: their source nodes go in this sync (a file a cancelled sync did not
-/// reach keeps its old rows without those edges, and its unchanged record makes the next sync covering it extract
-/// it again). Unless `options.resolve` is off, resolution runs over the pending references with the cold build's
-/// call (`resolve_step`); then, after every store commit, `search` gets the batch: a replace for each file written,
-/// a remove for each file removed (`notify_search`). The git state is finished only when the sync succeeded, with
-/// the failed paths as retries.
+/// the candidates are classified (`reconcile`); unless cancelled, stats for matching hashes are refreshed
+/// (`refresh_stats`) before removed files leave the index (`remove_files`). Unless cancelled, with files to
+/// extract, framework detection uses discovery's paths or the remaining stored paths plus additions, as the fork does
+/// (`sync_framework_names`; `4fdda779`, `src/extraction/index.ts`:2424,4054-4058). Added and modified files are
+/// extracted again (`reextract`), each write one transaction that deletes the old rows and writes the new ones.
+/// Edges into a removed or replaced file from another file this sync removes or extracts again are dropped, not
+/// moved or resurrected: their source nodes go in this sync (a file a cancelled sync did not reach keeps its old rows
+/// without those edges, and its unchanged record makes the next sync covering it extract it again). Unless
+/// cancelled, unchanged or `options.resolve` is off, resolution runs over pending references through `resolve_step`
+/// without synthesis (fork 4fdda779, `src/index.ts:1615,1773`). After the writes, `search` gets a replace for each
+/// file written and a remove for each file removed (`notify_search`). The git state is finished only when the sync
+/// succeeded, with
+/// the failed paths as retries. Stat-only refreshes advance `Store::revision` without entering either search list;
+/// a refresh-only sync sends no search batch. The sidecar's stamp then differs, and `check_search` rebuilds it on
+/// startup, as documented by `notify_search`.
 ///
 /// The pending references are what this sync wrote: a re-extracted file's references (its old reference rows,
 /// pending or parked, were deleted with its other rows) and the ones resurrected from edges into removed or
@@ -48,6 +56,9 @@ pub(super) fn run_sync(
     };
     let (threads, window) = pool_shape(run.options);
     let plan = reconcile(run.root, &scope.candidates, threads, window);
+    if !run.cancelled() {
+        refresh_stats(run.store, &plan.restat)?;
+    }
     let changed: Vec<String> = plan.added.iter().chain(&plan.modified).cloned().collect();
     let mut result = SyncResult {
         success: false,
@@ -66,14 +77,18 @@ pub(super) fn run_sync(
     };
     let rewritten: HashSet<String> = changed.iter().chain(&plan.removed).cloned().collect();
     remove_files(run, plan.removed, &rewritten, &mut result)?;
-    let written =
-        if run.cancelled() { Vec::new() } else { reextract(run, &changed, &rewritten, &mut result, progress)? };
+    let frameworks = sync_framework_names(run, scope.scanned, &result.added, !changed.is_empty())?;
+    let written = if run.cancelled() {
+        Vec::new()
+    } else {
+        reextract(run, &changed, &rewritten, &mut result, progress, &frameworks)?
+    };
     result.cancelled = run.cancelled();
     result.extraction.cancelled = result.cancelled;
     result.extraction.resolution = if !result.cancelled && written.is_empty() && result.removed.is_empty() {
         ResolutionOutcome::NotRun { reason: NOTHING_CHANGED.into() }
     } else {
-        resolve_step(run.store, run.root, run.options, &mut result.extraction, progress)
+        resolve_step(run.store, run.root, run.options, &mut result.extraction, progress, None)
     };
     result.success = !result.cancelled && !matches!(result.extraction.resolution, ResolutionOutcome::Failed { .. });
     result.extraction.success = result.success;

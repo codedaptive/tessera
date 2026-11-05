@@ -14,20 +14,24 @@ use super::resolve_step::resolve_step;
 use super::scan_index_paths::scan_index_paths;
 use super::summarize_scan_skips::summarize_scan_skips;
 use super::{
-    extract_one, run_extraction_pool, write_bundles, FileBundle, IndexOptions, IndexPhase,
+    detect_framework_names, extract_one, frameworks_named, run_extraction_pool, write_bundles, FileBundle, IndexOptions, IndexPhase,
     IndexProgress, IndexResult, ResolutionOutcome,
 };
 use crate::extract::ScanSkipStats;
 use crate::store::{Store, StoreError};
 use crate::sync::{begin_git_index_state, finish_git_index_state, rebuild_search, SearchSink};
 
-/// The fork's `indexAll`, without its framework passes: discovers the in-scope files under `root`, sorts them,
+/// The fork's `indexAll`: discovers the in-scope files under `root`, sorts them, and detects frameworks once
+/// before parsing (`4fdda779`, `src/extraction/index.ts`:2505-2517). It
 /// extracts every discovered file with `extract_one` on `run_extraction_pool`'s threads, and writes them through
 /// the store's writer in sorted path order, `files_per_batch` files per transaction, while later files are still
-/// being extracted; then, unless `options.resolve` is off, resolves the stored references over the store
-/// (`resolve_step`). `store` is expected empty (a cold build deletes no row it did not write: resolution deletes
+/// being extracted; then, unless `options.resolve` is off, resolves the stored references over the store and
+/// synthesizes callback edges on successful resolution (`resolve_step` with `synthesize_store`). Synthesis adds
+/// its returned count to `edges_created` and `callback-synthesis` stats; its errors are ignored. `store` is
+/// expected empty (a cold build deletes no row it did not write: resolution deletes
 /// only the reference rows it resolved). `progress` is called on this thread: initially and per accepted file in
-/// discovery's loop, per file extracted and per batch written, and before and after resolution. `cancel` stops after the
+/// discovery's loop, per file extracted and per batch written, before resolution and after each persisted resolution
+/// batch, and at the start and successful end of synthesis. `cancel` stops after the
 /// file being handed over: what was written stays written, resolution does not run, and the result says
 /// `cancelled`. An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
 ///
@@ -60,6 +64,7 @@ pub fn index_repo(
     let mut stats = ScanSkipStats::default();
     let mut paths = scan_index_paths(root, &scan, progress, &mut stats);
     paths.sort();
+    let frameworks = detect_framework_names(root, &paths);
     let total = paths.len();
     let mut result = new_index_result(total, elapsed_ms(started.elapsed()));
     // Omit the fork's discovery summary if cancellation is already requested; this snapshot controls metadata
@@ -76,7 +81,7 @@ pub fn index_repo(
     let extract = |i: usize| {
         let began = Instant::now();
         (
-            extract_one(root, &paths[i], overrides, indexed_at),
+            extract_one(root, &paths[i], overrides, indexed_at, &frameworks_named(&frameworks)),
             began.elapsed(),
         )
     };
@@ -116,7 +121,14 @@ pub fn index_repo(
     }
     flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
     result.cancelled = cancelled();
-    result.resolution = resolve_step(store, root, options, &mut result, progress);
+    result.resolution = resolve_step(
+        store,
+        root,
+        options,
+        &mut result,
+        progress,
+        Some(crate::resolve::synthesis::synthesize_store),
+    );
     result.success = !result.cancelled && !matches!(result.resolution, ResolutionOutcome::Failed { .. });
     result.warnings.extend(rebuild_search(store, search));
     if let (Some((git, snapshot)), true) = (&git_state, result.success) {

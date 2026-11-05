@@ -117,6 +117,7 @@ fn discovery_settings_decide_what_is_removed_and_an_unreadable_file_is_not_count
     );
     let options = ChangesSinceIndexOptions {
         scan,
+        timeout: LONG,
         ..ChangesSinceIndexOptions::default()
     };
     // Discovery keeps the regular unreadable file; only the excluded `keep/d.rs` is removed.
@@ -145,6 +146,7 @@ fn a_tracked_file_replaced_by_a_directory_is_removed_by_discovery() {
     };
     let options = ChangesSinceIndexOptions {
         scan,
+        timeout: LONG,
         ..ChangesSinceIndexOptions::default()
     };
     assert_eq!(
