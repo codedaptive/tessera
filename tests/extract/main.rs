@@ -12,7 +12,9 @@
 //! goldens excluding only duration/timestamps, and extraction preconditions for resolution, not resolved edges.
 //! Discovery and scan fixture lifecycle tests cover cleanup, overlapping roots and Git configuration isolation.
 //! Framework wiring tests cover the public per-file entry, framework ordering and Vapor route extraction.
+//! `c_statement_macro_names` checks references for selected C statement macros and extraction of their contexts.
 
+mod c_statement_macro_names;
 mod discovery_git_repos;
 mod discovery_scope;
 mod discovery_support;
