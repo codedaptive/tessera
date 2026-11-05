@@ -97,8 +97,11 @@ Test-only items are not listed.
   `worktree_mismatch_warning`; `git_worktree_root`, `git_common_dir`; `list_git_worktrees`, `GitWorktreeEntry`;
   `pick_nearest_indexed_sibling`, `SiblingIndex`; `GitCommitDistance`, `CommitDistance`; `classify_nested_repository`,
   `nested_repository_below`, `NestedRepository`, `NestedVerdict`.
-- **git/:** `Git` (trait), `GitAnswer`, `SystemGit` (`git.rs`, `git_answer.rs`, `system_git.rs`). Every git call goes
-  through `Git`.
+- **git/:** `Git` (trait), `GitAnswer`, `SystemGit` (`git.rs`, `git_answer.rs`, `system_git.rs`), and
+  `SystemGit::run_within(cwd, args, bound)` (`system_git_run_within.rs`). Every production git call goes through
+  `Git::run`, which is `run_within` at `GIT_TIMEOUT` (5 s, `system_git_run.rs`). `run_within` is the one bounded
+  alternative, for callers that need another bound, such as test fixtures under load (`PatientGit`,
+  `REAL_GIT_HANG_GUARD` 60 s; S-34, S-50).
 - **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`.
 - **hooks/:** `install_git_sync_hook`, `remove_git_sync_hook`, `is_sync_hook_installed`, `is_git_repo`;

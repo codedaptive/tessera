@@ -6,7 +6,10 @@ const SUBST: &str = "<RUN>\t/w/run\n";
 
 #[test]
 fn the_forks_side_gets_the_paths_alone() {
-    assert_eq!(side_substitutions(SUBST, "fork").unwrap(), vec![("/w/run".to_string(), "<RUN>".to_string())]);
+    assert_eq!(
+        side_substitutions(SUBST, "fork").unwrap(),
+        vec![("/w/run".to_string(), "<RUN>".to_string())]
+    );
 }
 
 #[test]

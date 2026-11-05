@@ -15,7 +15,7 @@ and writes the goldens to `tests/parity/golden/fork/`. About 8 minutes on an M-s
 the first run also builds the fork (npm and the native kernel, about 4 minutes).
 
 Needs: git, Node 20 or later with npm, a Rust toolchain (the fork's kernel), `lsof`. Disk: PARITY_WORK holds the
-built fork (~1 GB), a corpus cache (~0.2 GB) and one run folder per side (~0.6 GB each, replaced by the next run).
+built fork (~1 GB), a corpus cache (~0.2 GB), and the run's temporary clones/indexes (~0.6 GB while running).
 PARITY_WORK defaults to `~/.cache/tessera-parity` (harness.conf).
 
 Other forms:
@@ -25,6 +25,50 @@ Other forms:
     tests/parity/bin/run-harness.sh --only-queries # skip the scenarios
     tests/parity/bin/compare.sh [LEFT] [RIGHT]     # every difference, by tool and query (default: the fork's
                                                    # goldens against PARITY_WORK/answers/tessera)
+
+## Resource ownership and cleanup
+
+Each harness/scenario/language run exclusively creates its root before creating disposable resources. An existing
+root is refused, even with a `.parity-run` marker. Links (including dangling links and linked ancestors) do not grant
+ownership. On a collision, archive the prior run's artifact folder yourself or choose a new `PARITY_WORK`; the harness
+never reclaims it automatically. Reusable `fork`, `corpus` and language-sample caches are not cleanup targets.
+
+An exit trap handles success, early failure, HUP, INT and TERM. It proves the root's device/inode identity, then asks
+the adapter to stop. Only after confirmed stop does cleanup copy the state's direct `*.log` files (including rotated
+`*.log.*` files) into the retained `<run>/tool-logs/<basename>` artifacts. This includes the fork's `builder.log` and
+`server.log`, on both success and index failure. No state, home or named clone/index is removed until every log source
+and archive has been read completely and revalidated against its identity and SHA-256 proof. Sources are copied,
+never moved early: a failure on the last archive must not consume the first source.
+
+When there are logs to archive, cleanup creates the archive folder exclusively; an existing folder, even empty, is refused.
+Linked sources, destinations or ancestors, hard-linked/nonregular logs, changed boundaries and existing artifacts
+fail cleanup explicitly. Root identity and link-free state/archive directory identities are rechecked at archive
+boundaries. Files are opened without following links, and destination files are created exclusively, never overwritten.
+An archive failure makes the run fail and keeps all source logs, state, home and repos. New partial artifacts may remain
+for inspection; cleanup never deletes them to roll back over a possibly replaced or unowned path. A run that failed
+before any log was created has nothing to archive.
+
+After archive proof, cleanup removes only that owner's named clones/indexes, state and sandbox home. This includes
+builder-queue's x/y/z and worktree-copy's repo/wt. Raw/normalised answers, transcripts, archived logs and substitutions
+remain. Reusable caches are untouched. The parent never sweeps scenario folders: a child whose stop or archive failed
+keeps its resources even if the parent stops safely. A scenario failure or an unproven language stop makes the overall
+harness fail.
+
+The fork stop validates readable, single-link regular JSON PID files, then checks each live process's birth stamp,
+entry/role and inherited isolated state/home. Two observations must agree, and evidence retained across a retry
+rejects identity changes. Real launches (`codegraph.js serve --mcp` and the forked
+`dist/extensions/host/builder/main.js`) and tiny regression stand-ins have distinct exact command checks.
+It stops the server before the builder to prevent restarts, polls after TERM for a 750 ms window, and escalates only
+the same owned identity to KILL with another 750 ms window. Identity checks can extend those windows; each `ps` child
+is capped at 2 s to tolerate shared-host latency. Timeouts and nonempty unmatched rows share one fresh attempt.
+Only an owned target's observation after an actual TERM/KILL attempt may follow a final unmatched-row failure with
+one native signal-0 probe: only its typed ESRCH independently proves absence, never the malformed row. Both roles,
+retries, pre-signal checks and this proof share a 20 s stop budget, checked before and after that probe.
+It does not call the potentially hanging `daemon --stop`. Missing records or dead PIDs need no signal; positively
+unrelated processes are left alone. Malformed, linked or unreadable records, unknown or inconsistent identities,
+a timeout after the retry, exhausted budget or unproven exit fails explicitly and retains affected resources.
+On Darwin, whitespace in inspected process paths is ambiguous in `ps` output and is refused rather than guessed.
+Cleanup helpers require Node; they use the run's isolated state, not the host server state.
 
 ## Pins (harness.conf)
 
@@ -40,6 +84,9 @@ Other forms:
 | `bin/compare.sh` | the comparer on two answer sets |
 | `bin/prepare-fork.sh`, `bin/prepare-corpus.sh` | build the fork, cache the corpus (run-harness calls both) |
 | `bin/lib.sh` | shell helpers shared by bin/ and scenarios/ |
+| `bin/own_run.sh`, `bin/owned_paths.mjs`, `bin/safe_path.mjs` | exit ownership, root identity and link-free path checks |
+| `bin/archive_tool_logs.mjs` | log-set preparation, exclusive archive ownership and all-files proof before disposal |
+| `bin/archive_copy_log.mjs`, `bin/archive_read_log.mjs` | exclusive descriptor copies and stable, regular single-link byte/identity proofs |
 | `bin/lang-harness.sh`, `bin/lang-fetch.sh`, `bin/lang-lib.sh` | the language-sample run, its fetch, their helpers |
 | `samples.tsv`, `lang-symbols.tsv`, `lang-queries.tsv` | the samples, their symbols, their query set (data) |
 | `correct/<language>.tsv` | hand-checked correct answers (Swift, Rust, Objective-C) |
@@ -47,10 +94,12 @@ Other forms:
 | `golden/lang/` | the fork's language goldens that fit; `outside.tsv` hashes the rest |
 | `tool/tool.sh` | the adapter: one command line over either tool (`fork`, `tessera`); its header lists the verbs |
 | `tool/fork.sh`, `tool/tessera.sh`, `tool/mcp-call.mjs` | the two sides; one MCP call over stdio |
+| `tool/stop_owned.mjs`, `tool/process_identity.mjs`, `tool/process_snapshot.mjs`, `tool/stop_budget.mjs` | observed fork termination, process ownership and shared stop budget |
 | `queries.tsv` | the query set (data) |
 | `scenarios/*.sh` | the scripted-edit scenarios |
 | `golden/fork/` | the fork's goldens: `<tool>/<id>.txt`, `index/build.txt`, `scenarios/<name>.txt` |
 | `main.rs` and the other `.rs` files | the normaliser and the comparer, with their tests |
+| `cleanup/` | sandbox harness regressions, real local process fixtures and bounded inspection evidence |
 
 ## The query set
 
@@ -90,8 +139,9 @@ One normaliser, `normalise_text.rs`, tested in `normalise_text_tests.rs`. Rules,
 8. Other temp dirs (`/var/folders/...`, `/tmp/...`) become `<TMP>`.
 9. Trailing blanks go; the text ends in exactly one newline.
 
-Ordering is not normalised: the order of results is part of an answer, and two runs of the fork give the same
-order. Running the one command twice gives byte-identical goldens (checked with `diff -r` on two full runs).
+Ordering is not normalised: the order of results is part of an answer. To check repeatability, use two fresh,
+distinct `PARITY_WORK` folders and separate `--out` directories, then compare those answer sets with `diff -r`.
+Reusing a retained run root is refused, even after its disposable resources have been removed.
 
 ## The golden set
 
@@ -139,7 +189,8 @@ query set per language and writes the fork's goldens. Other forms:
 shallow checkout per repo, `<owner>__<repo>`, and the goldens too large for the repo. Only `lang-fetch.sh` creates
 it. The samples take about 115 MB there, the outside goldens about 11 MB. With the fork built, the whole run takes
 29 to 42 minutes on an M-series Mac (two runs; under a minute per language: 42 to 45 CLI calls, each a Node start);
-the run folders under `PARITY_WORK/runs/lang-<side>/` (about 0.3 GB) are replaced by the next run.
+temporary clones/indexes under `PARITY_WORK/runs/lang-<side>/` (about 0.3 GB while running) are removed after
+proven stop. Answer artifacts remain, and a later run refuses that existing root rather than replacing it.
 
 ### Skipped is not passed
 
@@ -183,6 +234,10 @@ answer set; the language run does it on every answered set, the fork's included.
 runs the normaliser and comparer tests (hand-made answer sets: identical, one differing, missing on either side,
 extra), the R-1 list (rows read, normalised rows compare equal, listed answers reported as known, others failing),
 the language judge and summary (skipped never passed, empty graph failing), and the correct-answer checker
-(pass, wrong target, missing symbol). They need neither the fork nor the network. The ignored tests
+(pass, wrong target, missing symbol). Cleanup regressions also run sandboxed harness/scenario/language scripts,
+exercise ownership refusal, partial clones, signals and unwind, and verify real local server/builder termination.
+The `ps` fixtures cover transient/persistent timeouts, identity changes, atomic reservations and direct free-path
+execution without Node startup. These tests need local git, Node and OS process tools, but neither the real fork
+nor the network. The ignored tests
 `harness_normalise`, `harness_compare` and `harness_lang` are the harness's own steps, run by `bin/run-harness.sh`,
 `bin/compare.sh` and `bin/lang-harness.sh`.

@@ -17,8 +17,18 @@ fn a_differing_answer_names_tool_query_line_and_both_texts() {
 
 #[test]
 fn a_missing_answer_says_which_side_lacks_it() {
-    let left = Difference::MissingLeft { key: AnswerKey::new("grep", "fixed") };
-    let right = Difference::MissingRight { key: AnswerKey::new("grep", "fixed") };
-    assert_eq!(left.to_string(), "MISSING-LEFT grep/fixed (only the right set answers it)");
-    assert_eq!(right.to_string(), "MISSING-RIGHT grep/fixed (only the left set answers it)");
+    let left = Difference::MissingLeft {
+        key: AnswerKey::new("grep", "fixed"),
+    };
+    let right = Difference::MissingRight {
+        key: AnswerKey::new("grep", "fixed"),
+    };
+    assert_eq!(
+        left.to_string(),
+        "MISSING-LEFT grep/fixed (only the right set answers it)"
+    );
+    assert_eq!(
+        right.to_string(),
+        "MISSING-RIGHT grep/fixed (only the left set answers it)"
+    );
 }
