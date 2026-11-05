@@ -10,9 +10,10 @@ use crate::shared::{ExtractionResult, Language};
 /// (`src/extraction/tree-sitter.ts`) does for the `TS_SIDE_LANGUAGES` it routes to a hand-written extractor:
 /// Svelte, Vue and Astro components (a file node holding the component, the script blocks through the kernel's
 /// TypeScript, TSX or JavaScript walker, the calls and component tags in the markup, and a Vue component's Options
-/// API methods); Razor views and Blazor components (a component node and the types its directives, tags and C#
-/// blocks name, the C# through the kernel); Liquid templates (the snippets and sections they render, their schema
-/// blocks and variables) and Shopify JSON templates (a `.json` path: the sections they list); XML through the
+/// API methods); Razor views and Blazor components (a component node, the types its directives, tags and C#
+/// blocks name, the C# through the kernel, and the references its executable inline `<script>` blocks make, with
+/// the Razor in them blanked, in the block's JavaScript or TypeScript); Liquid templates (the snippets and
+/// sections they render, their schema blocks and variables) and Shopify JSON templates (a `.json` path: the sections they list); XML through the
 /// MyBatis extractor (a file node, and for a mapper file its statements, includes and `contains` edges); yaml, twig
 /// and properties (`FILE_LEVEL_LANGUAGES`) as an empty result with `duration_ms` 0, as the fork's file-level branch
 /// returns. Erlang uses the native grammar-driven walker with its language hooks. This sits beside `extract_file`,
