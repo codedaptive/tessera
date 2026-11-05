@@ -1,11 +1,16 @@
-use super::engine_test_support::{built, put, snapshot};
-use crate::shared::EdgeKind;
+use std::sync::atomic::AtomicBool;
+
+use super::engine_test_support::{built, later, put, set_mtime, snapshot, wipe, with_hash};
+use crate::shared::{EdgeKind, FileRecord};
 use crate::store::Store;
 use crate::sync::git::fake_git::temp_dir;
 use crate::sync::{
     index_repo, sync_repo, IndexOptions, IndexPhase, NoSearchSink, RecordingSearchSink, ResolutionOutcome, SinkCall,
     SyncResult,
 };
+
+/// The fork's wiped-row fixture (`kernel-retry-materialize.test.ts`): a function, and a class whose method calls it.
+const ADAPTER: &str = "def target_fn(root, mission_path):\n    return (root, mission_path)\n\nclass Adapter:\n    def adapt(self):\n        return target_fn(1, 2)\n";
 
 // A grouped use emits the two full bindings and one generic `crate` reference.
 const A: &str = "use crate::{helper, other};\n\npub fn a() {\n    helper();\n    other();\n}\n";
@@ -41,6 +46,7 @@ fn an_edit_an_add_and_a_delete_leave_the_store_a_cold_build_would_and_one_sideca
     put(&root, "c.rs", "");
     put(&root, "d.rs", "pub fn other() {}\n");
     put(&root, "lib.rs", MOVED_LIB);
+    later(&root, "lib.rs"); // MOVED_LIB is LIB's size, so only the mtime tells the rewrite apart unread
     let options = IndexOptions { indexed_at: Some(1), ..IndexOptions::default() };
     let mut sink = RecordingSearchSink::default();
     let result = sync_repo(&root, &store, &options, &mut sink, &mut |_| {}, None).unwrap();
@@ -79,6 +85,7 @@ fn edges_follow_a_moved_target_and_rebind_from_a_deleted_one_trying_only_what_th
     put(&root, "c.rs", "");
     put(&root, "d.rs", "pub fn other() {}\n");
     put(&root, "lib.rs", MOVED_LIB);
+    later(&root, "lib.rs"); // MOVED_LIB is LIB's size, so only the mtime tells the rewrite apart unread
     let result = sync(&root, &store);
     // Each target has the caller's call edge and full-binding import edge.
     assert_eq!((result.edges_reattached, result.references_resurrected), (2, 2), "{result:?}");
@@ -158,6 +165,120 @@ fn scan_config_low_level_sync_repo_default_reads_no_codegraph_json() {
     assert!(store.file_by_path("page.tmpl").unwrap().is_none(), "no configured discovery overrides");
     assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, crate::shared::Language::Rust);
     assert!(!store.nodes_by_name("added").unwrap().is_empty());
+}
+
+#[test]
+fn a_wiped_row_whose_hash_still_matches_is_healed_and_extracted_again() {
+    let (root, store) = built("sync-repo-heal", &[("adapter.py", ADAPTER)]);
+    let before = wipe(&store, "adapter.py");
+    assert!(before.node_count > 0, "{before:?}");
+    assert!(store.nodes_by_file("adapter.py").unwrap().is_empty());
+    let result = sync(&root, &store);
+    assert_eq!(result.added, ["adapter.py"], "the healed row is gone, so the file is new: {result:?}");
+    assert_eq!(store.file_by_path("adapter.py").unwrap().unwrap().node_count, before.node_count);
+    let names: Vec<String> = store.nodes_by_file("adapter.py").unwrap().into_iter().map(|n| n.name).collect();
+    assert!(names.iter().any(|name| name == "target_fn"), "{names:?}");
+}
+
+#[test]
+fn a_sync_cancelled_before_it_starts_still_heals_a_wiped_row() {
+    let (root, store) = built("sync-repo-heal-cancelled", &[("adapter.py", ADAPTER)]);
+    wipe(&store, "adapter.py");
+    let cancel = AtomicBool::new(true);
+    let options = IndexOptions::default();
+    let result = sync_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap();
+    assert!(result.cancelled, "{result:?}");
+    assert!(store.file_by_path("adapter.py").unwrap().is_none(), "the heal runs before the cancellation check");
+}
+
+#[test]
+fn a_tracked_file_whose_size_and_mtime_match_its_record_is_not_read() {
+    let (root, store) = built("sync-repo-prefilter", &[("a.rs", "pub fn a() {}\n")]);
+    with_hash(&store, "a.rs", "not-the-content-hash");
+    let result = sync(&root, &store);
+    assert!(result.added.is_empty() && result.modified.is_empty(), "{result:?}");
+    assert_eq!((result.unchanged, result.extraction.files_discovered), (1, 0));
+    let record = store.file_by_path("a.rs").unwrap().unwrap();
+    assert_eq!(record.content_hash, "not-the-content-hash", "skipped on its stat, never hashed or extracted");
+}
+
+#[test]
+fn same_bytes_under_a_new_mtime_refresh_only_the_stat_and_the_next_sync_skips_the_file() {
+    let (root, store) = built("sync-repo-restat", &[("a.rs", "pub fn a() {}\n")]);
+    let old = store.file_by_path("a.rs").unwrap().unwrap();
+    let moved = old.modified_at + 3_600_123;
+    set_mtime(&root, "a.rs", moved);
+    let options = IndexOptions { indexed_at: Some(9), ..IndexOptions::default() };
+    let mut sink = RecordingSearchSink::default();
+    let result = sync_repo(&root, &store, &options, &mut sink, &mut |_| {}, None).unwrap();
+    assert!(result.success && result.added.is_empty() && result.modified.is_empty(), "{result:?}");
+    assert_eq!((result.unchanged, result.extraction.files_discovered), (1, 0));
+    assert!(!sink.calls.iter().any(|call| matches!(call, SinkCall::ReplaceFile { .. })), "{:?}", sink.calls);
+    let refreshed = store.file_by_path("a.rs").unwrap().unwrap();
+    assert_eq!(refreshed, FileRecord { modified_at: moved, ..old }, "only the stat moves; indexed_at stays 1");
+
+    with_hash(&store, "a.rs", "not-the-content-hash");
+    let again = sync_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert!(again.added.is_empty() && again.modified.is_empty(), "the refreshed stat lets it skip: {again:?}");
+    assert_eq!(again.unchanged, 1);
+    assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().content_hash, "not-the-content-hash");
+}
+
+#[test]
+fn a_sync_cancelled_before_it_starts_does_not_refresh_a_stat() {
+    let (root, store) = built("sync-repo-restat-cancelled", &[("a.rs", "pub fn a() {}\n")]);
+    let old = store.file_by_path("a.rs").unwrap().unwrap();
+    set_mtime(&root, "a.rs", old.modified_at + 3_600_000);
+    let cancel = AtomicBool::new(true);
+    let options = IndexOptions::default();
+    let result = sync_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap();
+    assert!(result.cancelled && result.added.is_empty() && result.modified.is_empty(), "{result:?}");
+    assert_eq!(store.file_by_path("a.rs").unwrap().unwrap(), old);
+}
+
+#[test]
+fn a_stat_only_refresh_sends_search_nothing_and_leaves_its_stamp() {
+    let (root, store) = built("sync-repo-restat-search", &[("a.rs", "pub fn a() {}\n")]);
+    let old = store.file_by_path("a.rs").unwrap().unwrap();
+    set_mtime(&root, "a.rs", old.modified_at + 3_600_000);
+    let before = store.revision().unwrap();
+    let mut sink = RecordingSearchSink { stamp: Some(before), ..RecordingSearchSink::default() };
+    let result = sync_repo(&root, &store, &IndexOptions::default(), &mut sink, &mut |_| {}, None).unwrap();
+    assert!(result.success && result.added.is_empty() && result.modified.is_empty(), "{result:?}");
+    // notify_search sends no batch when nothing was written or removed, so the sidecar keeps its stamp while the
+    // refresh moved the store's revision; check_search rebuilds a stamped sidecar whose stamp differs.
+    assert!(sink.calls.is_empty(), "{:?}", sink.calls);
+    assert!(store.revision().unwrap() > before, "the stat refresh committed a write");
+    assert_eq!(sink.stamp, Some(before));
+}
+
+#[test]
+fn a_refresh_with_a_changed_file_stamps_the_final_revision() {
+    let (root, store) =
+        built("sync-repo-restat-and-edit", &[("a.rs", "pub fn a() {}\n"), ("b.rs", "pub fn b() {}\n")]);
+    let old = store.file_by_path("a.rs").unwrap().unwrap();
+    let moved = old.modified_at + 3_600_000;
+    set_mtime(&root, "a.rs", moved);
+    put(&root, "b.rs", "pub fn b() {}\npub fn b2() {}\n");
+    let mut sink = RecordingSearchSink::default();
+    let options = IndexOptions { indexed_at: Some(1), ..IndexOptions::default() };
+    let result = sync_repo(&root, &store, &options, &mut sink, &mut |_| {}, None).unwrap();
+    assert!(result.success && result.added.is_empty(), "{result:?}");
+    assert_eq!(result.modified, ["b.rs"]);
+    assert_eq!(result.unchanged, 1, "a.rs, refreshed");
+    assert_eq!(store.file_by_path("a.rs").unwrap().unwrap(), FileRecord { modified_at: moved, ..old });
+    let ids = store.nodes_by_file("b.rs").unwrap().into_iter().map(|n| n.id).collect::<Vec<_>>();
+    let revision = store.revision().unwrap();
+    assert_eq!(
+        sink.calls,
+        vec![
+            SinkCall::Begin,
+            SinkCall::ReplaceFile { path: "b.rs".into(), node_ids: ids },
+            SinkCall::Stamp { revision },
+            SinkCall::Commit,
+        ],
+        "the stamp is the revision after every write, the refresh's included"
+    );
 }
 
 fn a_id(store: &Store) -> String {
