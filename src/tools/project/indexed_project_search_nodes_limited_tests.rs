@@ -27,7 +27,7 @@ fn project() -> TestProject {
 fn ids(project: &TestProject, query: &str, kinds: &[NodeKind], limit: SearchLimit) -> Result<Vec<String>, String> {
     project
         .open()
-        .search_nodes_limited(query, kinds, limit)
+        .search_nodes_limited(query, kinds, false, limit)
         .map(|hits| hits.into_iter().map(|hit| hit.node.id).collect())
 }
 

@@ -33,6 +33,7 @@ pub(crate) fn search_nodes_core(
     let parsed = parse_query(query);
     let filters = CandidateFilters {
         kinds: union(&options.kinds, &parsed.kinds),
+        unknown_kind: options.unknown_kind,
         languages: union(&options.languages, &parsed.languages),
         fields: field_filters_of(&parsed),
     };
