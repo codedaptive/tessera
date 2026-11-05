@@ -53,6 +53,8 @@ mod tool_explore_session_repeat;
 mod tool_explore_session_slot;
 mod tool_explore_skeleton;
 mod tool_explore_text;
+mod tool_grep;
+mod tool_grep_root;
 mod tool_index_root;
 mod tool_nav;
 mod tool_nav_rework;

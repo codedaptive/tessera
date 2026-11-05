@@ -62,7 +62,7 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         },
         "init" | "uninit" | "index" | "sync" => run_maintenance(command, args, env),
         "serve" => run_serve(args, env),
-        "node" | "files" | "callers" | "callees" | "impact" => run_navigation(command, args),
+        "node" | "files" | "callers" | "callees" | "impact" | "query" => run_navigation(command, args),
         _ => {
             if command.starts_with('-') {
                 eprintln!("error: unknown option '{command}'");
