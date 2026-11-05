@@ -13,7 +13,7 @@ pub(crate) fn verbose_progress(
 ) -> io::Result<()> {
     if state.0 != Some(p.phase) {
         *state = (Some(p.phase), -1);
-        writeln!(out, "[{elapsed:.1}s] Phase: {}", phase_name(p.phase))?;
+        writeln!(out, "[{elapsed:.1}s] Phase: {}", p.phase.label())?;
     }
     if p.total > 0 {
         report_percentage(&mut state.1, elapsed, p, g, out)?;
@@ -21,15 +21,6 @@ pub(crate) fn verbose_progress(
         writeln!(out, "[{elapsed:.1}s]   {} files found", format_number(p.current))?;
     }
     Ok(())
-}
-
-fn phase_name(phase: IndexPhase) -> &'static str {
-    match phase {
-        IndexPhase::Scanning => "scanning",
-        IndexPhase::Parsing => "parsing",
-        IndexPhase::Storing => "storing",
-        IndexPhase::Resolving => "resolving",
-    }
 }
 
 fn report_percentage(
