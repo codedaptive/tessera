@@ -14,10 +14,11 @@ The sync lane keeps a code index in step with its worktree. It owns:
   (`src/sync/worktree/`), the git seam (`src/sync/git/`), and commit and dirty-path state (`src/sync/git_state/`);
 - git sync hooks (`src/sync/hooks/`) and the watch policy (`src/sync/policy/`).
 
-Fork areas it ports: the fork's `src/sync/` at f2b04c92 (five files: `git-hooks.ts`, `index.ts`, `watch-policy.ts`,
+Fork areas it ports: the fork's `src/sync/` at 4fdda779 (R-18; the same five files: `git-hooks.ts`, `index.ts`, `watch-policy.ts`,
 `watcher.ts`, `worktree.ts`) and Tessera's host additions under `src/extensions/host/builder/` and
 `src/extensions/host/worktree-lifecycle/` (`workcrews/sync/ledger/reports/sync-breakdown.md`).
-The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned at f2b04c92.
+The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned at 4fdda779 (codegraph-hub 1.6.2-sm.12, R-18).
+Citations naming `f2b04c92` lines stay true for that commit; the changes are in `workcrews/sync/ledger/reports/sync-r18-catchup.md`.
 
 Status in one line: the engine, watcher, builder, queue, hooks, policy and scan-config wiring are on main;
 worktree seed, worktree cold build, teardown, registry, the fresh check and the lifecycle CLI are not ported.
@@ -239,8 +240,9 @@ again when a scope file changes (`watch_options.rs:15-16`).
 
 ## Fork to Rust mapping
 
-Fork paths are at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, from
-`git ls-tree -r --name-only f2b04c92 src/sync`. The lane breakdown is `workcrews/sync/ledger/reports/sync-breakdown.md`.
+This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, from
+`git ls-tree -r --name-only f2b04c92 src/sync`. R-18 moved the reference to 4fdda779; what changed is in
+`workcrews/sync/ledger/reports/sync-r18-catchup.md`. The lane breakdown is `workcrews/sync/ledger/reports/sync-breakdown.md`.
 
 | Fork file or area | Rust folder | State |
 |---|---|---|
