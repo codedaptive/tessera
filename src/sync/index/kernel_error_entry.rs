@@ -5,8 +5,9 @@ use crate::shared::{ExtractionError, Severity};
 
 /// The `ExtractionError` recorded for `file_path` when extraction returned `err`, with the code the build's
 /// counts and a later sync go by:
-/// - `Defer` is `kernel_defer`, an error carrying the kernel's own message (it contains `defer:`). The fork routes
-///   such a file to its wasm extractor; Tessera has none, so the file is stored with this error and no nodes.
+/// - `Defer` is `kernel_defer`, an error carrying the kernel's own message (it contains `defer:`). No walker
+///   recovered the file: its language has none, or the guarded walk failed. It is stored
+///   with this error and no nodes; the fork's recovery path is `src/extraction/tree-sitter.ts`:10238-10251.
 /// - `Unsupported` is `unsupported_language`, a warning: `extract_file` was asked for a language the kernel does
 ///   not walk.
 /// - `NotMarkup` is `no_extractor`, a warning: neither the kernel nor a hand-written extractor serves the language

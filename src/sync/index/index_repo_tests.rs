@@ -18,7 +18,7 @@ fn a_store_write_that_fails_ends_the_build_with_its_error() {
 }
 
 /// A folder outside git (discovery walks it), with a Rust module root, two good modules and an undeclared file the
-/// kernel defers. The root declares only the valid modules, so `a`'s cross-file import is a real Rust binding.
+/// kernel defers and the walker recovers. The root declares only the valid modules, so `a`'s cross-file import is a real Rust binding.
 fn project(name: &str) -> (crate::sync::git::test_dir::TestDir, Store) {
     let dir = temp_dir(name);
     let root = dir.join("project");
@@ -45,16 +45,16 @@ fn builds_every_file_and_counts_each_outcome() {
     assert_eq!(result.files_discovered, 4);
     assert_eq!(
         (result.files_indexed, result.files_errored, result.files_skipped),
-        (3, 1, 0)
+        (4, 0, 0)
     );
     assert_eq!(result.errors.len(), 1);
-    assert_eq!(result.errors[0].code.as_deref(), Some("kernel_defer"));
+    assert_eq!(result.errors[0].code.as_deref(), Some("parse_error"));
+    assert_eq!(store.file_by_path("src/broken.rs").unwrap().unwrap().node_count, 1);
     let counts = store.counts().unwrap();
-    assert_eq!(counts.files, 4, "the module root and deferred file are recorded too");
-    assert_eq!(
-        (counts.nodes, counts.edges),
-        (result.nodes_created, result.edges_created)
-    );
+    assert_eq!(counts.files, 4, "the module root and recovered file are recorded too");
+    // The fork retries a deferred file on the walker (tree-sitter.ts:10238-10251).
+    assert_eq!((counts.nodes, counts.edges), (7, 5));
+    assert_eq!((result.nodes_created, result.edges_created), (7, 5));
     let ResolutionOutcome::Ran(run) = &result.resolution else {
         panic!("resolution did not run: {:?}", result.resolution)
     };

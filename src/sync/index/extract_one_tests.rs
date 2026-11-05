@@ -13,7 +13,7 @@ fn write(root: &Path, rel: &str, body: &[u8]) {
 }
 
 fn one(root: &Path, rel: &str) -> super::FileBundle {
-    extract_one(root, rel, &HashMap::new(), 1_700_000_000_000)
+    extract_one(root, rel, &HashMap::new(), 1_700_000_000_000, &[])
 }
 
 #[test]
@@ -94,10 +94,26 @@ fn a_component_language_goes_through_the_markup_entry() {
 }
 
 #[test]
-fn a_file_the_kernel_defers_is_recorded_with_the_defer_error() {
-    let root = temp_dir("extract-one-defer");
-    write(&root, "broken.rs", b"fn broken( {\n");
+fn rust_kernel_defer_uses_the_recovering_walker() {
+    let root = temp_dir("extract-one-rust-defer");
+    let text = "fn broken( {\n";
+    write(&root, "broken.rs", text.as_bytes());
+    let walker = crate::extract::extract_from_source("broken.rs", text, Language::Rust, &[]).unwrap();
+    assert_eq!(walker.nodes.len(), 1);
+    assert_eq!(walker.errors.iter().map(|e| e.code.as_deref()).collect::<Vec<_>>(), [Some("parse_error")]);
     let bundle = one(&root, "broken.rs");
+    // The fork retries a deferred file on the walker (tree-sitter.ts:10238-10251).
+    assert_eq!(bundle.outcome, FileOutcome::Indexed);
+    assert_eq!(bundle.nodes.len(), 1);
+    assert_eq!(bundle.errors.iter().map(|e| e.code.as_deref()).collect::<Vec<_>>(), [Some("parse_error")]);
+    assert_eq!(bundle.record.unwrap().node_count, 1);
+}
+
+#[test]
+fn a_language_without_a_walker_retains_the_defer_error() {
+    let root = temp_dir("extract-one-defer");
+    write(&root, "broken.py", b"def broken( :\n");
+    let bundle = one(&root, "broken.py");
     assert_eq!(bundle.outcome, FileOutcome::Deferred);
     assert!(bundle.nodes.is_empty());
     assert_eq!(bundle.errors[0].code.as_deref(), Some("kernel_defer"));

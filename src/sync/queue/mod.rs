@@ -13,6 +13,7 @@ mod builder_lease_ttl;
 mod builder_queue;
 mod builder_queue_cancel;
 mod builder_queue_clean_up;
+mod builder_queue_close;
 mod builder_queue_complete;
 mod builder_queue_enqueue;
 mod builder_queue_error;
@@ -73,6 +74,8 @@ mod builder_lease_ttl_tests;
 mod builder_queue_cancel_tests;
 #[cfg(test)]
 mod builder_queue_clean_up_tests;
+#[cfg(test)]
+mod builder_queue_close_tests;
 #[cfg(test)]
 mod builder_queue_complete_tests;
 #[cfg(test)]

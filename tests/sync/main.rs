@@ -15,12 +15,14 @@
 
 mod builder_process;
 mod builder_process_support;
+mod builder_signal;
 mod builder_queue;
 mod builder_search;
 mod builder_service;
 mod builder_service_support;
 mod changes_since_index;
 mod git_hooks_real;
+mod frameworks_wiring;
 mod index_determinism;
 mod index_discovery_summary;
 mod index_measurement;

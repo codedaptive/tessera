@@ -55,6 +55,7 @@ mod run_sync;
 mod set_default_measurement_timeout;
 mod store_timeout;
 mod sync_candidate;
+mod sync_framework_names;
 mod sync_paths;
 mod sync_plan;
 mod sync_repo;
@@ -155,6 +156,8 @@ mod run_sync_tests;
 mod set_default_measurement_timeout_tests;
 #[cfg(test)]
 mod store_timeout_tests;
+#[cfg(test)]
+mod sync_framework_names_tests;
 #[cfg(test)]
 mod sync_paths_tests;
 #[cfg(test)]

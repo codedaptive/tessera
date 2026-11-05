@@ -38,6 +38,17 @@ fn a_sync_of_a_root_with_one_waiting_shares_it_but_not_a_running_one() {
 }
 
 #[test]
+fn closed_queue_refuses_enqueue_without_writing_a_row() {
+    let (_dir, _clock, mut queue) = open_queue("enqueue-after-close");
+    let before = queue.kit.backend().in_flight().unwrap().len();
+    queue.close();
+    let error = queue.enqueue(JobKind::ColdBuild, "/new", &[]).unwrap_err();
+    assert_eq!(error.to_string(), "the index builder is stopping");
+    assert_eq!(queue.kit.backend().in_flight().unwrap().len(), before, "no new queue row");
+    assert!(queue.state().waiting.is_empty());
+}
+
+#[test]
 fn two_watch_syncs_of_one_root_stay_two_jobs() {
     let (_dir, _clock, mut queue) = open_queue("enqueue-watch");
     let a = queue.enqueue(JobKind::WatchSync, "/r", &["a.rs".to_string()]).unwrap();

@@ -11,7 +11,7 @@ fn bundles(names: &[&str]) -> Vec<FileBundle> {
         .map(|name| {
             let rel = format!("{name}.rs");
             write(&dir, &rel, &format!("fn {name}() {{ other(); }}\n"));
-            extract_one(&dir, &rel, &HashMap::new(), 1)
+            extract_one(&dir, &rel, &HashMap::new(), 1, &[])
         })
         .collect()
 }

@@ -39,7 +39,7 @@ fn a_root_with_no_index_fails_and_the_next_hold_tries_again() {
     let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
     let key = root.to_string_lossy().into_owned();
     assert_eq!(hold_root(&service.shared, &root), HoldResult::Failed(format!("{key} has no index")));
-    assert!(recorded.logs.all().iter().any(|l| l == &format!("Could not hold {key}: {key} has no index")));
+    assert!(recorded.logs.wait_for_within(LONG, |l| l.iter().any(|l| l == &format!("Could not hold {key}: {key} has no index"))));
     assert_eq!(hold_root(&service.shared, &root), HoldResult::Failed(format!("{key} has no index")));
     assert_eq!(recorded.jobs.all().iter().filter(|l| l.contains("job start open")).count(), 2);
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);

@@ -152,7 +152,7 @@ pub fn in_process_with(
     let jobs = Arc::new(JobLines::default());
     let mut options = options(state_dir, to_wire, jobs.clone());
     edit(&mut options);
-    let mut service = BuilderService::start(options).unwrap();
+    let service = BuilderService::start(options).unwrap();
     let requests = Arc::new(Mutex::new(Some(requests)));
     let (ended, finished) = mpsc::channel();
     let serving = TestServiceThread {

@@ -28,6 +28,8 @@ pub struct BuilderQueue {
     pub(super) running: Option<QueuedJob>,
     /// The running job's root was cancelled while it ran: its failure is not retried.
     pub(super) running_cancelled: bool,
+    /// Set by `close`: refuse submissions, retries and leases, keeping waiting jobs for the next builder.
+    pub(super) closed: bool,
     /// The stamp of the last job written or read back (`next_stamp`).
     pub(super) last_stamp: (i64, i32),
     /// Released when the queue is dropped: its heartbeat thread stops and releases the Kit lease.

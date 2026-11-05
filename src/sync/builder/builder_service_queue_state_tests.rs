@@ -15,7 +15,7 @@ fn returns_the_running_job_and_waiting_jobs_in_lease_order_without_changing_them
         state.queue.enqueue(JobKind::Sync, "/sync", &[]).unwrap();
         state.queue.state()
     };
-    let service = BuilderService { shared, threads: vec![] };
+    let service = BuilderService { shared, threads: std::sync::Mutex::new(vec![]) };
 
     assert_eq!(service.queue_state(), expected);
     assert_eq!(service.queue_state(), expected, "observing the queue does not lease or finish a job");
