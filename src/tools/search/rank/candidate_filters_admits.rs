@@ -5,10 +5,10 @@ use crate::shared::{Language, NodeKind};
 use crate::tools::search::query::passes_field_filters;
 
 impl CandidateFilters {
-    /// Whether a node with these columns passes: its kind among `kinds` and its language among `languages` (each
-    /// when not empty), and the field filters (`passes_field_filters`) when there are any.
+    /// Whether a node passes the kind, language and field filters (`passes_field_filters`). Empty kinds admit all
+    /// only without `unknown_kind`; otherwise only listed kinds pass. Empty languages admit every language.
     pub fn admits(&self, kind: NodeKind, language: Language, name: &str, file_path: &str) -> bool {
-        (self.kinds.is_empty() || self.kinds.contains(&kind))
+        ((self.kinds.is_empty() && !self.unknown_kind) || self.kinds.contains(&kind))
             && (self.languages.is_empty() || self.languages.contains(&language))
             && self
                 .fields
