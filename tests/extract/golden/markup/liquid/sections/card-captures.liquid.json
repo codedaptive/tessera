@@ -37,6 +37,18 @@
       "startLine": 13
     },
     {
+      "endColumn": 21,
+      "endLine": 14,
+      "filePath": "sections/card-captures.liquid",
+      "id": "variable:819a13b4762d54e536871ff3a3778675",
+      "kind": "variable",
+      "language": "liquid",
+      "name": "ghost-name",
+      "qualifiedName": "sections/card-captures.liquid::ghost-name",
+      "startColumn": 0,
+      "startLine": 14
+    },
+    {
       "endColumn": 22,
       "endLine": 15,
       "filePath": "sections/card-captures.liquid",
@@ -90,6 +102,11 @@
       "kind": "contains",
       "source": "file:6a5e79a6fe8a738311bda8660204da1a",
       "target": "variable:5710ee689bb736f16d44bb64ae7c6fc0"
+    },
+    {
+      "kind": "contains",
+      "source": "file:6a5e79a6fe8a738311bda8660204da1a",
+      "target": "variable:819a13b4762d54e536871ff3a3778675"
     },
     {
       "kind": "contains",

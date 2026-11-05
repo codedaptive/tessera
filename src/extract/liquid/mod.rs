@@ -8,7 +8,7 @@ mod add_schemas;
 mod add_shopify_sections;
 mod add_tag_reference;
 mod add_variable;
-mod capture_name_ends;
+mod capture_name_end;
 mod extract_liquid;
 mod find_tag_occurrences;
 mod group_text;
@@ -27,7 +27,7 @@ pub(crate) use add_schemas::add_schemas;
 pub(crate) use add_shopify_sections::add_shopify_sections;
 pub(crate) use add_tag_reference::add_tag_reference;
 pub(crate) use add_variable::add_variable;
-pub(crate) use capture_name_ends::capture_name_ends;
+pub(crate) use capture_name_end::capture_name_end;
 pub(crate) use extract_liquid::extract_liquid;
 pub(crate) use find_tag_occurrences::find_tag_occurrences;
 pub(crate) use group_text::group_text;
@@ -51,7 +51,7 @@ mod add_tag_reference_tests;
 #[cfg(test)]
 mod add_variable_tests;
 #[cfg(test)]
-mod capture_name_ends_tests;
+mod capture_name_end_tests;
 #[cfg(test)]
 mod extract_liquid_tests;
 #[cfg(test)]
