@@ -12,8 +12,9 @@ use super::JobEvent;
 /// wake-up.
 const IDLE_RECHECK: Duration = Duration::from_secs(1);
 
-/// The runner's loop until `stop`: lease the next job (SYNC class before cold builds, `BuilderQueue::lease`), run
-/// it with the lock released (`run_job`), write its start and end into `builder.log`, then finish it in the queue
+/// The runner's loop until `stop`: lease the next ready job (SYNC before cold builds before maintenance,
+/// `BuilderQueue::lease`), run it with the lock released (`run_job`), write its start and end into `builder.log`,
+/// then finish it in the queue
 /// and wake its waiters (`finish_job`). With nothing ready it sleeps until a job is queued or the first retry's
 /// backoff has passed (`BuilderQueue::ready_at`). A job running when `stop` comes runs to its end.
 pub(super) fn run_jobs(shared: Arc<ServiceShared>) {

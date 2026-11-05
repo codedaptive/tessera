@@ -37,12 +37,13 @@ pub(super) fn await_job<'a>(
     }
 }
 
-/// One waiter of `id` is done; the last one drops the kept outcome.
+/// One waiter of `id` is done; the last one drops the kept job and maintenance outcomes.
 fn leave(state: &mut ServiceState, id: &str) {
     let Some(count) = state.waiters.get_mut(id) else { return };
     *count = count.saturating_sub(1);
     if *count == 0 {
         state.waiters.remove(id);
         state.outcomes.remove(id);
+        state.maintenance.remove(id);
     }
 }

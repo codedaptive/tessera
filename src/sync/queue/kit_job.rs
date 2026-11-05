@@ -6,10 +6,11 @@ use serde_json::Map;
 use super::builder_stream::builder_stream;
 use super::{BuilderQueueError, QueuedJob};
 
-/// QueueKit's priority for a SYNC-class and a COLD-class job (lower runs first in the Kit's spec). QueueKit's
-/// claim orders by stamp alone and the queue orders jobs itself (`pick_next`), so these only label the rows.
+/// QueueKit's class labels: SYNC, COLD, then MAINTENANCE (lower runs first in the Kit's spec). QueueKit's claim
+/// orders by stamp alone and the queue orders jobs itself (`pick_next`), so these only label the rows.
 const SYNC_PRIORITY: i32 = 10;
 const COLD_PRIORITY: i32 = 50;
+const MAINTENANCE_PRIORITY: i32 = 90;
 
 /// `job` as the Kit stores it: its id, the builder stream, `stamp` as the submission time (the claim's order),
 /// and the job as JSON for the payload. A job that cannot be written as JSON is a `Kit` error (serde_json gives
@@ -20,7 +21,11 @@ pub(super) fn kit_job(job: &QueuedJob, stamp: HLC) -> Result<Job, BuilderQueueEr
         id: JobId(job.id.clone()),
         stream_id: builder_stream(),
         submitted_at: stamp,
-        priority: if job.kind.is_cold() { COLD_PRIORITY } else { SYNC_PRIORITY },
+        priority: match job.kind {
+            kind if kind.is_maintenance() => MAINTENANCE_PRIORITY,
+            kind if kind.is_cold() => COLD_PRIORITY,
+            _ => SYNC_PRIORITY,
+        },
         payload,
         extensions: Map::new(),
     })

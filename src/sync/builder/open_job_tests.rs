@@ -1,8 +1,9 @@
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use super::builder_test_support::{idle_shared, indexed_repo, OtherProcess};
+use super::builder_test_support::{idle_shared, idle_shared_with, indexed_repo, OtherProcess};
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
+use super::open_index_writer::take_opened_with;
 use super::open_job::open_job;
 use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
 use crate::store::location::database_path;
@@ -78,19 +79,21 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
 }
 
 #[test]
-fn an_index_another_connection_is_writing_fails_the_open_within_the_services_busy_timeout() {
+fn an_index_another_connection_is_writing_fails_the_open_with_the_services_busy_timeout() {
     let root = indexed_repo("open-job-busy-repo");
-    let (shared, _) = idle_shared("open-job-busy");
+    let (shared, _) = idle_shared_with("open-job-busy", |o| o.timing.store_busy_timeout = Duration::from_millis(200));
     let key = root.to_string_lossy().into_owned();
     shared.lock().holds.insert(key.clone(), Hold::opening(1));
     let other = rusqlite::Connection::open(database_path(&root)).unwrap();
     other.execute_batch("BEGIN IMMEDIATE").unwrap();
-    let began = Instant::now();
+    let _ = take_opened_with();
     let outcome = open_job(&shared, &key);
-    let took = began.elapsed();
+    let timeouts = take_opened_with();
     other.execute_batch("ROLLBACK").unwrap();
     assert!(matches!(outcome, Err(WatchSyncError::Failed(_))), "{outcome:?}");
-    assert!(took < Duration::from_secs(5), "the fixture's 200 ms, not open_writer's 30 s: {took:?}");
+    assert_eq!(timeouts, [shared.options.timing.store_busy_timeout], "the store is asked exactly once");
+    assert_eq!(timeouts[0], Duration::from_millis(200), "the fixture's service timeout");
+    assert_ne!(timeouts[0], Duration::from_secs(30), "not open_writer's default");
     assert!(matches!(shared.lock().holds[&key].phase, HoldPhase::Failed(_)));
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is let go");
 }
