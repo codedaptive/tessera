@@ -1,5 +1,5 @@
-//! The fork's Liquid cases (`__tests__/extraction.test.ts` at f2b04c92, `describe('Liquid imports')` and the
-//! same-line declarations case), on `extract_liquid` directly.
+//! Liquid cases on `extract_liquid` directly: the fork's `__tests__/extraction.test.ts` at f2b04c92
+//! (`describe('Liquid imports')` and the same-line declarations case), and name cases from 4fdda779.
 
 use super::extract_liquid;
 use crate::ids::node_id;
@@ -55,6 +55,11 @@ fn a_capture_declares_a_variable_in_each_spelling() {
         ("{% liquid\n  capture bare\n    echo \"Hi\"\n  endcapture\n%}", "bare", 2, 2),
         ("{% liquid\r\n  capture crlf # a note\r\n  endcapture\r\n%}", "crlf", 2, 2),
         ("{%- liquid\n  capture 'quoted_line'\n  endcapture\n-%}", "quoted_line", 2, 2),
+        ("{% capture title-text %}Hi{% endcapture %}", "title-text", 1, 0),
+        ("{% capture title-text-%}Hi{% endcapture %}", "title-text", 1, 0),
+        ("{%- capture title-text -%}Hi{%- endcapture -%}", "title-text", 1, 0),
+        ("{% capture 'hero-alt' %}Hi{% endcapture %}", "hero-alt", 1, 0),
+        ("{% liquid\n  capture hero-alt\n  endcapture\n%}", "hero-alt", 2, 2),
     ] {
         let result = extract_liquid("sections/card.liquid", code);
         let vars = of_kind(&result, NodeKind::Variable);
@@ -81,9 +86,37 @@ fn no_capture_from_comments_raw_regions_prose_or_a_nameless_tag() {
 }
 
 #[test]
-fn a_capture_name_is_never_cut_short() {
-    let code = "{% capture ghost-name %}x{% endcapture %}\n{% capture ghost.name %}x{% endcapture %}";
-    assert!(of_kind(&extract_liquid("sections/card.liquid", code), NodeKind::Variable).is_empty());
+fn an_assign_name_with_a_hyphen_is_read_whole() {
+    let code = [
+        "{% assign title-text = 'Sale' %}",
+        "{%- assign page-title=page.title -%}",
+        "{% liquid",
+        "  assign hero-image = section.settings.image",
+        "%}",
+    ]
+    .join("\n");
+    let result = extract_liquid("sections/card.liquid", &code);
+    let got: Vec<_> = of_kind(&result, NodeKind::Variable).iter().map(|n| (n.name.as_str(), n.start_line)).collect();
+    assert_eq!(got, [("title-text", 1), ("page-title", 2), ("hero-image", 4)]);
+}
+
+#[test]
+fn a_name_is_never_cut_short() {
+    let code = [
+        "{% capture ghost.name %}x{% endcapture %}",
+        "{% capture ghost-name.x %}x{% endcapture %}",
+        "{% assign ghost.name = 1 %}",
+        "{% assign ghost-name.x = 1 %}",
+    ]
+    .join("\n");
+    assert!(of_kind(&extract_liquid("sections/card.liquid", &code), NodeKind::Variable).is_empty());
+}
+
+#[test]
+fn a_trimmed_capture_ends_at_the_end_of_the_full_match() {
+    let result = extract_liquid("sections/card.liquid", "{% capture title-text-%}Hi{% endcapture %}");
+    let ends: Vec<_> = of_kind(&result, NodeKind::Variable).iter().map(|n| n.end_column).collect();
+    assert_eq!(ends, [21]);
 }
 
 #[test]
