@@ -16,7 +16,7 @@ fn node(id: &str, path: &str) -> Node {
 }
 
 fn definition(id: &str, path: &str, results: &[&str]) -> CollectedDefinition {
-    CollectedDefinition { group: vec![node(id, path)], nodes: results.iter().map(|r| node(r, "r.go")).collect(), edges: Vec::new() }
+    CollectedDefinition { group: vec![node(id, path)], nodes: results.iter().map(|r| node(r, "r.go")).collect(), edges: Vec::new(), ..CollectedDefinition::default() }
 }
 
 fn answer<'a>(command: &'a str, collected: Vec<CollectedDefinition>, union: &[&str], number: f64) -> GraphAnswer<'a> {

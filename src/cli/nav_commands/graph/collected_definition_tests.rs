@@ -29,6 +29,7 @@ fn overloads() -> CollectedDefinition {
         group: vec![node("t2", "T.java", 9), node("t1", "T.java", 4)],
         nodes: vec![node("z", "Z.java", 1), node("a", "A.java", 2)],
         edges: vec![edge("z", "t2", "calls"), edge("a", "t1", "references")],
+        ..CollectedDefinition::default()
     }
 }
 
