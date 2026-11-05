@@ -22,8 +22,8 @@ pub struct SyncResult {
     pub removed: Vec<String>,
     /// Indexed files whose content is the same: no work was done for them.
     pub unchanged: usize,
-    /// The fork's `failedFilePaths`, sorted: files that could not be read (their rows kept) and files whose
-    /// extraction or read failed when extracted again. A later sync retries them.
+    /// The fork's `failedFilePaths`, sorted: unreadable files found during reconciliation (their rows kept), and
+    /// re-extractions with `Deferred`, `Failed` or `ReadError` outcomes. Stored `Errored` results are not listed.
     pub failed: Vec<String>,
     /// Old nodes deleted, from removed and re-extracted files.
     pub nodes_removed: usize,
