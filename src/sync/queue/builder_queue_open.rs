@@ -34,6 +34,12 @@ impl BuilderQueue {
             _lease: lease,
             #[cfg(test)]
             clean_ups: 0,
+            #[cfg(test)]
+            submits: 0,
+            #[cfg(test)]
+            fail_submit_at: None,
+            #[cfg(test)]
+            clean_up_error: None,
         };
         queue.intake()?;
         Ok(queue)

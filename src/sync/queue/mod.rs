@@ -33,7 +33,9 @@ mod coalesce_target;
 mod connect_queue_file;
 mod job_kind;
 mod job_kind_is_cold;
+mod job_kind_is_maintenance;
 mod kit_job;
+mod maintenance_root;
 mod new_job_id;
 mod next_stamp;
 mod open_kit;
@@ -50,6 +52,7 @@ pub use builder_queue::BuilderQueue;
 pub use builder_queue_error::BuilderQueueError;
 pub use builder_queue_filename::BUILDER_QUEUE_FILENAME;
 pub use job_kind::JobKind;
+pub use maintenance_root::MAINTENANCE_ROOT;
 pub use queue_clock::QueueClock;
 pub use queue_state::QueueState;
 pub use queued_job::QueuedJob;
@@ -103,9 +106,13 @@ mod connect_queue_file_tests;
 #[cfg(test)]
 mod job_kind_is_cold_tests;
 #[cfg(test)]
+mod job_kind_is_maintenance_tests;
+#[cfg(test)]
 mod job_kind_tests;
 #[cfg(test)]
 mod kit_job_tests;
+#[cfg(test)]
+mod maintenance_root_tests;
 #[cfg(test)]
 mod new_job_id_tests;
 #[cfg(test)]

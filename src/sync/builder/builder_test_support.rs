@@ -92,6 +92,7 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
             to_logs.push(line.to_string());
         }),
         watch_options,
+        kit_releases: Arc::new(|| Ok("no Kit repositories recorded".into())),
         timing: BuilderTimings {
             open_wait,
             recover_wait: Duration::from_secs(1),

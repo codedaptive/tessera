@@ -9,8 +9,8 @@ use crate::sync::{JobKind, QueuedJob};
 
 /// Finishes `job` in the queue (`complete`, or `fail`, which queues the catch-up's retry after contention), marks its
 /// hold caught up when it was a catch-up that will not be retried (the fork's catch-up settles once, ok or failed),
-/// and keeps the outcome for the job's waiters. Returns the diagnostic lines to log once the lock is released: a
-/// queue file that could not be written, a catch-up that failed for good.
+/// and keeps the job and maintenance outcomes only for jobs with waiters. Returns diagnostic lines to log once
+/// the lock is released: a queue file that could not be written, a catch-up that failed for good.
 pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: JobOutcome) -> Vec<String> {
     let mut notes = Vec::new();
     let retry = match &outcome {
@@ -35,6 +35,8 @@ pub(super) fn finish_job(state: &mut ServiceState, job: &QueuedJob, outcome: Job
     }
     if state.waiters.contains_key(&job.id) {
         state.outcomes.insert(job.id.clone(), outcome);
+    } else {
+        state.maintenance.remove(&job.id);
     }
     notes
 }
