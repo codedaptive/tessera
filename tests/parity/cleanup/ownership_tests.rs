@@ -256,7 +256,8 @@ fn fork_setup(root: &Path) -> (PathBuf, PathBuf, Vec<(String, String)>) {
     (fork, state, env)
 }
 
-/// Starts a fake builder that holds until TERM, and waits until it has written its pid file. Returns its pid.
+/// Starts a fake builder that holds until TERM, and waits until its pid file parses as JSON with a numeric pid.
+/// Returns its pid.
 fn start_builder(root: &Path, fork: &Path, state: &Path, env: &[(String, String)]) -> u32 {
     let bin = fork.join("dist/bin/codegraph.js").display().to_string();
     let state_arg = state.display().to_string();
@@ -273,10 +274,49 @@ fn start_builder(root: &Path, fork: &Path, state: &Path, env: &[(String, String)
         env,
     );
     assert!(
-        wait_until(10, || state.join("builder.pid").exists()),
+        wait_until(10, || {
+            fs::read_to_string(state.join("builder.pid"))
+                .ok()
+                .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+                .and_then(|v| v["pid"].as_u64())
+                .is_some()
+        }),
         "the fake builder did not start"
     );
     pid
+}
+
+#[test]
+fn cleanup_ownership_fake_fork_pid_file_is_complete_once_it_exists() {
+    // slow: teardown may wait up to the 60 s fixture hang guard on a starved host
+    // The fake holds its pid file's write back 1.5 s, so a pid file that can exist before it is complete is seen so.
+    let root = TestDir::new("cleanup-own-pid-complete");
+    let (fork, state, mut env) = fork_setup(&root.path);
+    set_var(&mut env, "FAKE_PID_WRITE_DELAY_MS", "1500");
+    let bin = fork.join("dist/bin/codegraph.js").display().to_string();
+    let state_arg = state.display().to_string();
+    let pid = spawn_detached(
+        &root.path,
+        &["node", bin.as_str(), "hold", "builder", state_arg.as_str(), "respond"],
+        &env,
+    );
+    let _reaped = Reaper {
+        root: root.path.clone(),
+    };
+    let pid_file = state.join("builder.pid");
+    assert!(
+        wait_until(10, || pid_file.exists()),
+        "the fake builder did not write its pid file"
+    );
+    let text = fs::read_to_string(&pid_file).unwrap_or_default();
+    let named = serde_json::from_str::<serde_json::Value>(&text)
+        .ok()
+        .and_then(|v| v["pid"].as_u64());
+    assert_eq!(
+        named,
+        Some(u64::from(pid)),
+        "the builder pid file existed before it named the builder's pid: {text:?}"
+    );
 }
 
 fn fork_stop(env: &[(String, String)]) -> ShRun {
