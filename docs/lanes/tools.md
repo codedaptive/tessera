@@ -14,8 +14,7 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 - `src/context/` into `src/tools/explore/context/`: context assembly and formatting for explore.
 - The tool handlers in `src/mcp/tools.ts` into `src/tools/handlers/`, one folder per tool.
 
-Status in one line: status, files, search, node, callers, callees, impact and explore are on main; grep is on
-integration (tools-grep); blast, orphans and suspects are not ported. "Tools served" has the table.
+Status in one line: status, files, search, node, callers, callees, impact, explore and grep are on main; blast, orphans and suspects are not ported. "Tools served" has the table.
 
 ## Boundary
 
@@ -153,7 +152,7 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 | `codegraph_impact` | `handlers/impact/handle_impact.rs` | On main. |
 | `codegraph_files` | `handlers/files/handle_files.rs` | On main. |
 | `codegraph_status` | `handlers/status/handle_status.rs` | On main. |
-| `codegraph_grep` | `handlers/grep/grep_tool.rs`, `grep/` | On integration (tools-grep). Explore-only surface, listed after `codegraph_files`. |
+| `codegraph_grep` | `handlers/grep/grep_tool.rs`, `grep/` | On main (tools-grep). Explore-only surface, listed after `codegraph_files`. |
 | `codegraph_blast` | none | Not yet ported. |
 | `codegraph_orphans` | none | Not yet ported. |
 | `codegraph_suspects` | none | Not yet ported. |
@@ -252,7 +251,7 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `src/mcp/tools.ts` explore | `handlers/explore/` | On main. |
 | `src/mcp/explore-session-state.ts` | `explore/session/` | On main, wired per session ("Trusted session context"). |
 | `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | On main. |
-| `queries-shared` (the part grep uses), `grep` | `queries_shared/`, `grep/` | On integration (tools-grep). |
+| `queries-shared` (the part grep uses), `grep` | `queries_shared/`, `grep/` | On main (tools-grep). |
 | `blast`, `orphans`, `suspects` | none | Not ported. |
 | `fresh` (answer and index freshness) | none | Not ported. |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
@@ -344,5 +343,5 @@ tools-index-root, then tools-explore-session with tools-explore-dedup-optin, the
 tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-test-tidy.
 
 1. **tools-cli-nav-entries** (S-48): done, integrated 2026-11-05 (122f2e2b); server wires the CLI half.
-2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (integrated 2026-11-05), `tools-blast` (blast, diff,
+2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (on main, 2026-11-05), `tools-blast` (blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh` with the sync lane's freshness feature.
