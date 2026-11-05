@@ -43,6 +43,7 @@ mod job_outcome;
 mod kind_name;
 mod lock_unavailable;
 mod maintenance;
+mod open_index_writer;
 mod open_job;
 mod poll_holds;
 mod poll_tick;
@@ -125,6 +126,8 @@ mod hold_root_tests;
 mod kind_name_tests;
 #[cfg(test)]
 mod lock_unavailable_tests;
+#[cfg(test)]
+mod open_index_writer_tests;
 #[cfg(test)]
 mod open_job_tests;
 #[cfg(test)]
