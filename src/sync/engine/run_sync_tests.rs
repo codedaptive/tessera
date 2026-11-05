@@ -21,7 +21,7 @@ fn scope_of(root: &Path) -> SyncScope {
         SyncCandidate { path: "a.rs".into(), tracked_hash: Some(hash_content(A)), tracked_stat: None, in_scope: true },
         SyncCandidate { path: "new.rs".into(), tracked_hash: None, tracked_stat: None, in_scope: true },
     ];
-    SyncScope { candidates, files_checked: 2, full: false }
+    SyncScope { candidates, files_checked: 2, scanned: None, full: false }
 }
 
 #[test]
@@ -37,6 +37,48 @@ fn a_sync_cancelled_before_it_starts_writes_nothing_and_tells_the_sidecar_nothin
     assert!(result.cancelled && !result.success);
     assert!(result.removed.is_empty());
     assert_eq!(result.added, ["new.rs"], "found, not written");
+    assert_eq!(snapshot(&store), before);
+    assert!(sink.calls.is_empty());
+}
+
+#[test]
+fn a_cancelled_named_sync_with_a_modified_file_keeps_the_store_unchanged() {
+    let (root, store) = built("run-sync-cancelled-modified", &[("a.rs", A), ("gone.rs", "pub fn gone() {}\n")]);
+    let before = snapshot(&store);
+    let record = store.file_by_path("a.rs").unwrap().unwrap();
+    put(&root, "a.rs", "pub fn a() {}\npub fn changed() {}\n");
+    put(&root, "gone.rs", "");
+    let scope = SyncScope {
+        candidates: vec![
+            SyncCandidate {
+                path: "a.rs".into(),
+                tracked_hash: Some(record.content_hash),
+                tracked_stat: Some(crate::extract::SourceStat { size: record.size, modified_at: record.modified_at }),
+                in_scope: true,
+            },
+            SyncCandidate {
+                path: "gone.rs".into(),
+                tracked_hash: Some(hash_content("pub fn gone() {}\n")),
+                tracked_stat: None,
+                in_scope: true,
+            },
+        ],
+        files_checked: 2,
+        scanned: None,
+        full: false,
+    };
+    let options = IndexOptions::default();
+    let cancel = AtomicBool::new(true);
+    let run = SyncRun {
+        root: &root, store: &store, options: &options, indexed_at: 2,
+        cancel: Some(&cancel), started: Instant::now(),
+    };
+    let mut sink = RecordingSearchSink::default();
+    let result = run_sync(&run, scope, &mut sink, &mut |_| {}).unwrap();
+    assert!(result.cancelled && !result.success);
+    assert_eq!(result.modified, ["a.rs"], "the size-changing edit must not pass the stat prefilter");
+    assert!(result.removed.is_empty());
+    assert_eq!(result.extraction.files_indexed, 0);
     assert_eq!(snapshot(&store), before);
     assert!(sink.calls.is_empty());
 }

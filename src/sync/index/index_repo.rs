@@ -14,14 +14,15 @@ use super::resolve_step::resolve_step;
 use super::scan_index_paths::scan_index_paths;
 use super::summarize_scan_skips::summarize_scan_skips;
 use super::{
-    extract_one, run_extraction_pool, write_bundles, FileBundle, IndexOptions, IndexPhase,
+    detect_framework_names, extract_one, frameworks_named, run_extraction_pool, write_bundles, FileBundle, IndexOptions, IndexPhase,
     IndexProgress, IndexResult, ResolutionOutcome,
 };
 use crate::extract::ScanSkipStats;
 use crate::store::{Store, StoreError};
 use crate::sync::{begin_git_index_state, finish_git_index_state, rebuild_search, SearchSink};
 
-/// The fork's `indexAll`, without its framework passes: discovers the in-scope files under `root`, sorts them,
+/// The fork's `indexAll`: discovers the in-scope files under `root`, sorts them, and detects frameworks once
+/// before parsing (`4fdda779`, `src/extraction/index.ts`:2505-2517). It
 /// extracts every discovered file with `extract_one` on `run_extraction_pool`'s threads, and writes them through
 /// the store's writer in sorted path order, `files_per_batch` files per transaction, while later files are still
 /// being extracted; then, unless `options.resolve` is off, resolves the stored references over the store and
@@ -62,6 +63,7 @@ pub fn index_repo(
     let mut stats = ScanSkipStats::default();
     let mut paths = scan_index_paths(root, &scan, progress, &mut stats);
     paths.sort();
+    let frameworks = detect_framework_names(root, &paths);
     let total = paths.len();
     let mut result = new_index_result(total, elapsed_ms(started.elapsed()));
     // Omit the fork's discovery summary if cancellation is already requested; this snapshot controls metadata
@@ -78,7 +80,7 @@ pub fn index_repo(
     let extract = |i: usize| {
         let began = Instant::now();
         (
-            extract_one(root, &paths[i], overrides, indexed_at),
+            extract_one(root, &paths[i], overrides, indexed_at, &frameworks_named(&frameworks)),
             began.elapsed(),
         )
     };
