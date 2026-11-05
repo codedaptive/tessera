@@ -113,6 +113,26 @@ fn client_disconnect_during_call_ends_connection_and_reader() {
 }
 
 #[test]
+fn silent_connection_closes_without_updating_last_call() {
+    let engine = Arc::new(Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)));
+    let last = engine.last_call.clone();
+    let before = last.at();
+    let deadline = std::time::Instant::now() + HANG_GUARD;
+    while crate::server::maintenance::wall_clock_ms() <= before && std::time::Instant::now() < deadline {
+        std::thread::yield_now();
+    }
+    assert!(crate::server::maintenance::wall_clock_ms() > before);
+    let (client, server) = UnixStream::pair().unwrap();
+    client.set_read_timeout(Some(HANG_GUARD)).unwrap();
+    let served = std::thread::spawn(move || serve_connection(server, engine, "{\"hello\":1}", None, &|_| {}));
+    let mut reader = BufReader::new(client.try_clone().unwrap());
+    assert_eq!(line(&mut reader), "{\"hello\":1}\n");
+    client.shutdown(std::net::Shutdown::Write).unwrap();
+    finish(served);
+    assert_eq!(last.at(), before, "a silent connection is not client activity");
+}
+
+#[test]
 fn client_hello_alone_updates_last_call_before_any_request() {
     let mut engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
     engine.last_call = Arc::new(crate::server::maintenance::LastCall::new(0));
