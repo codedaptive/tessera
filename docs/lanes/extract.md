@@ -187,7 +187,7 @@ What the code hands to the kernel and what it does itself (`src/extract/extract_
 - **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
   refusal into a warning (no code) naming the language and the kernel's message, and the block gives no nodes. Razor
   calls `extract_file` itself (`sfc/razor/razor_block_refs.rs`): a declined C# block gives no references and a warning
-  with its line. The fork's wasm extractor always gives a result there.
+  with its line; a declined inline `<script>` block is dropped without a warning, as the fork drops it. The fork's wasm extractor always gives a result there.
 - **Rust, no kernel:** the hand-written extractors (`mybatis/`, `sfc/` markup, `liquid/`) and the file-level languages,
   through `extract_markup_file`.
 
@@ -199,7 +199,7 @@ What the code hands to the kernel and what it does itself (`src/extract/extract_
 | Language | Today | Code |
 |---|---|---|
 | svelte, vue, astro | extracted: component in a file node, script blocks through the kernel's TS/TSX/JS walker, markup calls and tags (Vue: Options API methods) | `sfc/svelte/`, `sfc/vue/`, `sfc/astro/` |
-| razor | extracted: one component node (no file node), directive and tag types, C# blocks through the kernel's C# walker; no edges | `sfc/razor/` |
+| razor | extracted: one component node (no file node), directive and tag types, C# blocks through the kernel's C# walker, and references from inline executable JS/TS `<script>` blocks (Razor comments and constructs blanked, `<text>`/`@:` output kept, executable MIME types only, refs through the SFC kernel script path and owned by the component, script-block errors dropped as the fork does; R-18 #2, fork 4fdda779 razor-script.ts); no edges | `sfc/razor/` |
 | liquid | extracted: file node, rendered snippets and sections, schema blocks, variables; a `.json` path is a Shopify JSON template (section references only) | `liquid/` |
 | xml | extracted: file node; for a MyBatis or iBatis mapper its statements, includes and `contains` edges | `mybatis/` |
 | yaml, twig, properties | file-level only: an empty result (no file node), `duration_ms` 0 | `file_level_languages.rs` |
