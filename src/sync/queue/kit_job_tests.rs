@@ -2,7 +2,7 @@ use queuekit::HLC;
 
 use super::kit_job::kit_job;
 use super::queue_test_support::job;
-use super::JobKind;
+use super::{JobKind, MAINTENANCE_ROOT};
 
 #[test]
 fn a_job_is_its_id_the_builder_stream_the_stamp_and_its_json() {
@@ -28,4 +28,20 @@ fn the_kit_priority_labels_the_class() {
     let sync = kit_job(&job("a", JobKind::Sync, "/r"), stamp()).unwrap().priority;
     let cold = kit_job(&job("b", JobKind::ColdBuild, "/r"), stamp()).unwrap().priority;
     assert!(sync < cold, "lower is first in QueueKit's spec");
+}
+
+#[test]
+fn a_maintenance_job_is_labelled_priority_ninety() {
+    let stamp = || HLC { physical_time: 1, logical_count: 0, node_id: 1 };
+    for kind in [
+        JobKind::MaintainCleanUp,
+        JobKind::MaintainTruncateWal,
+        JobKind::MaintainRemoveGone,
+        JobKind::MaintainPins,
+        JobKind::MaintainKitRelease,
+    ] {
+        assert_eq!(kit_job(&job("m", kind, MAINTENANCE_ROOT), stamp()).unwrap().priority, 90, "{kind:?}");
+    }
+    let cold = kit_job(&job("b", JobKind::ColdBuild, "/r"), stamp()).unwrap().priority;
+    assert!(cold < 90, "maintenance is labelled after the COLD class");
 }

@@ -18,6 +18,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 # src/extract file discovery: gitignore-syntax matching (the fork uses npm `ignore` for ignore, include and exclude).
 ignore = "0.4"
+# src/sync Kit release check (R-19, K-41): SemVer 2.0 parsing and precedence of published v<semver> tags, prerelease
+# and build metadata included. Already in the lock file through the build, so it adds no new crate.
+semver = "1"
 # src/sync file watcher (QueueKit already pulls notify 6 in, so this adds no new crate to the lock file).
 notify = "6"
 # The kernel's five vendored grammars, compiled once by their own crate (R-20). The path is codeteam's read-only

@@ -1,4 +1,4 @@
-use super::engine_test_support::{built, put};
+use super::engine_test_support::{built, put, wipe, with_hash};
 use crate::sync::{sync_paths, ChangeSet, IndexOptions, RecordingSearchSink, SinkCall};
 
 fn files() -> [(&'static str, &'static str); 2] {
@@ -95,4 +95,43 @@ fn scan_config_low_level_sync_paths_default_reads_no_codegraph_json() {
     assert!(!store.nodes_by_name("b2").unwrap().is_empty());
     assert!(store.file_by_path("page.tmpl").unwrap().is_none(), "no configured discovery overrides");
     assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, crate::shared::Language::Rust);
+}
+
+#[test]
+fn a_named_sync_leaves_a_wiped_row_alone() {
+    let (root, store) = built("sync-paths-no-heal", &files());
+    wipe(&store, "a.rs");
+    let changes = ChangeSet { changed: vec!["a.rs".into()], ..ChangeSet::default() };
+    let options = IndexOptions::default();
+    let result = sync_paths(&root, &store, &changes, &options, None, &mut RecordingSearchSink::default(), &mut |_| {}, None)
+        .unwrap();
+    assert!(result.added.is_empty() && result.modified.is_empty(), "{result:?}");
+    assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().node_count, 0, "only a full reconcile heals");
+    assert!(store.nodes_by_file("a.rs").unwrap().is_empty());
+}
+
+#[test]
+fn a_change_set_that_asks_for_a_rescan_heals_a_wiped_row() {
+    let (root, store) = built("sync-paths-rescan-heal", &files());
+    let before = wipe(&store, "a.rs");
+    let changes = ChangeSet { full_rescan: true, ..ChangeSet::default() };
+    let options = IndexOptions::default();
+    let result = sync_paths(&root, &store, &changes, &options, None, &mut RecordingSearchSink::default(), &mut |_| {}, None)
+        .unwrap();
+    assert_eq!(result.added, ["a.rs"], "{result:?}");
+    assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().node_count, before.node_count);
+    assert!(!store.nodes_by_name("a").unwrap().is_empty());
+}
+
+#[test]
+fn a_named_file_whose_size_and_mtime_match_its_record_is_not_read() {
+    let (root, store) = built("sync-paths-prefilter", &files());
+    with_hash(&store, "a.rs", "not-the-content-hash");
+    let changes = ChangeSet { changed: vec!["a.rs".into()], ..ChangeSet::default() };
+    let options = IndexOptions::default();
+    let result = sync_paths(&root, &store, &changes, &options, None, &mut RecordingSearchSink::default(), &mut |_| {}, None)
+        .unwrap();
+    assert!(result.modified.is_empty(), "{result:?}");
+    assert_eq!(result.unchanged, 1);
+    assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().content_hash, "not-the-content-hash");
 }

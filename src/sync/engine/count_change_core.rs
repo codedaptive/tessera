@@ -44,7 +44,7 @@ pub(super) fn count_change_core<E: From<StoreError>>(
             PathChange::Added => counts.added += 1,
             PathChange::Modified => counts.modified += 1,
             PathChange::Removed => counts.removed += 1,
-            PathChange::Unchanged | PathChange::Absent | PathChange::Unreadable(_) => {}
+            PathChange::Unchanged | PathChange::Restat(_) | PathChange::Absent | PathChange::Unreadable(_) => {}
         }
         #[cfg(test)]
         checkpoint(CountPhase::Classified(&candidate.path, counts))?;

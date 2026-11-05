@@ -2,10 +2,9 @@
 
 use serde::{Deserialize, Serialize};
 
-/// The fork's job kinds, by its names (`sync`, `catch-up`, ...), which are also how a kind is written into the
-/// queue file, and two of Tessera's own for later features (`teardown`, `housekeeping`; the fork runs those outside
-/// its queue). Every kind but `ColdBuild` is in the SYNC class, which always starts before a waiting cold build
-/// (`JobKind::is_cold`).
+/// Job kinds by their queue-file names (`sync`, `catch-up`, ...): the fork's kinds and Tessera's teardown,
+/// housekeeping and maintenance steps. Ready SYNC-class jobs are leased before cold builds (`JobKind::is_cold`),
+/// which are leased before maintenance (`JobKind::is_maintenance`); a running job is not preempted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum JobKind {
@@ -30,4 +29,14 @@ pub enum JobKind {
     /// One pass of the housekeeping sweep. The housekeeping feature brings its body; until then the builder fails
     /// the job as not available yet.
     Housekeeping,
+    /// Removal of finished rows from the builder queue.
+    MaintainCleanUp,
+    /// A WAL TRUNCATE checkpoint for the index at the job's root.
+    MaintainTruncateWal,
+    /// Removal of indexes whose worktrees are gone.
+    MaintainRemoveGone,
+    /// Bringing pinned standing worktrees current.
+    MaintainPins,
+    /// Checking for newer releases of the Moot Kit repositories linked by this build.
+    MaintainKitRelease,
 }

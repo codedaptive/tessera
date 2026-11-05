@@ -64,8 +64,8 @@ impl<T: Clone> Recorder<T> {
     }
 }
 
-/// A service's options on fast timings and a fixed watch policy (on, 50 ms debounce), with what it sends, its job
-/// lines and its diagnostics recorded.
+/// A service's options with fast retry and poll periods, hang guards for open and recovery, and the production
+/// store busy timeout. The fixed watch policy is on with 50 ms debounce; sends, job lines and diagnostics are recorded.
 pub(super) struct Recorded {
     pub(super) options: BuilderServiceOptions,
     pub(super) sent: Arc<Recorder<BuilderToServer>>,
@@ -92,12 +92,13 @@ pub(super) fn recorded(name: &str, open_wait: Duration) -> Recorded {
             to_logs.push(line.to_string());
         }),
         watch_options,
+        kit_releases: Arc::new(|| Ok("no Kit repositories recorded".into())),
         timing: BuilderTimings {
             open_wait,
-            recover_wait: Duration::from_secs(1),
+            recover_wait: LONG,
             own_retry: Duration::from_millis(50),
             poll: Duration::from_millis(20),
-            store_busy_timeout: Duration::from_millis(200),
+            store_busy_timeout: BuilderTimings::default().store_busy_timeout,
         },
         clock: Arc::new(SystemClock),
         housekeeping: None,

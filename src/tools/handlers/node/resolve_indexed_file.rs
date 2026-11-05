@@ -60,14 +60,15 @@ pub fn resolve_indexed_file(files: &[FileRecord], arg: &str) -> FileLookup {
     if file.is_none() && candidates.is_empty() {
         return literal;
     }
-    let start = first.parse::<usize>().ok().filter(|&s| s > 0);
-    let end = last.and_then(|number| number.parse::<usize>().ok());
+    // Preserve the JavaScript number for past-end output; counts only bound iteration and can saturate.
+    let start = first.parse::<f64>().ok().filter(|s| s.is_finite() && *s > 0.0);
+    let end = last.and_then(|number| number.parse::<f64>().ok());
     FileLookup {
         file,
         candidates,
         shown: stripped.to_string(),
         start,
-        count: start.and_then(|s| end.filter(|&e| e >= s).map(|e| e - s + 1)),
+        count: start.and_then(|s| end.filter(|&e| e >= s).map(|e| (e - s + 1.0) as usize)),
     }
 }
 

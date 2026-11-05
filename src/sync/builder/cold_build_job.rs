@@ -1,6 +1,8 @@
 //! `cold_build_job`: the body of a `cold-build` job.
 
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
+use std::time::Duration;
 
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
@@ -10,14 +12,20 @@ use crate::server::writer::{
 use crate::store::location::database_path;
 use crate::store::StoreError;
 use crate::sync::{
-    build_project_index, classify_store_error, IndexOptions, IndexResult, ResolutionOutcome,
-    WatchSyncError,
+    build_project_index, classify_store_error, IndexOptions, IndexProgress, IndexResult,
+    ProjectIndexError, ResolutionOutcome, WatchSyncError,
 };
 
 /// File bundles per store transaction in a cold build: the store's advised bound for a bulk load
 /// (`docs/lanes/store.md`, "Bulk load": 166 s down to 40 s at 200k nodes). Syncs keep one file per transaction, so
 /// a reader never waits long behind an edit.
 pub(super) const COLD_BUILD_FILES_PER_BATCH: usize = 200;
+
+/// Matches `Store::open_writer`'s 30 s (`WRITER_BUSY_TIMEOUT_SECS` is store-private).
+/// Failed cold builds are expensive and `failed_builds` permits retry only after restart.
+/// Holds and sync batches keep the short `BuilderTimings::store_busy_timeout`; watch-sync retries
+/// with backoff.
+const COLD_BUILD_BUSY_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Builds the index of `root` from nothing (`build_project_index`) with `rebuild.pid` taken in mode `cold-build`, so
 /// no other process's hold opens the root while it is half written (this builder's own `ensure` answers `building`
@@ -41,6 +49,26 @@ pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), W
 /// Caller-owned rebuild lock around the shared store/search build composition. The job logs result warnings and
 /// failed-discard diagnostics, then classifies the engine's result; no builder reply carries those warnings.
 fn build(shared: &ServiceShared, root: &Path) -> Result<(), WatchSyncError> {
+    build_with(shared, root, build_project_index)
+}
+
+/// Lets tests observe what the cold build hands the shared composition; production passes
+/// `build_project_index` itself.
+pub(super) fn build_with<F>(
+    shared: &ServiceShared,
+    root: &Path,
+    compose: F,
+) -> Result<(), WatchSyncError>
+where
+    F: FnOnce(
+        &Path,
+        &Path,
+        &IndexOptions<'_>,
+        Duration,
+        &mut dyn FnMut(&IndexProgress),
+        Option<&AtomicBool>,
+    ) -> Result<IndexResult, ProjectIndexError>,
+{
     match try_acquire_writer_lock(root, "cold-build", REBUILD_LOCK_FILE) {
         Ok(WriterAcquire::Acquired { .. }) => {}
         Ok(WriterAcquire::Taken { .. }) => {
@@ -60,11 +88,11 @@ fn build(shared: &ServiceShared, root: &Path) -> Result<(), WatchSyncError> {
         files_per_batch: COLD_BUILD_FILES_PER_BATCH,
         ..IndexOptions::default()
     };
-    let built = build_project_index(
+    let built = compose(
         root,
         &db_path,
         &options,
-        shared.options.timing.store_busy_timeout,
+        COLD_BUILD_BUSY_TIMEOUT,
         &mut |_| {},
         None,
     );

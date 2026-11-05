@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::io;
 use std::path::Path;
 
+use super::result_outcome::result_outcome;
 use super::{kernel_error_entry, FileBundle, FileOutcome};
 use crate::extract::{
     build_file_record, detect_language, extract_file, extract_markup_file, indexed_text, read_bounded_source,
@@ -42,7 +43,7 @@ pub fn extract_one(root: &Path, file_path: &str, overrides: &HashMap<String, Lan
         )
     } else {
         match run_entry(file_path, &text, language) {
-            Ok(result) => (FileOutcome::Indexed, result),
+            Ok(result) => (result_outcome(language, &result), result),
             Err(err) => {
                 let errors = vec![kernel_error_entry(file_path, &err)];
                 (

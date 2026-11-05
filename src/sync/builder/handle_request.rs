@@ -4,13 +4,15 @@ use super::caught_up::caught_up;
 use super::clean_up_queue::clean_up_queue;
 use super::ensure_root::ensure_root;
 use super::release_root::release_root;
+use super::maintenance::run_maintenance;
 use super::service_shared::ServiceShared;
 use super::sync_root::sync_root;
 use super::{BuilderReply, BuilderRequest, BuilderToServer};
 use crate::sync::WatchSyncError;
 
 /// Runs `request` and sends its one reply, whatever happens: `ensure` answers its `EnsureOutcome`, `sync`
-/// `{ "filesChanged": n }`, `cleanUpQueue` `{ "removed": n }`, `caughtUp` and `release` nothing.
+/// `{ "filesChanged": n }`, `cleanUpQueue` `{ "removed": n }`, `runMaintenance` its `MaintenanceReport`, and
+/// `caughtUp` and `release` nothing.
 /// A failure is an `ok: false` reply with the message and
 /// the fork's error name (`LockUnavailableError` for contention, else `Error`). Blocks for as long as the request
 /// takes; `BuilderService::serve` runs each request on its own thread.
@@ -33,6 +35,9 @@ pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
         }
         BuilderRequest::CleanUpQueue { .. } => {
             clean_up_queue(shared).map(|n| Some(serde_json::json!({ "removed": n })))
+        }
+        BuilderRequest::RunMaintenance { .. } => {
+            run_maintenance(shared).map(|report| Some(serde_json::json!(report)))
         }
     };
     (shared.options.send)(&BuilderToServer::Reply(reply(id, result)));
