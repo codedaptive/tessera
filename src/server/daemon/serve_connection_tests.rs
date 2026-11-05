@@ -31,6 +31,26 @@ fn line(reader: &mut BufReader<UnixStream>) -> String {
 }
 
 #[test]
+fn request_line_updates_the_shared_last_call() {
+    let (mut client, server) = UnixStream::pair().unwrap();
+    client.set_read_timeout(Some(std::time::Duration::from_secs(2))).unwrap();
+    let engine = Arc::new(Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None)));
+    let last = engine.last_call.clone();
+    let initial = last.at();
+    let served = std::thread::spawn(move || serve_connection(server, engine, "{\"hello\":1}", None, &|_| {}));
+    let mut reader = BufReader::new(client.try_clone().unwrap());
+    line(&mut reader);
+    let before_send = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64;
+    writeln!(client, "{}", json!({"jsonrpc": "2.0", "id": 8, "method": "ping"})).unwrap();
+    let reply: Value = serde_json::from_str(&line(&mut reader)).unwrap();
+    assert_eq!(reply["id"], json!(8));
+    assert!(last.at() >= initial);
+    assert!(last.at() >= before_send);
+    client.shutdown(std::net::Shutdown::Write).unwrap();
+    served.join().unwrap().unwrap();
+}
+
+#[test]
 fn sends_the_hello_first_then_serves_after_a_client_hello() {
     let (mut client, mut reader, served) = start();
     assert_eq!(line(&mut reader), "{\"hello\":1}\n");

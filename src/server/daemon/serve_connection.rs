@@ -1,12 +1,13 @@
 //! One connection to the machine server, from hello to close.
 
+use super::stamp_each_line::StampEachLine;
 use super::{read_client_hello, session_for_peers, ClientPeers};
 use crate::server::engine::Engine;
 use crate::server::protocol::serve_lines;
 use std::io::{BufReader, Cursor, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// How long a connection waits for the optional client hello before serving without one, as the fork.
 const CLIENT_HELLO_TIMEOUT: Duration = Duration::from_secs(3);
@@ -30,7 +31,19 @@ pub fn serve_connection(
     let mut reader = BufReader::new(stream);
     let (peers, put_back) = read_client_hello(&mut reader, CLIENT_HELLO_TIMEOUT);
     on_peers(peers.as_ref());
+    let input = StampEachLine::new(
+        BufReader::new(Cursor::new(put_back).chain(reader)),
+        engine.last_call.clone(),
+        Arc::new(|| {
+            u64::try_from(
+                SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_millis(),
+            )
+            .unwrap_or(u64::MAX)
+        }),
+    );
     let session = session_for_peers(peers.as_ref(), engine, process_tools);
-    let input = BufReader::new(Cursor::new(put_back).chain(reader));
     serve_lines(&session, input, writer)
 }

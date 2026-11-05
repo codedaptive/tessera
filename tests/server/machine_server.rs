@@ -89,6 +89,34 @@ fn wait_until(mut done: impl FnMut() -> bool) -> bool {
 }
 
 #[test]
+fn maintenance_record_is_absent_from_machine_server_answers() {
+    let tmp = TempDir::new("ms-maintenance-private");
+    let repo = init_repo(&tmp.path.join("repo"));
+    std::fs::write(tmp.path.join("maintenance.jsonl"), concat!(
+        "{\"startedAt\":1,\"finishedAt\":2,\"steps\":[{\"step\":\"distinctive_maintenance_step\",",
+        "\"root\":null,\"outcome\":{\"failed\":\"distinctive_step_failure\"}}],",
+        "\"error\":\"distinctive_window_error\"}\n"
+    )).unwrap();
+    let daemon = start(&tmp.path, None);
+    let mut client = Client::connect(&daemon, &repo, &[]);
+    client.writer.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+    let init = client.request(1, "initialize", json!({"protocolVersion":"2025-11-25", "capabilities":{}, "clientInfo":{"name":"test","version":"0"}}));
+    let list = client.request(2, "tools/list", json!({}));
+    let call = client.request(3, "tools/call", json!({"name":"codegraph_explore", "arguments":{"projectPath":repo}}));
+    assert_eq!(init["result"]["serverInfo"]["name"], json!("codegraph"));
+    assert_eq!(list["result"]["tools"][0]["name"], json!("codegraph_explore"));
+    assert_eq!(call["result"]["isError"], Value::Null);
+    assert!(call["result"]["content"][0]["text"].is_string());
+    for answer in [init, list, call] {
+        let text = answer.to_string();
+        for secret in ["distinctive_maintenance_step", "distinctive_step_failure", "distinctive_window_error"] {
+            assert!(!text.contains(secret), "record leaked in {text}");
+        }
+    }
+    daemon.stop();
+}
+
+#[test]
 fn a_second_client_joins_and_the_server_survives_the_first_leaving() {
     let tmp = TempDir::new("ms-join");
     let repo = init_repo(&tmp.path.join("repo"));

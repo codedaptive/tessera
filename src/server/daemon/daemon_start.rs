@@ -6,19 +6,24 @@ use super::{
     ServerLock, ServerPaths,
 };
 use crate::server::engine::Engine;
+use crate::server::maintenance::{MaintenanceTimer, MaintenanceWindow};
 use crate::server::projects::spawn_idle_closer;
 use std::collections::HashMap;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+// Only bounds unnoticed wall-clock jumps (such as sleep); other wakes use the exact next deadline.
+const LONGEST_WAIT: Duration = Duration::from_secs(5 * 60);
 
 impl Daemon {
     /// Becomes the server of the state dir `paths` describes, serving `engine` as `version`, and returns once
     /// it listens. In order, as the fork's `tryAcquireDaemonLock` and `Daemon.start`: take the lock
     /// (`LockHeld`, with the holder's record, when another candidate has it), bind the first usable socket,
     /// rewrite the lock to name the socket bound (only while it still holds this process's record), then
-    /// start the idle closer and the accept loop. A failure after the lock was taken removes it and any
-    /// socket, so the next launcher does not wait on a lock naming a server that never listened.
+    /// start maintenance when there is a builder, the idle closer and the accept loop. A failure after the
+    /// lock was taken removes it and any socket, so the next launcher does not wait on a lock naming a
+    /// server that never listened.
     /// `process_tools` is this process's `CODEGRAPH_MCP_TOOLS`, the allowlist of a client whose hello names
     /// none.
     pub fn start(
@@ -67,6 +72,18 @@ impl Daemon {
             protocol: 1,
         };
         let engine = Arc::new(engine);
+        let maintenance = engine.builder.as_ref().map(|builder| {
+            engine.last_call.touch(now_ms());
+            MaintenanceTimer::start(
+                MaintenanceWindow::new(
+                    &paths.state_dir,
+                    builder.clone(),
+                    Arc::new(now_ms),
+                    engine.last_call.clone(),
+                ),
+                LONGEST_WAIT,
+            )
+        });
         let stopping = Arc::new(AtomicBool::new(false));
         let clients = Arc::new(Mutex::new(HashMap::new()));
         let shared = Accepting {
@@ -86,6 +103,7 @@ impl Daemon {
             lock,
             engine,
             stopping,
+            maintenance,
             clients,
             threads: Mutex::new(threads),
         })
