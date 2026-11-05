@@ -104,6 +104,16 @@ explicit index paths never do. `status` is not a CLI command in this surface.
 ANSI is written and `NO_COLOR`/`FORCE_COLOR` are ignored. `query` is not dispatched yet: it waits for tools' CLI entries
 (S-48, `tools-cli-nav-entries`), and `node --offset` at or past 2^64 is an ignored test carrying the fork's text until then.
 
+`codegraph callers` lists each caller at its call-site lines (server-cli-callers-call-sites, fork 4fdda779
+`codegraph.ts:2642-2690`):
+- **Text rows.** Up to 10 call-site lines, then `, +N more` (`format_call_site_lines(&call_site_lines(..), 10)` over the row's own edges from `GraphTraverser::get_call_sites`). A row shows the declaration line when no edge has a line.
+- **Self-calls.** A symbol that calls itself is a row of its own, marked ` (calls itself)` before any ` [kinds]` bracket.
+- **Callees.** `codegraph callees` keeps each callee's declaration line.
+- **`--json` rows.** Every row, in `definitions[].<direction>` and in the top-level union, is the cliNode fields plus `relationships`, `lines` (every call-site line, uncapped) and `recursive`.
+- **Edges.** Rows carry no `edges`. Each site's edge is in `definitions[].edges`, filtered to the rows shown (K-40).
+- **The union.** Its `lines` and `recursive` combine every definition.
+- **Unchanged.** Impact.
+
 Full index holds `rebuild.pid`, asks the existing machine server to release the canonical project root,
 then takes `writer.pid` through owner discard/build. No server is stopped. Failed release confirmation
 refuses recreation; owned-lock cleanup is attempted on normal/error returns and is best effort. Init and sync take the
