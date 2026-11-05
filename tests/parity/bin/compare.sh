@@ -9,6 +9,9 @@ set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../.." && pwd)
 . "$PARITY_DIR/harness.conf"
+export CORPUS_COMMIT
+# Report destinations and the binary identity must reach the recorded Rust step unchanged.
+export PARITY_REPORT PARITY_BURNDOWN TESSERA_COMMIT
 left=${1:-$PARITY_DIR/golden/fork}
 right=${2:-$PARITY_WORK/answers/tessera}
 for d in "$left" "$right"; do

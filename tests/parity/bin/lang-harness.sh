@@ -7,9 +7,9 @@
 # --fetch first runs bin/lang-fetch.sh for the named languages (the one step that may create LANG_TEST_DIR).
 # fork writes each language's goldens: golden/lang/<language>/ when the set is at most LANG_GOLDEN_MAX_KB (48) KB
 # and no answer is over 256 KB, else LANG_TEST_DIR/golden/<language>/ with its hash in golden/lang/outside.tsv.
-# tessera answers into the run folder and compares with the fork's goldens, the R-1 list excusing what it covers;
-# today it stops at once: "not built", exit 3. A language whose sample is missing, or all of them when
-# LANG_TEST_DIR does not exist, is SKIPPED, never passed. Prints one line per language and the summary
+# tessera refuses with exit 3 before creating anything: the language run is not wired yet.
+# On the fork side a missing sample, or every sample when LANG_TEST_DIR is absent, is SKIPPED, never passed.
+# Prints one line per language and the summary
 # "lang-samples: <p> passed, <f> failed, <s> skipped"; exits non-zero when any language failed.
 #
 # Steps per language: clone the sample from LANG_TEST_DIR into PARITY_WORK/runs/lang-<side>/<lang>/repo,
@@ -27,6 +27,10 @@ for a in "$@"; do
     *) langs="$langs $a" ;;
   esac
 done
+if [ "$SIDE" = tessera ]; then
+  echo 'lang-harness: tessera: the language run is not wired yet (parity-tessera-side covers the corpus run only)' >&2
+  exit 3
+fi
 . "$PARITY_DIR/bin/lib.sh"
 . "$PARITY_DIR/bin/lang-lib.sh"
 max_kb=${LANG_GOLDEN_MAX_KB:-48}

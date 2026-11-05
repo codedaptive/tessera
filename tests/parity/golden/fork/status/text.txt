@@ -6,7 +6,7 @@ Project: <RUN>/repo
 Index Statistics:
   Files:     2,853
   Nodes:     71,913
-  Edges:     235,369
+  Edges:     235,726
   DB Size:   <SIZE>
   Backend:   node:sqlite — built-in (full WAL)
   Journal:   wal
@@ -29,12 +29,12 @@ Nodes by Kind:
   trait           46
 
 Files by Language:
-  swift           1,934
-  rust            869
+  swift           1,934  (1,932 with symbols)
+  rust            869  (862 with symbols)
   python          27
   yaml            12
   javascript      6
-  c               2
+  c               2  (1 with symbols)
   cpp             1
   ruby            1
   xml             1

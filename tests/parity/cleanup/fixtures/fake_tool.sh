@@ -6,6 +6,9 @@
 # (colon-separated paths, logged as present or absent when stop runs); FAKE_HANG_VERB (that verb writes its pid to
 # $FAKE_DIR/hold.pid and execs a 120 s sleep so signal tests can interrupt a waiting tool). Index also creates
 # representative builder/server logs inside PARITY_STATE before a possible failure, without touching existing entries.
+# FAKE_SKIP (space-separated neutral tool names; the adapter is never told a query's id, so it skips by tool): a
+# query of a listed tool prints nothing on stdout, `fake: skipping <tool>` then `tessera: skipped: not served: <tool>`
+# on stderr (the reason is the last line, as C1 has it), and exits 4, the adapter's skipped code.
 set -u
 verb=$2
 shift 2
@@ -34,7 +37,11 @@ case "$verb" in
     if [ -n "${FAKE_INDEX_FAIL:-}" ]; then echo "fake: index failed" >&2; exit 1; fi
     seen "$1" ;;
   sync) seen "$1" ;;
-  query) seen "$1"; echo "fake answer to $*" ;;
+  query)
+    case " ${FAKE_SKIP:-} " in
+      *" $2 "*) printf 'fake: skipping %s\ntessera: skipped: not served: %s\n' "$2" "$2" >&2; exit 4 ;;
+    esac
+    seen "$1"; echo "fake answer to $*" ;;
   call) echo "$1" >"$FAKE_DIR/db-state"; seen "$1"; echo "{}" ;;
   jobs) cat "$FAKE_DIR/jobs" 2>/dev/null; exit 0 ;;
   open-dbs)

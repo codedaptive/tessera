@@ -1,8 +1,17 @@
 #!/bin/sh
-# The `tessera` side of the tool adapter (tool/tool.sh). Tessera has no binary yet, so every verb but db-name answers
-# the same defined way: "tessera: not built" on stderr and exit 3 (tool/tool.sh's "tool not built" code), which
-# bin/run-harness.sh and the scenarios report and stop on. When Tessera builds, this file maps each verb to it.
-# db-name needs no build: Tessera's index file is <repo>/.codegraph/tessera.db (docs/lanes/store.md).
+# The Tessera adapter validates the selected build before doing work, then delegates bounded botlink calls and
+# lifecycle polling to Node. Its sandbox environment keeps the parity run away from the machine's live state.
+set -u
 [ "${1:-}" = db-name ] && { echo tessera.db; exit 0; }
-echo "tessera: not built" >&2
-exit 3
+if [ -z "${TESSERA_BIN:-}" ] || [ ! -f "$TESSERA_BIN" ] || [ ! -x "$TESSERA_BIN" ]; then
+  echo "tessera: not built" >&2
+  exit 3
+fi
+case "${1:-}" in
+  jobs|open-dbs) echo "tessera: skipped: not served: $1" >&2; exit 4 ;;
+esac
+: "${PARITY_HOME:?set PARITY_HOME to a sandbox HOME}"
+: "${PARITY_STATE:?set PARITY_STATE to an absolute state dir}"
+here=$(cd "$(dirname "$0")" && pwd)
+exec env HOME="$PARITY_HOME" CODEGRAPH_STATE_DIR="$PARITY_STATE" NO_COLOR=1 CODEGRAPH_TELEMETRY=0 \
+  DO_NOT_TRACK=1 CODEGRAPH_NO_UPDATE_CHECK=1 node "$here/tessera_run.mjs" "$@"
