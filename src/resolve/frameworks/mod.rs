@@ -12,6 +12,7 @@ mod framework_registry_get;
 mod framework_registry_register;
 mod framework_resolver;
 mod framework_result;
+mod is_name_pick_eligible;
 mod pick_by_name_and_kind;
 mod resolving_frameworks;
 mod route_node;
@@ -46,6 +47,8 @@ mod framework_registry_register_tests;
 mod framework_resolver_tests;
 #[cfg(test)]
 mod framework_result_tests;
+#[cfg(test)]
+mod is_name_pick_eligible_tests;
 #[cfg(test)]
 mod pick_by_name_and_kind_tests;
 #[cfg(test)]

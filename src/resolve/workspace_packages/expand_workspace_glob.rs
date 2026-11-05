@@ -14,8 +14,8 @@ const GLOB_DIR_BUDGET: usize = 10_000;
 
 /// Expands a workspace glob to the member directories it matches, nearest first: `packages/*`, `packages/plugin-*`,
 /// `apps/*/web`, `{apps,libs}/*`, and the nested members of `packages/**/*`. Breadth-first with sorted names, so a
-/// member nearer the root wins a package name a deeper copy also declares. `tools/**` is `tools` too. Cargo's
-/// workspace members are expanded with it too (`rust::cargo::cargo_workspace_crate_map`).
+/// member nearer the root wins a package name a deeper copy also declares. `tools/**` is `tools` too.
+/// Cargo uses its own five-level DFS (`expand_rust_members`, fork cargo-workspace.ts at 4fdda779).
 pub(crate) fn expand_workspace_glob(ctx: &dyn ResolutionContext, pattern: &str) -> Vec<String> {
     let norm = pattern.replace('\\', "/");
     let norm = norm.trim_end_matches('/');

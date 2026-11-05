@@ -32,7 +32,6 @@ mod workspace_package_dir_of;
 mod workspace_packages;
 mod workspace_targets_of;
 
-pub(crate) use expand_workspace_glob::expand_workspace_glob;
 pub use load_workspace_packages::load_workspace_packages;
 pub use package_entries::PackageEntries;
 pub use resolve_workspace_import::resolve_workspace_import;

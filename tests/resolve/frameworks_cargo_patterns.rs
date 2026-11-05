@@ -1,4 +1,4 @@
-//! The Rust framework's Cargo workspace crate map, under the framework's own policy (fork `cargo-workspace.ts`): member
+//! The Cargo workspace crate map shared by Rust scope and framework resolution (fork `cargo-workspace.ts` at 4fdda779): member
 //! globs matched by a subset of picomatch with `dot: false` and expanded by a 5-level depth-first walk, dot directories and the
 //! `target`, `node_modules`, `.git`, `dist` and `build` folders never walked, members de-duplicated after matching,
 //! aliases for the hyphen and underscore spellings, and a later crate of the same name replacing an earlier one.
@@ -8,8 +8,8 @@
 //! not the whole suite (no suite-wide parity claim).
 //!
 //! Each case builds a workspace on disk-equivalent memory, asks the Rust framework for each crate's name through its
-//! public `resolve`, and reads back the directories that resolve to their own library. Rust scope uses a separate
-//! 8-level walk; `rust_crate_roots` and `workspace_nested` cover crate roots and nested workspaces, not that depth limit.
+//! public `resolve`, and reads back the directories that resolve to their own library. Rust scope uses the same map;
+//! `rust_crate_roots` and `workspace_nested` cover crate roots and nested workspaces.
 //!
 //! Leading `!` (picomatch's whole-pattern negation, `lib/parse.js 457–470, 1056–1062`) is covered below. For such a member the fork's
 //! `expandGlobMember` has an empty static prefix, so the walk starts at the root and the negated pattern is matched

@@ -15,4 +15,6 @@ pub(crate) struct RustCrate {
     pub lib: Option<String>,
     /// The binaries' roots its manifest gives a `path` (ripgrep's `crates/core/main.rs`), as project files.
     pub bins: Vec<String>,
+    /// The example, test and bench roots the manifest places with a `path`, as project files (fork 4fdda779).
+    pub others: Vec<String>,
 }

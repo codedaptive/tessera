@@ -1,10 +1,11 @@
-//! Cargo's framework member expansion: literal bypass, five-level DFS and discovery-ordered deduplication.
+//! The one Cargo crate map's member expansion: literal bypass, five-level DFS and discovery-ordered deduplication
+//! (fork cargo-workspace.ts at 4fdda779).
 
 use super::cargo_glob::{CargoGlob, CargoGlobError};
 use crate::resolve::context::ResolutionContext;
 use std::collections::HashSet;
 
-// Match the fork's bounded framework walk; the Rust scope entry-point walk has its own eight-level budget.
+// Scope and framework share the one Cargo crate map's five-level walk (fork cargo-workspace.ts at 4fdda779).
 const MAX_GLOB_WALK_DEPTH: usize = 5;
 // Skip dependency, build and repository metadata directories, as in the fork; dot directories are also skipped below.
 const SKIP_DIRS: &[&str] = &["target", "node_modules", ".git", "dist", "build"];
@@ -66,6 +67,13 @@ pub(super) fn expand_rust_members(members: &[String], ctx: &dyn ResolutionContex
     let mut expanded = Vec::new();
     let mut seen = HashSet::new();
     for member in members {
+        let norm = member.replace('\\', "/");
+        // A member outside the project is neither read nor listed (fork expandMembers at 4fdda779).
+        if norm.starts_with('/')
+            || crate::resolve::paths::escapes_root(&crate::resolve::paths::normalize_path(&norm))
+        {
+            continue;
+        }
         let candidates = match member.find(glob_char) {
             Some(first) => expand_glob(member, first, ctx),
             None => vec![member.clone()],

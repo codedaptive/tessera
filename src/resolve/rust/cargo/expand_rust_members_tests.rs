@@ -41,3 +41,30 @@ fn cargo_glob_member_expansion_keeps_regex_forms_and_skips_oversized_fork_crashe
     );
     assert!(expand_rust_members(&[format!("{}*", "a".repeat(65536))], &ctx).is_empty());
 }
+
+/// The fork's `expandMembers` (cargo-workspace.ts:232-233 at 4fdda779) skips a member whose normalized path escapes
+/// the root (`escapesRoot`, src/utils.ts:136: `..`, `../…` or absolute) before reading or listing it.
+/// Of these literals, only `app` is retained.
+#[test]
+fn a_literal_member_outside_the_root_is_skipped() {
+    let ctx = MemoryContext::default();
+    let members = ["../shared", "/abs/crate", "a/../../b", "app"].map(String::from);
+    assert_eq!(
+        expand_rust_members(&members, &ctx),
+        ["app"],
+        "old: `../shared`, `/abs/crate` and `a/../../b` are kept; new: a member escaping the root is skipped"
+    );
+}
+
+/// The fork's `expandMembers` (cargo-workspace.ts:232-233 at 4fdda779) skips `../*` before `expandGlobMember` lists
+/// anything, so this escaping glob expands to nothing.
+#[test]
+fn a_glob_member_outside_the_root_expands_to_nothing() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("../shared/Cargo.toml", "[package]\nname = \"shared\"\n");
+    assert_eq!(
+        expand_rust_members(&["../*".into()], &ctx),
+        Vec::<String>::new(),
+        "old: `../*` lists `..` and yields `../shared`; new: a glob escaping the root is skipped unlisted"
+    );
+}

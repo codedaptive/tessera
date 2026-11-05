@@ -18,3 +18,30 @@ fn a_crates_target_files_are_roots() {
     assert!(is_rust_target_root("loose/lib.rs", cx));
     assert!(!is_rust_target_root("loose/a.rs", cx));
 }
+
+/// Fork 4fdda779: an explicitly placed example is a target root.
+#[test]
+fn is_rust_target_root_fork_example_path() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("Cargo.toml", "[package]\nname = \"app\"\n[[example]]\nname = \"x\"\npath = \"demos/x.rs\"\n");
+    let memo = RustMemo::default();
+    assert_eq!(is_rust_target_root("demos/x.rs", RustCx { ctx: &ctx, memo: &memo }), true);
+}
+
+/// Fork 4fdda779: an explicitly placed test is a target root.
+#[test]
+fn is_rust_target_root_fork_test_path() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("Cargo.toml", "[package]\nname = \"app\"\n[[test]]\nname = \"x\"\npath = \"demos/x.rs\"\n");
+    let memo = RustMemo::default();
+    assert_eq!(is_rust_target_root("demos/x.rs", RustCx { ctx: &ctx, memo: &memo }), true);
+}
+
+/// Fork 4fdda779: an explicitly placed bench is a target root.
+#[test]
+fn is_rust_target_root_fork_bench_path() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("Cargo.toml", "[package]\nname = \"app\"\n[[bench]]\nname = \"x\"\npath = \"demos/x.rs\"\n");
+    let memo = RustMemo::default();
+    assert_eq!(is_rust_target_root("demos/x.rs", RustCx { ctx: &ctx, memo: &memo }), true);
+}
