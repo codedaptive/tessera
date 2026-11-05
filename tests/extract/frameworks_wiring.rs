@@ -47,7 +47,7 @@ impl FrameworkResolver for Fake {
             row_id: None,
             name_tail: None,
         };
-        FrameworkExtractionResult { nodes: vec![node], references: vec![reference] }
+        FrameworkExtractionResult { nodes: vec![node], references: vec![reference], ..Default::default() }
     }
 }
 
