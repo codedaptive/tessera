@@ -22,9 +22,14 @@
 # Environment: PARITY_STATE (absolute state dir; one per run, never the live ~/.codegraph), PARITY_HOME (sandbox
 # HOME), PARITY_FORK (fork only: the built checkout); optional PARITY_IDLE_MS (how long an unused database stays
 # open) and PARITY_COLD_BUILD_DELAY_MS (holds each cold build open that long, so a queue can be observed).
+# Tessera: TESSERA_BIN (executable regular file), optional TESSERA_COMMIT (version label; otherwise binary sha256).
+# PARITY_READY_POLL_S (default 2) and PARITY_READY_TIMEOUT_S (default 1200) bound Tessera's status readiness polling;
+# PARITY_CALL_TIMEOUT_S (default 120) bounds each Tessera call; PARITY_STOP_TIMEOUT_S (default 20) bounds its whole
+# stop verb, including daemon --stop. These bounds guard hangs, not fixed readiness waits.
 #
 # Exit codes: the verb's own (cli: the CLI's; call: 0 answered, 1 answered with an error, 2 no answer);
-# 2 for a usage error; 3 when the tool is not built (the tessera side, today, for every verb but db-name).
+# 2 for a usage error; 3 when the tool is not built (Tessera requires TESSERA_BIN for every verb but db-name);
+# 4 for skipped work (Tessera's last stderr line is `tessera: skipped: <reason>`, with empty stdout).
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 case "${1:-}" in

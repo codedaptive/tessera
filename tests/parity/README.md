@@ -1,8 +1,8 @@
 # Parity harness
 
 The harness for docs/MISSION "Done" 1 and 2: the same queries and the same scripted-edit scenarios run against
-the TypeScript fork and against Tessera, and their answers must match. Today only the fork side runs; the Tessera
-side answers "not built".
+the TypeScript fork and against Tessera, and their answers must match. The corpus query run supports Tessera
+through `TESSERA_BIN`; unsupported queries are explicitly skipped, never counted equal.
 
 ## The one command
 
@@ -20,11 +20,48 @@ PARITY_WORK defaults to `~/.cache/tessera-parity` (harness.conf).
 
 Other forms:
 
-    tests/parity/bin/run-harness.sh tessera        # Tessera's answers; today: "tessera: not built", exit 3
+    TESSERA_BIN=/absolute/path/to/tessera tests/parity/bin/run-harness.sh tessera --only-queries
     tests/parity/bin/run-harness.sh --out DIR      # write the answer set elsewhere
     tests/parity/bin/run-harness.sh --only-queries # skip the scenarios
     tests/parity/bin/compare.sh [LEFT] [RIGHT]     # every difference, by tool and query (default: the fork's
                                                    # goldens against PARITY_WORK/answers/tessera)
+
+## Tessera corpus run and reports
+
+For every verb except `db-name`, `TESSERA_BIN` must name an executable regular file; an unset, missing or
+non-executable binary produces `tessera: not built`, exit 3. `TESSERA_COMMIT` identifies the binary in its version line and reports; without it,
+the version uses the first 12 hex digits of its SHA-256 and reports use `unknown`.
+
+Each served query (status, files, search, callers, callees, impact, node) goes through
+`TESSERA_BIN botlink call <tool> '<json>'`, launched from the corpus clone with that clone as `projectPath`.
+The adapter unwraps MCP text, without hiding differences from the fork CLI's output. The index step polls status
+until its text starts `**CodeGraph Status**`; `PARITY_READY_POLL_S` defaults to 2 seconds and
+`PARITY_READY_TIMEOUT_S` to 1200 seconds, allowing a cold build rather than imposing a fixed wait. The 2-second
+poll interval avoids continuous status calls. Each call has a separate `PARITY_CALL_TIMEOUT_S` hang guard
+(default 120 seconds); the readiness deadline is checked between calls, so a call can finish after it. Tessera's
+cold-build answer stays at `<run>/cold-build.txt`, outside raw/,
+with `index/build` listed as `cold build by the machine server, not init`.
+
+A query the adapter skips (exit 4) leaves no answer file. `<out>/skipped.tsv` starts with
+`# tool<TAB>query<TAB>reason` and records unsupported tools, `--fresh`, and CLI flags without an MCP form.
+`--only-queries` also lists every omitted scenario as `not run (--only-queries)`. A run with no skips removes an
+old skip list. The comparer treats a listed MissingRight as SKIPPED, not equal or different; an answered query
+still compares even if it is listed. Use `--only-queries` for Tessera: scenarios are not wired by this corpus order.
+
+K-28 tags identify fewer non-blank result lines supported by Tessera's status evidence: unresolved references for
+callers/callees/impact, or unresolved references/no search sidecar for search. A tag labels the mismatch; it
+excuses nothing. Only the R-1 list excuses known differences, and the comparison still fails on all others.
+
+Set `PARITY_REPORT=/path/report.md` for a dated Markdown report with the Tessera and corpus commits, per-tool
+tallies, difference excerpts and skipped list. Set `PARITY_BURNDOWN=/path/burndown.md` to append one dated row
+of different/compared counts in served-tool order and a K-28 count, with the table header written once.
+`bin/compare.sh` exports these settings, `TESSERA_COMMIT`, and harness.conf's `CORPUS_COMMIT` to the Rust step;
+artifacts are written even when differences fail the comparison. Skipped answers stay outside the denominator.
+
+`bin/lang-harness.sh tessera` refuses with exit 3 before fetching or creating run directories, even with
+`TESSERA_BIN` set. Its diagnostic is:
+
+    lang-harness: tessera: the language run is not wired yet (parity-tessera-side covers the corpus run only)
 
 ## Resource ownership and cleanup
 
@@ -93,7 +130,8 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `known-differences.tsv` | the R-1 list the normaliser and comparer read |
 | `golden/lang/` | the fork's language goldens that fit; `outside.tsv` hashes the rest |
 | `tool/tool.sh` | the adapter: one command line over either tool (`fork`, `tessera`); its header lists the verbs |
-| `tool/fork.sh`, `tool/tessera.sh`, `tool/mcp-call.mjs` | the two sides; one MCP call over stdio |
+| `tool/fork.sh`, `tool/tessera.sh`, `tool/mcp-call.mjs` | fork CLI/stdio and Tessera botlink adapters |
+| `tool/tessera_args.mjs`, `tool/tessera_run.mjs` | fork-argument mapping and bounded Tessera calls |
 | `tool/stop_owned.mjs`, `tool/process_identity.mjs`, `tool/process_snapshot.mjs`, `tool/stop_budget.mjs` | observed fork termination, process ownership and shared stop budget |
 | `queries.tsv` | the query set (data) |
 | `scenarios/*.sh` | the scripted-edit scenarios |
@@ -106,7 +144,8 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 `queries.tsv`, one query per line: tool, id, arguments. 58 queries over explore, node, search (the fork's
 `query`), callers, callees, impact, files, status, grep, blast, orphans, suspects and checkpoint, with the
 `--fresh` and `--checkpoint` variants of explore, node, search, callers, callees and impact. Each answer is the
-CLI's stdout, then its stderr under `--- stderr ---` when there is any, then `--- exit <code> ---`.
+CLI's stdout on the fork side, or unwrapped MCP text on Tessera's side, then stderr under `--- stderr ---`
+when there is any, then `--- exit <code> ---`. Skipped queries have no answer file.
 
 ## The scenarios
 
@@ -160,7 +199,7 @@ JSON blast query uses the near base.)
   `codegraph `), and row 5, the index file name (`tessera.db` to `codegraph.db`). An answer that differs only there
   compares equal. Row 1 maps only `tessera` followed by a space (every command hint's form), anywhere in the
   answer; other spellings stay differences until Tessera's real output shows what the row must cover.
-- `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, `bin/lang-harness.sh tessera`) reports a
+- `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
   difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Rows 2 to 4 and 6 name known causes and
   match no answer yet (`answers:-`); a lane fills the patterns when Tessera's answers show where they land.
 
@@ -183,7 +222,7 @@ query set per language and writes the fork's goldens. Other forms:
 
     tests/parity/bin/lang-fetch.sh [language...]              # fetch only
     tests/parity/bin/lang-harness.sh [language...]            # run without fetching
-    tests/parity/bin/lang-harness.sh tessera [language...]    # Tessera against the goldens; today "not built", exit 3
+    tests/parity/bin/lang-harness.sh tessera [language...]    # refuses before creating anything, exit 3
 
 `LANG_TEST_DIR` (harness.conf; default `/Volumes/llm_models/lang_test`, the environment overrides it) holds one
 shallow checkout per repo, `<owner>__<repo>`, and the goldens too large for the repo. Only `lang-fetch.sh` creates
@@ -215,8 +254,8 @@ Per language, `golden/lang/<language>/` holds the set when it is at most 48 KB (
 answer is over 256 KB, which keeps the in-repo total under the 2 MB rule above for all 41 languages (41 x 48 KB).
 A larger set is written to `LANG_TEST_DIR/golden/<language>/` and its hash (one sha256 over every answer's path
 and bytes) to `golden/lang/outside.tsv`. There is no remote copy to download: the fork's run is the fetch (run
-`lang-harness.sh <language>` to rebuild one), and `lang-harness.sh tessera` compares only against an outside set
-whose hash matches the recorded one. Today every language's set is over 48 KB (60 to 296 KB, 6.3 MB in all; the
+`lang-harness.sh <language>` to rebuild one). The language judge accepts an outside golden only when its hash
+matches the recorded one; `lang-harness.sh tessera` refuses until that run is wired. Today every language's set is over 48 KB (60 to 296 KB, 6.3 MB in all; the
 JSON impact and callees answers are most of it), so all 41 live outside and `golden/lang/` holds `outside.tsv`.
 
 ### Correct answers
