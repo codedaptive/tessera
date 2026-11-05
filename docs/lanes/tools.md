@@ -4,7 +4,7 @@
 
 The tools lane holds each MCP tool's logic and its output text. The agent reads these answers when it calls a
 `codegraph_*` tool. Tessera is one Rust crate, a rewrite of CodeGraph; the target is the same tools and output
-text as the pinned TypeScript fork at commit f2b04c92 (`docs/MISSION-tessera-2026-10-30.md:23-25`,
+text as the pinned TypeScript fork at commit 4fdda779, codegraph-hub 1.6.2-sm.12 (R-18; `docs/MISSION-tessera-2026-10-30.md:23-25`,
 `docs/RULINGS.md` R-5 and R-1, `team/settled.md` S-6).
 
 The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown.md`, `src/tools/mod.rs`):
@@ -28,8 +28,9 @@ orphans and suspects are not ported. "Tools served" has the table.
 - `crate::server`: `Tool`, `ToolCall`, `SessionCall`, `ToolRegistry` (`src/server/protocol/`); `OpenProjects`
   and `ProjectHandle` (`src/server/projects/`); `project_as_any`; `index_root_admission`; `ToolAllowlist`.
 - `crate::sync`: `detect_worktree_index_mismatch`, `worktree_mismatch_notice`, `WorktreeIndexMismatch`,
-  `SystemGit` (`src/tools/registry/project_tool_call_with_answer.rs`), and `SearchSink`. Sync owns the builder
-  and every index write.
+  `SystemGit` (`src/tools/registry/project_tool_call_with_answer.rs`), `SearchSink`, and `changes_since_index`
+  with `ChangesSinceIndexOptions` and `PendingChangeCounts` (`handlers/status/read_status_changes.rs`). Sync owns
+  the builder, every index write and the change measurement.
 - `crate::shared`: `Node`, `Edge`, `NodeKind`, `EdgeKind`, `Language`, `FileRecord`, `is_test_path`,
   `is_generated_file`, `iso_utc`, `PROGRAM_NAME` and the git helpers.
 - `crate::extract` and `crate::resolve`: a few helpers (`stat_of`, `hash_content`, `utf`, `strip_comments`).
@@ -72,6 +73,14 @@ One line per item. Paths are under `src/tools/` unless shown.
 - `StoreGraph`: `graph/store_reader/`. A `GraphReader` over the index database.
 - `SymbolLookupHost` (trait), `lookup_symbol_nodes()`, `qualified_symbol_matches()`: `graph/symbol_lookup/`.
 - Traversal (callers, callees, impact, paths): `graph/traversal/`.
+- Call sites (tools-callers-call-sites, fork 4fdda779 `src/graph/call-sites.ts`): `GraphTraverser::get_call_sites(node_id,
+  CallSiteDirection)` gives `CallSiteRow { node, edges, recursive }`; `call_site_lines` (positive, ascending, once each)
+  and `format_call_site_lines(lines, max)` (`4, 5, ..., 13, +20 more`): `graph/call_sites/`. `codegraph_callers` lists each
+  caller at its call-site lines, up to 10 then `+N more`, or the declaration line when no edge has a line; callers and
+  callees mark a self-call ` — calls itself`; the "Outside focus" lines keep the declaration line. The
+  `codegraph_node` trail lists callers at their call sites (up to 3) and shows a recursive symbol once among its callers
+  with `, calls itself`. `get_callers` and `get_callees` are unchanged, so explore, blast and impact read as before. The
+  CLI half is server's (`--json` rows carry `lines` and `recursive`; the edges are `definitions[].edges`, K-40).
 
 **Handlers** (`handlers/`)
 
@@ -101,6 +110,18 @@ One line per item. Paths are under `src/tools/` unless shown.
 **Search, disk and text**
 
 - `SearchReader`, `SearchWriter`: `search/corpus/`. The search sidecar's reader (server side) and writer (builder side).
+  Sidecar format 3 (tools-kit-recheck, R-13): index, term map and match sets come from CorpusKit (`build_index`,
+  `query_pairs` with `exhaustive_scan`); no `search_terms` table and no padding documents; prefix expansion is a range
+  over the tiers' term maps; format 1 and 2 sidecars migrate to 3 with the same answers. MOOT-KIT-ISSUES 7, 8, 11 closed.
+  A base build (`build_base`) writes under `<base>.tmp`; after closing the CorpusKit connection it folds the building
+  WAL through `crate::shared::checkpoint_wal_only` (checkpoint only, no VACUUM; S-63), and after the last connection
+  closes a stat of `<base>.tmp-wal` refuses a nonempty WAL or a failed stat before the rename (K-23, S-49 rule 2). A
+  refused build tries to remove its shard and temporary store.
+- `search_nodes_js_limit`: `search/rank/` and `IndexedProject::search_nodes_js_limit(query, kinds, limit: f64)`. The
+  fork's `searchNodes` for any JS-number limit (S-45 rule 3; caller: server's CLI `query`). It ports `queries.ts:1777,
+  1934, 1973, 2169` with SQLite's LIMIT coercion: an integer in [-2^63, 2^63) is a limit (negative is none, 0 returns
+  nothing); NaN, infinities and fractions are `Err("datatype mismatch")` where the fork throws. The `usize` entries
+  share its core and are unchanged.
 - `tokenize`, `rank`, `scoring`, `query`, `paths`, `segments`: `search/`. Pure functions (`search/mod.rs` header).
 - `path_within_root()`: `disk/path_within_root.rs`. The containment check for reading project files.
 - `truncate_output()`, `megabytes_fixed_two()`, `number_source_lines()`, `follow_up_name()`: `text/`. Formatting
@@ -193,7 +214,7 @@ come with tools-explore.
 | `handlers/focus/` | Session focus: prefixes, in-focus tests, nothing-in-focus text. |
 | `handlers/node/` | `codegraph_node`: file and symbol modes, trail, container outline, stale-file notice. |
 | `handlers/search/` | `codegraph_search`: hits and their formatting. |
-| `handlers/status/` | `codegraph_status`: facts, change counts (struct only), rendering. |
+| `handlers/status/` | `codegraph_status`: facts, the changes since the index (measured by sync), rendering. |
 | `handlers/symbols/` | `find_all_symbols` and the did-you-mean and aggregation notes; shared neighbour and node-list text. |
 | `project/` | `IndexedProject`, its opener, the handle downcast, and index stat. |
 | `registry/` | `tool_registry`, `ProjectTool`, `ExploreTool`, index-root and refusal text. |
@@ -222,7 +243,7 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | On main. |
 | `queries-shared`, `grep`, `blast`, `orphans`, `suspects` | none | Not ported. |
 | `fresh` (answer and index freshness) | none | Not ported. |
-| `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Loader on main; tools does not call it yet (`tools-deprioritize`). |
+| `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
 | `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools' (`team/settled.md` S-15). |
 
 ## Known differences and open points
@@ -234,8 +255,10 @@ Each item says where the difference is recorded.
 2. **Status text.** The Backend line says PersistenceKit (SQLite) with the search sidecar. The journal mode always
    reads `wal`. There is no update notice. The command hints name `tessera`. The database-open error is ours. These
    are kept on purpose: the orchestrator ruled on 2026-10-31 (tools channel, ANSWER to the tools-project report,
-   item 3) and listed them as parity known differences. "Changes since index" always reads as unknown: that is a
-   gap, closed by `tools-status-changes`; Auto-sync and Pending sync come with `tools-fresh`.
+   item 3) and listed them as parity known differences. "Changes since index" is measured by
+   `crate::sync::changes_since_index` against the open project's own root and reader, with sync's default options
+   (tools-status-changes). Zero counts print as counts; only a measurement that is unavailable or fails prints the
+   fork's unknown text. Auto-sync and Pending sync come with `tools-fresh`.
 3. **Latest index time.** Closed by tools-index-root: status reads `Store::last_indexed_at`
    (`handlers/status/read_status_facts.rs`), the fork's aggregate.
 4. **Index root.** Closed by tools-index-root: each tool call selects its index root with the server's
@@ -246,8 +269,10 @@ Each item says where the difference is recorded.
    point (S-35, parity known difference 12).
 6. **Golden form.** Tools follow the MCP text form of the goldens (`**Files (46)**` items). The CLI forms are a
    later CLI feature. Ruled 2026-10-31 (the same ANSWER, item 4).
-7. **Deprioritize patterns.** Tools use an empty deprioritize list. The fork reads `codegraph.json`. The loader is
-   extract's (`team/settled.md` S-10). Feature `tools-deprioritize` wires it.
+7. **Deprioritize patterns.** Wired by tools-deprioritize: `crate::extract::load_deprioritize_patterns(root)` on every
+   call (S-10), matched with the shared `GitignoreRules`, feeds the scoring in `search_nodes_limited` (so `search_nodes`
+   and `search_nodes_js_limit`, as the fork's one `searchNodes` path, `index.ts:289`, `queries.ts:1887-1904`),
+   `context_search_nodes` and `context_camel_matches`. No group-level explore penalty.
 8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
    roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
    statements count each. `make lines DIR=src/tools` lists nothing by that count.
@@ -274,16 +299,24 @@ grew past the ceiling, and still counts as a test file. `make fmt-one` formats o
 `src/` or `tests/`. Lanes never run `make fmt`: it also rewrites `kernel/` through `src/lib.rs`'s `#[path]` lines. `zone-test-one` comes from codeteam's
 `zone.mk`, not from this repo's Makefile.
 
+Status tests (tools-status-tests-parallel, K-16): a `tests/tools` test that calls `codegraph_status` first binds
+`let _status = status_calls();` (one process-wide lock; dropping the guard runs
+`crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`), and an audit
+test enforces it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
+`handle_status_with_measure` (`cfg(test)`). The audit that every status-calling test takes the lock is its own test file,
+`handlers/status/status_owner_route_audit_tests.rs` (S-47: a `<name>_tests.rs` file tests only `<name>.rs`). `status_calls()` also sets
+`crate::sync::set_default_measurement_timeout` to 60 s while held (tools-status-test-bound), so the status-count
+tests measure with a bound a loaded machine cannot miss; production keeps 8 s. Never set that default from a `src`
+unit test: the lib test binary would race sync's two 8 s default assertions.
+
 ## Queue as of 2026-11-03
 
 In build order, as the orchestrator set it (tools channel #4869, #4908; `requests/tools-explore-split.md`,
 `tools-index-root.md`). tools-explore and tools-explore-split integrated together on 2026-11-03, then
-tools-index-root, then tools-explore-session with tools-explore-dedup-optin.
+tools-index-root, then tools-explore-session with tools-explore-dedup-optin, then tools-status-changes, then (2026-11-04)
+tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-test-tidy.
 
-1. **tools-status-changes**: the pending-changes line through `crate::sync::changes_since_index` (requested
-   2026-11-02 18:17; `ChangeCounts` exists as a struct, unused by the handler today).
-2. **tools-deprioritize**: `crate::extract::load_deprioritize_patterns(root)` where the fork's ranking reads
-   deprioritize, in search and explore scoring (requested 2026-11-02 18:57; `team/settled.md` S-10). The loader is on
-   main (`src/extract/project_config/load_deprioritize_patterns.rs`).
-3. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
+1. **tools-cli-nav-entries** (S-48): a fork-shaped JSON form of search results and a JS-number node offset, using
+   `crate::shared::js_number_string`.
+2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh` with the sync lane's freshness feature.

@@ -16,7 +16,7 @@ pub struct BuilderTimings {
     pub own_retry: Duration,
     /// How often the held roots' watcher state is read for `freshness` pushes.
     pub poll: Duration,
-    /// The busy timeout of the index writer the builder opens for a hold or a cold build
-    /// (`Store::open_writer_with_busy_timeout`): how long a write waits for SQLite's lock before failing as busy.
+    /// How long a write waits for SQLite's lock before failing as busy, for the writer opened for a hold and its
+    /// sync batches (`Store::open_writer_with_busy_timeout`); cold builds use their own 30 s (`cold_build_job`).
     pub store_busy_timeout: Duration,
 }

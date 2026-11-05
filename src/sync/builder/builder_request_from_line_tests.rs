@@ -32,3 +32,19 @@ fn an_unknown_op_or_a_missing_field_is_an_error() {
     assert!(BuilderRequest::from_line(r#"{"id":1,"op":"sync"}"#).is_err());
     assert!(BuilderRequest::from_line("not json").is_err());
 }
+
+#[test]
+fn clean_up_queue_reads_and_writes_as_clean_up_queue_with_its_id() {
+    let request = BuilderRequest::CleanUpQueue { id: 7 };
+    assert_eq!(BuilderRequest::from_line(r#"{"id":7,"op":"cleanUpQueue"}"#).unwrap(), request);
+    let written: serde_json::Value = serde_json::from_str(&serde_json::to_string(&request).unwrap()).unwrap();
+    assert_eq!(written, serde_json::json!({ "id": 7, "op": "cleanUpQueue" }));
+}
+
+#[test]
+fn run_maintenance_reads_and_writes_as_run_maintenance_with_its_id() {
+    let request = BuilderRequest::RunMaintenance { id: 12 };
+    assert_eq!(BuilderRequest::from_line(r#"{"id":12,"op":"runMaintenance"}"#).unwrap(), request);
+    let written: serde_json::Value = serde_json::from_str(&serde_json::to_string(&request).unwrap()).unwrap();
+    assert_eq!(written, serde_json::json!({ "id": 12, "op": "runMaintenance" }));
+}

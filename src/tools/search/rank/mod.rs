@@ -59,6 +59,7 @@ pub use search_nodes_js_limit::search_nodes_js_limit;
 mod search_options;
 mod search_options_default;
 mod search_result;
+mod search_results_json;
 mod sqlite_like;
 
 pub use candidate::Candidate;
@@ -79,6 +80,7 @@ pub use phrase_column_instances::phrase_column_instances;
 pub use search_nodes::search_nodes;
 pub use search_options::SearchOptions;
 pub use search_result::SearchResult;
+pub use search_results_json::search_results_json;
 
 #[cfg(test)]
 mod rank_fixture;
@@ -111,6 +113,8 @@ mod phrase_column_instances_tests;
 mod search_nodes_tests;
 #[cfg(test)]
 mod search_options_default_tests;
+#[cfg(test)]
+mod search_results_json_tests;
 #[cfg(test)]
 mod build_live_name_segments_tests;
 #[cfg(test)]

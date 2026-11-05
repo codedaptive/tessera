@@ -1,4 +1,4 @@
-//! Framework registry, scoped resolution and extraction.
+//! Framework registry, scoped resolution and extraction for Rust, Swift and the Swift–Objective-C bridge.
 
 mod applicable_frameworks;
 mod extract_frameworks;
@@ -15,8 +15,10 @@ mod framework_result;
 mod pick_by_name_and_kind;
 mod resolving_frameworks;
 mod route_node;
+mod rust;
 mod source_site;
 mod swift;
+mod swift_objc;
 
 pub use applicable_frameworks::applicable_frameworks;
 pub use extract_frameworks::extract_frameworks;

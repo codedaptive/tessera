@@ -1,0 +1,26 @@
+use super::super::{test_context::with_context, test_support::Config, NodeExtra};
+use crate::shared::NodeKind;
+#[test]
+fn only_distinctive_file_values_become_targets_and_callables_become_readers() {
+    with_context("fn reader() {}", &Config::default(), |ctx, root| {
+        ctx.create_node(NodeKind::Variable, "TOKEN", root, NodeExtra::default());
+        ctx.create_node(NodeKind::Variable, "low", root, NodeExtra::default());
+        ctx.create_node(NodeKind::Function, "reader", root, NodeExtra::default());
+        assert!(ctx.dependencies.targets.contains_key("TOKEN"));
+        assert!(!ctx.dependencies.targets.contains_key("low"));
+        assert_eq!(ctx.dependencies.scopes.len(), 3);
+    });
+}
+
+// Fork 4fdda779 tree-sitter.ts:1348-1349 retains the exact createNode syntax node;
+// the generic variable path passes its identifier child (4412), not the const_item parent.
+#[test]
+fn an_identifier_reader_keeps_its_own_extent() {
+    with_context("const LIMIT: u32 = OTHER;", &Config::default(), |ctx, root| {
+        let name = root.named_child(0).unwrap().child_by_field_name("name").unwrap();
+        ctx.create_node(NodeKind::Variable, "LIMIT", name, NodeExtra::default());
+        let scope = ctx.dependencies.scopes.last().unwrap();
+        assert_eq!(scope.range, name.byte_range());
+        assert_eq!(scope.kind, "identifier");
+    });
+}

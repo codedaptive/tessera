@@ -10,7 +10,8 @@ use super::measurement_registry::MeasurementRegistry;
 use super::measurement_settlement::measurement_settlement;
 use super::measurement_stop::MeasurementStop;
 
-/// Only the owner samples its borrowed clock, on its caller thread. Joiners inherit that owner's deadline.
+/// Admission samples the borrowed clock on every non-join, non-ending path after resolving the root; an owner
+/// samples it again while waiting. Joiners do not sample their clocks and inherit the owner's deadline.
 /// `Ok(None)` on the zero-capacity channel is progress, not a final unknown answer. Dropping the receiver
 /// unblocks delivery on timeout or shutdown; the live slot remains held until actual thread exit.
 pub(super) fn bounded_measurement(

@@ -81,6 +81,26 @@ fn nav_rework_grouped_definitions_keep_empty_inside_wording_and_file_filter_note
 }
 
 #[test]
+fn neighbour_outside_focus_keeps_declarations_and_omits_recursion() {
+    let nodes = [
+        symbol("f", NodeKind::Function, "factorial", "lib/math.rs", 1),
+        symbol("inside", NodeKind::Function, "inside", "src/main.rs", 3),
+        symbol("outside", NodeKind::Function, "outside", "lib/other.rs", 4),
+    ];
+    let mut self_edge = edge("f", "f", EdgeKind::Calls);
+    self_edge.line = Some(2);
+    let mut inside_edge = edge("inside", "f", EdgeKind::Calls);
+    inside_edge.line = Some(8);
+    let mut outside_edge = edge("outside", "f", EdgeKind::Imports);
+    outside_edge.line = Some(9);
+    let text = answer(&nodes, &[self_edge, inside_edge, outside_edge], json!({"symbol":"factorial", "__cgSessionFocus":["src"]}));
+    assert!(text.contains("- inside (function) - src/main.rs:8"), "{text}");
+    assert!(text.contains("- factorial (function) - lib/math.rs:1"), "{text}");
+    assert!(text.contains("- outside (function) - lib/other.rs:4 — via import"), "{text}");
+    assert!(!text.contains("calls itself"), "{text}");
+}
+
+#[test]
 fn fractional_callee_notices_keep_the_number_without_applying_focus() {
     let nodes = [
         symbol("a", NodeKind::Function, "a", "lib/a.rs", 1),

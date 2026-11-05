@@ -1,3 +1,4 @@
+//! Lead allowance (sync-maintenance-job): this bridge declares builder files and their tests, exceeded 150 lines before this request, and keeps maintenance files in their own folder.
 //! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
 //! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
 //! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; `format_job_line`
@@ -14,6 +15,7 @@ mod builder_service_drop;
 mod builder_service_freshness;
 mod builder_service_handle;
 mod builder_service_options;
+mod builder_service_queue_state;
 mod builder_service_serve;
 mod builder_service_start;
 mod builder_service_stop;
@@ -22,6 +24,7 @@ mod builder_timings_default;
 mod builder_to_server;
 mod builder_to_server_to_line;
 mod caught_up;
+mod clean_up_queue;
 mod cold_build_job;
 mod ensure_outcome;
 mod ensure_root;
@@ -39,6 +42,8 @@ mod job_event;
 mod job_outcome;
 mod kind_name;
 mod lock_unavailable;
+mod maintenance;
+mod open_index_writer;
 mod open_job;
 mod poll_holds;
 mod poll_tick;
@@ -67,6 +72,7 @@ pub use ensure_outcome::EnsureOutcome;
 pub use format_job_line::format_job_line;
 pub use housekeeping_hook::HousekeepingHook;
 pub use job_event::JobEvent;
+pub use maintenance::{MaintenanceReport, MaintenanceStep, StepOutcome};
 pub use unbuilt_directory::UnbuiltDirectory;
 #[cfg(test)]
 mod builder_test_support;
@@ -85,6 +91,8 @@ mod builder_service_freshness_tests;
 #[cfg(test)]
 mod builder_service_handle_tests;
 #[cfg(test)]
+mod builder_service_queue_state_tests;
+#[cfg(test)]
 mod builder_service_serve_tests;
 #[cfg(test)]
 mod builder_service_start_tests;
@@ -96,6 +104,8 @@ mod builder_timings_default_tests;
 mod builder_to_server_to_line_tests;
 #[cfg(test)]
 mod caught_up_tests;
+#[cfg(test)]
+mod clean_up_queue_tests;
 #[cfg(test)]
 mod cold_build_job_tests;
 #[cfg(test)]
@@ -116,6 +126,8 @@ mod hold_root_tests;
 mod kind_name_tests;
 #[cfg(test)]
 mod lock_unavailable_tests;
+#[cfg(test)]
+mod open_index_writer_tests;
 #[cfg(test)]
 mod open_job_tests;
 #[cfg(test)]

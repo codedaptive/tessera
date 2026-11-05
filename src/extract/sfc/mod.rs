@@ -1,9 +1,10 @@
 //! The single-file-component extractors: the fork's Svelte, Vue and Astro extractors and the Razor/Blazor one,
-//! hand-written scans of the component markup that hand each script block to the kernel (`extract_file`) and fold
-//! its result into the component (the fork's `sfc-script.ts`). Offsets are the fork's UTF-16 units, scanned
-//! through `js_view`. Crate-internal: `extract_markup_file` is the caller.
+//! hand-written scans of component markup that pass eligible script blocks to the kernel (`extract_file`). Svelte,
+//! Vue and Astro fold script results into the component; Razor keeps only external script references. Offsets are
+//! the fork's UTF-16 units, scanned through `js_view`. Crate-internal: `extract_markup_file` is the caller.
 
 mod astro;
+mod body_elements;
 mod component_name;
 mod component_node;
 mod covered_lines;
@@ -23,6 +24,7 @@ mod svelte;
 mod vue;
 
 pub(crate) use astro::extract_astro;
+pub(crate) use body_elements::body_elements;
 pub(crate) use component_name::component_name;
 pub(crate) use component_node::component_node;
 pub(crate) use covered_lines::covered_lines;
@@ -41,6 +43,8 @@ pub(crate) use sfc_skeleton::sfc_skeleton;
 pub(crate) use svelte::extract_svelte;
 pub(crate) use vue::extract_vue;
 
+#[cfg(test)]
+mod body_elements_tests;
 #[cfg(test)]
 mod component_name_tests;
 #[cfg(test)]

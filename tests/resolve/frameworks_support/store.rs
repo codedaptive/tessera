@@ -80,8 +80,8 @@ fn write_file(root: &Path, path: &str, content: &str) {
     std::fs::write(full, content).expect("write the file");
 }
 
-/// The store's form of a reference the framework extraction made, copied field by field. An extracted reference never
-/// carries a parked tail, so the conversion asserts that rather than dropping it.
+/// The store's form of a reference the framework extraction or a test's modelled site made, copied field by field. Neither
+/// kind carries a parked tail, so the conversion asserts that rather than dropping it.
 pub fn to_store_ref(r: &UnresolvedRef) -> UnresolvedReference {
     assert!(r.name_tail.is_none(), "an extracted reference carries no parked tail");
     UnresolvedReference {
@@ -107,9 +107,20 @@ pub struct Stored {
     pub resolved_edges: usize,
 }
 
-/// Runs the store path over `src` (kernel-extracted, then framework-extracted) and `hand` (file, content, language,
-/// hand-made nodes), and reads the result back. The default framework registry detects over the store.
+/// Runs the store path over `src` and `hand` with no modelled references: `store_run_with_refs` with none.
 pub fn store_run(src: &[(&str, &str)], hand: &[(&str, &str, Language, Vec<Node>)]) -> Stored {
+    store_run_with_refs(src, hand, &[])
+}
+
+/// Runs the store path over `src` (kernel-extracted, then framework-extracted) and `hand` (file, content, language,
+/// hand-made nodes), and reads the result back. The default framework registry detects over the store. The `refs` are
+/// written as pending references before resolution: the Objective-C references a test models, which the kernel does
+/// not extract.
+pub fn store_run_with_refs(
+    src: &[(&str, &str)],
+    hand: &[(&str, &str, Language, Vec<Node>)],
+    refs: &[UnresolvedRef],
+) -> Stored {
     let dir = temp_dir();
     let root = dir.path().join("root");
     std::fs::create_dir(&root).expect("create the root");
@@ -167,6 +178,15 @@ pub fn store_run(src: &[(&str, &str)], hand: &[(&str, &str, Language, Vec<Node>)
                 ..StoreBatch::default()
             })
             .expect("write the framework batch");
+    }
+    if !refs.is_empty() {
+        let modelled: Vec<UnresolvedReference> = refs.iter().map(to_store_ref).collect();
+        store
+            .write_batch(&StoreBatch {
+                references: &modelled,
+                ..StoreBatch::default()
+            })
+            .expect("write the modelled references");
     }
     let pending_before = store
         .pending_references_after(0, 100_000, None)

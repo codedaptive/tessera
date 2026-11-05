@@ -21,6 +21,15 @@ fn states_after(sent: &[BuilderToServer], from: usize) -> Vec<BuilderFreshness> 
         .collect()
 }
 
+/// Moves `path`'s mtime one hour past its current one: the edits here keep the file's size (`a2` to `a3`), so only
+/// the mtime keeps a rewrite in the same millisecond as the recorded one from passing as unchanged unread.
+fn later(path: &Path) {
+    let modified = std::fs::metadata(path).unwrap().modified().unwrap();
+    let file = std::fs::File::options().write(true).open(path).unwrap();
+    let times = std::fs::FileTimes::new().set_modified(modified + std::time::Duration::from_secs(3_600));
+    file.set_times(times).unwrap();
+}
+
 fn parked_by_contention(state: &BuilderFreshness) -> bool {
     state.degraded_reason.as_deref().is_some_and(|reason| reason.contains("auto-sync disabled"))
 }
@@ -33,6 +42,7 @@ fn park(recorded: &Recorded, root: &Path, body: &str) {
     let other = OtherProcess::start();
     other.holds(root, WRITER_LOCK_FILE);
     write(root, "src/a.rs", body);
+    later(&root.join("src/a.rs"));
     let parked = recorded.sent.wait_for(|sent| states_after(sent, from).iter().any(parked_by_contention));
     assert!(parked, "the contention parks the watcher");
 }

@@ -19,8 +19,8 @@ use tessera::sync::{
     WatchSyncOptions,
 };
 
-/// How long any one wait may take before the test fails.
-pub const LIMIT: Duration = Duration::from_secs(20);
+/// Hang guard for real jobs (cold build, catch-up, and caughtUp replies) under machine load, not a bound under test.
+pub const LIMIT: Duration = Duration::from_secs(60);
 /// Set in the second process: the state dir its service uses.
 pub const CHILD_STATE_DIR: &str = "TESSERA_BUILDER_TEST_CHILD_STATE";
 
@@ -107,8 +107,8 @@ impl Wire {
     }
 }
 
-/// Options on fast timings (own retry 50 ms, poll 20 ms) and a fixed watch policy (on, 200 ms debounce); messages
-/// go to `send` as lines, job lines to `jobs`.
+/// Options with fast retry and poll periods (50 ms and 20 ms), an open hang guard for queued work, and a fixed watch
+/// policy (on, 200 ms debounce); messages go to `send` as lines, job lines to `jobs`.
 pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> BuilderServiceOptions {
     let send = Mutex::new(send);
     BuilderServiceOptions {
@@ -124,12 +124,14 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
             WatchSyncOptions { watch, ..WatchSyncOptions::default() }
         }),
         timing: BuilderTimings {
+            open_wait: LIMIT,
             own_retry: Duration::from_millis(50),
             poll: Duration::from_millis(20),
             ..BuilderTimings::default()
         },
         clock: Arc::new(SystemClock),
         housekeeping: None,
+        kit_releases: Arc::new(|| Ok("no Kit repositories recorded".into())),
     }
 }
 

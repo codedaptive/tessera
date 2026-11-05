@@ -1,6 +1,7 @@
 # Shared by bin/*.sh and scenarios/*.sh (sourced, never run). Needs PARITY_DIR, the tests/parity folder.
 # shellcheck shell=sh
 . "$PARITY_DIR/harness.conf"
+. "$PARITY_DIR/bin/own_run.sh"
 
 # The adapter, for the side this run uses ($SIDE: fork or tessera).
 tool() { sh "$PARITY_DIR/tool/tool.sh" "$SIDE" "$@"; }
@@ -24,19 +25,11 @@ capture() {
   return $_rc
 }
 
-# fresh_dir <dir>: an empty folder at <dir> that the harness owns. A folder already there is removed only when it
-# carries the harness's .parity-run marker (a folder the harness made); any other folder stops the run.
-fresh_dir() {
-  if [ -e "$1" ]; then
-    [ -f "$1/.parity-run" ] || { echo "parity: $1 exists and is not a harness folder; not touching it" >&2; exit 2; }
-    rm -rf "$1"
-  fi
-  mkdir -p "$1" && touch "$1/.parity-run"
-}
-
-# clone_corpus <dest>: a throwaway clone of the corpus at CORPUS_COMMIT, from the local corpus cache.
+# clone_corpus <dest>: a throwaway clone at CORPUS_COMMIT from the local cache. An exclusive mkdir refuses
+# existing destinations rather than adopting their contents into this run's cleanup.
 clone_corpus() {
-  git clone --quiet --no-checkout "$PARITY_WORK/corpus" "$1" && git -C "$1" checkout --quiet --detach "$CORPUS_COMMIT"
+  mkdir "$1" && git clone --quiet --no-checkout "$PARITY_WORK/corpus" "$1" &&
+    git -C "$1" checkout --quiet --detach "$CORPUS_COMMIT"
 }
 
 # wait_until <seconds> <command...>: runs the command every 0.2 s until it succeeds (returns 0) or <seconds> pass
@@ -64,4 +57,4 @@ yes_no() { if "$@" >/dev/null 2>&1; then echo yes; else echo no; fi; }
 side_env() {
   export PARITY_FORK="$PARITY_WORK/fork" PARITY_STATE="$1/state" PARITY_HOME="$1/home"
 }
-make_side_dirs() { mkdir -p "$PARITY_STATE" "$PARITY_HOME"; }
+make_side_dirs() { mkdir "$PARITY_STATE" && mkdir "$PARITY_HOME"; }

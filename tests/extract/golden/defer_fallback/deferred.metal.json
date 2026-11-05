@@ -1,0 +1,56 @@
+{
+ "nodes": [
+  {
+   "id": "file:deferred.metal",
+   "kind": "file",
+   "name": "deferred.metal",
+   "qualifiedName": "deferred.metal",
+   "filePath": "deferred.metal",
+   "language": "cpp",
+   "startLine": 1,
+   "endLine": 4,
+   "startColumn": 0,
+   "endColumn": 0,
+   "isExported": false
+  },
+  {
+   "id": "struct:cfa1cb621d8f148f47af9140c7352ef2",
+   "kind": "struct",
+   "name": "Payload",
+   "qualifiedName": "Payload",
+   "filePath": "deferred.metal",
+   "language": "cpp",
+   "startLine": 1,
+   "endLine": 1,
+   "startColumn": 0,
+   "endColumn": 27
+  },
+  {
+   "id": "function:5204a78bc6f05096468906fe95cdc3a5",
+   "kind": "function",
+   "name": "shade",
+   "qualifiedName": "shade",
+   "filePath": "deferred.metal",
+   "language": "cpp",
+   "startLine": 2,
+   "endLine": 2,
+   "startColumn": 0,
+   "endColumn": 54,
+   "returnType": "kernel"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:deferred.metal",
+   "target": "struct:cfa1cb621d8f148f47af9140c7352ef2",
+   "kind": "contains"
+  },
+  {
+   "source": "file:deferred.metal",
+   "target": "function:5204a78bc6f05096468906fe95cdc3a5",
+   "kind": "contains"
+  }
+ ],
+ "unresolvedReferences": [],
+ "errors": []
+}

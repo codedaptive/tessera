@@ -13,7 +13,7 @@ fn the_list_has_the_forks_title_count_and_lines() {
     ];
     let labels = HashMap::from([("b".to_string(), "instantiation".to_string())]);
     assert_eq!(
-        format_node_list(&nodes, "Callers of run", &labels),
+        format_node_list(&nodes, "Callers of run", &labels, &HashMap::new(), &Default::default()),
         "**Callers of run (2 found)**\n\n- main (function) - src/main.rs:15\n- new (method) - src/shape.rs:2 — via instantiation"
     );
 }

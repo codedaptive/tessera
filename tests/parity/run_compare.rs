@@ -16,9 +16,10 @@ mod entry {
     use crate::split_known::split_known;
 
     fn set_from(name: &str) -> crate::answer_set::AnswerSet {
-        let dir = PathBuf::from(
-            std::env::var(name).unwrap_or_else(|_| panic!("{name} is not set: run bin/compare.sh, not this test")),
-        );
+        let dir =
+            PathBuf::from(std::env::var(name).unwrap_or_else(|_| {
+                panic!("{name} is not set: run bin/compare.sh, not this test")
+            }));
         load_answer_set(&dir).unwrap_or_else(|e| panic!("{name}={}: {e}", dir.display()))
     }
 
@@ -29,7 +30,8 @@ mod entry {
         let right = set_from("PARITY_RIGHT");
         let language = std::env::var("PARITY_LANGUAGE").unwrap_or_else(|_| "corpus".into());
         let list = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/known-differences.tsv");
-        let known = read_known_differences(&std::fs::read_to_string(&list).expect("the R-1 list")).expect("R-1 list");
+        let known = read_known_differences(&std::fs::read_to_string(&list).expect("the R-1 list"))
+            .expect("R-1 list");
         let (diffs, excused) = split_known(compare_answer_sets(&left, &right), &known, &language);
         for (d, reason) in &excused {
             println!("KNOWN ({reason}) {d}");
@@ -44,6 +46,10 @@ mod entry {
             diffs.len(),
             excused.len()
         );
-        assert!(diffs.is_empty(), "{} differences (listed above)", diffs.len());
+        assert!(
+            diffs.is_empty(),
+            "{} differences (listed above)",
+            diffs.len()
+        );
     }
 }

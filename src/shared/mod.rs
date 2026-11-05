@@ -5,6 +5,7 @@
 #[macro_use]
 mod string_enum;
 
+mod checkpoint_wal_only;
 mod edge;
 mod edge_kind;
 mod extraction_error;
@@ -22,6 +23,7 @@ mod is_minified_content;
 mod is_test_file;
 mod is_test_path;
 mod iso_utc;
+mod js_number_string;
 mod language;
 mod locale_compare;
 mod node;
@@ -42,6 +44,7 @@ pub mod test_repo;
 #[doc(hidden)]
 pub mod test_support;
 
+pub use checkpoint_wal_only::checkpoint_wal_only;
 pub use edge::Edge;
 pub use edge_kind::EdgeKind;
 pub use extraction_error::ExtractionError;
@@ -55,6 +58,7 @@ pub use is_minified_content::is_minified_content;
 pub use is_test_file::is_test_file;
 pub use is_test_path::is_test_path;
 pub use iso_utc::iso_utc;
+pub use js_number_string::js_number_string;
 pub use language::Language;
 pub use locale_compare::locale_compare;
 pub use node::Node;
@@ -67,6 +71,8 @@ pub use severity::Severity;
 pub use unresolved_reference::UnresolvedReference;
 pub use visibility::Visibility;
 
+#[cfg(test)]
+mod checkpoint_wal_only_tests;
 #[cfg(test)]
 mod edge_kind_tests;
 #[cfg(test)]
@@ -99,6 +105,8 @@ mod is_test_file_tests;
 mod is_test_path_tests;
 #[cfg(test)]
 mod iso_utc_tests;
+#[cfg(test)]
+mod js_number_string_tests;
 #[cfg(test)]
 mod language_tests;
 #[cfg(test)]

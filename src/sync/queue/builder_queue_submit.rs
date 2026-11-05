@@ -23,6 +23,13 @@ impl BuilderQueue {
         };
         let row = kit_job(&job, stamp)?;
         self.kit_call(|backend| backend.write(&row))?;
+        #[cfg(test)]
+        {
+            self.submits += 1;
+            if self.fail_submit_at == Some(self.submits) {
+                return Err(BuilderQueueError::Kit("injected submit failure".into()));
+            }
+        }
         self.intake()?;
         Ok(job.id)
     }

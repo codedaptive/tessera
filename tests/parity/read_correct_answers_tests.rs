@@ -12,7 +12,10 @@ fn an_entry_is_read_with_its_pairs() {
             id: "sym-grammar".into(),
             answer: AnswerKey::new("search", "correct-grammar"),
             under: "node".into(),
-            fields: vec![("name".into(), "Grammar".into()), ("kind".into(), "protocol".into())],
+            fields: vec![
+                ("name".into(), "Grammar".into()),
+                ("kind".into(), "protocol".into())
+            ],
         }]
     );
 }
@@ -38,7 +41,10 @@ fn a_pair_without_equals_is_an_error() {
 #[test]
 fn the_checked_in_lists_read_and_are_not_empty() {
     for lang in ["swift", "rust", "objc"] {
-        let path = format!("{}/tests/parity/correct/{lang}.tsv", env!("CARGO_MANIFEST_DIR"));
+        let path = format!(
+            "{}/tests/parity/correct/{lang}.tsv",
+            env!("CARGO_MANIFEST_DIR")
+        );
         let entries = read_correct_answers(&std::fs::read_to_string(&path).unwrap()).unwrap();
         assert!(entries.len() >= 4, "{path}: {} entries", entries.len());
     }

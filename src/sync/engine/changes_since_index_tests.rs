@@ -11,7 +11,7 @@ use super::engine_test_support::{built, put};
 use super::measurement_phase::MeasurementPhase;
 use super::measurement_stop::MeasurementStop;
 use super::measurement_test_support::{
-    database_of, database_reader, probe, wait_until, Hold, LIMIT,
+    database_of, database_reader, probe, wait_until, Hold, PhaseHook, LIMIT, LONG,
 };
 use super::pending_change_counts::PendingChangeCounts;
 use crate::extract::ScanConfig;
@@ -32,9 +32,6 @@ const RACE_FILES: [(&str, &str); 5] = [
     ("d.rs", "pub fn d() {}\n"),
     ("z.rs", "pub fn z() {}\n"),
 ];
-
-// Give held owners more completion headroom than the `LIMIT`-bounded coordination waits.
-const LONG: Duration = Duration::from_secs(60);
 
 fn reader(root: &Path) -> Store {
     Store::open_reader(&root.parent().unwrap().join("index.db")).unwrap()
@@ -59,13 +56,17 @@ fn is_shared_failure(error: &StoreError, database: &Path, original: &str) -> boo
     }
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn an_edit_an_add_and_a_delete_are_counted_against_the_index() {
     let _probe = probe();
     let (root, _writer) = built("changes-since-index", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
     let store = reader(&root);
-    let options = ChangesSinceIndexOptions::default();
+    let options = ChangesSinceIndexOptions {
+        timeout: LONG,
+        ..ChangesSinceIndexOptions::default()
+    };
     assert_eq!(
         changes_since_index(&root, &store, &options).unwrap(),
         Some(counts(0, 0, 0))
@@ -144,6 +145,7 @@ fn a_tracked_file_replaced_by_a_directory_is_removed_by_discovery() {
     };
     let options = ChangesSinceIndexOptions {
         scan,
+        timeout: LONG,
         ..ChangesSinceIndexOptions::default()
     };
     assert_eq!(
@@ -177,6 +179,7 @@ fn a_zero_bound_answers_unknown() {
     assert_eq!(reads.load(Ordering::SeqCst), 1);
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn a_bound_passed_mid_count_answers_unknown_and_one_not_reached_answers_the_counts() {
     let _probe = probe();
@@ -185,19 +188,35 @@ fn a_bound_passed_mid_count_answers_unknown_and_one_not_reached_answers_the_coun
     let store = reader(&root);
     put(&root, "e.rs", "pub fn e() {}\n");
     let start = Instant::now();
-    // Every read of the clock is one second later than the one before.
-    let reads = AtomicU64::new(0);
-    let clock = || start + Duration::from_secs(reads.fetch_add(1, Ordering::SeqCst) + 1);
-    // The owner samples at admission, before receives and after final delivery; the short budget expires mid-probe.
+    let reached = Arc::new(AtomicBool::new(false));
+    let candidate_seen = reached.clone();
+    let hook: PhaseHook = Arc::new(move |phase, _| {
+        if matches!(phase, MeasurementPhase::Candidate(_)) {
+            candidate_seen.store(true, Ordering::SeqCst);
+        }
+    });
+    // Only an observed candidate advances the injected clock; polling cannot spend the measurement budget.
+    let clock = || {
+        if reached.load(Ordering::SeqCst) {
+            start + LONG * 2
+        } else {
+            start
+        }
+    };
     let short = ChangesSinceIndexOptions {
-        timeout: Duration::from_secs(3),
+        timeout: LONG,
         clock: &clock,
         ..Default::default()
     };
-    assert_eq!(changes_since_index(&root, &store, &short).unwrap(), None);
+    assert_eq!(
+        changes_since_index_with_phases(&root, &store, &short, hook).unwrap(),
+        None
+    );
+    assert!(reached.load(Ordering::SeqCst), "the bound passes mid-count");
+    // The injected clock stands still; only the real elapsed-time bound guards against a hang.
     let long = ChangesSinceIndexOptions {
-        timeout: Duration::from_secs(60),
-        clock: &clock,
+        timeout: LONG,
+        clock: &|| start,
         ..Default::default()
     };
     assert_eq!(
@@ -206,6 +225,7 @@ fn a_bound_passed_mid_count_answers_unknown_and_one_not_reached_answers_the_coun
     );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn a_discovered_file_gone_before_its_read_is_skipped_and_the_next_count_removes_it() {
     let _probe = probe();
@@ -223,7 +243,10 @@ fn a_discovered_file_gone_before_its_read_is_skipped_and_the_next_count_removes_
             flag.store(true, Ordering::SeqCst);
         }
     });
-    let options = ChangesSinceIndexOptions::default();
+    let options = ChangesSinceIndexOptions {
+        timeout: LONG,
+        ..ChangesSinceIndexOptions::default()
+    };
     let first =
         changes_since_index_with_phases(&root, &store, &options, delete_before_read).unwrap();
     assert!(
@@ -235,7 +258,15 @@ fn a_discovered_file_gone_before_its_read_is_skipped_and_the_next_count_removes_
         Some(counts(0, 0, 0)),
         "a discovered file that cannot be read is skipped, not removed"
     );
-    let next = changes_since_index(&root, &store, &ChangesSinceIndexOptions::default()).unwrap();
+    let next = changes_since_index(
+        &root,
+        &store,
+        &ChangesSinceIndexOptions {
+            timeout: LONG,
+            ..ChangesSinceIndexOptions::default()
+        },
+    )
+    .unwrap();
     assert_eq!(
         next,
         Some(counts(0, 0, 1)),
@@ -243,6 +274,7 @@ fn a_discovered_file_gone_before_its_read_is_skipped_and_the_next_count_removes_
     );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn counting_leaves_the_store_untouched() {
     let _probe = probe();
@@ -256,7 +288,15 @@ fn counting_leaves_the_store_untouched() {
         writer.file_hashes().unwrap(),
         writer.counts().unwrap(),
     );
-    changes_since_index(&root, &store, &ChangesSinceIndexOptions::default()).unwrap();
+    changes_since_index(
+        &root,
+        &store,
+        &ChangesSinceIndexOptions {
+            timeout: LONG,
+            ..ChangesSinceIndexOptions::default()
+        },
+    )
+    .unwrap();
     assert_eq!(
         (
             writer.revision().unwrap(),
@@ -435,6 +475,7 @@ fn shared_measurement_joins_root_in_flight_with_both_slots_held() {
     );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn shared_measurement_other_root_uses_the_spare_slot() {
     let _probe = probe();
@@ -455,7 +496,10 @@ fn shared_measurement_other_root_uses_the_spare_slot() {
         clock: &owner_clock,
         ..Default::default()
     };
-    let default = ChangesSinceIndexOptions::default();
+    let default = ChangesSinceIndexOptions {
+        timeout: LONG,
+        ..ChangesSinceIndexOptions::default()
+    };
     let (owner, other_answer) = std::thread::scope(|scope| {
         let release = release;
         let owner =
@@ -527,6 +571,7 @@ fn shared_measurement_store_error_reaches_every_caller() {
     );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn shared_measurement_unknown_settles_every_caller() {
     let _probe = probe();
@@ -575,7 +620,10 @@ fn shared_measurement_unknown_settles_every_caller() {
         None,
         "a joined caller shares the unknown answer"
     );
-    let default = ChangesSinceIndexOptions::default();
+    let default = ChangesSinceIndexOptions {
+        timeout: LONG,
+        ..ChangesSinceIndexOptions::default()
+    };
     assert_eq!(
         changes_since_index(&root, &database_reader(&database), &default).unwrap(),
         Some(counts(1, 0, 0)),

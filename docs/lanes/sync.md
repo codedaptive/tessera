@@ -14,10 +14,11 @@ The sync lane keeps a code index in step with its worktree. It owns:
   (`src/sync/worktree/`), the git seam (`src/sync/git/`), and commit and dirty-path state (`src/sync/git_state/`);
 - git sync hooks (`src/sync/hooks/`) and the watch policy (`src/sync/policy/`).
 
-Fork areas it ports: the fork's `src/sync/` at f2b04c92 (five files: `git-hooks.ts`, `index.ts`, `watch-policy.ts`,
+Fork areas it ports: the fork's `src/sync/` at 4fdda779 (R-18; the same five files: `git-hooks.ts`, `index.ts`, `watch-policy.ts`,
 `watcher.ts`, `worktree.ts`) and Tessera's host additions under `src/extensions/host/builder/` and
 `src/extensions/host/worktree-lifecycle/` (`workcrews/sync/ledger/reports/sync-breakdown.md`).
-The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned at f2b04c92.
+The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned at 4fdda779 (codegraph-hub 1.6.2-sm.12, R-18).
+Citations naming `f2b04c92` lines stay true for that commit; the changes are in `workcrews/sync/ledger/reports/sync-r18-catchup.md`.
 
 Status in one line: the engine, watcher, builder, queue, hooks, policy and scan-config wiring are on main;
 worktree seed, worktree cold build, teardown, registry, the fresh check and the lifecycle CLI are not ported.
@@ -91,13 +92,17 @@ Test-only items are not listed.
 - **builder_process/:** `run_builder` (`run_builder.rs`); `BuilderProcessOptions` (`builder_process_options.rs`);
   `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side).
 - **queue/:** `BuilderQueue`, `BuilderQueueError`, `BUILDER_QUEUE_FILENAME` (`builder_queue.rs` and siblings);
-  `JobKind`, `QueuedJob`, `QueueState`; `QueueClock`, `SystemClock`.
+  `JobKind`, `QueuedJob`, `QueueState`; `QueueClock`, `SystemClock`; `BUILDER_LEASE_TTL` (3 s,
+  `builder_lease_ttl.rs`, re-exported for `builder_process`).
 - **worktree/:** `detect_worktree_index_mismatch`, `WorktreeIndexMismatch`, `worktree_mismatch_notice`,
   `worktree_mismatch_warning`; `git_worktree_root`, `git_common_dir`; `list_git_worktrees`, `GitWorktreeEntry`;
   `pick_nearest_indexed_sibling`, `SiblingIndex`; `GitCommitDistance`, `CommitDistance`; `classify_nested_repository`,
   `nested_repository_below`, `NestedRepository`, `NestedVerdict`.
-- **git/:** `Git` (trait), `GitAnswer`, `SystemGit` (`git.rs`, `git_answer.rs`, `system_git.rs`). Every git call goes
-  through `Git`.
+- **git/:** `Git` (trait), `GitAnswer`, `SystemGit` (`git.rs`, `git_answer.rs`, `system_git.rs`), and
+  `SystemGit::run_within(cwd, args, bound)` (`system_git_run_within.rs`). Every production git call goes through
+  `Git::run`, which is `run_within` at `GIT_TIMEOUT` (5 s, `system_git_run.rs`). `run_within` is the one bounded
+  alternative, for callers that need another bound, such as test fixtures under load (`PatientGit`,
+  `REAL_GIT_HANG_GUARD` 60 s; S-34, S-50).
 - **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`.
 - **hooks/:** `install_git_sync_hook`, `remove_git_sync_hook`, `is_sync_hook_installed`, `is_git_repo`;
@@ -131,9 +136,16 @@ pub fn build_project_index(
 pub fn discard_project_index(db_path: &Path) -> io::Result<Option<String>>
 ```
 
-`changes_since_index` (`src/sync/engine/changes_since_index.rs:29-33`), the status tool's count. It is the fork's
-`measurePendingChanges`. It runs in a worker, with at most two live workers and an 8 s default bound, and `None`
-means unknown. Overlapping calls on one lexically resolved root share the first call's worker and answer (K-17).
+`changes_since_index` (`src/sync/engine/changes_since_index.rs:31-35`), the status tool's count. It is the fork's
+`measurePendingChanges`. It runs in a worker, with at most two live workers and a default bound of 8 s (the fork's
+`MEASURE_TIMEOUT_MS`), and `None` means unknown. A test process can set the default bound with
+`set_default_measurement_timeout(Duration)` (`set_default_measurement_timeout.rs:11`), the fork's `timeoutMs`. It is
+process-wide, options already built keep their timeout, and production never calls it. Don't call it in the crate's
+unit-test binary; serialise it with `end_freshness_measurements()` callers. Overlapping calls on one lexically resolved root share the first call's worker and answer (K-17).
+Admission takes the registry with a blocking, poison-recovering lock, so a same-root caller always joins and lock
+contention never answers unknown (S-44). The 8 s bound starts after admission: it does not count the wait for the
+registry lock. The caller's clock is sampled once, by the owner, after the lock is released; joiners never sample.
+A clock that re-enters measurement on the same root is unsupported (it deadlocks); another root is fine.
 Only one sharer gets a store error as it was. The others get `StoreError::Unreadable`, with the index path and the
 original message (S-40).
 
@@ -158,6 +170,10 @@ server about to exit and for tests. It asks every live worker to stop, then wait
 inside a native store or file call finishes that call first, so there is no total time bound (S-40). New calls
 answer unknown while it runs.
 
+`measurement_test_lock()` (`engine/measurement_test_support.rs`, `#[cfg(test)] pub(crate)`, re-exported as
+`crate::sync::measurement_test_lock`): the poison-recovering guard serializing unit tests that share the
+measurement registry; server's daemon-stop tests hold it while `Engine::stop` calls `end_freshness_measurements` (#5308).
+
 `run_builder` (`src/sync/builder_process/run_builder.rs:36-40`):
 
 ```rust
@@ -168,7 +184,18 @@ where
 ```
 
 `BuilderProcessOptions` (`builder_process_options.rs:10-20`) has the fields `service: BuilderServiceOptions`,
-`exit_grace: Duration`, `queue_busy_wait: Duration` and `queue_retry: Duration`.
+`exit_grace: Duration`, `queue_busy_wait: Duration` and `queue_retry: Duration`. With `queue_busy_wait`, a dead
+builder's lease is waited out for its 3 s TTL plus 1 s (4 s); the client's up wait is the fork's 8 s (S-52).
+
+The queue's lease is 3 s. Once that lease lapses, `builder.pid` is what keeps a second builder process off a live
+builder's jobs. So a caller of `BuilderQueue::open` or `BuilderService::start` outside `run_builder` must hold the
+state folder's `builder.pid` (a residual risk, accepted by the coordinator, 2026-11-04). A second open of one queue
+file in one process is `Busy`.
+
+Finished jobs stay in the queue file (S-53, R-14) until QueueKit publishes a delete-done call (moot #8741).
+`BuilderClient::clean_up_queue(&self) -> Result<usize, WatchSyncError>` asks the builder to run its queue clean-up
+(op `cleanUpQueue`, Tessera's own, answered `{ "removed": n }`). Until then it is a no-op that returns 0. Sync does
+not schedule it: the server's maintenance window does (R-15).
 
 `detect_worktree_index_mismatch` (`src/sync/worktree/detect_worktree_index_mismatch.rs:18-22`):
 
@@ -213,8 +240,9 @@ again when a scope file changes (`watch_options.rs:15-16`).
 
 ## Fork to Rust mapping
 
-Fork paths are at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, from
-`git ls-tree -r --name-only f2b04c92 src/sync`. The lane breakdown is `workcrews/sync/ledger/reports/sync-breakdown.md`.
+This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, from
+`git ls-tree -r --name-only f2b04c92 src/sync`. R-18 moved the reference to 4fdda779; what changed is in
+`workcrews/sync/ledger/reports/sync-r18-catchup.md`. The lane breakdown is `workcrews/sync/ledger/reports/sync-breakdown.md`.
 
 | Fork file or area | Rust folder | State |
 |---|---|---|
@@ -305,6 +333,14 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    replaced by the other; the commands inside use `PROGRAM_NAME` (S-6).
 10. **Heal comment.** The paused heal also fixes a stale cold-build comment in `builder_timings.rs`, after a read and
     impact check (`reports/handoff.md`).
+11. **Resolution batch of 100 (K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 100 (`src/sync/index/resolve_step.rs:18`).
+    The fork's default is 5,000 (`resolveAndPersistBatched`, `src/resolution/index.ts:2562`), and the fork stays
+    alive on a slow batch by yielding after every reference (`index.ts:2363-2367`), not through batch size. Tessera
+    reports progress only after each saved batch, and the CLI watchdog (60 s with no progress and no database or WAL
+    change) killed init during a silent 5,000-reference batch. At 100, the watchdog fires only when references cost
+    over about 600 ms each; the measured debug rate is about 95 ms. The graph is the same whatever the batch size
+    (`tests/sync/index_resolution.rs:246`). A 5,000-reference resolution now commits 50 times instead of once; no
+    timing has been recorded for that.
 
 ## Validation commands
 

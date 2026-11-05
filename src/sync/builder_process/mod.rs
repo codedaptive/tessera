@@ -16,6 +16,7 @@ mod apply_message;
 mod build_ask;
 mod builder_client;
 mod builder_client_caught_up;
+mod builder_client_clean_up_queue;
 mod builder_client_drop;
 mod builder_client_ensure;
 mod builder_client_freshness;
@@ -23,6 +24,7 @@ mod builder_client_options;
 mod builder_client_options_new;
 mod builder_client_pid;
 mod builder_client_release;
+mod builder_client_run_maintenance;
 mod builder_client_start;
 mod builder_client_stop;
 mod builder_client_sync;
@@ -69,6 +71,8 @@ mod apply_message_tests;
 #[cfg(test)]
 mod builder_client_caught_up_tests;
 #[cfg(test)]
+mod builder_client_clean_up_queue_tests;
+#[cfg(test)]
 mod builder_client_drop_tests;
 #[cfg(test)]
 mod builder_client_ensure_tests;
@@ -80,6 +84,8 @@ mod builder_client_options_new_tests;
 mod builder_client_pid_tests;
 #[cfg(test)]
 mod builder_client_release_tests;
+#[cfg(test)]
+mod builder_client_run_maintenance_tests;
 #[cfg(test)]
 mod builder_client_start_tests;
 #[cfg(test)]

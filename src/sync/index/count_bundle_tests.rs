@@ -24,6 +24,21 @@ fn bundle(outcome: FileOutcome, errors: usize) -> FileBundle {
 }
 
 #[test]
+fn errored_and_empty_are_counted_and_their_diagnostics_are_appended() {
+    let mut result = empty();
+    let mut errored = bundle(FileOutcome::Errored, 1);
+    errored.errors[0].message = "errored diagnostic".into();
+    let mut empty_bundle = bundle(FileOutcome::Empty, 1);
+    empty_bundle.errors[0].message = "empty diagnostic".into();
+
+    count_bundle(&mut result, &errored);
+    assert_eq!((result.files_indexed, result.files_unsupported, result.files_skipped, result.files_errored), (0, 0, 0, 1));
+    count_bundle(&mut result, &empty_bundle);
+    assert_eq!((result.files_indexed, result.files_unsupported, result.files_skipped, result.files_errored), (0, 0, 1, 1));
+    assert_eq!(result.errors, vec![errored.errors[0].clone(), empty_bundle.errors[0].clone()]);
+}
+
+#[test]
 fn each_outcome_lands_in_its_count_and_errors_are_kept_in_order() {
     let mut result = empty();
     for (outcome, errors) in [

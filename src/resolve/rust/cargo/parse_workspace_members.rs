@@ -6,7 +6,7 @@ use super::get_section::get_section;
 
 /// The entries of the `members` array of a manifest's `[workspace]` section, as written (globs too); empty when it
 /// has none (the fork's `parseWorkspaceMembers`).
-pub(super) fn parse_workspace_members(cargo_toml: &str) -> Vec<String> {
+pub(crate) fn parse_workspace_members(cargo_toml: &str) -> Vec<String> {
     get_section(cargo_toml, "workspace")
         .and_then(|section| get_array_value(&section, "members"))
         .map(|list| extract_quoted_values(&list))

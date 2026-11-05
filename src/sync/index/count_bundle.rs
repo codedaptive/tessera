@@ -8,8 +8,8 @@ pub(in crate::sync) fn count_bundle(result: &mut IndexResult, bundle: &FileBundl
     match bundle.outcome {
         FileOutcome::Indexed | FileOutcome::Oversize => result.files_indexed += 1,
         FileOutcome::Unsupported => result.files_unsupported += 1,
-        FileOutcome::Skipped => result.files_skipped += 1,
-        FileOutcome::Deferred | FileOutcome::Failed | FileOutcome::ReadError => result.files_errored += 1,
+        FileOutcome::Skipped | FileOutcome::Empty => result.files_skipped += 1,
+        FileOutcome::Deferred | FileOutcome::Failed | FileOutcome::ReadError | FileOutcome::Errored => result.files_errored += 1,
     }
     result.errors.extend(bundle.errors.iter().cloned());
 }

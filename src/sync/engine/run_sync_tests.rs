@@ -18,8 +18,8 @@ fn scope_of(root: &Path) -> SyncScope {
     std::fs::remove_file(root.join("a.rs")).unwrap();
     put(root, "new.rs", "pub fn n() {}\n");
     let candidates = vec![
-        SyncCandidate { path: "a.rs".into(), tracked_hash: Some(hash_content(A)), in_scope: true },
-        SyncCandidate { path: "new.rs".into(), tracked_hash: None, in_scope: true },
+        SyncCandidate { path: "a.rs".into(), tracked_hash: Some(hash_content(A)), tracked_stat: None, in_scope: true },
+        SyncCandidate { path: "new.rs".into(), tracked_hash: None, tracked_stat: None, in_scope: true },
     ];
     SyncScope { candidates, files_checked: 2, full: false }
 }
@@ -69,7 +69,7 @@ fn with_git_a_partial_sync_keeps_the_stamp_and_records_its_paths_and_failures() 
     let run =
         SyncRun { root: &root, store: &store, options: &options, indexed_at: 2, cancel: None, started: Instant::now() };
     let mut scope = scope_of(&root);
-    scope.candidates.push(SyncCandidate { path: "dir.rs".into(), tracked_hash: None, in_scope: true });
+    scope.candidates.push(SyncCandidate { path: "dir.rs".into(), tracked_hash: None, tracked_stat: None, in_scope: true });
     let result = run_sync(&run, scope, &mut RecordingSearchSink::default(), &mut |_| {}).unwrap();
     assert_eq!(result.failed, ["dir.rs"]);
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap().as_deref(), Some("c1"));
