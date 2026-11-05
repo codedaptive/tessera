@@ -2,15 +2,14 @@
 
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use corpus_kit::engine::inverted_index_store::IngestPostingsShard;
 use corpus_kit::engine::InvertedIndexStore;
-use persistence_kit::maintenance::{MaintenancePhase, MaintenanceProgress};
 use persistence_kit::Storage;
 
 use super::sidecar_storage::sidecar_storage;
+use crate::shared::checkpoint_wal_only;
 use crate::store::location::remove_database_files;
 
 /// Write the base tier at `path`: the postings of every `(node id, file path, tokens)` in `docs` (the path is not
@@ -93,19 +92,10 @@ fn build(
 }
 
 fn fold_wal(storage: &dyn Storage) {
-    let checkpoint_started = AtomicBool::new(false);
-    // The callbacks match src/store/database/wal/truncate_wal.rs, whose helper is private to store's database.
-    // After the WalCheckpoint callback, cancellation stops at the Vacuum boundary if the checkpoint succeeds.
+    // The shared adapter runs the Kit's checkpoint and stops before VACUUM.
     // Ignore the result: preflight can refuse before TRUNCATE, and the checkpoint can fail or be busy.
     // The post-close WAL stat decides whether the main file can be renamed.
-    let _ = storage.perform_maintenance(
-        Some(&|progress: MaintenanceProgress| {
-            if progress.phase == MaintenancePhase::WalCheckpoint {
-                checkpoint_started.store(true, Ordering::Relaxed);
-            }
-        }),
-        Some(&|| checkpoint_started.load(Ordering::Relaxed)),
-    );
+    let _ = checkpoint_wal_only(storage);
 }
 
 fn check_wal(building: &Path) -> Result<(), String> {
