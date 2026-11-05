@@ -1,4 +1,4 @@
-//! `callers`, `callees` and `impact` end to end through the binary (fork `codegraph.ts` 2419-2681;
+//! `callers`, `callees` and `impact` end to end through the binary (fork `codegraph.ts` at 4fdda779:2578-2865;
 //! `cli-definition-grouping.test.ts`, `cli-truncation.test.ts`, `cli-no-color.test.ts`), and S-45: every numeric
 //! flag value gives the fork's answer. Node ids and edges come from the owners (`lookup`, `GraphTraverser`) for the
 //! same index; the text around them is the fork's, written out.
@@ -13,7 +13,7 @@ use tessera::shared::test_support::TempDir;
 use tessera::shared::{Edge, Node, PROGRAM_NAME};
 use tessera::store::{location::database_path, Store};
 use tessera::tools::graph::symbol_lookup::SymbolLookupHost;
-use tessera::tools::graph::traversal::GraphTraverser;
+use tessera::tools::graph::traversal::{CallSiteDirection, GraphTraverser};
 use tessera::tools::project::IndexedProject;
 
 const COMMANDS: [&str; 3] = ["callers", "callees", "impact"];
@@ -44,6 +44,15 @@ fn grouping() -> &'static Project {
                 format!("import {{ work }} from './work.js';\nexport function {dir}Worker() {{ work(); }}\n"),
             ));
         }
+        files.push((
+            "a/site-target.js".into(),
+            "import { siteTarget as bTarget } from '../b/site-target.js';\nexport function siteTarget() {\n  siteTarget();\n  bTarget();\n}\n".into(),
+        ));
+        files.push(("b/site-target.js".into(), "export function siteTarget() {}\n".into()));
+        files.push((
+            "site-caller.js".into(),
+            "import { siteTarget as aTarget } from './a/site-target.js';\nimport { siteTarget as bTarget } from './b/site-target.js';\nexport function siteCaller() {\n  aTarget();\n  bTarget();\n  aTarget();\n}\n".into(),
+        ));
         files.push(("shared.js".into(), "export function shared() {}\n".into()));
         files.push((
             "both.js".into(),
@@ -124,6 +133,18 @@ fn small() -> &'static Project {
     })
 }
 
+fn call_sites() -> &'static Project {
+    static P: OnceLock<Project> = OnceLock::new();
+    P.get_or_init(|| {
+        let mut source = String::from("export function target() {\n  target();\n}\nexport function multi() {\n  target();\n  target();\n  target();\n}\nexport function many() {\n");
+        for _ in 0..12 {
+            source.push_str("  target();\n");
+        }
+        source.push_str("}\n");
+        Project::indexed_once("cli-nav-call-sites", &[("sites.ts", source.as_str())])
+    })
+}
+
 // ---- running ----
 
 /// `<command> -p <repo> <args...> -- <symbol>`, as the fork's tests run it.
@@ -183,7 +204,7 @@ fn def(p: &Project, name: &str, path: &str) -> Node {
         .unwrap_or_else(|| panic!("no {name} in {path}"))
 }
 
-/// What the owner's traversal reaches from `node` for `command` (callers/callees at depth 1, impact at `depth`).
+/// The owner's call-site rows and their edges, or impact nodes and edges at `depth`, from `node`.
 fn reached(p: &Project, command: &str, node: &Node, depth: u32) -> (Vec<Node>, Vec<Edge>) {
     owner(p, |project| {
         let walk = GraphTraverser::new(project.graph());
@@ -192,8 +213,11 @@ fn reached(p: &Project, command: &str, node: &Node, depth: u32) -> (Vec<Node>, V
                 let sub = walk.get_impact_radius(&node.id, depth);
                 (sub.nodes().to_vec(), sub.edges.clone())
             }
-            "callers" => walk.get_callers(&node.id, 1).into_iter().map(|c| (c.node, c.edge)).unzip(),
-            _ => walk.get_callees(&node.id, 1).into_iter().map(|c| (c.node, c.edge)).unzip(),
+            _ => {
+                let direction = if command == "callers" { CallSiteDirection::Callers } else { CallSiteDirection::Callees };
+                let rows = walk.get_call_sites(&node.id, direction);
+                (rows.iter().map(|row| row.node.clone()).collect(), rows.into_iter().flat_map(|row| row.edges).collect())
+            }
         }
     })
 }
@@ -404,6 +428,47 @@ fn a_definition_with_no_edges_is_listed_empty() {
 }
 
 #[test]
+fn callers_json_unions_call_sites_and_recursion_across_definitions() {
+    let _slot = process_slot(false);
+    // slow: indexing the shared grouping fixture through the binary took 36 seconds in isolation.
+    let out = json(grouping(), "callers", "siteTarget", &[]);
+    let definitions = array(&out["definitions"]);
+    assert_eq!(definitions.len(), 2);
+    let a = definitions.iter().find(|d| d["definition"]["filePath"] == "a/site-target.js").unwrap();
+    let b = definitions.iter().find(|d| d["definition"]["filePath"] == "b/site-target.js").unwrap();
+
+    for (rows, expected) in [
+        (&a["callers"], vec![
+            ("siteCaller", "site-caller.js", json!([4, 6]), "calls", false),
+            ("siteTarget", "a/site-target.js", json!([3]), "calls", true),
+            ("site-caller.js", "site-caller.js", json!([1]), "imports", false),
+        ]),
+        (&b["callers"], vec![
+            ("siteCaller", "site-caller.js", json!([5]), "calls", false),
+            ("siteTarget", "a/site-target.js", json!([4]), "calls", false),
+            ("site-caller.js", "site-caller.js", json!([2]), "imports", false),
+            ("site-target.js", "a/site-target.js", json!([1]), "imports", false),
+        ]),
+        (&out["callers"], vec![
+            ("siteCaller", "site-caller.js", json!([4, 5, 6]), "calls", false),
+            ("siteTarget", "a/site-target.js", json!([3, 4]), "calls", true),
+            ("site-caller.js", "site-caller.js", json!([1, 2]), "imports", false),
+            ("site-target.js", "a/site-target.js", json!([1]), "imports", false),
+        ]),
+    ] {
+        assert_eq!(array(rows).len(), expected.len(), "{rows}");
+        for (name, path, lines, relationship, recursive) in expected {
+            let row = array(rows).iter().find(|row| row["name"] == name && row["filePath"] == path)
+                .unwrap_or_else(|| panic!("missing {name} in {path}: {rows}"));
+            assert_eq!(row["lines"], lines, "{row}");
+            assert_eq!(row["relationships"], json!([relationship]), "{row}");
+            assert_eq!(row["recursive"], json!(recursive), "{row}");
+            assert!(row.get("edges").is_none(), "{row}");
+        }
+    }
+}
+
+#[test]
 fn a_shared_neighbour_is_in_each_definition_and_once_in_the_union() {
     let _slot = process_slot(false);
     let p = grouping();
@@ -429,9 +494,9 @@ fn the_limit_applies_to_each_definition_and_the_union_independently() {
         for group in array(&out["definitions"]) {
             assert_eq!((&group["total"], &group["limit"], &group["truncated"]), (&json!(per_definition), &json!(1), &json!(true)));
             assert_eq!(array(&group[command]).len(), 1);
-            assert_eq!(array(&group["edges"]).len(), 1);
+            assert!(!array(&group["edges"]).is_empty());
             let near = if command == "callers" { "source" } else { "target" };
-            assert_eq!(group["edges"][0][near], group[command][0]["id"], "{command}");
+            assert!(array(&group["edges"]).iter().all(|edge| edge[near] == group[command][0]["id"]), "{command}");
         }
         let human = text(p, command, "work", &["--limit", "1"]);
         assert_eq!(human.matches(&format!("Showing 1 of {per_definition}; pass --limit to widen.\n")).count(), 2, "{command}: {human}");
@@ -562,6 +627,49 @@ fn callees_truncation_is_reported_in_json_and_text() {
     );
 }
 
+#[test]
+fn callers_text_lists_each_site_caps_and_marks_recursion() {
+    let _slot = process_slot(false);
+    let p = call_sites();
+    let mut rows = vec![
+        (def(p, "target", "sites.ts").id, "function    target (calls itself)\n  sites.ts:2\n\n"),
+        (def(p, "multi", "sites.ts").id, "function    multi\n  sites.ts:5, 6, 7\n\n"),
+        (def(p, "many", "sites.ts").id, "function    many\n  sites.ts:10, 11, 12, 13, 14, 15, 16, 17, 18, 19, +2 more\n\n"),
+    ];
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    let expected = format!("\nCallers of \"target\" (3):\n\nfunction target (typescript) — sites.ts:1\n{}", rows.iter().map(|row| row.1).collect::<String>());
+    assert_eq!(text(p, "callers", "target", &[]), expected);
+}
+
+#[test]
+fn callees_text_uses_declaration_line_not_call_sites() {
+    let _slot = process_slot(false);
+    assert_eq!(text(call_sites(), "callees", "many", &[]), "\nCallees of \"many\" (1):\n\nfunction many (typescript) — sites.ts:9\nfunction    target\n  sites.ts:1\n\n");
+}
+
+#[test]
+fn call_site_json_lists_uncapped_lines_recursion_and_definition_edges() {
+    let _slot = process_slot(false);
+    let p = call_sites();
+    let out = json(p, "callers", "target", &[]);
+    for list in [&out["definitions"][0]["callers"], &out["callers"]] {
+        for (name, lines, recursive) in [("multi", json!([5, 6, 7]), false), ("many", json!((10..=21).collect::<Vec<_>>()), false), ("target", json!([2]), true)] {
+            let row = array(list).iter().find(|row| row["name"] == name).unwrap();
+            assert_eq!((&row["lines"], &row["recursive"]), (&lines, &json!(recursive)), "{name}");
+            assert!(row.get("edges").is_none());
+        }
+    }
+    let edges = array(&out["definitions"][0]["edges"]);
+    assert_eq!(edges.len(), 16);
+    let mut lines: Vec<u64> = edges.iter().map(|edge| edge["line"].as_u64().unwrap()).collect();
+    lines.sort_unstable();
+    assert_eq!(lines, [vec![2, 5, 6, 7], (10..=21).collect()].concat());
+    let callees = json(p, "callees", "many", &[]);
+    assert_eq!(callees["callees"][0]["lines"], json!((10..=21).collect::<Vec<_>>()));
+    assert_eq!(callees["callees"][0]["recursive"], false);
+    assert!(callees["callees"][0].get("edges").is_none());
+}
+
 // ---- exact answers ----
 
 #[test]
@@ -574,8 +682,12 @@ fn callers_json_is_the_forks_object_key_for_key() {
     let rel = relationships("callers", &edges, &alpha.id);
     let mut listed = with_id(&alpha);
     listed["relationships"] = rel.clone();
+    listed["lines"] = json!([1]);
+    listed["recursive"] = json!(false);
     let mut union = cli_node(&alpha);
     union["relationships"] = rel;
+    union["lines"] = json!([1]);
+    union["recursive"] = json!(false);
     let expected = json!({
         "symbol": "beta",
         "targets": [definition(&beta)],

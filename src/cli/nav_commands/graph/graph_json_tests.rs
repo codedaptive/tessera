@@ -1,4 +1,4 @@
-//! The fork's JSON answers: callers/callees `codegraph.ts:2482-2513`, impact `2613-2639`. Key order is the fork's
+//! The fork's JSON answers at 4fdda779: callers/callees `codegraph.ts:2652-2691`, impact `2793-2822`. Key order is the fork's
 //! object literal order; `file` and `note` are absent when undefined; `slice(0, limit)` and `total > limit` as
 //! JavaScript does them; a NaN number is `null`.
 
@@ -19,7 +19,7 @@ fn edge(source: &str, target: &str, kind: &str) -> Edge {
 }
 
 fn entry(group: Vec<Node>, nodes: Vec<Node>, edges: Vec<Edge>) -> CollectedDefinition {
-    CollectedDefinition { group, nodes, edges }
+    CollectedDefinition { group, nodes, edges, ..CollectedDefinition::default() }
 }
 
 /// `t` (in t.ts) called by `a` (calls and references) and `b` and `c` (calls).
@@ -67,14 +67,16 @@ fn one_definition_is_the_forks_object_key_for_key() {
     assert_eq!(definition["roots"], json!(["t"]));
     assert_eq!(
         definition["callers"][0],
-        json!({"id": "a", "name": "a", "kind": "function", "filePath": "a.ts", "startLine": 2, "relationships": ["calls", "references"]})
+        json!({"id": "a", "name": "a", "kind": "function", "filePath": "a.ts", "startLine": 2, "relationships": ["calls", "references"], "lines": [], "recursive": false})
     );
+    assert_eq!(keys(&definition["callers"][0]), ["id", "name", "kind", "filePath", "startLine", "relationships", "lines", "recursive"]);
+    assert_eq!(keys(&out["callers"][0]), ["name", "kind", "filePath", "startLine", "relationships", "lines", "recursive"]);
     assert_eq!(definition["edges"].as_array().unwrap().len(), 4);
     assert_eq!((&definition["total"], number(&definition["limit"]), &definition["truncated"]), (&json!(3), Some(20.0), &json!(false)));
     // The union's entries carry no id.
     assert_eq!(
         out["callers"][0],
-        json!({"name": "a", "kind": "function", "filePath": "a.ts", "startLine": 2, "relationships": ["calls", "references"]})
+        json!({"name": "a", "kind": "function", "filePath": "a.ts", "startLine": 2, "relationships": ["calls", "references"], "lines": [], "recursive": false})
     );
     assert_eq!((&out["total"], number(&out["limit"]), &out["truncated"]), (&json!(3), Some(20.0), &json!(false)));
 }
@@ -133,6 +135,25 @@ fn several_definitions_are_a_union_with_every_target_listed() {
     assert_eq!(out["callers"][0]["relationships"], json!(["calls", "imports"]));
     assert_eq!(out["definitions"][1]["callers"][0]["relationships"], json!(["imports"]));
     assert_eq!(out["total"], 2);
+}
+
+#[test]
+fn rows_show_uncapped_own_lines_and_union_recursion_without_edges() {
+    let make_edge = |source: &str, target: &str, line: u32| -> Edge {
+        serde_json::from_value(json!({"source": source, "target": target, "kind": "calls", "line": line})).unwrap()
+    };
+    let edges: Vec<Edge> = (1..=12).map(|line| make_edge("a", "t", line)).chain([make_edge("b", "t", 99)]).collect();
+    let mut local = entry(vec![node("t", "t.ts", 1)], vec![node("a", "a.ts", 2), node("b", "b.ts", 3)], edges.clone());
+    local.recursive.insert("a".into());
+    let mut union = entry(vec![], local.nodes.clone(), edges);
+    union.recursive.insert("b".into());
+    let out = graph_json(&answer("callers", vec![local], union, 1.0));
+    let row = &out["definitions"][0]["callers"][0];
+    assert_eq!((&row["lines"], &row["recursive"]), (&json!((1..=12).collect::<Vec<_>>()), &json!(true)));
+    assert!(row.get("edges").is_none());
+    assert_eq!(out["definitions"][0]["edges"].as_array().unwrap().len(), 12);
+    assert_eq!(out["callers"][0]["recursive"], false);
+    assert!(out["callers"][0].get("edges").is_none());
 }
 
 #[test]
