@@ -16,9 +16,10 @@ use crate::tools::project::IndexedProject;
 use crate::tools::text::truncate_output;
 use serde_json::{Map, Value};
 
-/// The fork's callers/callees answers. Required `symbol`, optional definition `file`, limit default 20 clamped
-/// to 1..=100. Slices use its integer part; notices retain the numeric value. Callers traverse the whole repo
-/// then partition by focus; callees ignore focus. Lookup and traversal failures are reported on this call.
+/// The fork's callers/callees answers (src/mcp/tools.ts, 4fdda779). Required `symbol`, optional definition
+/// `file`, limit default 20 clamped to 1..=100. Slices use its integer part; notices retain the numeric value.
+/// Callers show call sites then partition by focus; callees show declarations and ignore focus. Both mark
+/// recursion. Lookup and traversal failures are reported on this call.
 pub fn neighbour_answer(
     project: &IndexedProject,
     args: &Map<String, Value>,
@@ -53,8 +54,8 @@ pub fn neighbour_answer(
         NeighbourSide::Callees => ("callees", "Callees"),
     };
     let text = if let [group] = grouped.groups.as_slice() {
-        let (found, labels) = neighbour_nodes(project, group, side);
-        if found.is_empty() {
+        let found = neighbour_nodes(project, group, side);
+        if found.nodes.is_empty() {
             format!(
                 "No {word} found for \"{symbol}\"{}{filter_note}",
                 matches.note
@@ -62,7 +63,7 @@ pub fn neighbour_answer(
         } else {
             let narrowed = file.is_some_and(|f| !f.is_empty()) && !grouped.filtered_out;
             let note = if narrowed { "" } else { matches.note.as_str() };
-            let (inside, outside) = split_by_focus(&found, prefixes.as_deref());
+            let (inside, outside) = split_by_focus(&found.nodes, prefixes.as_deref());
             let cut = if inside.len() as f64 > limit {
                 format!(
                     "\n\n> Showing {limit} of {} {word}; pass `limit` (up to 100) to widen.",
@@ -72,11 +73,14 @@ pub fn neighbour_answer(
                 String::new()
             };
             let shown = &inside[..inside.len().min(take)];
-            let list = format_node_list(shown, &format!("{title} of {symbol}"), &labels);
+            let list = format_node_list(
+                shown, &format!("{title} of {symbol}"),
+                &found.labels, &found.locations, &found.recursive,
+            );
             let outside = if outside.is_empty() {
                 String::new()
             } else {
-                format!("\n\n{}", outside_focus_lines(&outside, &labels, limit))
+                format!("\n\n{}", outside_focus_lines(&outside, &found.labels, limit))
             };
             truncate_output(&format!("{list}{cut}{outside}{note}{filter_note}"))
         }
@@ -86,21 +90,23 @@ pub fn neighbour_answer(
             grouped.groups.len()
         )];
         for group in &grouped.groups {
-            let (found, labels) = neighbour_nodes(project, group, side);
+            let found = neighbour_nodes(project, group, side);
             lines.push(String::new());
             lines.push(definition_heading(group));
-            if found.is_empty() {
+            if found.nodes.is_empty() {
                 lines.push(format!("- (no {word})"));
                 continue;
             }
-            let (inside, outside) = split_by_focus(&found, prefixes.as_deref());
+            let (inside, outside) = split_by_focus(&found.nodes, prefixes.as_deref());
             if inside.is_empty() {
                 lines.push(format!("- (no {word} inside the focus)"));
             }
             for node in inside.iter().take(take) {
                 lines.push(node_list_line(
                     node,
-                    labels.get(&node.id).map(String::as_str),
+                    found.labels.get(&node.id).map(String::as_str),
+                    found.locations.get(&node.id).map(String::as_str),
+                    found.recursive.contains(&node.id),
                 ));
             }
             if inside.len() as f64 > limit {
@@ -111,7 +117,7 @@ pub fn neighbour_answer(
             }
             if !outside.is_empty() {
                 lines.push(String::new());
-                lines.push(outside_focus_lines(&outside, &labels, limit));
+                lines.push(outside_focus_lines(&outside, &found.labels, limit));
             }
         }
         truncate_output(&format!("{}{filter_note}", lines.join("\n")))
