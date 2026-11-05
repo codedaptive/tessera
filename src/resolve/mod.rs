@@ -9,6 +9,7 @@
 //! (the store's pending references resolved batch by batch and the outcome written back: the core of the fork's
 //! `resolveAndPersistBatched`). The lane guide (docs/lanes/resolve.md) maps the others to the fork. Owned by the
 //! resolve lane.
+//! `synthesis` derives callback edges from the resolved graph (fork 4fdda779, callback-synthesizer.ts).
 
 pub mod context;
 pub mod driver;
@@ -29,6 +30,7 @@ pub mod store_context;
 pub mod store_driver;
 pub mod strip_comments;
 pub mod swift;
+pub mod synthesis;
 pub mod type_parameters;
 pub mod types;
 pub mod workspace_packages;
