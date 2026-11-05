@@ -47,7 +47,11 @@ impl FrameworkResolver for Fake {
     }
     fn extract(&self, file: &str, content: &str) -> FrameworkExtractionResult {
         self.seen.lock().unwrap().push((file.to_string(), content.to_string()));
-        FrameworkExtractionResult { nodes: vec![fake_node(self.name, file)], references: vec![fake_ref(self.name, file)] }
+        FrameworkExtractionResult {
+            nodes: vec![fake_node(self.name, file)],
+            references: vec![fake_ref(self.name, file)],
+            ..Default::default()
+        }
     }
 }
 

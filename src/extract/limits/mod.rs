@@ -4,9 +4,11 @@
 mod bounded_source;
 mod indexed_hash_input;
 mod max_source_file_size_bytes;
+mod open_source;
 mod oversize_stamp;
 mod parse_within_budget;
 mod read_bounded_source;
+mod read_bounded_with;
 mod request_parse_budget_ms;
 mod size_exceeded_error;
 mod source_stat;
@@ -30,11 +32,15 @@ mod indexed_hash_input_tests;
 #[cfg(test)]
 mod max_source_file_size_bytes_tests;
 #[cfg(test)]
+mod open_source_tests;
+#[cfg(test)]
 mod oversize_stamp_tests;
 #[cfg(test)]
 mod parse_within_budget_tests;
 #[cfg(test)]
 mod read_bounded_source_tests;
+#[cfg(test)]
+mod read_bounded_with_tests;
 #[cfg(test)]
 mod request_parse_budget_ms_tests;
 #[cfg(test)]
