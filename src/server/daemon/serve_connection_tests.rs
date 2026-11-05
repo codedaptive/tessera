@@ -31,6 +31,23 @@ fn line(reader: &mut BufReader<UnixStream>) -> String {
 }
 
 #[test]
+fn client_hello_alone_updates_last_call_before_any_request() {
+    let mut engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
+    engine.last_call = Arc::new(crate::server::maintenance::LastCall::new(0));
+    let last = engine.last_call.clone();
+    let before_connect = u64::try_from(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis()).unwrap();
+    let (mut client, server) = UnixStream::pair().unwrap();
+    client.set_read_timeout(Some(std::time::Duration::from_secs(2))).unwrap();
+    let served = std::thread::spawn(move || serve_connection(server, Arc::new(engine), "{\"hello\":1}", None, &|_| {}));
+    let mut reader = BufReader::new(client.try_clone().unwrap());
+    assert_eq!(line(&mut reader), "{\"hello\":1}\n");
+    writeln!(client, "{}", json!({"codegraph_client": 1, "pid": 1})).unwrap();
+    client.shutdown(std::net::Shutdown::Write).unwrap();
+    served.join().unwrap().unwrap();
+    assert!(last.at() >= before_connect, "hello was not stamped: {} < {before_connect}", last.at());
+}
+
+#[test]
 fn request_line_updates_the_shared_last_call() {
     let (mut client, server) = UnixStream::pair().unwrap();
     client.set_read_timeout(Some(std::time::Duration::from_secs(2))).unwrap();

@@ -99,7 +99,8 @@ fn maintenance_record_is_absent_from_machine_server_answers() {
     )).unwrap();
     let daemon = start(&tmp.path, None);
     let mut client = Client::connect(&daemon, &repo, &[]);
-    client.writer.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+    // A hang guard only, as `wait_until`'s: nothing here is timed, and a starved run can take tens of seconds to reply.
+    client.writer.set_read_timeout(Some(Duration::from_secs(60))).unwrap();
     let init = client.request(1, "initialize", json!({"protocolVersion":"2025-11-25", "capabilities":{}, "clientInfo":{"name":"test","version":"0"}}));
     let list = client.request(2, "tools/list", json!({}));
     let call = client.request(3, "tools/call", json!({"name":"codegraph_explore", "arguments":{"projectPath":repo}}));

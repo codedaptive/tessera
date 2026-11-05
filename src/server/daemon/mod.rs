@@ -41,6 +41,9 @@ mod stamp_each_line;
 mod stamp_each_line_buf_read;
 mod stamp_each_line_new;
 mod stamp_each_line_read;
+mod stamp_each_reply;
+mod stamp_each_reply_new;
+mod stamp_each_reply_write;
 mod state_dir;
 mod state_dir_identity;
 mod wait_for_stop_signal;
@@ -147,6 +150,8 @@ mod server_paths_tests;
 mod session_for_peers_tests;
 #[cfg(test)]
 mod stamp_each_line_tests;
+#[cfg(test)]
+mod stamp_each_reply_tests;
 #[cfg(test)]
 mod state_dir_identity_tests;
 #[cfg(test)]

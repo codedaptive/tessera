@@ -1,13 +1,15 @@
 //! One connection to the machine server, from hello to close.
 
 use super::stamp_each_line::StampEachLine;
+use super::stamp_each_reply::StampEachReply;
 use super::{read_client_hello, session_for_peers, ClientPeers};
 use crate::server::engine::Engine;
+use crate::server::maintenance::wall_clock_ms;
 use crate::server::protocol::serve_lines;
 use std::io::{BufReader, Cursor, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::sync::Arc;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 /// How long a connection waits for the optional client hello before serving without one, as the fork.
 const CLIENT_HELLO_TIMEOUT: Duration = Duration::from_secs(3);
@@ -15,8 +17,10 @@ const CLIENT_HELLO_TIMEOUT: Duration = Duration::from_secs(3);
 /// Serves one client on `stream` until it closes: sends `hello_line` (the server hello, so the client can check
 /// the version before it sends anything else), reads the optional client hello, then serves the session
 /// `session_for_peers` makes from `engine`, starting with any bytes read while looking for a hello. The hello
-/// (None without one) is passed to `on_peers` before the session starts, so the server knows whose it is. Returns
-/// when the client closes the connection (or the server shuts it down) and the first I/O error otherwise.
+/// (None without one) is passed to `on_peers` before the session starts, so the server knows whose it is.
+/// Shared activity is stamped after reading the hello, as each session line is read, and when each reply is
+/// flushed, covering lines queued while a call runs. Returns when the client closes the connection (or the
+/// server shuts it down) and the first I/O error otherwise.
 pub fn serve_connection(
     stream: UnixStream,
     engine: Arc<Engine>,
@@ -30,20 +34,14 @@ pub fn serve_connection(
     writer.flush()?;
     let mut reader = BufReader::new(stream);
     let (peers, put_back) = read_client_hello(&mut reader, CLIENT_HELLO_TIMEOUT);
+    engine.last_call.touch(wall_clock_ms());
     on_peers(peers.as_ref());
     let input = StampEachLine::new(
         BufReader::new(Cursor::new(put_back).chain(reader)),
         engine.last_call.clone(),
-        Arc::new(|| {
-            u64::try_from(
-                SystemTime::now()
-                    .duration_since(UNIX_EPOCH)
-                    .unwrap_or_default()
-                    .as_millis(),
-            )
-            .unwrap_or(u64::MAX)
-        }),
+        Arc::new(wall_clock_ms),
     );
+    let output = StampEachReply::new(writer, engine.last_call.clone(), Arc::new(wall_clock_ms));
     let session = session_for_peers(peers.as_ref(), engine, process_tools);
-    serve_lines(&session, input, writer)
+    serve_lines(&session, input, output)
 }

@@ -6,12 +6,12 @@ use super::{
     ServerLock, ServerPaths,
 };
 use crate::server::engine::Engine;
-use crate::server::maintenance::{MaintenanceTimer, MaintenanceWindow};
+use crate::server::maintenance::{wall_clock_ms, MaintenanceTimer, MaintenanceWindow};
 use crate::server::projects::spawn_idle_closer;
 use std::collections::HashMap;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 // Only bounds unnoticed wall-clock jumps (such as sleep); other wakes use the exact next deadline.
 const LONGEST_WAIT: Duration = Duration::from_secs(5 * 60);
@@ -39,7 +39,7 @@ impl Daemon {
             pid: std::process::id(),
             version: version.to_string(),
             socket_path: first.to_string_lossy().into_owned(),
-            started_at: now_ms(),
+            started_at: wall_clock_ms(),
             state_dir: paths.state_dir.to_string_lossy().into_owned(),
             state_id: paths.state_id.clone(),
         };
@@ -73,12 +73,12 @@ impl Daemon {
         };
         let engine = Arc::new(engine);
         let maintenance = engine.builder.as_ref().map(|builder| {
-            engine.last_call.touch(now_ms());
+            engine.last_call.touch(wall_clock_ms());
             MaintenanceTimer::start(
                 MaintenanceWindow::new(
                     &paths.state_dir,
                     builder.clone(),
-                    Arc::new(now_ms),
+                    Arc::new(wall_clock_ms),
                     engine.last_call.clone(),
                 ),
                 LONGEST_WAIT,
@@ -108,11 +108,4 @@ impl Daemon {
             threads: Mutex::new(threads),
         })
     }
-}
-
-fn now_ms() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(0)
 }
