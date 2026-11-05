@@ -15,3 +15,9 @@ fn pascal_and_kebab_tags_without_built_ins_or_html() {
 fn script_and_style_lines_are_skipped() {
     assert!(refs(b"<script>\nconst a = '<Fake/>'\n</script>\n<style>\n<Also/>\n</style>").is_empty());
 }
+
+#[test]
+fn a_tag_after_a_self_closing_script_is_reported() {
+    let src = b"<template>\n  <script src=\"./legacy.js\" />\n  <UserCard />\n</template>\n<script setup>\nconst a = 1\n</script>\n";
+    assert_eq!(refs(src), [("UserCard".into(), 3, 3)]);
+}

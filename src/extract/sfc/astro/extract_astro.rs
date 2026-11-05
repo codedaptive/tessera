@@ -15,12 +15,12 @@ use crate::shared::{ExtractionResult, Language};
 /// Astro's own components: compiler-provided (`<Fragment>`) or shipped by `astro:components`, not user code.
 const ASTRO_BUILTIN_COMPONENTS: [&str; 3] = ["Fragment", "Code", "Debug"];
 
-/// The extraction of the Astro component `file_path` with text `source`: its file node holding its component
-/// node (named for the file without `.astro`); the `---` frontmatter, then each `<script>` block, through the
-/// kernel as TypeScript, each folded into the component as per-instance (frontmatter runs on every render, and a
-/// `<script>` is the page's own client code); then the calls in template expressions and the PascalCase tags
-/// other than Astro's own, as the component's, outside the frontmatter (fences included) and the `<script>` and
-/// `<style>` elements. Offsets are UTF-16 units; `duration_ms` is the wall time of the whole call.
+/// The Astro component `file_path` with text `source`: its file holds its component (named without `.astro`);
+/// the `---` frontmatter, then each `<script>` block, through the kernel as TypeScript, folded as per-instance
+/// (frontmatter runs on every render; a `<script>` is the page's own client code). Template calls and PascalCase
+/// tags other than Astro's own are the component's, outside frontmatter (fences included) and `<script>` and
+/// `<style>` elements with a body; self-closing elements' attributes are markup. Offsets are UTF-16 units;
+/// `duration_ms` is the wall time of the whole call.
 pub(crate) fn extract_astro(file_path: &str, source: &str) -> ExtractionResult {
     let started = Instant::now();
     let units: Vec<u16> = source.encode_utf16().collect();
