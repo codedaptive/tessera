@@ -1,18 +1,30 @@
 
 Callers of "insertEntry" — 2 distinct definitions (narrow with --file):
 
-method OutboxStore::insertEntry (swift) — packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:444 (2):
+method OutboxStore::insertEntry (swift) — packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:444 (4):
+
+method      insertEntry (calls itself)
+  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:445
 
 method      remintAll
-  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:396
+  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:435
 
 method      append
-  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:76
+  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:97, 165, 170
+
+method      insertEntry (calls itself)
+  packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:451
 
 
-method FedOutboxStore::insertEntry (swift) — packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:313 (1):
+method FedOutboxStore::insertEntry (swift) — packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:313 (3):
 
 method      append
-  packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:176
+  packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:202, 225, 230
+
+method      insertEntry (calls itself)
+  packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:318
+
+method      insertEntry (calls itself)
+  packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:328
 
 --- exit 0 ---

@@ -109,7 +109,7 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 
 ## Pins (harness.conf)
 
-- Fork: `FORK_SOURCE` at `FORK_COMMIT` = `f2b04c92`, cloned into `PARITY_WORK/fork` and built there.
+- Fork: `FORK_SOURCE` at `FORK_COMMIT` = `4fdda779`, cloned into `PARITY_WORK/fork` and built there.
 - Corpus: `codedaptive/mootx01-ce` at `4e076e80da2779acfb84086b17f6173b0df5568e` (2,852 indexed files, Swift and
   Rust), cloned from `CORPUS_SOURCE` (a local clone) or `CORPUS_URL`.
 
@@ -185,7 +185,7 @@ Reusing a retained run root is refused, even after its disposable resources have
 ## The golden set
 
 Kept in the repo when the whole set is at most 2 MB and no answer is over 256 KB; past either, it moves out of
-the repo with a fetch script. The fork's set is 63 answers, 290 KB in all, the largest 31 KB, so it lives in
+the repo with a fetch script. The fork's set is 63 answers, 452 KB on disk, the largest 31 KB, so it lives in
 `golden/fork/` and there is no fetch script. (A blast in JSON from the far base alone was 0.6 MB, which is why the
 JSON blast query uses the near base.)
 
@@ -249,6 +249,8 @@ correct-answer queries. Impact runs at depth 1 and grep inside `{DIR}`, so a sma
 the whole sample.
 
 ### Language goldens
+
+The recorded language goldens were not regenerated for the current fork pin.
 
 Per language, `golden/lang/<language>/` holds the set when it is at most 48 KB (`LANG_GOLDEN_MAX_KB`) and no
 answer is over 256 KB, which keeps the in-repo total under the 2 MB rule above for all 41 languages (41 x 48 KB).
