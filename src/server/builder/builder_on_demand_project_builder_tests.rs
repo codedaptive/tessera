@@ -27,6 +27,13 @@ fn release_and_stop_before_any_ensure_start_no_builder() {
 }
 
 #[test]
+fn maintenance_after_stop_answers_none() {
+    let builder = on_demand();
+    builder.stop();
+    assert!(builder.run_maintenance().is_none());
+}
+
+#[test]
 fn an_ensure_after_stop_starts_no_builder() {
     let builder = on_demand();
     builder.stop();

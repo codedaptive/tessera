@@ -13,6 +13,7 @@ pub mod focus;
 pub mod hook;
 pub mod instructions;
 pub mod lockfile;
+pub mod maintenance;
 pub mod projects;
 pub mod protocol;
 pub mod proxy;

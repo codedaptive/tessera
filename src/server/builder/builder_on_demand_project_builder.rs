@@ -12,20 +12,16 @@ impl ProjectBuilder for BuilderOnDemand {
     /// spawned, so it runs under the slot's lock and two first calls start one client), then asks it
     /// (`BuilderClient::ensure`) and translates its answer. After `stop`, answers `None`.
     fn ensure(&self, project_path: &Path, anchor_root: &Path) -> ProjectEnsureOutcome {
-        let client = {
-            let mut slot = slot(self);
-            match &*slot {
-                BuilderSlot::Stopped => return ProjectEnsureOutcome::default(),
-                BuilderSlot::Running(client) => client.clone(),
-                BuilderSlot::Idle => {
-                    let client = Arc::new(BuilderClient::start(self.options.clone()));
-                    *slot = BuilderSlot::Running(client.clone());
-                    client
-                }
-            }
+        let Some(client) = client(self) else {
+            return ProjectEnsureOutcome::default();
         };
         let anchor_root = anchor_root.to_string_lossy();
         project_ensure_outcome_from_sync(client.ensure(&project_path.to_string_lossy(), Some(&anchor_root)))
+    }
+
+    /// Starts the client if needed, then asks for the builder's lowest-priority window.
+    fn run_maintenance(&self) -> Option<Result<crate::sync::MaintenanceReport, crate::sync::WatchSyncError>> {
+        Some(client(self)?.run_maintenance())
     }
 
     /// Reads a running client's pushed state only: no client start and no builder round trip.
@@ -51,6 +47,20 @@ impl ProjectBuilder for BuilderOnDemand {
         let previous = std::mem::replace(&mut *slot(self), BuilderSlot::Stopped);
         if let BuilderSlot::Running(client) = previous {
             client.stop();
+        }
+    }
+}
+
+/// Both first-use paths start under the slot lock so concurrent calls share one client.
+fn client(builder: &BuilderOnDemand) -> Option<Arc<BuilderClient>> {
+    let mut slot = slot(builder);
+    match &*slot {
+        BuilderSlot::Stopped => None,
+        BuilderSlot::Running(client) => Some(client.clone()),
+        BuilderSlot::Idle => {
+            let client = Arc::new(BuilderClient::start(builder.options.clone()));
+            *slot = BuilderSlot::Running(client.clone());
+            Some(client)
         }
     }
 }
