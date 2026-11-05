@@ -11,8 +11,10 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::Duration;
 
+use tessera::server::writer::{writer_pid_path, REBUILD_LOCK_FILE};
 use tessera::sync::{
-    run_builder, BuilderClientTimings, BuilderQueue, EnsureOutcome, QueueState, SystemClock, BUILDER_QUEUE_FILENAME,
+    run_builder, BuilderClient, BuilderClientTimings, BuilderQueue, EnsureOutcome, FenceKind, QueueState, SystemClock,
+    WatchSyncError, BUILDER_QUEUE_FILENAME, REBUILD_IN_PROGRESS_MESSAGE,
 };
 
 use crate::builder_process_support::{
@@ -150,6 +152,52 @@ fn a_real_builder_answers_clean_up_queue_with_zero_removed_and_keeps_its_queue()
     assert!(state.join(BUILDER_QUEUE_FILENAME).is_file(), "the queue file stays");
     let reopened = BuilderQueue::open(&state, Arc::new(SystemClock)).unwrap();
     assert_eq!(reopened.state(), QueueState::default(), "no finished job comes back to run");
+}
+
+fn client_fence_with_real_builder(check: impl FnOnce(&BuilderClient, &Path) + Send + 'static) {
+    let (done, observed) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        let tree = temp_tree("builder-process-fence");
+        let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
+        write(&repo, "src/a.rs", "pub fn a() {}\n");
+        let guard = TestClient::start(client_options(&state, Duration::from_secs(20)));
+        check(guard.client.as_ref().unwrap(), &repo);
+        drop(guard);
+        let _ = done.send(());
+    });
+    let completed = observed.recv_timeout(crate::builder_process_support::LIMIT);
+    if !matches!(completed, Err(std::sync::mpsc::RecvTimeoutError::Timeout)) {
+        worker.join().unwrap();
+    }
+    assert!(completed.is_ok(), "builder fence scenario exceeded the hang guard");
+}
+
+#[test]
+fn client_fence_real_builder_refuses_a_second_lease_with_verbatim_message() {
+    // Fork client.ts:175-183; fences.ts:129-145.
+    client_fence_with_real_builder(|client, repo| {
+        let root = repo.to_str().unwrap();
+        assert_eq!(client.fence(root, FenceKind::Index), Ok(()));
+        assert_eq!(
+            client.fence(root, FenceKind::Index),
+            Err(WatchSyncError::Failed(REBUILD_IN_PROGRESS_MESSAGE.into()))
+        );
+    });
+}
+
+#[test]
+fn client_fence_unfence_removes_rebuild_pid_and_allows_another_lease() {
+    // Fork client.ts:201-211; fences.ts:155-171, 195-210.
+    client_fence_with_real_builder(|client, repo| {
+        let root = repo.to_str().unwrap();
+        let lock = writer_pid_path(repo, REBUILD_LOCK_FILE);
+        assert_eq!(client.fence(root, FenceKind::Index), Ok(()));
+        assert!(lock.is_file(), "the fence took rebuild.pid");
+        client.unfence(root);
+        assert!(!lock.exists(), "unfence returned only after removing rebuild.pid");
+        assert_eq!(client.fence(root, FenceKind::Index), Ok(()));
+        client.unfence(root);
+    });
 }
 
 /// The builder process of the tests above: `run_builder` on this process's stdin and stdout, its exit code this
