@@ -25,6 +25,7 @@ fn env_for(state: &std::path::Path) -> ServeEnv {
 
 #[test]
 fn shows_the_running_server_or_says_there_is_none() {
+    let _measurements = crate::sync::measurement_test_lock();
     let tmp = TempDir::new("daemon-cmd");
     let (code, out, _) = run(&[], &env_for(&tmp.join("missing")));
     assert_eq!(
