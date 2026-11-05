@@ -36,6 +36,7 @@
 //!
 //! Callback-edge synthesis, the interface-impl pass (`synthesis_*`, over `support::synth_index`), ports the fork's
 //! resolution.test.ts (at 4fdda779) 1145-1189, 1191-1242 and the fan-out half of 1398-1419 (`synthesis_interface`).
+//! `synthesis_interface_js` covers JS/TS static and JSX override dispatch, stored tags and an opt-in census.
 
 mod aliases;
 mod base_url_apps;
@@ -117,6 +118,7 @@ mod swift_wrapped_call_receivers;
 mod synthesis_core;
 mod synthesis_interface;
 mod synthesis_interface_cap;
+mod synthesis_interface_js;
 mod synthesis_store_entry;
 mod workspace_entries;
 mod workspace_nested;
