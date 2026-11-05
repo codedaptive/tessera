@@ -8,6 +8,7 @@ pub mod callers;
 pub mod explore;
 pub mod files;
 pub(crate) mod focus;
+pub mod grep;
 pub mod impact;
 pub mod node;
 pub mod search;
