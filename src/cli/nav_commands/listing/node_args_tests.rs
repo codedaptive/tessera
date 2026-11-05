@@ -1,9 +1,9 @@
 //! The fork's `node` arguments for `codegraph_node` (`codegraph.ts:1787-1806`): `--file` is file mode, and a name
 //! beside it other than the file pins a symbol with its body; else a name holding `/` or `\` is a file read (back
-//! slashes made forward) and any other name a symbol with its body; a set `--offset`/`--limit` passes
-//! `parseInt`'s positive result; `--symbols-only` passes `symbolsOnly`. Keys in the fork's insertion order.
+//! slashes made forward) and any other name a symbol with its body; a set `--limit` passes
+//! `parseInt`'s positive result; `--offset` is passed separately and `--symbols-only` passes `symbolsOnly`.
 
-use super::node_args;
+use super::node_args::{node_args, node_offset};
 use crate::cli::nav_commands::support::NavArgs;
 
 fn args(name: Option<&str>, options: &[(&str, &str)]) -> String {
@@ -45,7 +45,7 @@ fn empty_values_are_unset() {
 }
 
 #[test]
-fn offset_limit_and_symbols_only_follow_the_mode_in_the_forks_key_order() {
+fn limit_and_symbols_only_are_handler_arguments_but_offset_is_separate() {
     let parsed = NavArgs {
         options: [("--symbols-only", "true"), ("--limit", "20"), ("--offset", "5x")]
             .iter()
@@ -54,8 +54,24 @@ fn offset_limit_and_symbols_only_follow_the_mode_in_the_forks_key_order() {
         positionals: vec!["src/a.ts".into()],
     };
     let handler = node_args(&parsed);
-    assert_eq!(handler.keys().map(String::as_str).collect::<Vec<_>>(), ["file", "offset", "limit", "symbolsOnly"]);
-    // The handler reads a number; 5 and 5.0 are the same JavaScript number.
-    assert_eq!((handler["offset"].as_f64(), handler["limit"].as_f64()), (Some(5.0), Some(20.0)));
+    assert_eq!(handler.keys().map(String::as_str).collect::<Vec<_>>(), ["file", "limit", "symbolsOnly"]);
+    assert_eq!(handler["limit"].as_f64(), Some(20.0));
+    assert_eq!(node_offset(&parsed), Some(5.0));
     assert_eq!((&handler["file"], &handler["symbolsOnly"]), (&serde_json::json!("src/a.ts"), &serde_json::json!(true)));
+}
+
+#[test]
+fn node_offset_parses_present_values_and_preserves_special_numbers() {
+    let mut parsed = NavArgs::default();
+    assert_eq!(node_offset(&parsed), None);
+    parsed.options.insert("--offset".into(), "".into());
+    assert_eq!(node_offset(&parsed), None);
+    for (value, expected) in [("2", 2.0), ("2abc", 2.0), ("0", 0.0), ("-3", -3.0)] {
+        parsed.options.insert("--offset".into(), value.into());
+        assert_eq!(node_offset(&parsed), Some(expected));
+    }
+    parsed.options.insert("--offset".into(), "abc".into());
+    assert!(node_offset(&parsed).unwrap().is_nan());
+    parsed.options.insert("--offset".into(), "9".repeat(400));
+    assert_eq!(node_offset(&parsed), Some(f64::INFINITY));
 }

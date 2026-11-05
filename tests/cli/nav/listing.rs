@@ -145,7 +145,6 @@ fn node_offset_and_limit_parse_as_parse_int_and_drop_what_the_handler_would() {
 }
 
 #[test]
-#[ignore = "owner gap: node offset >= 2^64, tools.ts:8873, reported to Orc"]
 fn node_an_infinite_offset_prints_the_forks_number() {
     let _slot = process_slot(false);
     let p = fixture();

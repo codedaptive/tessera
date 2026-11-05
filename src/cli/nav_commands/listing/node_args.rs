@@ -30,22 +30,29 @@ pub(crate) fn node_args(options: &NavArgs) -> Map<String, Value> {
             }
         }
     }
-    for (option, key) in [("--offset", "offset"), ("--limit", "limit")] {
-        if let Some(value) = options
-            .options
-            .get(option)
-            .filter(|value| !value.is_empty())
-        {
-            let number = js_parse_int(value);
-            if number > 0.0 {
-                // Both Infinity and f64::MAX saturate to the handler's usize::MAX.
-                // JSON cannot carry Infinity; the finite value preserves that result.
-                args.insert(key.to_string(), Value::from(number.min(f64::MAX)));
-            }
+    if let Some(value) = options
+        .options
+        .get("--limit")
+        .filter(|value| !value.is_empty())
+    {
+        let number = js_parse_int(value);
+        if number > 0.0 {
+            // The handler saturates a positive limit to usize::MAX; f64::MAX keeps
+            // that result for Infinity, which JSON cannot carry.
+            args.insert("limit".to_string(), Value::from(number.min(f64::MAX)));
         }
     }
     if options.options.contains_key("--symbols-only") {
         args.insert("symbolsOnly".to_string(), Value::Bool(true));
     }
     args
+}
+
+/// Keeps a nonempty offset as a JavaScript number, including NaN and Infinity.
+pub(crate) fn node_offset(options: &NavArgs) -> Option<f64> {
+    options
+        .options
+        .get("--offset")
+        .filter(|value| !value.is_empty())
+        .map(|value| js_parse_int(value))
 }
