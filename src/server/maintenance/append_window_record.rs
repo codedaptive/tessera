@@ -6,6 +6,7 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+/// Replaces the log with the new record and up to 29 preceding lines; returns any I/O error.
 pub fn append_window_record(state_dir: &Path, record: &WindowRecord) -> io::Result<()> {
     let path = state_dir.join(MAINTENANCE_RECORD_FILE);
     let existing = match fs::read_to_string(&path) {

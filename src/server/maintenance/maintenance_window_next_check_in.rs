@@ -4,7 +4,8 @@ use super::window_should_run::{CAP, DAY, QUIET};
 use super::MaintenanceWindow;
 
 impl MaintenanceWindow {
-    /// Client activity can only move a quiet deadline later, so it need not wake a waiting timer.
+    /// Returns milliseconds until the next scheduling boundary, or `None` after stop. Client activity
+    /// can only move a quiet deadline later, so it need not wake a waiting timer.
     pub fn next_check_in(&self) -> Option<u64> {
         let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         if state.stopped {

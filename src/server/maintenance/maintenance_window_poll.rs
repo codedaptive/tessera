@@ -4,6 +4,8 @@ use super::window_should_run::QUIET;
 use super::{append_window_record, window_should_run, MaintenanceWindow, WindowRecord};
 
 impl MaintenanceWindow {
+    /// Runs a due window once and returns its record even if writing fails. Returns `None` when
+    /// stopped, already running, deferred, not due, or the builder has no maintenance seam.
     pub fn poll(&self) -> Option<WindowRecord> {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         let started_at = (self.clock)();

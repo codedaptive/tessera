@@ -7,6 +7,7 @@ use std::path::Path;
 use std::sync::{Arc, Condvar, Mutex};
 
 impl MaintenanceWindow {
+    /// Captures the current start time and recovers the last parseable record's finish, if any.
     pub fn new(
         state_dir: &Path,
         builder: Arc<dyn ProjectBuilder>,

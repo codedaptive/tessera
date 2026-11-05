@@ -7,6 +7,9 @@ pub(super) const QUIET: u64 = 30 * 60 * 1_000;
 // Two days bounds postponement on machines whose clients never become quiet.
 pub(super) const CAP: u64 = 2 * DAY;
 
+/// A window is due a day after the last finish, or at start without a record. It runs after 30
+/// quiet minutes or at the cap: 48 hours after the finish, or one day after start without a record.
+/// All timestamps are epoch milliseconds.
 pub fn window_should_run(
     last_finish_ms: Option<u64>,
     started_at_ms: u64,

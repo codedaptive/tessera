@@ -5,9 +5,9 @@ use crate::sync::BuilderClientOptions;
 use std::sync::Mutex;
 
 /// The `ProjectBuilder` of a server process: sync's `BuilderClient` (which runs `<program> builder` as a child and
-/// restarts it), started by the first `ensure`. A process that answers no tool call, such as a server candidate
-/// that finds the lock held and exits, so runs no builder. `release` before that start has nothing to let go of
-/// and does nothing; `stop` stops a started client, and after it nothing starts one.
+/// restarts it), started by the first `ensure` or maintenance request. A server candidate that exits before
+/// either request starts no builder. `release` before that start does nothing; `stop` stops a started client,
+/// and after it nothing starts one.
 pub struct BuilderOnDemand {
     pub(super) options: BuilderClientOptions,
     pub(super) slot: Mutex<BuilderSlot>,
