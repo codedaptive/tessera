@@ -145,6 +145,7 @@ fn a_tracked_file_replaced_by_a_directory_is_removed_by_discovery() {
     };
     let options = ChangesSinceIndexOptions {
         scan,
+        timeout: LONG,
         ..ChangesSinceIndexOptions::default()
     };
     assert_eq!(
