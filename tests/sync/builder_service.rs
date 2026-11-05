@@ -1,20 +1,24 @@
 //! The builder service over JSON lines on a temp repository: `ensure` builds a fresh repository (`building`, then
 //! `ready`); an edit reaches the store through the watcher and a queued `watch-sync` job, with the pending file
 //! pushed as `freshness` meanwhile and no state pushed twice in a row; a second builder (another process) holds
-//! nothing while the first owns `writer.pid`, and takes the root once `release` frees it. Every wait is on a message,
-//! never a sleep.
+//! nothing while the first owns `writer.pid`, and takes the root once `release` frees it; a maintenance window
+//! queued before a sync lets the sync run first and still answers its five steps in order. Waits observe a message,
+//! an event, or the queue state; elapsed time alone never proves work happened.
 
 use std::io::Write;
 use std::path::Path;
-use std::sync::{mpsc, Arc};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 use tessera::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
 use tessera::store::location::database_path;
 use tessera::store::Store;
-use tessera::sync::BuilderService;
+use tessera::sync::{BuilderRequest, BuilderService, JobKind, MaintenanceReport, QueueState, StepOutcome, MAINTENANCE_ROOT};
 
-use crate::builder_service_support::{in_process, options, JobLines, OtherBuilder, CHILD_STATE_DIR};
+use crate::builder_service_support::{in_process, options, JobLines, OtherBuilder, CHILD_STATE_DIR, LIMIT as LONG};
 use crate::support::{temp_tree, write};
 
 fn has_node(root: &Path, file: &str, name: &str) -> bool {
@@ -155,4 +159,124 @@ fn scan_config_ensure_builds_without_the_root_excluded_files() {
     assert!(!has_node(&repo, "gen/b.rs", "b2"), "the watch-sync shares the cold build's scope");
     wire.close();
     serving.join().unwrap();
+}
+
+/// Polls the public queue snapshot until `check` holds, at most `LONG`; the snapshot is the observation, not the wait.
+fn wait_queue(service: &BuilderService, check: impl Fn(&QueueState) -> bool) -> QueueState {
+    let deadline = Instant::now() + LONG;
+    loop {
+        let state = service.queue_state();
+        if check(&state) {
+            return state;
+        }
+        assert!(Instant::now() < deadline, "the expected jobs did not wait on the queue: {state:?}");
+        // Polling cannot subscribe to the service's private change notification.
+        std::thread::sleep(Duration::from_millis(10).min(deadline.saturating_duration_since(Instant::now())));
+    }
+}
+
+type KitSeam = Arc<dyn Fn() -> Result<String, String> + Send + Sync>;
+
+/// A canned Kit release seam (never the network) answering `kit <n>` on its n-th call. The first call says it has
+/// begun on the returned receiver and then waits for the returned sender (at most `LONG`), holding the job runner.
+fn blocking_kit() -> (KitSeam, Receiver<()>, Sender<()>) {
+    let (began, entered) = mpsc::channel();
+    let (release, released) = mpsc::channel::<()>();
+    let (began, released, calls) = (Mutex::new(began), Mutex::new(released), AtomicUsize::new(0));
+    let seam: KitSeam = Arc::new(move || {
+        let call = calls.fetch_add(1, Ordering::SeqCst) + 1;
+        if call == 1 {
+            let _ = began.lock().unwrap().send(());
+            let _ = released.lock().unwrap().recv_timeout(LONG);
+        }
+        Ok(format!("kit {call}"))
+    });
+    (seam, entered, release)
+}
+
+/// The reply to request `id` among the service's message lines, reading more into `seen` as needed (at most `LONG`).
+fn reply_to(messages: &Receiver<String>, seen: &mut Vec<Value>, id: u64) -> Value {
+    let deadline = Instant::now() + LONG;
+    loop {
+        if let Some(found) = seen.iter().find(|m| m["id"] == id) {
+            return found.clone();
+        }
+        let line = messages.recv_timeout(deadline.saturating_duration_since(Instant::now())).expect("a reply");
+        seen.push(serde_json::from_str(&line).unwrap());
+    }
+}
+
+#[test]
+fn a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_answers_every_step() {
+    let tree = temp_tree("builder-service-maintenance");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    let store = Store::open_writer(&database_path(&repo)).unwrap();
+    let index_options = tessera::sync::IndexOptions::default();
+    tessera::sync::index_repo(&repo, &store, &index_options, &mut tessera::sync::NoSearchSink, &mut |_| {}, None).unwrap();
+    store.close().unwrap();
+    let root = repo.to_string_lossy().into_owned();
+    let (kit, entered, release) = blocking_kit();
+    let (to_wire, messages) = mpsc::channel();
+    let jobs = Arc::new(JobLines::default());
+    let mut service_options = options(&tree.root.join("state"), to_wire, jobs.clone());
+    service_options.kit_releases = kit;
+    let mut service = BuilderService::start(service_options).unwrap();
+    let mut seen = Vec::new();
+    service.handle(BuilderRequest::Ensure { id: 1, project_path: root.clone(), anchor_root: None });
+    assert_eq!(reply_to(&messages, &mut seen, 1)["result"], json!({ "kind": "ready", "root": root }));
+    service.handle(BuilderRequest::CaughtUp { id: 2, root: root.clone() });
+
+    std::thread::scope(|scope| {
+        let service = &service;
+        scope.spawn(move || service.handle(BuilderRequest::RunMaintenance { id: 3 }));
+        entered.recv_timeout(LONG).expect("the first window reaches its Kit release step");
+        scope.spawn(move || service.handle(BuilderRequest::RunMaintenance { id: 4 }));
+        let queued = wait_queue(service, |state| {
+            state.waiting.iter().filter(|job| job.kind.is_maintenance())
+                .map(|job| (job.kind, job.root.as_str())).collect::<Vec<_>>()
+                == [
+                    (JobKind::MaintainCleanUp, MAINTENANCE_ROOT),
+                    (JobKind::MaintainTruncateWal, root.as_str()),
+                    (JobKind::MaintainRemoveGone, MAINTENANCE_ROOT),
+                    (JobKind::MaintainPins, MAINTENANCE_ROOT),
+                    (JobKind::MaintainKitRelease, MAINTENANCE_ROOT),
+                ]
+        });
+        let window_ids: Vec<String> = queued.waiting.iter().filter(|job| job.kind.is_maintenance())
+            .map(|job| job.id.clone()).collect();
+        let sync_root = root.clone();
+        scope.spawn(move || service.handle(BuilderRequest::Sync { id: 5, root: sync_root }));
+        wait_queue(service, |state| {
+            window_ids.iter().all(|id| state.waiting.iter().any(|job| &job.id == id))
+                && state.waiting.iter().any(|job| job.kind == JobKind::Sync && job.root == root)
+        });
+        release.send(()).unwrap();
+    });
+
+    assert_eq!(reply_to(&messages, &mut seen, 3)["ok"], true);
+    assert_eq!(reply_to(&messages, &mut seen, 5)["result"], json!({ "filesChanged": 0 }));
+    let answered = reply_to(&messages, &mut seen, 4);
+    assert_eq!(answered["ok"], true, "{answered}");
+    let report: MaintenanceReport = serde_json::from_value(answered["result"].clone()).unwrap();
+    let steps: Vec<(&str, Option<&str>)> =
+        report.steps.iter().map(|step| (step.step.as_str(), step.root.as_deref())).collect();
+    assert_eq!(
+        steps,
+        [
+            ("maintain-clean-up", None),
+            ("maintain-truncate-wal", Some(root.as_str())),
+            ("maintain-remove-gone", None),
+            ("maintain-pins", None),
+            ("maintain-kit-release", None),
+        ]
+    );
+    assert_eq!(report.steps[4].outcome, StepOutcome::Done("kit 2".into()));
+
+    let tails: Vec<String> = jobs.all().iter().map(|line| line.split_once(' ').unwrap().1.to_string()).collect();
+    let released = tails.iter().position(|tail| tail.starts_with("job end maintain-kit-release ")).unwrap();
+    let starts: Vec<&String> = tails[released + 1..].iter().filter(|tail| tail.starts_with("job start ")).collect();
+    assert_eq!(starts.first().map(|tail| tail.as_str()), Some(format!("job start sync {root}").as_str()), "{tails:?}");
+    assert_eq!(starts.len(), 6, "then the second window's five jobs: {tails:?}");
+    service.stop(LONG);
 }
