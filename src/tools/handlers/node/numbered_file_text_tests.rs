@@ -9,13 +9,25 @@ fn the_whole_file_has_no_range_line_and_a_window_has_one() {
         format!("**a.rs** — 3 lines, 1 symbol · {DEPS}\n\n1\tx\n2\ty\n3\t")
     );
     assert_eq!(
-        numbered_file_text("a.rs", "x\ny\n", 2, DEPS, Some(2), Some(1)),
+        numbered_file_text("a.rs", "x\ny\n", 2, DEPS, Some(2.0), Some(1)),
         format!("**a.rs** — 3 lines, 2 symbols · {DEPS}\n\n2\ty\n\n(lines 2–2 of 3 — pass `offset`/`limit` for another range, or `codegraph_node <symbol>` for one symbol in full)")
     );
     assert_eq!(
-        numbered_file_text("a.rs", "x", 0, DEPS, Some(5), None),
+        numbered_file_text("a.rs", "x", 0, DEPS, Some(5.0), None),
         format!("**a.rs** has 1 line — offset 5 is past the end. {DEPS}")
     );
+}
+
+#[test]
+fn infinite_offset_is_printed_as_js_number() {
+    assert_eq!(numbered_file_text("a.rs", "x\ny", 0, DEPS, Some(f64::INFINITY), None),
+        format!("**a.rs** has 2 lines — offset Infinity is past the end. {DEPS}"));
+}
+
+#[test]
+fn huge_offset_is_printed_as_js_number() {
+    assert_eq!(numbered_file_text("a.rs", "x\ny", 0, DEPS, Some(1e300), None),
+        format!("**a.rs** has 2 lines — offset 1e+300 is past the end. {DEPS}"));
 }
 
 #[test]

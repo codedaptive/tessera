@@ -16,9 +16,24 @@ fn strings_are_trimmed_and_numbers_must_be_positive_numbers() {
     assert_eq!(args.file.as_deref(), Some("mod.rs"));
     assert_eq!(
         (args.line, args.offset, args.limit),
-        (Some(12.5), Some(20), Some(40))
+        (Some(12.5), Some(20.0), Some(40))
     );
     assert!(args.include_code && args.symbols_only);
+}
+
+#[test]
+fn offset_keeps_large_js_number() {
+    assert_eq!(read(json!({"offset": 1e300})).offset, Some(1e300));
+}
+
+#[test]
+fn offset_floors_fraction_as_f64() {
+    assert_eq!(read(json!({"offset": 2.9})).offset, Some(2.0));
+}
+
+#[test]
+fn string_offset_is_absent() {
+    assert_eq!(read(json!({"offset": "5"})).offset, None);
 }
 
 #[test]
