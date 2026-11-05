@@ -10,12 +10,16 @@ impl BuilderQueue {
     /// job's id and writes nothing (the fork's coalescing); every other call writes a job into the queue file,
     /// where it waits until it is leased, cancelled, or a later builder runs it. A `Kit` error can come after the
     /// write (`submit`): the job then runs anyway, so enqueuing again on an error can queue it twice.
+    /// A closed queue returns `Stopping` without coalescing or writing (4fdda779 queue.ts:100).
     pub fn enqueue(
         &mut self,
         kind: JobKind,
         root: &str,
         paths: &[String],
     ) -> Result<String, BuilderQueueError> {
+        if self.closed {
+            return Err(BuilderQueueError::Stopping);
+        }
         if let Some(shared) = coalesce_target(&self.waiting, kind, root) {
             return Ok(shared.id.clone());
         }

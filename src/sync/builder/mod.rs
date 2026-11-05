@@ -75,6 +75,12 @@ pub use job_event::JobEvent;
 pub use maintenance::{MaintenanceReport, MaintenanceStep, StepOutcome};
 pub use unbuilt_directory::UnbuiltDirectory;
 #[cfg(test)]
+pub(crate) use self::{stop_grace::StopGrace, stop_grace_record::take_stop_graces};
+#[cfg(test)]
+mod stop_grace;
+#[cfg(test)]
+mod stop_grace_record;
+#[cfg(test)]
 mod builder_test_support;
 #[cfg(test)]
 mod test_service;
@@ -152,6 +158,10 @@ mod service_shared_tests;
 mod service_state_tests;
 #[cfg(test)]
 mod start_hold_watch_tests;
+#[cfg(test)]
+mod stop_grace_tests;
+#[cfg(test)]
+mod stop_grace_record_tests;
 #[cfg(test)]
 mod stop_watch_tests;
 #[cfg(test)]
