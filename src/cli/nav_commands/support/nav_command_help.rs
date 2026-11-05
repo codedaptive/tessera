@@ -53,6 +53,15 @@ pub(crate) fn nav_command_help(command: &str) -> String {
              \x20 -j, --json            Output as JSON\n\
              \x20 -h, --help            display help for command\n",
         ),
+        "query" => (
+            " <search>",
+            "Search for symbols in the codebase",
+            "  -p, --path <path>     Project path\n\
+             \x20 -l, --limit <number>  Maximum results (default: \"10\")\n\
+             \x20 -k, --kind <kind>     Filter by node kind (function, class, etc.)\n\
+             \x20 -j, --json            Output as JSON\n\
+             \x20 -h, --help            display help for command\n",
+        ),
         _ => return String::new(),
     };
     format!("Usage: {PROGRAM_NAME} {command} [options]{argument}\n\n{description}\n\nOptions:\n{options}")

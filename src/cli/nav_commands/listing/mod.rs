@@ -9,7 +9,7 @@ mod print_files_json;
 
 use files_command::files_command;
 pub(crate) use nav_command::nav_command;
-use node_args::node_args;
+use node_args::{node_args, node_offset};
 use print_file_list::print_file_list;
 use print_file_tree::print_file_tree;
 use print_files_json::print_files_json;
