@@ -1,6 +1,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use persistence_kit::{
+    BackendConfiguration, EstateConfiguration, RowKey, SchemaDeclaration, SqliteStorage, Storage,
+};
 use serde_json::{json, Map, Value};
 
 use crate::server::anchor::RepoAnchor;
@@ -10,6 +13,7 @@ use crate::shared::test_repo::init_repo;
 use crate::shared::test_support::TempDir;
 use crate::shared::Language;
 use crate::store::location::{database_path, remove_database_files};
+use crate::store::schema::{store_schema, STORE_KIT_ID, STORE_SCHEMA_VERSION};
 use crate::tools::handlers::status::{handle_status_with_measure, status_definition};
 use crate::tools::project::open_indexed_project;
 use crate::tools::project::test_project::TestProject;
@@ -153,14 +157,24 @@ fn a_bad_path_argument_is_refused_before_the_index_is_looked_for() {
 #[test]
 fn an_index_that_will_not_open_is_the_database_open_failure() {
     let project = TestProject::new("tool-call-broken", &[("a.rs", Language::Rust, 1)], false);
-    // The index probe admits a file with a `nodes` table, and the store's reader refuses a database not in WAL
-    // mode: an index the walk selects that the store cannot open.
+    // An index recorded by a newer Tessera, with this version's tables: the probe admits its `nodes` table,
+    // but the store's reader refuses its version.
     let db = database_path(project.root());
     remove_database_files(&db).unwrap();
-    rusqlite::Connection::open(&db)
-        .unwrap()
-        .execute_batch("CREATE TABLE nodes(id INTEGER)")
-        .unwrap();
+    SqliteStorage::new(EstateConfiguration::new(
+        RowKey::nil(),
+        BackendConfiguration::Sqlite {
+            path: db.to_str().expect("utf-8 path").to_string(),
+            busy_timeout_secs: 1.0,
+        },
+    ))
+    .unwrap()
+    .open(&SchemaDeclaration::new(
+        STORE_KIT_ID,
+        STORE_SCHEMA_VERSION + 1,
+        store_schema().tables,
+    ))
+    .unwrap();
     let result = call(
         "codegraph_status",
         project.root(),
