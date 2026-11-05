@@ -30,7 +30,8 @@ use crate::sync::{begin_git_index_state, finish_git_index_state, rebuild_search,
 /// its returned count to `edges_created` and `callback-synthesis` stats; its errors are ignored. `store` is
 /// expected empty (a cold build deletes no row it did not write: resolution deletes
 /// only the reference rows it resolved). `progress` is called on this thread: initially and per accepted file in
-/// discovery's loop, per file extracted and per batch written, and before and after resolution. `cancel` stops after the
+/// discovery's loop, per file extracted and per batch written, before resolution and after each persisted resolution
+/// batch, and at the start and successful end of synthesis. `cancel` stops after the
 /// file being handed over: what was written stays written, resolution does not run, and the result says
 /// `cancelled`. An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
 ///
