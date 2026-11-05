@@ -15,7 +15,7 @@ Linking dynamic dispatch...
 │
 ●  Added: 1, Modified: 1, Removed: 1 — 65 nodes in <DUR>
 │
-●  Resolved 0 pending references (16 unresolved)
+●  Resolved 0 pending references (37 unresolved)
 │
 └  Done
 
@@ -56,7 +56,7 @@ Project: <RUN>/scen/sync-after-edits/repo
 Index Statistics:
   Files:     2,853
   Nodes:     71,903
-  Edges:     235,322
+  Edges:     235,679
   DB Size:   <SIZE>
   Backend:   node:sqlite — built-in (full WAL)
   Journal:   wal
@@ -79,12 +79,12 @@ Nodes by Kind:
   trait           46
 
 Files by Language:
-  swift           1,933
-  rust            870
+  swift           1,933  (1,931 with symbols)
+  rust            870  (863 with symbols)
   python          27
   yaml            12
   javascript      6
-  c               2
+  c               2  (1 with symbols)
   cpp             1
   ruby            1
   xml             1

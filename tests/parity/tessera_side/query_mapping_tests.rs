@@ -1,0 +1,103 @@
+//! Unit 1 behaviour 5 and the preflight mapping table: `query <dir> <tool> <args>` for each served queries.tsv row
+//! runs exactly `botlink call <tool> <json>` once, in <dir>, with HOME and CODEGRAPH_STATE_DIR set to PARITY_HOME and
+//! PARITY_STATE, and the JSON equals the table's arguments plus `projectPath` = <dir>. The plan names the short tool
+//! name (`botlink call status ...`), so that is asserted.
+use serde_json::{json, Value};
+
+use super::{
+    botlink_json, fake_calls, mcp_result, query_row, run_adapter, side_dir, side_env, side_path,
+};
+
+fn assert_maps(tool: &str, id: &str, mut want: Value) {
+    let dir = side_dir("map");
+    let repo = side_path(&dir.path, "repo");
+    dir.write("fake/reply", &mcp_result("an answer", false));
+    let row = query_row(tool, id);
+    let mut args = vec!["query", repo.as_str(), tool];
+    args.extend(row.iter().map(String::as_str));
+    let run = run_adapter(&dir.path, &args, &side_env(&dir.path));
+    assert_eq!(run.code, 0, "{tool}/{id}: {run:?}");
+    let calls = fake_calls(&dir.path);
+    assert_eq!(calls.len(), 1, "{tool}/{id}: one Tessera process, saw {calls:?}");
+    let call = &calls[0];
+    assert_eq!(call.cwd, repo, "{tool}/{id}: botlink runs in <dir>");
+    assert_eq!(call.home, side_path(&dir.path, "home"), "{tool}/{id}: HOME");
+    assert_eq!(call.state, side_path(&dir.path, "state"), "{tool}/{id}: CODEGRAPH_STATE_DIR");
+    want["projectPath"] = json!(repo);
+    assert_eq!(botlink_json(call, tool), want, "{tool}/{id}: MCP arguments");
+}
+
+const MOD_RS: &str = "apps/mootx01/rust/src/commands/mod.rs";
+
+#[test]
+fn node_rows_map_to_fork_mcp_arguments() {
+    let code = |symbol: &str| json!({"symbol": symbol, "includeCode": true});
+    assert_maps("node", "codex-memory-store", code("CodexMemoryStore"));
+    assert_maps("node", "mcp-client", code("McpClient"));
+    assert_maps("node", "dispatch-in-file", json!({"symbol": "dispatch", "file": MOD_RS, "includeCode": true}));
+    assert_maps("node", "commands-mod-symbols", json!({"file": MOD_RS, "symbolsOnly": true}));
+    assert_maps("node", "commands-mod-lines", json!({"file": MOD_RS, "offset": 20, "limit": 40}));
+    assert_maps(
+        "node",
+        "codex-memory-store.checkpoint",
+        json!({"symbol": "CodexMemoryStore", "includeCode": true, "checkpoint": true}),
+    );
+}
+
+#[test]
+fn search_rows_map_to_fork_mcp_arguments() {
+    assert_maps("search", "memory-store", json!({"query": "MemoryStore", "limit": 10}));
+    assert_maps("search", "insert-entry-methods", json!({"query": "insertEntry", "kind": "method"}));
+    assert_maps("search", "daemon-http", json!({"query": "DaemonHttp", "limit": 5}));
+    assert_maps(
+        "search",
+        "memory-store.checkpoint",
+        json!({"query": "MemoryStore", "limit": 10, "checkpoint": true}),
+    );
+}
+
+#[test]
+fn callers_rows_map_to_fork_mcp_arguments() {
+    assert_maps("callers", "insert-entry", json!({"symbol": "insertEntry", "limit": 10}));
+    assert_maps("callers", "dispatch", json!({"symbol": "dispatch", "file": MOD_RS}));
+    assert_maps(
+        "callers",
+        "insert-entry.checkpoint",
+        json!({"symbol": "insertEntry", "limit": 10, "checkpoint": true}),
+    );
+}
+
+#[test]
+fn callees_rows_map_to_fork_mcp_arguments() {
+    assert_maps("callees", "dispatch", json!({"symbol": "dispatch", "file": MOD_RS}));
+    assert_maps("callees", "insert-entry", json!({"symbol": "insertEntry", "limit": 10}));
+}
+
+#[test]
+fn impact_rows_map_to_fork_mcp_arguments() {
+    assert_maps("impact", "codex-memory-store", json!({"symbol": "CodexMemoryStore"}));
+    assert_maps("impact", "dispatch-depth1", json!({"symbol": "dispatch", "file": MOD_RS, "depth": 1}));
+    assert_maps(
+        "impact",
+        "codex-memory-store.checkpoint",
+        json!({"symbol": "CodexMemoryStore", "checkpoint": true}),
+    );
+}
+
+#[test]
+fn files_rows_map_to_fork_mcp_arguments() {
+    let kit = "packages/kits/QueueKit";
+    assert_maps("files", "queuekit-flat", json!({"path": kit, "format": "flat"}));
+    assert_maps("files", "queuekit-grouped", json!({"path": kit, "format": "grouped"}));
+    assert_maps("files", "rust-cli-tree", json!({"path": "apps/mootx01/rust", "format": "tree"}));
+    assert_maps(
+        "files",
+        "command-pattern",
+        json!({"path": "apps/mootx01", "pattern": "**/*Command.swift", "format": "flat"}),
+    );
+}
+
+#[test]
+fn status_text_row_maps_to_project_path_only() {
+    assert_maps("status", "text", json!({}));
+}

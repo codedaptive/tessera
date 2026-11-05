@@ -193,6 +193,15 @@ where
 `exit_grace: Duration`, `queue_busy_wait: Duration` and `queue_retry: Duration`. With `queue_busy_wait`, a dead
 builder's lease is waited out for its 3 s TTL plus 1 s (4 s); the client's up wait is the fork's 8 s (S-52).
 
+The builder's shutdown follows the fork (S-64, sync-builder-ends-with-server; fork 4fdda779
+`builder/main.ts:148-175`, `service.ts:190-206`):
+- **Signals.** SIGTERM and SIGINT handlers are installed before `builder.pid` and give grace 0. A closed pipe gives the 30 s `exit_grace`, unless a signal was already recorded. The first shutdown wins, so a SIGTERM after the pipe closed is ignored and the grace runs: the parity adapter signals the builder after the server, as the fork's harness does.
+- **Every path.** Shutdown is idempotent: stop, remove `builder.pid`, exit 0.
+- **The queue.** It closes at once and refuses enqueue, retry and lease (`BuilderQueue::close`, `BuilderQueueError::Stopping`). Waiting rows stay in the durable QueueKit file (R-13), where the fork's in-memory queue drops them; their waiters still fail with the stopping error.
+- **Holds.** Hold teardown is bounded at 2 s (`builder_service_stop.rs:13`). A root still busy is left held, with one "left held" line, which is Tessera's own text.
+- **API.** `BuilderService::stop(&self, Duration) -> Instant` and `BuilderProcessOptions.stop_signal`.
+- **Not yet.** The fork's `fences.releaseAll()` in stop (service.ts:204) comes with sync-builder-fences (S-67). Meanwhile a dead pid's fence reads as not live (`lock_unavailable.rs:12-18`).
+
 The queue's lease is 3 s. Once that lease lapses, `builder.pid` is what keeps a second builder process off a live
 builder's jobs. So a caller of `BuilderQueue::open` or `BuilderService::start` outside `run_builder` must hold the
 state folder's `builder.pid` (a residual risk, accepted by the coordinator, 2026-11-04). A second open of one queue
@@ -202,6 +211,35 @@ Finished jobs stay in the queue file (S-53, R-14) until QueueKit publishes a del
 `BuilderClient::clean_up_queue(&self) -> Result<usize, WatchSyncError>` asks the builder to run its queue clean-up
 (op `cleanUpQueue`, Tessera's own, answered `{ "removed": n }`). Until then it is a no-op that returns 0. Sync does
 not schedule it: the server's maintenance window does (R-15).
+
+The maintenance window (R-15, R-19, sync-maintenance-job). The server's entry is
+`BuilderClient::run_maintenance(&self) -> Result<MaintenanceReport, WatchSyncError>` (op `runMaintenance`). It has
+no reply deadline, because a window waits behind syncs and cold builds; a builder exit or stop still ends the wait.
+`run_maintenance` (`src/sync/builder/maintenance/run_maintenance.rs`) queues every step under one lock as its own
+lowest-class job, in this order:
+1. `MaintainCleanUp`;
+2. one `MaintainTruncateWal` per root the builder holds and owns (open, not closed);
+3. `MaintainRemoveGone`;
+4. `MaintainPins`;
+5. `MaintainKitRelease`.
+
+A sync or cold build queued meanwhile runs before any step still waiting (R-19: a client waits at most for the
+step running). The reply is `MaintenanceReport { steps: Vec<MaintenanceStep> }`, in execution order. Each
+`MaintenanceStep { step, root, outcome }` has the job kind's wire name, the root (truncate steps only) and a
+`StepOutcome`: `Done(text)`, `Failed(text)` or `NotAvailable(reason)`. A failed or unavailable step does not stop
+the ones after it; a stop or an enqueue failure ends the window with an error. With no held root, the report still
+carries one truncate entry, `Done("no index is held by the builder")`.
+
+What runs today:
+- Clean-up calls the queue's clean-up, the same no-op seam as `clean_up_queue`.
+- The Kit release check runs `check_kit_releases`: `git ls-remote --tags origin` in each recorded Kit checkout
+  (5 s bound per call), compared against the build's release by full SemVer precedence (`newer_release_tags`, the
+  `semver` crate). It is read-only: it fetches nothing, rebuilds nothing and writes no checkout.
+- Truncate is `NotAvailable` until store's public truncate lands (#5370; R-13: never PersistenceKit directly).
+- Remove-gone and pins are `NotAvailable` until the worktree registry, teardown and the project registry are ported.
+
+The truncate set is the roots this builder holds, not a registry-wide inventory. The server's timer and persisted
+window record are server-maintenance-window's work, not this feature's.
 
 `detect_worktree_index_mismatch` (`src/sync/worktree/detect_worktree_index_mismatch.rs:18-22`):
 

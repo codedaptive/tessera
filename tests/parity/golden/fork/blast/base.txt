@@ -1,11 +1,11 @@
 blast radius — df3fc8295...HEAD (depth 2)
-  changed: 18 files in 5 areas, 56 seed symbols
-  impacted: 14 symbols in 6 areas
+  changed: 18 files in 5 areas, 63 seed symbols
+  impacted: 15 symbols in 7 areas
 
 – MCPClients — 2 changed files, 0/0 reached by a test
 ✗ remove_redundant_codex_direct_… — 2 changed files, 0/43 reached by a test
-✗ inject_vault_env_shape_check — 2 changed files, 0/2 reached by a test
 ✗ runConvergence — 1 changed file, 0/2 reached by a test
+✗ inject_vault_env_shape_check — 2 changed files, 0/2 reached by a test
 ✗ warn_competing_direct_entry — 1 changed file, 0/1 reached by a test
 
 pick — 5 symbols in 2 files
@@ -24,6 +24,9 @@ run — 4 symbols in 4 files
 detect — 2 symbols in 2 files
   references ← detect (apps/Mootx01-Setup/Sources/Mootx01Setup/SetupViewModel.swift:L101-L145) [depth 1]
   calls ← body (apps/Mootx01-Setup/Sources/Mootx01Setup/SetupView.swift:L21-L50) [depth 2]
+
+configuration — 1 symbol in 1 file
+  references ← configuration (apps/mootx01/Sources/mootx01/MootMain.swift:L66-L123) [depth 1]
 
 dispatch — 1 symbol in 1 file
   calls ← dispatch (apps/mootx01/rust/src/commands/mod.rs:L31-L81) [depth 1]

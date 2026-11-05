@@ -10,6 +10,7 @@ impl IndexPhase {
             Self::Parsing => "parsing",
             Self::Storing => "storing",
             Self::Resolving => "resolving",
+            Self::Linking => "linking",
         }
     }
 }

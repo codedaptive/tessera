@@ -1,6 +1,7 @@
 //! bin/run-harness.sh from a sandbox, against the fake adapter. After proven stop and log archival, a run's repo, index,
-//! state and home go; raw answers, substitutions, archived logs and caches stay. Index, stop, archive or scenario failure
-//! fails the run; unproved stop or archive failure retains resources. Unowned marked folders and links are left as they are.
+//! state and home go; raw answers, the cold-build answer, substitutions, archived logs and caches stay. Index, stop,
+//! archive or scenario failure fails the run; unproved stop or archive failure retains resources. Unowned marked folders
+//! and links are left as they are.
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::Path;
@@ -56,18 +57,40 @@ fn cleanup_run_harness_removes_its_repo_state_home_and_scenario_repos_and_keeps_
     }
     assert_tool_logs(&run);
     assert_tool_logs(&run.join("scen/sync-after-edits"));
-    for kept in ["raw/index/build.txt", "subst.tsv", "normalise.log"] {
+    // Side tessera keeps its index answer at cold-build.txt, outside raw/, and lists index/build as skipped.
+    for kept in [
+        "raw/node/mcp-client.txt",
+        "cold-build.txt",
+        "subst.tsv",
+        "normalise.log",
+    ] {
         assert!(
             run.join(kept).exists(),
             "{} is gone after the run",
             run.join(kept).display()
         );
     }
+    let answers = root.path.join("work/answers/tessera");
     assert!(
-        root.path
-            .join("work/answers/tessera/index/build.txt")
-            .exists(),
+        answers.join("node/mcp-client.txt").exists(),
         "the normalised answers are gone"
+    );
+    for absent in [
+        run.join("raw/index/build.txt"),
+        answers.join("index/build.txt"),
+    ] {
+        assert!(
+            !absent.exists(),
+            "{} holds the index answer",
+            absent.display()
+        );
+    }
+    let skipped = fs::read_to_string(answers.join("skipped.tsv")).unwrap_or_default();
+    assert!(
+        skipped
+            .lines()
+            .any(|l| l == "index\tbuild\tcold build by the machine server, not init"),
+        "no index/build row in skipped.tsv: {skipped}"
     );
     assert!(
         root.path.join("work/corpus/.git").exists(),
