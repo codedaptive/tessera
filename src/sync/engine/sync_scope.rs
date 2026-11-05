@@ -9,6 +9,8 @@ pub(super) struct SyncScope {
     pub(super) candidates: Vec<SyncCandidate>,
     /// The fork's `filesChecked`: files discovery found for a whole-tree sync, paths named for a sync of paths.
     pub(super) files_checked: usize,
+    /// Whole-tree discovery's paths for framework detection; named-path syncs use the store and additions.
+    pub(super) scanned: Option<Vec<String>>,
     /// A whole-tree reconcile (git state is recorded as a full write) rather than named paths.
     pub(super) full: bool,
 }

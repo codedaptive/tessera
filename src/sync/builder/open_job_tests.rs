@@ -1,10 +1,12 @@
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::Duration;
 
-use super::builder_test_support::{idle_shared, idle_shared_with, indexed_repo, OtherProcess};
+use super::builder_test_support::{idle_shared, idle_shared_with, indexed_repo, repo, OtherProcess};
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::open_index_writer::take_opened_with;
 use super::open_job::open_job;
+use super::service_shared::ServiceShared;
 use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
 use crate::store::location::database_path;
 use crate::sync::{JobKind, WatchSyncError};
@@ -29,6 +31,33 @@ fn the_open_takes_the_writer_slot_opens_the_index_watches_and_queues_the_catch_u
     let writer = read_writer_lock(&root, WRITER_LOCK_FILE).unwrap();
     assert_eq!((writer.pid, writer.mode.as_str()), (std::process::id(), "builder"));
     assert!(recorded.logs.all().iter().any(|l| l.starts_with(&format!("File watcher active for {key}"))));
+}
+
+#[test]
+fn a_failed_open_logs_before_publishing_the_failed_phase() {
+    let root = repo("open-job-no-index-repo");
+    let key = root.to_string_lossy().into_owned();
+    let shared_for_log: Arc<OnceLock<Weak<ServiceShared>>> = Arc::new(OnceLock::new());
+    let phase_at_log = Arc::new(Mutex::new(None));
+    let (shared, _) = idle_shared_with("open-job-no-index", |options| {
+        let shared_for_log = shared_for_log.clone();
+        let phase_at_log = phase_at_log.clone();
+        let key = key.clone();
+        let log = options.log.clone();
+        options.log = Arc::new(move |line| {
+            log(line);
+            if line == format!("Could not hold {key}: {key} has no index") {
+                let shared = shared_for_log.get().unwrap().upgrade().unwrap();
+                *phase_at_log.lock().unwrap() = Some(shared.lock().holds[&key].phase.clone());
+            }
+        });
+    });
+    shared_for_log.set(Arc::downgrade(&shared)).unwrap();
+    shared.lock().holds.insert(key.clone(), Hold::opening(1));
+
+    assert!(matches!(open_job(&shared, &key), Err(WatchSyncError::Failed(_))));
+    assert_eq!(*phase_at_log.lock().unwrap(), Some(HoldPhase::Opening));
+    assert_eq!(shared.lock().holds[&key].phase, HoldPhase::Failed(format!("{key} has no index")));
 }
 
 #[test]

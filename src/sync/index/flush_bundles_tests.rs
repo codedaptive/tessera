@@ -28,7 +28,7 @@ fn a_buffer_is_written_counted_emptied_and_reported() {
     write(&dir, "b.rs", "fn b() {}\n");
     let mut buffer: Vec<_> = ["a.rs", "b.rs"]
         .iter()
-        .map(|p| extract_one(&dir, p, &HashMap::new(), 1))
+        .map(|p| extract_one(&dir, p, &HashMap::new(), 1, &[]))
         .collect();
     let nodes: usize = buffer.iter().map(|b| b.nodes.len()).sum();
     let mut result = empty_result();

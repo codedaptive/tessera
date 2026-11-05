@@ -86,6 +86,7 @@ pub fn sync_paths(
     let scope = SyncScope {
         candidates,
         files_checked: named.len(),
+        scanned: None,
         full: false,
     };
     run_sync(&run, scope, search, progress)

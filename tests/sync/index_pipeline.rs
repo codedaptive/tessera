@@ -17,7 +17,7 @@ use crate::support::{git, temp_tree, write};
 const MAPPER: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
 <mapper namespace=\"com.acme.UserMapper\">\n  <select id=\"findUser\">select * from users</select>\n</mapper>\n";
 
-/// Rust (a module root, two modules with a call across them, and one undeclared file the kernel defers), Swift,
+/// Rust (a module root, two modules with a call across them, and one file recovered by the walker), Swift,
 /// TypeScript, yaml, a MyBatis mapper and a Solidity file, which no extractor serves yet.
 fn repository(root: &std::path::Path) {
     write(root, "src/greet.rs", "use crate::helper::helper;\npub fn greet() {\n    helper();\n}\n");
@@ -57,15 +57,14 @@ fn a_multi_language_repository_reads_back_through_the_store() {
     assert_eq!(result.files_discovered, 9);
     assert_eq!(
         (result.files_indexed, result.files_unsupported, result.files_errored),
-        (7, 1, 1)
+        (8, 1, 0)
     );
     assert!(matches!(result.resolution, ResolutionOutcome::Ran(_)), "{:?}", result.resolution);
     let counts = store.counts().unwrap();
     assert_eq!(counts.files, 9);
-    assert_eq!(
-        (counts.nodes, counts.edges),
-        (result.nodes_created, result.edges_created)
-    );
+    // The fork retries a deferred file on the walker (tree-sitter.ts:10238-10251).
+    assert_eq!((counts.nodes, counts.edges), (15, 10));
+    assert_eq!((result.nodes_created, result.edges_created), (15, 10));
     assert_eq!(counts.pending_references, 0, "resolved, or parked as failed");
     let greet = &store.nodes_by_name("greet").unwrap()[0];
     let helper = &store.nodes_by_name("helper").unwrap()[0];
@@ -88,10 +87,10 @@ fn a_multi_language_repository_reads_back_through_the_store() {
     let record = |path: &str| store.file_by_path(path).unwrap().unwrap();
     let code = |path: &str| record(path).errors.unwrap()[0].code.clone();
     assert_eq!(code("contracts/Token.sol").as_deref(), Some("no_extractor"));
-    assert_eq!(code("src/broken.rs").as_deref(), Some("kernel_defer"));
+    assert_eq!(code("src/broken.rs").as_deref(), Some("parse_error"));
     assert_eq!(
         (record("src/broken.rs").node_count, record("contracts/Token.sol").node_count),
-        (0, 0)
+        (1, 0)
     );
     assert!(files.iter().all(|f| f.indexed_at == 1_000));
 
