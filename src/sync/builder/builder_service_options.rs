@@ -6,7 +6,7 @@ use std::sync::Arc;
 use super::{BuilderTimings, BuilderToServer, HousekeepingHook};
 use crate::sync::{QueueClock, WatchSyncOptions};
 
-/// The fork's `BuilderServiceOptions`, with the state dir its queue file lives in and the queue's clock.
+/// The fork's `BuilderServiceOptions`, with the queue's state dir and clock, and Tessera's Kit release check.
 #[derive(Clone)]
 pub struct BuilderServiceOptions {
     /// The machine state folder: the queue file (`BUILDER_QUEUE_FILENAME`) is opened here.
@@ -20,6 +20,8 @@ pub struct BuilderServiceOptions {
     pub log: Arc<dyn Fn(&str) + Send + Sync>,
     /// The watch options for each held root's watcher (debounce, policy, callbacks); asked once per watcher.
     pub watch_options: Arc<dyn Fn() -> WatchSyncOptions + Send + Sync>,
+    /// The maintenance Kit release check. Called without the service lock; tests supply a canned answer.
+    pub kit_releases: Arc<dyn Fn() -> Result<String, String> + Send + Sync>,
     pub timing: BuilderTimings,
     /// The queue's clock, and the stamp of each `builder.log` line.
     pub clock: Arc<dyn QueueClock>,

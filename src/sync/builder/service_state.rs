@@ -4,6 +4,7 @@ use std::collections::{HashMap, HashSet};
 
 use super::hold::Hold;
 use super::job_outcome::JobOutcome;
+use super::maintenance::StepOutcome;
 use crate::sync::BuilderQueue;
 
 /// The queue, the held roots by canonical root, the roots whose cold build is queued or running (the fork's
@@ -18,6 +19,8 @@ pub(super) struct ServiceState {
     pub(super) waiters: HashMap<String, usize>,
     /// Outcomes of finished jobs with waiters, until the last of them has taken it.
     pub(super) outcomes: HashMap<String, JobOutcome>,
+    /// Step results by job id, retained with the job outcome while any waiter remains.
+    pub(super) maintenance: HashMap<String, StepOutcome>,
     pub(super) next_generation: u64,
     /// `stop` was called: no job is leased any more, and every waiter gives up.
     pub(super) stopping: bool,
@@ -43,6 +46,7 @@ impl ServiceState {
             failed_builds: HashSet::new(),
             waiters: HashMap::new(),
             outcomes: HashMap::new(),
+            maintenance: HashMap::new(),
             next_generation: 1,
             stopping: false,
             runner_done: false,

@@ -2,11 +2,11 @@ use super::engine_test_support::put;
 use super::reconcile::reconcile;
 use super::sync_candidate::SyncCandidate;
 use super::sync_plan::SyncPlan;
-use crate::extract::hash_content;
+use crate::extract::{hash_content, stat_of, SourceStat};
 use crate::sync::git::fake_git::temp_dir;
 
 fn candidate(path: &str, hash: Option<String>, in_scope: bool) -> SyncCandidate {
-    SyncCandidate { path: path.into(), tracked_hash: hash, in_scope }
+    SyncCandidate { path: path.into(), tracked_hash: hash, tracked_stat: None, in_scope }
 }
 
 #[test]
@@ -33,7 +33,38 @@ fn verdicts_are_gathered_in_candidate_order_on_several_threads() {
         modified: vec!["b.rs".into()],
         removed: vec!["gone.rs".into()],
         unchanged: 1,
+        restat: Vec::new(),
         unreadable: plan.unreadable.clone(),
     };
     assert_eq!(plan, expected);
+}
+
+#[test]
+fn same_bytes_under_a_new_stat_are_unchanged_and_listed_for_a_stat_refresh() {
+    let root = temp_dir("reconcile-restat");
+    put(&root, "a.rs", "fn a() {}\n");
+    put(&root, "b.rs", "fn b() {}\n");
+    let on_disk = |rel: &str| {
+        let metadata = std::fs::metadata(root.join(rel)).unwrap();
+        stat_of(&metadata, metadata.len())
+    };
+    let older = SourceStat { modified_at: on_disk("a.rs").modified_at - 1_000, ..on_disk("a.rs") };
+    let candidates = [
+        SyncCandidate {
+            path: "a.rs".into(),
+            tracked_hash: Some(hash_content("fn a() {}\n")),
+            tracked_stat: Some(older),
+            in_scope: true,
+        },
+        SyncCandidate {
+            path: "b.rs".into(),
+            tracked_hash: Some(hash_content("fn b() {}\n")),
+            tracked_stat: Some(on_disk("b.rs")),
+            in_scope: true,
+        },
+    ];
+    let plan = reconcile(&root, &candidates, 2, 2);
+    assert_eq!(plan.restat, vec![("a.rs".to_string(), on_disk("a.rs"))]);
+    assert_eq!(plan.unchanged, 2, "a restat counts as unchanged");
+    assert!(plan.added.is_empty() && plan.modified.is_empty() && plan.removed.is_empty());
 }

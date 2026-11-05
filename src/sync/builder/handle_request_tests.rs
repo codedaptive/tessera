@@ -4,9 +4,9 @@ use std::sync::Arc;
 use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
 use queuekit::{PersistenceKitBackend, QueueBackend};
 
-use super::builder_test_support::{idle_shared, indexed_repo, service};
+use super::builder_test_support::{idle_shared, indexed_repo, service, service_with};
 use super::handle_request::{handle_request, reply};
-use super::{BuilderReply, BuilderRequest, BuilderToServer};
+use super::{BuilderReply, BuilderRequest, BuilderToServer, MaintenanceReport, StepOutcome};
 use crate::sync::{JobKind, WatchSyncError, BUILDER_QUEUE_FILENAME};
 
 fn last_reply(sent: &[BuilderToServer]) -> BuilderReply {
@@ -72,4 +72,21 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
     assert_eq!(recorded.sent.all(), [BuilderToServer::Reply(reply(5, Ok(Some(serde_json::json!({ "removed": 0 })))))]);
     assert_eq!(shared.lock().queue.clean_ups, 1, "the queue's clean-up seam ran once");
     assert_eq!(done_ids(&recorded.options.state_dir), [done], "the done row stays");
+}
+
+#[test]
+fn run_maintenance_replies_ok_with_the_windows_report_as_json() {
+    let (service, recorded) = service_with("handle-request-maintenance", |options| {
+        options.kit_releases = Arc::new(|| Ok("kit fine".into()));
+    });
+    handle_request(&service.shared, BuilderRequest::RunMaintenance { id: 6 });
+    let answered = last_reply(&recorded.sent.all());
+    assert_eq!((answered.id, answered.ok, answered.error.as_deref()), (6, true, None));
+    let report: MaintenanceReport = serde_json::from_value(answered.result.expect("a report")).unwrap();
+    let names: Vec<&str> = report.steps.iter().map(|step| step.step.as_str()).collect();
+    assert_eq!(
+        names,
+        ["maintain-clean-up", "maintain-truncate-wal", "maintain-remove-gone", "maintain-pins", "maintain-kit-release"]
+    );
+    assert_eq!(report.steps[4].outcome, StepOutcome::Done("kit fine".into()));
 }

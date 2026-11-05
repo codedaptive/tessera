@@ -16,3 +16,8 @@ fn every_op_gives_its_id() {
 fn clean_up_queue_gives_its_id() {
     assert_eq!(BuilderRequest::CleanUpQueue { id: 9 }.id(), 9);
 }
+
+#[test]
+fn run_maintenance_gives_its_id() {
+    assert_eq!(BuilderRequest::RunMaintenance { id: 11 }.id(), 11);
+}
