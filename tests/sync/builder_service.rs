@@ -221,7 +221,7 @@ fn a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_answ
     let jobs = Arc::new(JobLines::default());
     let mut service_options = options(&tree.root.join("state"), to_wire, jobs.clone());
     service_options.kit_releases = kit;
-    let mut service = BuilderService::start(service_options).unwrap();
+    let service = BuilderService::start(service_options).unwrap();
     let mut seen = Vec::new();
     service.handle(BuilderRequest::Ensure { id: 1, project_path: root.clone(), anchor_root: None });
     assert_eq!(reply_to(&messages, &mut seen, 1)["result"], json!({ "kind": "ready", "root": root }));

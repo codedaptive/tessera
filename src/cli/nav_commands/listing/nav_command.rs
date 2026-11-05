@@ -1,12 +1,13 @@
 //! Injectable dispatch for CLI navigation over an indexed project.
 
 use super::super::graph::{graph_command, graph_options};
+use super::super::query::{query_command, QUERY_OPTIONS};
 use super::super::support::{nav_command_help, nav_error, open_nav_project, parse_nav_args};
-use super::{files_command, node_args};
+use super::{files_command, node_args, node_offset};
 use crate::cli::{index_commands::resolve_project_path, Glyphs};
 use crate::shared::PROGRAM_NAME;
 use crate::store::location::is_initialized;
-use crate::tools::handlers::node::handle_node;
+use crate::tools::handlers::node::handle_node_js_offset;
 use std::io::Write;
 use std::path::Path;
 
@@ -39,6 +40,7 @@ pub(crate) fn nav_command(
     let (declarations, positional_limit, failure) = match command {
         "node" => (NODE_OPTIONS, 1, "Node lookup failed"),
         "files" => (FILES_OPTIONS, 0, "Failed to list files"),
+        "query" => (QUERY_OPTIONS, 1, "Search failed"),
         "callers" => (graph_options(command), 1, "callers failed"),
         "callees" => (graph_options(command), 1, "callees failed"),
         "impact" => (graph_options(command), 1, "impact failed"),
@@ -56,6 +58,10 @@ pub(crate) fn nav_command(
             Ok(()) => 0,
             Err(error) => nav_error(glyphs, err, &format!("{failure}: {error}")),
         });
+    }
+    if command == "query" && options.positionals.is_empty() {
+        let _ = writeln!(err, "error: missing required argument 'search'");
+        return Some(1);
     }
     let handler_args = node_args(&options);
     if command == "node"
@@ -81,7 +87,7 @@ pub(crate) fn nav_command(
     };
     let result = match command {
         "node" => {
-            let answer = handle_node(&project, &handler_args, None);
+            let answer = handle_node_js_offset(&project, &handler_args, node_offset(&options), None);
             writeln!(
                 out,
                 "{}",
@@ -91,6 +97,7 @@ pub(crate) fn nav_command(
             .map_err(|error| error.to_string())
         }
         "files" => files_command(&project, &options, glyphs, out),
+        "query" => query_command(&project, &options, glyphs, out, err),
         _ => graph_command(command, &project, &root, &options, glyphs, out),
     };
     Some(

@@ -184,7 +184,7 @@ fn two_concurrent_windows_each_get_their_own_report_and_leave_nothing_kept() {
 #[test]
 fn stopping_while_a_window_waits_returns_an_error_and_releases_all_of_its_registrations() {
     let (kit, entered, release) = blocking_kit();
-    let (mut service, _) = service_with("maintenance-interrupted", |options| options.kit_releases = kit);
+    let (service, _) = service_with("maintenance-interrupted", |options| options.kit_releases = kit);
     let shared = service.shared.clone();
     let ids = std::thread::scope(|scope| {
         let first = scope.spawn(|| run_maintenance(&shared));

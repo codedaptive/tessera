@@ -14,8 +14,9 @@ impl BuilderQueue {
     /// Done rows stay in the file: the Kit has no call to delete them (MOOT-KIT-ISSUES 15(b)).
     /// `BuilderQueueError::Busy` when another live builder holds the lease or this process holds the queue.
     ///
-    /// A caller outside `run_builder` must hold the state folder's `builder.pid`: that lock keeps a second process
-    /// off a live builder's rows even if its 3 s drain lease lapses.
+    /// A caller outside `run_builder` must hold the state folder's `builder.pid` while its jobs run: that lock keeps
+    /// a second process off even if the 3 s lease lapses. `run_builder` removes it after bounded stop; a surviving
+    /// in-process job then has only the drain lease against another process, and the Kit's same-process open guard.
     pub fn open(state_dir: &Path, clock: Arc<dyn QueueClock>) -> Result<BuilderQueue, BuilderQueueError> {
         let path = state_dir.join(BUILDER_QUEUE_FILENAME);
         let kit = open_kit(&path)?;
@@ -30,6 +31,7 @@ impl BuilderQueue {
             waiting: Vec::new(),
             running: None,
             running_cancelled: false,
+            closed: false,
             last_stamp: (0, 0),
             _lease: lease,
             #[cfg(test)]

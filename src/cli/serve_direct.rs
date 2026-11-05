@@ -14,7 +14,7 @@ use std::sync::Arc;
 /// indexes and closed after the idle timeout like the server's, with the liveness watchdog beating through its
 /// open-project table. The process is a server of its own, so it runs the index builder too (`serve_builder`:
 /// started by the first tool call). Returns once `input` closes, after letting go of every project and
-/// stopping the builder, with the first read or write error otherwise.
+/// ending every status measurement, then stopping the builder, with the first read or write error otherwise.
 pub fn serve_direct(
     launch_dir: &Path,
     focus: &[String],
@@ -31,7 +31,7 @@ pub fn serve_direct(
     let session = Session::shared(Some(resolve_repo_anchor(launch_dir)), focus, engine.clone())
         .with_allowlist(ToolAllowlist::untold(env.tools.as_deref()));
     let served = serve_lines(&session, input, output);
-    engine.projects.close_all();
+    engine.stop();
     let _ = closer.join();
     if let Some(builder) = &engine.builder {
         builder.stop();

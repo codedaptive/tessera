@@ -47,6 +47,7 @@ impl BuilderProcessOptions {
         };
         BuilderProcessOptions {
             service,
+            stop_signal: None,
             exit_grace: exit_grace(std::env::var("CODEGRAPH_BUILDER_EXIT_GRACE_MS").ok().as_deref()),
             queue_busy_wait: BUILDER_LEASE_TTL + QUEUE_BUSY_MARGIN,
             queue_retry: QUEUE_RETRY,

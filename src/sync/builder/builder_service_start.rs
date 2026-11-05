@@ -1,6 +1,6 @@
 //! `BuilderService::start`: open the queue and start the service's threads.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use super::poll_holds::poll_holds;
 use super::run_jobs::run_jobs;
@@ -12,9 +12,9 @@ use crate::sync::{BuilderQueue, BuilderQueueError};
 impl BuilderService {
     /// Opens the builder queue in `options.state_dir` (`BuilderQueue::open`: `Busy` while another live builder uses
     /// it or this process already holds it) and starts the job runner and the poll thread. A caller outside
-    /// `run_builder` must hold the state folder's `builder.pid`; `run_builder` takes it before starting the service.
-    /// The queue lease is short (3 s), and only `builder.pid` keeps a second builder process off a live builder's
-    /// jobs once the lease lapses. The jobs a previous builder left run first, as the queue orders them; the roots
+    /// `run_builder` must hold the state folder's `builder.pid` while jobs run. `run_builder` takes it before start
+    /// and removes it after bounded stop: a job surviving that return has only the short (3 s) queue lease against
+    /// another process, and the Kit's same-process open guard. The jobs a previous builder left run first; the roots
     /// of its cold builds answer `building` until they ran. Holds nothing yet: the server's `ensure` calls ask for
     /// each root.
     pub fn start(options: BuilderServiceOptions) -> Result<BuilderService, BuilderQueueError> {
@@ -37,6 +37,6 @@ impl BuilderService {
                 return Err(e);
             }
         };
-        Ok(BuilderService { shared, threads: vec![runner, poller] })
+        Ok(BuilderService { shared, threads: Mutex::new(vec![runner, poller]) })
     }
 }

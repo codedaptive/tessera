@@ -12,10 +12,10 @@ impl BuilderQueue {
     /// gives one (`retry_after`: a catch-up that met another writer's lock, after a doubling backoff). The retry
     /// is a new job at the back of its class, one attempt up, not leased before its backoff has passed; it is
     /// written before the failed one is finished, so a builder dying between the two leaves both, never neither.
-    /// No retry for a root cancelled while the job ran. `NotRunning` when `id` is not the running job.
+    /// No retry after close or for a root cancelled while the job ran. `NotRunning` when `id` is not the running job.
     pub fn fail(&mut self, id: &str, error: &WatchSyncError) -> Result<Option<String>, BuilderQueueError> {
         let (job, cancelled) = self.take_running(id)?;
-        let wait = if cancelled { None } else { retry_after(&job, error) };
+        let wait = if self.closed || cancelled { None } else { retry_after(&job, error) };
         let retry = match wait {
             Some(wait) => {
                 let not_before_ms = self.clock.now_ms().saturating_add(wait.as_millis() as u64);

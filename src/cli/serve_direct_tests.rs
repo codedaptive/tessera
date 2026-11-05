@@ -39,6 +39,7 @@ fn serve(tools: Option<&str>) -> Vec<Value> {
 
 #[test]
 fn serves_until_input_closes_with_the_processs_allowlist() {
+    let _measurements = crate::sync::measurement_test_lock();
     let open = serve(None);
     assert_eq!(open[0]["result"], json!({}));
     assert_eq!(
@@ -48,4 +49,19 @@ fn serves_until_input_closes_with_the_processs_allowlist() {
     let trimmed = serve(Some("node"));
     assert_eq!(trimmed[1]["result"]["tools"], json!([]));
     assert_eq!(trimmed.len(), 2);
+}
+
+#[test]
+fn serve_direct_settles_live_measurement() {
+    let _measurements = crate::sync::measurement_test_lock();
+    crate::server::engine::shutdown_settles_measurement::shutdown_settles_measurement(|| {
+        serve_direct(
+            &std::env::temp_dir(),
+            &[],
+            ToolRegistry::new(),
+            &ServeEnv::default(),
+            Cursor::new(Vec::<u8>::new()),
+            Vec::new(),
+        ).unwrap();
+    });
 }
