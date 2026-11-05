@@ -22,9 +22,9 @@ const HANG_GUARD: Duration = Duration::from_secs(60);
 /// How long the parked teardown may take to reach its seam, or a blocked call to finish once it is released. Strictly
 /// longer than HANG_GUARD, so the seam cannot release itself while a caller is still waiting out HANG_GUARD.
 const PARK_GUARD: Duration = Duration::from_secs(90);
-/// Bounds a real /bin/ps child in guard_evidence_pid, far above a loaded ps and the production 2 s cap (S-34
-/// rule 2). Well below HANG_GUARD and PARK_GUARD: the allowance is charged only after the lock is taken, and
-/// during fails if the evidence call waits behind the parked teardown.
+/// Bounds a real /bin/ps child in guard_evidence_pid, allowing time under load and exceeding the production 2 s cap.
+/// Below HANG_GUARD and PARK_GUARD, so the test can detect waiting behind the parked teardown; the allowance is
+/// charged only after the lock is taken.
 const EVIDENCE_ALLOWANCE: Duration = Duration::from_secs(20);
 
 /// A teardown of `root` stopped at its seam: it holds the fixture and waits for `release` before it observes.
@@ -218,7 +218,7 @@ fn guard_evidence_pid_charges_its_deadline_only_after_it_has_the_lock() {
     let first_pid = sleeper(&r1.path);
     let parked = park(&r1.path);
     let path = r2.path.clone();
-    // The teardown stays parked until work returns or HANG_GUARD expires, longer than the evidence allowance.
+    // The seam waits for release up to PARK_GUARD; during waits up to HANG_GUARD before releasing it.
     let (early, first, late) = during(parked, move || {
         guard_evidence_pid(
             &path,
