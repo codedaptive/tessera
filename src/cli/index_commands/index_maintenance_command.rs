@@ -48,15 +48,18 @@ fn dispatch_index_command(
     }
 }
 
+/// Prints a command's failure line. init's is the fork's `clack.log.error` (codegraph.ts:835), kept plain;
+/// index, uninit and sync use the fork's `error` helper, whose glyph is red (codegraph.ts:1084, 919, 1162).
 fn print_command_error(
     command: &str, quiet: bool, error: &io::Error, g: &Glyphs,
     out: &mut dyn Write, err: &mut dyn Write,
 ) {
+    let red_err = g.colors.paint(g.colors.red, g.err);
     match command {
         "init" => { let _ = writeln!(out, "{} Failed: {error}", g.err); },
-        "index" => { let _ = writeln!(err, "{} Failed to index: {error}", g.err); },
-        "uninit" => { let _ = writeln!(err, "{} Failed to uninitialize: {error}", g.err); },
-        "sync" if !quiet => { let _ = writeln!(err, "{} Failed to sync: {error}", g.err); },
+        "index" => { let _ = writeln!(err, "{red_err} Failed to index: {error}"); },
+        "uninit" => { let _ = writeln!(err, "{red_err} Failed to uninitialize: {error}"); },
+        "sync" if !quiet => { let _ = writeln!(err, "{red_err} Failed to sync: {error}"); },
         _ => {},
     }
 }

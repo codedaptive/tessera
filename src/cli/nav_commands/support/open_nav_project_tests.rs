@@ -2,7 +2,19 @@
 //! rebuilds it, the rebuild warning on stderr so a `--json` answer on stdout stays parseable.
 
 use super::open_nav_project;
-use crate::cli::UNICODE_GLYPHS;
+use crate::cli::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS};
+
+#[test]
+fn color_rebuild_warning_paints_only_warning_glyph() {
+    let project = TestProject::new("nav-open-color", &[("a.ts", Language::Typescript, 2)], false);
+    let lock = writer_pid_path(project.root(), REBUILD_LOCK_FILE);
+    std::fs::write(lock, serde_json::json!({"pid": std::os::unix::process::parent_id(), "mode": "rebuild"}).to_string()).unwrap();
+    let g = Glyphs { colors: ANSI_COLORS, ..UNICODE_GLYPHS };
+    let mut err = Vec::new();
+    let opened = open_nav_project(project.root(), &g, &mut err).unwrap();
+    opened.close().unwrap();
+    assert_eq!(String::from_utf8(err).unwrap(), format!("\x1b[33m{}\x1b[0m An index rebuild (\"{PROGRAM_NAME} index\") is running in another process — this answer comes from the part of the index it has rebuilt so far.\n", g.warn));
+}
 use crate::server::writer::{writer_pid_path, REBUILD_LOCK_FILE};
 use crate::shared::test_support::TempDir;
 use crate::shared::{Language, PROGRAM_NAME};

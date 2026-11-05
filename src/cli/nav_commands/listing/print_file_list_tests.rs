@@ -1,7 +1,8 @@
-//! The fork's `files --format flat|grouped` (`codegraph.ts:1904-1935`): paths in `localeCompare` order; groups by
+//! The fork's `files --format flat|grouped` (`codegraph.ts:2035-2063` at `4fdda779`): paths in `localeCompare` order; groups by
 //! language, larger first, ties in first-seen order (a stable sort).
 
 use super::print_file_list;
+use crate::cli::UNICODE_GLYPHS;
 use crate::shared::{FileRecord, Language};
 use crate::tools::project::test_project::file_record;
 
@@ -22,7 +23,7 @@ fn print(grouped: bool, metadata: bool) -> String {
     let records = records();
     let files: Vec<&FileRecord> = records.iter().collect();
     let mut out = Vec::new();
-    print_file_list(&files, grouped, metadata, &mut out).unwrap();
+    print_file_list(&files, grouped, metadata, &UNICODE_GLYPHS, &mut out).unwrap();
     String::from_utf8(out).unwrap()
 }
 

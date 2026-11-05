@@ -1,9 +1,10 @@
 //! The Unicode glyph set.
 
-use super::Glyphs;
+use super::{Glyphs, PLAIN_COLORS};
 
 /// The fork's `UNICODE_GLYPHS`.
 pub const UNICODE_GLYPHS: Glyphs = Glyphs {
+    colors: PLAIN_COLORS,
     ok: "✓",
     err: "✗",
     info: "ℹ",

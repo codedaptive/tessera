@@ -10,12 +10,13 @@ use std::path::Path;
 
 /// Syncs under the rebuild fence after server release. Quiet suppresses ordinary output and failure diagnostics.
 /// The owner entry contract has no pending-only recovery; this command emits no pending-reference summary.
+/// The not-initialized glyph is red, as the fork's `error` helper prints it (codegraph.ts:1102).
 pub(crate) fn run_sync(
     root: &Path, options: &IndexOptions, env: &ServeEnv, g: &Glyphs,
     out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
     if !is_initialized(root) {
-        if !options.quiet { writeln!(err, "{} CodeGraph not initialized in {}", g.err, root.display())?; }
+        if !options.quiet { writeln!(err, "{} CodeGraph not initialized in {}", g.colors.paint(g.colors.red, g.err), root.display())?; }
         return Ok(1);
     }
     let db_path = canonical_with_missing_tail(&database_path(root));

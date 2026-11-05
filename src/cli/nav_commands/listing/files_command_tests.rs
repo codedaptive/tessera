@@ -1,10 +1,48 @@
-//! The fork's `files` body (`codegraph.ts:1851-1945`): nothing indexed and nothing matching are info answers; a
+//! The fork's `files` body (`codegraph.ts:1975-2090` at `4fdda779`): nothing indexed and nothing matching are info answers; a
 //! set `--filter` is a path prefix and a set `--pattern` the fork's unanchored glob; `--json` wins over the
 //! format; an unknown format is the tree; a set `--max-depth` is `parseInt`'s; every text answer ends blank.
 
 use super::files_command;
 use crate::cli::nav_commands::support::NavArgs;
-use crate::cli::UNICODE_GLYPHS as G;
+use crate::cli::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS as G};
+
+fn color_files(format: &str) -> String {
+    let p = TestProject::with_rows("nav-files-color", &[], &[], &[file_record("a.ts", Language::Typescript, 2)], false);
+    let project = p.open();
+    let args = NavArgs { options: [("--format".into(), format.into())].into_iter().collect(), positionals: Vec::new() };
+    let g = Glyphs { colors: ANSI_COLORS, ..G };
+    let mut out = Vec::new();
+    files_command(&project, &args, &g, &mut out).unwrap();
+    project.close().unwrap();
+    String::from_utf8(out).unwrap()
+}
+
+#[test]
+fn color_files_flat_header_and_metadata() {
+    assert_eq!(color_files("flat"), "\x1b[1m\nFiles (1):\n\x1b[0m\n  a.ts \x1b[2m(typescript, 2 symbols)\x1b[0m\n\n");
+}
+
+#[test]
+fn color_files_grouped_header_language_and_metadata() {
+    assert_eq!(color_files("grouped"), "\x1b[1m\nFiles by Language (1 total):\n\x1b[0m\n\x1b[36mtypescript (1):\x1b[0m\n  a.ts \x1b[2m(2 symbols)\x1b[0m\n\n\n");
+}
+
+#[test]
+fn color_files_tree_heading_and_metadata() {
+    assert_eq!(color_files("tree"), format!("\x1b[1m\nProject Structure (1 files):\n\x1b[0m\n{}a.ts\x1b[2m (typescript, 2 symbols)\x1b[0m\n\n", G.tree_last));
+}
+
+#[test]
+fn color_files_empty_index_info() {
+    let p = TestProject::with_rows("nav-files-empty-color", &[], &[], &[], false);
+    let project = p.open();
+    let args = NavArgs { options: Default::default(), positionals: Vec::new() };
+    let g = Glyphs { colors: ANSI_COLORS, ..G };
+    let mut out = Vec::new();
+    files_command(&project, &args, &g, &mut out).unwrap();
+    project.close().unwrap();
+    assert_eq!(String::from_utf8(out).unwrap(), format!("\x1b[34m{}\x1b[0m No files indexed. Run \"{PROGRAM_NAME} index\" first.\n", g.info));
+}
 use crate::shared::{FileRecord, Language, PROGRAM_NAME};
 use crate::tools::project::test_project::{file_record, TestProject};
 

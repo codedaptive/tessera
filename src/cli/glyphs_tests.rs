@@ -1,4 +1,10 @@
-use super::{Glyphs, ASCII_GLYPHS, UNICODE_GLYPHS};
+use super::{Glyphs, ASCII_GLYPHS, PLAIN_COLORS, UNICODE_GLYPHS};
+
+#[test]
+fn glyph_constants_use_plain_colors() {
+    assert_eq!(ASCII_GLYPHS.colors, PLAIN_COLORS);
+    assert_eq!(UNICODE_GLYPHS.colors, PLAIN_COLORS);
+}
 
 fn all(g: &Glyphs) -> Vec<&'static str> {
     let mut v = vec![

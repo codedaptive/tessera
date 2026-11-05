@@ -21,9 +21,10 @@ use std::io::IsTerminal;
 /// JSON value. `worktree-hook` runs the hook on stdio. `builder` runs the index builder of the state dir on
 /// stdio until stdin closes (the process the server's `BuilderClient` starts). `init`, `uninit`, `index` and
 /// `sync` maintain a project's index through owner APIs. `node`, `files`, `callers`, `callees` and `impact`
-/// navigate an existing index; each accepts `-h` or `--help` for command help. Every exact `--color` or
-/// `--no-color` token is removed before dispatch. No command prints usage to stderr; an unknown command or option
-/// prints an error to stderr. Both return 1.
+/// navigate an existing index; each accepts `-h` or `--help` for command help. Colour is decided on first use
+/// from process argv, not the stripped dispatch args (fork `src/bin/codegraph.ts:86-88` at `4fdda779`).
+/// Every exact `--color` or `--no-color` token is removed from the dispatch args. An empty command line prints
+/// usage to stderr and returns 1; an unknown command or option prints an error to stderr and returns 1.
 pub fn run(args: Vec<String>) -> i32 {
     // First, before anything can take time: a launcher killed in the next moments re-parents this process,
     // and the parent-pid watchdog must compare against the parent it was started by.

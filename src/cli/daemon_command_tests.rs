@@ -16,6 +16,25 @@ fn run(args: &[&str], env: &ServeEnv) -> (i32, String, String) {
     )
 }
 
+#[test]
+fn ansi_no_server_colors_info_in_status_and_stop() {
+    let tmp = TempDir::new("daemon-ansi");
+    let g = crate::cli::Glyphs { colors: crate::cli::ANSI_COLORS, ..crate::cli::UNICODE_GLYPHS };
+    for args in [vec![], vec!["--stop".to_string()]] {
+        let mut out = Vec::new();
+        assert_eq!(daemon_command(&args, &env_for(&tmp.join("missing")), &g, &mut out, &mut Vec::new()), 0);
+        assert_eq!(String::from_utf8(out).unwrap(), "\x1b[34mℹ\x1b[0m No CodeGraph server running.\n");
+    }
+}
+
+#[test]
+fn ansi_bad_state_dir_colors_error_glyph() {
+    let g = crate::cli::Glyphs { colors: crate::cli::ANSI_COLORS, ..crate::cli::UNICODE_GLYPHS };
+    let mut err = Vec::new();
+    assert_eq!(daemon_command(&[], &env_for(std::path::Path::new("relative")), &g, &mut Vec::new(), &mut err), 1);
+    assert!(String::from_utf8(err).unwrap().starts_with("\x1b[31m✗\x1b[0m Failed to reach the CodeGraph server: "));
+}
+
 fn env_for(state: &std::path::Path) -> ServeEnv {
     ServeEnv {
         state_dir: Some(state.display().to_string()),
