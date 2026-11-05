@@ -2,12 +2,16 @@
 //! (`CODEGRAPH_STATE_DIR`), so the machine's own server is never touched. A deliberately unregistered tool
 //! probe proves request routing by its "Unknown tool" answer without triggering indexing.
 
+use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant};
+
+// S-34: a hang guard under machine load, not a bound under test.
+const HANG_GUARD: Duration = Duration::from_secs(60);
 
 /// One `serve --mcp` process: its stdin, and its stdout lines as they arrive.
 struct Launcher {
@@ -48,10 +52,7 @@ impl Launcher {
     fn request(&mut self, id: u64, method: &str, params: Value) -> Value {
         let line = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
         writeln!(self.stdin.as_mut().unwrap(), "{line}").unwrap();
-        let reply = self
-            .lines
-            .recv_timeout(Duration::from_secs(10))
-            .expect("a reply");
+        let reply = self.lines.recv_timeout(HANG_GUARD).expect("a reply");
         let reply: Value = serde_json::from_str(&reply).unwrap();
         assert_eq!(reply["id"], json!(id), "{reply}");
         reply
@@ -107,7 +108,7 @@ impl Drop for Fixture {
 }
 
 fn wait_until<T>(mut probe: impl FnMut() -> Option<T>) -> Option<T> {
-    let deadline = Instant::now() + Duration::from_secs(10);
+    let deadline = Instant::now() + HANG_GUARD;
     while Instant::now() < deadline {
         if let Some(found) = probe() {
             return Some(found);
@@ -122,8 +123,10 @@ fn alive(pid: i64) -> bool {
     unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
 }
 
+// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() {
+    let _slot = process_slot(true);
     let f = Fixture::new("share");
     let mut first = Launcher::start(&f.state(), &f.repo(), &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
     let init = first.request(
@@ -177,8 +180,10 @@ fn launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() {
     assert_eq!(first.finish(), 0);
 }
 
+// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn no_daemon_serves_the_session_directly_without_a_server() {
+    let _slot = process_slot(true);
     let f = Fixture::new("direct");
     let mut direct = Launcher::start(&f.state(), &f.repo(), &[("CODEGRAPH_NO_DAEMON", "1")]);
     assert_eq!(direct.request(1, "ping", json!({}))["result"], json!({}));
@@ -188,8 +193,10 @@ fn no_daemon_serves_the_session_directly_without_a_server() {
     assert!(!f.state().exists());
 }
 
+// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn the_server_outlives_the_launcher_that_started_it() {
+    let _slot = process_slot(true);
     let f = Fixture::new("outlive");
     let mut first = Launcher::start(&f.state(), &f.repo(), &[]);
     assert_eq!(first.request(1, "ping", json!({}))["result"], json!({}));
@@ -205,8 +212,10 @@ fn the_server_outlives_the_launcher_that_started_it() {
     assert_eq!(second.finish(), 0);
 }
 
+// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn a_launch_that_never_hears_a_byte_shuts_itself_down() {
+    let _slot = process_slot(true);
     let f = Fixture::new("abandoned");
     let extra = [
         ("CODEGRAPH_NO_DAEMON", "1"),
@@ -218,8 +227,10 @@ fn a_launch_that_never_hears_a_byte_shuts_itself_down() {
     assert_eq!(exited.expect("the abandoned launch exits").code(), Some(0));
 }
 
+// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn a_proxy_whose_server_was_stopped_starts_and_attaches_to_a_new_one() {
+    let _slot = process_slot(true);
     let f = Fixture::new("reattach");
     let mut client = Launcher::start(
         &f.state(),
@@ -259,8 +270,10 @@ fn daemon(state: &Path, args: &[&str]) -> (i32, String) {
     (out.status.code().unwrap_or(-1), stdout)
 }
 
+// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn daemon_shows_the_server_and_stop_ends_it() {
+    let _slot = process_slot(true);
     let f = Fixture::new("control");
     let mut client = Launcher::start(&f.state(), &f.repo(), &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
     assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
@@ -294,8 +307,10 @@ fn daemon_shows_the_server_and_stop_ends_it() {
     assert_eq!(client.finish(), 0);
 }
 
+// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn a_launcher_replaces_a_server_of_an_older_release() {
+    let _slot = process_slot(true);
     use std::os::unix::fs::MetadataExt;
     use std::os::unix::net::UnixListener;
     let f = Fixture::new("older");
@@ -338,8 +353,10 @@ fn a_launcher_replaces_a_server_of_an_older_release() {
     assert_eq!(client.finish(), 0);
 }
 
+// slow: real process startup, replies or exit waits can exceed 5 s under machine load.
 #[test]
 fn a_lock_naming_a_live_process_that_is_not_the_server_is_taken_over() {
+    let _slot = process_slot(true);
     use std::os::unix::fs::MetadataExt;
     let f = Fixture::new("takeover");
     std::fs::create_dir_all(f.state()).unwrap();

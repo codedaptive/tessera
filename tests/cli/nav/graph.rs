@@ -4,6 +4,7 @@
 //! same index; the text around them is the fork's, written out.
 
 use super::support::{tessera, Outcome, Project};
+use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::sync::OnceLock;
@@ -233,6 +234,7 @@ fn pretty(v: &Value) -> String {
 
 #[test]
 fn json_attributes_every_result_and_edge_to_its_own_definition() {
+    let _slot = process_slot(false);
     let p = grouping();
     for command in COMMANDS {
         let out = json(p, command, "handle", &[]);
@@ -268,6 +270,7 @@ fn json_attributes_every_result_and_edge_to_its_own_definition() {
 
 #[test]
 fn text_prints_each_definition_above_only_its_own_results() {
+    let _slot = process_slot(false);
     let p = grouping();
     for command in COMMANDS {
         let out = text(p, command, "handle", &[]);
@@ -290,6 +293,7 @@ fn text_prints_each_definition_above_only_its_own_results() {
 
 #[test]
 fn file_narrows_to_one_definition_with_or_without_a_leading_dot_slash() {
+    let _slot = process_slot(false);
     let p = grouping();
     for command in COMMANDS {
         for file in ["a/svc.js", "./a/svc.js"] {
@@ -313,6 +317,7 @@ fn file_narrows_to_one_definition_with_or_without_a_leading_dot_slash() {
 
 #[test]
 fn a_file_matching_no_definition_shows_all_with_the_note_in_json_and_as_a_warning() {
+    let _slot = process_slot(false);
     let p = grouping();
     let note = "no definition of \"handle\" matches file \"missing.js\" — showing all definitions instead.";
     for command in COMMANDS {
@@ -331,6 +336,7 @@ fn a_file_matching_no_definition_shows_all_with_the_note_in_json_and_as_a_warnin
 
 #[test]
 fn without_a_file_the_json_omits_file_and_note() {
+    let _slot = process_slot(false);
     let p = grouping();
     for command in COMMANDS {
         let (out, _) = json_text(p, command, "handle", &[]);
@@ -341,6 +347,7 @@ fn without_a_file_the_json_omits_file_and_note() {
 
 #[test]
 fn same_file_overloads_stay_one_definition() {
+    let _slot = process_slot(false);
     let p = grouping();
     assert!(owner(p, |project| SymbolLookupHost::nodes_by_name(project, "convert")).len() > 1);
     for command in COMMANDS {
@@ -354,6 +361,7 @@ fn same_file_overloads_stay_one_definition() {
 
 #[test]
 fn an_unknown_qualified_name_is_not_found_and_never_another_definition() {
+    let _slot = process_slot(false);
     let p = grouping();
     for command in COMMANDS {
         let r = run(p, command, "Missing.run", &[]);
@@ -365,6 +373,7 @@ fn an_unknown_qualified_name_is_not_found_and_never_another_definition() {
 
 #[test]
 fn different_qualified_names_in_one_file_are_separate_definitions() {
+    let _slot = process_slot(false);
     let p = grouping();
     let out = json(p, "callees", "run", &["--file", "scopes.ts"]);
     assert_eq!(array(&out["definitions"]).len(), 2);
@@ -382,6 +391,7 @@ fn different_qualified_names_in_one_file_are_separate_definitions() {
 
 #[test]
 fn a_definition_with_no_edges_is_listed_empty() {
+    let _slot = process_slot(false);
     let p = grouping();
     for command in ["callers", "callees"] {
         let out = json(p, command, "quiet", &[]);
@@ -395,6 +405,7 @@ fn a_definition_with_no_edges_is_listed_empty() {
 
 #[test]
 fn a_shared_neighbour_is_in_each_definition_and_once_in_the_union() {
+    let _slot = process_slot(false);
     let p = grouping();
     for (command, shared) in [("callers", "both"), ("callees", "shared")] {
         let out = json(p, command, "work", &[]);
@@ -408,6 +419,7 @@ fn a_shared_neighbour_is_in_each_definition_and_once_in_the_union() {
 
 #[test]
 fn the_limit_applies_to_each_definition_and_the_union_independently() {
+    let _slot = process_slot(false);
     let p = grouping();
     // Callers include the importing file nodes as well as the calling functions.
     for (command, total, per_definition) in [("callers", 6, 4), ("callees", 3, 2)] {
@@ -434,6 +446,7 @@ fn the_limit_applies_to_each_definition_and_the_union_independently() {
 
 #[test]
 fn impact_depth_applies_within_each_definition_with_its_own_counts() {
+    let _slot = process_slot(false);
     let p = grouping();
     for depth in [1u64, 2] {
         let out = json(p, "impact", "handle", &["--depth", &depth.to_string()]);
@@ -451,6 +464,7 @@ fn impact_depth_applies_within_each_definition_with_its_own_counts() {
 
 #[test]
 fn definitions_beyond_the_search_cap_are_all_listed_and_each_can_be_narrowed_to() {
+    let _slot = process_slot(false);
     let p = grouping();
     let out = json(p, "callees", "crowded", &[]);
     assert_eq!(array(&out["definitions"]).len(), 55);
@@ -464,6 +478,7 @@ fn definitions_beyond_the_search_cap_are_all_listed_and_each_can_be_narrowed_to(
 
 #[test]
 fn an_ambiguous_text_answer_with_a_negative_limit_shows_the_forks_counts() {
+    let _slot = process_slot(false);
     // slice(0, -1) drops the last; `total > -1` holds even for no callers, so both definitions say "Showing".
     let p = grouping();
     let expected = format!(
@@ -478,6 +493,7 @@ fn an_ambiguous_text_answer_with_a_negative_limit_shows_the_forks_counts() {
 
 #[test]
 fn callers_truncation_is_reported_in_json_and_text() {
+    let _slot = process_slot(false);
     let p = small();
     let complete = json(p, "callers", "target", &["--limit", "100"]);
     let total = array(&complete["callers"]).len();
@@ -527,6 +543,7 @@ fn callee_rows(n: usize) -> String {
 
 #[test]
 fn callees_truncation_is_reported_in_json_and_text() {
+    let _slot = process_slot(false);
     let p = small();
     let out = json(p, "callees", "source", &["--limit", "2"]);
     assert_eq!(names(&out["callees"]), callee_names(2));
@@ -549,6 +566,7 @@ fn callees_truncation_is_reported_in_json_and_text() {
 
 #[test]
 fn callers_json_is_the_forks_object_key_for_key() {
+    let _slot = process_slot(false);
     let p = small();
     let (beta, alpha) = (def(p, "beta", "color.ts"), def(p, "alpha", "color.ts"));
     let (nodes, edges) = reached(p, "callers", &beta, 1);
@@ -583,6 +601,7 @@ fn callers_json_is_the_forks_object_key_for_key() {
 
 #[test]
 fn callers_text_is_the_forks_and_colour_flags_anywhere_change_nothing() {
+    let _slot = process_slot(false);
     let p = small();
     let expected = "\nCallers of \"beta\" (1):\n\nfunction beta (typescript) — color.ts:2\nfunction    alpha\n  color.ts:1\n\n";
     assert_eq!(run(p, "callers", "beta", &[]), Outcome { code: 0, out: expected.into(), err: String::new() });
@@ -600,6 +619,7 @@ fn callers_text_is_the_forks_and_colour_flags_anywhere_change_nothing() {
 
 #[test]
 fn impact_json_and_text_are_the_forks() {
+    let _slot = process_slot(false);
     let p = small();
     let f13 = def(p, "f13", "chain.ts");
     let (nodes, edges) = reached(p, "impact", &f13, 1);
@@ -647,6 +667,7 @@ fn callees_with(limit_args: &[&str]) -> (Vec<String>, Value, Value, String, Stri
 
 #[test]
 fn a_zero_or_negative_limit_slices_as_javascript_does() {
+    let _slot = process_slot(false);
     let head = "\nCallees of \"source\"";
     // (args, how many slice(0, limit) keeps of the three, the JSON limit)
     for (args, kept, limit) in [
@@ -668,6 +689,7 @@ fn a_zero_or_negative_limit_slices_as_javascript_does() {
 
 #[test]
 fn a_nan_limit_lists_nothing_prints_null_and_is_not_truncated() {
+    let _slot = process_slot(false);
     for args in [vec!["-l", "abc"], vec!["--limit=x1"], vec!["-l", "-"]] {
         let (got, limit, truncated, raw, human) = callees_with(&args);
         assert!(got.is_empty(), "{args:?}");
@@ -679,6 +701,7 @@ fn a_nan_limit_lists_nothing_prints_null_and_is_not_truncated() {
 
 #[test]
 fn an_empty_limit_is_the_default_and_parse_int_reads_a_leading_integer() {
+    let _slot = process_slot(false);
     for (args, limit) in [(vec!["--limit="], 20usize), (vec!["-l", "2.9"], 2), (vec!["-l", " 2"], 2), (vec!["-l", "2abc"], 2)] {
         let (got, got_limit, _, _, _) = callees_with(&args);
         assert_eq!(got_limit, json!(limit), "{args:?}");
@@ -688,6 +711,7 @@ fn an_empty_limit_is_the_default_and_parse_int_reads_a_leading_integer() {
 
 #[test]
 fn an_overflowing_limit_is_infinity_listed_in_full_and_printed_as_null() {
+    let _slot = process_slot(false);
     let huge = format!("1{}", "0".repeat(400));
     for args in [vec!["-l".to_string(), huge.clone()], vec![format!("--limit=-{huge}")]] {
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -708,6 +732,7 @@ fn an_overflowing_limit_is_infinity_listed_in_full_and_printed_as_null() {
 
 #[test]
 fn a_huge_finite_limit_prints_javascripts_digits() {
+    let _slot = process_slot(false);
     for (digits, printed) in [("99999999999999999999", "100000000000000000000"), ("1000000000000000000000", "1e+21")] {
         let (got, _, truncated, raw, _) = callees_with(&["-l", digits]);
         assert_eq!((got.len(), truncated), (3, json!(false)), "{digits}");
@@ -723,6 +748,7 @@ fn chain_impact(args: &[&str]) -> (Value, u64, String) {
 
 #[test]
 fn impact_depth_is_clamped_to_one_through_ten() {
+    let _slot = process_slot(false);
     let huge = format!("1{}", "0".repeat(400));
     for (args, depth) in [
         (vec![], 2u64),
@@ -742,6 +768,7 @@ fn impact_depth_is_clamped_to_one_through_ten() {
 
 #[test]
 fn a_nan_impact_depth_walks_without_a_limit_and_prints_null() {
+    let _slot = process_slot(false);
     // Math.min(Math.max(NaN, 1), 10) is NaN, and `depth >= NaN` never stops the walk (traversal.ts:88).
     for args in [vec!["-d", "abc"], vec!["--depth=deep"]] {
         let (depth, count, raw) = chain_impact(&args);
@@ -756,6 +783,7 @@ fn a_nan_impact_depth_walks_without_a_limit_and_prints_null() {
 
 #[test]
 fn each_command_needs_its_symbol_and_an_index() {
+    let _slot = process_slot(false);
     let tmp = TempDir::new("cli-nav-graph-uninit");
     let path = tmp.path.to_str().unwrap();
     for command in COMMANDS {
@@ -779,6 +807,7 @@ fn json_argv(args: &[&str]) -> Value {
 
 #[test]
 fn a_short_value_flag_takes_the_rest_of_its_token() {
+    let _slot = process_slot(false);
     let repo = small().repo_text();
     let attached_path = format!("-p{repo}");
     let out = json_argv(&["callees", "source", "-j", "-l2", attached_path.as_str()]);
@@ -790,6 +819,7 @@ fn a_short_value_flag_takes_the_rest_of_its_token() {
 
 #[test]
 fn boolean_short_flags_combine_with_a_value_flag_last() {
+    let _slot = process_slot(false);
     for args in [vec!["callees", "source", "-jl", "2"], vec!["callees", "source", "-jl2"]] {
         let out = json_argv(&args);
         assert_eq!((&out["limit"], &out["truncated"]), (&json!(2), &json!(true)), "{args:?}");
@@ -802,6 +832,7 @@ fn boolean_short_flags_combine_with_a_value_flag_last() {
 
 #[test]
 fn a_negative_number_is_the_symbol_not_an_option() {
+    let _slot = process_slot(false);
     let r = small().run(&["callers", "-5"]);
     assert_eq!((r.code, r.err.as_str()), (0, ""), "{r:?}");
     assert!(r.out.starts_with(&format!("{} Symbol \"-5\" not found", G.info)), "{}", r.out);
@@ -825,6 +856,7 @@ fn connections_help(command: &str, description: &str) -> String {
 
 #[test]
 fn graph_help_is_commanders_on_stdout_with_status_zero_and_no_symbol_or_index_needed() {
+    let _slot = process_slot(false);
     // commander 14 documented behaviour (inferred, not in the fork): the layout (padding, default, wrapping at 80
     // columns), stdout, status 0, and help winning over a missing symbol, an unknown option and extra arguments.
     let tmp = TempDir::new("cli-nav-graph-help");
@@ -851,6 +883,7 @@ fn graph_help_is_commanders_on_stdout_with_status_zero_and_no_symbol_or_index_ne
 
 #[test]
 fn help_after_a_double_dash_or_as_a_value_is_not_help() {
+    let _slot = process_slot(false);
     // commander 14 documented behaviour (inferred, not in the fork).
     // `-l -h`: the limit is "-h", parseInt NaN, so the answer lists nothing under its count.
     let r = small().run(&["callers", "-l", "-h", "beta"]);

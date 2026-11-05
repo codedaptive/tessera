@@ -2,6 +2,7 @@
 //! `cli-no-color.test.ts`): what each prints for the shared fixture, against the owners' answers for the same index.
 
 use super::support::{fixture, language, tessera, Outcome, Project};
+use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use tessera::cli::{ASCII_GLYPHS, UNICODE_GLYPHS};
 use tessera::server::writer::{writer_pid_path, REBUILD_LOCK_FILE};
@@ -59,6 +60,7 @@ fn flat_bare(paths: &[&str]) -> String {
 
 #[test]
 fn node_file_mode_by_option_reads_the_file_with_line_numbers() {
+    let _slot = process_slot(false);
     let out = node_matches(&["-f", "src/util.ts"], json!({"file": "src/util.ts"}));
     assert!(out.contains("src/util.ts") && out.contains("export function util"), "{out}");
     assert!(out.contains("1\texport function util"), "{out}");
@@ -66,6 +68,7 @@ fn node_file_mode_by_option_reads_the_file_with_line_numbers() {
 
 #[test]
 fn node_a_path_like_name_is_file_mode_with_backslashes_made_forward() {
+    let _slot = process_slot(false);
     node_matches(&["src/util.ts"], json!({"file": "src/util.ts"}));
     node_matches(&["src\\util.ts"], json!({"file": "src/util.ts"}));
     // The name equal to the file is file mode, not a symbol pinned to it.
@@ -74,6 +77,7 @@ fn node_a_path_like_name_is_file_mode_with_backslashes_made_forward() {
 
 #[test]
 fn node_a_path_with_a_line_suffix_reads_the_file_and_a_missing_one_is_a_miss() {
+    let _slot = process_slot(false);
     for suffixed in ["src/util.ts:1", "src/util.ts:1-1", "src/util.ts#L1", "src/util.ts#L1-L1"] {
         let out = node_matches(&[suffixed], json!({"file": suffixed}));
         assert!(!out.to_lowercase().contains("no indexed file matches"), "{suffixed}: {out}");
@@ -85,6 +89,7 @@ fn node_a_path_with_a_line_suffix_reads_the_file_and_a_missing_one_is_a_miss() {
 
 #[test]
 fn node_a_bare_name_is_symbol_mode_with_the_body() {
+    let _slot = process_slot(false);
     let out = node_matches(&["util"], json!({"symbol": "util", "includeCode": true}));
     assert!(out.contains("Location:"), "{out}");
     node_matches(&["nope"], json!({"symbol": "nope", "includeCode": true}));
@@ -92,6 +97,7 @@ fn node_a_bare_name_is_symbol_mode_with_the_body() {
 
 #[test]
 fn node_a_symbol_pinned_to_a_file_prints_that_definition_with_its_body() {
+    let _slot = process_slot(false);
     let out = node_matches(
         &["setState", "-f", "a/state.ts"],
         json!({"file": "a/state.ts", "symbol": "setState", "includeCode": true}),
@@ -107,11 +113,13 @@ fn node_a_symbol_pinned_to_a_file_prints_that_definition_with_its_body() {
 
 #[test]
 fn node_symbols_only_reaches_the_file_view() {
+    let _slot = process_slot(false);
     node_matches(&["-f", "src/util.ts", "--symbols-only"], json!({"file": "src/util.ts", "symbolsOnly": true}));
 }
 
 #[test]
 fn node_an_error_answer_is_printed_on_stdout_and_exits_1() {
+    let _slot = process_slot(false);
     // The handler refuses a symbol over its 10,000-character input bound.
     let long = "x".repeat(10_001);
     let (code, _) = fixture().node_answer(json!({"symbol": long, "includeCode": true}));
@@ -123,6 +131,7 @@ fn node_an_error_answer_is_printed_on_stdout_and_exits_1() {
 
 #[test]
 fn node_offset_and_limit_parse_as_parse_int_and_drop_what_the_handler_would() {
+    let _slot = process_slot(false);
     let file = "src/util.ts";
     let out = node_matches(&["-f", file, "--offset", "2", "--limit", "1"], json!({"file": file, "offset": 2, "limit": 1}));
     assert!(out.contains("2\t  return x + 1;") && !out.contains("1\texport"), "{out}");
@@ -138,6 +147,7 @@ fn node_offset_and_limit_parse_as_parse_int_and_drop_what_the_handler_would() {
 #[test]
 #[ignore = "owner gap: node offset >= 2^64, tools.ts:8873, reported to Orc"]
 fn node_an_infinite_offset_prints_the_forks_number() {
+    let _slot = process_slot(false);
     let p = fixture();
     let huge = format!("1{}", "0".repeat(400));
     let r = p.run(&["node", "-f", "src/util.ts", "--offset", &huge, "-p", &p.repo_text()]);
@@ -146,6 +156,7 @@ fn node_an_infinite_offset_prints_the_forks_number() {
 
 #[test]
 fn node_with_neither_name_nor_file_asks_for_one_even_without_an_index() {
+    let _slot = process_slot(false);
     let text = format!(
         "{} Pass a symbol name (e.g. '{PROGRAM_NAME} node parseToken') or a file (e.g. '{PROGRAM_NAME} node -f src/auth.ts', or '{PROGRAM_NAME} node src/auth.ts').\n",
         UNICODE_GLYPHS.err
@@ -160,6 +171,7 @@ fn node_with_neither_name_nor_file_asks_for_one_even_without_an_index() {
 
 #[test]
 fn node_and_files_without_an_index_say_so() {
+    let _slot = process_slot(false);
     let bare = TempDir::new("cli-nav-uninit");
     let path = bare.path.to_str().unwrap();
     let state = bare.join("state");
@@ -176,6 +188,7 @@ fn node_and_files_without_an_index_say_so() {
 
 #[test]
 fn flag_errors_are_commanders_through_the_binary() {
+    let _slot = process_slot(false);
     let p = fixture();
     let refused = |text: &str| Outcome { code: 1, out: String::new(), err: format!("{text}\n") };
     assert_eq!(p.run(&["files", "--bogus"]), refused("error: unknown option '--bogus'"));
@@ -188,6 +201,7 @@ fn flag_errors_are_commanders_through_the_binary() {
 
 #[test]
 fn files_prints_the_tree_by_default_directories_first_in_locale_order() {
+    let _slot = process_slot(false);
     assert_eq!(fixture().run(&["files"]), ok(full_tree(&UNICODE_GLYPHS)));
     assert_eq!(fixture().run(&["files", "--format", "bogus"]), ok(full_tree(&UNICODE_GLYPHS)));
     let ascii = fixture().run_in(&fixture().repo(), &[("CODEGRAPH_ASCII", "1")], &["files"]);
@@ -196,6 +210,7 @@ fn files_prints_the_tree_by_default_directories_first_in_locale_order() {
 
 #[test]
 fn files_resolves_the_project_from_a_subfolder_or_a_relative_path() {
+    let _slot = process_slot(false);
     let p = fixture();
     let deep = p.repo().join("src/deep");
     let args = ["files", "--format", "flat", "--no-metadata"];
@@ -205,6 +220,7 @@ fn files_resolves_the_project_from_a_subfolder_or_a_relative_path() {
 
 #[test]
 fn files_flat_lists_every_path_in_locale_order_with_metadata() {
+    let _slot = process_slot(false);
     let lines: String = FLAT_ORDER.iter().map(|p| format!("  {p}{}\n", meta(p))).collect();
     assert_eq!(fixture().run(&["files", "--format", "flat"]), ok(format!("\nFiles (6):\n\n{lines}\n")));
     assert_eq!(fixture().run(&["files", "--format", "flat", "--no-metadata"]), ok(flat_bare(&FLAT_ORDER)));
@@ -212,6 +228,7 @@ fn files_flat_lists_every_path_in_locale_order_with_metadata() {
 
 #[test]
 fn files_grouped_lists_languages_by_count_then_paths_in_locale_order() {
+    let _slot = process_slot(false);
     let ts = ["a/state.ts", "b/state.ts", "src/deep/inner.ts", "src/util.ts", "Zeta.ts"];
     let ts_lines: String = ts.iter().map(|p| format!("  {p} ({} symbols)\n", count(p))).collect();
     let expected = format!(
@@ -226,6 +243,7 @@ fn files_grouped_lists_languages_by_count_then_paths_in_locale_order() {
 
 #[test]
 fn files_filter_is_a_plain_path_prefix() {
+    let _slot = process_slot(false);
     let p = fixture();
     let args = |filter: &'static str| ["files", "--filter", filter, "--format", "flat", "--no-metadata"];
     assert_eq!(p.run(&args("src")), ok(flat_bare(&["src/deep/inner.ts", "src/util.ts"])));
@@ -236,6 +254,7 @@ fn files_filter_is_a_plain_path_prefix() {
 
 #[test]
 fn files_pattern_is_the_forks_unanchored_glob() {
+    let _slot = process_slot(false);
     let p = fixture();
     let args = |pattern: &'static str| ["files", "--pattern", pattern, "--format", "flat", "--no-metadata"];
     let ts = ["a/state.ts", "b/state.ts", "src/deep/inner.ts", "src/util.ts", "Zeta.ts"];
@@ -247,6 +266,7 @@ fn files_pattern_is_the_forks_unanchored_glob() {
 
 #[test]
 fn files_with_nothing_left_after_the_filters_says_so_and_succeeds() {
+    let _slot = process_slot(false);
     let expected = ok(format!("{} No files found matching the criteria.\n", UNICODE_GLYPHS.info));
     assert_eq!(fixture().run(&["files", "--pattern", "nomatch"]), expected);
     assert_eq!(fixture().run(&["files", "--filter", "nowhere", "-j"]), expected);
@@ -254,6 +274,7 @@ fn files_with_nothing_left_after_the_filters_says_so_and_succeeds() {
 
 #[test]
 fn files_max_depth_skips_deeper_entries_as_the_fork_compares_numbers() {
+    let _slot = process_slot(false);
     let p = fixture();
     let (b, l) = (UNICODE_GLYPHS.tree_branch, UNICODE_GLYPHS.tree_last);
     let top = format!("\nProject Structure (6 files):\n\n{b}a\n{b}b\n{b}lib\n{b}src\n{l}Zeta.ts{}\n\n", meta("Zeta.ts"));
@@ -268,6 +289,7 @@ fn files_max_depth_skips_deeper_entries_as_the_fork_compares_numbers() {
 
 #[test]
 fn files_json_is_every_record_pretty_printed_with_its_errors() {
+    let _slot = process_slot(false);
     let p = fixture();
     let records = p.records();
     assert!(records.iter().all(|r| r.errors.as_deref().unwrap_or(&[]).is_empty()));
@@ -287,6 +309,7 @@ fn files_json_is_every_record_pretty_printed_with_its_errors() {
 
 #[test]
 fn files_on_an_empty_index_and_a_running_rebuild_say_so() {
+    let _slot = process_slot(false);
     // Its own empty project, so the rebuild lock it writes never touches the shared fixture.
     let p = Project::indexed("cli-nav-empty", &[]);
     let empty = format!("{} No files indexed. Run \"{PROGRAM_NAME} index\" first.\n", UNICODE_GLYPHS.info);
@@ -307,6 +330,7 @@ fn files_on_an_empty_index_and_a_running_rebuild_say_so() {
 
 #[test]
 fn color_flags_anywhere_change_nothing_and_no_output_carries_ansi() {
+    let _slot = process_slot(false);
     let p = fixture();
     let forced = [("FORCE_COLOR", "1")];
     for (plain, coloured) in [
@@ -327,6 +351,7 @@ fn color_flags_anywhere_change_nothing_and_no_output_carries_ansi() {
 
 #[test]
 fn a_lone_color_flag_is_no_command_and_other_commands_are_unchanged() {
+    let _slot = process_slot(false);
     let p = fixture();
     let usage = p.run(&[]);
     assert_eq!(usage.code, 1);
@@ -346,6 +371,7 @@ fn without_index(args: &[&str]) -> Outcome {
 
 #[test]
 fn files_help_is_commanders_on_stdout_with_status_zero() {
+    let _slot = process_slot(false);
     // commander 14 documented behaviour (inferred, not in the fork): the layout, stdout, status 0, no index needed,
     // and help winning over an unknown option.
     let help = format!(
@@ -366,6 +392,7 @@ fn files_help_is_commanders_on_stdout_with_status_zero() {
 
 #[test]
 fn node_help_is_commanders_on_stdout_with_status_zero() {
+    let _slot = process_slot(false);
     // commander 14 documented behaviour (inferred, not in the fork): the description wrapped at 80 columns.
     let help = format!(
         "Usage: {PROGRAM_NAME} node [options] [name]\n\n\
