@@ -162,3 +162,23 @@ Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what 
 - Reason: every worktree sees the same path, so cargo reuses the compiled grammars from its warm clone; debug builds keep the edit-test loop short.
 - Not chosen: per-worktree grammar builds (the cost repeats in every worktree); routine release builds (slow, and they measure nothing until performance testing).
 - Note: the kernel stays used unchanged (MISSION "What it's built from" 1); the new crate only compiles its files. A timing comparison such as the init time in `design/Designer-Tessera/ledger/reports/verify-hub-2026-11-04.md` is a debug-build observation, not a performance result.
+
+## R-21. A test over 10 seconds run alone defends itself or moves to final verification (Bob, 2026-11-05)
+- Question: the team standard (zone-tests skill, "Fast tests", Bob 2026-10-23: over 5 s alone is fixed or carries `// slow: <reason>`) was not enforced: 49 tests carry `// slow:`, while 387 distinct test names passed libtest's 60-second warning in the build queue's logs since 2026-11-04 (`design/Designer-Tessera/ledger/reports/slow-over-60s-2026-11-05.md`, which also holds other teams' names and load-inflated cases).
+- Answer:
+  1. Any test that takes more than 10 seconds run alone must defend why, or it is moved to final verification: `#[ignore = "final: <reason>"]`, run only in the final verification pass, never in a lane, review or gate run.
+  2. The defence is a `// slow: <reason>` comment at the test plus an entry in the lane's list. Bob and the designer review the lists; only a defence they accept keeps the test in the normal runs.
+  3. Each lane measures its tests run alone, lists every one over 10 s with its time and a defence or "move", and fixes what can be fixed (a real wait replaced by the event, a fixture cut to the point it proves, a fake in place of a real process, clock or network).
+  4. From now on Kong fails a feature that adds a test over 10 s without an accepted defence. The 5 s fix-or-mark rule still stands under it.
+- Reason: 90 % of a run is compile, and the remaining test time is dominated by a few long tests; a long test in every lane run costs every lead and every review, and most are long because of a real wait, not because the point needs it.
+- Not chosen: raising the limit; keeping long tests in the normal runs on a comment alone (what let 387 pile up).
+
+## R-22. Each lane owns its own crate: Tessera becomes a Cargo workspace (Bob, 2026-11-05)
+- Question: Tessera was built as one crate (`product.md` "one Rust crate"; crate root ea2e7016, 2026-10-31), so any edit rebuilds the whole library test binary: 38.7 of about 69 job-hours in 24 h were compile (`design/Orc-Tessera/ledger/reports/time-analysis-2026-11-05.md` section 2). The house standard is a crate per owned unit (moot: one crate per Kit), and lanes exist to own their own crates.
+- Answer:
+  1. Tessera becomes a Cargo workspace with one crate per lane: `shared`, `store`, `extract`, `resolve`, `sync`, `tools`, `server`, `cli`, plus `kernel-grammars` (R-20) and the binary. Each lane's walls become its crate (`src/` and `tests/` inside it). The product still ships as one binary.
+  2. Crate dependencies form a DAG. Today shared, store, extract and resolve already depend only downward. The production cycles are sync↔tools (sync uses `tools::search::corpus`), sync↔server (sync uses `server::writer` and `server::lockfile`) and tools→server; the designer's crate plan (`design/Designer-Tessera/ledger/reports/workspace-plan.md`) names, file by file, what moves down to break them.
+  3. Orc-Tessera owns the root `Cargo.toml`, the workspace layout and the `Makefile` (`DIR=` per crate); the move is mechanical, one feature, with the lanes drained for it.
+  4. `product.md`'s "one Rust crate" changes to the workspace (harness text, Bob's to change); the charter's "`lib.rs` is the crate's bridge" reads "each crate's".
+- Reason: a lane's edit then rebuilds its crate and its dependents only, and sccache reuses every unchanged crate across worktrees; it is the only lever on the compile share itself.
+- Not chosen: keeping one crate and tuning the harness alone (incremental and sccache cannot cache a crate that changes on every edit); a partial split leaving sync, tools and server as one crate (keeps the largest compile and the cycles).
