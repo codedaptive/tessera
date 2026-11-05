@@ -17,13 +17,22 @@ pub fn read_known_differences(text: &str) -> Result<Vec<KnownDifference>, String
             return Err(bad("want id, handling, where, difference, reason, source"));
         }
         let (normalise, answers) = if let Some(map) = f[1].strip_prefix("normalise:") {
-            let (from, to) = map.split_once("=>").ok_or_else(|| bad("normalise wants <from>=><to>"))?;
+            let (from, to) = map
+                .split_once("=>")
+                .ok_or_else(|| bad("normalise wants <from>=><to>"))?;
             if from.is_empty() {
                 return Err(bad("normalise wants a non-empty <from>"));
             }
-            (Some((from.replace("\\s", " "), to.replace("\\s", " "))), Vec::new())
+            (
+                Some((from.replace("\\s", " "), to.replace("\\s", " "))),
+                Vec::new(),
+            )
         } else if let Some(list) = f[1].strip_prefix("answers:") {
-            let patterns: Vec<String> = list.split(',').filter(|p| *p != "-").map(String::from).collect();
+            let patterns: Vec<String> = list
+                .split(',')
+                .filter(|p| *p != "-")
+                .map(String::from)
+                .collect();
             if patterns.iter().any(|p| !well_formed(p)) {
                 return Err(bad("an answer pattern is not tool/query@language"));
             }
@@ -46,7 +55,11 @@ pub fn read_known_differences(text: &str) -> Result<Vec<KnownDifference>, String
 
 /// `tool/query@language`, each part non-empty.
 fn well_formed(pattern: &str) -> bool {
-    let Some((answer, language)) = pattern.rsplit_once('@') else { return false };
-    let Some((tool, query)) = answer.split_once('/') else { return false };
+    let Some((answer, language)) = pattern.rsplit_once('@') else {
+        return false;
+    };
+    let Some((tool, query)) = answer.split_once('/') else {
+        return false;
+    };
     ![tool, query, language].iter().any(|p| p.is_empty())
 }

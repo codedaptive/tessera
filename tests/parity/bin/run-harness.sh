@@ -8,9 +8,9 @@
 # --only-queries skips the scenarios (a quick look at the query answers alone).
 #
 # Steps: build the fork if needed; clone the pinned corpus into a fresh run folder; build its index; answer every
-# line of queries.tsv; run every scenarios/*.sh; stop the tool's server and builder; normalise the raw answers into
-# the answer set (the Rust normaliser, through make, so the run is recorded). Raw answers stay in the run folder,
-# PARITY_WORK/runs/<side>/raw.
+# line of queries.tsv; run every scenarios/*.sh; normalise the raw answers into the answer set (the Rust normaliser,
+# through make, so the run is recorded). On exit, prove stop before removing this run's repo, state and home.
+# Raw answers stay in the run folder, PARITY_WORK/runs/<side>/raw.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../.." && pwd)
@@ -34,8 +34,8 @@ side_env "$run"
 tool version >/dev/null || { rc=$?; echo "run-harness: $SIDE: not built (adapter exit $rc); nothing written" >&2; exit "$rc"; }
 sh "$PARITY_DIR/bin/prepare-corpus.sh" || exit 1
 
-fresh_dir "$run"
-make_side_dirs
+own_run "$run" repo
+make_side_dirs || exit 1
 raw="$run/raw"
 echo "run-harness: $SIDE, run folder $run"
 clone_corpus "$run/repo" || exit 1
@@ -50,14 +50,15 @@ grep -v '^#' "$PARITY_DIR/queries.tsv" | while IFS= read -r line; do
   echo "  $t/$id (exit $?)"
 done
 
+scenario_rc=0
 if [ "$scenarios" = 1 ]; then
   for s in "$PARITY_DIR"/scenarios/*.sh; do
     name=$(basename "$s" .sh)
     echo "  scenario $name"
-    capture "$raw/scenarios/$name.txt" sh "$s" "$SIDE" "$run/scen/$name"
+    capture "$raw/scenarios/$name.txt" sh "$s" "$SIDE" "$run/scen/$name" || scenario_rc=1
   done
 fi
-tool stop
+# The exit owner proves stop before deleting only this shell's resources, never child-retained repos.
 
 # The run's own paths, for the normaliser: each folder in its spelling, its physical spelling, and the macOS
 # firmlink spelling (/System/Volumes/Data/...), which a tool may print for the same folder.
@@ -77,3 +78,4 @@ PARITY_RAW="$raw" PARITY_OUT="$out" PARITY_SUBST="$subst" PARITY_SIDE="$SIDE" \
   echo "run-harness: normalise failed; see $run/normalise.log" >&2; tail -20 "$run/normalise.log" >&2; exit 1; }
 grep 'parity: normalised' "$run/normalise.log"
 echo "run-harness: $(find "$out" -name '*.txt' | wc -l | tr -d ' ') answers, $(du -sk "$out" | cut -f1) KB in $out"
+exit "$scenario_rc"

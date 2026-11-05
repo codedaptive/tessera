@@ -53,7 +53,10 @@ pub fn normalise_text(text: &str, literals: &[(String, String)]) -> String {
         out = re.replace_all(&out, *to).into_owned();
     }
     let lines: Vec<&str> = out.split('\n').map(str::trim_end).collect();
-    let end = lines.iter().rposition(|l| !l.is_empty()).map_or(0, |i| i + 1);
+    let end = lines
+        .iter()
+        .rposition(|l| !l.is_empty())
+        .map_or(0, |i| i + 1);
     if end == 0 {
         return String::new();
     }

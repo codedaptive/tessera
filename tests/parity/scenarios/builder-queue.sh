@@ -9,14 +9,13 @@ set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 SIDE=$1; dir=$2
 . "$PARITY_DIR/bin/lib.sh"
-side_env "$dir"; require_tool; fresh_dir "$dir"; make_side_dirs
+side_env "$dir"; require_tool; own_run "$dir" x y z; make_side_dirs || exit 1
 export PARITY_COLD_BUILD_DELAY_MS=6000
-trap 'tool stop' EXIT
 step() { echo "== $1"; }
 
 # small_repo <dest> <corpus-folder>: a one-commit git repo holding one corpus folder, never indexed.
 small_repo() {
-  mkdir -p "$1" && cp -R "$dir/z/$2/." "$1/" && git -C "$1" init --quiet && git -C "$1" add -A &&
+  mkdir "$1" && cp -R "$dir/z/$2/." "$1/" && git -C "$1" init --quiet && git -C "$1" add -A &&
     git -C "$1" -c user.name=parity -c user.email=parity@localhost commit --quiet -m "parity: $2"
 }
 
@@ -27,7 +26,8 @@ z=$(cd "$dir/z" && pwd -P); x=$(cd "$dir/x" && pwd -P); y=$(cd "$dir/y" && pwd -
 call() { tool call "$1" "$2" "$3" >/dev/null; }
 
 step "index Z"
-tool index "$z" >/dev/null 2>&1; echo "exit $?"
+tool index "$z" >/dev/null 2>&1; rc=$?; echo "exit $rc"
+[ "$rc" = 0 ] || exit "$rc"
 step "call Z (held from here on)"
 call "$z" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$z\"}"; echo "exit $?"
 
