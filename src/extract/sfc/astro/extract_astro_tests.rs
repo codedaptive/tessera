@@ -80,3 +80,19 @@ fn frontmatter_is_the_component_s_doing() {
         r.unresolved_references.iter().filter(|x| x.reference_name == "getCollection").map(|x| x.from_node_id.as_str()).collect();
     assert_eq!(from, [id.as_str()]);
 }
+
+/// The fork's astro-extractor.ts: a self-closing tag covers nothing, its attributes are template expressions.
+#[test]
+fn a_call_in_a_self_closing_script_s_attribute_is_the_component_s() {
+    let src = "<script is:inline set:html={serializeJsonLd(schema)} />\n<div>hi</div>\n<script>\nconst a = 1;\n</script>\n";
+    let r = extract_astro("Seo.astro", src);
+    let id = find(&r, NodeKind::Component, None).map(|c| c.id.clone()).unwrap_or_default();
+    let calls = ReferenceKind::Edge(EdgeKind::Calls);
+    let from: Vec<(&str, u32)> = r
+        .unresolved_references
+        .iter()
+        .filter(|x| x.reference_name == "serializeJsonLd" && x.reference_kind == calls)
+        .map(|x| (x.from_node_id.as_str(), x.line))
+        .collect();
+    assert_eq!(from, [(id.as_str(), 1)]);
+}
