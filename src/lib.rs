@@ -26,6 +26,10 @@
 //! `shared` is product-shared code, owned by the orchestrator: the data model every lane uses. A lane never edits it;
 //! it asks for a change or for a type to be moved there.
 
+// The kernel's five vendored grammars (kotlin, lua, scala, dart, swift) come compiled from the kernel-grammars crate.
+// `kernel/src/langs.rs` declares and calls their functions itself; this line makes sure the crate is linked.
+extern crate kernel_grammars;
+
 /// First statement of every recursive walker function (see kernel/src/stack.rs): once the stack pointer is inside the
 /// red zone, stop descending. Copied from upstream's `lib.rs`, where it is defined for these modules.
 macro_rules! stack_guard {

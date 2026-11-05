@@ -14,8 +14,21 @@ fn finds_each_block_with_its_attributes_and_content_line() {
 }
 
 #[test]
-fn needs_an_exact_closing_tag_and_a_space_before_attributes() {
-    assert!(script_blocks(b"<script>a</script >").is_empty());
+fn needs_a_space_before_attributes_and_takes_whitespace_before_the_closing_bracket() {
+    let src = b"<script>a</script >";
+    let blocks = script_blocks(src);
+    assert_eq!(blocks.len(), 1, "`</script >` closes the block");
+    assert_eq!(&src[blocks[0].content.clone()], b"a");
     assert!(script_blocks(b"<scripts>a</script>").is_empty());
     assert_eq!(script_blocks(b"<script></script>").len(), 1);
+}
+
+#[test]
+fn a_self_closing_script_is_no_block_and_does_not_run_on_to_the_next_close() {
+    let src = b"<script src=\"/a.js\" />\n<p>hi</p>\n<script>\nfoo()\n</script>";
+    let blocks = script_blocks(src);
+    assert_eq!(blocks.len(), 1);
+    assert_eq!(&src[blocks[0].content.clone()], b"\nfoo()\n");
+    assert_eq!(blocks[0].start_line, 2, "the line of the second script's `>`");
+    assert!(script_blocks(b"<script is:inline set:html={x} />").is_empty());
 }

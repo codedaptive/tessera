@@ -17,8 +17,8 @@ use super::{
 /// `__cplusplus` guard bodies, kernel annotations and designated macro arguments blanked; then sandwiched
 /// annotations, C23 `auto`, parameterized annotations, type-keyword arguments, `va_arg` types, prefixed declaration
 /// macros (blanked, or rewritten with an initializer), markup calls (return-type macros kept), trailing parameter
-/// attributes, statement macro calls, lone macro lines and leading attribute macros; CUDA constructs when the text
-/// carries a CUDA marker; directive lines restored; then the named-variadic dots and the conditional-group collapse,
+/// attributes, statement macro calls (whose names may be kept), lone macro lines and leading attribute macros;
+/// CUDA constructs when the text carries a CUDA marker; directive lines restored; then the named-variadic dots and the conditional-group collapse,
 /// which edit directive lines on purpose; raw strings put back.
 pub(crate) fn pre_parse_c(units: &[u16]) -> Vec<u16> {
     let raw = RawStrings::mask(units);
