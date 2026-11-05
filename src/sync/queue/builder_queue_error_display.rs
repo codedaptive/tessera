@@ -7,6 +7,7 @@ use super::BuilderQueueError;
 impl fmt::Display for BuilderQueueError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            BuilderQueueError::Stopping => write!(f, "the index builder is stopping"),
             BuilderQueueError::Busy { path } => {
                 write!(f, "another index builder holds the queue at {}", path.display())
             }

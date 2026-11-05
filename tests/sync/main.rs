@@ -15,6 +15,7 @@
 
 mod builder_process;
 mod builder_process_support;
+mod builder_signal;
 mod builder_queue;
 mod builder_search;
 mod builder_service;

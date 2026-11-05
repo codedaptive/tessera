@@ -24,6 +24,8 @@ pub(super) struct ServiceState {
     pub(super) next_generation: u64,
     /// `stop` was called: no job is leased any more, and every waiter gives up.
     pub(super) stopping: bool,
+    /// The first stop owns teardown; later stops, including Drop, do nothing.
+    pub(super) stopped: bool,
     /// The job runner's thread has left its loop.
     pub(super) runner_done: bool,
 }
@@ -49,6 +51,7 @@ impl ServiceState {
             maintenance: HashMap::new(),
             next_generation: 1,
             stopping: false,
+            stopped: false,
             runner_done: false,
         }
     }
