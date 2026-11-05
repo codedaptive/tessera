@@ -20,8 +20,10 @@ serde_json = { version = "1", features = ["preserve_order"] }
 ignore = "0.4"
 # src/sync file watcher (QueueKit already pulls notify 6 in, so this adds no new crate to the lock file).
 notify = "6"
-# The kernel's five vendored grammars, compiled once by their own crate (Bob's ruling, 2026-11-04).
-kernel-grammars = { path = "kernel-grammars" }
+# The kernel's five vendored grammars, compiled once by their own crate (R-20). The path is codeteam's read-only
+# kernel pin checkout of this repository, the same in every worktree, so cargo reuses the compiled grammars from its
+# warm clone. After a change to kernel-grammars/ lands on main, codeteam repins it (codeteam repin ... kernel).
+kernel-grammars = { path = "/Users/bob/devlop/team-tessera/kernel/current/kernel-grammars" }
 # Moot's Kits, from the published library repos (R-3, docs/RULINGS.md): PersistenceKit and QueueKit in moot-system,
 # CorpusKit in moot-memory, at the current release (v1.1.0, branch 1.1.x), used as they are. Absolute paths: every
 # worktree of this team is on this machine.
