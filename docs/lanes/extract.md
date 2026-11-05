@@ -1,7 +1,8 @@
 # Lane guide: extract
 
 Owner: the `extract` lane (`Coord-extract`). Walls: `src/extract`, `tests/extract`. Ports the extraction half of
-CodeGraph's `src/extraction` (the fork at commit `f2b04c92`) to Rust, around the parsing kernel mounted from `kernel/`.
+CodeGraph's `src/extraction` (the fork at commit `4fdda779`, codegraph-hub 1.6.2-sm.12, R-18; citations naming `f2b04c92`
+lines stay true for that commit) to Rust, around the parsing kernel mounted from `kernel/`.
 
 ## Purpose
 

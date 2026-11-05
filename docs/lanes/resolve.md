@@ -1,7 +1,8 @@
 # Lane guide: resolve
 
 Owner: the `resolve` lane (`Coord-resolve`). Walls: `src/resolve`, `tests/resolve`. Ports CodeGraph's `src/resolution`
-(the fork at commit `f2b04c92`, about 81k lines) to Rust, a feature at a time.
+(the fork at commit `4fdda779`, codegraph-hub 1.6.2-sm.12, R-18; citations naming `f2b04c92` lines stay true for that
+commit; about 81k lines) to Rust, a feature at a time.
 
 ## Purpose
 
