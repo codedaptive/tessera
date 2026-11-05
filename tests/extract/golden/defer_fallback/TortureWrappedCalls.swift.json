@@ -1,0 +1,502 @@
+{
+ "nodes": [
+  {
+   "id": "file:TortureWrappedCalls.swift",
+   "kind": "file",
+   "name": "TortureWrappedCalls.swift",
+   "qualifiedName": "TortureWrappedCalls.swift",
+   "filePath": "TortureWrappedCalls.swift",
+   "language": "swift",
+   "startLine": 1,
+   "endLine": 50,
+   "startColumn": 0,
+   "endColumn": 0,
+   "isExported": false
+  },
+  {
+   "id": "import:4855686d6ea69b0a7ca7a7a0266b9bb0",
+   "kind": "import",
+   "name": "Foundation",
+   "qualifiedName": "Foundation",
+   "filePath": "TortureWrappedCalls.swift",
+   "language": "swift",
+   "startLine": 9,
+   "endLine": 9,
+   "startColumn": 0,
+   "endColumn": 17,
+   "signature": "import Foundation"
+  },
+  {
+   "id": "constant:40fb1fc5bc47b73262cc19479dd6ef43",
+   "kind": "constant",
+   "name": "globalFlag",
+   "qualifiedName": "globalFlag",
+   "filePath": "TortureWrappedCalls.swift",
+   "language": "swift",
+   "startLine": 11,
+   "endLine": 11,
+   "startColumn": 0,
+   "endColumn": 36,
+   "isExported": false
+  },
+  {
+   "id": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "kind": "class",
+   "name": "Screen",
+   "qualifiedName": "Screen",
+   "filePath": "TortureWrappedCalls.swift",
+   "language": "swift",
+   "startLine": 13,
+   "endLine": 49,
+   "startColumn": 0,
+   "endColumn": 1,
+   "visibility": "internal"
+  },
+  {
+   "id": "constant:b3b1efa0122809a96522516575f0cccb",
+   "kind": "constant",
+   "name": "ready",
+   "qualifiedName": "Screen::ready",
+   "filePath": "TortureWrappedCalls.swift",
+   "language": "swift",
+   "startLine": 14,
+   "endLine": 14,
+   "startColumn": 4,
+   "endColumn": 47,
+   "visibility": "internal",
+   "isStatic": true
+  },
+  {
+   "id": "field:32f596742e8806ab7d3138e43bb9b86b",
+   "kind": "field",
+   "name": "store",
+   "qualifiedName": "Screen::store",
+   "filePath": "TortureWrappedCalls.swift",
+   "language": "swift",
+   "startLine": 15,
+   "endLine": 15,
+   "startColumn": 4,
+   "endColumn": 23,
+   "visibility": "internal",
+   "isStatic": false
+  },
+  {
+   "id": "field:530469f189a3fea0785da07779d01767",
+   "kind": "field",
+   "name": "negated",
+   "qualifiedName": "Screen::negated",
+   "filePath": "TortureWrappedCalls.swift",
+   "language": "swift",
+   "startLine": 16,
+   "endLine": 16,
+   "startColumn": 4,
+   "endColumn": 40,
+   "visibility": "internal",
+   "isStatic": false
+  },
+  {
+   "id": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "kind": "method",
+   "name": "update",
+   "qualifiedName": "Screen::update",
+   "filePath": "TortureWrappedCalls.swift",
+   "language": "swift",
+   "startLine": 18,
+   "endLine": 44,
+   "startColumn": 4,
+   "endColumn": 5,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false,
+   "returnType": "Bool"
+  },
+  {
+   "id": "method:5eb14184151e0e35d5705df793db77a4",
+   "kind": "method",
+   "name": "isReady",
+   "qualifiedName": "Screen::isReady",
+   "filePath": "TortureWrappedCalls.swift",
+   "language": "swift",
+   "startLine": 46,
+   "endLine": 46,
+   "startColumn": 4,
+   "endColumn": 35,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false,
+   "returnType": "Bool"
+  },
+  {
+   "id": "method:fa3938cdf0d608dc9a8646d21c39961c",
+   "kind": "method",
+   "name": "isValid",
+   "qualifiedName": "Screen::isValid",
+   "filePath": "TortureWrappedCalls.swift",
+   "language": "swift",
+   "startLine": 47,
+   "endLine": 47,
+   "startColumn": 4,
+   "endColumn": 51,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false,
+   "returnType": "Bool"
+  },
+  {
+   "id": "property:2f142e5fff8b212588cd801b1fe03ac1",
+   "kind": "property",
+   "name": "isCancelled",
+   "qualifiedName": "Screen::isCancelled",
+   "filePath": "TortureWrappedCalls.swift",
+   "language": "swift",
+   "startLine": 48,
+   "endLine": 48,
+   "startColumn": 4,
+   "endColumn": 35,
+   "visibility": "internal",
+   "isStatic": false
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:TortureWrappedCalls.swift",
+   "target": "import:4855686d6ea69b0a7ca7a7a0266b9bb0",
+   "kind": "contains"
+  },
+  {
+   "source": "file:TortureWrappedCalls.swift",
+   "target": "constant:40fb1fc5bc47b73262cc19479dd6ef43",
+   "kind": "contains"
+  },
+  {
+   "source": "file:TortureWrappedCalls.swift",
+   "target": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "kind": "contains"
+  },
+  {
+   "source": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "target": "constant:b3b1efa0122809a96522516575f0cccb",
+   "kind": "contains"
+  },
+  {
+   "source": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "target": "field:32f596742e8806ab7d3138e43bb9b86b",
+   "kind": "contains"
+  },
+  {
+   "source": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "target": "field:530469f189a3fea0785da07779d01767",
+   "kind": "contains"
+  },
+  {
+   "source": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "target": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "kind": "contains"
+  },
+  {
+   "source": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "target": "method:5eb14184151e0e35d5705df793db77a4",
+   "kind": "contains"
+  },
+  {
+   "source": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "target": "method:fa3938cdf0d608dc9a8646d21c39961c",
+   "kind": "contains"
+  },
+  {
+   "source": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "target": "property:2f142e5fff8b212588cd801b1fe03ac1",
+   "kind": "contains"
+  }
+ ],
+ "unresolvedReferences": [
+  {
+   "fromNodeId": "file:TortureWrappedCalls.swift",
+   "referenceName": "Foundation",
+   "referenceKind": "imports",
+   "line": 9,
+   "column": 0
+  },
+  {
+   "fromNodeId": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "referenceName": "isReady",
+   "referenceKind": "calls",
+   "line": 14,
+   "column": 23
+  },
+  {
+   "fromNodeId": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "referenceName": "Store",
+   "referenceKind": "calls",
+   "line": 15,
+   "column": 16
+  },
+  {
+   "fromNodeId": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "referenceName": "Bool",
+   "referenceKind": "references",
+   "line": 16,
+   "column": 17
+  },
+  {
+   "fromNodeId": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "referenceName": "Store.isEmpty",
+   "referenceKind": "calls",
+   "line": 16,
+   "column": 24
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Bool",
+   "referenceKind": "references",
+   "line": 18,
+   "column": 68
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "isReady",
+   "referenceKind": "calls",
+   "line": 19,
+   "column": 16
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "store.contains",
+   "referenceKind": "calls",
+   "line": 20,
+   "column": 16
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Config.check",
+   "referenceKind": "calls",
+   "line": 21,
+   "column": 16
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "abs",
+   "referenceKind": "calls",
+   "line": 22,
+   "column": 16
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Settings.Defaults.isOn",
+   "referenceKind": "calls",
+   "line": 23,
+   "column": 16
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Settings",
+   "referenceKind": "references",
+   "line": 23,
+   "column": 17
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "isOn",
+   "referenceKind": "calls",
+   "line": 24,
+   "column": 16
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Settings",
+   "referenceKind": "references",
+   "line": 24,
+   "column": 17
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Config",
+   "referenceKind": "references",
+   "line": 26,
+   "column": 17
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Mask",
+   "referenceKind": "references",
+   "line": 27,
+   "column": 17
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Decoder().decode",
+   "referenceKind": "calls",
+   "line": 28,
+   "column": 16
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Decoder",
+   "referenceKind": "calls",
+   "line": 28,
+   "column": 21
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Item",
+   "referenceKind": "references",
+   "line": 28,
+   "column": 38
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Parser.make().parse",
+   "referenceKind": "calls",
+   "line": 29,
+   "column": 16
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Parser.make",
+   "referenceKind": "calls",
+   "line": 29,
+   "column": 20
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Parser.make().tokens().first",
+   "referenceKind": "calls",
+   "line": 30,
+   "column": 16
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Parser.make().tokens",
+   "referenceKind": "calls",
+   "line": 30,
+   "column": 21
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Parser.make",
+   "referenceKind": "calls",
+   "line": 30,
+   "column": 21
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Client.shared.fetch().items",
+   "referenceKind": "calls",
+   "line": 31,
+   "column": 20
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "fetch",
+   "referenceKind": "calls",
+   "line": 31,
+   "column": 26
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Client",
+   "referenceKind": "references",
+   "line": 31,
+   "column": 26
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "items",
+   "referenceKind": "calls",
+   "line": 32,
+   "column": 16
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "loader.load",
+   "referenceKind": "calls",
+   "line": 32,
+   "column": 22
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "isValid",
+   "referenceKind": "calls",
+   "line": 33,
+   "column": 20
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": ".success",
+   "referenceKind": "calls",
+   "line": 34,
+   "column": 36
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "!",
+   "referenceKind": "calls",
+   "line": 35,
+   "column": 16
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "items.contains",
+   "referenceKind": "calls",
+   "line": 38,
+   "column": 11
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "store.remove",
+   "referenceKind": "calls",
+   "line": 39,
+   "column": 19
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Task",
+   "referenceKind": "references",
+   "line": 41,
+   "column": 15
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "isReady",
+   "referenceKind": "calls",
+   "line": 41,
+   "column": 33
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Config.check",
+   "referenceKind": "calls",
+   "line": 43,
+   "column": 15
+  },
+  {
+   "fromNodeId": "method:73b61c8d80bf0af73a67434ab7f4be86",
+   "referenceName": "Offset.zero",
+   "referenceKind": "calls",
+   "line": 43,
+   "column": 34
+  },
+  {
+   "fromNodeId": "method:5eb14184151e0e35d5705df793db77a4",
+   "referenceName": "Bool",
+   "referenceKind": "references",
+   "line": 46,
+   "column": 22
+  },
+  {
+   "fromNodeId": "method:fa3938cdf0d608dc9a8646d21c39961c",
+   "referenceName": "Bool",
+   "referenceKind": "references",
+   "line": 47,
+   "column": 38
+  },
+  {
+   "fromNodeId": "class:4bd83cdfb5b8540fad90ce018af02e21",
+   "referenceName": "Bool",
+   "referenceKind": "references",
+   "line": 48,
+   "column": 21
+  }
+ ],
+ "errors": []
+}

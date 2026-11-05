@@ -49,6 +49,9 @@ impl ExtractorContext<'_> {
             }
             return;
         }
+        if kind != NodeKind::Enum {
+            self.extract_c_member_type_refs(inner, index);
+        }
         let stack = self.node_stack.clone();
         self.push_scope(owner.clone());
         if self.extractor.language() == Language::Go {

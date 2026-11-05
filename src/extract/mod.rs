@@ -10,6 +10,7 @@
 //! Owned by the extract lane.
 
 mod build_file_record;
+mod ccpp;
 mod cfnptr_sweep;
 mod commonjs;
 mod content;
@@ -24,6 +25,7 @@ mod extraction_version;
 mod file_level_languages;
 mod framework_reference;
 mod generated;
+mod is_js_whitespace;
 mod js;
 mod kernel_error;
 mod kernel_languages;
@@ -34,9 +36,12 @@ mod markup;
 mod mybatis;
 mod preparse;
 mod project_config;
+mod rust;
 mod sfc;
 mod ts_side_languages;
 mod tree_sitter;
+mod swift;
+mod walker_fallback;
 
 pub use build_file_record::build_file_record;
 pub use cfnptr_sweep::*;
@@ -48,6 +53,7 @@ pub use extract_markup_file::extract_markup_file;
 pub use extraction_version::EXTRACTION_VERSION;
 pub use file_level_languages::FILE_LEVEL_LANGUAGES;
 pub use generated::*;
+pub(crate) use is_js_whitespace::is_js_whitespace;
 pub use kernel_error::KernelError;
 pub use kernel_languages::KERNEL_LANGUAGES;
 pub use language::*;
@@ -70,8 +76,12 @@ mod file_level_languages_tests;
 #[cfg(test)]
 mod framework_reference_tests;
 #[cfg(test)]
+mod is_js_whitespace_tests;
+#[cfg(test)]
 mod kernel_error_tests;
 #[cfg(test)]
 mod kernel_languages_tests;
 #[cfg(test)]
 mod ts_side_languages_tests;
+#[cfg(test)]
+mod walker_fallback_tests;

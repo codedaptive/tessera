@@ -15,6 +15,10 @@
 //! `c_statement_macro_names` checks references for selected C statement macros and extraction of their contexts.
 
 mod c_statement_macro_names;
+mod defer_fallback;
+mod defer_fallback_rust;
+mod defer_fallback_ccpp;
+mod defer_corpus;
 mod discovery_git_repos;
 mod discovery_scope;
 mod discovery_support;

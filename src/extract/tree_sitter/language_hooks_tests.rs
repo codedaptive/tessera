@@ -6,6 +6,19 @@ use crate::shared::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
 
+struct LegacyMethod;
+impl LanguageHooks for LegacyMethod {
+    fn classify_method(&self, _: Node) -> Option<NodeKind> { Some(NodeKind::Function) }
+}
+
+#[test]
+fn defer_fallback_classify_method_in_delegates_to_legacy_hook() {
+    let mut parser = ::tree_sitter::Parser::new();
+    parser.set_language(&tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()).unwrap();
+    let tree = parser.parse("class A {}", None).unwrap();
+    assert_eq!(LegacyMethod.classify_method_in(tree.root_node(), "class A {}"), Some(NodeKind::Function));
+}
+
 struct Preparse;
 impl LanguageHooks for Preparse {
     fn pre_parse<'a>(&self, source: &'a str, _path: &str) -> Cow<'a, str> {

@@ -128,6 +128,58 @@ fn an_implements_clause_lists_each_interface_in_source_order_from_the_class() {
     );
 }
 
+fn ccpp_member_fixture() -> ExtractionResult {
+    let source = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/extract/fixtures/defer_fallback/member_cases.cpp"));
+    let native = native_fixture::Native {
+        structs: &["struct_specifier"],
+        unions: &["union_specifier"],
+        enums: &["enum_specifier"],
+        ..native_fixture::Native::new("cpp", crate::shared::Language::Cpp)
+    };
+    extract_tree_sitter("member_cases.cpp", source, &native)
+}
+
+fn ccpp_member_refs(result: &ExtractionResult, owner: &str) -> Vec<(String, u32, u32)> {
+    let node = result.nodes.iter().find(|node| node.name == owner).expect("owner");
+    heritage_refs(result, &node.id, EdgeKind::References)
+}
+
+#[test]
+fn u3_ccpp_member_declarators_tags_and_templates_reference_their_types() {
+    let result = ccpp_member_fixture();
+    let refs = ccpp_member_refs(&result, "Holder");
+    for expected in [("Foo", 2, 2), ("Foo", 3, 2), ("Foo", 4, 2), ("Bar", 5, 19),
+        ("Tag", 6, 9), ("Level", 7, 7), ("Widget", 8, 14), ("Key", 9, 11), ("Value", 9, 32)] {
+        assert!(refs.contains(&(expected.0.to_string(), expected.1, expected.2)), "missing {expected:?}: {refs:?}");
+    }
+}
+
+#[test]
+fn u3_ccpp_member_methods_and_unnamed_aggregates_belong_to_holder() {
+    let result = ccpp_member_fixture();
+    let refs = ccpp_member_refs(&result, "Holder");
+    for expected in [("Return", 13, 2), ("Nested", 14, 9), ("Left", 16, 10), ("Right", 16, 21),
+        ("Guarded", 18, 2), ("Otherwise", 20, 2)] {
+        assert!(refs.contains(&(expected.0.to_string(), expected.1, expected.2)), "missing {expected:?}: {refs:?}");
+    }
+    for forbidden in ["Holder", "Param", "Forward", "decltype", "auto"] {
+        assert!(!refs.iter().any(|reference| reference.0 == forbidden), "unexpected {forbidden}: {refs:?}");
+    }
+    assert_eq!(ccpp_member_refs(&result, "Nested"), [("Payload".to_string(), 14, 18)]);
+    assert!(ccpp_member_refs(&result, "<anonymous>").is_empty());
+}
+
+#[test]
+fn u3_ccpp_member_reference_positions_are_on_type_names() {
+    let source = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/extract/fixtures/defer_fallback/member_refs.cpp"));
+    let native = native_fixture::Native {
+        structs: &["struct_specifier"],
+        ..native_fixture::Native::new("cpp", crate::shared::Language::Cpp)
+    };
+    let result = extract_tree_sitter("member_refs.cpp", source, &native);
+    assert_eq!(ccpp_member_refs(&result, "a"), [("b".to_string(), 2, 16), ("ns::c".to_string(), 3, 14)]);
+}
+
 #[path = "members_types/native_fixture.rs"]
 mod native_fixture;
 #[path = "members_types/observe.rs"]

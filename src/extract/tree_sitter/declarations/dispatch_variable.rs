@@ -1,11 +1,7 @@
 //! The variable-declaration rung of the declaration ladder (f2b04c92 tree-sitter.ts:1808-1848).
 
-use crate::extract::tree_sitter::{DispatchOutcome, ExtractorContext, WalkedSyntaxIds};
+use crate::extract::tree_sitter::{C_CLASS_LIKE_SPECIFIERS, DispatchOutcome, ExtractorContext, WalkedSyntaxIds};
 use ::tree_sitter::Node;
-
-/// C/C++ specifiers that define a type when they carry a body (c-cpp.ts:47, 193-195).
-const CLASS_LIKE_SPECIFIERS: [&str; 4] =
-    ["class_specifier", "struct_specifier", "union_specifier", "enum_specifier"];
 
 impl ExtractorContext<'_> {
     /// Declines node kinds outside `variable_types` and, inside a class, all but constant assignments
@@ -43,5 +39,5 @@ fn is_class_scope_constant_assignment(node: Node) -> bool {
 }
 
 fn is_class_like_definition(node: Node) -> bool {
-    CLASS_LIKE_SPECIFIERS.contains(&node.kind()) && node.child_by_field_name("body").is_some()
+    C_CLASS_LIKE_SPECIFIERS.contains(&node.kind()) && node.child_by_field_name("body").is_some()
 }

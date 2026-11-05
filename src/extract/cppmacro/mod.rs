@@ -6,5 +6,5 @@ mod scopes;
 mod text;
 
 pub(crate) use methods::append_cpp_macro_methods;
-pub(crate) use methods::strip_cpp_template_args;
+pub(crate) use methods::{normalize_cpp_return_type, strip_cpp_template_args};
 pub(crate) use scopes::{scan_cpp_brace_scopes, CppBraceScopes, NestedIntervals};
