@@ -19,14 +19,14 @@ use super::resolve_indexed_file::resolve_indexed_file;
 /// have the fork's answers; an empty index tells to run `<PROGRAM_NAME> index`, where the fork names
 /// `codegraph`), its symbols (no file, import or export nodes) and its dependents
 /// (`dependents_summary`). `symbols_only` gives the symbol map; a configuration file gives its keys only (fork
-/// #383); otherwise the current bytes from disk, numbered like Read (`numbered_file_text`) from `offset`, else from
-/// a line suffix on the argument, for `limit` lines, else the suffix's range. A file that cannot be read gives its
+/// #383); otherwise the current bytes from disk, numbered like Read (`numbered_file_text`) from `offset` (a
+/// JavaScript number), else from a line suffix on the argument, for `limit` lines, else the suffix's range. A file that cannot be read gives its
 /// symbol map. The symbol-map answers are cut to the answer limit; the source is bounded by its own budget. A
 /// store read that failed is the fork's tool failure.
 pub fn handle_file_view(
     project: &IndexedProject,
     file_arg: &str,
-    offset: Option<usize>,
+    offset: Option<f64>,
     limit: Option<usize>,
     symbols_only: bool,
 ) -> ToolResult {

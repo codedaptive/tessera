@@ -37,6 +37,63 @@ fn text(project: &TestProject, args: Value) -> String {
     result.content[0].text.clone()
 }
 
+macro_rules! past_offset_test {
+    ($name:ident, $offset:expr, $shown:literal) => {
+        #[test]
+        fn $name() {
+            let project = project(stringify!($name));
+            assert_eq!(
+                text(&project, json!({"file": "src/a.rs", "offset": $offset})),
+                concat!("**src/a.rs** has 4 lines — offset ", $shown, " is past the end. no other indexed file depends on it")
+            );
+        }
+    };
+}
+
+past_offset_test!(node_offset_two_to_53, 9007199254740992.0, "9007199254740992");
+past_offset_test!(node_offset_two_to_64, 18446744073709551616.0, "18446744073709552000");
+past_offset_test!(node_offset_1e300, 1e300, "1e+300");
+past_offset_test!(node_offset_1e21, 1e21, "1e+21");
+past_offset_test!(node_offset_fraction_past_end, 9.9, "9");
+
+#[test]
+fn node_offset_below_one_reads_from_first_line() {
+    let project = project("node-small-offset");
+    assert_eq!(text(&project, json!({"file": "src/a.rs", "offset": 0.5})),
+        text(&project, json!({"file": "src/a.rs"})));
+}
+
+#[test]
+fn node_offset_in_range_reads_from_that_line() {
+    let project = project("node-normal-offset");
+    let result = text(&project, json!({"file": "src/a.rs", "offset": 2}));
+    assert!(result.contains("\n\n2\t    1\n3\t}"), "{result}");
+    assert!(!result.contains("\n1\t"), "{result}");
+}
+
+macro_rules! past_suffix_test {
+    ($name:ident, $suffix:literal, $shown:literal) => {
+        #[test]
+        fn $name() {
+            let project = project(stringify!($name));
+            assert_eq!(
+                text(&project, json!({"file": concat!("src/a.rs:", $suffix)})),
+                concat!("**src/a.rs** has 4 lines — offset ", $shown, " is past the end. no other indexed file depends on it")
+            );
+        }
+    };
+}
+
+past_suffix_test!(node_suffix_rounds_above_two_to_53, "9007199254740993", "9007199254740992");
+past_suffix_test!(node_suffix_two_to_64, "18446744073709551616", "18446744073709552000");
+
+#[test]
+fn node_suffix_infinite_start_is_ignored() {
+    let project = project("node-infinite-suffix");
+    assert_eq!(text(&project, json!({"file": format!("src/a.rs:{}", "9".repeat(400))})),
+        text(&project, json!({"file": "src/a.rs"})));
+}
+
 #[test]
 fn a_pinned_definition_is_its_section() {
     // The query of golden node/dispatch-in-file.txt (`node dispatch -f <file>`), in the MCP form.
