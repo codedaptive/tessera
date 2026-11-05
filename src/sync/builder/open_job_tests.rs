@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use super::builder_test_support::{idle_shared, indexed_repo, OtherProcess};
+use super::builder_test_support::{idle_shared, idle_shared_with, indexed_repo, OtherProcess};
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::open_index_writer::take_opened_with;
@@ -81,7 +81,7 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
 #[test]
 fn an_index_another_connection_is_writing_fails_the_open_with_the_services_busy_timeout() {
     let root = indexed_repo("open-job-busy-repo");
-    let (shared, _) = idle_shared("open-job-busy");
+    let (shared, _) = idle_shared_with("open-job-busy", |o| o.timing.store_busy_timeout = Duration::from_millis(200));
     let key = root.to_string_lossy().into_owned();
     shared.lock().holds.insert(key.clone(), Hold::opening(1));
     let other = rusqlite::Connection::open(database_path(&root)).unwrap();
