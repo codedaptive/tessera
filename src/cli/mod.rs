@@ -4,7 +4,12 @@
 //! `worktree-hook`, the worktree PreToolUse hook, and `builder`, the index builder process the server starts.
 //! Owned by the server lane.
 
+mod ansi_colors;
+mod ansi_colors_enabled;
 mod ascii_glyphs;
+mod colors;
+mod colors_paint;
+mod plain_colors;
 pub mod botlink;
 mod builder_command;
 mod daemon_command;
@@ -34,7 +39,11 @@ mod supports_unicode;
 mod unicode_glyphs;
 mod worktree_hook_command;
 
+pub use ansi_colors::ANSI_COLORS;
+pub use ansi_colors_enabled::ansi_colors_enabled;
 pub use ascii_glyphs::ASCII_GLYPHS;
+pub use colors::Colors;
+pub use plain_colors::PLAIN_COLORS;
 pub use builder_command::builder_command;
 pub use daemon_command::daemon_command;
 pub use format_duration::format_duration;
@@ -60,7 +69,17 @@ use serve_builder::serve_builder;
 use serve_engine::serve_engine;
 
 #[cfg(test)]
+mod ansi_colors_enabled_tests;
+#[cfg(test)]
+mod ansi_colors_tests;
+#[cfg(test)]
 mod ascii_glyphs_tests;
+#[cfg(test)]
+mod colors_paint_tests;
+#[cfg(test)]
+mod colors_tests;
+#[cfg(test)]
+mod plain_colors_tests;
 #[cfg(test)]
 mod builder_command_tests;
 #[cfg(test)]

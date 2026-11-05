@@ -3,8 +3,9 @@
 use crate::cli::Glyphs;
 use std::io::Write;
 
-/// Writes a glyph-prefixed error and returns the failing command status.
+/// Paints only the error glyph (`codegraph.ts:359-360` at `4fdda779`) and returns failure.
 pub(crate) fn nav_error(glyphs: &Glyphs, err: &mut dyn Write, message: &str) -> i32 {
-    let _ = writeln!(err, "{} {message}", glyphs.err);
+    let c = &glyphs.colors;
+    let _ = writeln!(err, "{} {message}", c.paint(c.red, glyphs.err));
     1
 }

@@ -1,5 +1,21 @@
 use super::print_query_text;
-use crate::cli::{ASCII_GLYPHS, UNICODE_GLYPHS};
+use crate::cli::{Glyphs, ANSI_COLORS, ASCII_GLYPHS, UNICODE_GLYPHS};
+
+#[test]
+fn color_query_result_paints_each_fork_span() {
+    let g = Glyphs { colors: ANSI_COLORS, ..UNICODE_GLYPHS };
+    let mut out = Vec::new();
+    print_query_text("p", &[hit("parse", "function", "a.ts", 3, Some("(s)"))], true, 1.0, &g, &mut out).unwrap();
+    assert_eq!(String::from_utf8(out).unwrap(), "\x1b[1m\nSearch Results for \"p\":\n\x1b[0m\n\x1b[36mfunction    \x1b[0m\x1b[37mparse\x1b[0m\n\x1b[2m  a.ts:3\x1b[0m\n\x1b[2m  (s)\x1b[0m\n\n\x1b[2mResults truncated at 1; pass --limit to widen.\x1b[0m\n");
+}
+
+#[test]
+fn color_query_miss_paints_only_info_glyph() {
+    let g = Glyphs { colors: ANSI_COLORS, ..UNICODE_GLYPHS };
+    let mut out = Vec::new();
+    print_query_text("nothing", &[], false, 10.0, &g, &mut out).unwrap();
+    assert_eq!(String::from_utf8(out).unwrap(), format!("\x1b[34m{}\x1b[0m No results found for \"nothing\"\n", g.info));
+}
 use crate::tools::search::rank::SearchResult;
 use serde_json::json;
 

@@ -12,26 +12,28 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Applies the explicit-path refusal, then holds the rebuild fence and writer through discard/build.
 /// Quiet wins over verbose but never hides admission or release-failure diagnostics.
+/// Admission lines colour their glyph as the fork's `error`/`info` helpers do (codegraph.ts:1008-1018).
 pub(crate) fn run_index(
     cwd: &Path, options: &IndexOptions, env: &ServeEnv, g: &Glyphs,
     out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
+    let c = &g.colors;
     let root: PathBuf = match options.path.as_deref().filter(|p| !p.is_empty()) {
         Some(path) => resolve_path(cwd, Path::new(path)),
         None => resolve_project_path(None, cwd),
     };
     if let Some(reason) = unsafe_index_root_reason(&root, effective_home(env).as_deref()).filter(|_| !options.force) {
-        writeln!(err, "{} Refusing to index {} — it looks like {reason}. Pass --force to override.", g.err, root.display())?;
+        writeln!(err, "{} Refusing to index {} — it looks like {reason}. Pass --force to override.", c.paint(c.red, g.err), root.display())?;
         return Ok(1);
     }
     if !is_initialized(&root) {
-        writeln!(err, "{} CodeGraph not initialized in {}", g.err, root.display())?;
+        writeln!(err, "{} CodeGraph not initialized in {}", c.paint(c.red, g.err), root.display())?;
         let ancestor = resolve_project_path(options.path.as_deref(), cwd);
         if ancestor != root {
             writeln!(out, "{} The nearest initialized project is {} — pass that path to rebuild it, or run \"{PROGRAM_NAME} init\" in {} to index it on its own.",
-                g.info, ancestor.display(), root.display())?;
+                c.paint(c.blue, g.info), ancestor.display(), root.display())?;
         } else {
-            writeln!(out, "{} Run \"{PROGRAM_NAME} init\" first", g.info)?;
+            writeln!(out, "{} Run \"{PROGRAM_NAME} init\" first", c.paint(c.blue, g.info))?;
         }
         return Ok(1);
     }

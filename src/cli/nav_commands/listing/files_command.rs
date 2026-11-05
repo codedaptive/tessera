@@ -8,13 +8,15 @@ use crate::tools::handlers::files::glob_matches;
 use crate::tools::project::IndexedProject;
 use std::io::{self, Write};
 
-/// Lists indexed records through store APIs; CLI prefixes and presentation differ from the MCP tool.
+/// Lists indexed records with the fork's info glyphs and text formatting
+/// (`codegraph.ts:1979-2087` at `4fdda779`), distinct from the MCP tool's output.
 pub(crate) fn files_command(
     project: &IndexedProject,
     options: &NavArgs,
     glyphs: &Glyphs,
     out: &mut dyn Write,
 ) -> Result<i32, String> {
+    let c = &glyphs.colors;
     let all = project
         .graph()
         .store()
@@ -24,7 +26,7 @@ pub(crate) fn files_command(
         writeln!(
             out,
             "{} No files indexed. Run \"{PROGRAM_NAME} index\" first.",
-            glyphs.info
+            c.paint(c.blue, glyphs.info)
         )
         .map_err(|error| error.to_string())?;
         return Ok(0);
@@ -49,8 +51,12 @@ pub(crate) fn files_command(
         })
         .collect();
     if files.is_empty() {
-        writeln!(out, "{} No files found matching the criteria.", glyphs.info)
-            .map_err(|error| error.to_string())?;
+        writeln!(
+            out,
+            "{} No files found matching the criteria.",
+            c.paint(c.blue, glyphs.info)
+        )
+        .map_err(|error| error.to_string())?;
         return Ok(0);
     }
     if options.options.contains_key("--json") {
@@ -67,6 +73,7 @@ fn render_files(
     glyphs: &Glyphs,
     out: &mut dyn Write,
 ) -> io::Result<()> {
+    let c = &glyphs.colors;
     let metadata = !options.options.contains_key("--no-metadata");
     match options
         .options
@@ -74,10 +81,15 @@ fn render_files(
         .map(String::as_str)
         .unwrap_or("tree")
     {
-        "flat" => print_file_list(files, false, metadata, out)?,
-        "grouped" => print_file_list(files, true, metadata, out)?,
+        "flat" => print_file_list(files, false, metadata, glyphs, out)?,
+        "grouped" => print_file_list(files, true, metadata, glyphs, out)?,
         _ => {
-            writeln!(out, "\nProject Structure ({} files):\n", files.len())?;
+            // The bold span includes both newlines (`codegraph.ts:2086` at `4fdda779`).
+            writeln!(
+                out,
+                "{}",
+                c.paint(c.bold, &format!("\nProject Structure ({} files):\n", files.len()))
+            )?;
             print_file_tree(
                 files,
                 metadata,

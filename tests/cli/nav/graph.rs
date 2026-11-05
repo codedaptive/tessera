@@ -712,21 +712,26 @@ fn callers_json_is_the_forks_object_key_for_key() {
 }
 
 #[test]
-fn callers_text_is_the_forks_and_colour_flags_anywhere_change_nothing() {
+fn color_callers_flags_and_environment_follow_the_fork() {
     let _slot = process_slot(false);
     let p = small();
-    let expected = "\nCallers of \"beta\" (1):\n\nfunction beta (typescript) — color.ts:2\nfunction    alpha\n  color.ts:1\n\n";
-    assert_eq!(run(p, "callers", "beta", &[]), Outcome { code: 0, out: expected.into(), err: String::new() });
+    let plain = run(p, "callers", "beta", &[]);
+    assert_eq!(plain, Outcome { code: 0, out: "\nCallers of \"beta\" (1):\n\nfunction beta (typescript) — color.ts:2\nfunction    alpha\n  color.ts:1\n\n".into(), err: String::new() });
+    let colored = Outcome { code: 0, out: "\x1b[1m\nCallers of \"beta\" (1):\n\x1b[0m\n\x1b[2mfunction beta (typescript) — color.ts:2\x1b[0m\n\x1b[36mfunction    \x1b[0m\x1b[37malpha\x1b[0m\x1b[2m\x1b[0m\n\x1b[2m  color.ts:1\x1b[0m\n\n".into(), err: String::new() };
     let repo = p.repo_text();
-    for argv in [
-        vec!["--no-color", "callers", "beta", "-p", repo.as_str()],
-        vec!["callers", "--color", "beta", "-p", repo.as_str()],
-        vec!["callers", "beta", "-p", repo.as_str(), "--no-color", "--color"],
-    ] {
-        let got = p.run_in(&p.repo(), &[("FORCE_COLOR", "1")], &argv);
-        assert_eq!(got, Outcome { code: 0, out: expected.into(), err: String::new() }, "{argv:?}");
-        assert!(!got.out.contains('\x1b'), "{argv:?}");
+    for args in [vec!["--color", "callers", "beta", "-p", repo.as_str()], vec!["callers", "--color", "beta", "-p", repo.as_str()]] {
+        assert_eq!(p.run(&args), colored, "{args:?}");
     }
+    let args = ["callers", "beta", "-p", repo.as_str()];
+    assert_eq!(p.run_in(&p.repo(), &[("FORCE_COLOR", "1")], &args), colored);
+    assert_eq!(p.run_in(&p.repo(), &[("NO_COLOR", "1")], &["--color", "callers", "beta", "-p", repo.as_str()]), colored);
+    for argv in [vec!["--no-color", "callers", "beta", "-p", repo.as_str()], vec!["callers", "beta", "-p", repo.as_str(), "--no-color"], vec!["--color", "--no-color", "callers", "beta", "-p", repo.as_str()], vec!["--no-color", "--color", "callers", "beta", "-p", repo.as_str()]] {
+        assert_eq!(p.run_in(&p.repo(), &[("FORCE_COLOR", "1")], &argv), plain, "{argv:?}");
+    }
+    assert_eq!(p.run_in(&p.repo(), &[("NO_COLOR", "1")], &args), plain);
+    let json = p.run(&["callers", "beta", "-p", repo.as_str(), "-j"]);
+    assert_eq!(p.run(&["--color", "callers", "beta", "-p", repo.as_str(), "-j"]), json);
+    assert!(!json.out.contains('\x1b') && !json.err.contains('\x1b'));
 }
 
 #[test]

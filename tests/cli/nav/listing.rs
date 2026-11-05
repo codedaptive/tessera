@@ -1,4 +1,4 @@
-//! `node` and `files` end to end through the binary (fork `codegraph.ts` 1750-1950; `cli-node-command.test.ts`,
+//! `node` and `files` end to end through the binary (fork `codegraph.ts` 1872-2090 at `4fdda779`; `cli-node-command.test.ts`,
 //! `cli-no-color.test.ts`): what each prints for the shared fixture, against the owners' answers for the same index.
 
 use super::support::{fixture, language, tessera, Outcome, Project};
@@ -328,24 +328,30 @@ fn files_on_an_empty_index_and_a_running_rebuild_say_so() {
 // ---- colour ----
 
 #[test]
-fn color_flags_anywhere_change_nothing_and_no_output_carries_ansi() {
+fn color_listing_flags_and_environment_follow_the_fork() {
     let _slot = process_slot(false);
     let p = fixture();
-    let forced = [("FORCE_COLOR", "1")];
-    for (plain, coloured) in [
-        (vec!["files"], vec!["--no-color", "files"]),
-        (vec!["files"], vec!["files", "--color"]),
-        (vec!["files", "--format", "flat"], vec!["files", "--color", "--format", "flat", "--no-color"]),
-        (vec!["files", "-j"], vec!["files", "-j", "--color"]),
-        (vec!["node", "util"], vec!["node", "--color", "util"]),
-        (vec!["node", "-f", "src/util.ts"], vec!["--no-color", "node", "-f", "src/util.ts", "--color"]),
-    ] {
-        let expected = p.run(&plain);
-        assert_eq!(expected.code, 0, "{plain:?}: {expected:?}");
-        let got = p.run_in(&p.repo(), &forced, &coloured);
-        assert_eq!(got, expected, "{coloured:?}");
-        assert!(!got.out.contains('\x1b') && !got.err.contains('\x1b'), "{coloured:?}");
+    let plain = p.run(&["files", "--format", "flat", "--no-metadata"]);
+    assert_eq!(plain.code, 0);
+    assert!(!plain.out.contains('\x1b') && !plain.err.contains('\x1b'));
+    let header_end = plain.out.find("\n\n").unwrap() + 1;
+    let colored = Outcome {
+        code: 0,
+        out: format!("\x1b[1m{}\x1b[0m{}", &plain.out[..header_end], &plain.out[header_end..]),
+        err: String::new(),
+    };
+    for args in [vec!["--color", "files", "--format", "flat", "--no-metadata"], vec!["files", "--format", "flat", "--no-metadata", "--color"]] {
+        assert_eq!(p.run(&args), colored, "{args:?}");
     }
+    assert_eq!(p.run_in(&p.repo(), &[("FORCE_COLOR", "1")], &["files", "--format", "flat", "--no-metadata"]), colored);
+    assert_eq!(p.run_in(&p.repo(), &[("NO_COLOR", "1")], &["--color", "files", "--format", "flat", "--no-metadata"]), colored);
+    for args in [vec!["--no-color", "files", "--format", "flat", "--no-metadata"], vec!["files", "--format", "flat", "--no-metadata", "--no-color"], vec!["--color", "--no-color", "files", "--format", "flat", "--no-metadata"], vec!["--no-color", "--color", "files", "--format", "flat", "--no-metadata"]] {
+        assert_eq!(p.run_in(&p.repo(), &[("FORCE_COLOR", "1")], &args), plain, "{args:?}");
+    }
+    assert_eq!(p.run_in(&p.repo(), &[("NO_COLOR", "1")], &["files", "--format", "flat", "--no-metadata"]), plain);
+    let json = p.run(&["files", "-j"]);
+    assert_eq!(p.run(&["--color", "files", "-j"]), json);
+    assert!(!json.out.contains('\x1b') && !json.err.contains('\x1b'));
 }
 
 #[test]
