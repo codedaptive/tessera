@@ -1,6 +1,6 @@
 //! Native lifecycle for the grammar-driven walker. The parser and tree release their allocations on return.
 
-use super::{CppBraceState, ExtractorContext, LanguageExtractor};
+use super::{parser_error_result, CppBraceState, ExtractorContext, LanguageExtractor};
 use crate::extract::commonjs::commonjs_require_refs;
 use crate::extract::markup::{markup_node, now_ms};
 use crate::shared::{ExtractionError, ExtractionResult, Language, NodeKind, Severity};
@@ -14,8 +14,8 @@ pub(crate) fn extract_tree_sitter(
     let start = Instant::now();
     let parsed = extractor.hooks().pre_parse(source, path);
     let mut parser = ::tree_sitter::Parser::new();
-    if let Err(error) = parser.set_language(&extractor.grammar()) {
-        return failed(path, &error.to_string(), start);
+    if parser.set_language(&extractor.grammar()).is_err() {
+        return parser_error_result(path, extractor.language(), start);
     }
     let Some(tree) = parser.parse(parsed.as_ref(), None) else {
         return failed(path, "Parser returned null tree", start);
