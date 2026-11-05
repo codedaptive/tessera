@@ -203,6 +203,35 @@ Finished jobs stay in the queue file (S-53, R-14) until QueueKit publishes a del
 (op `cleanUpQueue`, Tessera's own, answered `{ "removed": n }`). Until then it is a no-op that returns 0. Sync does
 not schedule it: the server's maintenance window does (R-15).
 
+The maintenance window (R-15, R-19, sync-maintenance-job). The server's entry is
+`BuilderClient::run_maintenance(&self) -> Result<MaintenanceReport, WatchSyncError>` (op `runMaintenance`). It has
+no reply deadline, because a window waits behind syncs and cold builds; a builder exit or stop still ends the wait.
+`run_maintenance` (`src/sync/builder/maintenance/run_maintenance.rs`) queues every step under one lock as its own
+lowest-class job, in this order:
+1. `MaintainCleanUp`;
+2. one `MaintainTruncateWal` per root the builder holds and owns (open, not closed);
+3. `MaintainRemoveGone`;
+4. `MaintainPins`;
+5. `MaintainKitRelease`.
+
+A sync or cold build queued meanwhile runs before any step still waiting (R-19: a client waits at most for the
+step running). The reply is `MaintenanceReport { steps: Vec<MaintenanceStep> }`, in execution order. Each
+`MaintenanceStep { step, root, outcome }` has the job kind's wire name, the root (truncate steps only) and a
+`StepOutcome`: `Done(text)`, `Failed(text)` or `NotAvailable(reason)`. A failed or unavailable step does not stop
+the ones after it; a stop or an enqueue failure ends the window with an error. With no held root, the report still
+carries one truncate entry, `Done("no index is held by the builder")`.
+
+What runs today:
+- Clean-up calls the queue's clean-up, the same no-op seam as `clean_up_queue`.
+- The Kit release check runs `check_kit_releases`: `git ls-remote --tags origin` in each recorded Kit checkout
+  (5 s bound per call), compared against the build's release by full SemVer precedence (`newer_release_tags`, the
+  `semver` crate). It is read-only: it fetches nothing, rebuilds nothing and writes no checkout.
+- Truncate is `NotAvailable` until store's public truncate lands (#5370; R-13: never PersistenceKit directly).
+- Remove-gone and pins are `NotAvailable` until the worktree registry, teardown and the project registry are ported.
+
+The truncate set is the roots this builder holds, not a registry-wide inventory. The server's timer and persisted
+window record are server-maintenance-window's work, not this feature's.
+
 `detect_worktree_index_mismatch` (`src/sync/worktree/detect_worktree_index_mismatch.rs:18-22`):
 
 ```rust
