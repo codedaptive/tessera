@@ -5,7 +5,7 @@ use crate::shared::ExtractionError;
 
 /// The fork's `IndexResult`, for `index_repo`. The extraction counts add up to `files_discovered` when the build ran to the
 /// end: `files_indexed + files_unsupported + files_skipped + files_errored`. The row counts are what the store's
-/// writer reports it wrote.
+/// writer reports it wrote, except for the synthesis count described below.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IndexResult {
     /// The build ran to the end and every write succeeded. A file's own error does not make it false.
@@ -32,7 +32,8 @@ pub struct IndexResult {
     pub files_errored: usize,
     /// Nodes written.
     pub nodes_created: usize,
-    /// Edges written, extraction's and resolution's.
+    /// Extraction and resolution edges written, plus synthesis's returned count on success. That count includes
+    /// synthesized duplicates ignored by the store.
     pub edges_created: usize,
     /// Unresolved references written.
     pub references_stored: usize,
