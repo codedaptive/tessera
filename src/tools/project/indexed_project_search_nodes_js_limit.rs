@@ -16,6 +16,6 @@ impl IndexedProject {
         kinds: &[NodeKind],
         limit: f64,
     ) -> Result<Vec<SearchResult>, String> {
-        self.search_nodes_limited(query, kinds, SearchLimit::Js(limit))
+        self.search_nodes_limited(query, kinds, false, SearchLimit::Js(limit))
     }
 }

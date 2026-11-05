@@ -11,8 +11,12 @@ use crate::shared::{Language, NodeKind};
 /// one), no project-name tokens, nothing deprioritized.
 #[derive(Clone)]
 pub struct SearchOptions {
-    /// Node kinds to keep; empty keeps every kind. Merged with the query's `kind:` filters (union).
+    /// Node kinds to keep; empty keeps every kind unless `unknown_kind`. Merged with the query's `kind:` filters (union).
     pub kinds: Vec<NodeKind>,
+    /// The caller asked for a kind no `NodeKind` names. The fork passes raw `--kind` strings into SQL `kind IN (...)`
+    /// (queries.ts:2147-2149 at 4fdda779). This keeps the kind filter on even when `kinds` is empty, so only the union
+    /// of `kinds` and the query's `kind:` kinds passes, or nothing if both are empty.
+    pub unknown_kind: bool,
     /// Languages to keep; empty keeps every language. Merged with the query's `lang:` filters (union).
     pub languages: Vec<Language>,
     /// How many results to return.
