@@ -1,7 +1,9 @@
 //! The CLI graph JSON envelope and its definition-local result lists.
 
 use super::super::support::js_slice_end;
-use super::{cli_definition, cli_node, relationships, CollectedDefinition, GraphAnswer};
+use super::{
+    cli_definition, cli_node, own_call_site_lines, relationships, CollectedDefinition, GraphAnswer,
+};
 use crate::shared::Node;
 use serde_json::{json, Map, Value};
 
@@ -80,7 +82,8 @@ fn append_results(
         }
         return;
     }
-    let nodes = &entry.nodes[..js_slice_end(entry.nodes.len(), answer.number)];
+    let total = entry.nodes.len();
+    let nodes = &entry.nodes[..js_slice_end(total, answer.number)];
     result.insert(
         answer.command.into(),
         Value::Array(
@@ -107,19 +110,11 @@ fn append_results(
                 .collect::<Vec<_>>()),
         );
     }
-    result.insert("total".into(), json!(entry.nodes.len()));
+    result.insert("total".into(), json!(total));
     result.insert("limit".into(), json!(answer.number));
     result.insert(
         "truncated".into(),
-        json!(
-            entry
-                .nodes
-                .len()
-                .to_string()
-                .parse::<f64>()
-                .unwrap_or(f64::INFINITY)
-                > answer.number
-        ),
+        json!(total.to_string().parse::<f64>().unwrap_or(f64::INFINITY) > answer.number),
     );
 }
 
@@ -139,6 +134,11 @@ fn project_node(
             "relationships".into(),
             json!(relationships(answer.command, &entry.edges, &node.id)),
         );
+        result.insert(
+            "lines".into(),
+            json!(own_call_site_lines(answer.command, &entry.edges, &node.id)),
+        );
+        result.insert("recursive".into(), json!(entry.recursive.contains(&node.id)));
     }
     Value::Object(result)
 }
