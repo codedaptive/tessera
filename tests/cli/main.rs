@@ -5,6 +5,7 @@
 //! `files`, `callers`, `callees` and `impact` commands. `process_slot` coordinates this binary's process-spawning tests.
 
 mod botlink;
+mod hold_slot;
 mod index_commands;
 mod nav;
 mod process_slot;
