@@ -9,6 +9,8 @@ use crate::sync::WorktreeIndexMismatch;
 use crate::tools::{
     handlers::error_result,
     project::{with_indexed_project, IndexedProject},
+    registry::refuse_sensitive_path,
+    sensitive_path::validate_project_path,
 };
 use serde_json::{Map, Value};
 
@@ -24,7 +26,7 @@ impl Tool for GrepTool {
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {
         self.project
             .call_with_answer(call, false, |project, args, mismatch| {
-                answer_from_nearest(call, project, args, mismatch)
+                answer_from_nearest(call, project, args, mismatch, validate_project_path)
             })
     }
 
@@ -35,18 +37,28 @@ impl Tool for GrepTool {
     ) -> Result<ToolResult, String> {
         self.project
             .call_with_answer(call, session.has_builder, |project, args, mismatch| {
-                answer_from_nearest(call, project, args, mismatch)
+                answer_from_nearest(call, project, args, mismatch, validate_project_path)
             })
     }
 }
 
-fn answer_from_nearest(
+pub(super) fn answer_from_nearest(
     call: &ToolCall,
     project: &IndexedProject,
     args: &Map<String, Value>,
     mismatch: Option<&WorktreeIndexMismatch>,
+    validate: impl Fn(&std::path::Path) -> Option<String>,
 ) -> ToolResult {
-    let Some(nearest) = nearest_index_root(&call.project_path) else {
+    let nearest = nearest_index_root(&call.project_path);
+    // Fork src/extensions/queries/grep/grep-mcp.ts:42-51, :78-79: a nearest-root refusal
+    // reached after shared admission is an error with no "Error: " prefix.
+    if let Some(message) = refuse_sensitive_path(&call.project_path, nearest.as_deref(), validate) {
+        return ToolResult {
+            is_error: true,
+            ..ToolResult::text(message)
+        };
+    }
+    let Some(nearest) = nearest else {
         return handle_grep(project, args, mismatch);
     };
     if nearest.canonicalize().unwrap_or_else(|_| nearest.clone())

@@ -1,3 +1,4 @@
+use super::grep_tool_call::answer_from_nearest;
 use super::grep_definition::grep_definition;
 use super::grep_tool::GrepTool;
 use super::handle_grep::handle_grep;
@@ -13,6 +14,31 @@ use crate::tools::project::open_indexed_project;
 use crate::tools::registry::ProjectTool;
 use serde_json::json;
 use std::sync::{Arc, Mutex};
+
+#[test]
+fn nearest_sensitive_root_returns_unprefixed_error() {
+    let tmp = TempDir::new("grep-sensitive-nearest");
+    let outer = tmp.join("outer");
+    let nearest = outer.join("nested");
+    std::fs::create_dir_all(&nearest).unwrap();
+    for root in [&outer, &nearest] {
+        Store::open_writer(&database_path(root)).unwrap().close().unwrap();
+    }
+    let project = crate::tools::project::IndexedProject::open(&outer).unwrap();
+    let opener: ProjectOpener = Arc::new(open_indexed_project);
+    let call = ToolCall {
+        project_path: nearest.join("missing"),
+        focus: vec![],
+        args: json!({"pattern": "needle"}).as_object().unwrap().clone(),
+        anchor: RepoAnchor { launch_dir: outer.clone(), root: outer, common_dir: None },
+        projects: Arc::new(OpenProjects::new(opener, None)),
+    };
+    let result = answer_from_nearest(&call, &project, &call.args, None, |path| {
+        (path == nearest).then(|| "chosen nearest root is sensitive".to_string())
+    });
+    assert!(result.is_error, "{}", result.content[0].text);
+    assert_eq!(result.content[0].text, "chosen nearest root is sensitive");
+}
 
 #[test]
 fn bare_call_and_builder_session_use_their_own_index_selection() {
