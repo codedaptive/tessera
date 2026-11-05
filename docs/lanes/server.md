@@ -59,8 +59,7 @@ The useful seams are deliberately smaller than the list of implementation files:
 
 1. `src/cli/run.rs` supplies `tools::registry::tool_registry()` to `serve_command` and sets
    `ServeEnv::builder_program` to the current executable. The registry registers the tools the tools
-   lane has served so far (seven on main: status, files, search, node, callers, callees, impact;
-   `docs/lanes/tools.md`, "Tools served"); a tool is served only once tools registers it.
+   lane has served so far (the list is `docs/lanes/tools.md`, "Tools served"); a tool is served only once tools registers it.
 2. `src/cli/serve_engine.rs` builds `OpenProjects` with `tools::project::open_indexed_project`.
    That opener supplies the tools lane's `IndexedProject`, not the server's test stand-in.
 3. `src/cli/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
@@ -69,7 +68,15 @@ The useful seams are deliberately smaller than the list of implementation files:
    the builder to ensure the project before invoking the handler. The handler chooses the index root
    and uses the shared project table; the server does not open a default project at initialization.
 5. The engine's project-release hook delegates released roots to the builder. Direct-session and
-   machine-server shutdown close the engine's projects before stopping their builder.
+   machine-server shutdown run `Engine::stop` (server-shutdown-freshness):
+   - It closes the engine's projects and ends every status change-count measurement together
+     (`crate::sync::end_freshness_measurements`, fork engine.ts:203-221), and returns only when both
+     have finished.
+   - The builder is stopped after that, by whoever owns it (`serve_direct`, `run_server_process`).
+   - A concurrent second `Daemon::stop` returns at once without waiting for the first.
+   - Every lib unit test that stops a daemon or engine holds `crate::sync::measurement_test_lock()` as
+     its first statement, never inside a helper; the lock is not reentrant.
+   - At 4fdda779 the fork's stop also stops its pinned opener. Tessera has none until sync-pinned-open (R-18 B7).
 
 Direct mode and the detached machine server use this builder wiring. The proxy's ordinary
 in-process fallback uses indexed projects **without** starting another builder. A state-directory
@@ -101,8 +108,17 @@ of home unless forced. Init repairs an empty or schema-less database but leaves 
 Bare `index`, `sync` and `uninit` walk upward through the schema-aware shared root helper; init and
 explicit index paths never do. `status` is not a CLI command in this surface.
 `--color`/`--no-color` are stripped from any argv position for every command before dispatch (fork `codegraph.ts:176`); no
-ANSI is written and `NO_COLOR`/`FORCE_COLOR` are ignored. `query` is not dispatched yet: it waits for tools' CLI entries
-(S-48, `tools-cli-nav-entries`), and `node --offset` at or past 2^64 is an ignored test carrying the fork's text until then.
+ANSI is written and `NO_COLOR`/`FORCE_COLOR` are ignored.
+
+`query` is dispatched (server-cli-nav-entries, fork `codegraph.ts` 4fdda779:1493):
+- **The search.** It runs `search_nodes_js_limit(search, kinds, parseInt(--limit || 10) + 1)`. Generated files come last, and the list is cut at the limit.
+- **`--json`.** It prints `search_results_json` on stdout and the truncation line on stderr. A search error prints `Search failed: <msg>` and exits 1.
+- **An unknown `--kind`** searches the text's `kind:` filters when it has any. Otherwise it answers no results (S-68).
+- **A refused limit with an unknown `--kind`.** With no text kind, a NaN or Infinity limit is an ignored test carrying the fork's `Search failed: datatype mismatch` until tools-search-raw-kind.
+
+`node --offset` passes `parseInt` to `handle_node_js_offset`, Infinity included (`offset Infinity is past the end`).
+
+An MCP number beyond f64 (an `offset` of `1e400`) is a JSON-RPC parse error, known difference 16 (S-70). server-node-offset-wire is dropped. The offline proxy's silence on an unparsable line is server-offline-proxy-parse-reply (#5887).
 
 `codegraph callers` lists each caller at its call-site lines (server-cli-callers-call-sites, fork 4fdda779
 `codegraph.ts:2642-2690`):
