@@ -4,6 +4,9 @@
 //! sidecar), plus a sync seen through the sidecar and equal scores in row order. The nodes are written as the
 //! fork's extractor would give them for each fixture's sources (a file node, then the file's symbols).
 
+#[path = "search_raw_kind.rs"]
+mod search_raw_kind;
+
 use std::sync::Arc;
 
 use tessera::shared::{Node, NodeKind as K};

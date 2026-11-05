@@ -230,10 +230,16 @@ fn callers_and_impact_keep_outside_results_while_node_and_callees_ignore_focus()
     }
     let _status = status_calls();
     for tool in ["codegraph_status", "codegraph_files"] {
-        assert_eq!(
-            text(&repo, tool, json!({}), &["peripheral"]),
-            repo.text(tool, json!({}))
-        );
+        let focused = text(&repo, tool, json!({}), &["peripheral"]);
+        let unfocused = repo.text(tool, json!({}));
+        if tool == "codegraph_status" {
+            // Two unknown measurements must not pass the focus equality check.
+            assert!(
+                unfocused.contains("\n**Changes since index:** 0 added, 0 modified, 0 removed\n"),
+                "{unfocused}"
+            );
+        }
+        assert_eq!(focused, unfocused);
     }
 }
 
