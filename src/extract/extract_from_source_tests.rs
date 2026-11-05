@@ -192,15 +192,44 @@ fn p5_a_file_level_file_gets_only_the_framework_additions_and_keeps_duration_zer
 }
 
 #[test]
-fn p6_a_kernel_defer_is_returned_unchanged_and_no_framework_runs() {
+fn p6_deferred_swift_runs_walker_then_vapor_and_fake() {
+    let file = "Sources/App/routes.swift";
+    let broken = "app.get(\"todos\", use: index)\nfunc f( {\n";
+    assert!(matches!(extract_file(file, broken, Language::Swift), Err(KernelError::Defer(_))));
     let fake = Fake::new("fake", None);
     let vapor = FrameworkRegistry::default().get("vapor").unwrap();
-    let frameworks: Vec<Arc<dyn FrameworkResolver>> = vec![vapor, fake.clone()];
-    let broken = "app.get(\"todos\", use: index)\nfunc f( {\n";
-    let expected = extract_file("Sources/App/routes.swift", broken, Language::Swift);
+    let frameworks: Vec<Arc<dyn FrameworkResolver>> = vec![vapor.clone(), fake.clone()];
+    let result = extract_from_source(file, broken, Language::Swift, &frameworks);
+    assert!(result.is_ok(), "deferred Swift must use the walker: {result:?}");
+    let base = run(file, broken, Language::Swift, &[]);
+    let with_vapor = run(file, broken, Language::Swift, &[vapor]);
+    assert!(with_vapor.nodes.len() > base.nodes.len(), "Vapor must add a route");
+    assert_appended(&result.unwrap(), &with_vapor, file, &["fake"]);
+    assert_eq!(fake.seen(), vec![(file.to_string(), broken.to_string())]);
+}
+
+#[test]
+fn p6_deferred_python_without_a_walker_returns_the_original_error_without_frameworks() {
+    let file = "broken.py";
+    let broken = "def f(:\n";
+    let expected = extract_file(file, broken, Language::Python);
     assert!(matches!(expected, Err(KernelError::Defer(_))), "{expected:?}");
-    assert_eq!(extract_from_source("Sources/App/routes.swift", broken, Language::Swift, &frameworks), expected);
-    assert_eq!(fake.seen(), Vec::<(String, String)>::new());
+    let fake = Fake::new("fake", None);
+    let frameworks: Vec<Arc<dyn FrameworkResolver>> = vec![fake.clone()];
+    assert_eq!(extract_from_source(file, broken, Language::Python, &frameworks), expected);
+    assert!(fake.seen().is_empty());
+}
+
+#[test]
+fn defer_fallback_clean_swift_keeps_kernel_result_before_frameworks() {
+    let file = "Sources/App/Clean.swift";
+    let source = "struct A { func f() -> Int { 1 } }\n";
+    let base = extract_file(file, source, Language::Swift).unwrap();
+    let fake = Fake::new("fake", None);
+    let frameworks: Vec<Arc<dyn FrameworkResolver>> = vec![fake.clone()];
+    let result = run(file, source, Language::Swift, &frameworks);
+    assert_appended(&result, &base, file, &["fake"]);
+    assert_eq!(fake.seen(), vec![(file.to_string(), source.to_string())]);
 }
 
 #[test]

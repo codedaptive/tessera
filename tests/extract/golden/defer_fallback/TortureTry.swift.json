@@ -1,0 +1,648 @@
+{
+ "nodes": [
+  {
+   "id": "file:TortureTry.swift",
+   "kind": "file",
+   "name": "TortureTry.swift",
+   "qualifiedName": "TortureTry.swift",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 1,
+   "endLine": 57,
+   "startColumn": 0,
+   "endColumn": 0,
+   "isExported": false
+  },
+  {
+   "id": "import:afcc24dbefe0d43830f32e5f68976141",
+   "kind": "import",
+   "name": "Foundation",
+   "qualifiedName": "Foundation",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 5,
+   "endLine": 5,
+   "startColumn": 0,
+   "endColumn": 17,
+   "signature": "import Foundation"
+  },
+  {
+   "id": "constant:b32d5274199fcbd42b8723748d48761f",
+   "kind": "constant",
+   "name": "globalStore",
+   "qualifiedName": "globalStore",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 7,
+   "endLine": 7,
+   "startColumn": 0,
+   "endColumn": 44,
+   "isExported": false
+  },
+  {
+   "id": "constant:61e1cccc44d7bcfe6012217e16422d0e",
+   "kind": "constant",
+   "name": "globalLoader",
+   "qualifiedName": "globalLoader",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 8,
+   "endLine": 8,
+   "startColumn": 0,
+   "endColumn": 37,
+   "isExported": false
+  },
+  {
+   "id": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "kind": "class",
+   "name": "Repository",
+   "qualifiedName": "Repository",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 10,
+   "endLine": 56,
+   "startColumn": 0,
+   "endColumn": 1,
+   "visibility": "internal"
+  },
+  {
+   "id": "constant:f9f3d7953db2f7dca0eddee11c93987a",
+   "kind": "constant",
+   "name": "shared",
+   "qualifiedName": "Repository::shared",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 11,
+   "endLine": 11,
+   "startColumn": 4,
+   "endColumn": 55,
+   "visibility": "internal",
+   "isStatic": true
+  },
+  {
+   "id": "field:8de840e284af23f668c3fbd51509b622",
+   "kind": "field",
+   "name": "decoder",
+   "qualifiedName": "Repository::decoder",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 12,
+   "endLine": 12,
+   "startColumn": 4,
+   "endColumn": 59,
+   "visibility": "internal",
+   "isStatic": false
+  },
+  {
+   "id": "field:ff404db8cc24db15f223c40d4f35904d",
+   "kind": "field",
+   "name": "cache",
+   "qualifiedName": "Repository::cache",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 13,
+   "endLine": 13,
+   "startColumn": 4,
+   "endColumn": 58,
+   "visibility": "internal",
+   "isStatic": false
+  },
+  {
+   "id": "field:5e331681f01a629a32dbbc5ecc0f9532",
+   "kind": "field",
+   "name": "current",
+   "qualifiedName": "Repository::current",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 14,
+   "endLine": 14,
+   "startColumn": 4,
+   "endColumn": 56,
+   "visibility": "internal",
+   "isStatic": false
+  },
+  {
+   "id": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "kind": "method",
+   "name": "load",
+   "qualifiedName": "Repository::load",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 18,
+   "endLine": 40,
+   "startColumn": 4,
+   "endColumn": 5,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false,
+   "returnType": "Message2"
+  },
+  {
+   "id": "method:62962794279c3c99426ab6031814cfb6",
+   "kind": "method",
+   "name": "refresh",
+   "qualifiedName": "Repository::refresh",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 42,
+   "endLine": 48,
+   "startColumn": 4,
+   "endColumn": 5,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false
+  },
+  {
+   "id": "method:2fe574bc5f07fe3cdaa90c8bf24e1e85",
+   "kind": "method",
+   "name": "flush",
+   "qualifiedName": "Repository::flush",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 50,
+   "endLine": 50,
+   "startColumn": 4,
+   "endColumn": 26,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false
+  },
+  {
+   "id": "method:3318b8c4abbeae79e110702272539e86",
+   "kind": "method",
+   "name": "validate",
+   "qualifiedName": "Repository::validate",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 51,
+   "endLine": 51,
+   "startColumn": 4,
+   "endColumn": 42,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false
+  },
+  {
+   "id": "method:1fa1f8145997b3a1896de68650213051",
+   "kind": "method",
+   "name": "isReady",
+   "qualifiedName": "Repository::isReady",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 52,
+   "endLine": 52,
+   "startColumn": 4,
+   "endColumn": 42,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false,
+   "returnType": "Bool"
+  },
+  {
+   "id": "method:135079c4b5e4dc10d0627213fb7bddf4",
+   "kind": "method",
+   "name": "use",
+   "qualifiedName": "Repository::use",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 53,
+   "endLine": 53,
+   "startColumn": 4,
+   "endColumn": 48,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false
+  },
+  {
+   "id": "method:9eb66a934629856e0f3f307026c6c79b",
+   "kind": "method",
+   "name": "decodeFresh",
+   "qualifiedName": "Repository::decodeFresh",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 54,
+   "endLine": 54,
+   "startColumn": 4,
+   "endColumn": 78,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false,
+   "returnType": "Message2"
+  },
+  {
+   "id": "method:df9319e9e35228fc08a4c26bb7cac4dc",
+   "kind": "method",
+   "name": "items",
+   "qualifiedName": "Repository::items",
+   "filePath": "TortureTry.swift",
+   "language": "swift",
+   "startLine": 55,
+   "endLine": 55,
+   "startColumn": 4,
+   "endColumn": 55,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:TortureTry.swift",
+   "target": "import:afcc24dbefe0d43830f32e5f68976141",
+   "kind": "contains"
+  },
+  {
+   "source": "file:TortureTry.swift",
+   "target": "constant:b32d5274199fcbd42b8723748d48761f",
+   "kind": "contains"
+  },
+  {
+   "source": "file:TortureTry.swift",
+   "target": "constant:61e1cccc44d7bcfe6012217e16422d0e",
+   "kind": "contains"
+  },
+  {
+   "source": "file:TortureTry.swift",
+   "target": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "constant:f9f3d7953db2f7dca0eddee11c93987a",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "field:8de840e284af23f668c3fbd51509b622",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "field:ff404db8cc24db15f223c40d4f35904d",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "field:5e331681f01a629a32dbbc5ecc0f9532",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "method:62962794279c3c99426ab6031814cfb6",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "method:2fe574bc5f07fe3cdaa90c8bf24e1e85",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "method:3318b8c4abbeae79e110702272539e86",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "method:1fa1f8145997b3a1896de68650213051",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "method:135079c4b5e4dc10d0627213fb7bddf4",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "method:9eb66a934629856e0f3f307026c6c79b",
+   "kind": "contains"
+  },
+  {
+   "source": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "target": "method:df9319e9e35228fc08a4c26bb7cac4dc",
+   "kind": "contains"
+  }
+ ],
+ "unresolvedReferences": [
+  {
+   "fromNodeId": "file:TortureTry.swift",
+   "referenceName": "Foundation",
+   "referenceKind": "imports",
+   "line": 5,
+   "column": 0
+  },
+  {
+   "fromNodeId": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "referenceName": "Repository",
+   "referenceKind": "calls",
+   "line": 11,
+   "column": 29
+  },
+  {
+   "fromNodeId": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "referenceName": "JSONDecoder.make",
+   "referenceKind": "calls",
+   "line": 12,
+   "column": 23
+  },
+  {
+   "fromNodeId": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "referenceName": "Cache",
+   "referenceKind": "references",
+   "line": 13,
+   "column": 20
+  },
+  {
+   "fromNodeId": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "referenceName": "Cache.open",
+   "referenceKind": "calls",
+   "line": 13,
+   "column": 33
+  },
+  {
+   "fromNodeId": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "referenceName": "Message2",
+   "referenceKind": "references",
+   "line": 14,
+   "column": 17
+  },
+  {
+   "fromNodeId": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "referenceName": "Message2",
+   "referenceKind": "calls",
+   "line": 14,
+   "column": 34
+  },
+  {
+   "fromNodeId": "class:220b92cf9a08e11a7d7a46a6237fd15d",
+   "referenceName": "Data",
+   "referenceKind": "calls",
+   "line": 14,
+   "column": 49
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Message2",
+   "referenceKind": "references",
+   "line": 18,
+   "column": 37
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Message2",
+   "referenceKind": "calls",
+   "line": 19,
+   "column": 24
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Message2",
+   "referenceKind": "calls",
+   "line": 20,
+   "column": 24
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Message2",
+   "referenceKind": "calls",
+   "line": 21,
+   "column": 23
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "JSONDecoder().decode",
+   "referenceKind": "calls",
+   "line": 22,
+   "column": 19
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "JSONDecoder",
+   "referenceKind": "calls",
+   "line": 22,
+   "column": 24
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "User",
+   "referenceKind": "references",
+   "line": 22,
+   "column": 45
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "parser.parse",
+   "referenceKind": "calls",
+   "line": 23,
+   "column": 26
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Settings.Defaults.load",
+   "referenceKind": "calls",
+   "line": 24,
+   "column": 28
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Settings",
+   "referenceKind": "references",
+   "line": 24,
+   "column": 28
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Realm",
+   "referenceKind": "calls",
+   "line": 25,
+   "column": 25
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "removeItem",
+   "referenceKind": "calls",
+   "line": 27,
+   "column": 13
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "FileManager",
+   "referenceKind": "references",
+   "line": 27,
+   "column": 13
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "flush",
+   "referenceKind": "calls",
+   "line": 28,
+   "column": 13
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "validate",
+   "referenceKind": "calls",
+   "line": 29,
+   "column": 13
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "isReady",
+   "referenceKind": "calls",
+   "line": 30,
+   "column": 12
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "use",
+   "referenceKind": "calls",
+   "line": 31,
+   "column": 8
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Foo",
+   "referenceKind": "calls",
+   "line": 31,
+   "column": 17
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Bar.make",
+   "referenceKind": "calls",
+   "line": 31,
+   "column": 29
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Baz.build",
+   "referenceKind": "calls",
+   "line": 31,
+   "column": 45
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Cache.open",
+   "referenceKind": "calls",
+   "line": 32,
+   "column": 29
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "cached.touch",
+   "referenceKind": "calls",
+   "line": 33,
+   "column": 12
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "decodeFresh",
+   "referenceKind": "calls",
+   "line": 35,
+   "column": 31
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Message2",
+   "referenceKind": "calls",
+   "line": 36,
+   "column": 24
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Data",
+   "referenceKind": "calls",
+   "line": 36,
+   "column": 39
+  },
+  {
+   "fromNodeId": "method:c7d83d7c39a595013f0f7051b31debc8",
+   "referenceName": "Message2",
+   "referenceKind": "calls",
+   "line": 39,
+   "column": 20
+  },
+  {
+   "fromNodeId": "method:62962794279c3c99426ab6031814cfb6",
+   "referenceName": "client.fetch",
+   "referenceKind": "calls",
+   "line": 43,
+   "column": 30
+  },
+  {
+   "fromNodeId": "method:62962794279c3c99426ab6031814cfb6",
+   "referenceName": "fetch",
+   "referenceKind": "calls",
+   "line": 44,
+   "column": 30
+  },
+  {
+   "fromNodeId": "method:62962794279c3c99426ab6031814cfb6",
+   "referenceName": "Client",
+   "referenceKind": "references",
+   "line": 44,
+   "column": 30
+  },
+  {
+   "fromNodeId": "method:62962794279c3c99426ab6031814cfb6",
+   "referenceName": "store.save",
+   "referenceKind": "calls",
+   "line": 45,
+   "column": 18
+  },
+  {
+   "fromNodeId": "method:62962794279c3c99426ab6031814cfb6",
+   "referenceName": "map",
+   "referenceKind": "calls",
+   "line": 46,
+   "column": 20
+  },
+  {
+   "fromNodeId": "method:62962794279c3c99426ab6031814cfb6",
+   "referenceName": "items",
+   "referenceKind": "calls",
+   "line": 46,
+   "column": 25
+  },
+  {
+   "fromNodeId": "method:62962794279c3c99426ab6031814cfb6",
+   "referenceName": "Item",
+   "referenceKind": "calls",
+   "line": 46,
+   "column": 52
+  },
+  {
+   "fromNodeId": "method:1fa1f8145997b3a1896de68650213051",
+   "referenceName": "Bool",
+   "referenceKind": "references",
+   "line": 52,
+   "column": 29
+  },
+  {
+   "fromNodeId": "method:9eb66a934629856e0f3f307026c6c79b",
+   "referenceName": "Message2",
+   "referenceKind": "references",
+   "line": 54,
+   "column": 43
+  },
+  {
+   "fromNodeId": "method:9eb66a934629856e0f3f307026c6c79b",
+   "referenceName": "Message2",
+   "referenceKind": "calls",
+   "line": 54,
+   "column": 58
+  },
+  {
+   "fromNodeId": "method:62962794279c3c99426ab6031814cfb6",
+   "referenceName": "items",
+   "referenceKind": "function_ref",
+   "line": 47,
+   "column": 12
+  }
+ ],
+ "errors": []
+}
