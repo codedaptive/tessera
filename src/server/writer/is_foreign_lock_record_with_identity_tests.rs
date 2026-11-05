@@ -1,5 +1,10 @@
 use super::test_project::project;
-use super::{is_foreign_lock_record_with_identity, IndexIdentity, WriterLockInfo};
+use super::{
+    is_foreign_lock_record_with_identity, read_index_identity, read_index_identity_at_database,
+    IndexIdentity, WriterLockInfo,
+};
+use std::os::unix::fs::symlink;
+use std::path::Path;
 
 fn record(root: &str, dir: &str, db: &str) -> WriterLockInfo {
     WriterLockInfo {
@@ -20,6 +25,148 @@ fn selected(dir: &str, db: &str, links: u64) -> Option<IndexIdentity> {
         db_id: db.into(),
         db_links: links,
     })
+}
+
+fn stale_record(root: &Path, current: &IndexIdentity) -> WriterLockInfo {
+    assert_eq!(current.db_links, 1);
+    assert_ne!(current.dir_id, "9:9");
+    assert_ne!(current.db_id, "9:8");
+    record(
+        std::fs::canonicalize(root).unwrap().to_str().unwrap(),
+        "9:9",
+        "9:8",
+    )
+}
+
+#[test]
+fn fork_delta_shared_index_directory_is_not_foreign() {
+    let (tmp, root) = project("fork-delta-dir", "p");
+    let other = tmp.join("other");
+    std::fs::create_dir(&other).unwrap();
+    symlink(root.join(".codegraph"), other.join(".codegraph")).unwrap();
+    let current = read_index_identity(&root).unwrap();
+    let copied = stale_record(&other, &current);
+    assert!(!is_foreign_lock_record_with_identity(&copied, &root, || {
+        Some(current)
+    }));
+}
+
+#[test]
+fn fork_delta_shared_database_in_another_directory_is_not_foreign() {
+    let (tmp, root) = project("fork-delta-db", "p");
+    let other = tmp.join("other");
+    std::fs::create_dir_all(other.join(".codegraph")).unwrap();
+    symlink(
+        root.join(".codegraph/codegraph.db"),
+        other.join(".codegraph/codegraph.db"),
+    )
+    .unwrap();
+    let current = read_index_identity(&root).unwrap();
+    let copied = stale_record(&other, &current);
+    assert!(!is_foreign_lock_record_with_identity(&copied, &root, || {
+        Some(current)
+    }));
+}
+
+#[test]
+fn fork_delta_shared_directory_without_readable_database_is_not_foreign() {
+    let (tmp, root) = project("fork-delta-dir-no-db", "p");
+    let other = tmp.join("other");
+    std::fs::create_dir(&other).unwrap();
+    symlink(root.join(".codegraph"), other.join(".codegraph")).unwrap();
+    let mut current = read_index_identity(&root).unwrap();
+    current.db_id = format!("selected:{}", current.db_id);
+    let copied = stale_record(&other, &current);
+    std::fs::remove_file(root.join(".codegraph/codegraph.db")).unwrap();
+    assert!(read_index_identity(&other).is_none());
+    assert!(!is_foreign_lock_record_with_identity(&copied, &root, || {
+        Some(current)
+    }));
+}
+
+#[test]
+fn fork_delta_independent_copy_is_foreign() {
+    let (tmp, root) = project("fork-delta-copy", "p");
+    let other = tmp.join("other");
+    std::fs::create_dir_all(other.join(".codegraph")).unwrap();
+    std::fs::copy(
+        root.join(".codegraph/codegraph.db"),
+        other.join(".codegraph/codegraph.db"),
+    )
+    .unwrap();
+    let current = read_index_identity(&root).unwrap();
+    let copied = stale_record(&other, &current);
+    assert!(is_foreign_lock_record_with_identity(&copied, &root, || {
+        Some(current)
+    }));
+}
+
+fn selected_index_identity(root: &Path) -> IndexIdentity {
+    std::fs::create_dir(root.join("sel")).unwrap();
+    std::fs::write(root.join("sel/index.db"), "selected db").unwrap();
+    let current = read_index_identity_at_database(&root.join("sel/index.db")).unwrap();
+    let root_based = read_index_identity(root).unwrap();
+    assert_ne!(current.dir_id, root_based.dir_id);
+    assert_ne!(current.db_id, root_based.db_id);
+    current
+}
+
+#[test]
+fn fork_delta_selected_directory_alias_is_not_foreign() {
+    let (tmp, root) = project("fork-delta-selected-dir", "p");
+    let current = selected_index_identity(&root);
+    let other = tmp.join("other");
+    std::fs::create_dir(&other).unwrap();
+    symlink(root.join("sel"), other.join(".codegraph")).unwrap();
+    assert!(read_index_identity(&other).is_none());
+    let copied = stale_record(&other, &current);
+    assert!(!is_foreign_lock_record_with_identity(&copied, &root, || {
+        Some(current)
+    }));
+}
+
+#[test]
+fn fork_delta_root_based_directory_alias_is_foreign_to_selected_index() {
+    let (tmp, root) = project("fork-delta-root-based-dir", "p");
+    let current = selected_index_identity(&root);
+    let other = tmp.join("other");
+    std::fs::create_dir(&other).unwrap();
+    symlink(root.join(".codegraph"), other.join(".codegraph")).unwrap();
+    let copied = stale_record(&other, &current);
+    assert!(is_foreign_lock_record_with_identity(&copied, &root, || {
+        Some(current)
+    }));
+}
+
+#[test]
+fn fork_delta_selected_database_alias_is_not_foreign() {
+    let (tmp, root) = project("fork-delta-selected-db", "p");
+    let current = selected_index_identity(&root);
+    let other = tmp.join("other");
+    std::fs::create_dir_all(other.join(".codegraph")).unwrap();
+    symlink(root.join("sel/index.db"), other.join(".codegraph/codegraph.db")).unwrap();
+    assert_ne!(read_index_identity(&other).unwrap().dir_id, current.dir_id);
+    let copied = stale_record(&other, &current);
+    assert!(!is_foreign_lock_record_with_identity(&copied, &root, || {
+        Some(current)
+    }));
+}
+
+#[test]
+fn fork_delta_root_based_database_alias_is_foreign_to_selected_index() {
+    let (tmp, root) = project("fork-delta-root-based-db", "p");
+    let current = selected_index_identity(&root);
+    let other = tmp.join("other");
+    std::fs::create_dir_all(other.join(".codegraph")).unwrap();
+    symlink(
+        root.join(".codegraph/codegraph.db"),
+        other.join(".codegraph/codegraph.db"),
+    )
+    .unwrap();
+    let copied = stale_record(&other, &current);
+    assert!(is_foreign_lock_record_with_identity(&copied, &root, || {
+        Some(current)
+    }));
 }
 
 #[test]

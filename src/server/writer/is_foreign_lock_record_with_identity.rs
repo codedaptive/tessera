@@ -1,13 +1,21 @@
 //! Classifying a writer record against a caller-selected index identity.
 
-use super::{IndexIdentity, WriterLockInfo};
+use super::{read_index_identity, IndexIdentity, WriterLockInfo};
 use crate::server::lockfile::{is_process_alive, process_start_time};
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 /// Applies the fork's foreign-record rules, checking reused PIDs before copied indexes.
 /// A changed OS start time makes a live PID foreign without needing an index identity.
-/// A copied record needs another root, both differing identities, and a readable single-link database.
-/// This copied-index rule excludes records at this root, moved indexes, and hard-linked databases.
+/// A copied record needs all of these:
+/// - another non-empty root, compared exactly against the canonical project root (or the supplied path if
+///   canonicalization fails);
+/// - both non-empty recorded identities, each differing from the caller-selected identity;
+/// - a caller-selected identity whose database has exactly one hard link;
+/// - the recorded root's index identity, read now, absent or having a different database identity;
+/// - the recorded root's `.codegraph` directory, stat'd now, absent or differing from the selected dir_id.
+/// These checks exempt a matching root, either matching recorded identity, a multiply linked selected
+/// database, and a recorded root whose current directory or database identity matches the selected identity.
 pub(crate) fn is_foreign_lock_record_with_identity(
     record: &WriterLockInfo,
     project_root: &Path,
@@ -32,6 +40,13 @@ pub(crate) fn is_foreign_lock_record_with_identity(
         return false;
     }
     identity().is_some_and(|current| {
-        current.db_links == 1 && *dir_id != current.dir_id && *db_id != current.db_id
+        // A holder follows replacements behind aliases, so its recorded identities may be obsolete.
+        current.db_links == 1
+            && *dir_id != current.dir_id
+            && *db_id != current.db_id
+            && !read_index_identity(Path::new(root))
+                .is_some_and(|recorded| recorded.db_id == current.db_id)
+            && !std::fs::metadata(Path::new(root).join(".codegraph"))
+                .is_ok_and(|dir| format!("{}:{}", dir.dev(), dir.ino()) == current.dir_id)
     })
 }
