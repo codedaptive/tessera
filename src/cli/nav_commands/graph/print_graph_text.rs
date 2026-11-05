@@ -1,7 +1,7 @@
 //! Human-readable CLI graph answers with definition-local counts and headings.
 
 use super::super::support::js_slice_end;
-use super::{describe_symbol_node, relationships, CollectedDefinition, GraphAnswer};
+use super::{connection_location, describe_symbol_node, relationships, CollectedDefinition, GraphAnswer};
 use crate::cli::Glyphs;
 use crate::shared::{EdgeKind, Node};
 use std::io::{self, Write};
@@ -53,8 +53,9 @@ fn print_connections(
     let total = entry.nodes.len();
     let nodes = &entry.nodes[..js_slice_end(total, answer.number)];
     let truncated = total.to_string().parse::<f64>().unwrap_or(f64::INFINITY) > answer.number;
+    let shown = nodes.len();
     let count = if truncated {
-        format!("{} of {total}", nodes.len())
+        format!("{shown} of {total}")
     } else {
         total.to_string()
     };
@@ -87,20 +88,21 @@ fn print_connections(
         } else {
             format!(" [{}]", kinds.join(", "))
         };
-        writeln!(out, "{:<12}{}{relation}", node.kind.to_string(), node.name)?;
-        let loc = if node.start_line == 0 {
-            String::new()
+        let itself = if entry.recursive.contains(&node.id) {
+            " (calls itself)"
         } else {
-            format!(":{}", node.start_line)
+            ""
         };
-        writeln!(out, "  {}{loc}\n", node.file_path)?;
-    }
-    if truncated {
+        writeln!(out, "{:<12}{}{itself}{relation}", node.kind.to_string(), node.name)?;
         writeln!(
             out,
-            "Showing {} of {total}; pass --limit to widen.",
-            nodes.len()
+            "  {}{}\n",
+            node.file_path,
+            connection_location(answer.command, &entry.edges, node)
         )?;
+    }
+    if truncated {
+        writeln!(out, "Showing {shown} of {total}; pass --limit to widen.")?;
     }
     Ok(())
 }
