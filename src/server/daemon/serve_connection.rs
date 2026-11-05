@@ -1,12 +1,12 @@
 //! One connection to the machine server, from hello to close.
 
-use super::stamp_each_line::StampEachLine;
-use super::stamp_each_reply::StampEachReply;
+use super::forward_client_lines::forward_client_lines;
 use super::{read_client_hello, session_for_peers, ClientPeers};
 use crate::server::engine::Engine;
 use crate::server::maintenance::wall_clock_ms;
 use crate::server::protocol::serve_lines;
 use std::io::{BufReader, Cursor, Read, Write};
+use std::net::Shutdown;
 use std::os::unix::net::UnixStream;
 use std::sync::Arc;
 use std::time::Duration;
@@ -18,9 +18,12 @@ const CLIENT_HELLO_TIMEOUT: Duration = Duration::from_secs(3);
 /// the version before it sends anything else), reads the optional client hello, then serves the session
 /// `session_for_peers` makes from `engine`, starting with any bytes read while looking for a hello. The hello
 /// (None without one) is passed to `on_peers` before the session starts, so the server knows whose it is.
-/// Shared activity is stamped after reading the hello, as each session line is read, and when each reply is
-/// flushed, covering lines queued while a call runs. Returns when the client closes the connection (or the
-/// server shuts it down) and the first I/O error otherwise.
+/// Shared activity (`engine.last_call`) is stamped once after the hello and then as each client line arrives on
+/// the socket, read by `forward_client_lines` on its own thread, so a line sent while a call runs counts at once.
+/// Replies are never stamped: they are the server's output, not client activity. When the session ends, for any
+/// reason, the stream is shut down and the reader thread joined, so no reader is left stamping lines nobody
+/// answers. Returns when the client closes the connection (or the server shuts it down) and the first I/O error
+/// otherwise.
 pub fn serve_connection(
     stream: UnixStream,
     engine: Arc<Engine>,
@@ -32,16 +35,21 @@ pub fn serve_connection(
     writer.write_all(hello_line.as_bytes())?;
     writer.write_all(b"\n")?;
     writer.flush()?;
+    let closer = stream.try_clone()?;
     let mut reader = BufReader::new(stream);
     let (peers, put_back) = read_client_hello(&mut reader, CLIENT_HELLO_TIMEOUT);
     engine.last_call.touch(wall_clock_ms());
     on_peers(peers.as_ref());
-    let input = StampEachLine::new(
+    let (input, forwarder) = forward_client_lines(
         BufReader::new(Cursor::new(put_back).chain(reader)),
         engine.last_call.clone(),
         Arc::new(wall_clock_ms),
     );
-    let output = StampEachReply::new(writer, engine.last_call.clone(), Arc::new(wall_clock_ms));
     let session = session_for_peers(peers.as_ref(), engine, process_tools);
-    serve_lines(&session, input, output)
+    let served = serve_lines(&session, input, writer);
+    // Shutdown wakes the reader blocked on the socket, so the join is bounded. The client may have closed the
+    // stream already, and a shutdown error or a reader panic says nothing the session's result does not.
+    let _ = closer.shutdown(Shutdown::Both);
+    let _ = forwarder.join();
+    served
 }

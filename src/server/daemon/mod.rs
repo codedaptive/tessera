@@ -9,6 +9,9 @@ mod bind_first_usable_socket;
 mod clear_stale_server_lock;
 mod client_entry;
 mod client_hello;
+mod client_lines;
+mod client_lines_buf_read;
+mod client_lines_read;
 mod client_peers;
 mod client_sweep_interval;
 mod daemon;
@@ -20,6 +23,7 @@ mod daemon_start_error_display;
 mod daemon_stop;
 mod daemon_sweep_dead_clients_every;
 mod ensure_state_dir;
+mod forward_client_lines;
 mod is_older_release;
 mod lock_acquire;
 mod max_hello_line_bytes;
@@ -37,13 +41,6 @@ mod server_lock_encode;
 mod server_paths;
 mod server_paths_for_state_dir;
 mod session_for_peers;
-mod stamp_each_line;
-mod stamp_each_line_buf_read;
-mod stamp_each_line_new;
-mod stamp_each_line_read;
-mod stamp_each_reply;
-mod stamp_each_reply_new;
-mod stamp_each_reply_write;
 mod state_dir;
 mod state_dir_identity;
 mod wait_for_stop_signal;
@@ -93,6 +90,8 @@ mod client_entry_tests;
 #[cfg(test)]
 mod client_hello_tests;
 #[cfg(test)]
+mod client_lines_tests;
+#[cfg(test)]
 mod client_peers_tests;
 #[cfg(test)]
 mod client_sweep_interval_tests;
@@ -114,6 +113,8 @@ mod daemon_sweep_dead_clients_every_tests;
 mod daemon_tests;
 #[cfg(test)]
 mod ensure_state_dir_tests;
+#[cfg(test)]
+mod forward_client_lines_tests;
 #[cfg(test)]
 mod is_older_release_tests;
 #[cfg(test)]
@@ -148,10 +149,6 @@ mod server_paths_for_state_dir_tests;
 mod server_paths_tests;
 #[cfg(test)]
 mod session_for_peers_tests;
-#[cfg(test)]
-mod stamp_each_line_tests;
-#[cfg(test)]
-mod stamp_each_reply_tests;
 #[cfg(test)]
 mod state_dir_identity_tests;
 #[cfg(test)]

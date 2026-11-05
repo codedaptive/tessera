@@ -1,9 +1,9 @@
-//! `StampEachLine` routes reads through its activity-stamping buffer interface.
+//! `ClientLines` reads through its line buffer.
 
-use super::stamp_each_line::StampEachLine;
+use super::client_lines::ClientLines;
 use std::io::{BufRead, Read};
 
-impl<R: BufRead> Read for StampEachLine<R> {
+impl Read for ClientLines {
     fn read(&mut self, output: &mut [u8]) -> std::io::Result<usize> {
         if output.is_empty() {
             return Ok(0);
