@@ -74,6 +74,12 @@ Test-only items are not listed.
   `IndexProgress`, `IndexPhase` (`index_progress.rs`, `index_phase.rs`); `IndexResult`, `IndexTimings`,
   `ResolutionOutcome`; `UnsupportedExtensionCount { ext, count }` (`unsupported_extension_count.rs`);
   `FileBundle`, `FileOutcome`; `extract_one`, `run_extraction_pool`, `write_bundles`, `kernel_error_entry`.
+  `FileOutcome` follows the fork's per-file count (sync-files-errored-count, fork 4fdda779 index.ts:2702-2720): a
+  `parser_error` is `Errored`; nodes > 0 is `Indexed`; zero nodes with an error-severity entry is `Errored`
+  (`files_errored`); zero nodes in yaml, twig or properties (tracked at file level) is `Indexed`; otherwise `Empty`
+  (recorded, counted in `files_skipped`). Still open (R-11 gaps, sync follow-ups): `SyncResult.failed` omits
+  error-bearing files (index.ts:4081), and a grammar-unavailable file stores a zero-node row where the fork stores
+  none (index.ts:2671).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
   `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count,
   shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
