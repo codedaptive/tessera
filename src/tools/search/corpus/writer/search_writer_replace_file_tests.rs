@@ -1,7 +1,7 @@
 use super::search_writer::SearchWriter;
 use crate::shared::test_support::TempDir;
 use crate::tools::search::corpus::corpus_test_support::{
-    docs_of, kit_hits, meta_of, node, terms_of,
+    docs_of, kit_document_count, kit_hits, meta_of, node,
 };
 
 fn row(id: &str, file: &str, length: i64, tier: i64) -> (String, String, i64, i64) {
@@ -37,7 +37,7 @@ fn replace_retires_the_files_old_nodes_and_posts_the_new_ones_in_the_delta() {
         kit_hits(&dir.join("tessera-search-delta.db"), "new"),
         ["n3"]
     );
-    assert!(terms_of(&writer.sidecar).contains(&"new".to_string()));
+    assert_eq!(kit_document_count(&dir.join("tessera-search-delta.db")), 1);
 }
 
 #[test]
@@ -54,6 +54,7 @@ fn replacing_twice_removes_the_first_delta_posting_and_a_moved_node_leaves_its_o
         .unwrap();
     writer.commit().unwrap();
     assert!(kit_hits(&dir.join("tessera-search-delta.db"), "first").is_empty());
+    assert_eq!(kit_document_count(&dir.join("tessera-search-delta.db")), 1);
     assert_eq!(
         docs_of(&writer.sidecar),
         [row("n1", "b.ts", 5, 1), row("n2", "b.ts", 5, 2)]

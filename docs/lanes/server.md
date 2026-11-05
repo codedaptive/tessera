@@ -39,6 +39,9 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `builder::{ProjectBuilder, BuilderOnDemand}`: `ensure`, `release`, `stop`; these server-facing
   methods return no outcome. The adapter starts sync's client lazily, not during MCP initialization.
 - `anchor::{resolve_repo_anchor, session_call_guard}`: launch-root discovery and required-path guard.
+- `anchor::{nearest_index_root, select_index_root_for_call, unsafe_index_root_reason}`: shared
+  schema-aware index discovery, builder-aware selection and unsafe index-root refusal. Tools retains
+  its separate copy until the tools-owned migration; CLI and server selection use this public server helper.
 - `focus::{normalise_focus_args, session_focus_entries}`: launch validation and stored session focus.
 - `allowlist::ToolAllowlist`: per-session listing and call policy, not tool implementation.
 - `daemon::{Daemon, ServerPaths, ClientHello}` and `control::request_project_release`: local shared
@@ -46,13 +49,17 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `hook::run_worktree_hook` and `cli::worktree_hook_command`: hook decision transport and command wrapper.
 - `cli::{run, parse_serve_args, serve_command, ServeOptions, ServeEnv, ServeMode}`: executable dispatch,
   launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
+- `cli::index_maintenance_command`: injectable init/uninit/index/sync dispatch, using store's initialization
+  and directory APIs and sync's complete project build/discard/sync entry points. CLI does not compose
+  low-level indexers or search sidecars. `writer::with_rebuild_locks` fences full index recreation by project
+  root. The CLI uses the crate-internal `writer::*_at_database` and `*_at_path` forms, which tie `rebuild.pid`,
+  `writer.pid` and the identity check to the one selected database file (S-30).
 
 ## Current serve wiring
 
 1. `src/cli/run.rs` supplies `tools::registry::tool_registry()` to `serve_command` and sets
    `ServeEnv::builder_program` to the current executable. The registry registers the tools the tools
-   lane has served so far (seven on main: status, files, search, node, callers, callees, impact;
-   `docs/lanes/tools.md`, "Tools served"); a tool is served only once tools registers it.
+   lane has served so far (the list is `docs/lanes/tools.md`, "Tools served"); a tool is served only once tools registers it.
 2. `src/cli/serve_engine.rs` builds `OpenProjects` with `tools::project::open_indexed_project`.
    That opener supplies the tools lane's `IndexedProject`, not the server's test stand-in.
 3. `src/cli/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
@@ -61,7 +68,15 @@ The useful seams are deliberately smaller than the list of implementation files:
    the builder to ensure the project before invoking the handler. The handler chooses the index root
    and uses the shared project table; the server does not open a default project at initialization.
 5. The engine's project-release hook delegates released roots to the builder. Direct-session and
-   machine-server shutdown close the engine's projects before stopping their builder.
+   machine-server shutdown run `Engine::stop` (server-shutdown-freshness):
+   - It closes the engine's projects and ends every status change-count measurement together
+     (`crate::sync::end_freshness_measurements`, fork engine.ts:203-221), and returns only when both
+     have finished.
+   - The builder is stopped after that, by whoever owns it (`serve_direct`, `run_server_process`).
+   - A concurrent second `Daemon::stop` returns at once without waiting for the first.
+   - Every lib unit test that stops a daemon or engine holds `crate::sync::measurement_test_lock()` as
+     its first statement, never inside a helper; the lock is not reentrant.
+   - At 4fdda779 the fork's stop also stops its pinned opener. Tessera has none until sync-pinned-open (R-18 B7).
 
 Direct mode and the detached machine server use this builder wiring. The proxy's ordinary
 in-process fallback uses indexed projects **without** starting another builder. A state-directory
@@ -80,6 +95,50 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera builder` | Runs the sync lane's builder process over stdio until stdin closes. |
 | `tessera botlink ping\|list\|call\|rpc` | One local MCP operation per process; JSON output, no banner. |
 | `tessera worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
+| `tessera init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
+| `tessera index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
+| `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
+| `tessera uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
+| `tessera node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav) over the tools entries, with commander's flags; numeric flags give the fork's result for every input (S-45); `-h`/`--help` print commander's help on stdout, exit 0. |
+
+`init` accepts `-f`/`--force`, `-v`/`--verbose`, `-y`/`--yes` and legacy `-i`/`--index`.
+`index` accepts `-f`/`--force`, `-q`/`--quiet` and `-v`/`--verbose`; quiet wins over verbose
+but does not hide admission/release refusals. Init and index refuse a filesystem root, home or a parent
+of home unless forced. Init repairs an empty or schema-less database but leaves proven foreign bytes alone.
+Bare `index`, `sync` and `uninit` walk upward through the schema-aware shared root helper; init and
+explicit index paths never do. `status` is not a CLI command in this surface.
+`--color`/`--no-color` are stripped from any argv position for every command before dispatch (fork `codegraph.ts:176`); no
+ANSI is written and `NO_COLOR`/`FORCE_COLOR` are ignored.
+
+`query` is dispatched (server-cli-nav-entries, fork `codegraph.ts` 4fdda779:1493):
+- **The search.** It runs `search_nodes_js_limit(search, kinds, parseInt(--limit || 10) + 1)`. Generated files come last, and the list is cut at the limit.
+- **`--json`.** It prints `search_results_json` on stdout and the truncation line on stderr. A search error prints `Search failed: <msg>` and exits 1.
+- **An unknown `--kind`** searches the text's `kind:` filters when it has any. Otherwise it answers no results (S-68).
+- **A refused limit with an unknown `--kind`.** With no text kind, a NaN or Infinity limit is an ignored test carrying the fork's `Search failed: datatype mismatch` until tools-search-raw-kind.
+
+`node --offset` passes `parseInt` to `handle_node_js_offset`, Infinity included (`offset Infinity is past the end`).
+
+An MCP number beyond f64 (an `offset` of `1e400`) is a JSON-RPC parse error, known difference 16 (S-70). server-node-offset-wire is dropped. The offline proxy's silence on an unparsable line is server-offline-proxy-parse-reply (#5887).
+
+`codegraph callers` lists each caller at its call-site lines (server-cli-callers-call-sites, fork 4fdda779
+`codegraph.ts:2642-2690`):
+- **Text rows.** Up to 10 call-site lines, then `, +N more` (`format_call_site_lines(&call_site_lines(..), 10)` over the row's own edges from `GraphTraverser::get_call_sites`). A row shows the declaration line when no edge has a line.
+- **Self-calls.** A symbol that calls itself is a row of its own, marked ` (calls itself)` before any ` [kinds]` bracket.
+- **Callees.** `codegraph callees` keeps each callee's declaration line.
+- **`--json` rows.** Every row, in `definitions[].<direction>` and in the top-level union, is the cliNode fields plus `relationships`, `lines` (every call-site line, uncapped) and `recursive`.
+- **Edges.** Rows carry no `edges`. Each site's edge is in `definitions[].edges`, filtered to the rows shown (K-40).
+- **The union.** Its `lines` and `recursive` combine every definition.
+- **Unchanged.** Impact.
+
+Full index holds `rebuild.pid`, asks the existing machine server to release the canonical project root,
+then takes `writer.pid` through owner discard/build. No server is stopped. Failed release confirmation
+refuses recreation; owned-lock cleanup is attempted on normal/error returns and is best effort. Init and sync take the
+writer slot for their work. Init/index supervise owner progress and database/WAL changes, abort on parent
+or host loss, and stop/join the watches when work ends; sync has no additional command supervisor.
+
+Init calls watch fallback in both new and already-initialized paths. When watching is disabled it offers
+owner-installed git sync hooks; `--yes` chooses hooks without prompting. Uninit removes only owned hook
+blocks and preserves unrelated user content. The noninteractive uninit confirmation cancels at EOF.
 
 `serve` accepts `--mcp`, `-p`/`--path`, repeatable `--focus`, and `--no-watch`.
 Relative launch paths resolve against the process working directory; absent `-p`, that directory
@@ -222,9 +281,39 @@ These are responsibility mappings, not claims that every fork feature is registe
 
 ## Known differences and open points
 
+- **No query worker pool (S-66):** tool calls run in the server process, so the fork's pool, its idle
+  retirement to one worker and its 5-minute trim (query-pool.ts, query-worker.ts at 4fdda779) have no
+  counterpart. The per-project idle close (`project_idle_timeout.rs`, 600 s, `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS`)
+  stays as it is.
+- **CLI telemetry omitted:** neither `recordIndexTelemetry` nor uninit's lifecycle event is ported.
+- **CLI decoration omitted:** clack layout, colors and shimmer animation beyond script-visible text are
+  not ported. Verbose output uses sync's `IndexProgress`; fork worker-lifecycle and memory lines are omitted.
+- **Git sync-hook removal is implemented:** the conditional omission for a product that installs no hooks
+  does not apply. Init can install owner hooks, and uninit removes their owned blocks through sync's API.
+- **Unsupported-extension breakdown pending:** unsupported-only counts and the inactive guidance are
+  printed. Sync's `IndexResult` now carries `files_skipped_unsupported` and `top_unsupported_extensions`
+  (sync-unsupported-summary), but the CLI does not print that detail yet: `server-cli-index-summary` does.
+- **Ignored-repository offer pending:** `offerIndexIgnoredRepos`, its config-writing prompt and re-index
+  are deferred to `server-cli-index-summary`, which uses extract's config writer
+  (`crate::extract::add_include_ignored_patterns`). No local config writer or second repository scan
+  substitutes for it.
+- **Pending-reference-only sync output pending:** this phase treats `pendingRefsProcessed` as zero.
+  Sync's orphan-sweep/recovery counts and their CLI lines await the owner implementation and
+  `server-cli-index-summary`; ordinary changed-file sync is not a claim of pending-only recovery parity.
+- **Project config:** the CLI passes `IndexOptions::default()` (`scan: None`), so sync's shared entry points
+  load the project root's `codegraph.json` once per build or sync (sync-scan-config), as the builder and
+  watcher do. The CLI has no loader of its own (S-23).
+- **Selected database, legacy identity:** CLI maintenance selects one database target and keeps the scan
+  root separate. It threads that one file through discard, build, sync, supervision, locks, identity checks
+  and ownership-checked cleanup. The root-based public `writer` functions keep their signatures and
+  behaviour: `read_index_identity` still reads `.codegraph/codegraph.db` under the project root. That is
+  not whole-server identity parity, which stays an open point. PID-owned cleanup keeps the existing
+  ownership rules, with no stronger replacement-file guarantee. The selected-target and cleanup-drift
+  proofs are deterministic tests, not a WSL run.
+
 - **Ensure outcomes and metadata boundary:** the server-owned `ProjectBuilder` outcome propagates
   `Ready`/`Building`/`None` to session dispatch. An already-open index held by the builder with cached
-  freshness skips ensure IPC when the selected index file exists, no `rebuild.pid` is present,
+  freshness skips ensure IPC when schema-aware selection finds an initialized index, no `rebuild.pid` is present,
   and no `.git` entry intervenes between the requested path and that index's root. `Building`
   returns success-shaped guidance without running the handler, except when a decoded `rebuild.pid`
   at the outcome root has mode `rebuild`, allowing the handler to use the existing index.
@@ -239,6 +328,7 @@ These are responsibility mappings, not claims that every fork feature is registe
   client's `stop_wait`, so shutdown does not hang on a builder that never replies; a timeout does not
   confirm that the slot was released. The external `control::request_project_release` takes its own
   timeout and applies read timeouts to server waits.
+- **Load flake:** `tests/cli/server_process.rs:54` (reconnect wait, 10 s per reply) can fail under heavy load; a lane follow-up.
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
   registry contains only status/files. Focus infrastructure and the spec do not imply unregistered tools.
 - **Executable naming and remaining hint coverage:** S-6 names the executable `tessera` and retains
@@ -251,8 +341,8 @@ These are responsibility mappings, not claims that every fork feature is registe
 
 ## Validation commands
 
-Run narrow commands from the worktree through make; these are reference commands, **not run for this
-documentation-only order**. No local receipts or prior test passes are claimed by this guide.
+Run narrow commands from the worktree through make. These are reference commands; this guide is not
+itself a test receipt. Each completed index-command push requires all four selections and `make check`.
 
 ```sh
 make zone-test-one DIR=src/server
@@ -260,12 +350,15 @@ make zone-test-one DIR=src/cli
 make zone-test-one DIR=tests/server
 make zone-test-one DIR=tests/cli
 make zone-test-status
+make check
 ```
 
 `tests/server/serve_real_tools.rs` contains assertions for status/files against a real index and
 builder startup/shutdown. `tests/server/machine_server.rs` covers shared clients, idle/release and
-shutdown over a socket. Their existence is not a receipt. Documentation-only proof is the doc diff
-and read-only review; no build, type-check or whole-suite run is required by this order.
+shutdown over a socket. `tests/cli/index_commands.rs` ports the fork's explicit-index-path,
+noninteractive init and schema-less CLI/init cases, plus sync/uninit and release/hook lifecycle checks.
+Sibling unit tests cover root safety, result branches, command parsing, locks and scoped watchdogs.
+Their existence is not a receipt. No whole-product suite is run by the server lane.
 
 ## Doc drift
 

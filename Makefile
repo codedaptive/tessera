@@ -2,7 +2,7 @@
 # codeteam's launch script sets MAKEFILES=<codeteam>/zone/zone.mk, so zone-test, zone-test-one, zone-test-status
 # and warm come from there; zone-test-one runs `make test-one DIR=...` below through zone-tool (record, cache, slots).
 CARGO ?= cargo
-.PHONY: test-one check fmt fmt-one lines
+.PHONY: test-one check fmt fmt-one lines bin
 
 # DIR=src/<a>/<b> runs the unit tests in module a::b; DIR=tests/<lane> runs that integration test target.
 # CARGO_TEST_ARGS: a bare name (CARGO_TEST_ARGS=program_name) is a test-name filter and replaces the module filter
@@ -22,6 +22,10 @@ test-one:
 
 check:
 	$(CARGO) check --all-targets
+
+# The tessera binary at this checkout's tip, for the smoke run and the parity harness (TESSERA_BIN): cargo-target/debug/tessera.
+bin:
+	$(CARGO) build --bin tessera
 
 # The whole crate. It follows src/lib.rs's #[path] lines into kernel/, which stays as upstream has it: lanes use fmt-one.
 fmt:

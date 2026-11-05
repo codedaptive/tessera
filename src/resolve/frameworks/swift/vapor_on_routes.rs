@@ -1,0 +1,41 @@
+//! Read `routes.on(.POST, path, body: …, use: handler)` with one parenthesis level.
+
+use super::{vapor_handler_ref::vapor_handler_ref, vapor_route_arguments::vapor_route_arguments};
+use crate::resolve::frameworks::{
+    route_node::route_node, source_site::source_site, FrameworkExtractionResult,
+};
+use crate::shared::EdgeKind;
+use std::collections::HashMap;
+
+pub(super) fn vapor_on_routes(
+    file: &str,
+    original: &str,
+    safe: &str,
+    groups: &HashMap<String, String>,
+    receivers: &HashMap<String, String>,
+) -> FrameworkExtractionResult {
+    let mut result = FrameworkExtractionResult::default();
+    let Ok(pattern) = regex::Regex::new(
+        r"(?-u:\b)([A-Za-z0-9_]+)\.on\s*\(\s*\.([A-Z]+)\s*,\s*((?:(?:[^,()]|\([^()]*\))+,)*\s*)use:\s*([A-Za-z_][A-Za-z0-9_.]*)",
+    ) else {
+        return result;
+    };
+    for capture in pattern.captures_iter(safe) {
+        let Some(matched) = capture.get(0) else {
+            continue;
+        };
+        let path = vapor_route_arguments(
+            groups.get(&capture[1]).map_or("", String::as_str),
+            &capture[3],
+            true,
+        );
+        let node = route_node(file, original, matched.range(), &capture[2], &path);
+        if let Some(handler) = vapor_handler_ref(&capture[4], receivers) {
+            result
+                .references
+                .push(source_site(&node, handler, EdgeKind::References));
+        }
+        result.nodes.push(node);
+    }
+    result
+}

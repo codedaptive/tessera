@@ -16,3 +16,11 @@ fn serve_without_mcp_succeeds_without_reading_stdin() {
 fn botlink_runs_the_botlink_command() {
     assert_eq!(run(vec!["botlink".to_string(), "fetch".to_string()]), 64);
 }
+
+#[test]
+fn color_flags_are_removed_before_dispatch() {
+    // An unknown option also gives 1; tests/cli/nav/listing.rs compares the full outcome with no arguments.
+    assert_eq!(run(vec!["--no-color".to_string()]), 1);
+    assert_eq!(run(vec!["--color".to_string(), "--no-color".to_string()]), 1);
+    assert_eq!(run(vec!["bogus".to_string(), "--color".to_string()]), 1);
+}

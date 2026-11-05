@@ -7,9 +7,10 @@ use std::sync::atomic::Ordering;
 
 impl Daemon {
     /// Shuts the server down, as the fork's `Daemon.stop`: no new connection is served, every connection is
-    /// closed (each client's proxy then serves in-process), the open projects are let go, and the lock (if it
-    /// is still this process's) and the socket are removed. Idempotent; returns once the accept loop and the
-    /// idle closer have ended.
+    /// closed (each client's proxy then serves in-process), the open projects are let go and every status
+    /// change-count measurement is ended, and the lock (if it is still this process's) and the socket are
+    /// removed. The first call returns once the accept loop and idle closer have ended. Idempotent; a
+    /// concurrent second call returns at once without waiting for the first.
     pub fn stop(&self) {
         if self.stopping.swap(true, Ordering::SeqCst) {
             return;
@@ -23,7 +24,7 @@ impl Daemon {
         }
         // The accept loop is blocked in accept; one connection wakes it to see the stop flag.
         let _ = UnixStream::connect(&self.socket_path);
-        self.engine.projects.close_all();
+        self.engine.stop();
         let threads = std::mem::take(&mut *self.threads.lock().unwrap_or_else(|e| e.into_inner()));
         for thread in threads {
             let _ = thread.join();

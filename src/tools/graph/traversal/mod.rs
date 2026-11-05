@@ -1,13 +1,17 @@
 //! Graph traversal: the fork's traversal.ts (`GraphTraverser`). One method per file; the types it returns and
-//! takes (`Subgraph`, `TraversalOptions`, `TraversalDirection`, `NodeEdge`, `PathStep`) are this module's own.
+//! takes (`Subgraph`, `TraversalOptions`, `TraversalDirection`, `NodeEdge`, `PathStep`, `CallSiteRow`,
+//! `CallSiteDirection`) are this module's own.
 
 mod adjacent_edges;
+mod call_site_direction;
+mod call_site_row;
 mod caller_edge_kinds;
 mod depth_visits;
 mod find_path;
 mod find_usages;
 mod get_ancestors;
 mod get_call_graph;
+mod get_call_sites;
 mod get_callees;
 mod get_callers;
 mod get_children;
@@ -29,6 +33,8 @@ mod traversal_options;
 mod traverse_bfs;
 mod traverse_dfs;
 
+pub use call_site_direction::CallSiteDirection;
+pub use call_site_row::CallSiteRow;
 pub use graph_traverser::GraphTraverser;
 pub use node_edge::NodeEdge;
 pub use path_step::PathStep;
@@ -36,6 +42,10 @@ pub use subgraph::Subgraph;
 pub use traversal_direction::TraversalDirection;
 pub use traversal_options::TraversalOptions;
 
+#[cfg(test)]
+mod call_site_direction_tests;
+#[cfg(test)]
+mod call_site_row_tests;
 #[cfg(test)]
 mod find_path_tests;
 #[cfg(test)]
@@ -48,6 +58,8 @@ mod get_call_graph_tests;
 mod get_callees_tests;
 #[cfg(test)]
 mod get_callers_tests;
+#[cfg(test)]
+mod get_call_sites_tests;
 #[cfg(test)]
 mod get_children_tests;
 #[cfg(test)]

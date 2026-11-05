@@ -1,0 +1,26 @@
+use super::{test_support::Stub, FrameworkRegistry};
+use std::sync::Arc;
+
+#[test]
+fn replacement_removes_the_old_position_and_appends_the_new_resolver() {
+    let mut registry = FrameworkRegistry::default();
+    registry.register(Arc::new(Stub {
+        name: "swiftui",
+        ..Default::default()
+    }));
+    assert_eq!(
+        registry
+            .all()
+            .iter()
+            .map(|framework| framework.name())
+            .collect::<Vec<_>>(),
+        ["uikit", "vapor", "swift-objc-bridge", "swiftui"]
+    );
+    assert_eq!(
+        registry
+            .get("swiftui")
+            .unwrap()
+            .detect(&crate::resolve::context::MemoryContext::default()),
+        Ok(true)
+    );
+}

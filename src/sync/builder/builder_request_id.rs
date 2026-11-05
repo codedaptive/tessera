@@ -9,7 +9,9 @@ impl BuilderRequest {
             BuilderRequest::Ensure { id, .. }
             | BuilderRequest::CaughtUp { id, .. }
             | BuilderRequest::Sync { id, .. }
-            | BuilderRequest::Release { id, .. } => *id,
+            | BuilderRequest::Release { id, .. }
+            | BuilderRequest::CleanUpQueue { id }
+            | BuilderRequest::RunMaintenance { id } => *id,
         }
     }
 }

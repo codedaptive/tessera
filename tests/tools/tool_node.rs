@@ -1,6 +1,6 @@
 //! `codegraph_node` end to end: a small Rust repository indexed by sync's `index_repo`, called through the tools'
 //! `Tool` as the server calls it. The answers follow the fork's MCP form (`handleNode`, `handleFileView` in tools.ts
-//! at f2b04c92), which the fork's CLI `node` prints too; each test names the parity golden whose query it runs
+//! at f2b04c92, with `formatTrail` at 4fdda779). Some tests name a parity golden whose query shape they use
 //! (`tests/parity/queries.tsv`).
 
 use serde_json::json;
@@ -55,8 +55,9 @@ fn a_symbol_in_a_file_is_its_place_source_and_trail() {
         text.contains("**Calls →** start (src/commands/mod.rs:5)"),
         "{text}"
     );
+    let call_line = MOD.lines().position(|line| line.trim() == "dispatch(1);").unwrap() + 1;
     assert!(
-        text.contains("**Called by ←** run_all (src/commands/mod.rs:8)"),
+        text.contains(&format!("**Called by ←** run_all (src/commands/mod.rs:{call_line})")),
         "{text}"
     );
 }

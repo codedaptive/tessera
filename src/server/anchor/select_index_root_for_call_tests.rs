@@ -4,11 +4,26 @@ use crate::store::location::database_path;
 use crate::sync::{classify_nested_repository, NestedVerdict, SystemGit};
 use std::path::Path;
 
+#[test]
+fn a_schema_less_ancestor_is_not_an_initialized_index() {
+    let tmp = TempDir::new("select-schema-less");
+    let root = tmp.join("parent");
+    let child = root.join("child");
+    std::fs::create_dir_all(&child).unwrap();
+    let db = database_path(&root);
+    std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+    std::fs::write(&db, b"").unwrap();
+    for has_builder in [false, true] {
+        assert_eq!(select_index_root_for_call(&child, has_builder), None);
+    }
+    assert_eq!(std::fs::metadata(db).unwrap().len(), 0);
+}
+
 fn marker(root: &Path) {
     let path = database_path(root);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    // Selection only stats the file; no test opens this stand-in as a database.
-    std::fs::write(path, b"index marker, not a database").unwrap();
+    // Selection uses the store's initialization probe, so this fixture carries its real schema.
+    crate::store::Store::open_writer(&path).unwrap().close().unwrap();
 }
 
 #[test]

@@ -1,12 +1,19 @@
 //! `serve --mcp` end to end through the CLI's `serve_command`, with a fake tool: launch settings (the anchor
 //! from `-p` or the working directory, `--focus`) reach the session and the tool. `worktree_hook` runs the
 //! binary's `worktree-hook` command; `server_process` runs `serve --mcp` as hosts do, with the machine server;
-//! `botlink` runs the binary's `botlink` operations against a machine server.
+//! `botlink` runs the binary's `botlink` operations against a machine server; `nav` runs the binary's `node`,
+//! `files`, `callers`, `callees` and `impact` commands. `process_slot` coordinates this binary's process-spawning tests.
 
 mod botlink;
+mod hold_slot;
+mod index_commands;
+mod nav;
+mod process_slot;
+mod process_slot_tests;
 mod server_process;
 mod worktree_hook;
 
+use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
@@ -17,6 +24,7 @@ use tessera::shared::PROGRAM_NAME;
 
 #[test]
 fn executable_hints_use_program_name_in_top_level_usage() {
+    let _slot = process_slot(false);
     let out = Command::new(env!("CARGO_BIN_EXE_tessera"))
         .stdin(Stdio::null())
         .output()
@@ -27,7 +35,8 @@ fn executable_hints_use_program_name_in_top_level_usage() {
         String::from_utf8(out.stderr).unwrap(),
         format!(
             "Usage: {PROGRAM_NAME} serve --mcp [--focus <dir>]... [-p <path>] | {PROGRAM_NAME} daemon [--stop] | {PROGRAM_NAME} \
-             botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder\n"
+             botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder | {PROGRAM_NAME} init|uninit|index|sync [path] \
+             | {PROGRAM_NAME} node|files|callers|callees|impact [args]\n"
         )
     );
 }
@@ -165,6 +174,7 @@ fn text(reply: &Value) -> String {
 
 #[test]
 fn the_working_directory_anchors_the_session_and_the_focus_reaches_the_tool() {
+    let _slot = process_slot(false);
     let r = Repo::new("cwd");
     let init = json!({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}});
     let (code, replies, err) = serve(
@@ -191,6 +201,7 @@ fn the_working_directory_anchors_the_session_and_the_focus_reaches_the_tool() {
 
 #[test]
 fn the_path_option_overrides_the_working_directory_as_the_launch_directory() {
+    let _slot = process_slot(false);
     let r = Repo::new("path");
     let elsewhere = std::env::temp_dir();
     let (code, replies, _) = serve(
@@ -206,6 +217,7 @@ fn the_path_option_overrides_the_working_directory_as_the_launch_directory() {
 
 #[test]
 fn a_whole_repository_focus_is_no_focus_and_too_many_focus_values_are_refused() {
+    let _slot = process_slot(false);
     let r = Repo::new("focus");
     let (_, replies, _) = serve(
         &["--mcp", "--focus", "src", "--focus", "."],
@@ -232,6 +244,7 @@ fn a_whole_repository_focus_is_no_focus_and_too_many_focus_values_are_refused() 
 
 #[test]
 fn the_processs_tool_allowlist_decides_the_listing_and_refuses_what_it_leaves_out() {
+    let _slot = process_slot(false);
     let r = Repo::new("tools");
     let list = json!({"jsonrpc": "2.0", "id": 0, "method": "tools/list"});
     let path = r.repo();

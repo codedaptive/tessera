@@ -2,8 +2,8 @@
 
 use super::QueuedJob;
 
-/// The job running now and the jobs waiting, in the order they would be leased (SYNC class first, then COLD,
-/// first in first out inside each; a retry still in its backoff is listed where its class puts it).
+/// The job running now and the jobs waiting in class order (SYNC, COLD, MAINTENANCE), first in first out inside
+/// each; a retry still in its backoff is listed where its class puts it, though leasing skips it until ready.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct QueueState {
     pub running: Option<QueuedJob>,

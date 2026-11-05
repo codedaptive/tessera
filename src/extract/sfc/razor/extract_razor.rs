@@ -3,9 +3,9 @@
 use std::time::Instant;
 
 use super::super::super::js::js_view;
-use super::super::{component_name, component_node};
 use super::super::super::markup::now_ms;
-use super::{razor_block_refs, razor_directive_refs, razor_tag_refs};
+use super::super::{component_name, component_node};
+use super::{razor_block_refs, razor_directive_refs, razor_script_refs, razor_tag_refs};
 use crate::shared::{ExtractionResult, Language};
 
 /// The extraction of the Razor view (`.cshtml`) or Blazor component (`.razor`) `file_path` with text `source`:
@@ -13,8 +13,10 @@ use crate::shared::{ExtractionResult, Language};
 /// gives; then the `references` the component makes: the types of its `@model`, `@inherits`, `@inject` and
 /// `@typeof` directives, in a `.razor` file (any case) its component tags and their type arguments, and the
 /// references the C# in its `@code`, `@functions` and `@{` blocks makes (`razor_block_refs`: a block the kernel
-/// declines gives a warning instead). No edges. Offsets are UTF-16 units; `duration_ms` is the wall time of the
-/// whole call.
+/// declines gives a warning instead). Nonempty inline `<script>` blocks with an accepted executable type have Razor
+/// blanked and contribute references, attributed to the component in each block's JavaScript or TypeScript language;
+/// names declared across the blocks suppress references with matching root names. Script errors, including kernel
+/// declines, are discarded. No edges. Offsets are UTF-16 units; `duration_ms` is the wall time of the whole call.
 pub(crate) fn extract_razor(file_path: &str, source: &str) -> ExtractionResult {
     let started = Instant::now();
     let units: Vec<u16> = source.encode_utf16().collect();
@@ -28,6 +30,7 @@ pub(crate) fn extract_razor(file_path: &str, source: &str) -> ExtractionResult {
     }
     let blocks = razor_block_refs(file_path, &units, &id);
     refs.extend(blocks.unresolved_references);
+    refs.extend(razor_script_refs(file_path, &units, &id).unresolved_references);
     ExtractionResult {
         nodes: vec![component],
         unresolved_references: refs,

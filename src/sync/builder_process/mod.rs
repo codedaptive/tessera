@@ -1,7 +1,7 @@
 //! The index builder as a process (SPEC item 9; the fork's `builder/` `main.ts` and `client.ts`).
 //!
 //! `run_builder` runs a `BuilderService` on JSON lines over stdin and stdout, one builder per machine state folder,
-//! until the server closes the pipe; `BuilderProcessOptions` is what it starts with (`new` for the real settings).
+//! until a pipe closes or a stop signal arrives; `BuilderProcessOptions` supplies the settings (`new` for defaults).
 //! Private to it: the state folder's lock (`take_state_lock`, a `StateLock` on `builder.pid`), the service's start
 //! past a dead builder's queue lease (`start_service`), the pipe's two ends (`read_lines`, `line_sender`) and the
 //! events between them (`ProcessEvent`), the job log file (`job_log_file`) and the exit grace setting (`exit_grace`).
@@ -16,6 +16,7 @@ mod apply_message;
 mod build_ask;
 mod builder_client;
 mod builder_client_caught_up;
+mod builder_client_clean_up_queue;
 mod builder_client_drop;
 mod builder_client_ensure;
 mod builder_client_freshness;
@@ -23,6 +24,7 @@ mod builder_client_options;
 mod builder_client_options_new;
 mod builder_client_pid;
 mod builder_client_release;
+mod builder_client_run_maintenance;
 mod builder_client_start;
 mod builder_client_stop;
 mod builder_client_sync;
@@ -38,7 +40,10 @@ mod client_state;
 mod ensure_with;
 mod exit_grace;
 mod job_log_file;
+mod install_stop_signals;
+mod watch_stop_signal;
 mod line_sender;
+mod listen_for_stop;
 mod process_event;
 mod read_builder;
 mod read_lines;
@@ -49,6 +54,7 @@ mod running_builder;
 mod schedule_restart;
 mod spawn_builder;
 mod start_service;
+mod start_until_stopped;
 mod state_lock;
 mod state_lock_drop;
 mod supervise;
@@ -69,6 +75,8 @@ mod apply_message_tests;
 #[cfg(test)]
 mod builder_client_caught_up_tests;
 #[cfg(test)]
+mod builder_client_clean_up_queue_tests;
+#[cfg(test)]
 mod builder_client_drop_tests;
 #[cfg(test)]
 mod builder_client_ensure_tests;
@@ -80,6 +88,8 @@ mod builder_client_options_new_tests;
 mod builder_client_pid_tests;
 #[cfg(test)]
 mod builder_client_release_tests;
+#[cfg(test)]
+mod builder_client_run_maintenance_tests;
 #[cfg(test)]
 mod builder_client_start_tests;
 #[cfg(test)]
@@ -127,3 +137,11 @@ mod run_builder_tests;
 mod start_service_tests;
 #[cfg(test)]
 mod take_state_lock_tests;
+#[cfg(test)]
+mod install_stop_signals_tests;
+#[cfg(test)]
+mod watch_stop_signal_tests;
+#[cfg(test)]
+mod listen_for_stop_tests;
+#[cfg(test)]
+mod start_until_stopped_tests;

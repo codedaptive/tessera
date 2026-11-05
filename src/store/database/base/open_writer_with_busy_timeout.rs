@@ -11,6 +11,9 @@ use crate::store::database::base::kit_error::kit_error;
 use crate::store::database::base::kit_storage::kit_storage;
 use crate::store::database::base::store::Store;
 use crate::store::database::base::store_error::StoreError;
+use crate::store::database::wal::storage_wal_bytes::storage_wal_bytes;
+use crate::store::database::wal::wal_heal_thread::WalHealThread;
+use crate::store::database::wal::WAL_HEAL_THRESHOLD_BYTES;
 use crate::store::schema::{store_schema, STORE_KIT_ID, STORE_SCHEMA_VERSION};
 
 impl Store {
@@ -24,6 +27,13 @@ impl Store {
     /// `StoreError::SchemaVersion` before PersistenceKit's `open` runs, so this version's tables are never written
     /// into it. Otherwise the Kit's `open` creates the store's tables and indexes, replays any pending migrations
     /// and records the version.
+    ///
+    /// After both version checks and the Kit open succeed, one Kit stats call measures the WAL on the writer's
+    /// own connection (extra PRAGMA reads and a WAL metadata lookup; an error is a missed heal). An oversized
+    /// WAL can start an off-thread heal: the Kit's `perform_maintenance`, cancelled before VACUUM after its
+    /// TRUNCATE checkpoint phase. Concurrent opens with equal paths share a heal of up to three passes; close
+    /// or drop joins the worker if one started.
+    /// Contention or a maintenance refusal never fails this open. `journal_size_limit` remains unset (Kit issue 18).
     pub fn open_writer_with_busy_timeout(
         path: &Path,
         busy_timeout: Duration,
@@ -52,6 +62,11 @@ impl Store {
                 expected: STORE_SCHEMA_VERSION,
             });
         }
+        let wal_heal = WalHealThread::start(
+            path,
+            *WAL_HEAL_THRESHOLD_BYTES,
+            storage_wal_bytes(&storage),
+        );
         Ok(Store {
             connection: Mutex::new(Connection {
                 rows: storage.row_store(),
@@ -62,6 +77,7 @@ impl Store {
             dominant_file_memo: Mutex::new(None),
             name_substring_memo: Mutex::new(None),
             busy_timeout_secs,
+            wal_heal,
         })
     }
 }

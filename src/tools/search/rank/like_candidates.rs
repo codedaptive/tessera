@@ -3,6 +3,7 @@
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::node_catalog::NodeCatalog;
+use super::like_gate_rejects::like_gate_rejects;
 use super::sqlite_like::sqlite_like;
 
 /// The substring search that runs when FTS finds nothing (camelCase parts: `signIn` finds `signInWithGoogle`).
@@ -21,13 +22,8 @@ pub fn like_candidates(
     limit: usize,
     offset: usize,
 ) -> Vec<Candidate> {
-    if !text.is_empty() && text.bytes().all(|b| b.is_ascii_alphanumeric()) {
-        let word = text.to_ascii_lowercase();
-        if !catalog.lowered_names_joined.contains(&word)
-            && !catalog.qualified_runs_joined.contains(&word)
-        {
-            return Vec::new();
-        }
+    if like_gate_rejects(catalog, text) {
+        return Vec::new();
     }
     let starts_with = format!("{text}%");
     let contains = format!("%{text}%");

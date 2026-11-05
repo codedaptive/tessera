@@ -4,10 +4,14 @@
 mod clear_caches;
 mod create_edges;
 mod edge_metadata;
+mod framework_candidates;
+mod frameworks_for;
+mod gate_framework_language;
 mod gate_rust_scope;
 mod has_any_possible_match;
 mod higher_confidence;
 mod import_strategy;
+mod initialize;
 mod is_chain_call;
 mod is_prerequisite;
 mod is_unresolved_js_member_call;
@@ -18,10 +22,12 @@ mod reference_resolver;
 mod reference_resolver_new;
 mod reference_resolver_with_imports;
 mod resolve_all;
+mod resolve_framework_or_ordinary;
 mod resolve_function_ref;
 mod resolve_one;
 mod unresolved_type_member_edges;
 mod via_rust_path;
+mod with_frameworks;
 
 pub use import_strategy::ImportStrategy;
 pub use reference_resolver::ReferenceResolver;
@@ -31,11 +37,19 @@ mod clear_caches_tests;
 #[cfg(test)]
 mod create_edges_tests;
 #[cfg(test)]
+mod framework_candidates_tests;
+#[cfg(test)]
+mod frameworks_for_tests;
+#[cfg(test)]
+mod gate_framework_language_tests;
+#[cfg(test)]
 mod gate_rust_scope_tests;
 #[cfg(test)]
 mod has_any_possible_match_tests;
 #[cfg(test)]
 mod higher_confidence_tests;
+#[cfg(test)]
+mod initialize_tests;
 #[cfg(test)]
 mod is_unresolved_js_member_call_tests;
 #[cfg(test)]
@@ -44,6 +58,8 @@ mod match_name_tests;
 mod match_rust_scoped_fallback_tests;
 #[cfg(test)]
 mod resolve_all_tests;
+#[cfg(test)]
+mod resolve_framework_or_ordinary_tests;
 #[cfg(test)]
 mod resolve_function_ref_tests;
 #[cfg(test)]
@@ -62,3 +78,5 @@ mod resolve_one_visibility_tests;
 mod unresolved_type_member_edges_tests;
 #[cfg(test)]
 mod via_rust_path_tests;
+#[cfg(test)]
+mod with_frameworks_tests;

@@ -4,8 +4,9 @@ use super::node_list_line;
 use crate::shared::Node;
 use std::collections::HashMap;
 
-/// The fork's `outsideFocusLines`: count the full outside set, show its first `floor(limit)` nodes with
-/// relationship labels, and retain the numeric limit in the remainder marker, including fractional values.
+/// The fork's `outsideFocusLines` (src/mcp/tools.ts, 4fdda779): count the full outside set, show its first
+/// `floor(limit)` nodes at declarations with relationship labels but no recursion markers, and retain the
+/// numeric limit in the remainder marker, including fractional values.
 pub(crate) fn outside_focus_lines(
     nodes: &[Node],
     labels: &HashMap<String, String>,
@@ -16,6 +17,8 @@ pub(crate) fn outside_focus_lines(
         lines.push(node_list_line(
             node,
             labels.get(&node.id).map(String::as_str),
+            None,
+            false,
         ));
     }
     if nodes.len() as f64 > limit {

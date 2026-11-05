@@ -1,9 +1,9 @@
 use super::{extract_markup_file, KernelError, FILE_LEVEL_LANGUAGES, KERNEL_LANGUAGES, TS_SIDE_LANGUAGES};
 use crate::shared::{ExtractionResult, Language, NodeKind};
 
-/// The languages with a hand-written extractor here.
-const HANDLED: [Language; 6] =
-    [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Liquid, Language::Xml];
+/// The markup extractors and the native grammar-driven Erlang extractor reached through this entry.
+const HANDLED: [Language; 7] =
+    [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Liquid, Language::Xml, Language::Erlang];
 
 #[test]
 fn file_level_languages_give_an_empty_result() {
@@ -45,4 +45,18 @@ fn the_languages_not_handled_here_are_not_markup() {
     for language in others.chain([Language::Unknown]) {
         assert_eq!(extract_markup_file("a.x", "x", language), Err(KernelError::NotMarkup(language)));
     }
+}
+
+#[test]
+fn erlang_goes_through_the_generic_native_extractor() {
+    // The fork's `extractFromSource` (languages/erlang.ts) gives an Erlang module a file node, its module namespace,
+    // and each function named with its arity: `my_server::start/0`, as `__tests__/extraction.test.ts` pins (#1610).
+    let source = "-module(my_server).\n-export([start/0]).\n\nstart() -> ok.\nhelper() -> ok.\n";
+    let result = extract_markup_file("src/my_server.erl", source, Language::Erlang);
+    assert!(result.is_ok(), "Erlang is refused instead of extracted: {result:?}");
+    let result = result.unwrap_or_default();
+    let kinds: Vec<NodeKind> = result.nodes.iter().map(|n| n.kind).collect();
+    assert!(kinds.contains(&NodeKind::Namespace), "{kinds:?}");
+    let start = result.nodes.iter().find(|n| n.kind == NodeKind::Function && n.name == "start");
+    assert_eq!(start.map(|n| n.qualified_name.as_str()), Some("my_server::start/0"));
 }

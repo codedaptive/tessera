@@ -21,6 +21,8 @@ mod match_class_method;
 mod match_reference;
 mod method_call;
 mod method_on_type;
+mod other_supertype_named;
+mod owner_path_of;
 mod path_proximity_from_dirs;
 mod prefer_call_site_file;
 mod receiver_type;
@@ -37,7 +39,7 @@ pub(crate) use method_call::shares_receiver_word;
 pub use prefer_call_site_file::prefer_call_site_file;
 pub(crate) use receiver_type::infer_member_receiver_type;
 pub(crate) use shared_dir_depth::shared_dir_depth;
-pub(crate) use visibility::is_visible_across_files;
+pub(crate) use visibility::{is_lexically_reachable, is_visible_across_files};
 
 #[cfg(test)]
 mod closest_copy_tests;
@@ -62,7 +64,13 @@ mod match_class_method_tests;
 #[cfg(test)]
 mod match_reference_fuzzy_tests;
 #[cfg(test)]
+mod match_reference_inheritance_tests;
+#[cfg(test)]
 mod match_reference_tests;
+#[cfg(test)]
+mod other_supertype_named_tests;
+#[cfg(test)]
+mod owner_path_of_tests;
 #[cfg(test)]
 mod path_proximity_from_dirs_tests;
 #[cfg(test)]

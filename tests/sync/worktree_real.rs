@@ -8,7 +8,7 @@ use tessera::sync::{
     pick_nearest_indexed_sibling, Git, GitAnswer, GitCommitDistance, SiblingIndex, SystemGit,
 };
 
-use crate::support::{git, temp_tree, write};
+use crate::support::{git, temp_tree, write, PatientGit, REAL_GIT_HANG_GUARD};
 
 #[test]
 fn lists_worktrees_and_picks_the_nearest_indexed_sibling() {
@@ -24,19 +24,19 @@ fn lists_worktrees_and_picks_the_nearest_indexed_sibling() {
     git(&main, &["worktree", "add", "-q", "--detach", "../near", "HEAD~1"]);
     git(&main, &["worktree", "add", "-q", "--detach", "../far", "HEAD~2"]);
     git(&main, &["worktree", "add", "-q", "--detach", "../new", "HEAD"]);
-    let entries = list_git_worktrees(&SystemGit, &main).unwrap();
+    let entries = list_git_worktrees(&PatientGit, &main).unwrap();
     let paths: Vec<_> = entries.iter().map(|e| e.path.clone()).collect();
     // git lists the main checkout first, then the linked worktrees in its own order (by name).
     assert_eq!(paths, [main.clone(), tree.root.join("far"), tree.root.join("near"), tree.root.join("new")]);
     assert!(entries.iter().all(|e| e.head.as_ref().is_some_and(|h| h.len() == 40)));
-    assert_eq!(git_common_dir(&SystemGit, &tree.root.join("new")), Some(main.join(".git")));
-    assert_eq!(git_worktree_root(&SystemGit, &tree.root.join("near")), Some(tree.root.join("near")));
+    assert_eq!(git_common_dir(&PatientGit, &tree.root.join("new")), Some(main.join(".git")));
+    assert_eq!(git_worktree_root(&PatientGit, &tree.root.join("near")), Some(tree.root.join("near")));
 
     let siblings: Vec<SiblingIndex> = entries
         .iter()
         .map(|e| SiblingIndex { worktree: e.path.clone(), commit: e.head.clone(), indexed: e.path != main })
         .collect();
-    let distance = GitCommitDistance { git: &SystemGit, dir: main.clone() };
+    let distance = GitCommitDistance { git: &PatientGit, dir: main.clone() };
     let picked = pick_nearest_indexed_sibling(&tree.root.join("new"), &siblings, &distance);
     assert_eq!(picked, Some(tree.root.join("near")), "main is nearer still but has no index");
 }
@@ -112,7 +112,7 @@ fn is_numbered(name: &str, prefix: &str) -> bool {
 }
 
 /// Delegates each `run` exactly once to `SystemGit` and keeps what was asked, what came back and how long it took,
-/// under the phase label set before the call. The answer is returned unchanged, with `SystemGit`'s 5 s bound.
+/// under the phase label set before the call. The answer is returned unchanged, with the shared real-git hang guard.
 /// Records only calls made through this wrapper, not fixture setup commands; it issues no extra git calls.
 #[derive(Default)]
 struct RecordingGit {
@@ -154,7 +154,7 @@ impl Git for RecordingGit {
     fn run(&self, cwd: &Path, args: &[&str]) -> GitAnswer {
         let phase = *self.phase.lock().unwrap();
         let start = Instant::now();
-        let answer = SystemGit.run(cwd, args);
+        let answer = SystemGit.run_within(cwd, args, REAL_GIT_HANG_GUARD);
         let elapsed = start.elapsed();
         self.calls.lock().unwrap().push(CallRecord {
             phase,

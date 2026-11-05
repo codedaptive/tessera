@@ -16,7 +16,8 @@ const IN_CHUNK: usize = 30_000;
 
 /// Retire every live node in `file_path` and every live node among `ids` (a node that moved from another file):
 /// each row becomes `DocTier::Retired`, a delta posting of it is removed, and its length leaves `meta`'s totals. A
-/// base posting stays (the base is never edited); the tombstone is what makes readers drop it.
+/// base posting stays because readers reload a changed base whole (docs/MOOT-KIT-ISSUES.md item 5); the tombstone
+/// makes readers drop it. The live totals stay separate from the Kit's tier counts (item 13 there).
 pub(super) fn retire_docs(
     handles: &WriterHandles,
     meta: &mut SearchMeta,

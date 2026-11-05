@@ -1,7 +1,8 @@
 # Lane guide: extract
 
 Owner: the `extract` lane (`Coord-extract`). Walls: `src/extract`, `tests/extract`. Ports the extraction half of
-CodeGraph's `src/extraction` (the fork at commit `f2b04c92`) to Rust, around the parsing kernel mounted from `kernel/`.
+CodeGraph's `src/extraction` (the fork at commit `4fdda779`, codegraph-hub 1.6.2-sm.12, R-18; citations naming `f2b04c92`
+lines stay true for that commit) to Rust, around the parsing kernel mounted from `kernel/`.
 
 ## Purpose
 
@@ -49,9 +50,8 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
   (`src/tools/graph/store_reader/store_graph_generated_file_predicate.rs:5`).
 - **`is_generated_file` and `is_minified_content` live in `crate::shared`** (`src/shared/is_generated_file.rs`,
   `src/shared/is_minified_content.rs`); extract's `detect_generated_file` calls both there, and tools and resolve
-  import them from `crate::shared`. extract-test-cleanup removed the `is_generated_file` re-export; the
-  `is_minified_content` one in `generated/mod.rs` has no user left (resolve imports `crate::shared` at
-  `src/resolve/name_match/visibility/is_minified_script.rs:4`) and goes with extract's next push.
+  import them from `crate::shared`. extract-test-cleanup removed the `is_generated_file` re-export, and grammar-walker
+  removed the `is_minified_content` one (K-9); `generated/` re-exports neither.
 
 ## Public surface (`tessera::extract`)
 
@@ -68,7 +68,7 @@ From `src/extract/mod.rs` and the submodule `mod.rs` files it `pub use *`s:
 | `cfnptr_sweep` | `cfnptr_scan_files`, `CfnptrFileIn`, `CfnptrStructIn`, `CfnptrFacts`, `CfnptrField`, `CfnptrStructOut` |
 | `content` | `hash_content`, `indexed_text`, `is_valid_utf8` |
 | `discover` | `scan_directory`, `scan_directory_with_options(root, &ScanConfig, Option<&mut dyn FnMut(usize, &str)>, Option<&mut ScanSkipStats>) -> Vec<String>` (the same discovery, with per-file progress as the fork's scan loop reports it and caller-owned counts), `ScanSkipStats` (`unsupported_by_extension`: visible files `is_source_file` rejects, keyed by lowercase `path.extname`), `ScanConfig` (`include`, `exclude`, `include_ignored`, `overrides`), `build_default_ignore`, `build_scope_ignore`, `DefaultIgnore`, `ScopeIgnore`, `discover_embedded_repo_roots`, `find_unindexed_ignored_repos`, `include_ignored_pattern_for`, `is_codegraph_data_dir` |
-| `generated` | `detect_generated_file`, `has_generated_header`, `is_minified_content` (a re-export of `crate::shared::is_minified_content` with no user left; it goes with extract's next push); see Boundary |
+| `generated` | `detect_generated_file`, `has_generated_header`; see Boundary |
 | `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
 | `project_config` | the fork's `codegraph.json` loader (`project-config.ts`, S-10): `load_scan_config(root) -> ScanConfig` (the four discovery settings from one validated, mtime-cached snapshot; missing, unreadable or malformed config is `ScanConfig::default()`), `load_include_patterns`, `load_exclude_patterns`, `load_include_ignored_patterns`, `load_deprioritize_patterns` (each `(root) -> Vec<String>`), `load_extension_overrides(root) -> HashMap<String, Language>`, `add_include_ignored_patterns(root, &[String]) -> io::Result<usize>` (the config writer behind the fork's ignored-repository offer), `clear_project_config_cache()`, `PROJECT_CONFIG_FILENAME` (`codegraph.json`) |
 | `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
@@ -102,8 +102,11 @@ Top-level files:
 
 - `extract_file.rs` the kernel entry: `pre_parse`, the kernel walk under `crate::stack::run_guarded` with upstream's
   per-language dispatch, `decode_tables`, CommonJS `require` references, and for C++ the macro methods.
-- `extract_markup_file.rs` the entry for the hand-written extractors (Svelte, Vue, Astro, Razor, Liquid, XML) and the
-  file-level languages; any other language is `NotMarkup`.
+- `extract_markup_file.rs` the entry for the hand-written extractors (Svelte, Vue, Astro, Razor, Liquid, XML), the
+  file-level languages, and Erlang through the generic walker (`tree_sitter/`); any other language is `NotMarkup`.
+- `tree_sitter/` the generic grammar-driven walker, the fork's `TreeSitterExtractor` (`src/extraction/tree-sitter.ts` at
+  f2b04c92), for every bound grammar. C++ brace-scope recovery comes through cppmacro's `pub(crate)` re-exports of
+  `scan_cpp_brace_scopes` and `strip_cpp_template_args`. Production routes only Erlang through it today.
 - `kernel_error.rs` `KernelError`.
 - `kernel_languages.rs`, `ts_side_languages.rs`, `file_level_languages.rs` the three language lists.
 - `extraction_version.rs` `EXTRACTION_VERSION`.
@@ -184,7 +187,7 @@ What the code hands to the kernel and what it does itself (`src/extract/extract_
 - **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
   refusal into a warning (no code) naming the language and the kernel's message, and the block gives no nodes. Razor
   calls `extract_file` itself (`sfc/razor/razor_block_refs.rs`): a declined C# block gives no references and a warning
-  with its line. The fork's wasm extractor always gives a result there.
+  with its line; a declined inline `<script>` block is dropped without a warning, as the fork drops it. The fork's wasm extractor always gives a result there.
 - **Rust, no kernel:** the hand-written extractors (`mybatis/`, `sfc/` markup, `liquid/`) and the file-level languages,
   through `extract_markup_file`.
 
@@ -196,19 +199,22 @@ What the code hands to the kernel and what it does itself (`src/extract/extract_
 | Language | Today | Code |
 |---|---|---|
 | svelte, vue, astro | extracted: component in a file node, script blocks through the kernel's TS/TSX/JS walker, markup calls and tags (Vue: Options API methods) | `sfc/svelte/`, `sfc/vue/`, `sfc/astro/` |
-| razor | extracted: one component node (no file node), directive and tag types, C# blocks through the kernel's C# walker; no edges | `sfc/razor/` |
-| liquid | extracted: file node, rendered snippets and sections, schema blocks, variables; a `.json` path is a Shopify JSON template (section references only) | `liquid/` |
+| razor | extracted: one component node (no file node), directive and tag types, C# blocks through the kernel's C# walker, and references from inline executable JS/TS `<script>` blocks (Razor comments and constructs blanked, `<text>`/`@:` output kept, executable MIME types only, refs through the SFC kernel script path and owned by the component, script-block errors dropped as the fork does; R-18 #2, fork 4fdda779 razor-script.ts); no edges | `sfc/razor/` |
+| liquid | extracted: file node, rendered snippets and sections, schema blocks, variables (each `assign`, then each `capture`, so an assign keeps its id beside a same-name capture; names are word units and hyphens; a bare capture's trailing `-` before `%}` is the trim marker, part of neither the name nor the node's matched span, and a quoted name keeps its whole group and span; a name not followed by space, `%}`, `-%}` or the end, such as a dotted name, gives no node; `capture_name_end` stands in for the fork's lookahead; R-18, fork 4fdda779 liquid-extractor.ts:464-484); a `.json` path is a Shopify JSON template (section references only) | `liquid/` |
 | xml | extracted: file node; for a MyBatis or iBatis mapper its statements, includes and `contains` edges | `mybatis/` |
 | yaml, twig, properties | file-level only: an empty result (no file node), `duration_ms` 0 | `file_level_languages.rs` |
-| arkts, pascal, objc, solidity, nix, cfml, cfscript, cfquery, cobol, vbnet, erlang, terraform | no extraction: `NotMarkup`; sync stores the file with no nodes and a `no_extractor` warning | `extract_markup_file.rs`, `src/sync/index/kernel_error_entry.rs` |
+| erlang | extracted through the generic walker with the Erlang hooks (`ErlangExtractor`) | `extract_markup_file.rs:30`, `tree_sitter/`, `erlang/` |
+| arkts, pascal, objc, solidity, nix, cfml, cfscript, cfquery, cobol, vbnet, terraform | no extraction: `NotMarkup`; sync stores the file with no nodes and a `no_extractor` warning | `extract_markup_file.rs`, `src/sync/index/kernel_error_entry.rs` |
 
 In the fork (`src/extraction/tree-sitter.ts` `extractFromSource`), arkts, pascal, objc, solidity, nix, cobol, vbnet,
 erlang and terraform run through its generic `TreeSitterExtractor`. `cfml` and `cfscript` files go to the hand-written
 `CfmlExtractor`, a dialect switch that hands script and SQL to the cfscript and cfquery grammars through
-`TreeSitterExtractor`, and Pascal's `.dfm`/`.fmx` forms go to the hand-written `DfmExtractor`. Tessera has no generic
-walker and the kernel has no walker for any of them. Whether to port that walker or write one per language, and the
-grammar crates or vendored C each needs, is open
-(`workcrews/extract/ledger/reports/grammars-finding.md`, section 6). Detection already names them (`EXTENSION_MAP`:
+`TreeSitterExtractor`, and Pascal's `.dfm`/`.fmx` forms go to the hand-written `DfmExtractor`. Tessera ports that walker
+as `tree_sitter/` (grammar-walker, S-36), and so far only Erlang is wired to it. Each other language joins through its
+own grammar feature, which binds the grammar and closes its rows of the S-36 deferred-proof table red-first
+(`workcrews/extract/ledger/reports/grammar-walker-acceptance.md`). Until then, the walker branches that only Solidity,
+Pascal, Objective-C, ArkTS, CFScript, VB.NET or COBOL reach are unproved. Erlang is not done until parity's R-5 sample run
+passes. Detection already names them (`EXTENSION_MAP`:
 `.ets`, `.pas`, `.m`, `.sol`, `.nix`, `.cfc`, `.cobol`, `.vb`, `.erl`, `.tf` and the rest); `cfquery` has no extension of
 its own (the fork reaches it through the CFML dialect switch). Ruling R-5 (`docs/RULINGS.md`) asks for all of them before
 Tessera replaces the fork.
@@ -224,7 +230,10 @@ Tessera replaces the fork.
 - **One extraction route per language.** `extract_file` takes exactly `KERNEL_LANGUAGES`; `extract_markup_file`
   refuses every kernel language with `NotMarkup`.
 - **Bounded reads.** `read_bounded_source` never holds more than the limit plus one byte; it stats the open handle again
-  and stops the read one byte past the limit.
+  and stops the read one byte past the limit. On Unix it opens with `O_NONBLOCK` (`open_source`), so a FIFO swapped in
+  after the path stat cannot block the open, as the fork's `readSourceText` (file-limits.ts:30-49 at 4fdda779);
+  a handle that is not a regular file is refused. The tests drive the stat-to-open swap through `read_bounded_with`'s
+  opener seam.
 - **The hash matches the fork's.** `hash_content` is SHA-256 hex of the `indexed_text` (invalid UTF-8 replaced as Node
   does; an oversize file's stamp).
 - **`generated` is decided once,** in `build_file_record`, from the path and the content; a ranking hint, not a filter.

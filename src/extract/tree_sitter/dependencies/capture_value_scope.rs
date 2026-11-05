@@ -1,0 +1,52 @@
+//! Distinctive file/type-scope values are targets.
+//! Variables, constants, functions, methods and components retain reader extents.
+
+use super::{super::ExtractorContext, value_refs_enabled, ValueRefScope};
+use crate::shared::{Language, NodeKind};
+use ::tree_sitter::Node;
+
+impl ExtractorContext<'_> {
+    pub fn capture_value_scope(&mut self, kind: NodeKind, name: &str, id: &str, syntax: Node) {
+        if !value_refs_enabled(self.extractor.language()) {
+            return;
+        }
+        let variable = matches!(kind, NodeKind::Constant | NodeKind::Variable);
+        let target_kind = variable
+            && (self.extractor.language() != Language::Pascal || kind == NodeKind::Constant);
+        if target_kind
+            && name.encode_utf16().count() >= 3
+            && name.bytes().any(|b| b.is_ascii_uppercase() || b == b'_')
+            && self.node_stack.last().is_some_and(|parent| {
+                ["file:", "class:", "module:", "struct:", "enum:"]
+                    .iter()
+                    .any(|prefix| parent.starts_with(prefix))
+            })
+        {
+            let target = self
+                .dependencies
+                .targets
+                .entry(name.into())
+                .or_insert_with(|| (id.into(), 0));
+            target.0 = id.into();
+            target.1 += 1;
+        }
+        if variable
+            || matches!(
+                kind,
+                NodeKind::Function | NodeKind::Method | NodeKind::Component
+            )
+        {
+            let reader = if variable && syntax.kind() == "identifier" {
+                syntax.parent().unwrap_or(syntax)
+            } else {
+                syntax
+            };
+            self.dependencies.scopes.push(ValueRefScope {
+                id: id.into(),
+                name: name.into(),
+                range: reader.byte_range(),
+                kind: reader.kind(),
+            });
+        }
+    }
+}

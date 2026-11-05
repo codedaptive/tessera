@@ -5,8 +5,10 @@ use std::path::PathBuf;
 /// The ways the builder queue fails. Each Kit failure carries the Kit's message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BuilderQueueError {
-    /// Another live builder holds the queue's drain lease. A builder that died without letting go holds it until
-    /// its heartbeat is older than the Kit's TTL (`queuekit::DRAIN_LEASE_TTL_SECS`, 15 s).
+    /// The queue is closed to new jobs and retries.
+    Stopping,
+    /// Another live builder holds the queue's drain lease, or this process already holds the queue. A builder
+    /// that died holds the lease until its heartbeat is older than `BUILDER_LEASE_TTL`.
     Busy { path: PathBuf },
     /// The queue file's path is not valid UTF-8, which PersistenceKit needs.
     InvalidPath { path: PathBuf },

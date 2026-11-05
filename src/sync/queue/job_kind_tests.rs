@@ -24,3 +24,20 @@ fn kinds_are_written_by_the_forks_names() {
     assert_eq!(serde_json::from_str::<JobKind>("\"catch-up\"").unwrap(), JobKind::CatchUp);
     assert!(serde_json::from_str::<JobKind>("\"rebuild\"").is_err(), "an unknown kind is not read");
 }
+
+const MAINTENANCE: [(JobKind, &str); 5] = [
+    (JobKind::MaintainCleanUp, "maintain-clean-up"),
+    (JobKind::MaintainTruncateWal, "maintain-truncate-wal"),
+    (JobKind::MaintainRemoveGone, "maintain-remove-gone"),
+    (JobKind::MaintainPins, "maintain-pins"),
+    (JobKind::MaintainKitRelease, "maintain-kit-release"),
+];
+
+#[test]
+fn the_maintenance_kinds_round_trip_by_their_kebab_names() {
+    for (kind, name) in MAINTENANCE {
+        let written = serde_json::to_string(&kind).unwrap();
+        assert_eq!(written, format!("\"{name}\""), "{kind:?}");
+        assert_eq!(serde_json::from_str::<JobKind>(&written).unwrap(), kind, "{name}");
+    }
+}

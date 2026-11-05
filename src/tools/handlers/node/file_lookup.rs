@@ -11,8 +11,10 @@ pub struct FileLookup {
     pub candidates: Vec<FileRecord>,
     /// The argument as the answer quotes it: as given, or without the line suffix that was read off it.
     pub shown: String,
-    /// The first line a `:12`, `:12-40`, `#L12` or `#L12-L40` suffix asked for.
-    pub start: Option<usize>,
-    /// How many lines the suffix's range spans, when it gave an end at or after its start.
+    /// The first line a `:12`, `:12-40`, `#L12` or `#L12-L40` suffix asked for, read as JavaScript's `Number` reads
+    /// the digits (correctly rounded); `None` when it is 0 or not finite.
+    pub start: Option<f64>,
+    /// How many lines the suffix's range spans, when it gave an end at or after its start: `end - start + 1` in
+    /// JavaScript numbers, saturated to a `usize`.
     pub count: Option<usize>,
 }
