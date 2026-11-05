@@ -85,7 +85,13 @@ One line per item. Paths are under `src/tools/` unless shown.
 **Handlers** (`handlers/`)
 
 - `handle_search()`, `search_definition()`: `handlers/search/`.
-- `handle_node()`, `node_definition()`, `NodeArgs`: `handlers/node/`.
+- `handle_node()`, `node_definition()`, `NodeArgs`: `handlers/node/`. `codegraph_node` keeps `offset` as a JS number end to end
+  (tools-cli-nav-entries, S-48): an MCP `offset` is floored, never saturated; a `:N` or `#LN` suffix is read as a JS
+  `Number` and kept when finite and above 0; the past-end sentence prints the offset with `crate::shared::js_number_string`
+  (`18446744073709552000`, `1e+300`). `handle_node_js_offset(project, args, offset, mismatch)` is the CLI's entry for a
+  parseInt offset, Infinity included; `handle_node` delegates to it.
+- `search_results_json(&[SearchResult])`: `search/rank/`. The fork's `query --json` text, `JSON.stringify(results, null, 2)`
+  (codegraph.ts:1413), node fields in rowToNode order; its caller is server's CLI `query`.
 - `handle_callers()`, `callers_definition()`: `handlers/callers/`.
 - `handle_callees()`, `callees_definition()`: `handlers/callees/`.
 - `handle_impact()`, `impact_definition()`: `handlers/impact/`.
@@ -316,7 +322,6 @@ In build order, as the orchestrator set it (tools channel #4869, #4908; `request
 tools-index-root, then tools-explore-session with tools-explore-dedup-optin, then tools-status-changes, then (2026-11-04)
 tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-test-tidy.
 
-1. **tools-cli-nav-entries** (S-48): a fork-shaped JSON form of search results and a JS-number node offset, using
-   `crate::shared::js_number_string`.
+1. **tools-cli-nav-entries** (S-48): done, integrated 2026-11-05 (122f2e2b); server wires the CLI half.
 2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep`, `tools-blast` (blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh` with the sync lane's freshness feature.
