@@ -14,6 +14,9 @@ pub struct QueuedJob {
     pub kind: JobKind,
     /// The project root the job works on.
     pub root: String,
+    /// Other canonical roots the job reads or opens (4fdda779 queue.ts:56-61, 109).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub also_roots: Vec<String>,
     /// The paths a `WatchSync` syncs, relative to `root`; empty for every other kind.
     #[serde(default)]
     pub paths: Vec<String>,

@@ -16,6 +16,9 @@ mod builder_queue_clean_up;
 mod builder_queue_close;
 mod builder_queue_complete;
 mod builder_queue_enqueue;
+mod builder_queue_enqueue_with_also_roots;
+mod builder_queue_has_job;
+mod builder_queue_has_job_of;
 mod builder_queue_error;
 mod builder_queue_error_display;
 mod builder_queue_fail;
@@ -80,6 +83,12 @@ mod builder_queue_close_tests;
 mod builder_queue_complete_tests;
 #[cfg(test)]
 mod builder_queue_enqueue_tests;
+#[cfg(test)]
+mod builder_queue_enqueue_with_also_roots_tests;
+#[cfg(test)]
+mod builder_queue_has_job_of_tests;
+#[cfg(test)]
+mod builder_queue_has_job_tests;
 #[cfg(test)]
 mod builder_queue_error_display_tests;
 #[cfg(test)]

@@ -5,7 +5,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 /// One request, a JSON object `{ "id", "op", ...args }` on one line, answered by exactly one `BuilderReply` with the
 /// same `id`. The fork's ops and field names are `ensure` (`projectPath`, `anchorRoot`), `caughtUp`, `sync` and
-/// `release` (`root`). Tessera's `cleanUpQueue` and `runMaintenance` ops are not the fork's.
+/// `release`, `fence`, `drain` and `unfence` (`root`). Tessera's `cleanUpQueue` and `runMaintenance` ops are not the fork's.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum BuilderRequest {
@@ -24,6 +24,17 @@ pub enum BuilderRequest {
     Sync { id: u64, root: String },
     /// Let go of a root: stop its watcher, wait out its running job, close its index, free `writer.pid`.
     Release { id: u64, root: String },
+    /// Take a rebuild lease immediately; absent kind means index (4fdda779 protocol.ts:28-32).
+    Fence {
+        id: u64,
+        root: String,
+        #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "present_value")]
+        kind: Option<serde_json::Value>,
+    },
+    /// Wait for every queued or running job that names this root (4fdda779 protocol.ts:34-35).
+    Drain { id: u64, root: String },
+    /// Wait for the lease's jobs, then release its locks (4fdda779 protocol.ts:36-37).
+    Unfence { id: u64, root: String },
     /// Tessera's own queue cleanup op, not the fork's; the reply's result is `{ "removed": n }`.
     CleanUpQueue { id: u64 },
     /// Run a lowest-priority maintenance window; the reply's result is its ordered `MaintenanceReport`.
@@ -34,4 +45,9 @@ pub enum BuilderRequest {
 fn string_or_none<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<String>, D::Error> {
     let value = serde_json::Value::deserialize(deserializer)?;
     Ok(value.as_str().map(str::to_string))
+}
+
+// Unlike Option's default deserializer, a present null remains data for kind validation.
+fn present_value<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<serde_json::Value>, D::Error> {
+    serde_json::Value::deserialize(deserializer).map(Some)
 }

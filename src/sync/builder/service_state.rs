@@ -12,6 +12,8 @@ use crate::sync::BuilderQueue;
 /// the finished jobs someone waits on.
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
+    /// This service's rebuild leases, protected by the same lock as the queue (4fdda779 service.ts:51-53).
+    pub(super) fences: super::RebuildFences,
     pub(super) holds: HashMap<String, Hold>,
     pub(super) building: HashSet<String>,
     pub(super) failed_builds: HashSet<String>,
@@ -43,6 +45,7 @@ impl ServiceState {
             .collect();
         ServiceState {
             queue,
+            fences: Default::default(),
             holds: HashMap::new(),
             building,
             failed_builds: HashSet::new(),

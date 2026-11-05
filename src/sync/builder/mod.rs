@@ -28,6 +28,28 @@ mod clean_up_queue;
 mod cold_build_job;
 mod ensure_outcome;
 mod ensure_root;
+mod drain_root;
+mod fence_kind;
+mod fence_kind_parse;
+mod rebuild_in_progress_message;
+mod require_absolute_root;
+mod rebuild_lease;
+mod rebuild_lease_assert_live;
+mod rebuild_lease_note_writer;
+mod rebuild_lease_writer;
+mod rebuild_lease_track;
+mod rebuild_lease_is_idle;
+mod rebuild_fences;
+mod rebuild_fences_default;
+mod rebuild_fences_is_fenced;
+mod rebuild_fences_rebuild_held;
+mod rebuild_fences_is_removing;
+mod rebuild_fences_refuse_if_removing;
+mod rebuild_fences_fence;
+mod rebuild_fences_require_live;
+mod rebuild_fences_drop_locks;
+mod rebuild_fences_release_all;
+mod unfence_root;
 mod finish_job;
 mod format_job_line;
 mod freshness_of;
@@ -70,6 +92,11 @@ pub use builder_timings::BuilderTimings;
 pub use builder_to_server::BuilderToServer;
 pub use ensure_outcome::EnsureOutcome;
 pub use format_job_line::format_job_line;
+pub use fence_kind::FenceKind;
+pub use rebuild_in_progress_message::REBUILD_IN_PROGRESS_MESSAGE;
+pub(crate) use rebuild_fences::RebuildFences;
+pub(crate) use rebuild_lease::RebuildLease;
+pub(crate) use require_absolute_root::require_absolute_root;
 pub use housekeeping_hook::HousekeepingHook;
 pub use job_event::JobEvent;
 pub use maintenance::{MaintenanceReport, MaintenanceStep, StepOutcome};
@@ -86,6 +113,52 @@ mod builder_test_support;
 mod test_service;
 #[cfg(test)]
 mod builder_test_support_tests;
+#[cfg(test)]
+mod builder_service_stop_fence_tests;
+#[cfg(test)]
+mod drain_root_tests;
+#[cfg(test)]
+mod unfence_root_tests;
+#[cfg(test)]
+mod fence_kind_tests;
+#[cfg(test)]
+mod rebuild_in_progress_message_tests;
+#[cfg(test)]
+mod require_absolute_root_tests;
+#[cfg(test)]
+mod rebuild_lease_tests;
+#[cfg(test)]
+mod rebuild_lease_assert_live_tests;
+#[cfg(test)]
+mod rebuild_lease_note_writer_tests;
+#[cfg(test)]
+mod rebuild_lease_writer_tests;
+#[cfg(test)]
+mod rebuild_lease_track_tests;
+#[cfg(test)]
+mod rebuild_lease_is_idle_tests;
+#[cfg(test)]
+mod rebuild_fences_tests;
+#[cfg(test)]
+mod rebuild_fences_default_tests;
+#[cfg(test)]
+mod rebuild_fences_is_fenced_tests;
+#[cfg(test)]
+mod rebuild_fences_rebuild_held_tests;
+#[cfg(test)]
+mod rebuild_fences_is_removing_tests;
+#[cfg(test)]
+mod rebuild_fences_refuse_if_removing_tests;
+#[cfg(test)]
+mod rebuild_fences_drop_locks_tests;
+#[cfg(test)]
+mod rebuild_fences_release_all_tests;
+#[cfg(test)]
+mod fence_kind_parse_tests;
+#[cfg(test)]
+mod rebuild_fences_fence_tests;
+#[cfg(test)]
+mod rebuild_fences_require_live_tests;
 #[cfg(test)]
 mod await_job_tests;
 #[cfg(test)]

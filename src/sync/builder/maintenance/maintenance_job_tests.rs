@@ -7,7 +7,7 @@ use super::StepOutcome;
 use crate::sync::{JobKind, QueuedJob, WatchSyncError, MAINTENANCE_ROOT};
 
 fn job(id: &str, kind: JobKind, root: &str) -> QueuedJob {
-    QueuedJob { id: id.into(), kind, root: root.into(), paths: vec![], attempt: 0, not_before_ms: 0 }
+    QueuedJob { id: id.into(), kind, root: root.into(), paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0 }
 }
 
 /// The outcome the job recorded under its id.

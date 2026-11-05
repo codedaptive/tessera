@@ -13,6 +13,7 @@ fn queues_a_job_with_its_paths_in_the_file() {
         kind: JobKind::WatchSync,
         root: "/r".into(),
         paths,
+        also_roots: vec![],
         attempt: 0,
         not_before_ms: 0,
     };
