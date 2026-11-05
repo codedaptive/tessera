@@ -76,12 +76,14 @@ pub(crate) use core_state::{
 pub(crate) use declaration_kind::declaration_kind;
 pub(crate) use declarations::{react_component_hoc, swift_property_info};
 pub(crate) use docstring_for::docstring_for;
+pub(crate) use execution::rust_impl_type_name;
 pub(crate) use extract_name::extract_name;
 pub(crate) use extract_tree_sitter::extract_tree_sitter;
 pub(crate) use extractor_context::ExtractorContext;
 pub(crate) use import_info::ImportInfo;
 pub(crate) use language_extractor::LanguageExtractor;
 pub(crate) use language_hooks::LanguageHooks;
+pub(crate) use members_types::C_CLASS_LIKE_SPECIFIERS;
 pub(crate) use metadata_hooks::MetadataHooks;
 pub(crate) use node_extra::NodeExtra;
 pub(crate) use parser_error_result::parser_error_result;

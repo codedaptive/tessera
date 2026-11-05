@@ -101,3 +101,18 @@ fn recovery_u3_value_read_at_file_level_links_nothing() {
     );
     assert!(value_ref_edges(&result).is_empty());
 }
+
+// Fork 4fdda779 tree-sitter.ts:4412 passes identifier children to createNode;
+// captureValueRefScope:1348-1349 and flushValueRefs:1464-1514 scan those exact reader nodes.
+#[test]
+fn rust_identifier_readers_do_not_scan_the_enclosing_initializer() {
+    let result = extract_tree_sitter(
+        "src/lib.rs",
+        "const OTHER_LIMIT: u32 = 1;\nconst MAX_LIMIT: u32 = OTHER_LIMIT + 0;\nconst INIT_ALIAS: fn() = free_fn;\nfn reader() { consume(OTHER_LIMIT); }\n",
+        &crate::extract::rust::RustExtractor,
+    );
+    let edges = value_ref_edges(&result);
+    assert_eq!(edges.len(), 1);
+    assert_eq!(edges[0].source, named(&result, "reader").id);
+    assert_eq!(edges[0].target, named(&result, "OTHER_LIMIT").id);
+}

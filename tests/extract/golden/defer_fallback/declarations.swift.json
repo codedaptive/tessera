@@ -1,0 +1,385 @@
+{
+ "nodes": [
+  {
+   "id": "file:declarations.swift",
+   "kind": "file",
+   "name": "declarations.swift",
+   "qualifiedName": "declarations.swift",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 1,
+   "endLine": 19,
+   "startColumn": 0,
+   "endColumn": 0,
+   "isExported": false
+  },
+  {
+   "id": "import:98e8753ce5efd2794d9ab01352a8b40a",
+   "kind": "import",
+   "name": "Foundation",
+   "qualifiedName": "Foundation",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 1,
+   "endLine": 1,
+   "startColumn": 0,
+   "endColumn": 17,
+   "signature": "import Foundation"
+  },
+  {
+   "id": "interface:01e87ab569db3a690c5b6b112efc73a2",
+   "kind": "interface",
+   "name": "Service",
+   "qualifiedName": "Service",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 2,
+   "endLine": 2,
+   "startColumn": 0,
+   "endColumn": 47
+  },
+  {
+   "id": "class:b7b84958abd7214d774aebde1feb072b",
+   "kind": "class",
+   "name": "Foo",
+   "qualifiedName": "Foo",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 3,
+   "endLine": 8,
+   "startColumn": 0,
+   "endColumn": 1,
+   "visibility": "public"
+  },
+  {
+   "id": "constant:4c1b1ec7d9860345675c190a5d0c9174",
+   "kind": "constant",
+   "name": "shared",
+   "qualifiedName": "Foo::shared",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 4,
+   "endLine": 4,
+   "startColumn": 4,
+   "endColumn": 36,
+   "visibility": "public",
+   "isStatic": true
+  },
+  {
+   "id": "field:a7dcb3c2ca6ab1693c3a563a79366efa",
+   "kind": "field",
+   "name": "count",
+   "qualifiedName": "Foo::count",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 5,
+   "endLine": 5,
+   "startColumn": 4,
+   "endColumn": 30,
+   "visibility": "private",
+   "isStatic": false
+  },
+  {
+   "id": "method:04681ca2c69a8ccbc53c3478420e2e33",
+   "kind": "method",
+   "name": "build",
+   "qualifiedName": "Foo::build",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 6,
+   "endLine": 6,
+   "startColumn": 4,
+   "endColumn": 65,
+   "visibility": "private",
+   "isAsync": false,
+   "isStatic": true,
+   "returnType": "Builder"
+  },
+  {
+   "id": "method:aba108b796de1f4e7c68ca5d9a1a61f8",
+   "kind": "method",
+   "name": "run",
+   "qualifiedName": "Foo::run",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 7,
+   "endLine": 7,
+   "startColumn": 4,
+   "endColumn": 48,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false
+  },
+  {
+   "id": "struct:6b07009ae5d958b5009c928776c58d3e",
+   "kind": "struct",
+   "name": "KF",
+   "qualifiedName": "KF",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 9,
+   "endLine": 9,
+   "startColumn": 0,
+   "endColumn": 31,
+   "visibility": "internal"
+  },
+  {
+   "id": "struct:c4b44ffb5cf880717cb4a15eb416183a",
+   "kind": "struct",
+   "name": "Builder",
+   "qualifiedName": "KF::Builder",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 9,
+   "endLine": 9,
+   "startColumn": 12,
+   "endColumn": 29,
+   "visibility": "internal"
+  },
+  {
+   "id": "class:6d144f48f9cd47df4dada83338246149",
+   "kind": "class",
+   "name": "Builder",
+   "qualifiedName": "Builder",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 10,
+   "endLine": 10,
+   "startColumn": 0,
+   "endColumn": 54,
+   "visibility": "internal"
+  },
+  {
+   "id": "method:fea4f60b5a494f3f06fcf98943e4f367",
+   "kind": "method",
+   "name": "make",
+   "qualifiedName": "Builder::make",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 10,
+   "endLine": 10,
+   "startColumn": 23,
+   "endColumn": 52,
+   "visibility": "internal",
+   "isAsync": false,
+   "isStatic": false,
+   "returnType": "Foo"
+  },
+  {
+   "id": "enum:ed411bd08e70f2026d448560bf589e95",
+   "kind": "enum",
+   "name": "State",
+   "qualifiedName": "State",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 11,
+   "endLine": 16,
+   "startColumn": 0,
+   "endColumn": 1,
+   "visibility": "internal"
+  },
+  {
+   "id": "enum_member:11cbfb497b964db7844846ac52838a65",
+   "kind": "enum_member",
+   "name": "idle",
+   "qualifiedName": "State::idle",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 12,
+   "endLine": 12,
+   "startColumn": 9,
+   "endColumn": 13
+  },
+  {
+   "id": "enum_member:6ce06560ecd0bc0834b1014357f55b33",
+   "kind": "enum_member",
+   "name": "running",
+   "qualifiedName": "State::running",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 12,
+   "endLine": 12,
+   "startColumn": 15,
+   "endColumn": 22
+  },
+  {
+   "id": "enum_member:fa605735a729bf10fe1a96d2ee2a4bbc",
+   "kind": "enum_member",
+   "name": "debug",
+   "qualifiedName": "State::debug",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 14,
+   "endLine": 14,
+   "startColumn": 4,
+   "endColumn": 14
+  },
+  {
+   "id": "type_alias:cc5aaf6a075edcfdaf33f3a8e0e89d63",
+   "kind": "type_alias",
+   "name": "Handler",
+   "qualifiedName": "Handler",
+   "filePath": "declarations.swift",
+   "language": "swift",
+   "startLine": 17,
+   "endLine": 17,
+   "startColumn": 0,
+   "endColumn": 23
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:declarations.swift",
+   "target": "import:98e8753ce5efd2794d9ab01352a8b40a",
+   "kind": "contains"
+  },
+  {
+   "source": "file:declarations.swift",
+   "target": "interface:01e87ab569db3a690c5b6b112efc73a2",
+   "kind": "contains"
+  },
+  {
+   "source": "file:declarations.swift",
+   "target": "class:b7b84958abd7214d774aebde1feb072b",
+   "kind": "contains"
+  },
+  {
+   "source": "class:b7b84958abd7214d774aebde1feb072b",
+   "target": "constant:4c1b1ec7d9860345675c190a5d0c9174",
+   "kind": "contains"
+  },
+  {
+   "source": "class:b7b84958abd7214d774aebde1feb072b",
+   "target": "field:a7dcb3c2ca6ab1693c3a563a79366efa",
+   "kind": "contains"
+  },
+  {
+   "source": "class:b7b84958abd7214d774aebde1feb072b",
+   "target": "method:04681ca2c69a8ccbc53c3478420e2e33",
+   "kind": "contains"
+  },
+  {
+   "source": "class:b7b84958abd7214d774aebde1feb072b",
+   "target": "method:aba108b796de1f4e7c68ca5d9a1a61f8",
+   "kind": "contains"
+  },
+  {
+   "source": "file:declarations.swift",
+   "target": "struct:6b07009ae5d958b5009c928776c58d3e",
+   "kind": "contains"
+  },
+  {
+   "source": "struct:6b07009ae5d958b5009c928776c58d3e",
+   "target": "struct:c4b44ffb5cf880717cb4a15eb416183a",
+   "kind": "contains"
+  },
+  {
+   "source": "file:declarations.swift",
+   "target": "class:6d144f48f9cd47df4dada83338246149",
+   "kind": "contains"
+  },
+  {
+   "source": "class:6d144f48f9cd47df4dada83338246149",
+   "target": "method:fea4f60b5a494f3f06fcf98943e4f367",
+   "kind": "contains"
+  },
+  {
+   "source": "file:declarations.swift",
+   "target": "enum:ed411bd08e70f2026d448560bf589e95",
+   "kind": "contains"
+  },
+  {
+   "source": "enum:ed411bd08e70f2026d448560bf589e95",
+   "target": "enum_member:11cbfb497b964db7844846ac52838a65",
+   "kind": "contains"
+  },
+  {
+   "source": "enum:ed411bd08e70f2026d448560bf589e95",
+   "target": "enum_member:6ce06560ecd0bc0834b1014357f55b33",
+   "kind": "contains"
+  },
+  {
+   "source": "enum:ed411bd08e70f2026d448560bf589e95",
+   "target": "enum_member:fa605735a729bf10fe1a96d2ee2a4bbc",
+   "kind": "contains"
+  },
+  {
+   "source": "file:declarations.swift",
+   "target": "type_alias:cc5aaf6a075edcfdaf33f3a8e0e89d63",
+   "kind": "contains"
+  }
+ ],
+ "unresolvedReferences": [
+  {
+   "fromNodeId": "file:declarations.swift",
+   "referenceName": "Foundation",
+   "referenceKind": "imports",
+   "line": 1,
+   "column": 0
+  },
+  {
+   "fromNodeId": "class:b7b84958abd7214d774aebde1feb072b",
+   "referenceName": "Foo",
+   "referenceKind": "calls",
+   "line": 4,
+   "column": 31
+  },
+  {
+   "fromNodeId": "method:04681ca2c69a8ccbc53c3478420e2e33",
+   "referenceName": "KF",
+   "referenceKind": "references",
+   "line": 6,
+   "column": 38
+  },
+  {
+   "fromNodeId": "method:04681ca2c69a8ccbc53c3478420e2e33",
+   "referenceName": "Builder",
+   "referenceKind": "references",
+   "line": 6,
+   "column": 41
+  },
+  {
+   "fromNodeId": "method:04681ca2c69a8ccbc53c3478420e2e33",
+   "referenceName": "KF.Builder",
+   "referenceKind": "calls",
+   "line": 6,
+   "column": 51
+  },
+  {
+   "fromNodeId": "method:aba108b796de1f4e7c68ca5d9a1a61f8",
+   "referenceName": "Void",
+   "referenceKind": "references",
+   "line": 7,
+   "column": 33
+  },
+  {
+   "fromNodeId": "method:aba108b796de1f4e7c68ca5d9a1a61f8",
+   "referenceName": "work",
+   "referenceKind": "calls",
+   "line": 7,
+   "column": 40
+  },
+  {
+   "fromNodeId": "method:fea4f60b5a494f3f06fcf98943e4f367",
+   "referenceName": "Foo",
+   "referenceKind": "references",
+   "line": 10,
+   "column": 38
+  },
+  {
+   "fromNodeId": "method:fea4f60b5a494f3f06fcf98943e4f367",
+   "referenceName": "Foo",
+   "referenceKind": "calls",
+   "line": 10,
+   "column": 45
+  },
+  {
+   "fromNodeId": "type_alias:cc5aaf6a075edcfdaf33f3a8e0e89d63",
+   "referenceName": "Foo",
+   "referenceKind": "references",
+   "line": 17,
+   "column": 20
+  }
+ ],
+ "errors": []
+}

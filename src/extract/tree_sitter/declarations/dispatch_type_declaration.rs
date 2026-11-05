@@ -1,5 +1,4 @@
-//! Callable, class-like and alias rungs of the declaration ladder, in source priority
-//! (f2b04c92 tree-sitter.ts:1666-1775).
+//! Callable, class-like and alias rungs of the declaration ladder, in source priority.
 
 use super::CLASS_EXPRESSION_LANGUAGES;
 use crate::extract::tree_sitter::{DispatchOutcome, ExtractorContext, MemberForm};
@@ -39,7 +38,7 @@ impl ExtractorContext<'_> {
             return Some(DispatchOutcome::Stop);
         }
         if e.method_types().contains(&kind) && self.signature_counts_as_method(kind) {
-            return Some(match e.hooks().classify_method(node) {
+            return Some(match e.hooks().classify_method_in(node, self.source) {
                 // Not a method: data-member initializers still walk under the enclosing class.
                 None => DispatchOutcome::ContinueChildren,
                 Some(NodeKind::Property) => self.extract_data_member(node, MemberForm::MethodClassifiedProperty),

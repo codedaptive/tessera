@@ -1,0 +1,70 @@
+{
+ "nodes": [
+  {
+   "id": "file:deferred.c",
+   "kind": "file",
+   "name": "deferred.c",
+   "qualifiedName": "deferred.c",
+   "filePath": "deferred.c",
+   "language": "c",
+   "startLine": 1,
+   "endLine": 4,
+   "startColumn": 0,
+   "endColumn": 0,
+   "isExported": false
+  },
+  {
+   "id": "type_alias:bdfb0bf340adf6aea88046efa219f58a",
+   "kind": "type_alias",
+   "name": "robj",
+   "qualifiedName": "robj",
+   "filePath": "deferred.c",
+   "language": "c",
+   "startLine": 1,
+   "endLine": 1,
+   "startColumn": 0,
+   "endColumn": 32
+  },
+  {
+   "id": "struct:c3bed90911735c91d612521f87470e8c",
+   "kind": "struct",
+   "name": "holder",
+   "qualifiedName": "holder",
+   "filePath": "deferred.c",
+   "language": "c",
+   "startLine": 2,
+   "endLine": 2,
+   "startColumn": 0,
+   "endColumn": 30
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:deferred.c",
+   "target": "type_alias:bdfb0bf340adf6aea88046efa219f58a",
+   "kind": "contains"
+  },
+  {
+   "source": "file:deferred.c",
+   "target": "struct:c3bed90911735c91d612521f87470e8c",
+   "kind": "contains"
+  }
+ ],
+ "unresolvedReferences": [
+  {
+   "fromNodeId": "type_alias:bdfb0bf340adf6aea88046efa219f58a",
+   "referenceName": "redisObject",
+   "referenceKind": "references",
+   "line": 1,
+   "column": 15
+  },
+  {
+   "fromNodeId": "struct:c3bed90911735c91d612521f87470e8c",
+   "referenceName": "robj",
+   "referenceKind": "references",
+   "line": 2,
+   "column": 16
+  }
+ ],
+ "errors": []
+}

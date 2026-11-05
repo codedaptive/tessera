@@ -24,7 +24,7 @@ impl ExtractorContext<'_> {
             }
         }
         let kind = if matches!(self.extractor.language(), Language::Java | Language::Csharp)
-            && self.extractor.metadata().is_const(node)
+            && self.extractor.metadata().is_const_in(node, self.source)
         {
             NodeKind::Constant
         } else {
@@ -143,8 +143,8 @@ fn field_extra(ctx: &ExtractorContext, node: Node, signature: Option<String>) ->
     NodeExtra {
         docstring: docstring_for(node, ctx),
         signature,
-        visibility: ctx.extractor.metadata().visibility(node),
-        is_static: Some(ctx.extractor.metadata().is_static(node).unwrap_or(false)),
+        visibility: ctx.extractor.metadata().visibility_in(node, ctx.source),
+        is_static: Some(ctx.extractor.metadata().is_static_in(node, ctx.source).unwrap_or(false)),
         ..Default::default()
     }
 }

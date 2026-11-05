@@ -36,16 +36,13 @@ impl ExtractorContext<'_> {
                 NodeKind::Function | NodeKind::Method | NodeKind::Component
             )
         {
-            let reader = if variable && syntax.kind() == "identifier" {
-                syntax.parent().unwrap_or(syntax)
-            } else {
-                syntax
-            };
+            // Capture the exact node passed to createNode (4fdda779 tree-sitter.ts:1348-1349).
+            // Generic Rust variables pass an identifier, not its initializer's enclosing declaration (4412).
             self.dependencies.scopes.push(ValueRefScope {
                 id: id.into(),
                 name: name.into(),
-                range: reader.byte_range(),
-                kind: reader.kind(),
+                range: syntax.byte_range(),
+                kind: syntax.kind(),
             });
         }
     }

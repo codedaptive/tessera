@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use super::framework_reference::framework_reference;
+use super::walker_fallback::walker_fallback;
 use super::{extract_file, extract_markup_file, KernelError, KERNEL_LANGUAGES};
 use crate::resolve::frameworks::{extract_frameworks, FrameworkResolver};
 use crate::shared::{ExtractionResult, Language};
@@ -13,7 +14,7 @@ use crate::shared::{ExtractionResult, Language};
 /// Order precondition: `frameworks` is the project's `FrameworkRegistry::detect` result narrowed to this
 /// file with its order kept, giving the fork's registry order. This entry preserves the supplied order.
 ///
-/// Unlike the fork, there is no WASM fallback on `Defer`: the error is returned without running frameworks.
+/// A kernel `Defer` takes the language's error-recovering walker when available; frameworks run only on success.
 /// There is also no catch-to-warning step because resolve's `extract_frameworks` is infallible.
 /// Edges, errors and duration stay as the language entry produced them; frameworks receive the original text.
 ///
@@ -25,7 +26,7 @@ pub fn extract_from_source(
     frameworks: &[Arc<dyn FrameworkResolver>],
 ) -> Result<ExtractionResult, KernelError> {
     let mut result = if KERNEL_LANGUAGES.contains(&language) {
-        extract_file(file_path, content, language)
+        extract_file(file_path, content, language).or_else(|err| walker_fallback(file_path, content, language, err))
     } else {
         extract_markup_file(file_path, content, language)
     }?;

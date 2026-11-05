@@ -14,7 +14,7 @@ impl LanguageHooks for Probe {
             format!("declared:{}", ctx.walk_declared_types),
             format!("namespaces:{}", ctx.namespace_prefix.len()),
             format!("path-owners:{}", ctx.object_path_owners.len()),
-            format!("type-parents:{}", ctx.type_parent_ids.len()),
+            format!("rust-types:{}", ctx.rust_type_ids.len()),
             format!("re-exports-as-written:{:?}", ctx.re_exports_as_written),
             format!("re-export-imports:{}", ctx.re_export_imports),
         ];
@@ -53,7 +53,7 @@ fn rust_does_not_walk_declared_types() {
     assert!(saw(&probe("rust", Language::Rust, "src/a.rs", "struct S { a: u8 }"), "declared:false"));
 }
 
-// tree-sitter.ts:837, 844, 850, 911, 924: each extraction starts with no namespaces, path owners, type parents,
+// tree-sitter.ts:837, 844, 850, 911, 924: each extraction starts with no namespaces, path owners, Rust type IDs,
 // re-export verdict or re-export imports.
 #[test]
 fn every_extraction_starts_with_fresh_state() {
@@ -61,7 +61,7 @@ fn every_extraction_starts_with_fresh_state() {
     let fresh = [
         "namespaces:0",
         "path-owners:0",
-        "type-parents:0",
+        "rust-types:0",
         "re-exports-as-written:None",
         "re-export-imports:0",
     ];
@@ -77,5 +77,5 @@ fn no_state_carries_over_to_the_next_extraction() {
     native.hooks = Box::new(Probe);
     extract_tree_sitter("src/a.cpp", "namespace n { struct S { int a; }; }", &native);
     let second = extract_tree_sitter("src/b.cpp", "int b = 2;", &native);
-    assert!(["namespaces:0", "type-parents:0"].iter().all(|name| saw(&second, name)));
+    assert!(["namespaces:0", "rust-types:0"].iter().all(|name| saw(&second, name)));
 }
