@@ -16,10 +16,12 @@ fn overloads_deduplicate_both_directions_and_keep_edge_labels() {
     ];
     let project = graph_project("neighbour-nodes", &nodes, &edges);
     let opened = project.open();
-    let (hits, labels) = neighbour_nodes(&opened, &nodes[..2], NeighbourSide::Callers);
+    let super::NeighbourRows { nodes: hits, labels, .. } =
+        neighbour_nodes(&opened, &nodes[..2], NeighbourSide::Callers);
     assert_eq!(hits.len(), 1);
     assert_eq!(hits[0].id, "c");
     assert_eq!(labels["c"], "import");
-    let (hits, _) = neighbour_nodes(&opened, &nodes[2..], NeighbourSide::Callees);
+    let super::NeighbourRows { nodes: hits, .. } =
+        neighbour_nodes(&opened, &nodes[2..], NeighbourSide::Callees);
     assert_eq!(hits.len(), 2);
 }

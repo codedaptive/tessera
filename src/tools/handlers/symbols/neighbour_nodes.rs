@@ -1,35 +1,48 @@
-//! Collect one distinct definition's immediate callers or callees, with relationship labels.
+//! Collect one definition group's immediate callers or callees, with all list annotations.
 
-use super::{edge_label, NeighbourSide};
-use crate::shared::Node;
-use crate::tools::graph::traversal::GraphTraverser;
+use super::{call_site_location, edge_label, NeighbourRows, NeighbourSide};
+use crate::shared::{Edge, Node};
+use crate::tools::graph::traversal::{CallSiteDirection, GraphTraverser};
 use crate::tools::project::IndexedProject;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
-/// Merge same-definition overloads in traversal order, one result per node id, retaining the first edge's
-/// label. Read failures remain in the graph's error slot for `neighbour_answer` to report on this call.
+/// The fork's collectors (src/mcp/tools.ts, 4fdda779): merge callers' sites across overloads, keeping
+/// first-row labels and recursion. Callees keep declaration locations. Read failures remain in the
+/// graph's error slot for `neighbour_answer` to report on this call.
 pub(crate) fn neighbour_nodes(
     project: &IndexedProject,
     group: &[Node],
     side: NeighbourSide,
-) -> (Vec<Node>, HashMap<String, String>) {
+) -> NeighbourRows {
     let traverser = GraphTraverser::new(project.graph());
-    let mut seen = HashSet::new();
-    let mut found = Vec::new();
-    let mut labels = HashMap::new();
+    let direction = match side {
+        NeighbourSide::Callers => CallSiteDirection::Callers,
+        NeighbourSide::Callees => CallSiteDirection::Callees,
+    };
+    let mut found = NeighbourRows::default();
+    let mut sites: HashMap<String, Vec<Edge>> = HashMap::new();
     for node in group {
-        let reached = match side {
-            NeighbourSide::Callers => traverser.get_callers(&node.id, 1),
-            NeighbourSide::Callees => traverser.get_callees(&node.id, 1),
-        };
-        for hit in reached {
-            if seen.insert(hit.node.id.clone()) {
-                if let Some(label) = edge_label(&hit.edge) {
-                    labels.insert(hit.node.id.clone(), label);
+        for hit in traverser.get_call_sites(&node.id, direction) {
+            if let Some(known) = sites.get_mut(&hit.node.id) {
+                if side == NeighbourSide::Callers {
+                    known.extend(hit.edges);
                 }
-                found.push(hit.node);
+                continue;
             }
+            if let Some(label) = edge_label(&hit.edges[0]) {
+                found.labels.insert(hit.node.id.clone(), label);
+            }
+            if hit.recursive {
+                found.recursive.insert(hit.node.id.clone());
+            }
+            sites.insert(hit.node.id.clone(), hit.edges);
+            found.nodes.push(hit.node);
         }
     }
-    (found, labels)
+    if side == NeighbourSide::Callers {
+        found.locations = found.nodes.iter().map(|node| {
+            (node.id.clone(), call_site_location(node, &sites[&node.id]))
+        }).collect();
+    }
+    found
 }

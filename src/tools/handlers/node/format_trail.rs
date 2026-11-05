@@ -1,21 +1,31 @@
 //! `format_trail`: where to go next from one symbol.
 
 use crate::shared::{Edge, Node};
+use crate::tools::graph::call_sites::{call_site_lines, format_call_site_lines};
 use crate::tools::graph::synthesized_hop::describe_synthesized_hop;
-use crate::tools::graph::traversal::{GraphTraverser, NodeEdge};
+use crate::tools::graph::traversal::{CallSiteDirection, CallSiteRow, GraphTraverser};
 use crate::tools::project::IndexedProject;
 
 /// How many callees and callers the trail names before `+N more`.
 const TRAIL_CAP: usize = 12;
 
-/// The fork's `formatTrail`: the node's direct callees and callers, each once and never the node itself, as
-/// `<name> (<path>:<line>)`, a synthesized hop tagged `[dynamic: <summary> @<wiring site>]`; at most 12 a side.
+/// Call-site lines per caller, so one busy caller cannot crowd the trail (fork 4fdda779).
+const TRAIL_CALL_SITES: usize = 3;
+
+/// The fork's `formatTrail` (src/mcp/tools.ts, 4fdda779): direct callees at their declarations and callers
+/// at up to three call-site lines (or their declarations when no positive line is recorded), each once,
+/// at most 12 a side. A self-call is a caller, tagged `calls itself`, never a callee. Synthesized hops carry
+/// `[dynamic: <summary> @<wiring site>]` when the first edge has a synthesized note and wiring site.
 /// Empty when it has neither; otherwise a blank line, the trail's heading, and a `**Calls →**` and/or
 /// `**Called by ←**` line.
 pub fn format_trail(project: &IndexedProject, node: &Node) -> String {
     let traverser = GraphTraverser::new(project.graph());
-    let callees = distinct(node, traverser.get_callees(&node.id, 1));
-    let callers = distinct(node, traverser.get_callers(&node.id, 1));
+    let callees: Vec<_> = traverser
+        .get_call_sites(&node.id, CallSiteDirection::Callees)
+        .into_iter()
+        .filter(|row| !row.recursive)
+        .collect();
+    let callers = traverser.get_call_sites(&node.id, CallSiteDirection::Callers);
     if callees.is_empty() && callers.is_empty() {
         return String::new();
     }
@@ -23,11 +33,18 @@ pub fn format_trail(project: &IndexedProject, node: &Node) -> String {
         String::new(),
         "**Trail — codegraph_node any of these to follow it (no Read needed)**".to_string(),
     ];
-    for (label, side) in [("**Calls →**", &callees), ("**Called by ←**", &callers)] {
+    for (label, side, direction) in [
+        ("**Calls →**", &callees, CallSiteDirection::Callees),
+        ("**Called by ←**", &callers, CallSiteDirection::Callers),
+    ] {
         if side.is_empty() {
             continue;
         }
-        let shown: Vec<String> = side.iter().take(TRAIL_CAP).map(entry).collect();
+        let shown: Vec<String> = side
+            .iter()
+            .take(TRAIL_CAP)
+            .map(|row| entry(row, direction))
+            .collect();
         let more = if side.len() > TRAIL_CAP {
             format!(", +{} more", side.len() - TRAIL_CAP)
         } else {
@@ -38,22 +55,29 @@ pub fn format_trail(project: &IndexedProject, node: &Node) -> String {
     lines.join("\n")
 }
 
-/// `reached` without `node` and without repeats, in order.
-fn distinct(node: &Node, reached: Vec<NodeEdge>) -> Vec<NodeEdge> {
-    let mut seen = std::collections::HashSet::from([node.id.clone()]);
-    reached
-        .into_iter()
-        .filter(|e| seen.insert(e.node.id.clone()))
-        .collect()
-}
-
-/// One trail entry.
-fn entry(reached: &NodeEdge) -> String {
+/// One trail entry: follow a callee to its definition, or a caller to the lines to edit.
+fn entry(reached: &CallSiteRow, direction: CallSiteDirection) -> String {
+    let at = match direction {
+        CallSiteDirection::Callees => reached.node.start_line.to_string(),
+        CallSiteDirection::Callers => {
+            let sites = call_site_lines(&reached.edges);
+            if sites.is_empty() {
+                reached.node.start_line.to_string()
+            } else {
+                format_call_site_lines(&sites, TRAIL_CALL_SITES)
+            }
+        }
+    };
+    let recursive = if reached.recursive {
+        ", calls itself"
+    } else {
+        ""
+    };
     let base = format!(
-        "{} ({}:{})",
-        reached.node.name, reached.node.file_path, reached.node.start_line
+        "{} ({}:{at}{recursive})",
+        reached.node.name, reached.node.file_path
     );
-    match synthesized_note(&reached.edge) {
+    match reached.edges.first().and_then(synthesized_note) {
         Some(note) => format!("{base} [{note}]"),
         None => base,
     }
