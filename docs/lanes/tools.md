@@ -292,7 +292,10 @@ Status tests (tools-status-tests-parallel, K-16): a `tests/tools` test that call
 `crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`), and an audit
 test enforces it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
 `handle_status_with_measure` (`cfg(test)`). The audit that every status-calling test takes the lock is its own test file,
-`handlers/status/status_owner_route_audit_tests.rs` (S-47: a `<name>_tests.rs` file tests only `<name>.rs`).
+`handlers/status/status_owner_route_audit_tests.rs` (S-47: a `<name>_tests.rs` file tests only `<name>.rs`). `status_calls()` also sets
+`crate::sync::set_default_measurement_timeout` to 60 s while held (tools-status-test-bound), so the status-count
+tests measure with a bound a loaded machine cannot miss; production keeps 8 s. Never set that default from a `src`
+unit test: the lib test binary would race sync's two 8 s default assertions.
 
 ## Queue as of 2026-11-03
 

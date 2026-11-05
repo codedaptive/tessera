@@ -4,9 +4,10 @@
 //! leave open (UTF-16 offsets, U+00A0, an unclosed `raw`, schema names that are not plain strings, whitespace
 //! control, and JSON the fork's npm `jsonc-parser` reads differently from the `jsonc-parser` crate: a lone surrogate
 //! escape, a raw tab in a string, U+00A0 between tokens, nesting deeper than 512). Each extracts with its path under
-//! `liquid/` to the golden under `golden/markup/liquid/`, which is this crate's own output. When written, each was
-//! compared with what the fork's `LiquidExtractor` gives for the same text and path, and they were the same but in
-//! two places a Rust `String` cannot follow: `edge/schemas.liquid`, where the fork's node name is the number `5` and
+//! `liquid/` to the golden under `golden/markup/liquid/`, which is this crate's own output. The goldens were compared
+//! with the fork's `LiquidExtractor` for the same text and path; `sections/card-captures.liquid` also includes the
+//! `ghost-name` node and edge expected from fork 4fdda779. Two places a Rust `String` cannot follow are
+//! `edge/schemas.liquid`, where the fork's node name is the number `5` and
 //! ours the string `"5"`, and `edge/templates/lone-surrogate.json`, where the fork keeps the lone surrogate in the
 //! reference name and ours has U+FFFD.
 

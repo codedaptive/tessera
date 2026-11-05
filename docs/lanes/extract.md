@@ -187,7 +187,7 @@ What the code hands to the kernel and what it does itself (`src/extract/extract_
 - **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
   refusal into a warning (no code) naming the language and the kernel's message, and the block gives no nodes. Razor
   calls `extract_file` itself (`sfc/razor/razor_block_refs.rs`): a declined C# block gives no references and a warning
-  with its line. The fork's wasm extractor always gives a result there.
+  with its line; a declined inline `<script>` block is dropped without a warning, as the fork drops it. The fork's wasm extractor always gives a result there.
 - **Rust, no kernel:** the hand-written extractors (`mybatis/`, `sfc/` markup, `liquid/`) and the file-level languages,
   through `extract_markup_file`.
 
@@ -199,8 +199,8 @@ What the code hands to the kernel and what it does itself (`src/extract/extract_
 | Language | Today | Code |
 |---|---|---|
 | svelte, vue, astro | extracted: component in a file node, script blocks through the kernel's TS/TSX/JS walker, markup calls and tags (Vue: Options API methods) | `sfc/svelte/`, `sfc/vue/`, `sfc/astro/` |
-| razor | extracted: one component node (no file node), directive and tag types, C# blocks through the kernel's C# walker; no edges | `sfc/razor/` |
-| liquid | extracted: file node, rendered snippets and sections, schema blocks, variables; a `.json` path is a Shopify JSON template (section references only) | `liquid/` |
+| razor | extracted: one component node (no file node), directive and tag types, C# blocks through the kernel's C# walker, and references from inline executable JS/TS `<script>` blocks (Razor comments and constructs blanked, `<text>`/`@:` output kept, executable MIME types only, refs through the SFC kernel script path and owned by the component, script-block errors dropped as the fork does; R-18 #2, fork 4fdda779 razor-script.ts); no edges | `sfc/razor/` |
+| liquid | extracted: file node, rendered snippets and sections, schema blocks, variables (each `assign`, then each `capture`, so an assign keeps its id beside a same-name capture; names are word units and hyphens; a bare capture's trailing `-` before `%}` is the trim marker, part of neither the name nor the node's matched span, and a quoted name keeps its whole group and span; a name not followed by space, `%}`, `-%}` or the end, such as a dotted name, gives no node; `capture_name_end` stands in for the fork's lookahead; R-18, fork 4fdda779 liquid-extractor.ts:464-484); a `.json` path is a Shopify JSON template (section references only) | `liquid/` |
 | xml | extracted: file node; for a MyBatis or iBatis mapper its statements, includes and `contains` edges | `mybatis/` |
 | yaml, twig, properties | file-level only: an empty result (no file node), `duration_ms` 0 | `file_level_languages.rs` |
 | erlang | extracted through the generic walker with the Erlang hooks (`ErlangExtractor`) | `extract_markup_file.rs:30`, `tree_sitter/`, `erlang/` |
