@@ -17,6 +17,9 @@ pub struct WriterLockInfo {
     pub started_at: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ready: Option<bool>,
+    /// The writer's canonical root when stamped. The copied-index rule exempts a matching project root
+    /// and a recorded root whose current directory or database identity matches the selected identity;
+    /// a detected reused PID is foreign regardless.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub root: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

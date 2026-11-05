@@ -305,8 +305,9 @@ These are responsibility mappings, not claims that every fork feature is registe
   watcher do. The CLI has no loader of its own (S-23).
 - **Selected database, legacy identity:** CLI maintenance selects one database target and keeps the scan
   root separate. It threads that one file through discard, build, sync, supervision, locks, identity checks
-  and ownership-checked cleanup. The root-based public `writer` functions keep their signatures and
-  behaviour: `read_index_identity` still reads `.codegraph/codegraph.db` under the project root. That is
+  and ownership-checked cleanup. The public `writer` functions use root-based identity:
+  `read_index_identity` reads `.codegraph/codegraph.db` under the project root, and the copied-index rule
+  exempts a recorded root whose `.codegraph` directory or database matches that identity, as in the fork. That is
   not whole-server identity parity, which stays an open point. PID-owned cleanup keeps the existing
   ownership rules, with no stronger replacement-file guarantee. The selected-target and cleanup-drift
   proofs are deterministic tests, not a WSL run.

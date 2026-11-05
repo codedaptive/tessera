@@ -1,7 +1,8 @@
 use super::test_project::project;
 use super::try_acquire_writer_lock_at_path;
-use super::{IndexIdentity, WriterAcquire, WriterLockInfo};
+use super::{read_index_identity_at_database, IndexIdentity, WriterAcquire, WriterLockInfo};
 use crate::shared::test_pids::dead_pid;
+use std::os::unix::{fs::symlink, process::parent_id};
 use std::path::Path;
 
 fn record(pid: u32) -> WriterLockInfo {
@@ -121,6 +122,68 @@ fn selected_db_takes_over_a_copied_holder_only_when_the_selected_identity_differ
             .unwrap(),
         WriterAcquire::Taken { .. }
     ));
+}
+
+#[test]
+fn fork_delta_selected_acquisition_keeps_a_live_alias_holder_but_replaces_an_independent_copy() {
+    let (tmp, root) = project("fork-delta-selected-acquire", "p");
+    let db_path = root.join("sel/index.db");
+    let pid_path = root.join("sel/writer.pid");
+    std::fs::create_dir(root.join("sel")).unwrap();
+    std::fs::write(&db_path, "selected db").unwrap();
+    let current = read_index_identity_at_database(&db_path).unwrap();
+    assert_eq!(current.db_links, 1);
+    assert_ne!(current.dir_id, "9:9");
+    assert_ne!(current.db_id, "9:8");
+    let alias = tmp.join("alias");
+    std::fs::create_dir(&alias).unwrap();
+    symlink(root.join("sel"), alias.join(".codegraph")).unwrap();
+    let pid = parent_id();
+    assert_ne!(pid, std::process::id());
+    let mut holder = WriterLockInfo {
+        root: Some(std::fs::canonicalize(&alias).unwrap().to_str().unwrap().into()),
+        dir_id: Some("9:9".into()),
+        db_id: Some("9:8".into()),
+        ..record(pid)
+    };
+    put(&pid_path, &holder);
+    let before = std::fs::read(&pid_path).unwrap();
+    assert!(matches!(
+        try_acquire_writer_lock_at_path(&root, &pid_path, "builder", || {
+            read_index_identity_at_database(&db_path)
+        })
+        .unwrap(),
+        WriterAcquire::Taken { existing: Some(ref existing), pid_path: ref path }
+            if existing.pid == pid && *path == pid_path
+    ));
+    assert_eq!(std::fs::read(&pid_path).unwrap(), before);
+
+    let independent = tmp.join("independent");
+    std::fs::create_dir_all(independent.join(".codegraph")).unwrap();
+    std::fs::copy(&db_path, independent.join(".codegraph/codegraph.db")).unwrap();
+    holder.root = Some(
+        std::fs::canonicalize(&independent)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .into(),
+    );
+    put(&pid_path, &holder);
+    let WriterAcquire::Acquired { info, .. } =
+        try_acquire_writer_lock_at_path(&root, &pid_path, "builder", || {
+            read_index_identity_at_database(&db_path)
+        })
+        .unwrap()
+    else {
+        panic!("independent copied holder was not replaced");
+    };
+    assert_eq!(info.pid, std::process::id());
+    assert_eq!(info.dir_id.as_deref(), Some(current.dir_id.as_str()));
+    assert_eq!(info.db_id.as_deref(), Some(current.db_id.as_str()));
+    assert_eq!(
+        serde_json::from_slice::<WriterLockInfo>(&std::fs::read(&pid_path).unwrap()).unwrap(),
+        info
+    );
 }
 
 #[test]
