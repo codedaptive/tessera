@@ -22,6 +22,7 @@ mod now_ms;
 mod pool_shape;
 mod resolution_outcome;
 mod resolve_step;
+mod result_outcome;
 mod run_extraction_pool;
 mod scan_index_paths;
 mod summarize_scan_skips;
@@ -78,6 +79,8 @@ mod now_ms_tests;
 mod pool_shape_tests;
 #[cfg(test)]
 mod resolve_step_tests;
+#[cfg(test)]
+mod result_outcome_tests;
 #[cfg(test)]
 mod run_extraction_pool_tests;
 #[cfg(test)]

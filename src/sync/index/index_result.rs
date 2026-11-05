@@ -25,10 +25,10 @@ pub struct IndexResult {
     pub files_indexed: usize,
     /// Files stored without nodes because no extractor serves their language yet.
     pub files_unsupported: usize,
-    /// Files not stored: not text to index.
+    /// Files not text to index (not stored), and empty extraction results outside file-level languages (stored).
     pub files_skipped: usize,
-    /// Files whose extraction or read failed: deferred and failed ones are stored with their error, unreadable
-    /// ones are not stored.
+    /// Files whose extraction or read failed: deferred, failed and errored results are stored with their errors;
+    /// unreadable ones are not stored.
     pub files_errored: usize,
     /// Nodes written.
     pub nodes_created: usize,
