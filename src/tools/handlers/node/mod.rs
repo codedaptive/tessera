@@ -10,9 +10,11 @@ mod format_node_details;
 mod format_trail;
 mod handle_file_view;
 mod handle_node;
+mod handle_node_js_offset;
 mod is_config_language;
 mod is_config_leaf_node;
 mod is_file_stale_on_disk;
+mod js_whole_number;
 mod narrow_matches;
 mod node_args;
 mod node_code;
@@ -34,6 +36,7 @@ pub use format_node_details::format_node_details;
 pub use format_trail::format_trail;
 pub use handle_file_view::handle_file_view;
 pub use handle_node::handle_node;
+pub use handle_node_js_offset::handle_node_js_offset;
 pub use is_config_language::is_config_language;
 pub use is_config_leaf_node::is_config_leaf_node;
 pub use is_file_stale_on_disk::is_file_stale_on_disk;
@@ -63,6 +66,10 @@ mod format_trail_tests;
 mod handle_file_view_tests;
 #[cfg(test)]
 mod handle_node_tests;
+#[cfg(test)]
+mod handle_node_js_offset_tests;
+#[cfg(test)]
+mod js_whole_number_tests;
 #[cfg(test)]
 mod is_config_language_tests;
 #[cfg(test)]
