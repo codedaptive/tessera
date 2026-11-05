@@ -14,8 +14,7 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 - `src/context/` into `src/tools/explore/context/`: context assembly and formatting for explore.
 - The tool handlers in `src/mcp/tools.ts` into `src/tools/handlers/`, one folder per tool.
 
-Status in one line: status, files, search, node, callers, callees, impact and explore are on main; grep is on
-integration (tools-grep); blast, orphans and suspects are not ported. "Tools served" has the table.
+Status in one line: status, files, search, node, callers, callees, impact, explore and grep are on main; blast, orphans and suspects are not ported. "Tools served" has the table.
 
 ## Boundary
 
@@ -129,6 +128,10 @@ One line per item. Paths are under `src/tools/` unless shown.
   1934, 1973, 2169` with SQLite's LIMIT coercion: an integer in [-2^63, 2^63) is a limit (negative is none, 0 returns
   nothing); NaN, infinities and fractions are `Err("datatype mismatch")` where the fork throws. The `usize` entries
   share its core and are unchanged.
+- `IndexedProject::search_nodes_js_limit_raw_kind(query, kind: Option<&str>, limit: f64)` (tools-search-raw-kind, S-68)
+  takes the CLI's raw `--kind`. An unknown kind answers as a known kind with no rows: it still merges with the text's
+  `kind:` filters, and limit errors keep the fork's order. `None` or `""` means no kind (codegraph.ts:1520). Server's
+  CLI moves to it in server-cli-query-kind.
 - `tokenize`, `rank`, `scoring`, `query`, `paths`, `segments`: `search/`. Pure functions (`search/mod.rs` header).
 - `path_within_root()`: `disk/path_within_root.rs`. The containment check for reading project files.
 - `truncate_output()`, `megabytes_fixed_two()`, `number_source_lines()`, `follow_up_name()`: `text/`. Formatting
@@ -149,7 +152,7 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 | `codegraph_impact` | `handlers/impact/handle_impact.rs` | On main. |
 | `codegraph_files` | `handlers/files/handle_files.rs` | On main. |
 | `codegraph_status` | `handlers/status/handle_status.rs` | On main. |
-| `codegraph_grep` | `handlers/grep/grep_tool.rs`, `grep/` | On integration (tools-grep). Explore-only surface, listed after `codegraph_files`. |
+| `codegraph_grep` | `handlers/grep/grep_tool.rs`, `grep/` | On main (tools-grep). Explore-only surface, listed after `codegraph_files`. |
 | `codegraph_blast` | none | Not yet ported. |
 | `codegraph_orphans` | none | Not yet ported. |
 | `codegraph_suspects` | none | Not yet ported. |
@@ -248,7 +251,7 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `src/mcp/tools.ts` explore | `handlers/explore/` | On main. |
 | `src/mcp/explore-session-state.ts` | `explore/session/` | On main, wired per session ("Trusted session context"). |
 | `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | On main. |
-| `queries-shared` (the part grep uses), `grep` | `queries_shared/`, `grep/` | On integration (tools-grep). |
+| `queries-shared` (the part grep uses), `grep` | `queries_shared/`, `grep/` | On main (tools-grep). |
 | `blast`, `orphans`, `suspects` | none | Not ported. |
 | `fresh` (answer and index freshness) | none | Not ported. |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
@@ -313,8 +316,9 @@ Status tests (tools-status-tests-parallel, K-16): a `tests/tools` test that call
 test enforces it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
 `handle_status_with_measure` (`cfg(test)`). The audit that every status-calling test takes the lock is its own test file,
 `handlers/status/status_owner_route_audit_tests.rs` (S-47: a `<name>_tests.rs` file tests only `<name>.rs`). `status_calls()` also sets
-`crate::sync::set_default_measurement_timeout` to 60 s while held (tools-status-test-bound), so the status-count
-tests measure with a bound a loaded machine cannot miss; production keeps 8 s. Never set that default from a `src`
+`crate::sync::set_default_measurement_timeout` to `Duration::MAX` (capped at u64::MAX ns) while held
+(tools-status-test-bound, tools-status-load-flake), so load cannot turn a measured status line into unknown; production
+keeps 8 s. A test that needs the timeout to answer unknown is a `src` unit test with an injected measurement. Never set that default from a `src`
 unit test: the lib test binary would race sync's two 8 s default assertions.
 
 ## codegraph_grep (tools-grep)
@@ -339,5 +343,5 @@ tools-index-root, then tools-explore-session with tools-explore-dedup-optin, the
 tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-test-tidy.
 
 1. **tools-cli-nav-entries** (S-48): done, integrated 2026-11-05 (122f2e2b); server wires the CLI half.
-2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (integrated 2026-11-05), `tools-blast` (blast, diff,
+2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (on main, 2026-11-05), `tools-blast` (blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh` with the sync lane's freshness feature.
