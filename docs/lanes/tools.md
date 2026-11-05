@@ -129,6 +129,10 @@ One line per item. Paths are under `src/tools/` unless shown.
   1934, 1973, 2169` with SQLite's LIMIT coercion: an integer in [-2^63, 2^63) is a limit (negative is none, 0 returns
   nothing); NaN, infinities and fractions are `Err("datatype mismatch")` where the fork throws. The `usize` entries
   share its core and are unchanged.
+- `IndexedProject::search_nodes_js_limit_raw_kind(query, kind: Option<&str>, limit: f64)` (tools-search-raw-kind, S-68)
+  takes the CLI's raw `--kind`. An unknown kind answers as a known kind with no rows: it still merges with the text's
+  `kind:` filters, and limit errors keep the fork's order. `None` or `""` means no kind (codegraph.ts:1520). Server's
+  CLI moves to it in server-cli-query-kind.
 - `tokenize`, `rank`, `scoring`, `query`, `paths`, `segments`: `search/`. Pure functions (`search/mod.rs` header).
 - `path_within_root()`: `disk/path_within_root.rs`. The containment check for reading project files.
 - `truncate_output()`, `megabytes_fixed_two()`, `number_source_lines()`, `follow_up_name()`: `text/`. Formatting
@@ -313,8 +317,9 @@ Status tests (tools-status-tests-parallel, K-16): a `tests/tools` test that call
 test enforces it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
 `handle_status_with_measure` (`cfg(test)`). The audit that every status-calling test takes the lock is its own test file,
 `handlers/status/status_owner_route_audit_tests.rs` (S-47: a `<name>_tests.rs` file tests only `<name>.rs`). `status_calls()` also sets
-`crate::sync::set_default_measurement_timeout` to 60 s while held (tools-status-test-bound), so the status-count
-tests measure with a bound a loaded machine cannot miss; production keeps 8 s. Never set that default from a `src`
+`crate::sync::set_default_measurement_timeout` to `Duration::MAX` (capped at u64::MAX ns) while held
+(tools-status-test-bound, tools-status-load-flake), so load cannot turn a measured status line into unknown; production
+keeps 8 s. A test that needs the timeout to answer unknown is a `src` unit test with an injected measurement. Never set that default from a `src`
 unit test: the lib test binary would race sync's two 8 s default assertions.
 
 ## codegraph_grep (tools-grep)
