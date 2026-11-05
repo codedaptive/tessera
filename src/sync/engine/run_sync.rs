@@ -4,6 +4,7 @@ use std::collections::HashSet;
 
 use super::reconcile::reconcile;
 use super::reextract::reextract;
+use super::refresh_stats::refresh_stats;
 use super::remove_files::remove_files;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
@@ -18,7 +19,8 @@ use crate::sync::{
 const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, so no reference can bind differently";
 
 /// The fork's `sync` after its walk: with `options.git`, the git state is begun (a full write when `scope.full`);
-/// the candidates are classified (`reconcile`); removed files leave the index first (`remove_files`), then added
+/// the candidates are classified (`reconcile`); unless cancelled, stats for matching hashes are refreshed
+/// (`refresh_stats`) before removed files leave the index (`remove_files`), then added
 /// and modified ones are extracted again (`reextract`), each write one transaction that deletes the old rows and
 /// writes the new ones. Edges into a removed or replaced file from another file this sync removes or extracts
 /// again are dropped, not moved or resurrected: their source nodes go in this sync (a file a cancelled sync did not
@@ -26,7 +28,9 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, 
 /// it again). Unless `options.resolve` is off, resolution runs over the pending references with the cold build's
 /// call (`resolve_step`); then, after every store commit, `search` gets the batch: a replace for each file written,
 /// a remove for each file removed (`notify_search`). The git state is finished only when the sync succeeded, with
-/// the failed paths as retries.
+/// the failed paths as retries. Stat-only refreshes advance `Store::revision` without entering either search list;
+/// a refresh-only sync sends no search batch. The sidecar's stamp then differs, and `check_search` rebuilds it on
+/// startup, as documented by `notify_search`.
 ///
 /// The pending references are what this sync wrote: a re-extracted file's references (its old reference rows,
 /// pending or parked, were deleted with its other rows) and the ones resurrected from edges into removed or
@@ -48,6 +52,9 @@ pub(super) fn run_sync(
     };
     let (threads, window) = pool_shape(run.options);
     let plan = reconcile(run.root, &scope.candidates, threads, window);
+    if !run.cancelled() {
+        refresh_stats(run.store, &plan.restat)?;
+    }
     let changed: Vec<String> = plan.added.iter().chain(&plan.modified).cloned().collect();
     let mut result = SyncResult {
         success: false,
