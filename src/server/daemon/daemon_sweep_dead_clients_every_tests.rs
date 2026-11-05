@@ -4,6 +4,7 @@ use std::time::Duration;
 
 #[test]
 fn the_sweep_reaps_on_its_own() {
+    let _measurements = crate::sync::measurement_test_lock();
     let (_tmp, daemon) = start("sweep");
     daemon.sweep_dead_clients_every(Duration::from_millis(20));
     let mut dead = client(&daemon, dead_pid());
