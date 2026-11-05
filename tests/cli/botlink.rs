@@ -7,6 +7,7 @@
 //! Uses `unsafe` once: `libc::kill`, to stop the detached server a test made the binary start (std can signal
 //! only a child it spawned itself).
 
+use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -16,6 +17,9 @@ use tessera::server::daemon::{Daemon, ServerPaths};
 use tessera::server::engine::Engine;
 use tessera::server::projects::{open_fake_project, OpenProjects};
 use tessera::server::protocol::ToolRegistry;
+
+// S-34: a teardown hang guard under machine load, not a bound under test.
+const TEARDOWN_HANG_GUARD: Duration = Duration::from_secs(60);
 
 /// A machine server of this release for `state`, in this process, serving the fake `codegraph_explore`.
 fn start_server(state: &Path) -> Daemon {
@@ -64,6 +68,7 @@ fn tessera() -> PathBuf {
 
 #[test]
 fn ping_list_call_and_rpc_reach_the_machine_server() {
+    let _slot = process_slot(true);
     let r = super::Repo::new("botlink-ops");
     let state = r.dir.join("state");
     let daemon = start_server(&state);
@@ -122,6 +127,7 @@ fn ping_list_call_and_rpc_reach_the_machine_server() {
 
 #[test]
 fn a_non_local_address_is_refused_with_64_and_nothing_starts() {
+    let _slot = process_slot(true);
     let r = super::Repo::new("botlink-refused");
     let state = r.dir.join("state");
     let _server = StopServer(state.clone());
@@ -137,8 +143,10 @@ fn a_non_local_address_is_refused_with_64_and_nothing_starts() {
     assert!(!state.exists(), "no server was started");
 }
 
+// slow: waiting for the detached server to exit during teardown can exceed 5 s under machine load.
 #[test]
 fn invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_runs() {
+    let _slot = process_slot(true);
     let r = super::Repo::new("botlink-argv0");
     let state = r.dir.join("state");
     let link = r.dir.join("tessera-botLink");
@@ -174,7 +182,7 @@ impl Drop for StopServer {
         let Some(pid) = pid else { return };
         // SAFETY: signalling the server this test started.
         unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) };
-        let deadline = Instant::now() + Duration::from_secs(5);
+        let deadline = Instant::now() + TEARDOWN_HANG_GUARD;
         while self.0.join("server.pid").exists() && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(20));
         }

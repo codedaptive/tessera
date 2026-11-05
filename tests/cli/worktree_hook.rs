@@ -1,5 +1,6 @@
 //! `tessera worktree-hook` as Claude Code runs it: the binary in a child process, the payload on stdin.
 
+use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::io::Write;
 use std::path::Path;
@@ -31,6 +32,7 @@ fn hook(payload: &str, cwd: &Path, env: &[(&str, &str)]) -> (i32, String) {
 
 #[test]
 fn sets_project_path_to_the_cwds_root_whatever_git_variables_it_inherits() {
+    let _slot = process_slot(false);
     let r = super::Repo::new("hook");
     let other = super::Repo::new("hook-other");
     let payload = json!({
@@ -60,6 +62,7 @@ fn sets_project_path_to_the_cwds_root_whatever_git_variables_it_inherits() {
 
 #[test]
 fn every_failure_is_empty_output_and_exit_zero() {
+    let _slot = process_slot(false);
     let tmp = std::env::temp_dir();
     for payload in [
         "",
