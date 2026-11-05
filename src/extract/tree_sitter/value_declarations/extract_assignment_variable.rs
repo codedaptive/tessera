@@ -19,7 +19,7 @@ impl ExtractorContext<'_> {
             .filter(|n| matches!(n.kind(), "identifier" | "constant"))
             .and_then(|left| {
                 self.create_node(
-                    if self.extractor.metadata().is_const(node) {
+                    if self.extractor.metadata().is_const_in(node, self.source) {
                         NodeKind::Constant
                     } else {
                         NodeKind::Variable

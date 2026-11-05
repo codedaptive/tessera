@@ -1,7 +1,7 @@
 //! `BuilderService`: the index builder's logic, apart from its process (the fork's `BuilderService` in
 //! `src/extensions/host/builder/service.ts`, with its `HolderSet`).
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
 use super::service_shared::ServiceShared;
@@ -13,10 +13,10 @@ use super::service_shared::ServiceShared;
 /// of a held root, its catch-up, every sync (a caller's or a watcher's). A held root has its index open for writing,
 /// `writer.pid` taken in mode `builder`, and a watcher whose change sets are queued as `watch-sync` jobs; another
 /// live process owning `writer.pid` leaves the hold serving nothing until it is gone. A poll thread pushes each held
-/// root's watcher state as `freshness` when it changes. Stopping (or dropping) the service releases every hold but
-/// the one whose job is still running past the stop's grace (see `stop`).
+/// root's watcher state as `freshness` when it changes. Stopping (or dropping) the service starts bounded teardown
+/// of non-busy holds; a hold with a job still running past the grace is left held (see `stop`).
 pub struct BuilderService {
     pub(super) shared: Arc<ServiceShared>,
-    /// The runner and the poll thread, joined by `stop` (the runner only when its job ended within the grace).
-    pub(super) threads: Vec<JoinHandle<()>>,
+    /// The runner and the poll thread, joined off-thread by `stop` (the runner only if done within the grace).
+    pub(super) threads: Mutex<Vec<JoinHandle<()>>>,
 }

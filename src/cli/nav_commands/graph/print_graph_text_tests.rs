@@ -1,4 +1,4 @@
-//! The fork's text answers: callers/callees `codegraph.ts:2515-2543`, impact `2641-2666`. `console.log` adds the
+//! The fork's text answers at 4fdda779: callers/callees `codegraph.ts:2692-2721`, impact `2823-2850`. `console.log` adds the
 //! newline after each line; `warn` and `info` print on stdout.
 
 use super::{print_graph_text, CollectedDefinition, GraphAnswer};
@@ -19,7 +19,7 @@ fn edge(source: &str, target: &str, kind: &str) -> Edge {
 }
 
 fn entry(group: Vec<Node>, nodes: Vec<Node>, edges: Vec<Edge>) -> CollectedDefinition {
-    CollectedDefinition { group, nodes, edges }
+    CollectedDefinition { group, nodes, edges, ..CollectedDefinition::default() }
 }
 
 fn print(command: &str, collected: Vec<CollectedDefinition>, number: f64, note: Option<&str>) -> String {
@@ -59,6 +59,23 @@ fn a_cut_list_counts_shown_of_total_and_ends_with_the_hint() {
     );
     // NaN: slice(0, NaN) is empty, and 2 > NaN is false, so the count is the total and there is no hint.
     assert_eq!(print("callers", vec![callers_of_t()], f64::NAN, None), "\nCallers of \"t\" (2):\n\nfunction t (typescript) — t.ts:1\n");
+}
+
+#[test]
+fn callers_show_capped_own_sites_and_recursion_before_relationships() {
+    let target = node("t", "function", "t.ts", 1);
+    let mut edges: Vec<Edge> = (1..=12).map(|line| serde_json::from_value(json!({"source":"t", "target":"t", "kind":"calls", "line":line})).unwrap()).collect();
+    edges.push(edge("t", "t", "references"));
+    let mut recursive = entry(vec![target.clone()], vec![target], edges);
+    recursive.recursive.insert("t".into());
+    assert_eq!(print("callers", vec![recursive], 20.0, None), "\nCallers of \"t\" (1):\n\nfunction t (typescript) — t.ts:1\nfunction    t (calls itself) [references]\n  t.ts:1, 2, 3, 4, 5, 6, 7, 8, 9, 10, +2 more\n\n");
+}
+
+#[test]
+fn callees_show_declaration_even_when_edges_have_sites() {
+    let edges = vec![serde_json::from_value(json!({"source":"t", "target":"a", "kind":"calls", "line":9})).unwrap()];
+    let entry = entry(vec![node("t", "function", "t.ts", 1)], vec![node("a", "function", "a.ts", 4)], edges);
+    assert_eq!(print("callees", vec![entry], 20.0, None), "\nCallees of \"t\" (1):\n\nfunction t (typescript) — t.ts:1\nfunction    a\n  a.ts:4\n\n");
 }
 
 #[test]

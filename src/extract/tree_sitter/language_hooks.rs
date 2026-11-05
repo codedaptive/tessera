@@ -61,6 +61,9 @@ pub(crate) trait LanguageHooks {
     fn classify_method(&self, _node: Node) -> Option<NodeKind> {
         Some(NodeKind::Method)
     }
+    fn classify_method_in(&self, node: Node, _source: &str) -> Option<NodeKind> {
+        self.classify_method(node)
+    }
     fn type_alias_kind(&self, _node: Node, _source: &str) -> Option<NodeKind> {
         None
     }

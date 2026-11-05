@@ -1,7 +1,7 @@
-//! The fork's collection (`codegraph.ts:2465-2476`, `2601-2610`): per definition, the union over its overloads of
-//! `getCallers(id)` / `getCallees(id)` (depth 1) or `getImpactRadius(id, depth)`, nodes keyed by id and edges by
-//! `source->target:kind` as a JavaScript `Map` keeps them (first position, last value); and the union across
-//! definitions.
+//! The fork's collection (`codegraph.ts` at 4fdda779:2624-2640, 2779-2790): per definition, the union over its
+//! overloads of `getCallSites(id, direction)` or `getImpactRadius(id, depth)`, and the union across definitions.
+//! Nodes are keyed by id; call-site edges by source, target, kind, line and column; impact edges by source, target
+//! and kind. Like a JavaScript `Map`, each keeps the first position and last value.
 
 use super::collect_graph_definitions;
 use crate::shared::{Edge, Node};
@@ -59,11 +59,45 @@ fn callers_are_collected_per_definition_over_its_overloads_and_in_a_union() {
     assert_eq!(collected.len(), 2);
     assert_eq!(ids(&collected[0].group), ["t1", "t2"]);
     assert_eq!(ids(&collected[0].nodes), ["a", "b"]);
-    assert_eq!(keys(&collected[0].edges), ["a->t1:calls", "b->t1:calls", "a->t2:calls"]);
+    assert_eq!(keys(&collected[0].edges), ["a->t1:calls", "a->t1:calls", "b->t1:calls", "b->t1:references", "a->t2:calls"]);
+    assert_eq!(collected[0].edges.iter().map(|edge| edge.line).collect::<Vec<_>>(), [Some(1), Some(2), Some(3), Some(4), Some(5)]);
     assert_eq!(ids(&collected[1].nodes), ["a"]);
     assert_eq!(keys(&collected[1].edges), ["a->u:calls"]);
     assert_eq!(ids(&union.nodes), ["a", "b"]);
-    assert_eq!(keys(&union.edges), ["a->t1:calls", "b->t1:calls", "a->t2:calls", "a->u:calls"]);
+    assert_eq!(keys(&union.edges), ["a->t1:calls", "a->t1:calls", "b->t1:calls", "b->t1:references", "a->t2:calls", "a->u:calls"]);
+    project.close().unwrap();
+}
+
+#[test]
+fn call_sites_on_same_line_with_distinct_columns_are_kept() {
+    let nodes = vec![node("t", "t.ts"), node("a", "a.ts")];
+    let mut first = edge("a", "t", "calls", 9);
+    first.column = Some(1);
+    let mut second = first.clone();
+    second.column = Some(2);
+    let p = TestProject::with_rows("nav-columns", &nodes, &[first, second], &[], false);
+    let project = p.open();
+    for (command, target) in [("callers", &nodes[0]), ("callees", &nodes[1])] {
+        let (collected, union) = collect_graph_definitions(&project, vec![vec![target.clone()]], command, 20.0);
+        assert_eq!(collected[0].edges.iter().map(|e| e.column).collect::<Vec<_>>(), [Some(1), Some(2)]);
+        assert_eq!(union.edges.len(), 2);
+    }
+    project.close().unwrap();
+}
+
+#[test]
+fn self_calls_are_rows_and_recursion_is_unioned_for_both_directions() {
+    let nodes = vec![node("t", "t.ts"), node("u", "u.ts")];
+    let edges = vec![edge("t", "t", "calls", 7), edge("u", "t", "calls", 9)];
+    let p = TestProject::with_rows("nav-recursive", &nodes, &edges, &[], false);
+    let project = p.open();
+    for command in ["callers", "callees"] {
+        let (collected, union) = collect_graph_definitions(&project, vec![vec![nodes[0].clone()], vec![nodes[1].clone()]], command, 20.0);
+        assert!(ids(&collected[0].nodes).contains(&"t"));
+        assert!(collected[0].recursive.contains("t"));
+        assert!(!collected[1].recursive.contains("t"));
+        assert!(union.recursive.contains("t"));
+    }
     project.close().unwrap();
 }
 

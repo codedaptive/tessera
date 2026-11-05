@@ -58,8 +58,8 @@ impl ExtractorContext<'_> {
                     ty.filter(|s| !s.is_empty())
                         .map_or_else(|| name.clone(), |ty| format!("{ty} {name}")),
                 ),
-                visibility: self.extractor.metadata().visibility(node),
-                is_static: Some(self.extractor.metadata().is_static(node).unwrap_or(false)),
+                visibility: self.extractor.metadata().visibility_in(node, self.source),
+                is_static: Some(self.extractor.metadata().is_static_in(node, self.source).unwrap_or(false)),
                 ..Default::default()
             },
         )?;

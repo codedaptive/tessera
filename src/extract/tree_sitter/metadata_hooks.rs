@@ -10,6 +10,21 @@ pub(crate) trait MetadataHooks {
     fn visibility(&self, _node: Node) -> Option<Visibility> {
         None
     }
+    fn visibility_in(&self, node: Node, _source: &str) -> Option<Visibility> {
+        self.visibility(node)
+    }
+    fn is_static_in(&self, node: Node, _source: &str) -> Option<bool> {
+        self.is_static(node)
+    }
+    fn is_async_in(&self, node: Node, _source: &str) -> Option<bool> {
+        self.is_async(node)
+    }
+    fn is_const_in(&self, node: Node, _source: &str) -> bool {
+        self.is_const(node)
+    }
+    fn is_abstract_in(&self, node: Node, _source: &str) -> bool {
+        self.is_abstract(node)
+    }
     fn is_exported(&self, _node: Node, _source: &str) -> Option<bool> {
         None
     }

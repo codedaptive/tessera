@@ -25,6 +25,7 @@ fn a_state_dir_it_cannot_name_exits_one() {
 
 #[test]
 fn a_lock_another_server_holds_exits_zero() {
+    let _measurements = crate::sync::measurement_test_lock();
     let state = std::env::temp_dir().join(format!("tessera-rsp-{}", std::process::id()));
     std::fs::create_dir_all(&state).unwrap();
     let state = std::fs::canonicalize(&state).unwrap();

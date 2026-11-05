@@ -1,7 +1,6 @@
 //! `IndexPhase`: which step of a cold build a progress report is about.
 
-/// The steps of `index_repo`, in order (the fork's `IndexProgress.phase`, without `linking`, which the fork's
-/// framework passes use and Tessera has none of yet).
+/// The steps of `index_repo`, in order (the fork's `IndexProgress.phase`, without a separate `linking` phase).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IndexPhase {
     /// Finding the files to index.

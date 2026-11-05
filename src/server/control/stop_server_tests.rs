@@ -61,6 +61,7 @@ fn a_live_holder_that_does_not_answer_as_the_server_is_left_alone() {
 
 #[test]
 fn a_server_of_the_same_a_newer_or_an_unknown_release_is_kept() {
+    let _measurements = crate::sync::measurement_test_lock();
     let tmp = TempDir::new("stop-kept");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let daemon = start(&paths, "2.0.0");

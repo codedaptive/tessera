@@ -40,6 +40,7 @@ pub(super) fn closed_within(reader: &mut BufReader<UnixStream>, wait: Duration) 
 
 #[test]
 fn a_client_whose_process_died_is_reaped_and_a_live_one_kept() {
+    let _measurements = crate::sync::measurement_test_lock();
     let (_tmp, daemon) = start("reap");
     let mut dead = client(&daemon, dead_pid());
     let _live = client(&daemon, std::process::id());

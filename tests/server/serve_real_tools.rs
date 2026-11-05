@@ -7,6 +7,7 @@ use super::fixture::{init_repo, TempDir};
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 use tessera::cli::{serve_direct, ServeEnv};
 use tessera::store::location::database_path;
 use tessera::store::Store;
@@ -88,8 +89,12 @@ impl Session {
     }
 }
 
+// slow: under machine load, waiting for the exiting builder to remove builder.pid can exceed 5 s.
 #[test]
 fn a_direct_session_answers_status_and_files_from_the_index_with_the_builder_running() {
+    // Hang guard under machine load, not a shutdown-time bound under test.
+    const BUILDER_EXIT_HANG_GUARD: Duration = Duration::from_secs(60);
+
     let tmp = TempDir::new("serve-real");
     let repo = indexed_repo(&tmp.path.join("repo"));
     let state = tmp.path.join("state");
@@ -119,8 +124,12 @@ fn a_direct_session_answers_status_and_files_from_the_index_with_the_builder_run
     let lock: Value = serde_json::from_str(&lock).unwrap();
     assert_eq!(lock["serverPid"], json!(std::process::id()), "{lock}");
 
-    // The session's end stops the builder, which lets go of the state dir as it exits.
+    // The session's end stops the builder, which removes builder.pid as it exits; observe the file's removal.
     session.close();
+    let deadline = Instant::now() + BUILDER_EXIT_HANG_GUARD;
+    while state.join("builder.pid").exists() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
     assert!(
         !state.join("builder.pid").exists(),
         "the builder still runs"

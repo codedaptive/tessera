@@ -1,4 +1,4 @@
-//! A Swift property inside a type (f2b04c92 tree-sitter.ts:1857-1928).
+//! A Swift property inside a type.
 
 use super::swift_property_info;
 use crate::extract::tree_sitter::{DispatchOutcome, ExtractorContext, NodeExtra};
@@ -15,7 +15,7 @@ impl ExtractorContext<'_> {
         let metadata = self.extractor.metadata();
         let mut computed = None;
         if let Some(name) = name {
-            let is_static = metadata.is_static(node).unwrap_or(false);
+            let is_static = metadata.is_static_in(node, self.source).unwrap_or(false);
             let kind = match (is_computed, is_static, is_let) {
                 (true, ..) => NodeKind::Property,
                 (false, true, true) => NodeKind::Constant,
@@ -24,7 +24,7 @@ impl ExtractorContext<'_> {
             };
             let text = self.source[name.byte_range()].to_string();
             let extra = NodeExtra {
-                visibility: metadata.visibility(node),
+                visibility: metadata.visibility_in(node, self.source),
                 is_static: Some(is_static),
                 ..NodeExtra::default()
             };

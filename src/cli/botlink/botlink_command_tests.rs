@@ -77,6 +77,7 @@ fn no_working_directory_or_no_server_exits_1() {
 
 #[test]
 fn the_operations_against_a_server() {
+    let _measurements = crate::sync::measurement_test_lock();
     let tmp = TempDir::new("bot-cmd-ops");
     let repo = init_repo(&tmp.path.join("repo"));
     let daemon = start(&tmp.path.join("state"), env!("CARGO_PKG_VERSION"));

@@ -2,8 +2,8 @@
 //! binary run on `builder_child`, which calls `run_builder`) and an `ensure` of a fresh repository goes `building`, then
 //! `ready`, the locks naming the builder's pid; a builder killed with SIGKILL is restarted after the backoff, a request
 //! made while it is down waits for the new one and is answered, and the held roots are taken up again with no
-//! further call; closing the pipe makes `run_builder` exit 0 after the job it was running ended, and at once, its locks
-//! left to the next builder, when a request still waits as the exit grace runs out.
+//! further call; closing the pipe allows a running job its grace, and a zero-grace close exits 0 and removes
+//! `builder.pid` even when the running job has not ended.
 
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
@@ -103,8 +103,8 @@ fn closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
     assert_eq!(builder_pid_file(&state), None, "builder.pid is removed on the way out");
 }
 
-#[test]
-fn a_request_still_waiting_when_the_grace_runs_out_leaves_builder_pid_and_exits_zero() {
+#[test] // slow: the child cold-builds a large repository before the pipe closes.
+fn a_request_still_waiting_when_the_grace_runs_out_exits_zero_and_removes_builder_pid() {
     let tree = temp_tree("builder-process-grace");
     let (big, small, state) = (tree.root.join("big"), tree.root.join("small"), tree.root.join("state"));
     for n in 0..400 {
@@ -113,7 +113,6 @@ fn a_request_still_waiting_when_the_grace_runs_out_leaves_builder_pid_and_exits_
     write(&small, "src/a.rs", "pub fn a() {}\n");
     index(&small);
     let mut child = spawn_builder(&state, Some("0"));
-    let pid = child.0.id();
     let mut stdin = child.0.stdin.take().unwrap();
     let mut lines = BufReader::new(child.0.stdout.take().unwrap()).lines().map_while(Result::ok);
     assert!(lines.by_ref().any(|l| l.contains("\"op\":\"ready\"")));
@@ -127,7 +126,8 @@ fn a_request_still_waiting_when_the_grace_runs_out_leaves_builder_pid_and_exits_
     assert_eq!(child.0.wait().unwrap().code(), Some(0));
     let big_root = big.to_string_lossy().into_owned();
     assert!(!job_ended_ok(&state, "cold-build", &big_root), "it exited before the job ended: {:?}", builder_log(&state));
-    assert_eq!(builder_pid_file(&state), Some(u64::from(pid)), "builder.pid stays, naming the gone builder");
+    // The fork removes builder.pid on shutdown (main.ts:157-161).
+    assert_eq!(builder_pid_file(&state), None, "builder.pid is removed on the way out");
 }
 
 #[test]

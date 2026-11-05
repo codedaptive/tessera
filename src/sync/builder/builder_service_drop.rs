@@ -5,7 +5,7 @@ use std::time::Duration;
 use super::BuilderService;
 
 impl Drop for BuilderService {
-    /// `stop` with no grace: the holds are released at once, but for one whose job is still running.
+    /// Zero-grace stop with bounded teardown, except the busy hold. An explicitly stopped service does nothing.
     fn drop(&mut self) {
         self.stop(Duration::ZERO);
     }

@@ -1,5 +1,6 @@
-//! Commander's help for each navigation command, from the fork's declarations: node `codegraph.ts:1750-1756`,
-//! files 1824-1832, callers/callees 2427-2434, impact 2565-2570, without `--fresh`/`--checkpoint`
+//! Commander's help for each navigation command, from the fork's declarations at f2b04c92 (query at 4fdda779 is
+//! 1493-1498, unchanged): query `codegraph.ts:1371-1376`, node
+//! 1750-1756, files 1824-1832, callers/callees 2427-2434, impact 2565-2570, without `--fresh`/`--checkpoint`
 //! (left out of this port). Commander 14's documented layout supplies usage, description, `Options:` and help last.
 
 use super::nav_command_help;
@@ -90,8 +91,24 @@ fn files_has_no_argument_and_lists_the_negated_metadata_flag_as_declared() {
 }
 
 #[test]
+fn query_lists_path_limit_kind_and_json() {
+    // commander 14 documented behaviour (inferred, not in the fork): padding and default as above.
+    assert_eq!(
+        nav_command_help("query"),
+        expected(
+            "Usage: P query [options] <search>\n\nSearch for symbols in the codebase\n\nOptions:\n\
+             \x20 -p, --path <path>     Project path\n\
+             \x20 -l, --limit <number>  Maximum results (default: \"10\")\n\
+             \x20 -k, --kind <kind>     Filter by node kind (function, class, etc.)\n\
+             \x20 -j, --json            Output as JSON\n\
+             \x20 -h, --help            display help for command\n"
+        )
+    );
+}
+
+#[test]
 fn no_help_names_the_flags_this_port_leaves_out() {
-    for command in ["node", "files", "callers", "callees", "impact"] {
+    for command in ["node", "files", "callers", "callees", "impact", "query"] {
         let help = nav_command_help(command);
         assert!(!help.contains("--fresh") && !help.contains("--checkpoint"), "{command}");
         // Commander 14's documented wrapping (not in the fork) keeps these help lines within 80 columns.
