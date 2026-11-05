@@ -20,13 +20,17 @@ impl Drop for EndMeasurements {
     }
 }
 
-/// How long a deterministic wait may take before its test fails instead of hanging.
+/// Hang guard for coordination that does not perform discovery or hashing.
 pub(super) const LIMIT: Duration = Duration::from_secs(10);
 
-/// Serializes the tests that share the status registry, and survives an earlier test's panic.
-pub(super) static PROBES: Mutex<()> = Mutex::new(());
+/// Test measurement budget that leaves headroom for real discovery and hashing under load.
+pub(super) const LONG: Duration = Duration::from_secs(60);
 
-pub(super) fn probe() -> MutexGuard<'static, ()> {
+/// Serializes tests sharing the status registry, including other modules' unit tests such as server daemon-stop tests.
+/// Those tests acquire it as `crate::sync::measurement_test_lock()`, which recovers from a poisoned lock.
+pub(crate) static PROBES: Mutex<()> = Mutex::new(());
+
+pub(crate) fn probe() -> MutexGuard<'static, ()> {
     PROBES.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -38,7 +42,7 @@ pub(super) fn database_reader(database: &std::path::Path) -> Store {
     Store::open_reader(database).unwrap()
 }
 
-/// A caller clock. Its second sample, the first taken after the worker is spawned, reports on the receiver that
+/// A caller clock. Its second sample reports on the receiver that
 /// `new` returns, waits until the sender `new` returns is dropped, then answers `after` for that sample only.
 /// All other samples answer `start`.
 pub(super) struct Hold {
@@ -125,19 +129,27 @@ impl<T: Send + 'static> HeldCaller<T> {
         }
     }
 
-    /// Waits, at most `LIMIT`, until the inline count or bounded worker reaches the held hook.
+    /// Waits for the held hook; `LONG + LIMIT` guards real work before the hold against hanging.
+    #[track_caller]
     pub(super) fn wait_reached(&self) {
         self.reached
-            .recv_timeout(LIMIT)
+            .recv_timeout(LONG + LIMIT)
             .expect("the caller reaches the held phase");
     }
 
-    /// Releases the held hook, receives the caller's answer within `LIMIT`, then joins the caller.
+    /// Releases the hook, receives the answer with a `LIMIT` hang guard, then joins the caller.
+    #[track_caller]
     pub(super) fn finish(&mut self) -> T {
+        self.finish_within(LIMIT)
+    }
+
+    /// Releases the hook, receives the answer with the supplied hang guard, then joins the caller.
+    #[track_caller]
+    pub(super) fn finish_within(&mut self, bound: Duration) -> T {
         self.release.take();
         let answer = self
             .answer
-            .recv_timeout(LIMIT)
+            .recv_timeout(bound)
             .expect("the caller answers once released");
         if let Some(caller) = self.caller.take() {
             let _ = caller.join();

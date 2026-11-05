@@ -7,7 +7,12 @@ use crate::answer_key::AnswerKey;
 pub enum Difference {
     /// Both sets answer `key` and the texts differ. `line` is the 1-based first line that differs; a side whose
     /// text ends before it shows an empty line.
-    Differs { key: AnswerKey, line: usize, left: String, right: String },
+    Differs {
+        key: AnswerKey,
+        line: usize,
+        left: String,
+        right: String,
+    },
     /// Only the right set answers `key`.
     MissingLeft { key: AnswerKey },
     /// Only the left set answers `key`.

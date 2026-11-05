@@ -21,11 +21,13 @@ pub(super) static ACTIVE_MEASUREMENTS: MeasurementRegistry = MeasurementRegistry
 ///
 /// The worker owns a reader opened from `store.path()`, without index-record writes, healing or migration; SQLite
 /// may create WAL/shared-memory files. `Ok(None)` is unknown, never a partial count: the deadline expired, two live
-/// workers occupy the slots for a new root, admission is busy or poisoned, shutdown intervened, root resolution failed,
-/// or the worker could not start or exited without an answer. The default bound is eight seconds; an unshared zero
-/// budget returns at entry. Blocking native work does not postpone the caller's deadline. A timed-out worker checks
-/// for stop before work, after reader open, after tracked hashes, after discovery and before each candidate; its slot
-/// stays held until true thread exit, including final delivery.
+/// workers occupy the slots for a new root, shutdown intervened, root resolution failed, or the worker could not start
+/// or exited without an answer. The default bound is set by `set_default_measurement_timeout` (initially eight seconds)
+/// and excludes the wait for the registry lock. If the root resolves and shutdown is not in progress, an unshared zero
+/// budget samples the clock once after the registry step and returns unknown without starting work. Blocking native
+/// work does not postpone the caller's deadline. A timed-out worker checks for stop before work, after reader open,
+/// after tracked hashes, after discovery and before each candidate; its slot stays held until true thread exit,
+/// including final delivery.
 pub fn changes_since_index(
     root: &Path,
     store: &Store,

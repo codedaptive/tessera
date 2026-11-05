@@ -9,7 +9,10 @@ fn reads_tool_folders_and_query_files() {
     dir.write("status/text.txt", "Files: 2\n");
     let set = load_answer_set(&dir.path).unwrap();
     assert_eq!(set.len(), 2);
-    assert_eq!(set[&AnswerKey::new("query", "memory-store")], "enum CodexMemoryStore\n");
+    assert_eq!(
+        set[&AnswerKey::new("query", "memory-store")],
+        "enum CodexMemoryStore\n"
+    );
     assert_eq!(set[&AnswerKey::new("status", "text")], "Files: 2\n");
 }
 

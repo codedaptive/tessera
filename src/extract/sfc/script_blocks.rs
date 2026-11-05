@@ -1,4 +1,4 @@
-//! `script_blocks`: the scan the fork's Svelte, Vue and Astro `extractScriptBlocks` share.
+//! `script_blocks`: the fork's `SFC_SCRIPT_ELEMENT` scan in `src/extraction/sfc-script.ts`.
 
 use std::sync::LazyLock;
 
@@ -7,11 +7,12 @@ use regex::bytes::Regex;
 use super::super::js::{js_regex, line_number, line_starts};
 use super::ScriptBlock;
 
-static SCRIPT: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"<script(\s[^>]*)?>([\s\S]*?)</script>", ""));
+static SCRIPT: LazyLock<Option<Regex>> =
+    LazyLock::new(|| js_regex(r"<script(\s[^>]*?)?(?:/>|>([\s\S]*?)</script\s*>)", ""));
 
-/// Every `<script>` element of the component file whose `js_view` is `view`, in order, as the fork's global
-/// `/<script(\s[^>]*)?>(?<content>[\s\S]*?)<\/script>/g` finds them: the content runs to the first `</script>`
-/// (exactly that: no spaces, no other case), and an element without one is not a block.
+/// Every script block of the component file whose `js_view` is `view`, in order. A self-closing `<script />`
+/// matches on its own and is skipped because it has no content group. A body's content runs to the first
+/// `</script` followed by optional whitespace and `>`; tag names are case-sensitive.
 pub(crate) fn script_blocks(view: &[u8]) -> Vec<ScriptBlock> {
     let Some(re) = SCRIPT.as_ref() else { return Vec::new() };
     let starts = line_starts(view);

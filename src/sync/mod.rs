@@ -39,6 +39,8 @@ mod worktree;
 pub use builder::*;
 pub use builder_process::*;
 pub use engine::*;
+#[cfg(test)]
+pub(crate) use engine::measurement_test_lock;
 pub use git::*;
 pub use git_state::*;
 pub use hooks::*;

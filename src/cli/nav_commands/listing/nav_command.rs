@@ -1,0 +1,102 @@
+//! Injectable dispatch for CLI navigation over an indexed project.
+
+use super::super::graph::{graph_command, graph_options};
+use super::super::support::{nav_command_help, nav_error, open_nav_project, parse_nav_args};
+use super::{files_command, node_args};
+use crate::cli::{index_commands::resolve_project_path, Glyphs};
+use crate::shared::PROGRAM_NAME;
+use crate::store::location::is_initialized;
+use crate::tools::handlers::node::handle_node;
+use std::io::Write;
+use std::path::Path;
+
+const NODE_OPTIONS: &[&str] = &[
+    "-p, --path <path>",
+    "-f, --file <file>",
+    "--offset <number>",
+    "--limit <number>",
+    "--symbols-only",
+];
+const FILES_OPTIONS: &[&str] = &[
+    "-p, --path <path>",
+    "--filter <dir>",
+    "--pattern <glob>",
+    "--format <format>",
+    "--max-depth <number>",
+    "--no-metadata",
+    "-j, --json",
+];
+
+/// Answers supported navigation commands; an unhandled command leaves both streams untouched.
+pub(crate) fn nav_command(
+    command: &str,
+    args: &[String],
+    cwd: &Path,
+    glyphs: &Glyphs,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> Option<i32> {
+    let (declarations, positional_limit, failure) = match command {
+        "node" => (NODE_OPTIONS, 1, "Node lookup failed"),
+        "files" => (FILES_OPTIONS, 0, "Failed to list files"),
+        "callers" => (graph_options(command), 1, "callers failed"),
+        "callees" => (graph_options(command), 1, "callees failed"),
+        "impact" => (graph_options(command), 1, "impact failed"),
+        _ => return None,
+    };
+    let options = match parse_nav_args(command, args, declarations, positional_limit) {
+        Ok(options) => options,
+        Err(message) => {
+            let _ = writeln!(err, "{message}");
+            return Some(1);
+        }
+    };
+    if options.options.contains_key("--help") {
+        return Some(match write!(out, "{}", nav_command_help(command)) {
+            Ok(()) => 0,
+            Err(error) => nav_error(glyphs, err, &format!("{failure}: {error}")),
+        });
+    }
+    let handler_args = node_args(&options);
+    if command == "node"
+        && !handler_args.contains_key("file")
+        && !handler_args.contains_key("symbol")
+    {
+        return Some(nav_error(glyphs, err, &format!(
+            "Pass a symbol name (e.g. '{PROGRAM_NAME} node parseToken') or a file (e.g. '{PROGRAM_NAME} node -f src/auth.ts', or '{PROGRAM_NAME} node src/auth.ts')."
+        )));
+    }
+    let root = resolve_project_path(options.options.get("--path").map(String::as_str), cwd);
+    if !is_initialized(&root) {
+        let path = root.display();
+        let message = match command {
+            "node" => format!("CodeGraph isn't available here — no .codegraph/ index exists in {path}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable CodeGraph with '{PROGRAM_NAME} init'.)"),
+            _ => format!("CodeGraph not initialized in {path}"),
+        };
+        return Some(nav_error(glyphs, err, &message));
+    }
+    let project = match open_nav_project(&root, glyphs, err) {
+        Ok(project) => project,
+        Err(error) => return Some(nav_error(glyphs, err, &format!("{failure}: {error}"))),
+    };
+    let result = match command {
+        "node" => {
+            let answer = handle_node(&project, &handler_args, None);
+            writeln!(
+                out,
+                "{}",
+                answer.content.first().map_or("", |item| item.text.as_str())
+            )
+            .map(|()| i32::from(answer.is_error))
+            .map_err(|error| error.to_string())
+        }
+        "files" => files_command(&project, &options, glyphs, out),
+        _ => graph_command(command, &project, &root, &options, glyphs, out),
+    };
+    Some(
+        match result.and_then(|status| project.close().map(|()| status)) {
+            Ok(status) => status,
+            Err(error) => nav_error(glyphs, err, &format!("{failure}: {error}")),
+        },
+    )
+}

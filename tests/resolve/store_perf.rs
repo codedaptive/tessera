@@ -24,7 +24,8 @@ use tessera::shared::UnresolvedReference;
 use tessera::store::Store;
 use tessera::sync::{index_repo, IndexOptions, NoSearchSink};
 
-/// Pending references per batch: sync's default (`resolve_step`'s `DEFAULT_RESOLVE_BATCH`).
+/// Fixed batch and `pending()` page size for comparable measurement runs; independent of sync's
+/// `DEFAULT_RESOLVE_BATCH`, which may differ.
 const BATCH: usize = 5_000;
 
 /// Every `SAMPLE`th pending reference is timed on its own after the run.

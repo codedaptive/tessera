@@ -8,8 +8,10 @@ use super::queued_job_from_kit::queued_job_from_kit;
 use super::{BuilderQueue, BuilderQueueError};
 
 impl BuilderQueue {
-    /// Claim every waiting row of the builder stream (QueueKit hands them back in stamp order) and append each to
-    /// the waiting list. A `Sync` that a waiting one already covers is finished at once (`coalesce_target`), and a
+    /// Claim every waiting row of the builder stream and append each to the waiting list. QueueKit's
+    /// `PersistenceKitBackend::drain_available_for_stream` claims all waiting rows at once, ordered by stamp only;
+    /// it has no single-job, limited or priority claim. The queue keeps the waiting list and its order itself
+    /// (`pick_next`). A `Sync` that a waiting one already covers is finished at once (`coalesce_target`), and a
     /// row whose payload is not a builder job is finished as blocked, so neither runs. The last stamp moves up to
     /// the newest one read, so a job written after a restart is stamped after the jobs read back.
     pub(super) fn intake(&mut self) -> Result<(), BuilderQueueError> {

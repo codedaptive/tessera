@@ -5,7 +5,10 @@ fn reads_token_tab_literal_lines_longest_literal_first() {
     let subs = read_substitutions("<WORK>\t/w\n<ROOT>\t/w/repo\n");
     assert_eq!(
         subs,
-        vec![("/w/repo".to_string(), "<ROOT>".to_string()), ("/w".to_string(), "<WORK>".to_string())]
+        vec![
+            ("/w/repo".to_string(), "<ROOT>".to_string()),
+            ("/w".to_string(), "<WORK>".to_string())
+        ]
     );
 }
 

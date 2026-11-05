@@ -4,7 +4,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::thread::ThreadId;
-use std::time::Duration;
 
 use super::changes_since_index::{
     changes_since_index, changes_since_index_with_phases, ACTIVE_MEASUREMENTS,
@@ -14,7 +13,9 @@ use super::count_changes_since_index::count_changes_since_index_with_phases;
 use super::engine_test_support::{built, put, snapshot};
 use super::measurement_phase::MeasurementPhase;
 use super::measurement_stop::MeasurementStop;
-use super::measurement_test_support::{database_of, database_reader, probe, HeldCaller, PhaseHook};
+use super::measurement_test_support::{
+    database_of, database_reader, probe, HeldCaller, PhaseHook, LIMIT, LONG,
+};
 use super::pending_change_counts::PendingChangeCounts;
 use crate::extract::ScanConfig;
 use crate::store::StoreError;
@@ -26,9 +27,6 @@ const FILES: [(&str, &str); 4] = [
     ("c.rs", "pub fn c() {}\n"),
     ("keep/d.rs", "pub fn d() {}\n"),
 ];
-
-// Give held bounded measurements more completion headroom than the fixture's coordination waits.
-const LONG: Duration = Duration::from_secs(60);
 
 type Answer = Result<Option<PendingChangeCounts>, StoreError>;
 
@@ -48,7 +46,7 @@ fn count_now(root: &Path, database: &Path) -> Result<PendingChangeCounts, StoreE
     count_changes_since_index(root, &database_reader(database), &ScanConfig::default())
 }
 
-/// A bounded measurement of `root` whose worker is held at `hold`, its caller waiting at most `LONG`.
+/// A measurement of `root` with budget `LONG`, whose worker is held at `hold` until released.
 fn held_bounded(root: PathBuf, hold: MeasurementPhase) -> HeldCaller<Answer> {
     let database = database_of(&root);
     HeldCaller::start(hold, move |hook| {
@@ -133,6 +131,7 @@ fn a_same_size_edit_with_its_old_modification_time_is_still_modified() {
     );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn inline_count_matches_the_bounded_count_on_the_same_tree() {
     let _probe = probe();
@@ -146,7 +145,10 @@ fn inline_count_matches_the_bounded_count_on_the_same_tree() {
     let bounded = changes_since_index(
         &root,
         &database_reader(&database),
-        &ChangesSinceIndexOptions::default(),
+        &ChangesSinceIndexOptions {
+            timeout: LONG,
+            ..ChangesSinceIndexOptions::default()
+        },
     );
     assert_eq!(count_now(&root, &database).unwrap(), counts(1, 1, 1));
     assert_eq!(
@@ -230,6 +232,7 @@ fn every_phase_runs_on_the_callers_thread() {
     );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn answers_while_both_measurement_slots_are_held() {
     let _probe = probe();
@@ -241,9 +244,8 @@ fn answers_while_both_measurement_slots_are_held() {
     let mut first_held = held_bounded(first.to_path_buf(), candidate("a.rs"));
     first_held.wait_reached();
     assert_eq!(ACTIVE_MEASUREMENTS.unfinished(), 1, "the first measurement holds one slot");
-    // Admission try-locks the registry and refuses rather than waits. The first worker reaches its candidate hook
-    // only after its progress send, which the owner receives once admission has returned, so the second caller
-    // starts only after the first is admitted.
+    // Admission takes the registry lock and waits if it is held. Reaching the candidate hook confirms that
+    // the first worker is admitted and holds its slot before the second caller starts.
     let mut second_held = held_bounded(second.to_path_buf(), candidate("a.rs"));
     second_held.wait_reached();
     assert_eq!(
@@ -263,10 +265,17 @@ fn answers_while_both_measurement_slots_are_held() {
         counts(1, 0, 0),
         "the inline count needs no slot"
     );
-    assert_eq!(first_held.finish().unwrap(), Some(counts(0, 0, 0)));
-    assert_eq!(second_held.finish().unwrap(), Some(counts(0, 0, 0)));
+    assert_eq!(
+        first_held.finish_within(LONG + LIMIT).unwrap(),
+        Some(counts(0, 0, 0))
+    );
+    assert_eq!(
+        second_held.finish_within(LONG + LIMIT).unwrap(),
+        Some(counts(0, 0, 0))
+    );
 }
 
+// slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
 fn a_held_inline_count_answers_exactly_once_released() {
     let _probe = probe();
@@ -285,7 +294,7 @@ fn a_held_inline_count_answers_exactly_once_released() {
     });
     held.wait_reached();
     assert_eq!(
-        held.finish().unwrap(),
+        held.finish_within(LONG + LIMIT).unwrap(),
         counts(1, 0, 0),
         "no bound ends the wait: the answer is the exact count"
     );

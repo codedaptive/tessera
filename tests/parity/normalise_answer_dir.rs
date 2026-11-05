@@ -9,7 +9,11 @@ use crate::normalise_text::normalise_text;
 /// removes each `.txt` file under `out` that `raw` does not have (an answer dropped from the query set must not
 /// linger as a golden). Files in `out` that are not `.txt` (a README) are left alone. Returns how many answers it
 /// wrote. A missing `raw` folder is an error.
-pub fn normalise_answer_dir(raw: &Path, out: &Path, literals: &[(String, String)]) -> io::Result<usize> {
+pub fn normalise_answer_dir(
+    raw: &Path,
+    out: &Path,
+    literals: &[(String, String)],
+) -> io::Result<usize> {
     let wanted = txt_files(raw, raw)?;
     for rel in &wanted {
         let text = fs::read_to_string(raw.join(rel))?;

@@ -17,3 +17,9 @@ fn keeps_offsets_after_non_ascii_text() {
     assert_eq!(mask(text).encode_utf16().count(), text.encode_utf16().count());
     assert!(mask(text).ends_with("{{ f() }}"));
 }
+
+#[test]
+fn leaves_a_self_closing_script_or_style_as_written() {
+    assert_eq!(mask("<script src=\"a.js\" />x<script>b</script>"), format!("<script src=\"a.js\" />x{}", " ".repeat(18)));
+    assert_eq!(mask("<style />y<style>\nc\n</style>"), "<style />y       \n \n        ");
+}

@@ -67,3 +67,10 @@ fn offsets_are_utf16_units() {
     assert_eq!(calls.len(), 1);
     assert_eq!(calls[0].offset, 28);
 }
+
+#[test]
+fn finds_a_call_in_a_self_closing_script_s_attribute_in_the_template() {
+    let source = "<template><div><script :src=\"assetUrl('/a.js')\" /></div></template>\n<script setup>\nconst a = 1\n</script>";
+    assert_eq!(names(source), ["assetUrl"]);
+    assert_offsets(source);
+}

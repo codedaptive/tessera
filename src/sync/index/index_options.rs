@@ -27,7 +27,7 @@ pub struct IndexOptions<'a> {
     /// and the root, with a `JsImportResolver`); `false` leaves them pending, and the result says resolution did
     /// not run.
     pub resolve: bool,
-    /// Pending references read per resolution batch; 0 is 5,000.
+    /// Pending references read per resolution batch; 0 is 100.
     pub resolve_batch: usize,
     /// The git the commit stamp and the dirty paths are read through (`begin_git_index_state`); `None` records no
     /// git state.

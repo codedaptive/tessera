@@ -21,6 +21,8 @@ mod match_class_method;
 mod match_reference;
 mod method_call;
 mod method_on_type;
+mod other_supertype_named;
+mod owner_path_of;
 mod path_proximity_from_dirs;
 mod prefer_call_site_file;
 mod receiver_type;
@@ -62,7 +64,13 @@ mod match_class_method_tests;
 #[cfg(test)]
 mod match_reference_fuzzy_tests;
 #[cfg(test)]
+mod match_reference_inheritance_tests;
+#[cfg(test)]
 mod match_reference_tests;
+#[cfg(test)]
+mod other_supertype_named_tests;
+#[cfg(test)]
+mod owner_path_of_tests;
 #[cfg(test)]
 mod path_proximity_from_dirs_tests;
 #[cfg(test)]

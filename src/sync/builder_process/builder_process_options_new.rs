@@ -7,6 +7,7 @@ use std::time::Duration;
 use super::exit_grace::exit_grace;
 use super::job_log_file::job_log_file;
 use super::BuilderProcessOptions;
+use crate::sync::queue::BUILDER_LEASE_TTL;
 use crate::sync::{
     BuilderServiceOptions, BuilderTimings, SyncResult, SystemClock, WatchOptions, WatchSyncError, WatchSyncOptions,
 };
@@ -19,14 +20,14 @@ const LOG_ROTATE_BYTES: u64 = 4 * 1024 * 1024;
 const QUEUE_RETRY: Duration = Duration::from_millis(250);
 
 /// Past the lease's TTL, so a lease whose heartbeat was written just before its builder died has lapsed.
-const QUEUE_BUSY_MARGIN: Duration = Duration::from_secs(5);
+const QUEUE_BUSY_MARGIN: Duration = Duration::from_secs(1);
 
 impl BuilderProcessOptions {
     /// The builder of `state_dir`, as the fork's `main.ts` sets it up: job lines to `<state_dir>/builder.log`
     /// (rotated past 4 MiB), diagnostics to stderr as `[CodeGraph builder] <line>`, each held root's watcher on the
     /// environment's debounce (`WatchOptions::from_env`) with its syncs, failures and degrade logged, the service's
     /// default timings, the exit grace from `CODEGRAPH_BUILDER_EXIT_GRACE_MS` (default 30 s), and a dead builder's
-    /// queue lease waited out for its TTL plus 5 s.
+    /// queue lease waited out for `BUILDER_LEASE_TTL` plus 1 s.
     pub fn new(state_dir: impl Into<PathBuf>) -> BuilderProcessOptions {
         let state_dir = state_dir.into();
         let log: Arc<dyn Fn(&str) + Send + Sync> = Arc::new(|line: &str| eprintln!("[CodeGraph builder] {line}"));
@@ -44,7 +45,7 @@ impl BuilderProcessOptions {
         BuilderProcessOptions {
             service,
             exit_grace: exit_grace(std::env::var("CODEGRAPH_BUILDER_EXIT_GRACE_MS").ok().as_deref()),
-            queue_busy_wait: Duration::from_secs_f64(queuekit::DRAIN_LEASE_TTL_SECS) + QUEUE_BUSY_MARGIN,
+            queue_busy_wait: BUILDER_LEASE_TTL + QUEUE_BUSY_MARGIN,
             queue_retry: QUEUE_RETRY,
         }
     }

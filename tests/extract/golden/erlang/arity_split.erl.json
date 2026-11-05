@@ -1,0 +1,95 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/inter.erl",
+      "kind": "file",
+      "name": "inter.erl",
+      "qualifiedName": "src/inter.erl",
+      "filePath": "src/inter.erl",
+      "language": "erlang",
+      "startLine": 1,
+      "endLine": 7,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "namespace:4427f6de7faa26e8805debdf4d17274d",
+      "kind": "namespace",
+      "name": "inter",
+      "qualifiedName": "inter",
+      "filePath": "src/inter.erl",
+      "language": "erlang",
+      "startLine": 1,
+      "endLine": 1,
+      "startColumn": 0,
+      "endColumn": 15
+    },
+    {
+      "id": "function:9f9bf279d8cd1fee486135126edca7eb",
+      "kind": "function",
+      "name": "f",
+      "qualifiedName": "inter::f/1",
+      "filePath": "src/inter.erl",
+      "language": "erlang",
+      "startLine": 3,
+      "endLine": 4,
+      "startColumn": 0,
+      "endColumn": 17,
+      "signature": "f(X)",
+      "isExported": false
+    },
+    {
+      "id": "function:79759457e3873da03b42344badeb9217",
+      "kind": "function",
+      "name": "g",
+      "qualifiedName": "inter::g/0",
+      "filePath": "src/inter.erl",
+      "language": "erlang",
+      "startLine": 5,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 14,
+      "signature": "g()",
+      "isExported": false
+    },
+    {
+      "id": "function:09e9c023b8a8e78a2fc656c00afa8b53",
+      "kind": "function",
+      "name": "f",
+      "qualifiedName": "inter::f/2",
+      "filePath": "src/inter.erl",
+      "language": "erlang",
+      "startLine": 6,
+      "endLine": 6,
+      "startColumn": 0,
+      "endColumn": 17,
+      "signature": "f(X, Y)",
+      "isExported": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/inter.erl",
+      "target": "namespace:4427f6de7faa26e8805debdf4d17274d",
+      "kind": "contains"
+    },
+    {
+      "source": "namespace:4427f6de7faa26e8805debdf4d17274d",
+      "target": "function:9f9bf279d8cd1fee486135126edca7eb",
+      "kind": "contains"
+    },
+    {
+      "source": "namespace:4427f6de7faa26e8805debdf4d17274d",
+      "target": "function:79759457e3873da03b42344badeb9217",
+      "kind": "contains"
+    },
+    {
+      "source": "namespace:4427f6de7faa26e8805debdf4d17274d",
+      "target": "function:09e9c023b8a8e78a2fc656c00afa8b53",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

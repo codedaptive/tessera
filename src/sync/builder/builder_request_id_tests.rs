@@ -11,3 +11,8 @@ fn every_op_gives_its_id() {
     let ids: Vec<u64> = requests.iter().map(BuilderRequest::id).collect();
     assert_eq!(ids, [1, 2, 3, 4]);
 }
+
+#[test]
+fn clean_up_queue_gives_its_id() {
+    assert_eq!(BuilderRequest::CleanUpQueue { id: 9 }.id(), 9);
+}
