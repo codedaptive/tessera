@@ -230,7 +230,10 @@ Tessera replaces the fork.
 - **One extraction route per language.** `extract_file` takes exactly `KERNEL_LANGUAGES`; `extract_markup_file`
   refuses every kernel language with `NotMarkup`.
 - **Bounded reads.** `read_bounded_source` never holds more than the limit plus one byte; it stats the open handle again
-  and stops the read one byte past the limit.
+  and stops the read one byte past the limit. On Unix it opens with `O_NONBLOCK` (`open_source`), so a FIFO swapped in
+  after the path stat cannot block the open, as the fork's `readSourceText` (file-limits.ts:30-49 at 4fdda779);
+  a handle that is not a regular file is refused. The tests drive the stat-to-open swap through `read_bounded_with`'s
+  opener seam.
 - **The hash matches the fork's.** `hash_content` is SHA-256 hex of the `indexed_text` (invalid UTF-8 replaced as Node
   does; an oversize file's stamp).
 - **`generated` is decided once,** in `build_file_record`, from the path and the content; a ranking hint, not a filter.
