@@ -1,0 +1,16 @@
+# The kernel's five vendored grammars (kotlin, lua, scala, swift, dart), compiled once as C and shared by every
+# worktree (Bob's ruling, 2026-11-04). Owned by the orchestrator. The kernel never changes, so tessera depends on this
+# crate at codeteam's read-only kernel pin checkout, where cargo reuses the compiled grammars.
+[package]
+name = "kernel-grammars"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "The parsing kernel's vendored tree-sitter grammars, compiled from ../kernel/grammars"
+build = "build.rs"
+
+[lib]
+path = "src/lib.rs"
+
+[build-dependencies]
+cc = "1"

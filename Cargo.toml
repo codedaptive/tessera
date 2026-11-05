@@ -20,6 +20,8 @@ serde_json = { version = "1", features = ["preserve_order"] }
 ignore = "0.4"
 # src/sync file watcher (QueueKit already pulls notify 6 in, so this adds no new crate to the lock file).
 notify = "6"
+# The kernel's five vendored grammars, compiled once by their own crate (Bob's ruling, 2026-11-04).
+kernel-grammars = { path = "kernel-grammars" }
 # Moot's Kits, from the published library repos (R-3, docs/RULINGS.md): PersistenceKit and QueueKit in moot-system,
 # CorpusKit in moot-memory, at the current release (v1.1.0, branch 1.1.x), used as they are. Absolute paths: every
 # worktree of this team is on this machine.
@@ -62,8 +64,6 @@ tree-sitter-erlang = "=0.19.0"
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
-[build-dependencies]
-cc = "1"
 
 # AriaMcpKit is never a dependency (docs/MISSION): it is the starting point the server lane read.
 
