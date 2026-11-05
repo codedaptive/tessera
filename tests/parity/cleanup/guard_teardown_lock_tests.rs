@@ -22,8 +22,10 @@ const HANG_GUARD: Duration = Duration::from_secs(60);
 /// How long the parked teardown may take to reach its seam, or a blocked call to finish once it is released. Strictly
 /// longer than HANG_GUARD, so the seam cannot release itself while a caller is still waiting out HANG_GUARD.
 const PARK_GUARD: Duration = Duration::from_secs(90);
-/// The ps evidence allowance, far shorter than HANG_GUARD, the time a blocked call spends behind a parked teardown.
-const EVIDENCE_ALLOWANCE: Duration = Duration::from_secs(1);
+/// Bounds a real /bin/ps child in guard_evidence_pid, far above a loaded ps and the production 2 s cap (S-34
+/// rule 2). Well below HANG_GUARD and PARK_GUARD: the allowance is charged only after the lock is taken, and
+/// during fails if the evidence call waits behind the parked teardown.
+const EVIDENCE_ALLOWANCE: Duration = Duration::from_secs(20);
 
 /// A teardown of `root` stopped at its seam: it holds the fixture and waits for `release` before it observes.
 struct Parked {
@@ -209,13 +211,14 @@ fn a_panic_during_off_lock_observation_returns_every_handle_to_the_fixture() {
 
 #[test]
 fn guard_evidence_pid_charges_its_deadline_only_after_it_has_the_lock() {
-    // slow: on a starved host, up to the 90 s PARK_GUARD to park, the 60 s HANG_GUARD, then PARK_GUARD to finish
+    // slow: on a starved host, ps evidence may take up to the 20 s allowance; parking and finishing are also bounded
+    // by PARK_GUARD, and waiting for the evidence by HANG_GUARD.
     let r1 = TestDir::new("guard-lock-evidence-parked");
     let r2 = TestDir::new("guard-lock-evidence");
     let first_pid = sleeper(&r1.path);
     let parked = park(&r1.path);
     let path = r2.path.clone();
-    // The parked teardown outlasts this allowance whenever the evidence call has to wait behind it.
+    // The teardown stays parked until work returns or HANG_GUARD expires, longer than the evidence allowance.
     let (early, first, late) = during(parked, move || {
         guard_evidence_pid(
             &path,
