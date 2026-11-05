@@ -105,6 +105,10 @@ One line per item. Paths are under `src/tools/` unless shown.
   Sidecar format 3 (tools-kit-recheck, R-13): index, term map and match sets come from CorpusKit (`build_index`,
   `query_pairs` with `exhaustive_scan`); no `search_terms` table and no padding documents; prefix expansion is a range
   over the tiers' term maps; format 1 and 2 sidecars migrate to 3 with the same answers. MOOT-KIT-ISSUES 7, 8, 11 closed.
+  A base build (`build_base`) writes under `<base>.tmp`; after closing the CorpusKit connection it folds the building
+  WAL through `crate::shared::checkpoint_wal_only` (checkpoint only, no VACUUM; S-63), and after the last connection
+  closes a stat of `<base>.tmp-wal` refuses a nonempty WAL or a failed stat before the rename (K-23, S-49 rule 2). A
+  refused build tries to remove its shard and temporary store.
 - `search_nodes_js_limit`: `search/rank/` and `IndexedProject::search_nodes_js_limit(query, kinds, limit: f64)`. The
   fork's `searchNodes` for any JS-number limit (S-45 rule 3; caller: server's CLI `query`). It ports `queries.ts:1777,
   1934, 1973, 2169` with SQLite's LIMIT coercion: an integer in [-2^63, 2^63) is a limit (negative is none, 0 returns
