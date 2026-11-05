@@ -74,7 +74,9 @@ Test-only items are not listed.
   `ResolutionOutcome`; `UnsupportedExtensionCount { ext, count }` (`unsupported_extension_count.rs`);
   `FileBundle`, `FileOutcome`; `extract_one`, `run_extraction_pool`, `write_bundles`, `kernel_error_entry`.
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
-  `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count);
+  `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count,
+  shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
+  `end_freshness_measurements` (`end_freshness_measurements.rs`, stop and join every live count, S-40);
   `ChangesSinceIndexOptions` (`changes_since_index_options.rs`); `PendingChangeCounts`
   (`pending_change_counts.rs`).
 - **watcher/:** `FileWatcher` (`file_watcher.rs`), the live handle; `WatchOptions` (`watch_options.rs`); `ChangeSet`
@@ -89,7 +91,8 @@ Test-only items are not listed.
 - **builder_process/:** `run_builder` (`run_builder.rs`); `BuilderProcessOptions` (`builder_process_options.rs`);
   `BuilderClient`, `BuilderClientOptions`, `BuilderClientTimings` (the server's side).
 - **queue/:** `BuilderQueue`, `BuilderQueueError`, `BUILDER_QUEUE_FILENAME` (`builder_queue.rs` and siblings);
-  `JobKind`, `QueuedJob`, `QueueState`; `QueueClock`, `SystemClock`.
+  `JobKind`, `QueuedJob`, `QueueState`; `QueueClock`, `SystemClock`; `BUILDER_LEASE_TTL` (3 s,
+  `builder_lease_ttl.rs`, re-exported for `builder_process`).
 - **worktree/:** `detect_worktree_index_mismatch`, `WorktreeIndexMismatch`, `worktree_mismatch_notice`,
   `worktree_mismatch_warning`; `git_worktree_root`, `git_common_dir`; `list_git_worktrees`, `GitWorktreeEntry`;
   `pick_nearest_indexed_sibling`, `SiblingIndex`; `GitCommitDistance`, `CommitDistance`; `classify_nested_repository`,
@@ -129,7 +132,18 @@ pub fn build_project_index(
 pub fn discard_project_index(db_path: &Path) -> io::Result<Option<String>>
 ```
 
-`changes_since_index` (`src/sync/engine/changes_since_index.rs:36-40`):
+`changes_since_index` (`src/sync/engine/changes_since_index.rs:31-35`), the status tool's count. It is the fork's
+`measurePendingChanges`. It runs in a worker, with at most two live workers and a default bound of 8 s (the fork's
+`MEASURE_TIMEOUT_MS`), and `None` means unknown. A test process can set the default bound with
+`set_default_measurement_timeout(Duration)` (`set_default_measurement_timeout.rs:11`), the fork's `timeoutMs`. It is
+process-wide, options already built keep their timeout, and production never calls it. Don't call it in the crate's
+unit-test binary; serialise it with `end_freshness_measurements()` callers. Overlapping calls on one lexically resolved root share the first call's worker and answer (K-17).
+Admission takes the registry with a blocking, poison-recovering lock, so a same-root caller always joins and lock
+contention never answers unknown (S-44). The 8 s bound starts after admission: it does not count the wait for the
+registry lock. The caller's clock is sampled once, by the owner, after the lock is released; joiners never sample.
+A clock that re-enters measurement on the same root is unsupported (it deadlocks); another root is fine.
+Only one sharer gets a store error as it was. The others get `StoreError::Unreadable`, with the index path and the
+original message (S-40).
 
 ```rust
 pub fn changes_since_index(
@@ -138,6 +152,23 @@ pub fn changes_since_index(
     options: &ChangesSinceIndexOptions<'_>,
 ) -> Result<Option<PendingChangeCounts>, StoreError>
 ```
+
+`count_changes_since_index` (`count_changes_since_index.rs:14-18`) is the same count, as the CLI's `status` calls
+`getChangedFiles`. It runs on the caller's thread and connection, with no worker, bound or slot. Both share one
+core (`count_change_core.rs`).
+
+```rust
+pub fn count_changes_since_index(root: &Path, store: &Store, scan: &ScanConfig) -> Result<PendingChangeCounts, StoreError>
+```
+
+`end_freshness_measurements()` (`end_freshness_measurements.rs:8`) is the fork's `endFreshnessMeasurements`, for a
+server about to exit and for tests. It asks every live worker to stop, then waits until each has exited. A worker
+inside a native store or file call finishes that call first, so there is no total time bound (S-40). New calls
+answer unknown while it runs.
+
+`measurement_test_lock()` (`engine/measurement_test_support.rs`, `#[cfg(test)] pub(crate)`, re-exported as
+`crate::sync::measurement_test_lock`): the poison-recovering guard serializing unit tests that share the
+measurement registry; server's daemon-stop tests hold it while `Engine::stop` calls `end_freshness_measurements` (#5308).
 
 `run_builder` (`src/sync/builder_process/run_builder.rs:36-40`):
 
@@ -149,7 +180,18 @@ where
 ```
 
 `BuilderProcessOptions` (`builder_process_options.rs:10-20`) has the fields `service: BuilderServiceOptions`,
-`exit_grace: Duration`, `queue_busy_wait: Duration` and `queue_retry: Duration`.
+`exit_grace: Duration`, `queue_busy_wait: Duration` and `queue_retry: Duration`. With `queue_busy_wait`, a dead
+builder's lease is waited out for its 3 s TTL plus 1 s (4 s); the client's up wait is the fork's 8 s (S-52).
+
+The queue's lease is 3 s. Once that lease lapses, `builder.pid` is what keeps a second builder process off a live
+builder's jobs. So a caller of `BuilderQueue::open` or `BuilderService::start` outside `run_builder` must hold the
+state folder's `builder.pid` (a residual risk, accepted by the coordinator, 2026-11-04). A second open of one queue
+file in one process is `Busy`.
+
+Finished jobs stay in the queue file (S-53, R-14) until QueueKit publishes a delete-done call (moot #8741).
+`BuilderClient::clean_up_queue(&self) -> Result<usize, WatchSyncError>` asks the builder to run its queue clean-up
+(op `cleanUpQueue`, Tessera's own, answered `{ "removed": n }`). Until then it is a no-op that returns 0. Sync does
+not schedule it: the server's maintenance window does (R-15).
 
 `detect_worktree_index_mismatch` (`src/sync/worktree/detect_worktree_index_mismatch.rs:18-22`):
 
@@ -286,6 +328,14 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    replaced by the other; the commands inside use `PROGRAM_NAME` (S-6).
 10. **Heal comment.** The paused heal also fixes a stale cold-build comment in `builder_timings.rs`, after a read and
     impact check (`reports/handoff.md`).
+11. **Resolution batch of 100 (K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 100 (`src/sync/index/resolve_step.rs:18`).
+    The fork's default is 5,000 (`resolveAndPersistBatched`, `src/resolution/index.ts:2562`), and the fork stays
+    alive on a slow batch by yielding after every reference (`index.ts:2363-2367`), not through batch size. Tessera
+    reports progress only after each saved batch, and the CLI watchdog (60 s with no progress and no database or WAL
+    change) killed init during a silent 5,000-reference batch. At 100, the watchdog fires only when references cost
+    over about 600 ms each; the measured debug rate is about 95 ms. The graph is the same whatever the batch size
+    (`tests/sync/index_resolution.rs:246`). A 5,000-reference resolution now commits 50 times instead of once; no
+    timing has been recorded for that.
 
 ## Validation commands
 

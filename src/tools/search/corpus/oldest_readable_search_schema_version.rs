@@ -1,5 +1,6 @@
 //! `OLDEST_READABLE_SEARCH_SCHEMA_VERSION`: the oldest sidecar format the reader still reads.
 
-/// Format 1 differs from the current one only by lacking `search_meta.store_revision`, which reads as `None`, so a
-/// reader answers from a format-1 sidecar until the writer's next open migrates it.
+/// Formats 1 and 2 hold the document rows and metadata the reader needs. Format 1's absent `store_revision` reads as
+/// `None`; neither format's `search_terms` nor `delta_pads` is read. Both remain readable until the writer migrates
+/// them to format 3 on its next open.
 pub(super) const OLDEST_READABLE_SEARCH_SCHEMA_VERSION: i32 = 1;

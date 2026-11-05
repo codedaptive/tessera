@@ -38,7 +38,8 @@ fn expand_members(members: &[String], cx: RustCx) -> Vec<String> {
 /// The root manifest's workspace members by crate name, in member order: each package name and, when it has a `-`,
 /// its `_` spelling too → the member's directory (the fork's `getCargoWorkspaceCrateMap`). Members without a manifest
 /// or a package name are left out; empty without a root `Cargo.toml`. Read once per memo. A glob is expanded as npm
-/// workspaces' are (`expand_workspace_glob`, eight levels); the fork walks five.
+/// workspaces' are (`expand_workspace_glob`, eight levels); the Rust framework's separate map follows the fork's
+/// five-level walk.
 pub(crate) fn cargo_workspace_crate_map(cx: RustCx) -> Arc<Vec<(String, String)>> {
     if let Some(hit) = cx.memo.crate_map.get("") {
         return hit;

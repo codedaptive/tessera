@@ -20,7 +20,7 @@ use crate::builder_service_support::{options as service_options, JobLines};
 /// Set in the builder process: the state folder it runs on.
 pub const BUILDER_STATE_DIR: &str = "TESSERA_BUILDER_PROCESS_TEST_STATE";
 
-/// How long any one wait may take before the test fails.
+/// Hang guard for fixture polling and the client stop wait, allowing the child time to exit under load.
 pub const LIMIT: Duration = Duration::from_secs(60);
 
 /// The arguments that run `builder_process::builder_child` alone, its harness output kept to a few lines that are not
@@ -32,26 +32,25 @@ fn child_args() -> Vec<OsString> {
         .collect()
 }
 
-/// Client options that start this binary as the builder of `state_dir`, the waits as the fork's but the up wait at
-/// `up_wait`, the log dropped.
+/// Client options that start this binary as the builder of `state_dir`, with the fork's waits except `up_wait` and
+/// a 60 s stop hang guard for the child to exit under load; the log is dropped.
 pub fn client_options(state_dir: &Path, up_wait: Duration) -> BuilderClientOptions {
     BuilderClientOptions {
         program: std::env::current_exe().unwrap(),
         args: child_args(),
         envs: vec![(BUILDER_STATE_DIR.into(), state_dir.into())],
-        timings: BuilderClientTimings { up_wait, ..BuilderClientTimings::default() },
+        timings: BuilderClientTimings { up_wait, stop_wait: LIMIT, ..BuilderClientTimings::default() },
         log: Arc::new(|_: &str| {}),
     }
 }
 
 /// The builder process's options: the real ones for `state_dir` (job lines to its `builder.log`), with the builder
-/// service tests' fast timings, fixed watch policy and quiet log.
+/// service tests' fast timings and fixed watch policy, keeping diagnostics on stderr.
 pub fn process_options(state_dir: &Path) -> BuilderProcessOptions {
     let mut options = BuilderProcessOptions::new(state_dir);
     let fixed = service_options(state_dir, mpsc::channel().0, Arc::new(JobLines::default()));
     options.service.watch_options = fixed.watch_options;
     options.service.timing = fixed.timing;
-    options.service.log = fixed.log;
     options
 }
 

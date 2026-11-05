@@ -30,7 +30,6 @@ pub(super) fn write_search_meta(rows: &dyn RowStore, meta: &SearchMeta) -> Resul
             "delta_generation".to_string(),
             TypedValue::Int(meta.delta_generation),
         ),
-        ("delta_pads".to_string(), TypedValue::Int(meta.delta_pads)),
         ("store_revision".to_string(), store_revision),
     ]);
     rows.upsert("search_meta", values, &["id".to_string()])

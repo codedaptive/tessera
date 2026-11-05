@@ -13,9 +13,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
 ## Boundary
 - **Owns:** `src/store/`, `tests/store/`.
-- **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0) for ordinary database access.
-  S-19 permits exactly two read-only `rusqlite` 0.31 engine checks in `location/probe_schema.rs` and
-  `location/probe_wal.rs`: the nodes-table probe and existing WAL status. No other production direct engine SQL is permitted.
+- **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0) for every database access (R-12, R-13).
+  Two read-only `rusqlite` checks remain in `location/probe_schema.rs` and `location/probe_wal.rs` until store-kit-only
+  moves them onto the Kit (S-49; S-19 withdrawn). No other production engine access. Deleting a discarded index's files
+  with no connection open is not Kit access (S-49).
 - **Not here:** traversal algorithms and text search (tools lane; CorpusKit for search), the builder queue (sync).
 
 ## Public surface
@@ -153,6 +154,15 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - the `*_to_columns` / `*_from_row` pairs for `Node`, `Edge`, `FileRecord`, `UnresolvedReference`;
   - `catalog_node_from_row`, the catalog's projected `nodes` row (with `rowid`) as a `CatalogNode`;
   - `storage_values` / `sql_row`, the converters to and from the Kit's `TypedValue`.
+- `store::WAL_HEAL_THRESHOLD_BYTES` (`LazyLock<u64>`): 64 MiB, or `CODEGRAPH_WAL_HEAL_MB` read once per process. `store::resolve_wal_heal_bytes(Option<&str>) -> u64` follows the fork's `Number()` rules: trimmed, decimal/exponent and `0x`/`0o`/`0b` forms accepted; a finite value > 0 gives floor(n x 1 MiB) bytes, saturating at the top of `u64`; anything else gives 64 MiB.
+- `Store::wal_size_bytes() -> u64`: the WAL's size as PersistenceKit reports it (`StorageIntrospection::stats`): 32 + frames x (page_size + 24), 0 with no frames or when stats fail. `GraphCounts` is unchanged.
+
+## WAL heal
+
+- A writer open (`open_writer`, `open_writer_with_busy_timeout`) reads the WAL size once from the Kit's stats on its own connection after the Kit's `open` and the version checks. Over the threshold, it starts one background thread. A failed open starts nothing. A reader never heals (the fork's read-only open does no WAL maintenance, `db-index.ts:222-226`).
+- The thread opens its own Kit connection (2 s busy timeout) and runs up to three passes, 300 ms apart, stopping once at or below the threshold. Each pass is `Storage::perform_maintenance` cancelled at the Vacuum boundary, so only the Kit's `wal_checkpoint(TRUNCATE)` runs, never VACUUM. A busy checkpoint, a disk-capacity refusal, NotQuiescent, or a backend failure is a no-op pass; the next writer open retries. A heal never fails an open.
+- Heals are single-flight per path in one process. `close()` and dropping the writer wait for a started heal; that can take seconds when another connection pins the WAL, and only when the opening WAL was over the threshold.
+- Known differences from the fork: `journal_size_limit` is not set (Kit issue 18) and the fork test for it is not ported; no PASSIVE fold (the Kit's TRUNCATE folds); the WAL size is frame-derived (header-only reads 0, a torn frame is floored, exact to 2^32-1 frames); the disk-capacity precondition has no fork counterpart.
 
 ## Internal map
 - `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id and the version.

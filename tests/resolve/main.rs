@@ -14,7 +14,7 @@
 //!   workspace-package-entries): they need the store and sync lanes, and module-importers.ts leaves this feature;
 //! - tsconfig-baseurl-imports 329 (a lazily loaded route and the layout around it) and 421+ (sync): route synthesis and the
 //!   store and sync lanes;
-//! - the `.astro` page case of resolution.test.ts (#768) and every JSX-tag, route and `jsx-render` assertion: the
+//! - the `.astro` page case of resolution.test.ts (#768) and its JSX-tag, route and `jsx-render` assertions: the
 //!   template scans are per-framework features;
 //! - Vue SFC barrel (#629): it repeats the Svelte barrel case with another file extension;
 //! - import-type-modifier 76-163 (`$` bindings, a name imported from a package): they need receiver-type inference and
@@ -22,9 +22,17 @@
 //! - `import { default as X }` extraction (import-default-as 25-56): ported as unit tests in src/resolve/import_text;
 //! - swift-try-await-condition, swift-enum-multi-case, objc-implementation-docs, and the extraction halves of the other
 //!   swift-*/objc-* tests: extraction, the extract lane's;
-//! - swift-objc-bridge and swift-objc-bridge-resolver: the bridge's only caller is the swift-objc framework resolver, and
-//!   framework resolvers are later features;
-//! - swiftui-viewer-noise: the viewer's effects and entry points (ui-server), not resolution.
+//! - swiftui-viewer-noise: its resolution half is in `frameworks_swift`; the viewer's effects and entry points (ui-server)
+//!   are not resolution.
+//!
+//! The registered framework tests cover the registry and driver's framework-answer contract (`frameworks_registry`),
+//! SwiftUI and UIKit (`frameworks_swift`), Vapor (`frameworks_vapor`), the Swift–Objective-C bridge
+//! (`frameworks_bridge`), the Rust framework (`frameworks_rust`, `frameworks_rust_routes`, and its answers through the
+//! Rust gates in `frameworks_rust_scope`), its Cargo workspace crate map (`frameworks_cargo_patterns`,
+//! `frameworks_cargo_walk`, `frameworks_cargo_grammar`), the five-resolver default registry
+//! (`frameworks_global_registry`) and the default detectors on the parity pin (`frameworks_detection`), using
+//! `frameworks_support` fixtures. Self-inheritance namesakes are covered by the name-match unit tests, including
+//! `other_supertype_named_tests` and `owner_path_of_tests`, and by `frameworks_bridge`.
 
 mod aliases;
 mod base_url_apps;
@@ -33,6 +41,19 @@ mod commonjs;
 mod cross_file_visibility;
 mod default_imports;
 mod export_bindings;
+mod frameworks_bridge;
+mod frameworks_cargo_grammar;
+mod frameworks_cargo_patterns;
+mod frameworks_cargo_walk;
+mod frameworks_detection;
+mod frameworks_global_registry;
+mod frameworks_registry;
+mod frameworks_rust;
+mod frameworks_rust_routes;
+mod frameworks_rust_scope;
+mod frameworks_support;
+mod frameworks_swift;
+mod frameworks_vapor;
 mod fuzzy_matching;
 mod member_chains;
 mod named_re_exports;

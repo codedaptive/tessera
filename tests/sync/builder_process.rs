@@ -8,9 +8,12 @@
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 use std::process::Command;
+use std::sync::Arc;
 use std::time::Duration;
 
-use tessera::sync::{run_builder, BuilderClientTimings, EnsureOutcome};
+use tessera::sync::{
+    run_builder, BuilderClientTimings, BuilderQueue, EnsureOutcome, QueueState, SystemClock, BUILDER_QUEUE_FILENAME,
+};
 
 use crate::builder_process_support::{
     builder_log, builder_pid_file, client_options, index, job_ended_ok, process_options, spawn_builder, wait_until,
@@ -44,8 +47,8 @@ fn the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
     assert_eq!(builder_pid_file(&state), None);
 }
 
-// slow: about 15 s by design. The killed builder's queue lease (QueueKit's drain lease) lapses only after its 15 s TTL,
-// and its replacement waits that out before it says `ready`.
+// slow: the killed builder's queue lease lapses within the builder lease's 3 s TTL; its replacement waits that out
+// before saying `ready`, then takes the held roots again.
 #[test]
 fn a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_the_roots_again() {
     let tree = temp_tree("builder-process-kill");
@@ -125,6 +128,28 @@ fn a_request_still_waiting_when_the_grace_runs_out_leaves_builder_pid_and_exits_
     let big_root = big.to_string_lossy().into_owned();
     assert!(!job_ended_ok(&state, "cold-build", &big_root), "it exited before the job ended: {:?}", builder_log(&state));
     assert_eq!(builder_pid_file(&state), Some(u64::from(pid)), "builder.pid stays, naming the gone builder");
+}
+
+#[test]
+fn a_real_builder_answers_clean_up_queue_with_zero_removed_and_keeps_its_queue() {
+    let tree = temp_tree("builder-process-clean-up");
+    let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    index(&repo);
+    let root = repo.to_string_lossy().into_owned();
+    let guard = TestClient::start(client_options(&state, Duration::from_secs(20)));
+    let client = guard.client.as_ref().unwrap();
+    assert_eq!(client.ensure(&root, None), EnsureOutcome::Ready { root: root.clone() });
+    client.caught_up(&root);
+
+    assert_eq!(client.clean_up_queue(), Ok(0));
+
+    // The finished catch-up job's row is not visible through the public `BuilderQueue`; the file and the empty
+    // queue a next builder reopens are.
+    client.stop();
+    assert!(state.join(BUILDER_QUEUE_FILENAME).is_file(), "the queue file stays");
+    let reopened = BuilderQueue::open(&state, Arc::new(SystemClock)).unwrap();
+    assert_eq!(reopened.state(), QueueState::default(), "no finished job comes back to run");
 }
 
 /// The builder process of the tests above: `run_builder` on this process's stdin and stdout, its exit code this

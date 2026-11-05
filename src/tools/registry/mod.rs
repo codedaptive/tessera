@@ -9,7 +9,6 @@ mod explore_tool_call_tests;
 mod handle_explore_in_session;
 #[cfg(test)]
 mod handle_explore_in_session_tests;
-mod nearest_index_root;
 mod not_indexed_text;
 mod project_answer;
 mod project_tool;
@@ -20,7 +19,6 @@ mod project_tool_call_with_answer_tests;
 mod refuse_path_argument;
 mod tool_registry;
 
-pub use nearest_index_root::nearest_index_root;
 pub use not_indexed_text::not_indexed_text;
 pub use project_answer::ProjectAnswer;
 pub use project_tool::ProjectTool;
@@ -29,8 +27,6 @@ pub use tool_registry::tool_registry;
 
 #[cfg(test)]
 mod index_root_fixture_tests;
-#[cfg(test)]
-mod nearest_index_root_tests;
 #[cfg(test)]
 mod not_indexed_text_tests;
 #[cfg(test)]

@@ -10,14 +10,15 @@ fn a_commit_reloads_the_delta_and_keeps_the_base() {
     let mut writer = SearchWriter::open(&db).unwrap();
     writer.rebuild(&[node("n1", "x", "a.ts")]).unwrap();
     let mut reader = SearchReader::open(&db).unwrap().unwrap();
-    let base_documents = reader
+    let base_vocabulary = reader
         .view
         .as_ref()
         .unwrap()
         .base
         .as_ref()
         .unwrap()
-        .documents;
+        .vocabulary
+        .clone();
     writer.begin().unwrap();
     writer
         .replace_file("b.ts", &[node("n2", "y", "b.ts")])
@@ -29,7 +30,13 @@ fn a_commit_reloads_the_delta_and_keeps_the_base() {
         (view.meta.base_generation, view.meta.delta_generation),
         (1, 2)
     );
-    assert_eq!(view.base.as_ref().unwrap().documents, base_documents);
+    assert_eq!(view.base.as_ref().unwrap().vocabulary, base_vocabulary);
+    assert!(view
+        .delta
+        .as_ref()
+        .unwrap()
+        .vocabulary
+        .contains(&"y".to_string()));
     assert!(view.delta_live.contains("n2"));
 }
 

@@ -1,9 +1,14 @@
 //! The project writer lock, as the fork's `writer-lock`: at most one long-lived writer (the process that owns a
 //! project's watcher and sync) per project, across state dirs and direct sessions. `writer.pid` (or
-//! `rebuild.pid`, taken by an index rebuild) in the project's `.codegraph/` holds the writer's record, stamped
-//! with its root, the identity of the index it opened and its process start time, so a record copied in with
-//! another project's index, or one whose pid the OS gave to another process, is stale though its pid lives.
+//! `rebuild.pid`, taken by a rebuild or CLI sync) in the selected index folder holds the writer's record.
+//! Records carry the root and, when readable, an index identity and process start time for detecting copied
+//! indexes and reused PIDs. CLI selected-target calls use that database's identity; root-based public APIs
+//! use `<root>/.codegraph/codegraph.db`, which need not be the selected database.
 
+#[cfg(test)]
+mod with_rebuild_locks_tests;
+mod with_rebuild_locks;
+pub use with_rebuild_locks::with_rebuild_locks;
 mod decode_writer_lock;
 mod index_identity;
 mod is_foreign_lock_record;
@@ -20,6 +25,18 @@ mod writer_lock_held_message;
 mod writer_lock_info;
 mod writer_lock_info_stamped;
 mod writer_pid_path;
+mod is_foreign_lock_record_with_identity;
+mod read_index_identity_at_database;
+mod release_writer_lock_at_path;
+mod try_acquire_writer_lock_at_path;
+mod with_rebuild_locks_at_database;
+mod writer_lock_info_stamped_with_identity;
+
+pub(crate) use is_foreign_lock_record_with_identity::is_foreign_lock_record_with_identity;
+pub(crate) use read_index_identity_at_database::read_index_identity_at_database;
+pub(crate) use release_writer_lock_at_path::release_writer_lock_at_path;
+pub(crate) use try_acquire_writer_lock_at_path::try_acquire_writer_lock_at_path;
+pub(crate) use with_rebuild_locks_at_database::with_rebuild_locks_at_database;
 
 pub use decode_writer_lock::decode_writer_lock;
 pub use index_identity::IndexIdentity;
@@ -71,3 +88,15 @@ mod writer_lock_info_stamped_tests;
 mod writer_lock_info_tests;
 #[cfg(test)]
 mod writer_pid_path_tests;
+#[cfg(test)]
+mod try_acquire_writer_lock_at_path_tests;
+#[cfg(test)]
+mod release_writer_lock_at_path_tests;
+#[cfg(test)]
+mod with_rebuild_locks_at_database_tests;
+#[cfg(test)]
+mod read_index_identity_at_database_tests;
+#[cfg(test)]
+mod writer_lock_info_stamped_with_identity_tests;
+#[cfg(test)]
+mod is_foreign_lock_record_with_identity_tests;
