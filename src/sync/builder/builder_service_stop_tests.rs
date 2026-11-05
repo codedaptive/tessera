@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use super::builder_test_support::{indexed_repo, recorded, service, LIMIT};
+use super::builder_test_support::{indexed_repo, recorded, service, LONG};
 use super::BuilderService;
 use super::caught_up::caught_up;
 use super::hold_root::hold_root;
@@ -26,7 +26,7 @@ fn stop_releases_every_hold_and_refuses_what_comes_after() {
 #[test]
 fn a_dropped_service_lets_its_roots_go() {
     let root = indexed_repo("service-drop-repo");
-    let recorded = recorded("service-drop", LIMIT);
+    let recorded = recorded("service-drop", LONG);
     // Native Drop is the behavior under test: the held roots are left for it to release.
     let service = BuilderService::start(recorded.options.clone()).unwrap();
     hold_root(&service.shared, &root);

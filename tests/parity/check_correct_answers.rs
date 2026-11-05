@@ -14,8 +14,12 @@ pub fn check_correct_answers(entries: &[CorrectAnswer], set: &AnswerSet) -> Vec<
 
 fn check(e: &CorrectAnswer, set: &AnswerSet) -> Option<CorrectFailure> {
     let (id, answer) = (e.id.clone(), e.answer.clone());
-    let Some(text) = set.get(&e.answer) else { return Some(CorrectFailure::NoAnswer { id, answer }) };
-    let Some(json) = answer_json(text) else { return Some(CorrectFailure::NotJson { id, answer }) };
+    let Some(text) = set.get(&e.answer) else {
+        return Some(CorrectFailure::NoAnswer { id, answer });
+    };
+    let Some(json) = answer_json(text) else {
+        return Some(CorrectFailure::NotJson { id, answer });
+    };
     let mut found = Vec::new();
     candidates(&json, &e.under, &mut found);
     if found.iter().any(|o| carries(o, &e.fields)) {

@@ -36,9 +36,13 @@ mod entry {
         let side = std::env::var("PARITY_SIDE").unwrap_or_else(|_| "fork".into());
         let subst_text = fs::read_to_string(subst).map_err(|e| format!("{subst}: {e}"))?;
         let subs = side_substitutions(&subst_text, &side)?;
-        normalise_answer_dir(Path::new(raw), Path::new(out), &subs).map_err(|e| format!("normalise {raw}: {e}"))?;
+        normalise_answer_dir(Path::new(raw), Path::new(out), &subs)
+            .map_err(|e| format!("normalise {raw}: {e}"))?;
         let set = load_answer_set(Path::new(out)).map_err(|e| format!("{out}: {e}"))?;
-        let status = set.iter().find(|(k, _)| k.tool == "status" && k.query == "json").map(|(_, t)| t.as_str());
+        let status = set
+            .iter()
+            .find(|(k, _)| k.tool == "status" && k.query == "json")
+            .map(|(_, t)| t.as_str());
         let outcome = judge_lang_run("answered", status, indexed_as);
         if outcome != LangOutcome::Passed {
             return Ok(outcome);
@@ -46,7 +50,8 @@ mod entry {
         let mut problems = 0;
         let correct = parity_dir().join(format!("correct/{lang}.tsv"));
         if correct.exists() {
-            let entries = read_correct_answers(&fs::read_to_string(&correct).map_err(|e| e.to_string())?)?;
+            let entries =
+                read_correct_answers(&fs::read_to_string(&correct).map_err(|e| e.to_string())?)?;
             for failure in check_correct_answers(&entries, &set) {
                 println!("  {lang}: {failure}");
                 problems += 1;
@@ -54,7 +59,8 @@ mod entry {
         }
         if left != "-" {
             let reference = load_answer_set(Path::new(left)).map_err(|e| format!("{left}: {e}"))?;
-            let (failures, excused) = split_known(compare_answer_sets(&reference, &set), known, lang);
+            let (failures, excused) =
+                split_known(compare_answer_sets(&reference, &set), known, lang);
             for (d, reason) in &excused {
                 println!("  {lang}: KNOWN ({reason}) {d}");
             }
@@ -63,17 +69,27 @@ mod entry {
             }
             problems += failures.len();
         }
-        Ok(if problems == 0 { outcome } else { LangOutcome::Failed(format!("{problems} problems (listed above)")) })
+        Ok(if problems == 0 {
+            outcome
+        } else {
+            LangOutcome::Failed(format!("{problems} problems (listed above)"))
+        })
     }
 
     #[test]
     #[ignore = "a harness step: bin/lang-harness.sh sets PARITY_OUTCOMES"]
     fn harness_lang() {
-        let path = std::env::var("PARITY_OUTCOMES").expect("PARITY_OUTCOMES is not set: run bin/lang-harness.sh");
-        let known_text = fs::read_to_string(parity_dir().join("known-differences.tsv")).expect("the R-1 list");
+        let path = std::env::var("PARITY_OUTCOMES")
+            .expect("PARITY_OUTCOMES is not set: run bin/lang-harness.sh");
+        let known_text =
+            fs::read_to_string(parity_dir().join("known-differences.tsv")).expect("the R-1 list");
         let known = read_known_differences(&known_text).expect("a well-formed R-1 list");
         let mut outcomes = Vec::new();
-        for line in fs::read_to_string(&path).expect("the outcome file").lines().filter(|l| !l.is_empty()) {
+        for line in fs::read_to_string(&path)
+            .expect("the outcome file")
+            .lines()
+            .filter(|l| !l.is_empty())
+        {
             let f: Vec<&str> = line.split('\t').collect();
             assert_eq!(f.len(), 7, "outcome line '{line}': want 7 fields");
             let outcome = match f[1] {
@@ -85,6 +101,9 @@ mod entry {
         }
         let summary = lang_summary(&outcomes);
         println!("{summary}");
-        assert!(!outcomes.iter().any(|o| matches!(o, LangOutcome::Failed(_))), "{summary}");
+        assert!(
+            !outcomes.iter().any(|o| matches!(o, LangOutcome::Failed(_))),
+            "{summary}"
+        );
     }
 }

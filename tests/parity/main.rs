@@ -2,8 +2,8 @@
 //!
 //! The shell half (`bin/run-harness.sh`, `tool/`, `scenarios/`) runs a tool and keeps its raw answers outside the
 //! repo; this half turns raw answers into goldens with the one normaliser and compares two answer sets. The harness
-//! reaches it through two ignored tests, `harness_normalise` and `harness_compare`, which read their inputs from the
-//! environment. Everything else here is plain unit tests that need neither a tool nor the network.
+//! reaches it through three ignored tests, `harness_normalise`, `harness_compare` and `harness_lang`, which read inputs
+//! from the environment. Other tests use hand-made answers or local cleanup fixtures, not the real fork or network.
 
 mod answer_json;
 mod answer_key;
@@ -88,3 +88,6 @@ mod read_substitutions_tests;
 mod side_substitutions_tests;
 #[cfg(test)]
 mod split_known_tests;
+
+#[cfg(test)]
+mod cleanup;

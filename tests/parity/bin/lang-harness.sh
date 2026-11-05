@@ -12,7 +12,7 @@
 # LANG_TEST_DIR does not exist, is SKIPPED, never passed. Prints one line per language and the summary
 # "lang-samples: <p> passed, <f> failed, <s> skipped"; exits non-zero when any language failed.
 #
-# Steps per language: clone the sample (from its LANG_TEST_DIR checkout) into PARITY_WORK/runs/lang-<side>/<lang>,
+# Steps per language: clone the sample from LANG_TEST_DIR into PARITY_WORK/runs/lang-<side>/<lang>/repo,
 # build its index, answer every query, stop the tool. Then one Rust step (harness_lang, through make, so the run
 # is recorded) normalises, judges, checks correct/<language>.tsv and compares.
 set -u
@@ -42,8 +42,9 @@ root="$PARITY_WORK/runs/lang-$SIDE"
 if [ "$SIDE" = fork ]; then sh "$PARITY_DIR/bin/prepare-fork.sh" || exit 1; fi
 side_env "$root"
 tool version >/dev/null || { rc=$?; echo "lang-harness: $SIDE: not built (adapter exit $rc); nothing written" >&2; exit "$rc"; }
-fresh_dir "$root"
+node "$PARITY_DIR/bin/owned_paths.mjs" create "$root" >/dev/null || exit 2
 
+failed=0
 outcomes="$root/outcomes.tsv"; : >"$outcomes"
 for lang in $langs; do
   url=$(sample_field "$lang" 2); commit=$(sample_field "$lang" 3); sample=$(sample_dir "$url")
@@ -52,7 +53,7 @@ for lang in $langs; do
   if [ ! -d "$LANG_TEST_DIR" ]; then state=no-location
   elif ! sample_at "$sample" "$commit"; then state=no-sample
   elif [ "$state" = answered ]; then
-    run_language "$lang" "$run" "$sample" "$commit" || state=index-failed
+    run_language "$lang" "$run" "$sample" "$commit" || { state=index-failed; failed=1; }
   fi
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$lang" "$state" "$(symbol_field "$lang" 2)" \
     "$run/raw" "$run/answers" "$run/subst.tsv" "$left" >>"$outcomes"
@@ -67,4 +68,5 @@ grep -q '^lang-samples:' "$root/lang.log" || { echo "lang-harness: the Rust step
 if [ "$SIDE" = fork ]; then
   awk -F '\t' '$2 == "answered" { print $1 }' "$outcomes" | while read -r lang; do place_golden "$lang" "$root/$lang/answers"; done
 fi
+[ "$failed" = 0 ] || rc=1
 exit "$rc"

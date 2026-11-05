@@ -19,8 +19,8 @@ use tessera::sync::{
     WatchSyncOptions,
 };
 
-/// How long any one wait may take before the test fails.
-pub const LIMIT: Duration = Duration::from_secs(20);
+/// Hang guard for real jobs (cold build, catch-up, and caughtUp replies) under machine load, not a bound under test.
+pub const LIMIT: Duration = Duration::from_secs(60);
 /// Set in the second process: the state dir its service uses.
 pub const CHILD_STATE_DIR: &str = "TESSERA_BUILDER_TEST_CHILD_STATE";
 

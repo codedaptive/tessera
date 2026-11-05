@@ -8,9 +8,8 @@ set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 SIDE=$1; dir=$2
 . "$PARITY_DIR/bin/lib.sh"
-side_env "$dir"; require_tool; fresh_dir "$dir"; make_side_dirs
+side_env "$dir"; require_tool; own_run "$dir" repo; make_side_dirs || exit 1
 export PARITY_IDLE_MS=2000
-trap 'tool stop' EXIT
 repo="$dir/repo"
 clone_corpus "$repo" || exit 1
 db="$(cd "$repo" && pwd -P)/.codegraph/$(tool db-name)"
@@ -19,7 +18,8 @@ db_open() { tool open-dbs | grep -qx "$db"; }
 db_closed() { ! db_open; }
 
 step "index"
-tool index "$repo" >/dev/null 2>&1; echo "exit $?"
+tool index "$repo" >/dev/null 2>&1; rc=$?; echo "exit $rc"
+[ "$rc" = 0 ] || exit "$rc"
 
 step "call: search CodexMemoryStore"
 tool call "$repo" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$repo\"}" >/dev/null
