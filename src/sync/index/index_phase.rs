@@ -1,6 +1,6 @@
 //! `IndexPhase`: which step of a cold build a progress report is about.
 
-/// The steps of `index_repo`, in order (the fork's `IndexProgress.phase`, without a separate `linking` phase).
+/// The phases reported by `index_repo` (the fork's `IndexProgress.phase`); parsing and storing can interleave.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IndexPhase {
     /// Finding the files to index.
@@ -11,4 +11,6 @@ pub enum IndexPhase {
     Storing,
     /// Resolving the stored references; `current` counts references tried.
     Resolving,
+    /// Synthesizing callback edges after resolution; `current` is 0 at the start and `total` on success.
+    Linking,
 }

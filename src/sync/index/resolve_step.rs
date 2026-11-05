@@ -21,6 +21,11 @@ use crate::store::{Store, StoreError};
 /// timeout can vary. Batch boundaries do not change the graph (`tests/sync/index_resolution.rs`).
 const DEFAULT_RESOLVE_BATCH: usize = 100;
 
+// Fork 4fdda779, callback-synthesizer.ts:5458-5460:
+// SYNTH_PROGRESS_STEPS = SYNTH_PASSES.length + FIXED_SYNTH_STEPS.
+// Tessera's total is smaller than the fork's because fewer passes are ported.
+const FIXED_SYNTH_STEPS: usize = 4;
+
 /// Resolves every pending reference in `store` when the build was not cancelled and `options.resolve` is set:
 /// `resolve_store_references_with_progress` over a fresh `StoreContext` on `store` and `root`, with a fresh
 /// `JsImportResolver` as the import strategy (the ES family's; it reads the project's aliases and workspace packages
@@ -33,7 +38,10 @@ const DEFAULT_RESOLVE_BATCH: usize = 100;
 /// the merged synthesis count, not a store-count delta (`src/resolution/callback-synthesizer.ts:5712-5719`).
 /// `run.edges` and `run.counts` remain the driver's values. A synthesis error is silently ignored, leaving `Ran`
 /// without the synthesis key (`src/resolution/index.ts:3242-3244`). Resolution and synthesis time both fall in
-/// `resolve_ms`; synthesis emits no additional progress.
+/// `resolve_ms`. Linking reports bracket synthesis: 0/total before the call (callback-synthesizer.ts:5518),
+/// total/total after success. The fork reports per-pass counts in between (5531-5532, 5590-5591); this port
+/// reports only the two ends because `synthesize_store` has no progress callback. On failure the fork swallows
+/// the synthesis error (`src/resolution/index.ts:3233-3244`), so the start report stands without an end report.
 ///
 /// A store error, returned by the driver or kept by the context after the run (`take_error`), is
 /// `ResolutionOutcome::Failed`: never an empty `Ran`. `progress` gets a `Resolving` report before the run (0) and
@@ -64,25 +72,42 @@ pub(in crate::sync) fn resolve_step(
     } else {
         DEFAULT_RESOLVE_BATCH
     };
-    let mut report = |current| {
-        progress(&IndexProgress {
-            phase: IndexPhase::Resolving,
-            current,
-            total,
-            current_file: None,
-        })
-    };
-    report(0);
     let ctx = StoreContext::new(store, root);
     let imports = JsImportResolver::new();
-    let run = resolve_store_references_with_progress(store, &ctx, Some(&imports), batch, &mut report);
+    let run = {
+        let mut report = |current| {
+            progress(&IndexProgress {
+                phase: IndexPhase::Resolving,
+                current,
+                total,
+                current_file: None,
+            })
+        };
+        report(0);
+        resolve_store_references_with_progress(store, &ctx, Some(&imports), batch, &mut report)
+    };
     let outcome = match (run, ctx.take_error()) {
         (Err(err), _) | (Ok(_), Some(err)) => ResolutionOutcome::Failed { error: err.to_string() },
         (Ok(mut run), None) => {
             result.edges_created += run.edges;
-            if let Some(Ok(n)) = synthesize.map(|synthesize| synthesize(store, &ctx)) {
-                run.stats.by_method.insert("callback-synthesis".into(), n);
-                result.edges_created += n;
+            if let Some(synthesize) = synthesize {
+                let steps = crate::resolve::synthesis::synth_passes().len() + FIXED_SYNTH_STEPS;
+                progress(&IndexProgress {
+                    phase: IndexPhase::Linking,
+                    current: 0,
+                    total: steps,
+                    current_file: None,
+                });
+                if let Ok(n) = synthesize(store, &ctx) {
+                    run.stats.by_method.insert("callback-synthesis".into(), n);
+                    result.edges_created += n;
+                    progress(&IndexProgress {
+                        phase: IndexPhase::Linking,
+                        current: steps,
+                        total: steps,
+                        current_file: None,
+                    });
+                }
             }
             ResolutionOutcome::Ran(run)
         }
