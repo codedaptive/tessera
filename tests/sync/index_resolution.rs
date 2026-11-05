@@ -126,6 +126,33 @@ fn an_edit_one_file_sync_stores_what_a_cold_build_of_the_final_tree_does() {
     assert_eq!(targets(&store, "load", EdgeKind::Calls), ["persist"]);
 }
 
+// slow: a cold build and a sync both extract and resolve a real Rust fixture.
+#[test]
+fn cold_build_synthesizes_but_following_sync_does_not() {
+    let tree = temp_tree("index-resolution-synthesis");
+    let root = tree.root.join("repo");
+    let source = "pub union Reg { pub raw: u32 }\n\
+                  pub struct Ctl { pub n: u32 }\n\
+                  pub trait Describe { fn describe(&self) -> String; }\n\
+                  impl Describe for Reg { fn describe(&self) -> String { \"reg\".into() } }\n\
+                  impl Describe for Ctl { fn describe(&self) -> String { \"ctl\".into() } }\n";
+    write(&root, "lib.rs", source);
+    let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
+    let cold = index_repo(&root, &store, &options(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    let ResolutionOutcome::Ran(run) = &cold.resolution else {
+        panic!("{:?}", cold.resolution)
+    };
+    assert!(run.stats.by_method.get("callback-synthesis").is_some_and(|&n| n > 0), "{:?}", run.stats.by_method);
+
+    write(&root, "lib.rs", &format!("{source}\n// edited\n"));
+    let synced = sync_repo(&root, &store, &options(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert_eq!(synced.modified, ["lib.rs"]);
+    let ResolutionOutcome::Ran(run) = &synced.extraction.resolution else {
+        panic!("{:?}", synced.extraction.resolution)
+    };
+    assert!(!run.stats.by_method.contains_key("callback-synthesis"), "{:?}", run.stats.by_method);
+}
+
 #[test]
 fn a_cold_build_reports_its_resolution_batch_by_batch() {
     let tree = temp_tree("index-resolution-progress");
