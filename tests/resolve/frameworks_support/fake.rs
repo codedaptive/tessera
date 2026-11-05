@@ -195,6 +195,7 @@ impl FrameworkResolver for Fake {
         FrameworkExtractionResult {
             nodes: self.extracts.clone(),
             references: self.extracted_refs.clone(),
+            ..Default::default()
         }
     }
 
