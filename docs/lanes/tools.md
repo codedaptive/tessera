@@ -4,7 +4,7 @@
 
 The tools lane holds each MCP tool's logic and its output text. The agent reads these answers when it calls a
 `codegraph_*` tool. Tessera is one Rust crate, a rewrite of CodeGraph; the target is the same tools and output
-text as the pinned TypeScript fork at commit f2b04c92 (`docs/MISSION-tessera-2026-10-30.md:23-25`,
+text as the pinned TypeScript fork at commit 4fdda779, codegraph-hub 1.6.2-sm.12 (R-18; `docs/MISSION-tessera-2026-10-30.md:23-25`,
 `docs/RULINGS.md` R-5 and R-1, `team/settled.md` S-6).
 
 The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown.md`, `src/tools/mod.rs`):
