@@ -1,4 +1,15 @@
-use crate::support::{git, temp_tree};
+use tessera::sync::{Git, GitAnswer};
+
+use crate::support::{git, temp_tree, PatientGit};
+
+#[test]
+fn patient_git_answers_a_real_rev_parse_with_the_top_level() {
+    let tree = temp_tree("patient-git");
+    git(&tree.root, &["init", "-q"]);
+    let args = ["rev-parse", "--show-toplevel"];
+    let answer = PatientGit.run(&tree.root, &args);
+    assert_eq!(answer, GitAnswer::Ok(tree.root.display().to_string()));
+}
 
 #[test]
 fn scratch_tree_is_removed_with_nested_contents_on_drop() {

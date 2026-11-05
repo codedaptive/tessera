@@ -10,12 +10,16 @@ use crate::resolve::memo::Memo;
 
 /// The fork's per-context `WeakMap` memos of the Rust rules (`RUST_CRATES`, `RUST_CRATE_GRAPHS`, `RUST_USES`,
 /// `RUST_SCOPES`, `RUST_USE_ITEMS`, `RUST_VISIBLE_ITEMS`, `RUST_GLOB_ITEMS`, `RUST_PATH_TARGETS`, `RUST_SCOPED_REFS`),
-/// plus typed-reference marks and receiver chains, one per resolver: `clear` drops them when the graph changes.
+/// plus the framework crate map, typed-reference marks and receiver chains, one per resolver: `clear` drops them when
+/// the graph changes.
 /// A memo serves one context. Unlike the fork's 64-file `RUST_SCOPES`, read files are kept for the resolver's life.
 #[derive(Debug, Default)]
 pub struct RustMemo {
     /// The workspace's crate names → member directories, under the key `""`.
     pub(crate) crate_map: Memo<Arc<Vec<(String, String)>>>,
+    /// The framework's five-level workspace crate map, using a picomatch subset, under `""` (separate from scope policy).
+    /// S-54: per-resolver and cleared with the memo, rather than the fork's context-keyed WeakMap.
+    pub(crate) framework_crate_map: Memo<Arc<Vec<(String, String)>>>,
     /// The project's crate graph, under the key `""`.
     pub(crate) graph: Memo<Arc<RustCrateGraph>>,
     /// The project's own crate names (`project`) and the crates its manifests depend on (`dependencies`).

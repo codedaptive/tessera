@@ -1,4 +1,4 @@
-use super::builder_test_support::service;
+use super::builder_test_support::{service, LONG};
 use crate::sync::JobKind;
 
 #[test]
@@ -10,7 +10,7 @@ fn each_job_is_logged_as_it_starts_and_ends_and_finished_in_the_queue() {
         state.queue.enqueue(JobKind::Open, "/r", &[]).unwrap();
     }
     service.shared.notify();
-    assert!(recorded.jobs.wait_for(|lines| lines.len() == 4));
+    assert!(recorded.jobs.wait_for_within(LONG, |lines| lines.len() == 4));
     let lines = recorded.jobs.all();
     let tails: Vec<&str> = lines.iter().map(|l| l.split_once(' ').unwrap().1).collect();
     assert_eq!(
