@@ -161,5 +161,7 @@ mod scenario_tests;
 mod shim_evidence_tests;
 #[cfg(test)]
 mod signal_tests;
+#[cfg(test)]
+mod skipped_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod stop_poll_tests;

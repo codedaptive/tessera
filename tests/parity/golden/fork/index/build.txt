@@ -9,7 +9,7 @@ Linking dynamic dispatch...
 │
 ◆  Indexed 2,852 files
 │
-●  71,913 nodes, 235,369 edges in <DUR>
+●  71,913 nodes, 235,726 edges in <DUR>
 │
 └  Done
 

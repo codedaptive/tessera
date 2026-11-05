@@ -1,6 +1,7 @@
 [
   {
     "path": "packages/kits/QueueKit/Package.swift",
+    "isTest": false,
     "language": "swift",
     "nodeCount": 3,
     "size": 2030,
@@ -8,6 +9,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Sources/QueueKit/DrainLease.swift",
+    "isTest": false,
     "language": "swift",
     "nodeCount": 15,
     "size": 7559,
@@ -15,6 +17,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Sources/QueueKit/FilesystemBackend.swift",
+    "isTest": false,
     "language": "swift",
     "nodeCount": 32,
     "size": 30438,
@@ -22,6 +25,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Sources/QueueKit/Job.swift",
+    "isTest": false,
     "language": "swift",
     "nodeCount": 100,
     "size": 13949,
@@ -29,6 +33,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Sources/QueueKit/ObservationStatus.swift",
+    "isTest": false,
     "language": "swift",
     "nodeCount": 9,
     "size": 661,
@@ -36,6 +41,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Sources/QueueKit/PersistenceKitBackend.swift",
+    "isTest": false,
     "language": "swift",
     "nodeCount": 28,
     "size": 24707,
@@ -43,6 +49,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Sources/QueueKit/QueueBackend.swift",
+    "isTest": false,
     "language": "swift",
     "nodeCount": 9,
     "size": 5668,
@@ -50,6 +57,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Sources/QueueKit/QueueError.swift",
+    "isTest": false,
     "language": "swift",
     "nodeCount": 15,
     "size": 1336,
@@ -57,6 +65,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Sources/QueueKit/QueueKit.swift",
+    "isTest": false,
     "language": "swift",
     "nodeCount": 28,
     "size": 18519,
@@ -64,6 +73,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Sources/QueueKit/QueueKitTelemetry.swift",
+    "isTest": false,
     "language": "swift",
     "nodeCount": 17,
     "size": 11308,
@@ -71,6 +81,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Sources/QueueKit/Watcher.swift",
+    "isTest": false,
     "language": "swift",
     "nodeCount": 17,
     "size": 11602,
@@ -78,6 +89,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/AwaitDrainTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 18,
     "size": 9858,
@@ -85,6 +97,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/ConformanceTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 19,
     "size": 8759,
@@ -92,6 +105,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/DrainLeaseTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 16,
     "size": 8169,
@@ -99,6 +113,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/FilesystemBackendTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 34,
     "size": 17466,
@@ -106,6 +121,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/FixtureGenerator.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 15,
     "size": 9679,
@@ -113,6 +129,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/IdentifierTypeTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 13,
     "size": 3987,
@@ -120,6 +137,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/PersistenceKitBackendTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 26,
     "size": 11324,
@@ -127,6 +145,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/QueueKitTelemetryFailClosedTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 21,
     "size": 6146,
@@ -134,6 +153,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/QueueKitTelemetryThrottleTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 8,
     "size": 3892,
@@ -141,6 +161,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/ReclaimInFlightTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 21,
     "size": 8396,
@@ -148,6 +169,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/StreamScopedDrainTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 30,
     "size": 13430,
@@ -155,6 +177,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/SupportingTypeTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 21,
     "size": 9951,
@@ -162,6 +185,7 @@
   },
   {
     "path": "packages/kits/QueueKit/Tests/QueueKitTests/WatcherTests.swift",
+    "isTest": true,
     "language": "swift",
     "nodeCount": 13,
     "size": 10698,
@@ -169,6 +193,7 @@
   },
   {
     "path": "packages/kits/QueueKit/python/queuekit/__init__.py",
+    "isTest": false,
     "language": "python",
     "nodeCount": 5,
     "size": 889,
@@ -176,6 +201,7 @@
   },
   {
     "path": "packages/kits/QueueKit/python/queuekit/filesystem_backend.py",
+    "isTest": false,
     "language": "python",
     "nodeCount": 31,
     "size": 11195,
@@ -183,6 +209,7 @@
   },
   {
     "path": "packages/kits/QueueKit/python/queuekit/job.py",
+    "isTest": false,
     "language": "python",
     "nodeCount": 28,
     "size": 5147,
@@ -190,6 +217,7 @@
   },
   {
     "path": "packages/kits/QueueKit/python/queuekit/queue.py",
+    "isTest": false,
     "language": "python",
     "nodeCount": 13,
     "size": 1292,
@@ -197,6 +225,7 @@
   },
   {
     "path": "packages/kits/QueueKit/python/tests/test_conformance.py",
+    "isTest": true,
     "language": "python",
     "nodeCount": 12,
     "size": 3337,
@@ -204,6 +233,7 @@
   },
   {
     "path": "packages/kits/QueueKit/python/tests/test_filesystem_backend.py",
+    "isTest": true,
     "language": "python",
     "nodeCount": 32,
     "size": 9710,
@@ -211,6 +241,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/src/backend.rs",
+    "isTest": false,
     "language": "rust",
     "nodeCount": 31,
     "size": 14878,
@@ -218,6 +249,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/src/drain_lease.rs",
+    "isTest": false,
     "language": "rust",
     "nodeCount": 31,
     "size": 15847,
@@ -225,6 +257,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/src/error.rs",
+    "isTest": false,
     "language": "rust",
     "nodeCount": 18,
     "size": 2324,
@@ -232,6 +265,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/src/facade.rs",
+    "isTest": false,
     "language": "rust",
     "nodeCount": 43,
     "size": 23013,
@@ -239,6 +273,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/src/filesystem.rs",
+    "isTest": false,
     "language": "rust",
     "nodeCount": 41,
     "size": 32035,
@@ -246,6 +281,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/src/job.rs",
+    "isTest": false,
     "language": "rust",
     "nodeCount": 40,
     "size": 12708,
@@ -253,6 +289,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/src/lib.rs",
+    "isTest": false,
     "language": "rust",
     "nodeCount": 9,
     "size": 1301,
@@ -260,6 +297,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/src/persistencekit.rs",
+    "isTest": false,
     "language": "rust",
     "nodeCount": 37,
     "size": 34478,
@@ -267,6 +305,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/tests/await_drain.rs",
+    "isTest": true,
     "language": "rust",
     "nodeCount": 16,
     "size": 10151,
@@ -274,6 +313,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/tests/conformance.rs",
+    "isTest": true,
     "language": "rust",
     "nodeCount": 16,
     "size": 8540,
@@ -281,6 +321,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/tests/identifier_validation.rs",
+    "isTest": true,
     "language": "rust",
     "nodeCount": 18,
     "size": 5568,
@@ -288,6 +329,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/tests/parity.rs",
+    "isTest": true,
     "language": "rust",
     "nodeCount": 44,
     "size": 26298,
@@ -295,6 +337,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/tests/reclaim_in_flight.rs",
+    "isTest": true,
     "language": "rust",
     "nodeCount": 21,
     "size": 8854,
@@ -302,6 +345,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/tests/stream_scoped.rs",
+    "isTest": true,
     "language": "rust",
     "nodeCount": 30,
     "size": 15846,
@@ -309,6 +353,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/tests/watch_evented.rs",
+    "isTest": true,
     "language": "rust",
     "nodeCount": 14,
     "size": 12264,
@@ -316,6 +361,7 @@
   },
   {
     "path": "packages/kits/QueueKit/rust/tests/watch_polling.rs",
+    "isTest": true,
     "language": "rust",
     "nodeCount": 13,
     "size": 10586,

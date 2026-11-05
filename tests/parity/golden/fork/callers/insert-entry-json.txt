@@ -77,6 +77,20 @@
       ],
       "callers": [
         {
+          "id": "method:1ab28f15f680f064cc0908a0d27ac388",
+          "name": "insertEntry",
+          "kind": "method",
+          "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+          "startLine": 444,
+          "relationships": [
+            "calls"
+          ],
+          "lines": [
+            445
+          ],
+          "recursive": true
+        },
+        {
           "id": "method:942df2dfbb08f756057747698a50feed",
           "name": "remintAll",
           "kind": "method",
@@ -84,7 +98,11 @@
           "startLine": 396,
           "relationships": [
             "calls"
-          ]
+          ],
+          "lines": [
+            435
+          ],
+          "recursive": false
         },
         {
           "id": "method:d2ce774e1c73afcfa6a14f4c24047938",
@@ -94,10 +112,43 @@
           "startLine": 76,
           "relationships": [
             "calls"
-          ]
+          ],
+          "lines": [
+            97,
+            165,
+            170
+          ],
+          "recursive": false
+        },
+        {
+          "id": "method:d61b4b2287a775aaff51fa616a5a72b5",
+          "name": "insertEntry",
+          "kind": "method",
+          "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+          "startLine": 450,
+          "relationships": [
+            "calls"
+          ],
+          "lines": [
+            451
+          ],
+          "recursive": true
         }
       ],
       "edges": [
+        {
+          "source": "method:1ab28f15f680f064cc0908a0d27ac388",
+          "target": "method:1ab28f15f680f064cc0908a0d27ac388",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.7,
+            "resolvedBy": "exact-match",
+            "refName": "insertEntry"
+          },
+          "line": 445,
+          "column": 18,
+          "provenance": null
+        },
         {
           "source": "method:942df2dfbb08f756057747698a50feed",
           "target": "method:1ab28f15f680f064cc0908a0d27ac388",
@@ -123,9 +174,48 @@
           "line": 97,
           "column": 26,
           "provenance": null
+        },
+        {
+          "source": "method:d2ce774e1c73afcfa6a14f4c24047938",
+          "target": "method:1ab28f15f680f064cc0908a0d27ac388",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.7,
+            "resolvedBy": "exact-match",
+            "refName": "insertEntry"
+          },
+          "line": 165,
+          "column": 22,
+          "provenance": null
+        },
+        {
+          "source": "method:d2ce774e1c73afcfa6a14f4c24047938",
+          "target": "method:1ab28f15f680f064cc0908a0d27ac388",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.7,
+            "resolvedBy": "exact-match",
+            "refName": "insertEntry"
+          },
+          "line": 170,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:d61b4b2287a775aaff51fa616a5a72b5",
+          "target": "method:d61b4b2287a775aaff51fa616a5a72b5",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.7,
+            "resolvedBy": "exact-match",
+            "refName": "insertEntry"
+          },
+          "line": 451,
+          "column": 18,
+          "provenance": null
         }
       ],
-      "total": 2,
+      "total": 4,
       "limit": 5,
       "truncated": false
     },
@@ -153,7 +243,41 @@
           "startLine": 176,
           "relationships": [
             "calls"
-          ]
+          ],
+          "lines": [
+            202,
+            225,
+            230
+          ],
+          "recursive": false
+        },
+        {
+          "id": "method:c04bb5eacb5e9b97e23a99da5a9f2f9f",
+          "name": "insertEntry",
+          "kind": "method",
+          "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+          "startLine": 313,
+          "relationships": [
+            "calls"
+          ],
+          "lines": [
+            318
+          ],
+          "recursive": true
+        },
+        {
+          "id": "method:bf88f64ba1b041e1687c45f9126ea0e7",
+          "name": "insertEntry",
+          "kind": "method",
+          "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift",
+          "startLine": 323,
+          "relationships": [
+            "calls"
+          ],
+          "lines": [
+            328
+          ],
+          "recursive": true
         }
       ],
       "edges": [
@@ -169,14 +293,79 @@
           "line": 202,
           "column": 26,
           "provenance": null
+        },
+        {
+          "source": "method:7dda8bc89442c5b1c474aaef1f84ddab",
+          "target": "method:c04bb5eacb5e9b97e23a99da5a9f2f9f",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.7,
+            "resolvedBy": "exact-match",
+            "refName": "insertEntry"
+          },
+          "line": 225,
+          "column": 22,
+          "provenance": null
+        },
+        {
+          "source": "method:7dda8bc89442c5b1c474aaef1f84ddab",
+          "target": "method:c04bb5eacb5e9b97e23a99da5a9f2f9f",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.7,
+            "resolvedBy": "exact-match",
+            "refName": "insertEntry"
+          },
+          "line": 230,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:c04bb5eacb5e9b97e23a99da5a9f2f9f",
+          "target": "method:c04bb5eacb5e9b97e23a99da5a9f2f9f",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.7,
+            "resolvedBy": "exact-match",
+            "refName": "insertEntry"
+          },
+          "line": 318,
+          "column": 18,
+          "provenance": null
+        },
+        {
+          "source": "method:bf88f64ba1b041e1687c45f9126ea0e7",
+          "target": "method:bf88f64ba1b041e1687c45f9126ea0e7",
+          "kind": "calls",
+          "metadata": {
+            "confidence": 0.7,
+            "resolvedBy": "exact-match",
+            "refName": "insertEntry"
+          },
+          "line": 328,
+          "column": 18,
+          "provenance": null
         }
       ],
-      "total": 1,
+      "total": 3,
       "limit": 5,
       "truncated": false
     }
   ],
   "callers": [
+    {
+      "name": "insertEntry",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+      "startLine": 444,
+      "relationships": [
+        "calls"
+      ],
+      "lines": [
+        445
+      ],
+      "recursive": true
+    },
     {
       "name": "remintAll",
       "kind": "method",
@@ -184,7 +373,11 @@
       "startLine": 396,
       "relationships": [
         "calls"
-      ]
+      ],
+      "lines": [
+        435
+      ],
+      "recursive": false
     },
     {
       "name": "append",
@@ -193,7 +386,26 @@
       "startLine": 76,
       "relationships": [
         "calls"
-      ]
+      ],
+      "lines": [
+        97,
+        165,
+        170
+      ],
+      "recursive": false
+    },
+    {
+      "name": "insertEntry",
+      "kind": "method",
+      "filePath": "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift",
+      "startLine": 450,
+      "relationships": [
+        "calls"
+      ],
+      "lines": [
+        451
+      ],
+      "recursive": true
     },
     {
       "name": "append",
@@ -202,11 +414,17 @@
       "startLine": 176,
       "relationships": [
         "calls"
-      ]
+      ],
+      "lines": [
+        202,
+        225,
+        230
+      ],
+      "recursive": false
     }
   ],
-  "total": 3,
+  "total": 7,
   "limit": 5,
-  "truncated": false
+  "truncated": true
 }
 --- exit 0 ---
