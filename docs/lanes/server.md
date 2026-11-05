@@ -255,6 +255,10 @@ These are responsibility mappings, not claims that every fork feature is registe
 
 ## Known differences and open points
 
+- **No query worker pool (S-66):** tool calls run in the server process, so the fork's pool, its idle
+  retirement to one worker and its 5-minute trim (query-pool.ts, query-worker.ts at 4fdda779) have no
+  counterpart. The per-project idle close (`project_idle_timeout.rs`, 600 s, `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS`)
+  stays as it is.
 - **CLI telemetry omitted:** neither `recordIndexTelemetry` nor uninit's lifecycle event is ported.
 - **CLI decoration omitted:** clack layout, colors and shimmer animation beyond script-visible text are
   not ported. Verbose output uses sync's `IndexProgress`; fork worker-lifecycle and memory lines are omitted.
