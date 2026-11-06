@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 /// One effective stop's observed bounds.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct StopGrace {
     /// The grace the caller gave the running job.

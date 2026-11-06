@@ -79,7 +79,7 @@ pub(crate) use self::stop_grace::StopGrace;
 pub use self::stop_grace_record::take_stop_graces;
 #[cfg(any(test, feature = "test-support"))]
 mod stop_grace;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod stop_grace_record;
 #[cfg(test)]
 mod builder_test_support;

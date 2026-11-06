@@ -15,11 +15,11 @@ pub mod fake_git;
 pub mod test_dir;
 #[cfg(any(test, feature = "test-support"))]
 pub(crate) use test_dir::TestDir;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod test_dir_deref;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod test_dir_as_ref;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod test_dir_subdir;
 #[cfg(test)]
 mod test_dir_tests;

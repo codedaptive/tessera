@@ -33,9 +33,9 @@ mod severity;
 mod unresolved_reference;
 mod visibility;
 pub mod git;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub mod test_pids;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub mod test_repo;
 #[doc(hidden)]
 pub mod test_support;

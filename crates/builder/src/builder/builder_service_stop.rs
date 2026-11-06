@@ -4,7 +4,7 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use super::release_root::release_root;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 use super::stop_grace_record::record_stop_grace;
 use super::stop_watch::stop_watch;
 use super::BuilderService;
@@ -65,7 +65,7 @@ impl BuilderService {
             let _ = finished.send(());
         });
         let teardown_wait = teardown_deadline.saturating_duration_since(Instant::now());
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         record_stop_grace(grace, teardown_wait);
         let _ = done.recv_timeout(teardown_wait);
         teardown_deadline

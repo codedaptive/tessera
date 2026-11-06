@@ -17,7 +17,7 @@ pub use unbuilt_directory::UnbuiltDirectory;
 pub mod test_builder;
 #[cfg(any(test, feature = "test-support"))]
 mod recording_builder_asked;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod recording_builder_project_builder;
 #[cfg(test)]
 mod builder_on_demand_new_tests;
