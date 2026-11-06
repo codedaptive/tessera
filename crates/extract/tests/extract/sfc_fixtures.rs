@@ -5,7 +5,7 @@
 //! under `edge/` texts written here for what those tests leave open (UTF-16 offsets, runes, Blazor directives, a
 //! script and a Razor block the kernel declines, Options API shapes, an Astro file with a blank first line). Each
 //! extracts with its path under `sfc/` to the golden under `golden/markup/sfc/`, which is this crate's own output.
-//! The fork's tests pin parts of it; the unit tests in `src/extract/sfc` check those, and the tests below a few
+//! The fork's tests pin parts of it; the unit tests in `crates/extract/src/sfc` check those, and the tests below a few
 //! through this surface.
 
 use std::path::{Path, PathBuf};

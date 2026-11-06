@@ -1,7 +1,7 @@
 //! `StoreGraph` over a real index gives what `InMemoryGraph` gives over the same rows: every read, element for
 //! element and in order, and the graph algorithms built on them (traversal, queries, type hierarchy), including the
 //! ones that read nodes by kind (`find_by_qualified_name`, `get_filtered_subgraph`). The COBOL reads
-//! (`cobol_files_by_stem`) are compared in `src/tools/graph/store_reader`'s unit tests: this project has no COBOL.
+//! (`cobol_files_by_stem`) are compared in `crates/graph/src/graph/store_reader`'s unit tests: this project has no COBOL.
 
 use ::shared::test_support::TempDir;
 use ::shared::EdgeKind as E;

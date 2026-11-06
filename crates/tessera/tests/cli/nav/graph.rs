@@ -912,7 +912,7 @@ fn each_command_needs_its_symbol_and_an_index() {
     }
 }
 
-// ---- commander's short-option forms (src/cli/nav_commands/support/parse_nav_args_tests.rs has the rules) ----
+// ---- commander's short-option forms (crates/cli-nav/src/nav_commands/support/parse_nav_args_tests.rs has the rules) ----
 
 /// `args` as given, from `repo/`: exit 0, nothing on stderr, the parsed JSON answer.
 fn json_argv(args: &[&str]) -> Value {

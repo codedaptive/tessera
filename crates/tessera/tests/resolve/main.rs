@@ -19,7 +19,7 @@
 //! - Vue SFC barrel (#629): it repeats the Svelte barrel case with another file extension;
 //! - import-type-modifier 76-163 (`$` bindings, a name imported from a package): they need receiver-type inference and
 //!   the out-of-repo gate of the name matcher, both resolve-js-ts;
-//! - `import { default as X }` extraction (import-default-as 25-56): ported as unit tests in src/resolve/import_text;
+//! - `import { default as X }` extraction (import-default-as 25-56): ported as unit tests in crates/resolve-base/src/import_text;
 //! - swift-try-await-condition, swift-enum-multi-case, objc-implementation-docs, and the extraction halves of the other
 //!   swift-*/objc-* tests: extraction, the extract lane's;
 //! - swiftui-viewer-noise: its resolution half is in `frameworks_swift`; the viewer's effects and entry points (ui-server)
