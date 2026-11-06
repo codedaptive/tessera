@@ -1,4 +1,4 @@
-//! `fts_tokens`. The SQLite oracle for random text and every code point is tests/tools/search_fts5_oracle.rs.
+//! `fts_tokens`. The SQLite oracle for random text and every code point is crates/tessera/tests/tools/search_fts5_oracle.rs.
 
 use crate::search::tokenize::fts_tokens;
 use crate::search::tokenize::FtsToken;

@@ -2,9 +2,9 @@
 # The comparer, run on two answer sets (folders of <tool>/<id>.txt): prints one entry per difference, by tool and
 # query, and exits non-zero when there is any. Runs the Rust comparer through make, so the comparison is recorded.
 #
-#   tests/parity/bin/compare.sh [LEFT] [RIGHT]
+#   crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]
 #
-# LEFT defaults to the fork's goldens (tests/parity/golden/fork), RIGHT to PARITY_WORK/answers/tessera.
+# LEFT defaults to the fork's goldens (crates/tessera/tests/parity/golden/fork), RIGHT to PARITY_WORK/answers/tessera.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)

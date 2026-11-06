@@ -89,7 +89,7 @@ fn every_kernel_language_has_a_case() {
 }
 
 /// Rewrites every golden from the current extraction. Run on purpose only, after checking that a change in the
-/// output is intended: `make zone-test-one DIR=tests/extract CARGO_TEST_ARGS="write_goldens -- --ignored"`.
+/// output is intended: `make zone-test-one DIR=crates/extract/tests/extract CARGO_TEST_ARGS="write_goldens -- --ignored"`.
 #[test]
 #[ignore]
 fn write_goldens() {

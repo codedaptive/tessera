@@ -14,8 +14,8 @@ use std::io::Cursor;
 use std::path::Path;
 
 /// Answers git from the repository on disk, so these tests spend no real git time against SystemGit's
-/// 5 s GIT_TIMEOUT (src/sync/git/system_git_run.rs:10) under load (S-34 rule 2).
-/// The real-git path is proved by tests/sync/git_hooks_real.rs.
+/// 5 s GIT_TIMEOUT (crates/repo-state/src/git/system_git_run.rs:10) under load (S-34 rule 2).
+/// The real-git path is proved by crates/tessera/tests/sync/git_hooks_real.rs.
 fn disk_git() -> FakeGit<impl Fn(&Path, &[&str]) -> GitAnswer> {
     FakeGit::new(|cwd, args| {
         if !cwd.join(".git").is_dir() {

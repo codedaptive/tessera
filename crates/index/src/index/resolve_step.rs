@@ -13,12 +13,12 @@ use ::store::Store;
 /// Pending references per batch when `IndexOptions::resolve_batch` is 0. The fork defaults to 5,000
 /// (`src/resolution/index.ts:2562`); its `resolveBatchYielding` yields after every reference to keep the liveness
 /// heartbeat alive during a slow batch (`index.ts:2364-2366`), rather than relying on batch size.
-/// Tessera's CLI command watchdog (`src/cli/index_commands/with_command_supervision.rs:11,46-51`) sees liveness
+/// Tessera's CLI command watchdog (`crates/cli-index/src/index_commands/with_command_supervision.rs:11,46-51`) sees liveness
 /// through real progress and database/WAL changes, never a heartbeat thread. Each persisted batch reports progress
 /// and writes to the database, so batch size sets how often a sign of life arrives. At the measured debug-build
 /// rate of up to about 95 ms per Rust reference at load ~60, 100 references take about 10 s, leaving room under
 /// the default 60 s watchdog timeout. This is not a deadline: reference costs, writes, load and the configurable
-/// timeout can vary. Batch boundaries do not change the graph (`tests/sync/index_resolution.rs:246`).
+/// timeout can vary. Batch boundaries do not change the graph (`crates/tessera/tests/sync/index_resolution.rs:246`).
 const DEFAULT_RESOLVE_BATCH: usize = 100;
 
 /// Resolves every pending reference in `store` when the build was not cancelled and `options.resolve` is set:

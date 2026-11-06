@@ -1,7 +1,7 @@
 #!/bin/sh
 # Checks out each language sample (samples.tsv) under LANG_TEST_DIR at its pinned commit.
 #
-#   tests/parity/bin/lang-fetch.sh [language...]        (default: every language)
+#   crates/tessera/tests/parity/bin/lang-fetch.sh [language...]        (default: every language)
 #
 # Creates LANG_TEST_DIR when it is missing: fetching is the one step that may. A sample already at its commit is
 # skipped. Each sample is a shallow fetch of the pinned commit and its last LANG_FETCH_DEPTH commits (default 8),

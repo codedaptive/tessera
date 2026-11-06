@@ -1,8 +1,8 @@
 #!/bin/sh
-# The language-sample run (tests/parity/README.md, "Language samples"): the query set of lang-queries.tsv against
+# The language-sample run (crates/tessera/tests/parity/README.md, "Language samples"): the query set of lang-queries.tsv against
 # each language's sample (samples.tsv), through the same adapter, normaliser and comparer as bin/run-harness.sh.
 #
-#   tests/parity/bin/lang-harness.sh [fork|tessera] [--fetch] [language...]     (default: fork, every language)
+#   crates/tessera/tests/parity/bin/lang-harness.sh [fork|tessera] [--fetch] [language...]     (default: fork, every language)
 #
 # --fetch first runs bin/lang-fetch.sh for the named languages (the one step that may create LANG_TEST_DIR).
 # fork writes each language's goldens: golden/lang/<language>/ when the set is at most LANG_GOLDEN_MAX_KB (48) KB

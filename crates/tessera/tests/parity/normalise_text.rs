@@ -1,4 +1,4 @@
-//! The one normaliser: what a raw answer becomes before it is a golden (tests/parity/README.md, "What is
+//! The one normaliser: what a raw answer becomes before it is a golden (crates/tessera/tests/parity/README.md, "What is
 //! normalised"). Every rule replaces a value that changes from run to run, or machine to machine, with a fixed
 //! token; nothing else is touched. Line order is never changed: order is part of an answer.
 use std::sync::OnceLock;

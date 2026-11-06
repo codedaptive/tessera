@@ -98,7 +98,7 @@ fn json_the_crate_would_read_differently_reads_as_the_fork_reads_it() {
 }
 
 /// Rewrites every golden from the current output. Run it by hand, and only when a change of output is intended:
-/// `make zone-test-one DIR=tests/extract CARGO_TEST_ARGS="write_liquid_goldens -- --ignored"`.
+/// `make zone-test-one DIR=crates/extract/tests/extract CARGO_TEST_ARGS="write_liquid_goldens -- --ignored"`.
 #[test]
 #[ignore]
 fn write_liquid_goldens() {

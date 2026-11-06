@@ -105,7 +105,7 @@ fn the_fork_s_razor_cases_name_their_types() {
 }
 
 /// Rewrites the SFC goldens from the current extraction. Run on purpose only, after checking that a change in the
-/// output is intended: `make zone-test-one DIR=tests/extract CARGO_TEST_ARGS="write_sfc_goldens -- --ignored"`.
+/// output is intended: `make zone-test-one DIR=crates/extract/tests/extract CARGO_TEST_ARGS="write_sfc_goldens -- --ignored"`.
 #[test]
 #[ignore]
 fn write_sfc_goldens() {

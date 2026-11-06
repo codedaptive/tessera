@@ -3,7 +3,7 @@
 //!
 //! The answers follow the fork's MCP form (`handleSearch` and `handleImpact` in tools.ts at f2b04c92;
 //! `handleCallers` and `handleCallees` at 4fdda779). Some tests name a parity golden whose query shape they use
-//! (`tests/parity/queries.tsv`); those goldens are the fork's CLI, whose text is the CLI's own.
+//! (`crates/tessera/tests/parity/queries.tsv`); those goldens are the fork's CLI, whose text is the CLI's own.
 
 use serde_json::json;
 

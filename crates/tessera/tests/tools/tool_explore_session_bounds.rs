@@ -3,7 +3,7 @@
 //! answer, every recorded line, including blanks, must match its own fenced section byte for byte. A later call must show
 //! and record the beta return line that the first answer elided; this does not force the final hard-ceiling drop path.
 //! These fixtures do not exercise the 24-file or 24-range caps. Their synthetic coverage is
-//! `caps_drop_detail_never_add_unemitted_ranges` in `src/tools/explore/session/explore_session_state_tests.rs`.
+//! `caps_drop_detail_never_add_unemitted_ranges` in `crates/tool-explore/src/explore/session/explore_session_state_tests.rs`.
 use serde_json::{json, Value};
 use ::shared::test_support::TempDir;
 use ::tool_explore::explore::dedup::file_fingerprint;

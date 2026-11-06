@@ -1,9 +1,9 @@
 #!/bin/sh
-# The one command (tests/parity/README.md): runs the whole harness against one tool and writes its answer set.
+# The one command (crates/tessera/tests/parity/README.md): runs the whole harness against one tool and writes its answer set.
 #
-#   tests/parity/bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries]
+#   crates/tessera/tests/parity/bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries]
 #
-# fork (the default) writes the goldens, tests/parity/golden/fork/. tessera writes PARITY_WORK/answers/tessera
+# fork (the default) writes the goldens, crates/tessera/tests/parity/golden/fork/. tessera writes PARITY_WORK/answers/tessera
 # (never the goldens); today it stops at once with "tessera: not built", exit 3. --out writes elsewhere.
 # --only-queries skips the scenarios (a quick look at the query answers alone).
 #

@@ -1,5 +1,5 @@
 //! `extraction.test.ts` "Language detection": `.erl` and `.hrl` paths are detected as Erlang source files
-//! by `src/extract/language/extension_map.rs`, guarding the detection surface Erlang extraction depends on.
+//! by `crates/source-files/src/language/extension_map.rs`, guarding the detection surface Erlang extraction depends on.
 
 use ::source_files::detect_language;
 use ::source_files::is_source_file;

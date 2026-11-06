@@ -1,5 +1,5 @@
 //! The harness's compare step, run by bin/compare.sh through
-//! `make zone-test-one DIR=tests/parity CARGO_TEST_ARGS="harness_compare -- --ignored --nocapture"`.
+//! `make zone-test-one DIR=crates/tessera/tests/parity CARGO_TEST_ARGS="harness_compare -- --ignored --nocapture"`.
 //!
 //! Ignored so the plain test run never needs two answer sets. Inputs come from the environment: `PARITY_LEFT`
 //! (the reference set, the fork's goldens) and `PARITY_RIGHT` (the candidate set); optional `PARITY_LANGUAGE`

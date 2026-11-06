@@ -8,7 +8,7 @@ use crate::row::catalog_node_from_row;
 use crate::row::sql_row;
 
 /// The columns the catalog reads. `rowid` is SQLite's own row key: the Kit quotes it as `"rowid"`, which SQLite
-/// still resolves to the row key because `nodes` has no column of that name (`tests/store/kit_contract.rs`).
+/// still resolves to the row key because `nodes` has no column of that name (`crates/store/tests/store/kit_contract.rs`).
 const CATALOG_COLUMNS: [&str; 7] = [
     "rowid",
     "id",

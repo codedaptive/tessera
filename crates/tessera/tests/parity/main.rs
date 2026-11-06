@@ -1,4 +1,4 @@
-//! The parity harness's Rust half (docs/MISSION "Done" 1 and 2; tests/parity/README.md).
+//! The parity harness's Rust half (docs/MISSION "Done" 1 and 2; crates/tessera/tests/parity/README.md).
 //!
 //! The shell half (`bin/run-harness.sh`, `tool/`, `scenarios/`) runs a tool and keeps its raw answers outside the
 //! repo; this half turns raw answers into goldens with the one normaliser and compares two answer sets. The harness

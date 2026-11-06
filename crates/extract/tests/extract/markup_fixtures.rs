@@ -108,7 +108,7 @@ fn file_level_fixtures_give_an_empty_result() {
 }
 
 /// Rewrites the XML goldens from the current extraction. Run on purpose only, after checking that a change in the
-/// output is intended: `make zone-test-one DIR=tests/extract CARGO_TEST_ARGS="write_markup_goldens -- --ignored"`.
+/// output is intended: `make zone-test-one DIR=crates/extract/tests/extract CARGO_TEST_ARGS="write_markup_goldens -- --ignored"`.
 #[test]
 #[ignore]
 fn write_markup_goldens() {

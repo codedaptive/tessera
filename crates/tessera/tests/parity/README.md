@@ -8,10 +8,10 @@ side answers "not built".
 
 From the repo root, in a codeteam shell (the normalise step runs through `make zone-test-one`):
 
-    PARITY_WORK=<a folder outside the repo> tests/parity/bin/run-harness.sh
+    PARITY_WORK=<a folder outside the repo> crates/tessera/tests/parity/bin/run-harness.sh
 
 It builds the fork if needed, clones the pinned corpus, indexes it, answers every query, runs every scenario,
-and writes the goldens to `tests/parity/golden/fork/`. About 8 minutes on an M-series Mac once the fork is built;
+and writes the goldens to `crates/tessera/tests/parity/golden/fork/`. About 8 minutes on an M-series Mac once the fork is built;
 the first run also builds the fork (npm and the native kernel, about 4 minutes).
 
 Needs: git, Node 20 or later with npm, a Rust toolchain (the fork's kernel), `lsof`. Disk: PARITY_WORK holds the
@@ -20,10 +20,10 @@ PARITY_WORK defaults to `~/.cache/tessera-parity` (harness.conf).
 
 Other forms:
 
-    tests/parity/bin/run-harness.sh tessera        # Tessera's answers; today: "tessera: not built", exit 3
-    tests/parity/bin/run-harness.sh --out DIR      # write the answer set elsewhere
-    tests/parity/bin/run-harness.sh --only-queries # skip the scenarios
-    tests/parity/bin/compare.sh [LEFT] [RIGHT]     # every difference, by tool and query (default: the fork's
+    crates/tessera/tests/parity/bin/run-harness.sh tessera        # Tessera's answers; today: "tessera: not built", exit 3
+    crates/tessera/tests/parity/bin/run-harness.sh --out DIR      # write the answer set elsewhere
+    crates/tessera/tests/parity/bin/run-harness.sh --only-queries # skip the scenarios
+    crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]     # every difference, by tool and query (default: the fork's
                                                    # goldens against PARITY_WORK/answers/tessera)
 
 ## Pins (harness.conf)
@@ -126,14 +126,14 @@ from GitHub; tsx/jsx share `pmndrs/zustand` and yaml/twig share `symfony/demo`.
 
 ### The one command
 
-    PARITY_WORK=<a folder outside the repo> tests/parity/bin/lang-harness.sh --fetch
+    PARITY_WORK=<a folder outside the repo> crates/tessera/tests/parity/bin/lang-harness.sh --fetch
 
 fetches every sample under `LANG_TEST_DIR` (skipping one already at its commit), builds the fork if needed, runs the
 query set per language and writes the fork's goldens. Other forms:
 
-    tests/parity/bin/lang-fetch.sh [language...]              # fetch only
-    tests/parity/bin/lang-harness.sh [language...]            # run without fetching
-    tests/parity/bin/lang-harness.sh tessera [language...]    # Tessera against the goldens; today "not built", exit 3
+    crates/tessera/tests/parity/bin/lang-fetch.sh [language...]              # fetch only
+    crates/tessera/tests/parity/bin/lang-harness.sh [language...]            # run without fetching
+    crates/tessera/tests/parity/bin/lang-harness.sh tessera [language...]    # Tessera against the goldens; today "not built", exit 3
 
 `LANG_TEST_DIR` (harness.conf; default `/Volumes/llm_models/lang_test`, the environment overrides it) holds one
 shallow checkout per repo, `<owner>__<repo>`, and the goldens too large for the repo. Only `lang-fetch.sh` creates
@@ -178,7 +178,7 @@ answer set; the language run does it on every answered set, the fork's included.
 
 ## Tests
 
-    make zone-test-one DIR=tests/parity
+    make zone-test-one DIR=crates/tessera/tests/parity
 
 runs the normaliser and comparer tests (hand-made answer sets: identical, one differing, missing on either side,
 extra), the R-1 list (rows read, normalised rows compare equal, listed answers reported as known, others failing),

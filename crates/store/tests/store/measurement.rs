@@ -11,7 +11,7 @@
 //! std reads neither, and wall time alone cannot judge a change on a shared machine.
 //!
 //! Run once, one test at a time so the timings do not overlap:
-//! `make zone-test-one DIR=tests/store CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1"`.
+//! `make zone-test-one DIR=crates/store/tests/store CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1"`.
 
 use std::collections::HashSet;
 use std::time::{Duration, Instant};

@@ -1,5 +1,5 @@
 //! Source audit of selected status unit test files and the registry status test for injected seams and runtime names.
-//! This masker is separate from `tests/tools/tool_status_changes/status_lock_audit.rs`: they live in different crates
+//! This masker is separate from `crates/tessera/tests/tools/tool_status_changes/status_lock_audit.rs`: they live in different crates
 //! and perform similar, not identical, masking.
 
 /// The runtime wrappers (`read_status_facts`, `handle_status`, the table's `codegraph_status` call) read the real

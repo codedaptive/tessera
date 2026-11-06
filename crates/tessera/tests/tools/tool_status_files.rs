@@ -4,7 +4,7 @@
 //!
 //! The answers are compared with the fork's MCP form (`handleStatus`, `handleFiles` in tools.ts at f2b04c92): its
 //! headings, line shapes, orders and texts. The parity goldens that run the same queries,
-//! `tests/parity/golden/fork/status/{text,json}.txt` and `tests/parity/golden/fork/files/*.txt`, are the fork's CLI
+//! `crates/tessera/tests/parity/golden/fork/status/{text,json}.txt` and `crates/tessera/tests/parity/golden/fork/files/*.txt`, are the fork's CLI
 //! (`codegraph status`, `codegraph files`), whose text is the CLI's own; each test names the golden whose query it
 //! runs.
 
