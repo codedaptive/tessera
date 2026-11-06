@@ -1,0 +1,22 @@
+[package]
+name = "extract"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+extract-base = { path = "../extract-base" }
+extract-erlang = { path = "../extract-erlang" }
+extract-preparse = { path = "../extract-preparse" }
+kernel = { path = "../kernel" }
+regex.workspace = true
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+
+[dev-dependencies]
+jsonc-parser.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[features]
+test-support = []

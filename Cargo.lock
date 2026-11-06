@@ -137,6 +137,43 @@ dependencies = [
 ]
 
 [[package]]
+name = "builder"
+version = "0.1.0"
+dependencies = [
+ "builder-process",
+ "host-lock",
+ "index",
+ "persistence-kit",
+ "queuekit",
+ "repo-state",
+ "rusqlite",
+ "search",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "shared",
+ "store",
+ "watch-sync",
+ "watcher",
+]
+
+[[package]]
+name = "builder-process"
+version = "0.1.0"
+dependencies = [
+ "builder",
+ "host-lock",
+ "index",
+ "libc",
+ "repo-state",
+ "serde_json",
+ "shared",
+ "watch-sync",
+ "watcher",
+]
+
+[[package]]
 name = "bumpalo"
 version = "3.20.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -202,6 +239,99 @@ checksum = "773f3b9af64447d2ce9850330c473515014aa235e6a783b02db81ff39e4a3dad"
 dependencies = [
  "crypto-common 0.1.7",
  "inout",
+]
+
+[[package]]
+name = "cli"
+version = "0.1.0"
+dependencies = [
+ "cli-botlink",
+ "cli-host",
+ "cli-index",
+ "cli-nav",
+ "cli-support",
+ "persistence-kit",
+ "serde_json",
+ "server-core",
+ "server-host",
+ "shared",
+ "store",
+ "tool-explore",
+ "tool-grep",
+ "tool-nav",
+ "tool-node",
+ "tool-status",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-botlink"
+version = "0.1.0"
+dependencies = [
+ "cli-support",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "server-host",
+ "shared",
+]
+
+[[package]]
+name = "cli-host"
+version = "0.1.0"
+dependencies = [
+ "builder-process",
+ "cli-support",
+ "host-lock",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "server-host",
+ "shared",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-index"
+version = "0.1.0"
+dependencies = [
+ "cli",
+ "cli-support",
+ "host-lock",
+ "index",
+ "repo-state",
+ "server-core",
+ "server-host",
+ "shared",
+ "store",
+ "watcher",
+]
+
+[[package]]
+name = "cli-nav"
+version = "0.1.0"
+dependencies = [
+ "cli-support",
+ "graph",
+ "host-lock",
+ "search",
+ "serde",
+ "serde_json",
+ "shared",
+ "store",
+ "tool-nav",
+ "tool-node",
+ "tool-support",
+]
+
+[[package]]
+name = "cli-support"
+version = "0.1.0"
+dependencies = [
+ "server-core",
+ "server-host",
+ "shared",
+ "store",
 ]
 
 [[package]]
@@ -501,6 +631,61 @@ dependencies = [
 ]
 
 [[package]]
+name = "extract"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "extract-erlang",
+ "extract-preparse",
+ "jsonc-parser",
+ "kernel",
+ "regex",
+ "serde",
+ "serde_json",
+ "shared",
+ "source-files",
+]
+
+[[package]]
+name = "extract-base"
+version = "0.1.0"
+dependencies = [
+ "kernel",
+ "regex",
+ "serde_json",
+ "shared",
+ "source-files",
+ "tree-sitter",
+ "tree-sitter-erlang",
+ "tree-sitter-rust",
+ "tree-sitter-typescript",
+]
+
+[[package]]
+name = "extract-erlang"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "kernel",
+ "shared",
+ "source-files",
+ "tree-sitter",
+ "tree-sitter-erlang",
+]
+
+[[package]]
+name = "extract-preparse"
+version = "0.1.0"
+dependencies = [
+ "extract",
+ "extract-base",
+ "kernel",
+ "regex",
+ "shared",
+ "source-files",
+]
+
+[[package]]
 name = "fallible-iterator"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -668,6 +853,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "graph"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "search",
+ "serde_json",
+ "shared",
+ "store",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.14.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -698,6 +894,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6303bc9732ae41b04cb554b844a762b4115a61bfaa81e3e83050991eeb56863f"
 dependencies = [
  "digest 0.11.3",
+]
+
+[[package]]
+name = "host-lock"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "shared",
+ "store",
 ]
 
 [[package]]
@@ -747,6 +954,23 @@ dependencies = [
  "same-file",
  "walkdir",
  "winapi-util",
+]
+
+[[package]]
+name = "index"
+version = "0.1.0"
+dependencies = [
+ "extract",
+ "extract-base",
+ "repo-state",
+ "resolve",
+ "resolve-base",
+ "search",
+ "serde_json",
+ "shared",
+ "source-files",
+ "store",
+ "watcher",
 ]
 
 [[package]]
@@ -815,6 +1039,31 @@ name = "jsonc-parser"
 version = "0.34.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0ecded084f9b9a718d39668a42657c32253663d1f6afb3fbb9134f0305f73f48"
+
+[[package]]
+name = "kernel"
+version = "0.1.0"
+dependencies = [
+ "kernel-grammars",
+ "libc",
+ "regex",
+ "sha2 0.10.9",
+ "tree-sitter",
+ "tree-sitter-c",
+ "tree-sitter-c-sharp",
+ "tree-sitter-cpp",
+ "tree-sitter-go",
+ "tree-sitter-java",
+ "tree-sitter-javascript",
+ "tree-sitter-language",
+ "tree-sitter-luau",
+ "tree-sitter-php",
+ "tree-sitter-python",
+ "tree-sitter-r",
+ "tree-sitter-ruby",
+ "tree-sitter-rust",
+ "tree-sitter-typescript",
+]
 
 [[package]]
 name = "kernel-grammars"
@@ -1336,6 +1585,42 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
+name = "repo-state"
+version = "0.1.0"
+dependencies = [
+ "index",
+ "shared",
+ "source-files",
+ "store",
+]
+
+[[package]]
+name = "resolve"
+version = "0.1.0"
+dependencies = [
+ "extract",
+ "regex",
+ "resolve-base",
+ "serde_json",
+ "shared",
+ "source-files",
+ "store",
+ "strip-comments",
+]
+
+[[package]]
+name = "resolve-base"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "shared",
+ "store",
+]
+
+[[package]]
 name = "rusqlite"
 version = "0.31.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1400,6 +1685,19 @@ name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
+
+[[package]]
+name = "search"
+version = "0.1.0"
+dependencies = [
+ "corpus-kit",
+ "persistence-kit",
+ "regex",
+ "rusqlite",
+ "serde_json",
+ "shared",
+ "store",
+]
 
 [[package]]
 name = "security-framework"
@@ -1475,6 +1773,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "server-core"
+version = "0.1.0"
+dependencies = [
+ "repo-state",
+ "serde",
+ "serde_json",
+ "server-host",
+ "shared",
+ "store",
+]
+
+[[package]]
+name = "server-host"
+version = "0.1.0"
+dependencies = [
+ "builder",
+ "builder-process",
+ "host-lock",
+ "index",
+ "libc",
+ "repo-state",
+ "serde",
+ "serde_json",
+ "server-core",
+ "sha2 0.10.9",
+ "shared",
+ "store",
+]
+
+[[package]]
 name = "sha1_smol"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1500,6 +1828,19 @@ dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
  "digest 0.11.3",
+]
+
+[[package]]
+name = "shared"
+version = "0.1.0"
+dependencies = [
+ "ignore",
+ "kernel",
+ "libc",
+ "persistence-kit",
+ "regex",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1546,6 +1887,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "source-files"
+version = "0.1.0"
+dependencies = [
+ "ignore",
+ "libc",
+ "regex",
+ "serde_json",
+ "sha2 0.10.9",
+ "shared",
+ "tree-sitter",
+ "tree-sitter-rust",
+]
+
+[[package]]
 name = "spki"
 version = "0.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1553,6 +1908,19 @@ checksum = "d91ed6c858b01f942cd56b37a94b3e0a1798290327d1236e4d9cf4eaca44d29d"
 dependencies = [
  "base64ct",
  "der",
+]
+
+[[package]]
+name = "store"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "persistence-kit",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "shared",
 ]
 
 [[package]]
@@ -1570,6 +1938,13 @@ dependencies = [
  "unicode-bidi",
  "unicode-normalization",
  "unicode-properties",
+]
+
+[[package]]
+name = "strip-comments"
+version = "0.1.0"
+dependencies = [
+ "regex",
 ]
 
 [[package]]
@@ -1665,36 +2040,34 @@ dependencies = [
 name = "tessera"
 version = "0.1.0"
 dependencies = [
- "corpus-kit",
- "ignore",
- "jsonc-parser",
- "kernel-grammars",
+ "builder",
+ "builder-process",
+ "cli",
+ "cli-host",
+ "cli-support",
+ "extract",
+ "graph",
+ "host-lock",
+ "index",
+ "kernel",
  "libc",
- "notify",
- "persistence-kit",
- "queuekit",
  "regex",
+ "repo-state",
+ "resolve",
+ "resolve-base",
  "rusqlite",
- "semver",
- "serde",
+ "search",
  "serde_json",
- "sha2 0.10.9",
- "tree-sitter",
- "tree-sitter-c",
- "tree-sitter-c-sharp",
- "tree-sitter-cpp",
- "tree-sitter-erlang",
- "tree-sitter-go",
- "tree-sitter-java",
- "tree-sitter-javascript",
- "tree-sitter-language",
- "tree-sitter-luau",
- "tree-sitter-php",
- "tree-sitter-python",
- "tree-sitter-r",
- "tree-sitter-ruby",
- "tree-sitter-rust",
- "tree-sitter-typescript",
+ "server-core",
+ "server-host",
+ "shared",
+ "source-files",
+ "store",
+ "tool-explore",
+ "tool-node",
+ "tool-support",
+ "watch-sync",
+ "watcher",
 ]
 
 [[package]]
@@ -1765,6 +2138,105 @@ dependencies = [
  "libc",
  "pin-project-lite",
  "tokio",
+]
+
+[[package]]
+name = "tool-explore"
+version = "0.1.0"
+dependencies = [
+ "cli",
+ "graph",
+ "kernel",
+ "regex",
+ "repo-state",
+ "rusqlite",
+ "search",
+ "serde",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "strip-comments",
+ "tool-support",
+ "tree-sitter",
+]
+
+[[package]]
+name = "tool-grep"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "regex",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-nav"
+version = "0.1.0"
+dependencies = [
+ "graph",
+ "repo-state",
+ "rusqlite",
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-node"
+version = "0.1.0"
+dependencies = [
+ "graph",
+ "repo-state",
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-status"
+version = "0.1.0"
+dependencies = [
+ "repo-state",
+ "rusqlite",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
+name = "tool-support"
+version = "0.1.0"
+dependencies = [
+ "cli",
+ "graph",
+ "persistence-kit",
+ "regex",
+ "repo-state",
+ "rusqlite",
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-nav",
+ "tool-status",
 ]
 
 [[package]]
@@ -2086,6 +2558,30 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "watch-sync"
+version = "0.1.0"
+dependencies = [
+ "index",
+ "persistence-kit",
+ "repo-state",
+ "search",
+ "shared",
+ "source-files",
+ "store",
+ "watcher",
+]
+
+[[package]]
+name = "watcher"
+version = "0.1.0"
+dependencies = [
+ "notify",
+ "repo-state",
+ "shared",
+ "source-files",
 ]
 
 [[package]]
