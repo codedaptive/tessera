@@ -16,12 +16,9 @@ source-files = { path = "../source-files" }
 store = { path = "../store" }
 
 [dev-dependencies]
-cli = { path = "../cli", features = ["test-support"] }
 persistence-kit.workspace = true
 rusqlite.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
-tool-nav = { path = "../tool-nav" }
-tool-status = { path = "../tool-status", features = ["test-support"] }
 
 [features]
 test-support = ["shared/test-support"]

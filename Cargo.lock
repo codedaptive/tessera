@@ -2223,7 +2223,6 @@ dependencies = [
 name = "tool-support"
 version = "0.1.0"
 dependencies = [
- "cli",
  "graph",
  "persistence-kit",
  "regex",
@@ -2235,8 +2234,6 @@ dependencies = [
  "shared",
  "source-files",
  "store",
- "tool-nav",
- "tool-status",
 ]
 
 [[package]]
