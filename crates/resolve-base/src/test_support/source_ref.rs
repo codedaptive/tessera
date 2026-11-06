@@ -7,7 +7,7 @@ use ::shared::ReferenceKind;
 
 /// A reference named `name`, from node `from`, written at the first occurrence of `text` in `source` (`file`): its line
 /// and its column (bytes from the line start) are where the text starts.
-pub(crate) fn source_ref(
+pub fn source_ref(
     source: &str,
     text: &str,
     name: &str,

@@ -1,12 +1,12 @@
 //! graph's modules from the tools lane.
 
 mod definition_groups;
-mod group_definitions;
-mod is_qualified_symbol;
+pub mod group_definitions;
+pub mod is_qualified_symbol;
 mod last_qualifier_part;
-mod lookup_symbol_nodes;
+pub mod lookup_symbol_nodes;
 mod matches_symbol;
-mod qualified_symbol_matches;
+pub mod qualified_symbol_matches;
 mod rust_path_prefixes;
 mod scope_text;
 mod symbol_lookup_host;

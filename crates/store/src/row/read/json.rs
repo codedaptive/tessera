@@ -8,7 +8,7 @@ use crate::row::SqlValue;
 /// The value the JSON text in `column` holds (the fork's `row.x ? safeJsonParse(row.x, undefined) : undefined`).
 /// Absent, NULL, a non-text value, empty text, text that does not parse and JSON that is not of the field's shape
 /// are all `None`.
-pub(in crate::store::row) fn json<T: DeserializeOwned, R: ColumnSource + ?Sized>(
+pub(in crate::row) fn json<T: DeserializeOwned, R: ColumnSource + ?Sized>(
     row: &R,
     column: &'static str,
 ) -> Option<T> {

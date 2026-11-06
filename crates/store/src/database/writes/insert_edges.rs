@@ -11,7 +11,7 @@ use crate::row::storage_values;
 /// Insert each edge, counting into `report`. An edge the table's unique constraint already holds (same source,
 /// target, kind, line and column) is counted in `duplicate_edges` and the stored one kept, as the fork's
 /// `INSERT OR IGNORE` keeps the first. Inside the caller's transaction: a failed insert undoes only itself.
-pub(in crate::store::database) fn insert_edges(
+pub(in crate::database) fn insert_edges(
     rows: &dyn RowStore,
     edges: &[Edge],
     report: &mut BatchReport,

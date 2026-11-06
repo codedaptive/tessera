@@ -1,6 +1,6 @@
 //! server-host's modules from the server lane.
 
-mod arm_startup_alarm;
+pub mod arm_startup_alarm;
 mod heard_input;
 mod heard_input_buf_read;
 mod heard_input_read;

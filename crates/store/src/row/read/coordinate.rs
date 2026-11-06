@@ -8,7 +8,7 @@ use crate::row::ABSENT_COORDINATE;
 
 /// The coordinate in `column`, or `None` when it holds `ABSENT_COORDINATE`, is NULL or is absent. Any other value
 /// reads as `integer` reads it, so a different negative number is `RowError::OutOfRange`.
-pub(in crate::store::row) fn coordinate<R: ColumnSource + ?Sized>(
+pub(in crate::row) fn coordinate<R: ColumnSource + ?Sized>(
     row: &R,
     column: &'static str,
 ) -> Result<Option<u32>, RowError> {

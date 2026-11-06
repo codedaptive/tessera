@@ -7,7 +7,7 @@ use crate::database::query::text_eq::text_eq;
 
 /// `(value, rows)` for each of `values` that `table.column` holds at least once, in the order of `values`.
 /// PersistenceKit has no `GROUP BY`, so this is one indexed `COUNT(*)` per value; the enums are closed and small.
-pub(in crate::store::database) fn value_counts<E: Copy>(
+pub(in crate::database) fn value_counts<E: Copy>(
     rows: &dyn RowStore,
     table: &str,
     column: &str,

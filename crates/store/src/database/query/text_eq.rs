@@ -3,7 +3,7 @@
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
 /// `table.column = value`.
-pub(in crate::store::database) fn text_eq(
+pub(in crate::database) fn text_eq(
     table: &str,
     column: &str,
     value: &str,

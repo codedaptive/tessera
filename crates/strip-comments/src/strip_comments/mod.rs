@@ -1,7 +1,7 @@
 //! strip-comments's modules from the resolve lane.
 
 mod blank_range;
-mod blank_string_contents;
+pub mod blank_string_contents;
 mod byte_at;
 mod comment_lang;
 mod into_text;
@@ -10,7 +10,7 @@ mod skip_block;
 mod skip_line;
 mod skip_quoted;
 mod strip_c_style;
-mod strip_comments_for_regex;
+pub mod strip_comments_for_regex;
 mod strip_erlang;
 mod strip_go;
 mod strip_php;

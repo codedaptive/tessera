@@ -11,19 +11,19 @@ use crate::discover::DefaultIgnore;
 /// so their scopes cannot drift apart.
 pub struct ScopeIgnore {
     /// Built-in defaults, root `.gitignore`, `.git/info/exclude`, `core.excludesFile`.
-    pub(in crate::extract::discover) root_matcher: DefaultIgnore,
+    pub(in crate::discover) root_matcher: DefaultIgnore,
     /// Each embedded repo's root (root-relative, trailing slash) and matcher, longest root first so a path in a
     /// nested embedded repo hits the innermost one.
-    pub(in crate::extract::discover) embedded: Vec<(String, DefaultIgnore)>,
+    pub(in crate::discover) embedded: Vec<(String, DefaultIgnore)>,
     /// The built-in defaults alone, which apply to every full path.
-    pub(in crate::extract::discover) defaults: DefaultIgnore,
+    pub(in crate::discover) defaults: DefaultIgnore,
     /// The project's `exclude` patterns, checked first against the full path.
-    pub(in crate::extract::discover) exclude: Option<GitignoreRules>,
+    pub(in crate::discover) exclude: Option<GitignoreRules>,
     /// The project's `include` patterns, and the folders leading to them, which stay walkable.
-    pub(in crate::extract::discover) include: Option<GitignoreRules>,
-    pub(in crate::extract::discover) include_roots: Vec<String>,
+    pub(in crate::discover) include: Option<GitignoreRules>,
+    pub(in crate::discover) include_roots: Vec<String>,
     /// Folders `git ls-files --exclude-standard` reports as ignored (root-relative, trailing slash), matched as
     /// literal path prefixes, never as patterns: as a pattern `src/` would also hide every `src/` below the root, and
     /// a folder named `[draft]` would read as a glob.
-    pub(in crate::extract::discover) git_ignored_dirs: HashSet<String>,
+    pub(in crate::discover) git_ignored_dirs: HashSet<String>,
 }

@@ -6,7 +6,7 @@ use super::IndexedProject;
 use ::search::search::js_length;
 
 impl IndexedProject {
-    pub(crate) fn unseen_explore_names(&self, names: &[String]) -> Result<Vec<String>, String> {
+    pub fn unseen_explore_names(&self, names: &[String]) -> Result<Vec<String>, String> {
         let mut checked = Vec::new();
         for name in names.iter().filter(|n| !n.is_empty() && js_length(n) <= 128) {
             if !checked.contains(name) {

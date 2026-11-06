@@ -12,7 +12,7 @@ use ::shared::NodeKind;
 /// `node_id(path, "file", path, 1)`, not the kernel's `file:<path>`; its name is the path's last `/` segment (the
 /// whole path when that is empty); it ends on the text's last line (split at `\n`), at that line's length in UTF-16
 /// units. Every optional field is unset.
-pub(crate) fn markup_file_node(file_path: &str, view: &[u8], language: Language, updated_at: i64) -> Node {
+pub fn markup_file_node(file_path: &str, view: &[u8], language: Language, updated_at: i64) -> Node {
     let lines = line_ranges(view);
     let (last_start, last_end) = lines.last().copied().unwrap_or((0, 0));
     let name = file_path.rsplit('/').next().filter(|s| !s.is_empty()).unwrap_or(file_path);

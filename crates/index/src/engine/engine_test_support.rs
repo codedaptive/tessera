@@ -73,7 +73,7 @@ pub(super) fn hand_store(name: &str, nodes: &[Node], edges: &[Edge]) -> (TestDir
 }
 
 /// Writes `body` to `root`/`rel`, creating its folders; an empty `body` deletes the file.
-pub(super) fn put(root: &Path, rel: &str, body: &str) {
+pub fn put(root: &Path, rel: &str, body: &str) {
     let path = root.join(rel);
     if body.is_empty() {
         std::fs::remove_file(path).unwrap();
@@ -85,7 +85,7 @@ pub(super) fn put(root: &Path, rel: &str, body: &str) {
 
 /// A temp project (outside git, so discovery walks it) with `files`, cold-built into a store beside it with
 /// `indexed_at` 1 and its references resolved. Returns the project root and the store.
-pub(super) fn built(name: &str, files: &[(&str, &str)]) -> (TestDir, Store) {
+pub fn built(name: &str, files: &[(&str, &str)]) -> (TestDir, Store) {
     let dir = temp_dir(name);
     let root = dir.join("project");
     for (rel, body) in files {
@@ -117,7 +117,7 @@ pub(super) fn empty_sync_result(files: usize) -> SyncResult {
 }
 
 /// Every file record, node and edge `store` holds, as sorted lines, for comparing two stores.
-pub(super) fn snapshot(store: &Store) -> Vec<String> {
+pub fn snapshot(store: &Store) -> Vec<String> {
     let mut rows = Vec::new();
     for file in store.all_files().unwrap() {
         rows.push(format!("{file:?}"));

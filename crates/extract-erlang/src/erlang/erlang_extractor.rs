@@ -4,6 +4,6 @@ use super::ErlangState;
 use std::cell::RefCell;
 
 #[derive(Default)]
-pub(crate) struct ErlangExtractor {
+pub struct ErlangExtractor {
     pub state: RefCell<ErlangState>,
 }

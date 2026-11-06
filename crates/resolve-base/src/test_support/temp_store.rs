@@ -8,13 +8,13 @@ use ::store::Store;
 /// A fresh folder holding `root/` (the project, empty until a test writes files) and `index/tessera.db` (a writer
 /// store), so the index never shows up among the project's directories. Named after the process and a counter so
 /// parallel tests never share one.
-pub(crate) struct TempStore {
+pub struct TempStore {
     dir: PathBuf,
-    pub(crate) store: Store,
+    pub store: Store,
 }
 
 impl TempStore {
-    pub(crate) fn new(label: &str) -> TempStore {
+    pub fn new(label: &str) -> TempStore {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
@@ -30,12 +30,12 @@ impl TempStore {
     }
 
     /// The project root.
-    pub(crate) fn root(&self) -> PathBuf {
+    pub fn root(&self) -> PathBuf {
         self.dir.join("root")
     }
 
     /// Writes `content` at the project-relative `path`, creating its folders.
-    pub(crate) fn write(&self, path: &str, content: &str) {
+    pub fn write(&self, path: &str, content: &str) {
         let full = self.root().join(path);
         if let Some(parent) = full.parent() {
             std::fs::create_dir_all(parent).expect("create the folders");

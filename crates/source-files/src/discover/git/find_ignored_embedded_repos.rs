@@ -14,7 +14,7 @@ use crate::discover::normalize_path;
 /// every repo below it; otherwise each repo root is matched on its own, so `repos/a/` opts in that child even when
 /// the ignore rule names its parent `repos/`. `prefix` is `repo_dir`'s scan-root-relative path. Default-ignored
 /// folders are always skipped.
-pub(in crate::extract::discover) fn find_ignored_embedded_repos(
+pub(in crate::discover) fn find_ignored_embedded_repos(
     repo_dir: &Path,
     include_ignored: Option<&GitignoreRules>,
     prefix: &str,

@@ -10,7 +10,7 @@ use crate::discover::run_git;
 /// the file `core.excludesFile` names (a leading `~/` expanded as git does). Same semantics as the root `.gitignore`,
 /// so they join it in `build_default_ignore`; without them the walk's scope would differ from
 /// `git ls-files --exclude-standard`.
-pub(in crate::extract::discover) fn read_git_exclude_extra_patterns(root: &Path) -> Vec<String> {
+pub(in crate::discover) fn read_git_exclude_extra_patterns(root: &Path) -> Vec<String> {
     let mut lines = Vec::new();
     if let Some(git_dir) = resolve_git_dir(root) {
         let exclude = git_dir.join("info").join("exclude");

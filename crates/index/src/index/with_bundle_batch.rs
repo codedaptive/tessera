@@ -6,7 +6,7 @@ use ::store::StoreBatch;
 /// Calls `write` with every bundle's nodes, edges, references and record as one `StoreBatch`, in bundle order. One
 /// bundle is lent from its own rows; several are gathered (cloned) into one batch first. Bundles with no record
 /// (`Skipped`, `ReadError`) add no file row. What `write` returns is returned.
-pub(in crate::sync) fn with_bundle_batch<T>(bundles: &[FileBundle], write: impl FnOnce(&StoreBatch) -> T) -> T {
+pub(crate) fn with_bundle_batch<T>(bundles: &[FileBundle], write: impl FnOnce(&StoreBatch) -> T) -> T {
     if let [one] = bundles {
         return write(&StoreBatch {
             nodes: &one.nodes,

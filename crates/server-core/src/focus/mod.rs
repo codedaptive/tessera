@@ -3,7 +3,7 @@
 mod focus_arg_error;
 mod focus_arg_error_display;
 mod max_focus_entries;
-mod normalise_focus_args;
+pub mod normalise_focus_args;
 mod normalise_focus_entry;
 pub mod session_focus_entries;
 pub use focus_arg_error::FocusArgError;

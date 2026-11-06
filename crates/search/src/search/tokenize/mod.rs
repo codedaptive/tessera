@@ -1,7 +1,7 @@
 //! search's modules from the tools lane.
 
 mod fts_token;
-mod fts_tokens;
+pub mod fts_tokens;
 mod is_diacritic;
 mod is_token_char;
 mod remove_diacritic;

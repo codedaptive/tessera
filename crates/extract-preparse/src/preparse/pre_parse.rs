@@ -13,7 +13,7 @@ use ::shared::Language;
 /// (`.metal` attributes, `.cu`/`.cuh` CUDA). Every hook works on the source's UTF-16 code units and keeps each offset
 /// (one C pass the fork writes can shorten a `va_arg (…)` call, which this keeps too), so the kernel reads the
 /// fork's text.
-pub(crate) fn pre_parse<'a>(file_path: &str, source: &'a str, language: Language) -> Cow<'a, str> {
+pub fn pre_parse<'a>(file_path: &str, source: &'a str, language: Language) -> Cow<'a, str> {
     let units: Vec<u16> = match language {
         Language::C | Language::Cpp | Language::Csharp => source.encode_utf16().collect(),
         _ => return Cow::Borrowed(source),

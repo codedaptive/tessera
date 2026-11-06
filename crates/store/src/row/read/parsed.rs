@@ -8,7 +8,7 @@ use crate::row::RowError;
 
 /// The variant the text in `column` names. A name the enum does not know is `RowError::UnknownValue`; the fork
 /// casts it through unchecked, which a Rust enum cannot hold.
-pub(in crate::store::row) fn parsed<T: FromStr, R: ColumnSource + ?Sized>(
+pub(in crate::row) fn parsed<T: FromStr, R: ColumnSource + ?Sized>(
     row: &R,
     column: &'static str,
 ) -> Result<T, RowError> {

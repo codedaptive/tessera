@@ -7,7 +7,7 @@ const GLOB_META: [char; 7] = ['*', '?', '[', ']', '{', '}', '!'];
 /// give `Tools/`; `src/local/file.ts`, a wholly literal file pattern, gives its folder `src/local/`). A pattern that
 /// starts with a glob gives `""`, a whole-tree walk, and nothing narrower then matters. Roots nested under a broader
 /// one are dropped, so each subtree is walked once.
-pub(in crate::extract::discover) fn include_static_roots(patterns: &[String]) -> Vec<String> {
+pub(in crate::discover) fn include_static_roots(patterns: &[String]) -> Vec<String> {
     let mut roots: Vec<String> = Vec::new();
     for pattern in patterns {
         let mut text = pattern.trim_start_matches('/');

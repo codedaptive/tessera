@@ -2,6 +2,6 @@
 
 /// Whether `word` (the identifier that ends right at a `"`) makes the string a raw string: `R`, `u8R`, `uR`, `UR`
 /// or `LR`.
-pub(crate) fn is_raw_string_prefix(word: &[u8]) -> bool {
+pub fn is_raw_string_prefix(word: &[u8]) -> bool {
     matches!(word, b"R" | b"u8R" | b"uR" | b"UR" | b"LR")
 }

@@ -8,7 +8,7 @@ use crate::row::RowError;
 
 /// The variant the text in `column` names, or `None` when the column is absent or NULL. A name the enum does not
 /// know is `RowError::UnknownValue`.
-pub(in crate::store::row) fn optional_parsed<T: FromStr, R: ColumnSource + ?Sized>(
+pub(in crate::row) fn optional_parsed<T: FromStr, R: ColumnSource + ?Sized>(
     row: &R,
     column: &'static str,
 ) -> Result<Option<T>, RowError> {

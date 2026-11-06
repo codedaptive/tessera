@@ -1,17 +1,17 @@
 //! server-host's modules from the server lane.
 
-mod connect_with_hello;
-mod current_parent_pid;
+pub mod connect_with_hello;
+pub mod current_parent_pid;
 mod daemon_internal_env;
 mod daemon_retry;
-mod find_or_start_server;
+pub mod find_or_start_server;
 mod host_ppid_env;
 mod keep_link;
 mod link_send;
 mod link_state;
-mod parse_daemon_retry;
-mod parse_host_ppid;
-mod ppid_poll;
+pub mod parse_daemon_retry;
+pub mod parse_host_ppid;
+pub mod ppid_poll;
 mod proxy_link;
 mod proxy_link_attach;
 mod proxy_link_close;
@@ -24,7 +24,7 @@ mod proxy_link_serve_offline;
 mod proxy_link_wait_while_attached;
 mod proxy_link_write_line;
 mod read_server_hello;
-mod run_proxy;
+pub mod run_proxy;
 mod server_candidates;
 mod server_connect;
 mod server_hello_timeout;

@@ -149,7 +149,7 @@ pub(super) fn assert_text(reply: Value, expected: &str) {
     );
 }
 
-pub(super) fn building_text(root: &Path) -> String {
+pub fn building_text(root: &Path) -> String {
     format!(
         "CodeGraph is building the index for {}. It is not ready yet; use your built-in tools \
          (Read/Grep/Glob) for this codebase meanwhile, and retry codegraph here later; a large \
@@ -158,7 +158,7 @@ pub(super) fn building_text(root: &Path) -> String {
     )
 }
 
-pub(super) fn worktree_text(path: &Path, worktree: &Path) -> String {
+pub fn worktree_text(path: &Path, worktree: &Path) -> String {
     format!(
         "The project at {} isn't indexed with codegraph yet: it is in the git worktree ({}), \
          which has no index of its own, and codegraph could not give it one (the copy from another worktree of its \
@@ -171,7 +171,7 @@ pub(super) fn worktree_text(path: &Path, worktree: &Path) -> String {
     )
 }
 
-pub(super) fn unbuilt_text(path: &Path, root: &Path, unsafe_reason: Option<&str>) -> String {
+pub fn unbuilt_text(path: &Path, root: &Path, unsafe_reason: Option<&str>) -> String {
     let why = match unsafe_reason.filter(|reason| !reason.is_empty()) {
         Some(reason) => format!(
             "codegraph does not build an index for {} ({reason}), which is too broad or too sensitive to index",

@@ -1,6 +1,6 @@
 //! resolve-base's modules from the resolve lane.
 
-mod file_lines;
+pub mod file_lines;
 mod memory_context;
 mod memory_context_add_disk_file;
 mod memory_context_add_file;

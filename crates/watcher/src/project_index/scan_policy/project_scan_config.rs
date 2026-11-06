@@ -9,7 +9,7 @@ use ::source_files::ScanConfig;
 /// empty; only an absent override loads `root`'s configuration. Watcher sources call this again on scope rebuilds.
 /// Use the scan root, not the database's parent: a pinned index may live elsewhere. Keeping the owned snapshot
 /// throughout an operation prevents config edits from mixing discovery rules with different extraction overrides.
-pub(in crate::sync) fn project_scan_config(
+pub fn project_scan_config(
     root: &Path,
     explicit: Option<&ScanConfig>,
 ) -> ScanConfig {

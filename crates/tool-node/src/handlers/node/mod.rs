@@ -2,7 +2,7 @@
 
 mod container_kinds;
 mod container_outline;
-mod dependents_summary;
+pub mod dependents_summary;
 mod file_lookup;
 mod file_symbol_map;
 mod format_node_details;
@@ -15,7 +15,7 @@ mod js_whole_number;
 mod narrow_matches;
 mod node_args;
 mod node_code;
-mod node_definition;
+pub mod node_definition;
 mod number_source_lines;
 mod numbered_file_text;
 mod read_node_args;

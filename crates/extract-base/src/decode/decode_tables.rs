@@ -18,7 +18,7 @@ use ::shared::Language;
 /// row index), then edges, references and the errors JSON. Every node gets `file_path`, `language` and one shared
 /// `updated_at` (now, in milliseconds since the epoch). `duration_ms` is left 0, as in the fork, for the caller to
 /// set. A table shorter than its row count says is a decode error.
-pub(crate) fn decode_tables(out: &EmitOut, file_path: &str, language: Language) -> Result<ExtractionResult, KernelError> {
+pub fn decode_tables(out: &EmitOut, file_path: &str, language: Language) -> Result<ExtractionResult, KernelError> {
     let meta = decode_meta(&out.meta, &out.arena)?;
     let node_rows = rows(&out.nodes, meta.node_count, NODE_ROW_SIZE, "nodes")?;
     let edge_rows = rows(&out.edges, meta.edge_count, EDGE_ROW_SIZE, "edges")?;

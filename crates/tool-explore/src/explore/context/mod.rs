@@ -22,7 +22,7 @@ mod expand_context;
 pub use expand_context::expand_context;
 mod extract_symbols_from_query;
 pub use extract_symbols_from_query::extract_symbols_from_query;
-mod find_relevant_context;
+pub mod find_relevant_context;
 pub use find_relevant_context::find_relevant_context;
 #[cfg(test)]
 mod find_relevant_context_tests;

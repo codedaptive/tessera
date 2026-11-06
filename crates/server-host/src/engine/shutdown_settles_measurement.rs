@@ -51,7 +51,7 @@ fn clock_sampled(root: &Path, reader: &Store) -> bool {
 
 /// Proves `shutdown` ends a live measurement and settles its caller unknown, and watches for WINDOW that it does
 /// not return while the worker is still held.
-pub(crate) fn shutdown_settles_measurement(shutdown: impl FnOnce() + Send + 'static) {
+pub fn shutdown_settles_measurement(shutdown: impl FnOnce() + Send + 'static) {
     end_freshness_measurements();
     let tmp = TempDir::new("held-measurement");
     let root = tmp.join("project");

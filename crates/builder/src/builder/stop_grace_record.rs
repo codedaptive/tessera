@@ -18,6 +18,6 @@ pub(super) fn record_stop_grace(grace: Duration, teardown_wait: Duration) {
 }
 
 /// Takes this thread's recorded stops in the order they were made, clearing them for the next observation.
-pub(crate) fn take_stop_graces() -> Vec<StopGrace> {
+pub fn take_stop_graces() -> Vec<StopGrace> {
     STOP_GRACES.with(|graces| std::mem::take(&mut *graces.borrow_mut()))
 }

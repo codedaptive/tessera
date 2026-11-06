@@ -3,7 +3,7 @@
 use super::ResolutionContext;
 
 /// The lines of the file at `path` (split at `\n` or `\r\n`), or `None` when it cannot be read.
-pub(crate) fn file_lines(ctx: &dyn ResolutionContext, path: &str) -> Option<Vec<String>> {
+pub fn file_lines(ctx: &dyn ResolutionContext, path: &str) -> Option<Vec<String>> {
     let text = ctx.read_file(path)?;
     Some(
         text.split('\n')

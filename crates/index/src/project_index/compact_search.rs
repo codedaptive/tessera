@@ -16,7 +16,7 @@ use ::search::search::corpus::SearchWriter;
 /// Returns the warning for the result (`sink_warning`, so the caller discards the sidecar as for any failed call):
 /// the bound that could not be read, the nodes that could not be read, the refused compaction or the failed stamp;
 /// `None` when the delta was within its bound or was compacted and stamped.
-pub(in crate::sync) fn compact_search(store: &Store, writer: &mut SearchWriter) -> Option<String> {
+pub fn compact_search(store: &Store, writer: &mut SearchWriter) -> Option<String> {
     match writer.needs_compact() {
         Ok(true) => {}
         Ok(false) => return None,

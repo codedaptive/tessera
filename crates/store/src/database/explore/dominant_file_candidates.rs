@@ -9,7 +9,7 @@ use std::collections::HashMap;
 /// The Kit has no joins/aggregate expressions: read the edges once first, build one id-to-path map, and count.
 /// Aggregation is linear in nodes plus edges, followed by sorting the file counts; sampled SQLite statistics
 /// cannot create a quadratic node-pair join. Missing endpoints and cross-file edges are excluded; all kinds count.
-pub(in crate::store::database) fn dominant_file_candidates(
+pub(in crate::database) fn dominant_file_candidates(
     rows: &dyn RowStore,
 ) -> Result<Vec<(String, usize)>, StoreError> {
     let edges = projected(

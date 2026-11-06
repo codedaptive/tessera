@@ -11,7 +11,7 @@ use ::store::Store;
 /// startup check (`check_search`) rebuilds the sidecar. The first failure (a call, or reading a file's nodes or the
 /// revision) ends the batch without `commit` and is returned as the warning for the result; `None` when the batch was
 /// committed or there was nothing to send.
-pub(in crate::sync) fn notify_search(
+pub(crate) fn notify_search(
     store: &Store,
     search: &mut dyn SearchSink,
     replaced: &[String],

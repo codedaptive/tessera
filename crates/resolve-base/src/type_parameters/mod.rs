@@ -8,7 +8,7 @@ mod declaration_head;
 mod declared_parameters;
 mod declared_type_parameters;
 mod enclosing_declarations;
-mod gate_type_parameter;
+pub mod gate_type_parameter;
 mod is_closer;
 mod is_opener;
 mod leading_parameter_name;

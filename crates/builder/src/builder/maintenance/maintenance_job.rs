@@ -13,7 +13,7 @@ use ::watch_sync::WatchSyncError;
 
 /// Runs a step without the service lock, except for queue cleanup and recording its per-job outcome.
 /// Failure and unavailability also become job failures, so the job log records their reasons.
-pub(in crate::sync::builder) fn maintenance_job(shared: &Arc<ServiceShared>, job: &QueuedJob) -> JobOutcome {
+pub(in crate::builder) fn maintenance_job(shared: &Arc<ServiceShared>, job: &QueuedJob) -> JobOutcome {
     let outcome = match job.kind {
         JobKind::MaintainCleanUp => match shared.lock().queue.clean_up() {
             Ok(removed) => StepOutcome::Done(format!("removed {removed} finished rows")),

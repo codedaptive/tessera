@@ -8,7 +8,7 @@ use crate::database::base::store_error::StoreError;
 
 /// Probe generated flags for 20 ranked paths at a time until two useful files survive. The 20 is a lookup
 /// batch size, never a top-N window: tests and generated outputs may outrank both useful files in any number.
-pub(in crate::store::database) fn compute_dominant_file(
+pub(in crate::database) fn compute_dominant_file(
     store: &Store,
 ) -> Result<Option<DominantFileResult>, StoreError> {
     let ranked = dominant_file_candidates(store.rows().as_ref())?;

@@ -9,7 +9,7 @@ use crate::discover::DefaultIgnore;
 /// dependency; no opt-in revives it), or when the repo's own rules ignore its path and `include_ignored` does not opt
 /// that path in. `rel_dir` is repo-relative with a trailing slash; `prefix` is the repo's path from the scan root,
 /// so the opt-in matches the full scan-root-relative path; `repo_ignore` is the repo's `build_default_ignore`.
-pub(in crate::extract::discover) fn gitlink_embedded_repo_skipped(
+pub(in crate::discover) fn gitlink_embedded_repo_skipped(
     rel_dir: &str,
     prefix: &str,
     defaults: &DefaultIgnore,

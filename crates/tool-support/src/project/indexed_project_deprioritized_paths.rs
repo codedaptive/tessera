@@ -10,7 +10,7 @@ use ::shared::GitignoreRules;
 
 impl IndexedProject {
     /// Read the owner's current patterns once; subsequent calls pick up its config reloads.
-    pub(crate) fn deprioritized_paths(&self) -> Option<Arc<dyn Fn(&str) -> bool + Send + Sync>> {
+    pub fn deprioritized_paths(&self) -> Option<Arc<dyn Fn(&str) -> bool + Send + Sync>> {
         let patterns = load_deprioritize_patterns(&self.root);
         if patterns.is_empty() {
             return None;

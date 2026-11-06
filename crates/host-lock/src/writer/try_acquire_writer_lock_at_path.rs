@@ -15,7 +15,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// Foreign, malformed and dead holders can be replaced only while that snapshot remains unchanged.
 /// This process's record is already acquired; another live holder or an unreadable lock stays taken.
 /// `identity` supplies the index used for both stamping and copied-record classification.
-pub(crate) fn try_acquire_writer_lock_at_path(
+pub fn try_acquire_writer_lock_at_path(
     project_root: &Path,
     pid_path: &Path,
     mode: &str,

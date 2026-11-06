@@ -1,6 +1,6 @@
 //! extract-base's modules from the extract lane.
 
-mod commonjs_require_refs;
+pub mod commonjs_require_refs;
 mod strip_c_style_comments;
 pub use commonjs_require_refs::commonjs_require_refs;
 pub(crate) use strip_c_style_comments::strip_c_style_comments;

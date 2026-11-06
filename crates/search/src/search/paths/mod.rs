@@ -1,7 +1,7 @@
 //! search's modules from the tools lane.
 
 mod basename_stems;
-mod extract_query_paths;
+pub mod extract_query_paths;
 mod kebab_pass;
 mod line_anchor_pass;
 mod line_span;

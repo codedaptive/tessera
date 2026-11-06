@@ -3,8 +3,8 @@
 mod add_stats;
 mod keep_stored_endpoints;
 mod persist_batch;
-mod resolve_store_references;
-mod resolve_store_references_with_progress;
+pub mod resolve_store_references;
+pub mod resolve_store_references_with_progress;
 mod store_resolution;
 pub use resolve_store_references::resolve_store_references;
 pub use resolve_store_references_with_progress::resolve_store_references_with_progress;

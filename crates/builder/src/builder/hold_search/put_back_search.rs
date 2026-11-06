@@ -5,7 +5,7 @@ use ::search::search::corpus::SearchWriter;
 
 /// Returns `writer` to the hold of `key` and `generation` it was taken from (`sync_job`), unless that hold was
 /// released (or replaced) meanwhile: then the writer is dropped here, closing it, once the service's lock is let go.
-pub(in crate::sync::builder) fn put_back_search(
+pub(in crate::builder) fn put_back_search(
     shared: &ServiceShared,
     key: &str,
     generation: u64,

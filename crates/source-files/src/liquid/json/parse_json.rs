@@ -15,7 +15,7 @@ enum Open {
 /// neither is (`JSON.parse`). A missing comma, a missing colon, a key that is not a string, an empty text and text
 /// after the value all fail, as they are errors to both readers. Reads with its own stack, so no nesting depth
 /// overflows it.
-pub(crate) fn parse_json(units: &[u16], jsonc: bool) -> Option<Vec<JsonValue>> {
+pub fn parse_json(units: &[u16], jsonc: bool) -> Option<Vec<JsonValue>> {
     let mut values: Vec<JsonValue> = Vec::new();
     let mut open: Vec<Open> = Vec::new();
     let next = |pos: usize| next_json_token(units, pos, jsonc);

@@ -14,7 +14,7 @@ use crate::StoreError;
 /// The local READ_ONLY connection is dropped on every return path; it cannot create a missing database.
 /// SQLite may create its own WAL/shared-memory sidecars beside a WAL-format file, even a damaged one;
 /// the main database's bytes and mtime remain unchanged.
-pub(in crate::store) fn probe_wal(path: &Path, busy_timeout: Duration) -> Result<bool, StoreError> {
+pub(crate) fn probe_wal(path: &Path, busy_timeout: Duration) -> Result<bool, StoreError> {
     let inspect = || -> rusqlite::Result<String> {
         let connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         // Honor the caller's lock-wait budget during the read-only WAL check.

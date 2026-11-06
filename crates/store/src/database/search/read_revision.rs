@@ -10,7 +10,7 @@ use crate::row::RowError;
 /// The counter under `REVISION_KEY` on `rows`, or `None` when no write transaction has committed yet. One read of
 /// the metadata table's primary key. A value that is not a decimal `u64` is `RowError::UnknownValue`: the store
 /// wrote it, so text it cannot read is corruption, not a value to start over from.
-pub(in crate::store::database) fn read_revision(
+pub(in crate::database) fn read_revision(
     rows: &dyn RowStore,
 ) -> Result<Option<u64>, StoreError> {
     let predicate = text_eq("project_metadata", "key", REVISION_KEY);

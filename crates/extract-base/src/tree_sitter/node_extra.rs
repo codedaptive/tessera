@@ -3,7 +3,7 @@
 use ::shared::Visibility;
 
 #[derive(Default)]
-pub(crate) struct NodeExtra {
+pub struct NodeExtra {
     pub qualified_name: Option<String>,
     pub docstring: Option<String>,
     pub signature: Option<String>,

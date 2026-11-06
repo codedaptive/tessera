@@ -12,7 +12,7 @@ use crate::row::unresolved_reference_to_columns;
 
 /// `unresolved_reference_to_columns` plus `member_tail`. `id`, `status`, `name_tail` and `module_parked` are left to
 /// the database: a new reference is pending and parked under nothing.
-pub(in crate::store::database) fn reference_values(
+pub(in crate::database) fn reference_values(
     reference: &UnresolvedReference,
 ) -> Result<BTreeMap<String, TypedValue>, StoreError> {
     let columns = unresolved_reference_to_columns(reference).map_err(StoreError::Row)?;

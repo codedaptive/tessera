@@ -9,7 +9,7 @@ mod dominant_file_result;
 mod generated_paths_among;
 mod indexed_name_substring;
 mod is_low_value_file;
-pub(in crate::store::database) mod name_substring_index;
+pub(in crate::database) mod name_substring_index;
 mod name_substring_kinds;
 mod name_substring_match;
 mod name_substring_options;

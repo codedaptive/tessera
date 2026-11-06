@@ -10,7 +10,7 @@ use ::store::Store;
 /// store's revision (`Store::revision`), which means a store write committed that the sidecar never got. A sidecar
 /// that keeps no stamp (`None`) is left as it is. Returns the warning for the result: the stamp or the revision that
 /// could not be read, or the failed rebuild.
-pub(in crate::sync) fn check_search(store: &Store, search: &mut dyn SearchSink, created: bool) -> Option<String> {
+pub(crate) fn check_search(store: &Store, search: &mut dyn SearchSink, created: bool) -> Option<String> {
     if !created {
         let stamped = match search.stamped() {
             Ok(stamped) => stamped,

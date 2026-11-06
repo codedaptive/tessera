@@ -3,7 +3,7 @@
 mod default_mcp_tools;
 mod mcp_tools_env;
 mod parse_tool_allowlist;
-mod short_tool_name;
+pub mod short_tool_name;
 mod tool_allowlist;
 mod tool_allowlist_is_callable;
 mod tool_allowlist_is_listed;

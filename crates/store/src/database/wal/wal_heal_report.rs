@@ -3,7 +3,7 @@
 
 /// File lengths around a heal; busy checkpoints may leave the WAL unchanged.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::store::database) struct WalHealReport {
+pub(in crate::database) struct WalHealReport {
     pub healed: bool,
     pub before_bytes: u64,
     pub after_bytes: u64,

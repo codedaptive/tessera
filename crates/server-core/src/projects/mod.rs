@@ -2,7 +2,7 @@
 
 mod fake_project;
 mod fake_project_handle;
-mod open_fake_project;
+pub mod open_fake_project;
 mod open_project;
 mod open_projects;
 mod open_projects_close_all;
@@ -15,10 +15,10 @@ mod open_projects_release;
 mod open_projects_roots;
 mod open_projects_tell_released;
 mod open_projects_with_release_hook;
-mod project_as_any;
+pub mod project_as_any;
 mod project_handle;
 mod project_idle_env;
-mod project_idle_timeout;
+pub mod project_idle_timeout;
 mod project_opener;
 mod project_table;
 pub mod spawn_idle_closer;

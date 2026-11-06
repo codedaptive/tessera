@@ -13,7 +13,7 @@ pub use source_ref::source_ref;
 pub use temp_store::TempStore;
 
 /// A node with default flags; `start_line` is the only position a test sets.
-pub(crate) fn node(
+pub fn node(
     id: &str,
     kind: NodeKind,
     name: &str,
@@ -48,7 +48,7 @@ pub(crate) fn node(
 }
 
 /// A reference at line `line`, column 10.
-pub(crate) fn uref(
+pub fn uref(
     from: &str,
     name: &str,
     kind: ReferenceKind,
@@ -71,7 +71,7 @@ pub(crate) fn uref(
 }
 
 /// A `MemoryContext` holding the given nodes.
-pub(crate) fn context_of(nodes: Vec<Node>) -> super::context::MemoryContext {
+pub fn context_of(nodes: Vec<Node>) -> super::context::MemoryContext {
     let mut ctx = super::context::MemoryContext::default();
     for n in nodes {
         ctx.add_node(n);
@@ -81,7 +81,7 @@ pub(crate) fn context_of(nodes: Vec<Node>) -> super::context::MemoryContext {
 
 /// A `MemoryContext` whose files are on disk only (not indexed), with the given contents. A JSON file is written
 /// with `serde_json::json!(...).to_string()`.
-pub(crate) fn disk_context(files: &[(&str, String)]) -> super::context::MemoryContext {
+pub fn disk_context(files: &[(&str, String)]) -> super::context::MemoryContext {
     let mut ctx = super::context::MemoryContext::default();
     for (path, content) in files {
         ctx.add_disk_file(path, content);

@@ -15,7 +15,7 @@ pub(crate) use cpp_brace_state::CppBraceState;
 pub(crate) use dispatch_outcome::DispatchOutcome;
 pub(crate) use extracted_node_index::ExtractedNodeIndex;
 pub(crate) use hook_capture_frame::HookCaptureFrame;
-pub(crate) use import_hook_outcome::ImportHookOutcome;
+pub use import_hook_outcome::ImportHookOutcome;
 pub(crate) use member_form::MemberForm;
 pub(crate) use walked_syntax_ids::WalkedSyntaxIds;
 #[cfg(test)]

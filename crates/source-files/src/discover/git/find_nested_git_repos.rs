@@ -18,7 +18,7 @@ const EMBEDDED_REPO_SEARCH_ENTRIES: usize = 2000;
 /// slash. The search stops at each repo root found (its own enumeration covers what is below), skips worktrees,
 /// default-ignored folders (`node_modules` can hold `.git` from npm git dependencies) and index folders, and is capped
 /// in depth and in folders examined.
-pub(in crate::extract::discover) fn find_nested_git_repos(abs_dir: &Path, rel_prefix: &str) -> Vec<String> {
+pub(in crate::discover) fn find_nested_git_repos(abs_dir: &Path, rel_prefix: &str) -> Vec<String> {
     let defaults = defaults_only_ignore();
     let mut found = Vec::new();
     let mut queue: VecDeque<(PathBuf, String, usize)> = VecDeque::from([(abs_dir.to_path_buf(), rel_prefix.into(), 0)]);

@@ -23,7 +23,7 @@ static JVM_BUILD_PACKAGES: LazyLock<GitignoreRules> =
 /// and is not hand-written source, that `build` folder with a trailing slash (`src/build/` for
 /// `src/build/bundle.js`); otherwise `None`. The first such folder counts; a JVM package named `build` does not. A
 /// path with no `.` in its name is left alone: it is a directory, never a file a build writes.
-pub(in crate::extract::discover) fn build_output_folder_under_src(rel: &str) -> Option<String> {
+pub(in crate::discover) fn build_output_folder_under_src(rel: &str) -> Option<String> {
     let name = rel[rel.rfind('/').map_or(0, |slash| slash + 1)..].to_lowercase();
     let hand_written = HAND_WRITTEN_SOURCE.iter().any(|ext| name.ends_with(ext))
         && !DECLARATION_FILE.iter().any(|ext| name.ends_with(ext));

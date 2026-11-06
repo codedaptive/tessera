@@ -5,7 +5,7 @@ use ::shared::is_test_file;
 use std::collections::BTreeSet;
 
 /// Indexed generated content, the shared wide test/example filter, singular `__test__/`, or generated path.
-pub(in crate::store::database) fn is_low_value_file(
+pub(in crate::database) fn is_low_value_file(
     path: &str,
     generated: &BTreeSet<String>,
 ) -> bool {

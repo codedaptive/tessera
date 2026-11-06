@@ -11,7 +11,7 @@ use crate::row::SqlValue;
 
 /// Each receiver's entire range, or none if it exceeds `ceiling`, independently of tail/member populations.
 /// This is the fork's `[name + '.', name + '/')` range, with one extra row read to detect an over-ceiling key.
-pub(in crate::store::database) fn retryable_receiver_rows(
+pub(in crate::database) fn retryable_receiver_rows(
     rows: &dyn RowStore,
     names: &[&str],
     ceiling: usize,

@@ -1,13 +1,13 @@
 //! tool-nav's modules from the tools lane.
 
 mod files_args;
-mod files_definition;
+pub mod files_definition;
 mod files_format;
 mod format_files_flat;
 mod format_files_grouped;
 mod format_files_tree;
-mod glob_matches;
-mod handle_files;
+pub mod glob_matches;
+pub mod handle_files;
 mod normalize_path_filter;
 mod read_files_args;
 pub use files_args::FilesArgs;

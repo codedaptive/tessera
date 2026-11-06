@@ -7,7 +7,7 @@ use crate::row::SqlValue;
 /// Extract the first top-level `refName` with SQLite's storage class: decode strings, compact arrays/objects
 /// without rewriting keys, number spellings or string escapes, and retain numeric/boolean scalars for SQL's
 /// dotted-prefix coercion. The Kit has no JSON expression, so this mirrors that extraction in Rust.
-pub(in crate::store::database) fn json_ref_name(metadata: &str) -> Option<SqlValue> {
+pub(in crate::database) fn json_ref_name(metadata: &str) -> Option<SqlValue> {
     // IgnoredAny validates the entire document without converting large numbers or collapsing duplicate keys.
     serde_json::from_str::<IgnoredAny>(metadata).ok()?;
     let mut remaining = metadata.trim_start().strip_prefix('{')?.trim_start();

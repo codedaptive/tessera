@@ -1,8 +1,8 @@
 //! tool-support's modules from the tools lane.
 
 mod not_indexed_text;
-mod project_answer;
-mod project_tool;
+pub mod project_answer;
+pub mod project_tool;
 mod project_tool_call;
 mod project_tool_call_with_answer;
 mod refuse_path_argument;

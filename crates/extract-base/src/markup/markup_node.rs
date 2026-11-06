@@ -7,7 +7,7 @@ use ::shared::NodeKind;
 /// A node with `id`, `kind`, `name` and `qualified_name` in `file_path`, read as `language`, stamped `updated_at`;
 /// on line 1, columns 0, and every optional field unset. Each caller sets the span and `is_exported` the fork's
 /// object literal gives it.
-pub(crate) fn markup_node(
+pub fn markup_node(
     id: String,
     kind: NodeKind,
     name: &str,

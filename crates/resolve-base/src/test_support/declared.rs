@@ -5,7 +5,7 @@ use crate::context::ResolutionContext;
 use ::shared::Node;
 
 /// The node named `name` declared in `file` of `ctx`; a fixture that does not declare it is a broken fixture.
-pub(crate) fn declared(ctx: &MemoryContext, file: &str, name: &str) -> Node {
+pub fn declared(ctx: &MemoryContext, file: &str, name: &str) -> Node {
     ctx.get_nodes_in_file(file)
         .into_iter()
         .find(|n| n.name == name)

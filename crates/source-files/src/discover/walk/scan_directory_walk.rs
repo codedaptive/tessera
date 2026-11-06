@@ -41,7 +41,7 @@ struct Walk<'a, 'progress, 'stats> {
 /// project's `exclude` from the root; `.git` and index folders are never entered; symlinks are followed, each real
 /// folder once. The final `include` union adds no progress events, accepted-count increments or skip tallies:
 /// the fork performs this union outside its walk loop, unlike the git-side includes.
-pub(in crate::extract::discover) fn scan_directory_walk(
+pub(in crate::discover) fn scan_directory_walk(
     root: &Path,
     config: &ScanConfig,
     on_progress: Option<&mut dyn FnMut(usize, &str)>,

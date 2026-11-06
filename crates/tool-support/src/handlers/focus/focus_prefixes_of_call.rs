@@ -7,7 +7,7 @@ use serde_json::{Map, Value};
 
 /// The fork's `focusPrefixesOfCall`. Only finding tools set `scopable`: `scope: "repo"` lifts their filter.
 /// Callers and impact always cover the repo; their prefixes only partition the answer after traversal.
-pub(crate) fn focus_prefixes_of_call(
+pub fn focus_prefixes_of_call(
     project: &IndexedProject,
     args: &Map<String, Value>,
     scopable: bool,

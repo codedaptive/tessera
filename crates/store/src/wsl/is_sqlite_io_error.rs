@@ -6,6 +6,6 @@ use persistence_kit::StorageError;
 /// reports a SQLite failure as text (`StorageError::BackendError { underlying }`, rusqlite's message with the
 /// Kit's prefix), so SQLite's extended code is not available and the message is all there is to match. The fork
 /// matches the same message when no code survived.
-pub(in crate::store) fn is_sqlite_io_error(err: &StorageError) -> bool {
+pub(crate) fn is_sqlite_io_error(err: &StorageError) -> bool {
     err.to_string().to_lowercase().contains("disk i/o error")
 }

@@ -11,7 +11,7 @@ const MAX_ARRAY_DEPTH: usize = 256;
 /// The value at `at` in `values` (`parse_json`'s list) as a template literal writes it: a string as itself (a lone
 /// surrogate as U+FFFD), a number as `js_number_string` writes it, `true`, `false`, `null`, an object as
 /// `[object Object]`, and an array as its elements joined with `,`, a `null` element as nothing.
-pub(crate) fn js_value_string(values: &[JsonValue], at: usize) -> String {
+pub fn js_value_string(values: &[JsonValue], at: usize) -> String {
     write(values, at, 0)
 }
 

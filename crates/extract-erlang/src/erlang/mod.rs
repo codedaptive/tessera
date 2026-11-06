@@ -24,7 +24,7 @@ mod read_module_facts;
 use atom_text::atom_text;
 use collapsed_text::collapsed_text;
 use erlang_call::erlang_call;
-pub(crate) use erlang_extractor::ErlangExtractor;
+pub use erlang_extractor::ErlangExtractor;
 use erlang_fun_reference::erlang_fun_reference;
 use erlang_import::erlang_import;
 use erlang_mfa_call::erlang_mfa_call;

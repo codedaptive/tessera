@@ -6,7 +6,7 @@ use super::truncate_outcome::TruncateOutcome;
 
 /// Only cancellation at the Vacuum boundary proves that TRUNCATE ran; it may still have been busy.
 /// Every other result, including an unexpected `Ok`, is a refusal for the checkpoint-only caller.
-pub(in crate::store::database) fn maintenance_outcome(
+pub(in crate::database) fn maintenance_outcome(
     result: &Result<MaintenanceReport, MaintenanceError>,
 ) -> TruncateOutcome {
     match result {

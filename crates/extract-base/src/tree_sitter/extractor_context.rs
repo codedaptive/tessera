@@ -5,7 +5,7 @@ use ::kernel::ids::NodeIdAllocator;
 use ::shared::ExtractionResult;
 use std::collections::HashMap;
 
-pub(crate) struct ExtractorContext<'a> {
+pub struct ExtractorContext<'a> {
     pub file_path: &'a str,
     pub source: &'a str,
     pub source_as_written: &'a str,

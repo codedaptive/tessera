@@ -16,7 +16,7 @@ use crate::row::SqlValue;
 /// Select failed row ids without updates. All three populations are frozen before selection: non-module tail
 /// and member lookups share their sum, whole-name has its own count, and module tails use only their own count.
 /// The Kit has no GROUP BY: bounded IN queries project matching keys and ids, then group them in Rust.
-pub(in crate::store::database) fn retryable_parked_ids(
+pub(in crate::database) fn retryable_parked_ids(
     rows: &dyn RowStore,
     names: &[&str],
     per_name_ceiling: usize,

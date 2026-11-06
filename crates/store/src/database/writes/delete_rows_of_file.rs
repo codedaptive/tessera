@@ -10,7 +10,7 @@ use crate::database::query::text_in_chunks::text_in_chunks;
 /// from or to them, references from them, the nodes, the file record. The fork gets the same from `ON DELETE
 /// CASCADE`, which PersistenceKit cannot declare. Returns the number of nodes deleted; a path with nothing stored
 /// deletes nothing and returns 0. `Store::delete_file_rows` and `Store::replace_file_rows` run it.
-pub(in crate::store::database) fn delete_rows_of_file(
+pub(in crate::database) fn delete_rows_of_file(
     rows: &dyn RowStore,
     path: &str,
 ) -> Result<usize, StoreError> {

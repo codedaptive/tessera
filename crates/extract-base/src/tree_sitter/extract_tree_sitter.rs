@@ -11,7 +11,7 @@ use ::shared::NodeKind;
 use ::shared::Severity;
 use std::time::Instant;
 
-pub(crate) fn extract_tree_sitter(
+pub fn extract_tree_sitter(
     path: &str,
     source: &str,
     extractor: &dyn LanguageExtractor,

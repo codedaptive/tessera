@@ -2,4 +2,4 @@
 
 /// The default data directory WSL gives a fresh project on a Windows drive to keep its index separate from
 /// Windows' default `.codegraph` directory (issue #995); an explicit `CODEGRAPH_DIR` overrides this selection.
-pub(in crate::store) const WSL_CODEGRAPH_DIR: &str = ".codegraph-wsl";
+pub(crate) const WSL_CODEGRAPH_DIR: &str = ".codegraph-wsl";

@@ -4,7 +4,7 @@ use ::shared::Edge;
 use ::shared::EdgeKind;
 
 /// A `contains` edge from `source` to `target`, with no line, column, metadata or provenance.
-pub(crate) fn contains_edge(source: &str, target: &str) -> Edge {
+pub fn contains_edge(source: &str, target: &str) -> Edge {
     Edge {
         source: source.to_string(),
         target: target.to_string(),

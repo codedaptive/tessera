@@ -22,7 +22,7 @@ use crate::discover::UniquePaths;
 /// `--recurse-submodules` left unexpanded (`git add`ed without `.gitmodules`, or an inactive submodule) unless the
 /// scope rules skip it, and the repos the project opted in under ignored folders. Worktrees and default-ignored
 /// places are never entered. `None` when a git listing fails, which sends the caller to the directory walk.
-pub(in crate::extract::discover) fn collect_git_files(
+pub(in crate::discover) fn collect_git_files(
     repo_dir: &Path,
     prefix: &str,
     files: &mut UniquePaths,

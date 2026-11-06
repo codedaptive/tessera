@@ -30,7 +30,7 @@ pub(super) const LONG: Duration = Duration::from_secs(60);
 /// Those tests acquire it as `crate::measurement_test_lock()`, which recovers from a poisoned lock.
 pub(crate) static PROBES: Mutex<()> = Mutex::new(());
 
-pub(crate) fn probe() -> MutexGuard<'static, ()> {
+pub fn probe() -> MutexGuard<'static, ()> {
     PROBES.lock().unwrap_or_else(PoisonError::into_inner)
 }
 

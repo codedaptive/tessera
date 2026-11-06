@@ -3,7 +3,7 @@
 use super::NodeCatalog;
 
 impl NodeCatalog {
-    pub(crate) fn segment_candidate_names(&self, words: &[String], limit: usize) -> Vec<String> {
+    pub fn segment_candidate_names(&self, words: &[String], limit: usize) -> Vec<String> {
         self.live_segments
             .iter()
             .filter(|(segment, _)| words.contains(segment))

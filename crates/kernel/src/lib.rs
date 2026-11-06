@@ -18,89 +18,89 @@ macro_rules! stack_guard {
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/buffers.rs"]
-mod buffers;
+pub mod buffers;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/ccpp/mod.rs"]
-mod ccpp;
+pub mod ccpp;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/cfnptr.rs"]
-mod cfnptr;
+pub mod cfnptr;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/csharp.rs"]
-mod csharp;
+pub mod csharp;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/dart.rs"]
-mod dart;
+pub mod dart;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/docstring.rs"]
-mod docstring;
+pub mod docstring;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/go.rs"]
-mod go;
+pub mod go;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/ids.rs"]
-mod ids;
+pub mod ids;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/java.rs"]
-mod java;
+pub mod java;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/kotlin.rs"]
-mod kotlin;
+pub mod kotlin;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/langs.rs"]
-mod langs;
+pub mod langs;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/lua.rs"]
-mod lua;
+pub mod lua;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/php.rs"]
-mod php;
+pub mod php;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/python.rs"]
-mod python;
+pub mod python;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/rlang.rs"]
-mod rlang;
+pub mod rlang;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/ruby.rs"]
-mod ruby;
+pub mod ruby;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/rustlang.rs"]
-mod rustlang;
+pub mod rustlang;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/scala.rs"]
-mod scala;
+pub mod scala;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/stack.rs"]
-mod stack;
+pub mod stack;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/swift.rs"]
-mod swift;
+pub mod swift;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/textutil.rs"]
-mod textutil;
+pub mod textutil;
 #[rustfmt::skip]
 #[allow(warnings)]
 #[path = "../../../kernel/src/tsjs/mod.rs"]
-mod tsjs;
+pub mod tsjs;
 

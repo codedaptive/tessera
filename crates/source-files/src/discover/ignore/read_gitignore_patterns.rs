@@ -9,7 +9,7 @@ use crate::is_valid_utf8;
 /// or invalid UTF-8 (such as one encrypted in place by endpoint-security software) is not patterns at all and is
 /// skipped whole. Otherwise its lines; a line that does not compile is dropped when the rules are built
 /// (`GitignoreRules::from_lines`).
-pub(in crate::extract::discover) fn read_gitignore_patterns(path: &Path) -> Vec<String> {
+pub(in crate::discover) fn read_gitignore_patterns(path: &Path) -> Vec<String> {
     let Ok(bytes) = fs::read(path) else {
         return Vec::new();
     };

@@ -1,17 +1,17 @@
 //! shared's modules from the shared lane.
 
-mod canonical_path;
-mod canonical_with_missing_tail;
+pub mod canonical_path;
+pub mod canonical_with_missing_tail;
 mod child_activity;
-mod git_common_dir;
+pub mod git_common_dir;
 mod git_env_policy;
-mod git_env_removes;
-mod git_output;
-mod git_worktree_root;
-mod is_same_or_below;
-mod nearest_existing_directory;
+pub mod git_env_removes;
+pub mod git_output;
+pub mod git_worktree_root;
+pub mod is_same_or_below;
+pub mod nearest_existing_directory;
 mod read_child_activity;
-mod resolve_path;
+pub mod resolve_path;
 mod wait_bounded;
 pub use canonical_path::canonical_path;
 pub use canonical_with_missing_tail::canonical_with_missing_tail;

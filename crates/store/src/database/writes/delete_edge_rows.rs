@@ -8,7 +8,7 @@ use crate::database::query::text_in_chunks::IN_CHUNK;
 /// Delete the `edges` rows whose `id` is in `edge_ids` on `rows` (the caller's transaction), one `DELETE ... WHERE
 /// id IN (...)` per `IN_CHUNK` ids in the order given (the fork's `deleteEdgesByIds`). Returns the rows removed: an
 /// unknown id removes nothing and a repeated one counts once.
-pub(in crate::store::database) fn delete_edge_rows(
+pub(in crate::database) fn delete_edge_rows(
     rows: &dyn RowStore,
     edge_ids: &[i64],
 ) -> Result<usize, StoreError> {

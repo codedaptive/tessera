@@ -6,7 +6,7 @@ mod decode_edge;
 mod decode_meta;
 mod decode_node;
 mod decode_ref;
-mod decode_tables;
+pub mod decode_tables;
 mod endpoint_id;
 mod merge_extra_json;
 mod read_u32;

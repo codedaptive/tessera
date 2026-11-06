@@ -34,7 +34,7 @@ const ANDROID_RES_TYPES: [&str; 12] =
 /// resource folders at any depth with their qualifier variants, then two re-includes. A JVM package named `build`
 /// is re-included (the folder only; other defaults still apply below it), and so is any `build` folder below `src/`,
 /// whose hand-written source `DefaultIgnore::ignores` keeps while dropping what a build writes there.
-pub(in crate::extract::discover) fn default_ignore_patterns() -> Vec<String> {
+pub(in crate::discover) fn default_ignore_patterns() -> Vec<String> {
     let mut patterns: Vec<String> = DEFAULT_IGNORE_DIRS.iter().map(|dir| format!("{dir}/")).collect();
     patterns.extend(["*.egg-info/", "cmake-build-*/", "bazel-*/"].map(String::from));
     patterns.extend(ANDROID_RES_TYPES.iter().map(|kind| format!("**/res/{kind}*/")));

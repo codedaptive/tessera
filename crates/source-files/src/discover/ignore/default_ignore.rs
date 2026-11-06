@@ -8,7 +8,7 @@ use ::shared::GitignoreRules;
 /// `project_rules`.
 pub struct DefaultIgnore {
     /// The defaults followed by the project's rules, so a project negation (`!vendor/`) wins over a default.
-    pub(in crate::extract::discover) rules: GitignoreRules,
+    pub(in crate::discover) rules: GitignoreRules,
     /// The project's rules alone: a file or folder they re-include keeps every type in a `build` folder below `src`.
-    pub(in crate::extract::discover) project_rules: Option<GitignoreRules>,
+    pub(in crate::discover) project_rules: Option<GitignoreRules>,
 }

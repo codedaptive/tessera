@@ -9,5 +9,5 @@ use super::declared_parameters::DeclaredParameters;
 /// one; `clear` drops it (the fork's `clearTypeParameterMemos`).
 #[derive(Default)]
 pub struct TypeParameterMemo {
-    pub(in crate::resolve) declared: Mutex<HashMap<String, Arc<DeclaredParameters>>>,
+    pub declared: Mutex<HashMap<String, Arc<DeclaredParameters>>>,
 }

@@ -2,7 +2,7 @@
 
 /// The verdict of `classify_path` for one path.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum PathChange {
+pub enum PathChange {
     /// Indexed, and its content hash matches the record: no work.
     Unchanged,
     /// Not indexed, and a file to index: extract it.

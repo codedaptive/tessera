@@ -1,9 +1,9 @@
 //! tool-nav's modules from the tools lane.
 
 mod format_search_results;
-mod handle_search;
+pub mod handle_search;
 mod scoped_search_hits;
-mod search_definition;
+pub mod search_definition;
 mod search_hits;
 pub use format_search_results::format_search_results;
 pub use handle_search::handle_search;

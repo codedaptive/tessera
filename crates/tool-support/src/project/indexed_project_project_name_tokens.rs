@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use super::IndexedProject;
 
 impl IndexedProject {
-    pub(crate) fn project_name_tokens(&self) -> Option<&HashSet<String>> {
+    pub fn project_name_tokens(&self) -> Option<&HashSet<String>> {
         self.search_options.project_name_tokens.as_ref()
     }
 }

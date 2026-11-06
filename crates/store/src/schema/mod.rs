@@ -6,7 +6,7 @@ mod nodes_table;
 mod project_metadata_table;
 mod store_indices;
 mod store_kit_id;
-mod store_schema;
+pub mod store_schema;
 mod store_schema_version;
 mod unresolved_refs_table;
 pub use store_kit_id::STORE_KIT_ID;

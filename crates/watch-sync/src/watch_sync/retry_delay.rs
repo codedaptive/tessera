@@ -10,7 +10,7 @@ pub(super) const MAX_RETRY_BACKOFF: Duration = Duration::from_secs(30);
 /// `MAX_RETRY_BACKOFF`. Prolonged contention so waits longer and longer instead of hammering the lock. The watch
 /// driver passes its debounce as `base` and the larger of its two failure streaks as `retries`, so interleaved
 /// failures still back off.
-pub(in crate::sync) fn retry_delay(base: Duration, retries: u32) -> Duration {
+pub fn retry_delay(base: Duration, retries: u32) -> Duration {
     let doublings = retries.saturating_sub(1).min(31);
     base.saturating_mul(1u32 << doublings).min(MAX_RETRY_BACKOFF)
 }

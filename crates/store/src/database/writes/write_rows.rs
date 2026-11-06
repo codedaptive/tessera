@@ -14,7 +14,7 @@ use crate::row::storage_values;
 /// Write `batch` on `rows` (the caller's transaction): nodes replace a stored id; edges keep a stored duplicate;
 /// references are stored pending; file records replace a stored path. `Store::write_batch` and
 /// `Store::replace_file_rows` run it.
-pub(in crate::store::database) fn write_rows(
+pub(in crate::database) fn write_rows(
     rows: &dyn RowStore,
     batch: &StoreBatch,
 ) -> Result<BatchReport, StoreError> {

@@ -6,7 +6,7 @@ mod gather;
 mod rank;
 mod rendering;
 pub use explore_definition::explore_definition;
-mod handle_explore;
+pub mod handle_explore;
 pub use handle_explore::handle_explore;
 mod build_explore;
 pub use build_explore::build_explore;

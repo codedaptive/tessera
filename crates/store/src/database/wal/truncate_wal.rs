@@ -15,7 +15,7 @@ use super::truncate_outcome::TruncateOutcome;
 /// standalone checkpoint needs no such space. NotQuiescent cannot occur on the heal's own idle
 /// connection, but is a no-op too. `Ok` is unreachable with the Kit's phase-boundary cancellation;
 /// only cancellation at Vacuum proves the checkpoint ran, and its result may still have been busy.
-pub(in crate::store::database) fn truncate_wal(storage: &SqliteStorage) -> TruncateOutcome {
+pub(in crate::database) fn truncate_wal(storage: &SqliteStorage) -> TruncateOutcome {
     let checkpoint_started = AtomicBool::new(false);
     maintenance_outcome(&storage.perform_maintenance(
         Some(&|progress: MaintenanceProgress| {

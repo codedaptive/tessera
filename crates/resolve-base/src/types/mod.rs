@@ -2,12 +2,12 @@
 
 mod also_target;
 mod code_family;
-mod crosses_code_boundary;
+pub mod crosses_code_boundary;
 mod from_reference;
 mod import_mapping;
-mod is_importable_kind;
-mod is_inheritance_ref;
-mod is_supertype_target;
+pub mod is_importable_kind;
+pub mod is_inheritance_ref;
+pub mod is_supertype_target;
 mod language_family;
 mod re_export;
 mod resolution_result;
@@ -15,7 +15,7 @@ mod resolution_stats;
 mod resolved_by;
 mod resolved_ref;
 mod resolved_ref_new;
-mod same_language_family;
+pub mod same_language_family;
 mod unresolved_ref;
 pub use also_target::AlsoTarget;
 pub use crosses_code_boundary::crosses_code_boundary;

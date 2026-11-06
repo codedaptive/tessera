@@ -11,7 +11,7 @@ const FORK_NAME_CHUNK: usize = 500;
 /// (so each chunk's kept names come out sorted, and a name with no counted edge has no row and is dropped); its
 /// pass 2 reads each 500-name chunk of that kept list through a sorted `IN` list. So: the kept list, re-chunked by
 /// 500, each chunk sorted byte-wise. Up to 500 names this is plain byte-wise order.
-pub(in crate::store::database) fn kept_target_names(
+pub(in crate::database) fn kept_target_names(
     names: &[&str],
     counts: &BTreeMap<&str, usize>,
     ceiling: usize,

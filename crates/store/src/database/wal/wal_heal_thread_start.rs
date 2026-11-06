@@ -8,7 +8,7 @@ use super::wal_heal_thread::WalHealThread;
 
 impl WalHealThread {
     /// Use the writer's measurement without another read. A failed spawn leaves the next open to retry.
-    pub(in crate::store::database) fn start(path: &Path, threshold: u64, wal_bytes: u64) -> Self {
+    pub(in crate::database) fn start(path: &Path, threshold: u64, wal_bytes: u64) -> Self {
         if wal_bytes <= threshold {
             return Self::idle();
         }

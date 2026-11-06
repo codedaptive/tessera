@@ -1,7 +1,7 @@
 //! search's modules from the tools lane.
 
 mod extract_prose_candidates;
-mod extract_segment_search_words;
+pub mod extract_segment_search_words;
 mod nfd_base_pairs;
 mod normalize_prose_word;
 mod segment_lookup_variants;

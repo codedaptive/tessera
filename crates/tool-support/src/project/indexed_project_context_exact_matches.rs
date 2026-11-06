@@ -4,7 +4,7 @@ use ::shared::NodeKind;
 use ::search::search::rank::SearchResult;
 use std::sync::PoisonError;
 impl IndexedProject {
-    pub(crate) fn context_exact_matches(
+    pub fn context_exact_matches(
         &self,
         names: &[String],
         kinds: &[NodeKind],

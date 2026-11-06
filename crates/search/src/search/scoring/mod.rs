@@ -1,13 +1,13 @@
 //! search's modules from the tools lane.
 
 mod deprioritized_name_bonus_scale;
-mod derive_project_name_tokens;
-mod extract_search_terms;
-mod is_distinctive_identifier;
+pub mod derive_project_name_tokens;
+pub mod extract_search_terms;
+pub mod is_distinctive_identifier;
 mod is_stop_word;
 mod kind_bonus;
-mod name_match_bonus;
-mod normalize_name_token;
+pub mod name_match_bonus;
+pub mod normalize_name_token;
 mod path_relevance_query;
 mod path_relevance_query_new;
 mod path_relevance_query_score;

@@ -6,7 +6,7 @@ use crate::row::RowError;
 use crate::row::SqlValue;
 
 /// The integer in `column`, or `None` when the column is absent or NULL (the fork's `row.x ?? undefined`).
-pub(in crate::store::row) fn optional_integer<T: TryFrom<i64>, R: ColumnSource + ?Sized>(
+pub(in crate::row) fn optional_integer<T: TryFrom<i64>, R: ColumnSource + ?Sized>(
     row: &R,
     column: &'static str,
 ) -> Result<Option<T>, RowError> {

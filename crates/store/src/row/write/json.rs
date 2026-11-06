@@ -9,7 +9,7 @@ use crate::row::SqlValue;
 /// truthy in JavaScript, so it is written as `[]`, not NULL. Object keys keep their order (serde_json
 /// `preserve_order`). A value serde cannot encode is `RowError::Unencodable` naming `column`; the shared types
 /// written here (string lists, JSON objects, extraction errors) always encode.
-pub(in crate::store::row) fn json<T: Serialize + ?Sized>(
+pub(in crate::row) fn json<T: Serialize + ?Sized>(
     column: &'static str,
     value: Option<&T>,
 ) -> Result<SqlValue, RowError> {

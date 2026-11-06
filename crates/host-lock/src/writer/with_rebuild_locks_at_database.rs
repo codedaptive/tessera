@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 /// The folder is made real before acquisition so root-symlink retargeting cannot redirect either guard.
 /// Cleanup retains the acquired paths through success, errors and unwinding, with PID-owned best effort.
 /// The release callback receives the canonical root; failed confirmation never reaches the work.
-pub(crate) fn with_rebuild_locks_at_database<T>(
+pub fn with_rebuild_locks_at_database<T>(
     root: &Path,
     db_path: &Path,
     identity: impl Fn() -> Option<IndexIdentity>,

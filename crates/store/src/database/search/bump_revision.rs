@@ -19,7 +19,7 @@ use crate::database::search::revision_key::REVISION_KEY;
 ///
 /// Called by `Store::write_transaction` after the work succeeded and before `COMMIT`: a rolled-back or failed
 /// commit takes the new value with it.
-pub(in crate::store::database) fn bump_revision(rows: &dyn RowStore) -> Result<u64, StoreError> {
+pub(in crate::database) fn bump_revision(rows: &dyn RowStore) -> Result<u64, StoreError> {
     let now = now_micros();
     let next = match read_revision(rows)? {
         Some(current) => current.saturating_add(1),

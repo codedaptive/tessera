@@ -30,7 +30,7 @@ const FILES_OPTIONS: &[&str] = &[
 ];
 
 /// Answers supported navigation commands; an unhandled command leaves both streams untouched.
-pub(crate) fn nav_command(
+pub fn nav_command(
     command: &str,
     args: &[String],
     cwd: &Path,

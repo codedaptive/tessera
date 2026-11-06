@@ -1,6 +1,6 @@
 //! server-host's modules from the server lane.
 
-mod clear_git_environment;
+pub mod clear_git_environment;
 mod decide_hook_output;
 pub mod run_worktree_hook;
 pub use clear_git_environment::clear_git_environment;

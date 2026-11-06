@@ -20,7 +20,7 @@ use crate::location::DEFAULT_CODEGRAPH_DIR;
 ///
 /// `is_wsl` decides WSL for tests: `None` detects it (`is_wsl_windows_drive`), `Some(w)` takes `w` and checks only
 /// that the path is under `/mnt/<drive>`.
-pub(in crate::store) fn to_wsl_shared_index_error(
+pub(crate) fn to_wsl_shared_index_error(
     err: &StorageError,
     db_path: &Path,
     is_wsl: Option<bool>,

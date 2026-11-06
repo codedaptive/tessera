@@ -1,11 +1,11 @@
 //! tool-support's modules from the tools lane.
 
 mod focus_prefixes_for_index;
-mod focus_prefixes_of_call;
-mod in_focus;
-mod scope_property;
-pub(crate) use scope_property::scope_property;
-mod nothing_in_focus_text;
+pub mod focus_prefixes_of_call;
+pub mod in_focus;
+pub mod scope_property;
+pub use scope_property::scope_property;
+pub mod nothing_in_focus_text;
 #[cfg(test)]
 mod scope_property_tests;
 mod session_focus_arg;

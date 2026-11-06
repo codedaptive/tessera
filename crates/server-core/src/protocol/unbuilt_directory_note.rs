@@ -4,7 +4,7 @@ use ::shared::PROGRAM_NAME;
 use std::path::Path;
 
 /// An empty unsafe reason is a failed build, matching the fork's truthiness check.
-pub(super) fn unbuilt_directory_note(project_path: &Path, root: &Path, unsafe_reason: Option<&str>) -> String {
+pub fn unbuilt_directory_note(project_path: &Path, root: &Path, unsafe_reason: Option<&str>) -> String {
     let why = match unsafe_reason.filter(|reason| !reason.is_empty()) {
         Some(reason) => format!(
             "codegraph does not build an index for {} ({reason}), which is too broad or too sensitive to index",

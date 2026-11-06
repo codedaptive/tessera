@@ -10,7 +10,7 @@ use ::search::search::corpus::SearchWriter;
 /// the engine returned an error after possibly committing store writes. The next opened writer then rebuilds
 /// from the store (`open_hold_search`). Otherwise return the writer; its caller retains or drops it according to
 /// ownership. A failed discard is the warning, and can leave sidecar files behind. No writer means no discard.
-pub(in crate::sync) fn settle_search(
+pub fn settle_search(
     writer: Option<SearchWriter>,
     db_path: &Path,
     behind: bool,

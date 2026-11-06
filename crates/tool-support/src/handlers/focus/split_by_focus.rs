@@ -5,7 +5,7 @@ use ::shared::Node;
 
 /// The fork's `splitByFocus`: in-focus and outside nodes, stable within each side. With no focus all nodes
 /// are inside. Traversal precedes this partition so an outside intermediate never hides an inside dependent.
-pub(crate) fn split_by_focus(
+pub fn split_by_focus(
     nodes: &[Node],
     prefixes: Option<&[String]>,
 ) -> (Vec<Node>, Vec<Node>) {

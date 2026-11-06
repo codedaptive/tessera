@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 /// Store-owned, revision-scoped state. NUL separates names and cannot occur in an indexed name.
 /// Full nodes are not retained: only selected hits are rehydrated from the current revision.
-pub(in crate::store::database) struct NameSubstringIndex {
+pub(in crate::database) struct NameSubstringIndex {
     pub(super) hay: String,
     /// Start of each distinct name, followed by the end of the haystack.
     pub(super) starts: Vec<usize>,

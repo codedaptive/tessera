@@ -4,8 +4,8 @@ pub mod search_sink;
 pub use search_sink::SearchSink;
 
 pub mod corpus;
-mod is_js_whitespace;
-mod js_length;
+pub mod is_js_whitespace;
+pub mod js_length;
 pub mod paths;
 pub mod query;
 pub mod rank;

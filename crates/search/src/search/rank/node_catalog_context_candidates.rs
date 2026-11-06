@@ -3,7 +3,7 @@ use super::{Candidate, NodeCatalog};
 use ::shared::NodeKind;
 use std::collections::HashSet;
 impl NodeCatalog {
-    pub(crate) fn context_candidates(
+    pub fn context_candidates(
         &self,
         names: &[String],
         kinds: &[NodeKind],

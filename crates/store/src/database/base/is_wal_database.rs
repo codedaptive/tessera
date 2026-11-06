@@ -10,7 +10,7 @@ use crate::location::probe_wal;
 /// PersistenceKit sets WAL on every connection, which would change a rollback-mode or empty file.
 /// SQLite-reported non-WAL, NOTADB or CORRUPT is false; an open or I/O failure is `StoreError::Unreadable`.
 /// The caller's busy timeout bounds the lock wait; expired contention stays a retryable Kit error.
-pub(in crate::store::database) fn is_wal_database(
+pub(in crate::database) fn is_wal_database(
     path: &Path,
     busy_timeout: Duration,
 ) -> Result<bool, StoreError> {

@@ -8,7 +8,7 @@
 use persistence_kit::StorageStats;
 
 /// Reconstruct the header plus whole frames; missing statistics or zero frames mean zero bytes.
-pub(in crate::store::database) fn kit_wal_bytes(stats: &StorageStats) -> u64 {
+pub(in crate::database) fn kit_wal_bytes(stats: &StorageStats) -> u64 {
     let (Some(page_size), Some(frames)) = (stats.page_size, stats.wal_frame_count) else {
         return 0;
     };

@@ -21,7 +21,7 @@ impl ProjectTool {
     /// In fork order: index-root admission, path checks, open, mismatch detection, trusted focus injection,
     /// answer, then the successful answer's worktree notice. Builder presence and captured capabilities come
     /// from typed context, not client-provided lookalike keys in the wire map.
-    pub(crate) fn call_with_answer(
+    pub fn call_with_answer(
         &self,
         call: &ToolCall,
         has_builder: bool,

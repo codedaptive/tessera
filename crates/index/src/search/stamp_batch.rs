@@ -8,7 +8,7 @@ use ::store::Store;
 /// After a rebuild of `search` (which clears its stamp): `begin`, `stamp_search` with `store`'s revision, `commit`,
 /// so the stamp is written inside a batch, as a sync's is, and the startup check (`check_search`) can tell when the
 /// sidecar later misses a store write. Returns the warning for the result when a call or the revision's read failed.
-pub(in crate::sync) fn stamp_batch(store: &Store, search: &mut dyn SearchSink) -> Option<String> {
+pub(crate) fn stamp_batch(store: &Store, search: &mut dyn SearchSink) -> Option<String> {
     if let Err(err) = search.begin() {
         return Some(sink_warning("begin", &err));
     }

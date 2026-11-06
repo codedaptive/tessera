@@ -12,7 +12,7 @@ mod dedupe_range;
 pub use dedupe_range::dedupe_range;
 mod served_ranges_for_file;
 pub use served_ranges_for_file::served_ranges_for_file;
-mod file_fingerprint;
+pub mod file_fingerprint;
 pub use file_fingerprint::file_fingerprint;
 mod explore_dedup_enabled;
 pub use explore_dedup_enabled::explore_dedup_enabled;

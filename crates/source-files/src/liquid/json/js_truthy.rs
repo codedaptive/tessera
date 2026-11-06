@@ -4,7 +4,7 @@ use super::{JsonKind, JsonValue};
 
 /// Whether `value`, as `JSON.parse` would give it, is truthy in JavaScript: a non-empty string, a number other than
 /// zero (an unparsable number text counts as zero), `true`, and every object and array, empty or not.
-pub(crate) fn js_truthy(value: &JsonValue) -> bool {
+pub fn js_truthy(value: &JsonValue) -> bool {
     match &value.kind {
         JsonKind::String(text) => !text.is_empty(),
         JsonKind::Number(text) => text.parse::<f64>().is_ok_and(|n| n != 0.0),

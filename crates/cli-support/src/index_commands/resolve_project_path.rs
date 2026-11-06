@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 /// Resolves a path against `cwd`, adopting the nearest schema-bearing index if one exists.
 /// Init and explicit full-index paths bypass this walk: they name exactly the project to operate on.
-pub(crate) fn resolve_project_path(path: Option<&str>, cwd: &Path) -> PathBuf {
+pub fn resolve_project_path(path: Option<&str>, cwd: &Path) -> PathBuf {
     let absolute = resolve_path(cwd, Path::new(path.filter(|p| !p.is_empty()).unwrap_or(".")));
     nearest_index_root(&absolute).unwrap_or(absolute)
 }

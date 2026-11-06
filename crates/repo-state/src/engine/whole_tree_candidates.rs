@@ -11,7 +11,7 @@ use ::source_files::ScanConfig;
 /// `root` with `scan` (in scope), and every file of `tracked` (`(path, content_hash)` from the store) discovery no
 /// longer lists (out of scope), sorted by path, each once. The second value is how many files discovery listed (the
 /// fork's `filesChecked`).
-pub(super) fn whole_tree_candidates(
+pub fn whole_tree_candidates(
     root: &Path,
     tracked: Vec<(String, String)>,
     scan: &ScanConfig,

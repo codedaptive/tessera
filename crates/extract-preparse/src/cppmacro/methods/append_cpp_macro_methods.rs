@@ -13,7 +13,7 @@ use ::shared::ExtractionResult;
 /// by the file and by the same-file class its receiver names. `source` is the file as written; `parsed` the text
 /// the kernel parsed (after preParse), whose braces place each invocation. Nodes and edges go after the extracted
 /// ones. A file whose text can't define such a method is left as it is.
-pub(crate) fn append_cpp_macro_methods(result: &mut ExtractionResult, file_path: &str, source: &str, parsed: &str) {
+pub fn append_cpp_macro_methods(result: &mut ExtractionResult, file_path: &str, source: &str, parsed: &str) {
     let units: Vec<u16> = source.encode_utf16().collect();
     let view = js_view(&units);
     if !may_define_cpp_macro_methods(&view) {

@@ -6,7 +6,7 @@ use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
     /// Returns the index of the stored node so hooks can extend it without holding a mutable borrow across a walk.
-    pub(crate) fn create_node(
+    pub fn create_node(
         &mut self,
         kind: NodeKind,
         name: &str,

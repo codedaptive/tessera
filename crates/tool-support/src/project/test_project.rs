@@ -17,7 +17,7 @@ use ::search::search::corpus::SearchWriter;
 use super::indexed_project::IndexedProject;
 
 /// A project root holding an index. Dropping it removes the folder.
-pub(crate) struct TestProject {
+pub struct TestProject {
     pub(crate) dir: TempDir,
 }
 
@@ -25,7 +25,7 @@ impl TestProject {
     /// Write `files` and, for each, one `file` node and `symbols - 1` function nodes (so a file's record and its
     /// nodes agree), all in one batch; with `sidecar`, rebuild a search sidecar from those nodes. `label` names the
     /// test in the folder name.
-    pub(crate) fn new(label: &str, files: &[(&str, Language, u32)], sidecar: bool) -> TestProject {
+    pub fn new(label: &str, files: &[(&str, Language, u32)], sidecar: bool) -> TestProject {
         let records: Vec<FileRecord> = files
             .iter()
             .map(|&(path, language, n)| file_record(path, language, n))
@@ -48,7 +48,7 @@ impl TestProject {
 
     /// Write `nodes`, `edges` and `files` as they are, in one batch; with `sidecar`, rebuild a search sidecar from
     /// `nodes`. For handlers that read edges or files on disk (write those under `root()`).
-    pub(crate) fn with_rows(
+    pub fn with_rows(
         label: &str,
         nodes: &[Node],
         edges: &[Edge],
@@ -74,18 +74,18 @@ impl TestProject {
     }
 
     /// The project root.
-    pub(crate) fn root(&self) -> &Path {
+    pub fn root(&self) -> &Path {
         &self.dir.path
     }
 
     /// The project, opened.
-    pub(crate) fn open(&self) -> IndexedProject {
+    pub fn open(&self) -> IndexedProject {
         IndexedProject::open(self.root()).expect("open the project")
     }
 }
 
 /// The record of a file indexed at time 1,000 with `node_count` symbols.
-pub(crate) fn file_record(path: &str, language: Language, node_count: u32) -> FileRecord {
+pub fn file_record(path: &str, language: Language, node_count: u32) -> FileRecord {
     FileRecord {
         path: path.into(),
         content_hash: format!("h-{path}"),
@@ -100,7 +100,7 @@ pub(crate) fn file_record(path: &str, language: Language, node_count: u32) -> Fi
 }
 
 /// A node named and qualified by its id, at lines 1-2.
-pub(crate) fn node(id: &str, kind: NodeKind, path: &str, language: Language) -> Node {
+pub fn node(id: &str, kind: NodeKind, path: &str, language: Language) -> Node {
     Node {
         id: id.into(),
         kind,

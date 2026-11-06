@@ -61,7 +61,7 @@ const NO_HEAL: WalHealReport = WalHealReport {
 
 /// Heal only an oversized WAL. Concurrent callers for this path wait for the same report;
 /// busy or refused checkpoints leave the next writer open to retry instead of failing the open.
-pub(in crate::store::database) fn heal_oversized_wal(path: &Path, threshold: u64) -> WalHealReport {
+pub(in crate::database) fn heal_oversized_wal(path: &Path, threshold: u64) -> WalHealReport {
     let mut flights = FLIGHTS.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some(flight) = flights.get(path).cloned() {
         drop(flights);

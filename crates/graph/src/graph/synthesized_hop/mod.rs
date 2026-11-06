@@ -1,6 +1,6 @@
 //! graph's modules from the tools lane.
 
-mod describe_synthesized_hop;
+pub mod describe_synthesized_hop;
 mod js_value;
 mod synthesized_hop;
 pub use describe_synthesized_hop::describe_synthesized_hop;

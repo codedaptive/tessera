@@ -5,7 +5,7 @@ use serde_json::{Map, Value};
 
 /// The fork's `nothingInFocusText`: name index-relative prefixes, or the session's repo-relative entries
 /// when focus and index are disjoint, then explain the one-call repo override.
-pub(crate) fn nothing_in_focus_text(args: &Map<String, Value>, prefixes: &[String]) -> String {
+pub fn nothing_in_focus_text(args: &Map<String, Value>, prefixes: &[String]) -> String {
     let session: Vec<String> = args
         .get(SESSION_FOCUS_ARG)
         .and_then(Value::as_array)

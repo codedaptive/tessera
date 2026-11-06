@@ -12,7 +12,7 @@ const OTHER_BYTE: u8 = 0xFF;
 /// `units` (a JavaScript string's UTF-16 code units) with each unit as one byte: ASCII as itself, a non-ASCII unit as
 /// `JS_SPACE_BYTE` or another byte above 0x7F. Index `i` of the view is index `i` of the string, so an offset found
 /// on the view is the JavaScript offset, and a pass edits `units` at it.
-pub(crate) fn js_view(units: &[u16]) -> Vec<u8> {
+pub fn js_view(units: &[u16]) -> Vec<u8> {
     units
         .iter()
         .map(|&u| match u {

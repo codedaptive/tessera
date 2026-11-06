@@ -9,7 +9,7 @@ use ::search::search::rank::SearchOptions;
 use ::search::search::rank::SearchResult;
 
 impl IndexedProject {
-    pub(crate) fn context_search_nodes(
+    pub fn context_search_nodes(
         &self,
         query: &str,
         kinds: &[NodeKind],

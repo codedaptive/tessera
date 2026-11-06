@@ -11,7 +11,7 @@ use ::store::StoreError;
 /// store's row counts and the write time to `result`, adds the files to `written`, empties `buffer`, and reports
 /// `Storing` with the files written so far. A cold build writes with `write_bundles`; a sync with a write that
 /// also deletes the files' old rows in the same transaction.
-pub(in crate::sync) fn flush_bundles(
+pub(crate) fn flush_bundles(
     buffer: &mut Vec<FileBundle>,
     write: &mut dyn FnMut(&[FileBundle]) -> Result<BatchReport, StoreError>,
     result: &mut IndexResult,

@@ -10,7 +10,7 @@ use crate::discover::run_git;
 /// relative to `root` (git prints paths relative to its working directory, also when `root` is a subfolder of the
 /// repo) with a trailing slash. `ScopeIgnore` uses them as literal paths, so nested `.gitignore` effects prune the
 /// same folders the indexer skips. The whole-directory entry is left out; any failure gives none.
-pub(in crate::extract::discover) fn list_git_ignored_directories(root: &Path) -> Vec<String> {
+pub(in crate::discover) fn list_git_ignored_directories(root: &Path) -> Vec<String> {
     let root_arg = root.to_string_lossy();
     let args = ["-C", &root_arg, "ls-files", "-z", "-o", "-i", "--exclude-standard", "--directory"];
     let Some(out) = run_git(root, &args) else {

@@ -7,7 +7,7 @@ use super::NestedIntervals;
 /// The braces and namespaces of a C++ text, as `scan_cpp_brace_scopes` read them (`CppBraceScopes::new` builds
 /// one). Offsets are UTF-16 offsets.
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct CppBraceScopes {
+pub struct CppBraceScopes {
     /// Each `{` offset's first `}`.
     pub(crate) closes: HashMap<usize, usize>,
     /// The named namespaces' braces, each with its name as written.

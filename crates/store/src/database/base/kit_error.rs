@@ -9,7 +9,7 @@ use crate::wsl::to_wsl_shared_index_error;
 
 /// `StoreError::Wsl` when `err` is a SQLite I/O error on a `.codegraph` index on a Windows drive under WSL (the
 /// fork's guidance), otherwise `StoreError::Kit(err)`.
-pub(in crate::store::database) fn kit_error(err: StorageError, path: &Path) -> StoreError {
+pub(in crate::database) fn kit_error(err: StorageError, path: &Path) -> StoreError {
     match to_wsl_shared_index_error(&err, path, None) {
         Some(wsl) => StoreError::Wsl(wsl),
         None => StoreError::Kit(err),

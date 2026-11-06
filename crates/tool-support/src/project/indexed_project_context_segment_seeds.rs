@@ -7,7 +7,7 @@ use ::shared::NodeKind;
 use ::search::search::segments::extract_segment_search_words;
 
 impl IndexedProject {
-    pub(crate) fn context_segment_seeds(&self, query: &str) -> Result<Vec<String>, String> {
+    pub fn context_segment_seeds(&self, query: &str) -> Result<Vec<String>, String> {
         let words = extract_segment_search_words(query);
         let proposed = {
             let mut catalog = self.catalog.lock().unwrap_or_else(PoisonError::into_inner);

@@ -2,7 +2,7 @@
 
 /// The answer of `classify_git_dir`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::extract::discover) enum GitDirKind {
+pub(in crate::discover) enum GitDirKind {
     /// A `.git` directory, or a pointer to a submodule checkout: distinct code to index as its own repo.
     Embedded,
     /// A pointer into a repo's `worktrees/`: a second working view of a repo already indexed; indexing it would

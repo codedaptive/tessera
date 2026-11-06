@@ -1,7 +1,7 @@
 //! graph's modules from the tools lane.
 
 mod copybook_member_tokens;
-mod find_named_copybooks;
+pub mod find_named_copybooks;
 mod is_copybook_include;
 mod max_copybook_includes;
 mod named_copybook;

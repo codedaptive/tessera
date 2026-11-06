@@ -2,15 +2,15 @@
 
 #[cfg(test)]
 mod unsafe_index_root_reason_tests;
-mod nearest_index_root;
+pub mod nearest_index_root;
 pub use nearest_index_root::nearest_index_root;
 #[cfg(test)]
 mod nearest_index_root_tests;
 pub mod unsafe_index_root_reason;
 pub use unsafe_index_root_reason::unsafe_index_root_reason;
-mod git_root_by_stat;
-mod index_root_admission;
-mod select_index_root_for_call;
+pub mod git_root_by_stat;
+pub mod index_root_admission;
+pub mod select_index_root_for_call;
 mod is_inside_anchor;
 mod missing_project_path_text;
 mod repo_anchor;

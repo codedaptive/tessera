@@ -16,7 +16,7 @@ impl Store {
     /// starts clean; the commit's error is returned either way. A reconnect that fails is not reported here. If
     /// the new connection could not be made, the store keeps the old one with its transaction open: the next
     /// write fails, and reads through the writer see that transaction's rows.
-    pub(in crate::store::database) fn write_transaction<T>(
+    pub(in crate::database) fn write_transaction<T>(
         &self,
         work: impl FnOnce(&dyn RowStore) -> Result<T, StoreError>,
     ) -> Result<T, StoreError> {

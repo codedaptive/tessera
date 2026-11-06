@@ -1,6 +1,6 @@
 //! tool-support's modules from the tools lane.
 
-mod follow_up_name;
+pub mod follow_up_name;
 pub use follow_up_name::follow_up_name;
 #[cfg(test)]
 mod follow_up_name_tests;

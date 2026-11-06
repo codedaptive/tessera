@@ -18,7 +18,7 @@ use ::shared::UnresolvedReference;
 /// column. Only JavaScript, JSX, TypeScript and TSX; comments are blanked first, a member's `foo.require(…)`, a
 /// template literal with a `${…}` hole and TypeScript's `import x = require('y')` (an import statement already)
 /// make none.
-pub(crate) fn commonjs_require_refs(file_path: &str, source: &str, language: Language) -> Vec<UnresolvedReference> {
+pub fn commonjs_require_refs(file_path: &str, source: &str, language: Language) -> Vec<UnresolvedReference> {
     let commonjs = matches!(language, Language::Javascript | Language::Jsx | Language::Typescript | Language::Tsx);
     if !commonjs || !source.contains("require") {
         return Vec::new();

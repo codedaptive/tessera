@@ -16,7 +16,7 @@ const GLOB_DIR_BUDGET: usize = 10_000;
 /// `apps/*/web`, `{apps,libs}/*`, and the nested members of `packages/**/*`. Breadth-first with sorted names, so a
 /// member nearer the root wins a package name a deeper copy also declares. `tools/**` is `tools` too. Cargo's
 /// workspace members are expanded with it too (`rust::cargo::cargo_workspace_crate_map`).
-pub(crate) fn expand_workspace_glob(ctx: &dyn ResolutionContext, pattern: &str) -> Vec<String> {
+pub fn expand_workspace_glob(ctx: &dyn ResolutionContext, pattern: &str) -> Vec<String> {
     let norm = pattern.replace('\\', "/");
     let norm = norm.trim_end_matches('/');
     let glob = compile_glob(norm);

@@ -6,7 +6,7 @@ use ::source_files::js::index_of;
 /// string: no `(` after the quote, or a delimiter (the units between the quote and the `(`) that `delimiter_ok`
 /// refuses on the `view`. A raw string never closed runs to the end of the text. The closing `)delimiter"` is
 /// looked for in `units`, so a delimiter with non-ASCII units matches only itself.
-pub(crate) fn raw_string_end(units: &[u16], view: &[u8], quote: usize, delimiter_ok: fn(&[u8]) -> bool) -> Option<usize> {
+pub fn raw_string_end(units: &[u16], view: &[u8], quote: usize, delimiter_ok: fn(&[u8]) -> bool) -> Option<usize> {
     let paren = index_of(view, b"(", quote + 1)?;
     if !delimiter_ok(&view[quote + 1..paren]) {
         return None;

@@ -9,7 +9,7 @@ use ::store::Store;
 /// Reads every node from `store` (`store_nodes`: file by file in path order, each file's nodes in line order) and
 /// calls `search.rebuild` with them, then stamps the store's revision in a batch of its own (`stamp_batch`). Returns
 /// the warning for the result when a read or a call failed, `None` when the sidecar took them.
-pub(in crate::sync) fn rebuild_search(store: &Store, search: &mut dyn SearchSink) -> Option<String> {
+pub(crate) fn rebuild_search(store: &Store, search: &mut dyn SearchSink) -> Option<String> {
     let nodes = match store_nodes(store) {
         Ok(nodes) => nodes,
         Err(err) => return Some(sink_warning("reading the nodes to rebuild from", &err.to_string())),

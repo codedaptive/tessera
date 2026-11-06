@@ -32,36 +32,36 @@ pub(crate) type SessionSlot = Mutex<Option<Box<dyn Any + Send + Sync>>>;
 
 /// How a call reaches its tool: `Tool::call`, or `Tool::call_in_session` with the session's trusted builder flag.
 #[derive(Clone, Copy, Debug)]
-pub(crate) enum Form {
+pub enum Form {
     Bare,
     Session { has_builder: bool },
 }
 
 /// Every form a root is selected in.
-pub(crate) const FORMS: [Form; 3] = [
+pub const FORMS: [Form; 3] = [
     Form::Bare,
     Form::Session { has_builder: false },
     Form::Session { has_builder: true },
 ];
 
 /// The server's open-project table over the tools' opener; it records each root it opens.
-pub(crate) fn open_table() -> Arc<OpenProjects> {
+pub fn open_table() -> Arc<OpenProjects> {
     let opener: ProjectOpener = Arc::new(open_indexed_project);
     Arc::new(OpenProjects::new(opener, None))
 }
 
 /// A slot holding 7, which no index-root selection may read or change.
-pub(crate) fn sentinel_slot() -> SessionSlot {
+pub fn sentinel_slot() -> SessionSlot {
     Mutex::new(Some(Box::new(7_u32)))
 }
 
 /// Whether `slot` still holds the 7 that `sentinel_slot` gave.
-pub(crate) fn sentinel_kept(slot: &SessionSlot) -> bool {
+pub fn sentinel_kept(slot: &SessionSlot) -> bool {
     slot.lock().unwrap().as_ref().and_then(|value| value.downcast_ref::<u32>()) == Some(&7)
 }
 
 /// A call with `path` as its `projectPath`, `args` as its wire arguments, and a session anchored at `anchor`.
-pub(crate) fn wire_call(path: &Path, anchor: &Path, args: Value, projects: &Arc<OpenProjects>) -> ToolCall {
+pub fn wire_call(path: &Path, anchor: &Path, args: Value, projects: &Arc<OpenProjects>) -> ToolCall {
     let Value::Object(args) = args else {
         panic!("not an object")
     };
@@ -79,7 +79,7 @@ pub(crate) fn wire_call(path: &Path, anchor: &Path, args: Value, projects: &Arc<
 }
 
 /// `tool`'s answer to `call` with `form`'s builder flag, the supplied state slot and the default allowlist.
-pub(crate) fn answer(tool: &str, form: Form, call: &ToolCall, slot: &SessionSlot) -> ToolResult {
+pub fn answer(tool: &str, form: Form, call: &ToolCall, slot: &SessionSlot) -> ToolResult {
     let registry = tool_registry();
     let tool = registry.get(tool).expect("the tool is registered");
     let allowlist = ToolAllowlist::default();
@@ -98,7 +98,7 @@ pub(crate) fn answer(tool: &str, form: Form, call: &ToolCall, slot: &SessionSlot
 }
 
 /// An index at `root` holding one file record and file node per path in `paths`, written with `Store::write_batch`.
-pub(crate) fn index_at(root: &Path, paths: &[&str]) {
+pub fn index_at(root: &Path, paths: &[&str]) {
     std::fs::create_dir_all(root).expect("the project folder");
     let nodes: Vec<Node> = paths
         .iter()

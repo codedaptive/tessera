@@ -2,4 +2,4 @@
 
 /// The key of the revision counter (`Store::revision`). The store writes it inside each write transaction
 /// (`bump_revision`); no fork key has this name. A caller's `set_metadata` under it would be read as the counter.
-pub(in crate::store::database) const REVISION_KEY: &str = "revision";
+pub(in crate::database) const REVISION_KEY: &str = "revision";

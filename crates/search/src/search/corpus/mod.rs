@@ -18,7 +18,7 @@ mod search_kit_id;
 mod search_meta;
 mod search_schema;
 mod search_schema_version;
-mod search_sidecar_path;
+pub mod search_sidecar_path;
 mod sidecar_storage;
 mod write_search_meta;
 mod writer;

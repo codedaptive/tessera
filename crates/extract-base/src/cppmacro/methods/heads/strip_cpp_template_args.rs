@@ -5,7 +5,7 @@ use ::source_files::js::js_trim_units;
 /// `name` without its balanced `<…>` groups, wherever they stand and however deep (`ns::Tpl<Foo<int>>` is
 /// `ns::Tpl`, `Outer<int>::Inner` is `Outer::Inner`), then trimmed; a stray `>` is dropped too. A name with no `<`
 /// comes back as it is, untrimmed.
-pub(crate) fn strip_cpp_template_args(name: &str) -> String {
+pub fn strip_cpp_template_args(name: &str) -> String {
     if !name.contains('<') {
         return name.to_string();
     }

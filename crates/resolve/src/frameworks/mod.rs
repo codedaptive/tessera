@@ -1,7 +1,7 @@
 //! resolve's modules from the resolve lane.
 
-mod applicable_frameworks;
-mod extract_frameworks;
+pub mod applicable_frameworks;
+pub mod extract_frameworks;
 mod framework_attempt;
 mod framework_extraction_result;
 mod framework_registry;
@@ -13,7 +13,7 @@ mod framework_registry_register;
 mod framework_resolver;
 mod framework_result;
 mod pick_by_name_and_kind;
-mod resolving_frameworks;
+pub mod resolving_frameworks;
 mod route_node;
 mod source_site;
 mod swift;

@@ -4,7 +4,7 @@ use ::shared::Node;
 use crate::search::tokenize::fts_tokens;
 use crate::search::tokenize::FtsToken;
 
-pub(crate) fn node_fts_columns(node: &Node) -> Vec<Vec<FtsToken>> {
+pub fn node_fts_columns(node: &Node) -> Vec<Vec<FtsToken>> {
     [
         node.id.as_str(),
         node.name.as_str(),

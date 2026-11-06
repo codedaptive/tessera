@@ -1,8 +1,8 @@
 //! server-core's modules from the server lane.
 
-mod building_note;
+pub mod building_note;
 mod error_code;
-mod error_reply;
+pub mod error_reply;
 pub mod insert_bounded;
 pub mod unbuilt_directory_note;
 pub mod unseeded_worktree_note;

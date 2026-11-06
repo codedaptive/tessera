@@ -4,7 +4,7 @@
 /// written, as in a JavaScript string); a number is its source text. A container holds its children as indices
 /// into the `Vec<JsonValue>` `parse_json` returns, so no value owns another and nothing recurses on drop.
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) enum JsonKind {
+pub enum JsonKind {
     /// The properties in source order, duplicates kept: (key, index of the value).
     Object(Vec<(Vec<u16>, usize)>),
     /// The indices of the elements, in order.

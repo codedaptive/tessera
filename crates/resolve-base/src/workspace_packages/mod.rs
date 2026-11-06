@@ -4,7 +4,7 @@ mod collect_path_deps;
 mod compile_glob;
 mod declared_entries;
 mod directory_with_subpath;
-mod expand_workspace_glob;
+pub mod expand_workspace_glob;
 mod export_targets;
 mod exported_targets;
 mod glob_closure;

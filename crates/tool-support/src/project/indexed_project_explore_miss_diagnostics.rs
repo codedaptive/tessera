@@ -6,7 +6,7 @@ use super::{ExploreMissDiagnostics, IndexedProject};
 use ::search::search::js_length;
 
 impl IndexedProject {
-    pub(crate) fn explore_miss_diagnostics(&self, query: &str) -> Result<ExploreMissDiagnostics, String> {
+    pub fn explore_miss_diagnostics(&self, query: &str) -> Result<ExploreMissDiagnostics, String> {
         let re = regex::Regex::new(r"[\p{L}\p{N}]+").map_err(|e| e.to_string())?;
         let mut words = Vec::new();
         for word in re.find_iter(query).map(|m| m.as_str().to_lowercase()) {

@@ -3,12 +3,12 @@
 mod call_site_location;
 mod definition_heading;
 mod edge_label;
-mod file_filter_note;
-mod find_all_symbols;
-mod find_symbol_matches;
+pub mod file_filter_note;
+pub mod find_all_symbols;
+pub mod find_symbol_matches;
 mod format_node_list;
-mod line_suffix;
-mod neighbour_answer;
+pub mod line_suffix;
+pub mod neighbour_answer;
 mod neighbour_nodes;
 mod neighbour_rows;
 mod neighbour_side;

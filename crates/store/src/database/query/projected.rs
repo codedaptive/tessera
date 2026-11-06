@@ -10,7 +10,7 @@ use crate::row::SqlValue;
 
 /// The `columns` of the rows of `table` matching `predicate`, in no particular order, each through `sql_row`. A
 /// row that does not convert fails the whole call, as in `query_mapped`.
-pub(in crate::store::database) fn projected(
+pub(in crate::database) fn projected(
     rows: &dyn RowStore,
     table: &str,
     columns: &[&str],

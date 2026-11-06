@@ -6,6 +6,6 @@ use std::thread::JoinHandle;
 use super::wal_heal_report::WalHealReport;
 
 /// A writer's heal worker, joined explicitly or on drop so maintenance never outlives its store.
-pub(in crate::store::database) struct WalHealThread {
+pub(in crate::database) struct WalHealThread {
     pub(super) thread: Option<JoinHandle<WalHealReport>>,
 }

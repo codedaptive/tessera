@@ -11,7 +11,7 @@ use crate::project::test_project::node;
 use crate::project::test_project::TestProject;
 
 /// A node of `kind` named `name` (also its qualified name) in `path` at `line`, ending three lines later.
-pub(crate) fn symbol(id: &str, kind: NodeKind, name: &str, path: &str, line: u32) -> Node {
+pub fn symbol(id: &str, kind: NodeKind, name: &str, path: &str, line: u32) -> Node {
     Node {
         name: name.into(),
         qualified_name: name.into(),
@@ -22,7 +22,7 @@ pub(crate) fn symbol(id: &str, kind: NodeKind, name: &str, path: &str, line: u32
 }
 
 /// An edge of `kind` from `source` to `target`.
-pub(crate) fn edge(source: &str, target: &str, kind: EdgeKind) -> Edge {
+pub fn edge(source: &str, target: &str, kind: EdgeKind) -> Edge {
     Edge {
         source: source.into(),
         target: target.into(),
@@ -35,7 +35,7 @@ pub(crate) fn edge(source: &str, target: &str, kind: EdgeKind) -> Edge {
 }
 
 /// A project holding `nodes` and `edges`, a file record for each path the nodes name, and a search sidecar.
-pub(crate) fn graph_project(label: &str, nodes: &[Node], edges: &[Edge]) -> TestProject {
+pub fn graph_project(label: &str, nodes: &[Node], edges: &[Edge]) -> TestProject {
     let mut paths: Vec<&str> = nodes.iter().map(|n| n.file_path.as_str()).collect();
     paths.sort_unstable();
     paths.dedup();
@@ -54,7 +54,7 @@ pub(crate) fn graph_project(label: &str, nodes: &[Node], edges: &[Edge]) -> Test
 
 /// A project whose files `sources` (path, text) are on disk exactly as their records say (hash, size, and an
 /// mtime of 1,000 ms set on both), so none reads as changed since indexing, holding `nodes` and `edges`.
-pub(crate) fn source_project(
+pub fn source_project(
     label: &str,
     sources: &[(&str, &str)],
     nodes: &[Node],

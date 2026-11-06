@@ -4,7 +4,7 @@
 /// starts a literal that runs to the same quote, a `\` skipping the unit after it; the literal may cross lines.
 /// This is the loop the fork writes out in `blankCppAnnotationMacroCalls`, `blankCppInlineAnnotationMacros`,
 /// `blankCStatementMacroCalls` and `blankCFileScopePrefixedDeclMacros`.
-pub(crate) fn quoted_paren_close(text: &[u8], open: usize) -> Option<usize> {
+pub fn quoted_paren_close(text: &[u8], open: usize) -> Option<usize> {
     let mut depth = 0isize;
     let mut i = open;
     while i < text.len() {

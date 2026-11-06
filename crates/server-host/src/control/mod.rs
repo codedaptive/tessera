@@ -1,14 +1,14 @@
 //! server-host's modules from the server lane.
 
-mod judge_lock_holder;
+pub mod judge_lock_holder;
 mod lock_holder;
-mod may_start_server;
+pub mod may_start_server;
 mod older_server;
-mod probe_server;
-mod probe_server_identity;
+pub mod probe_server;
+pub mod probe_server_identity;
 mod read_server_lock;
 mod replace_older_server;
-mod request_project_release;
+pub mod request_project_release;
 mod stop_outcome;
 mod stop_report;
 pub mod stop_server;

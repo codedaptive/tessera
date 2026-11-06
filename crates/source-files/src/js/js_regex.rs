@@ -13,7 +13,7 @@ const DOT: &str = r"[^\n\r]";
 /// go in front as inline flags (`"m"` for JavaScript's `m`; it reads `\r` as a line end too, as JavaScript does).
 /// None when the pattern does not compile, which a pass treats as no match; each pattern's tests compile it.
 /// Lookaround and backreferences have no translation: a pass that needs them scans by hand.
-pub(crate) fn js_regex(pattern: &str, flags: &str) -> Option<Regex> {
+pub fn js_regex(pattern: &str, flags: &str) -> Option<Regex> {
     let mut out = String::from("(?-u)");
     if flags.contains('m') {
         out.push_str("(?mR)");

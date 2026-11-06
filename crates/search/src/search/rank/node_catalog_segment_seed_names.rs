@@ -8,7 +8,7 @@ use crate::search::segments::segment_lookup_variants;
 use crate::search::segments::split_identifier_segments;
 
 impl NodeCatalog {
-    pub(crate) fn segment_seed_names(&self, words: &[String], limit: usize) -> Vec<String> {
+    pub fn segment_seed_names(&self, words: &[String], limit: usize) -> Vec<String> {
         let mut variants: Vec<(String, String)> = Vec::new();
         for word in words {
             for variant in segment_lookup_variants(word) {

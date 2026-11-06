@@ -3,8 +3,8 @@
 mod bounded_edit_distance;
 mod field_filters;
 mod field_filters_of;
-mod fts_phrases;
-mod parse_query;
+pub mod fts_phrases;
+pub mod parse_query;
 mod parsed_query;
 mod passes_field_filters;
 mod passes_name_filters;

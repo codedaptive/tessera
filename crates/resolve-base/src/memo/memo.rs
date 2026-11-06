@@ -6,7 +6,7 @@ use std::sync::Mutex;
 /// A cache from text keys to values, filled as answers are computed (the fork's `Map` memos). A poisoned lock reads as
 /// a miss and writes nothing: the answer is recomputed. Read with `get`, filled with `put`.
 #[derive(Debug)]
-pub(crate) struct Memo<V> {
+pub struct Memo<V> {
     pub(super) map: Mutex<HashMap<String, V>>,
 }
 

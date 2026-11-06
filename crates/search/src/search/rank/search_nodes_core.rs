@@ -24,7 +24,7 @@ use super::search_limit::SearchLimit;
 
 /// Refresh and filter the catalog, choose candidates, supplement exact names, then rescore and cut nonempty queries.
 /// `limit`, not `options.limit`, controls source budgets and the final cut; an FTS read failure drops the reader.
-pub(crate) fn search_nodes_core(
+pub fn search_nodes_core(
     store: &Store,
     catalog: &mut NodeCatalog,
     reader: &mut Option<SearchReader>,

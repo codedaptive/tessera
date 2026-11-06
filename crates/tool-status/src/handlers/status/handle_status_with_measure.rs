@@ -17,7 +17,7 @@ use super::read_status_facts_with_measure::read_status_facts_with_measure;
 
 /// Use the same facts and result projection as runtime status with a supplied measurement, so unit tests can
 /// avoid the shared measurement worker. Arguments are unread, as in `handle_status`.
-pub(crate) fn handle_status_with_measure(
+pub fn handle_status_with_measure(
     project: &IndexedProject,
     _args: &Map<String, Value>,
     mismatch: Option<&WorktreeIndexMismatch>,

@@ -21,7 +21,7 @@ const CATALOG_COLUMNS: [&str; 7] = [
 
 /// The `nodes` rows matching `predicate`, ordered by `rowid`, at most `limit`, with only the catalog columns read.
 /// A row that does not convert fails the whole call, as in `query_mapped`.
-pub(in crate::store::database) fn catalog_rows(
+pub(in crate::database) fn catalog_rows(
     rows: &dyn RowStore,
     predicate: &StoragePredicate,
     limit: Option<usize>,

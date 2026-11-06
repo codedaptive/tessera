@@ -4,6 +4,6 @@ use ::shared::GitignoreRules;
 
 /// `None` for an empty list, the zero-config default that costs nothing; otherwise its rules. The fork's
 /// `loadIncludeMatcher`, `loadExcludeMatcher` and `loadIncludeIgnoredMatcher`, with the patterns passed in.
-pub(in crate::extract::discover) fn optional_rules(patterns: &[String]) -> Option<GitignoreRules> {
+pub(in crate::discover) fn optional_rules(patterns: &[String]) -> Option<GitignoreRules> {
     (!patterns.is_empty()).then(|| GitignoreRules::from_lines(patterns))
 }

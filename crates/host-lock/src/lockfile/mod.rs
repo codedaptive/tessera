@@ -1,12 +1,12 @@
 //! host-lock's modules from the server lane.
 
-mod create_lock_file;
-mod is_process_alive;
+pub mod create_lock_file;
+pub mod is_process_alive;
 mod lock_removal;
 mod lock_snapshot;
-mod process_start_time;
-mod remove_lock_if_unchanged;
-mod snapshot_lock;
+pub mod process_start_time;
+pub mod remove_lock_if_unchanged;
+pub mod snapshot_lock;
 mod with_takeover_guard;
 pub mod write_exclusive_temp;
 pub use create_lock_file::create_lock_file;

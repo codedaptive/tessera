@@ -6,7 +6,7 @@ use ::shared::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
 
-pub(crate) trait LanguageHooks {
+pub trait LanguageHooks {
     fn pre_parse<'a>(&self, source: &'a str, _path: &str) -> Cow<'a, str> {
         Cow::Borrowed(source)
     }

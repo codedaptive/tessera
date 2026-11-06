@@ -12,7 +12,7 @@ use crate::row::SqlValue;
 /// The rows of `table` matching `predicate` (every row for `None`), in `order`, at most `limit`, each converted by
 /// `map` (a `*_from_row` function). A row that does not convert fails the whole call: the store wrote every row,
 /// so one that does not read back is corruption, not data to skip.
-pub(in crate::store::database) fn query_mapped<T>(
+pub(in crate::database) fn query_mapped<T>(
     rows: &dyn RowStore,
     table: &str,
     predicate: Option<&StoragePredicate>,

@@ -6,7 +6,7 @@ use crate::row::SqlValue;
 
 /// Match `ref_name IN (text names) OR (instr(ref_name, '.') > 1 AND first_part IN (text names))`.
 /// Exact matching preserves storage classes; only the instr/substr branch coerces a numeric scalar to text.
-pub(in crate::store::database) fn through_names(value: &SqlValue, names: &HashSet<&str>) -> bool {
+pub(in crate::database) fn through_names(value: &SqlValue, names: &HashSet<&str>) -> bool {
     match value {
         SqlValue::Text(text) => {
             names.contains(text.as_str())

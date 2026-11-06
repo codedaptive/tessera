@@ -16,7 +16,7 @@ use crate::discover::ScanConfig;
 /// embedded repos entered), filtered by `ScopeIgnore` so the built-in defaults apply to tracked files too and files
 /// inside an embedded repo answer to that repo's rules; then the files `include` forces in. `None` when git does not
 /// know `root`, when the repo above `root` ignores it, or when a git listing fails: the caller walks the directory.
-pub(in crate::extract::discover) fn git_visible_files(root: &Path, config: &ScanConfig) -> Option<Vec<String>> {
+pub(in crate::discover) fn git_visible_files(root: &Path, config: &ScanConfig) -> Option<Vec<String>> {
     let top = run_git(root, &["rev-parse", "--show-toplevel"])?;
     // Compared canonically: git prints the real path, and `root` may reach it through a symlink.
     let same_root = fs::canonicalize(top.trim()).ok() == fs::canonicalize(root).ok();

@@ -1,8 +1,8 @@
 //! graph's modules from the tools lane.
 
-mod build_type_hierarchy;
+pub mod build_type_hierarchy;
 mod can_have_hierarchy;
-mod count_implementers;
+pub mod count_implementers;
 mod dispatch_min_implementers;
 mod hierarchy_edge_kinds;
 mod hierarchy_edges;

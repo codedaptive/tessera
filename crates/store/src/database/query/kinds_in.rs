@@ -5,7 +5,7 @@ use persistence_kit::{Column, StoragePredicate, TypedValue};
 use ::shared::EdgeKind;
 
 /// `table.kind IN (kinds)`, or `None` for no kinds, which means every kind (the fork's `kinds?: EdgeKind[]`).
-pub(in crate::store::database) fn kinds_in(
+pub(in crate::database) fn kinds_in(
     table: &str,
     kinds: &[EdgeKind],
 ) -> Option<StoragePredicate> {

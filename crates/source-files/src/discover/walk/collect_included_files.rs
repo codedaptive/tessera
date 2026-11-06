@@ -19,7 +19,7 @@ use crate::is_source_file;
 /// it matches `include`, is not hit by `exclude` (which always wins), is a source file, and is not under a built-in
 /// default-ignored folder, `.git` or an index folder. `.gitignore` is deliberately not consulted: overriding it is
 /// the point. Symlinks are followed, each real folder once. Empty when nothing is included.
-pub(in crate::extract::discover) fn collect_included_files(root: &Path, config: &ScanConfig) -> Vec<String> {
+pub(in crate::discover) fn collect_included_files(root: &Path, config: &ScanConfig) -> Vec<String> {
     let Some(include) = optional_rules(&config.include) else {
         return Vec::new();
     };

@@ -2,7 +2,7 @@
 
 /// A Rust count or the fork's uncoerced JavaScript number.
 #[derive(Clone, Copy)]
-pub(crate) enum SearchLimit {
+pub enum SearchLimit {
     Count(usize),
     Js(f64),
 }

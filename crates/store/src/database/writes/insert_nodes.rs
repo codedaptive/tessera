@@ -13,7 +13,7 @@ use crate::database::writes::node_values::node_values;
 /// `insertNode` skips it; of several nodes with one id in `nodes`, only the last is stored. A plain insert is tried
 /// first, and only an id already in the table is rewritten with an upsert, so the common path pays none of the
 /// Kit's upsert pre-read. Inside the caller's transaction: a failed insert undoes only itself.
-pub(in crate::store::database) fn insert_nodes(
+pub(in crate::database) fn insert_nodes(
     rows: &dyn RowStore,
     nodes: &[Node],
     report: &mut BatchReport,

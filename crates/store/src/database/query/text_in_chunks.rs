@@ -4,11 +4,11 @@ use persistence_kit::{Column, StoragePredicate, TypedValue};
 
 /// The most values one `IN` binds. SQLite (3.39, as the Kit links it) allows 32,766 parameters per statement; the
 /// rest of the margin leaves room for the other terms a predicate binds.
-pub(in crate::store::database) const IN_CHUNK: usize = 30_000;
+pub(in crate::database) const IN_CHUNK: usize = 30_000;
 
 /// One `table.column IN (...)` per chunk of at most `IN_CHUNK` of `values`, after dropping repeats. No values give
 /// no predicates.
-pub(in crate::store::database) fn text_in_chunks(
+pub(in crate::database) fn text_in_chunks(
     table: &str,
     column: &str,
     values: &[&str],

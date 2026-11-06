@@ -15,7 +15,7 @@ use crate::row::SqlValue;
 /// Source node id -> (file path, language), for the stored source nodes of `edges`, read with only those three
 /// columns, one query per `IN_CHUNK` ids. A source not stored has no entry. Unknown language text is
 /// `RowError::UnknownValue`, as in `node_from_row`.
-pub(in crate::store::database) fn edge_source_nodes(
+pub(in crate::database) fn edge_source_nodes(
     rows: &dyn RowStore,
     edges: &[(i64, Edge)],
 ) -> Result<HashMap<String, (String, Language)>, StoreError> {

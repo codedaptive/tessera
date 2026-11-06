@@ -22,7 +22,7 @@ use ::search::search::corpus::SearchWriter;
 /// Search opens and cleanup use `store.path()`; `root` is only the project scan root. A retained search writer
 /// must belong to this same store's database path: the caller keeps that pair coherent across calls.
 /// An absent scan override loads `root`'s config once per call; an explicit scan replaces it, even when empty.
-pub(in crate::sync) fn sync_project_with_store(
+pub fn sync_project_with_store(
     root: &Path,
     store: &Store,
     search: &mut Option<SearchWriter>,

@@ -16,7 +16,7 @@ fn delimiter_ok(d: &[u8]) -> bool {
 /// don't balance. The scan skips comments, string and character literals (raw strings and digit separators too) and
 /// preprocessor lines. Each branch of an `#if` is read from the braces open at the `#if`, and the scan goes on after
 /// `#endif` with the first branch's, so `#if A` `struct X : B {` `#else` `struct X {` `#endif` opens one scope.
-pub(crate) fn scan_cpp_brace_scopes(units: &[u16]) -> Option<CppBraceScopes> {
+pub fn scan_cpp_brace_scopes(units: &[u16]) -> Option<CppBraceScopes> {
     let view = js_view(units);
     let n = view.len();
     let mut closes: HashMap<usize, usize> = HashMap::new();

@@ -12,7 +12,7 @@ use ::search::search::corpus::SearchWriter;
 /// one stamped at a different store revision, is rebuilt from the store. An existing unstamped sidecar claims no
 /// revision and is accepted as it is. Returns the writer (`None` when opening failed) and any open/check warning.
 /// Both retained builder holds and one-shot syncs use this when they have no writer to reuse.
-pub(in crate::sync) fn open_hold_search(
+pub fn open_hold_search(
     store: &Store,
     db_path: &Path,
 ) -> (Option<SearchWriter>, Option<String>) {

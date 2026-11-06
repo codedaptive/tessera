@@ -4,7 +4,7 @@ use crate::tree_sitter::ImportInfo;
 
 /// `Option<ImportInfo>` cannot tell an absent hook from one that declined, and their fallbacks differ
 /// (f2b04c92 tree-sitter.ts:4768-4839).
-pub(crate) enum ImportHookOutcome {
+pub enum ImportHookOutcome {
     Absent,
     Declined,
     Handled(ImportInfo),

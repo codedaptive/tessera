@@ -3,7 +3,7 @@
 use super::{LanguageHooks, MetadataHooks, WalkerOptions};
 use ::shared::Language;
 
-pub(crate) trait LanguageExtractor {
+pub trait LanguageExtractor {
     fn grammar(&self) -> ::tree_sitter::Language;
     fn language(&self) -> Language;
     fn function_types(&self) -> &'static [&'static str] {
