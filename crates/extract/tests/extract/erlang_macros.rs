@@ -2,7 +2,8 @@
 //! macro's constant node, a use site joins the call chain, bare reads are references, predefined macros are skipped
 //! and a macro's arguments keep their calls, and macros chain.
 
-use tessera::shared::{ExtractionResult, NodeKind};
+use ::shared::ExtractionResult;
+use ::shared::NodeKind;
 
 use crate::erlang_support::{extract_erlang, from_node, named};
 

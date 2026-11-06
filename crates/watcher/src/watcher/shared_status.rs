@@ -3,7 +3,7 @@
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
-use crate::extract::ScopeIgnore;
+use ::source_files::ScopeIgnore;
 
 /// Written by the worker thread, read by `FileWatcher`.
 #[derive(Default)]

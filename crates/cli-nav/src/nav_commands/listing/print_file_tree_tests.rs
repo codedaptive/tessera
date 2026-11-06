@@ -3,9 +3,12 @@
 //! skips nothing, `depth > NaN` being false); the last child's children indented four spaces.
 
 use super::print_file_tree;
-use crate::cli::{Glyphs, ASCII_GLYPHS, UNICODE_GLYPHS};
-use crate::shared::{FileRecord, Language};
-use crate::tools::project::test_project::file_record;
+use ::cli_support::Glyphs;
+use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::UNICODE_GLYPHS;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::tool_support::project::test_project::file_record;
 
 fn records() -> Vec<FileRecord> {
     vec![

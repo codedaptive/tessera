@@ -1,12 +1,11 @@
 //! `rust_call_value_type`: value types from method signatures, receiver-preserving clone and written constructors.
 
 use super::{rust_method_return, rust_path_return, rust_unwrapped, rust_value_type};
-use crate::resolve::rust::{
-    scopes::RustScopes,
-    types::{rust_captures, RustWrittenType},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::scopes::RustScopes;
+use crate::rust::types::rust_captures;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn rust_call_value_type(
     call: (&str, &str),

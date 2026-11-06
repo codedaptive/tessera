@@ -1,6 +1,7 @@
 //! `HierarchyEntry`: one type in a hierarchy, and the edge that puts it there.
 
-use crate::shared::{Edge, Node};
+use ::shared::Edge;
+use ::shared::Node;
 
 use super::hierarchy_relation::HierarchyRelation;
 

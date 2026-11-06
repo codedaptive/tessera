@@ -4,7 +4,7 @@ use super::{
     super::{docstring_for, initializer_signature, ExtractorContext, NodeExtra},
     object_owner_path::object_owner_path,
 };
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

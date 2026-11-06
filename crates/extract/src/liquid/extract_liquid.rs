@@ -2,14 +2,17 @@
 
 use std::time::Instant;
 
-use super::super::js::{js_view, line_starts};
-use super::super::markup::{markup_file_node, now_ms};
+use ::source_files::js::js_view;
+use ::source_files::js::line_starts;
+use ::extract_base::markup::markup_file_node;
+use ::extract_base::markup::now_ms;
 use super::{
     add_schemas, add_shopify_sections, add_tag_reference, add_variable, capture_name_end, find_tag_occurrences,
     group_text, silent_regions, LiquidOut,
 };
-use crate::ids::NodeIdAllocator;
-use crate::shared::{ExtractionResult, Language};
+use ::kernel::ids::NodeIdAllocator;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 /// The quoted name of a `render`, `include`, `section` or `sections` tag.
 const QUOTED_NAME: &str = r#"['"]([^'"]+)['"]"#;

@@ -4,8 +4,8 @@ use super::{
     gate_framework_language::gate_framework_language, higher_confidence::higher_confidence,
     ReferenceResolver,
 };
-use crate::resolve::frameworks::FrameworkAttempt;
-use crate::resolve::types::UnresolvedRef;
+use crate::frameworks::FrameworkAttempt;
+use ::resolve_base::types::UnresolvedRef;
 
 impl ReferenceResolver<'_> {
     pub(super) fn framework_candidates(&self, r: &UnresolvedRef) -> FrameworkAttempt {

@@ -6,7 +6,7 @@
 //! (127-139) are ported. Fixture as in the fork's `beforeAll` (the fork's `tests/files.rs` is written under `tests/`).
 
 use crate::support::e2e::Graph;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 const FILES: &[(&str, &str)] = &[
     (

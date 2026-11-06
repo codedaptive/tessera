@@ -3,8 +3,9 @@
 use super::candidate_filters::CandidateFilters;
 use super::fuzzy_candidates::fuzzy_candidates;
 use super::rank_fixture::{catalog, ids, node, of_kind};
-use crate::shared::{Node, NodeKind};
-use crate::tools::search::query::FieldFilters;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::search::query::FieldFilters;
 
 #[test]
 fn names_within_the_distance_come_by_distance_then_name_order_scored_by_distance() {

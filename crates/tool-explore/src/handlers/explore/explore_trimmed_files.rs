@@ -1,6 +1,7 @@
 //! Completeness is measured against delivered spans and trusted coverage, not a renderer's mode flag.
 use super::rendering::FileSection;
-use crate::tools::explore::source::{elided_wanted_spans, ExplorePartialFile};
+use crate::explore::source::elided_wanted_spans;
+use crate::explore::source::ExplorePartialFile;
 pub(crate) fn explore_trimmed_files(sections: &[FileSection]) -> Vec<ExplorePartialFile> {
     sections
         .iter()

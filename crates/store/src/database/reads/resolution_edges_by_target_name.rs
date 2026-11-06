@@ -4,16 +4,19 @@ use std::collections::{BTreeMap, HashMap};
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use crate::shared::{Edge, Provenance};
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::projected::projected;
-use crate::store::database::query::query_mapped::query_mapped;
-use crate::store::database::query::text_in_chunks::text_in_chunks;
-use crate::store::database::reads::edge_source_nodes::edge_source_nodes;
-use crate::store::database::reads::kept_target_names::kept_target_names;
-use crate::store::database::reads::resolution_edge::ResolutionEdge;
-use crate::store::row::{edge_from_row, RowError, SqlValue};
+use ::shared::Edge;
+use ::shared::Provenance;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::projected::projected;
+use crate::database::query::query_mapped::query_mapped;
+use crate::database::query::text_in_chunks::text_in_chunks;
+use crate::database::reads::edge_source_nodes::edge_source_nodes;
+use crate::database::reads::kept_target_names::kept_target_names;
+use crate::database::reads::resolution_edge::ResolutionEdge;
+use crate::row::edge_from_row;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 impl Store {
     /// The edges whose target node is named one of `names` (exactly, as `nodes_by_name`), leaving out edges a

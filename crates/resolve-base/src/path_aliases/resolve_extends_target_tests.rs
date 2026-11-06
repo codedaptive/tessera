@@ -1,9 +1,9 @@
 //! `extends` targets: relative with and without `.json`, a directory's tsconfig, and node_modules by walking up.
 
 use super::resolve_extends_target::resolve_extends_target;
-use crate::resolve::test_support::disk_context;
+use crate::test_support::disk_context;
 
-fn ctx() -> crate::resolve::context::MemoryContext {
+fn ctx() -> crate::context::MemoryContext {
     disk_context(&[
         ("base.json", "{}".into()),
         ("shared/tsconfig.json", "{}".into()),

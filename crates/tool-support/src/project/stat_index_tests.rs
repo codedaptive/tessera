@@ -1,4 +1,4 @@
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 use super::stat_index::stat_index;
 

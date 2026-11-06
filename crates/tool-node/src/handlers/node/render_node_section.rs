@@ -1,7 +1,7 @@
 //! `render_node_section`: one symbol's section of a `codegraph_node` answer.
 
-use crate::shared::Node;
-use crate::tools::project::IndexedProject;
+use ::shared::Node;
+use ::tool_support::project::IndexedProject;
 
 use super::container_kinds::CONTAINER_KINDS;
 use super::container_outline::container_outline;

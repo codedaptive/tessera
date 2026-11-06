@@ -1,7 +1,7 @@
 //! `StoreContext::read`: the read's value passed through, the call counted as a read, inside a method or not.
 
 use super::StoreContext;
-use crate::resolve::test_support::TempStore;
+use crate::test_support::TempStore;
 
 #[test]
 fn reads_are_counted_apart_from_the_method_that_makes_them() {

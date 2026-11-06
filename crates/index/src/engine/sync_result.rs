@@ -1,6 +1,6 @@
 //! `SyncResult`: what a sync did.
 
-use crate::sync::IndexResult;
+use crate::IndexResult;
 
 /// The fork's `SyncResult`, for `sync_repo` and `sync_paths`. The path lists are sorted. `added` and `modified` are
 /// what the reconcile found: with `cancelled`, those past the point it stopped were not written, and the next sync

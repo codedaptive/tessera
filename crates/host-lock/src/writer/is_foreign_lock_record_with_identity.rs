@@ -1,7 +1,8 @@
 //! Classifying a writer record against a caller-selected index identity.
 
 use super::{read_index_identity, IndexIdentity, WriterLockInfo};
-use crate::server::lockfile::{is_process_alive, process_start_time};
+use crate::lockfile::is_process_alive;
+use crate::lockfile::process_start_time;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 

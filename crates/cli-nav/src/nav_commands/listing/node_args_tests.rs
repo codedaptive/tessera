@@ -4,7 +4,7 @@
 //! `parseInt`'s positive result; `--offset` is passed separately and `--symbols-only` passes `symbolsOnly`.
 
 use super::node_args::{node_args, node_offset};
-use crate::cli::nav_commands::support::NavArgs;
+use crate::nav_commands::support::NavArgs;
 
 fn args(name: Option<&str>, options: &[(&str, &str)]) -> String {
     let parsed = NavArgs {

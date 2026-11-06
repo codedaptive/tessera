@@ -1,6 +1,4 @@
-//! `StoreContext`: the `ResolutionContext` over the index database (`crate::store`) and the project root on disk,
-//! with bounded per-run memos of its answers (`MemoBounds`) and the counts of its own work (`ContextProfile`,
-//! `ReadCounts`).
+//! resolve-base's modules from the resolve lane.
 
 mod context_memo;
 mod context_memo_new;
@@ -30,12 +28,10 @@ mod store_context_remembered_files;
 mod store_context_resolution;
 mod store_context_take_error;
 mod store_context_with_memo_bounds;
-
 pub use context_profile::ContextProfile;
 pub use memo_bounds::MemoBounds;
 pub use read_counts::ReadCounts;
 pub use store_context::StoreContext;
-
 #[cfg(test)]
 mod context_memo_new_tests;
 #[cfg(test)]

@@ -1,14 +1,15 @@
 //! The text a declaration's parameters are read from.
 
 use super::declaration_head::declaration_head;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use crate::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn lines(n: usize) -> Vec<String> {
     (1..=n).map(|i| format!("l{i}")).collect()
 }
 
-fn decl(start: u32, end: u32) -> crate::shared::Node {
+fn decl(start: u32, end: u32) -> ::shared::Node {
     let mut n = node(
         "d",
         NodeKind::Function,

@@ -1,7 +1,9 @@
 use super::builder_test_support::{repo, OtherProcess};
 use super::lock_unavailable::lock_unavailable;
-use crate::server::writer::{writer_pid_path, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
-use crate::sync::WatchSyncError;
+use ::host_lock::writer::writer_pid_path;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::watch_sync::WatchSyncError;
 
 #[test]
 fn a_free_root_or_one_this_process_writes_is_available() {

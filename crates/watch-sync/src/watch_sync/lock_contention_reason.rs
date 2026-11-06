@@ -1,6 +1,6 @@
 //! `lock_contention_reason`: the driver's degrade text for a writer lock held past the retry budget.
 
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 /// Word for word the fork's (`flush`), except that the command it names is `PROGRAM_NAME`'s (as the watcher's own
 /// texts in `watcher::degrade_reasons`).

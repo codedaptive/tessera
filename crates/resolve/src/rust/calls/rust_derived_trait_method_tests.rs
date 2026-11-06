@@ -6,13 +6,19 @@
 //! checking the selected declaration's own derives and rejecting plain or same-named declarations without them.
 
 use super::rust_derived_trait_method::rust_derived_trait_method;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::modules::rust_ref_offset;
-use crate::resolve::rust::types::{rust_read_type, RustWrittenType};
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::types::rust_read_type;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const DERIVED_SHAPE: &str = "pub trait Shape {\n    fn open(&self) -> u8 {\n        1\n    }\n}\n#[derive(Shape)]\npub struct A;\npub struct B;\nfn f(b: B) {\n    let _last = 0;\n}\n";
 

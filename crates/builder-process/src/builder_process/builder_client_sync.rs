@@ -2,7 +2,8 @@
 
 use super::client_rpc::client_rpc;
 use super::BuilderClient;
-use crate::sync::{BuilderRequest, WatchSyncError};
+use ::builder::BuilderRequest;
+use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
     /// The fork's `sync`: a sync job at sync priority; how many files it added, changed or removed (0 when the reply

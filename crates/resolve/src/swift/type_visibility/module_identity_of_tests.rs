@@ -1,6 +1,7 @@
 use super::module_identity_of::module_identity_of;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn the_identity_of_the_nodes_file() {

@@ -8,8 +8,13 @@ use std::sync::mpsc::{self, Receiver};
 use std::sync::Once;
 use std::time::Duration;
 
-use tessera::shared::test_support::TempDir;
-use tessera::sync::{ChangeSet, FileWatcher, GitAnswer, SystemGit, WatchOptions, WatchProbe};
+use ::shared::test_support::TempDir;
+use ::watcher::ChangeSet;
+use ::watcher::FileWatcher;
+use ::repo_state::GitAnswer;
+use ::repo_state::SystemGit;
+use ::watcher::WatchOptions;
+use ::watcher::WatchProbe;
 static GIT_ENV: Once = Once::new();
 
 /// Hang guard for real git under machine load (S-34), not a bound under test. At load 160, rev-parse took 8-14 s
@@ -20,7 +25,7 @@ pub const REAL_GIT_HANG_GUARD: Duration = Duration::from_secs(60);
 /// rev-parse was measured at 8-14 s at load 160 against `SystemGit`'s 5 s bound.
 pub struct PatientGit;
 
-impl tessera::sync::Git for PatientGit {
+impl ::repo_state::Git for PatientGit {
     fn run(&self, cwd: &Path, args: &[&str]) -> GitAnswer {
         SystemGit.run_within(cwd, args, REAL_GIT_HANG_GUARD)
     }

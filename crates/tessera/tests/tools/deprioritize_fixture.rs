@@ -5,9 +5,10 @@
 use std::time::{Duration, SystemTime};
 
 use serde_json::json;
-use tessera::shared::NodeKind;
-use tessera::tools::explore::context::{find_relevant_context, FindRelevantContextOptions};
-use tessera::tools::project::IndexedProject;
+use ::shared::NodeKind;
+use ::tool_explore::explore::context::find_relevant_context;
+use ::tool_explore::explore::context::FindRelevantContextOptions;
+use ::tool_support::project::IndexedProject;
 
 use super::indexed_repo::IndexedRepo;
 

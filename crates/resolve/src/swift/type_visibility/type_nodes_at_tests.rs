@@ -1,6 +1,7 @@
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::test_support::{node_at, swift_project};
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
 
 const A: &str = "A.swift";
 const B: &str = "B.swift";
@@ -15,7 +16,7 @@ fn the_declaration_and_the_extensions_of_its_path_only() {
     ]);
     let memo = SwiftMemo::default();
     let t = SwiftTypes::new(&ctx, &memo);
-    let ids = |v: Vec<crate::shared::Node>| v.into_iter().map(|n| n.id).collect::<Vec<_>>();
+    let ids = |v: Vec<::shared::Node>| v.into_iter().map(|n| n.id).collect::<Vec<_>>();
     let top = node_at(&ctx, A, 1);
     assert_eq!(
         ids(t.type_nodes_at(&top, "T")),

@@ -1,5 +1,5 @@
 //! Erlang/Lua symbol spelling is normalized once; path pinning still reads the raw query.
-use crate::tools::search::is_js_whitespace;
+use ::search::search::is_js_whitespace;
 use regex::Regex;
 fn delimiter(c: char) -> bool {
     is_js_whitespace(c) || matches!(c, ',' | '(' | ')' | '[' | ']')

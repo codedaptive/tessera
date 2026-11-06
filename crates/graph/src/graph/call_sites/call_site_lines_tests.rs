@@ -1,6 +1,6 @@
-use crate::shared::EdgeKind;
-use crate::tools::graph::call_sites::call_site_lines;
-use crate::tools::graph::test_support::edge;
+use ::shared::EdgeKind;
+use crate::graph::call_sites::call_site_lines;
+use crate::graph::test_support::edge;
 
 #[test]
 fn call_site_lines_are_sorted_unique_and_positive() {

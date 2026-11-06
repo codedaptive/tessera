@@ -3,7 +3,7 @@
 use std::fs;
 
 use super::project_config_test_support::{config_path, strings, write_config, TempRoot};
-use crate::extract::load_exclude_patterns;
+use crate::load_exclude_patterns;
 
 #[test]
 fn a_missing_config_is_empty() {

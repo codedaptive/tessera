@@ -2,8 +2,9 @@ use serde_json::{json, Value};
 
 use super::extract_extensions::extract_extensions;
 use super::project_config_test_support::language_map;
-use crate::extract::liquid::json::{parse_json, JsonValue};
-use crate::shared::Language;
+use crate::liquid::json::parse_json;
+use crate::liquid::json::JsonValue;
+use ::shared::Language;
 
 fn arena(value: &Value) -> Vec<JsonValue> {
     parse_json(&value.to_string().encode_utf16().collect::<Vec<_>>(), false).unwrap()

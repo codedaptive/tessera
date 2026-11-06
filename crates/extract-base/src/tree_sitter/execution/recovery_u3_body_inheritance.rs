@@ -4,8 +4,13 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, refs_from};
-use crate::extract::tree_sitter::{LanguageHooks, WalkerOptions};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::WalkerOptions;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 /// References of `kind` emitted from the single node named `owner`, as (name, line, column) in emission order.

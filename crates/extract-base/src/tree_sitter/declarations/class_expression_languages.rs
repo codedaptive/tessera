@@ -1,6 +1,6 @@
 //! Languages whose `class` node is a class expression (f2b04c92 tree-sitter.ts:467).
 
-use crate::shared::Language;
+use ::shared::Language;
 
 /// The TS/JS family and ArkTS: there a `class` is a class only when named, never exported by its own name,
 /// and its head is its signature.

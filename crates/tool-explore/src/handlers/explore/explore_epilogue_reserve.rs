@@ -3,7 +3,7 @@ use super::{
     explore_summary::explore_summary, gather::ExploreGather, rank::RankedExplore,
     rendering::ExploreAllocation,
 };
-use crate::tools::search::js_length;
+use ::search::search::js_length;
 
 pub(crate) fn explore_epilogue_reserve(
     gather: &ExploreGather,

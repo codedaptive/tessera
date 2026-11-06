@@ -1,6 +1,8 @@
 use super::run_sync;
-use crate::cli::{index_support::IndexOptions, ASCII_GLYPHS, ServeEnv};
-use crate::shared::test_support::TempDir;
+use crate::index_support::IndexOptions;
+use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::ServeEnv;
+use ::shared::test_support::TempDir;
 
 #[test]
 fn quiet_uninitialized_sync_fails_silently_and_normal_sync_names_the_project() {

@@ -4,14 +4,17 @@ use super::{
     rust_methods_named, rust_pick_method, rust_provided_method, rust_specialized,
     rust_trait_in_scope,
 };
-use crate::resolve::rust::{
-    modules::rust_node_offset,
-    scope::{rust_scopes_of, rust_trait_impl_header},
-    types::{rust_path_head, rust_std_methods, rust_type_lookup},
-    RustCx,
-};
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
-use crate::shared::{Language, NodeKind};
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scope::rust_trait_impl_header;
+use crate::rust::types::rust_path_head;
+use crate::rust::types::rust_std_methods;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 pub(crate) fn rust_outside_type_call(
     name: &str,

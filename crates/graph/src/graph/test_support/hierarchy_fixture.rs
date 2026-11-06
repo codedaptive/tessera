@@ -4,8 +4,11 @@
 
 use serde_json::json;
 
-use crate::shared::{EdgeKind as E, Language, Node, NodeKind as K};
-use crate::tools::graph::reader::InMemoryGraph;
+use ::shared::EdgeKind as E;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind as K;
+use crate::graph::reader::InMemoryGraph;
 
 use super::{edge, node, synthesized_edge};
 

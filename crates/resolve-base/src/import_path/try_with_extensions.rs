@@ -3,8 +3,8 @@
 use super::extensions_for::extensions_for;
 use super::find_source_for_emitted::find_source_for_emitted;
 use super::indexed_spelling::indexed_spelling;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use ::shared::Language;
 
 /// The file `base` names on disk: with each suffix the language tries, as it is, or as an emitted `.js` standing for a
 /// source file; each spelled as the index keys it.

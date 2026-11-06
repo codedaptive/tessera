@@ -6,7 +6,7 @@ use regex::Regex;
 
 use super::blank_string_literals::blank_string_literals;
 use super::head_text::head_text;
-use crate::shared::Node;
+use ::shared::Node;
 
 /// Whether the class_declaration at `node`'s position opens with `extension` (its first declaration keyword, past
 /// attributes and modifiers), read from the file's lines.

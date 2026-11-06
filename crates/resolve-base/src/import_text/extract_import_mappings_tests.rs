@@ -1,7 +1,7 @@
 //! Port of import-default-as.test.ts, import-type-modifier.test.ts and resolution.test.ts's JS/TS mapping cases.
 
 use super::extract_import_mappings;
-use crate::shared::Language;
+use ::shared::Language;
 
 fn tsx(source: &str) -> Vec<String> {
     mappings(source, Language::Tsx)

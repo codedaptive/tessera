@@ -1,6 +1,9 @@
 //! `StoreBatch`: rows to write in one transaction.
 
-use crate::shared::{Edge, FileRecord, Node, UnresolvedReference};
+use ::shared::Edge;
+use ::shared::FileRecord;
+use ::shared::Node;
+use ::shared::UnresolvedReference;
 
 /// What one `Store::write_batch` writes, normally one file's extraction (the fork's `storeFileBundle`): its nodes,
 /// edges, unresolved references and file record. Any part may be empty.

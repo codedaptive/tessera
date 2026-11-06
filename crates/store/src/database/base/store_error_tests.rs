@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use persistence_kit::StorageError;
 
-use crate::store::database::StoreError;
+use crate::database::StoreError;
 
 #[test]
 fn messages_say_what_failed() {

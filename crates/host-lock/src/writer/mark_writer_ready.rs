@@ -1,7 +1,7 @@
 //! Marking the writer caught up.
 
 use super::{read_writer_lock, writer_pid_path, WRITER_LOCK_FILE};
-use crate::server::lockfile::write_exclusive_temp;
+use crate::lockfile::write_exclusive_temp;
 use std::path::Path;
 
 /// Rewrites this process's `writer.pid` on `project_root` with `ready: true`, keeping its stamp, as the fork's

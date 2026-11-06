@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use super::hold::Hold;
 use super::job_outcome::JobOutcome;
 use super::maintenance::StepOutcome;
-use crate::sync::BuilderQueue;
+use crate::BuilderQueue;
 
 /// The queue, the held roots by canonical root, the roots whose cold build is queued or running (the fork's
 /// `BuilderSeedHost.cold`) and those whose build failed in this builder (not built again until it restarts), and

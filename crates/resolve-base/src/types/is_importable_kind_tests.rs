@@ -1,7 +1,7 @@
 //! Members that live inside a type are never importable.
 
 use super::is_importable_kind;
-use crate::shared::NodeKind::*;
+use ::shared::NodeKind::*;
 
 #[test]
 fn members_are_not_importable() {

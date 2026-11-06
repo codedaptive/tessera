@@ -1,7 +1,8 @@
 //! `is_foreign_receiver_self_loop`: a by-name guess that lands on the calling method through another object.
 
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, Node};
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
 
 /// Whether the one method a by-name guess found is the calling method itself while the receiver is another object
 /// (fork `isForeignReceiverSelfLoop`): `wrapped.unbind(v)` inside `unbind(v)` is not recursion. `this`, `self`, `Self`,

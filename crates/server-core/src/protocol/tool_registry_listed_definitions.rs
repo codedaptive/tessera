@@ -1,7 +1,7 @@
 //! `ToolRegistry::listed_definitions`: what `tools/list` shows one session.
 
 use super::ToolRegistry;
-use crate::server::allowlist::ToolAllowlist;
+use crate::allowlist::ToolAllowlist;
 use serde_json::Value;
 
 impl ToolRegistry {

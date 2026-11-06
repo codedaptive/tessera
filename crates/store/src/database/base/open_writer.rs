@@ -3,8 +3,8 @@
 use std::path::Path;
 use std::time::Duration;
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
 
 /// How long the writer waits for SQLite's lock. Only another writer holds it for long, and the builder is the only
 /// writer, so a long wait is a stuck process, not contention.

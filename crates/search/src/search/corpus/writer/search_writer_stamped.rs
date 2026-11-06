@@ -1,7 +1,7 @@
 //! `SearchWriter::stamped`.
 
 use super::search_writer::SearchWriter;
-use crate::tools::search::corpus::read_search_meta::read_search_meta;
+use crate::search::corpus::read_search_meta::read_search_meta;
 
 impl SearchWriter {
     /// The store revision the last committed stamp wrote (`stamp`), read from the sidecar: `None` when none was

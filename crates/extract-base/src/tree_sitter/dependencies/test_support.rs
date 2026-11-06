@@ -1,13 +1,13 @@
 //! Parser-only fixtures for the generic reference algorithms; no production language adapter.
 
 use super::super::{LanguageExtractor, LanguageHooks, WalkerOptions};
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 pub fn with_tree<T>(language: &str, source: &str, f: impl FnOnce(Node) -> T) -> T {
     let mut parser = ::tree_sitter::Parser::new();
     parser
-        .set_language(&crate::langs::grammar_for(language).unwrap())
+        .set_language(&::kernel::langs::grammar_for(language).unwrap())
         .unwrap();
     let tree = parser.parse(source, None).unwrap();
     assert!(
@@ -56,7 +56,7 @@ pub struct Config {
 }
 impl LanguageExtractor for Config {
     fn grammar(&self) -> ::tree_sitter::Language {
-        crate::langs::grammar_for(self.language.as_str()).unwrap()
+        ::kernel::langs::grammar_for(self.language.as_str()).unwrap()
     }
     fn language(&self) -> Language {
         self.language

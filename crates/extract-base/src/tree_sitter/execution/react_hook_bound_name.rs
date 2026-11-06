@@ -1,6 +1,6 @@
 //! The declarator a React handler hook binds an anonymous function to (f2b04c92 tree-sitter.ts:7366-7394, 766).
 
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// `const NAME = useCallback(<node>, [...])` (also `React.useCallback`, `useEffectEvent`, `useEvent`): the declarator's

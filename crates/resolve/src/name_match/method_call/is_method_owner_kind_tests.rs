@@ -1,8 +1,9 @@
 //! Nodes that own methods.
 
 use super::is_method_owner_kind::is_method_owner_kind;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn of(kind: NodeKind, language: Language) -> bool {
     is_method_owner_kind(&node("n", kind, "N", "N", "a", language, 1))

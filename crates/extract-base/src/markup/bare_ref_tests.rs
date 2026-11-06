@@ -1,5 +1,6 @@
 use super::bare_ref;
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn carries_no_file_language_or_candidates() {

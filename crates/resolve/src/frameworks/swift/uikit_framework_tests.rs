@@ -1,5 +1,5 @@
 use super::UikitFramework;
-use crate::resolve::frameworks::FrameworkResolver;
+use crate::frameworks::FrameworkResolver;
 
 #[test]
 fn uikit_does_not_duplicate_kernel_controller_or_view_nodes() {

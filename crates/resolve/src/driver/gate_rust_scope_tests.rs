@@ -1,9 +1,13 @@
 //! `gate_rust_scope`: a bare Rust name's answer stands only when the name is in scope where it is written.
 
 use super::ReferenceResolver;
-use crate::resolve::test_support::RustCaller;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::test_support::RustCaller;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 

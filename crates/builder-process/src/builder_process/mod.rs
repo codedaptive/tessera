@@ -1,16 +1,4 @@
-//! The index builder as a process (SPEC item 9; the fork's `builder/` `main.ts` and `client.ts`).
-//!
-//! `run_builder` runs a `BuilderService` on JSON lines over stdin and stdout, one builder per machine state folder,
-//! until a pipe closes or a stop signal arrives; `BuilderProcessOptions` supplies the settings (`new` for defaults).
-//! Private to it: the state folder's lock (`take_state_lock`, a `StateLock` on `builder.pid`), the service's start
-//! past a dead builder's queue lease (`start_service`), the pipe's two ends (`read_lines`, `line_sender`) and the
-//! events between them (`ProcessEvent`), the job log file (`job_log_file`) and the exit grace setting (`exit_grace`).
-//!
-//! `BuilderClient` is the server's side: it runs the builder as a child (`BuilderClientOptions`, its waits in
-//! `BuilderClientTimings`), restarts it, and asks it again for what it held. Private to it: the state behind one lock
-//! (`ClientShared`, `ClientState`, the `RunningBuilder` and each `BuildAsk`), the child's start and reader thread
-//! (`spawn_builder`, `read_builder`, `supervise`), and the steps they share (`client_rpc`, `when_up`, `ensure_with`,
-//! `apply_message`, `record_outcome`, `resend_asks`, `builder_exited`, `schedule_restart`, `client_key`).
+//! builder-process's modules from the sync lane.
 
 mod apply_message;
 mod build_ask;
@@ -60,16 +48,13 @@ mod state_lock_drop;
 mod supervise;
 mod take_state_lock;
 mod when_up;
-
 pub use builder_client::BuilderClient;
 pub use builder_client_options::BuilderClientOptions;
 pub use builder_client_timings::BuilderClientTimings;
 pub use builder_process_options::BuilderProcessOptions;
 pub use run_builder::run_builder;
-
 #[cfg(test)]
 mod builder_client_test_support;
-
 #[cfg(test)]
 mod apply_message_tests;
 #[cfg(test)]
@@ -120,7 +105,6 @@ mod spawn_builder_tests;
 mod supervise_tests;
 #[cfg(test)]
 mod when_up_tests;
-
 #[cfg(test)]
 mod builder_process_options_new_tests;
 #[cfg(test)]

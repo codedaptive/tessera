@@ -1,8 +1,10 @@
 use std::path::Path;
 
 use super::git_common_dir;
-use crate::sync::git::fake_git::{not_a_repository, temp_dir, FakeGit};
-use crate::sync::GitAnswer;
+use crate::git::fake_git::not_a_repository;
+use crate::git::fake_git::temp_dir;
+use crate::git::fake_git::FakeGit;
+use crate::GitAnswer;
 
 #[test]
 fn the_shared_git_folder_or_none() {

@@ -2,11 +2,16 @@
 
 use super::rust_inherent_methods::rust_inherent_methods;
 use super::supertype_names::supertype_names;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::prefer_call_site_file;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::prefer_call_site_file;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::types::same_language_family;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// How deep the walk through supertypes goes (the fork's `depth < 4`).
 const MAX_SUPERTYPE_DEPTH: u32 = 4;

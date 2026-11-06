@@ -6,7 +6,11 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, refs_from};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn tsx() -> Native {
     let mut native = Native::new("tsx", Language::Tsx);

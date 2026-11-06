@@ -1,5 +1,6 @@
 use super::test_support::*;
-use crate::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn include_paths_and_import_modules_each_create_one_node_and_one_reference() {

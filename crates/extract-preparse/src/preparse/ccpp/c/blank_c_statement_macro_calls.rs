@@ -2,7 +2,10 @@
 
 use super::super::mask::RawStrings;
 use super::statement_macro_head;
-use crate::extract::js::{js_trim, js_view, line_ranges, quoted_paren_close};
+use ::source_files::js::js_trim;
+use ::source_files::js::js_view;
+use ::source_files::js::line_ranges;
+use ::source_files::js::quoted_paren_close;
 
 
 /// Blank an iterator macro call in statement position, `list_for_each_entry(pos, head, member) {` (or an ALL-CAPS

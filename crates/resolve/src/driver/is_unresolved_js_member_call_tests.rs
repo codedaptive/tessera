@@ -2,10 +2,11 @@
 
 use super::is_chain_call::is_chain_call;
 use super::is_unresolved_js_member_call::is_unresolved_js_member_call;
-use crate::resolve::test_support::uref;
-use crate::shared::{EdgeKind, Language};
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
-fn call(name: &str, language: Language) -> crate::resolve::types::UnresolvedRef {
+fn call(name: &str, language: Language) -> ::resolve_base::types::UnresolvedRef {
     uref("f", name, EdgeKind::Calls.into(), "a.ts", language, 1)
 }
 

@@ -5,8 +5,10 @@ use super::{
     is_unresolved_js_member_call::is_unresolved_js_member_call,
     match_rust_scoped_fallback::match_rust_scoped_fallback, ReferenceResolver,
 };
-use crate::resolve::name_match::{gate_language_match, match_reference};
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
+use crate::name_match::gate_language_match;
+use crate::name_match::match_reference;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 impl ReferenceResolver<'_> {
     pub(super) fn resolve_framework_or_ordinary(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {

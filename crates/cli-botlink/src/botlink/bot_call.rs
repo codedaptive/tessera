@@ -1,7 +1,7 @@
 //! `botlink call`.
 
 use super::{bot_frame, bot_reply_result, is_tool_error, BotExit, BotOutcome, BotTransport};
-use crate::server::allowlist::short_tool_name;
+use ::server_core::allowlist::short_tool_name;
 use serde_json::{json, Value};
 
 /// One `tools/call` of `tool` with `arguments`; stdout is the tool's raw MCP result object (`content`, and

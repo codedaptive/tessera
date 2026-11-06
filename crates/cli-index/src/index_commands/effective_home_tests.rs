@@ -1,7 +1,8 @@
 use super::effective_home;
-use crate::cli::ServeEnv;
-use crate::server::daemon::state_dir;
-use crate::shared::{git::canonical_with_missing_tail, test_support::TempDir};
+use ::cli_support::ServeEnv;
+use ::server_host::daemon::state_dir;
+use ::shared::git::canonical_with_missing_tail;
+use ::shared::test_support::TempDir;
 
 #[test]
 fn injected_home_controls_admission_and_default_state_without_index_or_network_work() {
@@ -12,7 +13,7 @@ fn injected_home_controls_admission_and_default_state_without_index_or_network_w
         canonical_with_missing_tail(&tmp.join("injected/.codegraph")));
     assert_eq!(state_dir(Some(tmp.join("state").to_str().unwrap()), effective_home(&env).as_deref()).unwrap(),
         canonical_with_missing_tail(&tmp.join("state")));
-    assert_eq!(crate::server::anchor::unsafe_index_root_reason(
+    assert_eq!(::server_core::anchor::unsafe_index_root_reason(
         env.home.as_deref().unwrap(), effective_home(&env).as_deref()), Some("your home directory"));
     assert!(!tmp.join("injected").exists());
     assert!(!tmp.join("state").exists());
@@ -35,6 +36,6 @@ fn native_home_child() {
     let home = effective_home(&env).expect("the native account has a home directory");
     assert!(home.is_absolute());
     assert_eq!(state_dir(None, Some(&home)).unwrap(), canonical_with_missing_tail(&home.join(".codegraph")));
-    assert_eq!(crate::server::anchor::unsafe_index_root_reason(&home, effective_home(&env).as_deref()),
+    assert_eq!(::server_core::anchor::unsafe_index_root_reason(&home, effective_home(&env).as_deref()),
         Some("your home directory"));
 }

@@ -1,5 +1,6 @@
 use super::{cfnptr_scan_files, CfnptrFacts, CfnptrField, CfnptrFileIn, CfnptrStructIn, CfnptrStructOut};
-use crate::cfnptr::{scan_file, StructExtent};
+use ::kernel::cfnptr::scan_file;
+use ::kernel::cfnptr::StructExtent;
 
 const TABLE_H: &str = "#include \"cmds.def\"\n\
 typedef int cmdProc(int a);\n\

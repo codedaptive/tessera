@@ -1,7 +1,7 @@
 //! `extraction.test.ts` "Behaviour extraction" (two cases): `-behaviour` is an `implements` reference from the module,
 //! and `-callback` declarations make no symbols.
 
-use tessera::shared::NodeKind;
+use ::shared::NodeKind;
 
 use crate::erlang_support::{extract_erlang, IMPLEMENTS};
 

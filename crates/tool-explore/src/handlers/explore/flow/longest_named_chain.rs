@@ -1,7 +1,10 @@
 //! Explore's bounded named walk: at most one unnamed bridge, best equal-depth co-named route.
 use super::FlowStep;
-use crate::shared::{EdgeKind, Node, NodeKind};
-use crate::tools::graph::{reader::GraphReader, traversal::GraphTraverser};
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::graph::graph::reader::GraphReader;
+use ::graph::graph::traversal::GraphTraverser;
 use std::collections::{HashMap, HashSet};
 #[derive(Clone)]
 struct WalkStep {

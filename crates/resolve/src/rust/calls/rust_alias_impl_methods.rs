@@ -1,12 +1,13 @@
 //! `rust_alias_impl_methods`: inherent impls on aliases remain indexed under the alias's owner name.
 
 use super::rust_trait_of;
-use crate::resolve::rust::{
-    scope::is_rust_trait_impl_method,
-    types::{rust_alias_target, rust_path_head},
-    RustCx,
-};
-use crate::shared::{Language, Node, NodeKind};
+use crate::rust::scope::is_rust_trait_impl_method;
+use crate::rust::types::rust_alias_target;
+use crate::rust::types::rust_path_head;
+use crate::rust::RustCx;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 pub(crate) fn rust_alias_impl_methods(name: &str, method: &str, cx: RustCx) -> Vec<Node> {
     cx.ctx

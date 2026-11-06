@@ -1,8 +1,9 @@
 use super::rust_paths_items::rust_paths_items;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::uses::rust_uses_of;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::sample_rust_project;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
 
 #[test]
 fn the_ids_of_what_the_paths_name() {
@@ -23,9 +24,11 @@ fn the_ids_of_what_the_paths_name() {
 
 #[test]
 fn review_path_order_preserves_discovery_and_deduplicates_repeated_paths() {
-    use crate::resolve::context::MemoryContext;
-    use crate::resolve::test_support::node;
-    use crate::shared::{Language, NodeKind, Visibility};
+    use ::resolve_base::context::MemoryContext;
+    use ::resolve_base::test_support::node;
+    use ::shared::Language;
+    use ::shared::NodeKind;
+    use ::shared::Visibility;
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("Cargo.toml", "[package]\nname = \"app\"\n");
     ctx.add_file("src/lib.rs", "pub mod util;\n");

@@ -1,6 +1,7 @@
 //! `Session::release_project`: the `codegraph/releaseProject` request.
 
-use super::{ErrorCode, Session};
+use ::server_core::protocol::ErrorCode;
+use super::Session;
 use serde_json::{json, Value};
 use std::path::Path;
 

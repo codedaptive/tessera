@@ -1,7 +1,4 @@
-//! The project's crates, read from its Cargo manifests (fork `frameworks/cargo-workspace.ts`'s manifest readers, and the
-//! crate graph of `name-matcher.ts`): the workspace's members by crate name, each manifest's dependencies however they
-//! are written, which project crates each depends on, and whether a `use` from a crate can name an item of another.
-//! The manifests are no indexed files: they are read from disk through the context.
+//! resolve's modules from the resolve lane.
 
 mod add_crate;
 mod cargo_workspace_crate_map;
@@ -24,14 +21,12 @@ mod rust_manifest_dependencies;
 mod rust_project_crates;
 mod rust_target_paths;
 mod rust_use_can_reach;
-
 pub(crate) use rust_crate_dir_of::rust_crate_dir_of;
 pub(crate) use rust_crate_graph::RustCrateGraph;
 pub(crate) use rust_crate_graph_of::rust_crate_graph_of;
 pub(crate) use rust_dependency_crates::rust_dependency_crates;
 pub(crate) use rust_project_crates::rust_project_crates;
 pub(crate) use rust_use_can_reach::rust_use_can_reach;
-
 #[cfg(test)]
 mod add_crate_tests;
 #[cfg(test)]

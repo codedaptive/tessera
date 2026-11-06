@@ -4,9 +4,9 @@ use std::rc::Rc;
 
 use super::manifest_scope::ManifestScope;
 use super::project_config::ProjectConfig;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::jsonc::read_jsonc_file;
-use crate::resolve::paths::dir_of;
+use crate::context::ResolutionContext;
+use crate::jsonc::read_jsonc_file;
+use crate::paths::dir_of;
 
 /// A dependency version that names a package of this repository: `workspace:*`, `file:../shared`, `link:..`.
 fn is_local_version(version: &str) -> bool {

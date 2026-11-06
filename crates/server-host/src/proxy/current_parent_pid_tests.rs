@@ -1,5 +1,5 @@
 use super::current_parent_pid;
-use crate::server::lockfile::is_process_alive;
+use ::host_lock::lockfile::is_process_alive;
 
 #[test]
 fn names_a_live_process_other_than_this_one() {

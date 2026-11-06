@@ -1,5 +1,7 @@
 use super::sfc_skeleton;
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn a_file_holding_its_component() {

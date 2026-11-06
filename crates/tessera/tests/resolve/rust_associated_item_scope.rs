@@ -2,7 +2,7 @@
 //! `Iterator<Item = ...>` is a binding, not a project Item. Self:: type reads inside the impl still link its alias.
 
 use crate::support::e2e::Graph;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn associated_items_do_not_capture_bare_calls_types_imports_or_external_paths() {

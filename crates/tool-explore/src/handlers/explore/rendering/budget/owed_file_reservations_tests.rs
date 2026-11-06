@@ -1,7 +1,7 @@
 use super::super::super::flow::ExploreFlow;
 use super::super::explore_render_fixture_tests::*;
 use super::*;
-use crate::tools::project::test_project::TestProject;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn payable_lower_files_keep_their_source_and_header_reservations() {
     let fixture = TestProject::with_rows("owed", &[], &[], &[], false);

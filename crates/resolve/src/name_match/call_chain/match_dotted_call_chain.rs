@@ -3,10 +3,12 @@
 use super::constructs_via_bare_call::constructs_via_bare_call;
 use super::lookup_callee_return_type::lookup_callee_return_type;
 use super::split_chain_call::split_chain_call;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::method_on_type::resolve_method_on_type;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::method_on_type::resolve_method_on_type;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 /// A dotted chained call, `inner().method` (fork `matchDottedCallChain`, #645/#608): the receiver's type is the
 /// class a bare capitalized `Foo()` constructs (where `constructs_via_bare_call`), or the return type

@@ -1,7 +1,7 @@
 //! `WatchSyncOptions`' default.
 
 use super::WatchSyncOptions;
-use crate::sync::WatchOptions;
+use ::watcher::WatchOptions;
 
 impl Default for WatchSyncOptions {
     /// The watcher's defaults, the metadata guard switched on for Windows only (it takes effect once a record

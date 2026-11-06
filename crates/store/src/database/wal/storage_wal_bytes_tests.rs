@@ -2,8 +2,8 @@
 
 use super::storage_wal_bytes::storage_wal_bytes;
 use super::test_wal::{holder, wal_len, MIB};
-use crate::store::database::base::kit_storage::kit_storage;
-use crate::store::test_dir::TestDir;
+use crate::database::base::kit_storage::kit_storage;
+use crate::test_dir::TestDir;
 
 #[test]
 fn a_fresh_database_has_no_wal_bytes() {

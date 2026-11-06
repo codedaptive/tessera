@@ -1,6 +1,6 @@
 //! `extract_search_terms`: the fork's `extractSearchTerms` (query-utils.ts:156-215).
 
-use crate::tools::search::scoring::extract_search_terms;
+use crate::search::scoring::extract_search_terms;
 
 #[test]
 fn keeps_the_compound_and_its_camel_parts() {

@@ -2,9 +2,10 @@
 
 use super::extensions_for::extensions_for;
 use super::find_source_for_emitted::find_source_for_emitted;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::paths::{dir_of, join_path};
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use crate::paths::dir_of;
+use crate::paths::join_path;
+use ::shared::Language;
 
 /// The file a relative specifier names: each suffix of the language in order, then the path as written (it may carry
 /// its extension), then the source an emitted extension stands for. `require('..')` up to the project root is its

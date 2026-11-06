@@ -4,7 +4,9 @@ use super::{
     atom_text, erlang_call, erlang_import, handle_app_resource, handle_behaviour, handle_fun_decl,
     handle_pp_define, handle_record_decl, handle_type_alias, read_module_facts, ErlangExtractor,
 };
-use crate::extract::tree_sitter::{ExtractorContext, ImportHookOutcome, LanguageHooks};
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::extract_base::tree_sitter::ImportHookOutcome;
+use ::extract_base::tree_sitter::LanguageHooks;
 use ::tree_sitter::Node;
 
 impl LanguageHooks for ErlangExtractor {

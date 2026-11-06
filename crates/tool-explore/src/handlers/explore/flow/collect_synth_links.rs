@@ -1,11 +1,13 @@
 //! Incident synthesized links remain visible even when a two-node chain is too short for a Flow strip.
 use super::super::rank::is_low_value_file;
 use super::{synth_edge_note, ExploreFlow};
-use crate::shared::{Edge, Node, Provenance};
-use crate::tools::{
-    graph::reader::GraphReader, handlers::focus::in_focus, project::IndexedProject,
-    text::follow_up_name,
-};
+use ::shared::Edge;
+use ::shared::Node;
+use ::shared::Provenance;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::handlers::focus::in_focus;
+use ::tool_support::project::IndexedProject;
+use ::tool_support::text::follow_up_name;
 use std::collections::{HashMap, HashSet};
 pub(crate) fn collect_synth_links(
     project: &IndexedProject,

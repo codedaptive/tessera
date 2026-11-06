@@ -1,7 +1,4 @@
-//! Worktree awareness, the fork's `src/sync/worktree.ts` and the listing half of its worktree-lifecycle `git.ts`:
-//! a folder's working-tree root and git common dir, a borrowed index, a nested repository, a repository's worktrees
-//! with their HEADs, and the choice of the nearest indexed sibling (SPEC item 12). Every git call goes through
-//! `crate::sync::Git`; detection is best-effort, so git failing means "nothing found".
+//! repo-state's modules from the sync lane.
 
 mod classify_nested_repository;
 mod commit_distance;
@@ -23,7 +20,6 @@ mod sibling_index;
 mod worktree_index_mismatch;
 mod worktree_mismatch_notice;
 mod worktree_mismatch_warning;
-
 pub use classify_nested_repository::classify_nested_repository;
 pub use commit_distance::CommitDistance;
 pub use detect_worktree_index_mismatch::detect_worktree_index_mismatch;
@@ -40,7 +36,6 @@ pub use sibling_index::SiblingIndex;
 pub use worktree_index_mismatch::WorktreeIndexMismatch;
 pub use worktree_mismatch_notice::worktree_mismatch_notice;
 pub use worktree_mismatch_warning::worktree_mismatch_warning;
-
 #[cfg(test)]
 mod classify_nested_repository_tests;
 #[cfg(test)]

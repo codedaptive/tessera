@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::store::database::reads::kept_target_names::kept_target_names;
+use crate::database::reads::kept_target_names::kept_target_names;
 
 #[test]
 fn keeps_names_with_a_count_at_most_the_ceiling_sorted() {

@@ -1,5 +1,8 @@
-use crate::shared::{FileRecord, Language, Node, NodeKind};
-use crate::tools::graph::symbol_lookup::SymbolLookupHost;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::graph::graph::symbol_lookup::SymbolLookupHost;
 
 use super::test_project::{file_record, node, TestProject};
 

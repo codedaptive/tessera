@@ -4,8 +4,8 @@ use std::path::Path;
 
 use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage};
 
-use crate::store::database::base::kit_error::kit_error;
-use crate::store::database::base::store_error::StoreError;
+use crate::database::base::kit_error::kit_error;
+use crate::database::base::store_error::StoreError;
 
 /// A connection to `path` with SQLite's busy timeout set to `busy_timeout_secs`. The Kit creates a missing file
 /// (and its folder), so a reader checks the file exists first. The configuration is the Kit's default: plaintext,

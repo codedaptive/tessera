@@ -1,7 +1,7 @@
 use std::fs;
 
-use crate::extract::discover::list_ignored_dirs;
-use crate::extract::discover::run_git;
+use crate::discover::list_ignored_dirs;
+use crate::discover::run_git;
 
 #[test]
 fn lists_the_repos_ignored_folders_and_nothing_outside_git() {

@@ -1,6 +1,8 @@
 //! `blank_c_sandwiched_annotations`: the fork's `blankCSandwichedAnnotations`.
 
-use crate::extract::js::{is_word, js_view, word_end};
+use ::source_files::js::is_word;
+use ::source_files::js::js_view;
+use ::source_files::js::word_end;
 
 const ANNOTATIONS: [&[u8]; 5] = [b"noinline_for_stack", b"nokprobe_inline", b"noinline", b"notrace", b"noinstr"];
 

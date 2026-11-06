@@ -3,9 +3,12 @@
 use std::path::Path;
 
 use super::state_lock::{StateLock, BUILDER_LOCK_FILE};
-use crate::server::lockfile::{
-    create_lock_file, is_process_alive, process_start_time, remove_lock_if_unchanged, snapshot_lock, LockSnapshot,
-};
+use ::host_lock::lockfile::create_lock_file;
+use ::host_lock::lockfile::is_process_alive;
+use ::host_lock::lockfile::process_start_time;
+use ::host_lock::lockfile::remove_lock_if_unchanged;
+use ::host_lock::lockfile::snapshot_lock;
+use ::host_lock::lockfile::LockSnapshot;
 
 /// Creates tried before giving up: a stale lock is removed and the create tried again, and a removal another taker
 /// won (or a lock gone between the create and the read) takes one more round.

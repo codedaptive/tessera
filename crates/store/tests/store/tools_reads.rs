@@ -1,8 +1,13 @@
 //! The reads the tools and resolve lanes asked for, through a reader on a reopened file: `nodes_by_kind`,
 //! `cobol_files_by_stem`, `references_from`, `references_from_nodes`; and `delete_references_by_row_id` on the writer.
 
-use tessera::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
-use tessera::store::{Store, StoreBatch};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::store::Store;
+use ::store::StoreBatch;
 
 use crate::rows::{node, reference};
 use crate::temp_dir::TempDir;

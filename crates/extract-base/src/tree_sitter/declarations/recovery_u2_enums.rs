@@ -4,7 +4,8 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, node_named};
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 // Guard, covered (tree-sitter.ts:2988-2990): a bodiless enum is a type reference, not a definition, while the same
 // mapping mints an enum with a body.

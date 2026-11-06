@@ -1,9 +1,10 @@
 //! The supertypes a class head names.
 
 use super::class_head_supertypes::class_head_supertypes;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn heads(text: &str, language: Language) -> Vec<String> {
     let mut ctx = MemoryContext::default();

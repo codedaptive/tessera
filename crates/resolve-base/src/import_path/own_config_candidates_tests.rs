@@ -4,8 +4,8 @@ use serde_json::json;
 
 use super::own_config_candidates::own_config_candidates;
 use super::test_fixture::project;
-use crate::resolve::project_config::ProjectConfig;
-use crate::shared::Language;
+use crate::project_config::ProjectConfig;
+use ::shared::Language;
 
 fn candidates(import: &str, language: Language, config: serde_json::Value) -> Option<Vec<String>> {
     let ctx = project(&[], &[("tsconfig.json", config)]);

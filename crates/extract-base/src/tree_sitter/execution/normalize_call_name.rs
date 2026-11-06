@@ -1,7 +1,7 @@
 //! Callee spellings no definition is named by, normalized after naming (f2b04c92 tree-sitter.ts:6429-6455).
 
 use super::strip_cpp_template_args;
-use crate::shared::Language;
+use ::shared::Language;
 
 /// A parenthesized type conversion or callee (Go `(*T)(x)`, C `(handler)(1)`) names the inner name; a C/C++ template
 /// callee (`fn<T, 256>(args)`, `ns::fn<T>(args)`) drops its template arguments, except an `operator<` whose `<` is

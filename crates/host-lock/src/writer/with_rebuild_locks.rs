@@ -1,8 +1,8 @@
 //! Root-based rebuild coordination with the public API's legacy identity source.
 
 use super::{read_index_identity, with_rebuild_locks_at_database};
-use crate::server::control::ReleaseOutcome;
-use crate::store::location::database_path;
+use crate::control::ReleaseOutcome;
+use ::store::location::database_path;
 use std::path::Path;
 
 /// Selects the owner's database location once, keeping the root-based legacy identity source.

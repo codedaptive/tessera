@@ -1,4 +1,4 @@
-//! Maintenance windows: ordered steps queued at the builder's lowest priority.
+//! builder's modules from the sync lane.
 
 mod maintenance_job;
 mod maintenance_report;
@@ -7,13 +7,11 @@ mod release_registrations;
 mod run_maintenance;
 mod step_outcome;
 mod truncate_wal_step;
-
 pub use maintenance_report::MaintenanceReport;
 pub use maintenance_step::MaintenanceStep;
 pub use step_outcome::StepOutcome;
 pub(super) use maintenance_job::maintenance_job;
 pub(super) use run_maintenance::run_maintenance;
-
 #[cfg(test)]
 mod maintenance_job_tests;
 #[cfg(test)]

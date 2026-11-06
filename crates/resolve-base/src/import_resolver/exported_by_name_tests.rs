@@ -2,7 +2,7 @@
 
 use super::exported_by_name::exported_by_name;
 use super::test_fixture::{decl, project};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn an_exported_declaration_is_found_by_name_and_an_unexported_one_is_not() {

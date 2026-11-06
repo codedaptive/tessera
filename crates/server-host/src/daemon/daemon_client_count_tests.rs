@@ -1,6 +1,6 @@
 use super::daemon_start_tests::engine;
 use super::{Daemon, ServerPaths};
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 use std::net::Shutdown;
 use std::os::unix::net::UnixStream;
 use std::time::{Duration, Instant};
@@ -17,7 +17,7 @@ fn wait_for(daemon: &Daemon, count: usize) {
 
 #[test]
 fn counts_connections_while_they_are_served() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-count");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let daemon = Daemon::start(&paths, engine(), "1", None).unwrap();

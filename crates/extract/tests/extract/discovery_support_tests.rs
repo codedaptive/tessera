@@ -6,7 +6,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::PathBuf;
 use std::process::Command;
 
-use tessera::extract::ScanConfig;
+use ::source_files::ScanConfig;
 
 use crate::discovery_support::{make_repo, scan, temp_tree, write};
 

@@ -1,28 +1,32 @@
-//! The release measurement of store-backed resolution: a copy of this crate's `src/` cold-built by sync's
+//! The release measurement of store-backed resolution: a copy of this crate's `crates/` cold-built by sync's
 //! `index_repo` with resolution off, then `resolve_store_references_with_progress` over a `StoreContext` timed per
 //! batch and in total, its `ContextProfile` printed as a table, and a digest of every stored edge printed so two
 //! runs can be compared: once with every memo off (the baseline) and once with the default bounds. After each run,
 //! every tenth reference is resolved again on its own (nothing written) to time a resolved and a failing reference
 //! apart, and the names with the largest by-name answers are listed.
 //!
-//! Run it by hand, in release, one test at a time: `make zone-test-one DIR=tests/resolve CARGO_TEST_ARGS="--release
+//! Run it by hand, in release, one test at a time: `make zone-test-one DIR=crates/tessera/tests/resolve CARGO_TEST_ARGS="--release
 //! -- --ignored --nocapture --test-threads=1 store_perf"`. `TESSERA_PERF_SRC` names another tree to copy instead of
-//! `src/`.
+//! `crates/`.
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use tessera::resolve::context::ResolutionContext;
-use tessera::resolve::driver::ReferenceResolver;
-use tessera::resolve::import_resolver::JsImportResolver;
-use tessera::resolve::store_context::{ContextProfile, MemoBounds, StoreContext};
-use tessera::resolve::store_driver::resolve_store_references_with_progress;
-use tessera::resolve::types::UnresolvedRef;
-use tessera::shared::UnresolvedReference;
-use tessera::store::Store;
-use tessera::sync::{index_repo, IndexOptions, NoSearchSink};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve::driver::ReferenceResolver;
+use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base::store_context::ContextProfile;
+use ::resolve_base::store_context::MemoBounds;
+use ::resolve_base::store_context::StoreContext;
+use ::resolve::store_driver::resolve_store_references_with_progress;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::UnresolvedReference;
+use ::store::Store;
+use ::index::index_repo;
+use ::index::IndexOptions;
+use ::index::NoSearchSink;
 
 /// Fixed batch and `pending()` page size for comparable measurement runs; independent of sync's
 /// `DEFAULT_RESOLVE_BATCH`, which may differ.
@@ -144,7 +148,7 @@ fn measure(label: &str, bounds: MemoBounds) {
     println!("== {label}");
     let source = std::env::var_os("TESSERA_PERF_SRC")
         .map(PathBuf::from)
-        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("src"));
+        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join(".."));
     let dir = std::env::temp_dir().join(format!("tessera-store-perf-{label}-{}", std::process::id()));
     let root = dir.join("root");
     copy_tree(&source, &root.join("src"));

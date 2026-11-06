@@ -1,11 +1,10 @@
 //! `rust_path_type_candidates`: prefer module-walk identities, then the written module names.
 
-use crate::resolve::rust::{
-    cargo::rust_project_crates,
-    paths::{rust_module_path, rust_walked_items},
-    RustCx,
-};
-use crate::shared::Node;
+use crate::rust::cargo::rust_project_crates;
+use crate::rust::paths::rust_module_path;
+use crate::rust::paths::rust_walked_items;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 pub(crate) fn rust_path_type_candidates(
     mut nodes: Vec<Node>,

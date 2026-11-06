@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use crate::shared::Node;
-use crate::tools::graph::reader::GraphReader;
+use ::shared::Node;
+use crate::graph::reader::GraphReader;
 
 use super::hierarchy_edges::{hierarchy_edges, to_entry, Way};
 use super::hierarchy_entry::HierarchyEntry;

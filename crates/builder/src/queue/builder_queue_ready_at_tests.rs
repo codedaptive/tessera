@@ -1,6 +1,6 @@
 use super::queue_test_support::open_queue;
 use super::JobKind;
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 #[test]
 fn says_when_the_earliest_waiting_job_is_ready() {

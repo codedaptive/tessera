@@ -1,6 +1,6 @@
 //! `segment_lookup_variants`: the fork's `segmentLookupVariants` (identifier-segments.ts, #1145).
 
-use crate::tools::search::js_length;
+use crate::search::js_length;
 
 /// The prose minimum of `extract_prose_candidates`: no variant is shorter.
 const MIN_PROSE_CHARS: usize = 4;

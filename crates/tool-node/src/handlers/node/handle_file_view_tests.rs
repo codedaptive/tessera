@@ -1,6 +1,13 @@
-use crate::shared::{EdgeKind, FileRecord, Language, Node, NodeKind};
-use crate::tools::handlers::test_graph::{edge, source_project, symbol};
-use crate::tools::project::test_project::{file_record, TestProject};
+use ::shared::EdgeKind;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::edge;
+use ::tool_support::handlers::test_graph::source_project;
+use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::TestProject;
 
 use super::handle_file_view::handle_file_view;
 

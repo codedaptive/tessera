@@ -1,7 +1,8 @@
 //! `SwiftTypes::member_type_path`: the path of the type a member is declared on, past misnesting methods.
 
 use super::swift_types::SwiftTypes;
-use crate::shared::{Node, NodeKind};
+use ::shared::Node;
+use ::shared::NodeKind;
 
 impl SwiftTypes<'_> {
     /// The path of the type a member is declared on (fork `memberTypePath`): its owner path less the methods the grammar

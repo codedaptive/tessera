@@ -1,6 +1,7 @@
 //! `format_files_grouped`: `codegraph_files` grouped by language.
 
-use crate::shared::{locale_compare, FileRecord};
+use ::shared::locale_compare;
+use ::shared::FileRecord;
 
 /// The fork's `formatFilesGrouped`: a total heading, then each language with its count, the language with most
 /// files first (a tie keeps the order the languages were first met in `files`), its files by path as

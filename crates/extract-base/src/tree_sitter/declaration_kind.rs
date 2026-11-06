@@ -1,7 +1,7 @@
 //! Ordered declaration classification based on grammar mappings and the current scope.
 
 use super::ExtractorContext;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn declaration_kind(node: Node, ctx: &ExtractorContext) -> Option<NodeKind> {

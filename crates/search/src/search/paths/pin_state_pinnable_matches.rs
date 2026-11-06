@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use super::pin_state::PinState;
 use super::query_symbol_tokens::query_symbol_tokens;
 use super::slash_basename::slash_basename;
-use crate::tools::search::paths::QuerySetAsideMatch;
+use crate::search::paths::QuerySetAsideMatch;
 
 impl PinState<'_> {
     /// The matches of `span` to pin, or None when they are over the per-span budget. Several matches are first

@@ -10,7 +10,7 @@ use super::builder_exited::builder_exited;
 use super::client_shared::ClientShared;
 use super::ensure_with::ensure_with;
 use super::resend_asks::resend_asks;
-use crate::sync::BuilderToServer;
+use ::builder::BuilderToServer;
 
 /// The reader thread of the child of `generation`: each stdout line that is a `BuilderToServer` message goes into
 /// the state while this is still the current child (`apply_message`); other lines are not the protocol and are

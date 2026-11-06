@@ -1,5 +1,5 @@
 use super::*;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 #[test]
 fn isolated_weak_evidence_and_interface_signatures_are_not_full_bodies() {
     assert_eq!(relevance_kind_weight(NodeKind::Variable, false, true), 0.08);

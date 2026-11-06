@@ -9,7 +9,7 @@
 //! (R-5, source citation in that test's reason). Nothing else is ignored.
 
 use crate::support::e2e::Graph;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 const MRK: &str = "packages/kits/ModelRuntimeKit/rust";
 const LK: &str = "packages/kits/LocusKit/rust";

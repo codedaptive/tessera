@@ -1,8 +1,9 @@
 //! Assemble context once retrieval has supplied its final graph; source errors remain errors.
 use super::{BuildContextOptions, CodeBlock, ContextStats, TaskContext};
-use crate::shared::{Node, NodeKind};
-use crate::tools::graph::traversal::Subgraph;
-use crate::tools::search::js_length;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::graph::graph::traversal::Subgraph;
+use ::search::search::js_length;
 pub fn build_task_context(
     query: &str,
     subgraph: Subgraph,
@@ -40,7 +41,7 @@ pub fn build_task_context(
                 // Shared extraction helper cuts only at valid UTF-8 boundaries when a surrogate pair straddles the cap.
                 format!(
                     "{}\n... (truncated) ...",
-                    crate::extract::utf16_prefix(&code, opts.max_code_block_size)
+                    ::source_files::utf16_prefix(&code, opts.max_code_block_size)
                 )
             } else {
                 code

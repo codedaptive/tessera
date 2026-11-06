@@ -1,8 +1,9 @@
 //! `UnresolvedRef::from_reference`: the resolver's form of an extractor reference.
 
 use super::UnresolvedRef;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{Language, UnresolvedReference};
+use crate::context::ResolutionContext;
+use ::shared::Language;
+use ::shared::UnresolvedReference;
 
 impl UnresolvedRef {
     /// Converts an extractor reference. A missing (or empty) `file_path` or a missing `language` is taken from the

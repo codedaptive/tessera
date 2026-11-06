@@ -1,7 +1,7 @@
-use crate::shared::test_support::TempDir;
-use crate::shared::Language;
-use crate::store::location::database_path;
-use crate::tools::graph::reader::GraphReader;
+use ::shared::test_support::TempDir;
+use ::shared::Language;
+use ::store::location::database_path;
+use ::graph::graph::reader::GraphReader;
 
 use super::indexed_project::IndexedProject;
 use super::test_project::TestProject;

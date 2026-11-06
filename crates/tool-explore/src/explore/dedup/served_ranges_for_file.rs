@@ -1,6 +1,7 @@
 //! Trust history only when content identity is proved.
 use super::merge_ranges;
-use crate::tools::explore::session::{ExploreLineRange, ExploreProjectState};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreProjectState;
 pub fn served_ranges_for_file(
     prior: Option<&ExploreProjectState>,
     path: &str,

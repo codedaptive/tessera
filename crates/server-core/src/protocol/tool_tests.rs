@@ -1,7 +1,8 @@
 use super::fake_tool::echo;
 use super::{Tool, ToolCall};
-use crate::server::anchor::RepoAnchor;
-use crate::server::projects::{open_fake_project, OpenProjects};
+use crate::anchor::RepoAnchor;
+use crate::projects::open_fake_project;
+use crate::projects::OpenProjects;
 use serde_json::{json, Map, Value};
 use std::path::PathBuf;
 use std::sync::Arc;

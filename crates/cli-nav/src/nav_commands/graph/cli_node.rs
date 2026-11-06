@@ -1,6 +1,6 @@
 //! Compact node projection retained by CLI graph lists.
 
-use crate::shared::Node;
+use ::shared::Node;
 use serde_json::{json, Map, Value};
 
 /// Projects the four CLI fields in their output order.

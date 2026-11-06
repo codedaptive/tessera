@@ -1,5 +1,5 @@
-use crate::shared::Language;
-use crate::tools::graph::reader::GraphReader;
+use ::shared::Language;
+use ::graph::graph::reader::GraphReader;
 
 use super::test_project::TestProject;
 

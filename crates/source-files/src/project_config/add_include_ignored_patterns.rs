@@ -6,7 +6,9 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-use crate::extract::liquid::json::{parse_json, JsonKind, JsonValue};
+use crate::liquid::json::parse_json;
+use crate::liquid::json::JsonKind;
+use crate::liquid::json::JsonValue;
 
 use super::config_property::config_property;
 use super::lock_config_cache::lock_config_cache;

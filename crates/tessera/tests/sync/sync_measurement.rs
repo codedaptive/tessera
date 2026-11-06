@@ -1,22 +1,27 @@
-//! The one-file sync measurement on this repository's own `src/`: a copy of it cold-built and resolved into a
+//! The one-file sync measurement on this repository's own `crates/`: a copy of it cold-built and resolved into a
 //! store, one file edited, then synced by its named path and, after a second edit, by a whole-tree reconcile, each
 //! resolving what it wrote. It prints its numbers; it asserts only that each sync found exactly the one change and
 //! resolved, and that the store's counts match a cold build.
 //!
-//! Run once: `make zone-test-one DIR=tests/sync CARGO_TEST_ARGS="--release -- --ignored --nocapture sync_measurement"`.
+//! Run once: `make zone-test-one DIR=crates/tessera/tests/sync CARGO_TEST_ARGS="--release -- --ignored --nocapture sync_measurement"`.
 
 use std::path::Path;
 use std::time::Instant;
 
-use tessera::store::Store;
-use tessera::sync::{
-    index_repo, sync_paths, sync_repo, ChangeSet, IndexOptions, NoSearchSink, ResolutionOutcome, SyncResult,
-};
+use ::store::Store;
+use ::index::index_repo;
+use ::index::sync_paths;
+use ::index::sync_repo;
+use ::watcher::ChangeSet;
+use ::index::IndexOptions;
+use ::index::NoSearchSink;
+use ::index::ResolutionOutcome;
+use ::index::SyncResult;
 
 use crate::support::{copy_tree, temp_tree};
 
 /// The file edited: a mid-sized one other files call into.
-const EDITED: &str = "store/database/writes/write_batch.rs";
+const EDITED: &str = "store/src/database/writes/write_batch.rs";
 
 fn append(root: &Path, line: &str) {
     let path = root.join(EDITED);
@@ -52,7 +57,7 @@ fn report(label: &str, wall: f64, r: &SyncResult) {
 fn one_file_sync_of_src() {
     let tree = temp_tree("sync-measurement");
     let src = tree.root.join("src");
-    copy_tree(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &src);
+    copy_tree(&Path::new(env!("CARGO_MANIFEST_DIR")).join(".."), &src);
     let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
     let began = Instant::now();
     let built = index_repo(&src, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();

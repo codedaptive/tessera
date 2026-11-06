@@ -1,7 +1,7 @@
 //! `coordinate`: a set coordinate is its number, an absent one is -1.
 
 use super::coordinate::coordinate;
-use crate::store::row::SqlValue;
+use crate::row::SqlValue;
 
 #[test]
 fn a_set_coordinate_is_its_number_and_an_absent_one_is_minus_one() {

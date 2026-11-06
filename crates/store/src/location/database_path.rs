@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use super::code_graph_dir_name_for::code_graph_dir_name_for;
 use super::database_filename::DATABASE_FILENAME;
-use crate::store::wsl::is_wsl_windows_drive;
+use crate::wsl::is_wsl_windows_drive;
 
 /// The index file of the project at `project_root`: `<root>/<data dir>/tessera.db`. The data directory is
 /// `.codegraph`, or the folder `CODEGRAPH_DIR` names (read on every call), or `.codegraph-wsl` for a fresh project

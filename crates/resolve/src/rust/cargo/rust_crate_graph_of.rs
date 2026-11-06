@@ -11,7 +11,7 @@ use super::graph_build::GraphBuild;
 use super::manifest_dependency::ManifestDependency;
 use super::rust_crate_graph::RustCrateGraph;
 use super::rust_manifest_dependencies::rust_manifest_dependencies;
-use crate::resolve::rust::RustCx;
+use crate::rust::RustCx;
 
 /// Each crate's directory → itself and every crate it reaches through `[dependencies]`, transitively.
 fn reach_of(graph: &RustCrateGraph) -> BTreeMap<String, BTreeSet<String>> {

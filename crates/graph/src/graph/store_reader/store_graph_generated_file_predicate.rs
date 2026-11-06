@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use crate::shared::is_generated_file;
+use ::shared::is_generated_file;
 
 use super::store_graph::StoreGraph;
 

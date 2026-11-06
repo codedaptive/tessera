@@ -19,8 +19,11 @@ pub use fake::{Fake, Log};
 pub use project::Project;
 pub use store::{persist, store_edges, store_run, store_run_with_refs, Stored};
 
-use tessera::resolve::types::UnresolvedRef;
-use tessera::shared::{Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// A node written by hand, with the fields the resolver reads set and the rest empty.
 pub fn hand_node(

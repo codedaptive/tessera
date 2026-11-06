@@ -1,7 +1,7 @@
 //! `worktree_mismatch_warning`: the multi-line text for a borrowed index.
 
 use super::WorktreeIndexMismatch;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 /// The fork's `worktreeMismatchWarning`, word for word except that the command it names is `PROGRAM_NAME`'s.
 pub fn worktree_mismatch_warning(m: &WorktreeIndexMismatch) -> String {

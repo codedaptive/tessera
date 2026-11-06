@@ -3,8 +3,11 @@
 //! configs do (f2b04c92 src/extraction/tree-sitter.ts extractName 120-160), so a call test never fails on naming.
 
 use super::native_fixture::Native;
-use crate::extract::tree_sitter::LanguageHooks;
-use crate::shared::{EdgeKind, ExtractionResult, Language, ReferenceKind};
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 fn owner_ids<'a>(result: &'a ExtractionResult, owner: &str) -> Vec<&'a str> {

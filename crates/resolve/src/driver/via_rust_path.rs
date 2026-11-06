@@ -1,10 +1,12 @@
 //! `ReferenceResolver::via_rust_path`: a Rust path resolved through the modules.
 
 use super::ReferenceResolver;
-use crate::resolve::rust::scope::rust_path_target;
-use crate::resolve::rust::RustCx;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::Language;
+use crate::rust::scope::rust_path_target;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 
 impl ReferenceResolver<'_> {
     /// A Rust reference written as a path (`crate::m::Item`, `self::sub::Item`, `super::m::func`) as the item the path

@@ -1,6 +1,7 @@
 //! `field_filters_of`: the fork's `fieldFiltersOf` (queries.ts:238).
 
-use crate::tools::search::query::{FieldFilters, ParsedQuery};
+use crate::search::query::FieldFilters;
+use crate::search::query::ParsedQuery;
 
 /// The query's `path:`/`name:` filters with each value lowercased (Unicode folding, as JavaScript's
 /// `toLowerCase`), or None when it has neither.

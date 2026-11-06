@@ -1,7 +1,7 @@
 //! `arena_list`: a NUL-joined list field read from the arena (the fork's `strList` in `decode.ts`).
 
 use super::arena_str::arena_str;
-use crate::extract::KernelError;
+use crate::KernelError;
 
 /// The list the string field at `at` holds, split on NUL, or `None` when the field is absent. A present empty
 /// string is one empty item, as JavaScript's `''.split('\0')` gives.

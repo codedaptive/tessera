@@ -2,7 +2,8 @@
 //! (f2b04c92 tree-sitter.ts:7816-7898).
 
 use super::{scala_base_type_name, supertype_name};
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// Each supertype as `(name, kind, position)`. Scala packs every `with` supertype into the one clause, each unwrapped

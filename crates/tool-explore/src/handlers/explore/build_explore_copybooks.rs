@@ -1,9 +1,8 @@
 //! Named COBOL includes are a location list, not fabricated static call edges.
-use crate::tools::{
-    graph::cobol_copybooks::{find_named_copybooks, MAX_COPYBOOK_INCLUDES},
-    handlers::focus::in_focus,
-    project::IndexedProject,
-};
+use ::graph::graph::cobol_copybooks::find_named_copybooks;
+use ::graph::graph::cobol_copybooks::MAX_COPYBOOK_INCLUDES;
+use ::tool_support::handlers::focus::in_focus;
+use ::tool_support::project::IndexedProject;
 pub(crate) fn build_explore_copybooks(
     project: &IndexedProject,
     query: &str,

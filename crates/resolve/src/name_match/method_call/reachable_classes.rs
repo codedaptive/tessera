@@ -1,11 +1,12 @@
 //! `reachable_classes`: the classes of a name a call may mean.
 
 use super::is_method_owner_kind::is_method_owner_kind;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::prefer_call_site_file;
-use crate::resolve::name_match::visibility::is_lexically_reachable;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{is_test_path, Node};
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::prefer_call_site_file;
+use crate::name_match::visibility::is_lexically_reachable;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::is_test_path;
+use ::shared::Node;
 
 /// The method owners named `name` that a call may mean, the call site's own file's first (#1079), in the fork's
 /// class-strategy loop order: the reference's language only, lexically reachable from the call (a class a function

@@ -5,7 +5,8 @@ use std::path::Path;
 use super::job_outcome::JobOutcome;
 use super::root_key::root_key;
 use super::service_state::ServiceState;
-use crate::sync::{JobKind, QueuedJob};
+use crate::JobKind;
+use crate::QueuedJob;
 
 /// Finishes `job` in the queue (`complete`, or `fail`, which queues the catch-up's retry after contention), marks its
 /// hold caught up when it was a catch-up that will not be retried (the fork's catch-up settles once, ok or failed),

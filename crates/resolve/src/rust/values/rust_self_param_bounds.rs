@@ -1,9 +1,11 @@
 //! `rust_self_param_bounds`: positional struct parameters acquire only an impl parameter's own bounds.
 
-use crate::resolve::rust::{
-    scopes::{rust_bounds_of, rust_impl_at, split_rust_top_level, RustScopes},
-    types::{rust_impl_self_type, RustWrittenType},
-};
+use crate::rust::scopes::rust_bounds_of;
+use crate::rust::scopes::rust_impl_at;
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::scopes::RustScopes;
+use crate::rust::types::rust_impl_self_type;
+use crate::rust::types::RustWrittenType;
 use std::collections::HashMap;
 
 /// `struct Worker<S>` in `impl<T: Store> Worker<T>` maps S to T's bounds, not arbitrary argument substitutions.

@@ -1,4 +1,4 @@
-use crate::extract::discover::ScanConfig;
+use crate::discover::ScanConfig;
 
 #[test]
 fn defaults_to_nothing_configured() {

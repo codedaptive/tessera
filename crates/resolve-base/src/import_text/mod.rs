@@ -1,5 +1,4 @@
-//! Reading imports and re-exports out of JS/TS text (fork `import-resolver.ts`: `extractImportMappings`,
-//! `extractReExports` and their helpers). Hand-scanned where the fork uses look-around regexes.
+//! resolve-base's modules from the resolve lane.
 
 mod boundary_before;
 mod clean_specifier_list;
@@ -27,10 +26,8 @@ mod split_specifier_list;
 mod strip_js_comments;
 mod unquote_specifier;
 mod without_jsdoc_prefixes;
-
 pub use extract_import_mappings::extract_import_mappings;
 pub use extract_re_exports::extract_re_exports;
-
 #[cfg(test)]
 mod extract_import_mappings_tests;
 #[cfg(test)]

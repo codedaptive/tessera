@@ -1,9 +1,12 @@
 //! Discriminating accelerator tests: absent words must not repeat the native full-row LIKE scan.
 
 use super::record_reads::record_reads;
-use crate::shared::NodeKind;
-use crate::store::database::test_store::{node, writer};
-use crate::store::{NameSubstringOptions, Store, StoreBatch};
+use ::shared::NodeKind;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::NameSubstringOptions;
+use crate::Store;
+use crate::StoreBatch;
 
 #[test]
 fn substring_index_reads_names_once_and_reuses_them_across_words_and_kind_shapes() {

@@ -3,7 +3,7 @@ use super::{
     test_support::{reference, Stub},
     FrameworkResolver,
 };
-use crate::shared::Language;
+use ::shared::Language;
 use std::sync::Arc;
 
 #[test]

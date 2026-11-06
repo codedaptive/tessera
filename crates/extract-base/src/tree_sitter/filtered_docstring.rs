@@ -72,7 +72,7 @@ pub(crate) fn filtered_docstring(
     let prose: Vec<_> = comments[first..]
         .iter()
         .filter(|c| !options.docstring_skips_directives || !directive(&source[c.byte_range()]))
-        .map(|c| crate::docstring::clean_comment_markers(&source[c.byte_range()]))
+        .map(|c| ::kernel::docstring::clean_comment_markers(&source[c.byte_range()]))
         .collect();
     (!prose.is_empty()).then(|| prose.join("\n").trim().to_string())
 }

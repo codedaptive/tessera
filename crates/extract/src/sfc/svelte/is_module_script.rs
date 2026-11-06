@@ -4,7 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::super::js::{is_js_space, js_regex};
+use ::source_files::js::is_js_space;
+use ::source_files::js::js_regex;
 
 static CONTEXT_MODULE: LazyLock<Option<Regex>> =
     LazyLock::new(|| js_regex(r#"context\s*=\s*["']module["']"#, ""));

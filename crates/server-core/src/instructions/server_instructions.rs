@@ -4,7 +4,7 @@
 //! rules the call guard enforces (`server::anchor::session_call_guard`):
 //! `projectPath` on every call, with the exact `MISSING_PROJECT_PATH_TEXT` answer, and the repo anchor.
 
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 use std::sync::LazyLock;
 
 /// The one instructions text: there is no per-root variant, because the server has no default project.

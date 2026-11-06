@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use crate::sync::BuilderServiceOptions;
+use ::builder::BuilderServiceOptions;
 
 /// The builder service's options and the process's own waits. `BuilderProcessOptions::new` gives the real
 /// settings for a state folder; a test shortens the waits.

@@ -1,6 +1,11 @@
 use super::is_rust_item_visible_from::is_rust_item_visible_from;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind, Visibility};
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::shared::Visibility;
 
 #[test]
 fn a_private_item_is_its_modules_and_those_inside_it() {

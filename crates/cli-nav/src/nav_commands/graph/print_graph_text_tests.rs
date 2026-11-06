@@ -2,8 +2,9 @@
 //! newline after each line; `warn` and `info` print on stdout.
 
 use super::{print_graph_text, CollectedDefinition, GraphAnswer};
-use crate::cli::UNICODE_GLYPHS as G;
-use crate::shared::{Edge, Node};
+use ::cli_support::UNICODE_GLYPHS as G;
+use ::shared::Edge;
+use ::shared::Node;
 use serde_json::json;
 
 fn node(id: &str, kind: &str, path: &str, line: u32) -> Node {

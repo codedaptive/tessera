@@ -1,7 +1,8 @@
 //! `in_id_order`: batch edges grouped by the asked id's first position, each group in the single-id read's order.
 
-use crate::shared::{Edge, EdgeKind as E};
-use crate::tools::graph::test_support::edge;
+use ::shared::Edge;
+use ::shared::EdgeKind as E;
+use crate::graph::test_support::edge;
 
 use super::batch_order::in_id_order;
 

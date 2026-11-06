@@ -1,4 +1,4 @@
-//! SwiftUI, UIKit and Vapor conventions.
+//! resolve's modules from the resolve lane.
 
 mod closing_brace;
 mod closure_call_names;
@@ -21,11 +21,9 @@ mod vapor_on_routes;
 mod vapor_receiver_types;
 mod vapor_route_arguments;
 mod vapor_use_routes;
-
 pub(super) use swiftui_framework::SwiftuiFramework;
 pub(super) use uikit_framework::UikitFramework;
 pub(super) use vapor_framework::VaporFramework;
-
 #[cfg(test)]
 mod closing_brace_tests;
 #[cfg(test)]

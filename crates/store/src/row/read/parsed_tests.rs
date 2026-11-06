@@ -1,8 +1,9 @@
 //! `parsed`.
 
 use super::parsed;
-use crate::shared::NodeKind;
-use crate::store::row::{RowError, SqlValue};
+use ::shared::NodeKind;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 #[test]
 fn a_known_name_is_its_variant_and_an_unknown_one_is_an_error() {

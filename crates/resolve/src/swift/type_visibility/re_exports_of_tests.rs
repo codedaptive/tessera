@@ -1,6 +1,6 @@
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::test_support::swift_project;
+use crate::test_support::swift_project;
 
 #[test]
 fn a_modules_exported_imports_by_identity_and_by_name() {

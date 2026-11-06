@@ -4,7 +4,8 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, nodes_named};
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 // Guard (tree-sitter.ts:1596-1604): a C function-like macro is a constant carrying the directive as its signature.
 #[test]

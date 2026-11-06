@@ -12,18 +12,21 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use serde_json::{json, Value};
-use tessera::server::anchor::RepoAnchor;
-use tessera::server::projects::{OpenProjects, ProjectOpener};
-use tessera::server::protocol::{ToolCall, ToolResult};
-use tessera::shared::locale_compare;
-use tessera::shared::test_support::TempDir;
-use tessera::shared::FileRecord;
-use tessera::store::location::database_path;
-use tessera::store::Store;
-use tessera::sync::{index_repo, IndexOptions};
-use tessera::tools::project::open_indexed_project;
-use tessera::tools::registry::tool_registry;
-use tessera::tools::search::corpus::SearchWriter;
+use ::server_core::anchor::RepoAnchor;
+use ::server_core::projects::OpenProjects;
+use ::server_core::projects::ProjectOpener;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::shared::locale_compare;
+use ::shared::test_support::TempDir;
+use ::shared::FileRecord;
+use ::store::location::database_path;
+use ::store::Store;
+use ::index::index_repo;
+use ::index::IndexOptions;
+use ::tool_support::project::open_indexed_project;
+use ::cli::registry::tool_registry;
+use ::search::search::corpus::SearchWriter;
 
 use super::tool_status_changes::status_calls::status_calls;
 

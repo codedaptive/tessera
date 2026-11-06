@@ -5,8 +5,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Once;
 
-use tessera::extract::{scan_directory, ScanConfig};
-use tessera::shared::test_support::TempDir;
+use ::source_files::scan_directory;
+use ::source_files::ScanConfig;
+use ::shared::test_support::TempDir;
 
 static GIT_ENV: Once = Once::new();
 

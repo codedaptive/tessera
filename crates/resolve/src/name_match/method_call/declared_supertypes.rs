@@ -1,9 +1,10 @@
 //! `declared_supertypes`: the supertypes a class declaration names, by name.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::receiver_type::class_head_supertypes;
-use crate::resolve::swift::call_shape::swift_decl_of;
-use crate::shared::{Language, Node};
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::receiver_type::class_head_supertypes;
+use crate::swift::call_shape::swift_decl_of;
+use ::shared::Language;
+use ::shared::Node;
 
 /// The simple names a class declaration extends or conforms to, read from its source (fork `declaredSupertypes`):
 /// for Swift every declaration and extension of the name (`swift_decl_of`, the standard library's and UIKit's own

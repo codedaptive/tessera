@@ -1,7 +1,8 @@
 //! `IndexedProject::search_nodes`.
 
-use crate::shared::NodeKind;
-use crate::tools::search::rank::{SearchLimit, SearchResult};
+use ::shared::NodeKind;
+use ::search::search::rank::SearchLimit;
+use ::search::search::rank::SearchResult;
 
 use super::indexed_project::IndexedProject;
 

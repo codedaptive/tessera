@@ -4,9 +4,12 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::js::{js_regex, line_ranges};
+use ::source_files::js::js_regex;
+use ::source_files::js::line_ranges;
 use super::markup_ref;
-use crate::shared::{EdgeKind, Language, UnresolvedReference};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::UnresolvedReference;
 
 static COMPONENT_TAG: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"<([A-Z][a-zA-Z0-9_$]*)\b", ""));
 

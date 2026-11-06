@@ -2,7 +2,8 @@
 
 use std::path::Path;
 
-use crate::extract::discover::{scan_directory_with_options, ScanConfig};
+use crate::discover::scan_directory_with_options;
+use crate::discover::ScanConfig;
 
 /// The fork's `scanDirectory`: root-relative, `/`-separated paths of the files to index. When git knows `root`, the
 /// files it shows (tracked, and untracked but not ignored, at every level; embedded repos, active submodules and

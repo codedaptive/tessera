@@ -10,7 +10,7 @@ pub(super) fn same_directory(a: &Path, b: &Path) -> bool {
 }
 
 fn identity(p: &Path) -> String {
-    let real = crate::shared::git::canonical_path(p).to_string_lossy().into_owned();
+    let real = ::shared::git::canonical_path(p).to_string_lossy().into_owned();
     if cfg!(windows) {
         real.to_lowercase()
     } else {

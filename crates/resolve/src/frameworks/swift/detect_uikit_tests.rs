@@ -1,5 +1,5 @@
 use super::detect_uikit::detect_uikit;
-use crate::resolve::context::MemoryContext;
+use ::resolve_base::context::MemoryContext;
 
 #[test]
 fn swift_uiview_mentions_suffice_but_other_file_extensions_do_not() {

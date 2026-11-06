@@ -1,8 +1,8 @@
 //! Call-site navigation through the registered tools over an indexed Rust repository.
 
 use serde_json::json;
-use tessera::shared::EdgeKind;
-use tessera::tools::graph::reader::GraphReader;
+use ::shared::EdgeKind;
+use ::graph::graph::reader::GraphReader;
 
 use crate::indexed_repo::IndexedRepo;
 

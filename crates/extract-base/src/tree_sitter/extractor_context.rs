@@ -1,7 +1,8 @@
 //! Per-extraction state shared with language hooks. No source/path memo outlives this extraction.
 
 use super::{CppBraceState, HookCaptureFrame, LanguageExtractor};
-use crate::{ids::NodeIdAllocator, shared::ExtractionResult};
+use ::kernel::ids::NodeIdAllocator;
+use ::shared::ExtractionResult;
 use std::collections::HashMap;
 
 pub(crate) struct ExtractorContext<'a> {

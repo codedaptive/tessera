@@ -1,6 +1,6 @@
 use super::extract_liquid;
-use crate::ids::node_id;
-use crate::shared::NodeKind;
+use ::kernel::ids::node_id;
+use ::shared::NodeKind;
 
 fn constants(code: &str) -> Vec<(String, u32, u32, u32, u32)> {
     let result = extract_liquid("sections/header.liquid", code);

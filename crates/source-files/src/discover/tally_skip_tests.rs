@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-use crate::extract::discover::{tally_skip, ScanSkipStats};
+use crate::discover::tally_skip;
+use crate::discover::ScanSkipStats;
 
 /// The counts left after tallying each path, in turn, into an empty map.
 fn counted(paths: &[&str]) -> HashMap<String, usize> {

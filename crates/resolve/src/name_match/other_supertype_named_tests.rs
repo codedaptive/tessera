@@ -4,12 +4,18 @@
 //! file, then (for `implements`) to a protocol, interface or trait; exactly one is the answer, at 0.8, `qualified-name`.
 
 use super::match_reference;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::RustMemo;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{node, uref};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustMemo;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// `class Same extends Same {}`: the supertype's name is written at column 19.
 const BASE: &str = "class Same extends Same {}\n";

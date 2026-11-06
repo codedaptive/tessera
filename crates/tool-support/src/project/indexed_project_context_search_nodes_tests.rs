@@ -3,10 +3,13 @@ use std::time::{Duration, SystemTime};
 
 use super::indexed_project_deprioritized_paths_tests::deprioritized_loss;
 use super::test_project::{node, TestProject};
-use crate::shared::{Language, Node, NodeKind};
-use crate::store::location::database_path;
-use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
-use crate::tools::search::rank::SearchResult;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::store::location::database_path;
+use ::search::search::corpus::search_sidecar_path;
+use ::search::search::corpus::SearchWriter;
+use ::search::search::rank::SearchResult;
 
 fn fixture(label: &str, sidecar: bool) -> TestProject {
     TestProject::with_rows(

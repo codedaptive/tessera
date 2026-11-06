@@ -1,6 +1,6 @@
 //! UIKit detection reads only literal `.swift` indexed files.
 
-use crate::resolve::context::ResolutionContext;
+use ::resolve_base::context::ResolutionContext;
 
 pub(super) fn detect_uikit(ctx: &dyn ResolutionContext) -> bool {
     ctx.get_all_files()

@@ -1,7 +1,7 @@
 //! `PinState::pinnable_matches`: the per-span budget and narrowing by the symbols a query names.
 
 use super::pin_state_fixture::{paths, pin_state};
-use crate::tools::search::paths::QuerySetAsideMatch;
+use crate::search::paths::QuerySetAsideMatch;
 
 #[test]
 fn matches_within_the_budget_are_pinnable_and_more_are_not() {

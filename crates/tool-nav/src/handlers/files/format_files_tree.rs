@@ -2,7 +2,8 @@
 
 use std::collections::HashMap;
 
-use crate::shared::{locale_compare, FileRecord};
+use ::shared::locale_compare;
+use ::shared::FileRecord;
 
 /// One entry of the tree: a directory, a file, or (when a path is both) both.
 #[derive(Default)]

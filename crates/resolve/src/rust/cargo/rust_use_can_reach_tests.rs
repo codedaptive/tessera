@@ -2,9 +2,14 @@ use std::collections::BTreeSet;
 
 use super::rust_crate_graph_of_tests::workspace;
 use super::rust_use_can_reach::rust_use_can_reach;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn roots(r: &[&str]) -> BTreeSet<String> {
     r.iter().map(|s| s.to_string()).collect()

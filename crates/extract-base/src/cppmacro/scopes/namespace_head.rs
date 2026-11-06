@@ -1,6 +1,6 @@
 //! `namespace_head`: the brace scanner's `namespaceHead`.
 
-use super::super::super::js::index_of;
+use ::source_files::js::index_of;
 use super::{scope_paren_end, scope_word_end, skip_scope_blank};
 
 /// After the `namespace` keyword ending at `from`: the name as written (`a::inline b`; empty for an anonymous

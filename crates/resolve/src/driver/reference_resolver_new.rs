@@ -1,11 +1,11 @@
 //! `ReferenceResolver::new`.
 
 use super::ReferenceResolver;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::frameworks::FrameworkRegistry;
-use crate::resolve::rust::RustMemo;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::type_parameters::TypeParameterMemo;
+use ::resolve_base::context::ResolutionContext;
+use crate::frameworks::FrameworkRegistry;
+use crate::rust::RustMemo;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::type_parameters::TypeParameterMemo;
 
 impl<'a> ReferenceResolver<'a> {
     /// A resolver over `ctx` with the detected built-in frameworks; add imports with `with_imports`.

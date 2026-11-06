@@ -1,5 +1,5 @@
 use super::serve_tty_text::SERVE_TTY_TEXT;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn executable_hints_use_program_name_in_the_complete_tty_text() {

@@ -1,7 +1,9 @@
 use super::{rust_read_kind, RustTypeKind, RustWrittenType};
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::RustCaller;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn primitives_and_trait_objects_have_distinct_lookup_kinds() {

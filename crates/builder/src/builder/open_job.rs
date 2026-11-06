@@ -10,9 +10,14 @@ use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use super::start_hold_watch::start_hold_watch;
 use super::stop_watch::stop_watch;
-use crate::server::writer::{release_writer_lock, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
-use crate::store::location::database_path;
-use crate::sync::{classify_store_error, JobKind, WatchSyncError};
+use ::host_lock::writer::release_writer_lock;
+use ::host_lock::writer::try_acquire_writer_lock;
+use ::host_lock::writer::WriterAcquire;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::store::location::database_path;
+use ::watch_sync::classify_store_error;
+use crate::JobKind;
+use ::watch_sync::WatchSyncError;
 
 /// The fork's `openWritable` and what follows it: take `writer.pid` of `root` with mode `builder`, open the index
 /// for writing with the service's `store_busy_timeout` (the store's open runs its migrations), start the watcher

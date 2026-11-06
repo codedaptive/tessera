@@ -1,8 +1,12 @@
 use serde_json::{json, Value};
 
-use crate::shared::{EdgeKind, Node, NodeKind};
-use crate::tools::handlers::test_graph::{edge, graph_project, symbol};
-use crate::tools::project::test_project::TestProject;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::edge;
+use ::tool_support::handlers::test_graph::graph_project;
+use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support::project::test_project::TestProject;
 
 use super::handle_impact::handle_impact;
 

@@ -14,12 +14,13 @@ use super::changes_since_index::{
     changes_since_index, changes_since_index_with_phases, ACTIVE_MEASUREMENTS,
 };
 use super::changes_since_index_options::ChangesSinceIndexOptions;
-use super::engine_test_support::{built, put};
+use ::index::engine::engine_test_support::built;
+use ::index::engine::engine_test_support::put;
 use super::measurement_phase::MeasurementPhase;
 use super::measurement_stop::MeasurementStop;
 use super::measurement_test_support::{database_of, database_reader, probe, wait_until, LIMIT, LONG};
 use super::pending_change_counts::PendingChangeCounts;
-use crate::store::StoreError;
+use ::store::StoreError;
 
 const FILES: [(&str, &str); 4] = [
     ("a.rs", "pub fn a() {}\n"),
@@ -190,7 +191,7 @@ fn shutdown_in_background(held: &[&HeldCall]) -> Shutdown {
         .filter_map(|call| call.release.clone())
         .collect();
     let thread = std::thread::spawn(move || {
-        crate::sync::end_freshness_measurements();
+        crate::end_freshness_measurements();
         let _ = done_tx.send(());
     });
     Shutdown {
@@ -209,7 +210,7 @@ fn ending_with_no_live_measurement_returns_and_a_later_measurement_counts() {
     let root = project.to_path_buf();
     let database = database_of(&root);
     let started = std::time::Instant::now();
-    crate::sync::end_freshness_measurements();
+    crate::end_freshness_measurements();
     assert!(started.elapsed() < LIMIT, "an idle shutdown is a no-op");
     let counted = changes_since_index(
         &root,
@@ -369,7 +370,7 @@ fn ending_stops_an_abandoned_worker_and_frees_both_slots_for_later_work() {
     second.release();
     let _ = again.answer_within(LONG + LIMIT);
     let _ = second.answer_within(LONG + LIMIT);
-    crate::sync::end_freshness_measurements();
+    crate::end_freshness_measurements();
 }
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.

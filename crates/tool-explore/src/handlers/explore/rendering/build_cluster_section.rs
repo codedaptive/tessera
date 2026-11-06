@@ -5,13 +5,10 @@ use super::{
     render_cluster, section_ranges_of, select_source_clusters, BuiltSource, FileBudget,
     RenderContext, ALLOCATION_POLICY,
 };
-use crate::tools::{
-    explore::{
-        session::ExploreLineRange,
-        source::{prove_emitted_ranges, ExploreWantedSpan},
-    },
-    search::js_length,
-};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::prove_emitted_ranges;
+use crate::explore::source::ExploreWantedSpan;
+use ::search::search::js_length;
 pub(crate) fn build_cluster_section(
     ctx: &RenderContext<'_>,
     group: &ExploreFileGroup,
@@ -28,7 +25,7 @@ pub(crate) fn build_cluster_section(
         .iter()
         .map(|(_, r)| js_length(&super::bare_section_text(&r.parts)))
         .sum::<usize>()
-        + selected.len().saturating_sub(1) * crate::tools::explore::source::BARE_GAP_MARKER.len();
+        + selected.len().saturating_sub(1) * crate::explore::source::BARE_GAP_MARKER.len();
     let gap_budget = budget.allowance.min(budget.funded).max(projected);
     let language = group
         .nodes

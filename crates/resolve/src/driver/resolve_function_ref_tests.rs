@@ -2,9 +2,14 @@
 //! first, unique-or-drop across files.
 
 use super::resolve_function_ref::resolve_function_ref;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn fref(name: &str, file: &str, language: Language) -> UnresolvedRef {
     uref(

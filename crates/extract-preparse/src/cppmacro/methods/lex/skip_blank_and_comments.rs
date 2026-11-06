@@ -1,7 +1,7 @@
 //! `skip_blank_and_comments`: the macro-method pass's `skipBlankAndComments`.
 
-use super::super::super::text::block_comment_end;
-use super::super::super::super::js::index_of;
+use ::extract_base::cppmacro::text::block_comment_end;
+use ::source_files::js::index_of;
 use super::skip_blank;
 
 /// Past the whitespace and comments at `at` in `view`; a `//` comment ends at its newline (no continuation).

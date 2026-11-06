@@ -1,7 +1,8 @@
 //! `enclosing_declarations`: the declarations around a line.
 
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{Node, NodeKind};
+use crate::context::ResolutionContext;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The declarations that can carry type parameters.
 const DECLARATION_KINDS: [NodeKind; 11] = [

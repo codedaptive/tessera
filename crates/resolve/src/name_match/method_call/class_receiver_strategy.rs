@@ -4,10 +4,12 @@ use super::class_strategy_method::class_strategy_method;
 use super::inherited_class_method::inherited_class_method;
 use super::is_method_owner_kind::is_method_owner_kind;
 use super::reachable_classes::reachable_classes;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::prefer_call_site_file;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::Node;
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::prefer_call_site_file;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 /// Strategy 1 of the fork's `matchMethodCall`: a receiver that names a class (`Logger.log()`, `Logger::log()`) calls
 /// that class's method or one it inherits (`class_strategy_method`) on the first class the call may mean

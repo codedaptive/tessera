@@ -1,5 +1,5 @@
-use crate::shared::NodeKind;
-use crate::tools::handlers::test_graph::symbol;
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::symbol;
 
 use super::format_impact::format_impact;
 

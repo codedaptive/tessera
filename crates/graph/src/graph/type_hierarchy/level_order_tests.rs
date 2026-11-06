@@ -1,7 +1,10 @@
 //! `sort_level`: extends before implements, then name, file and line, as `locale_compare` orders them.
 
-use crate::shared::{EdgeKind, Language, NodeKind};
-use crate::tools::graph::test_support::{edge, node};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::node;
 
 use super::hierarchy_edges::to_entry;
 use super::level_order::sort_level;

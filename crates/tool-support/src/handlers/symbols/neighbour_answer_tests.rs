@@ -1,8 +1,12 @@
 use serde_json::{json, Map, Value};
 
-use crate::shared::{EdgeKind, Node, NodeKind};
-use crate::tools::handlers::test_graph::{edge, graph_project, symbol};
-use crate::tools::project::test_project::TestProject;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::handlers::test_graph::edge;
+use crate::handlers::test_graph::graph_project;
+use crate::handlers::test_graph::symbol;
+use crate::project::test_project::TestProject;
 
 use super::neighbour_answer::neighbour_answer;
 use super::neighbour_side::NeighbourSide;
@@ -132,7 +136,7 @@ fn several_definitions_get_a_section_each_and_file_narrows() {
     ));
 }
 
-fn site(source: &str, target: &str, kind: EdgeKind, line: u32) -> crate::shared::Edge {
+fn site(source: &str, target: &str, kind: EdgeKind, line: u32) -> ::shared::Edge {
     let mut e = edge(source, target, kind);
     e.line = Some(line);
     e

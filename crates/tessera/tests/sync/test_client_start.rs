@@ -2,7 +2,8 @@
 
 use std::sync::{mpsc, Arc};
 
-use tessera::sync::{BuilderClient, BuilderClientOptions};
+use ::builder_process::BuilderClient;
+use ::builder_process::BuilderClientOptions;
 
 use crate::test_client::TestClient;
 

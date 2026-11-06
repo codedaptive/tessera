@@ -1,6 +1,6 @@
 use super::builder_client_test_support::script;
 use super::BuilderClient;
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 /// A builder answering the first request with `answer` (its id is 1).
 fn answering(answer: &str) -> BuilderClient {

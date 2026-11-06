@@ -1,8 +1,9 @@
 //! `parse_query`: the fork's `__tests__/search-query-parser.test.ts` (parseQuery), plus the edges the design note
 //! pins (unterminated quote, `language:` case, a `name:` value kept verbatim).
 
-use crate::shared::{Language, NodeKind};
-use crate::tools::search::query::parse_query;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::search::query::parse_query;
 
 #[test]
 fn returns_plain_text_for_a_query_with_no_field_prefixes() {

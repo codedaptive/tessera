@@ -1,7 +1,8 @@
 //! `read_ohpm_file_deps`: the `file:` dependencies of an oh-package.json5.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::jsonc::{read_jsonc_file, OrderedJson};
+use crate::context::ResolutionContext;
+use crate::jsonc::read_jsonc_file;
+use crate::jsonc::OrderedJson;
 
 /// The `file:` dependencies of one oh-package.json5 as (name, target as written). Registry dependencies
 /// (`"@ohos/axios": "^2.0.0"`) are ignored and stay external.

@@ -3,8 +3,8 @@
 use std::fs;
 use std::path::Path;
 
-use crate::extract::discover::GitDirKind;
-use crate::extract::discover::gitdir_target;
+use crate::discover::GitDirKind;
+use crate::discover::gitdir_target;
 
 /// The fork's `classifyGitDir`. A `.git` directory is an embedded clone. A `.git` pointer file is a worktree when it
 /// points into some repo's `.git/worktrees/<name>` or a submodule's `.git/modules/<module>/worktrees/<name>` (either

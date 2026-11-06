@@ -2,7 +2,7 @@
 
 use super::builder_slot::BuilderSlot;
 use super::BuilderOnDemand;
-use crate::sync::BuilderClientOptions;
+use ::builder_process::BuilderClientOptions;
 use std::path::Path;
 use std::sync::Mutex;
 

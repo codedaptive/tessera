@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, BTreeMap};
 
-use crate::store::CatalogNode;
+use ::store::CatalogNode;
 
 /// Every node's catalog columns (`Store::node_catalog_after`) in row order, and the lookups the fork's SQL answers
 /// from its indexes: by exact name (`idx_nodes_name`), by ASCII-lowercased name (`idx_nodes_lower_name`), the distinct

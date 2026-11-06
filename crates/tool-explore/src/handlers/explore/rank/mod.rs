@@ -1,4 +1,5 @@
-//! File admission and ordering from graph mass, named identity and pinned paths.
+//! tool-explore's modules from the tools lane.
+
 mod ambient_declaration_files;
 pub(crate) use ambient_declaration_files::ambient_declaration_files;
 mod compute_graph_relevance;

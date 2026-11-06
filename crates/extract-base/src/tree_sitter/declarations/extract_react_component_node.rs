@@ -2,8 +2,10 @@
 //! (f2b04c92 tree-sitter.ts:2549-2680).
 
 use super::{is_styled_tag, REACT_COMPONENT_HOCS};
-use crate::extract::tree_sitter::{ExtractedNodeIndex, ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use crate::tree_sitter::ExtractedNodeIndex;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::NodeExtra;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

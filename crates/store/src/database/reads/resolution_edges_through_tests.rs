@@ -1,8 +1,13 @@
 //! Through-name selection has a nonempty first-dot prefix, both endpoint joins, and SQL TEXT matching.
 
-use crate::shared::{EdgeKind, Language, Provenance};
-use crate::store::database::test_store::{edge, node, writer};
-use crate::store::{Store, StoreBatch};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Provenance;
+use crate::database::test_store::edge;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::Store;
+use crate::StoreBatch;
 
 #[test]
 fn resurrect_imports_through_uses_first_dot_exact_names_and_both_endpoint_joins() {

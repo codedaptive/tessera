@@ -4,7 +4,8 @@ use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::exact_name_supplement::exact_name_supplement;
 use super::rank_fixture::{catalog, ids, node, of_kind};
-use crate::shared::{Node, NodeKind};
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn hit(id: &str, score: f64) -> Candidate {
     Candidate {

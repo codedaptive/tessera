@@ -3,10 +3,13 @@
 //! that returns no `Option` or `Result` has no value, and a path the project does not declare has none.
 
 use super::rust_path_return::rust_path_return;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{rust_project, source_ref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Inner;\npub struct Thing;\nimpl Thing {\n    pub fn new() -> Thing {\n        Thing\n    }\n    pub fn fresh() -> Inner {\n        Inner\n    }\n}\npub fn make() -> Inner {\n    Inner\n}\npub fn lone() -> Option<Inner> {\n    None\n}\nfn f() {\n    let _last = 0;\n}\n";
 

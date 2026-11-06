@@ -1,8 +1,10 @@
 use super::rust_trait_impl_header::rust_trait_impl_header;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn the_trait_impl_a_method_sits_in_read_across_lines() {

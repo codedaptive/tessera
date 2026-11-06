@@ -2,10 +2,11 @@
 
 use std::collections::HashMap;
 
-use crate::store::Store;
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::git::test_dir::TestDir;
-use crate::sync::{extract_one, write_bundles};
+use ::store::Store;
+use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::test_dir::TestDir;
+use crate::extract_one;
+use crate::write_bundles;
 
 /// A fresh temp folder with a store in it holding the Rust `files` (path, body), extracted as a build would.
 pub(super) fn store_with(name: &str, files: &[(&str, &str)]) -> (TestDir, Store) {

@@ -1,6 +1,4 @@
-//! Scoring: the fork's query-utils.ts and the rescoring arithmetic of `searchNodes` (queries.ts:1886-1904), so the
-//! ranking step only plugs them in. `search_score` is one candidate's final score; the rest are its terms and the
-//! helpers explore shares (`extract_search_terms`, `is_distinctive_identifier`, ...).
+//! search's modules from the tools lane.
 
 mod deprioritized_name_bonus_scale;
 mod derive_project_name_tokens;
@@ -17,8 +15,7 @@ mod posix_dirname;
 mod score_path_relevance;
 mod search_score;
 mod split_camel_humps;
-mod stem_variants;
-
+pub mod stem_variants;
 pub use deprioritized_name_bonus_scale::DEPRIORITIZED_NAME_BONUS_SCALE;
 pub use derive_project_name_tokens::derive_project_name_tokens;
 pub use extract_search_terms::extract_search_terms;
@@ -31,7 +28,6 @@ pub use path_relevance_query::PathRelevanceQuery;
 pub use score_path_relevance::score_path_relevance;
 pub use search_score::search_score;
 pub use stem_variants::stem_variants;
-
 #[cfg(test)]
 mod deprioritized_name_bonus_scale_tests;
 #[cfg(test)]

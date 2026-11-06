@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use super::{worktree_mismatch_notice, WorktreeIndexMismatch};
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn is_one_line_naming_both_trees() {

@@ -1,8 +1,11 @@
 //! Small graph fixtures for the explore reads, without extraction or sync work.
 
-use crate::shared::EdgeKind;
-use crate::store::database::test_store::{edge, file, node};
-use crate::store::{Store, StoreBatch};
+use ::shared::EdgeKind;
+use crate::database::test_store::edge;
+use crate::database::test_store::file;
+use crate::database::test_store::node;
+use crate::Store;
+use crate::StoreBatch;
 
 /// Two stored endpoints and `count` distinct in-file edges, with an optional indexed generated flag.
 pub(super) fn add_file(store: &Store, path: &str, count: usize, generated: bool) {

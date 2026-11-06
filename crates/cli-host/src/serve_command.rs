@@ -2,14 +2,20 @@
 
 use super::serve_info_text::serve_info_text;
 use super::serve_tty_text::SERVE_TTY_TEXT;
-use super::{
-    glyphs_for_terminal, install_ppid_watchdog, parse_serve_args, run_server_process, serve_direct,
-    serve_through_server, ServeEnv, ServeMode,
-};
-use crate::server::focus::normalise_focus_args;
-use crate::server::protocol::ToolRegistry;
-use crate::server::supervise::{arm_startup_alarm, startup_handshake_timeout, HeardInput};
-use crate::shared::git::resolve_path;
+use ::cli_support::glyphs_for_terminal;
+use super::install_ppid_watchdog;
+use super::parse_serve_args;
+use super::run_server_process;
+use super::serve_direct;
+use super::serve_through_server;
+use ::cli_support::ServeEnv;
+use ::cli_support::ServeMode;
+use ::server_core::focus::normalise_focus_args;
+use ::server_core::protocol::ToolRegistry;
+use ::server_host::supervise::arm_startup_alarm;
+use ::server_host::supervise::startup_handshake_timeout;
+use ::server_host::supervise::HeardInput;
+use ::shared::git::resolve_path;
 use std::io::{BufRead, Write};
 use std::path::Path;
 

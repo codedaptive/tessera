@@ -3,9 +3,14 @@
 use super::paren_list_after::paren_list_after;
 use super::swift_argument_labels::swift_argument_labels;
 use super::swift_labels_fit::swift_labels_fit;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// The owner part of a qualified name (`Owner` for `Owner::name`; empty at the top level).
 fn owner(n: &Node) -> &str {

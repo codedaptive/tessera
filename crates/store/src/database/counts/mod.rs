@@ -1,4 +1,4 @@
-//! Counts of rows, of node and edge kinds, and of file languages.
+//! store's modules from the store lane.
 
 pub(super) mod counts;
 pub(super) mod edge_kind_counts;
@@ -6,9 +6,7 @@ pub(super) mod file_language_counts;
 pub(super) mod graph_counts;
 pub(super) mod node_kind_counts;
 pub(super) mod value_counts;
-
 pub use graph_counts::GraphCounts;
-
 #[cfg(test)]
 mod counts_tests;
 #[cfg(test)]

@@ -1,7 +1,4 @@
-//! The graph read from the index database: `StoreGraph`, a `GraphReader` over a `crate::store::Store` opened as a
-//! reader. The algorithms in `graph` read it as they read `reader::InMemoryGraph`, with the same results.
-//! `StoreLookupHost` is the symbol lookup's host over the same index: names from the store, the node search on the
-//! store and its search sidecar.
+//! graph's modules from the tools lane.
 
 mod batch_order;
 mod cross_file_paths;
@@ -20,10 +17,8 @@ mod store_lookup_host_keep_error;
 mod store_lookup_host_open;
 mod store_lookup_host_symbol_lookup;
 mod store_lookup_host_take_search_error;
-
 pub use store_graph::StoreGraph;
 pub use store_lookup_host::StoreLookupHost;
-
 #[cfg(test)]
 mod batch_order_tests;
 #[cfg(test)]

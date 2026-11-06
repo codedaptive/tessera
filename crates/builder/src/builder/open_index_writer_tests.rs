@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use super::builder_test_support::indexed_repo;
 use super::open_index_writer::{open_index_writer, take_opened_with};
-use crate::store::location::database_path;
+use ::store::location::database_path;
 
 #[test]
 fn open_index_writer_records_the_supplied_timeout_and_opens_a_working_store() {

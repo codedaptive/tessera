@@ -1,9 +1,11 @@
 //! Unread binding lines constrain shared Rust inference without becoming authoritative type evidence.
 
 use super::rust_shared_receiver_call::rust_shared_receiver_call;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{rust_project, uref};
-use crate::shared::{EdgeKind, Language};
+use crate::swift::type_visibility::SwiftMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 #[test]
 fn u3_a_hidden_external_type_rejects_but_a_hidden_project_type_leaves_the_guess_open() {

@@ -10,7 +10,7 @@ use super::read_package_name::read_package_name;
 use super::read_workspace_globs::read_workspace_globs;
 use super::workspace_glob_matches::workspace_glob_matches;
 use super::workspace_packages::WorkspacePackages;
-use crate::resolve::context::ResolutionContext;
+use crate::context::ResolutionContext;
 
 /// Loads the workspace member packages: the globs of `workspaces` and `pnpm-workspace.yaml` (a negated glob leaves out
 /// what it matches, wherever it is listed; the first declaration of a name wins), then ohpm `file:` dependencies

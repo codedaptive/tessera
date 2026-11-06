@@ -5,8 +5,8 @@
 //! These fixtures do not exercise the 24-file or 24-range caps. Their synthetic coverage is
 //! `caps_drop_detail_never_add_unemitted_ranges` in `src/tools/explore/session/explore_session_state_tests.rs`.
 use serde_json::{json, Value};
-use tessera::shared::test_support::TempDir;
-use tessera::tools::explore::dedup::file_fingerprint;
+use ::shared::test_support::TempDir;
+use ::tool_explore::explore::dedup::file_fingerprint;
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_session_env::opted_in;

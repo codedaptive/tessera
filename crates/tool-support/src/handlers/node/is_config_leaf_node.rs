@@ -1,6 +1,7 @@
 //! `is_config_leaf_node`: whether a node is one key of a configuration file.
 
-use crate::shared::{Node, NodeKind};
+use ::shared::Node;
+use ::shared::NodeKind;
 
 use super::is_config_language::is_config_language;
 

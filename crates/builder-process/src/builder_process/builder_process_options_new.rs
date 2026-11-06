@@ -7,11 +7,16 @@ use std::time::Duration;
 use super::exit_grace::exit_grace;
 use super::job_log_file::job_log_file;
 use super::BuilderProcessOptions;
-use crate::sync::queue::BUILDER_LEASE_TTL;
-use crate::sync::{
-    check_kit_releases, BuilderServiceOptions, BuilderTimings, SyncResult, SystemClock, SystemGit, WatchOptions,
-    WatchSyncError, WatchSyncOptions,
-};
+use ::builder::queue::BUILDER_LEASE_TTL;
+use ::builder::check_kit_releases;
+use ::builder::BuilderServiceOptions;
+use ::builder::BuilderTimings;
+use ::index::SyncResult;
+use ::builder::SystemClock;
+use ::repo_state::SystemGit;
+use ::watcher::WatchOptions;
+use ::watch_sync::WatchSyncError;
+use ::watch_sync::WatchSyncOptions;
 
 /// The fork's `LOG_ROTATE_BYTES`: past 4 MiB `builder.log` moves to `builder.log.1`.
 const LOG_ROTATE_BYTES: u64 = 4 * 1024 * 1024;

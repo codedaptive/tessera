@@ -1,7 +1,8 @@
 use super::search_reader::SearchReader;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{format_one_sidecar, node};
-use crate::tools::search::corpus::SearchWriter;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::format_one_sidecar;
+use crate::search::corpus::corpus_test_support::node;
+use crate::search::corpus::SearchWriter;
 
 #[test]
 fn the_reader_sees_each_stamp_with_or_without_a_new_generation() {

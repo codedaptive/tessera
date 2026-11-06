@@ -1,6 +1,6 @@
 //! `Store::file_hashes`: path and hash pairs by path.
 
-use crate::store::database::test_store::seeded;
+use crate::database::test_store::seeded;
 
 #[test]
 fn lists_each_path_with_its_hash() {

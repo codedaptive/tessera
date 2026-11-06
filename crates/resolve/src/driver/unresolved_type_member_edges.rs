@@ -1,9 +1,9 @@
 //! `ReferenceResolver::unresolved_type_member_edges`: edges for the references a run could not resolve.
 
 use super::ReferenceResolver;
-use crate::resolve::swift::type_visibility::swift_unresolved_type_member_edges;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::Edge;
+use crate::swift::type_visibility::swift_unresolved_type_member_edges;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Edge;
 
 impl ReferenceResolver<'_> {
     /// The edges a run's final failures still give (the fork's `resolveAndPersist`, on the failures it parks): a Swift

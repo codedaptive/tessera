@@ -1,6 +1,7 @@
 use super::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::protocol::ToolRegistry;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::ToolRegistry;
 use std::time::Duration;
 
 #[test]

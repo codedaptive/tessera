@@ -1,11 +1,11 @@
 //! SwiftUI's ordered view, view-model and model conventions.
 
-use crate::resolve::{
-    context::ResolutionContext,
-    frameworks::framework_result::framework_result,
-    types::{ResolvedRef, UnresolvedRef},
-};
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::frameworks::framework_result::framework_result;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 pub(super) fn resolve_swiftui(
     r: &UnresolvedRef,

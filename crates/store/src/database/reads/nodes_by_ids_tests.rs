@@ -1,6 +1,6 @@
 //! `Store::nodes_by_ids`: the stored ones among many ids, each once.
 
-use crate::store::database::test_store::seeded;
+use crate::database::test_store::seeded;
 
 #[test]
 fn returns_each_stored_id_once() {

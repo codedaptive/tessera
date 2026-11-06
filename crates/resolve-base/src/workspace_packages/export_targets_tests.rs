@@ -1,7 +1,7 @@
 //! `exports` values: strings, fallback arrays, and conditions read by tier then key order.
 
 use super::export_targets::export_targets;
-use crate::resolve::jsonc::OrderedJson;
+use crate::jsonc::OrderedJson;
 
 fn targets(text: &str) -> Vec<String> {
     export_targets(&serde_json::from_str::<OrderedJson>(text).unwrap())

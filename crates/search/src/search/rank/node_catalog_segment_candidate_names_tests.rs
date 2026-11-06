@@ -1,5 +1,5 @@
 use super::rank_fixture::{catalog, node, of_kind};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|w| w.to_string()).collect()

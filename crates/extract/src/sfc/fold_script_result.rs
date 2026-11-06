@@ -3,9 +3,12 @@
 use std::collections::HashSet;
 
 use super::ScriptFold;
-use super::super::markup::contains_edge;
-use crate::ids::file_node_id;
-use crate::shared::{EdgeKind, ExtractionResult, NodeKind, ReferenceKind};
+use ::extract_base::markup::contains_edge;
+use ::kernel::ids::file_node_id;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// What a per-instance block does at its top level, as opposed to what it imports.
 const INSTANCE_REF_KINDS: [ReferenceKind; 4] = [

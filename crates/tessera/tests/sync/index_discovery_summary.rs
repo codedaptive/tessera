@@ -7,12 +7,17 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::ThreadId;
 use std::time::Duration;
 
-use tessera::extract::{scan_directory, ScanConfig};
-use tessera::store::Store;
-use tessera::sync::{
-    build_project_index, sync_project_index, IndexOptions, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome,
-    UnsupportedExtensionCount,
-};
+use ::source_files::scan_directory;
+use ::source_files::ScanConfig;
+use ::store::Store;
+use ::index::build_project_index;
+use ::index::sync_project_index;
+use ::index::IndexOptions;
+use ::index::IndexPhase;
+use ::index::IndexProgress;
+use ::index::IndexResult;
+use ::index::ResolutionOutcome;
+use ::index::UnsupportedExtensionCount;
 
 use crate::support::{temp_tree, write};
 

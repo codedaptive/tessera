@@ -1,7 +1,8 @@
 use super::swift_declares_label::swift_declares_label;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn a_project_label_identifies_the_method_and_a_std_label_does_not() {

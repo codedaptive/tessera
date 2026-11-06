@@ -1,18 +1,15 @@
-//! `codegraph_search`: the node search by name, as the fork's `handleSearch` prints it. `search_hits` is the hits
-//! before their text.
+//! tool-nav's modules from the tools lane.
 
 mod format_search_results;
 mod handle_search;
 mod scoped_search_hits;
 mod search_definition;
 mod search_hits;
-
 pub use format_search_results::format_search_results;
 pub use handle_search::handle_search;
 pub(crate) use scoped_search_hits::scoped_search_hits;
 pub use search_definition::search_definition;
 pub use search_hits::search_hits;
-
 #[cfg(test)]
 mod format_search_results_tests;
 #[cfg(test)]

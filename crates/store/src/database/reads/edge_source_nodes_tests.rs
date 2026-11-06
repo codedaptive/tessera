@@ -1,10 +1,12 @@
 //! `edge_source_nodes`: stored sources with their file and language; a missing source has no entry; unknown
 //! language text is an error.
 
-use crate::shared::{EdgeKind, Language};
-use crate::store::database::reads::edge_source_nodes::edge_source_nodes;
-use crate::store::database::test_store::{edge, seeded};
-use crate::store::database::StoreError;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use crate::database::reads::edge_source_nodes::edge_source_nodes;
+use crate::database::test_store::edge;
+use crate::database::test_store::seeded;
+use crate::database::StoreError;
 
 #[test]
 fn reads_the_file_and_language_of_stored_sources_only() {

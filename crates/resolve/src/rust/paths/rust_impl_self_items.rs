@@ -1,14 +1,14 @@
 //! `rust_impl_self_items`: identity of the type an impl header names, not its namesake in the same file.
 
 use super::rust_walked_items;
-use crate::resolve::rust::{
-    modules::rust_node_offset,
-    scope::rust_scopes_of,
-    scopes::{rust_impl_at, rust_inner_block_at},
-    uses::{rust_block_at, rust_uses_of},
-    RustCx,
-};
-use crate::shared::Node;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::rust_impl_at;
+use crate::rust::scopes::rust_inner_block_at;
+use crate::rust::uses::rust_block_at;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 /// Strict module-path ownership excludes reference impls and bare impls nested in function bodies.
 pub(crate) fn rust_impl_self_items(method: &Node, cx: RustCx) -> Option<Vec<Node>> {
@@ -18,7 +18,7 @@ pub(crate) fn rust_impl_self_items(method: &Node, cx: RustCx) -> Option<Vec<Node
         return None;
     }
     let (path, name, _, by_ref) =
-        crate::resolve::rust::types::rust_impl_self_type(scopes.code.get(block.at..block.from)?)?;
+        crate::rust::types::rust_impl_self_type(scopes.code.get(block.at..block.from)?)?;
     if by_ref {
         return None;
     }

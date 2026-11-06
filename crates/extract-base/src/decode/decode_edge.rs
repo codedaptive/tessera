@@ -3,9 +3,11 @@
 use super::arena_str::arena_str;
 use super::endpoint_id::endpoint_id;
 use super::read_u32::read_u32;
-use crate::buffers::NONE;
-use crate::extract::KernelError;
-use crate::shared::{Edge, EdgeKind, Provenance};
+use ::kernel::buffers::NONE;
+use crate::KernelError;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Provenance;
 
 // Byte offsets in an edge row (`kernel/src/buffers.rs`, the fork's `EDGE` in `layout.ts`).
 const SOURCE_IDX: usize = 0;

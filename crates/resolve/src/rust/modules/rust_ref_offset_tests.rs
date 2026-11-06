@@ -1,7 +1,11 @@
 use super::rust_ref_offset::rust_ref_offset;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{sample_rust_project, uref};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 #[test]
 fn a_references_line_start_plus_its_column() {
@@ -25,7 +29,7 @@ fn a_references_line_start_plus_its_column() {
 
 #[test]
 fn a_references_utf16_column_is_converted_before_scope_lookup() {
-    let mut ctx = crate::resolve::context::MemoryContext::default();
+    let mut ctx = ::resolve_base::context::MemoryContext::default();
     ctx.add_file("a.rs", "\"🦀Я\" take();\n");
     let memo = RustMemo::default();
     let cx = RustCx {

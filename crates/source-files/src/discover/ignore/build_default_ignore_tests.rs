@@ -1,6 +1,6 @@
 use std::fs;
 
-use crate::extract::discover::build_default_ignore;
+use crate::discover::build_default_ignore;
 
 #[test]
 fn survives_a_bad_gitignore_and_applies_its_valid_rules() {

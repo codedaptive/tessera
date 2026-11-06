@@ -1,7 +1,7 @@
 use super::node_fts_columns;
 use super::rank_fixture::node;
-use crate::shared::Node;
-use crate::tools::search::tokenize::FtsToken;
+use ::shared::Node;
+use crate::search::tokenize::FtsToken;
 
 fn texts(columns: &[Vec<FtsToken>]) -> Vec<Vec<&str>> {
     columns

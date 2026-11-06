@@ -5,9 +5,15 @@ use super::arena_str::arena_str;
 use super::merge_extra_json::merge_extra_json;
 use super::read_u32::read_u32;
 use super::tri_flag::tri_flag;
-use crate::buffers::{FLAG_IS_ABSTRACT, FLAG_IS_ASYNC, FLAG_IS_EXPORTED, FLAG_IS_STATIC};
-use crate::extract::KernelError;
-use crate::shared::{Language, Node, NodeKind, Visibility};
+use ::kernel::buffers::FLAG_IS_ABSTRACT;
+use ::kernel::buffers::FLAG_IS_ASYNC;
+use ::kernel::buffers::FLAG_IS_EXPORTED;
+use ::kernel::buffers::FLAG_IS_STATIC;
+use crate::KernelError;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 
 // Byte offsets in a node row (`kernel/src/buffers.rs`, the fork's `NODE` in `layout.ts`). The metrics slot (92) is
 // reserved and always 0; the fork's decode does not read it.

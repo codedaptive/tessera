@@ -1,5 +1,5 @@
 use super::bind_first_usable_socket;
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 use std::os::unix::fs::PermissionsExt;
 
 #[test]

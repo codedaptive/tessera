@@ -1,8 +1,8 @@
 //! Plain CLI query output, without relevance scores.
 
 use super::super::support::js_number_text;
-use crate::cli::Glyphs;
-use crate::tools::search::rank::SearchResult;
+use ::cli_support::Glyphs;
+use ::search::search::rank::SearchResult;
 use std::io::{self, Write};
 
 /// Prints each result's kind, location and optional signature, or a single miss line.

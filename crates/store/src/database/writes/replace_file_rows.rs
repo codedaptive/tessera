@@ -1,11 +1,11 @@
 //! `Store::replace_file_rows`: delete files' old rows and write their new ones in one transaction, for a sync.
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::writes::delete_rows_of_file::delete_rows_of_file;
-use crate::store::database::writes::replace_report::ReplaceReport;
-use crate::store::database::writes::store_batch::StoreBatch;
-use crate::store::database::writes::write_rows::write_rows;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::writes::delete_rows_of_file::delete_rows_of_file;
+use crate::database::writes::replace_report::ReplaceReport;
+use crate::database::writes::store_batch::StoreBatch;
+use crate::database::writes::write_rows::write_rows;
 
 impl Store {
     /// Delete every row of each file in `paths` (as `delete_file_rows`, in the order given), then write `batch` (as

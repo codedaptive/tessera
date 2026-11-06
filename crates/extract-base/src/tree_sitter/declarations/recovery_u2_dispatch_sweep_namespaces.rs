@@ -5,9 +5,9 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, node_named};
-use crate::shared::Language;
+use ::shared::Language;
 
-fn qualified<'a>(result: &'a crate::shared::ExtractionResult, name: &str) -> Option<&'a str> {
+fn qualified<'a>(result: &'a ::shared::ExtractionResult, name: &str) -> Option<&'a str> {
     node_named(result, name).map(|n| n.qualified_name.as_str())
 }
 

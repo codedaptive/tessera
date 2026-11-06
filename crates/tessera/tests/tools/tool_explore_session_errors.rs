@@ -1,8 +1,8 @@
 //! Which calls reach the session's history: a failed call (missing or invalid query, a source that cannot be read) and
 //! a call refused by index admission record nothing, while a completed answer counts even when it is empty.
 use serde_json::json;
-use tessera::shared::test_support::TempDir;
-use tessera::tools::search::js_length;
+use ::shared::test_support::TempDir;
+use ::search::search::js_length;
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_session_fixture::{ask, engine, explore, index_at, session, snapshot, ALPHA, BETA, BOTH};

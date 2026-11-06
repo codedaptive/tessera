@@ -3,10 +3,14 @@
 //! the rule is not applicable.
 
 use super::match_rust_written_receiver_call::match_rust_written_receiver_call;
-use crate::resolve::rust::types::RustCallResult;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::types::RustCallResult;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Thing {\n    pub x: u8,\n}\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        self.x\n    }\n}\nfn f() {\n    let _ = Thing { x: 1 }.get();\n    let _ = y.get();\n}\n";
 

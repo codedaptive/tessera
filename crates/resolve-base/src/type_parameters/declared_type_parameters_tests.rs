@@ -4,9 +4,10 @@ use std::sync::Arc;
 
 use super::declared_type_parameters::declared_type_parameters;
 use super::type_parameter_memo::TypeParameterMemo;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use crate::context::MemoryContext;
+use crate::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn names(kind: NodeKind, lang: Language, name: &str, text: &str) -> Vec<String> {
     let mut ctx = MemoryContext::default();

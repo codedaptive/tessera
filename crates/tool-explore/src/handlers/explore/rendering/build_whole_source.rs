@@ -4,13 +4,11 @@ use super::{
     bare_section_text, dedupe_source_parts, wanted_from_nodes, BuiltSource, FileBudget,
     FileSnapshot, RenderContext, ALLOCATION_POLICY,
 };
-use crate::tools::{
-    explore::{
-        session::ExploreLineRange,
-        source::{file_section_header, prove_emitted_ranges, SourceView},
-    },
-    search::js_length,
-};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::file_section_header;
+use crate::explore::source::prove_emitted_ranges;
+use crate::explore::source::SourceView;
+use ::search::search::js_length;
 pub(crate) fn build_whole_source(
     ctx: &RenderContext<'_>,
     group: &ExploreFileGroup,

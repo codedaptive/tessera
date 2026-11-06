@@ -2,7 +2,8 @@
 
 use super::client_rpc::client_rpc;
 use super::BuilderClient;
-use crate::sync::{BuilderRequest, WatchSyncError};
+use ::builder::BuilderRequest;
+use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
     /// Request the builder's queue cleanup seam, also used by the maintenance window's first step. The seam is a

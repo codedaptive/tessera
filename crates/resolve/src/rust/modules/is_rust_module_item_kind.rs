@@ -1,6 +1,6 @@
 //! `is_rust_module_item_kind`: is a node kind one a Rust module declares with a visibility of its own?
 
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 /// The kinds of Rust items declared in a module, whose own `pub` (or its absence) says who can name them (the fork's
 /// `RUST_MODULE_ITEM_KINDS`).

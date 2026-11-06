@@ -1,7 +1,8 @@
 //! `check_kit_releases`: a maintenance report over the build's Moot Kit repository record.
 
 use super::{newer_release_tags, parse_kit_repos, KitRepo};
-use crate::sync::{Git, GitAnswer};
+use ::repo_state::Git;
+use ::repo_state::GitAnswer;
 
 /// Checks each recorded repository in order with `git ls-remote --tags origin` from its checkout. Production's
 /// `SystemGit` bounds each call to 5 seconds. All entries contribute a line, including failures, and any failure

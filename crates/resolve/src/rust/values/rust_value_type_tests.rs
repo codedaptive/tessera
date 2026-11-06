@@ -3,11 +3,14 @@
 //! `Result` or `Option` value. A name nothing declares, and a value past the depth bound, have no type.
 
 use super::rust_value_type::rust_value_type;
-use crate::resolve::rust::scope::rust_scopes_of;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{rust_project, source_ref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Inner;\npub struct Thing { pub x: u8 }\nimpl Thing {\n    pub fn new() -> Thing {\n        Thing { x: 0 }\n    }\n}\npub fn lone() -> Option<Inner> {\n    None\n}\nfn f(x: Inner, r: Result<Inner, Error>) {\n    let _last = 0;\n}\n";
 

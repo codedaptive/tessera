@@ -5,7 +5,7 @@ use queuekit::ObservationStatus;
 use super::new_job_id::new_job_id;
 use super::retry_after::retry_after;
 use super::{BuilderQueue, BuilderQueueError, QueuedJob};
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 impl BuilderQueue {
     /// Finish the running job `id`, which failed with `error`, and return the id of its retry when the fork's rule

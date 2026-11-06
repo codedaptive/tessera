@@ -1,7 +1,7 @@
 //! Language families: the same language, or one family (jvm, web, native, dotnet, cfml).
 
 use super::same_language_family;
-use crate::shared::Language::*;
+use ::shared::Language::*;
 
 #[test]
 fn a_language_is_its_own_family() {

@@ -1,10 +1,4 @@
-//! The import resolver of the ES-module family (fork `import-resolver.ts`: `resolveViaImport`, `findExportedSymbol`,
-//! `resolveStaticMember` and the default-export helpers): links a reference to what its file imports, through re-export
-//! chains, default exports (ES and CommonJS) and namespace members. `JsImportResolver` implements the driver's
-//! `ImportStrategy`.
-//!
-//! Left to later features: ambient module declarations, object-literal members, imported instance members, and every
-//! other language's imports.
+//! resolve-base's modules from the resolve lane.
 
 mod binding_kinds;
 mod blank_js_comments;
@@ -44,14 +38,12 @@ mod resolve_via_import;
 mod stated_default;
 mod stated_default_export;
 mod unstated_default_guess;
-
 pub use default_export_binding::default_export_binding;
 pub use export_want::ExportWant;
 pub use is_js_path_import_ref::is_js_path_import_ref;
 pub use js_import_resolver::JsImportResolver;
 pub use local_export_aliases::local_export_aliases;
 pub use reexport_max_depth::REEXPORT_MAX_DEPTH;
-
 #[cfg(test)]
 mod blank_js_comments_tests;
 #[cfg(test)]

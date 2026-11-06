@@ -3,7 +3,9 @@
 use std::path::Path;
 
 use super::path_change::PathChange;
-use crate::extract::{hash_content, indexed_text, read_bounded_source};
+use ::source_files::hash_content;
+use ::source_files::indexed_text;
+use ::source_files::read_bounded_source;
 
 /// The fork's `getChangedFiles` full-scan fallback: discovery absence removes a tracked path. A discovered path
 /// is read directly, without an existence precheck: even a file lost between discovery and reading is unreadable

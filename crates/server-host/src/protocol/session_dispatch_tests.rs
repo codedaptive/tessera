@@ -1,9 +1,11 @@
-use super::fake_tool::echo;
-use super::{Session, ToolRegistry, PROTOCOL_VERSION};
-use crate::server::anchor::MISSING_PROJECT_PATH_TEXT;
-use crate::server::instructions::SERVER_INSTRUCTIONS;
+use ::server_core::protocol::fake_tool::echo;
+use super::Session;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::protocol::PROTOCOL_VERSION;
+use ::server_core::anchor::MISSING_PROJECT_PATH_TEXT;
+use ::server_core::instructions::SERVER_INSTRUCTIONS;
 use serde_json::{json, Value};
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn executable_hints_use_program_name_in_the_initialize_result() {

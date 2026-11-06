@@ -1,12 +1,13 @@
 use super::in_degree::in_degree;
-use crate::shared::Node;
-use crate::store::{Store, StoreError};
-use crate::tools::grep::{
-    fresh::PathChecks,
-    lookup::enclosing_node,
-    result::{GrepGroup, GrepHit, GrepSymbolRef},
-    search::RawHit,
-};
+use ::shared::Node;
+use ::store::Store;
+use ::store::StoreError;
+use crate::grep::fresh::PathChecks;
+use crate::grep::lookup::enclosing_node;
+use crate::grep::result::GrepGroup;
+use crate::grep::result::GrepHit;
+use crate::grep::result::GrepSymbolRef;
+use crate::grep::search::RawHit;
 use std::collections::{hash_map::Entry, HashMap};
 
 /// Port of grep-core.ts `groupHits`: attribute fresh hits and preserve group creation order.

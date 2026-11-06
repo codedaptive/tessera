@@ -1,8 +1,9 @@
 //! `unstated_default_guess`: the default export of a module whose statement names no node.
 
 use super::exported_nodes::exported_nodes;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{Node, NodeKind};
+use crate::context::ResolutionContext;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The guess for a module whose statement names no node: its component, else its first exported function or class.
 pub fn unstated_default_guess(file: &str, ctx: &dyn ResolutionContext) -> Option<Node> {

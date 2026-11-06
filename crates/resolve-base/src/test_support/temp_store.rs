@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use crate::store::Store;
+use ::store::Store;
 
 /// A fresh folder holding `root/` (the project, empty until a test writes files) and `index/tessera.db` (a writer
 /// store), so the index never shows up among the project's directories. Named after the process and a counter so

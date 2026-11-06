@@ -2,8 +2,8 @@
 //! pattern 766) on native TypeScript parses.
 
 use super::react_hook_bound_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
-use crate::shared::Language;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "const onClick = useCallback(() => {}, []); \

@@ -4,10 +4,10 @@ use std::rc::Rc;
 
 use super::is_js_family_file::is_js_family_file;
 use super::js_import_resolver::JsImportResolver;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::import_text::extract_re_exports;
-use crate::resolve::types::ReExport;
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use crate::import_text::extract_re_exports;
+use crate::types::ReExport;
+use ::shared::Language;
 
 impl JsImportResolver {
     /// The `export ... from` declarations of `file` (none when the file cannot be read).

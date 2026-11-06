@@ -2,7 +2,7 @@
 //! native TypeScript parses.
 
 use super::is_unresolved_ts_js_chain;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "a.b.c.run(); window.App.init(); this.a.b.run(); a[0].c.run(); f().b.run(); x.run();";

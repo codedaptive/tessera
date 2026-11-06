@@ -8,7 +8,7 @@ use super::blank_string_literals::blank_string_literals;
 use super::generic_args::strip_generic_args;
 use super::head_text::head_text;
 use super::swift_types::SwiftTypes;
-use crate::shared::Node;
+use ::shared::Node;
 
 fn clause() -> &'static Regex {
     static PATTERN: OnceLock<Regex> = OnceLock::new();

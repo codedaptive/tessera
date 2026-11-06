@@ -1,9 +1,8 @@
 use super::super::rendering::explore_render_fixture_tests::{edge, sym};
 use super::*;
-use crate::{
-    shared::{EdgeKind, NodeKind},
-    tools::project::test_project::TestProject,
-};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn only_an_indexed_interface_owner_marks_a_member_as_a_signature() {
     let mut i = sym("Shape", 1, 8);

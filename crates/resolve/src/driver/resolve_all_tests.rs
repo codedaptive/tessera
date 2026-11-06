@@ -1,8 +1,12 @@
 //! `resolve_all`: the prerequisite order, the counts, and denormalized fields filled from the from-node.
 
 use super::ReferenceResolver;
-use crate::resolve::test_support::{context_of, node};
-use crate::shared::{EdgeKind, Language, NodeKind, UnresolvedReference};
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::UnresolvedReference;
 
 fn reference(name: &str, kind: EdgeKind, line: u32) -> UnresolvedReference {
     UnresolvedReference {
@@ -18,7 +22,7 @@ fn reference(name: &str, kind: EdgeKind, line: u32) -> UnresolvedReference {
     }
 }
 
-fn graph() -> crate::resolve::context::MemoryContext {
+fn graph() -> ::resolve_base::context::MemoryContext {
     context_of(vec![
         node(
             "caller",

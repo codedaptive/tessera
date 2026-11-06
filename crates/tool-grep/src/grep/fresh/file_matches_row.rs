@@ -1,5 +1,7 @@
-use crate::extract::{hash_content, oversize_stamp, MAX_SOURCE_FILE_SIZE_BYTES};
-use crate::shared::FileRecord;
+use ::source_files::hash_content;
+use ::source_files::oversize_stamp;
+use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;
+use ::shared::FileRecord;
 use std::fs::OpenOptions;
 use std::io::{self, Read};
 use std::os::unix::fs::OpenOptionsExt;

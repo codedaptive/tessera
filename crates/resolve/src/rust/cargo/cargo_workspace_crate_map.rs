@@ -4,8 +4,8 @@ use std::sync::Arc;
 
 use super::parse_package_name::parse_package_name;
 use super::parse_workspace_members::parse_workspace_members;
-use crate::resolve::rust::RustCx;
-use crate::resolve::workspace_packages::expand_workspace_glob;
+use crate::rust::RustCx;
+use ::resolve_base::workspace_packages::expand_workspace_glob;
 
 /// Directories a member glob never walks into.
 const SKIP_DIRS: [&str; 5] = ["target", "node_modules", ".git", "dist", "build"];

@@ -1,6 +1,6 @@
 //! The common annotation gate from f2b04c92 tree-sitter.ts (TYPE_ANNOTATION_LANGUAGES).
 
-use crate::shared::Language;
+use ::shared::Language;
 
 pub(crate) fn type_annotations_enabled(language: Language) -> bool {
     matches!(

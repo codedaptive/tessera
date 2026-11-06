@@ -3,11 +3,17 @@
 //! `Self`.
 
 use super::rust_return_instance::rust_return_instance;
-use crate::resolve::rust::types::{RustTypeKind, RustTypeRead, RustWrittenType};
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustTypeRead;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Thing;\npub struct Inner;\npub trait Shape {\n    fn make(&self) -> Self;\n}\nimpl Thing {\n    pub fn fresh(&self) -> Self {\n        Thing\n    }\n}\nfn f(x: Thing) {\n    let _last = 0;\n}\n";
 

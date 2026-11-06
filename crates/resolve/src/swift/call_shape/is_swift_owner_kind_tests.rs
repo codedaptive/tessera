@@ -1,5 +1,5 @@
 use super::is_swift_owner_kind::is_swift_owner_kind;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn owners_are_types_and_protocols() {

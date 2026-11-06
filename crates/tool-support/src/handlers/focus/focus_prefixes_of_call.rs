@@ -1,8 +1,8 @@
 //! The trusted session focus as one handler reads it.
 
 use super::{focus_prefixes_for_index, SESSION_FOCUS_ARG};
-use crate::server::projects::ProjectHandle;
-use crate::tools::project::IndexedProject;
+use ::server_core::projects::ProjectHandle;
+use crate::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// The fork's `focusPrefixesOfCall`. Only finding tools set `scopable`: `scope: "repo"` lifts their filter.

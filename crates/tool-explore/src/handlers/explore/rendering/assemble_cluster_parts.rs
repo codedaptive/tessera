@@ -1,17 +1,15 @@
 //! Source-order assembly and header bias are measured from the selected cluster parts.
 use super::{bare_section_text, ClusterPlan, ClusterRender, RenderContext};
-use crate::tools::graph::reader::GraphReader;
-use crate::tools::{
-    explore::{
-        dedup::merge_ranges,
-        session::ExploreLineRange,
-        source::{
-            bias_header_symbols, file_section_header, join_parts_with_named_gaps,
-            symbols_not_in_ranges, ElidedSymbolRef, SourcePart,
-        },
-    },
-    search::js_length,
-};
+use ::graph::graph::reader::GraphReader;
+use crate::explore::dedup::merge_ranges;
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::bias_header_symbols;
+use crate::explore::source::file_section_header;
+use crate::explore::source::join_parts_with_named_gaps;
+use crate::explore::source::symbols_not_in_ranges;
+use crate::explore::source::ElidedSymbolRef;
+use crate::explore::source::SourcePart;
+use ::search::search::js_length;
 pub(crate) fn assemble_cluster_parts(
     ctx: &RenderContext<'_>,
     plan: &ClusterPlan<'_>,

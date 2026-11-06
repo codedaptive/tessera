@@ -4,7 +4,9 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, refs_from};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn swift_classes() -> Native {
     let mut native = Native::new("swift", Language::Swift);

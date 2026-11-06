@@ -1,8 +1,7 @@
 //! A selected source render before folding a tiny dedup remainder and constructing its pointer.
-use crate::tools::explore::{
-    session::ExploreLineRange,
-    source::{ExploreWantedSpan, SourcePart},
-};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::ExploreWantedSpan;
+use crate::explore::source::SourcePart;
 pub(crate) struct BuiltSource {
     pub header: String,
     pub parts: Vec<SourcePart>,

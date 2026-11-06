@@ -1,5 +1,5 @@
 use super::SourceView;
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 
 #[test]
 fn an_unnumbered_render_is_the_raw_disk_slice() {

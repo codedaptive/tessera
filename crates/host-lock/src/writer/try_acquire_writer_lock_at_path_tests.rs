@@ -1,7 +1,7 @@
 use super::test_project::project;
 use super::try_acquire_writer_lock_at_path;
 use super::{read_index_identity_at_database, IndexIdentity, WriterAcquire, WriterLockInfo};
-use crate::shared::test_pids::dead_pid;
+use ::shared::test_pids::dead_pid;
 use std::os::unix::{fs::symlink, process::parent_id};
 use std::path::Path;
 

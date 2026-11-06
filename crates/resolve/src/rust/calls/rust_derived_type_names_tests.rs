@@ -1,8 +1,8 @@
 use super::rust_derived_type_names;
-use crate::resolve::{
-    rust::{RustCx, RustMemo},
-    test_support::{declared, rust_project},
-};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
 #[test]
 fn a_selected_owner_does_not_borrow_another_declarations_attributes() {
     let src = "#[derive(Shape)]\npub struct A;\npub struct B;\nfn f() { here(); }";

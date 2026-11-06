@@ -1,6 +1,6 @@
 use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::ProjectEnsureOutcome;
-use crate::sync::EnsureOutcome;
+use ::builder::EnsureOutcome;
 use std::ffi::OsStr;
 use std::path::PathBuf;
 
@@ -44,7 +44,7 @@ fn sync_none_preserves_failed_root_without_unsafe_reason() {
     let ProjectEnsureOutcome::None { worktree, unbuilt } =
         project_ensure_outcome_from_sync(EnsureOutcome::NoIndex {
             worktree: None,
-            unbuilt: Some(crate::sync::UnbuiltDirectory { root: raw.into(), unsafe_reason: None }),
+            unbuilt: Some(::builder::UnbuiltDirectory { root: raw.into(), unsafe_reason: None }),
         })
     else { panic!("expected none") };
     assert_eq!(unbuilt.as_ref().map(|note| note.root.as_os_str()), Some(OsStr::new(raw)));
@@ -59,7 +59,7 @@ fn sync_none_preserves_unbuilt_unsafe_reason_verbatim() {
     let ProjectEnsureOutcome::None { worktree, unbuilt } =
         project_ensure_outcome_from_sync(EnsureOutcome::NoIndex {
             worktree: None,
-            unbuilt: Some(crate::sync::UnbuiltDirectory {
+            unbuilt: Some(::builder::UnbuiltDirectory {
                 root: raw.into(), unsafe_reason: Some(reason.into()),
             }),
         })
@@ -77,7 +77,7 @@ fn sync_none_preserves_both_notes_independently() {
     let ProjectEnsureOutcome::None { worktree, unbuilt } =
         project_ensure_outcome_from_sync(EnsureOutcome::NoIndex {
             worktree: Some(worktree_raw.into()),
-            unbuilt: Some(crate::sync::UnbuiltDirectory {
+            unbuilt: Some(::builder::UnbuiltDirectory {
                 root: unbuilt_raw.into(), unsafe_reason: Some(reason.into()),
             }),
         })

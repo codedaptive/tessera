@@ -1,8 +1,9 @@
 //! A macro owns its replacement's calls once; uses connect through the constant rather than duplicate its body.
 
 use super::collapsed_text;
-use crate::extract::tree_sitter::{ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::extract_base::tree_sitter::NodeExtra;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn handle_pp_define(node: Node, ctx: &mut ExtractorContext) {

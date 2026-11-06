@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use crate::tools::graph::reader::GraphReader;
+use crate::graph::reader::GraphReader;
 
 use super::hierarchy_edge_kinds::HIERARCHY_EDGE_KINDS;
 

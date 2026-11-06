@@ -4,12 +4,16 @@ use std::time::Instant;
 
 use super::engine_test_support::{built, put, snapshot};
 use super::run_sync::run_sync;
-use super::sync_candidate::SyncCandidate;
+use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
-use crate::extract::hash_content;
-use crate::sync::git::fake_git::FakeGit;
-use crate::sync::{GitAnswer, IndexOptions, RecordingSearchSink, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
+use ::source_files::hash_content;
+use ::repo_state::git::fake_git::FakeGit;
+use ::repo_state::GitAnswer;
+use crate::IndexOptions;
+use crate::RecordingSearchSink;
+use crate::INDEXED_AT_COMMIT_KEY;
+use crate::INDEXED_DIRTY_PATHS_KEY;
 
 const A: &str = "pub fn a() {}\n";
 

@@ -6,9 +6,11 @@ use super::rust_module::RustModule;
 use super::rust_submodule::rust_submodule;
 use super::rust_super_module::rust_super_module;
 use super::walked::Walked;
-use crate::resolve::rust::cargo::{rust_crate_dir_of, rust_crate_graph_of, rust_dependency_crates};
-use crate::resolve::rust::uses::RUST_STD_ROOTS;
-use crate::resolve::rust::RustCx;
+use crate::rust::cargo::rust_crate_dir_of;
+use crate::rust::cargo::rust_crate_graph_of;
+use crate::rust::cargo::rust_dependency_crates;
+use crate::rust::uses::RUST_STD_ROOTS;
+use crate::rust::RustCx;
 
 /// The module a path's first segment names from `from` when no module of `from` is named so: a project crate, by the
 /// name the file's crate's manifest gives it or by the crate's own; `Outside` for a dependency from outside the

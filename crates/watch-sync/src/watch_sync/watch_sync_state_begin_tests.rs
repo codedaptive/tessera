@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use super::watch_sync_state_begin::SCOPED_SYNC_MAX_PENDING;
 use super::watch_sync_test_support::{changed, rescan, state};
-use crate::sync::ChangeSet;
+use ::watcher::ChangeSet;
 
 #[test]
 fn nothing_owed_starts_nothing() {

@@ -1,6 +1,6 @@
 use super::format_focused_impact::format_focused_impact;
-use crate::shared::NodeKind;
-use crate::tools::handlers::test_graph::symbol;
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::symbol;
 
 #[test]
 fn outside_only_and_empty_radii_keep_the_pinned_headings_and_file_groups() {

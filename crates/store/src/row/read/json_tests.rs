@@ -1,7 +1,7 @@
 //! `json`.
 
 use super::json;
-use crate::store::row::SqlValue;
+use crate::row::SqlValue;
 
 #[test]
 fn json_of_the_fields_shape_is_read() {

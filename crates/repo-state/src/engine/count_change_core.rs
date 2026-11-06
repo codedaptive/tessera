@@ -6,8 +6,9 @@ use super::classify_discovered_path::classify_discovered_path;
 use super::path_change::PathChange;
 use super::whole_tree_candidates::whole_tree_candidates;
 use super::PendingChangeCounts;
-use crate::extract::ScanConfig;
-use crate::store::{Store, StoreError};
+use ::source_files::ScanConfig;
+use ::store::Store;
+use ::store::StoreError;
 
 pub(super) enum CountPhase<'a> {
     Hashes,

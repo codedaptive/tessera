@@ -5,7 +5,8 @@ use std::sync::OnceLock;
 use regex::Regex;
 
 use super::swift_types::SwiftTypes;
-use crate::shared::{Node, NodeKind};
+use ::shared::Node;
+use ::shared::NodeKind;
 
 impl SwiftTypes<'_> {
     /// Whether this case is declared in a `@Reducer enum` (fork `isReducerEnum`): the innermost enum around it, with

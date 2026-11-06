@@ -1,5 +1,5 @@
 use super::*;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 #[test]
 fn containment_and_imports_do_not_count_as_declaration_usage() {
     assert!(!is_usage_edge(EdgeKind::Contains));

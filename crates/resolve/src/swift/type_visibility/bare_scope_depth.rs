@@ -2,7 +2,7 @@
 
 use super::parent_path::parent_path;
 use super::swift_types::SwiftTypes;
-use crate::shared::Node;
+use ::shared::Node;
 
 /// Whether `scope` is `path` or inside it, with `path` taken whole or as any tail of its segments (an
 /// `extension API.PackageController` carries only its last segment, `PackageController::get`).

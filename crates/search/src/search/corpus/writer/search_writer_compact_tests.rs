@@ -1,8 +1,11 @@
 //! `SearchWriter::compact`: the delta folded into a new base.
 
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{docs_of, kit_hits, meta_of, node};
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::docs_of;
+use crate::search::corpus::corpus_test_support::kit_hits;
+use crate::search::corpus::corpus_test_support::meta_of;
+use crate::search::corpus::corpus_test_support::node;
 
 #[test]
 fn the_synced_nodes_move_into_a_new_base_and_the_delta_empties() {

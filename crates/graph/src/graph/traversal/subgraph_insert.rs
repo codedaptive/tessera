@@ -1,6 +1,6 @@
 //! `Subgraph::insert`: adds a node.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 use super::subgraph::Subgraph;
 

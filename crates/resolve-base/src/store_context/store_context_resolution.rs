@@ -2,8 +2,10 @@
 
 use super::list_subdirectories::list_subdirectories;
 use super::StoreContext;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{EdgeKind, Node, ReferenceKind};
+use crate::context::ResolutionContext;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::ReferenceKind;
 
 /// The edges a supertype walk follows (the fork's `RESOLUTION_READ_EDGE_KINDS`).
 const SUPERTYPE_KINDS: [EdgeKind; 2] = [EdgeKind::Extends, EdgeKind::Implements];

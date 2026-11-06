@@ -1,5 +1,5 @@
 use super::{declaration_kind, test_support::*, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn the_same_mapping_is_a_function_at_file_scope_and_a_method_in_a_class() {

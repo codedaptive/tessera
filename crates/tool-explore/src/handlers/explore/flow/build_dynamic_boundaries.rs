@@ -1,13 +1,12 @@
 //! Announce at most four runtime sites for a requested flow that did not connect.
 use super::super::rendering::read_explore_file;
 use super::shortlist_boundary_candidates;
-use crate::shared::Node;
-use crate::tools::{
-    explore::{dynamic::scan_dynamic_dispatch, source::render_source_range},
-    handlers::focus::in_focus,
-    project::IndexedProject,
-    search::js_length,
-};
+use ::shared::Node;
+use crate::explore::dynamic::scan_dynamic_dispatch;
+use crate::explore::source::render_source_range;
+use ::tool_support::handlers::focus::in_focus;
+use ::tool_support::project::IndexedProject;
+use ::search::search::js_length;
 use std::collections::HashSet;
 pub(crate) fn build_dynamic_boundaries(
     project: &IndexedProject,
@@ -39,7 +38,7 @@ pub(crate) fn build_dynamic_boundaries(
         let snapshot = read_explore_file(project, &node.file_path)?;
         let Some(body) = render_source_range(
             &snapshot.text,
-            crate::tools::explore::session::ExploreLineRange {
+            crate::explore::session::ExploreLineRange {
                 start: node.start_line,
                 end: node.end_line,
             },

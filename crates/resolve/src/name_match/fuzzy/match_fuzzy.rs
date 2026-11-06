@@ -1,18 +1,26 @@
 //! `match_fuzzy`: the last resort, one callable by the name alone.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::method_call::rust_std_method_name;
-use crate::resolve::name_match::visibility::{is_lexically_reachable, is_visible_across_files};
-use crate::resolve::objc::ObjcSite;
-use crate::resolve::rust::{
-    call_shape::{is_rust_call_target, rust_call_shape},
-    scope::is_rust_name_in_scope,
-    types::rust_captures,
-    RustCx, RustMemo,
-};
-use crate::resolve::swift::call_shape::SwiftCallSite;
-use crate::resolve::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::method_call::rust_std_method_name;
+use crate::name_match::visibility::is_lexically_reachable;
+use crate::name_match::visibility::is_visible_across_files;
+use crate::objc::ObjcSite;
+use crate::rust::call_shape::is_rust_call_target;
+use crate::rust::call_shape::rust_call_shape;
+use crate::rust::scope::is_rust_name_in_scope;
+use crate::rust::types::rust_captures;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::swift::call_shape::SwiftCallSite;
+use ::resolve_base::types::same_language_family;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// Whether `n` may be what `r` names on the fuzzy path: a function, method or class (an `instantiates` never makes a
 /// method), passing the Objective-C site filters (`ObjcSite`: C call syntax, sends to `self`/`super`, a source

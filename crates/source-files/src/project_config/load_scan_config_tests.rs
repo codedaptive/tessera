@@ -1,8 +1,9 @@
 //! `load_scan_config`: one validated view of the four settings discovery reads (`include`, `exclude`, `includeIgnored`,
 //! `extensions`), from one read of the file.
 
-use crate::extract::{load_scan_config, ScanConfig};
-use crate::shared::Language;
+use crate::load_scan_config;
+use crate::ScanConfig;
+use ::shared::Language;
 
 use super::project_config_test_support::{language_map, strings, write_config, TempRoot};
 

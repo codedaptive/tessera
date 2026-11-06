@@ -1,7 +1,7 @@
 //! What `serve` without `--mcp` prints.
 
-use super::Glyphs;
-use crate::shared::PROGRAM_NAME;
+use ::cli_support::Glyphs;
+use ::shared::PROGRAM_NAME;
 
 /// The fork's `serve` info text (src/bin/codegraph.ts, the `serve` action without `--mcp`), as written to
 /// stderr without its colour codes, with `glyphs`' info glyph on the hint line as the fork's `info()` prints

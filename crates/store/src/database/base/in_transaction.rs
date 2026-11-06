@@ -2,7 +2,7 @@
 
 use persistence_kit::RowStore;
 
-use crate::store::database::base::store_error::StoreError;
+use crate::database::base::store_error::StoreError;
 
 /// Run `work` between `begin_transaction` (SQLite's `BEGIN IMMEDIATE`, which takes the write lock up front) and
 /// `commit_transaction`. An error from `work` rolls everything back and is returned; the Kit's rollback reports no

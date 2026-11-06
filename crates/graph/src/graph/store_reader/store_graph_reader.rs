@@ -3,8 +3,13 @@
 
 use std::collections::HashMap;
 
-use crate::shared::{Edge, EdgeKind, FileRecord, Language, Node, NodeKind};
-use crate::tools::graph::reader::GraphReader;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::graph::reader::GraphReader;
 
 use super::batch_order::in_id_order;
 use super::cross_file_paths::cross_file_paths;

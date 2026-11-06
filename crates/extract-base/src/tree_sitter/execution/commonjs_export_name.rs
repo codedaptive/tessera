@@ -1,7 +1,7 @@
 //! The property a CommonJS export assignment binds a function to (f2b04c92 tree-sitter.ts:7336-7364, #1675).
 
 use super::quoted_identifier;
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// `exports.NAME = <value>`, `module.exports.NAME = <value>` or `exports["NAME"] = <value>`: NAME, when `value` is

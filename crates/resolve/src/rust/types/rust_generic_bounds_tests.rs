@@ -1,6 +1,7 @@
 use super::{rust_generic_bounds, RustWrittenType};
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::rust_project;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
 
 #[test]
 fn function_and_impl_bounds_are_read_at_the_written_site() {

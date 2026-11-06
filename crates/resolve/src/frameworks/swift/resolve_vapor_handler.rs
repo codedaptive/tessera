@@ -1,8 +1,11 @@
 //! Resolve an encoded Vapor handler without guessing across unrelated owners.
 
 use super::one_owners_method::one_owners_method;
-use crate::resolve::{context::ResolutionContext, types::UnresolvedRef};
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn owner_of(node: &Node) -> String {
     node.qualified_name

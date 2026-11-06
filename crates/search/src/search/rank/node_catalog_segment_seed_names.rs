@@ -3,10 +3,9 @@
 use std::collections::{HashMap, HashSet};
 
 use super::NodeCatalog;
-use crate::tools::search::{
-    js_length,
-    segments::{segment_lookup_variants, split_identifier_segments},
-};
+use crate::search::js_length;
+use crate::search::segments::segment_lookup_variants;
+use crate::search::segments::split_identifier_segments;
 
 impl NodeCatalog {
     pub(crate) fn segment_seed_names(&self, words: &[String], limit: usize) -> Vec<String> {

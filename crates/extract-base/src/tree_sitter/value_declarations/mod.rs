@@ -1,4 +1,4 @@
-//! Native variable declarations and function-bearing object owners.
+//! extract-base's modules from the extract lane.
 
 mod extract_assigned_object_owner;
 mod extract_assignment_variable;
@@ -31,10 +31,8 @@ mod rtk_endpoint_handler;
 mod rust_item_owner;
 mod store_callee_name;
 mod store_collection_objects;
-
 pub(crate) use lua_assignment_target::lua_assignment_target;
 pub(crate) use lua_static_field_name::lua_static_field_name;
-
 #[cfg(test)]
 mod extract_assigned_object_owner_tests;
 #[cfg(test)]

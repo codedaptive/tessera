@@ -1,9 +1,14 @@
 //! The return type a called function or method declares.
 
 use super::lookup_callee_return_type::lookup_callee_return_type;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, swift_project, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn returning(
     id: &str,
@@ -18,7 +23,7 @@ fn returning(
     n
 }
 
-fn swift_call() -> crate::resolve::types::UnresolvedRef {
+fn swift_call() -> ::resolve_base::types::UnresolvedRef {
     uref(
         "c",
         "x",

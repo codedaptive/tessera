@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use super::cargo::RustCrateGraph;
 use super::scopes::RustScopes;
 use super::uses::RustUses;
-use crate::resolve::memo::Memo;
+use ::resolve_base::memo::Memo;
 
 /// The fork's per-context `WeakMap` memos of the Rust rules (`RUST_CRATES`, `RUST_CRATE_GRAPHS`, `RUST_USES`,
 /// `RUST_SCOPES`, `RUST_USE_ITEMS`, `RUST_VISIBLE_ITEMS`, `RUST_GLOB_ITEMS`, `RUST_PATH_TARGETS`, `RUST_SCOPED_REFS`),

@@ -1,11 +1,14 @@
 use super::seed_worktree_index::seed_worktree_index;
 use super::session_builder_support_tests::{building_text, marker, none, unbuilt_text, Harness};
-use super::ToolRegistry;
-use crate::server::builder::{ProjectEnsureOutcome, UnbuiltDirectory};
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::writer::{writer_pid_path, REBUILD_LOCK_FILE};
-use crate::shared::test_repo::TempDir;
+use ::server_core::protocol::ToolRegistry;
+use crate::builder::ProjectEnsureOutcome;
+use crate::builder::UnbuiltDirectory;
+use crate::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::host_lock::writer::writer_pid_path;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::shared::test_repo::TempDir;
 use serde_json::json;
 
 #[test]

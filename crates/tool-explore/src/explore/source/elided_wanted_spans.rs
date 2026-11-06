@@ -1,6 +1,7 @@
 //! Completeness follows measured delivery, including proven back-references, not a renderer flag.
 use super::ExploreWantedSpan;
-use crate::tools::explore::{dedup::merge_ranges, session::ExploreLineRange};
+use crate::explore::dedup::merge_ranges;
+use crate::explore::session::ExploreLineRange;
 pub fn elided_wanted_spans(
     wanted: &[ExploreWantedSpan],
     delivered: &[ExploreLineRange],

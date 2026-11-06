@@ -1,10 +1,13 @@
 //! `written`: rows written through the store's writer, read back through `StoreGraph`.
 
-use tessera::shared::{Edge, FileRecord, Node};
-use tessera::store::{Store, StoreBatch};
-use tessera::tools::graph::store_reader::StoreGraph;
+use ::shared::Edge;
+use ::shared::FileRecord;
+use ::shared::Node;
+use ::store::Store;
+use ::store::StoreBatch;
+use ::graph::graph::store_reader::StoreGraph;
 
-use tessera::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 use crate::index_path::index_path;
 

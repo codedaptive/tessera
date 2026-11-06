@@ -2,7 +2,8 @@
 //! the shared generated-path or minified-content detectors cannot own these members, avoiding bundle symbol noise.
 
 use super::{owned_object, ExtractorContext};
-use crate::shared::{is_generated_file, is_minified_content};
+use ::shared::is_generated_file;
+use ::shared::is_minified_content;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

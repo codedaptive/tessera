@@ -1,7 +1,7 @@
 //! `worktree_mismatch_notice`: the one-line prefix for a tool answer from a borrowed index.
 
 use super::WorktreeIndexMismatch;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 /// The fork's `worktreeMismatchNotice`, word for word except that the command it names is `PROGRAM_NAME`'s. One
 /// line, because read tools answer inline and the notice rides on the payload the agent is already reading.

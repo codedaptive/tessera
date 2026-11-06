@@ -8,8 +8,8 @@
 
 use jsonc_parser::ast::Value;
 use jsonc_parser::{parse_to_ast, CollectOptions, ParseOptions};
-use tessera::extract::extract_markup_file;
-use tessera::shared::Language;
+use ::extract::extract_markup_file;
+use ::shared::Language;
 
 /// The crate held to the fork's options: `parseTree(text, errors, { allowTrailingComma: true })`.
 fn npm_like_options() -> ParseOptions {

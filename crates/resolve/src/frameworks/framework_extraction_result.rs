@@ -1,7 +1,7 @@
 //! The nodes and references a framework extracts from one file.
 
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::Node;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 #[derive(Default)]
 pub struct FrameworkExtractionResult {

@@ -4,7 +4,9 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::js::{js_regex, js_replace_all, js_trim_units};
+use ::source_files::js::js_regex;
+use ::source_files::js::js_replace_all;
+use ::source_files::js::js_trim_units;
 
 static TAG: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"<[^>]+>", ""));
 static SPACES: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"\s+", ""));

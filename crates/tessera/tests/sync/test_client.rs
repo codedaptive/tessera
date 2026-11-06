@@ -2,7 +2,7 @@
 
 use std::sync::mpsc::Receiver;
 
-use tessera::sync::BuilderClient;
+use ::builder_process::BuilderClient;
 
 /// Declare after the owning temp tree. Teardown stops the client, kills a child past its stop wait, and waits for end.
 /// Residual limit: failure to observe end within 60 s fails teardown; a stuck builder can then outlive its tree.

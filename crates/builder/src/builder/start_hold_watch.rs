@@ -5,8 +5,10 @@ use std::sync::Arc;
 
 use super::queue_watch_sync::queue_watch_sync;
 use super::service_shared::ServiceShared;
-use crate::store::Store;
-use crate::sync::{SyncRunner, WatchStartError, WatchSync};
+use ::store::Store;
+use ::watch_sync::SyncRunner;
+use ::watcher::WatchStartError;
+use ::watch_sync::WatchSync;
 
 /// Starts a `WatchSync` on `root` with the service's watch options, whose runner queues each change set as a
 /// `watch-sync` job and waits for it (`queue_watch_sync`), never syncing itself: every write is a job, in the

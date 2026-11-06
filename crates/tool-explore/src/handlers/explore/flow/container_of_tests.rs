@@ -1,9 +1,8 @@
 use super::super::rendering::explore_render_fixture_tests::{edge, sym};
 use super::*;
-use crate::{
-    shared::{EdgeKind, NodeKind},
-    tools::project::test_project::TestProject,
-};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn lexical_owner_comes_from_contains_not_a_call_edge() {
     let mut class = sym("Owner", 1, 10);

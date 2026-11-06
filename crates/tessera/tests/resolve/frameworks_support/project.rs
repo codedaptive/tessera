@@ -11,13 +11,21 @@
 //! then recorded before the remaining references, so inherited-member calls can read them; unresolved supertypes are
 //! recorded by name. This supplies batch-level prerequisite ordering, not dependency ordering within that first batch.
 
-use tessera::extract::{detect_language, extract_file};
-use tessera::resolve::context::MemoryContext;
-use tessera::resolve::driver::ReferenceResolver;
-use tessera::resolve::frameworks::{extract_frameworks, FrameworkRegistry};
-use tessera::resolve::import_resolver::JsImportResolver;
-use tessera::resolve::types::{ResolvedRef, UnresolvedRef};
-use tessera::shared::{Edge, EdgeKind, Language, Node, ReferenceKind, UnresolvedReference};
+use ::source_files::detect_language;
+use ::extract::extract_file;
+use ::resolve_base::context::MemoryContext;
+use ::resolve::driver::ReferenceResolver;
+use ::resolve::frameworks::extract_frameworks;
+use ::resolve::frameworks::FrameworkRegistry;
+use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 use super::built::Built;
 use super::reference;

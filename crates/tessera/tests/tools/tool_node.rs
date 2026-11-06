@@ -4,8 +4,8 @@
 //! (`tests/parity/queries.tsv`).
 
 use serde_json::json;
-use tessera::tools::graph::reader::GraphReader;
-use tessera::tools::handlers::node::dependents_summary;
+use ::graph::graph::reader::GraphReader;
+use ::tool_node::handlers::node::dependents_summary;
 
 use crate::indexed_repo::IndexedRepo;
 

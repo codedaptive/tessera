@@ -1,5 +1,5 @@
-use crate::shared::Language;
-use crate::store::location::database_path;
+use ::shared::Language;
+use ::store::location::database_path;
 
 use super::test_project::TestProject;
 

@@ -3,7 +3,7 @@
 use std::fs::File;
 use std::io::Read;
 
-use crate::tools::disk::path_within_root;
+use crate::disk::path_within_root;
 
 use super::go_package_clause::go_package_clause;
 use super::go_package_reader::GoPackageReader;

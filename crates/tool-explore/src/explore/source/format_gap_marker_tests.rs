@@ -1,5 +1,5 @@
 use super::*;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 #[test]
 fn gaps_name_capped_followups_or_stay_bare() {
     assert_eq!(format_gap_marker("a", &[]), "\n\n... (gap) ...\n\n");

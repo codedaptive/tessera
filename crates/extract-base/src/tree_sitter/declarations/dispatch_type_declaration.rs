@@ -2,8 +2,10 @@
 //! (f2b04c92 tree-sitter.ts:1666-1775).
 
 use super::CLASS_EXPRESSION_LANGUAGES;
-use crate::extract::tree_sitter::{DispatchOutcome, ExtractorContext, MemberForm};
-use crate::shared::NodeKind;
+use crate::tree_sitter::DispatchOutcome;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::MemberForm;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 /// Bodiless signatures that only count as methods where a type declares them (tree-sitter.ts:75).

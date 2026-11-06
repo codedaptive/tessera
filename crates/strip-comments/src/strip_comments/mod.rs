@@ -1,7 +1,4 @@
-//! Blanking comments and string contents so a regex over source text cannot match inside them (fork
-//! `src/resolution/strip-comments.ts`). Every function returns text of the same byte length, newlines kept, so a
-//! match offset in the result is the same offset in the source. Shared by the language resolvers, name matching and
-//! the framework scanners.
+//! strip-comments's modules from the resolve lane.
 
 mod blank_range;
 mod blank_string_contents;
@@ -20,12 +17,10 @@ mod strip_php;
 mod strip_python;
 mod strip_ruby;
 mod strip_rust;
-
 pub use blank_string_contents::blank_string_contents;
 pub use comment_lang::CommentLang;
 pub use is_regex_start_before::is_regex_start_before;
 pub use strip_comments_for_regex::strip_comments_for_regex;
-
 #[cfg(test)]
 mod blank_range_tests;
 #[cfg(test)]

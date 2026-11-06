@@ -1,6 +1,6 @@
 //! `resolve_indexed_file`: the indexed file a path or basename names.
 
-use crate::shared::FileRecord;
+use ::shared::FileRecord;
 
 use super::file_lookup::FileLookup;
 

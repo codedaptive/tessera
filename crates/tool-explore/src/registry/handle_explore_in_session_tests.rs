@@ -1,6 +1,8 @@
 use super::handle_explore_in_session::handle_explore_in_session;
-use crate::server::{allowlist::ToolAllowlist, protocol::SessionCall};
-use crate::tools::{explore::session::ExploreSessionState, project::test_project::TestProject};
+use ::server_core::allowlist::ToolAllowlist;
+use ::server_core::protocol::SessionCall;
+use crate::explore::session::ExploreSessionState;
+use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Map};
 use std::sync::Mutex;
 

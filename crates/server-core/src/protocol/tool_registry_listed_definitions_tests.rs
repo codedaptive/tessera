@@ -1,6 +1,6 @@
 use super::fake_tool::echo;
 use super::ToolRegistry;
-use crate::server::allowlist::ToolAllowlist;
+use crate::allowlist::ToolAllowlist;
 use serde_json::{json, Value};
 
 fn registry() -> ToolRegistry {

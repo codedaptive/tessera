@@ -7,8 +7,9 @@ use regex::Regex;
 use super::rust_module::RustModule;
 use super::rust_nearest_root_module::rust_nearest_root_module;
 use super::rust_parent_dir::rust_parent_dir;
-use crate::resolve::rust::cargo::{rust_crate_dir_of, rust_crate_graph_of};
-use crate::resolve::rust::RustCx;
+use crate::rust::cargo::rust_crate_dir_of;
+use crate::rust::cargo::rust_crate_graph_of;
+use crate::rust::RustCx;
 
 fn target_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

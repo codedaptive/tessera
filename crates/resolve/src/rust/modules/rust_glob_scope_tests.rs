@@ -1,9 +1,13 @@
 use super::rust_glob_scope::rust_glob_scope;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::uses::rust_uses_of;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{sample_rust_project, uref};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 #[test]
 fn a_glob_brings_in_the_item_its_module_passes_on() {

@@ -1,5 +1,5 @@
 use super::is_rust_module_item_kind::is_rust_module_item_kind;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn module_items_but_no_members() {

@@ -1,7 +1,7 @@
 //! Stored Swift let/var declarations bind the first simple identifier; computed properties do not.
 
 use super::super::{docstring_for, swift_property_info, ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

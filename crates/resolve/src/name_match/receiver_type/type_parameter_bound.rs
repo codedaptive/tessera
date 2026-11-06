@@ -2,9 +2,10 @@
 
 use super::is_member_class_kind::is_member_class_kind;
 use super::type_parameter_bound_in::type_parameter_bound_in;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// `type_parameter_bound_in` over the classes, methods and functions of the reference's file whose lines hold it (fork
 /// `typeParameterBound`): a receiver typed `T` in `class Test<T extends Ctx>` calls `Ctx`'s methods; `Some(None)` for a

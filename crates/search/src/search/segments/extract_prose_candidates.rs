@@ -5,8 +5,8 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::tools::search::js_length;
-use crate::tools::search::segments::normalize_prose_word;
+use crate::search::js_length;
+use crate::search::segments::normalize_prose_word;
 
 /// A prompt's first words carry its subject; the vocabulary lookup cost scales with this cap.
 const MAX_PROSE_CANDIDATES: usize = 16;

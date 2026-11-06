@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use super::re_exports::ReExports;
 use super::swift_types::SwiftTypes;
-use crate::resolve::swift::module::swift_module_identity;
+use crate::swift::module::swift_module_identity;
 
 /// Adds the modules the module at `identity` re-exports to `seen`, queueing each new one in `pending`.
 fn add(

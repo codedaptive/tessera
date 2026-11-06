@@ -1,8 +1,11 @@
 //! A Swift or Rust receiver's type from its declaration in the function around the call.
 
 use super::infer_local_receiver_type::infer_local_receiver_type;
-use crate::resolve::test_support::{rust_project, swift_project, uref};
-use crate::shared::{EdgeKind, Language};
+use crate::test_support::rust_project;
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 const FILE: &str = "struct Holder {
     let store = Store()

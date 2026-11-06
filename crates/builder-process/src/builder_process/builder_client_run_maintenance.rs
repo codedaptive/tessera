@@ -2,7 +2,9 @@
 
 use super::client_rpc::client_rpc;
 use super::BuilderClient;
-use crate::sync::{BuilderRequest, MaintenanceReport, WatchSyncError};
+use ::builder::BuilderRequest;
+use ::builder::MaintenanceReport;
+use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
     /// Waits for the window's ordered report, including failed and unavailable steps. There is no reply deadline:

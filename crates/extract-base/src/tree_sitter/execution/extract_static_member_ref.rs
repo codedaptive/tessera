@@ -2,7 +2,8 @@
 
 use super::super::ExtractorContext;
 use super::{dart_misparsed_generic_call, peel_swift_call_wrappers};
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
@@ -11,7 +12,7 @@ impl ExtractorContext<'_> {
     /// convention. An access that is a call's callee is skipped: the call is already linked. `parent` is the walk's
     /// parent, absent at a body's root.
     pub(crate) fn extract_static_member_ref(&mut self, node: Node, parent: Option<Node>) {
-        use Language::*;
+        use ::shared::language::Language::*;
         let language = self.extractor.language();
         if !matches!(
             language,

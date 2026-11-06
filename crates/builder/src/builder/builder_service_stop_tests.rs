@@ -6,8 +6,9 @@ use super::BuilderService;
 use super::caught_up::caught_up;
 use super::hold_root::hold_root;
 use super::sync_root::sync_root;
-use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
-use crate::sync::WatchSyncError;
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::watch_sync::WatchSyncError;
 
 #[test]
 fn stop_releases_every_hold_and_refuses_what_comes_after() {
@@ -68,7 +69,8 @@ fn stopping_twice_and_dropping_logs_a_busy_root_only_once() {
 fn ensure_after_stop_does_not_write_a_cold_build() {
     use super::builder_test_support::repo;
     use super::ensure_root::ensure_root;
-    use crate::sync::{BuilderQueue, SystemClock};
+    use crate::BuilderQueue;
+    use crate::SystemClock;
 
     let root = repo("service-stopped-new-root");
     let recorded = recorded("service-stopped-new-root", LONG);

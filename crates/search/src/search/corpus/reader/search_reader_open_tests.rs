@@ -1,11 +1,11 @@
 use persistence_kit::{SchemaDeclaration, Storage};
 
 use super::search_reader::SearchReader;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::node;
-use crate::tools::search::corpus::search_kit_id::SEARCH_KIT_ID;
-use crate::tools::search::corpus::sidecar_storage::sidecar_storage;
-use crate::tools::search::corpus::SearchWriter;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::node;
+use crate::search::corpus::search_kit_id::SEARCH_KIT_ID;
+use crate::search::corpus::sidecar_storage::sidecar_storage;
+use crate::search::corpus::SearchWriter;
 
 #[test]
 fn a_missing_sidecar_is_no_sidecar_and_is_not_created() {

@@ -11,8 +11,8 @@ use serde_json::{json, Value};
 
 use super::state_lock::BUILDER_LOCK_FILE;
 use super::{run_builder, BuilderProcessOptions};
-use crate::server::lockfile::process_start_time;
-use crate::sync::git::fake_git::temp_dir;
+use ::host_lock::lockfile::process_start_time;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[derive(Clone, Default)]
 struct Captured(Arc<Mutex<Vec<u8>>>);
@@ -55,7 +55,7 @@ fn a_closed_pipe_after_ready_exits_zero_and_lets_the_folder_go() {
 // Only the builder thread sees the signal, forcing the close's source read to select zero before the watcher can.
 #[test]
 fn a_signal_recorded_before_the_close_is_handled_selects_zero_grace() {
-    use crate::sync::builder::take_stop_graces;
+    use ::builder::builder::take_stop_graces;
     let me = std::thread::current().id();
     let dir = temp_dir("run-builder-signal-before-close");
     let mut opts = options(&dir);
@@ -72,7 +72,7 @@ fn a_signal_recorded_before_the_close_is_handled_selects_zero_grace() {
 #[test]
 fn a_signal_after_the_close_is_ignored_and_keeps_the_exit_grace() {
     use std::sync::atomic::{AtomicBool, Ordering};
-    use crate::sync::builder::take_stop_graces;
+    use ::builder::builder::take_stop_graces;
     let me = std::thread::current().id();
     let dir = temp_dir("run-builder-signal-after-close");
     let mut opts = options(&dir);
@@ -232,7 +232,8 @@ fn a_running_job_keeps_the_queue_after_its_runner_returns() {
 #[test]
 fn closing_rejects_a_queued_request_without_starting_its_job() {
     use std::sync::atomic::{AtomicBool, Ordering};
-    use crate::sync::{QueueClock, SystemClock};
+    use ::builder::QueueClock;
+    use ::builder::SystemClock;
 
     struct EnqueueClock {
         armed: Arc<AtomicBool>,
@@ -300,7 +301,8 @@ fn closing_rejects_a_queued_request_without_starting_its_job() {
 #[test]
 fn signal_interrupts_the_startup_queue_wait() {
     use std::sync::atomic::{AtomicBool, Ordering};
-    use crate::sync::{BuilderQueue, SystemClock};
+    use ::builder::BuilderQueue;
+    use ::builder::SystemClock;
 
     const LONG: Duration = Duration::from_secs(60);
     let dir = temp_dir("run-builder-signal-startup");
@@ -447,7 +449,7 @@ fn signal_delivery_child() {
 // slow: real queue startup and shutdown are guarded for load.
 #[test]
 fn injected_signal_passes_zero_grace_to_service_stop() {
-    use crate::sync::builder::take_stop_graces;
+    use ::builder::builder::take_stop_graces;
     const LONG: Duration = Duration::from_secs(60);
     let dir = temp_dir("run-builder-observed-signal-grace");
     let out = Captured::default();
@@ -475,7 +477,7 @@ fn injected_signal_passes_zero_grace_to_service_stop() {
 // slow: real queue startup and shutdown are guarded for load.
 #[test]
 fn pipe_close_passes_exit_grace_to_service_stop() {
-    use crate::sync::builder::take_stop_graces;
+    use ::builder::builder::take_stop_graces;
     let dir = temp_dir("run-builder-observed-close-grace");
     let mut opts = options(&dir);
     opts.exit_grace = Duration::from_secs(13);

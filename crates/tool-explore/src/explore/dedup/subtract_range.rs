@@ -1,6 +1,6 @@
 //! The parts of a source range not proven held.
 use super::merge_ranges;
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 pub fn subtract_range(range: ExploreLineRange, cut: &[ExploreLineRange]) -> Vec<ExploreLineRange> {
     let mut cursor = u64::from(range.start);
     let end = u64::from(range.end);

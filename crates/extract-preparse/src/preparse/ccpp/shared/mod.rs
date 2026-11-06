@@ -1,5 +1,4 @@
-//! The passes C and C++ share: annotation macro calls, lone macro lines, leading attribute macros, Foundation enum
-//! macros, CUDA constructs, and the directive-line restore every pipeline ends with.
+//! extract-preparse's modules from the extract lane.
 
 mod blank_annotation_macro_calls;
 mod blank_c_leading_attr_macros;
@@ -10,7 +9,6 @@ mod is_c_return_type_macro;
 mod looks_like_cuda_source;
 mod restore_directive_lines;
 mod rewrite_foundation_enum_macros;
-
 pub(crate) use blank_annotation_macro_calls::blank_annotation_macro_calls;
 pub(crate) use blank_c_leading_attr_macros::blank_c_leading_attr_macros;
 pub(crate) use blank_cuda_constructs::blank_cuda_constructs;
@@ -20,7 +18,6 @@ pub(crate) use is_c_return_type_macro::is_c_return_type_macro;
 pub(crate) use looks_like_cuda_source::looks_like_cuda_source;
 pub(crate) use restore_directive_lines::restore_directive_lines;
 pub(crate) use rewrite_foundation_enum_macros::rewrite_foundation_enum_macros;
-
 #[cfg(test)]
 mod blank_annotation_macro_calls_tests;
 #[cfg(test)]

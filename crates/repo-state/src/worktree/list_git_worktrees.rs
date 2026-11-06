@@ -3,8 +3,10 @@
 use std::path::Path;
 
 use super::GitWorktreeEntry;
-use crate::shared::git::{canonical_path, nearest_existing_directory};
-use crate::sync::{Git, GitAnswer};
+use ::shared::git::canonical_path;
+use ::shared::git::nearest_existing_directory;
+use crate::Git;
+use crate::GitAnswer;
 
 /// The fork's `listGitWorktrees`: the main checkout and each linked worktree (prunable ones whose folder is gone
 /// included), in git's order, from `git worktree list --porcelain`. `None` when `dir` is not in a repository or

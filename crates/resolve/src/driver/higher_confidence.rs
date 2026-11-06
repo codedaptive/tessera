@@ -1,6 +1,6 @@
 //! `higher_confidence`: the driver's ordinary candidate comparison.
 
-use crate::resolve::types::ResolvedRef;
+use ::resolve_base::types::ResolvedRef;
 
 /// The higher confidence wins; the first of two equal ones stays (the fork's `reduce`).
 pub(crate) fn higher_confidence(

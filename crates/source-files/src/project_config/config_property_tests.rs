@@ -1,5 +1,6 @@
 use super::config_property::config_property;
-use crate::extract::liquid::json::{parse_json, JsonKind};
+use crate::liquid::json::parse_json;
+use crate::liquid::json::JsonKind;
 
 #[test]
 fn lookup_uses_decoded_keys_and_the_last_duplicate_value() {

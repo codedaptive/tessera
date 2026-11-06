@@ -1,6 +1,6 @@
 //! Hook-provided fields for a node created by the common context.
 
-use crate::shared::Visibility;
+use ::shared::Visibility;
 
 #[derive(Default)]
 pub(crate) struct NodeExtra {

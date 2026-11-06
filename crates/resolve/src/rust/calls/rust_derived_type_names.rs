@@ -1,7 +1,9 @@
 //! `rust_derived_type_names`: derive evidence belongs to the one owner selected by type lookup.
 
-use crate::resolve::rust::{types::rust_derived_names, RustCx};
-use crate::shared::{Node, NodeKind};
+use crate::rust::types::rust_derived_names;
+use crate::rust::RustCx;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The derives of the one struct, enum or union among `owners`, the declarations the call's written type selected in
 /// its own context (the fork's `rustDerivedTraitMethod`). No owner or several give no derive evidence: the name is not

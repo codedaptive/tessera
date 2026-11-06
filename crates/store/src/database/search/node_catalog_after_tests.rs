@@ -1,9 +1,12 @@
 //! `Store::node_catalog_after`: row order across batches, pages, and what moves a node in that order.
 
-use crate::store::database::test_store::{file, node, seeded};
-use crate::store::database::{Store, StoreBatch};
+use crate::database::test_store::file;
+use crate::database::test_store::node;
+use crate::database::test_store::seeded;
+use crate::database::Store;
+use crate::database::StoreBatch;
 
-fn write_nodes(store: &Store, nodes: &[crate::shared::Node], path: &str) {
+fn write_nodes(store: &Store, nodes: &[::shared::Node], path: &str) {
     let files = [file(path, "h")];
     store
         .write_batch(&StoreBatch {
@@ -68,6 +71,6 @@ fn a_replaced_node_keeps_its_place_and_a_rewritten_file_moves_last() {
 
 #[test]
 fn an_empty_store_has_an_empty_catalog() {
-    let (_dir, store) = crate::store::database::test_store::writer("catalog-empty");
+    let (_dir, store) = crate::database::test_store::writer("catalog-empty");
     assert!(store.node_catalog_after(0, 10).expect("read").is_empty());
 }

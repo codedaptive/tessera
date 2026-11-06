@@ -4,7 +4,7 @@
 //! (left out of this port). Commander 14's documented layout supplies usage, description, `Options:` and help last.
 
 use super::nav_command_help;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 fn expected(text: &str) -> String {
     text.replacen("Usage: P ", &format!("Usage: {PROGRAM_NAME} "), 1)

@@ -4,7 +4,12 @@ use std::time::Duration;
 
 use super::builder_test_support::{idle_shared, repo};
 use super::stop_watch::stop_watch;
-use crate::sync::{SyncRunner, WatchOptions, WatchProbe, WatchSync, WatchSyncError, WatchSyncOptions};
+use ::watch_sync::SyncRunner;
+use ::watcher::WatchOptions;
+use ::watcher::WatchProbe;
+use ::watch_sync::WatchSync;
+use ::watch_sync::WatchSyncError;
+use ::watch_sync::WatchSyncOptions;
 
 fn started(root: &std::path::Path) -> WatchSync {
     let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };

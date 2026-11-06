@@ -1,7 +1,8 @@
 //! `leading_declaration_follows`: the lookahead of the fork's `CPP_LEADING_ATTR_RE`.
 
 use super::cpp_angle_args_end;
-use crate::extract::js::{is_js_space, word_end};
+use ::source_files::js::is_js_space;
+use ::source_files::js::word_end;
 
 /// Declaration keywords that cannot follow a type name.
 const KEYWORDS: &[&[u8]] = &[

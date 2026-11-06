@@ -5,13 +5,17 @@ use super::{
     rust_specialized, rust_trait_impl_call, rust_trait_of, rust_traits_method_call,
     rust_typed_method_call,
 };
-use crate::resolve::rust::{
-    scope::is_rust_trait_impl_method,
-    types::{rust_alias_target, rust_read_type, rust_type_lookup, RustTypeKind, RustTypeRead},
-    RustCx,
-};
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
-use crate::shared::{Node, NodeKind};
+use crate::rust::scope::is_rust_trait_impl_method;
+use crate::rust::types::rust_alias_target;
+use crate::rust::types::rust_read_type;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustTypeRead;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// Outer `None` leaves the call unread; `Some(None)` is an authoritative no-target. Each stage's answer is final.
 pub(crate) fn rust_named_type_call(

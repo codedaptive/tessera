@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::extract::discover::normalize_path;
+use crate::discover::normalize_path;
 
 /// `abs` relative to `root`, with forward slashes, or `None` when it is the root itself or not below it (the fork's
 /// `!rel || escapesRoot(rel)` guard).

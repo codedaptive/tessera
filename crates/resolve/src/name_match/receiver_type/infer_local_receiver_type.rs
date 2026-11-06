@@ -1,8 +1,8 @@
 //! `infer_local_receiver_type`: a receiver's type from its declaration in the function around the call.
 
 use super::infer_local_receiver_evidence::infer_local_receiver_evidence;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
 
 /// The nearest shared Swift or Rust receiver type (fork `inferLocalReceiverType`), bounded to the enclosing
 /// function and preserving pattern order. Rust's shared call path also keeps the declaration's evidence line so

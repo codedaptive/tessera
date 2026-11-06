@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use super::hold_phase::HoldPhase;
 use super::BuilderFreshness;
-use crate::store::Store;
-use crate::sync::WatchSync;
-use crate::tools::search::corpus::SearchWriter;
+use ::store::Store;
+use ::watch_sync::WatchSync;
+use ::search::search::corpus::SearchWriter;
 
 /// A held root: its index open for writing (`store`) with its search sidecar's writer (`search`), `writer.pid` this
 /// process's (`owner`), and the watcher whose change sets queue `watch-sync` jobs (`watch`). Keyed in the service by

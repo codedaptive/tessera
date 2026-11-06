@@ -1,14 +1,14 @@
 //! `rust_declared_fields`: field type text comes only from its owner's declaration.
 
 use super::RustFields;
-use crate::resolve::rust::{
-    modules::rust_node_offset,
-    scope::rust_scopes_of,
-    scopes::{angle_close, skip_space, split_rust_top_level},
-    types::rust_captures,
-    RustCx,
-};
-use crate::shared::Node;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::angle_close;
+use crate::rust::scopes::skip_space;
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::types::rust_captures;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 pub(crate) fn rust_declared_fields(decl: &Node, cx: RustCx) -> Option<RustFields> {
     let scopes = rust_scopes_of(&decl.file_path, cx)?;

@@ -1,8 +1,8 @@
 //! `StoreContext::keep`: a value passes through; an error answers empty and only the first one is kept.
 
 use super::StoreContext;
-use crate::resolve::test_support::TempStore;
-use crate::store::StoreError;
+use crate::test_support::TempStore;
+use ::store::StoreError;
 
 #[test]
 fn a_value_passes_and_the_first_error_is_kept() {

@@ -4,7 +4,10 @@ use super::super::builder_test_support::{idle_shared, idle_shared_with};
 use super::super::service_shared::ServiceShared;
 use super::maintenance_job::maintenance_job;
 use super::StepOutcome;
-use crate::sync::{JobKind, QueuedJob, WatchSyncError, MAINTENANCE_ROOT};
+use crate::JobKind;
+use crate::QueuedJob;
+use ::watch_sync::WatchSyncError;
+use crate::MAINTENANCE_ROOT;
 
 fn job(id: &str, kind: JobKind, root: &str) -> QueuedJob {
     QueuedJob { id: id.into(), kind, root: root.into(), paths: vec![], attempt: 0, not_before_ms: 0 }

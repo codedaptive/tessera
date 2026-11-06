@@ -6,7 +6,7 @@ use std::path::Path;
 use super::extension_language::extension_language;
 use super::last_dot_extension::last_dot_extension;
 use super::{is_erlang_app_file, is_play_routes_file, is_shopify_liquid_json};
-use crate::shared::Language;
+use ::shared::Language;
 
 /// The fork's `isSourceFile`: a Play routes file, a Shopify theme's JSON template (only with `root_dir`), an OTP
 /// `.app`/`.app.src` file, or a file whose extension is in `EXTENSION_MAP` or in `overrides` (the project's custom

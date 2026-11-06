@@ -1,10 +1,11 @@
 use super::open_writer_handles::open_writer_handles;
 use super::write_base_tables::write_base_tables;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{docs_of, meta_of};
-use crate::tools::search::corpus::doc_row::doc_row;
-use crate::tools::search::corpus::doc_tier::DocTier;
-use crate::tools::search::corpus::search_meta::SearchMeta;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::docs_of;
+use crate::search::corpus::corpus_test_support::meta_of;
+use crate::search::corpus::doc_row::doc_row;
+use crate::search::corpus::doc_tier::DocTier;
+use crate::search::corpus::search_meta::SearchMeta;
 
 fn tokens(text: &str) -> Vec<String> {
     text.split(' ').map(str::to_string).collect()

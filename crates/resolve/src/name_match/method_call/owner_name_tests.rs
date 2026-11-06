@@ -1,8 +1,9 @@
 //! A member's owner name.
 
 use super::owner_name::owner_name;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn of(qn: &str) -> Option<String> {
     owner_name(&node(

@@ -2,8 +2,9 @@
 
 use std::path::Path;
 
-use crate::sync::{sink_warning, SearchSink};
-use crate::tools::search::corpus::SearchWriter;
+use crate::sink_warning;
+use ::search::SearchSink;
+use ::search::search::corpus::SearchWriter;
 
 /// After a build or sync, discard and drop `writer` when `behind`: a sidecar call failed (`is_sink_warning`), or
 /// the engine returned an error after possibly committing store writes. The next opened writer then rebuilds

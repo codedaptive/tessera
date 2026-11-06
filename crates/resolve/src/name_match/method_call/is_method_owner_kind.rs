@@ -1,6 +1,8 @@
 //! `is_method_owner_kind`: can a node own methods a call names through it?
 
-use crate::shared::{Language, Node, NodeKind};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// A class, struct, union or interface, or a Scala `object` (fork `isMethodOwnerKind`). Narrower than
 /// `match_class_method`'s owner test, which also takes a trait.

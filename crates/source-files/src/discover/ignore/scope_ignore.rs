@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use crate::shared::GitignoreRules;
-use crate::extract::discover::DefaultIgnore;
+use ::shared::GitignoreRules;
+use crate::discover::DefaultIgnore;
 
 /// The fork's `ScopeIgnore`, built by `build_scope_ignore`. Ordinary paths get the root's matcher plus the folders
 /// git reports as ignored; paths inside an embedded repo get that repo's own matcher, since the parent's `.gitignore`

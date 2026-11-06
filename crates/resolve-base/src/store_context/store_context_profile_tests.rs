@@ -1,8 +1,8 @@
 //! `StoreContext::profile`: empty on a fresh context; each trait call and the store read behind it counted.
 
 use super::StoreContext;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::test_support::TempStore;
+use crate::context::ResolutionContext;
+use crate::test_support::TempStore;
 
 #[test]
 fn a_fresh_context_has_counted_nothing() {

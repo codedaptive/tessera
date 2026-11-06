@@ -2,7 +2,9 @@
 
 use super::node_to_columns_tests::bare_node;
 use super::{node_from_row, node_to_columns, RowError, SqlValue};
-use crate::shared::{Node, NodeKind, Visibility};
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 
 fn with(node: &Node, column: &'static str, value: SqlValue) -> Vec<(&'static str, SqlValue)> {
     let mut columns = node_to_columns(node).expect("encodes");

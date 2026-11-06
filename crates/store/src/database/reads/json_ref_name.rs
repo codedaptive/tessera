@@ -2,7 +2,7 @@
 
 use serde::de::IgnoredAny;
 
-use crate::store::row::SqlValue;
+use crate::row::SqlValue;
 
 /// Extract the first top-level `refName` with SQLite's storage class: decode strings, compact arrays/objects
 /// without rewriting keys, number spellings or string escapes, and retain numeric/boolean scalars for SQL's

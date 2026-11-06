@@ -5,8 +5,9 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named};
-use crate::extract::tree_sitter::WalkerOptions;
-use crate::shared::{Language, NodeKind};
+use crate::tree_sitter::WalkerOptions;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn skip_bodiless_classes() -> WalkerOptions {
     WalkerOptions {

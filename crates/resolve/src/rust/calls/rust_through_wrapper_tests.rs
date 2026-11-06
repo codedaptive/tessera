@@ -3,9 +3,13 @@
 //! the same name; and a wrapper with no method of its own keeps the candidates it was given.
 
 use super::rust_through_wrapper::rust_through_wrapper;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{context_of, node};
-use crate::shared::{Language, Node, NodeKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn method(id: &str, owner: &str, signature: Option<&str>) -> Node {
     let mut m = node(

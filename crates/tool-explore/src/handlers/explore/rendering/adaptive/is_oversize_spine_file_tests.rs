@@ -1,10 +1,9 @@
 use super::super::explore_render_fixture_tests::{budget, context, gather, group, sym};
 use super::adaptive_fixture_tests::roles;
 use super::*;
-use crate::tools::{
-    explore::source::SourceView, handlers::explore::flow::ExploreFlow,
-    project::test_project::TestProject,
-};
+use crate::explore::source::SourceView;
+use crate::handlers::explore::flow::ExploreFlow;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn the_spine_exception_requires_both_an_oversize_body_and_a_unique_off_spine_callable() {
     let fixture = TestProject::with_rows("adaptive-god", &[], &[], &[], false);

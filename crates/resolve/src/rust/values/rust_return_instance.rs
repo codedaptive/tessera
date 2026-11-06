@@ -1,14 +1,17 @@
 //! `rust_return_instance`: method type parameters stay opaque unless an explicit turbofish fixes them.
 
-use crate::resolve::rust::{
-    calls::rust_trait_of,
-    scope::rust_scopes_of,
-    scopes::{rust_fn_at, split_rust_top_level},
-    types::{rust_generic_bounds, rust_is_std_type, RustTypeKind, RustTypeRead, RustWrittenType},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::Node;
+use crate::rust::calls::rust_trait_of;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::rust_fn_at;
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::types::rust_generic_bounds;
+use crate::rust::types::rust_is_std_type;
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustTypeRead;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 pub(crate) fn rust_return_instance(
     mut made: RustWrittenType,

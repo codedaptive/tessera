@@ -1,5 +1,5 @@
 use super::{scan_markup, VueTemplateCall};
-use crate::extract::js::js_view;
+use ::source_files::js::js_view;
 
 fn names(markup: &str) -> Vec<String> {
     let units: Vec<u16> = markup.encode_utf16().collect();

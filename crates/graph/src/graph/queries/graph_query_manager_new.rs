@@ -1,7 +1,7 @@
 //! `GraphQueryManager::new`.
 
-use crate::tools::graph::reader::GraphReader;
-use crate::tools::graph::traversal::GraphTraverser;
+use crate::graph::reader::GraphReader;
+use crate::graph::traversal::GraphTraverser;
 
 use super::graph_query_manager::GraphQueryManager;
 

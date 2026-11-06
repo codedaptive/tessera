@@ -3,8 +3,13 @@
 //! members, the cross-file `extends`, `implements`, `calls` and `instantiates` edges, and each file's `imports`
 //! edges onto its own import declarations.
 
-use crate::shared::{Edge, EdgeKind as E, FileRecord, Language, Node, NodeKind as K};
-use crate::tools::graph::reader::InMemoryGraph;
+use ::shared::Edge;
+use ::shared::EdgeKind as E;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind as K;
+use crate::graph::reader::InMemoryGraph;
 
 use super::{edge, file, node};
 

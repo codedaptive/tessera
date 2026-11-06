@@ -1,11 +1,13 @@
 use persistence_kit::Storage;
 
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{format_one_sidecar, meta_of, node};
-use crate::tools::search::corpus::search_kit_id::SEARCH_KIT_ID;
-use crate::tools::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
-use crate::tools::search::corpus::sidecar_storage::sidecar_storage;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::format_one_sidecar;
+use crate::search::corpus::corpus_test_support::meta_of;
+use crate::search::corpus::corpus_test_support::node;
+use crate::search::corpus::search_kit_id::SEARCH_KIT_ID;
+use crate::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
+use crate::search::corpus::sidecar_storage::sidecar_storage;
 
 fn rebuilt(label: &str) -> (TempDir, SearchWriter) {
     let dir = TempDir::new(label);

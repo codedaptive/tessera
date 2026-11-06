@@ -5,12 +5,16 @@ use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use super::{settle_search, ProjectIndexError};
-use crate::store::Store;
-use crate::sync::{
-    index_repo, is_sink_warning, sink_warning, IndexOptions, IndexProgress, IndexResult,
-    NoSearchSink, SearchSink,
-};
-use crate::tools::search::corpus::SearchWriter;
+use ::store::Store;
+use crate::index_repo;
+use crate::is_sink_warning;
+use crate::sink_warning;
+use crate::IndexOptions;
+use crate::IndexProgress;
+use crate::IndexResult;
+use crate::NoSearchSink;
+use ::search::SearchSink;
+use ::search::search::corpus::SearchWriter;
 
 /// Builds into a fresh project index, returning the engine's result and sidecar warnings. The caller selects
 /// `db_path` once through `database_path` and uses that same database file for `discard_project_index` first:
@@ -49,7 +53,7 @@ pub fn build_project_index(
         None => &mut no_search,
     };
     let options = IndexOptions {
-        scan: Some(super::project_scan_config(root, options.scan.as_ref())),
+        scan: Some(::watcher::project_index::project_scan_config(root, options.scan.as_ref())),
         ..options.clone()
     };
     let indexed = index_repo(root, &store, &options, sink, progress, cancel);

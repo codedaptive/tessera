@@ -6,7 +6,7 @@ use regex::Regex;
 
 use super::line_span::line_span;
 use super::pin_state::PinState;
-use crate::tools::search::paths::QueryLineAnchor;
+use crate::search::paths::QueryLineAnchor;
 
 /// Bind prose line ranges (`lines 900-1003`, `line 42`, `L88-L120`, `lines 900 to 1003`) to the nearest token that
 /// pinned one file, and take them out of the query. A bare number counts only after a `line`/`lines` word or right

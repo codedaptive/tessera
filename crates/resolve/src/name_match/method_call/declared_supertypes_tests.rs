@@ -1,9 +1,12 @@
 //! The supertypes a class declaration names.
 
 use super::declared_supertypes::declared_supertypes;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, node_at, swift_project};
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn a_swift_type_through_all_its_declarations() {

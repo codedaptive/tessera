@@ -5,8 +5,11 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, refs_from};
-use crate::extract::tree_sitter::{LanguageHooks, WalkerOptions};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::WalkerOptions;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 fn ts_native() -> Native {

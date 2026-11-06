@@ -2,11 +2,11 @@
 
 use std::path::Path;
 
-use crate::extract::discover::defaults_only_ignore;
-use crate::extract::discover::find_nested_git_repos;
-use crate::shared::GitignoreRules;
-use crate::extract::discover::list_ignored_dirs;
-use crate::extract::discover::normalize_path;
+use crate::discover::defaults_only_ignore;
+use crate::discover::find_nested_git_repos;
+use ::shared::GitignoreRules;
+use crate::discover::list_ignored_dirs;
+use crate::discover::normalize_path;
 
 /// The fork's `findIgnoredEmbeddedRepos`: opt-in only. Without `include_ignored`, a gitignored folder (even one full
 /// of clones) is left untouched, as every other tool leaves it. With it, the repos below each gitignored folder of

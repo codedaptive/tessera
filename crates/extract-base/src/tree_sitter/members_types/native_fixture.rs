@@ -1,8 +1,12 @@
 //! Test-only native extractor configs for the recovery U1 tests. Each one binds its own grammar through
-//! `crate::langs::grammar_for`; the node-type lists name what the walker treats as each kind for that test only.
+//! `::kernel::langs::grammar_for`; the node-type lists name what the walker treats as each kind for that test only.
 
-use crate::extract::tree_sitter::{LanguageExtractor, LanguageHooks, MetadataHooks, WalkerOptions};
-use crate::shared::{Language, Visibility};
+use crate::tree_sitter::LanguageExtractor;
+use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::MetadataHooks;
+use crate::tree_sitter::WalkerOptions;
+use ::shared::Language;
+use ::shared::Visibility;
 
 /// Test-only export metadata: a declaration under an `export_statement` is exported, as the pinned `isExported`
 /// walks the parent chain. `Native` defaults its metadata to `()`, which supplies no export flag, so only tests
@@ -100,7 +104,7 @@ fn grammar_of(grammar_id: &'static str, language: Language) -> Option<::tree_sit
     if matches!(language, Language::Erlang) {
         return Some(tree_sitter_erlang::LANGUAGE.into());
     }
-    crate::langs::grammar_for(grammar_id)
+    ::kernel::langs::grammar_for(grammar_id)
 }
 
 impl LanguageExtractor for Native {

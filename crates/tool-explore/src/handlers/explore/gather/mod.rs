@@ -1,4 +1,5 @@
-//! Call-local query evidence and focus-safe named source seeds.
+//! tool-explore's modules from the tools lane.
+
 mod entry_connection_ids;
 pub(crate) use entry_connection_ids::entry_connection_ids;
 mod explore_file_exists;

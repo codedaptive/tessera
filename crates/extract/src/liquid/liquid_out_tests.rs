@@ -1,6 +1,6 @@
 use super::LiquidOut;
-use crate::ids::NodeIdAllocator;
-use crate::shared::ExtractionResult;
+use ::kernel::ids::NodeIdAllocator;
+use ::shared::ExtractionResult;
 
 #[test]
 fn holds_the_file_s_state_and_its_result() {

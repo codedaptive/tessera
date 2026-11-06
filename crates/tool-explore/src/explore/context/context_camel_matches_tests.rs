@@ -1,8 +1,11 @@
 use super::context_retrieval_fixture::context_retrieval_fixture;
 use super::*;
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::project::test_project::{node, TestProject};
-use crate::tools::search::rank::SearchResult;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
+use ::search::search::rank::SearchResult;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 #[test]

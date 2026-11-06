@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use super::event_filter::EventFilter;
-use crate::extract::build_scope_ignore;
+use ::source_files::build_scope_ignore;
 
 impl EventFilter {
     /// One `git ls-files` pass (embedded-repo discovery), paid per scope-file edit, never per event.

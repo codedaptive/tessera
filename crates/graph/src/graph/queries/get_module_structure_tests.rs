@@ -1,9 +1,9 @@
 //! `get_module_structure`: files grouped by directory.
 
-use crate::shared::Language;
-use crate::tools::graph::queries::GraphQueryManager;
-use crate::tools::graph::reader::InMemoryGraph;
-use crate::tools::graph::test_support::file;
+use ::shared::Language;
+use crate::graph::queries::GraphQueryManager;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::file;
 
 #[test]
 fn groups_files_by_directory_with_dot_for_the_root() {

@@ -1,7 +1,8 @@
 //! `Store::nodes_by_name_prefix`: a case-sensitive range; `_` is a plain character.
 
-use crate::store::database::test_store::{node, writer};
-use crate::store::database::StoreBatch;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::database::StoreBatch;
 
 #[test]
 fn matches_the_prefix_by_range_and_honours_the_limit() {

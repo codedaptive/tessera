@@ -1,16 +1,4 @@
-//! The project writer lock, as the fork's `writer-lock`: at most one long-lived writer (the process that owns a
-//! project's watcher and sync) per project, across state dirs and direct sessions. `writer.pid` (or
-//! `rebuild.pid`, taken by a rebuild or CLI sync) in the selected index folder holds the writer's record.
-//! Records carry the root and, when readable, an index identity and process start time for detecting copied
-//! indexes and reused PIDs. CLI selected-target calls use that database's identity; root-based public APIs
-//! use `<root>/.codegraph/codegraph.db`, which need not be the selected database.
-//! The copied-index rule checks the recorded root and identities against the caller-selected identity,
-//! including the recorded root's current `.codegraph` directory and database. Matching identities exempt
-//! a record because a holder can follow replacements behind aliases even when its stamp is out of date.
-//! So a copy at another path (cp -R, rsync, clonefile: new inodes, a one-link database) has foreign records,
-//! while a `.codegraph` symlink to the selected index, two `codegraph.db` symlinks to one file, a project
-//! moved within one filesystem and a hard-linked database do not.
-//! A detected reused PID is foreign regardless of those exemptions.
+//! host-lock's modules from the server lane.
 
 #[cfg(test)]
 mod with_rebuild_locks_tests;
@@ -38,13 +26,11 @@ mod release_writer_lock_at_path;
 mod try_acquire_writer_lock_at_path;
 mod with_rebuild_locks_at_database;
 mod writer_lock_info_stamped_with_identity;
-
 pub(crate) use is_foreign_lock_record_with_identity::is_foreign_lock_record_with_identity;
-pub(crate) use read_index_identity_at_database::read_index_identity_at_database;
-pub(crate) use release_writer_lock_at_path::release_writer_lock_at_path;
-pub(crate) use try_acquire_writer_lock_at_path::try_acquire_writer_lock_at_path;
-pub(crate) use with_rebuild_locks_at_database::with_rebuild_locks_at_database;
-
+pub use read_index_identity_at_database::read_index_identity_at_database;
+pub use release_writer_lock_at_path::release_writer_lock_at_path;
+pub use try_acquire_writer_lock_at_path::try_acquire_writer_lock_at_path;
+pub use with_rebuild_locks_at_database::with_rebuild_locks_at_database;
 pub use decode_writer_lock::decode_writer_lock;
 pub use index_identity::IndexIdentity;
 pub use is_foreign_lock_record::is_foreign_lock_record;
@@ -60,7 +46,6 @@ pub use writer_lock_file::WRITER_LOCK_FILE;
 pub use writer_lock_held_message::writer_lock_held_message;
 pub use writer_lock_info::WriterLockInfo;
 pub use writer_pid_path::writer_pid_path;
-
 #[cfg(test)]
 mod decode_writer_lock_tests;
 #[cfg(test)]

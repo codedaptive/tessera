@@ -1,4 +1,4 @@
-use crate::extract::discover::GitDirKind;
+use crate::discover::GitDirKind;
 
 #[test]
 fn kinds_compare_by_value() {

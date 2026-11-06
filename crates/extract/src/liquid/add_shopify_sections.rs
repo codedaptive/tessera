@@ -2,10 +2,12 @@
 
 use std::collections::HashSet;
 
-use super::super::markup::bare_ref;
-use super::json::{parse_json, JsonKind, JsonValue};
+use ::extract_base::markup::bare_ref;
+use ::source_files::liquid::json::parse_json;
+use ::source_files::liquid::json::JsonKind;
+use ::source_files::liquid::json::JsonValue;
 use super::{liquid_position, LiquidOut};
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 /// Add a `references` reference from the file to `sections/<type>.liquid` for each section a Shopify OS 2.0 JSON
 /// template or section group lists: the root object's `sections` object maps an id to `{ "type": … }`, and each

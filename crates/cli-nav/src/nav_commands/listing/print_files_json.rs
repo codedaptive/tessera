@@ -1,6 +1,7 @@
 //! CLI file JSON keeps the fork's field order and optional error fields.
 
-use crate::shared::{FileRecord, Severity};
+use ::shared::FileRecord;
+use ::shared::Severity;
 use serde::Serialize;
 use std::io::{self, Write};
 

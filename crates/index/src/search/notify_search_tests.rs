@@ -2,8 +2,10 @@ use std::path::Path;
 
 use super::notify_search::notify_search;
 use super::search_test_support::store_with;
-use super::{RecordingSearchSink, SearchSink, SinkCall};
-use crate::shared::Node;
+use super::RecordingSearchSink;
+use ::search::search::SearchSink;
+use super::SinkCall;
+use ::shared::Node;
 
 #[test]
 fn a_batch_replaces_with_the_stored_nodes_then_removes_then_stamps_the_stores_revision_then_commits() {

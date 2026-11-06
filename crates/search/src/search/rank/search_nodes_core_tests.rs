@@ -8,7 +8,7 @@ use super::search_nodes::search_nodes;
 use super::search_nodes_core::search_nodes_core;
 use super::search_options::SearchOptions;
 use super::search_result::SearchResult;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 fn fixture(label: &str, sidecar: bool) -> RankIndex {
     let nodes = [

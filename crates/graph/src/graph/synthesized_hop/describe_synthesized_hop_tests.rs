@@ -2,9 +2,12 @@
 
 use serde_json::{json, Value};
 
-use crate::shared::{EdgeKind, Provenance};
-use crate::tools::graph::synthesized_hop::{describe_synthesized_hop, SynthesizedHop};
-use crate::tools::graph::test_support::{edge, synthesized_edge};
+use ::shared::EdgeKind;
+use ::shared::Provenance;
+use crate::graph::synthesized_hop::describe_synthesized_hop;
+use crate::graph::synthesized_hop::SynthesizedHop;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::synthesized_edge;
 
 const AT: &str = "src/wire.ts:7";
 

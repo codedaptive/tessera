@@ -1,8 +1,8 @@
-use crate::extract::discover::default_ignore_patterns;
-use crate::extract::discover::defaults_only_ignore;
-use crate::shared::GitignoreRules;
-use crate::extract::discover::gitlink_embedded_repo_skipped;
-use crate::extract::discover::DefaultIgnore;
+use crate::discover::default_ignore_patterns;
+use crate::discover::defaults_only_ignore;
+use ::shared::GitignoreRules;
+use crate::discover::gitlink_embedded_repo_skipped;
+use crate::discover::DefaultIgnore;
 
 fn repo_ignore(lines: &[&str]) -> DefaultIgnore {
     let mut all = default_ignore_patterns();

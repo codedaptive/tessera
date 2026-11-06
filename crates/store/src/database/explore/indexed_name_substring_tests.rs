@@ -1,9 +1,14 @@
 //! S-16 ownership: reader reuse/visibility, writers always native, and empty new/reconnected stores.
 
 use super::record_reads::record_reads;
-use crate::shared::{Language, NodeKind};
-use crate::store::database::test_store::{node, writer};
-use crate::store::{NameSubstringOptions, Store, StoreBatch, StoreError};
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::NameSubstringOptions;
+use crate::Store;
+use crate::StoreBatch;
+use crate::StoreError;
 use persistence_kit::StoragePredicate;
 
 #[test]

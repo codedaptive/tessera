@@ -1,7 +1,7 @@
 use super::nav_command;
-use crate::cli::UNICODE_GLYPHS;
-use crate::shared::test_support::TempDir;
-use crate::shared::PROGRAM_NAME;
+use ::cli_support::UNICODE_GLYPHS;
+use ::shared::test_support::TempDir;
+use ::shared::PROGRAM_NAME;
 use std::path::Path;
 
 /// Runs `command args` from `cwd`; returns the status (None for an unhandled command), stdout and stderr.

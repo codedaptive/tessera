@@ -3,7 +3,7 @@
 
 use super::super::{ExtractorContext, WalkedSyntaxIds};
 use super::function_ref_spec;
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

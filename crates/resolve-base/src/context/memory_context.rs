@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Mutex;
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// The in-memory implementation of `ResolutionContext`, for tests and for tools that already hold the graph. Build it
 /// with `add_node`, `add_file` and `add_disk_file`; record resolved supertype edges and unresolved supertype names

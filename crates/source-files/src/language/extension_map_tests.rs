@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use super::EXTENSION_MAP;
-use crate::shared::Language;
+use ::shared::Language;
 
 fn lookup(ext: &str) -> Option<Language> {
     EXTENSION_MAP.iter().find(|(e, _)| *e == ext).map(|(_, l)| *l)

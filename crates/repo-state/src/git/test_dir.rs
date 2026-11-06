@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 /// A canonical scratch folder, removed with its contents on drop, including unwinding.
 /// `path` can name a project inside the owned folder, leaving its sibling store outside discovery.

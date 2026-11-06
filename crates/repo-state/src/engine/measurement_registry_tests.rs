@@ -11,7 +11,7 @@ use super::bounded_measurement::bounded_measurement;
 use super::measurement_registry::MeasurementRegistry;
 use super::measurement_test_support::{wait_until, Hold, LIMIT};
 use super::pending_change_counts::PendingChangeCounts;
-use crate::store::StoreError;
+use ::store::StoreError;
 
 impl MeasurementRegistry {
     pub(super) fn unfinished(&self) -> usize {

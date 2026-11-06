@@ -1,5 +1,5 @@
 use super::type_annotations_enabled;
-use crate::shared::Language;
+use ::shared::Language;
 #[test]
 fn typed_languages_enable_annotations_but_javascript_and_erlang_do_not() {
     for language in [

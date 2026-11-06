@@ -1,7 +1,8 @@
 //! `cpp_stack_constructions` on native C++ declarations (f2b04c92 tree-sitter.ts:6644-6735, #1035, #1839).
 
 use super::cpp_stack_constructions::cpp_stack_constructions;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 
 /// Whether the body's first declaration instantiates, and its constructor arities.
 fn constructions(declaration: &str) -> (bool, Vec<usize>) {

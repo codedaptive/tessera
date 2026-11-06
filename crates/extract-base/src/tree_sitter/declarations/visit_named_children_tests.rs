@@ -1,8 +1,8 @@
 //! `visit_named_children`: the main visitor over a node's named children in source order, as the pinned walker's
 //! `for (i < node.namedChildCount) visitNode(node.namedChild(i))` loops do (f2b04c92 tree-sitter.ts:1621-1624).
 
-use crate::extract::tree_sitter::test_context::with_context;
-use crate::extract::tree_sitter::test_support::Config;
+use crate::tree_sitter::test_context::with_context;
+use crate::tree_sitter::test_support::Config;
 
 fn names_after_file(source: &str, pick: fn(::tree_sitter::Node) -> ::tree_sitter::Node) -> Vec<String> {
     with_context(source, &Config::default(), |ctx, root| {

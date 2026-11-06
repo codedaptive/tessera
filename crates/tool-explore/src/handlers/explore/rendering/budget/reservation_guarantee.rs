@@ -1,7 +1,7 @@
 //! A named file's share above the safety valve is funded only from spare room, never promised twice.
 use super::super::super::rank::ExploreFileGroup;
 use super::ALLOCATION_POLICY;
-use crate::tools::explore::diagnostics::ExploreOutputBudget;
+use crate::explore::diagnostics::ExploreOutputBudget;
 pub(crate) fn reservation_guarantee(
     group: &ExploreFileGroup,
     reserved: usize,

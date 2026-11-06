@@ -4,7 +4,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::tools::search::js_length;
+use crate::search::js_length;
 
 /// Bounds that keep degenerate identifiers (minified names, hashes) out: segments outside them carry no prose
 /// signal.

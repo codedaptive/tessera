@@ -1,5 +1,6 @@
 use super::markup_node;
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn sets_the_given_fields_and_leaves_the_rest_unset() {

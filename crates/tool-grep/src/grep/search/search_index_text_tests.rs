@@ -1,8 +1,8 @@
 use super::{
     grep_error::GrepError, grep_options::GrepOptions, search_index_text::search_index_text,
 };
-use crate::shared::Language;
-use crate::tools::project::test_project::TestProject;
+use ::shared::Language;
+use ::tool_support::project::test_project::TestProject;
 use std::os::unix::fs::symlink;
 
 fn rg() -> String {
@@ -226,7 +226,7 @@ fn missing_and_external_symlinks_count_as_truncated_files() {
         ],
         false,
     );
-    let outside = crate::shared::test_support::TempDir::new("grep-outside-index");
+    let outside = ::shared::test_support::TempDir::new("grep-outside-index");
     std::fs::write(p.root().join("ok"), "needle\n").unwrap();
     std::fs::write(outside.join("secret"), "needle\n").unwrap();
     symlink(outside.join("secret"), p.root().join("escape")).unwrap();

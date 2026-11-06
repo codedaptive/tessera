@@ -1,7 +1,8 @@
 //! `GraphQueryManager::get_filtered_subgraph`: the nodes a filter keeps, with the edges among them.
 
-use crate::shared::{Node, NodeKind};
-use crate::tools::graph::traversal::Subgraph;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::graph::traversal::Subgraph;
 
 use super::graph_query_manager::GraphQueryManager;
 

@@ -5,10 +5,14 @@
 //! ones, each node on a line its file's text has.
 
 use super::{resolve_swift_objc::resolve_swift_objc, SwiftObjcFramework};
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// An Objective-C `playWithSong:` (Swift base `play`) and an `@objc` Swift `play` (selector `play:`).
 fn bridged() -> (MemoryContext, Node, Node) {

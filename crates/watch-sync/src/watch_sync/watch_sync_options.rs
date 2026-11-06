@@ -3,8 +3,9 @@
 use std::sync::Arc;
 
 use super::WatchSyncError;
-use crate::shared::FileRecord;
-use crate::sync::{SyncResult, WatchOptions};
+use ::shared::FileRecord;
+use ::index::SyncResult;
+use ::watcher::WatchOptions;
 
 /// The fork's `WatchOptions` sync callbacks and its metadata guard, around the watcher's own options.
 #[derive(Clone)]

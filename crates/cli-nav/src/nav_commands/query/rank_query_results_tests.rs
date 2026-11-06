@@ -1,5 +1,5 @@
 use super::rank_query_results;
-use crate::tools::search::rank::SearchResult;
+use ::search::search::rank::SearchResult;
 use serde_json::json;
 
 fn hit(name: &str, path: &str, score: f64) -> SearchResult {

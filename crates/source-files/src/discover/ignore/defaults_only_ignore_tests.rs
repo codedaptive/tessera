@@ -1,4 +1,4 @@
-use crate::extract::discover::defaults_only_ignore;
+use crate::discover::defaults_only_ignore;
 
 #[test]
 fn applies_the_defaults_alone() {

@@ -2,7 +2,8 @@
 
 use std::collections::HashMap;
 
-use crate::shared::{Edge, EdgeKind};
+use ::shared::Edge;
+use ::shared::EdgeKind;
 
 use super::batch_order::in_id_order;
 use super::store_graph::StoreGraph;

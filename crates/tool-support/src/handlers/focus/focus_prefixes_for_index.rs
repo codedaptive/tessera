@@ -1,7 +1,7 @@
 //! Repo-relative session focus mapped into one index's file paths.
 
-use crate::server::focus::session_focus_entries;
-use crate::shared::git::canonical_with_missing_tail;
+use ::server_core::focus::session_focus_entries;
+use ::shared::git::canonical_with_missing_tail;
 use std::path::Path;
 
 /// The fork's `focusPrefixesForIndex`: `None` means unfiltered, an empty list means no file of this index

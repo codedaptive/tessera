@@ -2,7 +2,7 @@
 //! function, or on the struct declared before the impl, is in no impl body.
 
 use super::rust_impl_at::rust_impl_at;
-use crate::resolve::rust::scopes::read_rust_scopes;
+use crate::rust::scopes::read_rust_scopes;
 
 const IMPL_SRC: &str = "struct A;\nimpl A {\n    fn f() {}\n}\nfn g() {}\n";
 

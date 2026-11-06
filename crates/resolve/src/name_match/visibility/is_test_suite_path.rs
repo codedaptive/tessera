@@ -4,7 +4,8 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::shared::{is_test_path, posix_basename};
+use ::shared::is_test_path;
+use ::shared::posix_basename;
 
 struct Patterns {
     suffix: Regex,

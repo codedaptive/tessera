@@ -2,7 +2,8 @@
 
 use super::driver_message::DriverMessage;
 use super::driver_shared::DriverShared;
-use crate::sync::{FileWatcher, WatchStartError};
+use ::watcher::FileWatcher;
+use ::watcher::WatchStartError;
 
 /// Starts the watcher on the driver's root with its options (hooks in place), each change set sent to the driver's
 /// inbox. Sending never blocks the watcher's thread; once the driver is gone the change set is dropped.

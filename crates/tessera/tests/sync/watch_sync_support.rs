@@ -9,11 +9,18 @@ use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use tessera::store::Store;
-use tessera::sync::{
-    index_repo, sync_with_store, ChangeSet, IndexOptions, NoSearchSink, SyncResult, WatchOptions, WatchProbe,
-    WatchSync, WatchSyncError, WatchSyncOptions,
-};
+use ::store::Store;
+use ::index::index_repo;
+use ::watch_sync::sync_with_store;
+use ::watcher::ChangeSet;
+use ::index::IndexOptions;
+use ::index::NoSearchSink;
+use ::index::SyncResult;
+use ::watcher::WatchOptions;
+use ::watcher::WatchProbe;
+use ::watch_sync::WatchSync;
+use ::watch_sync::WatchSyncError;
+use ::watch_sync::WatchSyncOptions;
 
 pub struct Live {
     pub sync: WatchSync,

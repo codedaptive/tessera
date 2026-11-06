@@ -1,6 +1,6 @@
 //! `last_qualifier_part`.
 
-use crate::tools::graph::symbol_lookup::last_qualifier_part;
+use crate::graph::symbol_lookup::last_qualifier_part;
 
 #[test]
 fn the_last_part_drops_an_arity() {

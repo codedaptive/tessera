@@ -2,7 +2,7 @@
 
 use super::ordered_json::OrderedJson;
 use super::strip_jsonc::strip_jsonc;
-use crate::resolve::context::ResolutionContext;
+use crate::context::ResolutionContext;
 
 /// Reads `path` through the context and parses it as JSONC. `None` when the file is missing, unparsable, or not an
 /// object (a tsconfig, a package.json, an oh-package.json5 are all objects).

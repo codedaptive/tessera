@@ -4,10 +4,11 @@ use super::super::graph::{graph_command, graph_options};
 use super::super::query::{query_command, QUERY_OPTIONS};
 use super::super::support::{nav_command_help, nav_error, open_nav_project, parse_nav_args};
 use super::{files_command, node_args, node_offset};
-use crate::cli::{index_commands::resolve_project_path, Glyphs};
-use crate::shared::PROGRAM_NAME;
-use crate::store::location::is_initialized;
-use crate::tools::handlers::node::handle_node_js_offset;
+use ::cli_support::index_commands::resolve_project_path;
+use ::cli_support::Glyphs;
+use ::shared::PROGRAM_NAME;
+use ::store::location::is_initialized;
+use ::tool_node::handlers::node::handle_node_js_offset;
 use std::io::Write;
 use std::path::Path;
 

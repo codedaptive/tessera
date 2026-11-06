@@ -1,7 +1,7 @@
 //! `Store::edge_kind_counts`: only kinds with edges.
 
-use crate::shared::EdgeKind;
-use crate::store::database::test_store::seeded;
+use ::shared::EdgeKind;
+use crate::database::test_store::seeded;
 
 #[test]
 fn counts_the_kinds_present() {

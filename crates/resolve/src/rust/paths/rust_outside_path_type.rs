@@ -1,12 +1,11 @@
 //! `rust_outside_path_type`: the outside type's original name through a written path or a use alias.
 
 use super::rust_use_path;
-use crate::resolve::rust::{
-    cargo::{rust_dependency_crates, rust_project_crates},
-    modules::rust_ref_offset,
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::cargo::rust_dependency_crates;
+use crate::rust::cargo::rust_project_crates;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn rust_outside_path_type(
     ty: &str,

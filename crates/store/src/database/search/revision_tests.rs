@@ -1,8 +1,10 @@
 //! `Store::revision`: 0 before any commit, one step per committed write transaction, none for `set_metadata`, and
 //! read by a second connection.
 
-use crate::store::database::test_store::{seeded, writer};
-use crate::store::database::{Store, StoreBatch};
+use crate::database::test_store::seeded;
+use crate::database::test_store::writer;
+use crate::database::Store;
+use crate::database::StoreBatch;
 
 #[test]
 fn a_store_nothing_committed_to_reads_0() {

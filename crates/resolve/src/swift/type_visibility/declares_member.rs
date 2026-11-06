@@ -3,7 +3,9 @@
 use super::chain::Chain;
 use super::is_type_kind::is_type_kind;
 use super::swift_types::SwiftTypes;
-use crate::shared::{Language, Node, NodeKind};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// Anything a `Type.member` call can name when the project declares it (fork `DECLARED_MEMBER_KINDS`): a method, a
 /// case, a stored or static property (it may hold a closure), or a nested type being constructed.

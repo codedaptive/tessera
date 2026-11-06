@@ -1,9 +1,13 @@
 //! `Store::cobol_files_by_stem`: COBOL file nodes named `<stem>.<ext>`, ASCII case ignored, by file path.
 
-use crate::shared::{Language, Node, NodeKind};
-use crate::store::database::test_store::{node, writer};
-use crate::store::database::{Store, StoreBatch};
-use crate::store::test_dir::TestDir;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::database::Store;
+use crate::database::StoreBatch;
+use crate::test_dir::TestDir;
 
 /// A node `id` named `name` at `path`, of `kind` and `language`.
 fn named(id: &str, name: &str, path: &str, kind: NodeKind, language: Language) -> Node {

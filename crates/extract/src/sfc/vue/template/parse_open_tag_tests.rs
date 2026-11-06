@@ -1,5 +1,5 @@
 use super::parse_open_tag;
-use crate::extract::js::js_view;
+use ::source_files::js::js_view;
 
 fn parse(src: &str) -> (String, Vec<(String, Option<String>)>, usize, bool) {
     let units: Vec<u16> = src.encode_utf16().collect();

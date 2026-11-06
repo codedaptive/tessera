@@ -1,8 +1,10 @@
 use std::path::Path;
 
 use super::common_dir_answer::CommonDirAnswer;
-use crate::sync::git::fake_git::{not_a_repository, temp_dir, FakeGit};
-use crate::sync::GitAnswer;
+use crate::git::fake_git::not_a_repository;
+use crate::git::fake_git::temp_dir;
+use crate::git::fake_git::FakeGit;
+use crate::GitAnswer;
 
 #[test]
 fn a_relative_answer_is_resolved_against_the_folder() {

@@ -1,4 +1,4 @@
-use crate::extract::discover::include_ignored_pattern_for;
+use crate::discover::include_ignored_pattern_for;
 
 #[test]
 fn anchors_the_path_and_escapes_glob_characters() {

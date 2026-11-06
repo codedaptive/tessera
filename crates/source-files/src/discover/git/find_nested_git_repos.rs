@@ -4,10 +4,10 @@ use std::collections::VecDeque;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::extract::discover::classify_git_dir;
-use crate::extract::discover::GitDirKind;
-use crate::extract::discover::defaults_only_ignore;
-use crate::extract::discover::is_codegraph_data_dir;
+use crate::discover::classify_git_dir;
+use crate::discover::GitDirKind;
+use crate::discover::defaults_only_ignore;
+use crate::discover::is_codegraph_data_dir;
 
 /// Folders searched below the start for nested `.git` roots.
 const EMBEDDED_REPO_SEARCH_DEPTH: usize = 4;

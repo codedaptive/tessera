@@ -2,9 +2,9 @@
 
 use super::rust_module_name::rust_module_name;
 use super::rust_parent_dir::rust_parent_dir;
-use crate::resolve::rust::uses::RustUses;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::Node;
+use crate::rust::uses::RustUses;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 /// Whether one of the file's globs brings in `candidate`'s module by its name (the fork's `rustGlobCovers`): a glob
 /// over the module the candidate's file is, or `use super::*` in a child module, which reaches the parent's file or

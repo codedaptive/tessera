@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use super::ChangesSinceIndexOptions;
-use crate::extract::ScanConfig;
+use ::source_files::ScanConfig;
 
 #[test]
 fn a_probe_keeps_the_projects_discovery_and_an_injected_deadline_clock() {

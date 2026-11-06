@@ -2,9 +2,11 @@
 
 use persistence_kit::{Column, OrderClause};
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::row::{sql_row, RowError, SqlValue};
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::row::sql_row;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 impl Store {
     /// The greatest file `indexed_at`, or `None` when no files are indexed (the fork's `getLastIndexedAt`).

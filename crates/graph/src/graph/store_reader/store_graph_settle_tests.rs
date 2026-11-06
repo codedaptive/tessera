@@ -1,6 +1,6 @@
 //! `StoreGraph::settle`: a failed read gives the neutral value and keeps the first error for `take_error`.
 
-use crate::store::StoreError;
+use ::store::StoreError;
 
 use super::test_index::TestIndex;
 

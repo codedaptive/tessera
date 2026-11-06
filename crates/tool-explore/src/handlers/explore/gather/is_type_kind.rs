@@ -1,5 +1,5 @@
 //! Type declarations whose references are structural rather than execution flow.
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 pub(crate) fn is_type_kind(kind: NodeKind) -> bool {
     matches!(
         kind,

@@ -1,4 +1,4 @@
-use crate::tools::grep::result::GrepGroup;
+use crate::grep::result::GrepGroup;
 use std::collections::HashMap;
 
 /// Port of grep-core.ts `assignIds`: suffix duplicate display ids in final output order.

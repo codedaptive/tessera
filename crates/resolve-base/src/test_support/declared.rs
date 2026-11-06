@@ -1,7 +1,8 @@
 //! `declared`: the declaration named `name` in a fixture file, for the Rust rule tests.
 
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::shared::Node;
+use crate::context::MemoryContext;
+use crate::context::ResolutionContext;
+use ::shared::Node;
 
 /// The node named `name` declared in `file` of `ctx`; a fixture that does not declare it is a broken fixture.
 pub(crate) fn declared(ctx: &MemoryContext, file: &str, name: &str) -> Node {

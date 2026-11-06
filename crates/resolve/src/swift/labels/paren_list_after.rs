@@ -2,7 +2,7 @@
 
 use regex::Regex;
 
-use crate::resolve::context::ResolutionContext;
+use ::resolve_base::context::ResolutionContext;
 
 /// The `( … )` that follows `name` in `text`, from byte `column` on, without its parentheses (fork `cppParenListIn`):
 /// `name`, an optional generic argument list, then `(`; `None` when no such `(` or it never closes.

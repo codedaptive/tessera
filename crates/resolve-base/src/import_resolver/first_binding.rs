@@ -1,7 +1,7 @@
 //! `first_binding`: the earliest node a default export can bind to.
 
 use super::binding_kinds::BINDING_KINDS;
-use crate::shared::Node;
+use ::shared::Node;
 
 /// The earliest (by line, then column) node among `named` whose kind is in `BINDING_KINDS`.
 pub fn first_binding(named: Vec<Node>) -> Option<Node> {

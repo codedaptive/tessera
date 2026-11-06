@@ -1,10 +1,10 @@
 //! Per-language value shapes from f2b04c92 function-ref.ts FN_REF_SPECS.
 
 use super::FnRefSpec;
-use crate::shared::Language;
+use ::shared::Language;
 
 pub(crate) fn function_ref_spec(language: Language) -> Option<FnRefSpec> {
-    use Language::*;
+    use ::shared::language::Language::*;
     let mut spec = FnRefSpec {
         ids: &["identifier"],
         layers: &[],

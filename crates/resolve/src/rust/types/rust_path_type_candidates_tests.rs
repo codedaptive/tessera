@@ -1,9 +1,8 @@
 use super::rust_path_type_candidates;
-use crate::resolve::{
-    context::ResolutionContext,
-    rust::{RustCx, RustMemo},
-    test_support::rust_project,
-};
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
 #[test]
 fn a_module_walk_selects_its_item_and_keeps_discovery_order() {
     let ctx = rust_project(&[

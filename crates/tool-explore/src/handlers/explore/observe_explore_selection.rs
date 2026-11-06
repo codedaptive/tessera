@@ -1,5 +1,5 @@
 use super::{rank::RankedExplore, rendering::ExploreAllocation};
-use crate::tools::explore::diagnostics::ExploreDiagnostics;
+use crate::explore::diagnostics::ExploreDiagnostics;
 
 pub(crate) fn observe_explore_selection(
     d: &mut ExploreDiagnostics,

@@ -1,8 +1,8 @@
 //! `endpoint_id`: the node id an edge or reference row points at.
 
 use super::arena_str::arena_str;
-use crate::buffers::NONE;
-use crate::extract::KernelError;
+use ::kernel::buffers::NONE;
+use crate::KernelError;
 
 /// The id of node row `idx`, or, when `idx` is `NONE`, the id string at `str_at` in `row` (an endpoint the walker
 /// names by id rather than by row: a node in another file, or one it did not emit as a row).

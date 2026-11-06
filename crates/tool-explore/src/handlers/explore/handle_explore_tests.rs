@@ -1,7 +1,7 @@
 use serde_json::{json, Map, Value};
 
-use crate::shared::Language;
-use crate::tools::project::test_project::TestProject;
+use ::shared::Language;
+use ::tool_support::project::test_project::TestProject;
 
 use super::handle_explore::handle_explore;
 

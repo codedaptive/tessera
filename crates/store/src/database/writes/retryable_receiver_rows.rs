@@ -4,9 +4,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::row::{sql_row, SqlValue};
+use crate::database::base::store_error::StoreError;
+use crate::database::query::text_eq::text_eq;
+use crate::row::sql_row;
+use crate::row::SqlValue;
 
 /// Each receiver's entire range, or none if it exceeds `ceiling`, independently of tail/member populations.
 /// This is the fork's `[name + '.', name + '/')` range, with one extra row read to detect an over-ceiling key.

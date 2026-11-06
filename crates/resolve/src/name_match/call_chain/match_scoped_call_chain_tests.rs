@@ -1,11 +1,13 @@
 //! Associated factory chains validate their returned type, retaining the reference's identity.
 
 use super::match_scoped_call_chain::match_scoped_call_chain;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{rust_project, uref};
-use crate::resolve::types::ResolvedBy;
-use crate::shared::{EdgeKind, Language};
+use ::resolve_base::context::ResolutionContext;
+use crate::swift::type_visibility::SwiftMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 #[test]
 fn u3_scoped_chain_resolves_concrete_and_self_markers_at_instance_confidence() {

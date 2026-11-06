@@ -1,9 +1,11 @@
 //! `rust_trait_impl_call`: trait scope and concrete trait arguments select an impl's method.
 
 use super::{rust_first_arg_is, rust_pick_method, rust_specialized, rust_trait_in_scope};
-use crate::resolve::rust::{scope::rust_trait_impl_header, RustCx};
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
-use crate::shared::Node;
+use crate::rust::scope::rust_trait_impl_header;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 pub(crate) fn rust_trait_impl_call(
     own: Vec<Node>,

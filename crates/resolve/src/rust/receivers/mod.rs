@@ -1,4 +1,5 @@
-//! Rust receiver decisions, including source-written and extractor-retained chains.
+//! resolve's modules from the resolve lane.
+
 mod rust_field_declaration;
 mod rust_lent_call;
 pub(crate) use rust_field_declaration::rust_field_declaration;
@@ -23,7 +24,6 @@ pub(crate) use match_rust_written_receiver_call::match_rust_written_receiver_cal
 pub(crate) use rust_chained_call_by_name::rust_chained_call_by_name;
 pub(crate) use rust_receiver_text::rust_receiver_text;
 pub(crate) use rust_self_wrapper::rust_self_wrapper;
-
 #[cfg(test)]
 mod match_rust_as_mut_chain_call_tests;
 #[cfg(test)]

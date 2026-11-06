@@ -1,9 +1,11 @@
 //! `is_file_stale_on_disk`: whether a file changed after it was indexed.
 
-use crate::extract::{hash_content, indexed_hash_input, stat_of};
-use crate::server::projects::ProjectHandle;
-use crate::tools::disk::path_within_root;
-use crate::tools::project::IndexedProject;
+use ::source_files::hash_content;
+use ::source_files::indexed_hash_input;
+use ::source_files::stat_of;
+use ::server_core::projects::ProjectHandle;
+use ::graph::disk::path_within_root;
+use ::tool_support::project::IndexedProject;
 
 /// The fork's `isFileStaleOnDisk` (fork #1474): true when the indexed file `rel_path` is on disk with a size or
 /// whole-millisecond mtime other than its record's and content whose hash (`hash_content` of `indexed_hash_input`,

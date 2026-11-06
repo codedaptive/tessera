@@ -4,7 +4,7 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named};
-use crate::shared::Language;
+use ::shared::Language;
 
 // Guard (tree-sitter.ts:1778): a TS property signature in an object type literal, outside any type, is no property.
 #[test]

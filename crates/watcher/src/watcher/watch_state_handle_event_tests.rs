@@ -7,7 +7,7 @@ use notify::{Event, EventKind};
 
 use super::degrade_reasons::exhaustion_reason;
 use super::watcher_test_support::{event, os_error, state_for};
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn a_create_event_records_each_path_as_created() {

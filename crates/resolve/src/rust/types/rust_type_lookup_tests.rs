@@ -3,9 +3,11 @@
 //! of the file is found. The `(nodes, outside, undeclared, real)` contract is what the Rust receiver and path rules read.
 
 use super::rust_type_lookup::rust_type_lookup;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::RustCaller;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const TYPE_USE: ReferenceKind = ReferenceKind::Edge(EdgeKind::References);
 

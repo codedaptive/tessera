@@ -1,12 +1,12 @@
 //! `find_symbol_matches`: the definitions a `codegraph_node` symbol names.
 
-use crate::server::projects::ProjectHandle;
-use crate::shared::Node;
-use crate::tools::graph::go_package::GoPackageReader;
-use crate::tools::graph::symbol_lookup::{
-    is_qualified_symbol, qualified_symbol_matches, SymbolLookupHost,
-};
-use crate::tools::project::IndexedProject;
+use ::server_core::projects::ProjectHandle;
+use ::shared::Node;
+use ::graph::graph::go_package::GoPackageReader;
+use ::graph::graph::symbol_lookup::is_qualified_symbol;
+use ::graph::graph::symbol_lookup::qualified_symbol_matches;
+use ::graph::graph::symbol_lookup::SymbolLookupHost;
+use crate::project::IndexedProject;
 
 /// The fork's `findSymbolMatches` (tools.ts): a bare name gives every exact-name definition (the complete index, so
 /// a definition below any search cut can still be rendered or pinned by `file`/`line`), and with none the search's

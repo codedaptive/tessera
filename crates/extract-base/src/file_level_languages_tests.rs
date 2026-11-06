@@ -1,5 +1,5 @@
 use super::{FILE_LEVEL_LANGUAGES, TS_SIDE_LANGUAGES};
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn is_the_fork_s_file_level_only_set() {

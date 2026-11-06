@@ -4,10 +4,10 @@ use std::rc::Rc;
 
 use super::cache_key::cache_key;
 use super::js_import_resolver::JsImportResolver;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::import_text::extract_import_mappings;
-use crate::resolve::types::ImportMapping;
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use crate::import_text::extract_import_mappings;
+use crate::types::ImportMapping;
+use ::shared::Language;
 
 impl JsImportResolver {
     /// The import bindings of `file` (none when the file cannot be read).

@@ -1,7 +1,8 @@
 //! One attempt to reach the machine server at one socket.
 
 use super::{read_server_hello, ServerConnect};
-use crate::server::daemon::{is_older_release, ClientHello};
+use crate::daemon::is_older_release;
+use crate::daemon::ClientHello;
 use std::io::Write;
 use std::os::unix::net::UnixStream;
 use std::path::Path;

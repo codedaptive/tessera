@@ -1,8 +1,10 @@
 //! `rust_pick_method`: call-site file, type file, then path proximity; ties retain discovery order.
 
-use crate::resolve::rust::RustCx;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::Node;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 pub(crate) fn rust_pick_method(
     methods: &[Node],

@@ -1,9 +1,12 @@
 use super::find_or_start_server;
-use crate::server::daemon::{ClientHello, Daemon, ServerPaths};
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::protocol::ToolRegistry;
-use crate::shared::test_repo::TempDir;
+use crate::daemon::ClientHello;
+use crate::daemon::Daemon;
+use crate::daemon::ServerPaths;
+use crate::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::ToolRegistry;
+use ::shared::test_repo::TempDir;
 use std::sync::Mutex;
 
 fn hello() -> ClientHello {
@@ -30,7 +33,7 @@ fn never_start(_: &ServerPaths) -> std::io::Result<()> {
 
 #[test]
 fn a_running_server_is_found_and_a_newer_one_is_never_replaced() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("find-running");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let daemon = Daemon::start(&paths, engine(), "7.0.0", None).unwrap();
@@ -46,7 +49,7 @@ fn a_running_server_is_found_and_a_newer_one_is_never_replaced() {
 
 #[test]
 fn an_older_server_is_offered_for_replacement_and_kept_when_it_stays() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("find-older");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let daemon = Daemon::start(&paths, engine(), "7.0.0", None).unwrap();
@@ -62,7 +65,7 @@ fn an_older_server_is_offered_for_replacement_and_kept_when_it_stays() {
 
 #[test]
 fn with_no_server_it_asks_creates_the_state_dir_starts_one_and_connects() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("find-start");
     let state = tmp.join("state");
     let started: Mutex<Option<Daemon>> = Mutex::new(None);

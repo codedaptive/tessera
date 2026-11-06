@@ -1,4 +1,4 @@
-use crate::extract::discover::gitdir_target;
+use crate::discover::gitdir_target;
 
 #[test]
 fn reads_the_gitdir_line() {

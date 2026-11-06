@@ -1,6 +1,4 @@
-//! Graph traversal: the fork's traversal.ts (`GraphTraverser`). One method per file; the types it returns and
-//! takes (`Subgraph`, `TraversalOptions`, `TraversalDirection`, `NodeEdge`, `PathStep`, `CallSiteRow`,
-//! `CallSiteDirection`) are this module's own.
+//! graph's modules from the tools lane.
 
 mod adjacent_edges;
 mod call_site_direction;
@@ -32,7 +30,6 @@ mod traversal_direction;
 mod traversal_options;
 mod traverse_bfs;
 mod traverse_dfs;
-
 pub use call_site_direction::CallSiteDirection;
 pub use call_site_row::CallSiteRow;
 pub use graph_traverser::GraphTraverser;
@@ -41,7 +38,6 @@ pub use path_step::PathStep;
 pub use subgraph::Subgraph;
 pub use traversal_direction::TraversalDirection;
 pub use traversal_options::TraversalOptions;
-
 #[cfg(test)]
 mod call_site_direction_tests;
 #[cfg(test)]

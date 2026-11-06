@@ -1,15 +1,16 @@
 //! `Tool` methods share admission, then apply grep-mcp.ts `resolveRoot` inside the answer closure.
 use super::{grep_tool::GrepTool, handle_grep::handle_grep};
-use crate::server::{
-    anchor::{index_root_admission, nearest_index_root},
-    projects::ProjectHandle,
-    protocol::{SessionCall, Tool, ToolCall, ToolResult},
-};
-use crate::sync::WorktreeIndexMismatch;
-use crate::tools::{
-    handlers::error_result,
-    project::{with_indexed_project, IndexedProject},
-};
+use ::server_core::anchor::index_root_admission;
+use ::server_core::anchor::nearest_index_root;
+use ::server_core::projects::ProjectHandle;
+use ::server_core::protocol::SessionCall;
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::repo_state::WorktreeIndexMismatch;
+use ::tool_support::handlers::error_result;
+use ::tool_support::project::with_indexed_project;
+use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 impl Tool for GrepTool {

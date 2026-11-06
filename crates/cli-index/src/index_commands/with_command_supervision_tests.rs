@@ -1,5 +1,5 @@
 use super::with_command_supervision;
-use crate::cli::ServeEnv;
+use ::cli_support::ServeEnv;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -16,9 +16,9 @@ const WEDGE_SENTINEL: Duration = Duration::from_secs(5);
 #[test]
 fn command_watchdog_child() {
     let Ok(case) = std::env::var("TESSERA_TEST_COMMAND_WATCH") else { return; };
-    let parent = crate::server::proxy::current_parent_pid();
+    let parent = ::server_host::proxy::current_parent_pid();
     let env = ServeEnv { parent_pid: parent,
-        host_ppid: (case == "parent").then(|| crate::shared::test_pids::dead_pid().to_string()),
+        host_ppid: (case == "parent").then(|| ::shared::test_pids::dead_pid().to_string()),
         ppid_poll: Some(if case == "parent" { "10" } else { "0" }.into()),
         no_watchdog: (case == "parent").then(|| "1".into()), watchdog_timeout: Some(DEADLINE_MS.to_string()),
         ..ServeEnv::default() };
@@ -48,7 +48,7 @@ fn command_watchdog_child() {
 fn parent_loss_aborts_with_one_true_wedges_are_killed_and_progress_survives() {
     use std::os::unix::process::ExitStatusExt;
     for case in ["parent", "wedge", "progress", "storage"] {
-        let tmp = crate::shared::test_support::TempDir::new("command-watch-progress");
+        let tmp = ::shared::test_support::TempDir::new("command-watch-progress");
         let r = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "cli::index_commands::with_command_supervision_tests::command_watchdog_child", "--nocapture"])
             .env("TESSERA_TEST_COMMAND_WATCH", case).env("TESSERA_TEST_COMMAND_DB", tmp.join("data")).output().unwrap();

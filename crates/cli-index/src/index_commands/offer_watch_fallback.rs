@@ -1,9 +1,16 @@
 //! The init offer for projects whose live watcher is disabled.
 
-use crate::cli::Glyphs;
-use crate::shared::PROGRAM_NAME;
-use crate::sync::{install_git_sync_hook, is_git_repo, is_sync_hook_installed, watch_disabled_reason,
-    Git, GitHookName, GitHookResult, WatchProbe, DEFAULT_SYNC_HOOKS};
+use ::cli_support::Glyphs;
+use ::shared::PROGRAM_NAME;
+use ::index::install_git_sync_hook;
+use ::index::is_git_repo;
+use ::index::is_sync_hook_installed;
+use ::watcher::watch_disabled_reason;
+use ::repo_state::Git;
+use ::index::GitHookName;
+use ::index::GitHookResult;
+use ::watcher::WatchProbe;
+use ::index::DEFAULT_SYNC_HOOKS;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
 

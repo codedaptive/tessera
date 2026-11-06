@@ -1,4 +1,4 @@
-//! Query helpers shared by reads and writes: predicates, orders, chunked `IN` lists, row mapping.
+//! store's modules from the store lane.
 
 pub(super) mod ascending;
 pub(super) mod kinds_in;
@@ -7,11 +7,9 @@ pub(super) mod query_mapped;
 pub(super) mod reference_kinds_in;
 pub(super) mod text_column;
 pub(super) mod text_eq;
-
 #[cfg(test)]
 mod text_column_tests;
 pub(super) mod text_in_chunks;
-
 #[cfg(test)]
 mod kinds_in_tests;
 #[cfg(test)]

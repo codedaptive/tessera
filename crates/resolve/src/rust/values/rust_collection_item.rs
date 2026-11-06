@@ -1,7 +1,10 @@
 //! `rust_collection_item`: infer items for listed collection/iterator names only when no project type declares the name.
 
-use crate::resolve::rust::{scopes::split_rust_top_level, types::rust_path_head, RustCx};
-use crate::shared::{Language, NodeKind};
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::types::rust_path_head;
+use crate::rust::RustCx;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 pub(crate) fn rust_collection_item(
     text: &str,

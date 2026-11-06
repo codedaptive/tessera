@@ -1,6 +1,8 @@
 use super::merge_extra_json::merge_extra_json;
-use crate::extract::KernelError;
-use crate::shared::{Language, Node, NodeKind};
+use crate::KernelError;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn node() -> Node {
     Node {

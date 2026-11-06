@@ -1,6 +1,11 @@
 use super::result_outcome::result_outcome;
 use super::FileOutcome;
-use crate::shared::{ExtractionError, ExtractionResult, Language, Node, NodeKind, Severity};
+use ::shared::ExtractionError;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::Severity;
 
 fn node() -> Node {
     Node {

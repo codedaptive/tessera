@@ -8,7 +8,9 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Once;
 
-use tessera::extract::{scan_directory_with_options, ScanConfig, ScanSkipStats};
+use ::source_files::scan_directory_with_options;
+use ::source_files::ScanConfig;
+use ::source_files::ScanSkipStats;
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 static GIT_ENV: Once = Once::new();

@@ -3,8 +3,8 @@
 use std::sync::PoisonError;
 
 use super::IndexedProject;
-use crate::shared::NodeKind;
-use crate::tools::search::segments::extract_segment_search_words;
+use ::shared::NodeKind;
+use ::search::search::segments::extract_segment_search_words;
 
 impl IndexedProject {
     pub(crate) fn context_segment_seeds(&self, query: &str) -> Result<Vec<String>, String> {

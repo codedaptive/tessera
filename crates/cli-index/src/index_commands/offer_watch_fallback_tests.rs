@@ -1,8 +1,14 @@
 use super::offer_watch_fallback;
-use crate::cli::ASCII_GLYPHS;
-use crate::shared::{test_repo::{TempDir, init_repo}, PROGRAM_NAME};
-use crate::sync::{WatchProbe, GitAnswer, is_sync_hook_installed, DEFAULT_SYNC_HOOKS};
-use crate::sync::fake_git::{self, FakeGit};
+use ::cli_support::ASCII_GLYPHS;
+use ::shared::test_repo::TempDir;
+use ::shared::test_repo::init_repo;
+use ::shared::PROGRAM_NAME;
+use ::watcher::WatchProbe;
+use ::repo_state::GitAnswer;
+use ::index::is_sync_hook_installed;
+use ::index::DEFAULT_SYNC_HOOKS;
+use ::repo_state::fake_git as fake_git;
+use ::repo_state::fake_git::FakeGit;
 use std::collections::HashMap;
 use std::io::Cursor;
 use std::path::Path;

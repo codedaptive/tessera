@@ -1,7 +1,8 @@
 use super::is_in_rust_inline_module::is_in_rust_inline_module;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::sample_rust_project;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
 
 #[test]
 fn an_item_in_the_inline_module_of_the_name() {

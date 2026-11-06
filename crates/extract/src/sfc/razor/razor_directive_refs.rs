@@ -4,10 +4,13 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::super::js::{js_regex, line_ranges};
+use ::source_files::js::js_regex;
+use ::source_files::js::line_ranges;
 use super::super::markup_ref;
 use super::{last_segment, type_names};
-use crate::shared::{EdgeKind, Language, UnresolvedReference};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::UnresolvedReference;
 
 /// `@model Foo` / `@inherits Bar<Foo>`: the directive, then a type.
 static MODEL: LazyLock<Option<Regex>> =

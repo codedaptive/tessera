@@ -1,6 +1,6 @@
 //! Preserve the clamped number, then apply each operation's own integer boundary.
 use super::explore_file_limits::ExploreFileLimits;
-use crate::tools::handlers::clamped_number;
+use ::tool_support::handlers::clamped_number;
 use serde_json::{Map, Value};
 
 pub(crate) fn resolve_explore_file_limits(

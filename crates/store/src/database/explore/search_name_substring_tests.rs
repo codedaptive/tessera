@@ -2,9 +2,11 @@
 
 use super::build_name_substring_index::build_name_substring_index;
 use super::search_name_substring::search_name_substring;
-use crate::shared::NodeKind;
-use crate::store::database::test_store::{node, writer};
-use crate::store::{NameSubstringOptions, StoreBatch};
+use ::shared::NodeKind;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::NameSubstringOptions;
+use crate::StoreBatch;
 
 #[test]
 fn substring_index_search_preserves_scalar_wildcards_and_deduplicates_occurrences() {

@@ -4,7 +4,9 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::js::{js_regex, line_number, line_starts};
+use ::source_files::js::js_regex;
+use ::source_files::js::line_number;
+use ::source_files::js::line_starts;
 
 /// `/<(script|style)(\s[^>]*)?>[\s\S]*?<\/\1>/g` without the backreference: one alternative per tag name, which
 /// matches the same text at the same places, since the two names differ at their first letter.

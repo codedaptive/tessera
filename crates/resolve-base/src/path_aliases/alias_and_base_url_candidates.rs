@@ -2,7 +2,8 @@
 
 use super::alias_map::AliasMap;
 use super::apply_aliases::apply_aliases;
-use crate::resolve::paths::{escapes_root, join_path};
+use crate::paths::escapes_root;
+use crate::paths::join_path;
 
 /// The targets of the most specific matching pattern, then the specifier read from `base_url` when the config declares
 /// one, in the order tsc tries them. A candidate that escapes the project, or is the root itself, is dropped.

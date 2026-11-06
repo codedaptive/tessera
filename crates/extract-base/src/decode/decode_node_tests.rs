@@ -1,8 +1,15 @@
 use super::decode_node::decode_node;
 use super::test_tables::TestTables;
-use crate::buffers::{FLAG_IS_ABSTRACT, FLAG_IS_ASYNC, FLAG_IS_EXPORTED, FLAG_IS_STATIC, NODE_ROW_SIZE};
-use crate::extract::KernelError;
-use crate::shared::{Language, Node, NodeKind, Visibility};
+use ::kernel::buffers::FLAG_IS_ABSTRACT;
+use ::kernel::buffers::FLAG_IS_ASYNC;
+use ::kernel::buffers::FLAG_IS_EXPORTED;
+use ::kernel::buffers::FLAG_IS_STATIC;
+use ::kernel::buffers::NODE_ROW_SIZE;
+use crate::KernelError;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 
 fn decode_only(t: TestTables) -> Result<Node, KernelError> {
     let out = t.finish();
@@ -93,7 +100,7 @@ fn a_kind_past_the_node_kind_table_is_a_decode_error() {
 fn a_missing_id_is_a_decode_error() {
     let mut t = TestTables::default();
     let mut row = t.plain_node(7, "f", "function:1");
-    row.id = crate::buffers::NONE_STR;
+    row.id = ::kernel::buffers::NONE_STR;
     t.tables.push_node(&row);
     assert!(matches!(decode_only(t), Err(KernelError::Decode(_))));
 }

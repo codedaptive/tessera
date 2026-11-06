@@ -5,8 +5,8 @@ use std::path::PathBuf;
 
 use persistence_kit::StorageError;
 
-use crate::store::row::RowError;
-use crate::store::wsl::WslSharedIndexError;
+use crate::row::RowError;
+use crate::wsl::WslSharedIndexError;
 
 /// A failed store call.
 #[derive(Debug)]

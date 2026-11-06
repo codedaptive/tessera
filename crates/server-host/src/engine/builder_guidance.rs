@@ -1,6 +1,6 @@
 //! Lifecycle notes remembered by an engine for paths whose builder could not supply an index.
 
-use crate::server::builder::UnbuiltDirectory;
+use crate::builder::UnbuiltDirectory;
 use std::collections::HashMap;
 use std::path::PathBuf;
 

@@ -1,8 +1,8 @@
 //! `search_hits`: the ranked hits of an unfocused `codegraph_search`.
 
 use super::scoped_search_hits;
-use crate::tools::project::IndexedProject;
-use crate::tools::search::rank::SearchResult;
+use ::tool_support::project::IndexedProject;
+use ::search::search::rank::SearchResult;
 
 /// The project's search results for `query`, at most `limit`, optionally filtered by `kind` (`type` means
 /// `type_alias`), with generated files last in stable order. This public helper applies no session focus;

@@ -1,9 +1,9 @@
 //! The state one server shares between its sessions.
 
 use super::BuilderGuidance;
-use crate::server::builder::ProjectBuilder;
-use crate::server::projects::OpenProjects;
-use crate::server::protocol::ToolRegistry;
+use crate::builder::ProjectBuilder;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::ToolRegistry;
 use std::sync::{Arc, Mutex};
 
 /// The heavyweight, shared part of a server (the fork's `MCPEngine`): the tool registry, the open-project

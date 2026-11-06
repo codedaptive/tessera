@@ -2,7 +2,7 @@
 //! TypeScript parses.
 
 use super::peel_ts_js_receiver;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "(x).m(); x!.m(); (x as T).m(); (x satisfies T).m(); (<T>x).m(); (await x).m(); \

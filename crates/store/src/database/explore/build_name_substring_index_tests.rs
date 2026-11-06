@@ -1,8 +1,9 @@
 //! The builder deduplicates ASCII case only, retains entry lengths, and rejects separator-bearing names.
 
 use super::build_name_substring_index::build_name_substring_index;
-use crate::store::database::test_store::{node, writer};
-use crate::store::StoreBatch;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::StoreBatch;
 
 #[test]
 fn substring_index_builder_deduplicates_folded_names_but_keeps_every_entry() {

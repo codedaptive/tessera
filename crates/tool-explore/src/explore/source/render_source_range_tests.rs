@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 #[test]
 fn clipping_never_claims_lines_past_eof() {
     let p = render_source_range("a\nb", ExploreLineRange { start: 1, end: 50 }, true).unwrap();

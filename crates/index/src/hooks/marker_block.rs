@@ -1,7 +1,7 @@
 //! `marker_block`: the shell block written into each hook.
 
 use super::hook_markers::{MARKER_BEGIN, MARKER_END, ROOT_PREFIX};
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 /// The fork's `markerBlock`, word for word except that every command it names is `PROGRAM_NAME`'s: runs
 /// `<program> sync <root>` in the background so it never blocks git, guarded by `command -v` so it does nothing when

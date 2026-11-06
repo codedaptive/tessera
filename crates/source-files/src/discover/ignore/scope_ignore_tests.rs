@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use crate::extract::discover::defaults_only_ignore;
-use crate::extract::discover::ScopeIgnore;
+use crate::discover::defaults_only_ignore;
+use crate::discover::ScopeIgnore;
 
 #[test]
 fn with_nothing_configured_applies_the_root_matcher() {

@@ -3,10 +3,17 @@
 
 use std::{fs, path::{Path, PathBuf}, sync::Mutex, time::{Duration, Instant}};
 
-use tessera::sync::{
-    detect_worktree_index_mismatch, git_common_dir, git_worktree_root, list_git_worktrees, nested_repository_below,
-    pick_nearest_indexed_sibling, Git, GitAnswer, GitCommitDistance, SiblingIndex, SystemGit,
-};
+use ::repo_state::detect_worktree_index_mismatch;
+use ::repo_state::git_common_dir;
+use ::repo_state::git_worktree_root;
+use ::repo_state::list_git_worktrees;
+use ::repo_state::nested_repository_below;
+use ::repo_state::pick_nearest_indexed_sibling;
+use ::repo_state::Git;
+use ::repo_state::GitAnswer;
+use ::repo_state::GitCommitDistance;
+use ::repo_state::SiblingIndex;
+use ::repo_state::SystemGit;
 
 use crate::support::{git, temp_tree, write, PatientGit, REAL_GIT_HANG_GUARD};
 

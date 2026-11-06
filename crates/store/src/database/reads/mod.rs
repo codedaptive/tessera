@@ -1,4 +1,4 @@
-//! The lookups other lanes use: nodes, edges, references, files and metadata.
+//! store's modules from the store lane.
 
 pub(super) mod all_files;
 pub(super) mod cobol_files_by_stem;
@@ -32,10 +32,8 @@ pub(super) mod resolution_edges_by_source_language;
 pub(super) mod resolution_edges_by_target_name;
 pub(super) mod resolution_edges_through;
 pub(super) mod through_names;
-
 pub use import_into::ImportInto;
 pub use resolution_edge::ResolutionEdge;
-
 #[cfg(test)]
 mod all_files_tests;
 #[cfg(test)]

@@ -1,4 +1,4 @@
-use crate::extract::discover::UniquePaths;
+use crate::discover::UniquePaths;
 
 #[test]
 fn starts_empty() {

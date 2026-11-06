@@ -1,5 +1,7 @@
-//! Ranked source reservations and the cost of spending them.
-use super::{RenderContext, RenderLedger};
+//! tool-explore's modules from the tools lane.
+
+use super::RenderContext;
+use super::RenderLedger;
 mod allocate_explore_budget;
 pub(crate) use allocate_explore_budget::allocate_explore_budget;
 #[cfg(test)]

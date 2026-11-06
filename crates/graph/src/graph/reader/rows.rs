@@ -1,7 +1,8 @@
 //! Row filters of the in-memory reader that need the graph: a filtered node list and the cross-file paths of a
 //! file's edges.
 
-use crate::shared::{EdgeKind, Node};
+use ::shared::EdgeKind;
+use ::shared::Node;
 
 use super::graph_reader::GraphReader;
 use super::in_memory_graph::InMemoryGraph;

@@ -24,7 +24,7 @@ fn tools_status_unit_routes_reach_the_injected_seam_not_the_owner_reaching_runti
     let facts = code_only(include_str!("read_status_facts_tests.rs"), false);
     let handle = code_only(include_str!("handle_status_tests.rs"), false);
     let registry = code_only(
-        include_str!("../../registry/project_tool_call_tests.rs"),
+        include_str!("../../../../cli/src/registry/project_tool_call_tests.rs"),
         true,
     );
     let status = fn_body(

@@ -3,9 +3,10 @@
 use super::export_targets::export_targets;
 use super::package_entries::PackageEntries;
 use super::package_target::package_target;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::jsonc::{read_jsonc_file, OrderedJson};
-use crate::resolve::paths::join_path;
+use crate::context::ResolutionContext;
+use crate::jsonc::read_jsonc_file;
+use crate::jsonc::OrderedJson;
+use crate::paths::join_path;
 
 /// The package.json fields an importer of the package root reaches without `exports`, best first.
 const MAIN_FIELDS: [&str; 5] = ["source", "module", "main", "types", "typings"];

@@ -2,10 +2,11 @@
 
 use super::super::support::{js_parse_int, NavArgs};
 use super::{print_file_list, print_file_tree, print_files_json};
-use crate::cli::Glyphs;
-use crate::shared::{FileRecord, PROGRAM_NAME};
-use crate::tools::handlers::files::glob_matches;
-use crate::tools::project::IndexedProject;
+use ::cli_support::Glyphs;
+use ::shared::FileRecord;
+use ::shared::PROGRAM_NAME;
+use ::tool_nav::handlers::files::glob_matches;
+use ::tool_support::project::IndexedProject;
 use std::io::{self, Write};
 
 /// Lists indexed records through store APIs; CLI prefixes and presentation differ from the MCP tool.

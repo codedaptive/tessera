@@ -1,6 +1,7 @@
 use super::rust_crate_graph_of::rust_crate_graph_of;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 /// The fork's rust-private-item-scope workspace: `helper` through the workspace's table as a dotted key, a facade that
 /// renames a path dependency outside the members, and an examples crate nothing depends on.

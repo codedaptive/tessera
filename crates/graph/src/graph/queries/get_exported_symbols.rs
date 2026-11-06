@@ -1,6 +1,6 @@
 //! `GraphQueryManager::get_exported_symbols`: what a file exports.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 use super::graph_query_manager::GraphQueryManager;
 

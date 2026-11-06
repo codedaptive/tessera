@@ -1,7 +1,8 @@
 //! The node's FTS5 columns in the shared scorer/probe order: id, name, qualified name, docstring, signature.
 
-use crate::shared::Node;
-use crate::tools::search::tokenize::{fts_tokens, FtsToken};
+use ::shared::Node;
+use crate::search::tokenize::fts_tokens;
+use crate::search::tokenize::FtsToken;
 
 pub(crate) fn node_fts_columns(node: &Node) -> Vec<Vec<FtsToken>> {
     [

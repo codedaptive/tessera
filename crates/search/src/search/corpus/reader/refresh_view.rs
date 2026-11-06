@@ -8,9 +8,9 @@ use super::file_identity::file_identity;
 use super::load_tier_sets::load_tier_sets;
 use super::open_tier_index::open_tier_index;
 use super::reader_view::ReaderView;
-use crate::tools::search::corpus::base_path::base_path;
-use crate::tools::search::corpus::delta_path::delta_path;
-use crate::tools::search::corpus::read_search_meta::read_search_meta;
+use crate::search::corpus::base_path::base_path;
+use crate::search::corpus::delta_path::delta_path;
+use crate::search::corpus::read_search_meta::read_search_meta;
 
 /// How many times a refresh reads again when the sidecar changed while it read. Each extra pass is a sync batch
 /// committing mid-read (or a rebuild replacing the base); three in a row means a writer far faster than any builder.

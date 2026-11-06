@@ -4,15 +4,14 @@ use super::{
     rust_future_output, rust_local_type, rust_return_instance, rust_signature_type, rust_unwrapped,
     rust_value_type,
 };
-use crate::resolve::rust::{
-    calls::rust_typed_method_call,
-    modules::rust_node_offset,
-    scope::rust_scopes_of,
-    scopes::RustScopes,
-    types::{rust_read_type, RustWrittenType},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::calls::rust_typed_method_call;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::RustScopes;
+use crate::rust::types::rust_read_type;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn rust_method_return(
     receiver: &str,

@@ -1,7 +1,9 @@
 //! `Store::node_catalog_of_file`: one file's nodes in row order, not line order.
 
-use crate::store::database::test_store::{file, node, seeded};
-use crate::store::database::StoreBatch;
+use crate::database::test_store::file;
+use crate::database::test_store::node;
+use crate::database::test_store::seeded;
+use crate::database::StoreBatch;
 
 #[test]
 fn reads_the_files_nodes_in_row_order() {

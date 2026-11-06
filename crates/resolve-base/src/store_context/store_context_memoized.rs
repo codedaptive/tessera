@@ -3,7 +3,7 @@
 use super::context_memo::ContextMemo;
 use super::lru_memo::LruMemo;
 use super::StoreContext;
-use crate::store::StoreError;
+use ::store::StoreError;
 
 impl StoreContext<'_> {
     /// The `ResolutionContext` method `method`'s answer for `key`: the remembered one when `memo` (picked out of the

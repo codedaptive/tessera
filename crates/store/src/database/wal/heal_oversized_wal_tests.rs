@@ -13,7 +13,7 @@ use super::test_wal::{
     wait_for_flight, wal_len, MIB,
 };
 use super::wal_heal_report::WalHealReport;
-use crate::store::test_dir::TestDir;
+use crate::test_dir::TestDir;
 
 /// The last flight for `path` made `count` passes, each starting at least the 300 ms backoff after the previous
 /// one ended. A pass ends after its checkpoint and any gate, so neither can stand in for the sleep.

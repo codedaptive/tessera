@@ -1,5 +1,4 @@
-//! Whether a reference can name a declaration: by its lexical scope (fork `isLexicallyReachable`), and from another
-//! file at all (fork `isVisibleAcrossFiles`).
+//! resolve's modules from the resolve lane.
 
 mod is_lexically_reachable;
 mod is_minified_script;
@@ -14,10 +13,8 @@ mod private_is_file_local;
 mod rust_memo_is_visible_target;
 #[cfg(test)]
 mod rust_memo_is_visible_target_tests;
-
 pub(crate) use is_lexically_reachable::is_lexically_reachable;
 pub(crate) use is_visible_across_files::is_visible_across_files;
-
 #[cfg(test)]
 mod is_lexically_reachable_tests;
 #[cfg(test)]

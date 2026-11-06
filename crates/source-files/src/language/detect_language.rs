@@ -9,7 +9,7 @@ use super::looks_like_cpp::looks_like_cpp;
 use super::looks_like_objc::looks_like_objc;
 use super::looks_like_pascal_include::looks_like_pascal_include;
 use super::{has_flow_pragma, is_erlang_app_file, is_play_routes_file, is_shopify_liquid_json};
-use crate::shared::Language;
+use ::shared::Language;
 
 /// The fork's `detectLanguage` (`src/extraction/grammars.ts`).
 ///

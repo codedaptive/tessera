@@ -1,7 +1,7 @@
 //! `get_file_dependents`: graph.test.ts "File dependency analysis", the dependent half.
 
-use crate::tools::graph::queries::GraphQueryManager;
-use crate::tools::graph::test_support::graph_fixture;
+use crate::graph::queries::GraphQueryManager;
+use crate::graph::test_support::graph_fixture;
 
 #[test]
 fn reports_cross_file_dependents_through_the_symbol_graph() {

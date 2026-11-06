@@ -1,8 +1,16 @@
 //! Injectable entry point for the four finite index-maintenance commands.
 
-use super::{index_command_help, resolve_project_path, run_index, run_init, run_sync, run_uninit};
-use crate::cli::{index_support::{parse_index_args, IndexOptions}, Glyphs, ServeEnv};
-use crate::shared::git::resolve_path;
+use super::index_command_help;
+use ::cli_support::index_commands::resolve_project_path;
+use super::run_index;
+use super::run_init;
+use super::run_sync;
+use super::run_uninit;
+use crate::index_support::parse_index_args;
+use crate::index_support::IndexOptions;
+use ::cli_support::Glyphs;
+use ::cli_support::ServeEnv;
+use ::shared::git::resolve_path;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
 

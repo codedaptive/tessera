@@ -1,14 +1,14 @@
 //! `match_rust_as_mut_chain_call`: declared lending pointers and pin-project fields decide these calls.
 
 use super::{match_rust_self_call, rust_field_declaration, rust_lent_call, rust_self_wrapper};
-use crate::resolve::rust::{
-    modules::rust_ref_offset,
-    scope::rust_scopes_of,
-    scopes::rust_binding_at,
-    types::{rust_captures, RustCallResult, RustWrittenType},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::rust_binding_at;
+use crate::rust::types::rust_captures;
+use crate::rust::types::RustCallResult;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn match_rust_as_mut_chain_call(r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
     let Some(scopes) = rust_scopes_of(&r.file_path, cx) else {
@@ -61,7 +61,7 @@ pub(crate) fn match_rust_as_mut_chain_call(r: &UnresolvedRef, cx: RustCx) -> Rus
 /// shape decides nothing.
 fn pinned_self_call(
     tried: bool,
-    caller: &crate::shared::Node,
+    caller: &::shared::Node,
     r: &UnresolvedRef,
     cx: RustCx,
 ) -> RustCallResult {
@@ -73,10 +73,10 @@ fn pinned_self_call(
 }
 
 fn field_text(
-    scopes: &crate::resolve::rust::scopes::RustScopes,
+    scopes: &crate::rust::scopes::RustScopes,
     at: usize,
     m: &[String],
-    caller: &crate::shared::Node,
+    caller: &::shared::Node,
     r: &UnresolvedRef,
     cx: RustCx,
 ) -> Option<String> {

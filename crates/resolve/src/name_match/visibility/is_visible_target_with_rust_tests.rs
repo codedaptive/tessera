@@ -1,7 +1,10 @@
 use super::is_visible_target_with_rust::is_visible_target_with_rust;
-use crate::resolve::rust::RustMemo;
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn a_typed_mark_does_not_bypass_the_test_suite_gate() {

@@ -1,7 +1,7 @@
 //! Foreign means nonempty and specifically rejected by SQLite as NOTADB.
 
 use super::{database_path, has_foreign_db_file};
-use crate::store::test_dir::TestDir;
+use crate::test_dir::TestDir;
 use rusqlite::Connection;
 
 #[test]

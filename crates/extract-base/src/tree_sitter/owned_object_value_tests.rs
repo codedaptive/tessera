@@ -3,7 +3,8 @@ use super::{
     extract_tree_sitter,
     test_support::{named, refs},
 };
-use crate::shared::{ExtractionResult, Language};
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 fn api(path: &str) -> ExtractionResult {
     extract_tree_sitter(

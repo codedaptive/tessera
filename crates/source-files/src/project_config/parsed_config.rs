@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use crate::shared::Language;
+use ::shared::Language;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct ParsedConfig {

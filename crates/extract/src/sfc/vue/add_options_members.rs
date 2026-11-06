@@ -1,10 +1,16 @@
 //! `add_options_members`: the fork's `VueExtractor.addOptionsMembers`.
 
-use super::super::super::js::{js_view, line_number, line_starts};
-use super::super::super::markup::markup_node;
+use ::source_files::js::js_view;
+use ::source_files::js::line_number;
+use ::source_files::js::line_starts;
+use ::extract_base::markup::markup_node;
 use super::options::vue_options_members;
-use crate::ids::node_id;
-use crate::shared::{EdgeKind, ExtractionResult, Language, Node, NodeKind};
+use ::kernel::ids::node_id;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// Adds to `result` (the extraction of a non-`setup` script block `content`, UTF-16, starting on 0-based line
 /// `block_start_line` of the component file `file_path`) a method node for each Options API member

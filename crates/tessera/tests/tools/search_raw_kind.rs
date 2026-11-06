@@ -1,7 +1,7 @@
 //! Raw kind searches through the public indexed-project API.
 
-use tessera::shared::NodeKind;
-use tessera::tools::search::rank::SearchResult;
+use ::shared::NodeKind;
+use ::search::search::rank::SearchResult;
 
 use crate::indexed_repo::IndexedRepo;
 

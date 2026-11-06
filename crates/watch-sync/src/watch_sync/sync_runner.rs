@@ -1,7 +1,8 @@
 //! `SyncRunner`: the sync a `WatchSync` runs for each change set.
 
-use crate::extract::ScopeIgnore;
-use crate::sync::{ChangeSet, SyncResult};
+use ::source_files::ScopeIgnore;
+use ::watcher::ChangeSet;
+use ::index::SyncResult;
 
 /// Runs one sync on the driver's thread: the change set to reconcile (a full rescan when it says so) and the
 /// watcher's current scope matcher to judge named paths by (`sync_paths`' `scope`; `None` when the watcher is not

@@ -11,7 +11,7 @@ use super::root_key::root_key;
 use super::strip_marker_blocks::strip_marker_blocks;
 use super::write_hook::write_hook;
 use super::{GitHookName, GitHookResult};
-use crate::sync::Git;
+use ::repo_state::Git;
 
 /// The fork's `installGitSyncHook`: writes the project's block into each of `hooks`, for when the live watcher is
 /// off. Idempotent per project root: an earlier block of the same root is replaced, never duplicated, and other

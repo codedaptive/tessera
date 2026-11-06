@@ -6,8 +6,8 @@ use regex::Regex;
 
 use super::exported_nodes::exported_nodes;
 use super::is_js_family_file::is_js_family_file;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::NodeKind;
+use crate::context::ResolutionContext;
+use ::shared::NodeKind;
 
 fn statement_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

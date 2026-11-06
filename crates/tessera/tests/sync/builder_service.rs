@@ -13,10 +13,17 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
-use tessera::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
-use tessera::store::location::database_path;
-use tessera::store::Store;
-use tessera::sync::{BuilderRequest, BuilderService, JobKind, MaintenanceReport, QueueState, StepOutcome, MAINTENANCE_ROOT};
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::store::location::database_path;
+use ::store::Store;
+use ::builder::BuilderRequest;
+use ::builder::BuilderService;
+use ::builder::JobKind;
+use ::builder::MaintenanceReport;
+use ::builder::QueueState;
+use ::builder::StepOutcome;
+use ::builder::MAINTENANCE_ROOT;
 
 use crate::builder_service_support::{in_process, options, JobLines, OtherBuilder, CHILD_STATE_DIR, LIMIT as LONG};
 use crate::support::{temp_tree, write};
@@ -69,8 +76,8 @@ fn a_second_builder_holds_nothing_while_the_first_owns_the_root_and_takes_it_onc
     write(&repo, "src/a.rs", "pub fn a() {}\n");
     let root = repo.to_string_lossy().into_owned();
     let store = Store::open_writer(&database_path(&repo)).unwrap();
-    let options = tessera::sync::IndexOptions::default();
-    tessera::sync::index_repo(&repo, &store, &options, &mut tessera::sync::NoSearchSink, &mut |_| {}, None).unwrap();
+    let options = ::index::IndexOptions::default();
+    ::index::index_repo(&repo, &store, &options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
     store.close().unwrap();
 
     let mut first = OtherBuilder::start(&tree.root.join("first-state"));
@@ -212,8 +219,8 @@ fn a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_answ
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn a() {}\n");
     let store = Store::open_writer(&database_path(&repo)).unwrap();
-    let index_options = tessera::sync::IndexOptions::default();
-    tessera::sync::index_repo(&repo, &store, &index_options, &mut tessera::sync::NoSearchSink, &mut |_| {}, None).unwrap();
+    let index_options = ::index::IndexOptions::default();
+    ::index::index_repo(&repo, &store, &index_options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
     store.close().unwrap();
     let root = repo.to_string_lossy().into_owned();
     let (kit, entered, release) = blocking_kit();

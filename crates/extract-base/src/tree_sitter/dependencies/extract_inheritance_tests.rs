@@ -1,7 +1,8 @@
 use super::super::{
     callable_test_support::CallableFixture, extract_tree_sitter, test_support::named,
 };
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 #[test]
 fn interface_generic_bases_preserve_paths_order_and_type_start_positions() {
     let result = extract_tree_sitter(
@@ -31,7 +32,7 @@ fn interface_generic_bases_preserve_paths_order_and_type_start_positions() {
 fn recovery_u3_rust_impl_of_a_trait_links_its_type_to_the_trait() {
     let native = native_fixture::Native {
         structs: &["struct_item"],
-        ..native_fixture::Native::bound("rust", crate::shared::Language::Rust)
+        ..native_fixture::Native::bound("rust", ::shared::Language::Rust)
     };
     let result = observe::extract_checked(
         "src/test.rs",
@@ -52,7 +53,7 @@ fn recovery_u3_rust_impl_finds_a_type_declared_in_its_enclosing_fn() {
     let native = native_fixture::Native {
         functions: &["function_item"],
         structs: &["struct_item"],
-        ..native_fixture::Native::bound("rust", crate::shared::Language::Rust)
+        ..native_fixture::Native::bound("rust", ::shared::Language::Rust)
     };
     let result = observe::extract_checked(
         "src/test.rs",
@@ -72,7 +73,7 @@ fn recovery_u3_rust_impl_finds_a_type_declared_in_its_enclosing_fn() {
 fn recovery_u3_rust_supertraits_link_by_base_name() {
     let native = native_fixture::Native {
         interfaces: &["trait_item"],
-        ..native_fixture::Native::bound("rust", crate::shared::Language::Rust)
+        ..native_fixture::Native::bound("rust", ::shared::Language::Rust)
     };
     let result = observe::extract_checked(
         "src/test.rs",
@@ -91,7 +92,7 @@ fn recovery_u3_rust_supertraits_link_by_base_name() {
 fn recovery_u3_rust_lifetime_supertrait_bound_links_nothing() {
     let native = native_fixture::Native {
         interfaces: &["trait_item"],
-        ..native_fixture::Native::bound("rust", crate::shared::Language::Rust)
+        ..native_fixture::Native::bound("rust", ::shared::Language::Rust)
     };
     let result = observe::extract_checked("src/test.rs", "trait Sub: Super + 'static {}\n", &native);
     assert_eq!(observe::kinds_named(&result, "Sub").len(), 1);
@@ -104,7 +105,7 @@ fn recovery_u3_rust_lifetime_supertrait_bound_links_nothing() {
 fn recovery_u3_python_bases_link_names_and_attributes_but_not_keywords() {
     let native = native_fixture::Native {
         classes: &["class_definition"],
-        ..native_fixture::Native::bound("python", crate::shared::Language::Python)
+        ..native_fixture::Native::bound("python", ::shared::Language::Python)
     };
     let result = observe::extract_checked(
         "src/test.py",
@@ -119,7 +120,7 @@ fn recovery_u3_python_bases_link_names_and_attributes_but_not_keywords() {
 fn recovery_u3_csharp_base_list_links_each_base() {
     let native = native_fixture::Native {
         classes: &["class_declaration"],
-        ..native_fixture::Native::bound("csharp", crate::shared::Language::Csharp)
+        ..native_fixture::Native::bound("csharp", ::shared::Language::Csharp)
     };
     let result = observe::extract_checked("src/test.cs", "class Movie : BaseItem, IPlugin {}\n", &native);
     assert_eq!(observe::kinds_named(&result, "Movie").len(), 1);
@@ -135,7 +136,7 @@ fn recovery_u3_csharp_base_list_links_each_base() {
 fn recovery_u3_rust_inherent_impl_links_no_trait() {
     let native = native_fixture::Native {
         structs: &["struct_item"],
-        ..native_fixture::Native::bound("rust", crate::shared::Language::Rust)
+        ..native_fixture::Native::bound("rust", ::shared::Language::Rust)
     };
     let result = observe::extract_checked("src/test.rs", "struct Target { x: u32 }\nimpl Target {}\n", &native);
     assert!(observe::node_named(&result, "Target").is_some());
@@ -151,7 +152,7 @@ fn recovery_u3_rust_inherent_impl_links_no_trait() {
 fn recovery_u3_rust_generic_trait_impl_keeps_the_trait_arguments() {
     let native = native_fixture::Native {
         structs: &["struct_item"],
-        ..native_fixture::Native::bound("rust", crate::shared::Language::Rust)
+        ..native_fixture::Native::bound("rust", ::shared::Language::Rust)
     };
     let result = observe::extract_checked(
         "src/test.rs",
@@ -171,7 +172,7 @@ fn recovery_u3_rust_generic_trait_impl_keeps_the_trait_arguments() {
 fn recovery_u3_rust_path_impl_finds_the_file_scope_type() {
     let native = native_fixture::Native {
         structs: &["struct_item"],
-        ..native_fixture::Native::bound("rust", crate::shared::Language::Rust)
+        ..native_fixture::Native::bound("rust", ::shared::Language::Rust)
     };
     let result = observe::extract_checked(
         "src/test.rs",
@@ -192,7 +193,7 @@ fn recovery_u3_rust_path_impl_does_not_find_a_fn_local_type() {
     let native = native_fixture::Native {
         functions: &["function_item"],
         structs: &["struct_item"],
-        ..native_fixture::Native::bound("rust", crate::shared::Language::Rust)
+        ..native_fixture::Native::bound("rust", ::shared::Language::Rust)
     };
     let result = observe::extract_checked(
         "src/test.rs",
@@ -213,7 +214,7 @@ fn recovery_u3_rust_impl_links_the_type_in_its_own_fn_scope() {
     let native = native_fixture::Native {
         functions: &["function_item"],
         structs: &["struct_item"],
-        ..native_fixture::Native::bound("rust", crate::shared::Language::Rust)
+        ..native_fixture::Native::bound("rust", ::shared::Language::Rust)
     };
     let result = observe::extract_checked(
         "src/test.rs",

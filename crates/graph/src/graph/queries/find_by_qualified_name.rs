@@ -2,7 +2,8 @@
 
 use regex::Regex;
 
-use crate::shared::{Node, NodeKind};
+use ::shared::Node;
+use ::shared::NodeKind;
 
 use super::graph_query_manager::GraphQueryManager;
 

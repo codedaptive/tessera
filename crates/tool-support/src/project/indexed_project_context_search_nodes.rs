@@ -3,8 +3,10 @@
 use std::sync::PoisonError;
 
 use super::IndexedProject;
-use crate::shared::NodeKind;
-use crate::tools::search::rank::{search_nodes, SearchOptions, SearchResult};
+use ::shared::NodeKind;
+use ::search::search::rank::search_nodes;
+use ::search::search::rank::SearchOptions;
+use ::search::search::rank::SearchResult;
 
 impl IndexedProject {
     pub(crate) fn context_search_nodes(

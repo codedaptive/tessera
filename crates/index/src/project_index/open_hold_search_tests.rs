@@ -1,6 +1,6 @@
 use super::open_hold_search;
-use crate::shared::test_support::TempDir;
-use crate::store::Store;
+use ::shared::test_support::TempDir;
+use ::store::Store;
 
 #[test]
 fn a_new_writer_is_rebuilt_and_stamped_from_its_store() {

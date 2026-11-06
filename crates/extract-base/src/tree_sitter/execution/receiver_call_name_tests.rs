@@ -2,8 +2,8 @@
 //! each language's native parse.
 
 use super::receiver_call_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
-use crate::shared::Language;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 fn find_text<'t>(node: Node<'t>, kind: &str, text: &str, source: &str) -> Option<Node<'t>> {

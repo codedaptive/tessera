@@ -3,9 +3,13 @@
 use super::is_type_kind::is_type_kind;
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// What a type-path call can name: a method, or a case with associated values (`Gitlab.Error.requestFailed(status:)`).
 fn is_path_member_kind(kind: NodeKind) -> bool {

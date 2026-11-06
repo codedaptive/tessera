@@ -2,7 +2,7 @@
 
 use super::test_builder::RecordingBuilder;
 use super::{ProjectBuilder, ProjectEnsureOutcome};
-use crate::sync::BuilderFreshness;
+use ::builder::BuilderFreshness;
 use std::path::Path;
 
 impl ProjectBuilder for RecordingBuilder {

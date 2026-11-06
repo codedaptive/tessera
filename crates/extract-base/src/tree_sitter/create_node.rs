@@ -1,7 +1,7 @@
 //! Symbol creation for hooks and default dispatch, registering value targets as the pin does by default.
 
 use super::{ExtractedNodeIndex, ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

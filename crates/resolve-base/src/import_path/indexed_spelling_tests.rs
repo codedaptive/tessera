@@ -1,7 +1,7 @@
 //! `indexed_spelling`: a path as the index keys its files.
 
 use super::indexed_spelling::indexed_spelling;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn folds_double_slashes_and_dot_segments_for_es_modules() {

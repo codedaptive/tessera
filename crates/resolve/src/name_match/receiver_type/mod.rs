@@ -1,6 +1,4 @@
-//! A receiver's type, read from its declaration: a local or parameter in the function around the call (fork
-//! `inferLocalReceiverType`), or a field or property of the class around it and its supertypes (fork
-//! `inferMemberReceiverType`), and what a type parameter is bounded by (fork `typeParameterBound`).
+//! resolve's modules from the resolve lane.
 
 mod angle_arguments;
 mod binds_name_itself;
@@ -21,14 +19,12 @@ mod rust_receiver_matcher;
 mod swift_receiver_matcher;
 mod type_parameter_bound;
 mod type_parameter_bound_in;
-
 pub(crate) use class_head_supertypes::class_head_supertypes;
 pub(crate) use infer_local_receiver_evidence::infer_local_receiver_evidence;
 pub(crate) use infer_local_receiver_type::infer_local_receiver_type;
 pub(crate) use infer_member_receiver_type::infer_member_receiver_type;
 pub(crate) use is_member_typed_language::is_member_typed_language;
 pub(crate) use type_parameter_bound::type_parameter_bound;
-
 #[cfg(test)]
 mod angle_arguments_tests;
 #[cfg(test)]

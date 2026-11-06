@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use super::writer_handles::WriterHandles;
-use crate::tools::search::corpus::search_meta::SearchMeta;
+use crate::search::corpus::search_meta::SearchMeta;
 
 /// Writes the search sidecar of one index; the builder is its only writer. A full index calls `rebuild` with every
 /// node (a new base tier); a sync calls `replace_file` and `remove_file` for each file between `begin` and `commit`

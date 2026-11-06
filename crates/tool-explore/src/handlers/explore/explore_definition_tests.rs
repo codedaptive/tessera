@@ -16,13 +16,13 @@ fn schema_matches_pinned_explore_and_it_is_registered() {
     assert_eq!(d["_meta"]["anthropic/alwaysLoad"], true);
     assert_eq!(
         d["annotations"],
-        crate::tools::handlers::read_only_annotations()
+        ::tool_support::handlers::read_only_annotations()
     );
     assert!(d["description"]
         .as_str()
         .unwrap()
         .starts_with("PRIMARY TOOL — call FIRST"));
-    assert!(crate::tools::registry::tool_registry()
+    assert!(::cli::registry::tool_registry()
         .get("codegraph_explore")
         .is_some());
 }

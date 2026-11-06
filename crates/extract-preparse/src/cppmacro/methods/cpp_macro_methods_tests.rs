@@ -1,8 +1,11 @@
 use super::cpp_macro_methods;
-use crate::extract::js::js_view;
-use crate::extract::preparse::pre_parse;
-use crate::ids::node_id;
-use crate::shared::{Edge, Language, Node, NodeKind};
+use ::source_files::js::js_view;
+use crate::preparse::pre_parse;
+use ::kernel::ids::node_id;
+use ::shared::Edge;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn node(id: &str, kind: NodeKind, name: &str, file_path: &str) -> Node {
     Node {

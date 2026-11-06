@@ -2,14 +2,15 @@
 
 use std::time::Instant;
 
-use super::super::super::js::js_view;
-use super::super::super::markup::now_ms;
+use ::source_files::js::js_view;
+use ::extract_base::markup::now_ms;
 use super::super::{
     covered_lines, extract_script_block, fold_script_result, pascal_tag_refs, script_blocks,
     sfc_script_language, sfc_skeleton, ScriptFold,
 };
 use super::{is_module_script, svelte_template_calls, SVELTE_RUNES};
-use crate::shared::{ExtractionResult, Language};
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 /// The extraction of the Svelte component `file_path` with text `source`: its file node holding its component
 /// node (named for the file without `.svelte`); each `<script>` block through the kernel as TypeScript

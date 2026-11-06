@@ -4,8 +4,9 @@ use std::collections::HashSet;
 
 use super::remove_tracked::remove_tracked;
 use super::sync_run::SyncRun;
-use crate::store::{StoreBatch, StoreError};
-use crate::sync::SyncResult;
+use ::store::StoreBatch;
+use ::store::StoreError;
+use crate::SyncResult;
 
 /// For each of `paths` in order, until the run is cancelled: reads the references to resurrect from the edges other
 /// files have into it (`remove_tracked`, which leaves out sources in `rewritten`), then deletes every row of the

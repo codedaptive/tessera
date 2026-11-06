@@ -1,6 +1,11 @@
 use super::select_explore_name_seeds::select_explore_name_seeds;
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 use std::collections::HashSet;
 
 fn func(id: &str, path: &str) -> Node {

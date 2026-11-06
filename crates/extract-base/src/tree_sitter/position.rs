@@ -6,7 +6,7 @@ impl ExtractorContext<'_> {
     pub fn position(&self, row: usize, byte: usize) -> (u32, u32) {
         (
             u32::try_from(row + 1).unwrap_or(u32::MAX),
-            crate::textutil::col16(self.source, &self.line_starts, row, byte),
+            ::kernel::textutil::col16(self.source, &self.line_starts, row, byte),
         )
     }
 }

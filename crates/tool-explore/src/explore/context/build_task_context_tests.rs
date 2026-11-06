@@ -1,7 +1,8 @@
 use super::expand_context_tests::{edge, n};
 use super::*;
-use crate::shared::{EdgeKind, NodeKind};
-use crate::tools::graph::traversal::Subgraph;
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::graph::graph::traversal::Subgraph;
 #[test]
 fn assemble_and_format_without_a_store_or_disk_substitute() {
     let mut sub = Subgraph::default();

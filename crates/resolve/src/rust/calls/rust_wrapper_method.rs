@@ -1,13 +1,14 @@
 //! `rust_wrapper_method`: a std wrapper's project impl precedes deref, except a held wrapped-self method.
 
 use super::{rust_methods_named, rust_pick_method, rust_typed_method_call};
-use crate::resolve::rust::{
-    receivers::rust_self_wrapper,
-    scope::rust_trait_impl_header,
-    types::{rust_type_lookup, RustTypeKind, RustTypeRead},
-    RustCx,
-};
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
+use crate::rust::receivers::rust_self_wrapper;
+use crate::rust::scope::rust_trait_impl_header;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustTypeRead;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn rust_wrapper_method(
     read: &RustTypeRead,

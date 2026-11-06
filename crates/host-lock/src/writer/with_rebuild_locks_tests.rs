@@ -1,7 +1,7 @@
 use super::{with_rebuild_locks, read_writer_lock, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
 use super::test_project::project;
-use crate::server::control::ReleaseOutcome;
-use crate::shared::PROGRAM_NAME;
+use crate::control::ReleaseOutcome;
+use ::shared::PROGRAM_NAME;
 use std::cell::Cell;
 
 #[test]

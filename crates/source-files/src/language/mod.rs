@@ -1,6 +1,4 @@
-//! Language detection from a path and, when given, the file's bytes: the fork's `detectLanguage`, `isSourceFile`,
-//! `EXTENSION_MAP` and the MPEG-TS check (`src/extraction/grammars.ts`). Which detected languages the kernel extracts
-//! is `KERNEL_LANGUAGES`; the rest are `TS_SIDE_LANGUAGES`.
+//! source-files's modules from the extract lane.
 
 mod detect_language;
 mod extension_language;
@@ -20,7 +18,6 @@ mod mpeg_ts_min_packets;
 mod mpeg_ts_packet_size;
 mod mpeg_ts_sniff_bytes;
 mod shopify_theme_root;
-
 pub use detect_language::detect_language;
 pub use extension_map::EXTENSION_MAP;
 pub use has_flow_pragma::has_flow_pragma;
@@ -32,7 +29,6 @@ pub use is_shopify_liquid_json::is_shopify_liquid_json;
 pub use is_source_file::is_source_file;
 pub use mpeg_ts_sniff_bytes::MPEG_TS_SNIFF_BYTES;
 pub use shopify_theme_root::shopify_theme_root;
-
 #[cfg(test)]
 mod detect_language_tests;
 #[cfg(test)]

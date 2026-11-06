@@ -1,6 +1,8 @@
 use super::parent_path::parent_path;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn named(qualified: &str) -> Node {
     node(

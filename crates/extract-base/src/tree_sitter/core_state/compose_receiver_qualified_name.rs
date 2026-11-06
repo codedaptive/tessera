@@ -1,6 +1,6 @@
 //! Qualified name of a symbol whose declaration spells its owner (f2b04c92 tree-sitter.ts:2181-2188).
 
-use crate::extract::tree_sitter::ExtractorContext;
+use crate::tree_sitter::ExtractorContext;
 
 impl ExtractorContext<'_> {
     /// The receiver is spelled relative to the enclosing C++ namespaces and may re-spell part of them, so it is

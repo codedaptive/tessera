@@ -2,11 +2,14 @@
 
 use super::js_import_resolver::JsImportResolver;
 use super::test_fixture::{decl, project};
-use crate::resolve::driver::ImportStrategy;
-use crate::resolve::test_support::uref;
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use crate::driver::ImportStrategy;
+use crate::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
-fn calls(name: &str) -> crate::resolve::types::UnresolvedRef {
+fn calls(name: &str) -> crate::types::UnresolvedRef {
     uref(
         "caller",
         name,
@@ -17,7 +20,7 @@ fn calls(name: &str) -> crate::resolve::types::UnresolvedRef {
     )
 }
 
-fn imports(name: &str) -> crate::resolve::types::UnresolvedRef {
+fn imports(name: &str) -> crate::types::UnresolvedRef {
     uref(
         "use.ts",
         name,

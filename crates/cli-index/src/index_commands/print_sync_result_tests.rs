@@ -1,6 +1,9 @@
 use super::print_sync_result;
-use crate::cli::ASCII_GLYPHS;
-use crate::sync::{IndexResult, IndexTimings, ResolutionOutcome, SyncResult};
+use ::cli_support::ASCII_GLYPHS;
+use ::index::IndexResult;
+use ::index::IndexTimings;
+use ::index::ResolutionOutcome;
+use ::index::SyncResult;
 
 fn result() -> SyncResult {
     SyncResult { success: true, cancelled: false, files_checked: 0, added: vec![], modified: vec![],

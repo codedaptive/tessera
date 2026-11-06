@@ -1,6 +1,6 @@
 //! `vue_template_calls`: the fork's `vueTemplateCalls` (`src/extraction/vue-template-calls.ts`).
 
-use super::super::super::super::js::js_view;
+use ::source_files::js::js_view;
 use super::{mask_sfc, root_template, scan_markup, VueTemplateCall};
 
 /// Every call written in the root `<template>` of the Vue component `source` (UTF-16), in source order, without a

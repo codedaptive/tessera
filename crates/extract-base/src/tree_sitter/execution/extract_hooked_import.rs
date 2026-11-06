@@ -1,7 +1,9 @@
 //! An import a language hook handled (f2b04c92 tree-sitter.ts:4775-4835).
 
 use super::super::{ExtractorContext, ImportInfo, NodeExtra};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

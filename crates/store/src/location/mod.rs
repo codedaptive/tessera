@@ -1,5 +1,4 @@
-//! Where a project's index is on disk, and how it is discarded (the fork's `DATABASE_FILENAME`, `getDatabasePath`
-//! and `removeDatabaseFiles` in `src/db/index.ts`, with the data-directory naming of `src/directory.ts` they use).
+//! store's modules from the store lane.
 
 mod code_graph_dir;
 mod code_graph_dir_name;
@@ -21,7 +20,6 @@ mod remove_database_files;
 mod remove_directory;
 mod schema_probe_result;
 mod sidecar_path;
-
 pub use code_graph_dir::code_graph_dir;
 pub use code_graph_dir_name::code_graph_dir_name;
 pub use create_directory::create_directory;
@@ -35,7 +33,6 @@ pub use is_initialized::is_initialized;
 pub(in crate::store) use probe_wal::probe_wal;
 pub use remove_database_files::remove_database_files;
 pub use remove_directory::remove_directory;
-
 #[cfg(test)]
 mod code_graph_dir_name_for_tests;
 #[cfg(test)]

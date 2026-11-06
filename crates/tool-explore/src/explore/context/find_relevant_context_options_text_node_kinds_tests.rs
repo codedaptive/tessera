@@ -1,5 +1,5 @@
 use super::FindRelevantContextOptions;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 fn with_kinds(node_kinds: Option<Vec<NodeKind>>) -> FindRelevantContextOptions {
     FindRelevantContextOptions {

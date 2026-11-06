@@ -1,5 +1,5 @@
 use super::read_u32::read_u32;
-use crate::buffers::NONE;
+use ::kernel::buffers::NONE;
 
 #[test]
 fn reads_little_endian_at_the_offset() {

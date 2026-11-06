@@ -2,9 +2,16 @@
 
 use super::ends_at_scope_boundary::ends_at_scope_boundary;
 use super::prefer_call_site_file::prefer_call_site_file;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::same_language_family;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// A `calls` reference never resolves to a yaml or properties config key that shares the written name
 /// (`service.process()` against the key `service.process`, fork #1180).

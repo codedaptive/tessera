@@ -1,5 +1,5 @@
 use super::git_root_by_stat::git_root_by_stat;
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 
 #[test]
 fn finds_the_nearest_git_directory_or_file_and_keeps_a_missing_tail() {

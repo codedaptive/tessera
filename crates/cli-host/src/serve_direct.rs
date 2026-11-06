@@ -1,10 +1,16 @@
 //! `serve --mcp` as one stdio session served by this process alone.
 
-use super::{install_liveness_watchdog, serve_builder, serve_engine, ServeEnv};
-use crate::server::allowlist::ToolAllowlist;
-use crate::server::anchor::resolve_repo_anchor;
-use crate::server::projects::{project_idle_timeout, spawn_idle_closer};
-use crate::server::protocol::{serve_lines, Session, ToolRegistry};
+use super::install_liveness_watchdog;
+use super::serve_builder;
+use super::serve_engine;
+use ::cli_support::ServeEnv;
+use ::server_core::allowlist::ToolAllowlist;
+use ::server_core::anchor::resolve_repo_anchor;
+use ::server_core::projects::project_idle_timeout;
+use ::server_core::projects::spawn_idle_closer;
+use ::server_host::protocol::serve_lines;
+use ::server_host::protocol::Session;
+use ::server_core::protocol::ToolRegistry;
 use std::io::{BufRead, Write};
 use std::path::Path;
 use std::sync::Arc;

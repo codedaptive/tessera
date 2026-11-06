@@ -4,7 +4,9 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, refs_from};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn owner(grammar_id: &'static str, language: Language) -> Native {
     let mut native = Native::new(grammar_id, language);

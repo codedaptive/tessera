@@ -2,9 +2,12 @@
 
 use std::path::Path;
 
-use crate::store::{Store, StoreError};
-use crate::sync::{ChangesSinceIndexOptions, PendingChangeCounts};
-use crate::tools::project::{stat_index, IndexedProject};
+use ::store::Store;
+use ::store::StoreError;
+use ::repo_state::ChangesSinceIndexOptions;
+use ::repo_state::PendingChangeCounts;
+use ::tool_support::project::stat_index;
+use ::tool_support::project::IndexedProject;
 
 use super::read_status_changes::read_status_changes;
 use super::status_facts::StatusFacts;

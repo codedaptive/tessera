@@ -8,8 +8,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, MutexGuard};
 use std::time::SystemTime;
 
-use crate::extract::PROJECT_CONFIG_FILENAME;
-use crate::shared::Language;
+use crate::PROJECT_CONFIG_FILENAME;
+use ::shared::Language;
 
 static CACHE_LOCK: Mutex<()> = Mutex::new(());
 static NEXT: AtomicUsize = AtomicUsize::new(0);

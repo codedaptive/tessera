@@ -1,5 +1,6 @@
 use super::*;
-use crate::{store::StoreError, tools::project::test_project::TestProject};
+use ::store::StoreError;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn no_boundary_scan_does_not_hide_a_pending_index_failure() {
     let fixture = TestProject::with_rows("boundary-error", &[], &[], &[], false);

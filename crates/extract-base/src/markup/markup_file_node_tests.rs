@@ -1,8 +1,9 @@
-use super::super::js::js_view;
+use ::source_files::js::js_view;
 use super::markup_file_node;
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
-fn node(path: &str, text: &str) -> crate::shared::Node {
+fn node(path: &str, text: &str) -> ::shared::Node {
     markup_file_node(path, &js_view(&text.encode_utf16().collect::<Vec<u16>>()), Language::Xml, 7)
 }
 

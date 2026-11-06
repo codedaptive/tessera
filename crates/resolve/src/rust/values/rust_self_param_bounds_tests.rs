@@ -1,5 +1,5 @@
 use super::rust_self_param_bounds;
-use crate::resolve::rust::scopes::read_rust_scopes;
+use crate::rust::scopes::read_rust_scopes;
 
 #[test]
 fn renamed_parameters_receive_where_bounds_by_position() {

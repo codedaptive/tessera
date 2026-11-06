@@ -1,7 +1,8 @@
 use super::call_site_location;
-use crate::shared::NodeKind;
-use crate::tools::handlers::test_graph::{edge, symbol};
-use crate::shared::EdgeKind;
+use ::shared::NodeKind;
+use crate::handlers::test_graph::edge;
+use crate::handlers::test_graph::symbol;
+use ::shared::EdgeKind;
 
 #[test]
 fn sites_are_sorted_distinct_and_positive() {

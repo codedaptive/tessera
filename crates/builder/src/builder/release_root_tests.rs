@@ -8,10 +8,13 @@ use super::hold_phase::HoldPhase;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
 use super::release_root::release_root;
-use crate::server::writer::{read_writer_lock, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
-use crate::store::location::database_path;
-use crate::store::Store;
-use crate::sync::JobKind;
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::try_acquire_writer_lock;
+use ::host_lock::writer::WriterAcquire;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::store::location::database_path;
+use ::store::Store;
+use crate::JobKind;
 
 #[test]
 fn release_frees_the_writer_slot_and_the_hold_and_a_hold_after_it_works_again() {

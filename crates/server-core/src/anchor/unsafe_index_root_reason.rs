@@ -1,6 +1,6 @@
 //! Refusal policy for indexes that would cover an entire home or filesystem.
 
-use crate::shared::git::canonical_path;
+use ::shared::git::canonical_path;
 use std::path::Path;
 
 /// The fork's `unsafeIndexRootReason`. `home` is the caller's home directory, not the project's parent.

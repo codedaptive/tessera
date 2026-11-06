@@ -3,7 +3,9 @@ use super::{
     gather::{explore_query_tokens, is_identifier_shaped_token, ExploreGather},
     not_in_index_note::not_in_index_note,
 };
-use crate::tools::{graph::reader::GraphReader, project::IndexedProject, search::js_length};
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::project::IndexedProject;
+use ::search::search::js_length;
 pub(crate) fn build_explore_miss(
     project: &IndexedProject,
     gather: &ExploreGather,

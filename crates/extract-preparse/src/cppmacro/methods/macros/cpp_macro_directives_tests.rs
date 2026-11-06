@@ -1,5 +1,5 @@
 use super::{cpp_code_scan, cpp_macro_directives};
-use crate::extract::js::js_view;
+use ::source_files::js::js_view;
 
 fn read(text: &str) -> (Vec<(String, Vec<String>, String, usize)>, Vec<(String, usize)>) {
     let units: Vec<u16> = text.encode_utf16().collect();

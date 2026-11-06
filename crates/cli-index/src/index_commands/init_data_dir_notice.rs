@@ -1,6 +1,6 @@
 //! Init's explanation when the owner selects a different data-directory name.
 
-use crate::store::location::DEFAULT_CODEGRAPH_DIR;
+use ::store::location::DEFAULT_CODEGRAPH_DIR;
 use std::path::Path;
 
 /// Formats the fork's WSL notice from owner-selected and configured names, without choosing either name.

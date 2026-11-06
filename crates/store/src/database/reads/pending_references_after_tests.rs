@@ -1,8 +1,10 @@
 //! `Store::pending_references_after`: keyset batches, prerequisite split.
 
-use crate::shared::{EdgeKind, ReferenceKind};
-use crate::store::database::test_store::{reference, writer};
-use crate::store::database::StoreBatch;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use crate::database::test_store::reference;
+use crate::database::test_store::writer;
+use crate::database::StoreBatch;
 
 #[test]
 fn pages_by_row_id_and_splits_prerequisites() {

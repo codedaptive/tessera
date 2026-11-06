@@ -1,11 +1,15 @@
 //! Sibling tests for `push_php_use_ref` (f2b04c92 tree-sitter.ts:5161-5173), reached on native PHP parses through
 //! its two callers: the single `use` binding pass and the grouped `use X\{A, B}` import.
 
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::{
-    extract_tree_sitter, ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks,
-};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::ImportHookOutcome;
+use crate::tree_sitter::ImportInfo;
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 /// Handles a single `use` and owns its module reference, so only the binding pass links it; declines a grouped

@@ -1,7 +1,7 @@
 //! `ProxyLink::new`.
 
 use super::{LinkState, LinkStatus, ProxyLink};
-use crate::server::protocol::Session;
+use crate::protocol::Session;
 use std::io::Write;
 use std::sync::mpsc::channel;
 use std::sync::{Arc, Condvar, Mutex, Weak};

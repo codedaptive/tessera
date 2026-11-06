@@ -1,7 +1,9 @@
 use std::path::{Path, PathBuf};
 
 use super::search_test_support::store_with;
-use super::{RecordingSearchSink, SearchSink, SinkCall};
+use super::RecordingSearchSink;
+use ::search::search::SearchSink;
+use super::SinkCall;
 
 #[test]
 fn each_call_is_kept_in_order_with_its_node_ids() {

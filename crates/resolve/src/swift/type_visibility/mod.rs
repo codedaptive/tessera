@@ -1,7 +1,4 @@
-//! Where a Swift reference to a type may land (fork `swift-type-visibility.ts`): on the type's own declaration, never an
-//! extension; a nested type only where it can be named bare; a qualified inheritance entry on the type its path names;
-//! and a static call, or a call through a type path, on the type's own member (or one its project supertypes supply),
-//! or a `references` edge to the type when the member is external.
+//! resolve's modules from the resolve lane.
 
 mod bare_scope_depth;
 mod blank_string_literals;
@@ -57,7 +54,6 @@ mod type_path;
 mod written_name;
 mod written_owner_path;
 mod written_path;
-
 pub use declares_extension::declares_extension;
 pub use gate_swift_type_target::gate_swift_type_target;
 pub use is_swift_type_call::is_swift_type_call;
@@ -68,7 +64,6 @@ pub use resolve_swift_type_path_call::resolve_swift_type_path_call;
 pub use swift_extended_conformances::swift_extended_conformances;
 pub use swift_memo::SwiftMemo;
 pub use swift_unresolved_type_member_edges::swift_unresolved_type_member_edges;
-
 #[cfg(test)]
 mod bare_scope_depth_tests;
 #[cfg(test)]

@@ -1,4 +1,4 @@
-//! Framework registry, scoped resolution and extraction.
+//! resolve's modules from the resolve lane.
 
 mod applicable_frameworks;
 mod extract_frameworks;
@@ -18,7 +18,6 @@ mod route_node;
 mod source_site;
 mod swift;
 mod swift_objc;
-
 pub use applicable_frameworks::applicable_frameworks;
 pub use extract_frameworks::extract_frameworks;
 pub(crate) use framework_attempt::FrameworkAttempt;
@@ -26,7 +25,6 @@ pub use framework_extraction_result::FrameworkExtractionResult;
 pub use framework_registry::FrameworkRegistry;
 pub use framework_resolver::FrameworkResolver;
 pub use resolving_frameworks::resolving_frameworks;
-
 #[cfg(test)]
 mod applicable_frameworks_tests;
 #[cfg(test)]

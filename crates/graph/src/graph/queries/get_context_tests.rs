@@ -1,7 +1,7 @@
 //! `get_context`: graph.test.ts `getContext()`.
 
-use crate::tools::graph::queries::GraphQueryManager;
-use crate::tools::graph::test_support::graph_fixture;
+use crate::graph::queries::GraphQueryManager;
+use crate::graph::test_support::graph_fixture;
 
 #[test]
 fn returns_the_context_of_a_node() {
@@ -10,7 +10,7 @@ fn returns_the_context_of_a_node() {
         .get_context("class:DerivedClass")
         .unwrap();
     assert_eq!(ctx.focal.id, "class:DerivedClass");
-    let ids = |v: &[crate::shared::Node]| v.iter().map(|n| n.id.clone()).collect::<Vec<_>>();
+    let ids = |v: &[::shared::Node]| v.iter().map(|n| n.id.clone()).collect::<Vec<_>>();
     assert_eq!(ids(&ctx.ancestors), ["file:derived"]);
     assert_eq!(ctx.children.len(), 4);
     let inc: Vec<String> = ctx

@@ -1,6 +1,7 @@
 use super::cargo_workspace_crate_map::cargo_workspace_crate_map;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 fn manifests(files: &[(&str, &str)]) -> MemoryContext {
     let mut ctx = MemoryContext::default();

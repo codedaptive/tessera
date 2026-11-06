@@ -1,7 +1,9 @@
 //! Statements that import several modules, one node each (f2b04c92 tree-sitter.ts:4841-4948).
 
 use super::super::{ExtractorContext, NodeExtra};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

@@ -1,8 +1,9 @@
 //! Only Erlang's native grammar is registered; the generic walker owns parsing and traversal.
 
 use super::ErlangExtractor;
-use crate::extract::tree_sitter::{LanguageExtractor, LanguageHooks};
-use crate::shared::Language;
+use ::extract_base::tree_sitter::LanguageExtractor;
+use ::extract_base::tree_sitter::LanguageHooks;
+use ::shared::Language;
 
 impl LanguageExtractor for ErlangExtractor {
     fn grammar(&self) -> ::tree_sitter::Language {

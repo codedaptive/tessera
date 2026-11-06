@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::explore::session::*;
+use crate::explore::session::*;
 
 #[test]
 fn only_proven_runs_of_at_least_eight_lines_are_removed() {

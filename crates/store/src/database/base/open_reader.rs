@@ -6,13 +6,14 @@ use std::time::Duration;
 
 use persistence_kit::Storage;
 
-use crate::store::database::base::connection::Connection;
-use crate::store::database::base::is_wal_database::is_wal_database;
-use crate::store::database::base::kit_storage::kit_storage;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::wal::wal_heal_thread::WalHealThread;
-use crate::store::schema::{STORE_KIT_ID, STORE_SCHEMA_VERSION};
+use crate::database::base::connection::Connection;
+use crate::database::base::is_wal_database::is_wal_database;
+use crate::database::base::kit_storage::kit_storage;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::wal::wal_heal_thread::WalHealThread;
+use crate::schema::STORE_KIT_ID;
+use crate::schema::STORE_SCHEMA_VERSION;
 
 /// How long the read-only WAL check and the Kit connection each wait for SQLite's lock. A reader takes no
 /// write lock (it never calls the Kit's `open`), so these waits cover SQLite's brief locks, such as WAL recovery.

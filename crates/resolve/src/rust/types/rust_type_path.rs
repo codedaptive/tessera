@@ -1,6 +1,7 @@
 //! `rust_type_path`: expand use bindings into path segments, an unaliased name and a bare-use flag.
 
-use crate::resolve::rust::{paths::rust_use_path, RustCx};
+use crate::rust::paths::rust_use_path;
+use crate::rust::RustCx;
 
 pub(crate) fn rust_type_path(
     name: &str,

@@ -1,10 +1,11 @@
 use super::rust_method_owners;
-use crate::resolve::{
-    context::ResolutionContext,
-    rust::{RustCx, RustMemo},
-    test_support::{rust_project, source_ref},
-};
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 #[test]
 fn two_owners_with_the_method_are_unread_not_ranked_by_proximity() {
     let src = "pub struct Thing;\nimpl Thing {\n pub fn open(&self) {}\n}\n";

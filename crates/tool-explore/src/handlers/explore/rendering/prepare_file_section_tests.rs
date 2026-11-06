@@ -1,8 +1,8 @@
 use super::super::flow::ExploreFlow;
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::tools::explore::session::ExploreLineRange;
-use crate::tools::project::test_project::TestProject;
+use crate::explore::session::ExploreLineRange;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn only_matching_proven_disk_identity_suppresses_and_edits_reserve() {
     let fixture = TestProject::with_rows("prepare-prior", &[], &[], &[], false);

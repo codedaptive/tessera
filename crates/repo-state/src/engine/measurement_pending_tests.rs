@@ -1,5 +1,5 @@
 use super::measurement_pending::MeasurementPending;
-use crate::store::StoreError;
+use ::store::StoreError;
 use std::path::Path;
 
 #[test]

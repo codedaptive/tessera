@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::{apply_aliases, load_nearest_aliases};
-use crate::resolve::test_support::disk_context;
+use crate::test_support::disk_context;
 
 fn config(path: &'static str, paths: serde_json::Value) -> (&'static str, String) {
     (

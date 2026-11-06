@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use crate::extract::discover::is_whole_cwd_entry;
-use crate::extract::discover::run_git;
+use crate::discover::is_whole_cwd_entry;
+use crate::discover::run_git;
 
 /// The fork's `listIgnoredDirs`: the gitignored folders of the repo at `repo_dir`, collapsed and trailing-slashed,
 /// relative to it. Every other `git ls-files` mode is blind to them, and in a multi-repo workspace they are exactly

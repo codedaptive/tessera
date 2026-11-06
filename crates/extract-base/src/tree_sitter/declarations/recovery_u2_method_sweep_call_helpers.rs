@@ -6,7 +6,8 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, refs_from};
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 fn rust_calls(source: &str) -> Vec<String> {
     let mut native = Native::new("rust", Language::Rust);

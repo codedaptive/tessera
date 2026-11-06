@@ -1,6 +1,7 @@
 use super::rust_crate_graph_of_tests::workspace;
 use super::rust_dependency_crates::rust_dependency_crates;
-use crate::resolve::rust::{RustCx, RustMemo};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 #[test]
 fn dependencies_less_the_projects_own_crates() {

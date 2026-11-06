@@ -1,10 +1,10 @@
 //! NOTE #260: the six `SearchSink` calls over a real sidecar, and what a reader then sees.
 
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::sync::SearchSink;
-use crate::tools::search::corpus::corpus_test_support::node;
-use crate::tools::search::corpus::SearchReader;
+use ::shared::test_support::TempDir;
+use crate::SearchSink;
+use crate::search::corpus::corpus_test_support::node;
+use crate::search::corpus::SearchReader;
 
 fn ids(reader: &mut SearchReader, token: &str) -> Vec<String> {
     reader

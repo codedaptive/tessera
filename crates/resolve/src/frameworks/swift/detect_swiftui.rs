@@ -1,6 +1,6 @@
 //! SwiftUI import and literal Xcode project/workspace detection.
 
-use crate::resolve::context::ResolutionContext;
+use ::resolve_base::context::ResolutionContext;
 
 pub(super) fn detect_swiftui(ctx: &dyn ResolutionContext) -> bool {
     let files = ctx.get_all_files();

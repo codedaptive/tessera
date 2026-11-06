@@ -1,61 +1,28 @@
-//! Extract: the entry point to the parsing kernel mounted in `lib.rs` (upstream's `extract_file` and
-//! `cfnptr_scan_files`, which its Node layer exposes, in Rust form), the list of languages the kernel handles, the
-//! entry for the languages extracted without it (`extract_markup_file`: the Svelte, Vue, Astro and Razor
-//! components, Liquid, XML, native grammar-driven Erlang, and the file-level yaml, twig and properties), and finding and describing the files to index:
-//! project configuration, discovery, language detection, content hashing, limits, generated detection and the
-//! `FileRecord` built from an extraction. Public config loaders share a per-root mtime cache; `load_scan_config`
-//! supplies discovery's four settings, while `add_include_ignored_patterns` provides an explicit opt-in writer.
-//! Owned by the extract lane.
+//! extract-base's modules from the extract lane.
 
-mod build_file_record;
-mod cfnptr_sweep;
-mod commonjs;
-mod content;
-mod cppmacro;
-mod decode;
-mod discover;
-mod erlang;
-mod extract_file;
-mod extract_markup_file;
+#[macro_use] extern crate kernel;
+
+pub mod build_file_record;
+pub mod commonjs;
+pub mod cppmacro;
+pub mod decode;
 mod extraction_version;
 mod file_level_languages;
 mod generated;
-mod js;
 mod kernel_error;
 mod kernel_languages;
-mod language;
-mod limits;
-mod liquid;
-mod markup;
-mod mybatis;
-mod preparse;
-mod project_config;
-mod sfc;
+pub mod markup;
 mod ts_side_languages;
-mod tree_sitter;
-
+pub mod tree_sitter;
 pub use build_file_record::build_file_record;
-pub use cfnptr_sweep::*;
-pub use content::*;
-pub use discover::*;
-pub use extract_file::extract_file;
-pub use extract_markup_file::extract_markup_file;
 pub use extraction_version::EXTRACTION_VERSION;
 pub use file_level_languages::FILE_LEVEL_LANGUAGES;
 pub use generated::*;
 pub use kernel_error::KernelError;
 pub use kernel_languages::KERNEL_LANGUAGES;
-pub use language::*;
-pub use limits::*;
-pub use project_config::*;
 pub use ts_side_languages::TS_SIDE_LANGUAGES;
-
 #[cfg(test)]
 mod build_file_record_tests;
-#[cfg(test)]
-mod extract_file_tests;
-#[cfg(test)]
-mod extract_markup_file_tests;
 #[cfg(test)]
 mod extraction_version_tests;
 #[cfg(test)]
@@ -66,3 +33,4 @@ mod kernel_error_tests;
 mod kernel_languages_tests;
 #[cfg(test)]
 mod ts_side_languages_tests;
+

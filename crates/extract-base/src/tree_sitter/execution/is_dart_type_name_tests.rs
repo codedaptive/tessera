@@ -1,7 +1,7 @@
 //! Sibling tests for `is_dart_type_name` (f2b04c92 languages/dart.ts:6-20) on native Dart parses.
 
 use super::is_dart_type_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "class A { Foo f; Lib.Bar b; String s; num n; _Priv p; \

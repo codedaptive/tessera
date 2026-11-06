@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use super::declared_type_parameters::declared_type_parameters;
 use super::enclosing_declarations::enclosing_declarations;
 use super::type_parameter_memo::TypeParameterMemo;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::Node;
+use crate::context::ResolutionContext;
+use ::shared::Node;
 
 /// The type parameters in scope at `node`: its own and those of the declarations around it, a method's
 /// (`<T> T map(Class<T> type)`), its class's (`interface Repository<T>`), an enclosing class's.

@@ -5,10 +5,10 @@ use std::time::Instant;
 use super::engine_test_support::{call, empty_sync_result, hand_store, node};
 use super::remove_files::remove_files;
 use super::sync_run::SyncRun;
-use crate::store::Store;
-use crate::sync::IndexOptions;
+use ::store::Store;
+use crate::IndexOptions;
 
-fn store_with_callers(name: &str) -> (crate::sync::git::test_dir::TestDir, Store) {
+fn store_with_callers(name: &str) -> (::repo_state::git::test_dir::TestDir, Store) {
     let nodes = [node("a1", "a.rs", "a", 1), node("c1", "c.rs", "c", 1), node("b1", "b.rs", "helper", 1)];
     let edges = [call("a1", "b1", Some("helper")), call("c1", "b1", Some("helper"))];
     hand_store(name, &nodes, &edges)

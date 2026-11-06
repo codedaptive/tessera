@@ -2,7 +2,7 @@
 //! 63–82): an indexed `.swift` file and an indexed `.m` or `.mm` file together, and nothing less.
 
 use super::detect_swift_objc::detect_swift_objc;
-use crate::resolve::context::MemoryContext;
+use ::resolve_base::context::MemoryContext;
 
 fn detected(indexed: &[&str]) -> bool {
     let mut ctx = MemoryContext::default();

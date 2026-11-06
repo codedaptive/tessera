@@ -1,7 +1,4 @@
-//! What a bare Rust name or a path can mean where it is written (fork `name-matcher.ts`'s `isRustNameInScope`,
-//! `matchRustUseBoundName`, `rustPathTarget` and `isRustNameFromStd`, with their helpers): the scope filter and gate of
-//! every bare name's answer, the local or renamed item the scope binds a bare name to, the item a path names through
-//! the modules, and whether a name came from the standard library.
+//! resolve's modules from the resolve lane.
 
 mod declares_rust_variant;
 mod is_in_enclosing_rust_impl;
@@ -29,7 +26,6 @@ mod rust_scopes_of;
 mod rust_shadowing_local;
 mod rust_trait_impl_header;
 mod rust_variant_in_scope;
-
 pub(crate) use is_rust_name_from_std::is_rust_name_from_std;
 pub(crate) use is_rust_name_in_scope::is_rust_name_in_scope;
 pub(crate) use is_rust_trait_impl_method::is_rust_trait_impl_method;
@@ -40,7 +36,6 @@ pub(crate) use rust_path_target::rust_path_target;
 pub(crate) use rust_scoped_key::rust_scoped_key;
 pub(crate) use rust_scopes_of::rust_scopes_of;
 pub(crate) use rust_trait_impl_header::rust_trait_impl_header;
-
 #[cfg(test)]
 mod declares_rust_variant_tests;
 #[cfg(test)]

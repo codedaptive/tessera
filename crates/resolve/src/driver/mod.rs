@@ -1,5 +1,4 @@
-//! The resolution driver (fork `src/resolution/index.ts`, the core): resolves references in the fork's order and
-//! creates the edges.
+//! resolve's modules from the resolve lane.
 
 mod clear_caches;
 mod create_edges;
@@ -10,7 +9,6 @@ mod gate_framework_language;
 mod gate_rust_scope;
 mod has_any_possible_match;
 mod higher_confidence;
-mod import_strategy;
 mod initialize;
 mod is_chain_call;
 mod is_prerequisite;
@@ -28,10 +26,7 @@ mod resolve_one;
 mod unresolved_type_member_edges;
 mod via_rust_path;
 mod with_frameworks;
-
-pub use import_strategy::ImportStrategy;
 pub use reference_resolver::ReferenceResolver;
-
 #[cfg(test)]
 mod clear_caches_tests;
 #[cfg(test)]

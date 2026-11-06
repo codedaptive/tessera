@@ -1,6 +1,6 @@
 //! Optional symbol metadata, kept distinct from absent values (including false flags).
 
-use crate::shared::Visibility;
+use ::shared::Visibility;
 use ::tree_sitter::Node;
 
 pub(crate) trait MetadataHooks {

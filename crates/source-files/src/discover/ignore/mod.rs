@@ -1,5 +1,4 @@
-//! Ignore matching: gitignore-syntax rules matched as the fork's npm `ignore` matcher matches them, the
-//! built-in defaults, a repo's root ignore sources, the build-output rule below `src/`, and the workspace scope.
+//! source-files's modules from the extract lane.
 
 mod build_default_ignore;
 mod build_output_folder_under_src;
@@ -14,7 +13,6 @@ mod read_git_exclude_extra_patterns;
 mod read_gitignore_patterns;
 mod scope_ignore;
 mod scope_ignore_ignores;
-
 pub use build_default_ignore::build_default_ignore;
 pub(in crate::extract::discover) use build_output_folder_under_src::build_output_folder_under_src;
 pub use build_scope_ignore::build_scope_ignore;
@@ -26,7 +24,6 @@ pub(in crate::extract::discover) use optional_rules::optional_rules;
 pub(in crate::extract::discover) use read_git_exclude_extra_patterns::read_git_exclude_extra_patterns;
 pub(in crate::extract::discover) use read_gitignore_patterns::read_gitignore_patterns;
 pub use scope_ignore::ScopeIgnore;
-
 #[cfg(test)]
 mod build_default_ignore_tests;
 #[cfg(test)]

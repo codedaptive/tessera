@@ -1,12 +1,11 @@
 //! `rust_signature_type`: return type text is read inside the function's parameter scope.
 
-use crate::resolve::rust::{
-    modules::rust_node_offset,
-    scope::rust_scopes_of,
-    types::{rust_captures, RustWrittenType},
-    RustCx,
-};
-use crate::shared::Node;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::types::rust_captures;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 pub(crate) fn rust_signature_type(node: &Node, cx: RustCx) -> Option<RustWrittenType> {
     let signature = node.signature.as_deref()?;

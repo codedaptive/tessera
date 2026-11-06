@@ -3,9 +3,9 @@
 use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 
-use crate::resolve::memo::Memo;
+use ::resolve_base::memo::Memo;
 use super::re_exports::ReExports;
-use crate::shared::Node;
+use ::shared::Node;
 
 /// The fork's `Memo`, one per context: dropped with `clear` when the graph changes (`clearSwiftTypeVisibility`).
 #[derive(Debug, Default)]

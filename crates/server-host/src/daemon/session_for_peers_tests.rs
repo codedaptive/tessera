@@ -1,8 +1,13 @@
 use super::{session_for_peers, ClientPeers};
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
-use crate::shared::test_repo::{init_repo, TempDir};
+use crate::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::protocol::ToolResult;
+use ::shared::test_repo::init_repo;
+use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 use std::sync::Arc;
 
@@ -31,7 +36,7 @@ fn engine() -> Arc<Engine> {
     ))
 }
 
-fn call(session: &crate::server::protocol::Session, path: &std::path::Path) -> Value {
+fn call(session: &crate::protocol::Session, path: &std::path::Path) -> Value {
     let line = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "codegraph_explore", "arguments": {"projectPath": path}}});
     let reply: Value =
         serde_json::from_str(&session.handle_line(&line.to_string()).unwrap()).unwrap();

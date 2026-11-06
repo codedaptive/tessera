@@ -1,8 +1,9 @@
 //! `is_copybook_include`: a COBOL `import` node, and nothing else.
 
-use crate::shared::{Language, NodeKind};
-use crate::tools::graph::cobol_copybooks::is_copybook_include;
-use crate::tools::graph::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::graph::cobol_copybooks::is_copybook_include;
+use crate::graph::test_support::node;
 
 #[test]
 fn only_a_cobol_import_is_a_copybook_include() {

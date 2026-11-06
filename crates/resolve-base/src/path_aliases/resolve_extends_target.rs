@@ -1,7 +1,9 @@
 //! `resolve_extends_target`: find the config an `extends` value names.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::paths::{dir_of, escapes_root, join_path};
+use crate::context::ResolutionContext;
+use crate::paths::dir_of;
+use crate::paths::escapes_root;
+use crate::paths::join_path;
 
 fn first_file(ctx: &dyn ResolutionContext, base: &str) -> Option<String> {
     let json = format!("{base}.json");

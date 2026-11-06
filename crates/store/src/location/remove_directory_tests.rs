@@ -1,7 +1,7 @@
 //! Removal operates only on fresh fixtures and never follows the data-directory symlink.
 
 use super::{code_graph_dir, remove_directory};
-use crate::store::test_dir::TestDir;
+use crate::test_dir::TestDir;
 
 #[test]
 fn removes_nested_contents_and_is_idempotent_when_missing() {

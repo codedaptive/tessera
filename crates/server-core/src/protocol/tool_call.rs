@@ -1,7 +1,7 @@
 //! What a tool receives for one `tools/call`.
 
-use crate::server::anchor::RepoAnchor;
-use crate::server::projects::OpenProjects;
+use crate::anchor::RepoAnchor;
+use crate::projects::OpenProjects;
 use serde_json::{Map, Value};
 use std::path::PathBuf;
 use std::sync::Arc;

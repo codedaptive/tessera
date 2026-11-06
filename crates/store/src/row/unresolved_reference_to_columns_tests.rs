@@ -1,7 +1,9 @@
 //! `unresolved_reference_to_columns`: the fork's insert conventions for `unresolved_refs`.
 
 use super::{unresolved_reference_to_columns, ColumnSource, SqlValue};
-use crate::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 pub(super) fn bare_reference() -> UnresolvedReference {
     UnresolvedReference {

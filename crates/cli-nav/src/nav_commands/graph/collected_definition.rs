@@ -1,6 +1,7 @@
 //! A definition group and its ordered, deduplicated traversal results.
 
-use crate::shared::{Edge, Node};
+use ::shared::Edge;
+use ::shared::Node;
 use std::collections::HashSet;
 
 #[derive(Default)]

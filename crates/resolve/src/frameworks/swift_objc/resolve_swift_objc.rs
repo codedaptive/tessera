@@ -4,11 +4,10 @@ use super::{
     resolve_objc_call_to_swift::resolve_objc_call_to_swift,
     resolve_swift_call_to_objc::resolve_swift_call_to_objc, SwiftObjcFramework,
 };
-use crate::resolve::{
-    context::ResolutionContext,
-    types::{ResolvedRef, UnresolvedRef},
-};
-use crate::shared::Language;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 
 pub(super) fn resolve_swift_objc(
     r: &UnresolvedRef,

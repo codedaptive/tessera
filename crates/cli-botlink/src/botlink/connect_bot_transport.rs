@@ -1,14 +1,16 @@
 //! Reaching the one Tessera server on this machine for a botLink operation.
 
 use super::{socket_exchange, BotTransport};
-use crate::cli::ServeEnv;
-use crate::server::control::may_start_server;
-use crate::server::daemon::{state_dir, ClientHello};
-use crate::server::proxy::{
-    connect_with_hello, find_or_start_server, spawn_detached_server, ServerConnect,
-    SERVER_HELLO_TIMEOUT,
-};
-use crate::shared::PROGRAM_NAME;
+use ::cli_support::ServeEnv;
+use ::server_host::control::may_start_server;
+use ::server_host::daemon::state_dir;
+use ::server_host::daemon::ClientHello;
+use ::server_host::proxy::connect_with_hello;
+use ::server_host::proxy::find_or_start_server;
+use ::server_host::proxy::spawn_detached_server;
+use ::server_host::proxy::ServerConnect;
+use ::server_host::proxy::SERVER_HELLO_TIMEOUT;
+use ::shared::PROGRAM_NAME;
 use std::path::Path;
 
 /// A transport on a session of the machine server, or the failure to report (exit 1). The server is the one

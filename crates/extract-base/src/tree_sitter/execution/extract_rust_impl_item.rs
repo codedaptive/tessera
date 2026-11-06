@@ -2,7 +2,8 @@
 
 use super::super::ExtractorContext;
 use super::rust_impl_type_name;
-use crate::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
@@ -33,7 +34,7 @@ impl ExtractorContext<'_> {
             self.position(trait_node.start_position().row, trait_node.start_byte());
         self.result
             .unresolved_references
-            .push(crate::extract::markup::bare_ref(
+            .push(crate::markup::bare_ref(
                 &type_id,
                 self.source[trait_node.byte_range()].to_string(),
                 EdgeKind::Implements,

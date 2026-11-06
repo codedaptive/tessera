@@ -3,7 +3,8 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// The fork's `SearchOptions` (types.ts) as `searchNodes` reads it (`kinds`, `languages`, `limit`, `offset`), plus the
 /// two project settings the fork's `QueryBuilder` holds and its rescoring reads: the project-name tokens (#720) and

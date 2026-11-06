@@ -1,8 +1,8 @@
 //! `GitCommitDistance`'s `CommitDistance` impl.
 
 use super::{CommitDistance, GitCommitDistance};
-use crate::shared::git::nearest_existing_directory;
-use crate::sync::GitAnswer;
+use ::shared::git::nearest_existing_directory;
+use crate::GitAnswer;
 
 impl CommitDistance for GitCommitDistance<'_> {
     /// Takes object ids only (hex, as `git worktree list` reports HEADs), so no argument can reach git as an option

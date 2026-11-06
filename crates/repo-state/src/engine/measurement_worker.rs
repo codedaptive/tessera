@@ -6,8 +6,9 @@ use std::sync::mpsc::SyncSender;
 use super::count_change_core::{count_change_core, CountPhase};
 use super::measurement_pending::Answer;
 use super::measurement_stop::MeasurementStop;
-use crate::extract::ScanConfig;
-use crate::store::{Store, StoreError};
+use ::source_files::ScanConfig;
+use ::store::Store;
+use ::store::StoreError;
 
 #[cfg(test)]
 pub(super) type MeasurementHook = Option<super::measurement_phase::PhaseHook>;

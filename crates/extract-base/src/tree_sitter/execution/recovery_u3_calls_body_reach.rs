@@ -6,8 +6,9 @@
 use super::native_fixture::Native;
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::edges_in;
-use crate::extract::tree_sitter::LanguageHooks;
-use crate::shared::{EdgeKind, Language};
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// Names every call-shaped node by its source text; finds a Kotlin body by its `function_body` child.

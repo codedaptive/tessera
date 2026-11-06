@@ -1,6 +1,7 @@
 use super::is_rust_associated_item::is_rust_associated_item;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn an_items_qualifier_says_it_belongs_to_a_type() {

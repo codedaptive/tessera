@@ -9,7 +9,7 @@ use super::run_driver::run_driver;
 use super::start_watcher::start_watcher;
 use super::watch_sync_state::WatchSyncState;
 use super::{SyncRunner, WatchSync, WatchSyncOptions};
-use crate::sync::WatchStartError;
+use ::watcher::WatchStartError;
 
 impl WatchSync {
     /// Starts the watcher on `root` (see `FileWatcher::start`: refused when the policy turns watching off, the root

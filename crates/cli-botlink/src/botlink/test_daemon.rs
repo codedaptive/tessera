@@ -1,9 +1,14 @@
 //! Test-only: a machine server of this release in the test process, serving two fake tools.
 
-use crate::server::daemon::{Daemon, ServerPaths};
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
+use ::server_host::daemon::Daemon;
+use ::server_host::daemon::ServerPaths;
+use ::server_host::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::protocol::ToolResult;
 use serde_json::{json, Value};
 use std::path::Path;
 

@@ -1,8 +1,9 @@
 //! `curried_wrapper_bound_name` on native JavaScript and Python parses (f2b04c92 tree-sitter.ts:7396-7459, #1747).
 
 use super::curried_wrapper_bound_name::curried_wrapper_bound_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
-use crate::shared::Language;
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use ::shared::Language;
 
 /// The text of the binding that names the first `function_kind` node of `source`.
 fn bound_name(grammar: &str, language: Language, function_kind: &str, source: &str) -> Option<String> {

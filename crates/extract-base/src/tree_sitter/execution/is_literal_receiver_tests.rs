@@ -1,7 +1,8 @@
 //! Sibling tests for `is_literal_receiver`: the pinned LITERAL_RECEIVER_TYPES (f2b04c92 tree-sitter.ts:442-458).
 
 use super::is_literal_receiver;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 
 // tree-sitter.ts:442-458: every string kind the grammars write is a literal receiver.
 #[test]

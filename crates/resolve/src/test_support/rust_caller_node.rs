@@ -1,7 +1,7 @@
 //! `RustCaller::node`: the declaration at a fixture position.
 
 use super::{node_at, RustCaller};
-use crate::shared::Node;
+use ::shared::Node;
 
 impl RustCaller {
     /// The node declared on `line` of `file`.

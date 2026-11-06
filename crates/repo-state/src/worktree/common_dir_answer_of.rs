@@ -3,8 +3,9 @@
 use std::path::Path;
 
 use super::common_dir_answer::CommonDirAnswer;
-use crate::shared::git::canonical_path;
-use crate::sync::{Git, GitAnswer};
+use ::shared::git::canonical_path;
+use crate::Git;
+use crate::GitAnswer;
 
 impl CommonDirAnswer {
     /// Runs `git rev-parse --git-common-dir` in `dir`. git prints the common dir relative to `dir` unless it is

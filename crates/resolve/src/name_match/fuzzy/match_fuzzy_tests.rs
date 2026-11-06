@@ -2,11 +2,18 @@
 //! Objective-C filters).
 
 use super::match_fuzzy::match_fuzzy;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::RustMemo;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::resolve::types::{ResolvedBy, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind, Visibility};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 
 fn at(
     id: &str,

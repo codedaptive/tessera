@@ -3,11 +3,11 @@
 use super::built_source_of::built_source_of;
 use super::declared_workspace_entry::declared_workspace_entry;
 use super::try_with_extensions::try_with_extensions;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::path_aliases::apply_aliases;
-use crate::resolve::project_config::ProjectConfig;
-use crate::resolve::workspace_packages::workspace_targets_of;
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use crate::path_aliases::apply_aliases;
+use crate::project_config::ProjectConfig;
+use crate::workspace_packages::workspace_targets_of;
+use ::shared::Language;
 
 /// Conventional aliases tried when the project declares none that fits: the specifier's prefix and what replaces it.
 const CONVENTIONAL_ALIASES: &[(&str, &str)] = &[

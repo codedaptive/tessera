@@ -1,9 +1,13 @@
 use super::is_swift_call_target::is_swift_call_target;
 use super::swift_call::SwiftCall;
 use super::swift_call_kind::SwiftCallKind;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn call(kind: SwiftCallKind, receiver: &str) -> SwiftCall {
     SwiftCall {
@@ -128,7 +132,8 @@ fn a_chained_std_named_call_needs_the_owner_named_or_labelled() {
 
 #[test]
 fn a_chained_call_on_a_typed_property_is_that_types_or_what_it_inherits() {
-    use crate::resolve::test_support::{node_at, swift_project};
+    use crate::test_support::node_at;
+    use crate::test_support::swift_project;
     let ctx = swift_project(&[
         ("Sources/Cache/ImageCache.swift", "open class ImageCache {\n    open func imageCachedType() -> Int { 0 }\n}\n"),
         ("Tests/Kit/Prefetch.swift", "class Evicting: ImageCache {\n    override func imageCachedType() -> Int { 1 }\n}\n"),

@@ -1,4 +1,5 @@
-//! Query-time dynamic dispatch detection; no graph mutation or persistence.
+//! tool-explore's modules from the tools lane.
+
 mod boundary_comment_lang;
 use boundary_comment_lang::boundary_comment_lang;
 mod boundary_form;

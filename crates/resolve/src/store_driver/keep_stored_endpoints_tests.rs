@@ -1,9 +1,13 @@
 //! `keep_stored_endpoints`: an edge with an end the store does not hold is dropped and counted; the rest keep order.
 
 use super::keep_stored_endpoints::keep_stored_endpoints;
-use crate::resolve::test_support::{node, TempStore};
-use crate::shared::{Edge, EdgeKind, Language, NodeKind};
-use crate::store::StoreBatch;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::TempStore;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::store::StoreBatch;
 
 fn edge(source: &str, target: &str) -> Edge {
     Edge {

@@ -1,7 +1,9 @@
 //! Decorator references of a declaration (f2b04c92 tree-sitter.ts extractDecoratorsFor 7059-7208).
 
 use super::super::ExtractorContext;
-use crate::{extract::markup::bare_ref, shared::EdgeKind, shared::Language};
+use crate::markup::bare_ref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

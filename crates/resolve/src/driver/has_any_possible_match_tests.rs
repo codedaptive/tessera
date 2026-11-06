@@ -1,10 +1,12 @@
 //! The name pre-filter: a name, or a part of it, must exist as a node name.
 
 use super::has_any_possible_match::has_any_possible_match;
-use crate::resolve::test_support::{context_of, node};
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
-fn ctx() -> crate::resolve::context::MemoryContext {
+fn ctx() -> ::resolve_base::context::MemoryContext {
     let n = |name: &str| {
         node(
             name,

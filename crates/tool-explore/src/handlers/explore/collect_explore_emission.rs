@@ -1,15 +1,12 @@
 //! Build delivery proof from exact disk spans in surviving fences; pointers and byte-altered signatures prove nothing.
 use super::rendering::{read_explore_file, FileSection};
-use crate::server::projects::ProjectHandle;
-use crate::tools::{
-    explore::{
-        dedup::merge_ranges,
-        session::{ExploreEmission, ExploreFileEmission},
-        source::SourceView,
-    },
-    project::IndexedProject,
-    search::js_length,
-};
+use ::server_core::projects::ProjectHandle;
+use crate::explore::dedup::merge_ranges;
+use crate::explore::session::ExploreEmission;
+use crate::explore::session::ExploreFileEmission;
+use crate::explore::source::SourceView;
+use ::tool_support::project::IndexedProject;
+use ::search::search::js_length;
 pub(crate) fn collect_explore_emission(
     project: &IndexedProject,
     query: &str,

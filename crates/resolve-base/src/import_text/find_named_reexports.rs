@@ -8,7 +8,7 @@ use super::parse_from_clause::parse_from_clause;
 use super::parse_specifier::parse_specifier;
 use super::skip_whitespace::skip_whitespace;
 use super::split_specifier_list::split_specifier_list;
-use crate::resolve::types::ReExport;
+use crate::types::ReExport;
 
 /// The position of the `{` after `export`, whitespace and an optional `type` modifier (itself followed by optional
 /// whitespace), or `None`.

@@ -1,7 +1,7 @@
 //! `kind_bonus`: the fork's `kindBonus` table (query-utils.ts:483-510).
 
-use crate::shared::NodeKind;
-use crate::tools::search::scoring::kind_bonus;
+use ::shared::NodeKind;
+use crate::search::scoring::kind_bonus;
 
 #[test]
 fn gives_the_fork_bonus_for_every_kind() {

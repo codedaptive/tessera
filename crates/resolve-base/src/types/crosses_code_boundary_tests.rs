@@ -1,7 +1,7 @@
 //! Code families: web, native, python and the like cross; config and markup never do.
 
 use super::crosses_code_boundary;
-use crate::shared::Language::*;
+use ::shared::Language::*;
 
 #[test]
 fn different_code_families_cross() {

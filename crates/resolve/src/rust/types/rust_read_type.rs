@@ -4,8 +4,9 @@ use super::{
     rust_captures, rust_is_std_wrapper_path, rust_path_head, rust_read_kind, RustTypeRead,
     RustWrittenType,
 };
-use crate::resolve::rust::{scopes::split_rust_top_level, RustCx};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn rust_read_type(
     written: &RustWrittenType,

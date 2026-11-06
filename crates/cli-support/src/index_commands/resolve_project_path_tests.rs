@@ -1,6 +1,7 @@
 use super::resolve_project_path;
-use crate::shared::test_support::TempDir;
-use crate::store::{location::database_path, Store};
+use ::shared::test_support::TempDir;
+use ::store::location::database_path;
+use ::store::Store;
 
 #[test]
 fn finds_the_schema_bearing_parent_or_returns_the_original_absolute_path() {

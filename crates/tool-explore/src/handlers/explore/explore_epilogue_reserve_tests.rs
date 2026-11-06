@@ -4,7 +4,7 @@ use super::explore_pointer_line::explore_pointer_line;
 use super::explore_summary::explore_summary;
 use super::explore_test_fixture::{gather, ranked};
 use super::rendering::ExploreAllocation;
-use crate::tools::search::js_length;
+use ::search::search::js_length;
 
 const CLIFF_HEADER: &str = "**Not shown above — explore these names for their source**";
 

@@ -1,4 +1,4 @@
-//! The read interface the resolvers call, and its in-memory implementation.
+//! resolve-base's modules from the resolve lane.
 
 mod file_lines;
 mod memory_context;
@@ -9,11 +9,9 @@ mod memory_context_record_supertype;
 mod memory_context_record_unresolved_supertype;
 mod memory_context_resolution;
 mod resolution_context;
-
-pub(crate) use file_lines::file_lines;
+pub use file_lines::file_lines;
 pub use memory_context::MemoryContext;
 pub use resolution_context::ResolutionContext;
-
 #[cfg(test)]
 mod file_lines_tests;
 #[cfg(test)]

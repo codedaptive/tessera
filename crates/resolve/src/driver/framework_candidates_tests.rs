@@ -1,12 +1,10 @@
 use super::ReferenceResolver;
-use crate::resolve::{
-    context::MemoryContext,
-    frameworks::{
-        test_support::{reference, Stub},
-        FrameworkRegistry,
-    },
-    types::{ResolvedBy, ResolvedRef},
-};
+use ::resolve_base::context::MemoryContext;
+use crate::frameworks::test_support::reference;
+use crate::frameworks::test_support::Stub;
+use crate::frameworks::FrameworkRegistry;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
 use std::sync::Arc;
 
 #[test]

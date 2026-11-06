@@ -1,7 +1,10 @@
 use super::{
     callable_test_support::CallableFixture, extract_tree_sitter, test_support::*, MetadataHooks,
 };
-use crate::shared::{EdgeKind, ExtractionResult, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 struct Constants;

@@ -1,9 +1,12 @@
 //! `rust_provided_method`: a unique trait's provided method, for a type with an impl of the trait.
 
 use super::{rust_has_body, rust_trait_implemented, rust_trait_in_scope, rust_trait_of};
-use crate::resolve::rust::RustCx;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{Language, NodeKind};
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// The fork's `rustProvidedMethod` (11700–11712): impl headers are read from source in `files` and the trait's
 /// own file; derive-only evidence belongs to the written-receiver stage (`rust_derived_trait_method`). `None` means

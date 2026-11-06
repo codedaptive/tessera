@@ -1,5 +1,5 @@
-use crate::shared::GitignoreRules;
-use crate::extract::discover::DefaultIgnore;
+use ::shared::GitignoreRules;
+use crate::discover::DefaultIgnore;
 
 #[test]
 fn without_project_rules_is_its_rules_plus_the_build_output_rule() {

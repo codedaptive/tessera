@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use crate::store::row::SqlValue;
+use crate::row::SqlValue;
 
 /// Match `ref_name IN (text names) OR (instr(ref_name, '.') > 1 AND first_part IN (text names))`.
 /// Exact matching preserves storage classes; only the instr/substr branch coerces a numeric scalar to text.

@@ -6,7 +6,7 @@ use super::candidate_filters::CandidateFilters;
 use super::fts_candidate_page::fts_candidate_page;
 use super::node_catalog::NodeCatalog;
 use super::rank_fixture::{ids, node, RankIndex};
-use crate::shared::Node;
+use ::shared::Node;
 
 fn page_of(
     index: &mut RankIndex,

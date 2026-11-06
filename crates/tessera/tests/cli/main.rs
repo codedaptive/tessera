@@ -18,9 +18,14 @@ use serde_json::{json, Value};
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use tessera::cli::{glyphs_for_terminal, serve_command, ServeEnv};
-use tessera::server::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
-use tessera::shared::PROGRAM_NAME;
+use ::cli_support::glyphs_for_terminal;
+use ::cli_host::serve_command;
+use ::cli_support::ServeEnv;
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::protocol::ToolResult;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn executable_hints_use_program_name_in_top_level_usage() {

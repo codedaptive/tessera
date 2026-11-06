@@ -3,7 +3,7 @@
 use super::{
     is_literal_receiver, peel_swift_call_wrappers, peel_ts_js_receiver, receiver_call_name,
 };
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// `func` is the call's member callee: a `member_expression` (JS/TS `property`), `attribute` (Python),

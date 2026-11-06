@@ -1,6 +1,7 @@
 use super::rust_nearest_root_module::rust_nearest_root_module;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 #[test]
 fn the_first_lib_or_main_up_the_directories() {

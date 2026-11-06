@@ -1,7 +1,8 @@
 //! `get_node_metrics`: graph.test.ts `getNodeMetrics()`.
 
-use crate::tools::graph::queries::{GraphQueryManager, NodeMetrics};
-use crate::tools::graph::test_support::graph_fixture;
+use crate::graph::queries::GraphQueryManager;
+use crate::graph::queries::NodeMetrics;
+use crate::graph::test_support::graph_fixture;
 
 #[test]
 fn returns_the_metrics_of_a_node() {

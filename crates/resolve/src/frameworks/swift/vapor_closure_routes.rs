@@ -4,10 +4,10 @@ use super::{
     closing_brace::closing_brace, closure_call_names::closure_call_names,
     vapor_route_arguments::vapor_route_arguments,
 };
-use crate::resolve::frameworks::{
-    route_node::route_node, source_site::source_site, FrameworkExtractionResult,
-};
-use crate::shared::EdgeKind;
+use crate::frameworks::route_node::route_node;
+use crate::frameworks::source_site::source_site;
+use crate::frameworks::FrameworkExtractionResult;
+use ::shared::EdgeKind;
 use std::collections::HashMap;
 
 fn registration(safe: &str, start: usize, receiver: &str, args: &str) -> bool {

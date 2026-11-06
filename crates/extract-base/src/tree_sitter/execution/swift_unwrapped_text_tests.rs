@@ -2,7 +2,7 @@
 //! Swift parses.
 
 use super::swift_unwrapped_text;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "func f() {\n    let e = !Settings.Defaults.isOn()\n    \

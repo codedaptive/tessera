@@ -1,6 +1,6 @@
 use std::fs;
 
-use crate::extract::discover::read_gitignore_patterns;
+use crate::discover::read_gitignore_patterns;
 
 fn temp_file(name: &str, bytes: &[u8]) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!("tessera-gi-{}-{name}", std::process::id()));

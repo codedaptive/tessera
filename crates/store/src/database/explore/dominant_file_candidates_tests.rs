@@ -2,9 +2,12 @@
 
 use super::add_file::add_file;
 use super::record_reads::record_reads;
-use crate::shared::EdgeKind;
-use crate::store::database::test_store::{edge, node, writer};
-use crate::store::{DominantFileResult, StoreBatch};
+use ::shared::EdgeKind;
+use crate::database::test_store::edge;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::DominantFileResult;
+use crate::StoreBatch;
 
 #[test]
 fn dominant_one_edges_first_scan_not_a_node_pair_probe_and_ties_break_by_path() {

@@ -1,8 +1,10 @@
 use super::index_test_support::write;
 use super::scan_index_paths::scan_index_paths;
 use super::{IndexPhase, IndexProgress};
-use crate::extract::{scan_directory, ScanConfig, ScanSkipStats};
-use crate::sync::git::fake_git::temp_dir;
+use ::source_files::scan_directory;
+use ::source_files::ScanConfig;
+use ::source_files::ScanSkipStats;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn unsupported_summary_scan_reports_each_accepted_file_as_it_is_found() {

@@ -12,7 +12,7 @@ pub(crate) fn branch_guards_in_source(
     let Some(rules) = branch_rules_for(language) else {
         return Ok(Vec::new());
     };
-    let Some(grammar) = crate::langs::grammar_for(language) else {
+    let Some(grammar) = ::kernel::langs::grammar_for(language) else {
         return Ok(Vec::new());
     };
     // The fork bounds query-time parsing at 256 KiB; huge files simply have no branch annotation.
@@ -47,7 +47,7 @@ fn site_node<'a>(
         Some(c) => usize::try_from(c).map_err(|e| e.to_string())?,
         None => text
             .char_indices()
-            .find(|(_, c)| !crate::tools::search::is_js_whitespace(*c))
+            .find(|(_, c)| !::search::search::is_js_whitespace(*c))
             .map_or(0, |(i, _)| i),
     };
     let point = Point { row, column: col };

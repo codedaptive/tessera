@@ -2,10 +2,14 @@
 //! A name the implementing type does not declare is an authoritative absence, never a guess at another owner.
 
 use super::match_rust_self_path::match_rust_self_path;
-use crate::resolve::rust::types::RustCallResult;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::types::RustCallResult;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Thing;\nimpl Thing {\n    pub fn make() -> Thing {\n        Thing\n    }\n    pub fn run() -> Thing {\n        Self::make()\n    }\n    pub fn lost() -> Thing {\n        Self::missing()\n    }\n}\n";
 

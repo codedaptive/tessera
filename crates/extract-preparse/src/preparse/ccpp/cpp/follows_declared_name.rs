@@ -1,7 +1,8 @@
 //! `follows_declared_name`: the fork's `followsDeclaredName`.
 
 use super::{is_cpp_keyword, is_cpp_type_keyword};
-use crate::extract::js::{is_js_space, is_word};
+use ::source_files::js::is_js_space;
+use ::source_files::js::is_word;
 
 /// Whether the identifier ending at `code[last]` is a name a declaration declares: it has a lowercase letter, is no
 /// keyword, and follows a type (a type name, a type keyword, `*`, `&`, a template's `>`, or `const`/`volatile`

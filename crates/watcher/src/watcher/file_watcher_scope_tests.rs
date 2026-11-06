@@ -7,9 +7,11 @@ use std::time::{Duration, Instant};
 use super::shared_status::SharedStatus;
 use super::watch_state::WatchState;
 use super::watcher_test_support::state_for;
-use crate::extract::ScanConfig;
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::{FileWatcher, WatchOptions, WatchProbe};
+use ::source_files::ScanConfig;
+use ::repo_state::git::fake_git::temp_dir;
+use crate::FileWatcher;
+use crate::WatchOptions;
+use crate::WatchProbe;
 
 /// The default watch options with the watch policy fixed on, whatever the machine's environment says.
 fn default_watch() -> WatchOptions {

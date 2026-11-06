@@ -3,7 +3,8 @@ use std::time::Duration;
 
 use super::builder_test_support::idle_shared_with;
 use super::JobEvent;
-use crate::sync::{JobKind, QueueClock};
+use crate::JobKind;
+use crate::QueueClock;
 
 struct Fixed;
 

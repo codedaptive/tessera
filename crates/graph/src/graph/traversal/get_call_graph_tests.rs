@@ -1,7 +1,7 @@
 //! `get_call_graph`: graph.test.ts `getCallGraph()`.
 
-use crate::tools::graph::test_support::graph_fixture;
-use crate::tools::graph::traversal::GraphTraverser;
+use crate::graph::test_support::graph_fixture;
+use crate::graph::traversal::GraphTraverser;
 
 #[test]
 fn holds_the_focus_its_callers_and_its_callees() {

@@ -6,8 +6,11 @@ use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use tessera::shared::{Edge, Node, UnresolvedReference};
-use tessera::store::{Store, StoreBatch};
+use ::shared::Edge;
+use ::shared::Node;
+use ::shared::UnresolvedReference;
+use ::store::Store;
+use ::store::StoreBatch;
 
 use crate::rows::{call, file, node, reference};
 use crate::temp_dir::TempDir;

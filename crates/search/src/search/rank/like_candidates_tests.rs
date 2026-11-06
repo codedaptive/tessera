@@ -4,10 +4,10 @@ use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::like_candidates::like_candidates;
 use super::rank_fixture::{catalog, ids, node, of_kind};
-use crate::shared::NodeKind;
-use crate::tools::search::query::FieldFilters;
+use ::shared::NodeKind;
+use crate::search::query::FieldFilters;
 
-fn like(nodes: &[crate::shared::Node], text: &str, filters: &CandidateFilters) -> Vec<Candidate> {
+fn like(nodes: &[::shared::Node], text: &str, filters: &CandidateFilters) -> Vec<Candidate> {
     like_candidates(&catalog(nodes), text, filters, 10, 0)
 }
 

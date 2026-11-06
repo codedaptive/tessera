@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use crate::shared::Edge;
+use ::shared::Edge;
 
 /// Sort `edges`, read for the ids `asked` (repeats allowed), as `InMemoryGraph` lists them: grouped by the first
 /// position of their near end in `asked`, each group in the single-id read's order: kind text, far end, line, column

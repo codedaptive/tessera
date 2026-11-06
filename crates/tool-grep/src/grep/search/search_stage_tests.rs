@@ -1,6 +1,6 @@
 use super::{grep_options::GrepOptions, search_stage::search_stage};
-use crate::shared::Language;
-use crate::tools::project::test_project::TestProject;
+use ::shared::Language;
+use ::tool_support::project::test_project::TestProject;
 
 #[test]
 fn stage_returns_ranks_for_focused_files_even_when_none_are_readable() {

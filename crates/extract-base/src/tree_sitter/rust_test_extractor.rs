@@ -2,7 +2,7 @@
 //! This adapter is not routed in production.
 
 use super::LanguageExtractor;
-use crate::shared::Language;
+use ::shared::Language;
 
 pub struct RustTestExtractor;
 

@@ -1,9 +1,15 @@
 use super::{fold_script_result, ScriptFold};
-use super::super::markup::markup_node;
-use crate::shared::{
-    Edge, EdgeKind, ExtractionError, ExtractionResult, Language, Node, NodeKind, ReferenceKind, Severity,
-    UnresolvedReference,
-};
+use ::extract_base::markup::markup_node;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::ExtractionError;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::shared::Severity;
+use ::shared::UnresolvedReference;
 
 fn node(id: &str, kind: NodeKind, line: u32) -> Node {
     let mut n = markup_node(id.into(), kind, id, id.into(), "a.vue", Language::Typescript, 0);

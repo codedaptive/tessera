@@ -1,13 +1,12 @@
 use super::{
     build_explore_miss::build_explore_miss, gather::ExploreGather, rendering::ExploreAnswer,
 };
-use crate::server::projects::ProjectHandle;
-use crate::tools::{
-    explore::{diagnostics::ExploreDiagnostics, session::ExploreEmission},
-    handlers::focus::nothing_in_focus_text,
-    project::IndexedProject,
-    search::js_length,
-};
+use ::server_core::projects::ProjectHandle;
+use crate::explore::diagnostics::ExploreDiagnostics;
+use crate::explore::session::ExploreEmission;
+use ::tool_support::handlers::focus::nothing_in_focus_text;
+use ::tool_support::project::IndexedProject;
+use ::search::search::js_length;
 use serde_json::{Map, Value};
 
 pub(crate) fn build_explore_empty_answer(

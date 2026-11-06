@@ -1,4 +1,5 @@
-//! Ranked source reservations, whole-line rendering and conservative delivery proof.
+//! tool-explore's modules from the tools lane.
+
 mod adaptive;
 mod adaptive_decision;
 pub(crate) use adaptive_decision::AdaptiveDecision;

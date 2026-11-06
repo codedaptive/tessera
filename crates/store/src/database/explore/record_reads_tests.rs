@@ -1,8 +1,9 @@
 //! Installing the delegate records reads without changing their results.
 
 use super::record_reads::record_reads;
-use crate::store::database::test_store::{node, writer};
-use crate::store::StoreBatch;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::StoreBatch;
 
 #[test]
 fn dominant_read_recorder_delegates_and_records() {

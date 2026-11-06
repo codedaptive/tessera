@@ -1,7 +1,8 @@
 //! A method a supertype declares.
 
 use super::inherited_class_method::inherited_class_method;
-use crate::resolve::test_support::{node_at, swift_project};
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
 
 const FILE: &str = "class Root {
     func reset() {}

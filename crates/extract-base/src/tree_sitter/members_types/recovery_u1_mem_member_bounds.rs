@@ -4,8 +4,13 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, node_named, nodes_named};
-use crate::extract::tree_sitter::{extract_tree_sitter, LanguageExtractor};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::LanguageExtractor;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// Extracts a fixture that is meant to be a recovered parse: the parse must carry an error (here a zero-width
 /// MISSING node), so the fixture cannot silently become ordinary syntax. The walker extracts error trees as written.

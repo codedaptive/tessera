@@ -1,5 +1,5 @@
 use super::{test_support::*, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn empty_names_never_create_nodes_or_contains_edges() {
@@ -26,7 +26,7 @@ fn first_identity_is_legacy_and_later_same_line_positions_use_columns() {
         .collect();
     assert_eq!(
         functions[0].id,
-        crate::ids::node_id("src/test.rs", "function", "f", 1)
+        ::kernel::ids::node_id("src/test.rs", "function", "f", 1)
     );
     assert_eq!(functions[1].id, format!("{}:10", functions[0].id));
     assert!(result.edges.iter().all(|e| e.line.is_none()

@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::open_writer_handles::open_writer_handles;
 use super::search_writer::SearchWriter;
-use crate::tools::search::corpus::search_sidecar_path::search_sidecar_path;
+use crate::search::corpus::search_sidecar_path::search_sidecar_path;
 
 impl SearchWriter {
     /// Open the search sidecar of the index at `db_path` (`search_sidecar_path`) for writing, creating its files

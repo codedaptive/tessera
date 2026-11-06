@@ -1,8 +1,10 @@
 use std::time::{Duration, UNIX_EPOCH};
 
-use crate::extract::hash_content;
-use crate::shared::{FileRecord, Language};
-use crate::tools::project::test_project::{file_record, TestProject};
+use ::source_files::hash_content;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::TestProject;
 
 use super::is_file_stale_on_disk::is_file_stale_on_disk;
 

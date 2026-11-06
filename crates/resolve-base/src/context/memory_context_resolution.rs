@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use super::{MemoryContext, ResolutionContext};
-use crate::shared::Node;
+use ::shared::Node;
 
 impl MemoryContext {
     fn pick(&self, indexes: Option<&Vec<usize>>) -> Vec<Node> {

@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::{alias_and_base_url_candidates, apply_aliases, load_project_aliases};
-use crate::resolve::test_support::disk_context;
+use crate::test_support::disk_context;
 
 fn file(path: &'static str, content: serde_json::Value) -> (&'static str, String) {
     (path, content.to_string())

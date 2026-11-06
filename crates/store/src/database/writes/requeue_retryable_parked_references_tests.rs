@@ -4,11 +4,15 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use crate::store::database::query::ascending::ascending;
-use crate::store::database::test_store::{reference, writer};
-use crate::store::row::{sql_row, SqlValue};
-use crate::store::test_dir::TestDir;
-use crate::store::{Store, StoreBatch, StoreError};
+use crate::database::query::ascending::ascending;
+use crate::database::test_store::reference;
+use crate::database::test_store::writer;
+use crate::row::sql_row;
+use crate::row::SqlValue;
+use crate::test_dir::TestDir;
+use crate::Store;
+use crate::StoreBatch;
+use crate::StoreError;
 
 pub(super) fn parked(label: &str, entries: &[(&str, &str)]) -> (TestDir, Store) {
     let (dir, store) = writer(label);

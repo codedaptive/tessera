@@ -1,6 +1,6 @@
 //! `is_qualified_symbol`.
 
-use crate::tools::graph::symbol_lookup::is_qualified_symbol;
+use crate::graph::symbol_lookup::is_qualified_symbol;
 
 #[test]
 fn classifies_bare_and_qualified_queries() {

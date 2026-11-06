@@ -5,10 +5,9 @@ use super::{
     vapor_on_routes::vapor_on_routes, vapor_receiver_types::vapor_receiver_types,
     vapor_use_routes::vapor_use_routes,
 };
-use crate::resolve::{
-    frameworks::FrameworkExtractionResult,
-    strip_comments::{strip_comments_for_regex, CommentLang},
-};
+use crate::frameworks::FrameworkExtractionResult;
+use ::strip_comments::strip_comments::strip_comments_for_regex;
+use ::strip_comments::strip_comments::CommentLang;
 
 pub(super) fn extract_vapor(file: &str, content: &str) -> FrameworkExtractionResult {
     if !file.ends_with(".swift") {

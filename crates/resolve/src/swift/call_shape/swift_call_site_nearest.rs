@@ -3,7 +3,7 @@
 use super::nearest_swift_members::nearest_swift_members;
 use super::swift_call_kind::SwiftCallKind;
 use super::swift_call_site::SwiftCallSite;
-use crate::shared::Node;
+use ::shared::Node;
 
 impl SwiftCallSite<'_> {
     /// The candidates left to rank: for a call with no receiver or through `self.` / `super.`, the nearest members

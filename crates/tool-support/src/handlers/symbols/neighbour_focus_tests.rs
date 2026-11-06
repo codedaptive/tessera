@@ -1,9 +1,13 @@
 use super::{neighbour_answer, NeighbourSide};
-use crate::shared::{EdgeKind, Node, NodeKind};
-use crate::tools::handlers::test_graph::{edge, graph_project, symbol};
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::handlers::test_graph::edge;
+use crate::handlers::test_graph::graph_project;
+use crate::handlers::test_graph::symbol;
 use serde_json::{json, Value};
 
-fn answer(nodes: &[Node], edges: &[crate::shared::Edge], args: Value) -> String {
+fn answer(nodes: &[Node], edges: &[::shared::Edge], args: Value) -> String {
     let project = graph_project("neighbour-focus", nodes, edges);
     let result = neighbour_answer(
         &project.open(),

@@ -1,5 +1,6 @@
-use super::{Session, ToolRegistry};
-use crate::server::anchor::RepoAnchor;
+use super::Session;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::anchor::RepoAnchor;
 
 fn strings(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| s.to_string()).collect()

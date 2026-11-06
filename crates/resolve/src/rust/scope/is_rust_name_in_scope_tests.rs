@@ -1,7 +1,9 @@
 use super::is_rust_name_in_scope::is_rust_name_in_scope;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::RustCaller;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 const READS: ReferenceKind = ReferenceKind::Edge(EdgeKind::References);

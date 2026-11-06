@@ -1,7 +1,7 @@
 //! `Engine::with_builder`.
 
 use super::Engine;
-use crate::server::builder::ProjectBuilder;
+use crate::builder::ProjectBuilder;
 use std::sync::Arc;
 
 impl Engine {

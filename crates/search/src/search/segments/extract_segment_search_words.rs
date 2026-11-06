@@ -4,7 +4,8 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::tools::search::segments::{extract_prose_candidates, split_identifier_segments};
+use crate::search::segments::extract_prose_candidates;
+use crate::search::segments::split_identifier_segments;
 
 /// The words to look up in the segment vocabulary for a search query: its prose candidates, then the prose
 /// candidates among the segments of its camel-humped tokens (a lowercase letter or digit followed by an uppercase

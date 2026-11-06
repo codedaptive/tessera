@@ -3,8 +3,9 @@
 use super::build_name_substring_index::build_name_substring_index;
 use super::name_substring_scan_order::name_substring_scan_order;
 use super::record_reads::record_reads;
-use crate::store::database::test_store::{node, writer};
-use crate::store::StoreBatch;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::StoreBatch;
 
 #[test]
 fn substring_index_scan_order_is_calibrated_once_per_kind_shape() {

@@ -1,4 +1,4 @@
-//! The `Store` type and its connection: opening as writer or reader, closing, errors, and the one write transaction every write runs in.
+//! store's modules from the store lane.
 
 pub(super) mod close;
 pub(super) mod connection;
@@ -19,10 +19,8 @@ pub(super) mod schema_version;
 pub(super) mod store;
 pub(super) mod store_error;
 pub(super) mod write_transaction;
-
 pub use store::Store;
 pub use store_error::StoreError;
-
 #[cfg(test)]
 mod close_tests;
 #[cfg(test)]

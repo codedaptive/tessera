@@ -1,5 +1,8 @@
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::handlers::test_graph::{graph_project, symbol};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::graph_project;
+use ::tool_support::handlers::test_graph::symbol;
 
 use super::node_code::node_code;
 

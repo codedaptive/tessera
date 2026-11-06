@@ -5,14 +5,16 @@ use std::collections::BTreeSet;
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::node_catalog::NodeCatalog;
-use crate::shared::Node;
-use crate::store::Store;
-use crate::tools::search::corpus::SearchReader;
-use crate::tools::search::query::fts_phrases;
-use crate::tools::search::rank::{
-    fts5_bm25, phrase_column_instances, Fts5PhraseInRow, FORK_BM25_WEIGHTS,
-};
-use crate::tools::search::tokenize::{fts_tokens, FtsToken};
+use ::shared::Node;
+use ::store::Store;
+use crate::search::corpus::SearchReader;
+use crate::search::query::fts_phrases;
+use crate::search::rank::fts5_bm25;
+use crate::search::rank::phrase_column_instances;
+use crate::search::rank::Fts5PhraseInRow;
+use crate::search::rank::FORK_BM25_WEIGHTS;
+use crate::search::tokenize::fts_tokens;
+use crate::search::tokenize::FtsToken;
 
 /// The rows FTS5 returns for the fork's `"term"* OR "term"* ...` query over `text`, with `|bm25(nodes_fts, 0, 20,
 /// 5, 1, 2)|` as each one's score.

@@ -5,8 +5,9 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use super::path_deps::PathDeps;
 use super::read_npm_path_deps::read_npm_path_deps;
 use super::read_ohpm_file_deps::read_ohpm_file_deps;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::paths::{escapes_root, join_path};
+use crate::context::ResolutionContext;
+use crate::paths::escapes_root;
+use crate::paths::join_path;
 
 const WALK_MAX_DEPTH: usize = 6;
 const WALK_DIR_BUDGET: usize = 8000;

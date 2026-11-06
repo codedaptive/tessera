@@ -1,8 +1,8 @@
 use serde_json::{json, Map, Value};
 
-use crate::server::protocol::ToolResult;
-use crate::shared::Language;
-use crate::tools::project::test_project::TestProject;
+use ::server_core::protocol::ToolResult;
+use ::shared::Language;
+use ::tool_support::project::test_project::TestProject;
 
 use super::handle_files::handle_files;
 

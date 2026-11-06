@@ -1,9 +1,10 @@
 use std::collections::HashMap;
 use std::fs;
 
-use crate::extract::discover::run_git;
-use crate::extract::discover::{scan_directory, ScanConfig};
-use crate::shared::Language;
+use crate::discover::run_git;
+use crate::discover::scan_directory;
+use crate::discover::ScanConfig;
+use ::shared::Language;
 
 #[test]
 fn keeps_source_files_and_counts_override_extensions() {

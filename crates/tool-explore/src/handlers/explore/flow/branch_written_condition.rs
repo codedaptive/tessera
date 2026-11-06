@@ -1,5 +1,6 @@
 //! Normalize synthesized condition labels; verbatim source spans keep disk bytes, while adaptive signatures are trimmed.
-use crate::tools::search::{is_js_whitespace, js_length};
+use ::search::search::is_js_whitespace;
+use ::search::search::js_length;
 pub(crate) fn branch_written_condition(source: &str) -> String {
     let text = source
         .split(is_js_whitespace)

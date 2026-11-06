@@ -5,12 +5,11 @@ use super::{
     collect_graph_definitions, format_symbol_not_found, graph_json, impact_depth, print_graph_json,
     print_graph_text, GraphAnswer,
 };
-use crate::cli::Glyphs;
-use crate::tools::graph::{
-    go_package::GoPackageReader,
-    symbol_lookup::{group_definitions, lookup_symbol_nodes},
-};
-use crate::tools::project::IndexedProject;
+use ::cli_support::Glyphs;
+use ::graph::graph::go_package::GoPackageReader;
+use ::graph::graph::symbol_lookup::group_definitions;
+use ::graph::graph::symbol_lookup::lookup_symbol_nodes;
+use ::tool_support::project::IndexedProject;
 use std::{io::Write, path::Path};
 
 /// Resolves the requested symbol once, keeping misses informational and store errors fatal.

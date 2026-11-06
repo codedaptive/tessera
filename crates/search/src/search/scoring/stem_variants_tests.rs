@@ -1,6 +1,6 @@
 //! `stem_variants`: the fork's `getStemVariants` (query-utils.ts).
 
-use crate::tools::search::scoring::stem_variants;
+use crate::search::scoring::stem_variants;
 
 fn stems(term: &str) -> Vec<String> {
     stem_variants(term)

@@ -1,9 +1,14 @@
 //! `traverse_bfs`: graph.test.ts `traverse()` and the #1087 / #1090 regressions.
 
-use crate::shared::{EdgeKind as E, NodeKind as K};
-use crate::tools::graph::reader::InMemoryGraph;
-use crate::tools::graph::test_support::{edge, graph_fixture, t_node};
-use crate::tools::graph::traversal::{GraphTraverser, TraversalDirection, TraversalOptions};
+use ::shared::EdgeKind as E;
+use ::shared::NodeKind as K;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::graph_fixture;
+use crate::graph::test_support::t_node;
+use crate::graph::traversal::GraphTraverser;
+use crate::graph::traversal::TraversalDirection;
+use crate::graph::traversal::TraversalOptions;
 
 fn opts(max_depth: Option<u32>, direction: TraversalDirection) -> TraversalOptions {
     TraversalOptions {

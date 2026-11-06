@@ -1,6 +1,7 @@
 use super::rust_module_at::rust_module_at;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 #[test]
 fn an_offset_in_nested_inline_modules_is_their_module() {

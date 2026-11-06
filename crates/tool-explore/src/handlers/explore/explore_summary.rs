@@ -1,6 +1,6 @@
 //! Count surviving source sections; when none contain source, fall back to gathered symbols and grouped files.
 use super::{gather::ExploreGather, rank::RankedExplore, rendering::FileSection};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use std::collections::HashSet;
 pub(crate) fn explore_summary(
     g: &ExploreGather,

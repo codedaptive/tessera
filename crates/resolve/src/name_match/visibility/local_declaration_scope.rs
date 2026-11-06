@@ -1,7 +1,9 @@
 //! `local_declaration_scope`: the function body a variable declaration is local to.
 
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The lines (first, last) of the innermost multi-line function or method of the candidate's file that holds its
 /// first line, when the declaration is local to it (fork `localDeclarationScope`); `None` for a declaration at file,

@@ -1,5 +1,5 @@
 use super::{centered_window_of, SourceView};
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 
 // Ten lines of four characters: each costs 5 units unnumbered.
 const TEN: &str = "xxxx\nxxxx\nxxxx\nxxxx\nxxxx\nxxxx\nxxxx\nxxxx\nxxxx\nxxxx";

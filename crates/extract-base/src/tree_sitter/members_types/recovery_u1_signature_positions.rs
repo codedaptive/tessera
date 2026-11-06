@@ -4,8 +4,10 @@
 
 use super::native_fixture::Native;
 use super::observe::{all_refs, extract_checked, kinds_named, nodes_named, refs_from};
-use crate::extract::tree_sitter::LanguageHooks;
-use crate::shared::{EdgeKind, Language, NodeKind};
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 /// Pinned Dart branch of `extractTypeAnnotations` (tree-sitter.ts:8334-8359) unwraps a `method_signature` to its inner

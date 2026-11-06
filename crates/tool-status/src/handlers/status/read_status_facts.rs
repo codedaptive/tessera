@@ -1,7 +1,7 @@
 //! `read_status_facts`: read what `codegraph_status` reports from one project.
 
-use crate::sync::changes_since_index;
-use crate::tools::project::IndexedProject;
+use ::repo_state::changes_since_index;
+use ::tool_support::project::IndexedProject;
 
 use super::read_status_facts_with_measure::read_status_facts_with_measure;
 use super::status_facts::StatusFacts;

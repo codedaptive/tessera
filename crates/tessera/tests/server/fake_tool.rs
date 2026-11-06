@@ -3,7 +3,9 @@
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
-use tessera::server::protocol::{Tool, ToolCall, ToolResult};
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
 
 pub struct EchoTool {
     pub calls: Arc<AtomicUsize>,

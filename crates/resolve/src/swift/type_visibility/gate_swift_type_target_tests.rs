@@ -1,8 +1,13 @@
 use super::gate_swift_type_target::gate_swift_type_target;
 use super::swift_memo::SwiftMemo;
-use crate::resolve::test_support::{node_at, swift_project, uref};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language};
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 const A: &str = "A.swift";
 const SRC: &str = "class Operation {}

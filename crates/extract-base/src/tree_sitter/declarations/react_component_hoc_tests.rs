@@ -2,7 +2,8 @@
 //! (f2b04c92 tree-sitter.ts:2475-2502, isTypedStyledTemplate 2517-2538), read on the TSX grammar's own parse.
 
 use super::react_component_hoc;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 
 /// `None`: no wrapper; `Some(None)`: a wrapper without an inline render; `Some(Some(kind))`: the render's kind.
 fn verdict(source: &str) -> Option<Option<String>> {

@@ -1,5 +1,7 @@
 use super::{git_worktree_root, GitEnvPolicy};
-use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
+use crate::test_repo::add_worktree;
+use crate::test_repo::init_repo;
+use crate::test_repo::TempDir;
 
 #[test]
 fn a_subdirectory_resolves_to_the_checkout_root() {

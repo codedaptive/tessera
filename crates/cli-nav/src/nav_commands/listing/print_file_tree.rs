@@ -1,7 +1,8 @@
 //! The CLI's glyph-aware directory tree, without Markdown framing.
 
-use crate::cli::Glyphs;
-use crate::shared::{locale_compare, FileRecord};
+use ::cli_support::Glyphs;
+use ::shared::locale_compare;
+use ::shared::FileRecord;
 use std::io::{self, Write};
 
 #[derive(Default)]

@@ -1,6 +1,8 @@
-use super::super::super::markup::markup_node;
+use ::extract_base::markup::markup_node;
 use super::vue_template_call_refs;
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn a_bare_call_to_an_own_method_is_an_edge_and_the_rest_references() {

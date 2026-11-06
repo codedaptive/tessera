@@ -2,7 +2,8 @@
 
 use serde::Serialize;
 
-use crate::store::row::{RowError, SqlValue};
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 /// `value` as compact JSON text, or NULL for `None` (the fork's `x ? JSON.stringify(x) : null`). An empty list is
 /// truthy in JavaScript, so it is written as `[]`, not NULL. Object keys keep their order (serde_json

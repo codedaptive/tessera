@@ -1,5 +1,5 @@
 use super::building_note::building_note;
-use super::session_builder_support_tests::building_text;
+use ::server_host::protocol::session_builder_support_tests::building_text;
 use std::path::Path;
 
 #[test]

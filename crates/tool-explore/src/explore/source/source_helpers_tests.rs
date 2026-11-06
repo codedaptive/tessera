@@ -1,6 +1,6 @@
 use super::*;
-use crate::shared::NodeKind;
-use crate::tools::explore::session::ExploreLineRange;
+use ::shared::NodeKind;
+use crate::explore::session::ExploreLineRange;
 fn span(name: &str, start: u32, end: u32, importance: f64, spine: bool) -> ExploreWantedSpan {
     ExploreWantedSpan {
         name: name.into(),

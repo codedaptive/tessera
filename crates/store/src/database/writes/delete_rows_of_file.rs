@@ -2,9 +2,9 @@
 
 use persistence_kit::{RowStore, TypedValue};
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::database::query::text_in_chunks::text_in_chunks;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::text_eq::text_eq;
+use crate::database::query::text_in_chunks::text_in_chunks;
 
 /// Delete the file at `path` and everything that hangs off its nodes, on `rows` (the caller's transaction): edges
 /// from or to them, references from them, the nodes, the file record. The fork gets the same from `ON DELETE

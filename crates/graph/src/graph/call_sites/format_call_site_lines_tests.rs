@@ -1,4 +1,4 @@
-use crate::tools::graph::call_sites::format_call_site_lines;
+use crate::graph::call_sites::format_call_site_lines;
 
 #[test]
 fn call_site_format_shows_all_lines_within_the_limit() {

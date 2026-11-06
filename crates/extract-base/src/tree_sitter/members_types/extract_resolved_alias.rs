@@ -1,7 +1,8 @@
 //! Aggregate aliases create the outer symbol before inheritance and inner members.
 
 use super::super::{docstring_for, ExtractorContext, NodeExtra};
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

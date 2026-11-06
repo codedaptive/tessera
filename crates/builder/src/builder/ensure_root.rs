@@ -8,10 +8,10 @@ use super::rearm_watch::rearm_watch;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use super::{EnsureOutcome, UnbuiltDirectory};
-use crate::server::writer::is_rebuild_in_progress;
-use crate::shared::git::canonical_path;
-use crate::store::location::database_path;
-use crate::sync::JobKind;
+use ::host_lock::writer::is_rebuild_in_progress;
+use ::shared::git::canonical_path;
+use ::store::location::database_path;
+use crate::JobKind;
 
 /// Makes the index that answers `project_path` ready. Its root is the nearest folder at or above the path that has
 /// an index; with none, the path itself, whose cold build is queued (`building`). A root whose cold build is queued

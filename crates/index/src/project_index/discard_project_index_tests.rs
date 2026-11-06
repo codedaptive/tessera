@@ -1,10 +1,15 @@
 use std::time::Duration;
 
-use crate::shared::test_support::TempDir;
-use crate::store::location::{database_path, DATABASE_FILENAME};
-use crate::store::Store;
-use crate::sync::{build_project_index, discard_project_index, sync_project_index, IndexOptions};
-use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+use ::shared::test_support::TempDir;
+use ::store::location::database_path;
+use ::store::location::DATABASE_FILENAME;
+use ::store::Store;
+use crate::build_project_index;
+use crate::discard_project_index;
+use crate::sync_project_index;
+use crate::IndexOptions;
+use ::search::search::corpus::search_sidecar_path;
+use ::search::search::corpus::SearchWriter;
 
 #[test]
 fn discards_database_wal_and_every_search_tier_before_a_fresh_build() {

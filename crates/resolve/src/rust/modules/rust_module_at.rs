@@ -3,8 +3,9 @@
 use super::rust_file_module::rust_file_module;
 use super::rust_join::rust_join;
 use super::rust_module::RustModule;
-use crate::resolve::rust::uses::{rust_block_at, rust_uses_of};
-use crate::resolve::rust::RustCx;
+use crate::rust::uses::rust_block_at;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
 
 /// The module the text at `offset` of `file_path` is written in (the fork's `rustModuleAt`): the file's, or the inline
 /// `mod` around it, whose directory adds each enclosing inline module's name.

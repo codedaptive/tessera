@@ -7,10 +7,12 @@ use std::fs;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
-use tessera::extract::{
-    clear_project_config_cache, load_extension_overrides, load_include_patterns, load_scan_config, ScanConfig,
-};
-use tessera::shared::Language;
+use ::source_files::clear_project_config_cache;
+use ::source_files::load_extension_overrides;
+use ::source_files::load_include_patterns;
+use ::source_files::load_scan_config;
+use ::source_files::ScanConfig;
+use ::shared::Language;
 
 use crate::discovery_support::temp_tree;
 use crate::project_config_support::{

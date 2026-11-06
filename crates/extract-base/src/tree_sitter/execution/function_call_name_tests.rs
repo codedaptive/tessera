@@ -1,8 +1,8 @@
 //! `function_call_name` on each language's native call (f2b04c92 tree-sitter.ts:5996-6466).
 
 use super::function_call_name::function_call_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
-use crate::shared::Language;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 fn calls<'t>(node: Node<'t>, kind: &str, found: &mut Vec<Node<'t>>) {

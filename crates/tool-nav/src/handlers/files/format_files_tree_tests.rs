@@ -1,5 +1,6 @@
-use crate::shared::{FileRecord, Language};
-use crate::tools::project::test_project::file_record;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::tool_support::project::test_project::file_record;
 
 use super::format_files_tree::format_files_tree;
 

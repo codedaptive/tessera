@@ -3,8 +3,8 @@ use super::{
     with_rebuild_locks_at_database, IndexIdentity, WriterLockInfo, REBUILD_LOCK_FILE,
     WRITER_LOCK_FILE,
 };
-use crate::server::control::ReleaseOutcome;
-use crate::shared::PROGRAM_NAME;
+use crate::control::ReleaseOutcome;
+use ::shared::PROGRAM_NAME;
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 

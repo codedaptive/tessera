@@ -1,4 +1,6 @@
-use super::{serve_lines, Session, ToolRegistry};
+use super::serve_lines;
+use super::Session;
+use ::server_core::protocol::ToolRegistry;
 use serde_json::Value;
 use std::io::{Cursor, Write};
 

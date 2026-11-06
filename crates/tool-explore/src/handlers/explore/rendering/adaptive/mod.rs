@@ -1,6 +1,11 @@
-//! Adaptive admission, body funding and source-order skeleton emission use call-local planning state, not shared history.
+//! tool-explore's modules from the tools lane.
+
 use super::super::rank::ExploreFileGroup;
-use super::{body_focus_lines, AdaptiveSource, FileBudget, RenderContext, ALLOCATION_POLICY};
+use super::body_focus_lines;
+use super::AdaptiveSource;
+use super::FileBudget;
+use super::RenderContext;
+use super::ALLOCATION_POLICY;
 mod adaptive_roles;
 use adaptive_roles::AdaptiveRoles;
 mod adaptive_body;

@@ -1,13 +1,16 @@
 //! `match_rust_type_path_method`: a multi-segment module path names only the walked type's impl.
 
 use super::{rust_impl_self_items, rust_walked_items};
-use crate::resolve::rust::{
-    calls::rust_methods_named,
-    modules::{rust_crate_root_module, rust_ref_offset, rust_use_path_items},
-    RustCx,
-};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{Language, NodeKind};
+use crate::rust::calls::rust_methods_named;
+use crate::rust::modules::rust_crate_root_module;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::modules::rust_use_path_items;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// A non-absolute path of at least three segments containing only ASCII alphanumeric/underscore bytes:
 /// the type starts uppercase, module segments do not, and the method's case is unrestricted.
@@ -78,7 +81,7 @@ fn path_types(
     offset: usize,
     r: &UnresolvedRef,
     cx: RustCx,
-) -> Vec<crate::shared::Node> {
+) -> Vec<::shared::Node> {
     let mut walked = rust_walked_items(path, &r.file_path, offset, cx);
     if walked.is_none() && bare {
         if let Some(root) = rust_crate_root_module(&r.file_path, cx) {

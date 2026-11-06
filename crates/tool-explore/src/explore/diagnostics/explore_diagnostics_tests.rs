@@ -1,6 +1,6 @@
 use super::*;
-use crate::shared::test_support::TempDir;
-use crate::tools::explore::session::*;
+use ::shared::test_support::TempDir;
+use crate::explore::session::*;
 
 pub(super) fn diag() -> ExploreDiagnostics {
     ExploreDiagnostics::start(

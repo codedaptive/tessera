@@ -1,8 +1,11 @@
 use super::objc_shape::ObjcShape;
 use super::objc_site::ObjcSite;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn ctx() -> MemoryContext {
     let mut ctx = MemoryContext::default();
@@ -16,7 +19,7 @@ fn ctx() -> MemoryContext {
     ctx
 }
 
-fn at(name: &str, line: u32) -> crate::resolve::types::UnresolvedRef {
+fn at(name: &str, line: u32) -> ::resolve_base::types::UnresolvedRef {
     uref(
         "m",
         name,

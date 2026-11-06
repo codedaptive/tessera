@@ -1,7 +1,7 @@
 //! A call through an imported binding's member: the shapes that link the member, the shapes that must not link the
 //! binding (fork `isUnresolvedJsMemberCall`, `CHAIN_SHAPE`), and the edge kind of a static call (#825).
 
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 use crate::support::Project;
 

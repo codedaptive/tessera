@@ -2,7 +2,7 @@
 //! `impl` items.
 
 use super::rust_impl_type_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "impl Foo {} impl<T> S for Buf<T> {} impl T for m::Foo {} impl<'a> T for &'a mut Bar {} \

@@ -3,8 +3,11 @@
 use super::closest_copy::closest_copy;
 use super::dir_segments::dir_segments;
 use super::path_proximity_from_dirs::path_proximity_from_dirs;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn kind_bonus(r: &UnresolvedRef, n: &Node) -> f64 {
     let callable = matches!(n.kind, NodeKind::Function | NodeKind::Method);

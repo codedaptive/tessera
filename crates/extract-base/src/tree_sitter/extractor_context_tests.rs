@@ -4,7 +4,9 @@
 
 use super::members_types::native_fixture::Native;
 use super::{extract_tree_sitter, ExtractorContext, LanguageHooks, NodeExtra};
-use crate::shared::{ExtractionResult, Language, NodeKind};
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 struct Probe;

@@ -3,7 +3,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use super::changes_since_index::{changes_since_index_with_phases, ACTIVE_MEASUREMENTS};
-use super::engine_test_support::{built, put};
+use ::index::engine::engine_test_support::built;
+use ::index::engine::engine_test_support::put;
 use super::measurement_phase::{MeasurementPhase, PhaseHook};
 use super::measurement_stop::MeasurementStop;
 use super::measurement_test_support::{
@@ -11,7 +12,7 @@ use super::measurement_test_support::{
 };
 use super::measurement_worker::measurement_worker;
 use super::{changes_since_index, ChangesSinceIndexOptions, PendingChangeCounts};
-use crate::extract::ScanConfig;
+use ::source_files::ScanConfig;
 
 #[test]
 fn a_stop_requested_before_work_opens_no_reader_and_emits_no_phase() {
@@ -126,7 +127,7 @@ fn real_shared_counts_use_one_worker_and_the_first_scan_index_and_clock() {
         let first = owner.finish_within(LONG + LIMIT);
         (joined, slots, first, late.join().unwrap())
     });
-    crate::sync::end_freshness_measurements();
+    crate::end_freshness_measurements();
     assert!(joined, "the late caller actually joined before release");
     assert_eq!(slots, 1, "two real callers occupy exactly one slot");
     let expected = PendingChangeCounts {

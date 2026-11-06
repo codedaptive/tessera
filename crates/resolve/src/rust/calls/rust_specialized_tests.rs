@@ -2,10 +2,13 @@
 //! wanted ones wins over a blanket instantiation. With no exact impl, the blanket one is kept; with nothing wanted, all are.
 
 use super::rust_specialized::rust_specialized;
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::rust_project;
-use crate::shared::{Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// `impl Wrap<u8>`'s `get` is on line 3; the blanket `impl<T> Wrap<T>`'s is on line 8.
 const SRC: &str = "pub struct Wrap<T>(pub T);\nimpl Wrap<u8> {\n    pub fn get(&self) -> u8 {\n        1\n    }\n}\nimpl<T> Wrap<T> {\n    pub fn get(&self) -> u8 {\n        2\n    }\n}\n";

@@ -1,7 +1,8 @@
 //! One node of an executable body, in the pinned order (f2b04c92 tree-sitter.ts:7464-7745).
 
 use super::super::{dependencies::type_annotations_enabled, ExtractorContext};
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

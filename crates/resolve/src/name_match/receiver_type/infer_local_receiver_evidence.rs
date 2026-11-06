@@ -4,9 +4,10 @@ use super::enclosing_scope_start_line::enclosing_scope_start_line;
 use super::normalize_inferred_type_name::normalize_inferred_type_name;
 use super::rust_receiver_matcher::rust_receiver_matcher;
 use super::swift_receiver_matcher::swift_receiver_matcher;
-use crate::resolve::context::{file_lines, ResolutionContext};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::Language;
+use ::resolve_base::context::file_lines;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 
 /// Skip lines over 10,000 units to bound regex work on generated statements. Rust counts UTF-16 units, matching
 /// the fork's source strings; Swift counts bytes.

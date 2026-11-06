@@ -4,8 +4,8 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::resolve::rust::rust_lines_of;
-use crate::resolve::rust::RustCx;
+use crate::rust::rust_lines_of;
+use crate::rust::RustCx;
 
 fn header_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

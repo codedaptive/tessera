@@ -1,4 +1,4 @@
-use super::super::js::line_starts;
+use ::source_files::js::line_starts;
 use super::liquid_position;
 
 #[test]

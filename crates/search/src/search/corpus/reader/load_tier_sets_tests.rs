@@ -3,11 +3,11 @@ use std::collections::HashSet;
 use persistence_kit::Storage;
 
 use super::load_tier_sets::load_tier_sets;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::doc_row::doc_row;
-use crate::tools::search::corpus::doc_tier::DocTier;
-use crate::tools::search::corpus::search_schema::search_schema;
-use crate::tools::search::corpus::sidecar_storage::sidecar_storage;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::doc_row::doc_row;
+use crate::search::corpus::doc_tier::DocTier;
+use crate::search::corpus::search_schema::search_schema;
+use crate::search::corpus::sidecar_storage::sidecar_storage;
 
 #[test]
 fn delta_rows_are_live_and_retired_and_base_rows_are_neither() {

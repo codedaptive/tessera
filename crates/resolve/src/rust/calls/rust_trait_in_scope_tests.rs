@@ -3,9 +3,13 @@
 //! an import under another name still makes the trait's methods callable.
 
 use super::rust_trait_in_scope::rust_trait_in_scope;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SHAPES: &str = "pub trait Shape {\n    fn area(&self) -> u8 {\n        1\n    }\n}\n";
 

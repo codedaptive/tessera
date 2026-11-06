@@ -3,9 +3,13 @@
 //! chain whose method is not the referenced one.
 
 use super::rust_receiver_text::rust_receiver_text;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Sink;\npub struct Holder {\n    pub inner: Sink,\n}\nimpl Holder {\n    pub fn run(&self) {\n        self.inner.get();\n        self.inner.other();\n    }\n}\nfn f(x: Sink) {\n    x.get();\n}\n";
 

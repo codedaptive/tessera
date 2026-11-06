@@ -2,7 +2,8 @@
 
 use serde::de::DeserializeOwned;
 
-use crate::store::row::{ColumnSource, SqlValue};
+use crate::row::ColumnSource;
+use crate::row::SqlValue;
 
 /// The value the JSON text in `column` holds (the fork's `row.x ? safeJsonParse(row.x, undefined) : undefined`).
 /// Absent, NULL, a non-text value, empty text, text that does not parse and JSON that is not of the field's shape

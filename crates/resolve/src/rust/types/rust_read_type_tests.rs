@@ -2,10 +2,16 @@
 //! wrappers (`Box`, `Rc`, ...), which it records. A trait object reads as its traits (auto traits dropped), an unwritten type
 //! or a declared generic with no bound evidence is unread, and a tuple is outside the project.
 
-use crate::resolve::rust::types::{rust_read_type, RustTypeKind, RustWrittenType};
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{rust_project, uref};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::rust::types::rust_read_type;
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Thing;\npub trait Show {}\n";
 

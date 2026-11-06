@@ -1,7 +1,7 @@
 use super::super::flow::{ExploreFlow, FlowStep};
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::tools::project::test_project::TestProject;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn a_large_spine_body_is_windowed_only_when_the_next_hop_is_inside_it() {
     let n = sym("alpha", 1, 300);

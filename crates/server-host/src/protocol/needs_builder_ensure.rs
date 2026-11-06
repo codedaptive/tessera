@@ -1,9 +1,10 @@
 //! The cheap gate that keeps reads of an open, held index off the builder's request pipe.
 
-use crate::server::anchor::git_root_by_stat;
-use crate::server::builder::ProjectBuilder;
-use crate::server::engine::Engine;
-use crate::server::writer::{writer_pid_path, REBUILD_LOCK_FILE};
+use ::server_core::anchor::git_root_by_stat;
+use crate::builder::ProjectBuilder;
+use crate::engine::Engine;
+use ::host_lock::writer::writer_pid_path;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
 use std::path::Path;
 
 /// Freshness presence proves a builder hold, not watcher health: degraded or recovering holds still count.

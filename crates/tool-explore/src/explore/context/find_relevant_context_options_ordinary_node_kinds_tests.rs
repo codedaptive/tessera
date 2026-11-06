@@ -1,5 +1,5 @@
 use super::FindRelevantContextOptions;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn unset_kinds_use_high_value_definitions_without_ordinary_imports_or_files() {

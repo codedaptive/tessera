@@ -1,7 +1,8 @@
 //! Function and method scopes share body traversal, with receiver ownership preserved.
 
 use super::{execution::commonjs_export_name, extract_name, is_owned_object_kind, symbol_metadata, ExtractorContext};
-use crate::{extract::markup::contains_edge, shared::NodeKind};
+use crate::markup::contains_edge;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

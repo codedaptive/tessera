@@ -1,7 +1,8 @@
 //! Two-space JSON.stringify on the arena: no recursive traversal or recursive drop at any nesting depth.
 
-use crate::extract::liquid::json::{JsonKind, JsonValue};
-use crate::shared::js_number_string;
+use crate::liquid::json::JsonKind;
+use crate::liquid::json::JsonValue;
+use ::shared::js_number_string;
 
 use super::ordered_properties::ordered_properties;
 use super::quote_json_string::quote_json_string;

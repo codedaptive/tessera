@@ -1,8 +1,8 @@
 //! `Store::delete_edges_by_id`: remove edges by their row id.
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::writes::delete_edge_rows::delete_edge_rows;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::writes::delete_edge_rows::delete_edge_rows;
 
 impl Store {
     /// Delete the edges whose row id (`ResolutionEdge::edge_id`) is in `edge_ids`, in one transaction (the fork's

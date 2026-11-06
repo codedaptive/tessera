@@ -3,10 +3,13 @@
 //! format; an unknown format is the tree; a set `--max-depth` is `parseInt`'s; every text answer ends blank.
 
 use super::files_command;
-use crate::cli::nav_commands::support::NavArgs;
-use crate::cli::UNICODE_GLYPHS as G;
-use crate::shared::{FileRecord, Language, PROGRAM_NAME};
-use crate::tools::project::test_project::{file_record, TestProject};
+use crate::nav_commands::support::NavArgs;
+use ::cli_support::UNICODE_GLYPHS as G;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::PROGRAM_NAME;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::TestProject;
 
 fn records() -> Vec<FileRecord> {
     vec![

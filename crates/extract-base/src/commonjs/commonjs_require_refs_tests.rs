@@ -1,5 +1,7 @@
 use super::commonjs_require_refs;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 fn names(path: &str, src: &str, language: Language) -> Vec<String> {
     commonjs_require_refs(path, src, language).into_iter().map(|r| r.reference_name).collect()

@@ -1,8 +1,12 @@
 //! `rust_trait_in_scope`: project trait impls are callable where their trait is imported.
 
-use crate::resolve::rust::{cargo::rust_project_crates, uses::rust_uses_of, RustCx};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, Node, NodeKind};
+use crate::rust::cargo::rust_project_crates;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 pub(crate) fn rust_trait_in_scope(
     name: &str,
@@ -36,5 +40,5 @@ pub(crate) fn rust_trait_in_scope(
     }
     traits
         .iter()
-        .any(|t| crate::resolve::rust::modules::rust_glob_scope(name, t, &uses, r, cx))
+        .any(|t| crate::rust::modules::rust_glob_scope(name, t, &uses, r, cx))
 }

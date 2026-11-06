@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::explore::session::*;
+use crate::explore::session::*;
 #[test]
 fn intersects_at_boundaries() {
     assert_eq!(

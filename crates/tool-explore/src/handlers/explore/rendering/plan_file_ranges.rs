@@ -1,8 +1,9 @@
 //! Granular definitions, edge sites and exact line anchors; whole-file envelopes cannot swallow them.
 use super::super::{gather::entry_connection_ids, rank::ExploreFileGroup};
 use super::{ExploreRange, RenderContext, EXACT_IMPORTANCE};
-use crate::shared::NodeKind;
-use crate::tools::{explore::source::SourceView, graph::reader::GraphReader};
+use ::shared::NodeKind;
+use crate::explore::source::SourceView;
+use ::graph::graph::reader::GraphReader;
 use std::collections::HashSet;
 pub(crate) fn plan_file_ranges(
     ctx: &RenderContext<'_>,

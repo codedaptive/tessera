@@ -1,6 +1,7 @@
 //! `package_target`: a package-relative target as a project-relative path.
 
-use crate::resolve::paths::{escapes_root, join_path};
+use crate::paths::escapes_root;
+use crate::paths::join_path;
 
 /// `./src/index.ts` inside package `dir` as a project-relative path; `None` for an empty target, one that leaves the
 /// package (`../x`), or an absolute one.

@@ -3,7 +3,7 @@
 use super::candidate_filters::CandidateFilters;
 use super::filter_only_candidates::filter_only_candidates;
 use super::rank_fixture::{catalog, ids, node, of_kind};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn every_admitted_node_by_name_in_byte_order_then_row_order_scored_one() {

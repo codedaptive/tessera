@@ -1,7 +1,7 @@
 //! Pinia setup actions are top-level function declarations and function-valued local declarators.
 
 use super::super::ExtractorContext;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

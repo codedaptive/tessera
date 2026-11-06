@@ -1,7 +1,8 @@
 //! The method a call through a class reaches on it.
 
 use super::class_strategy_method::class_strategy_method;
-use crate::resolve::test_support::{node_at, swift_project};
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
 
 const FILE: &str = "class Base {
     func check() {}

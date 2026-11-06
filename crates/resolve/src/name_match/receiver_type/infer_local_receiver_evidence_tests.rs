@@ -1,8 +1,10 @@
 //! Shared inference keeps both type and declaration-line evidence within the function's scan window.
 
 use super::infer_local_receiver_evidence::infer_local_receiver_evidence;
-use crate::resolve::test_support::{rust_project, uref};
-use crate::shared::{EdgeKind, Language};
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 #[test]
 fn u3_evidence_keeps_the_nearest_matching_line_and_its_first_pattern() {

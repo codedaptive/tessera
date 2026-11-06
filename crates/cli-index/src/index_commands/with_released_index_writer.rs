@@ -1,10 +1,13 @@
 //! Exclusive command work after the machine server releases the selected project.
 
 use super::effective_home;
-use crate::cli::ServeEnv;
-use crate::server::control::{request_project_release, ReleaseOutcome};
-use crate::server::daemon::{state_dir, ServerPaths};
-use crate::server::writer::{read_index_identity_at_database, with_rebuild_locks_at_database};
+use ::cli_support::ServeEnv;
+use ::server_host::control::request_project_release;
+use ::host_lock::control::ReleaseOutcome;
+use ::server_host::daemon::state_dir;
+use ::server_host::daemon::ServerPaths;
+use ::host_lock::writer::read_index_identity_at_database;
+use ::host_lock::writer::with_rebuild_locks_at_database;
 use std::io;
 use std::path::Path;
 use std::time::Duration;

@@ -7,11 +7,13 @@ use std::any::Any;
 use std::sync::Mutex;
 
 use serde_json::{json, Value};
-use tessera::server::allowlist::ToolAllowlist;
-use tessera::server::anchor::RepoAnchor;
-use tessera::server::protocol::{SessionCall, ToolCall, ToolRegistry};
-use tessera::tools::explore::session::ExploreSessionState;
-use tessera::tools::registry::tool_registry;
+use ::server_core::allowlist::ToolAllowlist;
+use ::server_core::anchor::RepoAnchor;
+use ::server_core::protocol::SessionCall;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolRegistry;
+use ::tool_explore::explore::session::ExploreSessionState;
+use ::cli::registry::tool_registry;
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::{answer_text, explore};

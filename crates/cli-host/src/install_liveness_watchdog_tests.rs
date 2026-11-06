@@ -1,4 +1,5 @@
-use super::{install_liveness_watchdog, ServeEnv};
+use super::install_liveness_watchdog;
+use ::cli_support::ServeEnv;
 
 #[test]
 fn opted_out_starts_nothing_and_otherwise_starts_one() {

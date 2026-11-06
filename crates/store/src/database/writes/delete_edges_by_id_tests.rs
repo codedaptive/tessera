@@ -1,6 +1,6 @@
 //! `Store::delete_edges_by_id`: only the edges named go; unknown and repeated ids are harmless.
 
-use crate::store::database::test_store::seeded;
+use crate::database::test_store::seeded;
 
 #[test]
 fn deletes_only_the_named_edges() {

@@ -1,8 +1,8 @@
 //! `Store::revision`: the change stamp a search sidecar checks against.
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::search::read_revision::read_revision;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::search::read_revision::read_revision;
 
 impl Store {
     /// A counter that moves on with every committed write transaction: each `write_batch`, `delete_file_rows`,

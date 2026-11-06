@@ -1,6 +1,6 @@
 //! `head_text`: the first lines of a declaration, joined.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// The declaration's text from its start column on its first line, then up to `more` further lines (never past its
 /// end line), joined with spaces.

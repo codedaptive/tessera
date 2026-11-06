@@ -1,8 +1,8 @@
 //! The read-only WAL question neither creates an index nor changes its format or contents.
 
 use super::probe_wal::probe_wal;
-use crate::store::test_dir::TestDir;
-use crate::store::Store;
+use crate::test_dir::TestDir;
+use crate::Store;
 use rusqlite::Connection;
 use std::cell::Cell;
 use std::time::{Duration, Instant};
@@ -81,7 +81,7 @@ fn contention_is_a_retryable_kit_error_not_an_unreadable_file() {
         .unwrap();
     let error = probe_wal(&path, Duration::ZERO)
         .expect_err("an exclusive connection prevents inspecting WAL status");
-    assert!(matches!(error, crate::store::StoreError::Kit(_)));
+    assert!(matches!(error, crate::StoreError::Kit(_)));
     assert!(error.is_busy());
 }
 
@@ -99,7 +99,7 @@ fn contention_waits_before_it_is_a_retryable_kit_error() {
     let error = probe_wal(&path, Duration::from_millis(100))
         .expect_err("an exclusive connection prevents inspecting WAL status");
     let waited = started.elapsed();
-    assert!(matches!(error, crate::store::StoreError::Kit(_)));
+    assert!(matches!(error, crate::StoreError::Kit(_)));
     assert!(error.is_busy());
     assert!(
         waited >= Duration::from_millis(75),

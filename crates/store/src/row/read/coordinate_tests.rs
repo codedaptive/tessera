@@ -1,7 +1,8 @@
 //! `coordinate`: -1, NULL and a missing column are no coordinate; anything else reads as an integer.
 
 use super::coordinate::coordinate;
-use crate::store::row::{RowError, SqlValue};
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 fn read(value: SqlValue) -> Result<Option<u32>, RowError> {
     coordinate([("line", value)].as_slice(), "line")

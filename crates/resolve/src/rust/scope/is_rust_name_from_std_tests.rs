@@ -1,7 +1,9 @@
 use super::is_rust_name_from_std::is_rust_name_from_std;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::RustCaller;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn a_supertype_a_use_takes_from_std_is_stds_and_a_project_use_is_not() {

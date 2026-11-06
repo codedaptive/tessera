@@ -3,8 +3,9 @@
 use std::path::Path;
 use std::sync::Mutex;
 
-use crate::store::StoreError;
-use crate::tools::search::rank::{NodeCatalog, SearchOptions};
+use ::store::StoreError;
+use ::search::search::rank::NodeCatalog;
+use ::search::search::rank::SearchOptions;
 
 use super::store_graph::StoreGraph;
 use super::store_lookup_host::StoreLookupHost;

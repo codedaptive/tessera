@@ -1,7 +1,8 @@
 use super::super::{
     callable_test_support::CallableFixture, extract_tree_sitter, test_support::named,
 };
-use crate::shared::{ExtractionResult, ReferenceKind};
+use ::shared::ExtractionResult;
+use ::shared::ReferenceKind;
 
 fn fn_refs_from(result: &ExtractionResult, from: &str) -> Vec<(String, u32, u32)> {
     result

@@ -1,6 +1,6 @@
 //! `rust_tuple_receiver`: a receiver ending in a parenthesized list, not a function or macro call.
 
-use crate::resolve::rust::types::rust_captures;
+use crate::rust::types::rust_captures;
 
 /// A comma at the outer parentheses' own depth makes a tuple, unless a callee or macro immediately precedes it.
 pub(crate) fn rust_tuple_receiver(text: &str) -> bool {

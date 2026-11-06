@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::extract::discover::gitdir_target;
+use crate::discover::gitdir_target;
 
 /// The fork's `resolveGitDir`: `repo_root/.git` when it is a directory, the target of a `.git` pointer file
 /// (relative targets resolved against `repo_root`), or `None` when `repo_root` has no `.git` of its own.

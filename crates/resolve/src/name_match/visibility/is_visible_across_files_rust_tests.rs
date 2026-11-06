@@ -2,10 +2,15 @@
 //! receivers' line): a private item is its module's, a trait impl's method anyone's.
 
 use super::is_visible_across_files::is_visible_across_files;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Language, Node, NodeKind, Visibility};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 
 fn private(kind: NodeKind, name: &str, file: &str, line: u32) -> Node {
     let mut n = node(name, kind, name, name, file, Language::Rust, line);

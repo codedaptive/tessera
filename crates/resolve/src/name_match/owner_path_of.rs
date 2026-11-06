@@ -4,8 +4,8 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::resolve::context::ResolutionContext;
-use crate::shared::Node;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
 
 /// Joins every package clause with the qualified name's owners, applying the fork's value-based duplicate filter.
 pub(super) fn owner_path_of(n: &Node, ctx: &dyn ResolutionContext) -> String {

@@ -1,7 +1,7 @@
 //! `numbered_file_text`: a file's text read like the Read tool.
 
-use crate::shared::js_number_string;
-use crate::tools::search::js_length;
+use ::shared::js_number_string;
+use ::search::search::js_length;
 
 /// The most UTF-16 units of a file read: the explore answer's proven-safe ceiling.
 const CHAR_BUDGET: usize = 38_000;

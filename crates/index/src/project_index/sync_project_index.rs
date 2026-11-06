@@ -5,8 +5,11 @@ use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use super::{sync_project_with_store, ProjectIndexError};
-use crate::store::Store;
-use crate::sync::{ChangeSet, IndexOptions, IndexProgress, SyncResult};
+use ::store::Store;
+use ::watcher::ChangeSet;
+use crate::IndexOptions;
+use crate::IndexProgress;
+use crate::SyncResult;
 
 /// Reconciles the project's whole tree through the same composition used by retained builder jobs. Opens a store
 /// with `store_busy_timeout`, checks/opens the search writer, syncs, compacts its delta when due and settles it, then

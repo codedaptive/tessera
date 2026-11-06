@@ -1,9 +1,8 @@
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::tools::explore::{
-    session::ExploreLineRange,
-    source::{SourcePart, SourceView},
-};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::SourcePart;
+use crate::explore::source::SourceView;
 #[test]
 fn transformed_signatures_never_become_verbatim_history() {
     let raw = "  alpha();\r\n  beta();\r";

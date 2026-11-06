@@ -1,6 +1,7 @@
 use super::nearest_index_root;
-use crate::shared::test_support::TempDir;
-use crate::store::{location::database_path, Store};
+use ::shared::test_support::TempDir;
+use ::store::location::database_path;
+use ::store::Store;
 use std::path::Path;
 
 fn index(root: &Path) {

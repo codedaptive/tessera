@@ -1,7 +1,8 @@
 //! `declares_rust_variant`: is a node a Rust enum that declares a variant?
 
-use crate::resolve::rust::RustCx;
-use crate::shared::{Node, NodeKind};
+use crate::rust::RustCx;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// Whether `ty` is an enum that declares `variant` (the fork's `declaresRustVariant`, #2328).
 pub(crate) fn declares_rust_variant(ty: &Node, variant: &str, cx: RustCx) -> bool {

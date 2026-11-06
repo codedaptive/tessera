@@ -5,7 +5,8 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::time::Duration;
 
-use crate::store::{Store, StoreError};
+use ::store::Store;
+use ::store::StoreError;
 
 #[cfg(test)]
 thread_local! {

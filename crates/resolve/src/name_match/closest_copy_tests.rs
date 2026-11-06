@@ -1,8 +1,12 @@
 //! Copies of one module under sibling roots: the caller's own copy, when uniquely closest.
 
 use super::closest_copy::closest_copy;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn copy(id: &str, file: &str) -> Node {
     node(
@@ -16,7 +20,7 @@ fn copy(id: &str, file: &str) -> Node {
     )
 }
 
-fn caller(file: &str) -> crate::resolve::types::UnresolvedRef {
+fn caller(file: &str) -> ::resolve_base::types::UnresolvedRef {
     uref("x", "init", EdgeKind::Calls.into(), file, Language::C, 3)
 }
 

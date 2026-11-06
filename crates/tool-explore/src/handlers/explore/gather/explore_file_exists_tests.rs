@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::project::test_project::TestProject;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn directories_missing_leaves_and_escaping_paths_are_not_source_pins() {
     let fixture = TestProject::with_rows("exists", &[], &[], &[], false);

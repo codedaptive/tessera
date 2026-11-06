@@ -1,7 +1,9 @@
 //! `blank_lone_macro_lines`: the fork's `blankLoneMacroLines` with C's rules (`C_LONE_MACROS`).
 
 use super::first_code_char_after;
-use crate::extract::js::{js_trim, js_view, line_ranges};
+use ::source_files::js::js_trim;
+use ::source_files::js::js_view;
+use ::source_files::js::line_ranges;
 
 /// Blank a macro that is the only token on its line (`FMT_BEGIN_NAMESPACE`, `Q_OBJECT`, `G_BEGIN_DECLS`): a bare
 /// identifier is no statement or declaration, so tree-sitter errors at each one. All of: the line is one ALL-CAPS

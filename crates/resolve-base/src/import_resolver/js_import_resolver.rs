@@ -4,9 +4,10 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use crate::resolve::project_config::ProjectConfig;
-use crate::resolve::types::{ImportMapping, ReExport};
-use crate::shared::Node;
+use crate::project_config::ProjectConfig;
+use crate::types::ImportMapping;
+use crate::types::ReExport;
+use ::shared::Node;
 
 /// Resolves a reference through its file's imports and re-exports (TypeScript, JavaScript, TSX, JSX, ArkTS, Svelte,
 /// Vue, Astro). It implements `ImportStrategy`, so a `ReferenceResolver` takes it with `with_imports`. It holds, for one

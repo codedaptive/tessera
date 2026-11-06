@@ -1,11 +1,16 @@
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use crate::shared::test_support::TempDir;
-use crate::store::location::{database_path, DATABASE_FILENAME};
-use crate::store::Store;
-use crate::sync::{build_project_index, IndexOptions, IndexPhase, ResolutionOutcome};
-use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+use ::shared::test_support::TempDir;
+use ::store::location::database_path;
+use ::store::location::DATABASE_FILENAME;
+use ::store::Store;
+use crate::build_project_index;
+use crate::IndexOptions;
+use crate::IndexPhase;
+use crate::ResolutionOutcome;
+use ::search::search::corpus::search_sidecar_path;
+use ::search::search::corpus::SearchWriter;
 
 #[test]
 fn builds_with_the_callers_batch_progress_and_resolution_settings() {
@@ -66,7 +71,7 @@ fn scan_config_build_uses_one_snapshot_then_loads_again_for_the_next_build() {
     let previous = fs::metadata(&config).unwrap().modified().unwrap();
     let options = IndexOptions { threads: 1, window: 1, indexed_at: Some(41), ..IndexOptions::default() };
     let first_db = root.join("first.db");
-    let mut edit_after_snapshot = |progress: &crate::sync::IndexProgress| {
+    let mut edit_after_snapshot = |progress: &crate::IndexProgress| {
         if progress.phase == IndexPhase::Scanning {
             fs::write(&config, r#"{"exclude":["b.tmpl"],"extensions":{".tmpl":"typescript"}}"#).unwrap();
             // Advance by an hour so the next build invalidates the mtime cache without waiting.

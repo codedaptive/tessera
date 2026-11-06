@@ -5,8 +5,9 @@
 use super::native_fixture::Native;
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::{c_family, edges_in};
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::shared::{EdgeKind, Language};
+use crate::tree_sitter::extract_tree_sitter;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 // Pinned (extractCall 6124-6126, identifier receiver): `p->send(x)` in C is a field_expression whose argument is
 // the identifier `p`, so the callee is `p.send`.

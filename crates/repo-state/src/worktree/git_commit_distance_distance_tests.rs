@@ -1,8 +1,9 @@
 use std::path::Path;
 
 use super::{CommitDistance, GitCommitDistance};
-use crate::sync::git::fake_git::{temp_dir, FakeGit};
-use crate::sync::GitAnswer;
+use crate::git::fake_git::temp_dir;
+use crate::git::fake_git::FakeGit;
+use crate::GitAnswer;
 
 #[test]
 fn counts_the_symmetric_difference() {

@@ -1,7 +1,7 @@
 use super::assemble_explore_text::assemble_explore_text;
 use super::explore_test_fixture::section;
 use super::rendering::FileSection;
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 
 /// The shared fixture section, its header and body set to known text and no pointer.
 fn plain_section() -> FileSection {

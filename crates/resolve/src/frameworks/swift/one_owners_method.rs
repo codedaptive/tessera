@@ -1,7 +1,7 @@
 //! Choose among one owner's handler overloads, preferring an opening-line `Request` parameter match.
 
-use crate::resolve::context::ResolutionContext;
-use crate::shared::Node;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
 
 fn takes_request(node: &Node, ctx: &dyn ResolutionContext) -> bool {
     let Some(text) = ctx.read_file(&node.file_path) else {

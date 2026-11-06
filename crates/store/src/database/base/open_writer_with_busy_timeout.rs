@@ -6,15 +6,17 @@ use std::time::Duration;
 
 use persistence_kit::Storage;
 
-use crate::store::database::base::connection::Connection;
-use crate::store::database::base::kit_error::kit_error;
-use crate::store::database::base::kit_storage::kit_storage;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::wal::storage_wal_bytes::storage_wal_bytes;
-use crate::store::database::wal::wal_heal_thread::WalHealThread;
-use crate::store::database::wal::WAL_HEAL_THRESHOLD_BYTES;
-use crate::store::schema::{store_schema, STORE_KIT_ID, STORE_SCHEMA_VERSION};
+use crate::database::base::connection::Connection;
+use crate::database::base::kit_error::kit_error;
+use crate::database::base::kit_storage::kit_storage;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::wal::storage_wal_bytes::storage_wal_bytes;
+use crate::database::wal::wal_heal_thread::WalHealThread;
+use crate::database::wal::WAL_HEAL_THRESHOLD_BYTES;
+use crate::schema::store_schema;
+use crate::schema::STORE_KIT_ID;
+use crate::schema::STORE_SCHEMA_VERSION;
 
 impl Store {
     /// Open the index at `path` for writing, creating the file and its folder when missing, with SQLite's busy

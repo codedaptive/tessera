@@ -1,7 +1,8 @@
 use super::super::flow::ExploreFlow;
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::{store::StoreError, tools::project::test_project::TestProject};
+use ::store::StoreError;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn no_allocated_files_does_not_hide_a_pending_graph_error() {
     let fixture = TestProject::with_rows("render-error", &[], &[], &[], false);

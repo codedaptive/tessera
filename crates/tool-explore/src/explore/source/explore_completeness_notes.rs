@@ -1,6 +1,6 @@
 //! Progressively shorter honest completeness notes, preserving named follow-up targets as room permits.
 use super::{shortest_unique_suffixes, ExplorePartialFile};
-use crate::tools::text::follow_up_name;
+use ::tool_support::text::follow_up_name;
 pub fn explore_completeness_notes(
     files_included: usize,
     trimmed: &[ExplorePartialFile],

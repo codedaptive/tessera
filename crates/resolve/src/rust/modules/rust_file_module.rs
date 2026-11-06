@@ -3,7 +3,7 @@
 use super::is_rust_target_root::is_rust_target_root;
 use super::rust_module::RustModule;
 use super::rust_parent_dir::rust_parent_dir;
-use crate::resolve::rust::RustCx;
+use crate::rust::RustCx;
 
 /// The module `file_path` is at its own top level (the fork's `rustFileModule`): a target root's or a `mod.rs`'s
 /// directory is its file's; `src/sync.rs`'s is `src/sync`.

@@ -1,5 +1,5 @@
 use super::{test_support::*, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn qualified_name_uses_parent_names_and_omits_the_file_and_parent_arity() {

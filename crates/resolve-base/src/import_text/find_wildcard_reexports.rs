@@ -6,7 +6,7 @@ use regex::Regex;
 
 use super::boundary_before::boundary_before;
 use super::is_id_continue::is_id_continue;
-use crate::resolve::types::ReExport;
+use crate::types::ReExport;
 
 fn wildcard_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

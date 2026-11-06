@@ -1,8 +1,8 @@
 use std::fs;
 
-use crate::extract::discover::git_visible_files;
-use crate::extract::discover::run_git;
-use crate::extract::discover::ScanConfig;
+use crate::discover::git_visible_files;
+use crate::discover::run_git;
+use crate::discover::ScanConfig;
 
 #[test]
 fn applies_the_defaults_to_tracked_files_and_steps_aside_for_an_ignored_root() {

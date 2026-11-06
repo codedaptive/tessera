@@ -1,6 +1,7 @@
 //! What a C++ file whose tree has errors is walked in: its source braces (f2b04c92 tree-sitter.ts:1015-1017).
 
-use crate::extract::cppmacro::{CppBraceScopes, NestedIntervals};
+use crate::cppmacro::CppBraceScopes;
+use crate::cppmacro::NestedIntervals;
 use std::collections::HashSet;
 
 /// The scan reads UTF-16 offsets, the tree byte offsets; `utf16_at` maps each byte offset of the parsed source

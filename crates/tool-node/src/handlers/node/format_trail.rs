@@ -1,10 +1,14 @@
 //! `format_trail`: where to go next from one symbol.
 
-use crate::shared::{Edge, Node};
-use crate::tools::graph::call_sites::{call_site_lines, format_call_site_lines};
-use crate::tools::graph::synthesized_hop::describe_synthesized_hop;
-use crate::tools::graph::traversal::{CallSiteDirection, CallSiteRow, GraphTraverser};
-use crate::tools::project::IndexedProject;
+use ::shared::Edge;
+use ::shared::Node;
+use ::graph::graph::call_sites::call_site_lines;
+use ::graph::graph::call_sites::format_call_site_lines;
+use ::graph::graph::synthesized_hop::describe_synthesized_hop;
+use ::graph::graph::traversal::CallSiteDirection;
+use ::graph::graph::traversal::CallSiteRow;
+use ::graph::graph::traversal::GraphTraverser;
+use ::tool_support::project::IndexedProject;
 
 /// How many callees and callers the trail names before `+N more`.
 const TRAIL_CAP: usize = 12;

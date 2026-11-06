@@ -3,11 +3,11 @@
 use std::sync::PoisonError;
 
 use super::IndexedProject;
-use crate::shared::{Node, NodeKind};
-use crate::tools::search::{
-    rank::{node_fts_columns, phrase_column_instances},
-    tokenize::fts_tokens,
-};
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::search::search::rank::node_fts_columns;
+use ::search::search::rank::phrase_column_instances;
+use ::search::search::tokenize::fts_tokens;
 
 impl IndexedProject {
     pub(crate) fn indexed_word_matches(

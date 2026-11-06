@@ -1,5 +1,7 @@
-//! Written switch and match guards, separated by grammar.
-use super::{branch_condition_text, BranchGuard};
+//! tool-explore's modules from the tools lane.
+
+use super::branch_condition_text;
+use super::BranchGuard;
 mod branch_case_label;
 pub(super) use branch_case_label::branch_case_label;
 mod branch_case_grandparent;

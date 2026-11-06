@@ -1,9 +1,9 @@
 //! `objc_hierarchy_at`: the classes a message to `self` or `super` can reach.
 
 use super::objc_supertypes_of::objc_supertypes_of;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::NodeKind;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::NodeKind;
 
 /// The most classes a hierarchy walk visits: deep enough for any real chain, and a stop for a cyclic one.
 const MAX_CLASSES: usize = 30;

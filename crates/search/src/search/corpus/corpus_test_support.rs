@@ -22,7 +22,9 @@ use super::row_text::row_text;
 use super::search_kit_id::SEARCH_KIT_ID;
 use super::search_meta::SearchMeta;
 use super::sidecar_storage::sidecar_storage;
-use crate::shared::{Language, Node, NodeKind};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// A function node `id` named `name` in `file`, with qualified name `file::name` and no docstring or signature.
 pub(super) fn node(id: &str, name: &str, file: &str) -> Node {

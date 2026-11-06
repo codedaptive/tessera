@@ -3,9 +3,12 @@
 use super::is_rust_module_item_kind::is_rust_module_item_kind;
 use super::rust_module::RustModule;
 use super::rust_node_offset::rust_node_offset;
-use crate::resolve::rust::uses::{rust_block_at, rust_uses_of};
-use crate::resolve::rust::RustCx;
-use crate::shared::{Language, Node, Visibility};
+use crate::rust::uses::rust_block_at;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::Visibility;
 
 /// The items `m` declares as `name` at its own level (the fork's `rustDeclaredItems`): not in a module it declares
 /// inline, nor inside a function (an item in a function body is qualified by it, `outer::Inner`; an inline module adds

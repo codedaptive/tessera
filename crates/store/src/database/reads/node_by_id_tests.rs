@@ -1,6 +1,7 @@
 //! `Store::node_by_id`: found and round-tripped, or `None`.
 
-use crate::store::database::test_store::{node, seeded};
+use crate::database::test_store::node;
+use crate::database::test_store::seeded;
 
 #[test]
 fn reads_back_the_node_as_written() {

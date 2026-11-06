@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use super::search_sidecar_path;
-use crate::store::location::DATABASE_FILENAME;
+use ::store::location::DATABASE_FILENAME;
 
 #[test]
 fn the_sidecar_sits_beside_the_index() {

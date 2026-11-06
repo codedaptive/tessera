@@ -99,9 +99,9 @@ fn read(r: &mut Reader, prefix: &[String]) {
     }
 }
 
-/// What one `use` tree binds, by the path each binding names (the fork's `rustUseTreeBindings`): `crate::sync::{
+/// What one `use` tree binds, by the path each binding names (the fork's `rustUseTreeBindings`): `::index::{
 /// watch::{self, Receiver as Rx}, *}` binds `watch` to `crate::sync::watch` and `Rx` to `crate::sync::watch::Receiver`,
-/// and globs `crate::sync` (local `None`). An `_` alias binds nothing.
+/// and globs `::index` (local `None`). An `_` alias binds nothing.
 pub(crate) fn rust_use_tree_bindings(tree: &str) -> Vec<(Vec<String>, Option<String>)> {
     let mut r = Reader { tokens: tokens(tree), i: 0, out: Vec::new() };
     while r.i < r.tokens.len() {

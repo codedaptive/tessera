@@ -1,9 +1,8 @@
 use super::super::rendering::explore_render_fixture_tests::{edge, sym};
 use super::*;
-use crate::{
-    shared::{EdgeKind, NodeKind},
-    tools::project::test_project::TestProject,
-};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn opaque_protocol_is_unknown_not_a_proven_missing_member() {
     let mut protocol = sym("Protocol", 1, 2);

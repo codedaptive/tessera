@@ -1,7 +1,10 @@
-use crate::shared::{EdgeKind as E, NodeKind as K};
-use crate::tools::graph::reader::InMemoryGraph;
-use crate::tools::graph::test_support::{edge, t_node};
-use crate::tools::graph::traversal::{CallSiteDirection as D, GraphTraverser};
+use ::shared::EdgeKind as E;
+use ::shared::NodeKind as K;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::t_node;
+use crate::graph::traversal::CallSiteDirection as D;
+use crate::graph::traversal::GraphTraverser;
 
 #[test]
 fn call_site_directions_are_distinct_copy_and_eq() {

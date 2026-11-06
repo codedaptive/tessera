@@ -1,11 +1,18 @@
 //! `dispatch_type_declaration`: the callable, class-like and alias rungs of the declaration ladder in source priority
 //! (f2b04c92 tree-sitter.ts:1666-1775). Fixtures parse cleanly as their own grammar.
 
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::test_context::with_context;
-use crate::extract::tree_sitter::test_support::Config;
-use crate::extract::tree_sitter::{extract_tree_sitter, LanguageExtractor, LanguageHooks, WalkerOptions};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::test_context::with_context;
+use crate::tree_sitter::test_support::Config;
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::LanguageExtractor;
+use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::WalkerOptions;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 fn extract(path: &str, source: &str, native: &Native) -> ExtractionResult {

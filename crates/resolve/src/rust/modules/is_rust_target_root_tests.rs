@@ -1,6 +1,7 @@
 use super::is_rust_target_root::is_rust_target_root;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 #[test]
 fn a_crates_target_files_are_roots() {

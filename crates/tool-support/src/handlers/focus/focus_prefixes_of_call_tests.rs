@@ -1,5 +1,5 @@
 use super::focus_prefixes_of_call;
-use crate::tools::project::test_project::TestProject;
+use crate::project::test_project::TestProject;
 use serde_json::json;
 
 #[test]

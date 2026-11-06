@@ -1,6 +1,7 @@
 use super::super::rank::ExploreFileGroup;
 use super::{ExploreRange, RenderContext};
-use crate::tools::{explore::source::SourceView, graph::reader::GraphReader};
+use crate::explore::source::SourceView;
+use ::graph::graph::reader::GraphReader;
 use std::collections::HashSet;
 
 pub(crate) fn plan_explore_edge_ranges(
@@ -15,7 +16,7 @@ pub(crate) fn plan_explore_edge_ranges(
             let Some(line) = e.line.filter(|&line| line > 0 && line <= view.line_count()) else {
                 continue;
             };
-            if e.kind == crate::shared::EdgeKind::Contains
+            if e.kind == ::shared::EdgeKind::Contains
                 || !edge_lines.insert((line, e.target.clone()))
             {
                 continue;

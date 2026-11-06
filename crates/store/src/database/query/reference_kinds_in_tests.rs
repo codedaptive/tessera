@@ -2,8 +2,9 @@
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use crate::shared::{EdgeKind, ReferenceKind};
-use crate::store::database::query::reference_kinds_in::reference_kinds_in;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use crate::database::query::reference_kinds_in::reference_kinds_in;
 
 #[test]
 fn no_kinds_give_none() {

@@ -1,8 +1,9 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use crate::server::projects::{FakeProject, ProjectHandle};
-use crate::shared::Language;
+use ::server_core::projects::FakeProject;
+use ::server_core::projects::ProjectHandle;
+use ::shared::Language;
 
 use super::open_indexed_project::open_indexed_project;
 use super::test_project::TestProject;

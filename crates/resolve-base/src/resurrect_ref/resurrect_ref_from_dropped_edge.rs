@@ -1,6 +1,9 @@
 //! `resurrect_ref_from_dropped_edge`: the reference behind an edge whose target is going away.
 
-use crate::shared::{Edge, Language, ReferenceKind, UnresolvedReference};
+use ::shared::Edge;
+use ::shared::Language;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 /// Resurrect a resolution edge about to be dropped (its target symbol was removed or renamed, or its whole file
 /// deleted) as the ORIGINAL unresolved reference that created it, read from the `refName` and `refKind` stamp

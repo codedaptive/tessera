@@ -1,7 +1,10 @@
 use super::build_index;
-use crate::cli::{ASCII_GLYPHS, ServeEnv};
-use crate::shared::test_support::TempDir;
-use crate::store::location::{create_directory, database_path, is_initialized};
+use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::ServeEnv;
+use ::shared::test_support::TempDir;
+use ::store::location::create_directory;
+use ::store::location::database_path;
+use ::store::location::is_initialized;
 
 #[test]
 fn owner_build_is_supervised_and_verbose_reports_its_progress() {

@@ -1,7 +1,9 @@
 //! `rust_methods_named`: methods indexed under a Rust owner name.
 
-use crate::resolve::rust::RustCx;
-use crate::shared::{Language, Node, NodeKind};
+use crate::rust::RustCx;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 pub(crate) fn rust_methods_named(owner: &str, name: &str, cx: RustCx) -> Vec<Node> {
     let qualified = format!("{owner}::{name}");

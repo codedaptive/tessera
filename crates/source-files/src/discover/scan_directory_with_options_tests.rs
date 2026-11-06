@@ -2,7 +2,11 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::extract::discover::{run_git, scan_directory, scan_directory_with_options, ScanConfig, ScanSkipStats};
+use crate::discover::run_git;
+use crate::discover::scan_directory;
+use crate::discover::scan_directory_with_options;
+use crate::discover::ScanConfig;
+use crate::discover::ScanSkipStats;
 
 /// A fresh canonical folder for one test (git prints canonical paths), named so parallel tests never share one.
 fn fresh(name: &str) -> PathBuf {

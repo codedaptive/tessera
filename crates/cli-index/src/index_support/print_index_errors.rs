@@ -1,9 +1,9 @@
 //! Ordered error-code counts and the result's conditional detail footers.
 
 use super::format_number as number;
-use crate::cli::Glyphs;
-use crate::shared::Severity;
-use crate::sync::IndexResult;
+use ::cli_support::Glyphs;
+use ::shared::Severity;
+use ::index::IndexResult;
 use std::io::{self, Write};
 
 /// Prints the breakdown when files failed, or only the project detail hint when salvage warrants it.

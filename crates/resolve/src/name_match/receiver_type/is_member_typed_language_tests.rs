@@ -1,7 +1,7 @@
 //! Languages whose receivers may be typed members.
 
 use super::is_member_typed_language::is_member_typed_language;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn the_four_member_typed_languages() {

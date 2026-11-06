@@ -1,9 +1,10 @@
 use super::rust_type_path_blocked;
-use crate::resolve::{
-    rust::{RustCx, RustMemo},
-    test_support::{rust_project, source_ref},
-};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 #[test]
 fn std_imports_and_local_namespace_aliases_are_not_plain_module_paths() {
     let src = "use std::fs;\nfn f() {\n use crate::b as a;\n here();\n}";

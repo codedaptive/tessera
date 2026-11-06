@@ -5,8 +5,8 @@ use std::path::{Component, Path, PathBuf, MAIN_SEPARATOR};
 use std::sync::Arc;
 
 use super::IndexedProject;
-use crate::extract::load_deprioritize_patterns;
-use crate::shared::GitignoreRules;
+use ::source_files::load_deprioritize_patterns;
+use ::shared::GitignoreRules;
 
 impl IndexedProject {
     /// Read the owner's current patterns once; subsequent calls pick up its config reloads.

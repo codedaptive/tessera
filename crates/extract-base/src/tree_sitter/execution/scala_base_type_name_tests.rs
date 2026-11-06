@@ -2,7 +2,7 @@
 //! parses.
 
 use super::scala_base_type_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "class A extends Monoid[Int] with cats.Functor with Base\nval x = new Foo { def m = 1 }\n";

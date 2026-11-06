@@ -3,9 +3,10 @@
 use std::io;
 use std::path::Path;
 
-use crate::store::location::remove_database_files;
-use crate::sync::{discard_index, sink_warning};
-use crate::tools::search::corpus::SearchWriter;
+use ::store::location::remove_database_files;
+use crate::discard_index;
+use crate::sink_warning;
+use ::search::search::corpus::SearchWriter;
 
 /// Removes the database file at `db_path`, attempts WAL/SHM cleanup, then discards its search sidecar, delta and
 /// base tiers through `discard_index`. `db_path` is the caller-selected database file, not a project root; no

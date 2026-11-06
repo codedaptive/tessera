@@ -1,7 +1,7 @@
 //! `find_by_qualified_name`: wildcards, literal dots, kind order.
 
-use crate::tools::graph::queries::GraphQueryManager;
-use crate::tools::graph::test_support::graph_fixture;
+use crate::graph::queries::GraphQueryManager;
+use crate::graph::test_support::graph_fixture;
 
 fn names(pattern: &str) -> Vec<String> {
     let g = graph_fixture();

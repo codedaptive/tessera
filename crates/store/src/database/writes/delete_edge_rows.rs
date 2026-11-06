@@ -2,8 +2,8 @@
 
 use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::text_in_chunks::IN_CHUNK;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::text_in_chunks::IN_CHUNK;
 
 /// Delete the `edges` rows whose `id` is in `edge_ids` on `rows` (the caller's transaction), one `DELETE ... WHERE
 /// id IN (...)` per `IN_CHUNK` ids in the order given (the fork's `deleteEdgesByIds`). Returns the rows removed: an

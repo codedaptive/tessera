@@ -1,9 +1,10 @@
 //! `container_outline`: a container symbol's members instead of its body.
 
-use crate::shared::{Node, NodeKind};
-use crate::tools::graph::traversal::GraphTraverser;
-use crate::tools::handlers::symbols::line_suffix;
-use crate::tools::project::IndexedProject;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::graph::graph::traversal::GraphTraverser;
+use ::tool_support::handlers::symbols::line_suffix;
+use ::tool_support::project::IndexedProject;
 
 /// The fork's `buildContainerOutline`: the node's direct children but imports and exports, by start line,
 /// `**Members (<n>):**`, a blank line, then `- <name> (<kind>):<line>`, followed by an em dash and the signature in backticks when it has one.

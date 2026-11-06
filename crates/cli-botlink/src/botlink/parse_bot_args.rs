@@ -1,7 +1,7 @@
 //! The `tessera botlink` command line.
 
 use super::{local_socket_address, parse_call_arguments, BotRequest, BotVerb};
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 /// The request `args` (after `botlink`) make, or the usage error to exit 64 with. The first token is the
 /// operation (`ping`, `list`, `call`, `rpc`); `--socket <path>` (or `--socket=<path>`) may come anywhere after

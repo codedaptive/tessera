@@ -7,8 +7,13 @@
 
 use super::native_fixture::Native;
 use super::observe::extract_checked;
-use crate::extract::tree_sitter::{ExtractorContext, LanguageHooks, NodeExtra};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind};
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::NodeExtra;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 /// Makes each file-scope `declarator` a `constant` named by `name_of`, names a C-family function by its declarator,

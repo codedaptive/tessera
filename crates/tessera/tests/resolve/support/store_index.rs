@@ -6,12 +6,16 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use tessera::extract::{detect_language, extract_file};
-use tessera::resolve::import_resolver::JsImportResolver;
-use tessera::resolve::store_context::StoreContext;
-use tessera::resolve::store_driver::{resolve_store_references, StoreResolution};
-use tessera::shared::{Edge, FileRecord};
-use tessera::store::{Store, StoreBatch};
+use ::source_files::detect_language;
+use ::extract::extract_file;
+use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base::store_context::StoreContext;
+use ::resolve::store_driver::resolve_store_references;
+use ::resolve::store_driver::StoreResolution;
+use ::shared::Edge;
+use ::shared::FileRecord;
+use ::store::Store;
+use ::store::StoreBatch;
 
 /// What a store run left: every stored edge, and the run's counts.
 pub struct StoreIndex {
@@ -37,7 +41,7 @@ fn temp_dir() -> TempDir {
     TempDir(dir)
 }
 
-fn record(path: &str, content: &str, extraction: &tessera::shared::ExtractionResult) -> FileRecord {
+fn record(path: &str, content: &str, extraction: &::shared::ExtractionResult) -> FileRecord {
     FileRecord {
         path: path.into(),
         content_hash: format!("{:x}", content.len()),
@@ -85,7 +89,7 @@ pub fn store_index(files: &[(&str, &str)], with_imports: bool, batch_size: usize
     }
     let ctx = StoreContext::new(&store, root);
     let imports = JsImportResolver::new();
-    let imports: Option<&dyn tessera::resolve::driver::ImportStrategy> =
+    let imports: Option<&dyn ::resolve_base::driver::ImportStrategy> =
         with_imports.then_some(&imports as _);
     let outcome = resolve_store_references(&store, &ctx, imports, batch_size).expect("resolve");
     let ids: Vec<&str> = ids

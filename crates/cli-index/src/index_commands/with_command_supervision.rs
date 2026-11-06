@@ -1,9 +1,13 @@
 //! Watchdogs scoped to a finite index command, using the server's supervision policy.
 
-use crate::cli::ServeEnv;
-use crate::server::lockfile::is_process_alive;
-use crate::server::proxy::{current_parent_pid, parse_host_ppid, ppid_poll, supervision_lost_reason};
-use crate::server::supervise::{kill_wedged_process, liveness_timeout};
+use ::cli_support::ServeEnv;
+use ::host_lock::lockfile::is_process_alive;
+use ::server_host::proxy::current_parent_pid;
+use ::server_host::proxy::parse_host_ppid;
+use ::server_host::proxy::ppid_poll;
+use ::server_host::proxy::supervision_lost_reason;
+use ::server_host::supervise::kill_wedged_process;
+use ::server_host::supervise::liveness_timeout;
 use std::path::Path;
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};

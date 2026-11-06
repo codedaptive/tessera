@@ -1,7 +1,9 @@
 //! `is_unresolved_js_member_call`: a TS/JS call down an untyped member chain.
 
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 fn is_ident(word: &str) -> bool {
     let mut chars = word.chars();

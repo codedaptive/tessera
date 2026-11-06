@@ -1,8 +1,11 @@
 //! `resolve_static_member`: `Container.member` on a named class import.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use crate::context::ResolutionContext;
+use crate::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 const CONTAINERS: [NodeKind; 7] = [
     NodeKind::Class,

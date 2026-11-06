@@ -1,8 +1,13 @@
 //! Rows for the integration tests: nodes, edges, references and file records with predictable values.
 
-use tessera::shared::{
-    Edge, EdgeKind, FileRecord, Language, Node, NodeKind, ReferenceKind, UnresolvedReference,
-};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 /// A method node `id` named `name` in `file` at `line`.
 pub fn node(id: &str, name: &str, file: &str, line: u32) -> Node {

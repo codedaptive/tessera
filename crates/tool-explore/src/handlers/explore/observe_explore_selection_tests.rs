@@ -1,8 +1,9 @@
 use super::explore_test_fixture::ranked;
 use super::observe_explore_selection::observe_explore_selection;
 use super::rendering::ExploreAllocation;
-use crate::shared::NodeKind;
-use crate::tools::explore::diagnostics::{get_explore_output_budget, ExploreDiagnostics};
+use ::shared::NodeKind;
+use crate::explore::diagnostics::get_explore_output_budget;
+use crate::explore::diagnostics::ExploreDiagnostics;
 
 #[test]
 fn the_selection_reaches_the_report_with_its_kinds_floor_gate_and_allocation() {

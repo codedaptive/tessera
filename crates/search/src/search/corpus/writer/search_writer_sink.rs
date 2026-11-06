@@ -3,8 +3,8 @@
 use std::path::Path;
 
 use super::search_writer::SearchWriter;
-use crate::shared::Node;
-use crate::sync::SearchSink;
+use ::shared::Node;
+use crate::SearchSink;
 
 /// The sync lane calls the sidecar through `SearchSink`; each call is the writer's method of the same name, `stamp`
 /// and `stamped` included (the trait's defaults keep no stamp).

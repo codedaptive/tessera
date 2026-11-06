@@ -2,7 +2,7 @@
 
 use super::ensure_with::ensure_with;
 use super::BuilderClient;
-use crate::sync::EnsureOutcome;
+use ::builder::EnsureOutcome;
 
 impl BuilderClient {
     /// The fork's `ensure`: the builder holds the indexed root that answers `project_path` (`ready`), or queues its

@@ -4,8 +4,9 @@ use std::collections::HashSet;
 use std::path::Path;
 
 use super::{git_changed_paths, indexed_dirty_paths, GitIndexSnapshot, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
-use crate::store::{Store, StoreError};
-use crate::sync::Git;
+use ::store::Store;
+use ::store::StoreError;
+use ::repo_state::Git;
 
 /// The fork's `beginGitIndexState`, run before a build (`full`, every file) or a sync (`full` for a whole-tree
 /// reconcile, not for named paths) reads a file. Takes HEAD, the stored stamp and the trusted dirty set, and the

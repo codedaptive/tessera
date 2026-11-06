@@ -5,8 +5,9 @@ use std::collections::HashSet;
 use super::incoming_edges::incoming_edges;
 use super::reattach_edges::reattach_edges;
 use super::replacement_report::ReplacementReport;
-use crate::store::{Store, StoreError};
-use crate::sync::FileBundle;
+use ::store::Store;
+use ::store::StoreError;
+use crate::FileBundle;
 
 /// The fork's `storeExtractionResult` for a file a sync extracted again, before the write: reads the edges other
 /// files have into the file's stored nodes (except from files in `rewritten`, see `incoming_edges`) and adds to

@@ -1,5 +1,5 @@
 use super::detect_vapor::detect_vapor;
-use crate::resolve::context::MemoryContext;
+use ::resolve_base::context::MemoryContext;
 
 #[test]
 fn vapor_reads_the_root_package_or_a_swift_import() {

@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use super::engine_test_support::{call, hand_store, node};
 use super::incoming_edges::incoming_edges;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn only_edges_from_other_files_come_back_with_their_source_file() {

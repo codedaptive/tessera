@@ -5,10 +5,16 @@
 //! in scope) tests the fork's Scala gates, which come with resolve-jvm.
 
 use super::{gate_type_parameter, TypeParameterMemo};
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::resolve::types::{ResolvedBy, ResolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use crate::context::MemoryContext;
+use crate::test_support::node;
+use crate::test_support::uref;
+use crate::types::ResolvedBy;
+use crate::types::ResolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// A project of one file, with `declarations` as its nodes.
 fn project(path: &str, text: &str, declarations: Vec<Node>) -> MemoryContext {

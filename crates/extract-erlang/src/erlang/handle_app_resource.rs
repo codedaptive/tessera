@@ -1,8 +1,8 @@
 //! Only module entry points and dependency apps in a top-level application resource carry graph structure.
 
 use super::atom_text;
-use crate::extract::tree_sitter::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn handle_app_resource(node: Node, ctx: &mut ExtractorContext) {

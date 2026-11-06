@@ -2,11 +2,17 @@
 
 use std::collections::HashSet;
 
-use crate::resolve::rust::modules::{rust_crate_root_module, rust_module_at, rust_ref_offset};
-use crate::resolve::rust::modules::{rust_use_path_items, rust_visible_use_at};
-use crate::resolve::rust::RustCx;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use crate::rust::modules::rust_crate_root_module;
+use crate::rust::modules::rust_module_at;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::modules::rust_use_path_items;
+use crate::rust::modules::rust_visible_use_at;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// Kinds a path to a module's item names: never a method, nor a variable (an impl's `const`, a `static`).
 fn is_path_item_kind(kind: NodeKind) -> bool {

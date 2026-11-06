@@ -1,7 +1,7 @@
 //! Import context is public data, retaining an absent versus empty module specifier.
 
-use crate::shared::Language;
-use crate::store::ImportInto;
+use ::shared::Language;
+use crate::ImportInto;
 
 #[test]
 fn resurrect_imports_context_keeps_empty_and_absent_specifiers_distinct() {

@@ -4,8 +4,9 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::{git_changed_paths, GitIndexSnapshot, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY};
-use crate::store::{Store, StoreError};
-use crate::sync::Git;
+use ::store::Store;
+use ::store::StoreError;
+use ::repo_state::Git;
 
 /// The fork's `finishGitIndexState`, run only after a build or sync that `begin_git_index_state` started has
 /// succeeded. Records nothing when the snapshot has no dirty set or git cannot answer now. Otherwise the dirty set

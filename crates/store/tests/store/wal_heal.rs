@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use rusqlite::Connection;
-use tessera::store::Store;
+use ::store::Store;
 
 use crate::temp_dir::TempDir;
 

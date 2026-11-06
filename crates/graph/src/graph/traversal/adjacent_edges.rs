@@ -1,7 +1,8 @@
 //! The edges a BFS or DFS step follows from one node.
 
-use crate::shared::{Edge, EdgeKind};
-use crate::tools::graph::reader::GraphReader;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use crate::graph::reader::GraphReader;
 
 use super::traversal_direction::TraversalDirection;
 

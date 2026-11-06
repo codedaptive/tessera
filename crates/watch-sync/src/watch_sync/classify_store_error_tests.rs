@@ -1,7 +1,7 @@
 use persistence_kit::StorageError;
 
 use super::{classify_store_error, WatchSyncError};
-use crate::store::StoreError;
+use ::store::StoreError;
 
 fn backend(text: &str) -> StoreError {
     StoreError::Kit(StorageError::BackendError { underlying: text.into() })

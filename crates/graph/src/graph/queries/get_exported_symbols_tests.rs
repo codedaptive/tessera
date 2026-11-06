@@ -1,7 +1,7 @@
 //! `get_exported_symbols`: only nodes marked exported, in file order.
 
-use crate::tools::graph::queries::GraphQueryManager;
-use crate::tools::graph::test_support::graph_fixture;
+use crate::graph::queries::GraphQueryManager;
+use crate::graph::test_support::graph_fixture;
 
 #[test]
 fn lists_the_exported_symbols_of_a_file() {

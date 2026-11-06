@@ -1,6 +1,6 @@
 //! `RustCallResult`: exclusive answers are distinct from absent or unread receiver evidence.
 
-use crate::resolve::types::ResolvedRef;
+use ::resolve_base::types::ResolvedRef;
 
 #[derive(Debug)]
 pub(crate) enum RustCallResult {

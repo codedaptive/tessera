@@ -3,7 +3,7 @@
 
 use super::kind_name::kind_name;
 use super::JobEvent;
-use crate::shared::iso_utc;
+use ::shared::iso_utc;
 
 /// How many characters of a failure the line keeps, as the fork's `oneLine`.
 const MAX_ERROR_CHARS: usize = 300;

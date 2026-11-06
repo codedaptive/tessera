@@ -1,8 +1,9 @@
 use super::botlink_command;
 use super::test_daemon::start;
-use crate::cli::ServeEnv;
-use crate::server::anchor::MISSING_PROJECT_PATH_TEXT;
-use crate::shared::test_repo::{init_repo, TempDir};
+use ::cli_support::ServeEnv;
+use ::server_core::anchor::MISSING_PROJECT_PATH_TEXT;
+use ::shared::test_repo::init_repo;
+use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 use std::io::Cursor;
 use std::path::Path;
@@ -77,7 +78,7 @@ fn no_working_directory_or_no_server_exits_1() {
 
 #[test]
 fn the_operations_against_a_server() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("bot-cmd-ops");
     let repo = init_repo(&tmp.path.join("repo"));
     let daemon = start(&tmp.path.join("state"), env!("CARGO_PKG_VERSION"));

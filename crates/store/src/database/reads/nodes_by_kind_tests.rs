@@ -1,8 +1,10 @@
 //! `Store::nodes_by_kind`: one kind only, in byte-wise file, start line, id order.
 
-use crate::shared::{Node, NodeKind};
-use crate::store::database::test_store::{node, writer};
-use crate::store::database::StoreBatch;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::database::StoreBatch;
 
 fn of_kind(id: &str, kind: NodeKind, file: &str, line: u32) -> Node {
     Node {

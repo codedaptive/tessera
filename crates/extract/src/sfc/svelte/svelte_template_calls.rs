@@ -4,10 +4,13 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::super::js::{js_regex, line_ranges};
+use ::source_files::js::js_regex;
+use ::source_files::js::line_ranges;
 use super::super::{expression_calls, markup_ref};
 use super::SVELTE_RUNES;
-use crate::shared::{EdgeKind, Language, UnresolvedReference};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::UnresolvedReference;
 
 /// A `{…}` expression on one line, not a block tag (`{#if}`, `{:else}`, `{/if}`, `{@html}`).
 static EXPR: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"\{([^}#/:@][^}]*)\}", ""));

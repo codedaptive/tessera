@@ -1,5 +1,7 @@
 use super::extract_script_block;
-use crate::shared::{Language, NodeKind, Severity};
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::Severity;
 
 fn units(text: &str) -> Vec<u16> {
     text.encode_utf16().collect()

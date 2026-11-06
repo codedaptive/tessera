@@ -3,7 +3,7 @@
 use std::collections::{BTreeSet, HashMap};
 
 use super::node_catalog::NodeCatalog;
-use crate::store::CatalogNode;
+use ::store::CatalogNode;
 
 impl NodeCatalog {
     /// The catalog of `rows`, which are in row order, read at `revision`, with every lookup built.

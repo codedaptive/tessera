@@ -2,11 +2,20 @@
 
 use std::path::Path;
 
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use crate::store::{Store, StoreBatch};
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::git::test_dir::TestDir;
-use crate::sync::{index_repo, new_index_result, IndexOptions, NoSearchSink, SyncResult};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::store::Store;
+use ::store::StoreBatch;
+use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::test_dir::TestDir;
+use crate::index_repo;
+use crate::new_index_result;
+use crate::IndexOptions;
+use crate::NoSearchSink;
+use crate::SyncResult;
 
 /// A Rust function node `name` in `file` at `line`, its id `id`.
 pub(super) fn node(id: &str, file: &str, name: &str, line: u32) -> Node {

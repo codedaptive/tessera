@@ -1,14 +1,15 @@
-use crate::server::protocol::ToolResult;
-use crate::sync::WorktreeIndexMismatch;
-use crate::tools::grep::{
-    format::{format_grep_result, grep_result_json, zero_hit_note},
-    grep_index, GrepError, GrepOptions,
-};
-use crate::tools::handlers::{
-    error_result,
-    focus::{focus_prefixes_of_call, nothing_in_focus_text},
-};
-use crate::tools::project::IndexedProject;
+use ::server_core::protocol::ToolResult;
+use ::repo_state::WorktreeIndexMismatch;
+use crate::grep::format::format_grep_result;
+use crate::grep::format::grep_result_json;
+use crate::grep::format::zero_hit_note;
+use crate::grep::grep_index;
+use crate::grep::GrepError;
+use crate::grep::GrepOptions;
+use ::tool_support::handlers::error_result;
+use ::tool_support::handlers::focus::focus_prefixes_of_call;
+use ::tool_support::handlers::focus::nothing_in_focus_text;
+use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// Port of grep-mcp.ts `handleGrepTool`: inputs, focus fallback, and success-shaped guidance.

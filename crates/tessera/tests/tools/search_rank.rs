@@ -9,10 +9,12 @@ mod search_raw_kind;
 
 use std::sync::Arc;
 
-use tessera::shared::{Node, NodeKind as K};
-use tessera::tools::search::rank::{
-    exact_name_supplement, Candidate, CandidateFilters, SearchOptions,
-};
+use ::shared::Node;
+use ::shared::NodeKind as K;
+use ::search::search::rank::exact_name_supplement;
+use ::search::search::rank::Candidate;
+use ::search::search::rank::CandidateFilters;
+use ::search::search::rank::SearchOptions;
 
 use crate::search_index::{sym, SearchIndex};
 

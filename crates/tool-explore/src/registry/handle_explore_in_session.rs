@@ -1,17 +1,15 @@
 //! Serialize one session's view, build and completed emission after project admission.
-use crate::server::{
-    projects::ProjectHandle,
-    protocol::{SessionCall, ToolResult},
-};
-use crate::sync::WorktreeIndexMismatch;
-use crate::tools::{
-    explore::session::{view_for_project, ExploreSessionState},
-    handlers::{
-        explore::{build_explore_with_capabilities, handle_explore_with_capabilities},
-        required_string, tool_failure,
-    },
-    project::IndexedProject,
-};
+use ::server_core::projects::ProjectHandle;
+use ::server_core::protocol::SessionCall;
+use ::server_core::protocol::ToolResult;
+use ::repo_state::WorktreeIndexMismatch;
+use crate::explore::session::view_for_project;
+use crate::explore::session::ExploreSessionState;
+use crate::handlers::explore::build_explore_with_capabilities;
+use crate::handlers::explore::handle_explore_with_capabilities;
+use ::tool_support::handlers::required_string;
+use ::tool_support::handlers::tool_failure;
+use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 pub(super) fn handle_explore_in_session(

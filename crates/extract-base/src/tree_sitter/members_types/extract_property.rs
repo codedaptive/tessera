@@ -1,7 +1,7 @@
 //! Property metadata does not execute accessors or initializers.
 
 use super::super::{docstring_for, ExtractedNodeIndex, ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

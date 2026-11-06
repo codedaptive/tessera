@@ -1,8 +1,8 @@
 //! `lookup_callee_return_type`: the type a called function or method declares it returns.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::NodeKind;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::NodeKind;
 
 /// The declared return type (the node's `return_type`) of the callee `callee` names (fork `lookupCalleeReturnType`):
 /// for `Class::method`, the method or function of the reference's language whose qualified name is that, ends with

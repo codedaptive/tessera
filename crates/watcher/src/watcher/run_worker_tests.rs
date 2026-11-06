@@ -11,7 +11,7 @@ use super::watch_state::WatchState;
 use super::watcher_test_support::{event, state_for};
 use super::worker_message::WorkerMessage;
 use super::WatchOptions;
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn emits_a_burst_when_its_deadline_passes_and_ends_on_stop() {

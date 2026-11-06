@@ -1,12 +1,10 @@
 use super::super::explore_render_fixture_tests::{context, edge, gather, group, sym};
 use super::*;
-use crate::{
-    shared::{EdgeKind, NodeKind},
-    tools::{
-        handlers::explore::flow::{ExploreFlow, FlowStep},
-        project::test_project::TestProject,
-    },
-};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use crate::handlers::explore::flow::ExploreFlow;
+use crate::handlers::explore::flow::FlowStep;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn indexed_family_facts_and_flow_identities_remain_distinct() {
     let mut base = sym("Base", 1, 10);

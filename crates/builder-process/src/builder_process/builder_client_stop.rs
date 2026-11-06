@@ -3,7 +3,7 @@
 use std::time::Instant;
 
 use super::BuilderClient;
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 impl BuilderClient {
     /// The fork's `stop`: nothing restarts any more and the builder's stdin is closed. The client waits up to the

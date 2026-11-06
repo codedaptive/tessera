@@ -1,11 +1,11 @@
 //! `Store::file_by_path`: one file record.
 
-use crate::shared::FileRecord;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::query_mapped::query_mapped;
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::row::file_record_from_row;
+use ::shared::FileRecord;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::query_mapped::query_mapped;
+use crate::database::query::text_eq::text_eq;
+use crate::row::file_record_from_row;
 
 impl Store {
     /// The record of the file at `path`, or `None` (the fork's `getFileByPath`; the primary key).

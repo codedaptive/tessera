@@ -1,6 +1,7 @@
 //! The shared synthesized-hop wording, withholding only wiring paths outside the session focus.
-use crate::shared::Edge;
-use crate::tools::{graph::synthesized_hop::describe_synthesized_hop, handlers::focus::in_focus};
+use ::shared::Edge;
+use ::graph::graph::synthesized_hop::describe_synthesized_hop;
+use ::tool_support::handlers::focus::in_focus;
 pub(crate) fn synth_edge_note(edge: Option<&Edge>, prefixes: Option<&[String]>) -> Option<String> {
     let hop = describe_synthesized_hop(edge)?;
     let at = hop

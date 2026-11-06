@@ -2,8 +2,9 @@ use super::{
     framework_result::framework_result,
     test_support::{reference, target},
 };
-use crate::resolve::{context::MemoryContext, types::ResolvedBy};
-use crate::shared::NodeKind;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::types::ResolvedBy;
+use ::shared::NodeKind;
 
 #[test]
 fn convention_result_preserves_the_original_and_requested_confidence() {

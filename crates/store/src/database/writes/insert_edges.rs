@@ -2,10 +2,11 @@
 
 use persistence_kit::{RowStore, StorageError};
 
-use crate::shared::Edge;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::writes::batch_report::BatchReport;
-use crate::store::row::{edge_to_columns, storage_values};
+use ::shared::Edge;
+use crate::database::base::store_error::StoreError;
+use crate::database::writes::batch_report::BatchReport;
+use crate::row::edge_to_columns;
+use crate::row::storage_values;
 
 /// Insert each edge, counting into `report`. An edge the table's unique constraint already holds (same source,
 /// target, kind, line and column) is counted in `duplicate_edges` and the stored one kept, as the fork's

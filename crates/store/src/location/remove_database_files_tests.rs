@@ -1,7 +1,7 @@
 //! `remove_database_files`: the main file and both sidecars go; missing files are fine.
 
 use super::remove_database_files;
-use crate::store::test_dir::TestDir;
+use crate::test_dir::TestDir;
 
 #[test]
 fn removes_the_database_and_its_sidecars() {

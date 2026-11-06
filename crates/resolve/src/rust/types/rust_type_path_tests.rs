@@ -1,8 +1,7 @@
 use super::rust_type_path;
-use crate::resolve::{
-    rust::{RustCx, RustMemo},
-    test_support::RustCaller,
-};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
 #[test]
 fn use_renames_expand_to_the_original_item_and_path() {
     let p = RustCaller::new();

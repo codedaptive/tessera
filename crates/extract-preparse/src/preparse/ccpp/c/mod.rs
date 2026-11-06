@@ -1,4 +1,4 @@
-//! C's passes (the C-only blanks of the fork's `languages/c-cpp.ts`) and its pipeline, `pre_parse_c`.
+//! extract-preparse's modules from the extract lane.
 
 mod blank_c_auto_inference;
 mod blank_c_cplusplus_guard_bodies;
@@ -18,7 +18,6 @@ mod branch_shape;
 mod pre_parse_c;
 mod rewrite_c_prefixed_decl_macro_initializers;
 mod statement_macro_head;
-
 pub(crate) use blank_c_auto_inference::blank_c_auto_inference;
 pub(crate) use blank_c_cplusplus_guard_bodies::blank_c_cplusplus_guard_bodies;
 pub(crate) use blank_c_designated_macro_args::blank_c_designated_macro_args;
@@ -37,7 +36,6 @@ pub(crate) use branch_shape::branch_shape;
 pub(crate) use pre_parse_c::pre_parse_c;
 pub(crate) use rewrite_c_prefixed_decl_macro_initializers::rewrite_c_prefixed_decl_macro_initializers;
 pub(crate) use statement_macro_head::statement_macro_head;
-
 #[cfg(test)]
 mod blank_c_auto_inference_tests;
 #[cfg(test)]

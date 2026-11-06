@@ -1,7 +1,7 @@
 //! TS/JS defaults execute with the callable scope, before its body; binding names and types do not.
 
 use super::ExtractorContext;
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

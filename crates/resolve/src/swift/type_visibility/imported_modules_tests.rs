@@ -1,6 +1,6 @@
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::test_support::swift_project;
+use crate::test_support::swift_project;
 
 #[test]
 fn each_import_by_its_name_before_the_first_dot() {

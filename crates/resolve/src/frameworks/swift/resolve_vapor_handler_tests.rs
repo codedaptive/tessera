@@ -1,9 +1,8 @@
 use super::resolve_vapor_handler::resolve_vapor_handler;
-use crate::resolve::{
-    context::MemoryContext,
-    frameworks::test_support::{reference, target},
-};
-use crate::shared::NodeKind;
+use ::resolve_base::context::MemoryContext;
+use crate::frameworks::test_support::reference;
+use crate::frameworks::test_support::target;
+use ::shared::NodeKind;
 
 #[test]
 fn named_owners_never_fall_back_to_unrelated_methods() {

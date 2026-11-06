@@ -4,7 +4,7 @@ use super::search_kit_id::SEARCH_KIT_ID;
 use super::search_schema::search_schema;
 use super::search_schema_version::SEARCH_SCHEMA_VERSION;
 use super::sidecar_storage::sidecar_storage;
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 #[test]
 fn every_column_is_int_or_text_so_a_reader_needs_no_open() {

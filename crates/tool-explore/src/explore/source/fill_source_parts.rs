@@ -1,6 +1,7 @@
 //! Source-ordered whole parts, with at most the first overrun reduced to a whole-line head.
 use super::{head_window_of, SourcePart, SourceView, BARE_GAP_MARKER, MIN_WINDOW_LINES};
-use crate::tools::{explore::session::ExploreLineRange, search::js_length};
+use crate::explore::session::ExploreLineRange;
+use ::search::search::js_length;
 pub(super) fn fill_source_parts(
     view: &SourceView<'_>,
     parts: &[SourcePart],

@@ -1,7 +1,7 @@
 use std::fs;
 
-use crate::extract::discover::scan_directory_walk;
-use crate::extract::discover::ScanConfig;
+use crate::discover::scan_directory_walk;
+use crate::discover::ScanConfig;
 
 #[test]
 fn applies_each_folders_gitignore_to_its_own_subtree() {

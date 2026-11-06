@@ -1,8 +1,10 @@
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{
-    docs_of, kit_document_count, kit_hits, meta_of, node,
-};
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::docs_of;
+use crate::search::corpus::corpus_test_support::kit_document_count;
+use crate::search::corpus::corpus_test_support::kit_hits;
+use crate::search::corpus::corpus_test_support::meta_of;
+use crate::search::corpus::corpus_test_support::node;
 
 fn row(id: &str, file: &str, length: i64, tier: i64) -> (String, String, i64, i64) {
     (id.to_string(), file.to_string(), length, tier)

@@ -1,5 +1,4 @@
-//! Executable code: the body visitor, call and receiver naming, constructions, member reads, bound function names,
-//! Rust impls and route macros (f2b04c92 tree-sitter.ts:442-760, 5283-6845, 7219-7745, 8201-8276).
+//! extract-base's modules from the extract lane.
 
 mod body_structure_kind;
 #[cfg(test)]
@@ -172,8 +171,7 @@ mod ts_this_subscript_receiver_tests;
 mod visit_body_node;
 #[cfg(test)]
 mod visit_body_node_tests;
-
-pub(crate) use crate::extract::cppmacro::strip_cpp_template_args;
+pub(crate) use crate::cppmacro::strip_cpp_template_args;
 pub(crate) use call_result_name::call_result_name;
 pub(crate) use commonjs_export_name::commonjs_export_name;
 pub(crate) use cpp_operator_call_name::cpp_operator_call_name;

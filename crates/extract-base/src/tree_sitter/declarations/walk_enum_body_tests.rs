@@ -1,9 +1,12 @@
 //! `walk_enum_body`: an enum body under the enum's scope, members split by name and everything else visited
 //! (f2b04c92 tree-sitter.ts:3011-3037). Java fixtures parse cleanly as Java.
 
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::{extract_tree_sitter, LanguageExtractor};
-use crate::shared::{ExtractionResult, Language, NodeKind};
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::LanguageExtractor;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn java_enum(source: &str) -> ExtractionResult {
     let mut native = Native::new("java", Language::Java);

@@ -3,8 +3,9 @@
 //! block only.
 
 use super::rust_use_path::rust_use_path;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::rust_project;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
 
 /// `take` is bound at module level to `util::take`; inside `f` it is bound to `models::take` for the call.
 const SRC: &str = "use crate::util::take;\nuse crate::util::other as renamed;\nuse crate::util::{first, second};\nfn f() {\n    use crate::models::take;\n    take();\n}\n";

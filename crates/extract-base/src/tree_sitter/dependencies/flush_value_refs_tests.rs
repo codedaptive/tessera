@@ -1,7 +1,7 @@
 use super::super::{
     callable_test_support::CallableFixture, extract_tree_sitter, test_support::named,
 };
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 #[test]
 fn value_reads_are_deduplicated_with_metadata_and_forward_targets_are_available() {
     let result = extract_tree_sitter(
@@ -30,7 +30,7 @@ fn value_reads_are_deduplicated_with_metadata_and_forward_targets_are_available(
     );
 }
 
-fn value_ref_edges(result: &crate::shared::ExtractionResult) -> Vec<&crate::shared::Edge> {
+fn value_ref_edges(result: &::shared::ExtractionResult) -> Vec<&::shared::Edge> {
     result
         .edges
         .iter()

@@ -1,4 +1,5 @@
-//! Rust use paths, impl identity and associated function calls.
+//! resolve's modules from the resolve lane.
+
 mod rust_outside_path_type;
 mod rust_type_path_blocked;
 pub(crate) use rust_outside_path_type::rust_outside_path_type;
@@ -27,7 +28,6 @@ pub(crate) use match_rust_type_path_method::match_rust_type_path_method;
 pub(crate) use rust_impl_self_items::rust_impl_self_items;
 pub(crate) use rust_use_path::rust_use_path;
 pub(crate) use rust_walked_items::rust_walked_items;
-
 #[cfg(test)]
 mod is_rust_path_call_reachable_tests;
 #[cfg(test)]

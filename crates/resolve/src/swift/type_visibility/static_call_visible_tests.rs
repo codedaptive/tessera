@@ -1,6 +1,7 @@
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::test_support::{node_at, swift_project};
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
 
 #[test]
 fn same_module_imported_or_ungated_is_visible() {

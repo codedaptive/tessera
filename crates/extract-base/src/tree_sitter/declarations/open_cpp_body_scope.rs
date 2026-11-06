@@ -1,6 +1,7 @@
 //! A class-like body in a file walked in brace scopes (f2b04c92 tree-sitter.ts:1537-1556).
 
-use crate::extract::tree_sitter::{ExtractedNodeIndex, ExtractorContext};
+use crate::tree_sitter::ExtractedNodeIndex;
+use crate::tree_sitter::ExtractorContext;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

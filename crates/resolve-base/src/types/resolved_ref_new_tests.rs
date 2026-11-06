@@ -1,8 +1,9 @@
 //! `ResolvedRef::new` fills only what a plain resolution has.
 
 use super::{ResolvedBy, ResolvedRef};
-use crate::resolve::test_support::uref;
-use crate::shared::{EdgeKind, Language};
+use crate::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 #[test]
 fn a_plain_resolution_has_no_extras() {

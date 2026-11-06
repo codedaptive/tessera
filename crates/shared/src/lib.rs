@@ -1,11 +1,8 @@
-//! Product-shared code: the data model every lane uses (CodeGraph's `src/types.ts`, the part more than one lane
-//! needs). Owned by the orchestrator. A lane asks for a type to move here when a second lane needs it; it is never
-//! copied between lanes.
+//! shared's modules from the shared lane.
 
 #[macro_use]
 mod string_enum;
-
-mod checkpoint_wal_only;
+pub mod checkpoint_wal_only;
 mod edge;
 mod edge_kind;
 mod extraction_error;
@@ -35,7 +32,6 @@ mod reference_kind;
 mod severity;
 mod unresolved_reference;
 mod visibility;
-
 pub mod git;
 #[cfg(test)]
 pub mod test_pids;
@@ -43,7 +39,6 @@ pub mod test_pids;
 pub mod test_repo;
 #[doc(hidden)]
 pub mod test_support;
-
 pub use checkpoint_wal_only::checkpoint_wal_only;
 pub use edge::Edge;
 pub use edge_kind::EdgeKind;
@@ -70,7 +65,6 @@ pub use reference_kind::ReferenceKind;
 pub use severity::Severity;
 pub use unresolved_reference::UnresolvedReference;
 pub use visibility::Visibility;
-
 #[cfg(test)]
 mod checkpoint_wal_only_tests;
 #[cfg(test)]

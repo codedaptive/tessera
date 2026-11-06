@@ -4,9 +4,9 @@
 use std::cell::Cell;
 
 use super::{MemoBounds, StoreContext};
-use crate::resolve::test_support::TempStore;
-use crate::shared::Node;
-use crate::store::StoreError;
+use crate::test_support::TempStore;
+use ::shared::Node;
+use ::store::StoreError;
 
 fn named(ctx: &StoreContext<'_>, key: &str, loads: &Cell<u32>, answer: Result<Vec<Node>, StoreError>) -> Vec<Node> {
     ctx.memoized("m", key, |m| &mut m.nodes_by_name, || {

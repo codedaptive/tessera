@@ -2,8 +2,10 @@ use std::sync::Arc;
 
 use super::hold::Hold;
 use super::service_state::ServiceState;
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::{BuilderQueue, JobKind, SystemClock};
+use ::repo_state::git::fake_git::temp_dir;
+use crate::BuilderQueue;
+use crate::JobKind;
+use crate::SystemClock;
 
 #[test]
 fn the_cold_builds_a_previous_builder_left_count_as_building() {

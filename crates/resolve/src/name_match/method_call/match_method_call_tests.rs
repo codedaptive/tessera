@@ -1,10 +1,13 @@
 //! A Swift member call resolved through its receiver, strategy by strategy.
 
 use super::match_method_call::match_method_call;
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{swift_project, uref};
-use crate::shared::{EdgeKind, Language};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::swift::type_visibility::SwiftMemo;
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 const DEFS: &str = "final class Store {
     func contains(_ id: Int) -> Bool { false }

@@ -6,10 +6,13 @@ use super::export_want::ExportWant;
 use super::file_node_of::file_node_of;
 use super::js_import_resolver::JsImportResolver;
 use super::resolve_static_member::resolve_static_member;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::import_path::is_esm_language;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::context::ResolutionContext;
+use crate::import_path::is_esm_language;
+use crate::types::ResolvedBy;
+use crate::types::ResolvedRef;
+use crate::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const CONFIDENCE: f64 = 0.9;
 

@@ -4,7 +4,7 @@ use super::{
     cpp_operator_call_name, member_call_name, peel_swift_call_wrappers, peel_ts_prefixed_callee,
     strip_rust_turbofish, ts_js_callee_name,
 };
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// The callee name and reference node, normally the call; callee peeling or TS/JS name extraction can select

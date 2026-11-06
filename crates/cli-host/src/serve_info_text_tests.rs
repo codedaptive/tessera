@@ -1,6 +1,7 @@
 use super::serve_info_text::serve_info_text;
-use super::{ASCII_GLYPHS, UNICODE_GLYPHS};
-use crate::shared::PROGRAM_NAME;
+use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::UNICODE_GLYPHS;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn executable_hints_use_program_name_in_the_complete_info_text() {

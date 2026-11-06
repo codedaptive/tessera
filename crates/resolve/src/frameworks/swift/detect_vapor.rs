@@ -1,6 +1,6 @@
 //! Vapor detection checks the root manifest, then Swift imports.
 
-use crate::resolve::context::ResolutionContext;
+use ::resolve_base::context::ResolutionContext;
 
 pub(super) fn detect_vapor(ctx: &dyn ResolutionContext) -> bool {
     if ctx

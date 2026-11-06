@@ -1,7 +1,11 @@
 use super::*;
-use crate::shared::{Edge, EdgeKind, Language, NodeKind};
-use crate::tools::project::test_project::{node, TestProject};
-use crate::tools::search::rank::SearchResult;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
+use ::search::search::rank::SearchResult;
 #[test]
 fn import_nodes_are_replaced_with_their_actual_definitions() {
     let import = node("Alias", NodeKind::Import, "src/a.rs", Language::Rust);

@@ -1,6 +1,7 @@
 //! `Store::replace_edges_with_references`: the edges go and their references come back pending, together.
 
-use crate::store::database::test_store::{reference, seeded};
+use crate::database::test_store::reference;
+use crate::database::test_store::seeded;
 
 #[test]
 fn deletes_the_edges_and_stores_the_references_pending() {

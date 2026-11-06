@@ -8,9 +8,11 @@ use super::collect_head_brackets::collect_head_brackets;
 use super::declaration_head::declaration_head;
 use super::declared_parameters::DeclaredParameters;
 use super::type_parameter_memo::TypeParameterMemo;
-use crate::resolve::context::file_lines;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{Language, Node, NodeKind};
+use crate::context::file_lines;
+use crate::context::ResolutionContext;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn read(node: &Node, ctx: &dyn ResolutionContext) -> DeclaredParameters {
     let mut names = DeclaredParameters::new();

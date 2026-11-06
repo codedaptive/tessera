@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use super::rust_paths_items::rust_paths_items;
-use crate::resolve::rust::uses::rust_uses_of;
-use crate::resolve::rust::RustCx;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
 
 /// The ids of what the `use`s that bind `name` anywhere in `file_path` name, through the project's modules (the fork's
 /// `rustUseItems`): `use crate::sync::watch::Receiver` names watch.rs's `Receiver`, never pipe.rs's. Empty when the

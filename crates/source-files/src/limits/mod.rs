@@ -1,5 +1,4 @@
-//! The size and parse-time limits: the fork's `src/file-limits.ts` (the 1 MB limit, the oversize stamp, bounded
-//! reads) and `src/extraction/parse-budget.ts` (the request-time parse budget).
+//! source-files's modules from the extract lane.
 
 mod bounded_source;
 mod indexed_hash_input;
@@ -13,7 +12,6 @@ mod request_parse_budget_ms;
 mod size_exceeded_error;
 mod source_stat;
 mod stat_of;
-
 pub use bounded_source::BoundedSource;
 pub use indexed_hash_input::indexed_hash_input;
 pub use max_source_file_size_bytes::MAX_SOURCE_FILE_SIZE_BYTES;
@@ -24,7 +22,6 @@ pub use request_parse_budget_ms::REQUEST_PARSE_BUDGET_MS;
 pub use size_exceeded_error::size_exceeded_error;
 pub use source_stat::SourceStat;
 pub use stat_of::stat_of;
-
 #[cfg(test)]
 mod bounded_source_tests;
 #[cfg(test)]

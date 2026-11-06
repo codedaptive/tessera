@@ -2,11 +2,14 @@
 
 use std::path::Path;
 
-use crate::extract::discover::defaults_only_ignore;
-use crate::extract::discover::include_static_roots;
-use crate::extract::discover::list_git_ignored_directories;
-use crate::extract::discover::optional_rules;
-use crate::extract::discover::{build_default_ignore, discover_embedded_repo_roots, ScanConfig, ScopeIgnore};
+use crate::discover::defaults_only_ignore;
+use crate::discover::include_static_roots;
+use crate::discover::list_git_ignored_directories;
+use crate::discover::optional_rules;
+use crate::discover::build_default_ignore;
+use crate::discover::discover_embedded_repo_roots;
+use crate::discover::ScanConfig;
+use crate::discover::ScopeIgnore;
 
 /// The fork's `buildScopeIgnore`. `embedded_roots` are the embedded repo roots when the caller already knows them
 /// (the scan finds them while listing files); with `None` they are discovered here.

@@ -1,6 +1,7 @@
 use super::super::rendering::explore_render_fixture_tests::sym;
 use super::*;
-use crate::{store::StoreError, tools::project::test_project::TestProject};
+use ::store::StoreError;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn conventional_names_are_candidates_not_invented_graph_edges() {
     let fixture = TestProject::with_rows(

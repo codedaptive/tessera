@@ -1,9 +1,10 @@
 //! The type parameters in scope at a declaration: its own and its enclosing declarations'.
 
 use super::{type_parameters_in_scope, TypeParameterMemo};
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use crate::context::MemoryContext;
+use crate::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn a_method_has_its_own_and_its_classes_parameters() {

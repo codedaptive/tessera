@@ -1,4 +1,4 @@
-//! The per-hit pure lookups.
+//! tool-grep's modules from the tools lane.
 
 mod enclosing_node;
 mod is_line_only_language;
@@ -22,7 +22,6 @@ mod regexp_unicode_escape;
 pub use enclosing_node::enclosing_node;
 pub use is_line_only_language::is_line_only_language;
 pub use js_pattern_error::js_pattern_error;
-
 #[cfg(test)]
 mod enclosing_node_tests;
 #[cfg(test)]

@@ -1,5 +1,5 @@
 use super::{extract_tree_sitter, LanguageExtractor};
-use crate::shared::Language;
+use ::shared::Language;
 
 struct NoMappings;
 impl LanguageExtractor for NoMappings {

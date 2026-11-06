@@ -4,7 +4,9 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::js::{js_regex, line_number, line_starts};
+use ::source_files::js::js_regex;
+use ::source_files::js::line_number;
+use ::source_files::js::line_starts;
 use super::ScriptBlock;
 
 static SCRIPT: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"<script(\s[^>]*)?>([\s\S]*?)</script>", ""));

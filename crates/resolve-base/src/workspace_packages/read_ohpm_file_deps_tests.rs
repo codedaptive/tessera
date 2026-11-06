@@ -1,7 +1,7 @@
 //! Only `file:` dependencies of an oh-package.json5 are members.
 
 use super::read_ohpm_file_deps::read_ohpm_file_deps;
-use crate::resolve::test_support::disk_context;
+use crate::test_support::disk_context;
 
 #[test]
 fn file_dependencies_are_read_registry_ones_are_not() {

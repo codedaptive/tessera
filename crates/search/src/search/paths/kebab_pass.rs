@@ -7,7 +7,7 @@ use regex::Regex;
 use super::basename_stems::basename_stems;
 use super::pin_state::PinState;
 use super::strip_wrapping::strip_wrapping;
-use crate::tools::search::js_length;
+use crate::search::js_length;
 
 /// Pin each remaining token shaped like `background-image-table` whose whole lowercased form is the stem of an
 /// indexed basename, while pins last (after the first pass, so explicit paths win the budget). Unlike the first

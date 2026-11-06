@@ -1,9 +1,11 @@
 //! `statement_node`: the method node the fork's `extractMapper` makes for one statement.
 
-use super::super::js::line_number;
+use ::source_files::js::line_number;
 use super::{build_signature, preview_sql, qualify_statement, Statement};
-use crate::ids::node_id;
-use crate::shared::{Language, Node, NodeKind};
+use ::kernel::ids::node_id;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The method node for `stmt` with statement id `id`, in a mapper with `namespace`, of `units` (the
 /// comment-stripped text, whose `line_starts` are `starts`) at `file_path`. Its id hashes the statement's offset in

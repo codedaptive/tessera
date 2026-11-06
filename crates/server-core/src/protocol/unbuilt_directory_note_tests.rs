@@ -1,4 +1,4 @@
-use super::session_builder_support_tests::unbuilt_text;
+use ::server_host::protocol::session_builder_support_tests::unbuilt_text;
 use super::unbuilt_directory_note::unbuilt_directory_note;
 use std::path::Path;
 

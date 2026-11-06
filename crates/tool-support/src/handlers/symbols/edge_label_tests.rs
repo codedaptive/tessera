@@ -1,7 +1,7 @@
 use serde_json::{json, Map};
 
-use crate::shared::EdgeKind;
-use crate::tools::handlers::test_graph::edge;
+use ::shared::EdgeKind;
+use crate::handlers::test_graph::edge;
 
 use super::edge_label::edge_label;
 

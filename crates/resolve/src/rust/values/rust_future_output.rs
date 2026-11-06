@@ -1,9 +1,10 @@
 //! `rust_future_output`: awaited futures expose their written Output type.
 
-use crate::resolve::rust::{
-    scopes::{angle_close, split_rust_top_level},
-    types::{rust_captures, rust_path_head, RustWrittenType},
-};
+use crate::rust::scopes::angle_close;
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::types::rust_captures;
+use crate::rust::types::rust_path_head;
+use crate::rust::types::RustWrittenType;
 
 pub(crate) fn rust_future_output(written: RustWrittenType) -> Option<RustWrittenType> {
     let mut text = written.text.trim().to_string();

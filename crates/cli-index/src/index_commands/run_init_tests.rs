@@ -1,7 +1,10 @@
 use super::run_init;
-use crate::cli::{index_support::IndexOptions, ASCII_GLYPHS, ServeEnv};
-use crate::shared::test_support::TempDir;
-use crate::store::location::{create_directory, database_path};
+use crate::index_support::IndexOptions;
+use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::ServeEnv;
+use ::shared::test_support::TempDir;
+use ::store::location::create_directory;
+use ::store::location::database_path;
 use std::io::Cursor;
 
 #[test]

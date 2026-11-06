@@ -5,8 +5,10 @@ use std::sync::Arc;
 use super::is_exported_import::is_exported_import;
 use super::re_exports::ReExports;
 use super::swift_types::SwiftTypes;
-use crate::resolve::swift::module::{swift_module, swift_module_identity};
-use crate::shared::{Language, NodeKind};
+use crate::swift::module::swift_module;
+use crate::swift::module::swift_module_identity;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 impl SwiftTypes<'_> {
     /// Every Swift import node, kept only where it is `@_exported` and its file is in a derivable SwiftPM module (a

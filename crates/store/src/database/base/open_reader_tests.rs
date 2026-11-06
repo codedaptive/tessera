@@ -1,8 +1,11 @@
 //! `Store::open_reader`: no file is no index; a file that is not a store is refused untouched; a store reads.
 
-use crate::store::database::test_store::{reference, seeded};
-use crate::store::database::{Store, StoreBatch, StoreError};
-use crate::store::test_dir::TestDir;
+use crate::database::test_store::reference;
+use crate::database::test_store::seeded;
+use crate::database::Store;
+use crate::database::StoreBatch;
+use crate::database::StoreError;
+use crate::test_dir::TestDir;
 
 #[test]
 fn a_missing_file_is_no_index_and_is_not_created() {

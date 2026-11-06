@@ -1,10 +1,10 @@
 use super::super::explore_render_fixture_tests::{budget, context, gather, group, sym};
 use super::*;
-use crate::tools::{
-    explore::{session::ExploreLineRange, source::SourceView},
-    handlers::explore::flow::{ExploreFlow, FlowStep},
-    project::test_project::TestProject,
-};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::SourceView;
+use crate::handlers::explore::flow::ExploreFlow;
+use crate::handlers::explore::flow::FlowStep;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn explicit_anchors_and_disabled_adaptation_bypass_even_an_oversize_spine_file() {
     let fixture = TestProject::with_rows("adaptive-admission", &[], &[], &[], false);

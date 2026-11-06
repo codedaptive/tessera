@@ -1,8 +1,8 @@
 //! One connection to the machine server, from hello to close.
 
 use super::{read_client_hello, session_for_peers, ClientPeers};
-use crate::server::engine::Engine;
-use crate::server::protocol::serve_lines;
+use crate::engine::Engine;
+use crate::protocol::serve_lines;
 use std::io::{BufReader, Cursor, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::sync::Arc;

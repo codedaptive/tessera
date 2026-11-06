@@ -4,15 +4,20 @@ use std::collections::HashMap;
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use crate::shared::{EdgeKind, Language, Provenance};
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::projected::projected;
-use crate::store::database::query::text_column::text_column;
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::database::query::text_in_chunks::text_in_chunks;
-use crate::store::database::reads::resolution_edge::ResolutionEdge;
-use crate::store::row::{edge_from_row, sql_row, RowError, SqlValue};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Provenance;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::projected::projected;
+use crate::database::query::text_column::text_column;
+use crate::database::query::text_eq::text_eq;
+use crate::database::query::text_in_chunks::text_in_chunks;
+use crate::database::reads::resolution_edge::ResolutionEdge;
+use crate::row::edge_from_row;
+use crate::row::sql_row;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 impl Store {
     /// Edges from stored source nodes of `language`, except `contains` and heuristic edges (the fork's

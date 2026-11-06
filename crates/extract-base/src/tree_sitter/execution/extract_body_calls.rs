@@ -1,7 +1,8 @@
 //! Calls, constructions, Kotlin infix calls and hook-named bare calls in a body (f2b04c92 tree-sitter.ts:7499-7529).
 
 use super::super::{dependencies::is_instantiation, ExtractorContext};
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

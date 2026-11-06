@@ -1,6 +1,6 @@
 //! `GraphTraverser::new`.
 
-use crate::tools::graph::reader::GraphReader;
+use crate::graph::reader::GraphReader;
 
 use super::graph_traverser::GraphTraverser;
 

@@ -1,9 +1,10 @@
 use super::super::gather::{is_type_kind, ExploreGather};
 use super::ExploreFileGroup;
-use crate::shared::{EdgeKind, NodeKind};
-use crate::tools::{
-    graph::reader::GraphReader, handlers::focus::in_focus, project::IndexedProject,
-};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::handlers::focus::in_focus;
+use ::tool_support::project::IndexedProject;
 use std::collections::{HashMap, HashSet};
 
 pub(crate) fn rescue_explore_signature_types(
@@ -65,7 +66,7 @@ pub(crate) fn rescue_explore_signature_types(
                     .unwrap_or_else(|| ExploreFileGroup {
                         path: t.file_path.clone(),
                         nodes: Vec::new(),
-                        meta: crate::tools::explore::diagnostics::ExploreCandidateMeta {
+                        meta: crate::explore::diagnostics::ExploreCandidateMeta {
                             penalty: 1.0,
                             ..Default::default()
                         },

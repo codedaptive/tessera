@@ -3,7 +3,7 @@ use std::fs;
 use super::parse_config::parse_config;
 use super::parsed_config::ParsedConfig;
 use super::project_config_test_support::{config_path, language_map, strings, write_config, TempRoot};
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn validates_all_five_fields_from_one_file() {

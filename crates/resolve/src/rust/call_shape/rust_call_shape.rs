@@ -1,10 +1,14 @@
 //! `rust_call_shape`: the Rust half of the fork's original-source `rustGoCallShape` guard.
 
 use super::{rust_call_receiver_name, rust_tuple_receiver, RustCallShapeKind};
-use crate::resolve::context::{file_lines, ResolutionContext};
-use crate::resolve::rust::{rust_byte_column, types::rust_captures};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base::context::file_lines;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::rust_byte_column;
+use crate::rust::types::rust_captures;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 use regex::Regex;
 
 fn matched_start(line: &str, at: &Regex) -> Option<usize> {

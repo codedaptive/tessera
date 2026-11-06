@@ -2,7 +2,7 @@
 
 use super::probe_schema::probe_schema;
 use super::schema_probe_result::SchemaProbeResult;
-use crate::store::test_dir::TestDir;
+use crate::test_dir::TestDir;
 use rusqlite::Connection;
 
 #[test]

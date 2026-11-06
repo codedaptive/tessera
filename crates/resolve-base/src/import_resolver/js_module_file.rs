@@ -2,8 +2,8 @@
 
 use super::is_js_path_import_ref::is_js_path_import_ref;
 use super::js_import_resolver::JsImportResolver;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
+use crate::context::ResolutionContext;
+use crate::types::UnresolvedRef;
 
 impl JsImportResolver {
     /// The file a JS/TS module reference names, the way `resolve_via_import` reads it: a path (`../lib/a`, `@/lib/x`), a

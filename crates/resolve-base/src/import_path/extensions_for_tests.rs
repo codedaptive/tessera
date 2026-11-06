@@ -1,7 +1,7 @@
 //! `extensions_for`: the suffixes each language tries.
 
 use super::extensions_for::extensions_for;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn typescript_tries_its_own_before_javascript_and_index_files_last() {

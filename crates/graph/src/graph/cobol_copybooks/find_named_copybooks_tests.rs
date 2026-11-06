@@ -1,10 +1,14 @@
 //! `find_named_copybooks`: the derivation explore-cobol-copybook.test.ts exercises through explore, over the
 //! graph its fixtures index to.
 
-use crate::shared::{EdgeKind, Language, NodeKind as K};
-use crate::tools::graph::cobol_copybooks::find_named_copybooks;
-use crate::tools::graph::reader::InMemoryGraph;
-use crate::tools::graph::test_support::{edge, file, node};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind as K;
+use crate::graph::cobol_copybooks::find_named_copybooks;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::file;
+use crate::graph::test_support::node;
 
 /// COPYBOOK_PROJECT plus TESTPROG.cbl: CVACT01Y.cpy COPY'd by two programs, CBACT01C.cbl one edit away and
 /// including nothing, COACTUPC.cbl a program named like a member, and an EXEC SQL INCLUDE of an unindexed member.

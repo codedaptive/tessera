@@ -5,7 +5,11 @@
 
 use super::native_fixture::Native;
 use super::observe::extract_checked;
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn typescript_native() -> Native {
     Native {

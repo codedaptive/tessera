@@ -1,7 +1,8 @@
 //! `read_npm_path_deps`: the dependencies a package.json takes from a path.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::jsonc::{read_jsonc_file, OrderedJson};
+use crate::context::ResolutionContext;
+use crate::jsonc::read_jsonc_file;
+use crate::jsonc::OrderedJson;
 
 const FIELDS: [&str; 4] = [
     "dependencies",

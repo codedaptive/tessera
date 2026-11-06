@@ -1,8 +1,8 @@
 //! `Subgraph::contains`.
 
-use crate::shared::NodeKind;
-use crate::tools::graph::test_support::t_node;
-use crate::tools::graph::traversal::Subgraph;
+use ::shared::NodeKind;
+use crate::graph::test_support::t_node;
+use crate::graph::traversal::Subgraph;
 
 #[test]
 fn contains_answers_by_id() {

@@ -3,10 +3,14 @@
 //! its type does not declare is no project answer.
 
 use super::match_rust_typed_receiver_call::match_rust_typed_receiver_call;
-use crate::resolve::rust::types::RustCallResult;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::types::RustCallResult;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Thing;\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        1\n    }\n}\nfn f(t: Thing) {\n    let u = mystery();\n    t.get();\n    u.get();\n    nothing.get();\n    t.missing();\n}\n";
 

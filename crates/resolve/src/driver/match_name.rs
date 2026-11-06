@@ -1,14 +1,20 @@
 //! `ReferenceResolver::match_name`: the name-matching strategy, Swift's type calls first.
 
 use super::ReferenceResolver;
-use crate::resolve::name_match::{gate_language_match, match_reference};
-use crate::resolve::swift::labels::{retarget_swift_overload, swift_call_fits_labels};
-use crate::resolve::swift::type_visibility::{
-    is_swift_type_call, is_swift_type_path_call, resolve_swift_type_call,
-    resolve_swift_type_path_call,
-};
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, ReferenceKind};
+use crate::name_match::gate_language_match;
+use crate::name_match::match_reference;
+use crate::swift::labels::retarget_swift_overload;
+use crate::swift::labels::swift_call_fits_labels;
+use crate::swift::type_visibility::is_swift_type_call;
+use crate::swift::type_visibility::is_swift_type_path_call;
+use crate::swift::type_visibility::resolve_swift_type_call;
+use crate::swift::type_visibility::resolve_swift_type_path_call;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::ReferenceKind;
 
 impl ReferenceResolver<'_> {
     /// The name match (the fork's `matchReference`). A Swift call through a type path, or a static call on a project

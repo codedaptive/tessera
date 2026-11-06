@@ -1,8 +1,10 @@
 use std::path::Path;
 
 use super::{list_git_worktrees, GitWorktreeEntry};
-use crate::sync::git::fake_git::{not_a_repository, temp_dir, FakeGit};
-use crate::sync::GitAnswer;
+use crate::git::fake_git::not_a_repository;
+use crate::git::fake_git::temp_dir;
+use crate::git::fake_git::FakeGit;
+use crate::GitAnswer;
 
 #[test]
 fn parses_each_block_with_its_head_and_a_bare_entry_without_one() {

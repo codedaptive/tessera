@@ -1,8 +1,11 @@
 use super::match_rust_use_bound_name::match_rust_use_bound_name;
 use super::rust_scoped_key::rust_scoped_key;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::RustCaller;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 

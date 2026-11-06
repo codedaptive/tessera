@@ -1,15 +1,16 @@
 //! `rust_field_value`: fields are read where their struct is declared, with impl bounds for self fields.
 
 use super::{rust_declared_fields, rust_local_type, rust_tuple_field, rust_value_type};
-use crate::resolve::rust::{
-    modules::rust_node_offset,
-    scope::rust_scopes_of,
-    scopes::RustScopes,
-    types::{rust_read_type, rust_type_lookup, RustTypeKind, RustWrittenType},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::NodeKind;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::RustScopes;
+use crate::rust::types::rust_read_type;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::NodeKind;
 
 pub(crate) fn rust_field_value(
     receiver: &str,

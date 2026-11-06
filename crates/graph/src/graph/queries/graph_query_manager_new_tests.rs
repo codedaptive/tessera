@@ -1,7 +1,7 @@
 //! `GraphQueryManager::new` reads through the reader it is given.
 
-use crate::tools::graph::queries::GraphQueryManager;
-use crate::tools::graph::test_support::graph_fixture;
+use crate::graph::queries::GraphQueryManager;
+use crate::graph::test_support::graph_fixture;
 
 #[test]
 fn a_manager_reads_its_reader() {

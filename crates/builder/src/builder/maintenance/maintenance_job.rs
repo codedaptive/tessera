@@ -7,7 +7,9 @@ use super::super::kind_name::kind_name;
 use super::super::service_shared::ServiceShared;
 use super::truncate_wal_step::truncate_wal_step;
 use super::StepOutcome;
-use crate::sync::{JobKind, QueuedJob, WatchSyncError};
+use crate::JobKind;
+use crate::QueuedJob;
+use ::watch_sync::WatchSyncError;
 
 /// Runs a step without the service lock, except for queue cleanup and recording its per-job outcome.
 /// Failure and unavailability also become job failures, so the job log records their reasons.

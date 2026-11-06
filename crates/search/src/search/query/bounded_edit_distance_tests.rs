@@ -1,6 +1,6 @@
 //! `bounded_edit_distance`: the fork's `__tests__/search-query-parser.test.ts` (boundedEditDistance).
 
-use crate::tools::search::query::bounded_edit_distance;
+use crate::search::query::bounded_edit_distance;
 
 #[test]
 fn returns_0_for_identical_strings() {

@@ -1,7 +1,10 @@
 //! A dropped edge comes back as the reference that made it, or not at all.
 
 use super::resurrect_ref_from_dropped_edge;
-use crate::shared::{Edge, EdgeKind, Language, ReferenceKind};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 use serde_json::{json, Value};
 
 fn edge(metadata: Option<Value>) -> Edge {

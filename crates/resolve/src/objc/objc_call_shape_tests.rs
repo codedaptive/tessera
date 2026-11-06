@@ -1,8 +1,10 @@
 use super::objc_call_shape::objc_call_shape;
 use super::objc_shape::ObjcShape;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::uref;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 const M: &str = "x\n[super init];\n[self helper];\n[[self class] make:1];\nblock();\n[obj run];\n[x done]; done();\nfoo.bar();\n";
 

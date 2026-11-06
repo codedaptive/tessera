@@ -1,6 +1,9 @@
 use super::explore_seed_substrings::explore_seed_substrings;
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 
 fn named(name: &str, path: &str) -> Node {
     Node {

@@ -2,10 +2,16 @@
 //! and only the named nodes' answers go.
 
 use super::StoreContext;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::test_support::{node, TempStore};
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind, UnresolvedReference};
-use crate::store::StoreBatch;
+use crate::context::ResolutionContext;
+use crate::test_support::node;
+use crate::test_support::TempStore;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::UnresolvedReference;
+use ::store::StoreBatch;
 
 fn class(id: &str) -> Node {
     node(id, NodeKind::Class, id, id, "a.swift", Language::Swift, 1)

@@ -7,6 +7,6 @@ fn prefix_pricing_matches_the_numbered_source_assembly() {
     let members = [range(2, 4, 1.0), range(30, 32, 1.0)];
     assert_eq!(
         rendered_members_cost(&p, &members),
-        crate::tools::search::js_length(&bare_section_text(&parts_of_members(&p, &members)))
+        ::search::search::js_length(&bare_section_text(&parts_of_members(&p, &members)))
     );
 }

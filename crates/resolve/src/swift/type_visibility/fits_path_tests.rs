@@ -1,6 +1,7 @@
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::test_support::{node_at, swift_project};
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
 
 const A: &str = "A.swift";
 const B: &str = "B.swift";

@@ -1,6 +1,6 @@
 use super::test_project::project;
 use super::{read_index_identity, WriterLockInfo};
-use crate::server::lockfile::process_start_time;
+use crate::lockfile::process_start_time;
 
 #[test]
 fn stamps_the_root_the_index_and_this_process() {

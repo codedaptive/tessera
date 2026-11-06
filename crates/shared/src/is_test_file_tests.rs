@@ -1,8 +1,8 @@
 //! `is_test_file`: the fork's `__tests__/is-test-file.test.ts` (isTestFile, and isTestPath on the paths both read the
-//! same way; `crate::shared::is_test_path` has its own cases).
+//! same way; `crate::is_test_path` has its own cases).
 
-use crate::shared::is_test_path;
-use crate::shared::is_test_file;
+use crate::is_test_path;
+use crate::is_test_file;
 
 fn flagged(paths: &[&str], expected: bool) {
     for p in paths {

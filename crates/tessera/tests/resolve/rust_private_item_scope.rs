@@ -2,7 +2,9 @@
 //! workspace-inherited dev dependencies, and a facade's renamed nonmember path dependency.
 
 use crate::support::e2e::Graph;
-use tessera::shared::{EdgeKind, NodeKind, Visibility};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 
 #[test]
 fn private_items_stay_in_their_module_subtree_and_do_not_steal_a_reexported_alias() {

@@ -1,8 +1,9 @@
 //! Shared Rust candidates are filtered by call shape before ranking, not after choosing a namesake.
 
 use super::{is_rust_call_target, RustCallShapeKind};
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn u3_bare_and_chained_shapes_separate_methods_from_free_functions() {

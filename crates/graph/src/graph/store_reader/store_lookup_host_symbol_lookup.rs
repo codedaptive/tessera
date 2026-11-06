@@ -1,10 +1,11 @@
 //! `SymbolLookupHost` for `StoreLookupHost`.
 
-use crate::shared::Node;
-use crate::tools::graph::reader::GraphReader;
-use crate::tools::graph::symbol_lookup::SymbolLookupHost;
-use crate::tools::search::corpus::SearchReader;
-use crate::tools::search::rank::{search_nodes, SearchOptions};
+use ::shared::Node;
+use crate::graph::reader::GraphReader;
+use crate::graph::symbol_lookup::SymbolLookupHost;
+use ::search::search::corpus::SearchReader;
+use ::search::search::rank::search_nodes;
+use ::search::search::rank::SearchOptions;
 
 use super::store_lookup_host::StoreLookupHost;
 

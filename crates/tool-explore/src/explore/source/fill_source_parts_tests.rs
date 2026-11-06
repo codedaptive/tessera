@@ -1,5 +1,5 @@
 use super::{fill_source_parts, SourceView, BARE_GAP_MARKER};
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 #[test]
 fn whole_parts_are_priced_with_the_same_gap_the_renderer_emits() {
     let view = SourceView::new("a\nb\nc", true);

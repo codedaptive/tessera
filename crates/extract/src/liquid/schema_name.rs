@@ -1,6 +1,10 @@
 //! `schema_name`: the name the fork's `extractSchema` gives a `{% schema %}` block.
 
-use super::json::{js_truthy, js_value_string, parse_json, JsonKind, JsonValue};
+use ::source_files::liquid::json::js_truthy;
+use ::source_files::liquid::json::js_value_string;
+use ::source_files::liquid::json::parse_json;
+use ::source_files::liquid::json::JsonKind;
+use ::source_files::liquid::json::JsonValue;
 
 /// The name of the schema whose body is `content`, as the fork reads it with `JSON.parse`: the root object's `name`
 /// (the last one when the key repeats, as `JSON.parse` keeps) when it is a non-empty string; for a translation object

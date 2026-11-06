@@ -1,8 +1,9 @@
 //! `SwiftTypes::static_call_visible`: can a file name a type by Swift's module rule?
 
 use super::swift_types::SwiftTypes;
-use crate::resolve::swift::module::{swift_module, swift_module_identity};
-use crate::shared::Node;
+use crate::swift::module::swift_module;
+use crate::swift::module::swift_module_identity;
+use ::shared::Node;
 
 impl SwiftTypes<'_> {
     /// Can code in `caller_file` name the type `decl` declares, by Swift's module rule? Yes when `decl`'s SwiftPM

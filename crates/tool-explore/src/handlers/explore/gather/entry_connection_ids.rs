@@ -1,6 +1,6 @@
 //! Immediate context neighbors of entry symbols; type-only references do not turn shapes into implementations.
 use super::{is_type_kind, ExploreGather};
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use std::collections::HashSet;
 pub(crate) fn entry_connection_ids(gather: &ExploreGather) -> HashSet<String> {
     let entries = gather

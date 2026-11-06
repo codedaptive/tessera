@@ -4,7 +4,8 @@
 use std::collections::HashSet;
 
 use super::extract_liquid;
-use crate::shared::{ExtractionResult, NodeKind};
+use ::shared::ExtractionResult;
+use ::shared::NodeKind;
 
 fn refs(result: &ExtractionResult) -> Vec<(String, u32, u32)> {
     result.unresolved_references.iter().map(|r| (r.reference_name.clone(), r.line, r.column)).collect()

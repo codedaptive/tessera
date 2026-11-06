@@ -1,5 +1,5 @@
 //! Literal modules are static imports; substitutions or expressions choose the module at runtime.
-use crate::tools::search::is_js_whitespace;
+use ::search::search::is_js_whitespace;
 fn skip_space(text: &str, start: usize) -> usize {
     text.get(start..)
         .and_then(|tail| {

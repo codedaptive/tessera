@@ -2,7 +2,8 @@ use std::collections::BTreeMap;
 
 use super::build_live_name_segments::build_live_name_segments;
 use super::rank_fixture::{catalog, node, of_kind};
-use crate::shared::{Node, NodeKind};
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn segments(nodes: &[Node]) -> BTreeMap<String, Vec<String>> {
     build_live_name_segments(&catalog(nodes).rows)

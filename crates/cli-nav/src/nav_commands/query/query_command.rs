@@ -2,11 +2,11 @@
 
 use super::super::support::NavArgs;
 use super::{cut_query_results, print_query_json, print_query_text, query_limit, rank_query_results};
-use crate::cli::Glyphs;
-use crate::shared::NodeKind;
-use crate::tools::graph::symbol_lookup::SymbolLookupHost;
-use crate::tools::project::IndexedProject;
-use crate::tools::search::query::parse_query;
+use ::cli_support::Glyphs;
+use ::shared::NodeKind;
+use ::graph::graph::symbol_lookup::SymbolLookupHost;
+use ::tool_support::project::IndexedProject;
+use ::search::search::query::parse_query;
 use std::io::Write;
 
 /// Searches, stably down-ranks generated files, cuts to the limit and prints the chosen format.

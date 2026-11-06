@@ -1,15 +1,15 @@
 //! `stale_node_section`: a symbol's section when its file changed after indexing.
 
-use crate::server::projects::ProjectHandle;
-use crate::shared::Node;
-use crate::tools::disk::path_within_root;
-use crate::tools::handlers::symbols::line_suffix;
-use crate::tools::project::IndexedProject;
-use crate::tools::search::js_length;
+use ::server_core::projects::ProjectHandle;
+use ::shared::Node;
+use ::graph::disk::path_within_root;
+use ::tool_support::handlers::symbols::line_suffix;
+use ::tool_support::project::IndexedProject;
+use ::search::search::js_length;
 
 use super::format_trail::format_trail;
-use super::is_config_leaf_node::is_config_leaf_node;
-use super::number_source_lines::number_source_lines;
+use ::tool_support::handlers::node::is_config_leaf_node::is_config_leaf_node;
+use ::tool_support::text::number_source_lines;
 
 /// The most lines and UTF-16 units of a changed file served whole in place of the symbol's slice: small enough to
 /// fit the answer limit with room for the head and the trail.

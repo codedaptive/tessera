@@ -1,6 +1,6 @@
 //! Where the machine server keeps its socket, lock and log.
 
-use crate::shared::git::canonical_with_missing_tail;
+use ::shared::git::canonical_with_missing_tail;
 use std::path::{Path, PathBuf};
 
 /// The state dir for a raw `CODEGRAPH_STATE_DIR` value and the user's home directory, as the fork's

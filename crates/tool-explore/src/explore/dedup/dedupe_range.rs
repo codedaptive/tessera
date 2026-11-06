@@ -1,6 +1,6 @@
 //! Replace only sizeable proven-held runs, never uncertain slivers.
 use super::{intersect_range, subtract_range, RangeDedup};
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 pub fn dedupe_range(
     range: ExploreLineRange,
     served: &[ExploreLineRange],

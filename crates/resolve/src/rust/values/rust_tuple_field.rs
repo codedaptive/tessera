@@ -1,9 +1,8 @@
 //! `rust_tuple_field`: fields of a written tuple through references.
 
-use crate::resolve::rust::{
-    scopes::split_rust_top_level,
-    types::{rust_captures, RustWrittenType},
-};
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::types::rust_captures;
+use crate::rust::types::RustWrittenType;
 
 pub(crate) fn rust_tuple_field(written: &RustWrittenType, index: usize) -> Option<RustWrittenType> {
     let prefix = rust_captures(r"^(?:&\s*(?:'\w+\s+)?(?:mut\s+)?)+", written.text.trim())

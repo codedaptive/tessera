@@ -5,8 +5,10 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, node_named};
-use crate::extract::tree_sitter::LanguageHooks;
-use crate::shared::{ExtractionResult, Language, NodeKind};
+use crate::tree_sitter::LanguageHooks;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 /// Test-only C# package hook, as the pinned csharp.ts:89-94 names a namespace: its `name` field, else the first

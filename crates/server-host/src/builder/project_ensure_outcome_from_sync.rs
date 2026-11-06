@@ -1,7 +1,7 @@
 //! Translate the sync client's wire outcome into the server-owned lifecycle seam.
 
 use super::{ProjectEnsureOutcome, UnbuiltDirectory};
-use crate::sync::EnsureOutcome;
+use ::builder::EnsureOutcome;
 
 /// Preserve sync's path spelling and optional lifecycle notes without resolving paths or interpreting
 /// free-text unsafe reasons.

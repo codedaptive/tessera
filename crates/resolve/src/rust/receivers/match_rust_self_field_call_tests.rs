@@ -5,16 +5,21 @@
 //! no bound for it and the field stays unread (no answer): see the test that says so.
 
 use super::match_rust_self_field_call::match_rust_self_field_call;
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::resolve::types::ResolvedRef;
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::types::ResolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SINK: &str = "pub struct Sink;\nimpl Sink {\n    pub fn get(&self) -> u8 {\n        1\n    }\n}\npub struct Holder {\n    pub inner: Sink,\n}\nimpl Holder {\n    pub fn run(&self) -> u8 {\n        self.inner.get()\n    }\n}\n";
 
 /// Line 2 of `src/lib.rs` in each generic fixture is `Get`'s declaration of `get`.
-fn trait_get(ctx: &MemoryContext) -> crate::shared::Node {
+fn trait_get(ctx: &MemoryContext) -> ::shared::Node {
     ctx.get_nodes_in_file("src/lib.rs")
         .into_iter()
         .find(|n| n.name == "get" && n.start_line == 2)

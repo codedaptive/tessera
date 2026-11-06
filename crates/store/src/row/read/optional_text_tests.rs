@@ -1,7 +1,7 @@
 //! `optional_text`.
 
 use super::optional_text;
-use crate::store::row::SqlValue;
+use crate::row::SqlValue;
 
 #[test]
 fn absent_and_null_are_none_and_empty_text_is_kept() {

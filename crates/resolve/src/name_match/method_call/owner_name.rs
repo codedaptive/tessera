@@ -1,6 +1,6 @@
 //! `owner_name`: the simple name of a member's owner.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// The owner's own name of a member: the last `::`/`.` segment of its qualified name before the final `::`
 /// (`Store` for `App.Kit::Store::save`). `None` when the qualified name has no owner before a `::`.

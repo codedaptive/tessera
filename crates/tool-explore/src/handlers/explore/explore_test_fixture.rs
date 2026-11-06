@@ -5,16 +5,16 @@ use super::{
     rank::{ExploreFileGroup, RankedExplore},
     rendering::{FileSection, RenderContext, RenderLedger},
 };
-use crate::shared::{Language, NodeKind};
-use crate::tools::{
-    explore::{
-        dedup::file_fingerprint,
-        diagnostics::{get_explore_output_budget, ExploreCandidateMeta},
-        session::ExploreLineRange,
-    },
-    graph::traversal::Subgraph,
-    project::test_project::{file_record, node, TestProject},
-};
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::explore::dedup::file_fingerprint;
+use crate::explore::diagnostics::get_explore_output_budget;
+use crate::explore::diagnostics::ExploreCandidateMeta;
+use crate::explore::session::ExploreLineRange;
+use ::graph::graph::traversal::Subgraph;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 pub const SOURCE: &str = "export function alphaFlow() { return 1; }\n";
 pub fn project() -> TestProject {
     let p = TestProject::with_rows(
@@ -91,7 +91,7 @@ pub fn ranked() -> RankedExplore {
     }
 }
 pub fn context<'a>(
-    project: &'a crate::tools::project::IndexedProject,
+    project: &'a ::tool_support::project::IndexedProject,
     gather: &'a ExploreGather,
     flow: &'a ExploreFlow,
 ) -> RenderContext<'a> {

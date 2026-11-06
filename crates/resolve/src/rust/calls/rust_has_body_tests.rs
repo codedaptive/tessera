@@ -1,9 +1,10 @@
 //! Sibling unit tests of `rust_has_body`: a trait method with a default body has one; a bare signature has none.
 
 use super::rust_has_body::rust_has_body;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::rust_project;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
 
 #[test]
 fn a_provided_method_has_a_body_and_a_required_one_has_none() {

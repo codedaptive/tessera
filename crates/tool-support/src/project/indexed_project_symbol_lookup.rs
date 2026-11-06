@@ -1,9 +1,9 @@
 //! `IndexedProject` as a `SymbolLookupHost`.
 
-use crate::shared::Node;
-use crate::store::StoreError;
-use crate::tools::graph::reader::GraphReader;
-use crate::tools::graph::symbol_lookup::SymbolLookupHost;
+use ::shared::Node;
+use ::store::StoreError;
+use ::graph::graph::reader::GraphReader;
+use ::graph::graph::symbol_lookup::SymbolLookupHost;
 
 use super::indexed_project::IndexedProject;
 

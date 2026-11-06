@@ -1,6 +1,6 @@
 use super::open_tier_index::open_tier_index;
 use super::tier_matches_tests::kit_tier;
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 fn list(terms: &[&str]) -> Vec<String> {
     terms.iter().map(|t| t.to_string()).collect()

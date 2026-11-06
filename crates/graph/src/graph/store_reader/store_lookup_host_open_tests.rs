@@ -1,7 +1,7 @@
 //! `StoreLookupHost::open`: a host over an existing index; no index is the store's error.
 
-use crate::store::StoreError;
-use crate::tools::search::rank::SearchOptions;
+use ::store::StoreError;
+use ::search::search::rank::SearchOptions;
 
 use super::store_lookup_host::StoreLookupHost;
 use super::test_index::TestIndex;

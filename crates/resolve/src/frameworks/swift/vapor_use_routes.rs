@@ -1,10 +1,10 @@
 //! Read Vapor's HTTP `use:` routes, keeping the argument split linear.
 
 use super::{vapor_handler_ref::vapor_handler_ref, vapor_route_arguments::vapor_route_arguments};
-use crate::resolve::frameworks::{
-    route_node::route_node, source_site::source_site, FrameworkExtractionResult,
-};
-use crate::shared::EdgeKind;
+use crate::frameworks::route_node::route_node;
+use crate::frameworks::source_site::source_site;
+use crate::frameworks::FrameworkExtractionResult;
+use ::shared::EdgeKind;
 use std::collections::HashMap;
 
 pub(super) fn vapor_use_routes(

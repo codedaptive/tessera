@@ -1,10 +1,11 @@
 //! `Store::nodes_by_name_substring`: the reader's substring index, with the native LIKE scan as fallback.
 
 use super::{NameSubstringMatch, NameSubstringOptions};
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::text_column::text_column;
-use crate::store::row::{node_from_row, sql_row};
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::text_column::text_column;
+use crate::row::node_from_row;
+use crate::row::sql_row;
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
 impl Store {

@@ -1,7 +1,7 @@
 //! Format a whole-repository impact radius partitioned by session focus.
 
-use crate::shared::Node;
-use crate::tools::handlers::focus::split_by_focus;
+use ::shared::Node;
+use ::tool_support::handlers::focus::split_by_focus;
 
 /// The fork's `formatImpact`: the headline counts all inside symbols; both sides are grouped by file in
 /// first-seen order. Outside symbols follow under their own heading, never omitted from the full radius.

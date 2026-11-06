@@ -1,5 +1,5 @@
 use super::test_index::TestIndex;
-use crate::store::StoreError;
+use ::store::StoreError;
 
 #[test]
 fn records_only_the_first_failure_and_taking_frees_the_slot() {

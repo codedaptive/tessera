@@ -1,7 +1,7 @@
 //! `StateLock`'s drop: the builder lets go of its state folder.
 
 use super::state_lock::StateLock;
-use crate::server::lockfile::snapshot_lock;
+use ::host_lock::lockfile::snapshot_lock;
 
 impl Drop for StateLock {
     /// Removes `builder.pid` only while it is still the file this process created (the fork's `removePidFile`: a

@@ -31,7 +31,7 @@ fn a_retry_waits_out_its_backoff_on_the_queue_clock() {
     let (_dir, clock, mut queue) = open_queue("lease-backoff");
     let catch_up = queue.enqueue(JobKind::CatchUp, "/p", &[]).unwrap();
     queue.lease().unwrap();
-    let locked = crate::sync::WatchSyncError::LockUnavailable("held".into());
+    let locked = ::watch_sync::WatchSyncError::LockUnavailable("held".into());
     let retry = queue.fail(&catch_up, &locked).unwrap().unwrap();
     assert!(queue.lease().is_none(), "1 s of backoff from 1000 ms");
     clock.set(1_999);

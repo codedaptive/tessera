@@ -1,6 +1,7 @@
 //! An oversized spine file may collapse only when another uniquely named callable also needs room.
 use super::{is_adaptive_callable, AdaptiveRoles, ExploreFileGroup, FileBudget, RenderContext};
-use crate::tools::explore::source::{rendered_span_cost, SourceView};
+use crate::explore::source::rendered_span_cost;
+use crate::explore::source::SourceView;
 pub(crate) fn is_oversize_spine_file(
     ctx: &RenderContext<'_>,
     group: &ExploreFileGroup,

@@ -1,5 +1,6 @@
 use super::store_callee_name::store_callee_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 
 #[test]
 fn u1_sibling_store_callee_name() {

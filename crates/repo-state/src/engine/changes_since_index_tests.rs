@@ -7,15 +7,17 @@ use super::changes_since_index::{
     changes_since_index, changes_since_index_with_phases, ACTIVE_MEASUREMENTS,
 };
 use super::changes_since_index_options::ChangesSinceIndexOptions;
-use super::engine_test_support::{built, put};
+use ::index::engine::engine_test_support::built;
+use ::index::engine::engine_test_support::put;
 use super::measurement_phase::MeasurementPhase;
 use super::measurement_stop::MeasurementStop;
 use super::measurement_test_support::{
     database_of, database_reader, probe, wait_until, Hold, PhaseHook, LIMIT, LONG,
 };
 use super::pending_change_counts::PendingChangeCounts;
-use crate::extract::ScanConfig;
-use crate::store::{Store, StoreError};
+use ::source_files::ScanConfig;
+use ::store::Store;
+use ::store::StoreError;
 
 const FILES: [(&str, &str); 4] = [
     ("a.rs", "pub fn a() {}\n"),
@@ -108,11 +110,11 @@ fn discovery_settings_decide_what_is_removed_and_an_unreadable_file_is_not_count
         exclude: vec!["keep/".into()],
         ..ScanConfig::default()
     };
-    assert!(crate::extract::scan_directory(&root, &scan)
+    assert!(::source_files::scan_directory(&root, &scan)
         .iter()
         .any(|p| p == "b.rs"));
     assert!(
-        crate::extract::read_bounded_source(&path).is_err(),
+        ::source_files::read_bounded_source(&path).is_err(),
         "fixture must really be unreadable"
     );
     let options = ChangesSinceIndexOptions {
@@ -125,10 +127,10 @@ fn discovery_settings_decide_what_is_removed_and_an_unreadable_file_is_not_count
         Some(counts(0, 0, 1))
     );
     assert_eq!(
-        crate::sync::count_changes_since_index(&root, &store, &options.scan).unwrap(),
+        crate::count_changes_since_index(&root, &store, &options.scan).unwrap(),
         counts(0, 0, 1)
     );
-    crate::sync::end_freshness_measurements();
+    crate::end_freshness_measurements();
 }
 
 #[test]

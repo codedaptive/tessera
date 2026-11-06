@@ -1,8 +1,10 @@
 //! `rust_visible_use_at`: the `use`s that bind a name at an offset, as Rust scopes them.
 
 use super::rust_visible_use::RustVisibleUse;
-use crate::resolve::rust::uses::{rust_block_at, rust_uses_of, RustUsePath};
-use crate::resolve::rust::RustCx;
+use crate::rust::uses::rust_block_at;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::uses::RustUsePath;
+use crate::rust::RustCx;
 
 /// The `use`s that bind `name` at `offset` of `file_path` (the fork's `rustVisibleUse`): those of the innermost block
 /// around it (a function's body, a block in one), else those of the module it is written in, at the file's top level

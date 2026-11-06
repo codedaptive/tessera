@@ -1,4 +1,4 @@
-//! Grammar-driven native extraction and the controlled context used by language hooks.
+//! extract-base's modules from the extract lane.
 
 mod add_ref;
 mod core_state;
@@ -47,7 +47,6 @@ mod visit_parameter_defaults;
 mod value_declarations;
 mod walk_initializer;
 mod walker_options;
-
 pub(crate) use filtered_docstring::filtered_docstring;
 pub(crate) use initializer_signature::initializer_signature;
 pub(crate) use is_owned_object_kind::is_owned_object_kind;
@@ -69,12 +68,16 @@ mod owned_member_tests;
 mod owned_object_tests;
 #[cfg(test)]
 mod owned_object_value_tests;
-
-pub(crate) use core_state::{
-    CppBraceState, DispatchOutcome, ExtractedNodeIndex, HookCaptureFrame, ImportHookOutcome, MemberForm, WalkedSyntaxIds,
-};
+pub(crate) use core_state::CppBraceState;
+pub(crate) use core_state::DispatchOutcome;
+pub(crate) use core_state::ExtractedNodeIndex;
+pub(crate) use core_state::HookCaptureFrame;
+pub use core_state::ImportHookOutcome;
+pub(crate) use core_state::MemberForm;
+pub(crate) use core_state::WalkedSyntaxIds;
 pub(crate) use declaration_kind::declaration_kind;
-pub(crate) use declarations::{react_component_hoc, swift_property_info};
+pub(crate) use declarations::react_component_hoc;
+pub(crate) use declarations::swift_property_info;
 pub(crate) use docstring_for::docstring_for;
 pub(crate) use extract_name::extract_name;
 pub(crate) use extract_tree_sitter::extract_tree_sitter;
@@ -87,7 +90,6 @@ pub(crate) use node_extra::NodeExtra;
 pub(crate) use parser_error_result::parser_error_result;
 pub(crate) use symbol_metadata::symbol_metadata;
 pub(crate) use walker_options::WalkerOptions;
-
 #[cfg(test)]
 mod add_ref_tests;
 #[cfg(test)]

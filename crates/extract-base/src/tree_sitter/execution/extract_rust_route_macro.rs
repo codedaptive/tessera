@@ -1,7 +1,8 @@
 //! Rocket route-registration macros, `routes![…]` and `catchers![…]` (f2b04c92 tree-sitter.ts:7219-7276).
 
 use super::super::ExtractorContext;
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

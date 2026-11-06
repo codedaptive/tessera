@@ -1,6 +1,7 @@
 //! `passes_name_filters`.
 
-use crate::tools::search::query::{passes_name_filters, FieldFilters};
+use crate::search::query::passes_name_filters;
+use crate::search::query::FieldFilters;
 
 fn names(values: &[&str]) -> FieldFilters {
     FieldFilters {

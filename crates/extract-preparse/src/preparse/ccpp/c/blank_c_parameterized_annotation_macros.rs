@@ -1,7 +1,10 @@
 //! `blank_c_parameterized_annotation_macros`: the fork's `blankCParameterizedAnnotationMacros`.
 
 use super::super::mask::RawStrings;
-use crate::extract::js::{blank_units, is_word, js_view, paren_group_end};
+use ::source_files::js::blank_units;
+use ::source_files::js::is_word;
+use ::source_files::js::js_view;
+use ::source_files::js::paren_group_end;
 
 /// Annotations that take arguments, longest first as the fork's alternation tries them.
 const ANNOTATIONS: &[&[u8]] = &[

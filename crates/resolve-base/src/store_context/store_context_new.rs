@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use super::{MemoBounds, StoreContext};
-use crate::store::Store;
+use ::store::Store;
 
 impl<'a> StoreContext<'a> {
     /// A context over `store`, reading files under `root` (the project root the store's paths are relative to),

@@ -6,9 +6,11 @@ use super::method_name_strategy::method_name_strategy;
 use super::names_external_type::names_external_type;
 use super::split_method_ref::split_method_ref;
 use super::typed_receiver_call::typed_receiver_call;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::types::{same_language_family, ResolvedRef, UnresolvedRef};
+use ::resolve_base::context::ResolutionContext;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::types::same_language_family;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 /// A `receiver.method` or `Class::method` call (fork `matchMethodCall`), in the fork's order: a dotted receiver typed
 /// by its declaration (`typed_receiver_call`) decides when it can; then a receiver naming a class

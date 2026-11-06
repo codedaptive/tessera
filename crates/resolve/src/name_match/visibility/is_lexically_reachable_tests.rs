@@ -1,8 +1,13 @@
 //! Whether a reference can reach a declaration by its scope.
 
 use super::is_lexically_reachable::is_lexically_reachable;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn at(kind: NodeKind, qn: &str, file: &str, start: u32, end: u32, language: Language) -> Node {
     let name = qn.rsplit("::").next().unwrap_or(qn);
@@ -11,7 +16,7 @@ fn at(kind: NodeKind, qn: &str, file: &str, start: u32, end: u32, language: Lang
     n
 }
 
-fn from(file: &str, line: u32) -> crate::resolve::types::UnresolvedRef {
+fn from(file: &str, line: u32) -> ::resolve_base::types::UnresolvedRef {
     uref(
         "c",
         "x",

@@ -1,6 +1,7 @@
 use super::owner_of::owner_of;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn the_last_name_of_the_owner_or_none() {

@@ -5,13 +5,15 @@ use std::time::Instant;
 
 use regex::bytes::Regex;
 
-use super::super::super::js::{js_regex, js_view};
-use super::super::super::markup::now_ms;
+use ::source_files::js::js_regex;
+use ::source_files::js::js_view;
+use ::extract_base::markup::now_ms;
 use super::super::{
     extract_script_block, fold_script_result, script_blocks, sfc_script_language, sfc_skeleton, ScriptFold,
 };
 use super::{add_options_members, vue_tag_refs, vue_template_call_refs};
-use crate::shared::{ExtractionResult, Language};
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 static SETUP: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"\bsetup\b", ""));
 

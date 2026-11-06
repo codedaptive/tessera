@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::extract::discover::read_gitignore_patterns;
-use crate::extract::discover::resolve_git_dir;
-use crate::extract::discover::run_git;
+use crate::discover::read_gitignore_patterns;
+use crate::discover::resolve_git_dir;
+use crate::discover::run_git;
 
 /// The fork's `readGitExcludeExtraPatterns`: the lines of `.git/info/exclude` (when `root` has its own `.git`) and of
 /// the file `core.excludesFile` names (a leading `~/` expanded as git does). Same semantics as the root `.gitignore`,

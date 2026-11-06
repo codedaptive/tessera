@@ -1,6 +1,7 @@
 //! `ReferenceResolver::with_imports`.
 
-use super::{ImportStrategy, ReferenceResolver};
+use ::resolve_base::driver::ImportStrategy;
+use super::ReferenceResolver;
 
 impl<'a> ReferenceResolver<'a> {
     /// Adds the import strategy: it is asked before name matching, and its answers (and `admits`) feed the same

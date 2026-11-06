@@ -1,6 +1,6 @@
 //! The edge kinds that make one node a caller of another.
 
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 /// What `get_callers` and `get_callees` follow. `instantiates` is in: constructing a class calls its
 /// constructor, so the construction site is a caller of the class (fork #774); `navigates` is the fork's too.

@@ -2,8 +2,9 @@
 //! language, larger first, ties in first-seen order (a stable sort).
 
 use super::print_file_list;
-use crate::shared::{FileRecord, Language};
-use crate::tools::project::test_project::file_record;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::tool_support::project::test_project::file_record;
 
 /// Three TypeScript files, then two Python and two Go files (Python seen first).
 fn records() -> Vec<FileRecord> {

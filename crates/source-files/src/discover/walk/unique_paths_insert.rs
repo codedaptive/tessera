@@ -1,6 +1,6 @@
 //! `UniquePaths::insert`: add a path once.
 
-use crate::extract::discover::UniquePaths;
+use crate::discover::UniquePaths;
 
 impl UniquePaths {
     /// Adds `path` at the end unless it is already there.

@@ -1,7 +1,7 @@
 //! A PHP `use` name as the namespace-qualified form classes are stored under (f2b04c92 tree-sitter.ts:5161-5173).
 
 use super::super::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

@@ -1,7 +1,7 @@
 //! tsconfig path aliases: the import picks the alias-mapped file, not a namesake elsewhere.
 
 use serde_json::json;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 use crate::support::Project;
 

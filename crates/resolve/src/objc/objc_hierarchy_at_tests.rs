@@ -1,7 +1,11 @@
 use super::objc_hierarchy_at::objc_hierarchy_at;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn objc(id: &str, kind: NodeKind, qualified: &str, file: &str, start: u32, end: u32) -> Node {
     let name = qualified.rsplit("::").next().unwrap_or(qualified);

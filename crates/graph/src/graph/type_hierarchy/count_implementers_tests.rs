@@ -1,9 +1,13 @@
 //! `count_implementers`: type-hierarchy.test.ts `countImplementers`.
 
-use crate::shared::EdgeKind;
-use crate::tools::graph::reader::{GraphReader, InMemoryGraph};
-use crate::tools::graph::test_support::{edge, hierarchy_fixture, t_node};
-use crate::tools::graph::type_hierarchy::{build_type_hierarchy, count_implementers};
+use ::shared::EdgeKind;
+use crate::graph::reader::GraphReader;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::hierarchy_fixture;
+use crate::graph::test_support::t_node;
+use crate::graph::type_hierarchy::build_type_hierarchy;
+use crate::graph::type_hierarchy::count_implementers;
 
 #[test]
 fn counts_distinct_types_and_agrees_with_the_fan() {
@@ -20,7 +24,8 @@ fn is_zero_for_a_type_nothing_extends() {
 
 #[test]
 fn a_type_tied_by_two_edges_is_one_implementation() {
-    use crate::shared::NodeKind::{Class, Interface};
+    use ::shared::NodeKind::Class;
+    use ::shared::NodeKind::Interface;
     let g = InMemoryGraph::new(
         vec![t_node("I", Interface), t_node("C", Class)],
         vec![

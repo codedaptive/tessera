@@ -8,11 +8,12 @@ use std::path::Path;
 
 use rusqlite::Connection;
 use serde_json::{json, Value};
-use tessera::server::anchor::RepoAnchor;
-use tessera::server::protocol::{ToolCall, ToolResult};
-use tessera::shared::test_support::TempDir;
-use tessera::store::location::database_path;
-use tessera::tools::registry::tool_registry;
+use ::server_core::anchor::RepoAnchor;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::shared::test_support::TempDir;
+use ::store::location::database_path;
+use ::cli::registry::tool_registry;
 
 use super::indexed_repo::IndexedRepo;
 

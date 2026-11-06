@@ -1,6 +1,7 @@
 use super::component_node;
-use crate::ids::node_id;
-use crate::shared::{Language, NodeKind};
+use ::kernel::ids::node_id;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn spans_the_file_to_the_last_line_length() {

@@ -1,7 +1,7 @@
 use super::decode_meta::decode_meta;
 use super::test_tables::TestTables;
-use crate::extract::KernelError;
-use crate::shared::Severity;
+use crate::KernelError;
+use ::shared::Severity;
 
 #[test]
 fn reads_the_three_row_counts() {

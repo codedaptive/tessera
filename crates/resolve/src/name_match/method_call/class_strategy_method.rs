@@ -1,8 +1,9 @@
 //! `class_strategy_method`: the method a call through a class reaches on it.
 
 use super::inherited_class_method::inherited_class_method;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The class's own method `method_name` in its file, by qualified name (`Outer::Store::save`, else `Store::save`
 /// alone or at the end), or else the nearest one a declared supertype has (`inherited_class_method`), as a call on an

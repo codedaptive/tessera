@@ -1,8 +1,13 @@
 //! The classes of a name a call may mean.
 
 use super::reachable_classes::reachable_classes;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn class(id: &str, file: &str, language: Language, qn: &str, start: u32, end: u32) -> Node {
     let mut n = node(id, NodeKind::Class, "Store", qn, file, language, start);

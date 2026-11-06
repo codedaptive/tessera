@@ -3,15 +3,19 @@
 //! Kernel languages only (`KERNEL_LANGUAGES`: Swift and Rust among them); Objective-C needs hand-made nodes. A `.toml`
 //! file (a Cargo manifest) is on disk only. The Rust read-backs are in `rust_e2e`.
 
-use tessera::extract::detect_language;
-use tessera::extract::extract_file;
-use tessera::resolve::context::MemoryContext;
-use tessera::resolve::driver::ReferenceResolver;
-use tessera::resolve::import_resolver::JsImportResolver;
-use tessera::resolve::types::UnresolvedRef;
-use tessera::shared::{
-    Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference,
-};
+use ::source_files::detect_language;
+use ::extract::extract_file;
+use ::resolve_base::context::MemoryContext;
+use ::resolve::driver::ReferenceResolver;
+use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 /// A `calls` edge as the fork's static-call tests read it.
 #[derive(Debug, Clone)]

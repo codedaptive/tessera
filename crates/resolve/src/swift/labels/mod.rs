@@ -1,6 +1,4 @@
-//! Swift argument labels (fork name-matcher `swiftArgumentLabels`, `swiftLabelsFit`, `swiftCallFitsLabels` and the
-//! `cppParenListAfter` / `splitCppTopLevel` readers they use): a Swift overload is told apart by its labels as much as by
-//! its argument count.
+//! resolve's modules from the resolve lane.
 
 mod paren_list_after;
 mod retarget_swift_overload;
@@ -8,10 +6,8 @@ mod split_top_level;
 mod swift_argument_labels;
 mod swift_call_fits_labels;
 mod swift_labels_fit;
-
 pub(crate) use retarget_swift_overload::retarget_swift_overload;
 pub(crate) use swift_call_fits_labels::swift_call_fits_labels;
-
 #[cfg(test)]
 mod paren_list_after_tests;
 #[cfg(test)]

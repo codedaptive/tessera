@@ -1,5 +1,5 @@
 use super::is_type_kind::is_type_kind;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn types_protocols_and_aliases() {

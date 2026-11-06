@@ -1,11 +1,9 @@
-//! `Memo`: the keyed cache the per-language memos on the resolver are built from (`SwiftMemo`, `RustMemo`).
+//! resolve-base's modules from the resolve lane.
 
 mod memo;
 mod memo_get;
 mod memo_put;
-
-pub(crate) use memo::Memo;
-
+pub use memo::Memo;
 #[cfg(test)]
 mod memo_get_tests;
 #[cfg(test)]

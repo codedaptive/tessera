@@ -1,7 +1,7 @@
 //! Which scripts are minified (fork `isMinifiedScript`, minified-call-targets.test.ts's two files).
 
 use super::is_minified_script::is_minified_script;
-use crate::resolve::test_support::disk_context;
+use ::resolve_base::test_support::disk_context;
 
 /// The fork test's `bundle.js`: 120 one-line functions in one IIFE, the line written four times.
 fn bundle() -> String {

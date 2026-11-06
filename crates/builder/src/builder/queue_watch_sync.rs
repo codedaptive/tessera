@@ -4,7 +4,10 @@ use std::sync::Weak;
 
 use super::await_job::await_job;
 use super::service_shared::ServiceShared;
-use crate::sync::{ChangeSet, JobKind, SyncResult, WatchSyncError};
+use ::watcher::ChangeSet;
+use crate::JobKind;
+use ::index::SyncResult;
+use ::watch_sync::WatchSyncError;
 
 /// The `SyncRunner` body of a hold's `WatchSync`: queues a `watch-sync` job for `changes` (the paths it names, or
 /// none for a full rescan) and waits for it, so the driver's retry, degrade and pending files work on the job's

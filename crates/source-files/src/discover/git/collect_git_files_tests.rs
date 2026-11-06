@@ -1,8 +1,8 @@
 use std::fs;
 
-use crate::extract::discover::collect_git_files;
-use crate::extract::discover::run_git;
-use crate::extract::discover::UniquePaths;
+use crate::discover::collect_git_files;
+use crate::discover::run_git;
+use crate::discover::UniquePaths;
 
 #[test]
 fn lists_tracked_and_untracked_files_and_recurses_into_an_untracked_clone() {

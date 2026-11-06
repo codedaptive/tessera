@@ -5,8 +5,8 @@ use std::collections::HashSet;
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::node_catalog::NodeCatalog;
-use crate::tools::search::is_js_whitespace;
-use crate::tools::search::js_length;
+use crate::search::is_js_whitespace;
+use crate::search::js_length;
 
 /// Nodes looked up per term, as the fork's `LIMIT 20`.
 const PER_TERM: usize = 20;

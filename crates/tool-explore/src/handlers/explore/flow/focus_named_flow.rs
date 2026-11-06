@@ -1,5 +1,5 @@
 use super::ExploreFlow;
-use crate::tools::handlers::focus::in_focus;
+use ::tool_support::handlers::focus::in_focus;
 use std::collections::HashSet;
 
 pub(crate) fn focus_named_flow(flow: &mut ExploreFlow, prefixes: Option<&[String]>) {

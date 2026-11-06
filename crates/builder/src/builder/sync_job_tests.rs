@@ -4,11 +4,13 @@ use super::builder_test_support::{has_node, idle_shared, indexed_repo, node_id, 
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::sync_job::sync_job;
-use crate::server::writer::REBUILD_LOCK_FILE;
-use crate::store::location::database_path;
-use crate::store::Store;
-use crate::sync::{JobKind, QueuedJob, WatchSyncError};
-use crate::tools::search::corpus::search_sidecar_path;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::store::location::database_path;
+use ::store::Store;
+use crate::JobKind;
+use crate::QueuedJob;
+use ::watch_sync::WatchSyncError;
+use ::search::search::corpus::search_sidecar_path;
 
 fn job(kind: JobKind, root: &str, paths: &[&str]) -> QueuedJob {
     let paths = paths.iter().map(|p| p.to_string()).collect();
@@ -16,7 +18,7 @@ fn job(kind: JobKind, root: &str, paths: &[&str]) -> QueuedJob {
 }
 
 /// `root` indexed and held writable by `shared`, as an open job leaves it (no watcher).
-fn held(name: &str) -> (crate::sync::git::test_dir::TestDir, Arc<super::service_shared::ServiceShared>, String) {
+fn held(name: &str) -> (::repo_state::git::test_dir::TestDir, Arc<super::service_shared::ServiceShared>, String) {
     let root = indexed_repo(&format!("{name}-repo"));
     let (shared, _) = idle_shared(name);
     let key = root.to_string_lossy().into_owned();
@@ -117,7 +119,7 @@ fn scan_config_sync_and_partial_watch_sync_agree_with_the_default_builder_watche
         write(&root, "src/later.rs", "pub fn later() {}\n");
         let options = (shared.options.watch_options)();
         assert!(options.watch.scan_config.is_none());
-        let watch = crate::sync::FileWatcher::start(&root, options.watch, |_| {}).unwrap();
+        let watch = ::watcher::FileWatcher::start(&root, options.watch, |_| {}).unwrap();
         let scope = watch.scope().unwrap();
         assert!(scope.ignores("src/a.rs") && scope.ignores("gen/skip.rs"));
         assert!(!scope.ignores("src/keep.rs"));

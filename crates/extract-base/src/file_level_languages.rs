@@ -1,6 +1,6 @@
 //! `FILE_LEVEL_LANGUAGES`: the languages tracked as file records only.
 
-use crate::shared::Language;
+use ::shared::Language;
 
 /// The fork's `isFileLevelOnlyLanguage` (`src/extraction/grammars.ts`): yaml, twig and properties. Extraction gives
 /// them an empty result, no file node included (`extract_markup_file`). In the fork the file is still stored and

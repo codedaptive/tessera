@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use crate::shared::test_repo::TempDir;
-use crate::tools::search::scoring::derive_project_name_tokens;
+use ::shared::test_repo::TempDir;
+use crate::search::scoring::derive_project_name_tokens;
 
 #[test]
 fn derives_the_project_name_from_go_mod_and_package_json() {

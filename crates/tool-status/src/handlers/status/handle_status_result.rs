@@ -1,8 +1,8 @@
 //! `handle_status_result`: the shared status success or failure projection.
 
-use crate::server::protocol::ToolResult;
-use crate::sync::WorktreeIndexMismatch;
-use crate::tools::handlers::tool_failure::tool_failure;
+use ::server_core::protocol::ToolResult;
+use ::repo_state::WorktreeIndexMismatch;
+use ::tool_support::handlers::tool_failure::tool_failure;
 
 use super::render_status::render_status;
 use super::status_facts::StatusFacts;

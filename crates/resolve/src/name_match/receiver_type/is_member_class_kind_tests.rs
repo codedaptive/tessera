@@ -1,7 +1,7 @@
 //! Kinds whose members a receiver can be.
 
 use super::is_member_class_kind::is_member_class_kind;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn types_with_members_and_not_others() {

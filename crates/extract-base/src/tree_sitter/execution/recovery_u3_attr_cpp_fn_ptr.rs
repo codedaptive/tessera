@@ -5,8 +5,11 @@
 
 use super::native_fixture::Native;
 use super::observe::extract_checked;
-use crate::extract::tree_sitter::LanguageHooks;
-use crate::shared::{EdgeKind, ExtractionResult, Language, ReferenceKind};
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 /// Test-only C/C++ naming: a function_definition is named by its function_declarator's own declarator, as the

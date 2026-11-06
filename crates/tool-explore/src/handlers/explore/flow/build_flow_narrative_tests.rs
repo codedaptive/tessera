@@ -1,5 +1,6 @@
 use super::*;
-use crate::{store::StoreError, tools::project::test_project::TestProject};
+use ::store::StoreError;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn single_token_and_empty_narrative_exits_still_propagate_pending_errors() {
     let fixture = TestProject::with_rows("narrative-error", &[], &[], &[], false);

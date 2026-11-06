@@ -1,8 +1,14 @@
 //! Helpers for the Erlang tests: a module extracted through the public `extract_markup_file`, and the reads the
 //! fork's assertions make on its nodes and unresolved references.
 
-use tessera::extract::extract_markup_file;
-use tessera::shared::{EdgeKind, ExtractionResult, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
+use ::extract::extract_markup_file;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 pub const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 pub const REFERENCES: ReferenceKind = ReferenceKind::Edge(EdgeKind::References);

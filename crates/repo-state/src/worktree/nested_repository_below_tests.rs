@@ -1,8 +1,9 @@
 use std::path::Path;
 
 use super::{nested_repository_below, NestedRepository};
-use crate::sync::git::fake_git::{temp_dir, FakeGit};
-use crate::sync::GitAnswer;
+use crate::git::fake_git::temp_dir;
+use crate::git::fake_git::FakeGit;
+use crate::GitAnswer;
 
 #[test]
 fn returns_the_nested_or_assumed_repository_and_nothing_else() {

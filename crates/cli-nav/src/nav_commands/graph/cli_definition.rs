@@ -1,7 +1,7 @@
 //! Definition attribution for a nonempty overload group.
 
 use super::cli_node;
-use crate::shared::Node;
+use ::shared::Node;
 use serde_json::{json, Map, Value};
 
 /// The first overload supplies the heading; every overload contributes a root.

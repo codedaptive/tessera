@@ -1,8 +1,4 @@
-//! Rows: the mapping between the `crate::shared` types and the column values of the store's tables, with the
-//! fork's conventions (`src/db/queries.ts`). A boolean is stored as 1 or 0 and read back as "is 1". An absent
-//! optional is NULL, except an edge's line or column, stored as `ABSENT_COORDINATE`. A list or object is stored as
-//! compact JSON text and read back as `None` when the text is empty or does not parse to the field's shape.
-//! `storage_values` and `sql_row` convert to and from PersistenceKit's values.
+//! store's modules from the store lane.
 
 mod absent_coordinate;
 mod catalog_node_from_row;
@@ -21,7 +17,6 @@ mod storage_values;
 mod unresolved_reference_from_row;
 mod unresolved_reference_to_columns;
 mod write;
-
 pub use absent_coordinate::ABSENT_COORDINATE;
 pub use catalog_node_from_row::catalog_node_from_row;
 pub use column_source::ColumnSource;
@@ -37,7 +32,6 @@ pub use sql_value::SqlValue;
 pub use storage_values::storage_values;
 pub use unresolved_reference_from_row::unresolved_reference_from_row;
 pub use unresolved_reference_to_columns::unresolved_reference_to_columns;
-
 #[cfg(test)]
 mod catalog_node_from_row_tests;
 #[cfg(test)]

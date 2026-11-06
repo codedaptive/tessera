@@ -1,8 +1,8 @@
 //! `arena_str`: an (offset, len) string field read from the arena (the fork's `str` in `decode.ts`).
 
 use super::read_u32::read_u32;
-use crate::buffers::NONE;
-use crate::extract::KernelError;
+use ::kernel::buffers::NONE;
+use crate::KernelError;
 
 /// The string the (offset, len) pair at `at` in `row` names, or `None` when the offset is `NONE` (field absent).
 /// Invalid UTF-8 is replaced with U+FFFD, as Node's `Buffer.toString('utf8')` does; a slice past the arena's end is

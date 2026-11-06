@@ -1,9 +1,10 @@
 //! `visit_in_cpp_brace_scope`: an error-recovered C++ file takes its enclosing classes from its braces
 //! (f2b04c92 tree-sitter.ts:1517-1535).
 
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::shared::{ExtractionResult, Language};
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::members_types::native_fixture::Native;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 /// The pinned cpp-brace-scopes rocksdb shape: the macro call in `struct cacheline_aligned(64U) HandleImpl` makes
 /// error recovery close `FixedTable` at that struct's `};`, leaving `Opts` and `AutoTable` at the top level.

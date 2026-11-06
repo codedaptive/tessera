@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::store::database::base::store::Store;
+use crate::database::base::store::Store;
 
 impl Store {
     /// The database file this store has open.

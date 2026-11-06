@@ -1,4 +1,4 @@
-use crate::shared::Language;
+use ::shared::Language;
 
 use super::is_config_language::is_config_language;
 

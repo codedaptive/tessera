@@ -1,7 +1,10 @@
 //! `replace_bundles`: replace the rows of a batch of re-extracted files in one transaction.
 
-use crate::store::{ReplaceReport, Store, StoreError};
-use crate::sync::{with_bundle_batch, FileBundle};
+use ::store::ReplaceReport;
+use ::store::Store;
+use ::store::StoreError;
+use crate::with_bundle_batch;
+use crate::FileBundle;
 
 /// Writes `bundles` with `Store::replace_file_rows`: every row each bundle's file had (nodes, their edges both ways,
 /// their references, the record) is deleted and the bundles' rows are written, all in one transaction, so a reader

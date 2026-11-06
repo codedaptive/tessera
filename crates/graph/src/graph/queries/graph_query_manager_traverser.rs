@@ -1,6 +1,6 @@
 //! `GraphQueryManager::traverser`.
 
-use crate::tools::graph::traversal::GraphTraverser;
+use crate::graph::traversal::GraphTraverser;
 
 use super::graph_query_manager::GraphQueryManager;
 

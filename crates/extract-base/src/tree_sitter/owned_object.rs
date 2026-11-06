@@ -1,7 +1,7 @@
 //! Recognizes TS/JS object literals with static function members (f2b04c92 #2300); callers apply the file gate.
 
 use super::{is_owned_object_kind, owned_member};
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 pub(crate) fn owned_object(node: Node, language: Language) -> Option<Node> {

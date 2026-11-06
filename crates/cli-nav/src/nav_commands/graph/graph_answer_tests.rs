@@ -3,8 +3,8 @@
 //! more than one `collected` definition is an ambiguous union; `union` is the top-level list.
 
 use super::{graph_json, print_graph_text, CollectedDefinition, GraphAnswer};
-use crate::cli::UNICODE_GLYPHS as G;
-use crate::shared::Node;
+use ::cli_support::UNICODE_GLYPHS as G;
+use ::shared::Node;
 use serde_json::{json, Value};
 
 fn node(id: &str, path: &str) -> Node {

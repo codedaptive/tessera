@@ -1,9 +1,12 @@
 //! `UnresolvedRef::from_reference` fills a missing file and language from the from-node.
 
 use super::UnresolvedRef;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{EdgeKind, Language, NodeKind, UnresolvedReference};
+use crate::context::MemoryContext;
+use crate::test_support::node;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::UnresolvedReference;
 
 fn reference(file_path: Option<&str>, language: Option<Language>) -> UnresolvedReference {
     UnresolvedReference {

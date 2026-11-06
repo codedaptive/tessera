@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::server::projects::ProjectHandle;
+use ::server_core::projects::ProjectHandle;
 
 use super::indexed_project::IndexedProject;
 

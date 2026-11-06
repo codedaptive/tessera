@@ -1,5 +1,6 @@
 use super::run_worktree_hook;
-use crate::shared::test_repo::{init_repo, TempDir};
+use ::shared::test_repo::init_repo;
+use ::shared::test_repo::TempDir;
 use serde_json::json;
 use std::io::{Cursor, Read};
 

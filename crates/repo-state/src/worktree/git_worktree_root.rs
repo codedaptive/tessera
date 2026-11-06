@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::shared::git::canonical_path;
-use crate::sync::Git;
+use ::shared::git::canonical_path;
+use crate::Git;
 
 /// The fork's `gitWorktreeRoot`: `git rev-parse --show-toplevel` run in `dir`, canonical. The main checkout and each
 /// linked worktree report their own distinct root, which is the distinction worktree detection relies on. `None`

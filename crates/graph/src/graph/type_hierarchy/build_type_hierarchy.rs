@@ -1,7 +1,7 @@
 //! `build_type_hierarchy`: the whole hierarchy of one type.
 
-use crate::shared::Node;
-use crate::tools::graph::reader::GraphReader;
+use ::shared::Node;
+use crate::graph::reader::GraphReader;
 
 use super::can_have_hierarchy::can_have_hierarchy;
 use super::dispatch_min_implementers::DISPATCH_MIN_IMPLEMENTERS;

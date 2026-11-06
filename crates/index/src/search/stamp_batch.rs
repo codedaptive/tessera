@@ -2,8 +2,8 @@
 
 use super::sink_warning::sink_warning;
 use super::stamp_search::stamp_search;
-use super::SearchSink;
-use crate::store::Store;
+use ::search::search::SearchSink;
+use ::store::Store;
 
 /// After a rebuild of `search` (which clears its stamp): `begin`, `stamp_search` with `store`'s revision, `commit`,
 /// so the stamp is written inside a batch, as a sync's is, and the startup check (`check_search`) can tell when the

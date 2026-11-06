@@ -2,7 +2,7 @@
 #![cfg(any(target_vendor = "apple", target_os = "linux"))]
 
 use super::read_child_activity;
-use crate::shared::test_pids::dead_pid;
+use crate::test_pids::dead_pid;
 use std::process::Command;
 use std::time::{Duration, Instant};
 

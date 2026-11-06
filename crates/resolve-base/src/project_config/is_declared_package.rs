@@ -2,8 +2,8 @@
 
 use super::node_builtins::is_node_builtin;
 use super::project_config::ProjectConfig;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::paths::dir_of;
+use crate::context::ResolutionContext;
+use crate::paths::dir_of;
 
 /// The package a specifier names: `@scope/name` or the first segment.
 fn package_name(source: &str) -> String {

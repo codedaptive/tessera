@@ -1,7 +1,11 @@
 //! Short-lived writer ownership for init.
 
-use crate::server::writer::{read_index_identity_at_database, release_writer_lock_at_path,
-    try_acquire_writer_lock_at_path, writer_lock_held_message, WriterAcquire, WRITER_LOCK_FILE};
+use ::host_lock::writer::read_index_identity_at_database;
+use ::host_lock::writer::release_writer_lock_at_path;
+use ::host_lock::writer::try_acquire_writer_lock_at_path;
+use ::host_lock::writer::writer_lock_held_message;
+use ::host_lock::writer::WriterAcquire;
+use ::host_lock::writer::WRITER_LOCK_FILE;
 use std::io;
 use std::path::{Path, PathBuf};
 

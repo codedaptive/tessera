@@ -1,11 +1,11 @@
 use super::{assign_ids::assign_ids, group_hits::group_hits, saved_for::saved_for};
-use crate::server::projects::ProjectHandle;
-use crate::tools::grep::{
-    fresh::check_paths,
-    result::GrepResult,
-    search::{search_stage, GrepError, GrepOptions},
-};
-use crate::tools::project::IndexedProject;
+use ::server_core::projects::ProjectHandle;
+use crate::grep::fresh::check_paths;
+use crate::grep::result::GrepResult;
+use crate::grep::search::search_stage;
+use crate::grep::search::GrepError;
+use crate::grep::search::GrepOptions;
+use ::tool_support::project::IndexedProject;
 
 /// Port of grep-core.ts `grepIndex`: search, check freshness, group, rank, then assign display ids.
 pub fn grep_index(

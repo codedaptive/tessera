@@ -1,7 +1,10 @@
 //! The parent-pid watchdog of a `serve --mcp` process.
 
-use super::ServeEnv;
-use crate::server::proxy::{current_parent_pid, parse_host_ppid, ppid_poll, spawn_ppid_watchdog};
+use ::cli_support::ServeEnv;
+use ::server_host::proxy::current_parent_pid;
+use ::server_host::proxy::parse_host_ppid;
+use ::server_host::proxy::ppid_poll;
+use ::server_host::proxy::spawn_ppid_watchdog;
 
 /// Starts the parent-pid watchdog for a proxy or a direct session (never the detached server, which outlives
 /// every client on purpose): it exits this process once its parent or its host (`CODEGRAPH_HOST_PPID`) is

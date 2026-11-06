@@ -1,6 +1,6 @@
 use super::split_by_focus;
-use crate::shared::NodeKind;
-use crate::tools::handlers::test_graph::symbol;
+use ::shared::NodeKind;
+use crate::handlers::test_graph::symbol;
 
 #[test]
 fn partitions_stably_without_losing_outside_nodes() {

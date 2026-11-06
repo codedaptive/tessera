@@ -12,11 +12,13 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
-use tessera::server::anchor::MISSING_PROJECT_PATH_TEXT;
-use tessera::server::daemon::{Daemon, ServerPaths};
-use tessera::server::engine::Engine;
-use tessera::server::projects::{open_fake_project, OpenProjects};
-use tessera::server::protocol::ToolRegistry;
+use ::server_core::anchor::MISSING_PROJECT_PATH_TEXT;
+use ::server_host::daemon::Daemon;
+use ::server_host::daemon::ServerPaths;
+use ::server_host::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::ToolRegistry;
 
 // S-34: a teardown hang guard under machine load, not a bound under test.
 const TEARDOWN_HANG_GUARD: Duration = Duration::from_secs(60);

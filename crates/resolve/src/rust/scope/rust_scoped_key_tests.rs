@@ -1,6 +1,8 @@
 use super::rust_scoped_key::rust_scoped_key;
-use crate::resolve::test_support::uref;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 #[test]
 fn two_references_differ_by_position_and_kind() {

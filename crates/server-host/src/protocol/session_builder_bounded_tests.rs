@@ -1,9 +1,12 @@
 use super::session_builder_support_tests::{
     assert_text, call, unbuilt_text, worktree_text, Harness, HANDLER_TEXT,
 };
-use crate::server::builder::{ProjectEnsureOutcome, UnbuiltDirectory};
-use crate::server::writer::{read_writer_lock, writer_pid_path, REBUILD_LOCK_FILE};
-use crate::shared::test_repo::TempDir;
+use crate::builder::ProjectEnsureOutcome;
+use crate::builder::UnbuiltDirectory;
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::writer_pid_path;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::shared::test_repo::TempDir;
 use serde_json::json;
 use std::path::Path;
 

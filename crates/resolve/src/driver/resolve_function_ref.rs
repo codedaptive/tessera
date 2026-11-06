@@ -1,12 +1,17 @@
 //! `resolve_function_ref`: resolve a function used as a value (a callback registration).
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::same_language_family;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// In these languages a bare identifier is a free function only: methods need a receiver (fork `bareFnOnly`).
 fn bare_function_only(language: Language) -> bool {
-    use Language::*;
+    use ::shared::language::Language::*;
     matches!(
         language,
         Typescript | Tsx | Javascript | Jsx | Arkts | Cpp | Python | Php

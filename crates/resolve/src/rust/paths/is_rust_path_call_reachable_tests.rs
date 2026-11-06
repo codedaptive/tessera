@@ -3,9 +3,13 @@
 //! project impl written for another type.
 
 use super::is_rust_path_call_reachable::is_rust_path_call_reachable;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const CARGO: &str = "[package]\nname = \"app\"\n\n[dependencies]\nserde_json = \"1\"\n";
 const LIB: &str = "pub mod caller;\npub struct Thing;\nimpl From<u8> for Thing {\n    fn from(x: u8) -> Thing {\n        Thing\n    }\n}\n";

@@ -2,7 +2,7 @@
 //! arity, remote calls module-qualified, `fun` references, gen_server dispatch, the spawn and apply family, `?MODULE`
 //! calls, records in bodies, and calls from every clause.
 
-use tessera::shared::NodeKind;
+use ::shared::NodeKind;
 
 use crate::erlang_support::{extract_erlang, from_node, named, names, qualified, CALLS, REFERENCES};
 

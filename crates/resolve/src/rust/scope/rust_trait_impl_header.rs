@@ -3,9 +3,9 @@
 use super::parse_rust_impl_header::parse_rust_impl_header;
 use super::rust_impl_header::RustImplHeader;
 use super::rust_impl_header_line::rust_impl_header_line;
-use crate::resolve::rust::rust_lines_of;
-use crate::resolve::rust::RustCx;
-use crate::shared::Node;
+use crate::rust::rust_lines_of;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 /// How many lines after an `impl` line its header may run before its `{`.
 const HEADER_LINES: usize = 8;

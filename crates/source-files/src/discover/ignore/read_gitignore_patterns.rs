@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::Path;
 
-use crate::extract::is_valid_utf8;
+use crate::is_valid_utf8;
 
 /// The fork's `readGitignorePatterns`, never failing. An unreadable file is treated as absent. A file holding a NUL
 /// or invalid UTF-8 (such as one encrypted in place by endpoint-security software) is not patterns at all and is

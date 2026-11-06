@@ -2,8 +2,9 @@
 
 use super::super::support::js_slice_end;
 use super::{connection_location, describe_symbol_node, relationships, CollectedDefinition, GraphAnswer};
-use crate::cli::Glyphs;
-use crate::shared::{EdgeKind, Node};
+use ::cli_support::Glyphs;
+use ::shared::EdgeKind;
+use ::shared::Node;
 use std::io::{self, Write};
 
 /// Prints warnings on stdout and keeps each definition's traversal in its own section.

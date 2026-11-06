@@ -1,7 +1,7 @@
 //! `NodeContext`: a node with what surrounds it in the graph.
 
-use crate::shared::Node;
-use crate::tools::graph::traversal::NodeEdge;
+use ::shared::Node;
+use crate::graph::traversal::NodeEdge;
 
 /// What `get_context` returns (the fork's `Context`).
 #[derive(Debug, Clone, PartialEq)]

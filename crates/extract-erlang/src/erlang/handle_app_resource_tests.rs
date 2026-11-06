@@ -1,6 +1,7 @@
 use super::ErlangExtractor;
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::extract_base::tree_sitter::extract_tree_sitter;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn application_resources_ignore_irrelevant_properties_and_nonatom_dependencies() {

@@ -1,6 +1,6 @@
 //! `ResolutionContext`: the read interface the resolvers call (fork `ResolutionContext` in `types.ts`).
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// What the resolvers read from the graph and from disk. The store lane implements it over the database; tests use
 /// `MemoryContext`. Every path is project-relative and `/`-separated, with no leading `./`; the project root is `""`.

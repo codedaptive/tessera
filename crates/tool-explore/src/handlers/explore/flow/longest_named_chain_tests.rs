@@ -1,6 +1,7 @@
 use super::super::rendering::explore_render_fixture_tests::{edge, sym};
 use super::*;
-use crate::{shared::EdgeKind, tools::project::test_project::TestProject};
+use ::shared::EdgeKind;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn at_most_one_unnamed_bridge_connects_the_co_named_definitions() {
     let a = sym("alpha", 1, 2);

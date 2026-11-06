@@ -1,5 +1,9 @@
 use super::{callable_test_support::CallableFixture, extract_tree_sitter, test_support::named};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn annotation_passes_keep_duplicates_order_ownership_and_absent_metadata() {

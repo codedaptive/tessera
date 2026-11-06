@@ -2,15 +2,17 @@
 
 use std::path::Path;
 
-use crate::server::projects::ProjectHandle;
-use crate::store::{Store, StoreError};
-use crate::sync::{ChangesSinceIndexOptions, PendingChangeCounts};
-use crate::tools::project::IndexedProject;
+use ::server_core::projects::ProjectHandle;
+use ::store::Store;
+use ::store::StoreError;
+use ::repo_state::ChangesSinceIndexOptions;
+use ::repo_state::PendingChangeCounts;
+use ::tool_support::project::IndexedProject;
 
 use super::change_counts::ChangeCounts;
 
 /// Use the open project's root and reader so call arguments cannot redirect the measurement. Defaults leave
-/// discovery and bounds to `crate::sync::changes_since_index`; no answer or an error means unknown changes,
+/// discovery and bounds to `::repo_state::changes_since_index`; no answer or an error means unknown changes,
 /// not a failed status.
 pub(super) fn read_status_changes(
     project: &IndexedProject,

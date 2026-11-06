@@ -1,6 +1,9 @@
 //! `markup_ref`: a reference the SFC and Razor extractors find in markup themselves.
 
-use crate::shared::{EdgeKind, Language, ReferenceKind, UnresolvedReference};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 /// The reference from `from` to `name` of `kind` at `line` (1-based) and `column`, carrying `file_path` and
 /// `language` as the fork's object literals do; no candidates, no row id.

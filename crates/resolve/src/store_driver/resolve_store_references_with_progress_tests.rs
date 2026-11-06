@@ -2,10 +2,12 @@
 //! phases counted together; the run's result is `resolve_store_references`'s.
 
 use super::{resolve_store_references, resolve_store_references_with_progress};
-use crate::resolve::store_context::StoreContext;
-use crate::resolve::test_support::TempStore;
-use crate::shared::{EdgeKind, Language, UnresolvedReference};
-use crate::store::StoreBatch;
+use ::resolve_base::store_context::StoreContext;
+use ::resolve_base::test_support::TempStore;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::UnresolvedReference;
+use ::store::StoreBatch;
 
 fn reference(name: &str, kind: EdgeKind) -> UnresolvedReference {
     UnresolvedReference {

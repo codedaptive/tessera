@@ -1,8 +1,11 @@
 //! `Built`: what a `Project` run left, read back as the tests assert it: the nodes, every edge, and the resolver's own
 //! answers (with the strategy and confidence each one carries).
 
-use tessera::resolve::types::ResolvedRef;
-use tessera::shared::{Edge, EdgeKind, Node, NodeKind};
+use ::resolve_base::types::ResolvedRef;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 pub struct Built {
     nodes: Vec<Node>,

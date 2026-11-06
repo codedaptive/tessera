@@ -2,7 +2,7 @@
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use crate::shared::ReferenceKind;
+use ::shared::ReferenceKind;
 
 /// `unresolved_refs.reference_kind IN (kinds)`, or `None` for no kinds. Unlike `kinds_in` for edges, no kinds means
 /// no rows, not every kind (the fork's reference readers return nothing for an empty `kinds`): callers return empty

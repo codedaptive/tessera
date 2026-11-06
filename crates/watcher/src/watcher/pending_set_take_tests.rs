@@ -1,6 +1,6 @@
 use super::pending_set::PendingSet;
 use super::ChangeSet;
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn classifies_by_the_first_event_and_what_is_on_disk_now() {

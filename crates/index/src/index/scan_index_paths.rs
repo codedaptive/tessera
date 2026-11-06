@@ -3,7 +3,9 @@
 use std::path::Path;
 
 use super::{IndexPhase, IndexProgress};
-use crate::extract::{scan_directory_with_options, ScanConfig, ScanSkipStats};
+use ::source_files::scan_directory_with_options;
+use ::source_files::ScanConfig;
+use ::source_files::ScanSkipStats;
 
 /// Reports the start, then forwards discovery's accepted-file reports without sorting or rescanning.
 /// Discovery owns visibility and skip accounting: its fallback final include union adds neither reports nor

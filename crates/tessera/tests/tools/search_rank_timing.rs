@@ -3,9 +3,11 @@
 
 use std::time::Instant;
 
-use tessera::shared::{Node, NodeKind};
-use tessera::tools::search::corpus::SearchReader;
-use tessera::tools::search::rank::{NodeCatalog, SearchOptions};
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::search::search::corpus::SearchReader;
+use ::search::search::rank::NodeCatalog;
+use ::search::search::rank::SearchOptions;
 
 use crate::search_index::{sym, SearchIndex};
 

@@ -2,10 +2,10 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::tools::search::is_js_whitespace;
-use crate::tools::search::scoring::{
-    extract_search_terms, normalize_name_token, PathRelevanceQuery,
-};
+use crate::search::is_js_whitespace;
+use crate::search::scoring::extract_search_terms;
+use crate::search::scoring::normalize_name_token;
+use crate::search::scoring::PathRelevanceQuery;
 
 impl PathRelevanceQuery {
     /// Prepare `query` for path scoring.

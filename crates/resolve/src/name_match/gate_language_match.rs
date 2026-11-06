@@ -1,7 +1,9 @@
 //! `gate_language_match`: reject a result whose target crosses a code-family boundary.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{crosses_code_boundary, ResolvedRef, UnresolvedRef};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::crosses_code_boundary;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 /// Drops the chosen result when its target's language crosses a code-family boundary with the reference's (a TS call
 /// bound to a Python function). It never picks a replacement. The fork keeps a crossing result when it finds bridge

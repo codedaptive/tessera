@@ -3,8 +3,11 @@
 
 use super::native_fixture::{Native, RustVisibility};
 use super::observe::{all_refs, extract_checked, kinds_named, node_named, refs_from};
-use crate::extract::tree_sitter::LanguageHooks;
-use crate::shared::{EdgeKind, Language, NodeKind, Visibility};
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 use ::tree_sitter::Node;
 
 /// Go aliases resolve to a struct or interface by the kind of their `type` field, as the pinned alias hook does.

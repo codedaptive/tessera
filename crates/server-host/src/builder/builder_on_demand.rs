@@ -1,7 +1,7 @@
 //! `BuilderOnDemand`: the index builder of a server process, started by the first call that needs it.
 
 use super::builder_slot::BuilderSlot;
-use crate::sync::BuilderClientOptions;
+use ::builder_process::BuilderClientOptions;
 use std::sync::Mutex;
 
 /// The `ProjectBuilder` of a server process: sync's `BuilderClient` (which runs `<program> builder` as a child and

@@ -3,12 +3,15 @@
 use super::{
     rust_derived_type_names, rust_has_body, rust_trait_in_scope, rust_trait_methods, rust_trait_of,
 };
-use crate::resolve::rust::{
-    types::{rust_type_lookup, RustTypeKind, RustTypeRead},
-    RustCx,
-};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{Language, NodeKind};
+use crate::rust::types::rust_type_lookup;
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustTypeRead;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// The fork's `rustDerivedTraitMethod` (26761–26794), which only a written receiver tries, after its typed lookup
 /// named no method (26745): `#[derive(TypedPath)] struct UsersShow` reaches `TypedPath::with_query_params` through the

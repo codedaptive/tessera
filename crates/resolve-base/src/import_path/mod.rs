@@ -1,6 +1,4 @@
-//! Import specifiers to files (fork `import-resolver.ts`: `resolveImportPath` and what it calls), for the ES-module
-//! family: relative specifiers, aliases (`paths`, `baseUrl`), workspace packages, emitted extensions (`./x.js` for
-//! `x.ts`), index files and build output read as the source it is built from.
+//! resolve-base's modules from the resolve lane.
 
 mod built_source_of;
 mod built_sources_of;
@@ -17,11 +15,9 @@ mod resolve_from_own_config;
 mod resolve_import_path;
 mod resolve_relative_import;
 mod try_with_extensions;
-
 pub use is_esm_language::is_esm_language;
 pub use is_external_import::is_external_import;
 pub use resolve_import_path::resolve_import_path;
-
 #[cfg(test)]
 mod built_sources_of_tests;
 #[cfg(test)]

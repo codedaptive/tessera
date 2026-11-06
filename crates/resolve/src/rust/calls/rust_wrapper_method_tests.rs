@@ -1,10 +1,11 @@
 use super::rust_wrapper_method;
-use crate::resolve::rust::{
-    types::{rust_read_type, RustWrittenType},
-    RustCx, RustMemo,
-};
-use crate::resolve::test_support::RustCaller;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::types::rust_read_type;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn a_plain_value_has_no_wrapper_impl() {

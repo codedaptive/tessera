@@ -6,9 +6,13 @@ use super::decode_edge::decode_edge;
 use super::decode_meta::decode_meta;
 use super::decode_node::decode_node;
 use super::decode_ref::decode_ref;
-use crate::buffers::{EmitOut, EDGE_ROW_SIZE, NODE_ROW_SIZE, REF_ROW_SIZE};
-use crate::extract::KernelError;
-use crate::shared::{ExtractionResult, Language};
+use ::kernel::buffers::EmitOut;
+use ::kernel::buffers::EDGE_ROW_SIZE;
+use ::kernel::buffers::NODE_ROW_SIZE;
+use ::kernel::buffers::REF_ROW_SIZE;
+use crate::KernelError;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 /// The tables in `out`, decoded in row order: nodes first (their ids resolve the edge and ref endpoints given by
 /// row index), then edges, references and the errors JSON. Every node gets `file_path`, `language` and one shared

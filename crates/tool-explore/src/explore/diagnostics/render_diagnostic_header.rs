@@ -3,7 +3,8 @@ use super::diagnostic_range_label;
 use super::{
     diagnostic_value_float as num, diagnostic_value_integer as n, diagnostic_value_text as s,
 };
-use crate::tools::explore::{js_fixed, FixedPrecision::*};
+use crate::explore::js_fixed;
+use crate::explore::FixedPrecision::*;
 use serde_json::Value;
 pub(super) fn render_diagnostic_header(r: &Value) -> Vec<String> {
     let (b, e, a, sel) = (

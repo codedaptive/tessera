@@ -3,7 +3,8 @@
 
 use super::native_fixture::Native;
 use super::observe::extract_checked;
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn rust_functions() -> Native {
     let mut native = Native::new("rust", Language::Rust);

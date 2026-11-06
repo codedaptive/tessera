@@ -5,7 +5,9 @@
 
 use std::path::Path;
 
-use tessera::extract::{build_default_ignore, build_scope_ignore, ScanConfig};
+use ::source_files::build_default_ignore;
+use ::source_files::build_scope_ignore;
+use ::source_files::ScanConfig;
 
 use crate::discovery_support::{git, make_repo, scan, temp_tree, write};
 

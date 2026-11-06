@@ -1,6 +1,6 @@
 //! `FileLookup`: what a `codegraph_node` file argument resolved to.
 
-use crate::shared::FileRecord;
+use ::shared::FileRecord;
 
 /// What `resolve_indexed_file` returns.
 #[derive(Debug, Clone, PartialEq)]

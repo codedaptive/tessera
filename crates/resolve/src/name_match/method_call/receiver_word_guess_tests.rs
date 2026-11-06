@@ -1,9 +1,13 @@
 //! The same-named method whose owner the receiver is named after.
 
 use super::receiver_word_guess::receiver_word_guess;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn method(id: &str, qn: &str, file: &str) -> Node {
     node(id, NodeKind::Method, "run", qn, file, Language::Swift, 1)

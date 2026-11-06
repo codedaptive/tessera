@@ -1,9 +1,9 @@
 //! `Store::counts`: the index's row counts.
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::counts::graph_counts::GraphCounts;
-use crate::store::database::query::text_eq::text_eq;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::counts::graph_counts::GraphCounts;
+use crate::database::query::text_eq::text_eq;
 
 impl Store {
     /// The number of nodes, edges, files and pending references: four `COUNT(*)`s, the last on `(status, id)`.

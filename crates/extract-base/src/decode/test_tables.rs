@@ -1,7 +1,16 @@
-//! Test-only: rows written with the kernel's own writer (`crate::buffers`), so every decode test reads exactly the
+//! Test-only: rows written with the kernel's own writer (`::kernel::buffers`), so every decode test reads exactly the
 //! bytes the kernel's walkers emit.
 
-use crate::buffers::{build_meta, Arena, BoolFlags, EdgeRow, EmitOut, NodeRow, RefRow, Tables, NONE, NONE_STR};
+use ::kernel::buffers::build_meta;
+use ::kernel::buffers::Arena;
+use ::kernel::buffers::BoolFlags;
+use ::kernel::buffers::EdgeRow;
+use ::kernel::buffers::EmitOut;
+use ::kernel::buffers::NodeRow;
+use ::kernel::buffers::RefRow;
+use ::kernel::buffers::Tables;
+use ::kernel::buffers::NONE;
+use ::kernel::buffers::NONE_STR;
 
 /// An 8-byte row holding one (offset, len) string field, as the kernel writes it.
 pub(crate) fn str_ref(off: u32, len: u32) -> Vec<u8> {

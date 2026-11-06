@@ -1,7 +1,7 @@
 use super::serve_engine::serve_engine;
-use crate::server::builder::test_builder::RecordingBuilder;
-use crate::server::protocol::ToolRegistry;
-use crate::shared::test_repo::TempDir;
+use ::server_host::builder::test_builder::RecordingBuilder;
+use ::server_core::protocol::ToolRegistry;
+use ::shared::test_repo::TempDir;
 use std::sync::Arc;
 use std::time::Duration;
 

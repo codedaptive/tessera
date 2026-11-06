@@ -2,9 +2,11 @@
 
 use super::read_u32::read_u32;
 use super::table_meta::TableMeta;
-use crate::buffers::{KERNEL_ABI_VERSION, META_SIZE, NONE};
-use crate::extract::KernelError;
-use crate::shared::ExtractionError;
+use ::kernel::buffers::KERNEL_ABI_VERSION;
+use ::kernel::buffers::META_SIZE;
+use ::kernel::buffers::NONE;
+use crate::KernelError;
+use ::shared::ExtractionError;
 
 // Byte offsets in the meta table (`kernel/src/buffers.rs`, the fork's `META` in `layout.ts`). The arena length (16)
 // and the kernel-side duration (28) are not read: the fork's decode does not read them either.

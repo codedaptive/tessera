@@ -2,7 +2,7 @@
 //! quotedIdentifier 713) on native TypeScript strings.
 
 use super::quoted_identifier;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "'svc'; \"getItems\"; '$x_1'; 'a.b'; 'a b'; 'a\\nb'; ''; `tpl`; ident;";

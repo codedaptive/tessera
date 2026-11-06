@@ -1,5 +1,5 @@
 use super::snapshot_lock;
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 
 #[test]
 fn a_missing_lock_is_none_and_a_recreated_one_is_another_file() {

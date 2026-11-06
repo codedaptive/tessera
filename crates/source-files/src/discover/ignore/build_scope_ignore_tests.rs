@@ -1,7 +1,8 @@
 use std::fs;
 
-use crate::extract::discover::run_git;
-use crate::extract::discover::{build_scope_ignore, ScanConfig};
+use crate::discover::run_git;
+use crate::discover::build_scope_ignore;
+use crate::discover::ScanConfig;
 
 #[test]
 fn prunes_folders_ignored_only_by_a_nested_gitignore() {

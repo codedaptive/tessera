@@ -1,7 +1,8 @@
 //! Scanning a C++ source's braces once per file.
 
 use super::CppBraceState;
-use crate::extract::cppmacro::{scan_cpp_brace_scopes, NestedIntervals};
+use crate::cppmacro::scan_cpp_brace_scopes;
+use crate::cppmacro::NestedIntervals;
 
 impl CppBraceState {
     /// `None` when the source's braces don't balance; then the tree's own scopes stand.

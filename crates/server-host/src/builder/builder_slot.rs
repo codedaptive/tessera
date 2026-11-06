@@ -1,6 +1,6 @@
 //! Where a `BuilderOnDemand` stands.
 
-use crate::sync::BuilderClient;
+use ::builder_process::BuilderClient;
 use std::sync::Arc;
 
 /// Not started yet, started (the client, shared so a request runs without holding the slot's lock), or stopped

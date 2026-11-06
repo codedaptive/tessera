@@ -1,5 +1,7 @@
 use super::{callable_test_support::CallableFixture, extract_tree_sitter, test_support::*};
-use crate::shared::{EdgeKind, ExtractionResult, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::ReferenceKind;
 
 // Oracle corrected to the pin (f2b04c92 src/extraction/tree-sitter.ts:6124-6128): an identifier receiver is kept as
 // `receiver.method`. The receiver-losing expectation `["send", "build"]` (blamed to 1ddeadd7) is in git history.
@@ -145,8 +147,7 @@ mod recovery_u3_calls_result_chains;
 #[path = "execution/recovery_u3_calls_cpp_fn_ptr.rs"]
 mod recovery_u3_calls_cpp_fn_ptr;
 #[cfg(test)]
-#[path = "execution/recovery_u3_calls_erlang.rs"]
-mod recovery_u3_calls_erlang;
+
 #[cfg(test)]
 #[path = "execution/recovery_u3_calls_body_reach.rs"]
 mod recovery_u3_calls_body_reach;

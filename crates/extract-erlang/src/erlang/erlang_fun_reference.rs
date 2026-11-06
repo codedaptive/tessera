@@ -1,8 +1,8 @@
 //! Fun values reference their written arity; a variable module/function has no static target.
 
 use super::atom_text;
-use crate::extract::tree_sitter::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn erlang_fun_reference(node: Node, ctx: &mut ExtractorContext) {

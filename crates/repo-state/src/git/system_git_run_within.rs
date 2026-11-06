@@ -7,7 +7,8 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use super::{GitAnswer, SystemGit};
-use crate::shared::git::{git_env_removes, GitEnvPolicy};
+use ::shared::git::git_env_removes;
+use ::shared::git::GitEnvPolicy;
 
 /// How often a running git is checked for exit. Short against the production 5 s bound, long enough not to spin
 /// a core.

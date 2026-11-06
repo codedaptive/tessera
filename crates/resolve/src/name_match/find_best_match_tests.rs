@@ -1,8 +1,12 @@
 //! Candidate scoring: same file, proximity, language and kind, as the fork's `findBestMatch`.
 
 use super::find_best_match::find_best_match;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn func(id: &str, file: &str, language: Language, line: u32) -> Node {
     node(
@@ -16,11 +20,11 @@ fn func(id: &str, file: &str, language: Language, line: u32) -> Node {
     )
 }
 
-fn call(file: &str, language: Language) -> crate::resolve::types::UnresolvedRef {
+fn call(file: &str, language: Language) -> ::resolve_base::types::UnresolvedRef {
     uref("x", "go", EdgeKind::Calls.into(), file, language, 5)
 }
 
-fn best<'a>(r: &crate::resolve::types::UnresolvedRef, nodes: &'a [Node]) -> Option<&'a str> {
+fn best<'a>(r: &::resolve_base::types::UnresolvedRef, nodes: &'a [Node]) -> Option<&'a str> {
     let refs: Vec<&Node> = nodes.iter().collect();
     find_best_match(r, &refs).map(|n| n.id.as_str())
 }

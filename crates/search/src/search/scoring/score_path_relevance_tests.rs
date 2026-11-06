@@ -4,10 +4,11 @@
 
 use std::collections::HashSet;
 
-use crate::shared::is_test_file;
-use crate::tools::search::scoring::{
-    extract_search_terms, normalize_name_token, score_path_relevance, PathRelevanceQuery,
-};
+use ::shared::is_test_file;
+use crate::search::scoring::extract_search_terms;
+use crate::search::scoring::normalize_name_token;
+use crate::search::scoring::score_path_relevance;
+use crate::search::scoring::PathRelevanceQuery;
 
 fn proj(tokens: &[&str]) -> HashSet<String> {
     tokens.iter().map(|t| t.to_string()).collect()

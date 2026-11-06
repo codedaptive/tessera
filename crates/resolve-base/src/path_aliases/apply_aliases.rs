@@ -1,7 +1,8 @@
 //! `apply_aliases`: rewrite an import path through an alias map.
 
 use super::alias_map::AliasMap;
-use crate::resolve::paths::{escapes_root, join_path};
+use crate::paths::escapes_root;
+use crate::paths::join_path;
 
 /// The candidate project-relative paths for `import_path`, in tsconfig priority order, from the most specific pattern
 /// it matches; `[]` when none matches. A rewrite that escapes the project is skipped. The caller still tries each

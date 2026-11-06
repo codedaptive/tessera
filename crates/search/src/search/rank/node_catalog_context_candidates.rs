@@ -1,6 +1,6 @@
 //! Exact context candidates use the existing row-ordered catalog, not a second SQL matcher.
 use super::{Candidate, NodeCatalog};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use std::collections::HashSet;
 impl NodeCatalog {
     pub(crate) fn context_candidates(
@@ -13,7 +13,7 @@ impl NodeCatalog {
             return Vec::new();
         }
         let admitted =
-            |row: &&crate::store::CatalogNode| kinds.is_empty() || kinds.contains(&row.kind);
+            |row: &&::store::CatalogNode| kinds.is_empty() || kinds.contains(&row.kind);
         let matching = |name: &str| {
             self.by_lower_name
                 .get(&name.to_ascii_lowercase())

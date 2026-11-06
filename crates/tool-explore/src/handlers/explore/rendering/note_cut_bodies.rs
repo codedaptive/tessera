@@ -1,6 +1,8 @@
 //! A cut body names its missing line range, paid only by expendable lines of that same part.
 use super::{ClusterPlan, ExploreCluster};
-use crate::tools::explore::source::{elided_body_note, SourcePart, MIN_WINDOW_LINES};
+use crate::explore::source::elided_body_note;
+use crate::explore::source::SourcePart;
+use crate::explore::source::MIN_WINDOW_LINES;
 pub(crate) fn note_cut_bodies(
     plan: &ClusterPlan<'_>,
     parts: &[SourcePart],
@@ -54,7 +56,7 @@ pub(crate) fn note_cut_bodies(
                 return p.clone();
             }
             for end in (lowest..=p.range.end).rev() {
-                let range = crate::tools::explore::session::ExploreLineRange {
+                let range = crate::explore::session::ExploreLineRange {
                     start: p.range.start,
                     end,
                 };
@@ -69,8 +71,8 @@ pub(crate) fn note_cut_bodies(
                         hole_end,
                     ));
                 }
-                if crate::tools::search::js_length(&part.text)
-                    <= crate::tools::search::js_length(&p.text)
+                if ::search::search::js_length(&part.text)
+                    <= ::search::search::js_length(&p.text)
                 {
                     return part;
                 }

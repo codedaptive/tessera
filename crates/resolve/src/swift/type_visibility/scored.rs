@@ -1,6 +1,6 @@
 //! `Scored`: a declaration with how deep its scope is.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// A candidate declaration of a type name, and the scope depth at which the site may name it.
 #[derive(Debug, Clone)]

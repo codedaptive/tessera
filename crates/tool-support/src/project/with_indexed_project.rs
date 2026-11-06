@@ -1,6 +1,7 @@
 //! `with_indexed_project`: the seam from the server's `ProjectHandle` to the tools' `IndexedProject`.
 
-use crate::server::projects::{project_as_any, ProjectHandle};
+use ::server_core::projects::project_as_any;
+use ::server_core::projects::ProjectHandle;
 
 use super::indexed_project::IndexedProject;
 

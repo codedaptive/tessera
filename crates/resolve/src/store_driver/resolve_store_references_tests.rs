@@ -2,11 +2,16 @@
 //! edge wins, an edge whose end the store does not hold dropped), the failures parked and the counts.
 
 use super::{resolve_store_references, StoreResolution};
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::store_context::StoreContext;
-use crate::resolve::test_support::{node, TempStore};
-use crate::shared::{Edge, EdgeKind, Language, NodeKind, UnresolvedReference};
-use crate::store::StoreBatch;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::store_context::StoreContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::TempStore;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::UnresolvedReference;
+use ::store::StoreBatch;
 
 fn reference(from: &str, name: &str, kind: EdgeKind, file: &str, line: u32) -> UnresolvedReference {
     UnresolvedReference {

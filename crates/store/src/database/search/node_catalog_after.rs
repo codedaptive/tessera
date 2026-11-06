@@ -2,10 +2,10 @@
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::search::catalog_node::CatalogNode;
-use crate::store::database::search::catalog_rows::catalog_rows;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::search::catalog_node::CatalogNode;
+use crate::database::search::catalog_rows::catalog_rows;
 
 impl Store {
     /// At most `limit` nodes with a `row_id` above `after_row_id`, in `row_id` order, each with only its catalog

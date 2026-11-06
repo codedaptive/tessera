@@ -1,5 +1,5 @@
 use super::is_line_only_language::is_line_only_language;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn line_only_languages_are_exactly_the_fork_set() {

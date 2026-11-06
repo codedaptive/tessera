@@ -1,9 +1,13 @@
 //! Sibling tests for `visit_body_node` (f2b04c92 tree-sitter.ts:7464-7745, visitForCallsAndStructure 7466), observed
 //! through native extractions of function bodies.
 
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::members_types::native_fixture::Native;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// The calls emitted from the single node named `owner`, in order.
 fn calls_from(result: &ExtractionResult, owner: &str) -> Vec<String> {

@@ -1,5 +1,4 @@
-//! C++'s passes (the C++-only blanks and rewrites of the fork's `languages/c-cpp.ts`) and its pipeline,
-//! `pre_parse_cpp`.
+//! extract-preparse's modules from the extract lane.
 
 mod blank_cpp_api_prefix_macros;
 mod blank_cpp_declarator_attribute_macros;
@@ -23,7 +22,6 @@ mod normalize_cpp_com_interfaces;
 mod pre_parse_cpp;
 mod rewrite_cpp_access_macros;
 mod skip_cpp_angle_args;
-
 pub(crate) use blank_cpp_api_prefix_macros::blank_cpp_api_prefix_macros;
 pub(crate) use blank_cpp_declarator_attribute_macros::blank_cpp_declarator_attribute_macros;
 pub(crate) use blank_cpp_export_macros::blank_cpp_export_macros;
@@ -46,7 +44,6 @@ pub(crate) use normalize_cpp_com_interfaces::normalize_cpp_com_interfaces;
 pub(crate) use pre_parse_cpp::pre_parse_cpp;
 pub(crate) use rewrite_cpp_access_macros::rewrite_cpp_access_macros;
 pub(crate) use skip_cpp_angle_args::skip_cpp_angle_args;
-
 #[cfg(test)]
 mod blank_cpp_api_prefix_macros_tests;
 #[cfg(test)]

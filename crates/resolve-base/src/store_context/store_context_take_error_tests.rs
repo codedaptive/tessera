@@ -1,8 +1,8 @@
 //! `StoreContext::take_error`: nothing until a read fails; then the kept error, once.
 
 use super::StoreContext;
-use crate::resolve::test_support::TempStore;
-use crate::store::StoreError;
+use crate::test_support::TempStore;
+use ::store::StoreError;
 
 #[test]
 fn the_kept_error_is_taken_once() {

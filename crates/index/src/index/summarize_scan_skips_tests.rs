@@ -1,6 +1,6 @@
 use super::summarize_scan_skips::summarize_scan_skips;
-use crate::extract::ScanSkipStats;
-use crate::sync::UnsupportedExtensionCount;
+use ::source_files::ScanSkipStats;
+use crate::UnsupportedExtensionCount;
 
 fn stats(entries: &[(&str, usize)]) -> ScanSkipStats {
     ScanSkipStats {

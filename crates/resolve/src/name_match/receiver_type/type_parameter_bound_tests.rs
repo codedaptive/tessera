@@ -1,8 +1,10 @@
 //! A type parameter of the declarations around a call.
 
 use super::type_parameter_bound::type_parameter_bound;
-use crate::resolve::test_support::{swift_project, uref};
-use crate::shared::{EdgeKind, Language};
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 const FILE: &str = "struct Runner<Engine: Motor> {
     func go<Fuel>(_ f: Fuel, _ e: Engine) {

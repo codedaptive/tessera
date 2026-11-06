@@ -1,7 +1,7 @@
 //! `DefaultIgnore::ignores`: one root-relative path against the defaults and the project's root rules.
 
-use crate::extract::discover::build_output_folder_under_src;
-use crate::extract::discover::DefaultIgnore;
+use crate::discover::build_output_folder_under_src;
+use crate::discover::DefaultIgnore;
 
 impl DefaultIgnore {
     /// Whether `rel` (root-relative, `/`-separated, a trailing `/` for a directory) is out of scope: the rules ignore

@@ -1,7 +1,7 @@
 //! Sibling tests for `peel_swift_call_wrappers` (f2b04c92 tree-sitter.ts:520-528) on native Swift parses.
 
 use super::peel_swift_call_wrappers;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "func f() {\n    let a = !store.contains(x)\n    let b = try! A().b()\n    \

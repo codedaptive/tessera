@@ -3,7 +3,8 @@
 use super::builder_slot::BuilderSlot;
 use super::project_ensure_outcome_from_sync::project_ensure_outcome_from_sync;
 use super::{BuilderOnDemand, ProjectBuilder, ProjectEnsureOutcome};
-use crate::sync::{BuilderClient, BuilderFreshness};
+use ::builder_process::BuilderClient;
+use ::builder::BuilderFreshness;
 use std::path::Path;
 use std::sync::{Arc, MutexGuard};
 

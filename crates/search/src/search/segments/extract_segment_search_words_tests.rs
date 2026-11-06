@@ -1,6 +1,6 @@
 //! `extract_segment_search_words`: the fork's `__tests__/identifier-segments.test.ts` (extractSegmentSearchWords).
 
-use crate::tools::search::segments::extract_segment_search_words;
+use crate::search::segments::extract_segment_search_words;
 
 #[test]
 fn keeps_prose_words_and_adds_camel_token_segments() {

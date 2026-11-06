@@ -7,9 +7,11 @@ use super::method_name_candidates::method_name_candidates;
 use super::receiver_link::receiver_link;
 use super::receiver_names_owner::receiver_names_owner;
 use super::receiver_word_guess::receiver_word_guess;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::Node;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 fn guess(r: &UnresolvedRef, target: &Node, confidence: f64) -> ResolvedRef {
     let mut m = ResolvedRef::new(r, &target.id, confidence, ResolvedBy::InstanceMethod);

@@ -4,7 +4,7 @@ use std::sync::mpsc::Receiver;
 
 use super::handle_request::{handle_request, reply};
 use super::{BuilderRequest, BuilderService, BuilderToServer};
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 impl BuilderService {
     /// Reads request lines from `lines` until every sender is gone, each answered on a thread of its own (a `sync`

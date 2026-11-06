@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::js::js_regex;
+use ::source_files::js::js_regex;
 
 static CALL: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"\b([a-zA-Z_$][\w$.]*)\s*\(", ""));
 

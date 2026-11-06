@@ -1,8 +1,14 @@
 //! `Store::write_batch`: everything lands in one transaction, with the fork's replace and ignore rules.
 
-use crate::shared::EdgeKind;
-use crate::store::database::test_store::{edge, file, node, reference, seeded, writer};
-use crate::store::database::{BatchReport, StoreBatch};
+use ::shared::EdgeKind;
+use crate::database::test_store::edge;
+use crate::database::test_store::file;
+use crate::database::test_store::node;
+use crate::database::test_store::reference;
+use crate::database::test_store::seeded;
+use crate::database::test_store::writer;
+use crate::database::BatchReport;
+use crate::database::StoreBatch;
 
 #[test]
 fn writes_every_part_and_reports_it() {

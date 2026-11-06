@@ -1,8 +1,9 @@
 use super::Engine;
-use crate::server::builder::test_builder::RecordingBuilder;
-use crate::server::builder::ProjectBuilder;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::protocol::ToolRegistry;
+use crate::builder::test_builder::RecordingBuilder;
+use crate::builder::ProjectBuilder;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::ToolRegistry;
 use std::path::Path;
 use std::sync::Arc;
 

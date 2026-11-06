@@ -1,6 +1,7 @@
 //! Distinct definition names overlapping withheld spans, in source input order.
-use crate::shared::{Node, NodeKind};
-use crate::tools::explore::session::ExploreLineRange;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::explore::session::ExploreLineRange;
 pub fn symbols_in_spans(nodes: &[Node], spans: &[ExploreLineRange]) -> Vec<String> {
     let mut names = Vec::new();
     for n in nodes {

@@ -1,6 +1,6 @@
 //! `js_length`.
 
-use crate::tools::search::js_length;
+use crate::search::js_length;
 
 #[test]
 fn counts_utf16_code_units_as_javascript_length_does() {

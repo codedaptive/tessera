@@ -9,7 +9,7 @@ use super::test_wal::{
     wal_len, MIB,
 };
 use super::wal_heal_thread::WalHealThread;
-use crate::store::test_dir::TestDir;
+use crate::test_dir::TestDir;
 
 #[test]
 fn drop_joins_the_blocked_heal() {

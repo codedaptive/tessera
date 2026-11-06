@@ -4,7 +4,8 @@ use std::path::Path;
 use std::sync::Arc;
 
 use super::event_filter::EventFilter;
-use crate::extract::{build_scope_ignore, ScanConfig};
+use ::source_files::build_scope_ignore;
+use ::source_files::ScanConfig;
 
 impl EventFilter {
     /// Loads the settings from `source` and builds the scope for `root`.

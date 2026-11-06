@@ -4,8 +4,9 @@ use regex::Regex;
 
 use super::class_member_lines::class_member_lines;
 use super::normalize_inferred_type_name::normalize_inferred_type_name;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{Language, Node};
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Language;
+use ::shared::Node;
 
 /// A type's optional type arguments and array ranks (fork `TYPE_ARGS`).
 const TYPE_ARGS: &str = r"(?:<[^;=(){}<>]*(?:<[^;=(){}<>]*>[^;=(){}<>]*)*>)?\s*(?:\[[\s,]*\]\s*)*";

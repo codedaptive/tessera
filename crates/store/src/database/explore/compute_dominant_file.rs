@@ -3,8 +3,8 @@
 use super::dominant_file_candidates::dominant_file_candidates;
 use super::dominant_file_result::DominantFileResult;
 use super::is_low_value_file::is_low_value_file;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
 
 /// Probe generated flags for 20 ranked paths at a time until two useful files survive. The 20 is a lookup
 /// batch size, never a top-N window: tests and generated outputs may outrank both useful files in any number.

@@ -1,11 +1,15 @@
 //! `SymbolLookupHost` for `StoreLookupHost`: names from the store, the search on the sidecar (or without one), and
 //! the generated-file test from the store's flags and the naming convention.
 
-use crate::shared::{FileRecord, Language, Node, NodeKind};
-use crate::tools::graph::symbol_lookup::SymbolLookupHost;
-use crate::tools::graph::test_support::{file, node};
-use crate::tools::search::corpus::SearchWriter;
-use crate::tools::search::rank::SearchOptions;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::graph::symbol_lookup::SymbolLookupHost;
+use crate::graph::test_support::file;
+use crate::graph::test_support::node;
+use ::search::search::corpus::SearchWriter;
+use ::search::search::rank::SearchOptions;
 
 use super::store_lookup_host::StoreLookupHost;
 use super::test_index::TestIndex;

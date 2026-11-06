@@ -1,5 +1,5 @@
 use super::contains_edge;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn is_a_bare_contains_edge() {

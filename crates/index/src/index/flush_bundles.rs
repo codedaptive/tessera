@@ -4,7 +4,8 @@ use std::time::Instant;
 
 use super::elapsed_ms::elapsed_ms;
 use super::{FileBundle, IndexPhase, IndexProgress, IndexResult};
-use crate::store::{BatchReport, StoreError};
+use ::store::BatchReport;
+use ::store::StoreError;
 
 /// Writes what `buffer` holds with `write`, one call, so one transaction (nothing when it is empty), adds the
 /// store's row counts and the write time to `result`, adds the files to `written`, empties `buffer`, and reports

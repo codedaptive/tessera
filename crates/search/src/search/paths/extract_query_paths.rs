@@ -7,8 +7,9 @@ use super::line_anchor_pass::line_anchor_pass;
 use super::lower_path_index::LowerPathIndex;
 use super::path_pass::path_pass;
 use super::pin_state::PinState;
-use crate::tools::search::is_js_whitespace;
-use crate::tools::search::paths::{QueryPathExtraction, QueryPathOptions};
+use crate::search::is_js_whitespace;
+use crate::search::paths::QueryPathExtraction;
+use crate::search::paths::QueryPathOptions;
 
 /// Find the file paths an explore query names, resolved against `indexed_paths`, and the query without them.
 ///

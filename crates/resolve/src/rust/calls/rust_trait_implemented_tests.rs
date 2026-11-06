@@ -2,8 +2,9 @@
 //! whose every bound the name meets. A blanket impl's bound the name does not hold leaves the trait unimplemented for it.
 
 use super::rust_trait_implemented::rust_trait_implemented;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::rust_project;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
 
 const LIB: &str = "pub trait Shape {\n    fn area(&self) -> u8 {\n        1\n    }\n}\npub struct Thing;\nimpl Shape for Thing {}\npub struct Other;\npub trait Wide {}\nimpl<T: Shape> Wide for T {}\n";
 

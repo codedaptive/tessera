@@ -1,10 +1,17 @@
 //! Exact-name matching: eligibility filters, the single-candidate confidences, ranking and the ceiling.
 
 use super::match_by_exact_name;
-use crate::resolve::rust::RustMemo;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::resolve::types::{ResolvedBy, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn call(name: &str, file: &str, language: Language) -> UnresolvedRef {
     uref("caller", name, EdgeKind::Calls.into(), file, language, 5)
@@ -227,12 +234,12 @@ fn more_candidates_than_the_ceiling_decline() {
 
 /// A Rust file of a std-named `Pool::len` (line 3) and a caller on line 5 holding the chain `expr`, with `pool`
 /// declared nowhere. The reference names `len` at the column where `expr` writes it.
-fn chained_len(expr: &str) -> (crate::resolve::context::MemoryContext, UnresolvedRef) {
+fn chained_len(expr: &str) -> (::resolve_base::context::MemoryContext, UnresolvedRef) {
     let prefix = "pub fn caller() -> Option<usize> { ";
     let source = format!(
         "pub struct Pool;\nimpl Pool {{\n    pub fn len(&self) -> usize {{ 0 }}\n}}\n{prefix}{expr} }}\n"
     );
-    let mut ctx = crate::resolve::context::MemoryContext::default();
+    let mut ctx = ::resolve_base::context::MemoryContext::default();
     ctx.add_file("src/lib.rs", &source);
     ctx.add_node(node(
         "len-method",

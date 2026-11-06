@@ -1,10 +1,10 @@
 //! `Store::replace_edges_with_references`: turn resolution edges back into pending references, in one transaction.
 
-use crate::shared::UnresolvedReference;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::writes::delete_edge_rows::delete_edge_rows;
-use crate::store::database::writes::reference_values::reference_values;
+use ::shared::UnresolvedReference;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::writes::delete_edge_rows::delete_edge_rows;
+use crate::database::writes::reference_values::reference_values;
 
 impl Store {
     /// Delete the edges whose row id is in `edge_ids` (as `delete_edges_by_id`), then store `references` as pending

@@ -1,4 +1,4 @@
-use crate::shared::locale_compare;
+use ::shared::locale_compare;
 use std::collections::HashMap;
 
 /// Port of grep-core.ts `rankPaths`: equal-comparing paths share a consecutive rank.

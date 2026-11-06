@@ -4,8 +4,8 @@
 use std::fs;
 
 use super::project_config_test_support::{config_path, language_map, write_config, TempRoot};
-use crate::extract::load_extension_overrides;
-use crate::shared::Language;
+use crate::load_extension_overrides;
+use ::shared::Language;
 
 /// Every language the fork's `isLanguageSupported` accepts: 32 with a tree-sitter grammar, 9 with a custom extractor.
 const SUPPORTED: [&str; 41] = [

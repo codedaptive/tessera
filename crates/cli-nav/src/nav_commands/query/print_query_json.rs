@@ -1,7 +1,8 @@
 //! Fork-shaped search JSON with truncation diagnostics on the separate error stream.
 
 use super::super::support::js_number_text;
-use crate::tools::search::rank::{search_results_json, SearchResult};
+use ::search::search::rank::search_results_json;
+use ::search::search::rank::SearchResult;
 use std::io::{self, Write};
 
 /// Prints the tools-owned JSON array and reports a cut without mixing diagnostics into it.

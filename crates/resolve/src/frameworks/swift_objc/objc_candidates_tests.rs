@@ -10,10 +10,12 @@
 use std::collections::BTreeMap;
 
 use super::{objc_candidates::objc_candidates, SwiftObjcFramework};
-use crate::resolve::context::MemoryContext;
-use crate::resolve::frameworks::FrameworkResolver;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use crate::frameworks::FrameworkResolver;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn objc(name: &str, file: &str, line: u32) -> Node {
     node(&format!("method:{file}:{name}:{line}"), NodeKind::Method, name, name, file, Language::Objc, line)

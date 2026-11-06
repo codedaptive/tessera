@@ -3,11 +3,11 @@
 use super::{
     rust_alias_impl_methods, rust_pick_method, rust_provided_method, rust_typed_method_call,
 };
-use crate::resolve::rust::{
-    types::{rust_deref_target, rust_read_type},
-    RustCx,
-};
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
+use crate::rust::types::rust_deref_target;
+use crate::rust::types::rust_read_type;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 /// `name` is the type's declared name, past any `use … as`, and `files` its selected owners' files (the fork's
 /// `lookup.name` and `typeFiles`). A Deref target's own answer is returned as it is (fork 12003): an unread target

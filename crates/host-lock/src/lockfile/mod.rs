@@ -1,8 +1,4 @@
-//! Pid lock files and their atomic stale-lock takeover, as the fork's `lock-takeover`: a lock is created in
-//! one step already complete (`create_lock_file`), judged stale from one read (`snapshot_lock`), and removed by
-//! a non-owner only while it is still that very file, under a `.takeover` guard two takers cannot both hold
-//! (`remove_lock_if_unchanged`). The server lock (`daemon`) and the project writer locks (`writer`) are taken
-//! this way.
+//! host-lock's modules from the server lane.
 
 mod create_lock_file;
 mod is_process_alive;
@@ -12,8 +8,7 @@ mod process_start_time;
 mod remove_lock_if_unchanged;
 mod snapshot_lock;
 mod with_takeover_guard;
-mod write_exclusive_temp;
-
+pub mod write_exclusive_temp;
 pub use create_lock_file::create_lock_file;
 pub use is_process_alive::is_process_alive;
 pub use lock_removal::LockRemoval;
@@ -23,7 +18,6 @@ pub use remove_lock_if_unchanged::remove_lock_if_unchanged;
 pub use snapshot_lock::snapshot_lock;
 pub use with_takeover_guard::with_takeover_guard;
 pub use write_exclusive_temp::write_exclusive_temp;
-
 #[cfg(test)]
 mod create_lock_file_tests;
 #[cfg(test)]

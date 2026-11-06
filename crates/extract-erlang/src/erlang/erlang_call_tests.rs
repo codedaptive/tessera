@@ -1,5 +1,5 @@
 use super::test_support::*;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn a_macro_argument_is_walked_and_predefined_macros_do_not_mint_references() {

@@ -1,7 +1,7 @@
 //! Filter extraction frameworks by their declared languages.
 
 use super::FrameworkResolver;
-use crate::shared::Language;
+use ::shared::Language;
 use std::sync::Arc;
 
 pub fn applicable_frameworks(

@@ -1,7 +1,9 @@
 //! `rust_has_body`: a trait method that provides a default body.
 
-use crate::resolve::rust::{modules::rust_node_offset, scope::rust_scopes_of, RustCx};
-use crate::shared::Node;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 /// Whether the scope reader records a body-bearing function whose `fn` starts within the method's source span.
 /// Bare signatures and unreadable files yield false (the fork's `rustHasBody`).

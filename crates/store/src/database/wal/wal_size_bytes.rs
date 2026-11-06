@@ -1,6 +1,6 @@
 //! `Store::wal_size_bytes`: the WAL size as PersistenceKit reports it.
 
-use crate::store::database::base::store::Store;
+use crate::database::base::store::Store;
 
 use super::storage_wal_bytes::storage_wal_bytes;
 

@@ -2,8 +2,10 @@
 //! keeps the preceding comment when the body is empty, and documents nothing when neither source exists. These are
 //! guards on covered combinations, not RED cases.
 
-use crate::extract::tree_sitter::test_support::{named, run, Config};
-use crate::extract::tree_sitter::LanguageHooks;
+use crate::tree_sitter::test_support::named;
+use crate::tree_sitter::test_support::run;
+use crate::tree_sitter::test_support::Config;
+use crate::tree_sitter::LanguageHooks;
 use ::tree_sitter::Node;
 
 struct BodyDoc(&'static str);

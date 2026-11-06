@@ -1,6 +1,6 @@
 //! Longest whole-line prefix within room, allowing min_lines to exceed room so callers can retain readable source.
 use super::{source_line_cost, SourceView};
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 pub fn head_window_of(
     view: &SourceView<'_>,
     range: ExploreLineRange,

@@ -1,6 +1,4 @@
-//! `tessera botlink` (also invoked as `tessera-botLink`): mootx01's botLink for Tessera (R-4). One process per
-//! MCP operation (`ping`, `list`, `call`, `rpc`) against the one Tessera server on this machine, reached on its
-//! local Unix socket, with exactly one JSON value on stdout, for agents that cannot hold an MCP connection.
+//! cli-botlink's modules from the cli lane.
 
 mod bot_call;
 mod bot_exit;
@@ -23,7 +21,6 @@ mod parse_bot_args;
 mod parse_call_arguments;
 mod read_rpc_frame;
 mod socket_exchange;
-
 pub use bot_call::bot_call;
 pub use bot_exit::BotExit;
 pub use bot_failure::bot_failure;
@@ -45,12 +42,10 @@ pub use parse_bot_args::parse_bot_args;
 pub use parse_call_arguments::parse_call_arguments;
 pub use read_rpc_frame::read_rpc_frame;
 pub use socket_exchange::socket_exchange;
-
 #[cfg(test)]
 mod test_daemon;
 #[cfg(test)]
 mod test_transport;
-
 #[cfg(test)]
 mod bot_call_tests;
 #[cfg(test)]

@@ -4,7 +4,7 @@ use std::time::Instant;
 
 use super::in_flight::InFlight;
 use super::watch_sync_state::WatchSyncState;
-use crate::sync::ChangeSet;
+use ::watcher::ChangeSet;
 
 /// The fork's `SCOPED_SYNC_MAX_PENDING`: past this many paths a whole-tree reconcile is simpler and comparably fast
 /// (a branch checkout names thousands), and it heals anything event coalescing dropped.

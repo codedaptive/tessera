@@ -6,7 +6,7 @@ use std::time::Duration;
 use persistence_kit::StorageError;
 use rusqlite::{Connection, ErrorCode, OpenFlags};
 
-use crate::store::StoreError;
+use crate::StoreError;
 
 /// Ask SQLite whether the existing database is already in WAL mode, without assigning journal mode.
 /// SQLite manages its own descriptors: closing an independent header descriptor could release a live

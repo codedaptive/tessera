@@ -1,5 +1,5 @@
 use super::create_lock_file;
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 use std::os::unix::fs::PermissionsExt;
 
 #[test]

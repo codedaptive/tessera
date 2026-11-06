@@ -1,6 +1,7 @@
-use crate::shared::{Node, NodeKind};
-use crate::tools::handlers::test_graph::symbol;
-use crate::tools::search::rank::SearchResult;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::symbol;
+use ::search::search::rank::SearchResult;
 
 use super::format_search_results::format_search_results;
 

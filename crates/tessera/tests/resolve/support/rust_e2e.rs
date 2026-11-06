@@ -2,7 +2,10 @@
 //! `callsFrom`, `describeEdges`, `referencers` …), on one walk: the edges out of (or into) the nodes a test picks.
 //! Sorted where the fork's store order is not the point.
 
-use tessera::shared::{Edge, EdgeKind, Node, NodeKind};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 use super::e2e::Graph;
 

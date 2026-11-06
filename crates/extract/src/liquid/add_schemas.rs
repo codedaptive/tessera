@@ -4,9 +4,10 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::js::{js_regex, line_number};
+use ::source_files::js::js_regex;
+use ::source_files::js::line_number;
 use super::{add_liquid_node, liquid_position, schema_name, silent_region_at, LiquidOut};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 /// `/\{%[-]?\s*schema\s*[-]?%\}([\s\S]*?)\{%[-]?\s*endschema\s*[-]?%\}/g`: a schema block, its body in group 1.
 static SCHEMA: LazyLock<Option<Regex>> =

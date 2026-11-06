@@ -3,7 +3,9 @@
 
 use super::native_fixture::{ExportAncestor, Native};
 use super::observe::{extract_checked, kinds_named, node_named, refs_from};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn recovery_u1_js_assigned_dotted_object_method_is_owned_by_its_assignment_path() {

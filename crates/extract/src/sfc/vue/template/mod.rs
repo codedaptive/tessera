@@ -1,6 +1,4 @@
-//! The template call scan: the fork's `vue-template-calls.ts`, the calls a Vue component's root `<template>`
-//! makes, found with a quote-aware tag scanner and a small JavaScript lexer over the directive values and
-//! interpolations. `ExprScan`'s methods (`expr_scan_word`, `expr_scan_punct`) each have a file.
+//! extract's modules from the extract lane.
 
 mod directive;
 mod directive_kind;
@@ -32,7 +30,6 @@ mod value_keywords;
 mod void_elements;
 mod vue_template_call;
 mod vue_template_calls;
-
 pub(crate) use directive::Directive;
 pub(crate) use directive_kind::directive_kind;
 pub(crate) use element_bindings::element_bindings;
@@ -61,7 +58,6 @@ pub(crate) use value_keywords::VALUE_KEYWORDS;
 pub(crate) use void_elements::VOID_ELEMENTS;
 pub(crate) use vue_template_call::VueTemplateCall;
 pub(crate) use vue_template_calls::vue_template_calls;
-
 #[cfg(test)]
 mod directive_kind_tests;
 #[cfg(test)]

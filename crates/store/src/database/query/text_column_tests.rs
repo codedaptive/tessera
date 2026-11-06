@@ -3,8 +3,9 @@
 use std::collections::BTreeMap;
 
 use super::text_column::text_column;
-use crate::store::database::StoreError;
-use crate::store::row::{RowError, SqlValue};
+use crate::database::StoreError;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 #[test]
 fn resurrect_reads_text_column_accepts_text_and_rejects_other_storage_classes() {

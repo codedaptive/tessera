@@ -4,7 +4,7 @@
 //! Not ported: the sync halves ("keeps the reference through a sync", the two "across a sync" cases past their cold
 //! index): they need the sync lane. Their cold indexes are ported (`a_cold_index_*`).
 
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 use crate::support::e2e::Graph;
 

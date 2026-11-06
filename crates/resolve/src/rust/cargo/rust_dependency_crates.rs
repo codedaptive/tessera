@@ -6,7 +6,7 @@ use std::sync::Arc;
 use super::cargo_workspace_crate_map::cargo_workspace_crate_map;
 use super::rust_manifest_dependencies::rust_manifest_dependencies;
 use super::rust_project_crates::rust_project_crates;
-use crate::resolve::rust::RustCx;
+use crate::rust::RustCx;
 
 /// The crates the root manifest and the workspace members' manifests depend on, of any kind, by the name code writes
 /// them (`futures_util`), less the project's own (the fork's `rustDependencyCrates`).

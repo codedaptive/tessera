@@ -6,7 +6,7 @@ use super::candidate_filters::CandidateFilters;
 use super::fuzzy_candidate_page::fuzzy_candidate_page;
 use super::rank_fixture::{catalog, ids, node};
 use super::node_catalog::NodeCatalog;
-use crate::tools::search::query::FieldFilters;
+use crate::search::query::FieldFilters;
 
 fn fixture() -> NodeCatalog {
     // Distance 1 from `xeta`, in byte order: beta (two nodes), meta, zeta.

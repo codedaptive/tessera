@@ -1,6 +1,7 @@
 use super::super::rendering::explore_render_fixture_tests::{edge, gather, sym};
 use super::*;
-use crate::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 #[test]
 fn type_only_references_are_not_execution_neighbors() {
     let mut g = gather();

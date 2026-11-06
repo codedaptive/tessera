@@ -1,6 +1,7 @@
 //! `NameSubstringOptions`: the fork's name-substring LIKE scan options.
 
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// Empty filter lists do not constrain the scan; kinds are ORed, languages are ORed, and both families are ANDed.
 #[derive(Clone, Debug, PartialEq, Eq)]

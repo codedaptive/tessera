@@ -1,7 +1,7 @@
 use super::search_reader::SearchReader;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::node;
-use crate::tools::search::corpus::SearchWriter;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::node;
+use crate::search::corpus::SearchWriter;
 
 #[test]
 fn a_commit_reloads_the_delta_and_keeps_the_base() {

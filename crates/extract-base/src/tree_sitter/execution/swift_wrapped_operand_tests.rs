@@ -2,7 +2,7 @@
 //! swiftWrappedOperand 515) on native Swift parses.
 
 use super::swift_wrapped_operand;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "func f() {\n    let a = !store.contains(x)\n    let b = try! A().b()\n    \

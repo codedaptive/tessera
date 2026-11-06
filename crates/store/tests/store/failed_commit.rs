@@ -5,8 +5,10 @@
 use std::path::Path;
 
 use persistence_kit::Storage;
-use tessera::store::schema::store_schema;
-use tessera::store::{Store, StoreBatch, StoreError};
+use ::store::schema::store_schema;
+use ::store::Store;
+use ::store::StoreBatch;
+use ::store::StoreError;
 
 use crate::rows::{file, node};
 use crate::temp_dir::TempDir;

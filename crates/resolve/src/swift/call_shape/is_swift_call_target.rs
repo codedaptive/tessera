@@ -8,12 +8,13 @@ use super::swift_call_kind::SwiftCallKind;
 use super::swift_decl_of::swift_decl_of;
 use super::swift_declares_label::swift_declares_label;
 use super::swift_type_closure::swift_type_closure;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::infer_member_receiver_type;
-use crate::resolve::name_match::shares_receiver_word;
-use crate::resolve::swift::builtins::is_swift_std_method_name;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::infer_member_receiver_type;
+use crate::name_match::shares_receiver_word;
+use crate::swift::builtins::is_swift_std_method_name;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The capitalized type a chained receiver written `name` or `self.name` has as a member of the class around the call
 /// (fork `isSwiftCallTarget`'s `inferMemberReceiverType` reading); `None` for any other receiver.

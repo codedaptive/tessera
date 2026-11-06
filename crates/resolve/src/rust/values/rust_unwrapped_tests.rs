@@ -2,7 +2,7 @@
 //! else can be unwrapped. Zero unwraps keep the type as written.
 
 use super::rust_unwrapped::rust_unwrapped;
-use crate::resolve::rust::types::RustWrittenType;
+use crate::rust::types::RustWrittenType;
 
 fn written(text: &str) -> RustWrittenType {
     RustWrittenType {

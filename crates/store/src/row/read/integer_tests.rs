@@ -1,7 +1,8 @@
 //! `integer`.
 
 use super::integer;
-use crate::store::row::{RowError, SqlValue};
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 #[test]
 fn an_integer_is_converted_to_the_fields_type() {

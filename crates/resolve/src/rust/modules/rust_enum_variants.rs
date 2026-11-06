@@ -1,7 +1,8 @@
 //! `rust_enum_variants`: an enum's variant of a name.
 
-use crate::resolve::rust::RustCx;
-use crate::shared::{Node, NodeKind};
+use crate::rust::RustCx;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The variant `name` of the Rust enum `e` (the fork's `rustEnumVariants`): the `enum_member` written inside its lines
 /// and qualified by it, not a namesake's in the same file.

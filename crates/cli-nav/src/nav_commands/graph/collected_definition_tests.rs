@@ -4,8 +4,9 @@
 //! results has an empty JSON result list; the single-definition callers and callees text says nothing was found.
 
 use super::{graph_json, print_graph_text, CollectedDefinition, GraphAnswer};
-use crate::cli::UNICODE_GLYPHS as G;
-use crate::shared::{Edge, Node};
+use ::cli_support::UNICODE_GLYPHS as G;
+use ::shared::Edge;
+use ::shared::Node;
 use serde_json::json;
 
 fn node(id: &str, path: &str, line: u32) -> Node {

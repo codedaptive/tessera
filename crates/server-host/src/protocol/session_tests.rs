@@ -1,4 +1,5 @@
-use super::{Session, ToolRegistry};
+use super::Session;
+use ::server_core::protocol::ToolRegistry;
 
 #[test]
 fn a_session_is_sendable_to_the_thread_that_serves_it() {

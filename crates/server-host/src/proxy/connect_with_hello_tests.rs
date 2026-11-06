@@ -1,6 +1,7 @@
 use super::{connect_with_hello, ServerConnect};
-use crate::server::daemon::{parse_client_hello_line, ClientHello};
-use crate::shared::test_repo::TempDir;
+use crate::daemon::parse_client_hello_line;
+use crate::daemon::ClientHello;
+use ::shared::test_repo::TempDir;
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixListener;
 use std::time::Duration;

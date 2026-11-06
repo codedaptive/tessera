@@ -4,7 +4,8 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use super::sync_candidate::SyncCandidate;
-use crate::extract::{scan_directory, ScanConfig};
+use ::source_files::scan_directory;
+use ::source_files::ScanConfig;
 
 /// The fork's full-scan candidates (`sync`, and the fallback of `getChangedFiles`): every file discovery lists under
 /// `root` with `scan` (in scope), and every file of `tracked` (`(path, content_hash)` from the store) discovery no

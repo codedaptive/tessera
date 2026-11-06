@@ -1,8 +1,9 @@
 //! Asking the running server to let go of one project.
 
-use super::ReleaseOutcome;
-use crate::server::daemon::ServerPaths;
-use crate::server::proxy::{read_server_hello, server_candidates};
+use ::host_lock::control::ReleaseOutcome;
+use crate::daemon::ServerPaths;
+use crate::proxy::read_server_hello;
+use crate::proxy::server_candidates;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;

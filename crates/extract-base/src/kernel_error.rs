@@ -4,14 +4,14 @@
 
 use std::fmt;
 
-use crate::shared::Language;
+use ::shared::Language;
 
 /// Why the kernel gave no result for a file. `Defer` is the expected routing signal, not a fault: the caller takes
 /// another extraction path for that file, as the fork's `tryKernelExtract` does on a `defer:` message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum KernelError {
     /// The kernel declined the file: its parse tree has errors, or its nesting is deeper than the thread's stack
-    /// allows (`crate::stack::run_guarded`). Holds the kernel's message, which contains `defer:`.
+    /// allows (`::kernel::stack::run_guarded`). Holds the kernel's message, which contains `defer:`.
     Defer(String),
     /// The kernel has no walker for this language (`KERNEL_LANGUAGES` does not list it): `extract_file`'s refusal.
     Unsupported(Language),

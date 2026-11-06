@@ -4,7 +4,9 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::js::{index_of, is_js_space, js_regex};
+use ::source_files::js::index_of;
+use ::source_files::js::is_js_space;
+use ::source_files::js::js_regex;
 use super::{MapperRoot, Statement};
 
 /// The opening half of the fork's `<(verbs)\b([^>]*)>([\s\S]*?)</\1\s*>`; the backreference half is `close_tag`.

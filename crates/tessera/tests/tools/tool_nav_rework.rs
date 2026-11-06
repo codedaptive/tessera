@@ -3,10 +3,11 @@
 //! Status calls share a lock through measurement cleanup.
 
 use serde_json::{json, Value};
-use tessera::server::anchor::RepoAnchor;
-use tessera::server::protocol::{ToolCall, ToolResult};
-use tessera::store::location::database_path;
-use tessera::tools::registry::tool_registry;
+use ::server_core::anchor::RepoAnchor;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::store::location::database_path;
+use ::cli::registry::tool_registry;
 
 use super::tool_status_changes::status_calls::status_calls;
 use crate::indexed_repo::IndexedRepo;

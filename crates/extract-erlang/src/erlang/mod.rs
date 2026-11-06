@@ -1,4 +1,4 @@
-//! Erlang form and call hooks for the shared native tree-sitter walker.
+//! extract-erlang's modules from the extract lane.
 
 mod atom_text;
 mod collapsed_text;
@@ -21,7 +21,6 @@ mod handle_type_alias;
 mod named_arg_count;
 mod preceding_spec;
 mod read_module_facts;
-
 use atom_text::atom_text;
 use collapsed_text::collapsed_text;
 use erlang_call::erlang_call;
@@ -41,7 +40,6 @@ use handle_type_alias::handle_type_alias;
 use named_arg_count::named_arg_count;
 use preceding_spec::preceding_spec;
 use read_module_facts::read_module_facts;
-
 #[cfg(test)]
 mod atom_text_tests;
 #[cfg(test)]

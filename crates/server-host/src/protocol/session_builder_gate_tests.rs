@@ -1,10 +1,13 @@
 use super::session_builder_support_tests::{
     assert_text, building_text, call, ensures, fresh, marker, Harness, HANDLER_TEXT,
 };
-use crate::server::builder::ProjectEnsureOutcome;
-use crate::server::writer::{writer_pid_path, REBUILD_LOCK_FILE};
-use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
-use crate::store::location::database_path;
+use crate::builder::ProjectEnsureOutcome;
+use ::host_lock::writer::writer_pid_path;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::shared::test_repo::add_worktree;
+use ::shared::test_repo::init_repo;
+use ::shared::test_repo::TempDir;
+use ::store::location::database_path;
 use serde_json::{json, Value};
 
 #[test]

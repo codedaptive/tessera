@@ -1,11 +1,18 @@
-use super::{Session, SessionCall, Tool, ToolCall, ToolRegistry, ToolResult};
-use crate::server::allowlist::ToolAllowlist;
-use crate::server::anchor::resolve_repo_anchor;
-use crate::server::builder::test_builder::RecordingBuilder;
-use crate::server::builder::ProjectEnsureOutcome;
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::shared::test_repo::{init_repo, TempDir};
+use super::Session;
+use ::server_core::protocol::SessionCall;
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::protocol::ToolResult;
+use ::server_core::allowlist::ToolAllowlist;
+use ::server_core::anchor::resolve_repo_anchor;
+use crate::builder::test_builder::RecordingBuilder;
+use crate::builder::ProjectEnsureOutcome;
+use crate::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::shared::test_repo::init_repo;
+use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -185,7 +192,7 @@ fn a_tool_without_a_session_override_is_dispatched_through_its_original_call() {
     let tmp = TempDir::new("session-default-call");
     let repo = init_repo(&tmp.join("repo"));
     let mut registry = ToolRegistry::new();
-    registry.register(super::fake_tool::echo("codegraph_explore"));
+    registry.register(::server_core::protocol::fake_tool::echo("codegraph_explore"));
     let session = Session::new(Some(resolve_repo_anchor(&repo)), &[], registry);
     let echoed = dispatch(&session, &repo);
     assert_eq!(echoed, json!({

@@ -1,6 +1,8 @@
 use super::nearest_swift_members::nearest_swift_members;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn at(id: &str, kind: NodeKind, qualified: &str) -> Node {
     node(id, kind, "cancel", qualified, "A.swift", Language::Swift, 1)

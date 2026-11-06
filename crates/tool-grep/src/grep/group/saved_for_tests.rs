@@ -1,7 +1,8 @@
 use super::saved_for::saved_for;
-use crate::shared::Language;
-use crate::tools::grep::result::GrepGroup;
-use crate::tools::project::test_project::{file_record, TestProject};
+use ::shared::Language;
+use crate::grep::result::GrepGroup;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::TestProject;
 
 fn group(path: &str) -> GrepGroup {
     GrepGroup {

@@ -8,8 +8,8 @@ use super::hold_phase::HoldPhase;
 use super::hold_result::HoldResult;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
-use crate::server::writer::is_rebuild_in_progress;
-use crate::sync::JobKind;
+use ::host_lock::writer::is_rebuild_in_progress;
+use crate::JobKind;
 
 /// Holds `root`: queues its `open` job (`open_job`: `writer.pid`, the writable open, the watcher, the catch-up) and
 /// waits at most `open_wait` for it, since it queues behind whatever job runs and a cold build is never preempted.

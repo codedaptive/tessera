@@ -1,6 +1,7 @@
 use super::head_text::head_text;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn from_the_start_column_then_more_lines_up_to_the_end_line() {

@@ -1,5 +1,6 @@
 //! Symbol-shaped explore tokens in query order, capped independently of context's lexical terms.
-use crate::tools::search::{is_js_whitespace, js_length};
+use ::search::search::is_js_whitespace;
+use ::search::search::js_length;
 use regex::Regex;
 pub(crate) fn explore_query_tokens(query: &str) -> Result<Vec<String>, String> {
     let ext=Regex::new(r"(?i)\.(?:java|kt|kts|ts|tsx|js|jsx|mjs|cjs|cs|py|go|rb|php|swift|rs|cpp|cc|cxx|c|h|hpp|scala|lua|dart|vue|svelte|astro|erl|hrl)$").map_err(|e|e.to_string())?;

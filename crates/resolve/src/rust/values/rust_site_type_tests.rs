@@ -3,12 +3,15 @@
 //! the declared field. An enum variant needs an enum owner, and a field the struct does not declare has no type.
 
 use super::rust_site_type::rust_site_type;
-use crate::resolve::rust::scope::rust_scopes_of;
-use crate::resolve::rust::scopes::RustPatternSite;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{rust_project, source_ref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::RustPatternSite;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Inner;\npub struct Thing { pub x: u8 }\npub struct Other;\npub enum Mode { Fast }\nfn f(o: Option<Inner>, r: Result<Inner, Error>, t: (u8, Inner), th: Thing, m: Mode) {\n    let _a = o;\n}\n";
 

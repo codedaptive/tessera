@@ -1,5 +1,5 @@
 use super::{KERNEL_LANGUAGES, TS_SIDE_LANGUAGES};
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn with_the_kernel_list_it_covers_every_known_language_once() {

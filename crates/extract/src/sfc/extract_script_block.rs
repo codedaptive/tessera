@@ -1,7 +1,10 @@
 //! `extract_script_block`: one script block through the kernel, where the fork runs its `TreeSitterExtractor`.
 
 use super::super::extract_file;
-use crate::shared::{ExtractionError, ExtractionResult, Language, Severity};
+use ::shared::ExtractionError;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::Severity;
 
 /// The extraction of `units` (a script block's text, UTF-16) as `language` at `file_path`, through `extract_file`,
 /// so the block gets the kernel's walker and the TypeScript-side steps `extract_file` applies. The kernel returns

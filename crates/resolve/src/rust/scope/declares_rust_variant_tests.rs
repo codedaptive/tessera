@@ -1,8 +1,9 @@
 use super::declares_rust_variant::declares_rust_variant;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::sample_rust_project;
-use crate::shared::NodeKind;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
+use ::shared::NodeKind;
 
 #[test]
 fn an_enum_declares_its_own_variants_only() {

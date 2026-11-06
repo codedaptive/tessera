@@ -1,10 +1,13 @@
 //! `ReferenceResolver::gate_rust_scope`: a bare Rust name reaches only what is in scope.
 
 use super::ReferenceResolver;
-use crate::resolve::rust::scope::{is_rust_name_from_std, is_rust_name_in_scope};
-use crate::resolve::rust::RustCx;
-use crate::resolve::types::{is_inheritance_ref, ResolvedRef, UnresolvedRef};
-use crate::shared::Language;
+use crate::rust::scope::is_rust_name_from_std;
+use crate::rust::scope::is_rust_name_in_scope;
+use crate::rust::RustCx;
+use ::resolve_base::types::is_inheritance_ref;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 
 /// Whether `name` is an identifier alone: no path, no receiver.
 fn is_bare(name: &str) -> bool {
@@ -40,9 +43,9 @@ impl ReferenceResolver<'_> {
         if is_inheritance_ref(r) && is_rust_name_from_std(r, cx) {
             return None;
         }
-        if r.reference_kind == crate::shared::ReferenceKind::Edge(crate::shared::EdgeKind::Calls) {
-            if !crate::resolve::rust::paths::is_rust_path_call_reachable(&target, r, cx)
-                || !crate::resolve::rust::calls::is_rust_foreign_impl_callable(&target, r, cx)
+        if r.reference_kind == ::shared::ReferenceKind::Edge(::shared::EdgeKind::Calls) {
+            if !crate::rust::paths::is_rust_path_call_reachable(&target, r, cx)
+                || !crate::rust::calls::is_rust_foreign_impl_callable(&target, r, cx)
             {
                 return None;
             }

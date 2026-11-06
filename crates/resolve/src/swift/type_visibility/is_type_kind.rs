@@ -1,6 +1,6 @@
 //! `is_type_kind`: can a node of this kind be a type?
 
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 /// Whether `kind` is one the Swift rules treat as a type: `class`, `struct`, `enum`, `interface`, `protocol`,
 /// `type_alias`. (An `extension` is indexed as a `class`.)

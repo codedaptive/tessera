@@ -1,9 +1,10 @@
 //! `rust_method_owners`: types spanning multiple files need exactly one owner with the requested method.
 
 use super::rust_owned_methods;
-use crate::resolve::rust::RustCx;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Node, NodeKind};
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// `None` leaves cross-file ownership unread; same-file candidates retain the lookup's selection.
 pub(crate) fn rust_method_owners(

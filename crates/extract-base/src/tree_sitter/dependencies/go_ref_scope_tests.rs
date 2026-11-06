@@ -1,5 +1,6 @@
 use super::{super::extract_tree_sitter, test_support::Config};
-use crate::shared::{Language, ReferenceKind};
+use ::shared::Language;
+use ::shared::ReferenceKind;
 #[test]
 fn go_shadowed_and_unshadowed_uses_in_different_scopes_both_reach_resolution() {
     let result = extract_tree_sitter("test.go", "package p\nfunc run() {\n { callback := local; register(callback) }\n register(callback)\n}\nfunc callback() {}", &Config {

@@ -1,8 +1,10 @@
-use super::fake_tool::echo;
-use super::{Session, ToolRegistry};
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::shared::test_repo::TempDir;
+use ::server_core::protocol::fake_tool::echo;
+use super::Session;
+use ::server_core::protocol::ToolRegistry;
+use crate::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
 use std::sync::Arc;
 

@@ -1,7 +1,7 @@
 use std::time::Instant;
 
 use super::watch_sync_test_support::{changed, rescan, state};
-use crate::sync::ChangeSet;
+use ::watcher::ChangeSet;
 
 #[test]
 fn every_list_is_queued_and_a_rescan_is_owed() {

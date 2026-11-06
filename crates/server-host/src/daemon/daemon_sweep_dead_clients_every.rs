@@ -1,7 +1,7 @@
 //! `Daemon::sweep_dead_clients_every`.
 
 use super::{reap_dead_clients, Daemon};
-use crate::server::lockfile::is_process_alive;
+use ::host_lock::lockfile::is_process_alive;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 

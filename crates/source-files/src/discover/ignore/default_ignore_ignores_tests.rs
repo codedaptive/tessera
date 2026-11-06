@@ -1,6 +1,6 @@
-use crate::extract::discover::default_ignore_patterns;
-use crate::shared::GitignoreRules;
-use crate::extract::discover::DefaultIgnore;
+use crate::discover::default_ignore_patterns;
+use ::shared::GitignoreRules;
+use crate::discover::DefaultIgnore;
 
 fn with_project(lines: &[&str]) -> DefaultIgnore {
     let mut all = default_ignore_patterns();

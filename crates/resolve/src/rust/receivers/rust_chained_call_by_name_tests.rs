@@ -3,14 +3,18 @@
 //! left to the self-field rule.
 
 use super::rust_chained_call_by_name::rust_chained_call_by_name;
-use crate::resolve::rust::scope::rust_scoped_key;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{rust_project, source_ref};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::rust::scope::rust_scoped_key;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Thing;\nfn f(x: Thing) {\n    x.inner().run();\n    x.run();\n}\n";
 
-fn call(name: &str) -> crate::resolve::types::UnresolvedRef {
+fn call(name: &str) -> ::resolve_base::types::UnresolvedRef {
     source_ref(
         SRC,
         "x.inner().run()",

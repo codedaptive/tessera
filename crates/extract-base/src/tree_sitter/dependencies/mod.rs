@@ -1,4 +1,4 @@
-//! Generic dependency capture, normalization and whole-file finalization.
+//! extract-base's modules from the extract lane.
 
 mod binding_names;
 mod candidate_values;
@@ -30,7 +30,6 @@ mod scan_fn_refs;
 mod type_annotations_enabled;
 mod value_ref_scope;
 mod value_refs_enabled;
-
 pub(crate) use binding_names::binding_names;
 pub(crate) use candidate_values::candidate_values;
 pub(crate) use capture_mode::CaptureMode;
@@ -55,7 +54,6 @@ pub(crate) use normalize_special::normalize_special;
 pub(crate) use type_annotations_enabled::type_annotations_enabled;
 pub(crate) use value_ref_scope::ValueRefScope;
 pub(crate) use value_refs_enabled::value_refs_enabled;
-
 #[cfg(test)]
 mod binding_names_tests;
 #[cfg(test)]

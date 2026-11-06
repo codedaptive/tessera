@@ -1,6 +1,6 @@
 use super::git_hooks_dir::git_hooks_dir;
 use super::hooks_test_support::repo_git;
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn resolves_a_relative_answer_and_keeps_an_absolute_one() {

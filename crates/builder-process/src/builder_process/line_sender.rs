@@ -6,7 +6,7 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 
 use super::process_event::ProcessEvent;
-use crate::sync::BuilderToServer;
+use ::builder::BuilderToServer;
 
 /// The service's sends written to `output`, one JSON line each (`BuilderToServer::to_line`), flushed at once so the
 /// server reads every message when it is sent. The lock keeps lines from the service's threads whole. A write that

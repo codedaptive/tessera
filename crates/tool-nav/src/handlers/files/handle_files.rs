@@ -2,12 +2,13 @@
 
 use serde_json::{Map, Value};
 
-use crate::server::protocol::ToolResult;
-use crate::shared::{FileRecord, PROGRAM_NAME};
-use crate::sync::WorktreeIndexMismatch;
-use crate::tools::handlers::tool_failure::tool_failure;
-use crate::tools::project::IndexedProject;
-use crate::tools::text::truncate_output;
+use ::server_core::protocol::ToolResult;
+use ::shared::FileRecord;
+use ::shared::PROGRAM_NAME;
+use ::repo_state::WorktreeIndexMismatch;
+use ::tool_support::handlers::tool_failure::tool_failure;
+use ::tool_support::project::IndexedProject;
+use ::tool_support::text::truncate_output;
 
 use super::files_format::FilesFormat;
 use super::format_files_flat::format_files_flat;

@@ -1,10 +1,11 @@
 //! `rust_through_wrapper`: wrapped-self methods, wrapper impls, then dereferenced methods.
 
 use super::rust_methods_named;
-use crate::resolve::rust::{
-    receivers::rust_self_wrapper, scope::rust_trait_impl_header, types::rust_std_methods, RustCx,
-};
-use crate::shared::Node;
+use crate::rust::receivers::rust_self_wrapper;
+use crate::rust::scope::rust_trait_impl_header;
+use crate::rust::types::rust_std_methods;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 /// Candidates after wrapper lookup; empty includes std's own methods, which have no project target.
 pub(crate) fn rust_through_wrapper(

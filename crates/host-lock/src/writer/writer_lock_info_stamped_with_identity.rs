@@ -1,7 +1,7 @@
 //! Stamping a writer record with the identity supplied by its caller.
 
 use super::{IndexIdentity, WriterLockInfo};
-use crate::server::lockfile::process_start_time;
+use crate::lockfile::process_start_time;
 use std::path::Path;
 
 impl WriterLockInfo {

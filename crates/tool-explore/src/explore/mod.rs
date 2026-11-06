@@ -1,4 +1,5 @@
-//! Tools-owned explore context, source accounting and bounded session algorithms.
+//! tool-explore's modules from the tools lane.
+
 pub mod context;
 pub mod dedup;
 pub mod diagnostics;

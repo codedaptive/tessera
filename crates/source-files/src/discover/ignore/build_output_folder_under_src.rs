@@ -2,8 +2,8 @@
 
 use std::sync::LazyLock;
 
-use crate::shared::GitignoreRules;
-use crate::extract::discover::JVM_BUILD_PACKAGE_DIRS;
+use ::shared::GitignoreRules;
+use crate::discover::JVM_BUILD_PACKAGE_DIRS;
 
 /// Source no compiler or bundler writes into a build folder: TypeScript (and its module and ArkTS variants), JSX,
 /// Vue, Svelte and Astro components, whose builds emit JavaScript, declarations, CSS and maps; and Go, C# and Rust,

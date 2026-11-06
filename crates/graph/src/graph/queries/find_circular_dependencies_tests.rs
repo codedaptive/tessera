@@ -1,9 +1,14 @@
 //! `find_circular_dependencies`: graph.test.ts, plus a real cycle.
 
-use crate::shared::{EdgeKind, Language, NodeKind};
-use crate::tools::graph::queries::GraphQueryManager;
-use crate::tools::graph::reader::InMemoryGraph;
-use crate::tools::graph::test_support::{edge, file, graph_fixture, node};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::graph::queries::GraphQueryManager;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::file;
+use crate::graph::test_support::graph_fixture;
+use crate::graph::test_support::node;
 
 #[test]
 fn the_fixture_has_no_cycles() {

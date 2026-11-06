@@ -7,11 +7,11 @@ use corpus_kit::engine::InvertedIndexStore;
 use persistence_kit::Storage;
 
 use super::writer_handles::WriterHandles;
-use crate::tools::search::corpus::delta_path::delta_path;
-use crate::tools::search::corpus::search_kit_id::SEARCH_KIT_ID;
-use crate::tools::search::corpus::search_schema::search_schema;
-use crate::tools::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
-use crate::tools::search::corpus::sidecar_storage::sidecar_storage;
+use crate::search::corpus::delta_path::delta_path;
+use crate::search::corpus::search_kit_id::SEARCH_KIT_ID;
+use crate::search::corpus::search_schema::search_schema;
+use crate::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
+use crate::search::corpus::sidecar_storage::sidecar_storage;
 
 /// How long the writer waits for SQLite's lock. Readers take no write lock, so only a second writer holds it for
 /// long, and the builder is the only writer: a long wait is a stuck process, not contention.

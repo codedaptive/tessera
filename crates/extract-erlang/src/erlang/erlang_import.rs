@@ -1,7 +1,8 @@
 //! Import attributes name a module; include directives name their header file.
 
 use super::{atom_text, collapsed_text};
-use crate::extract::{js::js_trim_units, tree_sitter::ImportInfo};
+use ::source_files::js::js_trim_units;
+use ::extract_base::tree_sitter::ImportInfo;
 use ::tree_sitter::Node;
 
 pub(crate) fn erlang_import(node: Node, source: &str) -> Option<ImportInfo> {

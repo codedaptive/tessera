@@ -1,7 +1,7 @@
 //! `import { default as X }` and `import X`: the module's default export, found through its own statement.
 
 use serde_json::json;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 use crate::support::Project;
 

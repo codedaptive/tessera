@@ -3,7 +3,7 @@
 use super::{
     blank_span::blank_span, keep_emitted_script::keep_emitted_script, past_bracket::past_bracket,
 };
-use crate::extract::js::js_regex;
+use ::source_files::js::js_regex;
 use regex::bytes::Regex;
 use std::sync::LazyLock;
 

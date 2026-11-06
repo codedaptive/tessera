@@ -4,10 +4,9 @@ use super::{
     body_focus_lines, cluster_ranges, plan_file_ranges, ClusterPlan, RenderContext,
     EXACT_IMPORTANCE,
 };
-use crate::tools::{
-    explore::{session::ExploreLineRange, source::SourceView},
-    graph::reader::GraphReader,
-};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::SourceView;
+use ::graph::graph::reader::GraphReader;
 pub(crate) fn build_cluster_plan<'a>(
     ctx: &RenderContext<'_>,
     group: &ExploreFileGroup,

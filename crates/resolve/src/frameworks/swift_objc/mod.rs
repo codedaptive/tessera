@@ -1,4 +1,4 @@
-//! Swift ↔ Objective-C selector bridging and declaration exposure.
+//! resolve's modules from the resolve lane.
 
 mod declaration_source_window;
 mod detect_swift_objc;
@@ -9,9 +9,7 @@ mod resolve_swift_call_to_objc;
 mod resolve_swift_objc;
 mod swift_base_names_for_objc_selector;
 mod swift_objc_framework;
-
 pub(super) use swift_objc_framework::SwiftObjcFramework;
-
 #[cfg(test)]
 mod declaration_source_window_tests;
 #[cfg(test)]

@@ -2,10 +2,11 @@
 use super::{
     explore_blast_file_list, explore_blast_more, explore_indirect_tests, gather::ExploreGather,
 };
-use crate::shared::{is_test_file, NodeKind};
-use crate::tools::{
-    graph::traversal::GraphTraverser, handlers::focus::in_focus, project::IndexedProject,
-};
+use ::shared::is_test_file;
+use ::shared::NodeKind;
+use ::graph::graph::traversal::GraphTraverser;
+use ::tool_support::handlers::focus::in_focus;
+use ::tool_support::project::IndexedProject;
 use std::collections::HashSet;
 
 pub(crate) fn build_explore_blast(

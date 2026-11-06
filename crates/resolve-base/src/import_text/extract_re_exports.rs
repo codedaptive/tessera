@@ -3,8 +3,8 @@
 use super::find_named_reexports::find_named_reexports;
 use super::find_wildcard_reexports::find_wildcard_reexports;
 use super::strip_js_comments::strip_js_comments;
-use crate::resolve::types::ReExport;
-use crate::shared::Language;
+use crate::types::ReExport;
+use ::shared::Language;
 
 /// The re-exports of JS/TS text, used to chase a symbol through barrel files: wildcards (`export * from`,
 /// `export * as ns from`) first, then named ones (`export { a, b as c } from`, `export { default as Foo } from`, and
@@ -12,7 +12,7 @@ use crate::shared::Language;
 /// makes no phantom edge. Empty for every other language until its resolver is ported (Python re-exports through its
 /// imports).
 pub fn extract_re_exports(content: &str, language: Language) -> Vec<ReExport> {
-    use Language::*;
+    use ::shared::language::Language::*;
     if !matches!(language, Typescript | Javascript | Tsx | Jsx | Arkts) {
         return Vec::new();
     }

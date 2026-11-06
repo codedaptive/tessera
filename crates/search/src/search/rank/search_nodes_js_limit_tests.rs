@@ -10,7 +10,8 @@ use super::node_catalog::NodeCatalog;
 use super::rank_fixture::{node, of_kind, RankIndex};
 use super::search_nodes_js_limit::search_nodes_js_limit;
 use super::search_options::SearchOptions;
-use crate::shared::{Node, NodeKind};
+use ::shared::Node;
+use ::shared::NodeKind;
 
 type Answer = Result<Vec<String>, String>;
 

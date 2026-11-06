@@ -1,8 +1,8 @@
 //! One MCP client's session.
 
-use crate::server::allowlist::ToolAllowlist;
-use crate::server::anchor::RepoAnchor;
-use crate::server::engine::Engine;
+use ::server_core::allowlist::ToolAllowlist;
+use ::server_core::anchor::RepoAnchor;
+use crate::engine::Engine;
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 

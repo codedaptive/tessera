@@ -1,8 +1,14 @@
 use super::decode_ref::decode_ref;
 use super::test_tables::TestTables;
-use crate::buffers::{RefRow, FUNCTION_REF_CODE, NONE, REF_FLAG_FILE_PATH, REF_ROW_SIZE};
-use crate::extract::KernelError;
-use crate::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
+use ::kernel::buffers::RefRow;
+use ::kernel::buffers::FUNCTION_REF_CODE;
+use ::kernel::buffers::NONE;
+use ::kernel::buffers::REF_FLAG_FILE_PATH;
+use ::kernel::buffers::REF_ROW_SIZE;
+use crate::KernelError;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 fn ids() -> Vec<String> {
     vec!["file:a.rb".to_string(), "class:1".to_string()]
@@ -66,6 +72,6 @@ fn a_kind_that_is_neither_an_edge_kind_nor_function_ref_is_a_decode_error() {
 fn a_missing_reference_name_is_a_decode_error() {
     let mut t = TestTables::default();
     let mut row = t.plain_ref(0, 1, "x");
-    row.reference_name = crate::buffers::NONE_STR;
+    row.reference_name = ::kernel::buffers::NONE_STR;
     assert!(matches!(decode_one(t, row, 0), Err(KernelError::Decode(_))));
 }

@@ -2,7 +2,7 @@
 
 use super::super::ExtractorContext;
 use super::{dart_misparsed_generic_call, is_dart_type_name};
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

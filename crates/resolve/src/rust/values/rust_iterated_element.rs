@@ -1,12 +1,14 @@
 //! `rust_iterated_element`: std iterator adapters preserve or project declared collection items.
 
 use super::{rust_trailing_call, rust_value_type};
-use crate::resolve::rust::{
-    scopes::{split_rust_top_level, RustScopes},
-    types::{rust_captures, rust_is_std_wrapper_path, rust_path_head, RustWrittenType},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::scopes::RustScopes;
+use crate::rust::types::rust_captures;
+use crate::rust::types::rust_is_std_wrapper_path;
+use crate::rust::types::rust_path_head;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn rust_iterated_element(
     iter: &str,

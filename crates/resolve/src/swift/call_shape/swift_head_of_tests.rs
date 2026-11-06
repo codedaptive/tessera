@@ -1,7 +1,8 @@
 use super::swift_head_of::swift_head_of;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn head(src: &str, kind: NodeKind) -> (Vec<String>, bool) {
     let mut ctx = MemoryContext::default();

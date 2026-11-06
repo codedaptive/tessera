@@ -1,9 +1,9 @@
 //! `pick_declaration`: of scored declarations, the one a site means.
 
 use super::scored::Scored;
-use crate::resolve::name_match::shared_dir_depth;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::Node;
+use crate::name_match::shared_dir_depth;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 /// Of scored declarations, the one a site means: the innermost scope (Swift looks a bare name up innermost first),
 /// then the same file, then the nearest directory; a tie is none. One declaration per file counts: a framework

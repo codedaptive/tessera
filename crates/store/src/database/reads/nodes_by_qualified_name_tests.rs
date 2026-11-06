@@ -1,6 +1,6 @@
 //! `Store::nodes_by_qualified_name`: exact.
 
-use crate::store::database::test_store::seeded;
+use crate::database::test_store::seeded;
 
 #[test]
 fn finds_the_node_with_that_qualified_name() {

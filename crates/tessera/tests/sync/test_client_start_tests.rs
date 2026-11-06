@@ -2,7 +2,8 @@ use std::sync::mpsc::TryRecvError;
 use std::sync::Arc;
 use std::time::Duration;
 
-use tessera::sync::{BuilderClientOptions, BuilderClientTimings};
+use ::builder_process::BuilderClientOptions;
+use ::builder_process::BuilderClientTimings;
 
 use crate::support::temp_tree;
 use crate::test_client::TestClient;

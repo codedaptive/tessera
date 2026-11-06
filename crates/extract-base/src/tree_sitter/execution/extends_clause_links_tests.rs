@@ -1,8 +1,10 @@
 //! `extends_clause_links` on each language's native clause (f2b04c92 tree-sitter.ts:7816-7898).
 
 use super::extends_clause_links::extends_clause_links;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
-use crate::shared::{EdgeKind, Language};
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 /// Each link of the first `clause` node of `source` as (name, kind, the target's text).
 fn links(grammar: &str, language: Language, clause: &str, source: &str) -> Vec<(String, EdgeKind, String)> {

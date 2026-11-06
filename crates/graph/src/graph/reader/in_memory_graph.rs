@@ -1,6 +1,8 @@
 //! `InMemoryGraph`: a `GraphReader` over nodes, edges and files held in memory, for tests.
 
-use crate::shared::{Edge, FileRecord, Node};
+use ::shared::Edge;
+use ::shared::FileRecord;
+use ::shared::Node;
 
 /// A graph held in memory. Nodes are unique by id (a later node replaces an earlier one, as the fork's
 /// `INSERT OR REPLACE` does) and edges by source, target, kind, line and column (a repeat is dropped, as the fork's

@@ -3,12 +3,17 @@
 use regex::Regex;
 
 use super::owner_path_of::owner_path_of;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::rust_byte_column;
-use crate::resolve::types::{
-    is_supertype_target, same_language_family, ResolvedBy, ResolvedRef, UnresolvedRef,
-};
-use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::rust_byte_column;
+use ::resolve_base::types::is_supertype_target;
+use ::resolve_base::types::same_language_family;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn written_qualifier(
     r: &UnresolvedRef,

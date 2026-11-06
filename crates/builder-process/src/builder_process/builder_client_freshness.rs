@@ -2,7 +2,7 @@
 
 use super::client_key::client_key;
 use super::BuilderClient;
-use crate::sync::BuilderFreshness;
+use ::builder::BuilderFreshness;
 
 impl BuilderClient {
     /// The fork's `freshness`: the last `freshness` push for `root`, read from memory; `None` when there is none (not

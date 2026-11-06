@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use super::process_event::ProcessEvent;
 use super::start_until_stopped::start_until_stopped;
-use crate::sync::BuilderQueueError;
+use ::builder::BuilderQueueError;
 
 const WAIT: Duration = Duration::from_secs(60);
 const RETRY: Duration = Duration::from_millis(1);

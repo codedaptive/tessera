@@ -1,5 +1,5 @@
 use super::test_support::*;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn static_lists_count_only_noncomments_and_dynamic_lists_leave_the_target_arity_unset() {

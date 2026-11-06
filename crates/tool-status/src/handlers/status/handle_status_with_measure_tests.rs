@@ -3,11 +3,12 @@ use std::path::PathBuf;
 
 use serde_json::{json, Map};
 
-use crate::server::protocol::ToolResult;
-use crate::shared::Language;
-use crate::store::StoreError;
-use crate::sync::{PendingChangeCounts, WorktreeIndexMismatch};
-use crate::tools::project::test_project::TestProject;
+use ::server_core::protocol::ToolResult;
+use ::shared::Language;
+use ::store::StoreError;
+use ::repo_state::PendingChangeCounts;
+use ::repo_state::WorktreeIndexMismatch;
+use ::tool_support::project::test_project::TestProject;
 
 use super::handle_status_with_measure::handle_status_with_measure;
 

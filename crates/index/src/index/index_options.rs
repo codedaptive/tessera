@@ -1,7 +1,7 @@
 //! `IndexOptions`: how `index_repo` runs a cold build.
 
-use crate::extract::ScanConfig;
-use crate::sync::Git;
+use ::source_files::ScanConfig;
+use ::repo_state::Git;
 
 /// The settings of one cold build. Defaults use every core but one for extraction (at least one), one file per
 /// transaction, the clock read once at the start, stored references resolved over the store, and no git state

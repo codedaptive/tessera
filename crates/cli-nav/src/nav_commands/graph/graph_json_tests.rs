@@ -3,7 +3,8 @@
 //! JavaScript does them; a NaN number is `null`.
 
 use super::{graph_json, CollectedDefinition, GraphAnswer};
-use crate::shared::{Edge, Node};
+use ::shared::Edge;
+use ::shared::Node;
 use serde_json::{json, Value};
 
 fn node(id: &str, path: &str, line: u32) -> Node {

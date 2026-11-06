@@ -2,13 +2,13 @@
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use crate::shared::UnresolvedReference;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::ascending::ascending;
-use crate::store::database::query::query_mapped::query_mapped;
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::row::unresolved_reference_from_row;
+use ::shared::UnresolvedReference;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::ascending::ascending;
+use crate::database::query::query_mapped::query_mapped;
+use crate::database::query::text_eq::text_eq;
+use crate::row::unresolved_reference_from_row;
 
 /// The reference kinds resolution settles before the others (the fork's `getUnresolvedReferencesBatchAfter`, #1577).
 const PREREQUISITE_KINDS: [&str; 3] = ["imports", "extends", "implements"];

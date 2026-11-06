@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use crate::shared::Language;
+use ::shared::Language;
 
 use super::load_parsed_config::load_parsed_config;
 

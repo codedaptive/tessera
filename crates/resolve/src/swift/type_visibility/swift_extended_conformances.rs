@@ -3,8 +3,9 @@
 use super::is_type_kind::is_type_kind;
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{Language, Node};
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Language;
+use ::shared::Node;
 
 /// The types a Swift type node's own declaration conforms to that the project only extends: `View` for
 /// `struct HomeView: View` when `extension View {}` is all the index holds of it. Those conformances resolve to nothing

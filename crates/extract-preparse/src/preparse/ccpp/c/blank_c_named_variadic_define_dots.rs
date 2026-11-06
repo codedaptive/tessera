@@ -1,6 +1,9 @@
 //! `blank_c_named_variadic_define_dots`: the fork's `blankCNamedVariadicDefineDots`.
 
-use crate::extract::js::{is_word, js_view, line_ranges, word_end};
+use ::source_files::js::is_word;
+use ::source_files::js::js_view;
+use ::source_files::js::line_ranges;
+use ::source_files::js::word_end;
 
 /// Blank the dots of a GNU named-variadic `#define` parameter, `#define verbose(env, fmt, args...)` →
 /// `args   )`: the `ident...` form errors the directive, plain identifiers parse. It edits a directive line on

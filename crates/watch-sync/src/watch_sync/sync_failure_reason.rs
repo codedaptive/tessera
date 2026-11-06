@@ -1,6 +1,6 @@
 //! `sync_failure_reason`: the driver's degrade text for syncs that kept failing.
 
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 /// `failures` syncs in a row failed, the last with `error`. Word for word the fork's (`flush`), except that the
 /// command it names is `PROGRAM_NAME`'s.

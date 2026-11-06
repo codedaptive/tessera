@@ -1,6 +1,6 @@
 //! `ReplaceReport`: what one `Store::replace_file_rows` deleted and wrote.
 
-use crate::store::database::writes::batch_report::BatchReport;
+use crate::database::writes::batch_report::BatchReport;
 
 /// The counts of one replace: the nodes the old rows held, and what the new batch wrote.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

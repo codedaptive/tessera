@@ -4,15 +4,19 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::extract::discover::collect_included_files;
-use crate::shared::GitignoreRules;
-use crate::extract::discover::is_codegraph_data_dir;
-use crate::extract::discover::optional_rules;
-use crate::extract::discover::read_gitignore_patterns;
-use crate::extract::discover::relative_path;
-use crate::extract::discover::UniquePaths;
-use crate::extract::discover::{build_default_ignore, tally_skip, DefaultIgnore, ScanConfig, ScanSkipStats};
-use crate::extract::is_source_file;
+use crate::discover::collect_included_files;
+use ::shared::GitignoreRules;
+use crate::discover::is_codegraph_data_dir;
+use crate::discover::optional_rules;
+use crate::discover::read_gitignore_patterns;
+use crate::discover::relative_path;
+use crate::discover::UniquePaths;
+use crate::discover::build_default_ignore;
+use crate::discover::tally_skip;
+use crate::discover::DefaultIgnore;
+use crate::discover::ScanConfig;
+use crate::discover::ScanSkipStats;
+use crate::is_source_file;
 
 /// One ignore matcher and the folder its patterns are relative to.
 enum Scoped {

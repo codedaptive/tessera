@@ -1,10 +1,4 @@
-//! The index builder's job queue (SPEC items 9 and 10), the fork's `JobQueue` (`src/extensions/host/builder/
-//! queue.ts`) on a QueueKit file so its jobs outlive the builder process.
-//!
-//! `BuilderQueue` is the queue, one method per file; `JobKind`, `QueuedJob` and `QueueState` are what goes in and
-//! comes out; `QueueClock` is the time it decides by. The rest are its private pieces: the order (`pick_next`),
-//! coalescing (`coalesce_target`), the retry rule (`retry_after`), the Kit drain lease (`BuilderLease`), and the
-//! QueueKit file underneath, with failed-commit reconnects (`BuilderQueue::kit_call`).
+//! builder's modules from the sync lane.
 
 mod builder_lease;
 mod builder_lease_drop;
@@ -47,7 +41,6 @@ mod queued_job;
 mod queued_job_from_kit;
 mod retry_after;
 mod system_clock;
-
 pub use builder_lease_ttl::BUILDER_LEASE_TTL;
 pub use builder_queue::BuilderQueue;
 pub use builder_queue_error::BuilderQueueError;
@@ -58,10 +51,8 @@ pub use queue_clock::QueueClock;
 pub use queue_state::QueueState;
 pub use queued_job::QueuedJob;
 pub use system_clock::SystemClock;
-
 #[cfg(test)]
 mod queue_test_support;
-
 #[cfg(test)]
 mod builder_lease_tests;
 #[cfg(test)]

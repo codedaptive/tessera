@@ -1,8 +1,9 @@
 use super::super::builder_test_support::{indexed_repo, node_id, search_ids};
-use super::open_hold_search::open_hold_search;
-use crate::store::location::database_path;
-use crate::store::Store;
-use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+use ::index::project_index::open_hold_search;
+use ::store::location::database_path;
+use ::store::Store;
+use ::search::search::corpus::search_sidecar_path;
+use ::search::search::corpus::SearchWriter;
 
 #[test]
 fn a_root_with_no_sidecar_gets_one_rebuilt_from_its_index() {

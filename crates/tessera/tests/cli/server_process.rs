@@ -317,7 +317,7 @@ fn a_launcher_replaces_a_server_of_an_older_release() {
     std::fs::create_dir_all(f.state()).unwrap();
     // The "older server": a process to stop, and a socket answering with a hello naming it and an old version.
     // The socket a server of this state dir binds first (a temp-dir path when the state dir's is too long).
-    let paths = tessera::server::daemon::ServerPaths::for_state_dir(&f.state()).unwrap();
+    let paths = ::server_host::daemon::ServerPaths::for_state_dir(&f.state()).unwrap();
     let socket = paths.sockets[0].clone();
     let _ = std::fs::remove_file(&socket);
     let listener = UnixListener::bind(&socket).unwrap();

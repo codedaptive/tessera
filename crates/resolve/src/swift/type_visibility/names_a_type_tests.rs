@@ -1,6 +1,6 @@
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::test_support::swift_project;
+use crate::test_support::swift_project;
 
 #[test]
 fn a_declaration_or_an_extension_names_a_type_a_function_does_not() {

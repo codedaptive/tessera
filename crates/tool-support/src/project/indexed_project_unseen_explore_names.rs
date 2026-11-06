@@ -3,7 +3,7 @@
 use std::sync::PoisonError;
 
 use super::IndexedProject;
-use crate::tools::search::js_length;
+use ::search::search::js_length;
 
 impl IndexedProject {
     pub(crate) fn unseen_explore_names(&self, names: &[String]) -> Result<Vec<String>, String> {

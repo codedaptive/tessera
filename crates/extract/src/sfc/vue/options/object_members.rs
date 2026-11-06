@@ -4,7 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::super::super::js::{is_js_space, js_regex};
+use ::source_files::js::is_js_space;
+use ::source_files::js::js_regex;
 use super::{match_close, member_end, member_head, MemberKey, RawMember};
 
 /// Separators, spaces and comments between members.

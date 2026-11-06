@@ -8,7 +8,7 @@ use super::maintenance::run_maintenance;
 use super::service_shared::ServiceShared;
 use super::sync_root::sync_root;
 use super::{BuilderReply, BuilderRequest, BuilderToServer};
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 /// Runs `request` and sends its one reply, whatever happens: `ensure` answers its `EnsureOutcome`, `sync`
 /// `{ "filesChanged": n }`, `cleanUpQueue` `{ "removed": n }`, `runMaintenance` its `MaintenanceReport`, and

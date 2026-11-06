@@ -1,6 +1,6 @@
 //! Prove only byte-exact disk spans; a signature is excluded when trimming changes its source bytes.
 use super::{SourcePart, SourceView};
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 pub fn prove_emitted_ranges(view: &SourceView<'_>, parts: &[SourcePart]) -> Vec<ExploreLineRange> {
     parts
         .iter()

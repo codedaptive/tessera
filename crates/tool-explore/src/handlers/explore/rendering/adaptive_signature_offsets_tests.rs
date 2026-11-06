@@ -1,13 +1,11 @@
 use super::super::flow::{ExploreFlow, FlowStep};
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::{
-    shared::{EdgeKind, NodeKind},
-    tools::{
-        explore::source::{prove_emitted_ranges, SourceView},
-        project::test_project::TestProject,
-    },
-};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use crate::explore::source::prove_emitted_ranges;
+use crate::explore::source::SourceView;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn name_lines_at_offsets_two_and_three_are_selected_trimmed_and_not_proven() {
     let mut child = sym("Child", 1, 10);

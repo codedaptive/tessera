@@ -1,9 +1,11 @@
 //! `Session::new`.
 
-use super::{Session, ToolRegistry};
-use crate::server::anchor::RepoAnchor;
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
+use super::Session;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::anchor::RepoAnchor;
+use crate::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
 use std::sync::Arc;
 
 impl Session {

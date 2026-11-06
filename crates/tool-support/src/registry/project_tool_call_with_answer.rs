@@ -3,17 +3,18 @@ use super::{
     not_indexed_text::not_indexed_text, project_tool::ProjectTool,
     refuse_path_argument::refuse_path_argument,
 };
-use crate::server::{
-    anchor::{index_root_admission, select_index_root_for_call},
-    protocol::{ToolCall, ToolResult},
-};
-use crate::sync::{
-    detect_worktree_index_mismatch, worktree_mismatch_notice, SystemGit, WorktreeIndexMismatch,
-};
-use crate::tools::{
-    handlers::{error_result, focus::SESSION_FOCUS_ARG},
-    project::{with_indexed_project, IndexedProject},
-};
+use ::server_core::anchor::index_root_admission;
+use ::server_core::anchor::select_index_root_for_call;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::repo_state::detect_worktree_index_mismatch;
+use ::repo_state::worktree_mismatch_notice;
+use ::repo_state::SystemGit;
+use ::repo_state::WorktreeIndexMismatch;
+use crate::handlers::error_result;
+use crate::handlers::focus::SESSION_FOCUS_ARG;
+use crate::project::with_indexed_project;
+use crate::project::IndexedProject;
 use serde_json::{json, Map, Value};
 
 impl ProjectTool {

@@ -4,9 +4,9 @@ use std::path::Path;
 
 use super::new_index_result::new_index_result;
 use super::IndexResult;
-use crate::store::Store;
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::git::test_dir::TestDir;
+use ::store::Store;
+use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::test_dir::TestDir;
 
 /// A result with every count zero, as `index_repo` starts one.
 pub(super) fn empty_result() -> IndexResult {

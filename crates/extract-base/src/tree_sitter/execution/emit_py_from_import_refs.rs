@@ -1,7 +1,7 @@
 //! One `imports` ref per name of a Python `from module import A, B as C` (f2b04c92 tree-sitter.ts:5175-5233).
 
 use super::super::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

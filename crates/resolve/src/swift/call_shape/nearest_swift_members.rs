@@ -2,7 +2,8 @@
 
 use super::is_swift_member_kind::is_swift_member_kind;
 use super::owner_of::owner_of;
-use crate::shared::{Node, NodeKind};
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// Of the in-scope members a bare / `self.` / `super.` Swift call could mean, the nearest (fork
 /// `nearestSwiftMembers`): the type's own, else its superclass's, by `hierarchy`'s distances. Alamofire's

@@ -8,7 +8,8 @@ use super::client_rpc::client_rpc;
 use super::client_shared::ClientShared;
 use super::running_builder::RunningBuilder;
 use super::BuilderClientOptions;
-use crate::sync::{BuilderRequest, WatchSyncError};
+use ::builder::BuilderRequest;
+use ::watch_sync::WatchSyncError;
 
 #[derive(Clone, Default)]
 struct Lines(Arc<Mutex<Vec<u8>>>);

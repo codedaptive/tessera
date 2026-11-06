@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use super::compile_glob::compile_glob;
 use super::glob_closure::glob_closure;
 use super::glob_step::glob_step;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::paths::join_path;
+use crate::context::ResolutionContext;
+use crate::paths::join_path;
 
 /// How far a `**` reaches below the glob's literal prefix, and how many folders one glob reads.
 const GLOBSTAR_MAX_DEPTH: usize = 8;

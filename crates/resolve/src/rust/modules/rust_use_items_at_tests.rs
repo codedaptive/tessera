@@ -1,7 +1,11 @@
 use super::rust_use_items_at::rust_use_items_at;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{sample_rust_project, uref};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 #[test]
 fn what_the_use_in_scope_names_or_the_files_or_nothing_for_std() {

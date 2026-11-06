@@ -1,9 +1,11 @@
 //! The driver's strict-greater, first-on-tie candidate comparison.
 
 use super::higher_confidence::higher_confidence;
-use crate::resolve::test_support::uref;
-use crate::resolve::types::{ResolvedBy, ResolvedRef};
-use crate::shared::{EdgeKind, Language};
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 fn candidate(id: &str, confidence: f64) -> ResolvedRef {
     ResolvedRef::new(

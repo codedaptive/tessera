@@ -1,8 +1,9 @@
 //! `group_definitions`: one group per (file, qualified name), and the file hint.
 
-use crate::shared::{Language, NodeKind as K};
-use crate::tools::graph::symbol_lookup::group_definitions;
-use crate::tools::graph::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind as K;
+use crate::graph::symbol_lookup::group_definitions;
+use crate::graph::test_support::node;
 
 #[test]
 fn same_file_overloads_group_together_and_a_file_hint_narrows() {

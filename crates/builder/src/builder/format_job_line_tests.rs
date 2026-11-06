@@ -1,5 +1,5 @@
 use super::{format_job_line, JobEvent};
-use crate::sync::JobKind;
+use crate::JobKind;
 
 fn end(error: Option<&str>) -> JobEvent {
     JobEvent::End { kind: JobKind::WatchSync, root: "/p".into(), error: error.map(str::to_string) }

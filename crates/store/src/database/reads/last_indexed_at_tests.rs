@@ -1,7 +1,9 @@
 //! `Store::last_indexed_at`: the numeric maximum timestamp through writer and reader handles.
 
-use crate::store::database::test_store::{file, writer};
-use crate::store::{Store, StoreBatch};
+use crate::database::test_store::file;
+use crate::database::test_store::writer;
+use crate::Store;
+use crate::StoreBatch;
 
 fn write_files(store: &Store, timestamps: &[(&str, i64)]) {
     let files: Vec<_> = timestamps

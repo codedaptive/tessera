@@ -3,7 +3,9 @@ use std::sync::Arc;
 use super::builder_test_support::idle_shared;
 use super::hold::Hold;
 use super::queue_watch_sync::queue_watch_sync;
-use crate::sync::{ChangeSet, JobKind, WatchSyncError};
+use ::watcher::ChangeSet;
+use crate::JobKind;
+use ::watch_sync::WatchSyncError;
 
 fn changes() -> ChangeSet {
     ChangeSet { changed: vec!["src/b.rs".into(), "src/a.rs".into()], removed: vec!["src/a.rs".into()], ..ChangeSet::default() }

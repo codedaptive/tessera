@@ -17,7 +17,7 @@ use std::time::Instant;
 #[cfg(test)]
 use persistence_kit::SqliteStorage;
 
-use crate::store::database::base::kit_storage::kit_storage;
+use crate::database::base::kit_storage::kit_storage;
 
 use super::storage_wal_bytes::storage_wal_bytes;
 #[cfg(test)]

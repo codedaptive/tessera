@@ -1,5 +1,6 @@
-use crate::shared::Node;
-use crate::tools::{graph::traversal::GraphTraverser, project::IndexedProject};
+use ::shared::Node;
+use ::graph::graph::traversal::GraphTraverser;
+use ::tool_support::project::IndexedProject;
 use std::collections::HashSet;
 
 pub(crate) fn select_explore_name_seeds(

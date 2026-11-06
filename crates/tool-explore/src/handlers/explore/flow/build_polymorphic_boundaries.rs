@@ -1,10 +1,11 @@
 //! Report a named method's real implementing family, not unrelated classes sharing a lifecycle base.
 use super::{container_of, supertype_member_status, ExploreFlow, MemberDeclaration};
-use crate::shared::{EdgeKind, Node, NodeKind};
-use crate::tools::{
-    graph::{reader::GraphReader, type_hierarchy::count_implementers},
-    project::IndexedProject,
-};
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::graph::graph::reader::GraphReader;
+use ::graph::graph::type_hierarchy::count_implementers;
+use ::tool_support::project::IndexedProject;
 use std::collections::HashSet;
 pub(crate) fn build_polymorphic_boundaries(project: &IndexedProject, flow: &ExploreFlow) -> String {
     let classy = |kind| {

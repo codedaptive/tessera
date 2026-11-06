@@ -1,7 +1,8 @@
 //! Generic declarations mint direct bindings; only Rust executes the value field in this path.
 
 use super::super::{docstring_for, extract_name, ExtractorContext, NodeExtra, WalkedSyntaxIds};
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

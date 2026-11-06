@@ -1,5 +1,5 @@
 use super::{fn_ref_rule, CaptureMode};
-use crate::shared::Language;
+use ::shared::Language;
 #[test]
 fn only_value_containers_dispatch() {
     assert_eq!(

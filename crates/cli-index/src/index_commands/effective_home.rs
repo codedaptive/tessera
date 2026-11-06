@@ -1,6 +1,6 @@
 //! Home discovery shared by finite-command admission and machine-server release.
 
-use crate::cli::ServeEnv;
+use ::cli_support::ServeEnv;
 use std::path::PathBuf;
 
 /// An injected home wins; otherwise the standard OS lookup also works when HOME is unset.

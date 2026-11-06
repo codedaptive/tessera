@@ -1,5 +1,6 @@
 use super::*;
-use crate::tools::explore::source::{prove_emitted_ranges, SourceView};
+use crate::explore::source::prove_emitted_ranges;
+use crate::explore::source::SourceView;
 #[test]
 fn numbered_and_plain_signatures_use_js_trim_without_claiming_transformed_disk_bytes() {
     let view = SourceView::new("\u{feff}  named() {\r\n  \r", true);

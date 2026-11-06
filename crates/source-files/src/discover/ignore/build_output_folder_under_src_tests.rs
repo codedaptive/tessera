@@ -1,4 +1,4 @@
-use crate::extract::discover::build_output_folder_under_src;
+use crate::discover::build_output_folder_under_src;
 
 #[test]
 fn names_the_first_build_folder_below_src_for_build_output() {

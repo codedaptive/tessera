@@ -1,5 +1,6 @@
-use crate::shared::{FileRecord, Language};
-use crate::tools::graph::test_support::file;
+use ::shared::FileRecord;
+use ::shared::Language;
+use crate::graph::test_support::file;
 
 use super::test_index::TestIndex;
 

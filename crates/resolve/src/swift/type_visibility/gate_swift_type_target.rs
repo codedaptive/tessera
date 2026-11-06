@@ -4,9 +4,13 @@ use super::is_type_kind::is_type_kind;
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
 use super::written_path::written_path;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{is_inheritance_ref, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::is_inheritance_ref;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 /// A Swift reference's resolved type target, checked against what the site wrote: an extension moves to the
 /// declaration it extends, a qualified name to the type on that path, and a bare name of a nested type out of its scope

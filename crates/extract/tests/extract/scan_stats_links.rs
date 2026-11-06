@@ -8,7 +8,7 @@
 use std::os::unix::fs::symlink;
 use std::path::Path;
 
-use tessera::extract::ScanConfig;
+use ::source_files::ScanConfig;
 
 use crate::scan_stats_support::{assert_progress_matches, scan_both_built, sorted, tally, write_files};
 

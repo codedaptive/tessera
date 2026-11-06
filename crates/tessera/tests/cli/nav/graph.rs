@@ -8,13 +8,17 @@ use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::sync::OnceLock;
-use tessera::cli::UNICODE_GLYPHS as G;
-use tessera::shared::test_support::TempDir;
-use tessera::shared::{Edge, Node, PROGRAM_NAME};
-use tessera::store::{location::database_path, Store};
-use tessera::tools::graph::symbol_lookup::SymbolLookupHost;
-use tessera::tools::graph::traversal::{CallSiteDirection, GraphTraverser};
-use tessera::tools::project::IndexedProject;
+use ::cli_support::UNICODE_GLYPHS as G;
+use ::shared::test_support::TempDir;
+use ::shared::Edge;
+use ::shared::Node;
+use ::shared::PROGRAM_NAME;
+use ::store::location::database_path;
+use ::store::Store;
+use ::graph::graph::symbol_lookup::SymbolLookupHost;
+use ::graph::graph::traversal::CallSiteDirection;
+use ::graph::graph::traversal::GraphTraverser;
+use ::tool_support::project::IndexedProject;
 
 const COMMANDS: [&str; 3] = ["callers", "callees", "impact"];
 

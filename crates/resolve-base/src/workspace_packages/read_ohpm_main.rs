@@ -1,8 +1,10 @@
 //! `read_ohpm_main`: an ohpm member's declared entry file.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::jsonc::{read_jsonc_file, OrderedJson};
-use crate::resolve::paths::{escapes_root, join_path};
+use crate::context::ResolutionContext;
+use crate::jsonc::read_jsonc_file;
+use crate::jsonc::OrderedJson;
+use crate::paths::escapes_root;
+use crate::paths::join_path;
 
 /// `<dir>/oh-package.json5`'s `main` as a project-relative path; `None` when the manifest or the field is missing,
 /// blank, or the path leaves the project.

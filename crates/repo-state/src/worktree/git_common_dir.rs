@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use super::common_dir_answer::CommonDirAnswer;
-use crate::sync::Git;
+use crate::Git;
 
 /// The fork's `gitCommonDir`: the canonical git common dir of `dir`'s repository. Linked worktrees of one repository
 /// report the same one; a submodule or an embedded clone is a different repository and reports its own. `None`

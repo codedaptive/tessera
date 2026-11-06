@@ -1,6 +1,6 @@
 use super::{writer_lock_held_message, WriterLockInfo};
 use std::path::Path;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn executable_hints_use_program_name_in_the_writer_stop_guidance() {

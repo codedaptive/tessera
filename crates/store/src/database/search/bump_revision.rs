@@ -5,9 +5,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use persistence_kit::{RowStore, TypedValue};
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::search::read_revision::read_revision;
-use crate::store::database::search::revision_key::REVISION_KEY;
+use crate::database::base::store_error::StoreError;
+use crate::database::search::read_revision::read_revision;
+use crate::database::search::revision_key::REVISION_KEY;
 
 /// Set the counter to one more than it is, or, on a store with none yet, to the clock in microseconds since the
 /// epoch; returns the new value. One read and one upsert of a `project_metadata` row (the Kit's upsert adds a

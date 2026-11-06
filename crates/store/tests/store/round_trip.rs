@@ -1,6 +1,7 @@
 //! Write, close, reopen and read; a second connection reads what the writer committed.
 
-use tessera::store::{Store, StoreBatch};
+use ::store::Store;
+use ::store::StoreBatch;
 
 use crate::rows::{call, file, node, reference};
 use crate::temp_dir::TempDir;

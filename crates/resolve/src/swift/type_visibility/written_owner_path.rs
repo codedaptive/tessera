@@ -2,7 +2,7 @@
 
 use super::is_type_kind::is_type_kind;
 use super::swift_types::SwiftTypes;
-use crate::shared::Node;
+use ::shared::Node;
 
 impl SwiftTypes<'_> {
     /// `path`, a prefix of `member`'s qualified name, with its outermost segment read back as written when that segment

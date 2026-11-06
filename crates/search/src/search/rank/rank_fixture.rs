@@ -1,10 +1,15 @@
 //! Fixtures for the rank unit tests: catalog rows and nodes with the fields search does not read filled in, a
 //! catalog built from rows, and a real index with its search sidecar in a temp folder. Test-only.
 
-use crate::shared::test_support::TempDir;
-use crate::shared::{Language, Node, NodeKind};
-use crate::store::{CatalogNode, Store, StoreBatch};
-use crate::tools::search::corpus::{SearchReader, SearchWriter};
+use ::shared::test_support::TempDir;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::store::CatalogNode;
+use ::store::Store;
+use ::store::StoreBatch;
+use crate::search::corpus::SearchReader;
+use crate::search::corpus::SearchWriter;
 
 use super::node_catalog::NodeCatalog;
 

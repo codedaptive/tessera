@@ -4,7 +4,8 @@ use super::{
     diagnostic_flags, diagnostic_value_float as num, diagnostic_value_integer as n,
     diagnostic_value_text as s,
 };
-use crate::tools::explore::{js_fixed, FixedPrecision::*};
+use crate::explore::js_fixed;
+use crate::explore::FixedPrecision::*;
 use serde_json::Value;
 pub(super) fn render_diagnostic_files(files: &[Value]) -> Vec<String> {
     let mut out = Vec::new();

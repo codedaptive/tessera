@@ -1,6 +1,7 @@
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{format_one_sidecar, node};
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::format_one_sidecar;
+use crate::search::corpus::corpus_test_support::node;
 
 #[test]
 fn reads_back_the_committed_stamp_and_none_without_one() {

@@ -1,8 +1,8 @@
 //! `kit_storage`: a connection on a path; a non-UTF-8 path is refused.
 
-use crate::store::database::base::kit_storage::kit_storage;
-use crate::store::database::StoreError;
-use crate::store::test_dir::TestDir;
+use crate::database::base::kit_storage::kit_storage;
+use crate::database::StoreError;
+use crate::test_dir::TestDir;
 
 #[test]
 fn opens_a_connection_creating_the_file() {

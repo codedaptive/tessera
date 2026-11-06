@@ -1,8 +1,9 @@
 //! Erlang type expressions are syntax-only and must not mint calls to their type constructors.
 
 use super::{atom_text, collapsed_text};
-use crate::extract::tree_sitter::{ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::extract_base::tree_sitter::NodeExtra;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn handle_type_alias(node: Node, ctx: &mut ExtractorContext) {

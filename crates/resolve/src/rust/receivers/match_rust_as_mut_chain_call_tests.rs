@@ -4,10 +4,14 @@
 //! not `Deref`. The `NonNull` lending case checks that the lending rule reaches `Sleep::deadline`.
 
 use super::match_rust_as_mut_chain_call::match_rust_as_mut_chain_call;
-use crate::resolve::rust::types::RustCallResult;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::types::RustCallResult;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "use std::ptr::NonNull;\npub struct Sleep;\nimpl Sleep {\n    pub fn deadline(&self) -> u64 {\n        0\n    }\n}\nfn lend(p: NonNull<Sleep>, b: Box<Sleep>) {\n    let _last = 0;\n    p.as_mut().deadline();\n    b.as_mut().deadline();\n    p.deadline();\n}\n";
 

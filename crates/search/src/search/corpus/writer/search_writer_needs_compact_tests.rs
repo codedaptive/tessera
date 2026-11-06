@@ -1,7 +1,7 @@
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::shared::Node;
-use crate::tools::search::corpus::corpus_test_support::node;
+use ::shared::test_support::TempDir;
+use ::shared::Node;
+use crate::search::corpus::corpus_test_support::node;
 
 fn nodes(file: &str, count: usize) -> Vec<Node> {
     (0..count)

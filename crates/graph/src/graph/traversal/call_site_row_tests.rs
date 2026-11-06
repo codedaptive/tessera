@@ -1,6 +1,8 @@
-use crate::shared::{EdgeKind as E, NodeKind as K};
-use crate::tools::graph::test_support::{edge, t_node};
-use crate::tools::graph::traversal::CallSiteRow;
+use ::shared::EdgeKind as E;
+use ::shared::NodeKind as K;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::t_node;
+use crate::graph::traversal::CallSiteRow;
 
 #[test]
 fn call_site_row_keeps_its_fields_and_clones_equally() {

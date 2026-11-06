@@ -1,5 +1,5 @@
 use super::unique_nodes::unique_nodes;
-use crate::tools::search::corpus::corpus_test_support::node;
+use crate::search::corpus::corpus_test_support::node;
 
 #[test]
 fn a_repeated_id_keeps_the_last_node_at_the_first_place() {

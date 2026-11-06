@@ -1,13 +1,17 @@
 use super::rank_explore_files;
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use crate::tools::explore::diagnostics::get_explore_output_budget;
-use crate::tools::graph::traversal::Subgraph;
-use crate::tools::handlers::explore::flow::ExploreFlow;
-use crate::tools::handlers::explore::gather::ExploreGather;
-use crate::tools::handlers::explore::rendering::{
-    allocate_explore_budget, ExploreAllocationCandidate,
-};
-use crate::tools::project::test_project::{file_record, TestProject};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::explore::diagnostics::get_explore_output_budget;
+use ::graph::graph::traversal::Subgraph;
+use crate::handlers::explore::flow::ExploreFlow;
+use crate::handlers::explore::gather::ExploreGather;
+use crate::handlers::explore::rendering::allocate_explore_budget;
+use crate::handlers::explore::rendering::ExploreAllocationCandidate;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::TestProject;
 use std::collections::{HashMap, HashSet};
 
 fn func(id: &str, name: &str, path: &str) -> Node {

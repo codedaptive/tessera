@@ -4,11 +4,17 @@
 //! argument's first call argument is that type.
 
 use super::is_rust_foreign_impl_callable::is_rust_foreign_impl_callable;
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Node, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::ReferenceKind;
 
 const CALL: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 

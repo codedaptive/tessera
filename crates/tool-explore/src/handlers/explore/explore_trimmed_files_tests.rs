@@ -1,5 +1,5 @@
 use super::{explore_test_fixture::section, explore_trimmed_files::explore_trimmed_files};
-use crate::tools::explore::source::ExploreWantedSpan;
+use crate::explore::source::ExploreWantedSpan;
 #[test]
 fn the_measured_missing_body_survives_a_false_renderer_flag() {
     let mut s = section();

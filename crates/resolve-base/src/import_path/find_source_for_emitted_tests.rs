@@ -1,7 +1,7 @@
 //! `find_source_for_emitted`: the source an emitted extension stands for.
 
 use super::find_source_for_emitted::find_source_for_emitted;
-use crate::shared::Language;
+use ::shared::Language;
 
 fn has(files: &'static [&'static str]) -> impl Fn(&str) -> bool {
     move |f| files.contains(&f)

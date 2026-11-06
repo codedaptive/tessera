@@ -1,7 +1,10 @@
 //! Match the fork's no-parser result when set_language rejects the grammar:
 //! src/extraction/tree-sitter.ts:982-997 at f2b04c92.
 
-use crate::shared::{ExtractionError, ExtractionResult, Language, Severity};
+use ::shared::ExtractionError;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::Severity;
 use std::time::Instant;
 
 pub(crate) fn parser_error_result(path: &str, language: Language, start: Instant) -> ExtractionResult {

@@ -1,5 +1,5 @@
 use super::builder_test_support::{service, LONG};
-use crate::sync::JobKind;
+use crate::JobKind;
 
 #[test]
 fn each_job_is_logged_as_it_starts_and_ends_and_finished_in_the_queue() {

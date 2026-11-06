@@ -1,7 +1,7 @@
 //! `crosses_code_boundary`: do these two languages belong to different code families?
 
 use super::code_family::code_family;
-use crate::shared::Language;
+use ::shared::Language;
 
 /// True when both are code languages of different families (fork `crossesCodeBoundary`); config and markup never
 /// cross.

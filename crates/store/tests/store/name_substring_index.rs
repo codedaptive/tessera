@@ -3,8 +3,10 @@
 use crate::rows::node;
 use crate::temp_dir::TempDir;
 use rusqlite::{params_from_iter, types::Value, Connection};
-use tessera::shared::NodeKind;
-use tessera::store::{NameSubstringOptions, Store, StoreBatch};
+use ::shared::NodeKind;
+use ::store::NameSubstringOptions;
+use ::store::Store;
+use ::store::StoreBatch;
 
 // slow: thousands of exact full-row SQL comparisons cover every pattern/filter/limit under two native plans.
 #[test]

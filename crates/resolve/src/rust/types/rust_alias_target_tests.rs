@@ -3,14 +3,17 @@
 //! names (the external-type-alias namesake negative).
 
 use super::rust_alias_target::rust_alias_target;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{disk_context, node};
-use crate::shared::{Language, NodeKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::disk_context;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 const LIB: &str =
     "pub struct Value;\npub type Json = serde_json::Value;\npub type Res<T> = Result<T, Error>;\n";
 
-fn alias(name: &str, line: u32) -> crate::shared::Node {
+fn alias(name: &str, line: u32) -> ::shared::Node {
     node(
         name,
         NodeKind::TypeAlias,

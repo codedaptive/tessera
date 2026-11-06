@@ -4,7 +4,7 @@ use super::super::support::js_slice_end;
 use super::{
     cli_definition, cli_node, own_call_site_lines, relationships, CollectedDefinition, GraphAnswer,
 };
-use crate::shared::Node;
+use ::shared::Node;
 use serde_json::{json, Map, Value};
 
 /// Preserves the fork's key order and omits absent file filters and notes.

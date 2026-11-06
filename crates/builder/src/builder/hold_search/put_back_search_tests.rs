@@ -1,8 +1,8 @@
 use super::super::builder_test_support::{idle_shared, repo};
 use super::super::hold::Hold;
 use super::put_back_search::put_back_search;
-use crate::store::location::database_path;
-use crate::tools::search::corpus::SearchWriter;
+use ::store::location::database_path;
+use ::search::search::corpus::SearchWriter;
 
 fn writer(root: &std::path::Path) -> SearchWriter {
     let db = database_path(root);

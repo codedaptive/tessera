@@ -1,9 +1,10 @@
 //! Clearing a server lock judged stale.
 
 use super::ServerLock;
-use crate::server::lockfile::{
-    is_process_alive, remove_lock_if_unchanged, snapshot_lock, LockRemoval,
-};
+use ::host_lock::lockfile::is_process_alive;
+use ::host_lock::lockfile::remove_lock_if_unchanged;
+use ::host_lock::lockfile::snapshot_lock;
+use ::host_lock::lockfile::LockRemoval;
 use std::path::Path;
 
 /// Removes the server lock at `pid_file` when it still holds exactly `expected` (the text the caller judged)

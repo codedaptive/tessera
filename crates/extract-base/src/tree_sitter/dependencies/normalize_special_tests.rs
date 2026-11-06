@@ -1,5 +1,5 @@
 use super::test_support::normalized;
-use crate::shared::Language;
+use ::shared::Language;
 #[test]
 fn java_reference_receivers_choose_class_scope_or_qualified_scope_not_arbitrary_objects() {
     assert_eq!(

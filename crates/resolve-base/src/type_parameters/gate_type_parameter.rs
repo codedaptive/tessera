@@ -3,9 +3,12 @@
 use super::declared_type_parameters::declared_type_parameters;
 use super::enclosing_declarations::enclosing_declarations;
 use super::type_parameter_memo::TypeParameterMemo;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::context::ResolutionContext;
+use crate::types::ResolvedRef;
+use crate::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 /// Languages whose declarations carry type parameters.
 const GENERIC_LANGUAGES: [Language; 13] = [

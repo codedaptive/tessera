@@ -6,7 +6,8 @@
 use super::native_fixture::Native;
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::{c_family, edges_in};
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 fn go_native() -> Native {
     Native {

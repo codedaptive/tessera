@@ -1,11 +1,15 @@
 use std::time::Duration;
 
 use super::{open_hold_search, sync_project_with_store};
-use crate::shared::test_support::TempDir;
-use crate::store::location::{database_path, DATABASE_FILENAME};
-use crate::store::{Store, StoreError};
-use crate::sync::{build_project_index, ChangeSet, IndexOptions};
-use crate::tools::search::corpus::search_sidecar_path;
+use ::shared::test_support::TempDir;
+use ::store::location::database_path;
+use ::store::location::DATABASE_FILENAME;
+use ::store::Store;
+use ::store::StoreError;
+use crate::build_project_index;
+use ::watcher::ChangeSet;
+use crate::IndexOptions;
+use ::search::search::corpus::search_sidecar_path;
 
 #[test]
 fn a_partial_sync_keeps_the_writer_and_the_unmentioned_files_for_a_full_sync() {
@@ -102,7 +106,7 @@ fn scan_config_borrowed_sync_reloads_each_operation_and_preserves_explicit_autho
     let full = ChangeSet { full_rescan: true, ..ChangeSet::default() };
     let first = sync_project_with_store(&root.path, &store, &mut search, &full, &options, &mut |_| {}, None).unwrap();
     assert_eq!(first.added, ["page.tmpl"]);
-    assert_eq!(store.file_by_path("page.tmpl").unwrap().unwrap().language, crate::shared::Language::Typescript);
+    assert_eq!(store.file_by_path("page.tmpl").unwrap().unwrap().language, ::shared::Language::Typescript);
     assert!(store.file_by_path("a.rs").unwrap().is_none());
     let previous = fs::metadata(&config).unwrap().modified().unwrap();
     fs::write(&config, r#"{"extensions":{".tmpl":"typescript"}}"#).unwrap();
@@ -116,12 +120,12 @@ fn scan_config_borrowed_sync_reloads_each_operation_and_preserves_explicit_autho
     assert_eq!(next.modified, ["page.tmpl"]);
     assert!(!store.nodes_by_name("edited").unwrap().is_empty());
     assert_eq!(store.file_by_path("a.rs").unwrap().unwrap().indexed_at, 77);
-    assert!(matches!(next.extraction.resolution, crate::sync::ResolutionOutcome::NotRun { .. }));
-    let empty = IndexOptions { scan: Some(crate::extract::ScanConfig::default()), ..options.clone() };
+    assert!(matches!(next.extraction.resolution, crate::ResolutionOutcome::NotRun { .. }));
+    let empty = IndexOptions { scan: Some(::source_files::ScanConfig::default()), ..options.clone() };
     let explicit = sync_project_with_store(&root.path, &store, &mut search, &full, &empty, &mut |_| {}, None).unwrap();
     assert_eq!(explicit.removed, ["page.tmpl"], "an empty override discards the root's extension map");
     let excluding = IndexOptions {
-        scan: Some(crate::extract::ScanConfig { exclude: vec!["a.rs".into()], ..Default::default() }),
+        scan: Some(::source_files::ScanConfig { exclude: vec!["a.rs".into()], ..Default::default() }),
         ..options.clone()
     };
     let explicit = sync_project_with_store(&root.path, &store, &mut search, &full, &excluding, &mut |_| {}, None).unwrap();

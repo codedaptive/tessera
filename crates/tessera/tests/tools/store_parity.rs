@@ -3,13 +3,18 @@
 //! ones that read nodes by kind (`find_by_qualified_name`, `get_filtered_subgraph`). The COBOL reads
 //! (`cobol_files_by_stem`) are compared in `src/tools/graph/store_reader`'s unit tests: this project has no COBOL.
 
-use tessera::shared::test_support::TempDir;
-use tessera::shared::{EdgeKind as E, Language, NodeKind};
-use tessera::tools::graph::queries::GraphQueryManager;
-use tessera::tools::graph::reader::{GraphReader, InMemoryGraph};
-use tessera::tools::graph::store_reader::StoreGraph;
-use tessera::tools::graph::traversal::{GraphTraverser, TraversalDirection, TraversalOptions};
-use tessera::tools::graph::type_hierarchy::build_type_hierarchy;
+use ::shared::test_support::TempDir;
+use ::shared::EdgeKind as E;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::graph::graph::queries::GraphQueryManager;
+use ::graph::graph::reader::GraphReader;
+use ::graph::graph::reader::InMemoryGraph;
+use ::graph::graph::store_reader::StoreGraph;
+use ::graph::graph::traversal::GraphTraverser;
+use ::graph::graph::traversal::TraversalDirection;
+use ::graph::graph::traversal::TraversalOptions;
+use ::graph::graph::type_hierarchy::build_type_hierarchy;
 
 use crate::index::written;
 use crate::project::project;
@@ -228,7 +233,7 @@ fn queries_and_the_type_hierarchy_match_the_in_memory_graph() {
         );
     }
     assert_eq!(on_store.find_by_qualified_name("*area").len(), 3);
-    let in_render = |n: &tessera::shared::Node| n.file_path == "src/render.rs";
+    let in_render = |n: &::shared::Node| n.file_path == "src/render.rs";
     for include_edges in [false, true] {
         assert_eq!(
             on_store.get_filtered_subgraph(&in_render, include_edges),

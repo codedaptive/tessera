@@ -1,7 +1,7 @@
 use super::expand_context_tests::n;
 use super::*;
-use crate::shared::NodeKind;
-use crate::tools::graph::traversal::Subgraph;
+use ::shared::NodeKind;
+use ::graph::graph::traversal::Subgraph;
 #[test]
 fn cap_prioritizes_entry_points_in_collection_order() {
     let mut sub = Subgraph::default();

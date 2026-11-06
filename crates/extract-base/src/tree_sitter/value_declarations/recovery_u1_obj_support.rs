@@ -1,7 +1,10 @@
 //! Test-only readers for the recovery U1 object-owner tests: the symbol that contains a node, the function-as-value
 //! references a scope records, the in-file value reads a reader resolves, and a node's qualified name.
 
-use crate::shared::{EdgeKind, ExtractionResult, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// The kind and name of the node whose `contains` edge reaches the first node named `name`.
 pub fn container_of(result: &ExtractionResult, name: &str) -> Option<(NodeKind, String)> {

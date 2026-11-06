@@ -1,13 +1,20 @@
 use serde_json::json;
 
-use crate::server::protocol::Tool;
-use crate::shared::test_repo::init_repo;
-use crate::shared::test_support::TempDir;
-use crate::tools::handlers::explore::{explore_definition, handle_explore};
-use super::index_root_fixture_tests::{
-    answer, index_at, open_table, sentinel_kept, sentinel_slot, wire_call, Form, FORMS,
-};
-use super::{explore_tool::ExploreTool, project_tool::ProjectTool};
+use ::server_core::protocol::Tool;
+use ::shared::test_repo::init_repo;
+use ::shared::test_support::TempDir;
+use crate::handlers::explore::explore_definition;
+use crate::handlers::explore::handle_explore;
+use ::cli::registry::index_root_fixture_tests::answer;
+use ::cli::registry::index_root_fixture_tests::index_at;
+use ::cli::registry::index_root_fixture_tests::open_table;
+use ::cli::registry::index_root_fixture_tests::sentinel_kept;
+use ::cli::registry::index_root_fixture_tests::sentinel_slot;
+use ::cli::registry::index_root_fixture_tests::wire_call;
+use ::cli::registry::index_root_fixture_tests::Form;
+use ::cli::registry::index_root_fixture_tests::FORMS;
+use super::explore_tool::ExploreTool;
+use ::tool_support::registry::project_tool::ProjectTool;
 #[test]
 fn the_adapter_keeps_the_registered_name_and_definition() {
     let tool = ExploreTool { project: ProjectTool { name: "codegraph_explore", definition: explore_definition, answer: handle_explore, worktree_notice: true } };

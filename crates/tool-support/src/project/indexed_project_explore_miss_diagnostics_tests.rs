@@ -1,5 +1,7 @@
 use super::test_project::{node, TestProject};
-use crate::shared::{Language, Node, NodeKind};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn with_text(id: &str, name: &str, docstring: &str) -> Node {
     Node {

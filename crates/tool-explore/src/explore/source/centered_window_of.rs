@@ -1,6 +1,6 @@
 //! Retain the focus line even if it exceeds room; grow below and above it only while added lines fit.
 use super::{source_line_cost, SourceView};
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 pub fn centered_window_of(
     view: &SourceView<'_>,
     line: u32,

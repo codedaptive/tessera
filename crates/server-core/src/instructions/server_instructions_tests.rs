@@ -1,6 +1,6 @@
 use super::SERVER_INSTRUCTIONS;
-use crate::server::anchor::MISSING_PROJECT_PATH_TEXT;
-use crate::shared::PROGRAM_NAME;
+use crate::anchor::MISSING_PROJECT_PATH_TEXT;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn executable_hints_use_program_name_in_the_init_guidance() {

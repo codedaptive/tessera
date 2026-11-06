@@ -1,7 +1,7 @@
 //! The initialized index shared by server selection and CLI upward path resolution.
 
-use crate::shared::git::resolve_path;
-use crate::store::location::is_initialized;
+use ::shared::git::resolve_path;
+use ::store::location::is_initialized;
 use std::path::{Path, PathBuf};
 
 /// The fork's `findNearestCodeGraphRoot`: checks the starting directory, then each parent including

@@ -1,3 +1,3 @@
 //! The shared startup-check helper, imported at the builder tests' module path.
 
-pub(in crate::sync::builder) use crate::sync::project_index::open_hold_search;
+pub(in crate::builder) use ::index::project_index::open_hold_search::open_hold_search;

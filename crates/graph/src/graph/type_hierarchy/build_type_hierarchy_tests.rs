@@ -1,12 +1,15 @@
 //! `build_type_hierarchy`: type-hierarchy.test.ts "upward", "the fan", "Go implicit satisfaction",
 //! "overrides" and "the descendant bound".
 
-use crate::tools::graph::reader::{GraphReader, InMemoryGraph};
-use crate::tools::graph::test_support::{hierarchy_fixture, stub_fan};
-use crate::tools::graph::type_hierarchy::{
-    build_type_hierarchy, HierarchyRelation, TypeHierarchy, DISPATCH_MIN_IMPLEMENTERS,
-    MAX_DESCENDANTS,
-};
+use crate::graph::reader::GraphReader;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::hierarchy_fixture;
+use crate::graph::test_support::stub_fan;
+use crate::graph::type_hierarchy::build_type_hierarchy;
+use crate::graph::type_hierarchy::HierarchyRelation;
+use crate::graph::type_hierarchy::TypeHierarchy;
+use crate::graph::type_hierarchy::DISPATCH_MIN_IMPLEMENTERS;
+use crate::graph::type_hierarchy::MAX_DESCENDANTS;
 
 fn build(g: &InMemoryGraph, id: &str) -> TypeHierarchy {
     build_type_hierarchy(g, &g.node_by_id(id).unwrap(), true).unwrap()

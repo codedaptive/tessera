@@ -3,12 +3,13 @@
 use std::path::Path;
 use std::sync::Mutex;
 
-use crate::shared::git::canonical_path;
-use crate::store::location::database_path;
-use crate::tools::graph::store_reader::StoreGraph;
-use crate::tools::search::corpus::SearchReader;
-use crate::tools::search::rank::{NodeCatalog, SearchOptions};
-use crate::tools::search::scoring::derive_project_name_tokens;
+use ::shared::git::canonical_path;
+use ::store::location::database_path;
+use ::graph::graph::store_reader::StoreGraph;
+use ::search::search::corpus::SearchReader;
+use ::search::search::rank::NodeCatalog;
+use ::search::search::rank::SearchOptions;
+use ::search::search::scoring::derive_project_name_tokens;
 
 use super::indexed_project::IndexedProject;
 use super::stat_index::stat_index;

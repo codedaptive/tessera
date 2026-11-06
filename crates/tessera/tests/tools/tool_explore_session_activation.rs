@@ -6,8 +6,8 @@
 use std::path::Path;
 
 use serde_json::{json, Value};
-use tessera::server::protocol::Session;
-use tessera::tools::explore::dedup::file_fingerprint;
+use ::server_host::protocol::Session;
+use ::tool_explore::explore::dedup::file_fingerprint;
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_session_env::{handed_to_child, set_dedup, DEDUP_ENV};

@@ -1,7 +1,8 @@
 //! Header cost is charged in the render envelope, not the allocator's flat per-file reservation units.
 use super::super::super::rank::ExploreFileGroup;
 use super::RenderContext;
-use crate::tools::{explore::source::file_section_header, search::js_length};
+use crate::explore::source::file_section_header;
+use ::search::search::js_length;
 pub(crate) fn section_overhead(ctx: &RenderContext<'_>, group: &ExploreFileGroup) -> usize {
     let mut names = Vec::new();
     for n in &group.nodes {

@@ -1,5 +1,7 @@
 use super::rust_renamed_kinds::rust_renamed_kinds;
-use crate::shared::{EdgeKind, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn each_reference_kind_admits_its_targets() {

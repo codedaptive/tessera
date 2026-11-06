@@ -2,8 +2,10 @@
 //! blanking opens to the kernel.
 
 use crate::golden_case::{assert_matches_golden, canon, extract_case, golden_path, CASES, PREPARSE_CASES};
-use tessera::extract::{extract_file, KernelError, KERNEL_LANGUAGES};
-use tessera::shared::Language;
+use ::extract::extract_file;
+use ::extract_base::KernelError;
+use ::extract_base::KERNEL_LANGUAGES;
+use ::shared::Language;
 
 macro_rules! golden_tests {
     ($($name:ident => $language:expr),+ $(,)?) => {
@@ -59,7 +61,7 @@ fn torture_hpp_extracts_after_preparse() {
 /// parity`): the blanking keeps `\r` where it keeps a line ending, so every node keeps its name, lines and start.
 #[test]
 fn torture_files_extract_with_crlf_line_endings() {
-    let places = |r: &tessera::shared::ExtractionResult| -> Vec<String> {
+    let places = |r: &::shared::ExtractionResult| -> Vec<String> {
         r.nodes.iter().map(|n| format!("{:?} {} {}:{}-{}", n.kind, n.qualified_name, n.start_line, n.start_column, n.end_line)).collect()
     };
     for (language, fixture) in PREPARSE_CASES {

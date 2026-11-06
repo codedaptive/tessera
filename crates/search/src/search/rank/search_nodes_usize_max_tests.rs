@@ -7,7 +7,7 @@ use super::node_catalog::NodeCatalog;
 use super::rank_fixture::{node, RankIndex};
 use super::search_nodes::search_nodes;
 use super::search_options::SearchOptions;
-use crate::shared::Node;
+use ::shared::Node;
 
 fn search(index: &mut RankIndex, query: &str) -> Vec<String> {
     let options = SearchOptions {

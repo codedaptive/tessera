@@ -5,7 +5,8 @@ use super::name_substring_kinds::NAME_SUBSTRING_KINDS;
 use super::name_substring_scan_order::name_substring_scan_order;
 use super::search_name_substring::search_name_substring;
 use super::{NameSubstringMatch, NameSubstringOptions};
-use crate::store::{Store, StoreError};
+use crate::Store;
+use crate::StoreError;
 use std::collections::HashMap;
 
 /// None asks the unchanged SQL path. Writers never build or retain an index, including in transactions.

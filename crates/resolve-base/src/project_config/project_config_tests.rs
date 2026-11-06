@@ -3,8 +3,8 @@
 use serde_json::json;
 
 use super::ProjectConfig;
-use crate::resolve::path_aliases::apply_aliases;
-use crate::resolve::test_support::disk_context;
+use crate::path_aliases::apply_aliases;
+use crate::test_support::disk_context;
 
 #[test]
 fn the_root_aliases_come_from_the_root_config() {

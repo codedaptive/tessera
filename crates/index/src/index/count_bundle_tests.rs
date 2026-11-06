@@ -1,7 +1,8 @@
 use super::count_bundle::count_bundle;
 use super::index_test_support::empty_result as empty;
 use super::{FileBundle, FileOutcome};
-use crate::shared::{ExtractionError, Severity};
+use ::shared::ExtractionError;
+use ::shared::Severity;
 
 fn bundle(outcome: FileOutcome, errors: usize) -> FileBundle {
     let error = ExtractionError {

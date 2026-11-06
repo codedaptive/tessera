@@ -4,7 +4,7 @@ use super::{
     super::{ExtractorContext, NodeExtra},
     rtk_endpoint_handler::rtk_endpoint_handler,
 };
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

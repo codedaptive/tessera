@@ -1,7 +1,7 @@
 //! Native type-position dispatch precedes the common configured parameter and return passes.
 
 use super::super::{dependencies::type_annotations_enabled, ExtractorContext};
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

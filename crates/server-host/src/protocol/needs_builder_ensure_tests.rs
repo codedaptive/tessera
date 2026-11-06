@@ -1,8 +1,11 @@
 use super::needs_builder_ensure::needs_builder_ensure;
-use crate::server::anchor::select_index_root_for_call;
+use ::server_core::anchor::select_index_root_for_call;
 use super::session_builder_support_tests::{fresh, marker, Harness};
-use crate::server::writer::{writer_pid_path, REBUILD_LOCK_FILE};
-use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
+use ::host_lock::writer::writer_pid_path;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::shared::test_repo::add_worktree;
+use ::shared::test_repo::init_repo;
+use ::shared::test_repo::TempDir;
 
 #[test]
 fn only_a_selected_open_held_unfenced_index_can_skip_ensure() {

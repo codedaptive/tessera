@@ -3,7 +3,7 @@
 use std::sync::PoisonError;
 
 use super::{ExploreMissDiagnostics, IndexedProject};
-use crate::tools::search::js_length;
+use ::search::search::js_length;
 
 impl IndexedProject {
     pub(crate) fn explore_miss_diagnostics(&self, query: &str) -> Result<ExploreMissDiagnostics, String> {

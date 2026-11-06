@@ -1,9 +1,11 @@
 //! `component_node`: the fork's `createComponentNode`, the same in its Svelte, Vue, Astro and Razor extractors.
 
-use super::super::js::line_ranges;
-use super::super::markup::markup_node;
-use crate::ids::node_id;
-use crate::shared::{Language, Node, NodeKind};
+use ::source_files::js::line_ranges;
+use ::extract_base::markup::markup_node;
+use ::kernel::ids::node_id;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The component node `name` (from `component_name`) of `file_path`, whose source has `js_view` `view`: id
 /// `node_id(path, "component", name, 1)`, qualified `<path>::<name>`, from line 1 to the last line (split at

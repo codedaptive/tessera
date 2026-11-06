@@ -7,9 +7,14 @@ use std::time::Instant;
 use super::run_sync::run_sync;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
-use super::whole_tree_candidates::whole_tree_candidates;
-use crate::store::{Store, StoreError};
-use crate::sync::{now_ms, IndexOptions, IndexProgress, SearchSink, SyncResult};
+use ::repo_state::engine::whole_tree_candidates::whole_tree_candidates;
+use ::store::Store;
+use ::store::StoreError;
+use crate::now_ms;
+use crate::IndexOptions;
+use crate::IndexProgress;
+use ::search::SearchSink;
+use crate::SyncResult;
 
 /// The fork's `sync` without named paths: a whole-tree reconcile against disk, never against git. Discovery lists
 /// the files to index (`scan_directory` with `options.scan`); every one of them, and every file the store records

@@ -5,7 +5,7 @@ use std::time::Instant;
 use super::client_state::ClientState;
 use super::schedule_restart::schedule_restart;
 use super::BuilderClientTimings;
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 /// The fork's `onExit` for the child of `generation`; false (nothing changed) when that is not the current child,
 /// whose exit was already handled. The builder is down; the freshness it pushed is stale (the next one pushes its

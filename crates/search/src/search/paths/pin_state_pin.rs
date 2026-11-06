@@ -1,7 +1,7 @@
 //! `PinState::pin`: taking a resolved token out of the query and pinning its files (query-paths.ts).
 
 use super::pin_state::PinState;
-use crate::tools::search::paths::QueryLineAnchor;
+use crate::search::paths::QueryLineAnchor;
 
 impl PinState<'_> {
     /// Consume token `i` and pin each of `matches` not pinned yet while the pin budget lasts. When the token named

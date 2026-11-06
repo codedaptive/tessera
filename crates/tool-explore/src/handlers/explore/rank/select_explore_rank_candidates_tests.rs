@@ -1,8 +1,9 @@
 use super::select_explore_rank_candidates::select_explore_rank_candidates;
 use super::ExploreFileGroup;
-use crate::shared::{Language, NodeKind};
-use crate::tools::explore::diagnostics::ExploreCandidateMeta;
-use crate::tools::project::test_project::node;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::explore::diagnostics::ExploreCandidateMeta;
+use ::tool_support::project::test_project::node;
 
 fn scored(path: &str, score: f64) -> ExploreFileGroup {
     ExploreFileGroup {

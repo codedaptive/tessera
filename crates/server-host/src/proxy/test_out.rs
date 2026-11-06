@@ -1,8 +1,10 @@
 //! Test-only: a client stdout the test can read back, and a fallback session.
 
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::protocol::{Session, ToolRegistry};
+use crate::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use crate::protocol::Session;
+use ::server_core::protocol::ToolRegistry;
 use std::io::Write;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};

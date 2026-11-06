@@ -4,7 +4,7 @@ use std::borrow::Cow;
 
 use super::ccpp::{pre_parse_c, pre_parse_cpp};
 use super::csharp::blank_csharp_directives;
-use crate::shared::Language;
+use ::shared::Language;
 
 /// The text the kernel parses for `source`: the language's `preParse` applied for C, C++ and C#, and `source` itself
 /// for every other language. The fork has hooks for TypeScript/TSX (`blankFlowSyntax`, `blankExportTypeStar`),

@@ -2,11 +2,11 @@
 
 use std::path::Path;
 
-use crate::extract::discover::default_ignore_patterns;
-use crate::shared::GitignoreRules;
-use crate::extract::discover::read_git_exclude_extra_patterns;
-use crate::extract::discover::read_gitignore_patterns;
-use crate::extract::discover::DefaultIgnore;
+use crate::discover::default_ignore_patterns;
+use ::shared::GitignoreRules;
+use crate::discover::read_git_exclude_extra_patterns;
+use crate::discover::read_gitignore_patterns;
+use crate::discover::DefaultIgnore;
 
 /// The fork's `buildDefaultIgnore`: the built-in defaults, then the root `.gitignore`, `.git/info/exclude` and
 /// `core.excludesFile` of `root`, so a negation there (`!vendor/`) overrides a default and the scope matches

@@ -1,8 +1,8 @@
 //! `extract_import_mappings`: the names a file imports.
 
 use super::extract_js_imports::extract_js_imports;
-use crate::resolve::types::ImportMapping;
-use crate::shared::Language;
+use crate::types::ImportMapping;
+use ::shared::Language;
 
 /// The import mappings of a file. The ES-module family reads ES imports and `require`s from the file; Svelte, Vue and
 /// Astro single-file components import through plain ES6 in their script block (the import scan is safe over the
@@ -13,7 +13,7 @@ pub fn extract_import_mappings(
     content: &str,
     language: Language,
 ) -> Vec<ImportMapping> {
-    use Language::*;
+    use ::shared::language::Language::*;
     match language {
         Typescript | Javascript | Tsx | Jsx | Arkts | Svelte | Vue | Astro => {
             extract_js_imports(content)

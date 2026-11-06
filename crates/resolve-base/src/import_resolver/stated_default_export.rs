@@ -11,8 +11,8 @@ use super::is_js_family_file::is_js_family_file;
 use super::nodes_in_file_named::nodes_in_file_named;
 use super::read_default_export::read_default_export;
 use super::stated_default::StatedDefault;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::NodeKind;
+use crate::context::ResolutionContext;
+use ::shared::NodeKind;
 
 fn head_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

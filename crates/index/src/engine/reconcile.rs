@@ -3,10 +3,10 @@
 use std::path::Path;
 
 use super::classify_path::classify_path;
-use super::path_change::PathChange;
-use super::sync_candidate::SyncCandidate;
+use ::repo_state::engine::path_change::PathChange;
+use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_plan::SyncPlan;
-use crate::sync::run_extraction_pool;
+use crate::run_extraction_pool;
 
 /// Runs `classify_path` for each of `candidates` on `threads` threads (`window` ahead of the gathering, as for
 /// extraction) and gathers the verdicts into a plan, in candidate order. Reading and hashing every file of a large

@@ -1,4 +1,5 @@
-//! Observational diagnostics; disabled calls create no instrument.
+//! tool-explore's modules from the tools lane.
+
 mod attribute_source_bytes;
 pub use attribute_source_bytes::attribute_source_bytes;
 mod diagnostic_range_label;

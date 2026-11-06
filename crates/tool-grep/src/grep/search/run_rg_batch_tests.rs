@@ -1,5 +1,5 @@
 use super::{grep_error::GrepError, run_rg_batch::run_rg_batch};
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 use std::os::unix::fs::PermissionsExt;
 
 fn script(dir: &TempDir, body: &str) -> String {

@@ -1,8 +1,8 @@
 //! File and import bookkeeping are excluded except the named COBOL include entries the gather admitted.
 use super::super::rank::ExploreFileGroup;
 use super::RenderContext;
-use crate::shared::NodeKind;
-use crate::tools::explore::source::ExploreWantedSpan;
+use ::shared::NodeKind;
+use crate::explore::source::ExploreWantedSpan;
 use std::collections::HashSet;
 pub(crate) fn wanted_from_nodes(
     ctx: &RenderContext<'_>,

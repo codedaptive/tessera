@@ -2,10 +2,11 @@
 
 use super::is_js_path_specifier::is_js_path_specifier;
 use super::js_import_resolver::JsImportResolver;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::import_path::is_esm_language;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::context::ResolutionContext;
+use crate::import_path::is_esm_language;
+use crate::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 impl JsImportResolver {
     /// A JS/TS `imports` reference to the module of an import named by one bare segment: `'config'` in `import {

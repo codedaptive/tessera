@@ -1,6 +1,6 @@
 //! Error diagnostics shared by navigation commands.
 
-use crate::cli::Glyphs;
+use ::cli_support::Glyphs;
 use std::io::Write;
 
 /// Writes a glyph-prefixed error and returns the failing command status.

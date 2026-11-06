@@ -1,7 +1,7 @@
 //! `without_line_comment`: the fork's `withoutLineComment`.
 
 use super::super::lex::literal_close;
-use crate::extract::js::js_view;
+use ::source_files::js::js_view;
 
 /// A spliced directive's `units` up to the `//` comment that ends it (a `//` in a string or character literal
 /// aside); all of them when there is none.

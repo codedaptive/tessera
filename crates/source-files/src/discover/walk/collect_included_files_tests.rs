@@ -1,7 +1,7 @@
 use std::fs;
 
-use crate::extract::discover::collect_included_files;
-use crate::extract::discover::ScanConfig;
+use crate::discover::collect_included_files;
+use crate::discover::ScanConfig;
 
 #[test]
 fn walks_the_included_folders_and_honours_exclude_and_the_defaults() {

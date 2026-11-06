@@ -1,8 +1,8 @@
 //! Static gen_server targets reach fixed OTP callback arities; runtime pid/tuple targets stay silent.
 
 use super::{atom_text, ErlangState};
-use crate::extract::tree_sitter::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn erlang_server_call(

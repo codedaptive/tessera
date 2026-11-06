@@ -11,9 +11,13 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::Duration;
 
-use tessera::sync::{
-    run_builder, BuilderClientTimings, BuilderQueue, EnsureOutcome, QueueState, SystemClock, BUILDER_QUEUE_FILENAME,
-};
+use ::builder_process::run_builder;
+use ::builder_process::BuilderClientTimings;
+use ::builder::BuilderQueue;
+use ::builder::EnsureOutcome;
+use ::builder::QueueState;
+use ::builder::SystemClock;
+use ::builder::BUILDER_QUEUE_FILENAME;
 
 use crate::builder_process_support::{
     builder_log, builder_pid_file, client_options, index, job_ended_ok, process_options, spawn_builder, wait_until,

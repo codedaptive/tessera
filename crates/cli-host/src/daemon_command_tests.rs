@@ -1,9 +1,13 @@
-use super::{daemon_command, ServeEnv, ASCII_GLYPHS};
-use crate::server::daemon::{Daemon, ServerPaths};
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::protocol::ToolRegistry;
-use crate::shared::test_repo::TempDir;
+use super::daemon_command;
+use ::cli_support::ServeEnv;
+use ::cli_support::ASCII_GLYPHS;
+use ::server_host::daemon::Daemon;
+use ::server_host::daemon::ServerPaths;
+use ::server_host::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::ToolRegistry;
+use ::shared::test_repo::TempDir;
 
 fn run(args: &[&str], env: &ServeEnv) -> (i32, String, String) {
     let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
@@ -25,7 +29,7 @@ fn env_for(state: &std::path::Path) -> ServeEnv {
 
 #[test]
 fn shows_the_running_server_or_says_there_is_none() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("daemon-cmd");
     let (code, out, _) = run(&[], &env_for(&tmp.join("missing")));
     assert_eq!(
@@ -81,7 +85,7 @@ fn stop_with_no_server_says_so_and_a_holder_it_cannot_prove_is_left_running() {
         (0, "[i] No CodeGraph server running.\n")
     );
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
-    let lock = crate::server::daemon::ServerLock {
+    let lock = ::server_host::daemon::ServerLock {
         pid: std::process::id(),
         version: "1.0.0".into(),
         socket_path: tmp.join("nothing.sock").display().to_string(),

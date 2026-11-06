@@ -1,9 +1,4 @@
-//! The graph algorithms, ported from CodeGraph's `src/graph/` (fork commit f2b04c92).
-//!
-//! Every algorithm reads the graph through `reader::GraphReader`; `reader::InMemoryGraph` implements it over
-//! `crate::shared` nodes and edges for tests, and `store_reader::StoreGraph` over the index database. `traversal`
-//! ports traversal.ts (callers, callees, impact, paths), `queries` ports queries.ts (graph-level queries), and
-//! `call_sites` ports call-sites.ts at 4fdda779 (#2909). Other modules provide graph helpers and readers.
+//! graph's modules from the tools lane.
 
 pub mod call_sites;
 pub mod cobol_copybooks;
@@ -15,6 +10,5 @@ pub mod symbol_lookup;
 pub mod synthesized_hop;
 pub mod traversal;
 pub mod type_hierarchy;
-
 #[cfg(test)]
 mod test_support;

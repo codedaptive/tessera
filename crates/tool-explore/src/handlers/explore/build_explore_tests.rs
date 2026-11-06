@@ -1,5 +1,5 @@
 use super::{build_explore::build_explore, explore_test_fixture::project};
-use crate::tools::explore::session::ExploreSessionState;
+use crate::explore::session::ExploreSessionState;
 use serde_json::{json, Map, Value};
 #[test]
 fn typed_prior_is_detached_and_a_foreign_projects_prior_is_ignored() {

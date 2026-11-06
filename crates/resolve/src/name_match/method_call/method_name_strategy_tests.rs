@@ -1,10 +1,16 @@
 //! A member call guessed by its method's name.
 
 use super::method_name_strategy::method_name_strategy;
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::resolve::types::ResolvedBy;
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn method(id: &str, qn: &str, file: &str) -> Node {
     let name = qn.rsplit("::").next().unwrap();

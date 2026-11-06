@@ -1,9 +1,8 @@
 //! Search each bounded lexical term and reward nodes matching distinct terms.
 use super::FindRelevantContextOptions;
-use crate::tools::{
-    project::IndexedProject,
-    search::{rank::SearchResult, scoring::extract_search_terms},
-};
+use ::tool_support::project::IndexedProject;
+use ::search::search::rank::SearchResult;
+use ::search::search::scoring::extract_search_terms;
 use std::collections::HashSet;
 pub(super) fn context_text_matches(
     project: &IndexedProject,

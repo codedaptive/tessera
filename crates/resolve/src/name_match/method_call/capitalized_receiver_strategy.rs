@@ -2,8 +2,10 @@
 
 use super::class_strategy_method::class_strategy_method;
 use super::reachable_classes::reachable_classes;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 /// Strategy 2 of the fork's `matchMethodCall`: a receiver whose capitalized form names a class (`permissionEngine` for
 /// `PermissionEngine`, `store` for `Store`) calls that class's method or one it inherits, on the first class the call

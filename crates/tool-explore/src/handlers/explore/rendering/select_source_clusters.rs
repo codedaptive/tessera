@@ -1,11 +1,11 @@
 //! A cluster's incidental context cannot spend the protected definitions owed to clusters below it.
-const GAP: usize = crate::tools::explore::source::BARE_GAP_MARKER.len();
+const GAP: usize = crate::explore::source::BARE_GAP_MARKER.len();
 use super::{
     bare_section_text, dedupe_source_parts, parts_of_members, render_cluster,
     rendered_members_cost, ClusterPlan, ClusterRender, FileBudget, ALLOCATION_POLICY,
     EXACT_IMPORTANCE,
 };
-use crate::tools::search::js_length;
+use ::search::search::js_length;
 pub(crate) fn select_source_clusters(
     plan: &ClusterPlan<'_>,
     budget: &FileBudget,

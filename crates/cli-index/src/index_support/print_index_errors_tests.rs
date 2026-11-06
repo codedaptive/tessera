@@ -1,7 +1,10 @@
 use super::print_index_errors;
-use crate::cli::ASCII_GLYPHS;
-use crate::shared::{ExtractionError, Severity};
-use crate::sync::{IndexResult, IndexTimings, ResolutionOutcome};
+use ::cli_support::ASCII_GLYPHS;
+use ::shared::ExtractionError;
+use ::shared::Severity;
+use ::index::IndexResult;
+use ::index::IndexTimings;
+use ::index::ResolutionOutcome;
 
 fn result() -> IndexResult {
     IndexResult { success: true, cancelled: false, files_discovered: 0, files_skipped_unsupported: None, top_unsupported_extensions: None, files_indexed: 0,

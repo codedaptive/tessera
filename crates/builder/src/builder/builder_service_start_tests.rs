@@ -1,7 +1,7 @@
 use super::builder_test_support::recorded;
 use super::builder_test_support::LONG;
 use super::BuilderService;
-use crate::sync::BuilderQueueError;
+use crate::BuilderQueueError;
 
 #[test]
 fn one_service_at_a_time_uses_a_state_dir() {

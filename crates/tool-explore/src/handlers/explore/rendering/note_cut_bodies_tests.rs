@@ -1,6 +1,6 @@
 use super::explore_render_fixture_tests::{plan, range};
 use super::*;
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 #[test]
 fn a_continuation_note_is_paid_by_the_part_and_does_not_move_its_focus() {
     let text = "  quite_a_long_statement_to_make_room_for_the_continuation_note();\n".repeat(100);

@@ -1,13 +1,15 @@
 //! `is_rust_path_call_reachable`: an outside type path reaches only impls for that type or trait.
 
-use crate::resolve::rust::{
-    modules::rust_node_offset,
-    scope::{rust_scopes_of, rust_trait_impl_header},
-    types::{rust_captures, rust_path_head, rust_type_lookup},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Node, NodeKind};
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scope::rust_trait_impl_header;
+use crate::rust::types::rust_captures;
+use crate::rust::types::rust_path_head;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 pub(crate) fn is_rust_path_call_reachable(target: &Node, r: &UnresolvedRef, cx: RustCx) -> bool {
     let segs: Vec<String> = r.reference_name.split("::").map(String::from).collect();

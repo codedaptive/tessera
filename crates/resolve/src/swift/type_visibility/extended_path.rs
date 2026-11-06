@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 use regex::Regex;
 
 use super::swift_types::SwiftTypes;
-use crate::shared::Node;
+use ::shared::Node;
 
 impl SwiftTypes<'_> {
     /// `extension API.PackageController {` gives `API::PackageController`; `None` for anything but an extension of a

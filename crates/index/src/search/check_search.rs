@@ -2,8 +2,8 @@
 
 use super::rebuild_search::rebuild_search;
 use super::sink_warning::sink_warning;
-use super::SearchSink;
-use crate::store::Store;
+use ::search::search::SearchSink;
+use ::store::Store;
 
 /// Run when the builder opens the sidecar of `store`'s index: rebuilds it from the store (`rebuild_search`, which
 /// stamps it) when it was `created` by this open, or when its stamp (`SearchSink::stamped`) differs from the

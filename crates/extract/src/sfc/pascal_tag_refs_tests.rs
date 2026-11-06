@@ -1,5 +1,5 @@
 use super::pascal_tag_refs;
-use crate::shared::Language;
+use ::shared::Language;
 
 fn refs(src: &[u8], covered: &[(u32, u32)], skip: &[&str]) -> Vec<(String, u32, u32)> {
     pascal_tag_refs(src, covered, skip, "component:c", "a.astro", Language::Astro)

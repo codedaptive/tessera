@@ -1,6 +1,8 @@
 //! `matches_symbol`: whether a node is what a symbol query names.
 
-use crate::shared::{Language, Node, NodeKind};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 use super::rust_path_prefixes::RUST_PATH_PREFIXES;
 use super::scope_text::{

@@ -1,5 +1,5 @@
 use super::paren_list_after::paren_list_after;
-use crate::resolve::context::MemoryContext;
+use ::resolve_base::context::MemoryContext;
 
 fn ctx() -> MemoryContext {
     let mut c = MemoryContext::default();

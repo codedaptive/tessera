@@ -1,5 +1,6 @@
-use crate::shared::NodeKind;
-use crate::tools::handlers::test_graph::{source_project, symbol};
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::source_project;
+use ::tool_support::handlers::test_graph::symbol;
 
 use super::stale_node_section::stale_node_section;
 

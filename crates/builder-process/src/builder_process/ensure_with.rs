@@ -3,7 +3,9 @@
 use super::client_rpc::client_rpc;
 use super::client_shared::ClientShared;
 use super::record_outcome::record_outcome;
-use crate::sync::{BuilderRequest, EnsureOutcome, WatchSyncError};
+use ::builder::BuilderRequest;
+use ::builder::EnsureOutcome;
+use ::watch_sync::WatchSyncError;
 
 /// The fork's `ensure`: asks the builder for `project_path` (with the session's `anchor_root` when the call has one)
 /// and records the answer for a restarted builder (`record_outcome`). Never fails: a builder that is down past the

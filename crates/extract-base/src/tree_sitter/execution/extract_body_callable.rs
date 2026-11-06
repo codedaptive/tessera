@@ -2,7 +2,7 @@
 
 use super::super::{extract_name, ExtractorContext};
 use super::{curried_wrapper_bound_name, declarator_bound_function, react_hook_bound_name};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

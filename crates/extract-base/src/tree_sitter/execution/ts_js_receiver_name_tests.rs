@@ -2,8 +2,8 @@
 //! receiver ladder) on native TypeScript calls.
 
 use super::{peel_ts_js_receiver, ts_js_receiver_name};
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
-use crate::shared::Language;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "class A extends B { m() { this.mailer.send(); this.#items.add(); this.items[0].save(); \

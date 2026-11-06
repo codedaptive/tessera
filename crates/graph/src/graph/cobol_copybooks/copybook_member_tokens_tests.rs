@@ -1,6 +1,6 @@
 //! `copybook_member_tokens`: explore-cobol-copybook.test.ts "copybook member tokens (#2342)".
 
-use crate::tools::graph::cobol_copybooks::copybook_member_tokens;
+use crate::graph::cobol_copybooks::copybook_member_tokens;
 
 #[test]
 fn keeps_cobol_shaped_words_and_skips_plain_lowercase_english() {

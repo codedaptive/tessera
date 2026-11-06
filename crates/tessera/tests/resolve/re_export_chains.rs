@@ -145,7 +145,7 @@ fn a_chain_deeper_than_the_limit_is_not_followed() {
             "src/main.ts",
             "go",
             "deep",
-            tessera::shared::EdgeKind::Calls
+            ::shared::EdgeKind::Calls
         )
         .map(|_| ()),
         None

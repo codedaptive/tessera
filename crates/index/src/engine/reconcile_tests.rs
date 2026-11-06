@@ -1,9 +1,9 @@
 use super::engine_test_support::put;
 use super::reconcile::reconcile;
-use super::sync_candidate::SyncCandidate;
+use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_plan::SyncPlan;
-use crate::extract::hash_content;
-use crate::sync::git::fake_git::temp_dir;
+use ::source_files::hash_content;
+use ::repo_state::git::fake_git::temp_dir;
 
 fn candidate(path: &str, hash: Option<String>, in_scope: bool) -> SyncCandidate {
     SyncCandidate { path: path.into(), tracked_hash: hash, in_scope }

@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use super::macro_method_id;
-use crate::ids::node_id;
+use ::kernel::ids::node_id;
 
 #[test]
 fn takes_the_node_id_then_the_column_then_a_count() {

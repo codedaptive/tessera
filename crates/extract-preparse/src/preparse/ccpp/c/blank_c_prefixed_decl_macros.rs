@@ -1,7 +1,10 @@
 //! `blank_c_prefixed_decl_macros`: the fork's `blankCFileScopePrefixedDeclMacros`.
 
 use super::super::mask::RawStrings;
-use crate::extract::js::{js_trim, js_view, line_ranges, quoted_paren_close};
+use ::source_files::js::js_trim;
+use ::source_files::js::js_view;
+use ::source_files::js::line_ranges;
+use ::source_files::js::quoted_paren_close;
 
 /// Blank a whole line that is a `static`/`extern`-prefixed ALL-CAPS declaration macro ending in `;`
 /// (`static DEFINE_PER_CPU(struct llist_head, list);`, `static DECLARE_WORK(w, f);`): a storage class before a call

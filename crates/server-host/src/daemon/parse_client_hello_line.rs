@@ -1,7 +1,7 @@
 //! Reading one line as a client hello.
 
 use super::ClientPeers;
-use crate::server::focus::MAX_FOCUS_ENTRIES;
+use ::server_core::focus::MAX_FOCUS_ENTRIES;
 use serde_json::Value;
 use std::path::PathBuf;
 

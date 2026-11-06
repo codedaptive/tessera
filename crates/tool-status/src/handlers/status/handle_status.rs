@@ -2,9 +2,9 @@
 
 use serde_json::{Map, Value};
 
-use crate::server::protocol::ToolResult;
-use crate::sync::WorktreeIndexMismatch;
-use crate::tools::project::IndexedProject;
+use ::server_core::protocol::ToolResult;
+use ::repo_state::WorktreeIndexMismatch;
+use ::tool_support::project::IndexedProject;
 
 use super::handle_status_result::handle_status_result;
 use super::read_status_facts::read_status_facts;

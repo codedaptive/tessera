@@ -1,5 +1,5 @@
 use super::ensure_state_dir;
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 use std::os::unix::fs::PermissionsExt;
 
 #[test]

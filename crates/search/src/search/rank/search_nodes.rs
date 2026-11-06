@@ -6,8 +6,8 @@ use super::search_limit::SearchLimit;
 use super::search_nodes_core::search_nodes_core;
 use super::search_options::SearchOptions;
 use super::search_result::SearchResult;
-use crate::store::Store;
-use crate::tools::search::corpus::SearchReader;
+use ::store::Store;
+use crate::search::corpus::SearchReader;
 
 /// Search the nodes for `query` as the fork does, in its order (design note section 1):
 /// 1. bring `catalog` up to the store (`NodeCatalog::refresh`); parse the query (`parse_query`), its kinds and

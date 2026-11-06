@@ -1,9 +1,8 @@
 use super::ReferenceResolver;
-use crate::resolve::{
-    context::MemoryContext,
-    frameworks::{test_support::Stub, FrameworkRegistry},
-};
-use crate::shared::Language;
+use ::resolve_base::context::MemoryContext;
+use crate::frameworks::test_support::Stub;
+use crate::frameworks::FrameworkRegistry;
+use ::shared::Language;
 use std::sync::Arc;
 
 #[test]

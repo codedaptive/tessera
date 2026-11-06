@@ -1,8 +1,9 @@
 //! `IndexedProject::search_nodes_js_limit_raw_kind`: the fork's CLI raw kind search at 4fdda779.
 
 use super::indexed_project::IndexedProject;
-use crate::shared::NodeKind;
-use crate::tools::search::rank::{SearchLimit, SearchResult};
+use ::shared::NodeKind;
+use ::search::search::rank::SearchLimit;
+use ::search::search::rank::SearchResult;
 
 impl IndexedProject {
     /// Search with the CLI's raw `--kind`. The caller performs `parseInt` and `+ 1` (codegraph.ts:1515, :1519),

@@ -2,12 +2,13 @@
 
 use serde_json::{Map, Value};
 
-use crate::server::protocol::ToolResult;
-use crate::sync::WorktreeIndexMismatch;
-use crate::tools::handlers::symbols::find_symbol_matches;
-use crate::tools::handlers::{required_string, tool_failure};
-use crate::tools::project::IndexedProject;
-use crate::tools::text::truncate_output;
+use ::server_core::protocol::ToolResult;
+use ::repo_state::WorktreeIndexMismatch;
+use ::tool_support::handlers::symbols::find_symbol_matches;
+use ::tool_support::handlers::required_string;
+use ::tool_support::handlers::tool_failure;
+use ::tool_support::project::IndexedProject;
+use ::tool_support::text::truncate_output;
 
 use super::handle_file_view::handle_file_view;
 use super::js_whole_number::js_whole_number;

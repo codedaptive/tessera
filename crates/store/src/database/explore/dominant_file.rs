@@ -2,8 +2,8 @@
 
 use super::compute_dominant_file::compute_dominant_file;
 use super::dominant_file_result::DominantFileResult;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
 
 impl Store {
     /// The first useful file ranked by in-file edges (descending), then path, with its useful runner-up's count.

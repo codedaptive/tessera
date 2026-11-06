@@ -5,16 +5,20 @@ use std::path::Path;
 use std::sync::Arc;
 
 use serde_json::Value;
-use tessera::server::anchor::RepoAnchor;
-use tessera::server::projects::{OpenProjects, ProjectOpener};
-use tessera::server::protocol::{ToolCall, ToolResult};
-use tessera::shared::test_support::TempDir;
-use tessera::store::location::database_path;
-use tessera::store::Store;
-use tessera::sync::{index_repo, IndexOptions};
-use tessera::tools::project::{open_indexed_project, IndexedProject};
-use tessera::tools::registry::tool_registry;
-use tessera::tools::search::corpus::SearchWriter;
+use ::server_core::anchor::RepoAnchor;
+use ::server_core::projects::OpenProjects;
+use ::server_core::projects::ProjectOpener;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::shared::test_support::TempDir;
+use ::store::location::database_path;
+use ::store::Store;
+use ::index::index_repo;
+use ::index::IndexOptions;
+use ::tool_support::project::open_indexed_project;
+use ::tool_support::project::IndexedProject;
+use ::cli::registry::tool_registry;
+use ::search::search::corpus::SearchWriter;
 
 /// A repository root, indexed, and the server's table over it. Dropping it removes the folder.
 pub struct IndexedRepo {

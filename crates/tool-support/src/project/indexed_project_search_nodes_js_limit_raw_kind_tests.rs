@@ -1,7 +1,9 @@
 //! Raw kind filtering preserves the search pipeline and JavaScript limit behavior.
 
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::search::rank::SearchResult;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::search::search::rank::SearchResult;
 
 use super::test_project::{file_record, node, TestProject};
 

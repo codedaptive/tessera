@@ -2,9 +2,13 @@
 
 use super::file_node_of::file_node_of;
 use super::js_import_resolver::JsImportResolver;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::context::ResolutionContext;
+use crate::types::ResolvedBy;
+use crate::types::ResolvedRef;
+use crate::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 impl JsImportResolver {
     /// `import * as ns from './x'` (namespace) and `import x from './x'` (default): the dependency is on the MODULE FILE.

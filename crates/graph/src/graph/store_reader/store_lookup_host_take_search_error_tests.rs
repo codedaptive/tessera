@@ -1,6 +1,6 @@
 //! `StoreLookupHost::take_search_error`: the kept error, handed out once.
 
-use crate::tools::search::rank::SearchOptions;
+use ::search::search::rank::SearchOptions;
 
 use super::store_lookup_host::StoreLookupHost;
 use super::test_index::TestIndex;

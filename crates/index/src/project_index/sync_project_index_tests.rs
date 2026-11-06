@@ -1,11 +1,16 @@
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use crate::shared::test_support::TempDir;
-use crate::store::location::{database_path, DATABASE_FILENAME};
-use crate::store::Store;
-use crate::sync::{build_project_index, sync_project_index, IndexOptions, IndexPhase};
-use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+use ::shared::test_support::TempDir;
+use ::store::location::database_path;
+use ::store::location::DATABASE_FILENAME;
+use ::store::Store;
+use crate::build_project_index;
+use crate::sync_project_index;
+use crate::IndexOptions;
+use crate::IndexPhase;
+use ::search::search::corpus::search_sidecar_path;
+use ::search::search::corpus::SearchWriter;
 
 #[test]
 fn syncs_an_edit_add_and_removal_and_keeps_a_current_search_stamp() {

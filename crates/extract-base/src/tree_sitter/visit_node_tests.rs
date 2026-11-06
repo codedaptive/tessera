@@ -1,5 +1,5 @@
 use super::{test_support::*, ExtractorContext, LanguageHooks, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 struct Consume;

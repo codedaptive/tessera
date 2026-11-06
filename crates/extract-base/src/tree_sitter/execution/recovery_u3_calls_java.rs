@@ -6,7 +6,9 @@
 use super::native_fixture::Native;
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::edges_in;
-use crate::shared::{EdgeKind, ExtractionResult, Language};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 fn java(source: &str) -> ExtractionResult {
     let native = Native {

@@ -7,7 +7,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::PathBuf;
 use std::process::Command;
 
-use tessera::extract::ScanConfig;
+use ::source_files::ScanConfig;
 
 use crate::scan_stats_support::{git_init, git_tree, plain_tree, scan, sorted, tree, write_files};
 

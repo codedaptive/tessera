@@ -1,6 +1,9 @@
 use super::gather_explore;
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::project::test_project::{file_record, TestProject};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::TestProject;
 use std::fs;
 
 const SOURCE: &str = "export function alpha() {}\n";

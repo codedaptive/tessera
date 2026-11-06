@@ -1,7 +1,7 @@
 //! Path dependencies: `file:`, `link:` and `portal:` in every dependency field, not registry versions.
 
 use super::read_npm_path_deps::read_npm_path_deps;
-use crate::resolve::test_support::disk_context;
+use crate::test_support::disk_context;
 
 #[test]
 fn path_schemes_in_every_field_are_read() {

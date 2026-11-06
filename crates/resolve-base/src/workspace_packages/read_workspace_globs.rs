@@ -1,8 +1,9 @@
 //! `read_workspace_globs`: the workspace patterns a project declares.
 
 use super::parse_pnpm_packages::parse_pnpm_packages;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::jsonc::{read_jsonc_file, OrderedJson};
+use crate::context::ResolutionContext;
+use crate::jsonc::read_jsonc_file;
+use crate::jsonc::OrderedJson;
 
 fn strings(list: &OrderedJson) -> Vec<String> {
     list.as_array()

@@ -3,8 +3,9 @@
 //! them. A trait's own declaration is a method under its trait's name.
 
 use super::rust_methods_named::rust_methods_named;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::rust_project;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
 
 const SRC: &str = "pub struct Thing;\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        1\n    }\n}\npub struct Other;\nimpl Other {\n    pub fn get(&self) -> u8 {\n        2\n    }\n}\npub trait Shape {\n    fn get(&self) -> u8;\n}\npub fn get() -> u8 {\n    3\n}\n";
 

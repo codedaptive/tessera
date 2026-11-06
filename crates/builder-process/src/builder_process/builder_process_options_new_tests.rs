@@ -1,8 +1,8 @@
 use std::time::Duration;
 
 use super::BuilderProcessOptions;
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::BuilderTimings;
+use ::repo_state::git::fake_git::temp_dir;
+use ::builder::BuilderTimings;
 
 #[test]
 fn the_real_settings_for_a_state_folder() {

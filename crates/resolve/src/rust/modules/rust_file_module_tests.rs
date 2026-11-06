@@ -1,6 +1,7 @@
 use super::rust_file_module::rust_file_module;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 #[test]
 fn a_files_module_directory() {

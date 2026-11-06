@@ -1,4 +1,4 @@
-use crate::extract::discover::include_static_roots;
+use crate::discover::include_static_roots;
 
 fn roots(patterns: &[&str]) -> Vec<String> {
     include_static_roots(&patterns.iter().map(|p| p.to_string()).collect::<Vec<_>>())

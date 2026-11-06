@@ -1,6 +1,6 @@
 //! The nearest git entry above the real location of a call's path, without spawning git.
 
-use crate::shared::git::canonical_with_missing_tail;
+use ::shared::git::canonical_with_missing_tail;
 use std::path::{Path, PathBuf};
 
 /// A main checkout's `.git` directory and a linked worktree's `.git` file both mark a worktree root.

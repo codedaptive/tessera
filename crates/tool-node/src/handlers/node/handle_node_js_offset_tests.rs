@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 
-use crate::tools::handlers::test_graph::source_project;
-use crate::tools::project::test_project::TestProject;
+use ::tool_support::handlers::test_graph::source_project;
+use ::tool_support::project::test_project::TestProject;
 
 use super::{handle_node, handle_node_js_offset};
 

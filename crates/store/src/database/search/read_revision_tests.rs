@@ -1,10 +1,10 @@
 //! `read_revision`: absent, a stored count, and text that is not one.
 
-use crate::store::database::search::read_revision::read_revision;
-use crate::store::database::search::revision_key::REVISION_KEY;
-use crate::store::database::test_store::writer;
-use crate::store::database::StoreError;
-use crate::store::row::RowError;
+use crate::database::search::read_revision::read_revision;
+use crate::database::search::revision_key::REVISION_KEY;
+use crate::database::test_store::writer;
+use crate::database::StoreError;
+use crate::row::RowError;
 
 #[test]
 fn reads_none_when_absent_and_the_stored_count_when_set() {

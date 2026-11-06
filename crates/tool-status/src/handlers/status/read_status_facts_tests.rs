@@ -1,10 +1,12 @@
 use rusqlite::Connection;
 
-use crate::shared::{FileRecord, Language};
-use crate::store::location::database_path;
-use crate::store::StoreError;
-use crate::sync::PendingChangeCounts;
-use crate::tools::project::test_project::{file_record, TestProject};
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::store::location::database_path;
+use ::store::StoreError;
+use ::repo_state::PendingChangeCounts;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::TestProject;
 
 use super::change_counts::ChangeCounts;
 use super::read_status_facts_with_measure::read_status_facts_with_measure;

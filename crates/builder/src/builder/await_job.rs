@@ -6,7 +6,7 @@ use std::time::Duration;
 use super::job_outcome::JobOutcome;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 /// How long a waiter sleeps between rechecks when nothing is announced: every change is announced, so this only
 /// bounds a missed wake-up.

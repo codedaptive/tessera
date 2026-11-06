@@ -1,5 +1,5 @@
 use super::pre_parse;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn csharp_blanks_its_conditional_directives() {

@@ -1,6 +1,6 @@
 //! What `serve --mcp` prints when a person runs it in a terminal.
 
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 use std::sync::LazyLock;
 
 /// The fork's explanation (src/bin/codegraph.ts, `serve --mcp` with an interactive stdin), as written to

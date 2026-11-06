@@ -1,5 +1,5 @@
 use super::test_support::normalized;
-use crate::shared::Language;
+use ::shared::Language;
 #[test]
 fn member_values_keep_only_the_receiver_shapes_the_resolver_knows() {
     assert_eq!(

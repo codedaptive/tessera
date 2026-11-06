@@ -2,7 +2,8 @@
 use super::{
     build_explore_with_capabilities::build_explore_with_capabilities, rendering::ExploreAnswer,
 };
-use crate::tools::{explore::session::ExploreProjectState, project::IndexedProject};
+use crate::explore::session::ExploreProjectState;
+use ::tool_support::project::IndexedProject;
 use serde_json::{Map, Value};
 
 /// Builds text and delivery proof without mutating history. `prior` is the trusted bounded view for this project.

@@ -1,5 +1,7 @@
 use super::git_common_dir;
-use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
+use crate::test_repo::add_worktree;
+use crate::test_repo::init_repo;
+use crate::test_repo::TempDir;
 
 #[test]
 fn a_checkout_and_its_linked_worktree_share_the_common_dir() {

@@ -3,9 +3,9 @@
 use super::extensions_for::extensions_for;
 use super::own_config_candidates::own_config_candidates;
 use super::try_with_extensions::try_with_extensions;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::project_config::ProjectConfig;
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use crate::project_config::ProjectConfig;
+use ::shared::Language;
 
 /// A specifier `is_external_import` takes for a package, resolved through the importing app's tsconfig or jsconfig as
 /// tsc and a paths-aware bundler resolve it: the most specific `paths` pattern (a catch-all `"*": ["./src/*"]`, an alias

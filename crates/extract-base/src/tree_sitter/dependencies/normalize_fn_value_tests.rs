@@ -1,5 +1,5 @@
 use super::test_support::normalized;
-use crate::shared::Language;
+use ::shared::Language;
 #[test]
 fn wrappers_normalize_values_but_not_calls_or_pointer_dereferences() {
     assert_eq!(

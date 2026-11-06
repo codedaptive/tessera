@@ -1,8 +1,10 @@
 //! Where the function around a reference starts.
 
 use super::enclosing_scope_start_line::enclosing_scope_start_line;
-use crate::resolve::test_support::{swift_project, uref};
-use crate::shared::{EdgeKind, Language};
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 const FILE: &str = "struct Holder {\n    func outer() {\n        func inner() {\n            run()\n        }\n    }\n}\nlet top = 1\n";
 

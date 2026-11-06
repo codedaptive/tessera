@@ -1,9 +1,8 @@
 use super::{file_matches_row, PathChecks};
-use crate::store::Store;
-use crate::tools::grep::{
-    lookup::is_line_only_language,
-    search::{GrepError, RawHit},
-};
+use ::store::Store;
+use crate::grep::lookup::is_line_only_language;
+use crate::grep::search::GrepError;
+use crate::grep::search::RawHit;
 use std::collections::HashSet;
 use std::path::Path;
 

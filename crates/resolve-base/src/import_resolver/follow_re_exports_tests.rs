@@ -5,11 +5,12 @@ use std::collections::HashSet;
 use super::export_want::ExportWant;
 use super::js_import_resolver::JsImportResolver;
 use super::test_fixture::{decl, project};
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn follow(
     files: &[(&str, &str)],
-    nodes: Vec<crate::shared::Node>,
+    nodes: Vec<::shared::Node>,
     want: ExportWant,
 ) -> Option<String> {
     let ctx = project(files, nodes);

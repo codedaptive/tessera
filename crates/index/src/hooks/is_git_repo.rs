@@ -2,7 +2,8 @@
 
 use std::path::Path;
 
-use crate::sync::{Git, GitAnswer};
+use ::repo_state::Git;
+use ::repo_state::GitAnswer;
 
 /// The fork's `isGitRepo`: `git rev-parse --is-inside-work-tree` says `true`. False when git is missing or the path
 /// is not in a repository.

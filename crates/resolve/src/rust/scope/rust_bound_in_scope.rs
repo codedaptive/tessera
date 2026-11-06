@@ -1,12 +1,18 @@
 //! `rust_bound_in_scope`: can a bare name mean another file's item, by what the file brings in?
 
 use super::is_rust_prelude_name::is_rust_prelude_name;
-use crate::resolve::rust::cargo::rust_use_can_reach;
-use crate::resolve::rust::modules::{is_rust_module_item_kind, rust_glob_scope, rust_use_items_at};
-use crate::resolve::rust::uses::rust_uses_of;
-use crate::resolve::rust::{rust_byte_column, RustCx};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use crate::rust::cargo::rust_use_can_reach;
+use crate::rust::modules::is_rust_module_item_kind;
+use crate::rust::modules::rust_glob_scope;
+use crate::rust::modules::rust_use_items_at;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::rust_byte_column;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn is_word(c: u8) -> bool {
     c.is_ascii_alphanumeric() || c == b'_'

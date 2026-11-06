@@ -1,4 +1,4 @@
-use crate::extract::discover::staged_entries;
+use crate::discover::staged_entries;
 
 #[test]
 fn splits_paths_and_spots_gitlinks() {

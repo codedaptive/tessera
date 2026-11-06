@@ -1,7 +1,7 @@
 //! `merge_extra_json`: a node row's extra-properties JSON laid over the decoded node.
 
-use crate::extract::KernelError;
-use crate::shared::Node;
+use crate::KernelError;
+use ::shared::Node;
 
 /// `node` with each key of the JSON object `extra` set on it, as the fork's `Object.assign(node, JSON.parse(extra))`
 /// does. The fork's `Node` is an open object; ours is a closed struct, so a key it has no field for is dropped. JSON

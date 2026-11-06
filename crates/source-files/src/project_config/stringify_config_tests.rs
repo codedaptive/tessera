@@ -1,5 +1,6 @@
 use super::stringify_config::stringify_config;
-use crate::extract::liquid::json::{parse_json, JsonKind};
+use crate::liquid::json::parse_json;
+use crate::liquid::json::JsonKind;
 
 fn stringify(text: &str) -> String {
     let values = parse_json(&text.encode_utf16().collect::<Vec<_>>(), false).unwrap();

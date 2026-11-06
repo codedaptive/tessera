@@ -1,12 +1,14 @@
 //! `rust_traits_method_call`: typed trait objects and bounds name trait declarations, not arbitrary impls.
 
 use super::{rust_provided_method, rust_trait_methods, rust_trait_of};
-use crate::resolve::rust::{
-    types::{rust_path_head, rust_type_lookup, RustWrittenType},
-    RustCx,
-};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::NodeKind;
+use crate::rust::types::rust_path_head;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::NodeKind;
 
 /// Outer `None` means no project trait declaration was located; `Some(None)` is an authoritative no-target.
 pub(crate) fn rust_traits_method_call(

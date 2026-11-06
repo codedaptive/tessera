@@ -1,7 +1,7 @@
 //! `StoreGraph::take_error`: nothing after clean reads; a recorded error is handed out once.
 
-use crate::store::StoreError;
-use crate::tools::graph::reader::GraphReader;
+use ::store::StoreError;
+use crate::graph::reader::GraphReader;
 
 use super::test_index::TestIndex;
 

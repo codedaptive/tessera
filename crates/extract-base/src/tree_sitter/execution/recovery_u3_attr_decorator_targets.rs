@@ -4,7 +4,10 @@
 
 use super::native_fixture::Native;
 use super::observe::extract_checked;
-use crate::shared::{EdgeKind, ExtractionResult, Language, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 /// The `decorates` refs from every node named `owner`, in emission order, with line and column.
 fn decorates_in<'a>(result: &'a ExtractionResult, owner: &str) -> Vec<(&'a str, u32, u32)> {

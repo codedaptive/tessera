@@ -1,7 +1,7 @@
 //! Direct string arguments of tuple-entry generics are searchable contract methods.
 
 use super::super::{ExtractedNodeIndex, ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

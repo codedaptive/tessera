@@ -1,5 +1,6 @@
 use super::test_support::*;
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn the_approved_native_grammar_parses_the_module_and_records_without_kernel_fallback() {

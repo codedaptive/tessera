@@ -1,7 +1,8 @@
 //! Ordinary aliases continue declaration traversal; resolved aggregates consume their inner definition.
 
 use super::super::{docstring_for, extract_name, ExtractorContext, NodeExtra};
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

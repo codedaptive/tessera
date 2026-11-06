@@ -1,9 +1,11 @@
 //! What a type parameter is bounded by.
 
 use super::type_parameter_bound_in::type_parameter_bound_in;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn decl(ctx: &mut MemoryContext, file: &str, text: &str) -> Node {
     ctx.add_file(file, text);

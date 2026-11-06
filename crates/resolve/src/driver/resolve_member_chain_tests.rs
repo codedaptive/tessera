@@ -1,10 +1,18 @@
 //! `resolve_one` for the shapes the import strategy must not link: an untyped member chain and a call on a call result.
 
-use super::{ImportStrategy, ReferenceResolver};
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::driver::ImportStrategy;
+use super::ReferenceResolver;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// An import strategy that resolves everything to `target`, and says whether the file imports the root as a namespace.
 struct ToTarget {

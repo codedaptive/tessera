@@ -3,7 +3,8 @@
 //! they resolve to.
 
 use super::extract_liquid;
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 /// The notice Shopify's theme editor writes at the top of every JSON template and section group it saves.
 const EDITOR_NOTICE: [&str; 5] = [

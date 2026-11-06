@@ -1,8 +1,9 @@
 //! `IndexedProject::search_nodes_js_limit` (queries.ts:1777-1914).
 
 use super::indexed_project::IndexedProject;
-use crate::shared::NodeKind;
-use crate::tools::search::rank::{SearchLimit, SearchResult};
+use ::shared::NodeKind;
+use ::search::search::rank::SearchLimit;
+use ::search::search::rank::SearchResult;
 
 impl IndexedProject {
     /// Search with `limit` as the number the fork's `searchNodes` receives; the caller performs the CLI's

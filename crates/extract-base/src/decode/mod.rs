@@ -1,6 +1,4 @@
-//! Decoding the kernel's five flat tables (meta, nodes, edges, refs, arena; layout in `kernel/src/buffers.rs`) into
-//! the shared data model, field for field as the fork's `decodeExtractBuffers` (`src/extraction/kernel/decode.ts`)
-//! does. Crate-internal: `extract_file` is the only caller.
+//! extract-base's modules from the extract lane.
 
 mod arena_list;
 mod arena_str;
@@ -14,9 +12,7 @@ mod merge_extra_json;
 mod read_u32;
 mod table_meta;
 mod tri_flag;
-
-pub(crate) use decode_tables::decode_tables;
-
+pub use decode_tables::decode_tables;
 #[cfg(test)]
 mod arena_list_tests;
 #[cfg(test)]

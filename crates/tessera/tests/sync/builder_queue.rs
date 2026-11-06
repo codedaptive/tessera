@@ -4,7 +4,11 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
-use tessera::sync::{BuilderQueue, BuilderQueueError, JobKind, QueueClock, BUILDER_QUEUE_FILENAME};
+use ::builder::BuilderQueue;
+use ::builder::BuilderQueueError;
+use ::builder::JobKind;
+use ::builder::QueueClock;
+use ::builder::BUILDER_QUEUE_FILENAME;
 
 use crate::support::temp_tree;
 

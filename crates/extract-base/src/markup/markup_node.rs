@@ -1,6 +1,8 @@
 //! `markup_node`: a node the hand-written markup extractors make themselves, with only the fields the fork sets.
 
-use crate::shared::{Language, Node, NodeKind};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// A node with `id`, `kind`, `name` and `qualified_name` in `file_path`, read as `language`, stamped `updated_at`;
 /// on line 1, columns 0, and every optional field unset. Each caller sets the span and `is_exported` the fork's

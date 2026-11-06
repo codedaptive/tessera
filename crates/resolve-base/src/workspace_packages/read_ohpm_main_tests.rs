@@ -1,7 +1,7 @@
 //! An ohpm member's `main`, as a project-relative path that stays in the project.
 
 use super::read_ohpm_main::read_ohpm_main;
-use crate::resolve::test_support::disk_context;
+use crate::test_support::disk_context;
 
 fn main_of(manifest: &str) -> Option<String> {
     read_ohpm_main(

@@ -1,7 +1,8 @@
 use super::rust_visible_use_at::rust_visible_use_at;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::sample_rust_project;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
 
 #[test]
 fn a_blocks_use_is_visible_inside_it_and_a_modules_everywhere_in_it() {

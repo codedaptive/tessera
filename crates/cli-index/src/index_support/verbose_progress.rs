@@ -1,8 +1,9 @@
 //! Plain timestamped progress, using only sync-owned progress fields.
 
 use super::format_number;
-use crate::cli::Glyphs;
-use crate::sync::{IndexPhase, IndexProgress};
+use ::cli_support::Glyphs;
+use ::index::IndexPhase;
+use ::index::IndexProgress;
 use std::io::{self, Write};
 
 /// Reports phase transitions, five-percentage-point steps, and bounded scanning counts.

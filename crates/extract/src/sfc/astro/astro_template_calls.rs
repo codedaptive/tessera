@@ -4,9 +4,12 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::super::js::{js_regex, line_ranges};
+use ::source_files::js::js_regex;
+use ::source_files::js::line_ranges;
 use super::super::{expression_calls, markup_ref};
-use crate::shared::{EdgeKind, Language, UnresolvedReference};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::UnresolvedReference;
 
 /// A complete `{…}` group on one line, not a JSX comment (`{/* … */}`).
 static EXPR: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"\{([^}/][^}]*)\}", ""));

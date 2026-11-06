@@ -1,5 +1,5 @@
-use crate::server::projects::ProjectHandle;
-use crate::shared::Language;
+use ::server_core::projects::ProjectHandle;
+use ::shared::Language;
 
 use super::test_project::TestProject;
 

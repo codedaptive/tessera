@@ -3,8 +3,10 @@
 use std::path::PathBuf;
 
 use serde_json::{json, Value};
-use tessera::extract::extract_file;
-use tessera::shared::{ExtractionResult, Language, NodeKind};
+use ::extract::extract_file;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// (language, fixture file under `fixtures/`). The fixtures are the fork's `__tests__/fixtures/kernel-parity`
 /// files at f2b04c92, except TypeScript (`factory-closure-ts/src/services/metric-service.ts`: the kernel-parity

@@ -1,8 +1,12 @@
 //! `extract_inline_imports` through native extractions with no import hook (f2b04c92 tree-sitter.ts:4841-4948).
 
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::members_types::native_fixture::Native;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn extract(grammar: &'static str, language: Language, imports: &'static [&'static str], source: &str) -> ExtractionResult {
     let native = Native { imports, calls: &[], ..Native::bound(grammar, language) };

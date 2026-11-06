@@ -1,13 +1,16 @@
 //! `match_rust_self_path`: Self paths select the implementing type before its trait.
 
-use crate::resolve::rust::{
-    calls::{rust_pick_method, rust_trait_of},
-    scope::is_rust_trait_impl_method,
-    types::{rust_self_type, rust_type_lookup, RustCallResult},
-    RustCx,
-};
-use crate::resolve::types::{ResolvedBy, UnresolvedRef};
-use crate::shared::{Language, NodeKind};
+use crate::rust::calls::rust_pick_method;
+use crate::rust::calls::rust_trait_of;
+use crate::rust::scope::is_rust_trait_impl_method;
+use crate::rust::types::rust_self_type;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::types::RustCallResult;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 pub(crate) fn match_rust_self_path(method: &str, r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
     let Some((name, path, trait_name, is_trait)) = rust_self_type(r, cx) else {

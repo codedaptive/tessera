@@ -2,11 +2,11 @@
 //! structs with their fields, `-type`/`-opaque` as aliases with no calls to the type names inside them, `-define` as
 //! constants, and the include and import attributes.
 
-use tessera::shared::NodeKind;
+use ::shared::NodeKind;
 
 use crate::erlang_support::{extract_erlang, names, CALLS, IMPORTS};
 
-fn names_of(result: &tessera::shared::ExtractionResult, kind: NodeKind) -> Vec<&str> {
+fn names_of(result: &::shared::ExtractionResult, kind: NodeKind) -> Vec<&str> {
     result.nodes.iter().filter(|n| n.kind == kind).map(|n| n.name.as_str()).collect()
 }
 

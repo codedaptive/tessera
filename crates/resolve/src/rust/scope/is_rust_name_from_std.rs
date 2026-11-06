@@ -1,10 +1,15 @@
 //! `is_rust_name_from_std`: was a bare Rust name brought in from the standard library?
 
-use crate::resolve::rust::modules::{rust_crate_root_module, rust_module_at, rust_ref_offset, rust_submodule};
-use crate::resolve::rust::modules::rust_visible_use_at;
-use crate::resolve::rust::uses::{rust_uses_of, RustUsePath, RUST_STD_ROOTS};
-use crate::resolve::rust::RustCx;
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::modules::rust_crate_root_module;
+use crate::rust::modules::rust_module_at;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::modules::rust_submodule;
+use crate::rust::modules::rust_visible_use_at;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::uses::RustUsePath;
+use crate::rust::uses::RUST_STD_ROOTS;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 /// Whether the bare Rust name where `r` is was brought in from the standard library (the fork's `isRustNameFromStd`):
 /// by the `use` that binds it there, or with none, the file's last `use` of it; unless the crate holds a module by the

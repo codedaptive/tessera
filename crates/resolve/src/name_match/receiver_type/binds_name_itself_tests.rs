@@ -1,9 +1,10 @@
 //! A function body's own bindings of a name.
 
 use super::binds_name_itself::binds_name_itself;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn binds(body: &str, name: &str) -> bool {
     let mut ctx = MemoryContext::default();

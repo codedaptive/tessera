@@ -1,7 +1,7 @@
 //! `nodes_in_file_named`: a file's nodes with one name, in index order.
 
-use crate::resolve::context::ResolutionContext;
-use crate::shared::Node;
+use crate::context::ResolutionContext;
+use ::shared::Node;
 
 /// The file's nodes named `name`, in `get_nodes_in_file` order.
 pub fn nodes_in_file_named(file: &str, name: &str, ctx: &dyn ResolutionContext) -> Vec<Node> {

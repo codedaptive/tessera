@@ -1,7 +1,7 @@
 //! `SearchWriter::compact`.
 
 use super::search_writer::SearchWriter;
-use crate::shared::Node;
+use ::shared::Node;
 
 impl SearchWriter {
     /// Fold the delta tier into a new base: a `rebuild` from `nodes`, which must be every node the store holds now

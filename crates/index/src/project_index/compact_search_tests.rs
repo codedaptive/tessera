@@ -1,7 +1,7 @@
 use super::compact_search;
-use crate::shared::test_support::TempDir;
-use crate::store::Store;
-use crate::tools::search::corpus::SearchWriter;
+use ::shared::test_support::TempDir;
+use ::store::Store;
+use ::search::search::corpus::SearchWriter;
 
 #[test]
 fn a_small_delta_needs_no_compaction_or_stamp_change() {

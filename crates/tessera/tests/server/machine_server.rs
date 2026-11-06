@@ -8,10 +8,15 @@ use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::time::{Duration, Instant};
-use tessera::server::daemon::{Daemon, ServerPaths};
-use tessera::server::engine::Engine;
-use tessera::server::projects::{open_fake_project, OpenProjects};
-use tessera::server::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
+use ::server_host::daemon::Daemon;
+use ::server_host::daemon::ServerPaths;
+use ::server_host::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::protocol::ToolResult;
 
 /// Opens the call's project through the server's table and answers its root and the session's focus.
 struct OpensProject;

@@ -1,7 +1,8 @@
 //! A class's member-declaration lines.
 
 use super::class_member_lines::class_member_lines;
-use crate::resolve::test_support::{node_at, swift_project};
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
 
 const FILE: &str = "class Screen {
     var cache: ImageCache! // the cache

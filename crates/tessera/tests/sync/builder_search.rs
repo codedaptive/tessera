@@ -9,10 +9,14 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use serde_json::json;
-use tessera::store::location::database_path;
-use tessera::store::Store;
-use tessera::sync::{sync_repo, IndexOptions, NoSearchSink};
-use tessera::tools::search::corpus::{search_sidecar_path, SearchReader, SearchWriter};
+use ::store::location::database_path;
+use ::store::Store;
+use ::index::sync_repo;
+use ::index::IndexOptions;
+use ::index::NoSearchSink;
+use ::search::search::corpus::search_sidecar_path;
+use ::search::search::corpus::SearchReader;
+use ::search::search::corpus::SearchWriter;
 
 use crate::builder_service_support::{in_process_with, JobLines, Wire};
 use crate::support::{temp_tree, write};

@@ -1,6 +1,7 @@
 use super::rust_scopes_of::rust_scopes_of;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 #[test]
 fn a_file_is_read_once_and_a_missing_one_is_none() {

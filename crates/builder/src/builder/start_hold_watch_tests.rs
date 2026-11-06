@@ -3,9 +3,11 @@ use std::sync::Arc;
 
 use super::builder_test_support::{idle_shared, idle_shared_with, indexed_repo};
 use super::start_hold_watch::start_hold_watch;
-use crate::store::location::database_path;
-use crate::store::Store;
-use crate::sync::{WatchOptions, WatchProbe, WatchSyncOptions};
+use ::store::location::database_path;
+use ::store::Store;
+use ::watcher::WatchOptions;
+use ::watcher::WatchProbe;
+use ::watch_sync::WatchSyncOptions;
 
 #[test]
 fn the_watcher_starts_on_the_root_with_the_services_options() {

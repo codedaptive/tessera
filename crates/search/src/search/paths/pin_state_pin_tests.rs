@@ -1,7 +1,7 @@
 //! `PinState::pin`: consuming a token and pinning its files.
 
 use super::pin_state_fixture::{paths, pin_state};
-use crate::tools::search::paths::QueryLineAnchor;
+use crate::search::paths::QueryLineAnchor;
 
 #[test]
 fn one_file_is_pinned_remembered_and_anchored() {

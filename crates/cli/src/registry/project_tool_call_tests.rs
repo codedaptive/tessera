@@ -6,24 +6,31 @@ use persistence_kit::{
 };
 use serde_json::{json, Map, Value};
 
-use crate::server::anchor::RepoAnchor;
-use crate::server::projects::{open_fake_project, OpenProjects, ProjectOpener};
-use crate::server::protocol::{ToolCall, ToolResult};
-use crate::shared::test_repo::init_repo;
-use crate::shared::test_support::TempDir;
-use crate::shared::Language;
-use crate::store::location::{database_path, remove_database_files};
-use crate::store::schema::{store_schema, STORE_KIT_ID, STORE_SCHEMA_VERSION};
-use crate::tools::handlers::status::{handle_status_with_measure, status_definition};
-use crate::tools::project::open_indexed_project;
-use crate::tools::project::test_project::TestProject;
+use ::server_core::anchor::RepoAnchor;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::projects::ProjectOpener;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::shared::test_repo::init_repo;
+use ::shared::test_support::TempDir;
+use ::shared::Language;
+use ::store::location::database_path;
+use ::store::location::remove_database_files;
+use ::store::schema::store_schema;
+use ::store::schema::STORE_KIT_ID;
+use ::store::schema::STORE_SCHEMA_VERSION;
+use ::tool_status::handlers::status::handle_status_with_measure;
+use ::tool_status::handlers::status::status_definition;
+use ::tool_support::project::open_indexed_project;
+use ::tool_support::project::test_project::TestProject;
 
-use super::index_root_fixture_tests::{
+use crate::registry::index_root_fixture_tests::{
     answer, index_at, open_table, sentinel_kept, sentinel_slot, wire_call, Form, FORMS,
 };
-use super::project_answer::ProjectAnswer;
-use super::project_tool::ProjectTool;
-use super::tool_registry::tool_registry;
+use ::tool_support::registry::project_answer::ProjectAnswer;
+use ::tool_support::registry::project_tool::ProjectTool;
+use crate::registry::tool_registry::tool_registry;
 
 /// A call of `tool` on `path` with `args`, in a session anchored (outside git) at `anchor`, over `projects`.
 fn call(

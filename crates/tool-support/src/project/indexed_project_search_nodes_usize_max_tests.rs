@@ -1,7 +1,9 @@
 //! `IndexedProject::search_nodes` with `limit: usize::MAX` and an unreadable sidecar: LIKE answers with the limit
 //! as it is, uncut (the usize path never multiplies a limit for a source that does not run).
 
-use crate::shared::{Language, Node, NodeKind};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 use super::test_project::{file_record, node, TestProject};
 

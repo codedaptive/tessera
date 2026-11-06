@@ -1,6 +1,8 @@
 //! `blank_c_trailing_param_attr_macros`: the fork's `blankCTrailingParamAttrMacros`.
 
-use crate::extract::js::{is_word, js_view, word_end};
+use ::source_files::js::is_word;
+use ::source_files::js::js_view;
+use ::source_files::js::word_end;
 
 /// Blank an ALL-CAPS attribute macro of at least three units after a parameter's name, right before `,` or `)`:
 /// git's `int argc UNUSED,` and `struct repository *repo UNUSED)`, `MAYBE_UNUSED`, `G_GNUC_UNUSED`. Two identifiers

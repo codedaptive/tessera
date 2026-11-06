@@ -1,7 +1,10 @@
-use crate::shared::{Language, Node, NodeKind};
-use crate::store::location::database_path;
-use crate::tools::handlers::impact::handle_impact;
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::store::location::database_path;
+use crate::handlers::impact::handle_impact;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 use serde_json::json;
 
 #[test]

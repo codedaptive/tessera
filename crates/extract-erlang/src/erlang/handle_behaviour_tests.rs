@@ -1,5 +1,6 @@
 use super::test_support::*;
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn behaviour_reference_is_attributed_to_the_namespace_and_positioned_on_the_attribute() {

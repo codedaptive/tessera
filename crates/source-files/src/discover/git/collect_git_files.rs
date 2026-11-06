@@ -2,18 +2,18 @@
 
 use std::path::Path;
 
-use crate::extract::discover::build_default_ignore;
-use crate::extract::discover::classify_git_dir;
-use crate::extract::discover::GitDirKind;
-use crate::extract::discover::defaults_only_ignore;
-use crate::extract::discover::find_ignored_embedded_repos;
-use crate::shared::GitignoreRules;
-use crate::extract::discover::gitlink_embedded_repo_skipped;
-use crate::extract::discover::ls_files_staged;
-use crate::extract::discover::normalize_path;
-use crate::extract::discover::run_git;
-use crate::extract::discover::staged_entries;
-use crate::extract::discover::UniquePaths;
+use crate::discover::build_default_ignore;
+use crate::discover::classify_git_dir;
+use crate::discover::GitDirKind;
+use crate::discover::defaults_only_ignore;
+use crate::discover::find_ignored_embedded_repos;
+use ::shared::GitignoreRules;
+use crate::discover::gitlink_embedded_repo_skipped;
+use crate::discover::ls_files_staged;
+use crate::discover::normalize_path;
+use crate::discover::run_git;
+use crate::discover::staged_entries;
+use crate::discover::UniquePaths;
 
 /// The fork's `collectGitFiles`: adds to `files`, each path prefixed with `prefix` so it stays relative to the scan
 /// root, the tracked files of `repo_dir` (active submodules expanded) and its untracked, not-ignored files; then

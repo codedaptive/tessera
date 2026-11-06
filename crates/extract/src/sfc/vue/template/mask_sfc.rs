@@ -4,7 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::super::super::js::{js_regex, js_view};
+use ::source_files::js::js_regex;
+use ::source_files::js::js_view;
 
 /// `/<(script|style)(\s[^>]*)?>[\s\S]*?<\/\1\s*>/g` with the backreference written as one alternative per name.
 static BLOCK: LazyLock<Option<Regex>> = LazyLock::new(|| {

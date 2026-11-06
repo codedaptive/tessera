@@ -2,9 +2,10 @@ use std::path::Path;
 
 use super::hooks_test_support::{read, repo_git};
 use super::{install_git_sync_hook, GitHookName, DEFAULT_SYNC_HOOKS};
-use crate::shared::PROGRAM_NAME;
-use crate::sync::git::fake_git::{temp_dir, FakeGit};
-use crate::sync::GitAnswer;
+use ::shared::PROGRAM_NAME;
+use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::FakeGit;
+use ::repo_state::GitAnswer;
 
 #[test]
 fn installs_all_default_hooks_executable_invoking_the_program_sync() {
@@ -79,7 +80,7 @@ fn honours_an_absolute_hooks_path() {
 #[test]
 fn skips_outside_a_repository_and_for_a_path_with_a_line_break() {
     let root = temp_dir("install-skip");
-    let git = FakeGit::new(|_: &Path, _: &[&str]| crate::sync::git::fake_git::not_a_repository());
+    let git = FakeGit::new(|_: &Path, _: &[&str]| ::repo_state::git::fake_git::not_a_repository());
     let result = install_git_sync_hook(&git, &root, &DEFAULT_SYNC_HOOKS);
     assert_eq!(result.skipped.as_deref(), Some("not a git repository"));
     assert_eq!(result.hooks_dir, None);

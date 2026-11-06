@@ -1,7 +1,7 @@
 //! `StoreContext::with_memo_bounds`: the bounds size the memos; `new` takes the default ones.
 
 use super::{MemoBounds, StoreContext};
-use crate::resolve::test_support::TempStore;
+use crate::test_support::TempStore;
 
 #[test]
 fn the_bounds_size_the_memos() {

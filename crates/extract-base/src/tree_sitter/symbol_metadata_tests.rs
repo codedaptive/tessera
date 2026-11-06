@@ -1,5 +1,6 @@
 use super::{test_support::*, MetadataHooks};
-use crate::shared::{NodeKind, Visibility};
+use ::shared::NodeKind;
+use ::shared::Visibility;
 use ::tree_sitter::Node;
 
 struct Metadata;

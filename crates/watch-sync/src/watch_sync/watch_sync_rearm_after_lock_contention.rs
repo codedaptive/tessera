@@ -5,7 +5,7 @@ use std::time::Instant;
 use super::driver_message::DriverMessage;
 use super::start_watcher::start_watcher;
 use super::WatchSync;
-use crate::sync::WatchStartError;
+use ::watcher::WatchStartError;
 
 impl WatchSync {
     /// The fork's `rearmAfterLockContention`, called when a caller next uses the graph: restarts a watcher that

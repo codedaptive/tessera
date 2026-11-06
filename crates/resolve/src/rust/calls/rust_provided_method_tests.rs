@@ -2,9 +2,13 @@
 //! type with no impl of the trait gets none, and two traits that both provide the method for the type are ambiguous.
 
 use super::rust_provided_method::rust_provided_method;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const ONE_TRAIT: &str = "pub trait Shape {\n    fn describe(&self) -> u8 {\n        1\n    }\n}\npub struct Thing;\nimpl Shape for Thing {}\nfn f(t: Thing) {\n    let _last = 0;\n}\n";
 

@@ -7,11 +7,19 @@ use super::reextract::reextract;
 use super::remove_files::remove_files;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
-use crate::store::StoreError;
-use crate::sync::{
-    begin_git_index_state, elapsed_ms, finish_git_index_state, new_index_result, notify_search, pool_shape,
-    resolve_step, IndexPhase, IndexProgress, ResolutionOutcome, SearchSink, SyncResult,
-};
+use ::store::StoreError;
+use crate::begin_git_index_state;
+use crate::elapsed_ms;
+use crate::finish_git_index_state;
+use crate::new_index_result;
+use crate::notify_search;
+use crate::pool_shape;
+use crate::resolve_step;
+use crate::IndexPhase;
+use crate::IndexProgress;
+use crate::ResolutionOutcome;
+use ::search::SearchSink;
+use crate::SyncResult;
 
 /// Why a sync that changed nothing did not resolve. References still pending from an earlier run that did not
 /// resolve (turned off, cancelled or failed) are tried by the next sync that writes or removes a file.

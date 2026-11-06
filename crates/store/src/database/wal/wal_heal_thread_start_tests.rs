@@ -2,7 +2,7 @@
 
 use super::test_wal::{holder, wal_len, MIB};
 use super::wal_heal_thread::WalHealThread;
-use crate::store::test_dir::TestDir;
+use crate::test_dir::TestDir;
 
 #[test]
 fn below_the_threshold_starts_no_thread() {

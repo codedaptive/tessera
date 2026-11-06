@@ -1,7 +1,9 @@
 use super::builder_test_support::idle_shared;
 use super::run_job::run_job;
 use super::StepOutcome;
-use crate::sync::{JobKind, QueuedJob, WatchSyncError};
+use crate::JobKind;
+use crate::QueuedJob;
+use ::watch_sync::WatchSyncError;
 
 #[test]
 fn the_kinds_of_later_features_are_not_available_yet() {

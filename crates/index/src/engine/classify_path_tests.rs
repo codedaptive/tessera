@@ -1,8 +1,8 @@
 use super::classify_path::classify_path;
 use super::engine_test_support::put;
-use super::path_change::PathChange;
-use crate::extract::hash_content;
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::engine::path_change::PathChange;
+use ::source_files::hash_content;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn each_verdict_from_disk_and_the_record() {

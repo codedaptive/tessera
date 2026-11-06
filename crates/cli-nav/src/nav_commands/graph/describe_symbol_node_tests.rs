@@ -1,5 +1,5 @@
 use super::describe_symbol_node;
-use crate::shared::Node;
+use ::shared::Node;
 use serde_json::json;
 
 fn node(name: &str, qualified_name: &str, kind: &str, language: &str, path: &str, line: u32) -> Node {

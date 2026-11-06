@@ -1,5 +1,6 @@
 //! The original complete source line at a dispatch site, trimmed and capped for display.
-use crate::tools::search::{is_js_whitespace, js_length};
+use ::search::search::is_js_whitespace;
+use ::search::search::js_length;
 pub(super) fn boundary_snippet(text: &str, index: usize) -> String {
     let Some(before) = text.get(..index) else {
         return String::new();
@@ -11,7 +12,7 @@ pub(super) fn boundary_snippet(text: &str, index: usize) -> String {
     let end = tail.find('\n').map_or(text.len(), |at| index + at);
     let line = text[start..end].trim_matches(is_js_whitespace);
     if js_length(line) > 120 {
-        format!("{}...", crate::extract::utf16_prefix(line, 117))
+        format!("{}...", ::source_files::utf16_prefix(line, 117))
     } else {
         line.into()
     }

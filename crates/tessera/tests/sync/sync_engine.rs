@@ -6,12 +6,23 @@
 
 use std::path::Path;
 
-use tessera::shared::{EdgeKind, Node, ReferenceKind, UnresolvedReference};
-use tessera::store::Store;
-use tessera::sync::{
-    index_repo, sync_paths, sync_repo, ChangeSet, IndexOptions, IndexProgress, NoSearchSink, RecordingSearchSink,
-    SearchSink, SinkCall, INDEXED_AT_COMMIT_KEY, INDEXED_DIRTY_PATHS_KEY,
-};
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
+use ::store::Store;
+use ::index::index_repo;
+use ::index::sync_paths;
+use ::index::sync_repo;
+use ::watcher::ChangeSet;
+use ::index::IndexOptions;
+use ::index::IndexProgress;
+use ::index::NoSearchSink;
+use ::index::RecordingSearchSink;
+use ::search::SearchSink;
+use ::index::SinkCall;
+use ::index::INDEXED_AT_COMMIT_KEY;
+use ::index::INDEXED_DIRTY_PATHS_KEY;
 
 use crate::support::{git, temp_tree, write, PatientGit};
 

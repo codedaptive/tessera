@@ -1,18 +1,25 @@
 //! `serve --mcp` as the proxy to the machine server.
 
-use super::{
-    install_liveness_watchdog, install_ppid_watchdog, serve_direct, serve_engine, ServeEnv,
-};
-use crate::server::allowlist::ToolAllowlist;
-use crate::server::anchor::resolve_repo_anchor;
-use crate::server::control::may_start_server;
-use crate::server::daemon::{state_dir, ClientHello};
-use crate::server::projects::{project_idle_timeout, spawn_idle_closer};
-use crate::server::protocol::{Session, ToolRegistry};
-use crate::server::proxy::{
-    find_or_start_server, parse_daemon_retry, parse_host_ppid, run_proxy, spawn_detached_server,
-    ProxyLink,
-};
+use super::install_liveness_watchdog;
+use super::install_ppid_watchdog;
+use super::serve_direct;
+use super::serve_engine;
+use ::cli_support::ServeEnv;
+use ::server_core::allowlist::ToolAllowlist;
+use ::server_core::anchor::resolve_repo_anchor;
+use ::server_host::control::may_start_server;
+use ::server_host::daemon::state_dir;
+use ::server_host::daemon::ClientHello;
+use ::server_core::projects::project_idle_timeout;
+use ::server_core::projects::spawn_idle_closer;
+use ::server_host::protocol::Session;
+use ::server_core::protocol::ToolRegistry;
+use ::server_host::proxy::find_or_start_server;
+use ::server_host::proxy::parse_daemon_retry;
+use ::server_host::proxy::parse_host_ppid;
+use ::server_host::proxy::run_proxy;
+use ::server_host::proxy::spawn_detached_server;
+use ::server_host::proxy::ProxyLink;
 use std::io::{BufRead, Write};
 use std::path::Path;
 use std::sync::Arc;

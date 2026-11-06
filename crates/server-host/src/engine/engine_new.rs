@@ -1,8 +1,8 @@
 //! `Engine::new`.
 
 use super::Engine;
-use crate::server::projects::OpenProjects;
-use crate::server::protocol::ToolRegistry;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::ToolRegistry;
 use std::sync::{Arc, Mutex};
 
 impl Engine {

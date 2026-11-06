@@ -10,7 +10,7 @@ fn there_are_forty_two_and_unknown_is_last() {
 
 #[test]
 fn every_language_the_kernel_extracts_is_one_of_ours() {
-    for name in crate::langs::LANGUAGES {
+    for name in ::kernel::langs::LANGUAGES {
         assert!(
             name.parse::<Language>().is_ok(),
             "kernel language {name} is missing from Language"

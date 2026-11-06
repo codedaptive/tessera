@@ -4,13 +4,17 @@
 
 use super::persist_batch::persist_batch;
 use super::StoreResolution;
-use crate::extract::extract_file;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::driver::ReferenceResolver;
-use crate::resolve::store_context::StoreContext;
-use crate::resolve::test_support::TempStore;
-use crate::shared::{EdgeKind, FileRecord, Language, UnresolvedReference};
-use crate::store::{StoreBatch, StoreError};
+use ::extract::extract_file;
+use ::resolve_base::context::ResolutionContext;
+use crate::driver::ReferenceResolver;
+use ::resolve_base::store_context::StoreContext;
+use ::resolve_base::test_support::TempStore;
+use ::shared::EdgeKind;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::UnresolvedReference;
+use ::store::StoreBatch;
+use ::store::StoreError;
 
 const FILES: [(&str, &str); 2] = [
     (

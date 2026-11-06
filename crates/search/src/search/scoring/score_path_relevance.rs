@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use crate::tools::search::scoring::PathRelevanceQuery;
+use crate::search::scoring::PathRelevanceQuery;
 
 /// How well `file_path` matches `query` (see `PathRelevanceQuery::new` and `score`). A caller scoring many paths
 /// against one query prepares a `PathRelevanceQuery` once instead.

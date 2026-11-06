@@ -1,6 +1,6 @@
 use super::hooks_test_support::{read, repo_git};
 use super::{install_git_sync_hook, remove_git_sync_hook, GitHookName, DEFAULT_SYNC_HOOKS};
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn deletes_a_hook_that_was_only_ours() {

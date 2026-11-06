@@ -1,7 +1,7 @@
 //! Context's exact-name channel reuses the project's revision-aware node catalog.
 use super::IndexedProject;
-use crate::shared::NodeKind;
-use crate::tools::search::rank::SearchResult;
+use ::shared::NodeKind;
+use ::search::search::rank::SearchResult;
 use std::sync::PoisonError;
 impl IndexedProject {
     pub(crate) fn context_exact_matches(

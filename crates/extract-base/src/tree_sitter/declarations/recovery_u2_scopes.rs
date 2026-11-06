@@ -5,8 +5,12 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, node_named};
-use crate::extract::tree_sitter::{ExtractorContext, LanguageHooks, NodeExtra, WalkerOptions};
-use crate::shared::{Language, NodeKind};
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::NodeExtra;
+use crate::tree_sitter::WalkerOptions;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 struct ScopeProbe;

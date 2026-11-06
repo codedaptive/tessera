@@ -2,7 +2,9 @@ use super::{
     callable_test_support::CallableFixture, extract_tree_sitter, test_support::*, ExtractorContext,
     ImportHookOutcome, ImportInfo, LanguageHooks,
 };
-use crate::shared::{EdgeKind, ExtractionResult, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 #[test]

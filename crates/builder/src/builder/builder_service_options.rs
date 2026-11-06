@@ -4,7 +4,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use super::{BuilderTimings, BuilderToServer, HousekeepingHook};
-use crate::sync::{QueueClock, WatchSyncOptions};
+use crate::QueueClock;
+use ::watch_sync::WatchSyncOptions;
 
 /// The fork's `BuilderServiceOptions`, with the queue's state dir and clock, and Tessera's Kit release check.
 #[derive(Clone)]

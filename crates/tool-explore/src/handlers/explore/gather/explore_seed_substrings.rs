@@ -1,7 +1,9 @@
 use super::is_seed_test_path;
-use crate::shared::{Node, NodeKind};
-use crate::store::NameSubstringOptions;
-use crate::tools::{handlers::focus::in_focus, project::IndexedProject};
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::store::NameSubstringOptions;
+use ::tool_support::handlers::focus::in_focus;
+use ::tool_support::project::IndexedProject;
 
 pub(crate) fn explore_seed_substrings(
     project: &IndexedProject,
@@ -38,7 +40,7 @@ pub(crate) fn explore_seed_substrings(
             })
         })
         .collect();
-    candidates.sort_by_key(|n| crate::tools::search::js_length(&n.name));
+    candidates.sort_by_key(|n| ::search::search::js_length(&n.name));
     candidates.truncate(3);
     Ok(candidates)
 }

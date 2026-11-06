@@ -2,7 +2,7 @@
 
 use super::path_pass::path_pass;
 use super::pin_state_fixture::{paths, pin_state};
-use crate::tools::search::paths::QueryLineAnchor;
+use crate::search::paths::QueryLineAnchor;
 
 #[test]
 fn a_slashed_path_and_a_dotted_basename_are_pinned_with_their_lines() {

@@ -1,9 +1,11 @@
 //! `qualified_symbol_matches`: symbol-lookup-go-packages.test.ts "finds a definition the full-text search ranks
 //! below its cut".
 
-use crate::shared::{Language, NodeKind as K};
-use crate::tools::graph::symbol_lookup::qualified_symbol_matches;
-use crate::tools::graph::test_support::{node, FakeLookupHost};
+use ::shared::Language;
+use ::shared::NodeKind as K;
+use crate::graph::symbol_lookup::qualified_symbol_matches;
+use crate::graph::test_support::node;
+use crate::graph::test_support::FakeLookupHost;
 
 #[test]
 fn falls_back_to_the_exact_name_index_when_the_search_misses() {

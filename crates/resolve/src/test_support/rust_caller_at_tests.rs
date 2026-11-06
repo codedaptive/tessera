@@ -1,5 +1,6 @@
 use super::RustCaller;
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 #[test]
 fn a_fixture_reference_keeps_its_requested_kind_and_position() {

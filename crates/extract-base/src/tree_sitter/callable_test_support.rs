@@ -1,7 +1,7 @@
 //! Test-only TypeScript syntax for exercising common callable behavior and its language gates.
 
 use super::{LanguageExtractor, LanguageHooks, WalkerOptions};
-use crate::shared::Language;
+use ::shared::Language;
 
 pub struct CallableFixture {
     pub language: Language,

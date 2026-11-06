@@ -4,10 +4,9 @@ use super::{
     build_adaptive_section, build_cluster_section, build_whole_source, finish_file_section,
     read_explore_file, FileBudget, FileSection, RenderContext,
 };
-use crate::tools::explore::{
-    dedup::served_ranges_for_file,
-    source::{file_section_header, SourceView},
-};
+use crate::explore::dedup::served_ranges_for_file;
+use crate::explore::source::file_section_header;
+use crate::explore::source::SourceView;
 pub(crate) fn prepare_file_section(
     ctx: &RenderContext<'_>,
     group: &ExploreFileGroup,

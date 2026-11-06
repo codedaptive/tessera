@@ -2,7 +2,7 @@
 
 use super::is_type_kind::is_type_kind;
 use super::swift_types::SwiftTypes;
-use crate::shared::Node;
+use ::shared::Node;
 
 impl SwiftTypes<'_> {
     /// Does a type's qualified name fit the path a site wrote? A type declared in

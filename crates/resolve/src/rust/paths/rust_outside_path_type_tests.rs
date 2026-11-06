@@ -1,9 +1,9 @@
 use super::rust_outside_path_type;
-use crate::resolve::{
-    rust::{RustCx, RustMemo},
-    test_support::RustCaller,
-};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 #[test]
 fn outside_aliases_keep_the_original_name_and_project_roots_are_not_outside() {
     let p = RustCaller::new();

@@ -1,7 +1,9 @@
 use super::context_retrieval_fixture::context_retrieval_fixture;
 use super::*;
-use crate::shared::{Language, NodeKind};
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn text_channel_honors_copybook_term_exclusion() {
     let d = context_retrieval_fixture("ctx-text-channel");
@@ -18,10 +20,12 @@ fn text_channel_honors_copybook_term_exclusion() {
 
 #[test]
 fn text_search_reports_a_reader_failure_even_when_like_would_match() {
-    use crate::shared::{Language, NodeKind};
-    use crate::store::location::database_path;
-    use crate::tools::project::test_project::{node, TestProject};
-    use crate::tools::search::corpus::SearchWriter;
+    use ::shared::Language;
+    use ::shared::NodeKind;
+    use ::store::location::database_path;
+    use ::tool_support::project::test_project::node;
+    use ::tool_support::project::test_project::TestProject;
+    use ::search::search::corpus::SearchWriter;
 
     let dir = TestProject::with_rows(
         "ctx-text-reader-error",

@@ -1,6 +1,7 @@
 use super::super::rendering::explore_render_fixture_tests::edge;
 use super::*;
-use crate::shared::{EdgeKind, Provenance};
+use ::shared::EdgeKind;
+use ::shared::Provenance;
 #[test]
 fn wiring_paths_outside_focus_are_hidden_without_losing_the_dynamic_explanation() {
     let mut e = edge("a", "b", EdgeKind::Calls);

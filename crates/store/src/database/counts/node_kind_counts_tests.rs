@@ -1,7 +1,7 @@
 //! `Store::node_kind_counts`: only kinds with nodes.
 
-use crate::shared::NodeKind;
-use crate::store::database::test_store::seeded;
+use ::shared::NodeKind;
+use crate::database::test_store::seeded;
 
 #[test]
 fn counts_the_kinds_present() {

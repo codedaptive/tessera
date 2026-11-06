@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::tools::graph::go_package::GoPackageReader;
+use crate::graph::go_package::GoPackageReader;
 
 #[test]
 fn a_reader_over_a_missing_root_declares_nothing() {

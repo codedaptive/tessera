@@ -1,7 +1,7 @@
 //! Generated defaults upgrade; current defaults and user files remain byte-for-byte intact.
 
 use super::ensure_gitignore::ensure_gitignore;
-use crate::store::test_dir::TestDir;
+use crate::test_dir::TestDir;
 
 const DEFAULT: &str = "# CodeGraph data files — local to each machine, not for committing.\n\
 # Ignore everything in .codegraph/ except this file itself, so transient\n\

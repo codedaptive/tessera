@@ -3,8 +3,9 @@
 //! `Deref` target.
 
 use super::rust_deref_target::rust_deref_target;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::disk_context;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::disk_context;
 
 const LIB: &str = "pub struct Wrap(pub Inner);\npub struct Inner;\n\nimpl std::ops::Deref for Wrap {\n    type Target = Inner;\n    fn deref(&self) -> &Inner {\n        &self.0\n    }\n}\n";
 

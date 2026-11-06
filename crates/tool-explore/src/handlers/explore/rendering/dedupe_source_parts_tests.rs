@@ -1,5 +1,6 @@
 use super::*;
-use crate::tools::explore::{session::ExploreLineRange, source::SourceView};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::SourceView;
 #[test]
 fn suppressed_ranges_leave_only_disk_exact_narrowed_parts() {
     let text = (1..=30)

@@ -2,8 +2,10 @@
 
 use super::is_prerequisite::is_prerequisite;
 use super::ReferenceResolver;
-use crate::resolve::types::{ResolutionResult, ResolutionStats, UnresolvedRef};
-use crate::shared::UnresolvedReference;
+use ::resolve_base::types::ResolutionResult;
+use ::resolve_base::types::ResolutionStats;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::UnresolvedReference;
 
 impl ReferenceResolver<'_> {
     /// Resolves every reference. Prerequisites (`imports`, `extends`, `implements`) go first, then the rest, and the

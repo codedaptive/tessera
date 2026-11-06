@@ -4,8 +4,10 @@ use std::collections::BTreeMap;
 
 use persistence_kit::{OrderClause, RowStore, StoragePredicate};
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::row::{sql_row, RowError, SqlValue};
+use crate::database::base::store_error::StoreError;
+use crate::row::sql_row;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 /// The rows of `table` matching `predicate` (every row for `None`), in `order`, at most `limit`, each converted by
 /// `map` (a `*_from_row` function). A row that does not convert fails the whole call: the store wrote every row,

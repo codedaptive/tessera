@@ -1,6 +1,8 @@
 //! `InMemoryGraph::new`.
 
-use crate::shared::{Edge, FileRecord, Node};
+use ::shared::Edge;
+use ::shared::FileRecord;
+use ::shared::Node;
 
 use super::in_memory_graph::InMemoryGraph;
 

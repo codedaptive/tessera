@@ -3,13 +3,14 @@
 use std::fs;
 use std::path::Path;
 
-use crate::extract::discover::collect_git_files;
-use crate::extract::discover::collect_included_files;
-use crate::extract::discover::is_ignored_by_enclosing_repo;
-use crate::extract::discover::optional_rules;
-use crate::extract::discover::run_git;
-use crate::extract::discover::UniquePaths;
-use crate::extract::discover::{build_scope_ignore, ScanConfig};
+use crate::discover::collect_git_files;
+use crate::discover::collect_included_files;
+use crate::discover::is_ignored_by_enclosing_repo;
+use crate::discover::optional_rules;
+use crate::discover::run_git;
+use crate::discover::UniquePaths;
+use crate::discover::build_scope_ignore;
+use crate::discover::ScanConfig;
 
 /// The fork's `getGitVisibleFiles`: tracked and untracked-not-ignored files (every level's `.gitignore` respected,
 /// embedded repos entered), filtered by `ScopeIgnore` so the built-in defaults apply to tracked files too and files

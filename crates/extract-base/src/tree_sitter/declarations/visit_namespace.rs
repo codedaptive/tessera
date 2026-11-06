@@ -1,7 +1,9 @@
 //! Named C++ namespace blocks and C# block namespaces scope only their own body (f2b04c92 tree-sitter.ts:1617-1656).
 
-use crate::extract::tree_sitter::{ExtractorContext, NodeExtra};
-use crate::shared::{Language, NodeKind};
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::NodeExtra;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

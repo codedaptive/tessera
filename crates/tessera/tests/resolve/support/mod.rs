@@ -8,11 +8,16 @@ mod scan;
 pub mod store_index;
 
 use serde_json::Value;
-use tessera::resolve::context::MemoryContext;
-use tessera::resolve::driver::{ImportStrategy, ReferenceResolver};
-use tessera::resolve::import_resolver::JsImportResolver;
-use tessera::resolve::types::{ResolvedRef, UnresolvedRef};
-use tessera::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::driver::ImportStrategy;
+use ::resolve::driver::ReferenceResolver;
+use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// A project under construction. Source files are indexed and on disk, with the nodes `scan` finds and a file node;
 /// `disk` files (configs, manifests, build output) are on disk only.
@@ -104,7 +109,7 @@ impl Project {
 
     fn find(&self, file: &str, name: &str) -> Node {
         let nodes =
-            tessera::resolve::context::ResolutionContext::get_nodes_in_file(&self.ctx, file);
+            ::resolve_base::context::ResolutionContext::get_nodes_in_file(&self.ctx, file);
         nodes
             .into_iter()
             .find(|n| n.name == name)
@@ -157,7 +162,7 @@ impl Project {
     /// `name@file` of what the node `id` is (a file node reads `file <path>`).
     pub fn describe(&self, resolved: &Option<ResolvedRef>) -> Option<String> {
         let resolved = resolved.as_ref()?;
-        let n = tessera::resolve::context::ResolutionContext::get_node_by_id(
+        let n = ::resolve_base::context::ResolutionContext::get_node_by_id(
             &self.ctx,
             &resolved.target_node_id,
         )?;
@@ -199,7 +204,7 @@ impl Project {
     }
 
     fn describe_id(&self, id: &str) -> String {
-        let n = tessera::resolve::context::ResolutionContext::get_node_by_id(&self.ctx, id)
+        let n = ::resolve_base::context::ResolutionContext::get_node_by_id(&self.ctx, id)
             .expect("edge target");
         format!("{}@{}", n.name, n.file_path)
     }

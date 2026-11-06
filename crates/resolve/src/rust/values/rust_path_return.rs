@@ -1,14 +1,19 @@
 //! `rust_path_return`: read call signatures, with written-owner fallbacks for outside types and new/default.
 
 use super::{rust_signature_type, rust_unwrapped};
-use crate::resolve::rust::{
-    calls::rust_owned_methods,
-    paths::{rust_use_path, rust_walked_items},
-    types::{rust_path_head, rust_read_type, rust_type_lookup, RustTypeKind, RustWrittenType},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, Node, NodeKind};
+use crate::rust::calls::rust_owned_methods;
+use crate::rust::paths::rust_use_path;
+use crate::rust::paths::rust_walked_items;
+use crate::rust::types::rust_path_head;
+use crate::rust::types::rust_read_type;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 pub(crate) fn rust_path_return(
     callee: &str,
@@ -70,7 +75,7 @@ fn free_functions(
     at: usize,
     r: &UnresolvedRef,
     cx: RustCx,
-) -> Option<Vec<crate::shared::Node>> {
+) -> Option<Vec<::shared::Node>> {
     let all: Vec<_> = cx
         .ctx
         .get_nodes_by_name(method)

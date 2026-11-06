@@ -1,7 +1,8 @@
 //! `go_embedded_type_name` on native Go embeddings (f2b04c92 languages/go.ts:41-67).
 
 use super::go_embedded_type_name::go_embedded_type_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 /// The embedded name of each field of the struct in `source`, in field order.

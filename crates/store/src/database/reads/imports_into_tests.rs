@@ -2,10 +2,16 @@
 
 use persistence_kit::TypedValue;
 
-use crate::shared::{EdgeKind, Language, Provenance};
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::database::test_store::{edge, node, writer};
-use crate::store::{ImportInto, Store, StoreBatch};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Provenance;
+use crate::database::query::text_eq::text_eq;
+use crate::database::test_store::edge;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::ImportInto;
+use crate::Store;
+use crate::StoreBatch;
 
 #[test]
 fn resurrect_imports_into_preserves_fork_rows_and_sql_metadata_types() {

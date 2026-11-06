@@ -2,7 +2,7 @@
 //! decided by the test.
 
 use super::code_graph_dir_name_for::code_graph_dir_name_for;
-use crate::store::test_dir::TestDir;
+use crate::test_dir::TestDir;
 
 #[test]
 fn gives_a_fresh_project_on_a_wsl_drive_its_own_codegraph_wsl() {

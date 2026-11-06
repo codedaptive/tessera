@@ -3,8 +3,12 @@
 use crate::rows::{call, file, node};
 use crate::temp_dir::TempDir;
 use rusqlite::{params_from_iter, types::Value, Connection};
-use tessera::shared::{Language, NodeKind};
-use tessera::store::{DominantFileResult, NameSubstringOptions, Store, StoreBatch};
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::store::DominantFileResult;
+use ::store::NameSubstringOptions;
+use ::store::Store;
+use ::store::StoreBatch;
 
 #[test]
 fn substring_matches_the_same_schema_like_statement_including_scan_plan_ties() {

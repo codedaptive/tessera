@@ -1,6 +1,6 @@
 //! Padding applies to plain source edges, never beyond an oversize body's elided tail.
 use super::{spine_window_of, ClusterPlan};
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 pub(crate) fn section_ranges_of(
     plan: &ClusterPlan<'_>,
     start: u32,

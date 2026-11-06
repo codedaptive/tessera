@@ -1,9 +1,11 @@
 //! Collect one definition group's immediate callers or callees, with all list annotations.
 
 use super::{call_site_location, edge_label, NeighbourRows, NeighbourSide};
-use crate::shared::{Edge, Node};
-use crate::tools::graph::traversal::{CallSiteDirection, GraphTraverser};
-use crate::tools::project::IndexedProject;
+use ::shared::Edge;
+use ::shared::Node;
+use ::graph::graph::traversal::CallSiteDirection;
+use ::graph::graph::traversal::GraphTraverser;
+use crate::project::IndexedProject;
 use std::collections::HashMap;
 
 /// The fork's collectors (src/mcp/tools.ts, 4fdda779): merge callers' sites across overloads, keeping

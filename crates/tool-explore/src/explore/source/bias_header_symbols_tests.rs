@@ -1,5 +1,5 @@
 use super::*;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 #[test]
 fn elided_names_lead_more_frequent_filler() {
     let r = bias_header_symbols(

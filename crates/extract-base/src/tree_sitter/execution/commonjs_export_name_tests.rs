@@ -1,8 +1,9 @@
 //! `commonjs_export_name` on native JavaScript and Python parses (f2b04c92 tree-sitter.ts:7336-7364).
 
 use super::commonjs_export_name::commonjs_export_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
-use crate::shared::Language;
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use ::shared::Language;
 
 /// The export name for the first `assignment` of `kind` when `value_kind` (or its right-hand side) is the value.
 fn export_name(grammar: &str, language: Language, assignment: &str, value_kind: Option<&str>, source: &str) -> Option<String> {

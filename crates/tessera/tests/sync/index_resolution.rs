@@ -6,9 +6,18 @@
 
 use std::path::Path;
 
-use tessera::shared::{EdgeKind, Language, ReferenceKind, UnresolvedReference};
-use tessera::store::Store;
-use tessera::sync::{index_repo, sync_repo, IndexOptions, IndexPhase, IndexProgress, NoSearchSink, ResolutionOutcome};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
+use ::store::Store;
+use ::index::index_repo;
+use ::index::sync_repo;
+use ::index::IndexOptions;
+use ::index::IndexPhase;
+use ::index::IndexProgress;
+use ::index::NoSearchSink;
+use ::index::ResolutionOutcome;
 
 use crate::support::{temp_tree, write};
 

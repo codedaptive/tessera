@@ -3,8 +3,12 @@
 //! Uses `unsafe` once: libc's `kill` to send SIGTERM, since std can only signal a process it spawned itself.
 
 use super::{probe_server_identity, StopOutcome, StopReport};
-use crate::server::daemon::{is_older_release, ServerLock, ServerPaths};
-use crate::server::lockfile::{is_process_alive, remove_lock_if_unchanged, snapshot_lock};
+use crate::daemon::is_older_release;
+use crate::daemon::ServerLock;
+use crate::daemon::ServerPaths;
+use ::host_lock::lockfile::is_process_alive;
+use ::host_lock::lockfile::remove_lock_if_unchanged;
+use ::host_lock::lockfile::snapshot_lock;
 use std::time::{Duration, Instant};
 
 /// How long the probe waits for the server's hello before calling it unverified, as the fork's.

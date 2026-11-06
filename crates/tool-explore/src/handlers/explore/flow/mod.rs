@@ -1,4 +1,5 @@
-//! Bounded named call paths, runtime boundaries and source-derived branch labels.
+//! tool-explore's modules from the tools lane.
+
 mod branch_guard;
 use branch_guard::BranchGuard;
 mod branch_rules;

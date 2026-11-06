@@ -1,7 +1,8 @@
 //! The structural declarations a body extracts (f2b04c92 tree-sitter.ts:7710-7736, isClassTypeNode 2689-2692).
 
 use super::super::ExtractorContext;
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

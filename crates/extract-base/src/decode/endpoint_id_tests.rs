@@ -1,7 +1,7 @@
 use super::endpoint_id::endpoint_id;
 use super::test_tables::str_ref;
-use crate::buffers::NONE;
-use crate::extract::KernelError;
+use ::kernel::buffers::NONE;
+use crate::KernelError;
 
 fn ids() -> Vec<String> {
     vec!["file:a.ts".to_string(), "function:1234".to_string()]

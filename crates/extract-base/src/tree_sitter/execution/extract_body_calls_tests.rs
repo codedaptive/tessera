@@ -1,9 +1,12 @@
 //! `extract_body_calls` through native extractions of function bodies (f2b04c92 tree-sitter.ts:7499-7529).
 
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::LanguageHooks;
-use crate::shared::{EdgeKind, ExtractionResult, Language, ReferenceKind};
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 /// The references of `kind` owned by the single node named `owner`.

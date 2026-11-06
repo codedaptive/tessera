@@ -1,5 +1,5 @@
 use super::KernelError;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn display_says_which_failure_it_is() {

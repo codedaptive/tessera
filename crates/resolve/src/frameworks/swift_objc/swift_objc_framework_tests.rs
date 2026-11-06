@@ -6,12 +6,18 @@
 //! ones, each node on a line its file's text has.
 
 use super::SwiftObjcFramework;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::frameworks::FrameworkResolver;
-use crate::resolve::rust::RustMemo;
-use crate::resolve::test_support::{node, uref};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use crate::frameworks::FrameworkResolver;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn bridged() -> (MemoryContext, Node, Node) {
     let objc = node(

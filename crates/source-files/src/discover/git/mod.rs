@@ -1,5 +1,4 @@
-//! Discovery through git: the listings, embedded repos, gitlinks, submodules and worktrees, and the
-//! git-visible file set.
+//! source-files's modules from the extract lane.
 
 mod classify_git_dir;
 mod collect_git_files;
@@ -20,9 +19,8 @@ mod ls_files_staged;
 mod resolve_git_dir;
 mod run_git;
 mod staged_entries;
-
-pub(in crate::extract::discover) use classify_git_dir::classify_git_dir;
-pub(in crate::extract::discover) use collect_git_files::collect_git_files;
+pub(in crate::discover) use classify_git_dir::classify_git_dir;
+pub(in crate::discover) use collect_git_files::collect_git_files;
 pub use discover_embedded_repo_roots::discover_embedded_repo_roots;
 pub(in crate::extract::discover) use find_ignored_embedded_repos::find_ignored_embedded_repos;
 pub(in crate::extract::discover) use find_nested_git_repos::find_nested_git_repos;
@@ -32,15 +30,14 @@ pub(in crate::extract::discover) use git_visible_files::git_visible_files;
 pub(in crate::extract::discover) use gitdir_line::gitdir_target;
 pub(in crate::extract::discover) use gitlink_embedded_repo_skipped::gitlink_embedded_repo_skipped;
 pub use include_ignored_pattern_for::include_ignored_pattern_for;
-pub(in crate::extract::discover) use is_ignored_by_enclosing_repo::is_ignored_by_enclosing_repo;
-pub(in crate::extract::discover) use is_whole_cwd_entry::is_whole_cwd_entry;
-pub(in crate::extract::discover) use list_git_ignored_directories::list_git_ignored_directories;
-pub(in crate::extract::discover) use list_ignored_dirs::list_ignored_dirs;
-pub(in crate::extract::discover) use ls_files_staged::ls_files_staged;
-pub(in crate::extract::discover) use resolve_git_dir::resolve_git_dir;
-pub(in crate::extract::discover) use run_git::run_git;
-pub(in crate::extract::discover) use staged_entries::staged_entries;
-
+pub(in crate::discover) use is_ignored_by_enclosing_repo::is_ignored_by_enclosing_repo;
+pub(in crate::discover) use is_whole_cwd_entry::is_whole_cwd_entry;
+pub(in crate::discover) use list_git_ignored_directories::list_git_ignored_directories;
+pub(in crate::discover) use list_ignored_dirs::list_ignored_dirs;
+pub(in crate::discover) use ls_files_staged::ls_files_staged;
+pub(in crate::discover) use resolve_git_dir::resolve_git_dir;
+pub(in crate::discover) use run_git::run_git;
+pub(in crate::discover) use staged_entries::staged_entries;
 #[cfg(test)]
 mod classify_git_dir_tests;
 #[cfg(test)]

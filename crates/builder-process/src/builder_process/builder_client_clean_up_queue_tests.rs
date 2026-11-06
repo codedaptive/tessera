@@ -1,6 +1,6 @@
 use super::builder_client_test_support::script;
 use super::BuilderClient;
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 /// The failure a builder answers any first request other than `cleanUpQueue` with.
 const NOT_CLEAN_UP: &str = "not a cleanUpQueue request";

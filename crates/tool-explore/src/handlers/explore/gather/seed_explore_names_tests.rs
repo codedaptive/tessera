@@ -1,8 +1,8 @@
 use super::super::rendering::explore_render_fixture_tests::edge;
 use super::super::rendering::explore_render_fixture_tests::{gather, sym};
 use super::*;
-use crate::shared::EdgeKind;
-use crate::tools::project::test_project::TestProject;
+use ::shared::EdgeKind;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn exact_code_shaped_seeds_respect_focus_and_missing_names_stay_missing() {
     let fixture = TestProject::with_rows("seeds", &[sym("doWork", 1, 3)], &[], &[], false);

@@ -1,10 +1,13 @@
 //! The declaration ladder of the main visitor, in source priority (f2b04c92 tree-sitter.ts:1579-2034).
 
 use super::is_cpp_constructor_declaration;
-use crate::extract::tree_sitter::{
-    dependencies::is_instantiation, DispatchOutcome, ExtractorContext, MemberForm, NodeExtra,
-};
-use crate::shared::{Language, NodeKind};
+use crate::tree_sitter::dependencies::is_instantiation;
+use crate::tree_sitter::DispatchOutcome;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::MemberForm;
+use crate::tree_sitter::NodeExtra;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

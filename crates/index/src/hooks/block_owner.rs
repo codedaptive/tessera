@@ -3,7 +3,7 @@
 use std::cell::OnceCell;
 use std::path::Path;
 
-use crate::sync::Git;
+use ::repo_state::Git;
 
 /// The fork's `ownerFor`: the block naming the project's root, and, for the work tree's top-level project only, a
 /// block from an older install (which named no root, so it synced from the folder git runs hooks in). The toplevel

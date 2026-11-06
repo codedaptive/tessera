@@ -1,5 +1,5 @@
 use super::degrade_reasons::{exhaustion_reason, inotify_limit_reason, root_gone_reason};
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn each_reason_names_the_programs_sync_command() {

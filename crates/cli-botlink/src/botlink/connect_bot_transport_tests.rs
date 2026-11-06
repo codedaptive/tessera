@@ -1,13 +1,13 @@
 use super::connect_bot_transport;
 use super::test_daemon::start;
-use crate::cli::ServeEnv;
-use crate::shared::test_repo::TempDir;
+use ::cli_support::ServeEnv;
+use ::shared::test_repo::TempDir;
 use serde_json::{json, Value};
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn executable_hints_use_program_name_when_automatic_botlink_connection_fails() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("bot-connect-newer-hint");
     // A newer server refuses automatic replacement immediately, without starting a detached process.
     let daemon = start(&tmp.path, "999999.0.0");
@@ -46,7 +46,7 @@ fn names(reply: &Value) -> Vec<&str> {
 
 #[test]
 fn the_state_dirs_server_is_found_and_its_session_takes_this_processs_allowlist() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("bot-connect-state");
     let daemon = start(&tmp.path, VERSION);
     let env = ServeEnv {
@@ -66,7 +66,7 @@ fn the_state_dirs_server_is_found_and_its_session_takes_this_processs_allowlist(
 
 #[test]
 fn a_named_socket_is_used_without_the_state_dir() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("bot-connect-socket");
     let daemon = start(&tmp.path, VERSION);
     let env = ServeEnv {
@@ -81,7 +81,7 @@ fn a_named_socket_is_used_without_the_state_dir() {
 
 #[test]
 fn a_silent_socket_another_version_or_a_bad_state_dir_is_a_failure() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("bot-connect-fail");
     let env = ServeEnv::default();
     let nothing = tmp.path.join("nothing.sock");

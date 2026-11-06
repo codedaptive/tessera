@@ -1,6 +1,8 @@
 //! `blank_c_auto_inference`: the fork's `blankCAutoInference`.
 
-use crate::extract::js::{is_word, js_view, word_end};
+use ::source_files::js::is_word;
+use ::source_files::js::js_view;
+use ::source_files::js::word_end;
 
 /// Blank a C23 `auto` type inference, `auto hb = hbr.hb;` (tree-sitter-c predates it): `auto`, blanks, a name,
 /// blanks, `=`. The old storage-class `auto int x = 1;` has a type before the `=` and stays. C only.

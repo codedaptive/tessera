@@ -4,9 +4,12 @@ use super::arena_list::arena_list;
 use super::arena_str::arena_str;
 use super::endpoint_id::endpoint_id;
 use super::read_u32::read_u32;
-use crate::buffers::{FUNCTION_REF_CODE, REF_FLAG_FILE_PATH};
-use crate::extract::KernelError;
-use crate::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
+use ::kernel::buffers::FUNCTION_REF_CODE;
+use ::kernel::buffers::REF_FLAG_FILE_PATH;
+use crate::KernelError;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 // Byte offsets in a ref row (`kernel/src/buffers.rs`, the fork's `REF` in `layout.ts`).
 const FROM_IDX: usize = 0;

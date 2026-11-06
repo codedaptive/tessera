@@ -1,6 +1,9 @@
 use super::is_objc_file_local_elsewhere::is_objc_file_local_elsewhere;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn a_source_files_own_c_type_or_global_is_local_to_it() {

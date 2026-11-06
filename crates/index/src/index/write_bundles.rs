@@ -1,7 +1,9 @@
 //! `write_bundles`: write file bundles to the store in one transaction.
 
 use super::{with_bundle_batch, FileBundle};
-use crate::store::{BatchReport, Store, StoreError};
+use ::store::BatchReport;
+use ::store::Store;
+use ::store::StoreError;
 
 /// Writes every bundle's nodes, edges, references and record through `Store::write_batch`, all in one transaction
 /// (the fork's `storeFileBundle`, several files at a time when given several). One bundle is written from its own

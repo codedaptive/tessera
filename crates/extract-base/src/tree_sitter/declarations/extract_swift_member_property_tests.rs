@@ -1,9 +1,16 @@
 //! `extract_swift_member_property`: a Swift property inside a type (f2b04c92 tree-sitter.ts:1857-1928). Fixtures parse
 //! cleanly as Swift.
 
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::{extract_tree_sitter, LanguageExtractor, MetadataHooks};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind, Visibility};
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::LanguageExtractor;
+use crate::tree_sitter::MetadataHooks;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::shared::Visibility;
 use ::tree_sitter::Node;
 
 /// Test-only Swift metadata: a property with a `modifiers` child is static (the fixtures' only modifier is

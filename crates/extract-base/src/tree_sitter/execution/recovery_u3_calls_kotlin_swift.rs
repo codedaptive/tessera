@@ -9,8 +9,8 @@
 
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::{edges_in, kotlin, swift};
-use crate::extract::tree_sitter::LanguageExtractor;
-use crate::shared::EdgeKind;
+use crate::tree_sitter::LanguageExtractor;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 /// For each `call_expression` in source order: whether it has a `function` field, and its first named child's kind.

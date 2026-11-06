@@ -2,9 +2,13 @@
 //! the type does not declare answers nothing.
 
 use super::match_rust_self_call::match_rust_self_call;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Thing;\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        1\n    }\n    pub fn run(&self) -> u8 {\n        self.get()\n    }\n    pub fn lost(&self) -> u8 {\n        self.missing()\n    }\n}\n";
 

@@ -6,10 +6,16 @@
 //! line its file's text has.
 
 use super::{resolve_swift_call_to_objc::resolve_swift_call_to_objc, SwiftObjcFramework};
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 const CACHE_M: &str = "@implementation Cache\n- (id)fetchEntryForKey:(NSString *)key { return nil; }\n@end\n";
 

@@ -1,7 +1,7 @@
 //! `SwiftTypes`: the graph and the memo the Swift type-visibility rules read.
 
 use super::swift_memo::SwiftMemo;
-use crate::resolve::context::ResolutionContext;
+use ::resolve_base::context::ResolutionContext;
 
 /// A view of the graph for the Swift type-visibility rules (fork `swift-type-visibility.ts`); each rule is a method of
 /// it, in a file of its own.

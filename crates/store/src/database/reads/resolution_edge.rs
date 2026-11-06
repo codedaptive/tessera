@@ -1,6 +1,7 @@
 //! `ResolutionEdge`: a stored edge with its row id and where its source node is.
 
-use crate::shared::{Edge, Language};
+use ::shared::Edge;
+use ::shared::Language;
 
 /// One `edges` row as `Store::resolution_edges_by_target_name` reads it (the fork's `Edge & { edgeId,
 /// sourceFilePath, sourceLanguage }`): what a sync needs to turn the edge back into the reference it was resolved

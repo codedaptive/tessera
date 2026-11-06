@@ -4,7 +4,7 @@ use persistence_kit::Storage;
 
 use super::search_schema::search_schema;
 use super::sidecar_storage::sidecar_storage;
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 /// SQLite's file format versions (header bytes 18 and 19): 2 and 2 mean WAL.
 fn header_versions(path: &std::path::Path) -> [u8; 2] {

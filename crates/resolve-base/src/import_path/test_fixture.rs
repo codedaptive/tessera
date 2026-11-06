@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use crate::resolve::context::MemoryContext;
+use crate::context::MemoryContext;
 
 /// Indexed source files (empty) plus on-disk files that are not indexed (configs and manifests).
 pub(super) fn project(indexed: &[&str], disk: &[(&str, Value)]) -> MemoryContext {

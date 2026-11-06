@@ -1,7 +1,8 @@
 //! `store_nodes`: every node a store holds, for the search sidecar's rebuild and compaction.
 
-use crate::shared::Node;
-use crate::store::{Store, StoreError};
+use ::shared::Node;
+use ::store::Store;
+use ::store::StoreError;
 
 /// Every node in `store`, file by file in path order (`Store::all_files`), each file's nodes in line order
 /// (`Store::nodes_by_file`): what the sidecar's `rebuild` (`rebuild_search`) and its compaction take. Returns the

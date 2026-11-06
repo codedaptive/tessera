@@ -1,6 +1,6 @@
 //! `Store::nodes_by_lower_name`: ASCII case is ignored on both sides.
 
-use crate::store::database::test_store::seeded;
+use crate::database::test_store::seeded;
 
 #[test]
 fn ignores_ascii_case_of_the_query_and_the_name() {

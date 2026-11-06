@@ -1,9 +1,10 @@
 //! Script-visible indexing summaries, without terminal animation or color.
 
 use super::{format_number as number, print_index_errors, print_index_warnings};
-use crate::cli::{format_duration, Glyphs};
-use crate::shared::Severity;
-use crate::sync::IndexResult;
+use ::cli_support::format_duration;
+use ::cli_support::Glyphs;
+use ::shared::Severity;
+use ::index::IndexResult;
 use std::io::{self, Write};
 
 /// Prints the fork's result branches. The command maintains `errors.log` separately before this call.

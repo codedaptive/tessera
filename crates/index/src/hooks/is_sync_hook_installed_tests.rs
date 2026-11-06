@@ -1,6 +1,6 @@
 use super::hooks_test_support::repo_git;
 use super::{install_git_sync_hook, is_sync_hook_installed, GitHookName, DEFAULT_SYNC_HOOKS};
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn reports_its_own_install_and_not_another_roots() {

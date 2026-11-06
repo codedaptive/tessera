@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use super::driver_message::DriverMessage;
 use super::watch_sync_state::WatchSyncState;
 use super::WatchSyncOptions;
-use crate::sync::FileWatcher;
+use ::watcher::FileWatcher;
 
 /// The state (also held by the watcher's `on_seen`, hence its own `Arc`), the live watcher (`None` while
 /// degraded), and what a restart needs: the root, the options with the driver's hooks in place, and the inbox.

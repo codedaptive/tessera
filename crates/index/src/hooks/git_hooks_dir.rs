@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::sync::Git;
+use ::repo_state::Git;
 
 /// The fork's `gitHooksDir`: `git rev-parse --git-path hooks`, which honours `core.hooksPath` and a linked worktree's
 /// shared hooks folder; absolute (git answers relative to `project_root`). `None` when not a repository.

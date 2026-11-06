@@ -1,7 +1,7 @@
 use super::open_tier_index::open_tier_index;
 use super::tier_matches_tests::kit_tier;
 use super::tier_terms_with_prefix::tier_terms_with_prefix;
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 #[test]
 fn the_range_holds_every_term_with_the_byte_prefix_in_order_and_no_other() {

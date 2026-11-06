@@ -4,14 +4,15 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::extract::discover::defaults_only_ignore;
-use crate::shared::GitignoreRules;
-use crate::extract::discover::include_static_roots;
-use crate::extract::discover::is_codegraph_data_dir;
-use crate::extract::discover::optional_rules;
-use crate::extract::discover::relative_path;
-use crate::extract::discover::{DefaultIgnore, ScanConfig};
-use crate::extract::is_source_file;
+use crate::discover::defaults_only_ignore;
+use ::shared::GitignoreRules;
+use crate::discover::include_static_roots;
+use crate::discover::is_codegraph_data_dir;
+use crate::discover::optional_rules;
+use crate::discover::relative_path;
+use crate::discover::DefaultIgnore;
+use crate::discover::ScanConfig;
+use crate::is_source_file;
 
 /// The fork's `collectIncludedFilesForRoot` and `collectIncludedFiles`. `git ls-files` never lists gitignored files,
 /// so the folders the `include` patterns name (`include_static_roots`) are walked directly. A file is collected when

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use super::is_source_file;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn answers_from_the_extension_map() {

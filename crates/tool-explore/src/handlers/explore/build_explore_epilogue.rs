@@ -5,15 +5,12 @@ use super::{
     rank::RankedExplore,
     rendering::{ExploreAllocation, FileSection, RenderContext},
 };
-use crate::tools::{
-    explore::{
-        diagnostics::get_explore_budget,
-        source::{
-            explore_completeness_notes, fit_explore_epilogue, room_for_lines, EpilogueOptions,
-        },
-    },
-    search::js_length,
-};
+use crate::explore::diagnostics::get_explore_budget;
+use crate::explore::source::explore_completeness_notes;
+use crate::explore::source::fit_explore_epilogue;
+use crate::explore::source::room_for_lines;
+use crate::explore::source::EpilogueOptions;
+use ::search::search::js_length;
 pub(crate) fn build_explore_epilogue(
     ctx: &RenderContext<'_>,
     ranked: &RankedExplore,

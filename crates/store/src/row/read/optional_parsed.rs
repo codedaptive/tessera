@@ -3,7 +3,8 @@
 use std::str::FromStr;
 
 use super::optional_text::optional_text;
-use crate::store::row::{ColumnSource, RowError};
+use crate::row::ColumnSource;
+use crate::row::RowError;
 
 /// The variant the text in `column` names, or `None` when the column is absent or NULL. A name the enum does not
 /// know is `RowError::UnknownValue`.

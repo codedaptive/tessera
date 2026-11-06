@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::block_owner::BlockOwner;
 use super::root_key::root_key;
-use crate::sync::Git;
+use ::repo_state::Git;
 
 impl<'a> BlockOwner<'a> {
     /// Keys the project by its `root_key`; git is not asked anything until an older block needs the toplevel.

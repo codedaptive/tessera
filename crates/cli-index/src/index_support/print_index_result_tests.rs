@@ -1,7 +1,10 @@
 use super::print_index_result;
-use crate::cli::ASCII_GLYPHS;
-use crate::shared::{ExtractionError, Severity};
-use crate::sync::{IndexResult, IndexTimings, ResolutionOutcome};
+use ::cli_support::ASCII_GLYPHS;
+use ::shared::ExtractionError;
+use ::shared::Severity;
+use ::index::IndexResult;
+use ::index::IndexTimings;
+use ::index::ResolutionOutcome;
 use std::io::{self, Write};
 
 fn result() -> IndexResult {

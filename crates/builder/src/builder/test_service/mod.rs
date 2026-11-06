@@ -1,12 +1,10 @@
-//! Event-driven unit-test service teardown before repository guards drop.
+//! builder's modules from the sync lane.
 
 mod test_service;
 mod test_service_deref;
 mod test_service_deref_mut;
 mod test_service_drop;
-
 pub(super) use test_service::TestService;
-
 #[cfg(test)]
 mod test_service_tests;
 #[cfg(test)]

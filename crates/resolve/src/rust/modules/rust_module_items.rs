@@ -6,9 +6,11 @@ use super::rust_declared_items::rust_declared_items;
 use super::rust_globbed_items::rust_globbed_items;
 use super::rust_module::RustModule;
 use super::rust_use_path_items::rust_use_path_items;
-use crate::resolve::rust::uses::{rust_block_at, rust_uses_of, RustUsePath};
-use crate::resolve::rust::RustCx;
-use crate::shared::Node;
+use crate::rust::uses::rust_block_at;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::uses::RustUsePath;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 /// How many lookups may be under way at once before the walk gives up.
 const MAX_SEEN: usize = 32;
@@ -51,7 +53,7 @@ fn lookup(
     cx: RustCx,
     seen: &mut HashSet<String>,
     public_only: bool,
-    uses: &crate::resolve::rust::uses::RustUses,
+    uses: &crate::rust::uses::RustUses,
 ) -> Option<Vec<Node>> {
     let declared = rust_declared_items(m, name, cx, public_only);
     if !declared.is_empty() {

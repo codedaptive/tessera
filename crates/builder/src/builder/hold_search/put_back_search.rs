@@ -1,7 +1,7 @@
 //! `put_back_search`: return a sync job's search sidecar writer to its hold.
 
 use super::super::service_shared::ServiceShared;
-use crate::tools::search::corpus::SearchWriter;
+use ::search::search::corpus::SearchWriter;
 
 /// Returns `writer` to the hold of `key` and `generation` it was taken from (`sync_job`), unless that hold was
 /// released (or replaced) meanwhile: then the writer is dropped here, closing it, once the service's lock is let go.

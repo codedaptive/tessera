@@ -1,8 +1,11 @@
 use super::with_released_index_writer;
-use crate::cli::ServeEnv;
-use crate::server::writer::{read_writer_lock, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
-use crate::shared::{git::canonical_with_missing_tail, test_support::TempDir};
-use crate::store::location::database_path;
+use ::cli_support::ServeEnv;
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::shared::git::canonical_with_missing_tail;
+use ::shared::test_support::TempDir;
+use ::store::location::database_path;
 
 #[test]
 fn invalid_state_is_rejected_before_locks_or_work() {

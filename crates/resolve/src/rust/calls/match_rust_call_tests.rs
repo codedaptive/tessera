@@ -5,13 +5,19 @@
 //! wrapped-self-calls `src/copy.rs`).
 
 use super::match_rust_call::match_rust_call;
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::resolve::rust::receivers::match_rust_typed_receiver_call;
-use crate::resolve::rust::types::RustCallResult;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::resolve::types::ResolvedRef;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::receivers::match_rust_typed_receiver_call;
+use crate::rust::types::RustCallResult;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::types::ResolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 

@@ -1,8 +1,9 @@
 //! `ProjectConfig::aliases`: the root tsconfig or jsconfig aliases.
 
 use super::project_config::ProjectConfig;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::path_aliases::{load_project_aliases, AliasMap};
+use crate::context::ResolutionContext;
+use crate::path_aliases::load_project_aliases;
+use crate::path_aliases::AliasMap;
 
 impl ProjectConfig {
     /// The project root's aliases, or `None` when its config declares neither `paths` nor `baseUrl`.

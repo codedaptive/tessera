@@ -1,15 +1,21 @@
 //! `match_rust_self_call`: the caller's owner and impl select self calls exclusively.
 
 use super::rust_self_wrapper;
-use crate::resolve::rust::{
-    calls::{rust_methods_named, rust_through_wrapper},
-    rust_byte_column, rust_lines_of,
-    scope::{is_rust_trait_impl_method, rust_impl_line_at},
-    types::{rust_self_type, rust_type_lookup},
-    RustCx,
-};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{Language, Node, NodeKind};
+use crate::rust::calls::rust_methods_named;
+use crate::rust::calls::rust_through_wrapper;
+use crate::rust::rust_byte_column;
+use crate::rust::rust_lines_of;
+use crate::rust::scope::is_rust_trait_impl_method;
+use crate::rust::scope::rust_impl_line_at;
+use crate::rust::types::rust_self_type;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 pub(crate) fn match_rust_self_call(
     method: &str,

@@ -2,9 +2,11 @@
 
 use std::path::Path;
 
-use crate::store::Store;
-use crate::sync::{check_search, sink_warning};
-use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+use ::store::Store;
+use crate::check_search;
+use crate::sink_warning;
+use ::search::search::corpus::search_sidecar_path;
+use ::search::search::corpus::SearchWriter;
 
 /// Opens the search sidecar of `store` at `db_path` and checks its stamp (`check_search`). A missing sidecar, or
 /// one stamped at a different store revision, is rebuilt from the store. An existing unstamped sidecar claims no

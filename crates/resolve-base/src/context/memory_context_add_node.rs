@@ -1,7 +1,7 @@
 //! `MemoryContext::add_node`.
 
 use super::MemoryContext;
-use crate::shared::Node;
+use ::shared::Node;
 
 impl MemoryContext {
     /// Adds a node. Lookups return nodes in the order they were added. A second node with the same id replaces the

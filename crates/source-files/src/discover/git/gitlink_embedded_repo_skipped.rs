@@ -1,8 +1,8 @@
 //! `gitlink_embedded_repo_skipped`: whether a tracked gitlink's repo stays out of the index.
 
-use crate::shared::GitignoreRules;
-use crate::extract::discover::normalize_path;
-use crate::extract::discover::DefaultIgnore;
+use ::shared::GitignoreRules;
+use crate::discover::normalize_path;
+use crate::discover::DefaultIgnore;
 
 /// The fork's `gitlinkEmbeddedRepoSkipped`. A gitlink is tracked, so `.gitignore` cannot untrack it, but it still
 /// obeys the scope rules every other path does. Skipped when it sits in a built-in default-ignored place (an npm git

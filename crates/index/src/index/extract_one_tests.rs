@@ -2,9 +2,12 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use super::{extract_one, FileOutcome};
-use crate::extract::{hash_content, MAX_SOURCE_FILE_SIZE_BYTES};
-use crate::shared::{Language, NodeKind, Severity};
-use crate::sync::git::fake_git::temp_dir;
+use ::source_files::hash_content;
+use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::Severity;
+use ::repo_state::git::fake_git::temp_dir;
 
 fn write(root: &Path, rel: &str, body: &[u8]) {
     let path = root.join(rel);

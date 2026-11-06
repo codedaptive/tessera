@@ -3,7 +3,9 @@
 
 use std::path::Path;
 
-use tessera::extract::{build_scope_ignore, discover_embedded_repo_roots, ScanConfig};
+use ::source_files::build_scope_ignore;
+use ::source_files::discover_embedded_repo_roots;
+use ::source_files::ScanConfig;
 
 use crate::discovery_support::{git, include_ignored, make_repo, scan, temp_tree, write};
 

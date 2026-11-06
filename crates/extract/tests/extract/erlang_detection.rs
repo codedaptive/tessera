@@ -1,8 +1,9 @@
 //! `extraction.test.ts` "Language detection": `.erl` and `.hrl` paths are detected as Erlang source files
 //! by `src/extract/language/extension_map.rs`, guarding the detection surface Erlang extraction depends on.
 
-use tessera::extract::{detect_language, is_source_file};
-use tessera::shared::Language;
+use ::source_files::detect_language;
+use ::source_files::is_source_file;
+use ::shared::Language;
 
 #[test]
 fn erlang_is_detected_and_its_files_are_source_files() {

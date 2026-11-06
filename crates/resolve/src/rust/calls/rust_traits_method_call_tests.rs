@@ -3,11 +3,16 @@
 //! absence. A method two listed traits both declare is ambiguous.
 
 use super::rust_traits_method_call::rust_traits_method_call;
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::resolve::rust::types::RustWrittenType;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{rust_project, source_ref};
-use crate::shared::{EdgeKind, Node, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::ReferenceKind;
 
 /// Line 2 is `Shape`'s declaration of `area`; line 6 is `Thing`'s impl; `f` is the caller on line 10.
 const ONE: &str = "pub trait Shape {\n    fn area(&self) -> u8;\n}\npub struct Thing;\nimpl Shape for Thing {\n    fn area(&self) -> u8 {\n        1\n    }\n}\nfn f(s: &dyn Shape) {\n    let _last = 0;\n}\n";

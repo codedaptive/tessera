@@ -4,9 +4,10 @@ use std::collections::BTreeMap;
 
 use persistence_kit::TypedValue;
 
-use crate::shared::Node;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::row::{node_to_columns, storage_values};
+use ::shared::Node;
+use crate::database::base::store_error::StoreError;
+use crate::row::node_to_columns;
+use crate::row::storage_values;
 
 /// `node_to_columns` plus `name_lower`, the name with ASCII letters lowered (the fork's SQLite `lower()` folds ASCII
 /// only; ruling S-4).

@@ -1,7 +1,8 @@
 use super::super::builder_test_support::repo;
-use super::settle_search::settle_search;
-use crate::store::location::database_path;
-use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+use ::index::project_index::settle_search;
+use ::store::location::database_path;
+use ::search::search::corpus::search_sidecar_path;
+use ::search::search::corpus::SearchWriter;
 
 #[test]
 fn a_writer_whose_sidecar_kept_up_is_kept() {

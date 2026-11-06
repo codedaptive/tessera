@@ -1,5 +1,5 @@
 use super::SwiftuiFramework;
-use crate::resolve::frameworks::FrameworkResolver;
+use crate::frameworks::FrameworkResolver;
 
 #[test]
 fn swiftui_does_not_duplicate_kernel_view_or_app_nodes() {

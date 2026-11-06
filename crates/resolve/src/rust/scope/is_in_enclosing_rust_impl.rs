@@ -1,9 +1,9 @@
 //! `is_in_enclosing_rust_impl`: is a candidate declared in the `impl` or `trait` block around a reference?
 
 use super::rust_impl_line_at::rust_impl_line_at;
-use crate::resolve::rust::RustCx;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::Node;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 /// Whether `candidate` is declared in the same `impl` / `trait` block as `r`, at or below its header and above the
 /// reference (the fork's `isInEnclosingRustImpl`).

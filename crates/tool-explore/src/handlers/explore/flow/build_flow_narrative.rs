@@ -3,7 +3,7 @@ use super::{
     build_dynamic_boundaries, build_polymorphic_boundaries, collect_synth_links, synth_edge_note,
     ExploreFlow,
 };
-use crate::tools::project::IndexedProject;
+use ::tool_support::project::IndexedProject;
 use std::collections::HashSet;
 pub(crate) fn build_flow_narrative(
     project: &IndexedProject,

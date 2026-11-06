@@ -7,7 +7,9 @@ use queuekit::{PersistenceKitBackend, QueueBackend};
 use super::builder_test_support::{idle_shared, indexed_repo, service, service_with};
 use super::handle_request::{handle_request, reply};
 use super::{BuilderReply, BuilderRequest, BuilderToServer, MaintenanceReport, StepOutcome};
-use crate::sync::{JobKind, WatchSyncError, BUILDER_QUEUE_FILENAME};
+use crate::JobKind;
+use ::watch_sync::WatchSyncError;
+use crate::BUILDER_QUEUE_FILENAME;
 
 fn last_reply(sent: &[BuilderToServer]) -> BuilderReply {
     sent.iter()

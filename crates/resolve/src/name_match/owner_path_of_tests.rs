@@ -5,12 +5,17 @@
 //! column, so no byte index is assumed.
 
 use super::match_reference;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::RustMemo;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{node, uref};
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustMemo;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The caller, `class Same extends cats.Same {}`: the qualified name is written at column 19.
 const BASE_CATS: &str = "class Same extends cats.Same {}\n";

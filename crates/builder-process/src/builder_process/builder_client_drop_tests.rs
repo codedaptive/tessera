@@ -1,6 +1,6 @@
 use super::builder_client_test_support::{script, ANSWERING};
 use super::BuilderClient;
-use crate::server::lockfile::is_process_alive;
+use ::host_lock::lockfile::is_process_alive;
 
 #[test]
 fn a_dropped_client_stops_its_builder() {

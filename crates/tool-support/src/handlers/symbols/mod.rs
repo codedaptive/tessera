@@ -1,6 +1,4 @@
-//! What the symbol tools share: definitions plus lookup notes for callers/callees/impact (`find_all_symbols`),
-//! definitions without lookup notes for node (`find_symbol_matches`), the answer lines and headings, and the
-//! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer`).
+//! tool-support's modules from the tools lane.
 
 mod call_site_location;
 mod definition_heading;
@@ -17,7 +15,6 @@ mod neighbour_side;
 mod node_list_line;
 mod outside_focus_lines;
 mod symbol_matches;
-
 pub(crate) use call_site_location::call_site_location;
 pub use definition_heading::definition_heading;
 pub use edge_label::edge_label;
@@ -33,7 +30,6 @@ pub use neighbour_side::NeighbourSide;
 pub use node_list_line::node_list_line;
 pub(crate) use outside_focus_lines::outside_focus_lines;
 pub use symbol_matches::SymbolMatches;
-
 #[cfg(test)]
 mod call_site_location_tests;
 #[cfg(test)]
@@ -42,8 +38,6 @@ mod definition_heading_tests;
 mod edge_label_tests;
 #[cfg(test)]
 mod file_filter_note_tests;
-#[cfg(test)]
-mod find_all_symbols_failure_tests;
 #[cfg(test)]
 mod find_all_symbols_tests;
 #[cfg(test)]

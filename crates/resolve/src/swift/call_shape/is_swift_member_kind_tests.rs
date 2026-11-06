@@ -1,5 +1,5 @@
 use super::is_swift_member_kind::is_swift_member_kind;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn members_are_methods_properties_fields_and_cases() {

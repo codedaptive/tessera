@@ -1,7 +1,7 @@
 use std::fs;
 
-use crate::extract::discover::classify_git_dir;
-use crate::extract::discover::GitDirKind;
+use crate::discover::classify_git_dir;
+use crate::discover::GitDirKind;
 
 #[test]
 fn tells_clones_submodules_and_worktrees_apart() {

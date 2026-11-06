@@ -1,8 +1,8 @@
 use super::search_reader::SearchReader;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::node;
-use crate::tools::search::corpus::SearchWriter;
-use crate::tools::search::rank::Fts5CorpusStats;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::node;
+use crate::search::corpus::SearchWriter;
+use crate::search::rank::Fts5CorpusStats;
 
 #[test]
 fn the_totals_follow_rebuilds_and_syncs() {

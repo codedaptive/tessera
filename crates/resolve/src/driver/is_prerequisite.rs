@@ -1,7 +1,8 @@
 //! `is_prerequisite`: the reference kinds resolved before every other.
 
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 /// `imports`, `extends` and `implements` resolve first: a dependent reference (a call) reads the edges they make
 /// (fork `isPrerequisite`).

@@ -1,8 +1,8 @@
 //! Sibling tests for `method_invocation_name` (f2b04c92 tree-sitter.ts:5836-5910) on native Java and PHP parses.
 
 use super::method_invocation_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
-use crate::shared::Language;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 const JAVA: &str = "class A { void m() { foo.bar(); this.bar(); super.bar(); Foo.getInstance().bar(); \

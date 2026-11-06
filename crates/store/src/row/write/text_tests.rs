@@ -1,7 +1,7 @@
 //! `text`.
 
 use super::text;
-use crate::store::row::SqlValue;
+use crate::row::SqlValue;
 
 #[test]
 fn text_is_kept_as_is() {

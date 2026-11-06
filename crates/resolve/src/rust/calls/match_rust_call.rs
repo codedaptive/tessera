@@ -1,19 +1,25 @@
 //! `match_rust_call`: Rust-exclusive decisions keep typed visibility separate from ordinary paths and self calls.
 
 use super::rust_traits_method_call;
-use crate::resolve::rust::{
-    modules::rust_ref_offset,
-    paths::{match_rust_self_path, match_rust_trait_path, match_rust_type_path_method},
-    receivers::{
-        match_rust_as_mut_chain_call, match_rust_self_call, match_rust_self_field_call,
-        match_rust_typed_receiver_call, match_rust_written_receiver_call,
-    },
-    scope::rust_scoped_key,
-    types::{rust_captures, rust_generic_bounds, RustCallResult, RustWrittenType},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::paths::match_rust_self_path;
+use crate::rust::paths::match_rust_trait_path;
+use crate::rust::paths::match_rust_type_path_method;
+use crate::rust::receivers::match_rust_as_mut_chain_call;
+use crate::rust::receivers::match_rust_self_call;
+use crate::rust::receivers::match_rust_self_field_call;
+use crate::rust::receivers::match_rust_typed_receiver_call;
+use crate::rust::receivers::match_rust_written_receiver_call;
+use crate::rust::scope::rust_scoped_key;
+use crate::rust::types::rust_captures;
+use crate::rust::types::rust_generic_bounds;
+use crate::rust::types::RustCallResult;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 pub(crate) fn match_rust_call(r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
     if r.language != Language::Rust || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) {

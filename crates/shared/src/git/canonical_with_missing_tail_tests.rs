@@ -1,5 +1,5 @@
 use super::canonical_with_missing_tail;
-use crate::shared::test_repo::TempDir;
+use crate::test_repo::TempDir;
 
 #[test]
 fn a_missing_tail_is_kept_under_the_realpath_of_its_existing_ancestor() {

@@ -1,7 +1,7 @@
 //! `dart_misparsed_generic_call` on native Dart parses (f2b04c92 languages/dart.ts:186-252).
 
 use super::dart_misparsed_generic_call::dart_misparsed_generic_call;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 fn operators<'t>(node: Node<'t>, found: &mut Vec<Node<'t>>) {

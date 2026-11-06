@@ -2,7 +2,7 @@
 
 use persistence_kit::StorageError;
 
-use crate::store::database::base::store_error::StoreError;
+use crate::database::base::store_error::StoreError;
 
 /// SQLite's message for `SQLITE_BUSY`, which rusqlite passes on and PersistenceKit wraps as
 /// `StorageError::BackendError { underlying }` (v1.1.0 has no error kind of its own for it, and no Kit change is

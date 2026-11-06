@@ -1,7 +1,7 @@
 //! Composes relative floor, restart mass, signature-type rescue and pinned comparator stages, each in its own file.
 use super::super::{flow::ExploreFlow, gather::ExploreGather};
 use super::{group_explore_files, RankedExplore};
-use crate::tools::project::IndexedProject;
+use ::tool_support::project::IndexedProject;
 use std::collections::HashSet;
 pub(crate) fn rank_explore_files(
     project: &IndexedProject,

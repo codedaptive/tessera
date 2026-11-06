@@ -5,13 +5,15 @@
 
 use std::time::Instant;
 
-use tessera::shared::test_support::TempDir;
-use tessera::shared::{Node, NodeKind as K};
-use tessera::sync::SearchSink;
-use tessera::tools::search::corpus::{
-    search_sidecar_path, PhraseMatches, SearchReader, SearchWriter,
-};
-use tessera::tools::search::rank::Fts5CorpusStats;
+use ::shared::test_support::TempDir;
+use ::shared::Node;
+use ::shared::NodeKind as K;
+use ::search::SearchSink;
+use ::search::search::corpus::search_sidecar_path;
+use ::search::search::corpus::PhraseMatches;
+use ::search::search::corpus::SearchReader;
+use ::search::search::corpus::SearchWriter;
+use ::search::search::rank::Fts5CorpusStats;
 
 use crate::project::node;
 

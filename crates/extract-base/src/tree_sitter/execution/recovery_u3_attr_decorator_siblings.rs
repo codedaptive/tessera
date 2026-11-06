@@ -4,8 +4,12 @@
 
 use super::native_fixture::Native;
 use super::observe::extract_checked;
-use crate::extract::tree_sitter::{LanguageHooks, WalkerOptions};
-use crate::shared::{EdgeKind, ExtractionResult, Language, ReferenceKind};
+use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::WalkerOptions;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 /// The `decorates` refs from every node named `owner`, in emission order, with line and column.

@@ -1,6 +1,6 @@
 use super::outside_focus_lines::outside_focus_lines;
-use crate::shared::NodeKind;
-use crate::tools::handlers::test_graph::symbol;
+use ::shared::NodeKind;
+use crate::handlers::test_graph::symbol;
 use std::collections::HashMap;
 
 #[test]

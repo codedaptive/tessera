@@ -1,10 +1,9 @@
 use super::super::explore_render_fixture_tests::{context, gather, sym};
 use super::adaptive_fixture_tests::roles;
 use super::*;
-use crate::tools::{
-    handlers::explore::flow::{ExploreFlow, FlowStep},
-    project::test_project::TestProject,
-};
+use crate::handlers::explore::flow::ExploreFlow;
+use crate::handlers::explore::flow::FlowStep;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn exact_priority_precedes_spine_order_while_invalid_spans_are_not_bodies() {
     let fixture = TestProject::with_rows("adaptive-rank", &[], &[], &[], false);

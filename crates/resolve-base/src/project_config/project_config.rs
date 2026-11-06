@@ -5,8 +5,8 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use super::manifest_scope::ManifestScope;
-use crate::resolve::path_aliases::AliasMap;
-use crate::resolve::workspace_packages::WorkspacePackages;
+use crate::path_aliases::AliasMap;
+use crate::workspace_packages::WorkspacePackages;
 
 /// Reads the root aliases, the workspace packages, the nearest aliases of a directory and the manifest scope of a
 /// directory on first use and keeps them. A run holds one; build a new one after the files change. Every read goes

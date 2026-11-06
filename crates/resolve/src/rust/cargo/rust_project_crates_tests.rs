@@ -1,6 +1,7 @@
 use super::rust_crate_graph_of_tests::workspace;
 use super::rust_project_crates::rust_project_crates;
-use crate::resolve::rust::{RustCx, RustMemo};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 #[test]
 fn the_workspace_members_are_the_projects_crates() {

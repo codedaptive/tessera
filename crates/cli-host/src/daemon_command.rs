@@ -1,8 +1,13 @@
 //! `tessera daemon [--stop]`.
 
-use super::{format_duration, Glyphs, ServeEnv};
-use crate::server::control::{probe_server, stop_server, StopOutcome};
-use crate::server::daemon::{state_dir, ServerPaths};
+use ::cli_support::format_duration;
+use ::cli_support::Glyphs;
+use ::cli_support::ServeEnv;
+use ::server_host::control::probe_server;
+use ::server_host::control::stop_server;
+use ::server_host::control::StopOutcome;
+use ::server_host::daemon::state_dir;
+use ::server_host::daemon::ServerPaths;
 use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 

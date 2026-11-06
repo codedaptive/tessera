@@ -1,8 +1,12 @@
 use super::decode_tables::decode_tables;
 use super::test_tables::TestTables;
-use crate::buffers::{EmitOut, NONE};
-use crate::extract::KernelError;
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::kernel::buffers::EmitOut;
+use ::kernel::buffers::NONE;
+use crate::KernelError;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn two_nodes_one_edge_one_ref() -> EmitOut {
     let mut t = TestTables::default();

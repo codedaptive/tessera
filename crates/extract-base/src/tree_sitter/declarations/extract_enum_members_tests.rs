@@ -2,12 +2,15 @@
 //! (f2b04c92 tree-sitter.ts:3043-3076). End-to-end fixtures parse cleanly as their own grammar; the direct cases call
 //! the method on Rust syntax shaped like each branch.
 
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::members_types::sibling_test_support::find;
-use crate::extract::tree_sitter::test_context::with_context;
-use crate::extract::tree_sitter::test_support::Config;
-use crate::extract::tree_sitter::{extract_tree_sitter, LanguageExtractor};
-use crate::shared::{ExtractionResult, Language, NodeKind};
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::test_context::with_context;
+use crate::tree_sitter::test_support::Config;
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::LanguageExtractor;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn extract(path: &str, source: &str, native: &Native) -> ExtractionResult {
     let mut parser = ::tree_sitter::Parser::new();

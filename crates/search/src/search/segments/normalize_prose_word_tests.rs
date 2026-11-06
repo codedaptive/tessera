@@ -1,6 +1,6 @@
 //! `normalize_prose_word`.
 
-use crate::tools::search::segments::normalize_prose_word;
+use crate::search::segments::normalize_prose_word;
 
 #[test]
 fn lowercases_and_strips_diacritics() {

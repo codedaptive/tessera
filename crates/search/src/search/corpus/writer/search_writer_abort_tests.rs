@@ -1,6 +1,8 @@
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{docs_of, kit_hits, node};
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::docs_of;
+use crate::search::corpus::corpus_test_support::kit_hits;
+use crate::search::corpus::corpus_test_support::node;
 
 #[test]
 fn an_aborted_batch_keeps_nothing_and_ends_the_batch() {

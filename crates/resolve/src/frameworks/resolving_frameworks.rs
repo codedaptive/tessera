@@ -1,7 +1,7 @@
 //! Filter resolution frameworks, preferring their explicit resolution-language list.
 
 use super::FrameworkResolver;
-use crate::shared::Language;
+use ::shared::Language;
 use std::sync::Arc;
 
 pub fn resolving_frameworks(

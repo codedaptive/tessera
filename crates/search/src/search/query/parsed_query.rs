@@ -1,6 +1,7 @@
 //! `ParsedQuery`: a raw search query split into field filters and free text (the fork's query-parser.ts).
 
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// What `parse_query` makes of a raw query. Each filter list keeps the order and repeats the query had.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

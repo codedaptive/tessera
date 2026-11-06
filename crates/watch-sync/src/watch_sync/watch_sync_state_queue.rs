@@ -1,7 +1,7 @@
 //! `WatchSyncState::queue`: a change set from the watcher.
 
 use super::watch_sync_state::WatchSyncState;
-use crate::sync::ChangeSet;
+use ::watcher::ChangeSet;
 
 impl WatchSyncState {
     /// Adds the paths `changes` names (all three lists: the sync settles each from disk) to the next sync, or owes

@@ -2,9 +2,9 @@
 
 use persistence_kit::Storage;
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::schema::STORE_KIT_ID;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::schema::STORE_KIT_ID;
 
 impl Store {
     /// The version PersistenceKit recorded for the store's kit id: `STORE_SCHEMA_VERSION` for any store that opened.

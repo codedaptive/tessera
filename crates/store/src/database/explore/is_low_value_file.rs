@@ -1,6 +1,7 @@
 //! `is_low_value_file`: the fork's wide non-production and generated-file exclusion.
 
-use crate::shared::{is_generated_file, is_test_file};
+use ::shared::is_generated_file;
+use ::shared::is_test_file;
 use std::collections::BTreeSet;
 
 /// Indexed generated content, the shared wide test/example filter, singular `__test__/`, or generated path.

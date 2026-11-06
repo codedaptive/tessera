@@ -1,6 +1,6 @@
 //! Split the envelope before rendering; cliff before maxFiles so a skipped file frees a real slot.
 use super::{ExploreAllocation, ExploreAllocationCandidate, ALLOCATION_POLICY};
-use crate::tools::explore::diagnostics::ExploreOutputBudget;
+use crate::explore::diagnostics::ExploreOutputBudget;
 use std::collections::HashSet;
 pub(crate) fn allocate_explore_budget(
     candidates: &[ExploreAllocationCandidate],

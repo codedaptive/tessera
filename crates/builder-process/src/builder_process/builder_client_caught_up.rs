@@ -3,7 +3,7 @@
 use super::client_key::client_key;
 use super::client_rpc::client_rpc;
 use super::BuilderClient;
-use crate::sync::BuilderRequest;
+use ::builder::BuilderRequest;
 
 impl BuilderClient {
     /// The fork's `caughtUp`: returns once the builder has run the root's queued catch-up (ok or failed); at once when

@@ -1,7 +1,9 @@
 //! `rust_node_offset`: where a node starts in its file's text.
 
-use crate::resolve::rust::{rust_byte_column, rust_lines_of, RustCx};
-use crate::shared::Node;
+use crate::rust::rust_byte_column;
+use crate::rust::rust_lines_of;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 /// The byte offset `n` starts at: its byte line start plus its UTF-16 column converted on the original line. A missing
 /// source line leaves the supplied column unchanged, as no text can establish a different byte position.

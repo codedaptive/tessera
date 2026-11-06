@@ -3,7 +3,7 @@ use tree_sitter::{Node, Parser, Tree};
 pub(crate) fn parse(language: &str, text: &str) -> Tree {
     let mut parser = Parser::new();
     parser
-        .set_language(&crate::langs::grammar_for(language).unwrap())
+        .set_language(&::kernel::langs::grammar_for(language).unwrap())
         .unwrap();
     parser.parse(text, None).unwrap()
 }

@@ -1,5 +1,5 @@
-use crate::shared::GitignoreRules;
-use crate::extract::discover::JVM_BUILD_PACKAGE_DIRS;
+use ::shared::GitignoreRules;
+use crate::discover::JVM_BUILD_PACKAGE_DIRS;
 
 #[test]
 fn match_build_folders_under_a_jvm_source_root_only() {

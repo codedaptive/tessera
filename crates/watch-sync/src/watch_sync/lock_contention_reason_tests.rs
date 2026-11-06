@@ -1,5 +1,5 @@
 use super::lock_contention_reason::lock_contention_reason;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn the_forks_text_names_this_program() {

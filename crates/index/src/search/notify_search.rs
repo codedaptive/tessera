@@ -2,8 +2,8 @@
 
 use super::sink_warning::sink_warning;
 use super::stamp_search::stamp_search;
-use super::SearchSink;
-use crate::store::Store;
+use ::search::search::SearchSink;
+use ::store::Store;
 
 /// One sync batch for `search`: `begin`, `replace_file` for each of `replaced` with the nodes `store` now holds for it,
 /// `remove_file` for each of `removed`, `stamp` with the store's revision (`stamp_search`), then `commit`. Nothing is

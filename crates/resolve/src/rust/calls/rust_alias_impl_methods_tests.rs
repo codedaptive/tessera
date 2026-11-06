@@ -1,6 +1,7 @@
 use super::rust_alias_impl_methods;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::rust_project;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
 
 #[test]
 fn only_inherent_methods_on_an_alias_of_the_requested_type_are_found() {

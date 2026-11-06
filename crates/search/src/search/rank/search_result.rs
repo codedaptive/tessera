@@ -1,6 +1,6 @@
 //! `SearchResult`: one hit of a node search.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// A node and its score (the fork's `SearchResult`, types.ts). The score orders results and means nothing alone: an
 /// FTS hit starts from `|bm25|`, a LIKE, fuzzy or filter-only hit from a fixed value of at most 1, and every hit of a

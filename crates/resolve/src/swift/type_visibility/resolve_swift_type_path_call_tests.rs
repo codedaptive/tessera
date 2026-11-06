@@ -1,7 +1,10 @@
 use super::resolve_swift_type_path_call::resolve_swift_type_path_call;
 use super::swift_memo::SwiftMemo;
-use crate::resolve::test_support::{node_at, swift_project, uref};
-use crate::shared::{EdgeKind, Language};
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 const A: &str = "A.swift";
 const SRC: &str = "enum API {

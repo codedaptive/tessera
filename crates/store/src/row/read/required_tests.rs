@@ -1,7 +1,8 @@
 //! `required`.
 
 use super::required::required;
-use crate::store::row::{RowError, SqlValue};
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 #[test]
 fn a_present_column_is_returned_and_an_absent_one_is_an_error() {

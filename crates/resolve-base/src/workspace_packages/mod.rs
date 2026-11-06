@@ -1,5 +1,4 @@
-//! JS/TS workspace (monorepo) package resolution (fork `workspace-packages.ts`): the members of npm, yarn, bun and
-//! pnpm workspaces, ohpm `file:` dependencies and npm path dependencies, and the rewrite of an import of one of them.
+//! resolve-base's modules from the resolve lane.
 
 mod collect_path_deps;
 mod compile_glob;
@@ -31,8 +30,7 @@ mod workspace_import_targets;
 mod workspace_package_dir_of;
 mod workspace_packages;
 mod workspace_targets_of;
-
-pub(crate) use expand_workspace_glob::expand_workspace_glob;
+pub use expand_workspace_glob::expand_workspace_glob;
 pub use load_workspace_packages::load_workspace_packages;
 pub use package_entries::PackageEntries;
 pub use resolve_workspace_import::resolve_workspace_import;
@@ -41,7 +39,6 @@ pub use workspace_import_targets::WorkspaceImportTargets;
 pub use workspace_package_dir_of::workspace_package_dir_of;
 pub use workspace_packages::WorkspacePackages;
 pub use workspace_targets_of::workspace_targets_of;
-
 #[cfg(test)]
 mod declared_entries_tests;
 #[cfg(test)]

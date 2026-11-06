@@ -1,7 +1,8 @@
 //! `name_match_bonus`: the fork's `nameMatchBonus` (query-utils.ts:438-477).
 
 use super::split_camel_humps::split_camel_humps;
-use crate::tools::search::{is_js_whitespace, js_length};
+use crate::search::is_js_whitespace;
+use crate::search::js_length;
 
 /// The bonus for how `node_name` matches `query`, the first arm that fires:
 /// - 80: the name equals the query with its whitespace removed (both lowercased);

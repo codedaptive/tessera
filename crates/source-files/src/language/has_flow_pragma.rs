@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::extract::content::utf16_prefix;
+use crate::content::utf16_prefix;
 
 /// A leading `#!` line, which comes before any comment.
 static SHEBANG: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\A#![^\n]*\n").ok());

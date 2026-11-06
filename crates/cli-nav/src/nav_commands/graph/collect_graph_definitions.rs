@@ -1,9 +1,11 @@
 //! CLI aggregation of call-site and impact results, preserving JavaScript Map order.
 
 use super::CollectedDefinition;
-use crate::shared::{Edge, Node};
-use crate::tools::graph::traversal::{CallSiteDirection, GraphTraverser};
-use crate::tools::project::IndexedProject;
+use ::shared::Edge;
+use ::shared::Node;
+use ::graph::graph::traversal::CallSiteDirection;
+use ::graph::graph::traversal::GraphTraverser;
+use ::tool_support::project::IndexedProject;
 
 /// Collects call-site rows or impact traversal for each definition and their union.
 pub(super) fn collect_graph_definitions(

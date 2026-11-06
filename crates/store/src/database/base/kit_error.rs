@@ -4,8 +4,8 @@ use std::path::Path;
 
 use persistence_kit::StorageError;
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::wsl::to_wsl_shared_index_error;
+use crate::database::base::store_error::StoreError;
+use crate::wsl::to_wsl_shared_index_error;
 
 /// `StoreError::Wsl` when `err` is a SQLite I/O error on a `.codegraph` index on a Windows drive under WSL (the
 /// fork's guidance), otherwise `StoreError::Kit(err)`.

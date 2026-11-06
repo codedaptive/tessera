@@ -1,7 +1,7 @@
 //! `blank_razor_comments`: the fork's `blankRazorComments` in `src/extraction/razor-script.ts`.
 
 use super::blank_span::blank_span;
-use crate::extract::js::js_view;
+use ::source_files::js::js_view;
 
 /// Blank closed Razor comments before searching for scripts, so commented-out scripts are skipped; an unclosed
 /// comment stops the scan without blanking that comment.

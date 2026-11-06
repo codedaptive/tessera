@@ -1,12 +1,9 @@
 //! Merge lexical evidence with the store-owned dominant-file answer and multi-term corroboration.
-use crate::shared::is_test_file;
-use crate::tools::{
-    project::IndexedProject,
-    search::{
-        rank::SearchResult,
-        scoring::{extract_search_terms, is_distinctive_identifier},
-    },
-};
+use ::shared::is_test_file;
+use ::tool_support::project::IndexedProject;
+use ::search::search::rank::SearchResult;
+use ::search::search::scoring::extract_search_terms;
+use ::search::search::scoring::is_distinctive_identifier;
 use std::collections::HashSet;
 pub(super) fn context_rerank(
     project: &IndexedProject,

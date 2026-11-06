@@ -2,9 +2,10 @@ use super::super::gather::ExploreGather;
 use super::super::rendering::explore_render_fixture_tests::gather;
 use super::compute_explore_file_mass::compute_explore_file_mass;
 use super::ExploreFileGroup;
-use crate::shared::{Language, NodeKind};
-use crate::tools::explore::diagnostics::ExploreCandidateMeta;
-use crate::tools::project::test_project::node;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::explore::diagnostics::ExploreCandidateMeta;
+use ::tool_support::project::test_project::node;
 use std::collections::HashSet;
 
 /// A gather whose subgraph holds one function per `(id, path)` and whose roots are `roots`.

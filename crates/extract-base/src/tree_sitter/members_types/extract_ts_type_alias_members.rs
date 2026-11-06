@@ -1,7 +1,7 @@
 //! Only immediate object/intersection operands contribute synthetic alias members.
 
 use super::super::{docstring_for, ExtractedNodeIndex, ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

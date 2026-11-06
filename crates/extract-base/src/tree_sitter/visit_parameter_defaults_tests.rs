@@ -3,7 +3,7 @@ use super::{
     extract_tree_sitter,
     test_support::{named, refs},
 };
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn nested_patterns_visit_only_defaults_and_computed_keys_in_source_order() {

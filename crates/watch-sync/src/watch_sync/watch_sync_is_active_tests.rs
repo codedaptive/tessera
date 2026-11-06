@@ -1,5 +1,5 @@
 use super::watch_sync_test_support::{scripted, started};
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn active_while_watching_and_not_degraded() {

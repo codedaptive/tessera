@@ -1,10 +1,10 @@
 //! Fund protected whole bodies first, then their windows, before spending any remainder on lower priorities.
 use super::{body_focus_lines, AdaptiveBodies, AdaptiveBody, RenderContext, ALLOCATION_POLICY};
-use crate::shared::Node;
-use crate::tools::explore::{
-    session::ExploreLineRange,
-    source::{rendered_span_cost, window_to_ceiling, SourceView},
-};
+use ::shared::Node;
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::rendered_span_cost;
+use crate::explore::source::window_to_ceiling;
+use crate::explore::source::SourceView;
 pub(crate) fn select_adaptive_bodies(
     ctx: &RenderContext<'_>,
     view: &SourceView<'_>,

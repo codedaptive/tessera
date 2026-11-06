@@ -4,7 +4,7 @@
 //! session of its own.
 
 use super::{DAEMON_INTERNAL_ENV, HOST_PPID_ENV};
-use crate::server::daemon::ServerPaths;
+use crate::daemon::ServerPaths;
 use std::os::unix::process::CommandExt;
 use std::process::{Command, Stdio};
 

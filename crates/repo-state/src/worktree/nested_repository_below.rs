@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{classify_nested_repository, NestedRepository, NestedVerdict};
-use crate::sync::Git;
+use crate::Git;
 
 /// The fork's `nestedRepositoryBelow`: `classify_nested_repository`'s repository when it is nested, or when git
 /// failed only on the index root's side after the path's repository was found nested; `None` otherwise.

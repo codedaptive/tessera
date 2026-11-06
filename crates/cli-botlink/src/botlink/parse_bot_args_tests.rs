@@ -1,7 +1,7 @@
 use super::{parse_bot_args, BotRequest, BotVerb};
 use serde_json::json;
 use std::path::PathBuf;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn executable_hints_use_program_name_in_botlink_usage_errors() {

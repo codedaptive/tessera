@@ -1,9 +1,10 @@
 //! `open_cpp_body_scope`: a class-like node of a file walked in brace scopes ends at the `}` closing its body
 //! (f2b04c92 tree-sitter.ts:1537-1556).
 
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::shared::{ExtractionResult, Language};
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::members_types::native_fixture::Native;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 /// The pinned cpp-brace-scopes rocksdb shape: error recovery ends `FixedTable` at the inner struct's `};` (line 6);
 /// its own `}` is on line 11.

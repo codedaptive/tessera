@@ -3,12 +3,18 @@
 //! the public `match_reference` only.
 
 use super::match_reference;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::RustMemo;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{node, uref};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustMemo;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// A modelled Objective-C header: the protocol on line 1, the class that conforms to it on line 3 (its `<SDDiskCache>`
 /// at column 35), and an extension of the class on line 5. The same text is also written to a second header.

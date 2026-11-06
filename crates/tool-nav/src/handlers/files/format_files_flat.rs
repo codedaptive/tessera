@@ -1,6 +1,7 @@
 //! `format_files_flat`: `codegraph_files` as a flat list.
 
-use crate::shared::{locale_compare, FileRecord};
+use ::shared::locale_compare;
+use ::shared::FileRecord;
 
 /// The fork's `formatFilesFlat`: a count heading, then one line per file by path using shared `locale_compare`,
 /// with its language and symbol count unless `include_metadata` is off.

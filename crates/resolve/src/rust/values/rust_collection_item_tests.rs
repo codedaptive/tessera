@@ -1,8 +1,7 @@
 use super::rust_collection_item;
-use crate::resolve::{
-    rust::{RustCx, RustMemo},
-    test_support::rust_project,
-};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
 #[test]
 fn std_items_are_not_inferred_for_a_project_namesake() {
     let ctx = rust_project(&[("src/lib.rs", "pub struct Vec<T>(T);\n")]);

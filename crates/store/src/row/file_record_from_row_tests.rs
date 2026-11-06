@@ -2,7 +2,9 @@
 
 use super::file_record_to_columns_tests::bare_file;
 use super::{file_record_from_row, file_record_to_columns, SqlValue};
-use crate::shared::{ExtractionError, FileRecord, Severity};
+use ::shared::ExtractionError;
+use ::shared::FileRecord;
+use ::shared::Severity;
 
 #[test]
 fn a_record_round_trips() {

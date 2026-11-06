@@ -2,7 +2,7 @@
 //! that the command they name is `PROGRAM_NAME`'s. Functions, not constants: a `const &str` cannot be put together
 //! from another constant without a macro crate.
 
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 /// Watch resources exhausted, at start or at run time.
 pub(super) fn exhaustion_reason() -> String {

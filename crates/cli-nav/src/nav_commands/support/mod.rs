@@ -1,4 +1,4 @@
-//! Shared parsing, numbers and diagnostics for navigation commands.
+//! cli-nav's modules from the cli lane.
 
 mod js_number_text;
 mod js_parse_int;
@@ -8,8 +8,7 @@ mod nav_command_help;
 mod nav_error;
 mod open_nav_project;
 mod parse_nav_args;
-mod strip_color_flags;
-
+pub mod strip_color_flags;
 #[allow(unused_imports)]
 pub(crate) use js_number_text::js_number_text;
 pub(crate) use js_parse_int::js_parse_int;
@@ -19,8 +18,7 @@ pub(crate) use nav_command_help::nav_command_help;
 pub(crate) use nav_error::nav_error;
 pub(crate) use open_nav_project::open_nav_project;
 pub(crate) use parse_nav_args::parse_nav_args;
-pub(crate) use strip_color_flags::strip_color_flags;
-
+pub use strip_color_flags::strip_color_flags;
 #[cfg(test)]
 mod js_number_text_tests;
 #[cfg(test)]

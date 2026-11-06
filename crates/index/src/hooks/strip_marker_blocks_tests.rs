@@ -1,7 +1,7 @@
 use super::block_owner::BlockOwner;
 use super::hooks_test_support::repo_git;
 use super::strip_marker_blocks::strip_marker_blocks;
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn removes_its_block_and_the_blank_line_after_keeping_the_rest() {

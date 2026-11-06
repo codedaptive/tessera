@@ -1,6 +1,9 @@
 //! `Tool` requires these methods together. The session entry tracks completed answers after project admission.
 use super::{explore_tool::ExploreTool, handle_explore_in_session::handle_explore_in_session};
-use crate::server::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::server_core::protocol::SessionCall;
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
 use serde_json::Value;
 
 impl Tool for ExploreTool {

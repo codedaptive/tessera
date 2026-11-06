@@ -2,7 +2,7 @@
 //! for `impl Future`, `dyn Future` and the boxed future aliases. A type that writes no output is no future value.
 
 use super::rust_future_output::rust_future_output;
-use crate::resolve::rust::types::RustWrittenType;
+use crate::rust::types::RustWrittenType;
 
 fn written(text: &str) -> RustWrittenType {
     RustWrittenType {

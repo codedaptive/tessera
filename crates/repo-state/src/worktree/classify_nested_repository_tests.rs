@@ -1,8 +1,10 @@
 use std::path::{Path, PathBuf};
 
 use super::{classify_nested_repository, NestedRepository, NestedVerdict};
-use crate::sync::git::fake_git::{not_a_repository, temp_dir, FakeGit};
-use crate::sync::GitAnswer;
+use crate::git::fake_git::not_a_repository;
+use crate::git::fake_git::temp_dir;
+use crate::git::fake_git::FakeGit;
+use crate::GitAnswer;
 
 /// git over `trees` (root, common dir answer), innermost first; `index_common` overrides the answer for a cwd that
 /// is exactly `index_root`.

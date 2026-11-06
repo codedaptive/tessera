@@ -1,6 +1,7 @@
 //! Reading the server's hello.
 
-use crate::server::daemon::{ServerHello, MAX_HELLO_LINE_BYTES};
+use crate::daemon::ServerHello;
+use crate::daemon::MAX_HELLO_LINE_BYTES;
 use std::io::Read;
 use std::os::unix::net::UnixStream;
 use std::time::Duration;

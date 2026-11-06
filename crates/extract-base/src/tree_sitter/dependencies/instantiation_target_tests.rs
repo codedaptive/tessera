@@ -2,7 +2,7 @@ use super::{
     instantiation_target,
     test_support::{find, with_tree},
 };
-use crate::shared::Language;
+use ::shared::Language;
 #[test]
 fn go_literals_keep_the_package_path_and_skip_composite_type_literals() {
     // The pinned composite-literal gate accepts named types, not generic_type wrappers.

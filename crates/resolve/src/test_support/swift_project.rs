@@ -1,10 +1,15 @@
 //! A Swift project for unit tests (real files through the kernel extractor, supertype edges recorded), and a lookup of
 //! its declarations by line.
 
-use crate::extract::{detect_language, extract_file};
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::resolve::driver::ReferenceResolver;
-use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use ::source_files::detect_language;
+use ::extract::extract_file;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::driver::ReferenceResolver;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// A `MemoryContext` holding every file and the nodes the kernel extracts from it, with the `extends` / `implements`
 /// edges resolved and recorded (and the unresolved ones parked), as a store does before the other references resolve.

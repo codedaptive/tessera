@@ -6,12 +6,17 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use regex::bytes::Regex;
 
-use super::super::scopes::scan_cpp_brace_scopes;
+use ::extract_base::cppmacro::scopes::scan_cpp_brace_scopes;
 use super::heads::{cpp_definition_heads, cpp_type_text, normalize_cpp_return_type};
 use super::macros::{cpp_code_scan, cpp_macro_directives, cpp_macro_invocations, expand_cpp_macro, live_macro};
 use super::{compose_qualified_name, macro_method_id};
-use crate::extract::js::{js_regex, js_replace_all};
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
+use ::source_files::js::js_regex;
+use ::source_files::js::js_replace_all;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The method nodes, and their `contains` edges, for every definition the file's own method-defining macros expand
 /// to where `units` (`view` their `js_view`) invoke them at namespace scope. `parsed` is the text the parser saw

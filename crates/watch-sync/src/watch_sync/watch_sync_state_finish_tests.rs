@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use super::watch_sync_state_finish::{MAX_LOCK_RETRIES, MAX_SYNC_FAILURE_RETRIES};
 use super::watch_sync_test_support::{changed, failed, locked, rescan, state, DEBOUNCE};
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn a_commit_clears_the_covered_pending_files_seen_before_it_began() {

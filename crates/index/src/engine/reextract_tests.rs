@@ -4,8 +4,10 @@ use std::time::Instant;
 use super::engine_test_support::{built, empty_sync_result, put};
 use super::reextract::reextract;
 use super::sync_run::SyncRun;
-use crate::store::Store;
-use crate::sync::{IndexOptions, IndexPhase, IndexProgress};
+use ::store::Store;
+use crate::IndexOptions;
+use crate::IndexPhase;
+use crate::IndexProgress;
 
 #[test]
 fn files_are_replaced_in_order_counted_and_a_failed_one_is_reported() {
@@ -77,5 +79,5 @@ fn scan_config_low_level_reextract_default_reads_no_codegraph_json() {
     let written = reextract(&run, &paths, &rewritten, &mut result, &mut |_| {}).unwrap();
     assert_eq!(written, paths);
     assert!(!store.nodes_by_name("b2").unwrap().is_empty(), "the zero-config reextract ignores the root's exclude");
-    assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, crate::shared::Language::Rust);
+    assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, ::shared::Language::Rust);
 }

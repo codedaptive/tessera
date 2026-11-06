@@ -1,7 +1,7 @@
 //! Memo keys contain the full path, mtime and size, without holding SQLite handles.
 
 use super::{database_path, is_initialized};
-use crate::store::test_dir::TestDir;
+use crate::test_dir::TestDir;
 use rusqlite::Connection;
 use std::path::Path;
 use std::time::SystemTime;

@@ -4,7 +4,7 @@ use super::{
     extract_tree_sitter, is_owned_object_kind, owned_object,
     test_support::{named, refs},
 };
-use crate::shared::Language;
+use ::shared::Language;
 
 fn variables(language: Language) -> CallableFixture {
     CallableFixture {

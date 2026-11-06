@@ -1,7 +1,9 @@
 //! The fork's SQL orders, for the in-memory reader. Strings compare byte-wise (SQLite's BINARY collation) and a
 //! missing line or column sorts first (SQLite sorts NULL first), which is what `Ord` on `String` and `Option` gives.
 
-use crate::shared::{Edge, EdgeKind, Node};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Node;
 
 /// Whether `kind` passes a filter; an empty filter passes every kind.
 pub(super) fn kind_passes(kinds: &[EdgeKind], kind: EdgeKind) -> bool {

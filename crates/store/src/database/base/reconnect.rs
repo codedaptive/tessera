@@ -2,12 +2,12 @@
 
 use persistence_kit::Storage;
 
-use crate::store::database::base::connection::Connection;
-use crate::store::database::base::kit_error::kit_error;
-use crate::store::database::base::kit_storage::kit_storage;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::schema::store_schema;
+use crate::database::base::connection::Connection;
+use crate::database::base::kit_error::kit_error;
+use crate::database::base::kit_storage::kit_storage;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::schema::store_schema;
 
 impl Store {
     /// Open a new connection to the file, with the same busy timeout, put it in place of the current one and close

@@ -1,5 +1,5 @@
 use super::{head_window_of, SourceView};
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 
 // Each line costs 5 units unnumbered: four characters and the newline.
 const TEXT: &str = "aaaa\nbbbb\ncccc";

@@ -1,7 +1,7 @@
 //! `ResolvedRef`: a reference linked to its target node.
 
 use super::{AlsoTarget, ResolvedBy, UnresolvedRef};
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 /// A resolved reference (the fork's `ResolvedRef`).
 #[derive(Debug, Clone, PartialEq)]

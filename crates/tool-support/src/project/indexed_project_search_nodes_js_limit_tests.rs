@@ -6,8 +6,10 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::search::rank::SearchResult;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::search::search::rank::SearchResult;
 
 use super::indexed_project_deprioritized_paths_tests::deprioritized_loss;
 use super::test_project::{file_record, node, TestProject};

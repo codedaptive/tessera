@@ -1,9 +1,11 @@
 //! `via_rust_path`: a Rust path resolved through the modules, at 0.9 by import.
 
 use super::ReferenceResolver;
-use crate::resolve::test_support::RustCaller;
-use crate::resolve::types::ResolvedBy;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::test_support::RustCaller;
+use ::resolve_base::types::ResolvedBy;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 

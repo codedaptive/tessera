@@ -1,4 +1,4 @@
-use crate::extract::discover::optional_rules;
+use crate::discover::optional_rules;
 
 #[test]
 fn is_none_for_no_patterns() {

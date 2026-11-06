@@ -1,9 +1,10 @@
 use serde_json::{json, Map, Value};
 
-use crate::server::protocol::ToolResult;
-use crate::shared::NodeKind;
-use crate::tools::handlers::test_graph::{graph_project, symbol};
-use crate::tools::project::test_project::TestProject;
+use ::server_core::protocol::ToolResult;
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::graph_project;
+use ::tool_support::handlers::test_graph::symbol;
+use ::tool_support::project::test_project::TestProject;
 
 use super::handle_search::handle_search;
 

@@ -1,5 +1,6 @@
 use super::{query_limit, QUERY_OPTIONS};
-use crate::cli::nav_commands::support::{parse_nav_args, NavArgs};
+use crate::nav_commands::support::parse_nav_args;
+use crate::nav_commands::support::NavArgs;
 
 fn parse(args: &[&str]) -> Result<NavArgs, String> {
     let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();

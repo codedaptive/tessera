@@ -2,11 +2,20 @@
 //! step 4); Rust scope and call-shape guards reject ineligible namesakes.
 
 use super::match_reference;
-use crate::resolve::rust::RustMemo;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{context_of, declared, node, rust_project, source_ref, uref};
-use crate::resolve::types::{ResolvedBy, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use crate::rust::RustMemo;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::declared;
+use ::resolve_base::test_support::node;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// A method `Loader::start`, which an `imports` reference never reaches by exact name (no language imports a member).
 fn start(file: &str, language: Language) -> Node {
@@ -66,7 +75,7 @@ fn rust_call(
     text: &str,
     name: &str,
 ) -> Option<(String, u32)> {
-    use crate::resolve::context::ResolutionContext;
+    use ::resolve_base::context::ResolutionContext;
     let ctx = rust_project(files);
     let source = files
         .iter()

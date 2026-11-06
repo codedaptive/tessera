@@ -1,5 +1,5 @@
 use super::test_support::normalized;
-use crate::shared::Language;
+use ::shared::Language;
 #[test]
 fn php_strings_require_a_core_callable_position() {
     assert_eq!(

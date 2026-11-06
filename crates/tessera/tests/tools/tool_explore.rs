@@ -50,15 +50,16 @@ fn the_answer_lists_the_callers_of_its_entry_symbols_as_locations_only() {
         ],
     );
     // Pinned traversal.ts:311 counts imports as well as calls. This fixture has the importing file and callAlpha.
-    use tessera::tools::graph::{reader::GraphReader, traversal::GraphTraverser};
+    use ::graph::graph::reader::GraphReader;
+    use ::graph::graph::traversal::GraphTraverser;
     let handle = repo.projects.open(repo.root()).unwrap();
-    let caller_kinds = tessera::tools::project::with_indexed_project(handle.as_ref(), |project| {
+    let caller_kinds = ::tool_support::project::with_indexed_project(handle.as_ref(), |project| {
         let target = project.graph().nodes_by_name("alphaFlow").into_iter().next().unwrap();
         GraphTraverser::new(project.graph()).get_callers(&target.id, 1).into_iter().map(|hit| hit.node.kind).collect::<Vec<_>>()
     }).unwrap();
     assert_eq!(caller_kinds.len(), 2);
-    assert!(caller_kinds.contains(&tessera::shared::NodeKind::File));
-    assert!(caller_kinds.contains(&tessera::shared::NodeKind::Function));
+    assert!(caller_kinds.contains(&::shared::NodeKind::File));
+    assert!(caller_kinds.contains(&::shared::NodeKind::Function));
     let t = explore(&repo, json!({"query": "alphaFlow"}));
     assert!(
         t.contains("**Blast radius — what depends on these (update/verify before editing)**"),

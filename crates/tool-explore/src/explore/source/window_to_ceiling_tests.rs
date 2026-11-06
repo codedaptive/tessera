@@ -1,5 +1,5 @@
 use super::{window_to_ceiling, SourcePart, SourceView};
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 
 fn ranges(parts: &[SourcePart]) -> Vec<ExploreLineRange> {
     parts.iter().map(|p| p.range).collect()

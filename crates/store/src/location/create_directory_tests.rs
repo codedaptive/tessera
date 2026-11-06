@@ -1,7 +1,8 @@
 //! Creation reuses incomplete directories and leaves databases and custom ignores alone.
 
 use super::{code_graph_dir, create_directory, database_path};
-use crate::store::{test_dir::TestDir, Store};
+use crate::test_dir::TestDir;
+use crate::Store;
 
 #[test]
 fn creates_the_directory_and_gitignore_but_not_a_database() {

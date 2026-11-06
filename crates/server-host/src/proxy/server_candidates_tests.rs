@@ -1,6 +1,7 @@
 use super::server_candidates;
-use crate::server::daemon::{ServerLock, ServerPaths};
-use crate::shared::test_repo::TempDir;
+use crate::daemon::ServerLock;
+use crate::daemon::ServerPaths;
+use ::shared::test_repo::TempDir;
 
 fn lock(paths: &ServerPaths, socket: &str, state_id: &str) -> String {
     ServerLock {

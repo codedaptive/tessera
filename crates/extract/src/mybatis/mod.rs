@@ -1,7 +1,4 @@
-//! The XML extractor: the fork's `MyBatisExtractor` (`src/extraction/mybatis-extractor.ts`), regex and string
-//! scans over the source's UTF-16 units, as the fork's are. MyBatis 3 and iBatis 2 mapper files give a method node
-//! per SQL statement; every other XML file gives its file node alone. Crate-internal: `extract_markup_file` is
-//! the caller.
+//! extract's modules from the extract lane.
 
 mod build_signature;
 mod extract_mybatis;
@@ -16,7 +13,6 @@ mod scan_statements;
 mod statement;
 mod statement_node;
 mod strip_xml_comments;
-
 pub(crate) use build_signature::build_signature;
 pub(crate) use extract_mybatis::extract_mybatis;
 pub(crate) use find_mapper_root::find_mapper_root;
@@ -30,7 +26,6 @@ pub(crate) use scan_statements::scan_statements;
 pub(crate) use statement::Statement;
 pub(crate) use statement_node::statement_node;
 pub(crate) use strip_xml_comments::strip_xml_comments;
-
 #[cfg(test)]
 mod build_signature_tests;
 #[cfg(test)]

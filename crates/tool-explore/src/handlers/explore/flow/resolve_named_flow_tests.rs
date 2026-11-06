@@ -1,6 +1,10 @@
 use super::resolve_named_flow;
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use crate::tools::project::test_project::TestProject;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::TestProject;
 
 fn func(id: &str, name: &str, path: &str) -> Node {
     Node {

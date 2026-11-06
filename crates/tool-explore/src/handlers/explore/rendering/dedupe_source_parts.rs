@@ -1,10 +1,10 @@
 //! Rebuild every narrowed source span from the same immutable file snapshot.
 use super::ClusterRender;
-use crate::tools::explore::{
-    dedup::{dedupe_range, merge_ranges},
-    session::ExploreLineRange,
-    source::{SourcePart, SourceView},
-};
+use crate::explore::dedup::dedupe_range;
+use crate::explore::dedup::merge_ranges;
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::SourcePart;
+use crate::explore::source::SourceView;
 pub(crate) fn dedupe_source_parts(
     view: &SourceView<'_>,
     parts: &[SourcePart],

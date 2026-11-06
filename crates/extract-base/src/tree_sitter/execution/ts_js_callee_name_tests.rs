@@ -2,7 +2,7 @@
 //! calls.
 
 use super::ts_js_callee_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "fn(); (fn)(); fn!(); (fn as F)(); (a.b)(); a.b.c(); a[0].b(); f()(); (function(){})(); \

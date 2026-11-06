@@ -3,7 +3,9 @@
 use std::collections::BTreeMap;
 
 use super::rust_mod_block::RustModBlock;
-use crate::resolve::rust::scopes::{ident_at, skip_space, word_hits};
+use crate::rust::scopes::ident_at;
+use crate::rust::scopes::skip_space;
+use crate::rust::scopes::word_hits;
 
 /// Each `mod name {` head of `text`: its `{` → the module's name (the fork's `/\bmod\s+(?:r#)?([A-Za-z_]\w*)\s*\{/g`).
 fn heads(text: &str) -> BTreeMap<usize, String> {

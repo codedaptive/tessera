@@ -2,8 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::sync::git::fake_git::{not_a_repository, FakeGit};
-use crate::sync::GitAnswer;
+use ::repo_state::git::fake_git::not_a_repository;
+use ::repo_state::git::fake_git::FakeGit;
+use ::repo_state::GitAnswer;
 
 /// git for a work tree at `toplevel` whose hooks folder `--git-path hooks` reports as `hooks` (as git prints it:
 /// relative to the cwd unless absolute).

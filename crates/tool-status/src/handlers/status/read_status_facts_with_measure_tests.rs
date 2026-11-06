@@ -3,12 +3,16 @@ use std::path::PathBuf;
 
 use rusqlite::Connection;
 
-use crate::server::projects::ProjectHandle;
-use crate::shared::{FileRecord, Language};
-use crate::store::location::database_path;
-use crate::store::{StoreBatch, StoreError};
-use crate::sync::{ChangesSinceIndexOptions, PendingChangeCounts};
-use crate::tools::project::test_project::{file_record, TestProject};
+use ::server_core::projects::ProjectHandle;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::store::location::database_path;
+use ::store::StoreBatch;
+use ::store::StoreError;
+use ::repo_state::ChangesSinceIndexOptions;
+use ::repo_state::PendingChangeCounts;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::TestProject;
 
 use super::change_counts::ChangeCounts;
 use super::read_status_facts_with_measure::read_status_facts_with_measure;

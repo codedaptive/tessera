@@ -20,7 +20,7 @@ fn replacement_removes_the_old_position_and_appends_the_new_resolver() {
         registry
             .get("swiftui")
             .unwrap()
-            .detect(&crate::resolve::context::MemoryContext::default()),
+            .detect(&::resolve_base::context::MemoryContext::default()),
         Ok(true)
     );
 }

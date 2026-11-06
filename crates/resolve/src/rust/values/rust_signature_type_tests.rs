@@ -2,9 +2,13 @@
 //! function that returns nothing has no return type, and a node with no signature has none either.
 
 use super::rust_signature_type::rust_signature_type;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, node, rust_project};
-use crate::shared::{Language, NodeKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use ::resolve_base::test_support::node;
+use crate::test_support::rust_project;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 const SRC: &str = "pub struct Inner;\npub fn make() -> Inner {\n    Inner\n}\npub fn run(x: u8) {\n    let _y = x;\n}\n";
 

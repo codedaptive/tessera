@@ -1,10 +1,9 @@
 //! `rust_walked_items`: declarations reached through a module path, in discovery order.
 
-use crate::resolve::rust::{
-    modules::{rust_module_at, rust_use_path_items},
-    RustCx,
-};
-use crate::shared::Node;
+use crate::rust::modules::rust_module_at;
+use crate::rust::modules::rust_use_path_items;
+use crate::rust::RustCx;
+use ::shared::Node;
 use std::collections::HashSet;
 
 /// The module walk's items; `None` preserves its distinction from an authoritative empty result.

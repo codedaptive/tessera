@@ -1,8 +1,11 @@
 use super::is_rust_generic_param::is_rust_generic_param;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::uref;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 #[test]
 fn a_name_inside_a_generics_list_but_not_one_outside_it() {

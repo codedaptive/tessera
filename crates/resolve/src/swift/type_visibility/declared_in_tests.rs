@@ -1,6 +1,8 @@
 use super::declared_in::declared_in;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn at(file: &str, start: u32, end: u32) -> Node {
     let mut n = node(

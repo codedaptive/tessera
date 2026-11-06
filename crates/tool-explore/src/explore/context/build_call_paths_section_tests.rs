@@ -1,7 +1,9 @@
 use super::expand_context_tests::{edge, n};
 use super::*;
-use crate::shared::{EdgeKind, NodeKind, Provenance};
-use crate::tools::graph::traversal::Subgraph;
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::shared::Provenance;
+use ::graph::graph::traversal::Subgraph;
 #[test]
 fn only_paths_connecting_two_query_roots_render_and_dynamic_hops_are_marked() {
     let mut sub = Subgraph::default();

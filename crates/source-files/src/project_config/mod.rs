@@ -1,4 +1,4 @@
-//! Project-scoped `codegraph.json`: validated extension and pattern settings, one shared mtime cache, and opt-in writes.
+//! source-files's modules from the extract lane.
 
 mod add_include_ignored_patterns;
 mod cache_entry;
@@ -27,7 +27,6 @@ mod parsed_config;
 mod project_config_filename;
 mod supported_language;
 mod trim_config_string;
-
 pub use add_include_ignored_patterns::add_include_ignored_patterns;
 pub use clear_project_config_cache::clear_project_config_cache;
 pub use load_deprioritize_patterns::load_deprioritize_patterns;
@@ -37,7 +36,6 @@ pub use load_include_ignored_patterns::load_include_ignored_patterns;
 pub use load_include_patterns::load_include_patterns;
 pub use load_scan_config::load_scan_config;
 pub use project_config_filename::PROJECT_CONFIG_FILENAME;
-
 #[cfg(test)]
 mod project_config_test_support;
 #[cfg(test)]
@@ -52,7 +50,6 @@ mod stringify_config_tests;
 mod inspect_config_string_tests;
 #[cfg(test)]
 mod inspect_config_context_tests;
-
 #[cfg(test)]
 mod add_include_ignored_patterns_tests;
 #[cfg(test)]

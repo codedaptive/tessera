@@ -1,6 +1,6 @@
 //! `SymbolLookupResult`: the definitions a symbol query names.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// What `lookup_symbol_nodes` returns.
 #[derive(Debug, Clone, PartialEq)]

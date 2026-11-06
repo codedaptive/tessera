@@ -1,10 +1,10 @@
 //! `Store::generated_paths_among`: bounded probes of the indexed generated-content signal.
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::projected::projected;
-use crate::store::database::query::text_column::text_column;
-use crate::store::database::query::text_eq::text_eq;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::projected::projected;
+use crate::database::query::text_column::text_column;
+use crate::database::query::text_eq::text_eq;
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 use std::collections::BTreeSet;
 

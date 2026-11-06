@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 use super::graph_traverser::GraphTraverser;
 use super::path_step::PathStep;

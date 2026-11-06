@@ -1,6 +1,10 @@
 use super::{add_liquid_node, LiquidOut};
-use crate::ids::{node_id, NodeIdAllocator};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind};
+use ::kernel::ids::node_id;
+use ::kernel::ids::NodeIdAllocator;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn out(units: &[u16]) -> LiquidOut<'_> {
     LiquidOut {

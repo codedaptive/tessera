@@ -1,6 +1,6 @@
 //! `segment_lookup_variants`: the fork's `__tests__/identifier-segments.test.ts` (segmentLookupVariants).
 
-use crate::tools::search::segments::segment_lookup_variants;
+use crate::search::segments::segment_lookup_variants;
 
 #[test]
 fn folds_trailing_s_and_es() {

@@ -1,8 +1,9 @@
 //! Imports and exports contribute their definitions, not unresolved declaration stubs.
-use crate::shared::{EdgeKind, NodeKind};
-use crate::tools::{
-    graph::reader::GraphReader, project::IndexedProject, search::rank::SearchResult,
-};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::project::IndexedProject;
+use ::search::search::rank::SearchResult;
 use std::collections::HashSet;
 pub(super) fn resolve_context_imports(
     project: &IndexedProject,

@@ -13,7 +13,10 @@ use super::super::sync_root::sync_root;
 use super::run_maintenance::run_maintenance;
 use super::truncate_wal_step::truncate_wal_step;
 use super::{MaintenanceReport, StepOutcome};
-use crate::sync::{BuilderQueueError, JobKind, WatchSyncError, MAINTENANCE_ROOT};
+use crate::BuilderQueueError;
+use crate::JobKind;
+use ::watch_sync::WatchSyncError;
+use crate::MAINTENANCE_ROOT;
 
 type KitSeam = Arc<dyn Fn() -> Result<String, String> + Send + Sync>;
 

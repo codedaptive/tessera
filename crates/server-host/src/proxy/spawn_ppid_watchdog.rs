@@ -1,7 +1,7 @@
 //! The parent-pid watchdog thread.
 
 use super::supervision_lost_reason;
-use crate::server::lockfile::is_process_alive;
+use ::host_lock::lockfile::is_process_alive;
 use std::time::Duration;
 
 /// Starts a thread that every `poll` checks whether this process has lost its parent (`original`, captured

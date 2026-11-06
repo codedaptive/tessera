@@ -1,5 +1,5 @@
 use super::VaporFramework;
-use crate::resolve::frameworks::FrameworkResolver;
+use crate::frameworks::FrameworkResolver;
 
 #[test]
 fn only_ascii_encoded_handlers_are_claimed() {

@@ -1,8 +1,8 @@
 //! `TypeHierarchy::override_of`: lookup by member id.
 
-use crate::tools::graph::reader::GraphReader;
-use crate::tools::graph::test_support::hierarchy_fixture;
-use crate::tools::graph::type_hierarchy::build_type_hierarchy;
+use crate::graph::reader::GraphReader;
+use crate::graph::test_support::hierarchy_fixture;
+use crate::graph::type_hierarchy::build_type_hierarchy;
 
 #[test]
 fn finds_a_members_match_by_its_id() {

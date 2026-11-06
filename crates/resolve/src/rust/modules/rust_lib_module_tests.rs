@@ -1,6 +1,7 @@
 use super::rust_lib_module::rust_lib_module;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 #[test]
 fn a_crates_library_root_its_manifest_path_first() {

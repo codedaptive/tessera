@@ -1,11 +1,20 @@
 //! `resolve_one` drops a name match whose target the reference's file cannot name (fork index.ts:1940,
 //! `isVisibleAcrossFiles` on the name-matching pipeline's answer); the import strategy's answer is not checked.
 
-use super::{ImportStrategy, ReferenceResolver};
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind, Visibility};
+use ::resolve_base::driver::ImportStrategy;
+use super::ReferenceResolver;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 
 /// An import strategy that answers `target` at 0.5 and admits every reference.
 struct Weak {

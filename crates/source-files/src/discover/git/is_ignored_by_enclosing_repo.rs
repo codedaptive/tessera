@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::extract::discover::run_git;
+use crate::discover::run_git;
 
 /// The fork's `isIgnoredByEnclosingRepo`: `git check-ignore -q <root>` succeeds. Git then lists nothing inside
 /// `root`, so the git listing steps aside for the directory walk. Asked only of a folder below its repo's root.

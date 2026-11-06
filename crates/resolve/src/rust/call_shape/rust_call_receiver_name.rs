@@ -1,6 +1,6 @@
 //! `rust_call_receiver_name`: the path and dotted words of a call receiver, read backwards without its arguments.
 
-use crate::resolve::rust::types::rust_captures;
+use crate::rust::types::rust_captures;
 
 fn matching_open(src: &[u8], end: usize) -> Option<usize> {
     let close = *src.get(end)?;

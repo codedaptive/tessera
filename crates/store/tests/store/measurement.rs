@@ -17,9 +17,13 @@ use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SqliteStorage, Storage};
-use tessera::shared::{Edge, EdgeKind, FileRecord, Node};
-use tessera::store::schema::store_schema;
-use tessera::store::{Store, StoreBatch};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::FileRecord;
+use ::shared::Node;
+use ::store::schema::store_schema;
+use ::store::Store;
+use ::store::StoreBatch;
 
 use crate::rows::{file, node};
 use crate::temp_dir::TempDir;

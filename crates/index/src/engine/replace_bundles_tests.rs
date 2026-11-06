@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use super::engine_test_support::{built, put};
 use super::replace_bundles::replace_bundles;
-use crate::sync::extract_one;
+use crate::extract_one;
 
 #[test]
 fn every_bundles_old_rows_go_and_its_new_ones_are_written_together() {

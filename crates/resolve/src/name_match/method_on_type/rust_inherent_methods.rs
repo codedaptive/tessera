@@ -1,10 +1,13 @@
 //! `rust_inherent_methods`: prefer inherent methods only in a mixed pool with at most one declared Rust type.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::{
-    modules::is_rust_module_item_kind, scope::is_rust_trait_impl_method, RustCx, RustMemo,
-};
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::modules::is_rust_module_item_kind;
+use crate::rust::scope::is_rust_trait_impl_method;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// Preserves discovery order and leaves duplicate type names and unmixed pools alone. Function-reference ambiguity
 /// and same-file preference are evaluated by the caller after this fork Rust-specific narrowing.

@@ -1,5 +1,5 @@
 use super::test_support::*;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn fun_values_carry_written_arity_without_counting_as_invocations() {

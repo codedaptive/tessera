@@ -1,9 +1,10 @@
 use super::objc_supertypes_of::objc_supertypes_of;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
-fn class(id: &str, name: &str, file: &str, start: u32, end: u32) -> crate::shared::Node {
+fn class(id: &str, name: &str, file: &str, start: u32, end: u32) -> ::shared::Node {
     let mut n = node(id, NodeKind::Class, name, name, file, Language::Objc, start);
     n.end_line = end;
     n

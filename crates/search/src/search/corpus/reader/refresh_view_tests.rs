@@ -2,13 +2,13 @@ use persistence_kit::Storage;
 
 use super::file_identity::file_identity;
 use super::refresh_view::refresh_view;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::node;
-use crate::tools::search::corpus::read_search_meta::read_search_meta;
-use crate::tools::search::corpus::search_sidecar_path;
-use crate::tools::search::corpus::sidecar_storage::sidecar_storage;
-use crate::tools::search::corpus::write_search_meta::write_search_meta;
-use crate::tools::search::corpus::SearchWriter;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::node;
+use crate::search::corpus::read_search_meta::read_search_meta;
+use crate::search::corpus::search_sidecar_path;
+use crate::search::corpus::sidecar_storage::sidecar_storage;
+use crate::search::corpus::write_search_meta::write_search_meta;
+use crate::search::corpus::SearchWriter;
 
 #[test]
 fn unchanged_generations_keep_the_view_and_a_new_delta_generation_reloads_it() {

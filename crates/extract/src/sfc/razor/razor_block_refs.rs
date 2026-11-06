@@ -1,9 +1,13 @@
 //! `razor_block_refs`: the fork's `RazorExtractor.processCodeBlocks`.
 
 use super::super::super::extract_file;
-use super::super::super::js::{is_js_space, js_view};
+use ::source_files::js::is_js_space;
+use ::source_files::js::js_view;
 use super::razor_code_blocks;
-use crate::shared::{ExtractionError, ExtractionResult, Language, Severity};
+use ::shared::ExtractionError;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::Severity;
 
 /// The references the C# in the Razor file's code blocks makes (`units` is its text), all the component's, in a
 /// result holding nothing else but warnings. Each block that is not blank is wrapped in a class, as a Blazor

@@ -1,4 +1,5 @@
-use super::{install_ppid_watchdog, ServeEnv};
+use super::install_ppid_watchdog;
+use ::cli_support::ServeEnv;
 
 #[test]
 fn an_unknown_parent_init_without_a_host_or_a_zero_poll_starts_nothing() {

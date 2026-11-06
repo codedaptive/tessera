@@ -2,9 +2,13 @@
 //! impl. A first argument declared as another type does not match, and a `fn` boundary stops the search for its declaration.
 
 use super::rust_first_arg_is::rust_first_arg_is;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Sink;\npub struct Other;\nfn drain(s: &mut Sink) {\n    let _ = W::flush(s);\n}\nfn drain_other(o: &mut Other) {\n    let _ = W::flush(o);\n}\n";
 

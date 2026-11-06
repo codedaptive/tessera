@@ -1,28 +1,24 @@
-//! `codegraph_status`: the index's health, as the fork's `handleStatus` prints it.
+//! tool-status's modules from the tools lane.
 
 mod change_counts;
 mod handle_status;
 mod handle_status_result;
-// The handler over a supplied measure serves only unit tests; runtime status measures through `handle_status`.
-#[cfg(test)]
-mod handle_status_with_measure;
+#[cfg(any(test, feature = "test-support"))]
+pub mod handle_status_with_measure;
 mod read_status_changes;
 mod read_status_facts;
 mod read_status_facts_with_measure;
 mod render_status;
 mod status_definition;
 mod status_facts;
-
 pub use change_counts::ChangeCounts;
 pub use handle_status::handle_status;
 pub use read_status_facts::read_status_facts;
 pub use render_status::render_status;
 pub use status_definition::status_definition;
 pub use status_facts::StatusFacts;
-
-#[cfg(test)]
-pub(crate) use handle_status_with_measure::handle_status_with_measure;
-
+#[cfg(any(test, feature = "test-support"))]
+pub use handle_status_with_measure::handle_status_with_measure;
 #[cfg(test)]
 mod handle_status_result_tests;
 #[cfg(test)]
@@ -41,3 +37,5 @@ mod render_status_tests;
 mod status_definition_tests;
 #[cfg(test)]
 mod status_owner_route_audit_tests;
+
+// The handler over a supplied measure serves only unit tests; runtime status measures through `handle_status`.

@@ -1,7 +1,10 @@
 //! `fts5_bm25`. Expected values worked out by hand from SQLite's formula; the SQLite oracle over a random corpus is
 //! tests/tools/search_fts5_oracle.rs.
 
-use crate::tools::search::rank::{fts5_bm25, Fts5CorpusStats, Fts5PhraseInRow, FORK_BM25_WEIGHTS};
+use crate::search::rank::fts5_bm25;
+use crate::search::rank::Fts5CorpusStats;
+use crate::search::rank::Fts5PhraseInRow;
+use crate::search::rank::FORK_BM25_WEIGHTS;
 
 fn close(have: f64, want: f64) {
     assert!((have - want).abs() < 1e-12, "{have} != {want}");

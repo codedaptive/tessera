@@ -1,11 +1,21 @@
 //! Full rebuild of exactly the selected project, never an explicit path's ancestor.
 
-use super::{build_index, effective_home, resolve_project_path, update_index_error_log, with_released_index_writer};
-use crate::cli::{index_support::{print_index_result, IndexOptions}, Glyphs, ServeEnv};
-use crate::server::anchor::unsafe_index_root_reason;
-use crate::shared::{git::{canonical_with_missing_tail, resolve_path}, PROGRAM_NAME};
-use crate::store::location::{database_path, is_initialized};
-use crate::sync::discard_project_index;
+use super::build_index;
+use super::effective_home;
+use ::cli_support::index_commands::resolve_project_path;
+use super::update_index_error_log;
+use super::with_released_index_writer;
+use crate::index_support::print_index_result;
+use crate::index_support::IndexOptions;
+use ::cli_support::Glyphs;
+use ::cli_support::ServeEnv;
+use ::server_core::anchor::unsafe_index_root_reason;
+use ::shared::git::canonical_with_missing_tail;
+use ::shared::git::resolve_path;
+use ::shared::PROGRAM_NAME;
+use ::store::location::database_path;
+use ::store::location::is_initialized;
+use ::index::discard_project_index;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};

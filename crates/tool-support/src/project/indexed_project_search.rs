@@ -2,7 +2,7 @@
 
 use std::sync::{MutexGuard, PoisonError};
 
-use crate::tools::search::corpus::SearchReader;
+use ::search::search::corpus::SearchReader;
 
 use super::indexed_project::IndexedProject;
 

@@ -1,6 +1,6 @@
 //! `declared_in`: does a member lie in a type declaration's body?
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// Whether `member` lies in the body of the type declaration `ty`: same file, inside its lines (fork `declaredIn`).
 pub(super) fn declared_in(member: &Node, ty: &Node) -> bool {

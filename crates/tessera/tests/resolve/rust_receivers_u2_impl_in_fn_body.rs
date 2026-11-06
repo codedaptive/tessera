@@ -14,7 +14,8 @@
 //! Their assertions are preserved for the kernel subtree pull; the top-level impl control remains active.
 
 use crate::support::e2e::Graph;
-use tessera::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 
 const CARGO: &str = "[package]\nname = \"locals\"\nversion = \"0.1.0\"\nedition = \"2021\"\n";
 

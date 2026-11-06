@@ -1,6 +1,9 @@
 //! `blank_cuda_constructs`: the fork's `blankCudaConstructs`.
 
-use crate::extract::js::{is_js_space, is_word, js_view, word_end};
+use ::source_files::js::is_js_space;
+use ::source_files::js::is_word;
+use ::source_files::js::js_view;
+use ::source_files::js::word_end;
 
 const SPECIFIERS: [&[u8]; 10] = [
     b"__global__",

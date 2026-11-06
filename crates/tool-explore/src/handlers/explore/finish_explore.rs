@@ -9,7 +9,8 @@ use super::{
     rank::RankedExplore,
     rendering::{ExploreAllocation, ExploreAnswer, RenderContext, RenderLedger},
 };
-use crate::tools::{explore::diagnostics::ExploreDiagnostics, search::js_length};
+use crate::explore::diagnostics::ExploreDiagnostics;
+use ::search::search::js_length;
 
 pub(crate) fn finish_explore(
     ctx: &RenderContext<'_>,

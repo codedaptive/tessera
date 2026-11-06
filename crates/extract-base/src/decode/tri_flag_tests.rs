@@ -1,5 +1,9 @@
 use super::tri_flag::tri_flag;
-use crate::buffers::{BoolFlags, FLAG_IS_ABSTRACT, FLAG_IS_ASYNC, FLAG_IS_EXPORTED, FLAG_IS_STATIC};
+use ::kernel::buffers::BoolFlags;
+use ::kernel::buffers::FLAG_IS_ABSTRACT;
+use ::kernel::buffers::FLAG_IS_ASYNC;
+use ::kernel::buffers::FLAG_IS_EXPORTED;
+use ::kernel::buffers::FLAG_IS_STATIC;
 
 #[test]
 fn unset_pair_is_none() {

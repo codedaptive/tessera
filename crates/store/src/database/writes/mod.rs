@@ -1,5 +1,4 @@
-//! The writes: batches of rows, deleting or replacing a file's rows, parking, re-opening and deleting references,
-//! deleting edges or turning them back into references, metadata.
+//! store's modules from the store lane.
 
 pub(super) mod batch_report;
 pub(super) mod delete_edge_rows;
@@ -24,11 +23,9 @@ pub(super) mod set_metadata;
 pub(super) mod store_batch;
 pub(super) mod write_batch;
 pub(super) mod write_rows;
-
 pub use batch_report::BatchReport;
 pub use replace_report::ReplaceReport;
 pub use store_batch::StoreBatch;
-
 #[cfg(test)]
 mod delete_edges_by_id_tests;
 #[cfg(test)]

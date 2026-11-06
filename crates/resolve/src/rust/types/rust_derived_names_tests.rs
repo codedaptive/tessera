@@ -1,8 +1,8 @@
 use super::rust_derived_names;
-use crate::resolve::{
-    rust::{RustCx, RustMemo},
-    test_support::{declared, rust_project},
-};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
 #[test]
 fn only_attached_attributes_are_read_and_multiple_derives_are_kept() {
     let ctx = rust_project(&[(

@@ -9,7 +9,7 @@ use super::is_effectively_empty::is_effectively_empty;
 use super::strip_marker_blocks::strip_marker_blocks;
 use super::write_hook::write_hook;
 use super::{GitHookName, GitHookResult};
-use crate::sync::Git;
+use ::repo_state::Git;
 
 /// The fork's `removeGitSyncHook`: strips only the project's own blocks; deletes a hook left with nothing but a
 /// shebang, and otherwise rewrites the rest of it untouched. `installed` lists the hooks a block was removed from.

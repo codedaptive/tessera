@@ -2,7 +2,7 @@
 //! native TypeScript parses.
 
 use super::keeps_bare_ts_js_receiver;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "class A extends B { m() { super.m(); this.run(); this.a.b.go(); this.a[k].go(); \

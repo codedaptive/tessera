@@ -1,6 +1,8 @@
 //! Erlang signatures collapse JavaScript whitespace before their UTF-16 length cap.
 
-use crate::extract::js::{is_js_space, js_trim_units, js_view};
+use ::source_files::js::is_js_space;
+use ::source_files::js::js_trim_units;
+use ::source_files::js::js_view;
 
 pub(crate) fn collapsed_text(text: &str, limit: usize) -> String {
     let units: Vec<u16> = text.encode_utf16().collect();
@@ -18,5 +20,5 @@ pub(crate) fn collapsed_text(text: &str, limit: usize) -> String {
             whitespace = false;
         }
     }
-    crate::textutil::slice_utf16(&String::from_utf16_lossy(&collapsed), limit).0
+    ::kernel::textutil::slice_utf16(&String::from_utf16_lossy(&collapsed), limit).0
 }

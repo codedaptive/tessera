@@ -3,12 +3,17 @@
 use regex::Regex;
 
 use super::rust_scopes_of::rust_scopes_of;
-use crate::resolve::rust::modules::{rust_node_offset, RustVisibleUse};
-use crate::resolve::rust::scopes::{rust_binding_at, rust_fn_at, rust_inner_block_at, RustBinding};
-use crate::resolve::rust::RustCx;
-use crate::resolve::rust::{rust_byte_column, rust_lines_of};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::NodeKind;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::modules::RustVisibleUse;
+use crate::rust::scopes::rust_binding_at;
+use crate::rust::scopes::rust_fn_at;
+use crate::rust::scopes::rust_inner_block_at;
+use crate::rust::scopes::RustBinding;
+use crate::rust::RustCx;
+use crate::rust::rust_byte_column;
+use crate::rust::rust_lines_of;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::NodeKind;
 
 /// Whether the name is written, as a word, between the caller's first line and the reference: a local is written
 /// before the reference, in the function.

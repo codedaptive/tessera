@@ -1,7 +1,9 @@
 //! `bare_ref`: the `{ fromNodeId, referenceName, referenceKind, line, column }` reference the fork's MyBatis and
 //! Liquid extractors write.
 
-use crate::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 /// The reference from `from` to `name` of `kind` at `line` (1-based) and `column`, with no file path, language,
 /// candidates or row id (the fork's object literals set none of them).

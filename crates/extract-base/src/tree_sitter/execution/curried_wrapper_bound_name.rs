@@ -1,6 +1,6 @@
 //! The name an anonymous function passed to a curried wrapper is bound by (f2b04c92 tree-sitter.ts:7396-7459, #1747).
 
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// `const NAME = factory(...)(function () {…})`, or `{ NAME: factory(...)(fn) }` in an object: the declarator's name

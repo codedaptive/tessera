@@ -1,7 +1,7 @@
 //! Go interface methods are contained contracts with method-owned signature references.
 
 use super::super::{ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

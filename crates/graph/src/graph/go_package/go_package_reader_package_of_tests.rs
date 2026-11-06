@@ -4,10 +4,12 @@
 use std::fs;
 use std::path::PathBuf;
 
-use crate::shared::{Language, NodeKind as K};
-use crate::tools::graph::go_package::GoPackageReader;
-use crate::tools::graph::symbol_lookup::lookup_symbol_nodes;
-use crate::tools::graph::test_support::{node, FakeLookupHost};
+use ::shared::Language;
+use ::shared::NodeKind as K;
+use crate::graph::go_package::GoPackageReader;
+use crate::graph::symbol_lookup::lookup_symbol_nodes;
+use crate::graph::test_support::node;
+use crate::graph::test_support::FakeLookupHost;
 
 /// A fresh folder under the temp dir; the test that makes it removes it.
 fn temp_project(tag: &str) -> PathBuf {

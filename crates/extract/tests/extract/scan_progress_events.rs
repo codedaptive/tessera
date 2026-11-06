@@ -6,7 +6,10 @@
 use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
 
-use tessera::extract::{scan_directory, scan_directory_with_options, ScanConfig, ScanSkipStats};
+use ::source_files::scan_directory;
+use ::source_files::scan_directory_with_options;
+use ::source_files::ScanConfig;
+use ::source_files::ScanSkipStats;
 
 use crate::scan_stats_support::{
     assert_progress_matches, git_tree, plain_tree, scan_both, scan_with, sorted, tally, tree, Tree,

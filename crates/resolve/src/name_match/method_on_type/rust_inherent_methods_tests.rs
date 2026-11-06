@@ -1,9 +1,10 @@
 //! Rust inherent narrowing is only a mixed-pool ordering rule, not a new owner or discovery-order policy.
 
 use super::rust_inherent_methods::rust_inherent_methods;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::test_support::rust_project;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::test_support::rust_project;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn u3_unmixed_inherent_candidates_keep_discovery_order() {

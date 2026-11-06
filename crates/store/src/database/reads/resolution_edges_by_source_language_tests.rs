@@ -1,8 +1,13 @@
 //! Source-language selection keeps null provenance and dangling targets, not dangling sources.
 
-use crate::shared::{EdgeKind, Language, Provenance};
-use crate::store::database::test_store::{edge, node, writer};
-use crate::store::database::{Store, StoreBatch};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Provenance;
+use crate::database::test_store::edge;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::database::Store;
+use crate::database::StoreBatch;
 
 #[test]
 fn resurrect_reads_source_language_filters_and_preserves_edge_context() {

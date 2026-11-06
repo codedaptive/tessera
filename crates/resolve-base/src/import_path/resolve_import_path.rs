@@ -5,9 +5,9 @@ use super::is_external_import::is_external_import;
 use super::resolve_aliased_import::resolve_aliased_import;
 use super::resolve_from_own_config::resolve_from_own_config;
 use super::resolve_relative_import::resolve_relative_import;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::project_config::ProjectConfig;
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use crate::project_config::ProjectConfig;
+use ::shared::Language;
 
 /// The project-relative file `import_path`, written in `from_file`, names; `None` for a package from outside the
 /// project and for a specifier no file answers. A specifier that looks like a package may still name a file through

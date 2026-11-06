@@ -1,6 +1,6 @@
 use std::fs;
 
-use crate::extract::discover::resolve_git_dir;
+use crate::discover::resolve_git_dir;
 
 #[test]
 fn finds_a_git_directory_a_pointer_file_or_nothing() {

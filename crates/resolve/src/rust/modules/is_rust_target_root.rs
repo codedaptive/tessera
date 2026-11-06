@@ -4,8 +4,9 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::resolve::rust::cargo::{rust_crate_dir_of, rust_crate_graph_of};
-use crate::resolve::rust::RustCx;
+use crate::rust::cargo::rust_crate_dir_of;
+use crate::rust::cargo::rust_crate_graph_of;
+use crate::rust::RustCx;
 
 fn target_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

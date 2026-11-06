@@ -1,9 +1,9 @@
 //! Definition prefixes and rough stems are a separate candidate channel.
-use crate::shared::NodeKind;
-use crate::tools::{
-    project::IndexedProject,
-    search::{js_length, rank::SearchResult, scoring::stem_variants},
-};
+use ::shared::NodeKind;
+use ::tool_support::project::IndexedProject;
+use ::search::search::js_length;
+use ::search::search::rank::SearchResult;
+use ::search::search::scoring::stem_variants;
 use std::collections::HashSet;
 pub(super) fn context_prefix_matches(
     project: &IndexedProject,

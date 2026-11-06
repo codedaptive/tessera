@@ -1,7 +1,9 @@
 use super::in_degree_counts::InDegreeCounts;
-use crate::shared::{EdgeKind, Node};
-use crate::store::{Store, StoreError};
-use crate::tools::queries_shared::is_candidate_edge;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::store::Store;
+use ::store::StoreError;
+use ::tool_support::queries_shared::is_candidate_edge;
 use std::collections::HashMap;
 
 /// Port of grep-core.ts `IN_DEGREE_SQL`: count rows, not distinct callers.

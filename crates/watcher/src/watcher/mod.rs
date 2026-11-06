@@ -1,9 +1,4 @@
-//! The live file watcher, the fork's `src/sync/watcher.ts` without its sync scheduling: watch a root on `notify` with
-//! the index's own scope rules, debounce and coalesce bursts, hold them through git operations, recover from
-//! overflow and degrade on exhaustion, and hand each burst on as a `ChangeSet`.
-//!
-//! `FileWatcher` is the handle; `WatchState` is everything its thread owns, one method per file; the rest are the
-//! pieces it is made of (the filter, the pending set, the tree walk, the error and git-lock checks).
+//! watcher's modules from the sync lane.
 
 mod change_set;
 mod classify_watch_error;
@@ -56,15 +51,12 @@ mod watch_state_unwatch_dir;
 mod watch_state_watch_dir;
 mod watch_tree;
 mod worker_message;
-
 pub use change_set::ChangeSet;
 pub use file_watcher::FileWatcher;
 pub use watch_options::WatchOptions;
 pub use watch_start_error::WatchStartError;
-
 #[cfg(test)]
 mod watcher_test_support;
-
 #[cfg(test)]
 mod classify_watch_error_tests;
 #[cfg(test)]

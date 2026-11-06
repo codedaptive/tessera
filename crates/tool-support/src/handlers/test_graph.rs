@@ -1,7 +1,14 @@
 //! `test_graph`: a small graph in a real index for the handlers' unit tests. Test-only.
 
-use crate::shared::{Edge, EdgeKind, FileRecord, Language, Node, NodeKind};
-use crate::tools::project::test_project::{file_record, node, TestProject};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::project::test_project::file_record;
+use crate::project::test_project::node;
+use crate::project::test_project::TestProject;
 
 /// A node of `kind` named `name` (also its qualified name) in `path` at `line`, ending three lines later.
 pub(crate) fn symbol(id: &str, kind: NodeKind, name: &str, path: &str, line: u32) -> Node {
@@ -56,7 +63,7 @@ pub(crate) fn source_project(
     let files: Vec<FileRecord> = sources
         .iter()
         .map(|(path, text)| FileRecord {
-            content_hash: crate::extract::hash_content(text),
+            content_hash: ::source_files::hash_content(text),
             size: text.len() as u64,
             modified_at: 1_000,
             ..file_record(path, Language::Rust, 1)

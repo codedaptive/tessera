@@ -1,13 +1,14 @@
 //! `is_rust_foreign_impl_callable`: std inherent functions cannot target a project's trait impl.
 
 use super::{rust_first_arg_is, rust_trait_in_scope};
-use crate::resolve::rust::{
-    scope::rust_trait_impl_header,
-    types::{rust_is_std_type, rust_std_methods},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, Node, NodeKind};
+use crate::rust::scope::rust_trait_impl_header;
+use crate::rust::types::rust_is_std_type;
+use crate::rust::types::rust_std_methods;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 pub(crate) fn is_rust_foreign_impl_callable(target: &Node, r: &UnresolvedRef, cx: RustCx) -> bool {
     if target.language != Language::Rust || target.kind != NodeKind::Method {

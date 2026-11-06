@@ -1,8 +1,12 @@
 //! Common identity, span, metadata and containment for hook-created and default-dispatched symbols.
 
-use crate::extract::tree_sitter::{ExtractedNodeIndex, ExtractorContext, NodeExtra};
-use crate::extract::markup::{contains_edge, markup_node, now_ms};
-use crate::shared::NodeKind;
+use crate::tree_sitter::ExtractedNodeIndex;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::NodeExtra;
+use crate::markup::contains_edge;
+use crate::markup::markup_node;
+use crate::markup::now_ms;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

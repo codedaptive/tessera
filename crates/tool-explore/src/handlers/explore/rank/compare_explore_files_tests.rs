@@ -1,8 +1,10 @@
 use super::compare_explore_files::compare_explore_files;
 use super::ExploreFileGroup;
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::explore::diagnostics::ExploreCandidateMeta;
-use crate::tools::project::test_project::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::explore::diagnostics::ExploreCandidateMeta;
+use ::tool_support::project::test_project::node;
 use std::cmp::Ordering;
 
 fn file(path: &str, meta: ExploreCandidateMeta) -> ExploreFileGroup {

@@ -6,7 +6,9 @@ use super::super::kind_name::kind_name;
 use super::super::service_shared::ServiceShared;
 use super::release_registrations::release_registrations;
 use super::{MaintenanceReport, MaintenanceStep, StepOutcome};
-use crate::sync::{JobKind, WatchSyncError, MAINTENANCE_ROOT};
+use crate::JobKind;
+use ::watch_sync::WatchSyncError;
+use crate::MAINTENANCE_ROOT;
 
 /// Queues all steps under one lock, registering every job before the runner can finish it. Syncs and cold builds
 /// can pass any waiting step. A step's failure goes in the report; a stop or enqueue failure ends the request and

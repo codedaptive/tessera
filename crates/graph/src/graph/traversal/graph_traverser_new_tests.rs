@@ -1,7 +1,7 @@
 //! `GraphTraverser::new` reads through the reader it is given.
 
-use crate::tools::graph::test_support::graph_fixture;
-use crate::tools::graph::traversal::GraphTraverser;
+use crate::graph::test_support::graph_fixture;
+use crate::graph::traversal::GraphTraverser;
 
 #[test]
 fn a_traverser_reads_its_reader() {

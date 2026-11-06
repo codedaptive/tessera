@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use super::{BuilderClientTimings, BuilderProcessOptions};
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn the_forks_values() {

@@ -1,8 +1,9 @@
 //! The index builder a serving process uses.
 
-use super::ServeEnv;
-use crate::server::builder::{BuilderOnDemand, ProjectBuilder};
-use crate::server::daemon::state_dir;
+use ::cli_support::ServeEnv;
+use ::server_host::builder::BuilderOnDemand;
+use ::server_host::builder::ProjectBuilder;
+use ::server_host::daemon::state_dir;
 use std::sync::Arc;
 
 /// The builder of a process that serves projects (a direct session, the machine server): `env.builder_program`

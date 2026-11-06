@@ -1,8 +1,8 @@
 //! `get_type_hierarchy`: graph.test.ts `getTypeHierarchy()`, including #2833 (subtypes, not only ancestors).
 
-use crate::shared::EdgeKind;
-use crate::tools::graph::test_support::graph_fixture;
-use crate::tools::graph::traversal::GraphTraverser;
+use ::shared::EdgeKind;
+use crate::graph::test_support::graph_fixture;
+use crate::graph::traversal::GraphTraverser;
 
 #[test]
 fn returns_the_hierarchy_of_a_class() {

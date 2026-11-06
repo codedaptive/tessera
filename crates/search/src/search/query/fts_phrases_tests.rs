@@ -1,6 +1,6 @@
 //! `fts_phrases`: the phrase list of the fork's `searchNodesFTS` (queries.ts:2150-2158).
 
-use crate::tools::search::query::fts_phrases;
+use crate::search::query::fts_phrases;
 
 #[test]
 fn splits_on_whitespace_and_keeps_each_term() {

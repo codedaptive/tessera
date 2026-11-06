@@ -6,8 +6,11 @@
 use super::native_fixture::Native;
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::located_in;
-use crate::extract::tree_sitter::LanguageHooks;
-use crate::shared::{EdgeKind, ExtractionResult, Language, ReferenceKind};
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 /// Call references emitted from the nodes named `owner`, in emission order.

@@ -1,7 +1,7 @@
 //! `StoreContext::method`: the body's value passed through, the call counted as a method.
 
 use super::StoreContext;
-use crate::resolve::test_support::TempStore;
+use crate::test_support::TempStore;
 
 #[test]
 fn the_value_passes_through_and_the_call_is_counted() {

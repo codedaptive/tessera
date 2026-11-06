@@ -1,5 +1,6 @@
-//! Registered explore, with call-local retrieval, source rendering and conservative delivery proof.
-mod explore_definition;
+//! tool-explore's modules from the tools lane.
+
+pub mod explore_definition;
 mod flow;
 mod gather;
 mod rank;

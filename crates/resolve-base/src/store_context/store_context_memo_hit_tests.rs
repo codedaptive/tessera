@@ -1,7 +1,7 @@
 //! `StoreContext::memo_hit`: a hit counted for the method, its calls left to `method`.
 
 use super::StoreContext;
-use crate::resolve::test_support::TempStore;
+use crate::test_support::TempStore;
 
 #[test]
 fn a_hit_is_counted_without_a_call() {

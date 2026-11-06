@@ -1,5 +1,5 @@
 use super::{test_support::Stub, FrameworkRegistry};
-use crate::resolve::context::MemoryContext;
+use ::resolve_base::context::MemoryContext;
 use std::sync::Arc;
 
 #[test]

@@ -7,7 +7,10 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, refs_from};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn rust_closures(source: &str) -> ExtractionResult {
     let mut native = Native::new("rust", Language::Rust);

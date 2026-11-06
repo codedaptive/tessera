@@ -1,10 +1,13 @@
 //! `create_node_with_target`: identity, span, metadata and containment of a created symbol, and whether it is a
 //! value-read target (f2b04c92 tree-sitter.ts:2049-2123, captureValueRefScope 1296-1328).
 
-use crate::extract::tree_sitter::test_context::with_context;
-use crate::extract::tree_sitter::test_support::Config;
-use crate::extract::tree_sitter::{LanguageHooks, MetadataHooks, NodeExtra};
-use crate::shared::{EdgeKind, NodeKind};
+use crate::tree_sitter::test_context::with_context;
+use crate::tree_sitter::test_support::Config;
+use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::MetadataHooks;
+use crate::tree_sitter::NodeExtra;
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 const TWO_FUNCTIONS: &str = "fn f() {}\n\nfn g() {\n}\n";

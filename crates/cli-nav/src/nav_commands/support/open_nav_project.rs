@@ -1,9 +1,9 @@
 //! Read-only project opening and the CLI's partial-rebuild warning.
 
-use crate::cli::Glyphs;
-use crate::server::writer::is_rebuild_in_progress;
-use crate::shared::PROGRAM_NAME;
-use crate::tools::project::IndexedProject;
+use ::cli_support::Glyphs;
+use ::host_lock::writer::is_rebuild_in_progress;
+use ::shared::PROGRAM_NAME;
+use ::tool_support::project::IndexedProject;
 use std::io::Write;
 use std::path::Path;
 

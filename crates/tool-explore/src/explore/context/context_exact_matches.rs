@@ -1,7 +1,7 @@
 //! Exact and segment-seeded candidates, with co-located names boosted before the cut.
 use super::FindRelevantContextOptions;
-use crate::tools::project::IndexedProject;
-use crate::tools::search::rank::SearchResult;
+use ::tool_support::project::IndexedProject;
+use ::search::search::rank::SearchResult;
 use std::collections::{HashMap, HashSet};
 pub(super) fn context_exact_matches(
     project: &IndexedProject,

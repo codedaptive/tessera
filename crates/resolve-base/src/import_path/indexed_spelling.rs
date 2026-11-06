@@ -1,8 +1,8 @@
 //! `indexed_spelling`: a path as the index keys its files.
 
 use super::is_esm_language::is_esm_language;
-use crate::resolve::paths::normalize_path;
-use crate::shared::Language;
+use crate::paths::normalize_path;
+use ::shared::Language;
 
 /// An ES module specifier is read lexically (Node, tsc and the bundlers alike): `.` and empty segments drop out and
 /// `..` folds, so `src/widgets/Chart//index.tsx` is `src/widgets/Chart/index.tsx`. A trailing slash still names a

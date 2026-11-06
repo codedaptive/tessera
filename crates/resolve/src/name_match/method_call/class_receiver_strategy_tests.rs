@@ -1,10 +1,13 @@
 //! A call through a class named like its receiver.
 
 use super::class_receiver_strategy::class_receiver_strategy;
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::resolve::test_support::{swift_project, uref};
-use crate::resolve::types::ResolvedBy;
-use crate::shared::{EdgeKind, Language};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 fn project() -> MemoryContext {
     swift_project(&[

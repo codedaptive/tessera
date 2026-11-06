@@ -1,7 +1,8 @@
 //! File-scope initialized, pointer and array C declarators are values; prototypes are not.
 
 use super::super::{docstring_for, initializer_signature, ExtractorContext, NodeExtra};
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

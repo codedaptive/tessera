@@ -1,8 +1,12 @@
 //! `Store::write_transaction`: after a failed `COMMIT` the store is out of the transaction and the next write
 //! commits (PersistenceKit issue 4 in `docs/MOOT-KIT-ISSUES.md`).
 
-use crate::store::database::test_store::{file, node, writer};
-use crate::store::database::{Store, StoreBatch, StoreError};
+use crate::database::test_store::file;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::database::Store;
+use crate::database::StoreBatch;
+use crate::database::StoreError;
 
 /// A second, raw connection adds a table whose foreign key to `nodes(id)` is checked only at `COMMIT`, and a row
 /// in it pinning node `id`. Deleting that node then fails at `COMMIT`, not at the `DELETE`: the only failed commit

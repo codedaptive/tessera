@@ -1,4 +1,4 @@
-//! The search stage: the indexed files in scope, ripgrep over them, and the hit cap.
+//! tool-grep's modules from the tools lane.
 
 mod batch_paths;
 mod capped_hits;
@@ -27,7 +27,6 @@ mod search_stage;
 mod searchable_paths;
 mod searchable_paths_result;
 mod trim_js_whitespace;
-
 pub use batch_paths::batch_paths;
 pub use capped_hits::CappedHits;
 pub use default_max_hits::DEFAULT_MAX_HITS;
@@ -45,7 +44,6 @@ pub(crate) use run_rg_batch::run_rg_batch;
 pub use search_index_text::search_index_text;
 pub(crate) use search_stage::search_stage;
 pub(crate) use searchable_paths::searchable_paths;
-
 #[cfg(test)]
 mod batch_paths_tests;
 #[cfg(test)]

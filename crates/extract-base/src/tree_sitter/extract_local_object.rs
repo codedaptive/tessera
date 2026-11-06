@@ -1,7 +1,7 @@
 //! Local object owners are not cross-scope value targets, and data expressions keep the enclosing owner.
 
 use super::{docstring_for, initializer_signature, ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

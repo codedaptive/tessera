@@ -1,15 +1,17 @@
 //! `rust_site_type`: a bound pattern name has its variant or struct field's declared type.
 
 use super::{rust_declared_fields, rust_tuple_field, rust_value_type};
-use crate::resolve::rust::{
-    modules::rust_node_offset,
-    scope::rust_scopes_of,
-    scopes::{split_rust_top_level, RustPatternSite, RustScopes},
-    types::{rust_path_head, rust_type_lookup, RustWrittenType},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::NodeKind;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::scopes::RustPatternSite;
+use crate::rust::scopes::RustScopes;
+use crate::rust::types::rust_path_head;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::NodeKind;
 
 pub(crate) fn rust_site_type(
     site: &RustPatternSite,
@@ -74,7 +76,7 @@ fn pattern_declaration(
     at: usize,
     r: &UnresolvedRef,
     cx: RustCx,
-) -> Option<(crate::shared::Node, crate::shared::Node)> {
+) -> Option<(::shared::Node, ::shared::Node)> {
     let last = path.last()?;
     let types = if path.len() > 1 {
         rust_type_lookup(

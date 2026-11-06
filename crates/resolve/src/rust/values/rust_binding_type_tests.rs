@@ -2,12 +2,15 @@
 //! pattern (a `for` pattern takes the iterated element). A binding whose initializer has no type evidence has none.
 
 use super::rust_binding_type::rust_binding_type;
-use crate::resolve::rust::scope::rust_scopes_of;
-use crate::resolve::rust::scopes::rust_binding_at;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{rust_project, source_ref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::rust_binding_at;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Inner;\npub struct Thing;\nfn f(x: Inner, v: Vec<Inner>) {\n    let a: Thing = x;\n    let b = x;\n    let w = mystery();\n    for i in v {\n        let _c = i;\n    }\n}\n";
 

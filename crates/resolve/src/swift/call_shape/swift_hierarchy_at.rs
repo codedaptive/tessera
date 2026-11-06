@@ -3,8 +3,8 @@
 use super::is_swift_owner_kind::is_swift_owner_kind;
 use super::max_swift_types::MAX_SWIFT_TYPES;
 use super::swift_decl_of::swift_decl_of;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
 
 /// The Swift types around a call (depth 0) and what they inherit or conform to, each at its distance, nearest first
 /// (fork `swiftHierarchyAt`): the type and extension nodes of the reference's file whose lines hold it, by their last

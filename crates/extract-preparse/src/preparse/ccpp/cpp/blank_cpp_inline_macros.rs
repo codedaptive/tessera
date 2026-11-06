@@ -1,6 +1,9 @@
 //! `blank_cpp_inline_macros`: the fork's `blankCppInlineMacros`.
 
-use crate::extract::js::{is_js_space, is_word, js_view, word_end};
+use ::source_files::js::is_js_space;
+use ::source_files::js::is_word;
+use ::source_files::js::js_view;
+use ::source_files::js::word_end;
 
 /// The curated inline-specifier and linkage macros (Unreal, pugixml, Godot, Boost, Qt, Folly, Abseil, LLVM, V8,
 /// Eigen, rapidjson, Mozilla, protobuf, {fmt}, Hedley, GLM, Bullet, Skia, OpenCV, EASTL, Cocos2d-x, GLib, SQLite,

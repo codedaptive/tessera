@@ -1,5 +1,5 @@
-//! The WAL policy through PersistenceKit (R-12, R-13): the threshold from `CODEGRAPH_WAL_HEAL_MB`, the Kit's
-//! WAL size, and the background heal a writer open starts: the Kit's TRUNCATE checkpoint without VACUUM.
+//! store's modules from the store lane.
+
 pub(super) mod heal_oversized_wal;
 pub(super) mod kit_wal_bytes;
 pub(super) mod maintenance_outcome;
@@ -15,10 +15,8 @@ mod wal_heal_thread_join;
 mod wal_heal_thread_start;
 pub(super) mod wal_heal_threshold_bytes;
 pub(super) mod wal_size_bytes;
-
 pub use resolve_wal_heal_bytes::resolve_wal_heal_bytes;
 pub use wal_heal_threshold_bytes::WAL_HEAL_THRESHOLD_BYTES;
-
 #[cfg(test)]
 mod heal_oversized_wal_tests;
 #[cfg(test)]

@@ -1,6 +1,7 @@
 use super::rust_lines_of::rust_lines_of;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 #[test]
 fn a_files_lines_or_none() {

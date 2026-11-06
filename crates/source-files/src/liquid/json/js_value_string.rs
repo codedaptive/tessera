@@ -1,6 +1,6 @@
 //! `js_value_string`: JavaScript's `String(value)` for a value `JSON.parse` gives.
 
-use crate::shared::js_number_string;
+use ::shared::js_number_string;
 
 use super::{JsonKind, JsonValue};
 

@@ -1,6 +1,6 @@
 use super::test_project::project;
 use super::{IndexIdentity, WriterLockInfo};
-use crate::server::lockfile::process_start_time;
+use crate::lockfile::process_start_time;
 
 #[test]
 fn selected_db_stamps_the_canonical_root_the_given_identity_and_this_process() {

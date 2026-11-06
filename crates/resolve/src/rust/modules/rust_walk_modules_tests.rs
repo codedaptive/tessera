@@ -1,8 +1,9 @@
 use super::rust_file_module::rust_file_module;
 use super::rust_walk_modules::rust_walk_modules;
 use super::walked::Walked;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::sample_rust_project;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
 
 fn segs(path: &str) -> Vec<String> {
     path.split("::").map(String::from).collect()

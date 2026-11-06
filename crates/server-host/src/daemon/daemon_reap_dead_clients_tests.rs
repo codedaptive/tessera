@@ -1,9 +1,10 @@
 use super::{Daemon, ServerPaths};
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::protocol::ToolRegistry;
-use crate::shared::test_pids::dead_pid;
-use crate::shared::test_repo::TempDir;
+use crate::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::ToolRegistry;
+use ::shared::test_pids::dead_pid;
+use ::shared::test_repo::TempDir;
 use serde_json::json;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
@@ -40,7 +41,7 @@ pub(super) fn closed_within(reader: &mut BufReader<UnixStream>, wait: Duration) 
 
 #[test]
 fn a_client_whose_process_died_is_reaped_and_a_live_one_kept() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let (_tmp, daemon) = start("reap");
     let mut dead = client(&daemon, dead_pid());
     let _live = client(&daemon, std::process::id());
@@ -48,7 +49,7 @@ fn a_client_whose_process_died_is_reaped_and_a_live_one_kept() {
     let deadline = Instant::now() + Duration::from_secs(5);
     let mut reaped = 0;
     while reaped == 0 && Instant::now() < deadline {
-        reaped = daemon.reap_dead_clients(&crate::server::lockfile::is_process_alive);
+        reaped = daemon.reap_dead_clients(&::host_lock::lockfile::is_process_alive);
         std::thread::sleep(Duration::from_millis(10));
     }
     assert_eq!(reaped, 1);

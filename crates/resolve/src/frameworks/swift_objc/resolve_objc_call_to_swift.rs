@@ -5,11 +5,12 @@ use super::{
     declaration_source_window::declaration_source_window, is_objc_exposed::is_objc_exposed,
     swift_base_names_for_objc_selector::swift_base_names_for_objc_selector,
 };
-use crate::resolve::{
-    context::ResolutionContext,
-    types::{ResolvedBy, ResolvedRef, UnresolvedRef},
-};
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 pub(super) fn resolve_objc_call_to_swift(
     r: &UnresolvedRef,

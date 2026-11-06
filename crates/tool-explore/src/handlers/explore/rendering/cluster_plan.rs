@@ -1,6 +1,7 @@
 //! A source snapshot's ranges, clusters and exact-body focus sites, all call-local.
 use super::{ExploreCluster, ExploreRange};
-use crate::tools::explore::{session::ExploreLineRange, source::SourceView};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::SourceView;
 pub(crate) struct ClusterPlan<'a> {
     pub path: String,
     pub view: SourceView<'a>,

@@ -1,8 +1,10 @@
 //! `Store::park_references`: failed by row id, under the tail; no longer pending.
 
-use crate::shared::{EdgeKind, ReferenceKind};
-use crate::store::database::test_store::{reference, writer};
-use crate::store::database::StoreBatch;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use crate::database::test_store::reference;
+use crate::database::test_store::writer;
+use crate::database::StoreBatch;
 
 #[test]
 fn parks_by_row_id_and_leaves_siblings_pending() {

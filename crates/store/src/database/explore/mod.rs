@@ -1,4 +1,4 @@
-//! The store-owned explore reads: name substrings and the dominant-file heuristic.
+//! store's modules from the store lane.
 
 mod build_name_substring_index;
 mod compute_dominant_file;
@@ -16,11 +16,9 @@ mod name_substring_options;
 mod name_substring_scan_order;
 mod nodes_by_name_substring;
 mod search_name_substring;
-
 pub use dominant_file_result::DominantFileResult;
 pub use name_substring_match::NameSubstringMatch;
 pub use name_substring_options::NameSubstringOptions;
-
 #[cfg(test)]
 mod add_file;
 #[cfg(test)]

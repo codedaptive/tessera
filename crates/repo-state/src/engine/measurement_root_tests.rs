@@ -22,7 +22,7 @@ fn relative_and_absolute_spellings_resolve_lexically_without_existing_paths() {
 #[cfg(unix)]
 #[test]
 fn a_symlink_keeps_its_lexical_key_instead_of_the_target_key() {
-    let (root, _writer) = super::engine_test_support::built(
+    let (root, _writer) = ::index::engine::engine_test_support::built(
         "measurement-root-symlink",
         &[("a.rs", "pub fn a() {}\n")],
     );

@@ -3,9 +3,10 @@
 use super::binds_name_itself::binds_name_itself;
 use super::is_member_class_kind::is_member_class_kind;
 use super::member_type_through_hierarchy::member_type_through_hierarchy;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The type `receiver` (a `this.`/`self.` prefix aside) has as a field or property of the innermost class around the
 /// call, or of a supertype (`member_type_through_hierarchy`; fork `inferMemberReceiverType`): Swift's

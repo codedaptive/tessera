@@ -1,5 +1,6 @@
 use super::function_returned_object::function_returned_object;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 
 #[test]
 fn u1_sibling_function_returned_object() {

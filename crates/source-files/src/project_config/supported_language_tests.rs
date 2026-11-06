@@ -1,5 +1,5 @@
 use super::supported_language::supported_language;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn accepts_the_forty_one_current_supported_ids_including_cfquery() {

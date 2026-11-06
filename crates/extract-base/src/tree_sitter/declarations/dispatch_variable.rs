@@ -1,6 +1,8 @@
 //! The variable-declaration rung of the declaration ladder (f2b04c92 tree-sitter.ts:1808-1848).
 
-use crate::extract::tree_sitter::{DispatchOutcome, ExtractorContext, WalkedSyntaxIds};
+use crate::tree_sitter::DispatchOutcome;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::WalkedSyntaxIds;
 use ::tree_sitter::Node;
 
 /// C/C++ specifiers that define a type when they carry a body (c-cpp.ts:47, 193-195).

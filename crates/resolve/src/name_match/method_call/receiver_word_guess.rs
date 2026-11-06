@@ -5,10 +5,10 @@ use super::receiver_link::receiver_link;
 use super::receiver_names_owner::receiver_names_owner;
 use super::says_test_double::says_test_double;
 use super::split_camel_case::split_camel_case;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::prefer_call_site_file;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::Node;
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::prefer_call_site_file;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 /// The method among `targets` whose owner's name best matches the receiver's words (fork `matchMethodCall` strategy
 /// 3's scoring), call-site file first so a tie keeps its own: one point per receiver word among the owner's words,

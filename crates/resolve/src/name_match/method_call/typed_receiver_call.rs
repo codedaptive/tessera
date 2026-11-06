@@ -3,15 +3,17 @@
 use super::is_method_owner_kind::is_method_owner_kind;
 use super::is_undeclared_type_name::is_undeclared_type_name;
 use super::rust_shared_receiver_call::rust_shared_receiver_call;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::method_on_type::resolve_method_on_type;
-use crate::resolve::name_match::receiver_type::{
-    infer_local_receiver_type, infer_member_receiver_type, is_member_typed_language,
-    type_parameter_bound,
-};
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::Language;
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::method_on_type::resolve_method_on_type;
+use crate::name_match::receiver_type::infer_local_receiver_type;
+use crate::name_match::receiver_type::infer_member_receiver_type;
+use crate::name_match::receiver_type::is_member_typed_language;
+use crate::name_match::receiver_type::type_parameter_bound;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 
 /// A local type, else a member type and its generic bound. Outer `None` means no evidence; `Some(None)` is a built-in
 /// member or an unbounded type parameter, which cannot name a project method.

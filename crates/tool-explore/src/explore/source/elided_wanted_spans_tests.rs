@@ -1,5 +1,5 @@
 use super::*;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 #[test]
 fn invalid_ranges_are_never_a_completeness_claim() {
     let w = ExploreWantedSpan {

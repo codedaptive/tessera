@@ -4,8 +4,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use super::is_file_state_current::is_file_state_current;
-use crate::extract::stat_of;
-use crate::shared::FileRecord;
+use ::source_files::stat_of;
+use ::shared::FileRecord;
 
 type RecordLookup = Arc<dyn Fn(&str) -> Option<FileRecord> + Send + Sync>;
 

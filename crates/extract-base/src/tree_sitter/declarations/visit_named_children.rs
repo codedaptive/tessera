@@ -1,6 +1,6 @@
 //! The main visitor over a node's named children in source order.
 
-use crate::extract::tree_sitter::ExtractorContext;
+use crate::tree_sitter::ExtractorContext;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

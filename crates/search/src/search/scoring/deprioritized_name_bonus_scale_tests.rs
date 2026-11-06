@@ -1,6 +1,7 @@
 //! `DEPRIORITIZED_NAME_BONUS_SCALE`: the fork's `__tests__/deprioritize-config.test.ts` (the constant is derived).
 
-use crate::tools::search::scoring::{name_match_bonus, DEPRIORITIZED_NAME_BONUS_SCALE};
+use crate::search::scoring::name_match_bonus;
+use crate::search::scoring::DEPRIORITIZED_NAME_BONUS_SCALE;
 
 #[test]
 fn keeps_a_damped_exact_match_above_the_prefix_arm() {

@@ -3,7 +3,7 @@ use std::time::Duration;
 use super::queue_test_support::job;
 use super::retry_after::retry_after;
 use super::{JobKind, MAINTENANCE_ROOT};
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 fn locked() -> WatchSyncError {
     WatchSyncError::LockUnavailable("held".into())

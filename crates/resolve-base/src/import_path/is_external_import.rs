@@ -1,10 +1,10 @@
 //! `is_external_import`: whether a specifier names a package from outside the project.
 
 use super::is_esm_language::is_esm_language;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::project_config::ProjectConfig;
-use crate::resolve::workspace_packages::resolve_workspace_import;
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use crate::project_config::ProjectConfig;
+use crate::workspace_packages::resolve_workspace_import;
+use ::shared::Language;
 
 /// Node built-ins an ES module imports bare, that no project file can be.
 const BUILTINS: &[&str] = &[

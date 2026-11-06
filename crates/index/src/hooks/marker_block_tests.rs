@@ -1,5 +1,5 @@
 use super::marker_block::marker_block;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn names_its_root_and_quotes_it_for_sh() {

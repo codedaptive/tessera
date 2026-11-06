@@ -1,8 +1,9 @@
 //! `is_undeclared_type_name`: a type name the project declares no owner of.
 
 use super::is_method_owner_kind::is_method_owner_kind;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{same_language_family, UnresolvedRef};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::same_language_family;
+use ::resolve_base::types::UnresolvedRef;
 
 /// Whether `type_name` is capitalized and no class, struct, union or interface of the reference's language family has
 /// that name (fork `isUndeclaredTypeName`): a receiver of such a type (`String s`, `let d = JSONDecoder()`) calls

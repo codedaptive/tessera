@@ -6,8 +6,10 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, nodes_named};
-use crate::extract::tree_sitter::{ExtractorContext, LanguageHooks};
-use crate::shared::{Language, NodeKind};
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::LanguageHooks;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 struct ShortDeclarationHandler;

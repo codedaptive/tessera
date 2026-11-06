@@ -3,8 +3,9 @@
 //! gives no answer at all.
 
 use super::rust_walked_items::rust_walked_items;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::rust_project;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
 
 const LIB: &str = "pub mod util;\n";
 const UTIL: &str = "pub fn take() {}\npub fn other() {}\n";

@@ -3,7 +3,8 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use crate::sync::{Git, GitAnswer};
+use ::repo_state::Git;
+use ::repo_state::GitAnswer;
 
 /// The root-relative paths `git status` reports under `root` (modified, staged, deleted, renamed from and to,
 /// unmerged, untracked), in git's order without repeats; `None` when git cannot answer (not a repository, git

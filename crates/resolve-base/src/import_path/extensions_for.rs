@@ -1,6 +1,6 @@
 //! `extensions_for`: the suffixes tried after an import path, in order (fork `EXTENSION_RESOLUTION`).
 
-use crate::shared::Language;
+use ::shared::Language;
 
 /// The suffixes a specifier written in `language` may be missing, in the order they are tried: file extensions, then
 /// `/index.*` files. Empty for a language this resolver does not read (its own feature).

@@ -3,8 +3,8 @@
 use super::extensions_for::extensions_for;
 use super::find_source_for_emitted::find_source_for_emitted;
 use super::indexed_spelling::indexed_spelling;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use ::shared::Language;
 
 /// `target` as written, with the language's suffixes, or as the source of an emitted `.js`. Only the index counts:
 /// build output a developer has built locally is on disk, but nothing links to it.

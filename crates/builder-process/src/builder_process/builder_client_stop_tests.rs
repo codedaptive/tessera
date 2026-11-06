@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use super::builder_client_test_support::{script, ANSWERING};
 use super::BuilderClient;
-use crate::sync::EnsureOutcome;
+use ::builder::EnsureOutcome;
 
 #[test]
 fn stop_closes_the_builders_stdin_waits_for_its_exit_and_nothing_restarts() {

@@ -2,7 +2,8 @@
 
 use std::sync::Mutex;
 
-use crate::store::{Store, StoreError};
+use ::store::Store;
+use ::store::StoreError;
 
 /// The graph as the index database holds it, read through a `Store` opened with `Store::open_reader` (never the
 /// writer, so a server reading it never takes the builder's lock). Each `GraphReader` read is one store read, or a

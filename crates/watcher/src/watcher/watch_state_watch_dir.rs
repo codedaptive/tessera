@@ -6,7 +6,7 @@ use notify::RecursiveMode;
 
 use super::classify_watch_error::classify_watch_error;
 use super::degrade_reasons::{exhaustion_reason, inotify_limit_reason};
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 use super::watch_error_kind::WatchErrorKind;
 use super::watch_state::WatchState;
 

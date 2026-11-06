@@ -1,12 +1,22 @@
 //! The fork's default-indexing init flow.
 
 use super::{build_index, effective_home, init_data_dir_notice, offer_watch_fallback, update_index_error_log, with_index_writer};
-use crate::cli::{index_support::{print_index_result, IndexOptions}, Glyphs, ServeEnv};
-use crate::server::anchor::unsafe_index_root_reason;
-use crate::shared::{git::canonical_with_missing_tail, PROGRAM_NAME};
-use crate::store::location::{code_graph_dir_name, create_directory, database_path,
-    has_foreign_db_file, has_schemaless_db, is_initialized, DATABASE_FILENAME};
-use crate::sync::{SystemGit, WatchProbe};
+use crate::index_support::print_index_result;
+use crate::index_support::IndexOptions;
+use ::cli_support::Glyphs;
+use ::cli_support::ServeEnv;
+use ::server_core::anchor::unsafe_index_root_reason;
+use ::shared::git::canonical_with_missing_tail;
+use ::shared::PROGRAM_NAME;
+use ::store::location::code_graph_dir_name;
+use ::store::location::create_directory;
+use ::store::location::database_path;
+use ::store::location::has_foreign_db_file;
+use ::store::location::has_schemaless_db;
+use ::store::location::is_initialized;
+use ::store::location::DATABASE_FILENAME;
+use ::repo_state::SystemGit;
+use ::watcher::WatchProbe;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};

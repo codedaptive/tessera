@@ -1,7 +1,9 @@
 use super::extract_svelte;
-use crate::shared::{EdgeKind, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
-fn calls_from(result: &crate::shared::ExtractionResult, name: &str) -> Vec<String> {
+fn calls_from(result: &::shared::ExtractionResult, name: &str) -> Vec<String> {
     let calls = ReferenceKind::Edge(EdgeKind::Calls);
     result
         .unresolved_references

@@ -2,7 +2,8 @@
 
 use std::collections::HashMap;
 
-use crate::shared::{Edge, Node};
+use ::shared::Edge;
+use ::shared::Node;
 
 /// What a traversal returns: nodes unique by id in the order first collected (the fork's `Map<string, Node>`),
 /// the edges in the order collected, and the start ids.

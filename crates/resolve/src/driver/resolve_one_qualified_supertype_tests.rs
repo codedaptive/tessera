@@ -2,9 +2,14 @@
 //! dotted path (fork swift-qualified-inheritance.test.ts a-d, g, h, whose end-to-end form waits on the kernel).
 
 use super::ReferenceResolver;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 const KIT: &str =
     "enum Kit {\n    protocol Runner {}\n    enum Inner {\n        protocol Deep {}\n    }\n}\n";

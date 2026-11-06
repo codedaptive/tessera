@@ -2,10 +2,10 @@
 
 use persistence_kit::{RowStore, StoragePredicate};
 
-use crate::tools::search::corpus::doc_row::doc_row;
-use crate::tools::search::corpus::doc_tier::DocTier;
-use crate::tools::search::corpus::search_meta::SearchMeta;
-use crate::tools::search::corpus::write_search_meta::write_search_meta;
+use crate::search::corpus::doc_row::doc_row;
+use crate::search::corpus::doc_tier::DocTier;
+use crate::search::corpus::search_meta::SearchMeta;
+use crate::search::corpus::write_search_meta::write_search_meta;
 
 /// In one transaction: every `search_docs` row becomes one `DocTier::Base` row per `(node id, file path, tokens)`
 /// of `docs`, and `search_meta` points at base `generation` with the new live corpus totals and a bumped delta

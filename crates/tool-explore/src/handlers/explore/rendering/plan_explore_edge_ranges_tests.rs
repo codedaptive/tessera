@@ -1,9 +1,14 @@
 use super::super::flow::ExploreFlow;
 use super::explore_render_fixture_tests::{context, gather, group};
 use super::plan_explore_edge_ranges::plan_explore_edge_ranges;
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use crate::tools::explore::source::SourceView;
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::explore::source::SourceView;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 
 fn func(id: &str) -> Node {
     node(id, NodeKind::Function, "a.ts", Language::Typescript)

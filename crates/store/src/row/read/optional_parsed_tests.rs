@@ -1,8 +1,9 @@
 //! `optional_parsed`.
 
 use super::optional_parsed;
-use crate::shared::Visibility;
-use crate::store::row::{RowError, SqlValue};
+use ::shared::Visibility;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 #[test]
 fn null_is_none_a_name_is_its_variant_and_an_unknown_name_is_an_error() {

@@ -2,8 +2,10 @@
 
 use super::add_file::add_file;
 use super::record_reads::record_reads;
-use crate::store::database::test_store::writer;
-use crate::store::{DominantFileResult, Store, StoreError};
+use crate::database::test_store::writer;
+use crate::DominantFileResult;
+use crate::Store;
+use crate::StoreError;
 use persistence_kit::StoragePredicate;
 
 #[test]

@@ -5,7 +5,7 @@ use super::search_meta::SearchMeta;
 use super::search_schema::search_schema;
 use super::sidecar_storage::sidecar_storage;
 use super::write_search_meta::write_search_meta;
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 #[test]
 fn the_row_written_is_the_row_read_and_a_second_write_replaces_it() {

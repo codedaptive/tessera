@@ -1,10 +1,10 @@
 //! The session of one connection.
 
 use super::ClientPeers;
-use crate::server::allowlist::ToolAllowlist;
-use crate::server::anchor::resolve_repo_anchor;
-use crate::server::engine::Engine;
-use crate::server::protocol::Session;
+use ::server_core::allowlist::ToolAllowlist;
+use ::server_core::anchor::resolve_repo_anchor;
+use crate::engine::Engine;
+use crate::protocol::Session;
 use std::sync::Arc;
 
 /// The session for a connection whose hello gave `peers` (None: no hello), served from the server's shared

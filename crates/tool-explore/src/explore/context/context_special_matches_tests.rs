@@ -1,7 +1,14 @@
 use super::context_retrieval_fixture::context_retrieval_fixture;
 use super::*;
-use crate::shared::{Edge, EdgeKind, FileRecord, Language, Node, NodeKind};
-use crate::tools::project::test_project::{file_record, node, TestProject};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 
 // The special channel (exact Han filenames, named COBOL copybooks) through the public entry point. The fork reads an
 // unset node-kind option as no restriction on these channels, a non-empty list as a restriction, and an empty list as

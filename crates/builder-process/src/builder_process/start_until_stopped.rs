@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use super::process_event::ProcessEvent;
 use super::start_service::start_service;
-use crate::sync::BuilderQueueError;
+use ::builder::BuilderQueueError;
 
 /// One try of the start: the service, or a stop signal heard before or between tries.
 enum Startup<T> {

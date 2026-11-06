@@ -1,6 +1,6 @@
 //! The fork's context JSON projection, excluding storage and resolver-only fields.
 use super::TaskContext;
-use crate::shared::Node;
+use ::shared::Node;
 use serde_json::{json, Value};
 fn node(n: &Node) -> Value {
     // Insertion order is part of the formatter's text, so project explicitly rather than removing fields.

@@ -2,9 +2,10 @@
 
 use persistence_kit::{Column, OrderClause, RowStore, StoragePredicate};
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::search::catalog_node::CatalogNode;
-use crate::store::row::{catalog_node_from_row, sql_row};
+use crate::database::base::store_error::StoreError;
+use crate::database::search::catalog_node::CatalogNode;
+use crate::row::catalog_node_from_row;
+use crate::row::sql_row;
 
 /// The columns the catalog reads. `rowid` is SQLite's own row key: the Kit quotes it as `"rowid"`, which SQLite
 /// still resolves to the row key because `nodes` has no column of that name (`tests/store/kit_contract.rs`).

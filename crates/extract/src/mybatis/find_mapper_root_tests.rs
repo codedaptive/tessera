@@ -1,4 +1,4 @@
-use super::super::js::js_view;
+use ::source_files::js::js_view;
 use super::{find_mapper_root, MapperRoot};
 
 fn root(text: &str) -> Option<MapperRoot> {

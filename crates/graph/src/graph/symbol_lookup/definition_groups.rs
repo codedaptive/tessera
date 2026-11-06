@@ -1,6 +1,6 @@
 //! `DefinitionGroups`: definitions grouped by file and qualified name.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// What `group_definitions` returns.
 #[derive(Debug, Clone, PartialEq)]

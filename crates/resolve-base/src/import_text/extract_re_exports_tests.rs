@@ -1,8 +1,8 @@
 //! Port of re-export extraction: named, wildcard and namespace forms, TypeScript `type` modifiers, comments.
 
 use super::extract_re_exports;
-use crate::resolve::types::ReExport;
-use crate::shared::Language;
+use crate::types::ReExport;
+use ::shared::Language;
 
 fn named(exported: &str, original: &str, source: &str) -> ReExport {
     ReExport::Named {

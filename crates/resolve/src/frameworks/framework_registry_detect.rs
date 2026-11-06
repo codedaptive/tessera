@@ -1,7 +1,7 @@
 //! `FrameworkRegistry::detect`: a failed detector does not suppress other frameworks.
 
 use super::{FrameworkRegistry, FrameworkResolver};
-use crate::resolve::context::ResolutionContext;
+use ::resolve_base::context::ResolutionContext;
 use std::sync::Arc;
 
 impl FrameworkRegistry {

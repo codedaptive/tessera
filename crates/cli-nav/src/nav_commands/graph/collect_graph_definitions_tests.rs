@@ -4,8 +4,9 @@
 //! and kind. Like a JavaScript `Map`, each keeps the first position and last value.
 
 use super::collect_graph_definitions;
-use crate::shared::{Edge, Node};
-use crate::tools::project::test_project::TestProject;
+use ::shared::Edge;
+use ::shared::Node;
+use ::tool_support::project::test_project::TestProject;
 use serde_json::json;
 
 fn node(id: &str, path: &str) -> Node {

@@ -4,9 +4,9 @@ use super::esm_default_export::esm_default_export;
 use super::has_esm_default_export::has_esm_default_export;
 use super::test_fixture::{decl, project};
 use super::unstated_default_guess::unstated_default_guess;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
-fn name(n: Option<crate::shared::Node>) -> Option<String> {
+fn name(n: Option<::shared::Node>) -> Option<String> {
     n.map(|n| n.name)
 }
 

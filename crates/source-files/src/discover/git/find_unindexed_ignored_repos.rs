@@ -2,13 +2,13 @@
 
 use std::path::Path;
 
-use crate::extract::discover::defaults_only_ignore;
-use crate::extract::discover::find_nested_git_repos;
-use crate::extract::discover::list_ignored_dirs;
-use crate::extract::discover::normalize_path;
-use crate::extract::discover::optional_rules;
-use crate::extract::discover::run_git;
-use crate::extract::discover::ScanConfig;
+use crate::discover::defaults_only_ignore;
+use crate::discover::find_nested_git_repos;
+use crate::discover::list_ignored_dirs;
+use crate::discover::normalize_path;
+use crate::discover::optional_rules;
+use crate::discover::run_git;
+use crate::discover::ScanConfig;
 
 /// How many skipped repos are named at most: enough to make the point; a caller says "+N more" past it.
 const UNINDEXED_IGNORED_REPO_HINT_CAP: usize = 100;

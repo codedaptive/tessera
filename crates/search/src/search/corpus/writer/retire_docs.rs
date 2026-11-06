@@ -5,11 +5,11 @@ use std::collections::BTreeMap;
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
 use super::writer_handles::WriterHandles;
-use crate::tools::search::corpus::doc_row::doc_row;
-use crate::tools::search::corpus::doc_tier::DocTier;
-use crate::tools::search::corpus::row_int::row_int;
-use crate::tools::search::corpus::row_text::row_text;
-use crate::tools::search::corpus::search_meta::SearchMeta;
+use crate::search::corpus::doc_row::doc_row;
+use crate::search::corpus::doc_tier::DocTier;
+use crate::search::corpus::row_int::row_int;
+use crate::search::corpus::row_text::row_text;
+use crate::search::corpus::search_meta::SearchMeta;
 
 /// The most ids one `IN` binds, under SQLite's 32,766 parameters per statement with room for the other terms.
 const IN_CHUNK: usize = 30_000;

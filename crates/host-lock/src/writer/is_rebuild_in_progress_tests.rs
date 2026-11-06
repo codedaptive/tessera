@@ -1,6 +1,6 @@
 use super::test_project::project;
 use super::{is_rebuild_in_progress, try_acquire_writer_lock, REBUILD_LOCK_FILE};
-use crate::shared::test_pids::dead_pid;
+use ::shared::test_pids::dead_pid;
 
 #[test]
 fn only_another_live_process_rebuilding_counts() {

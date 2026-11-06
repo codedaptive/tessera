@@ -1,6 +1,7 @@
 use super::rust_glob_items::rust_glob_items;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::sample_rust_project;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
 
 #[test]
 fn the_ids_a_files_globs_bring_in() {

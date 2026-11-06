@@ -1,7 +1,9 @@
 //! A shared lifecycle base dispatches only members it or an ancestor actually declares.
 use super::MemberDeclaration;
-use crate::shared::{EdgeKind, NodeKind};
-use crate::tools::{graph::reader::GraphReader, project::IndexedProject};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::project::IndexedProject;
 use std::collections::HashSet;
 fn visit(
     project: &IndexedProject,

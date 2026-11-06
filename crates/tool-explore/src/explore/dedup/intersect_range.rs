@@ -1,6 +1,6 @@
 //! Intersection with previously emitted spans.
 use super::merge_ranges;
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 pub fn intersect_range(
     range: ExploreLineRange,
     served: &[ExploreLineRange],

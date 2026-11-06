@@ -1,6 +1,7 @@
 //! `passes_field_filters`: the fork's `passesFieldFilters` (queries.ts:252).
 
-use crate::tools::search::query::{passes_name_filters, FieldFilters};
+use crate::search::query::passes_name_filters;
+use crate::search::query::FieldFilters;
 
 /// Whether a row with this `name` and `file_path` passes: its lowercased path contains any `path:` value (or there
 /// are none) and its name passes `passes_name_filters`.

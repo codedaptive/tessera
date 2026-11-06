@@ -1,4 +1,4 @@
-//! The declaration ladder, namespaces, enum bodies and the naming helpers shared by the declaration handlers.
+//! extract-base's modules from the extract lane.
 
 mod class_expression_head;
 mod class_expression_languages;
@@ -18,7 +18,6 @@ mod visit_in_cpp_brace_scope;
 mod visit_named_children;
 mod visit_namespace;
 mod walk_enum_body;
-
 pub(crate) use class_expression_head::class_expression_head;
 pub(crate) use class_expression_languages::CLASS_EXPRESSION_LANGUAGES;
 pub(crate) use swift_property_info::swift_property_info;
@@ -26,7 +25,6 @@ pub(crate) use is_cpp_constructor_declaration::is_cpp_constructor_declaration;
 pub(crate) use is_styled_tag::is_styled_tag;
 pub(crate) use react_component_hoc::react_component_hoc;
 pub(crate) use react_component_hocs::REACT_COMPONENT_HOCS;
-
 #[cfg(test)]
 mod class_expression_head_tests;
 #[cfg(test)]

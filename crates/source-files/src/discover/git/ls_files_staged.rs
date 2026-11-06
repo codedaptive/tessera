@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::extract::discover::run_git;
+use crate::discover::run_git;
 
 /// The fork's `lsFilesStaged`: `git ls-files -z -s --recurse-submodules`, and without `--recurse-submodules` when
 /// that fails (git before 2.36 refuses the pair whatever the repo holds; failing the whole listing would silently drop

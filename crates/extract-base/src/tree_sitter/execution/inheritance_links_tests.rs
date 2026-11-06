@@ -2,11 +2,13 @@
 //! 7797-8158) on each language's native declaration.
 
 use super::inheritance_links;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
-use crate::shared::{EdgeKind, Language};
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
-use crate::shared::EdgeKind::{Extends, Implements};
+use ::shared::EdgeKind::Extends;
+use ::shared::EdgeKind::Implements;
 
 fn find_text<'t>(node: Node<'t>, kind: &str, text: &str, source: &str) -> Option<Node<'t>> {
     if node.kind() == kind && &source[node.byte_range()] == text {

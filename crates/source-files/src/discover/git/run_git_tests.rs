@@ -1,4 +1,4 @@
-use crate::extract::discover::run_git;
+use crate::discover::run_git;
 
 #[test]
 fn returns_stdout_on_success_and_none_on_failure() {

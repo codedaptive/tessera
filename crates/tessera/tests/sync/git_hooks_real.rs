@@ -3,7 +3,12 @@
 
 use std::fs;
 
-use tessera::sync::{install_git_sync_hook, is_git_repo, is_sync_hook_installed, remove_git_sync_hook, SystemGit, DEFAULT_SYNC_HOOKS};
+use ::index::install_git_sync_hook;
+use ::index::is_git_repo;
+use ::index::is_sync_hook_installed;
+use ::index::remove_git_sync_hook;
+use ::repo_state::SystemGit;
+use ::index::DEFAULT_SYNC_HOOKS;
 
 use crate::support::{git, temp_tree, write};
 

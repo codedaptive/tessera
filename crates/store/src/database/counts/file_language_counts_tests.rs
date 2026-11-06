@@ -1,7 +1,7 @@
 //! `Store::file_language_counts`: only languages with files.
 
-use crate::shared::Language;
-use crate::store::database::test_store::seeded;
+use ::shared::Language;
+use crate::database::test_store::seeded;
 
 #[test]
 fn counts_the_languages_present() {

@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 use super::graph_traverser::GraphTraverser;
 use super::subgraph::Subgraph;
@@ -51,7 +51,7 @@ impl GraphTraverser<'_> {
         if edges.is_empty() {
             return;
         }
-        let far = |e: &crate::shared::Edge| match way {
+        let far = |e: &::shared::Edge| match way {
             Way::Up => e.target.clone(),
             Way::Down => e.source.clone(),
         };

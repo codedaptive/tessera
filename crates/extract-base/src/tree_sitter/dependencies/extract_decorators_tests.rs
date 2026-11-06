@@ -2,7 +2,10 @@ use super::{
     super::{extract_tree_sitter, test_support::named},
     test_support::Config,
 };
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 // Pinned (f2b04c92 tree-sitter.ts:7103-7109 and 7153-7164; kernel/src/csharp.rs:708-710): only `modifiers` is
 // descended and `attribute_list` is not an accepted kind, so a C# attribute decorates nothing, with or without a
 // comment before the method.

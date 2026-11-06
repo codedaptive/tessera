@@ -1,10 +1,12 @@
 //! `rust_variant_in_scope`: can a bare name mean this enum variant?
 
-use crate::resolve::rust::modules::rust_use_items_at;
-use crate::resolve::rust::uses::rust_uses_of;
-use crate::resolve::rust::RustCx;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Node, ReferenceKind};
+use crate::rust::modules::rust_use_items_at;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::ReferenceKind;
 
 /// Whether the bare name `r` can mean the enum variant `candidate` (the variant half of the fork's
 /// `isRustNameInScope`): only through a `use` of it or of its enum's `*`, and never where a type is named (ripgrep's

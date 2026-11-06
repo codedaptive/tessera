@@ -3,9 +3,10 @@
 use std::rc::Rc;
 
 use super::project_config::ProjectConfig;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::path_aliases::{load_nearest_aliases, AliasMap};
-use crate::resolve::paths::dir_of;
+use crate::context::ResolutionContext;
+use crate::path_aliases::load_nearest_aliases;
+use crate::path_aliases::AliasMap;
+use crate::paths::dir_of;
 
 impl ProjectConfig {
     /// The aliases of the tsconfig or jsconfig nearest `from_file` that declares some, below the root; `None` when

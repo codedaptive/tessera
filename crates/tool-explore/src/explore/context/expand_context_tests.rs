@@ -1,7 +1,11 @@
 use super::*;
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use crate::tools::graph::reader::InMemoryGraph;
-use crate::tools::project::test_project::node;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::graph::graph::reader::InMemoryGraph;
+use ::tool_support::project::test_project::node;
 
 pub(super) fn n(id: &str, kind: NodeKind) -> Node {
     node(id, kind, &format!("src/{id}.rs"), Language::Rust)

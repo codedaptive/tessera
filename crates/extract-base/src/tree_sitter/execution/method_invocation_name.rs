@@ -1,7 +1,7 @@
 //! A call with an explicit receiver field: Java `method_invocation`, PHP `member_call_expression` and
 //! `scoped_call_expression` (f2b04c92 tree-sitter.ts:5836-5910).
 
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// `receiver.method`, with `self`, `this`, `cls`, `super`, `parent` and `static` receivers collapsing to the bare

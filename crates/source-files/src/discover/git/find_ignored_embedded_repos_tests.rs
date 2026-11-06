@@ -1,8 +1,8 @@
 use std::fs;
 
-use crate::extract::discover::find_ignored_embedded_repos;
-use crate::shared::GitignoreRules;
-use crate::extract::discover::run_git;
+use crate::discover::find_ignored_embedded_repos;
+use ::shared::GitignoreRules;
+use crate::discover::run_git;
 
 #[test]
 fn finds_only_opted_in_repos_under_ignored_folders() {

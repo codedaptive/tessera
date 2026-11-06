@@ -5,8 +5,9 @@ use std::collections::HashSet;
 use super::declared_supertypes::declared_supertypes;
 use super::is_method_owner_kind::is_method_owner_kind;
 use super::owner_name::owner_name;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// How many supertype levels the walk climbs (the fork's `depth < 5`).
 const MAX_DEPTH: usize = 5;

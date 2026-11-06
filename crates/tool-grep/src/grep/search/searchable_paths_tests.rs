@@ -1,5 +1,5 @@
 use super::searchable_paths::searchable_paths;
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 use std::os::unix::fs::symlink;
 
 #[test]

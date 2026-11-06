@@ -1,7 +1,7 @@
 //! Owned functions run under the literal's owner; other members use the caller-selected value scope.
 
 use super::{owned_member, ExtractorContext};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

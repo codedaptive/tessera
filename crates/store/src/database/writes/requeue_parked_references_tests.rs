@@ -1,8 +1,10 @@
 //! `Store::requeue_parked_references`: parked rows back to pending, all or by tail; pending rows untouched.
 
-use crate::store::database::test_store::{reference, writer};
-use crate::store::database::{Store, StoreBatch};
-use crate::store::test_dir::TestDir;
+use crate::database::test_store::reference;
+use crate::database::test_store::writer;
+use crate::database::Store;
+use crate::database::StoreBatch;
+use crate::test_dir::TestDir;
 
 /// A writer with three parked calls, `a -> util.greet` and `b -> other.greet` (tail `greet`) and `a -> render`
 /// (tail `render`), and one pending call `c -> greet`.

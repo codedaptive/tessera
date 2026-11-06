@@ -4,9 +4,9 @@ use std::collections::HashSet;
 
 use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
-use crate::tools::search::corpus::doc_tier::DocTier;
-use crate::tools::search::corpus::row_int::row_int;
-use crate::tools::search::corpus::row_text::row_text;
+use crate::search::corpus::doc_tier::DocTier;
+use crate::search::corpus::row_int::row_int;
+use crate::search::corpus::row_text::row_text;
 
 /// `(delta_live, retired)` from `search_docs` (`ReaderView` says how they are used): every row not in the base
 /// tier, read through the tier index, so the cost follows what syncs changed, not the corpus.

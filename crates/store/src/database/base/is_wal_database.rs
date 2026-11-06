@@ -3,8 +3,8 @@
 use std::path::Path;
 use std::time::Duration;
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::location::probe_wal;
+use crate::database::base::store_error::StoreError;
+use crate::location::probe_wal;
 
 /// Check WAL status through a read-only SQLite connection before constructing the Kit connection.
 /// PersistenceKit sets WAL on every connection, which would change a rollback-mode or empty file.

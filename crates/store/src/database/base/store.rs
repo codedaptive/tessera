@@ -3,10 +3,10 @@
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use crate::store::database::base::connection::Connection;
-use crate::store::database::explore::name_substring_index::NameSubstringIndex;
-use crate::store::database::explore::DominantFileResult;
-use crate::store::database::wal::wal_heal_thread::WalHealThread;
+use crate::database::base::connection::Connection;
+use crate::database::explore::name_substring_index::NameSubstringIndex;
+use crate::database::explore::DominantFileResult;
+use crate::database::wal::wal_heal_thread::WalHealThread;
 
 /// Tessera's index database at one path, open on one PersistenceKit SQLite connection. A writer
 /// (`Store::open_writer`, the builder) creates or migrates the file and may write; a reader (`Store::open_reader`,

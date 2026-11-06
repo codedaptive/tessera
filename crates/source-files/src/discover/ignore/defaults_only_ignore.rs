@@ -1,8 +1,8 @@
 //! `defaults_only_ignore`: the built-in defaults with no repo's own rules.
 
-use crate::extract::discover::default_ignore_patterns;
-use crate::shared::GitignoreRules;
-use crate::extract::discover::DefaultIgnore;
+use crate::discover::default_ignore_patterns;
+use ::shared::GitignoreRules;
+use crate::discover::DefaultIgnore;
 
 /// The fork's `defaultsOnlyIgnore`: used wherever a parent repo's ignore rules must not apply, such as inside
 /// embedded child repos, whose own `git ls-files` already applied theirs. Build output below `src/` is dropped

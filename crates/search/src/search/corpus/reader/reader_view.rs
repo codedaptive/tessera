@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use super::tier_index::TierIndex;
-use crate::tools::search::corpus::search_meta::SearchMeta;
+use crate::search::corpus::search_meta::SearchMeta;
 
 /// One consistent reading of the sidecar: its meta row, the tiers of those generations, and which ids each tier may
 /// answer for. A base hit counts only when its id is not in `retired`; a delta hit only when its id is in

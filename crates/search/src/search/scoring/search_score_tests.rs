@@ -1,7 +1,10 @@
 //! `search_score`: the rescoring arithmetic of the fork's `searchNodes` (queries.ts:1886-1904).
 
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::search::scoring::{search_score, PathRelevanceQuery};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::search::scoring::search_score;
+use crate::search::scoring::PathRelevanceQuery;
 
 fn node(name: &str, kind: NodeKind, file_path: &str) -> Node {
     Node {

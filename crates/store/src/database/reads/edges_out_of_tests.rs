@@ -1,7 +1,7 @@
 //! `Store::edges_out_of`: outgoing edges of many nodes.
 
-use crate::shared::EdgeKind;
-use crate::store::database::test_store::seeded;
+use ::shared::EdgeKind;
+use crate::database::test_store::seeded;
 
 #[test]
 fn collects_the_outgoing_edges_of_every_source() {

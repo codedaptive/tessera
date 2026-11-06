@@ -2,9 +2,10 @@
 //! with the fork's own output on the same text.
 
 use super::extract_mybatis;
-use crate::shared::{ExtractionResult, NodeKind};
+use ::shared::ExtractionResult;
+use ::shared::NodeKind;
 
-fn methods(xml: &str, file: &str) -> Vec<crate::shared::Node> {
+fn methods(xml: &str, file: &str) -> Vec<::shared::Node> {
     extract_mybatis(file, xml).nodes.into_iter().filter(|n| n.kind == NodeKind::Method).collect()
 }
 

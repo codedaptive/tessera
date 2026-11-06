@@ -1,9 +1,9 @@
 //! `is_wal_database`: SQLite reports existing WAL status without changing the main database file.
 
-use crate::store::database::base::is_wal_database::is_wal_database;
-use crate::store::database::test_store::writer;
-use crate::store::database::StoreError;
-use crate::store::test_dir::TestDir;
+use crate::database::base::is_wal_database::is_wal_database;
+use crate::database::test_store::writer;
+use crate::database::StoreError;
+use crate::test_dir::TestDir;
 use std::time::Duration;
 
 /// A 100-byte SQLite header with the given format versions.
@@ -62,7 +62,7 @@ fn a_real_rollback_database_is_not_wal_and_is_unchanged() {
 
 #[test]
 fn a_malformed_wal_looking_file_is_refused_as_version_zero() {
-    use crate::store::Store;
+    use crate::Store;
     use rusqlite::{Connection, ErrorCode, OpenFlags};
 
     let dir = TestDir::new("wal-malformed");
@@ -84,7 +84,7 @@ fn a_malformed_wal_looking_file_is_refused_as_version_zero() {
 
 #[test]
 fn a_corrupt_wal_database_is_refused_as_version_zero_without_changes() {
-    use crate::store::Store;
+    use crate::Store;
     use rusqlite::{Connection, ErrorCode, OpenFlags};
 
     let dir = TestDir::new("wal-corrupt");

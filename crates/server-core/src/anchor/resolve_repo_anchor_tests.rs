@@ -1,5 +1,7 @@
 use super::{resolve_repo_anchor, RepoAnchor};
-use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
+use ::shared::test_repo::add_worktree;
+use ::shared::test_repo::init_repo;
+use ::shared::test_repo::TempDir;
 
 #[test]
 fn a_launch_in_a_repository_subdirectory_anchors_on_the_root_and_the_common_dir() {

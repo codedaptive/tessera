@@ -1,8 +1,10 @@
 //! `RustCaller::at`: a reference at a fixture position.
 
-use super::{uref, RustCaller};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, ReferenceKind};
+use ::resolve_base::test_support::uref;
+use super::RustCaller;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 impl RustCaller {
     /// A reference to `name` written at `line`, `column` of the caller, from `fn f`.

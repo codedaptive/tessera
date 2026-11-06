@@ -2,8 +2,9 @@
 
 use serde_json::{json, Map, Value};
 
-use crate::resolve::types::ResolvedRef;
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::resolve_base::types::ResolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 /// The target's own metadata plus `confidence`, `resolvedBy`, `refName`, `refKind` (only when the edge kind differs
 /// from the reference's, so a later re-resolution rebuilds the reference faithfully) and `fnRef: true` for a

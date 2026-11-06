@@ -1,7 +1,8 @@
 //! The fork's `error()`: the error glyph, a space and the message, on stderr; the command then exits 1.
 
 use super::nav_error;
-use crate::cli::{ASCII_GLYPHS, UNICODE_GLYPHS};
+use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::UNICODE_GLYPHS;
 
 #[test]
 fn the_message_follows_the_error_glyph_on_one_line_and_the_status_is_one() {

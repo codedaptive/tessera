@@ -2,7 +2,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::shared::{Edge, EdgeKind};
+use ::shared::Edge;
+use ::shared::EdgeKind;
 
 use super::call_site_direction::CallSiteDirection;
 use super::call_site_row::CallSiteRow;

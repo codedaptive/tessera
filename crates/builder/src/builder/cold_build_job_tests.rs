@@ -1,10 +1,13 @@
 use super::builder_test_support::{has_node, idle_shared, node_id, repo, search_ids, write, OtherProcess};
 use super::cold_build_job::{build_outcome, cold_build_job, COLD_BUILD_FILES_PER_BATCH};
-use crate::server::writer::{read_writer_lock, REBUILD_LOCK_FILE};
-use crate::store::location::database_path;
-use crate::store::StoreError;
-use crate::sync::{new_index_result, ResolutionOutcome, WatchSyncError};
-use crate::tools::search::corpus::search_sidecar_path;
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::store::location::database_path;
+use ::store::StoreError;
+use ::index::new_index_result;
+use ::index::ResolutionOutcome;
+use ::watch_sync::WatchSyncError;
+use ::search::search::corpus::search_sidecar_path;
 
 #[test]
 fn a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {

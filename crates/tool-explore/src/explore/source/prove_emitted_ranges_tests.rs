@@ -1,5 +1,5 @@
 use super::{prove_emitted_ranges, SourcePart, SourceView};
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 
 const TEXT: &str = "fn alpha() {\n    body();\n}\n";
 

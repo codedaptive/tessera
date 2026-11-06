@@ -2,15 +2,18 @@
 
 use serde_json::{Map, Value};
 
-use crate::server::protocol::ToolResult;
-use crate::sync::WorktreeIndexMismatch;
-use crate::tools::handlers::{clamped_number, required_string, tool_failure};
-use crate::tools::project::IndexedProject;
-use crate::tools::text::truncate_output;
+use ::server_core::protocol::ToolResult;
+use ::repo_state::WorktreeIndexMismatch;
+use ::tool_support::handlers::clamped_number;
+use ::tool_support::handlers::required_string;
+use ::tool_support::handlers::tool_failure;
+use ::tool_support::project::IndexedProject;
+use ::tool_support::text::truncate_output;
 
 use super::format_search_results::format_search_results;
 use super::scoped_search_hits;
-use crate::tools::handlers::focus::{focus_prefixes_of_call, nothing_in_focus_text};
+use ::tool_support::handlers::focus::focus_prefixes_of_call;
+use ::tool_support::handlers::focus::nothing_in_focus_text;
 
 /// The fork's `handleSearch`: `query` is required; `limit` defaults to 10, held to 1..=100. Fractions survive
 /// focus overfetch; integer slicing follows. `kind` and focus filter hits; `scope: "repo"` lifts focus. An

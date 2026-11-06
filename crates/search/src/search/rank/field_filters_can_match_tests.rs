@@ -2,7 +2,7 @@
 
 use super::field_filters_can_match::field_filters_can_match;
 use super::rank_fixture::{catalog, node};
-use crate::tools::search::query::FieldFilters;
+use crate::search::query::FieldFilters;
 
 fn filters(paths: &[&str], names: &[&str]) -> FieldFilters {
     FieldFilters {

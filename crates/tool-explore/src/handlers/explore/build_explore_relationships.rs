@@ -1,6 +1,7 @@
 //! Relationship metadata is tier-gated and preserves the subgraph's edge order.
-use crate::shared::EdgeKind;
-use crate::tools::{explore::diagnostics::ExploreOutputBudget, graph::traversal::Subgraph};
+use ::shared::EdgeKind;
+use crate::explore::diagnostics::ExploreOutputBudget;
+use ::graph::graph::traversal::Subgraph;
 pub(crate) fn build_explore_relationships(graph: &Subgraph, budget: ExploreOutputBudget) -> String {
     if !budget.include_relationships {
         return String::new();

@@ -1,7 +1,7 @@
 use std::fs;
 
-use crate::extract::discover::list_git_ignored_directories;
-use crate::extract::discover::run_git;
+use crate::discover::list_git_ignored_directories;
+use crate::discover::run_git;
 
 #[test]
 fn lists_ignored_folders_relative_to_a_subfolder_root_without_the_self_entry() {

@@ -1,7 +1,7 @@
 //! What every connection of one server shares.
 
 use super::ClientEntry;
-use crate::server::engine::Engine;
+use crate::engine::Engine;
 use std::collections::HashMap;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};

@@ -1,7 +1,11 @@
-use crate::server::anchor::select_index_root_for_call;
-use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
-use crate::store::location::database_path;
-use crate::sync::{classify_nested_repository, NestedVerdict, SystemGit};
+use crate::anchor::select_index_root_for_call;
+use ::shared::test_repo::add_worktree;
+use ::shared::test_repo::init_repo;
+use ::shared::test_repo::TempDir;
+use ::store::location::database_path;
+use ::repo_state::classify_nested_repository;
+use ::repo_state::NestedVerdict;
+use ::repo_state::SystemGit;
 use std::path::Path;
 
 #[test]
@@ -23,7 +27,7 @@ fn marker(root: &Path) {
     let path = database_path(root);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     // Selection uses the store's initialization probe, so this fixture carries its real schema.
-    crate::store::Store::open_writer(&path).unwrap().close().unwrap();
+    ::store::Store::open_writer(&path).unwrap().close().unwrap();
 }
 
 #[test]

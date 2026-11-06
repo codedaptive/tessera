@@ -1,6 +1,6 @@
 //! Help text for the four fork index-maintenance commands.
 
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 /// Plain help keeps the pinned command descriptions and flags; the binary name is shared policy.
 pub(crate) fn index_command_help(command: &str) -> String {

@@ -3,8 +3,10 @@
 
 use std::collections::HashMap;
 
-use tessera::extract::{scan_directory_with_options, ScanConfig, ScanSkipStats};
-use tessera::shared::Language;
+use ::source_files::scan_directory_with_options;
+use ::source_files::ScanConfig;
+use ::source_files::ScanSkipStats;
+use ::shared::Language;
 
 use crate::scan_stats_support::{git_tree, plain_tree, scan_both, scan_with, sorted, tally};
 

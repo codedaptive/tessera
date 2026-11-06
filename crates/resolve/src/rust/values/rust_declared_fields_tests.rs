@@ -2,9 +2,13 @@
 //! attributes and visibility removed and its generic parameters kept apart. A marker struct has no fields to read.
 
 use super::{rust_declared_fields::rust_declared_fields, RustFields};
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{disk_context, node};
-use crate::shared::{Language, Node, NodeKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::disk_context;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn decl(name: &str, line: u32) -> Node {
     node(

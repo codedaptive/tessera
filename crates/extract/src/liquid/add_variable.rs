@@ -1,7 +1,7 @@
 //! `add_variable`: the fork's `LiquidExtractor.addVariable`.
 
 use super::{add_liquid_node, liquid_position, LiquidOut, TagOccurrence};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 /// Add a variable node named `name` (qualified `path::name`) for the `{% assign %}` or `{% capture %}` tag
 /// `occurrence` to `out`, on the match's span and contained by the file.

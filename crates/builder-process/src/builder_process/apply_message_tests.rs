@@ -4,7 +4,11 @@ use serde_json::json;
 
 use super::apply_message::apply_message;
 use super::client_state::ClientState;
-use crate::sync::{BuilderFreshness, BuilderPush, BuilderReply, BuilderToServer, WatchSyncError};
+use ::builder::BuilderFreshness;
+use ::builder::BuilderPush;
+use ::builder::BuilderReply;
+use ::builder::BuilderToServer;
+use ::watch_sync::WatchSyncError;
 
 fn state() -> ClientState {
     ClientState::new(Duration::from_millis(200))

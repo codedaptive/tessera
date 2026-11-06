@@ -1,5 +1,5 @@
 use super::serve_builder::serve_builder;
-use super::ServeEnv;
+use ::cli_support::ServeEnv;
 use std::path::PathBuf;
 
 #[test]

@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 #[test]
 fn whole_and_partial_pointers_name_the_actual_source_ranges() {
     let ranges = [

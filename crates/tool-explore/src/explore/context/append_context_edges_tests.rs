@@ -1,6 +1,6 @@
 use super::expand_context_tests::edge;
 use super::*;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 #[test]
 fn context_keeps_one_relationship_per_triple() {
     let a = edge("a", "b", EdgeKind::Calls);

@@ -2,8 +2,9 @@
 
 use super::alias_map::AliasMap;
 use super::load_project_aliases::load_project_aliases;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::paths::{dir_of, join_path};
+use crate::context::ResolutionContext;
+use crate::paths::dir_of;
+use crate::paths::join_path;
 
 /// The aliases of the tsconfig/jsconfig nearest `from_file` below the project root that declares `paths` or `baseUrl`
 /// (a monorepo app's own `@/*`, a nested Vite app's `"baseUrl": "src"`), or `None`. Walks from the file's directory up

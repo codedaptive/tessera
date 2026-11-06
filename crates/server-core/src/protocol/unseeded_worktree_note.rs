@@ -1,6 +1,6 @@
 //! The fork's guidance for a git worktree that could not be given its own index.
 
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 use std::path::Path;
 
 /// Name both the requested path and its worktree: an interior path is not itself a worktree root.

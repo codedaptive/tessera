@@ -4,7 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::js::{js_regex, js_view};
+use ::source_files::js::js_regex;
+use ::source_files::js::js_view;
 
 /// The fork's `/<include\b[^>]*\brefid\s*=\s*(["'])([^"']+)\1/g`, the backreference written out as two quote
 /// alternatives (the value excludes both quotes, so they match the same).

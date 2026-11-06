@@ -1,5 +1,4 @@
-//! Query parsing and field filters: the fork's query-parser.ts and the filter helpers of `searchNodes`
-//! (queries.ts:232-258, 2150-2158).
+//! search's modules from the tools lane.
 
 mod bounded_edit_distance;
 mod field_filters;
@@ -9,7 +8,6 @@ mod parse_query;
 mod parsed_query;
 mod passes_field_filters;
 mod passes_name_filters;
-
 pub use bounded_edit_distance::bounded_edit_distance;
 pub use field_filters::FieldFilters;
 pub use field_filters_of::field_filters_of;
@@ -18,7 +16,6 @@ pub use parse_query::parse_query;
 pub use parsed_query::ParsedQuery;
 pub use passes_field_filters::passes_field_filters;
 pub use passes_name_filters::passes_name_filters;
-
 #[cfg(test)]
 mod bounded_edit_distance_tests;
 #[cfg(test)]

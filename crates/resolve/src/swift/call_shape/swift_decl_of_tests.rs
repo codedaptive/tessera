@@ -1,7 +1,8 @@
 use super::swift_decl_of::swift_decl_of;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn a_project_type_and_an_extended_outside_one() {

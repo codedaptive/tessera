@@ -1,6 +1,8 @@
 //! Minimal real-store rows shared by context channel tests.
-use crate::shared::{Language, NodeKind};
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 pub(super) fn context_retrieval_fixture(label: &str) -> TestProject {
     TestProject::with_rows(
         label,

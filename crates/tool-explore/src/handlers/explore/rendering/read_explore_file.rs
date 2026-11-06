@@ -1,10 +1,12 @@
 //! Read failures are tool failures; no graph or filesystem error is disguised as a successful miss.
 use super::FileSnapshot;
-use crate::extract::{hash_content, indexed_hash_input, stat_of};
-use crate::server::projects::ProjectHandle;
-use crate::tools::{
-    disk::path_within_root, explore::dedup::file_fingerprint, project::IndexedProject,
-};
+use ::source_files::hash_content;
+use ::source_files::indexed_hash_input;
+use ::source_files::stat_of;
+use ::server_core::projects::ProjectHandle;
+use ::graph::disk::path_within_root;
+use crate::explore::dedup::file_fingerprint;
+use ::tool_support::project::IndexedProject;
 pub(crate) fn read_explore_file(
     project: &IndexedProject,
     path: &str,

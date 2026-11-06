@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use super::{worktree_mismatch_warning, WorktreeIndexMismatch};
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn names_both_trees_and_the_fix() {

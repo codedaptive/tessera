@@ -1,7 +1,7 @@
 //! `read_jsonc_file` reads through the context and demands an object.
 
 use super::read_jsonc_file::read_jsonc_file;
-use crate::resolve::context::MemoryContext;
+use crate::context::MemoryContext;
 
 #[test]
 fn reads_an_object_with_comments() {

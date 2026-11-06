@@ -1,4 +1,4 @@
-use crate::tools::handlers::focus::SESSION_FOCUS_ARG;
+use ::tool_support::handlers::focus::SESSION_FOCUS_ARG;
 use serde_json::{Map, Value};
 
 pub(crate) fn explore_focus_note(

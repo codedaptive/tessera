@@ -1,5 +1,5 @@
 use super::test_support::*;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn record_types_and_default_values_are_consumed_and_fields_keep_optional_flags_unset() {

@@ -1,7 +1,8 @@
 //! `Store::references_from_nodes`: many nodes' references of the kinds asked, by node, name, then row id.
 
-use crate::shared::{EdgeKind, ReferenceKind};
-use crate::store::database::test_references::with_references;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use crate::database::test_references::with_references;
 
 #[test]
 fn reads_several_nodes_by_node_then_name_then_row_id() {

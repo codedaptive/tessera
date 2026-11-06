@@ -11,10 +11,15 @@
 //! not have yet. objc-same-name-protocol (a class implementing its namesake protocol in its own header): an extraction
 //! and edge-kind case with no Objective-C name-matching rule.
 
-use tessera::resolve::context::{MemoryContext, ResolutionContext};
-use tessera::resolve::driver::ReferenceResolver;
-use tessera::resolve::types::UnresolvedRef;
-use tessera::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve::driver::ReferenceResolver;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn objc(kind: NodeKind, qualified: &str, file: &str, start: u32, end: u32) -> Node {
     let name = qualified.rsplit("::").next().unwrap_or(qualified);

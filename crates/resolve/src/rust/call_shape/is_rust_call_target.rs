@@ -1,8 +1,9 @@
 //! `is_rust_call_target`: shape eligibility before exact ranking or fuzzy unique-survivor selection.
 
 use super::RustCallShapeKind;
-use crate::resolve::name_match::shares_receiver_word;
-use crate::shared::{Node, NodeKind};
+use crate::name_match::shares_receiver_word;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// A bare call rejects methods; a chained call rejects free functions, and the tuple sentinel rejects all candidates.
 /// Std-named methods additionally require `self`, `Self`, or a receiver sharing the owner's word. The caller supplies

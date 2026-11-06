@@ -1,8 +1,8 @@
 //! `RustCaller::named`: the declaration with a fixture name.
 
 use super::RustCaller;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::Node;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
 
 impl RustCaller {
     /// The node named `name` declared in `file`.

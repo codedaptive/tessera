@@ -4,15 +4,18 @@ use std::path::Path;
 
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
-use crate::server::writer::{
-    release_writer_lock, try_acquire_writer_lock, WriterAcquire, REBUILD_LOCK_FILE,
-};
-use crate::store::location::database_path;
-use crate::store::StoreError;
-use crate::sync::{
-    build_project_index, classify_store_error, IndexOptions, IndexResult, ResolutionOutcome,
-    WatchSyncError,
-};
+use ::host_lock::writer::release_writer_lock;
+use ::host_lock::writer::try_acquire_writer_lock;
+use ::host_lock::writer::WriterAcquire;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::store::location::database_path;
+use ::store::StoreError;
+use ::index::build_project_index;
+use ::watch_sync::classify_store_error;
+use ::index::IndexOptions;
+use ::index::IndexResult;
+use ::index::ResolutionOutcome;
+use ::watch_sync::WatchSyncError;
 
 /// File bundles per store transaction in a cold build: the store's advised bound for a bulk load
 /// (`docs/lanes/store.md`, "Bulk load": 166 s down to 40 s at 200k nodes). Syncs keep one file per transaction, so

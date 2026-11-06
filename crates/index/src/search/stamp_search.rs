@@ -1,8 +1,8 @@
 //! `stamp_search`: tell the search sidecar which store revision it now holds.
 
 use super::sink_warning::sink_warning;
-use super::SearchSink;
-use crate::store::Store;
+use ::search::search::SearchSink;
+use ::store::Store;
 
 /// Inside an open batch, after the store's commits: reads `Store::revision` and hands it to `search.stamp`, so the
 /// startup check (`check_search`) can tell a sidecar that missed a write. Returns the warning for the result when the

@@ -1,5 +1,7 @@
 use super::enclosing_node::enclosing_node;
-use crate::shared::{Language, Node, NodeKind};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn node(id: &str, kind: NodeKind, start: u32, end: u32, sc: u32, ec: u32) -> Node {
     Node {

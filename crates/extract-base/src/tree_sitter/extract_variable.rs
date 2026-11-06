@@ -1,7 +1,7 @@
 //! Each native declaration path returns exactly the roots executed under created binding owners.
 
 use super::{ExtractorContext, WalkedSyntaxIds};
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

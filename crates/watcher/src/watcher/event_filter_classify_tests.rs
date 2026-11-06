@@ -3,9 +3,9 @@ use std::sync::Arc;
 
 use super::event_filter::EventFilter;
 use super::path_verdict::PathVerdict;
-use crate::extract::ScanConfig;
-use crate::shared::Language;
-use crate::sync::git::fake_git::temp_dir;
+use ::source_files::ScanConfig;
+use ::shared::Language;
+use ::repo_state::git::fake_git::temp_dir;
 
 fn filter(gitignore: &str, config: ScanConfig) -> EventFilter {
     let root = temp_dir("filter-classify");

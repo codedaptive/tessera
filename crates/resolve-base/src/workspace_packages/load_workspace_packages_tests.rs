@@ -4,8 +4,8 @@
 use serde_json::json;
 
 use super::{load_workspace_packages, PackageEntries};
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::disk_context;
+use crate::context::MemoryContext;
+use crate::test_support::disk_context;
 
 fn pkg(name: &str) -> String {
     json!({ "name": name }).to_string()

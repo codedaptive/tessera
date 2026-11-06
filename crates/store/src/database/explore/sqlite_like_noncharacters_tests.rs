@@ -1,8 +1,11 @@
 //! SQLite LIKE folds U+FFFE/U+FFFF to U+FFFD; the accelerator must leave affected names and patterns to SQL.
 
-use crate::shared::NodeKind;
-use crate::store::database::test_store::{node, writer};
-use crate::store::{NameSubstringOptions, Store, StoreBatch};
+use ::shared::NodeKind;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::NameSubstringOptions;
+use crate::Store;
+use crate::StoreBatch;
 
 #[test]
 fn substring_index_sqlite_noncharacters_match_the_native_reader_and_writer_answers() {

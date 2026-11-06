@@ -3,8 +3,8 @@
 //! those cases come first and the statement itself is the fallback node.
 
 use super::{ExtractorContext, ImportHookOutcome, NodeExtra};
-use crate::extract::js::js_trim_units;
-use crate::shared::NodeKind;
+use ::source_files::js::js_trim_units;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

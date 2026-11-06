@@ -1,14 +1,14 @@
 use std::path::Path;
 
-use crate::sync::git::test_dir::TestDir;
+use ::repo_state::git::test_dir::TestDir;
 
 use super::index_test_support::{empty_result, store_in, write};
 use super::resolve_step::resolve_step;
 use super::{index_repo, IndexOptions, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
-use crate::shared::EdgeKind;
-use crate::store::Store;
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::NoSearchSink;
+use ::shared::EdgeKind;
+use ::store::Store;
+use ::repo_state::git::fake_git::temp_dir;
+use crate::NoSearchSink;
 
 /// A TypeScript project whose `run` calls `helper` through an import and calls `ghost`, which nothing defines,
 /// built into a store with resolution off: its references are pending. Returns the root, the store and the build's

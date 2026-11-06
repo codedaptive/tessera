@@ -2,9 +2,10 @@
 
 use super::is_js_path_import_ref::is_js_path_import_ref;
 use super::js_import_resolver::JsImportResolver;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::driver::ImportStrategy;
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
+use crate::context::ResolutionContext;
+use crate::driver::ImportStrategy;
+use crate::types::ResolvedRef;
+use crate::types::UnresolvedRef;
 
 impl ImportStrategy for JsImportResolver {
     fn resolve_via_import(

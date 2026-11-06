@@ -1,9 +1,4 @@
-//! Name matching (fork `name-matcher.ts`, the language-neutral core): qualified name, `Receiver.method`, exact name,
-//! and the scoring that picks among several same-named candidates; for Swift the shared instance-method machinery:
-//! a method on a known type (`method_on_type`), chained calls (`call_chain`), receiver types (`receiver_type`), member
-//! calls through their receiver (`method_call`) and lexical reach (`visibility`); whether another file can name a
-//! declaration at all (`visibility`, which the driver asks of the name match it settles on, though not on the
-//! TypeScript/JavaScript/Python chain-call path); and the fuzzy last resort (`fuzzy`).
+//! resolve's modules from the resolve lane.
 
 mod ambiguous_name_ceiling;
 mod call_chain;
@@ -28,7 +23,6 @@ mod prefer_call_site_file;
 mod receiver_type;
 mod shared_dir_depth;
 mod visibility;
-
 pub(crate) use call_chain::match_scoped_call_chain;
 pub use gate_language_match::gate_language_match;
 pub use match_by_exact_name::match_by_exact_name;
@@ -39,8 +33,8 @@ pub(crate) use method_call::shares_receiver_word;
 pub use prefer_call_site_file::prefer_call_site_file;
 pub(crate) use receiver_type::infer_member_receiver_type;
 pub(crate) use shared_dir_depth::shared_dir_depth;
-pub(crate) use visibility::{is_lexically_reachable, is_visible_across_files};
-
+pub(crate) use visibility::is_lexically_reachable;
+pub(crate) use visibility::is_visible_across_files;
 #[cfg(test)]
 mod closest_copy_tests;
 #[cfg(test)]

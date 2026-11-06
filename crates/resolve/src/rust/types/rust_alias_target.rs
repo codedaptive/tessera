@@ -1,8 +1,10 @@
 //! `rust_alias_target`: type aliases and custom Deref target text retain their declaration's scope.
 
 use super::{rust_captures, RustWrittenType};
-use crate::resolve::rust::{modules::rust_node_offset, scope::rust_scopes_of, RustCx};
-use crate::shared::Node;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 pub(crate) fn rust_alias_target(alias: &Node, cx: RustCx) -> Option<RustWrittenType> {
     let scopes = rust_scopes_of(&alias.file_path, cx)?;

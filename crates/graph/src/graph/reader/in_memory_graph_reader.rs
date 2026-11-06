@@ -2,7 +2,12 @@
 
 use std::collections::HashMap;
 
-use crate::shared::{Edge, EdgeKind, FileRecord, Language, Node, NodeKind};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 use super::graph_reader::GraphReader;
 use super::in_memory_graph::InMemoryGraph;

@@ -1,8 +1,10 @@
 use std::path::{Path, PathBuf};
 
 use super::{detect_worktree_index_mismatch, WorktreeIndexMismatch};
-use crate::sync::git::fake_git::{not_a_repository, temp_dir, FakeGit};
-use crate::sync::GitAnswer;
+use crate::git::fake_git::not_a_repository;
+use crate::git::fake_git::temp_dir;
+use crate::git::fake_git::FakeGit;
+use crate::GitAnswer;
 
 /// `trees` are (working-tree root, common dir) pairs, innermost first; git answers for the first root a cwd is in.
 fn fake(trees: Vec<(PathBuf, PathBuf)>) -> FakeGit<impl Fn(&Path, &[&str]) -> GitAnswer> {
@@ -19,7 +21,7 @@ fn fake(trees: Vec<(PathBuf, PathBuf)>) -> FakeGit<impl Fn(&Path, &[&str]) -> Gi
 }
 
 struct Layout {
-    base: crate::sync::git::test_dir::TestDir,
+    base: crate::git::test_dir::TestDir,
     main: PathBuf,
     worktree: PathBuf,
 }

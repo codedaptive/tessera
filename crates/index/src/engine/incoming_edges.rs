@@ -3,8 +3,9 @@
 use std::collections::{HashMap, HashSet};
 
 use super::incoming_edge::IncomingEdge;
-use crate::shared::Node;
-use crate::store::{Store, StoreError};
+use ::shared::Node;
+use ::store::Store;
+use ::store::StoreError;
 
 /// The nodes `store` holds for `path`, and every edge into them whose source is a node of another file, with that
 /// node's file and language. Read before the file's rows are deleted: the delete removes these edges with the

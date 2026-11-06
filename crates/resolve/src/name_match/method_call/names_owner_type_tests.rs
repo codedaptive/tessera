@@ -1,10 +1,11 @@
 //! A receiver named after a method's owner.
 
 use super::names_owner_type::names_owner_type;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
-fn method(qn: &str) -> crate::shared::Node {
+fn method(qn: &str) -> ::shared::Node {
     node(
         "m",
         NodeKind::Method,

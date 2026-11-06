@@ -1,6 +1,6 @@
 //! Bounded, nameable source pointers retain the fork's candidate order.
 use super::rank::ExploreFileGroup;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 pub(crate) fn explore_pointer_line(file: &ExploreFileGroup) -> String {
     let named = file
         .nodes

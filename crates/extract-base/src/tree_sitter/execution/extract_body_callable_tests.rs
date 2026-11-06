@@ -1,9 +1,13 @@
 //! `extract_body_callable` through a native TypeScript extraction of one function body (f2b04c92
 //! tree-sitter.ts:7637-7706).
 
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::members_types::native_fixture::Native;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 const BODY: &str = "function outer() {
   function inner() { a(); }

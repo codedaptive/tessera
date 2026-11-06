@@ -4,8 +4,8 @@ use std::io;
 use std::path::Path;
 
 use super::sink_warning::sink_warning;
-use super::SearchSink;
-use crate::store::location::remove_database_files;
+use ::search::search::SearchSink;
+use ::store::location::remove_database_files;
 
 /// The builder's way to discard the index at `db_path` (a full re-index starts from nothing): the store's
 /// `remove_database_files`, then `search.discard`. The index's removal is the one that must succeed, and its error

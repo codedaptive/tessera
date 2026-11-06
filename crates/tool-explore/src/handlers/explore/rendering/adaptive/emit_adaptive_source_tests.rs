@@ -1,9 +1,8 @@
 use super::super::explore_render_fixture_tests::sym;
 use super::*;
-use crate::tools::explore::{
-    session::ExploreLineRange,
-    source::{prove_emitted_ranges, SourceView},
-};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::prove_emitted_ranges;
+use crate::explore::source::SourceView;
 #[test]
 fn full_spans_keep_cr_and_indentation_while_nested_definitions_do_not_duplicate_source() {
     let text = "  alpha() {\r\n    inner();\r\n    inner();\r\n  }\r\n  beta() {\r";

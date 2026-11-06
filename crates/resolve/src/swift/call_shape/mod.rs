@@ -1,7 +1,4 @@
-//! How a bare Swift call is written, and what that lets it mean (fork name-matcher `swiftCallShape` through
-//! `isSwiftCallTarget`, with `rustGoReceiverName`; `sharesReceiverWord` is `name_match::shares_receiver_word`): the
-//! extractor keeps one receiver level, so the site is read back to tell `min(a, b)`, `self.reset()`, `super.init()` and
-//! `axis.entries.removeAll()` apart.
+//! resolve's modules from the resolve lane.
 
 mod is_swift_call_target;
 mod is_swift_member_kind;
@@ -24,13 +21,11 @@ mod swift_head_of;
 mod swift_hierarchy_at;
 mod swift_std_supers;
 mod swift_type_closure;
-
 pub use read_swift_call::read_swift_call;
 pub use swift_call::SwiftCall;
 pub use swift_call_kind::SwiftCallKind;
 pub use swift_call_site::SwiftCallSite;
 pub(crate) use swift_decl_of::swift_decl_of;
-
 #[cfg(test)]
 mod is_swift_call_target_tests;
 #[cfg(test)]

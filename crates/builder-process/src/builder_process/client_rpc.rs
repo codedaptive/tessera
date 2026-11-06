@@ -5,7 +5,8 @@ use std::time::{Duration, Instant};
 
 use super::client_shared::ClientShared;
 use super::when_up::when_up;
-use crate::sync::{BuilderRequest, WatchSyncError};
+use ::builder::BuilderRequest;
+use ::watch_sync::WatchSyncError;
 
 /// How long a wait with no deadline sleeps between rechecks: every answer is announced, so this only bounds a missed
 /// wake-up.

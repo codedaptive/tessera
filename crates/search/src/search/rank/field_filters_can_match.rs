@@ -1,7 +1,7 @@
 //! `field_filters_can_match`: the fork's `fieldFiltersCanMatch` (queries.ts:4455-4468).
 
 use super::node_catalog::NodeCatalog;
-use crate::tools::search::query::FieldFilters;
+use crate::search::query::FieldFilters;
 
 /// False when no node's name can pass the `name:` filters, or no node's file the `path:` ones, so that the search
 /// answers nothing at once. A value is looked for in the newline-joined lowercased distinct names (or paths), as the

@@ -1,5 +1,5 @@
 //! Compact source pointers with a bounded tail.
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 pub fn format_spans(spans: &[ExploreLineRange]) -> String {
     let mut text = spans
         .iter()

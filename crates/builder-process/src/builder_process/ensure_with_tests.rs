@@ -4,7 +4,7 @@ use std::time::Duration;
 use super::client_shared::ClientShared;
 use super::ensure_with::ensure_with;
 use super::BuilderClientOptions;
-use crate::sync::EnsureOutcome;
+use ::builder::EnsureOutcome;
 
 #[test]
 fn a_builder_that_is_down_answers_none_and_records_nothing() {

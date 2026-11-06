@@ -1,7 +1,8 @@
 //! `is_inheritance_ref`: does this reference assert an inheritance or conformance relation?
 
 use super::UnresolvedRef;
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 /// True for `extends` and `implements` references.
 pub fn is_inheritance_ref(r: &UnresolvedRef) -> bool {

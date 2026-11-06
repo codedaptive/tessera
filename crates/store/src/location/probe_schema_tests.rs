@@ -2,7 +2,7 @@
 
 use super::probe_schema::probe_schema;
 use super::schema_probe_result::SchemaProbeResult;
-use crate::store::test_dir::TestDir;
+use crate::test_dir::TestDir;
 use rusqlite::Connection;
 
 #[test]
@@ -30,7 +30,7 @@ fn read_only_probe_does_not_switch_journal_mode_or_rewrite_a_tableless_file() {
 #[test]
 fn probing_all_public_predicates_preserves_a_live_store_writers_posix_lock() {
     use super::{database_path, has_foreign_db_file, has_schemaless_db, is_initialized};
-    use crate::store::Store;
+    use crate::Store;
     use rusqlite::ErrorCode;
     use std::process::Command;
     use std::time::Duration;

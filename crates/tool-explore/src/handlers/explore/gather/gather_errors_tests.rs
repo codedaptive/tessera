@@ -1,5 +1,6 @@
 use super::*;
-use crate::{store::StoreError, tools::project::test_project::TestProject};
+use ::store::StoreError;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn an_empty_gather_does_not_turn_a_graph_failure_into_no_results() {
     let fixture = TestProject::with_rows("gather-error", &[], &[], &[], false);

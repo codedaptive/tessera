@@ -1,7 +1,7 @@
 use std::fs;
 
-use crate::extract::discover::is_ignored_by_enclosing_repo;
-use crate::extract::discover::run_git;
+use crate::discover::is_ignored_by_enclosing_repo;
+use crate::discover::run_git;
 
 #[test]
 fn is_true_only_for_a_folder_its_repo_ignores() {

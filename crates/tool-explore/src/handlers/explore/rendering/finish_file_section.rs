@@ -1,13 +1,13 @@
 //! A fold discards its unserved remainder from both completeness and history; pointers retain only proof.
 use super::super::rank::ExploreFileGroup;
 use super::{BuiltSource, FileSection, FileSnapshot};
-use crate::tools::{
-    explore::{
-        dedup::{format_back_reference, merge_ranges, symbols_in_spans},
-        source::{prove_emitted_ranges, rendered_span_cost, SourceView},
-    },
-    search::js_length,
-};
+use crate::explore::dedup::format_back_reference;
+use crate::explore::dedup::merge_ranges;
+use crate::explore::dedup::symbols_in_spans;
+use crate::explore::source::prove_emitted_ranges;
+use crate::explore::source::rendered_span_cost;
+use crate::explore::source::SourceView;
+use ::search::search::js_length;
 pub(crate) fn finish_file_section(
     group: &ExploreFileGroup,
     snapshot: &FileSnapshot,

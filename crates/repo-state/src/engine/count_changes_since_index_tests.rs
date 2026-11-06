@@ -10,16 +10,18 @@ use super::changes_since_index::{
 };
 use super::changes_since_index_options::ChangesSinceIndexOptions;
 use super::count_changes_since_index::count_changes_since_index_with_phases;
-use super::engine_test_support::{built, put, snapshot};
+use ::index::engine::engine_test_support::built;
+use ::index::engine::engine_test_support::put;
+use ::index::engine::engine_test_support::snapshot;
 use super::measurement_phase::MeasurementPhase;
 use super::measurement_stop::MeasurementStop;
 use super::measurement_test_support::{
     database_of, database_reader, probe, HeldCaller, PhaseHook, LIMIT, LONG,
 };
 use super::pending_change_counts::PendingChangeCounts;
-use crate::extract::ScanConfig;
-use crate::store::StoreError;
-use crate::sync::count_changes_since_index;
+use ::source_files::ScanConfig;
+use ::store::StoreError;
+use crate::count_changes_since_index;
 
 const FILES: [(&str, &str); 4] = [
     ("a.rs", "pub fn a() {}\n"),

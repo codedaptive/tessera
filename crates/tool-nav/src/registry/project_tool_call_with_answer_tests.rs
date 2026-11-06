@@ -1,9 +1,16 @@
 use std::sync::Arc;
 use serde_json::json;
-use crate::server::{anchor::RepoAnchor, projects::{OpenProjects, ProjectOpener}, protocol::{ToolCall, ToolResult}};
-use crate::shared::Language;
-use crate::tools::{project::{open_indexed_project, test_project::TestProject}, handlers::files::{files_definition, handle_files}};
-use super::project_tool::ProjectTool;
+use ::server_core::anchor::RepoAnchor;
+use ::server_core::projects::OpenProjects;
+use ::server_core::projects::ProjectOpener;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::shared::Language;
+use ::tool_support::project::open_indexed_project;
+use ::tool_support::project::test_project::TestProject;
+use crate::handlers::files::files_definition;
+use crate::handlers::files::handle_files;
+use ::tool_support::registry::project_tool::ProjectTool;
 
 #[test]
 fn the_shared_path_preserves_typed_capture_and_overwrites_wire_focus() {

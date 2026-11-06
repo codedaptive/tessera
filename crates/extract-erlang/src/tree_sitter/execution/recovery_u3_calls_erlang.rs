@@ -3,9 +3,11 @@
 //! resolveErlangGenServerTarget (5241-5281). These pin rows the earlier Erlang tests leave open; each is expected to
 //! pass today, so each is a guard.
 
-use crate::extract::erlang::ErlangExtractor;
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::shared::{EdgeKind, ExtractionResult, ReferenceKind};
+use crate::erlang::ErlangExtractor;
+use ::extract_base::tree_sitter::extract_tree_sitter;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::ReferenceKind;
 
 fn erlang(source: &str) -> ExtractionResult {
     extract_tree_sitter("src/m.erl", source, &ErlangExtractor::default())

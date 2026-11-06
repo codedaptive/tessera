@@ -1,10 +1,4 @@
-//! The tools' open project: `IndexedProject`, the `ProjectHandle` the server's open-project table holds for an
-//! indexed project, its opener (`open_indexed_project`), the seam from a handle back to it (`with_indexed_project`)
-//! and the stat of its index files (`IndexStat`, `stat_index`). `IndexedProject` is also the symbol lookup's host
-//! (`SymbolLookupHost`): exact names from the store, the node search on the store and its search sidecar.
-//! `IndexedProject::search_nodes`, `IndexedProject::search_nodes_js_limit` and
-//! `IndexedProject::search_nodes_js_limit_raw_kind` share `search_nodes_limited`, which reads the current
-//! `deprioritize` patterns per call to damp ranking without excluding matching paths.
+//! tool-support's modules from the tools lane.
 
 mod index_stat;
 mod indexed_project_context_segment_seeds;
@@ -40,19 +34,16 @@ mod indexed_project_search_nodes_js_limit_raw_kind;
 #[cfg(test)]
 mod indexed_project_search_nodes_js_limit_raw_kind_tests;
 mod indexed_project_symbol_lookup;
-mod open_indexed_project;
-mod stat_index;
-mod with_indexed_project;
-
+pub mod open_indexed_project;
+pub mod stat_index;
+pub mod with_indexed_project;
 pub use index_stat::IndexStat;
 pub use indexed_project::IndexedProject;
 pub use open_indexed_project::open_indexed_project;
 pub use stat_index::stat_index;
 pub use with_indexed_project::with_indexed_project;
-
-#[cfg(test)]
-pub(crate) mod test_project;
-
+#[cfg(any(test, feature = "test-support"))]
+pub mod test_project;
 #[cfg(test)]
 mod indexed_project_close_tests;
 #[cfg(test)]

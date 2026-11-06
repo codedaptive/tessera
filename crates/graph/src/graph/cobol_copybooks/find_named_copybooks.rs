@@ -1,7 +1,8 @@
 //! `find_named_copybooks`: the COBOL copybooks a query names.
 
-use crate::shared::{EdgeKind, Language};
-use crate::tools::graph::reader::GraphReader;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use crate::graph::reader::GraphReader;
 
 use super::copybook_member_tokens::copybook_member_tokens;
 use super::max_copybook_includes::MAX_COPYBOOK_INCLUDES;

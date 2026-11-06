@@ -1,5 +1,4 @@
-//! Member calls through their receiver (fork `matchMethodCall`): a typed receiver, a class receiver, a receiver named
-//! after a class, then a guess by the method's name; and the receiver-word helpers the guesses share.
+//! resolve's modules from the resolve lane.
 
 mod capitalized_receiver_strategy;
 mod class_receiver_strategy;
@@ -29,11 +28,9 @@ mod shares_receiver_word;
 mod split_camel_case;
 mod split_method_ref;
 mod typed_receiver_call;
-
 pub(crate) use match_method_call::match_method_call;
 pub(crate) use rust_std_method_name::rust_std_method_name;
 pub(crate) use shares_receiver_word::shares_receiver_word;
-
 #[cfg(test)]
 mod capitalized_receiver_strategy_tests;
 #[cfg(test)]

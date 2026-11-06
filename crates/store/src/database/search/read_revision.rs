@@ -2,10 +2,10 @@
 
 use persistence_kit::{RowStore, TypedValue};
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::database::search::revision_key::REVISION_KEY;
-use crate::store::row::RowError;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::text_eq::text_eq;
+use crate::database::search::revision_key::REVISION_KEY;
+use crate::row::RowError;
 
 /// The counter under `REVISION_KEY` on `rows`, or `None` when no write transaction has committed yet. One read of
 /// the metadata table's primary key. A value that is not a decimal `u64` is `RowError::UnknownValue`: the store

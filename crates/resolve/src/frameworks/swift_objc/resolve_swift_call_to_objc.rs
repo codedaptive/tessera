@@ -2,10 +2,10 @@
 //! The fork's 0.6 confidence reflects a bridge-name guess rather than an exact in-language match.
 
 use super::{objc_candidates::objc_candidates, SwiftObjcFramework};
-use crate::resolve::{
-    context::ResolutionContext,
-    types::{ResolvedBy, ResolvedRef, UnresolvedRef},
-};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(super) fn resolve_swift_call_to_objc(
     r: &UnresolvedRef,

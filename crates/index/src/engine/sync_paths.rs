@@ -6,12 +6,21 @@ use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
 use super::run_sync::run_sync;
-use super::sync_candidate::SyncCandidate;
+use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
-use crate::extract::{build_scope_ignore, is_source_file, ScopeIgnore};
-use crate::store::{Store, StoreError};
-use crate::sync::{now_ms, sync_repo, ChangeSet, IndexOptions, IndexProgress, SearchSink, SyncResult};
+use ::source_files::build_scope_ignore;
+use ::source_files::is_source_file;
+use ::source_files::ScopeIgnore;
+use ::store::Store;
+use ::store::StoreError;
+use crate::now_ms;
+use crate::sync_repo;
+use ::watcher::ChangeSet;
+use crate::IndexOptions;
+use crate::IndexProgress;
+use ::search::SearchSink;
+use crate::SyncResult;
 
 /// The fork's `sync` with scoped paths (the watcher's fast path): the paths `changes` names, added, changed and
 /// removed alike (the watcher's lists are hints; disk and the store decide), are reconciled with the same per-path

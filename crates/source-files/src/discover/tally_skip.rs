@@ -1,6 +1,6 @@
 //! `tally_skip`: add one rejected file to an optional caller-owned extension tally.
 
-use crate::extract::discover::ScanSkipStats;
+use crate::discover::ScanSkipStats;
 
 /// Uses Node's `path.extname` rules, not the language lookup's whole-path last-dot rule.
 pub(in crate::extract::discover) fn tally_skip(stats: Option<&mut ScanSkipStats>, rel: &str) {

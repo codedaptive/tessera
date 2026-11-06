@@ -1,9 +1,11 @@
 //! `matches_symbol`: symbol-lookup.test.ts "containers whose own name contains a separator" and
 //! symbol-lookup-go-packages.test.ts "a package, then the scope inside it", plus the arity and basename rules.
 
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::graph::symbol_lookup::matches_symbol;
-use crate::tools::graph::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::graph::symbol_lookup::matches_symbol;
+use crate::graph::test_support::node;
 
 fn fake(kind: NodeKind, name: &str, qn: &str, path: &str, language: Language) -> Node {
     node("n1", kind, name, qn, path, language, 1)

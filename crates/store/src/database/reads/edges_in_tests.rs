@@ -1,7 +1,7 @@
 //! `Store::edges_in`: by target, ordered by kind then source; coordinates round-trip.
 
-use crate::shared::EdgeKind;
-use crate::store::database::test_store::seeded;
+use ::shared::EdgeKind;
+use crate::database::test_store::seeded;
 
 #[test]
 fn lists_incoming_edges_by_kind_then_source() {

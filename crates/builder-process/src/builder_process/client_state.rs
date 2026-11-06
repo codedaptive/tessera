@@ -5,7 +5,8 @@ use std::time::{Duration, Instant};
 
 use super::build_ask::BuildAsk;
 use super::running_builder::RunningBuilder;
-use crate::sync::{BuilderFreshness, WatchSyncError};
+use ::builder::BuilderFreshness;
+use ::watch_sync::WatchSyncError;
 
 /// One request's answer: `None` while it waits, then the reply's result or the failure (the builder exited, the
 /// client stopped). The waiting caller takes it out.

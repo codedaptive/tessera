@@ -5,7 +5,8 @@
 
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::{c_family, edges_in};
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 // Pinned (extractCall 6496-6514, recordCppFnPtrBinding 7285-7312): `k` bound from `&kernel_a<int>` and reassigned from
 // `&ns::kernel_b` calls both targets in insertion order, template arguments stripped. `y` copied from a bare `g` is

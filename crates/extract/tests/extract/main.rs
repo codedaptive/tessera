@@ -1,4 +1,4 @@
-//! Integration tests for `tessera::extract`: each of the kernel's 20 languages extracts a fixture taken from the
+//! Integration tests for `::extract_base`: each of the kernel's 20 languages extracts a fixture taken from the
 //! fork's `__tests__/fixtures` (commit f2b04c92) to the nodes, edges and references pinned in `golden/`; XML, yaml,
 //! twig and properties files, the Vue, Svelte, Astro and Razor components, and the Liquid templates and Shopify JSON
 //! templates from the fork's tests through `extract_markup_file` (`markup_fixtures`, `sfc_fixtures`,

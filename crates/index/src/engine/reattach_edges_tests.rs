@@ -1,7 +1,9 @@
 use super::engine_test_support::{call, node};
 use super::incoming_edge::IncomingEdge;
 use super::reattach_edges::reattach_edges;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 fn from_a(target: &str, ref_name: Option<&str>) -> IncomingEdge {
     IncomingEdge {

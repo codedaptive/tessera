@@ -4,7 +4,7 @@ use super::{
     bot_call, bot_failure, bot_list, bot_ping, bot_rpc, connect_bot_transport, parse_bot_args,
     read_rpc_frame, BotExit, BotOutcome, BotVerb,
 };
-use crate::cli::ServeEnv;
+use ::cli_support::ServeEnv;
 use std::io::{Read, Write};
 use std::path::Path;
 

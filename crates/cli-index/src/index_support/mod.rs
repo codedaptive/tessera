@@ -1,8 +1,7 @@
-//! Parsing and plain-text presentation shared by index maintenance commands.
+//! cli-index's modules from the cli lane.
 
 mod verbose_progress;
 pub(crate) use verbose_progress::verbose_progress;
-
 mod index_options;
 mod parse_index_args;
 mod print_index_result;
@@ -11,12 +10,10 @@ use print_index_warnings::print_index_warnings;
 mod print_index_errors;
 use print_index_errors::print_index_errors;
 mod format_number;
-
 pub(crate) use index_options::IndexOptions;
 pub(crate) use parse_index_args::parse_index_args;
 pub(crate) use print_index_result::print_index_result;
 pub(crate) use format_number::format_number;
-
 #[cfg(test)]
 mod parse_index_args_tests;
 #[cfg(test)]

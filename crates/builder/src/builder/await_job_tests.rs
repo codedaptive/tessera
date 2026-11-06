@@ -1,7 +1,7 @@
 use super::await_job::await_job;
 use super::builder_test_support::idle_shared;
 use super::StepOutcome;
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 #[test]
 fn a_kept_outcome_is_returned_and_dropped_after_its_last_waiter() {

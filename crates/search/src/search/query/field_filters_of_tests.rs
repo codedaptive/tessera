@@ -1,6 +1,7 @@
 //! `field_filters_of`.
 
-use crate::tools::search::query::{field_filters_of, parse_query};
+use crate::search::query::field_filters_of;
+use crate::search::query::parse_query;
 
 #[test]
 fn is_none_without_path_or_name_filters() {

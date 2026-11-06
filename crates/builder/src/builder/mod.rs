@@ -1,8 +1,5 @@
-//! Lead allowance (sync-maintenance-job): this bridge declares builder files and their tests, exceeded 150 lines before this request, and keeps maintenance files in their own folder.
-//! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
-//! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
-//! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; `format_job_line`
-//! writes its job-log lines. State, requests, jobs, threads, watchers, and search writers stay private.
+//! builder's modules from the sync lane.
+
 mod await_job;
 mod builder_freshness;
 mod builder_push;
@@ -72,11 +69,15 @@ pub use ensure_outcome::EnsureOutcome;
 pub use format_job_line::format_job_line;
 pub use housekeeping_hook::HousekeepingHook;
 pub use job_event::JobEvent;
-pub use maintenance::{MaintenanceReport, MaintenanceStep, StepOutcome};
+pub use maintenance::MaintenanceReport;
+pub use maintenance::MaintenanceStep;
+pub use maintenance::StepOutcome;
 pub use unbuilt_directory::UnbuiltDirectory;
-#[cfg(test)]
-pub(crate) use self::{stop_grace::StopGrace, stop_grace_record::take_stop_graces};
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
+pub(crate) use self::stop_grace::StopGrace;
+#[cfg(any(test, feature = "test-support"))]
+pub use self::stop_grace_record::take_stop_graces;
+#[cfg(any(test, feature = "test-support"))]
 mod stop_grace;
 #[cfg(test)]
 mod stop_grace_record;

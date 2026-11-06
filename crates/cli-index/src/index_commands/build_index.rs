@@ -1,8 +1,13 @@
 //! One supervised build through sync's complete project entry point.
 
 use super::{with_command_supervision, INDEX_COMMAND_BUSY_TIMEOUT};
-use crate::cli::{index_support::verbose_progress, Glyphs, ServeEnv};
-use crate::sync::{build_project_index, IndexOptions, IndexResult, SystemGit};
+use crate::index_support::verbose_progress;
+use ::cli_support::Glyphs;
+use ::cli_support::ServeEnv;
+use ::index::build_project_index;
+use ::index::IndexOptions;
+use ::index::IndexResult;
+use ::repo_state::SystemGit;
 use std::io::{self, Write};
 use std::path::Path;
 use std::time::Instant;

@@ -1,8 +1,11 @@
 //! The body a variable is local to.
 
 use super::local_declaration_scope::local_declaration_scope;
-use crate::resolve::test_support::{context_of, node};
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn at(id: &str, kind: NodeKind, start: u32, end: u32, column: u32, language: Language) -> Node {
     let mut n = node(id, kind, id, id, "a.x", language, start);

@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::explore::diagnostics::get_explore_output_budget;
+use crate::explore::diagnostics::get_explore_output_budget;
 fn candidate(path: &str, score: f64) -> ExploreAllocationCandidate {
     ExploreAllocationCandidate {
         path: path.into(),

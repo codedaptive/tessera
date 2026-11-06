@@ -5,7 +5,8 @@ use super::execution::{
     function_call_name, is_word_name, method_invocation_name, normalize_call_name,
 };
 use super::ExtractorContext;
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

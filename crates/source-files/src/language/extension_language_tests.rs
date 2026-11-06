@@ -1,5 +1,5 @@
 use super::extension_language::extension_language;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn finds_a_mapped_extension_and_nothing_else() {

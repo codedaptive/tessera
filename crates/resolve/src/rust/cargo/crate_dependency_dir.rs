@@ -3,8 +3,8 @@
 use super::add_crate::add_crate;
 use super::graph_build::GraphBuild;
 use super::manifest_dependency::ManifestDependency;
-use crate::resolve::paths::normalize_path;
-use crate::resolve::rust::RustCx;
+use ::resolve_base::paths::normalize_path;
+use crate::rust::RustCx;
 
 /// `rel` from the project directory `dir`, as a project directory; `None` when it leaves the project.
 fn join(dir: &str, rel: &str) -> Option<String> {

@@ -2,8 +2,8 @@
 
 use serde_json::{json, Value};
 
-use crate::tools::handlers::project_path_property::project_path_property;
-use crate::tools::handlers::read_only_annotations::read_only_annotations;
+use ::tool_support::handlers::project_path_property::project_path_property;
+use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 
 /// The fork's entry in its `tools` list, word for word: name, description, the input schema (`symbol`, `file`,
 /// `depth`, `projectPath`, in the fork's order, `symbol` required) and the read-only annotations.

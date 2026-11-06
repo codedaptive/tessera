@@ -1,10 +1,9 @@
 use super::super::explore_render_fixture_tests::{context, gather, sym};
 use super::adaptive_fixture_tests::roles;
 use super::*;
-use crate::{
-    shared::NodeKind,
-    tools::{handlers::explore::flow::ExploreFlow, project::test_project::TestProject},
-};
+use ::shared::NodeKind;
+use crate::handlers::explore::flow::ExploreFlow;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn exact_named_spine_bridge_unique_and_named_base_priorities_are_preserved() {
     let fixture = TestProject::with_rows("adaptive-priority", &[], &[], &[], false);

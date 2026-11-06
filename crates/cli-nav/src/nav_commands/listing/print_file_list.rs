@@ -1,6 +1,7 @@
 //! The CLI's flat and language-grouped file lists.
 
-use crate::shared::{locale_compare, FileRecord};
+use ::shared::locale_compare;
+use ::shared::FileRecord;
 use std::io::{self, Write};
 
 /// Prints a linear list, optionally grouped by language with stable count ordering.

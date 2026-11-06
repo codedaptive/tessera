@@ -3,9 +3,9 @@
 use super::is_swift_owner_kind::is_swift_owner_kind;
 use super::swift_head_of::swift_head_of;
 use super::swift_std_supers::swift_std_supers;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::objc::objc_system_super;
-use crate::shared::Language;
+use ::resolve_base::context::ResolutionContext;
+use crate::objc::objc_system_super;
+use ::shared::Language;
 
 /// What the project declares a Swift type as (fork `swiftDeclOf`): the supertypes and protocols every declaration and
 /// extension of it names (after the standard library's own, `swift_std_supers`, or else the UIKit / AppKit

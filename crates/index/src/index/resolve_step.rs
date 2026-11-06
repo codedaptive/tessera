@@ -5,10 +5,10 @@ use std::time::Instant;
 
 use super::elapsed_ms::elapsed_ms;
 use super::{IndexOptions, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
-use crate::resolve::import_resolver::JsImportResolver;
-use crate::resolve::store_context::StoreContext;
-use crate::resolve::store_driver::resolve_store_references_with_progress;
-use crate::store::Store;
+use ::resolve_base::import_resolver::JsImportResolver;
+use ::resolve_base::store_context::StoreContext;
+use ::resolve::store_driver::resolve_store_references_with_progress;
+use ::store::Store;
 
 /// Pending references per batch when `IndexOptions::resolve_batch` is 0. The fork defaults to 5,000
 /// (`src/resolution/index.ts:2562`); its `resolveBatchYielding` yields after every reference to keep the liveness

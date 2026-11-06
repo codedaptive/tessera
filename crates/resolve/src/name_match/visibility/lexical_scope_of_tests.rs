@@ -1,8 +1,11 @@
 //! The body that scopes a declaration.
 
 use super::lexical_scope_of::lexical_scope_of;
-use crate::resolve::test_support::{context_of, node};
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn at(kind: NodeKind, name: &str, qn: &str, start: u32, end: u32) -> Node {
     let mut n = node(qn, kind, name, qn, "a.swift", Language::Swift, start);

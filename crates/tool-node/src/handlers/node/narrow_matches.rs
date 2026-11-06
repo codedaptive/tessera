@@ -1,6 +1,6 @@
 //! `narrow_matches`: several definitions narrowed by a `file` or `line` hint.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// The fork's narrowing in `handleNode`: `file` keeps the definitions whose path contains it (backslashes as `/`,
 /// case ignored); then `line`, among several, keeps those whose lines hold it, else the one starting nearest it.

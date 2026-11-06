@@ -2,9 +2,10 @@
 //! context does not remember files.
 
 use super::{MemoBounds, StoreContext};
-use crate::resolve::test_support::TempStore;
-use crate::shared::{FileRecord, Language};
-use crate::store::StoreBatch;
+use crate::test_support::TempStore;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::store::StoreBatch;
 
 fn record(path: &str) -> FileRecord {
     FileRecord {

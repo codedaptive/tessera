@@ -1,7 +1,7 @@
 //! `Store::edges_out`: by source, filtered by kind, in the fork's order.
 
-use crate::shared::EdgeKind;
-use crate::store::database::test_store::seeded;
+use ::shared::EdgeKind;
+use crate::database::test_store::seeded;
 
 #[test]
 fn lists_outgoing_edges_by_kind_then_target() {

@@ -1,18 +1,21 @@
 //! `rust_shared_receiver_call`: shared Rust inference retains the exclusive reader's unread binding line.
 
 use super::is_undeclared_type_name::is_undeclared_type_name;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::{
-    method_on_type::resolve_method_on_type, prefer_call_site_file,
-    receiver_type::infer_local_receiver_evidence,
-};
-use crate::resolve::rust::{
-    calls::rust_through_wrapper, modules::is_rust_module_item_kind,
-    scope::is_rust_trait_impl_method, RustCx, RustMemo,
-};
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::method_on_type::resolve_method_on_type;
+use crate::name_match::prefer_call_site_file;
+use crate::name_match::receiver_type::infer_local_receiver_evidence;
+use crate::rust::calls::rust_through_wrapper;
+use crate::rust::modules::is_rust_module_item_kind;
+use crate::rust::scope::is_rust_trait_impl_method;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn project_pin(ctx: &dyn ResolutionContext) -> bool {
     ctx.get_nodes_by_name("Pin").iter().any(|n| {

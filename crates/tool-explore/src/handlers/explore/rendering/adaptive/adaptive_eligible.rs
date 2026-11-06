@@ -3,7 +3,7 @@ use super::{
     collect_adaptive_roles, is_oversize_spine_file, AdaptiveRoles, ExploreFileGroup, FileBudget,
     RenderContext,
 };
-use crate::tools::explore::source::SourceView;
+use crate::explore::source::SourceView;
 pub(crate) fn adaptive_eligible<'a>(
     ctx: &'a RenderContext<'_>,
     group: &ExploreFileGroup,

@@ -1,6 +1,7 @@
 //! The worktree hook's own environment, cleared of git variables before it does anything.
 
-use crate::shared::git::{git_env_removes, GitEnvPolicy};
+use ::shared::git::git_env_removes;
+use ::shared::git::GitEnvPolicy;
 use std::ffi::{OsStr, OsString};
 
 /// Calls `remove` with each name in `names` that `GitEnvPolicy::Hook` removes: every `GIT_*` variable (any

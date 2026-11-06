@@ -1,7 +1,8 @@
 //! `text`.
 
 use super::text;
-use crate::store::row::{RowError, SqlValue};
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 #[test]
 fn text_is_read_and_another_storage_class_is_an_error() {

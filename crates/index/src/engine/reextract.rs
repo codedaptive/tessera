@@ -6,12 +6,19 @@ use std::time::{Duration, Instant};
 use super::prepare_replacement::prepare_replacement;
 use super::replace_bundles::replace_bundles;
 use super::sync_run::SyncRun;
-use crate::store::{BatchReport, StoreError};
-use crate::sync::SyncResult;
-use crate::sync::{
-    count_bundle, elapsed_ms, extract_one, flush_bundles, pool_shape, run_extraction_pool, FileBundle,
-    FileOutcome, IndexPhase, IndexProgress,
-};
+use ::store::BatchReport;
+use ::store::StoreError;
+use crate::SyncResult;
+use crate::count_bundle;
+use crate::elapsed_ms;
+use crate::extract_one;
+use crate::flush_bundles;
+use crate::pool_shape;
+use crate::run_extraction_pool;
+use crate::FileBundle;
+use crate::FileOutcome;
+use crate::IndexPhase;
+use crate::IndexProgress;
 
 /// The fork's "index changed files" loop, on the cold build's pieces: `paths` are extracted with `extract_one` on
 /// `run_extraction_pool`'s threads and handed over in order; for each, `prepare_replacement` adds the edges and

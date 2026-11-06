@@ -1,8 +1,11 @@
 use super::pick_declaration::pick_declaration;
 use super::scored::Scored;
-use crate::resolve::test_support::{node, uref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn scored(id: &str, file: &str, depth: usize, lines: u32) -> Scored {
     let mut n = node(id, NodeKind::Struct, "T", "T", file, Language::Swift, 1);

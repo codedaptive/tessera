@@ -1,7 +1,7 @@
 //! The graph fixture stores the requested edge count and indexed generated flag.
 
 use super::add_file::add_file;
-use crate::store::database::test_store::writer;
+use crate::database::test_store::writer;
 
 #[test]
 fn dominant_fixture_has_the_requested_shape() {

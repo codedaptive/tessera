@@ -1,7 +1,7 @@
 //! Standard-library method names.
 
 use super::is_std_method_name::is_std_method_name;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn swifts_list_and_none_yet_for_the_others() {

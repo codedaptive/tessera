@@ -7,8 +7,11 @@
 use std::path::PathBuf;
 
 use crate::golden_case::{canon, golden_path};
-use tessera::extract::{extract_markup_file, FILE_LEVEL_LANGUAGES};
-use tessera::shared::{ExtractionResult, Language, NodeKind};
+use ::extract::extract_markup_file;
+use ::extract_base::FILE_LEVEL_LANGUAGES;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// The XML fixtures under `fixtures/markup/`, each with a golden under `golden/markup/`.
 const XML_CASES: [&str; 7] =

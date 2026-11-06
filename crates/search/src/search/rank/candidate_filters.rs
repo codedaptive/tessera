@@ -1,7 +1,8 @@
 //! `CandidateFilters`: the hard filters every candidate source applies before its limit and offset.
 
-use crate::shared::{Language, NodeKind};
-use crate::tools::search::query::FieldFilters;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::search::query::FieldFilters;
 
 /// The kinds and languages (the options' merged with the query's) and the `path:`/`name:` filters of one search.
 /// Empty kinds mean all unless `unknown_kind`; empty languages mean all. The fork's sources put kinds and languages

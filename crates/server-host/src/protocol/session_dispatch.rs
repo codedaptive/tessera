@@ -1,7 +1,12 @@
 //! `Session::dispatch`: the reply to one JSON-RPC message by its method.
 
-use super::{error_reply, result_reply, server_info, ErrorCode, Session, PROTOCOL_VERSION};
-use crate::server::instructions::SERVER_INSTRUCTIONS;
+use ::server_core::protocol::error_reply;
+use ::server_core::protocol::result_reply;
+use ::server_core::protocol::server_info;
+use ::server_core::protocol::ErrorCode;
+use super::Session;
+use ::server_core::protocol::PROTOCOL_VERSION;
+use ::server_core::instructions::SERVER_INSTRUCTIONS;
 use serde_json::{json, Value};
 
 impl Session {

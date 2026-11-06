@@ -3,13 +3,13 @@
 use super::{
     detect_vapor::detect_vapor, extract_vapor::extract_vapor, resolve_vapor::resolve_vapor,
 };
-use crate::resolve::{
-    context::ResolutionContext,
-    frameworks::{FrameworkExtractionResult, FrameworkResolver},
-    rust::RustMemo,
-    types::{ResolvedRef, UnresolvedRef},
-};
-use crate::shared::Language;
+use ::resolve_base::context::ResolutionContext;
+use crate::frameworks::FrameworkExtractionResult;
+use crate::frameworks::FrameworkResolver;
+use crate::rust::RustMemo;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 
 pub(crate) struct VaporFramework;
 

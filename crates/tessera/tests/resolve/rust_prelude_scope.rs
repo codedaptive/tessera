@@ -2,7 +2,8 @@
 //! its own `EncodingMode::Some` and `ParseResult::Ok` variants, serde its `Ok`/`Result` to the structs its
 //! macro-hygiene test declares. A variant needs a `use` of it or its enum's `*` (fork `rust-prelude-scope.test.ts`).
 
-use tessera::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 
 use crate::support::e2e::Graph;
 
@@ -26,7 +27,7 @@ fn the_prelude_a_used_variant_a_same_file_item() {
         EdgeKind::Instantiates,
     ];
     let targets = |f: &str| -> Vec<String> {
-        let from = |n: &tessera::shared::Node| n.name == f && n.kind == NodeKind::Function;
+        let from = |n: &::shared::Node| n.name == f && n.kind == NodeKind::Function;
         g.out_of(from, &kinds)
             .into_iter()
             .map(|(_, t)| format!("{}:{}", t.kind.as_str(), t.qualified_name))

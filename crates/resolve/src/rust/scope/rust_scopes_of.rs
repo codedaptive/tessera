@@ -2,8 +2,9 @@
 
 use std::sync::Arc;
 
-use crate::resolve::rust::scopes::{read_rust_scopes, RustScopes};
-use crate::resolve::rust::RustCx;
+use crate::rust::scopes::read_rust_scopes;
+use crate::rust::scopes::RustScopes;
+use crate::rust::RustCx;
 
 /// `file_path` read for its blocks, functions and bindings (`read_rust_scopes`, the fork's `rustScopesOf`), once per
 /// memo; `None` for a file the context cannot read.

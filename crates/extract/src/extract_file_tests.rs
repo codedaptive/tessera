@@ -1,5 +1,10 @@
-use super::{extract_file, KernelError, KERNEL_LANGUAGES, TS_SIDE_LANGUAGES};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use super::extract_file;
+use ::extract_base::KernelError;
+use ::extract_base::KERNEL_LANGUAGES;
+use ::extract_base::TS_SIDE_LANGUAGES;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn every_kernel_language_dispatches_and_decodes_its_file_node() {

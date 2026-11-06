@@ -1,5 +1,7 @@
 use super::indexed_text;
-use crate::extract::{BoundedSource, SourceStat, MPEG_TS_SNIFF_BYTES};
+use crate::BoundedSource;
+use crate::SourceStat;
+use crate::MPEG_TS_SNIFF_BYTES;
 
 fn source(bytes: Option<Vec<u8>>, size: u64) -> BoundedSource {
     BoundedSource { stat: SourceStat { size, modified_at: 0 }, bytes }

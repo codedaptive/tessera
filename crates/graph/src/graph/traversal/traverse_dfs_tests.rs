@@ -1,9 +1,12 @@
 //! `traverse_dfs`: the #1088 limit regression and depth-first order.
 
-use crate::shared::{EdgeKind as E, NodeKind as K};
-use crate::tools::graph::reader::InMemoryGraph;
-use crate::tools::graph::test_support::{edge, t_node};
-use crate::tools::graph::traversal::{GraphTraverser, TraversalOptions};
+use ::shared::EdgeKind as E;
+use ::shared::NodeKind as K;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::t_node;
+use crate::graph::traversal::GraphTraverser;
+use crate::graph::traversal::TraversalOptions;
 
 #[test]
 fn does_not_overshoot_the_limit_on_a_high_degree_node_1088() {

@@ -1,8 +1,9 @@
 //! Indexed-file warnings in the fork's fixed parse, partial, then salvage order.
 
 use super::format_number as number;
-use crate::cli::Glyphs;
-use crate::shared::{ExtractionError, Severity};
+use ::cli_support::Glyphs;
+use ::shared::ExtractionError;
+use ::shared::Severity;
 use std::io::{self, Write};
 
 /// Prints parse warnings, all partial messages, then a salvage count and first-three-entry path sample.

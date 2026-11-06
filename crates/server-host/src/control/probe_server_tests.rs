@@ -1,12 +1,12 @@
 use super::probe_server;
 use super::test_server::{start, write_lock};
-use crate::server::daemon::ServerPaths;
-use crate::shared::test_pids::dead_pid;
-use crate::shared::test_repo::TempDir;
+use crate::daemon::ServerPaths;
+use ::shared::test_pids::dead_pid;
+use ::shared::test_repo::TempDir;
 
 #[test]
 fn only_a_live_server_that_answers_as_its_lock_says_is_found() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("probe-server");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     assert_eq!(probe_server(&paths), None);

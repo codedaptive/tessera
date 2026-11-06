@@ -3,16 +3,18 @@ use std::path::Path;
 use persistence_kit::{SchemaDeclaration, Storage};
 
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{
-    format_one_sidecar, format_two_sidecar, meta_of, padded_legacy_sidecar, sqlite_columns,
-    sqlite_objects,
-};
-use crate::tools::search::corpus::search_kit_id::SEARCH_KIT_ID;
-use crate::tools::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
-use crate::tools::search::corpus::sidecar_storage::sidecar_storage;
-use crate::tools::search::corpus::SearchReader;
-use crate::tools::search::rank::Fts5CorpusStats;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::format_one_sidecar;
+use crate::search::corpus::corpus_test_support::format_two_sidecar;
+use crate::search::corpus::corpus_test_support::meta_of;
+use crate::search::corpus::corpus_test_support::padded_legacy_sidecar;
+use crate::search::corpus::corpus_test_support::sqlite_columns;
+use crate::search::corpus::corpus_test_support::sqlite_objects;
+use crate::search::corpus::search_kit_id::SEARCH_KIT_ID;
+use crate::search::corpus::search_schema_version::SEARCH_SCHEMA_VERSION;
+use crate::search::corpus::sidecar_storage::sidecar_storage;
+use crate::search::corpus::SearchReader;
+use crate::search::rank::Fts5CorpusStats;
 
 fn version_of(sidecar: &Path) -> i32 {
     sidecar_storage(sidecar, 1.0)

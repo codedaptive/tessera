@@ -3,8 +3,8 @@
 use super::sink_warning::sink_warning;
 use super::stamp_batch::stamp_batch;
 use super::store_nodes::store_nodes;
-use super::SearchSink;
-use crate::store::Store;
+use ::search::search::SearchSink;
+use ::store::Store;
 
 /// Reads every node from `store` (`store_nodes`: file by file in path order, each file's nodes in line order) and
 /// calls `search.rebuild` with them, then stamps the store's revision in a batch of its own (`stamp_batch`). Returns

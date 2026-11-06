@@ -6,7 +6,8 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named};
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn c_types() -> Native {
     let mut native = Native::new("c", Language::C);

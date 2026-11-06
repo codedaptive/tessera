@@ -2,7 +2,7 @@
 //! drops the wrappers its tuple came through; an index past the tuple, or a value that is no tuple, has no element.
 
 use super::rust_tuple_field::rust_tuple_field;
-use crate::resolve::rust::types::RustWrittenType;
+use crate::rust::types::RustWrittenType;
 
 fn written(text: &str) -> RustWrittenType {
     RustWrittenType {

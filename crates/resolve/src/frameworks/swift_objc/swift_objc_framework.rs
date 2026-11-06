@@ -3,13 +3,13 @@
 use std::{collections::BTreeMap, sync::Mutex};
 
 use super::{detect_swift_objc::detect_swift_objc, resolve_swift_objc::resolve_swift_objc};
-use crate::resolve::{
-    context::ResolutionContext,
-    frameworks::FrameworkResolver,
-    rust::RustMemo,
-    types::{ResolvedRef, UnresolvedRef},
-};
-use crate::shared::{Language, Node};
+use ::resolve_base::context::ResolutionContext;
+use crate::frameworks::FrameworkResolver;
+use crate::rust::RustMemo;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
 
 #[derive(Default)]
 pub(crate) struct SwiftObjcFramework {

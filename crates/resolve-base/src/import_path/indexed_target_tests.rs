@@ -4,8 +4,8 @@ use super::built_source_of::built_source_of;
 use super::declared_workspace_entry::declared_workspace_entry;
 use super::indexed_target::indexed_target;
 use super::test_fixture::project;
-use crate::resolve::workspace_packages::WorkspaceImportTargets;
-use crate::shared::Language;
+use crate::workspace_packages::WorkspaceImportTargets;
+use ::shared::Language;
 
 #[test]
 fn a_target_as_written_with_suffixes_or_as_an_emitted_source_but_never_a_disk_only_file() {

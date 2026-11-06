@@ -1,6 +1,6 @@
 //! A test-only delegating RowStore that counts graph scans, so memo and linear-plan tests discriminate.
 
-use crate::store::Store;
+use crate::Store;
 use persistence_kit::{
     OrderClause, RowHandle, RowStore, StoragePredicate, StorageResult, StorageRow, TypedValue,
 };

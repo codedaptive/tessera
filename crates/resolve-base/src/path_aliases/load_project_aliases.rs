@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use super::alias_map::AliasMap;
 use super::load_effective_options::load_effective_options;
 use super::split_wildcard::split_wildcard;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::paths::join_path;
+use crate::context::ResolutionContext;
+use crate::paths::join_path;
 
 /// `tsconfig.base.json` comes last on purpose: a root `tsconfig.json` stays authoritative and reaches the base through
 /// `extends`; the fallback is for Nx layouts where that never happens.

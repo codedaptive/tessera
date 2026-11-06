@@ -1,8 +1,8 @@
 //! `summarize_scan_skips`: discovery's unsupported-file total and most frequent extensions.
 
 use super::UnsupportedExtensionCount;
-use crate::extract::ScanSkipStats;
-use crate::shared::locale_compare;
+use ::source_files::ScanSkipStats;
+use ::shared::locale_compare;
 
 /// Omits a zero tally; otherwise ranks by descending count, then `locale_compare` to match the fork on printable
 /// ASCII. Control and non-ASCII suffixes use the shared comparator's code-point fallback (known difference 12).

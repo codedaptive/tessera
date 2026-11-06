@@ -1,8 +1,8 @@
 //! Remote qualifiers can wrap the call or be its expression; dynamic qualifiers never fall back to a bare name.
 
 use super::{atom_text, erlang_mfa_call, erlang_server_call, named_arg_count, ErlangState};
-use crate::extract::tree_sitter::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn erlang_static_call(node: Node, ctx: &mut ExtractorContext, state: &ErlangState) {

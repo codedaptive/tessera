@@ -1,7 +1,8 @@
 //! Repairable means empty or proven SQLite without a nodes table, never a foreign file.
 
 use super::{database_path, has_schemaless_db};
-use crate::store::{test_dir::TestDir, Store};
+use crate::test_dir::TestDir;
+use crate::Store;
 use rusqlite::Connection;
 
 #[test]

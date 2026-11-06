@@ -1,6 +1,6 @@
 use super::super::rendering::explore_render_fixture_tests::{gather, sym};
 use super::*;
-use crate::tools::project::test_project::TestProject;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn named_function_evidence_earns_fifty_weighted_points() {
     let n = sym("run", 1, 3);

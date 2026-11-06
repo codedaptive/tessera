@@ -9,7 +9,7 @@ impl Engine {
     /// tolerate repeat calls.
     pub fn stop(&self) {
         std::thread::scope(|scope| {
-            scope.spawn(crate::sync::end_freshness_measurements);
+            scope.spawn(::repo_state::end_freshness_measurements);
             self.projects.close_all();
         });
     }

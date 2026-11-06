@@ -1,10 +1,12 @@
 //! `import_source` asked from inside a native TypeScript extraction whose pre-parse rewrites the source (f2b04c92
 //! tree-sitter.ts:948-957, #2474). The hook runs at the file root and returns true, so the walker adds nothing.
 
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::members_types::sibling_test_support::find;
-use crate::extract::tree_sitter::{extract_tree_sitter, ExtractorContext, LanguageHooks};
-use crate::shared::Language;
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::LanguageHooks;
+use ::shared::Language;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
 use std::sync::atomic::{AtomicUsize, Ordering};

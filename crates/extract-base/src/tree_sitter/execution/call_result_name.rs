@@ -2,7 +2,7 @@
 //! (f2b04c92 tree-sitter.ts:6172-6237).
 
 use super::{strip_rust_turbofish, swift_unwrapped_text};
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// `Foo::instance().bar()`, `openSession()->run()` (C/C++), `Foo.getInstance().bar()` (Kotlin), `Foo.make().draw()`

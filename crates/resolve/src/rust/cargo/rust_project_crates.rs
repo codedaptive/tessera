@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use super::cargo_workspace_crate_map::cargo_workspace_crate_map;
 use super::parse_package_name::parse_package_name;
-use crate::resolve::rust::RustCx;
+use crate::rust::RustCx;
 
 /// The project's own crate names as code writes them (`tokio`, `tokio_util`): the root manifest's package and the
 /// workspace's members (the fork's `rustProjectCrates`). The manifests are no indexed files; they are read from disk.

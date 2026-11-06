@@ -6,7 +6,7 @@ use regex::Regex;
 
 use super::common_js_default::CommonJsDefault;
 use super::is_js_family_file::is_js_family_file;
-use crate::resolve::context::ResolutionContext;
+use crate::context::ResolutionContext;
 
 fn module_exports_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

@@ -1,14 +1,16 @@
 use super::probe_server_identity;
-use crate::server::daemon::{Daemon, ServerPaths};
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::protocol::ToolRegistry;
-use crate::shared::test_repo::TempDir;
+use crate::daemon::Daemon;
+use crate::daemon::ServerPaths;
+use crate::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::ToolRegistry;
+use ::shared::test_repo::TempDir;
 use std::time::Duration;
 
 #[test]
 fn only_a_server_whose_hello_names_the_locks_pid_and_version_is_proven() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("probe-identity");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let engine = Engine::new(

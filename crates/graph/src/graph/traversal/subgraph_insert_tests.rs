@@ -1,8 +1,8 @@
 //! `Subgraph::insert` keeps insertion order, as a JavaScript `Map` does.
 
-use crate::shared::NodeKind;
-use crate::tools::graph::test_support::t_node;
-use crate::tools::graph::traversal::Subgraph;
+use ::shared::NodeKind;
+use crate::graph::test_support::t_node;
+use crate::graph::traversal::Subgraph;
 
 #[test]
 fn reinserting_keeps_the_position_and_replaces_the_value() {

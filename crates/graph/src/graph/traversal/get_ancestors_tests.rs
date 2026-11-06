@@ -1,7 +1,7 @@
 //! `get_ancestors`: the containment chain, nearest first.
 
-use crate::tools::graph::test_support::graph_fixture;
-use crate::tools::graph::traversal::GraphTraverser;
+use crate::graph::test_support::graph_fixture;
+use crate::graph::traversal::GraphTraverser;
 
 #[test]
 fn gets_the_ancestors_of_a_node() {

@@ -1,7 +1,7 @@
 //! C# accessor bodies execute in source order, before the property's value.
 
 use super::super::ExtractorContext;
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

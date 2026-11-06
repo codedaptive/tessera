@@ -4,8 +4,10 @@ use std::collections::HashSet;
 
 use super::chain::Chain;
 use super::swift_types::SwiftTypes;
-use crate::resolve::swift::builtins::is_swift_raw_value_type;
-use crate::shared::{Language, Node, NodeKind};
+use crate::swift::builtins::is_swift_raw_value_type;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 impl SwiftTypes<'_> {
     /// The project supertypes and protocols of the type at `path` whose nodes are `roots`, transitively, nearest first,

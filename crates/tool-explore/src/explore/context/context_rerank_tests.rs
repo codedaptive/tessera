@@ -1,8 +1,12 @@
 use super::context_retrieval_fixture::context_retrieval_fixture;
 use super::*;
-use crate::shared::{Edge, EdgeKind, Language, NodeKind};
-use crate::tools::project::test_project::{node, TestProject};
-use crate::tools::search::rank::SearchResult;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
+use ::search::search::rank::SearchResult;
 #[test]
 fn common_single_word_noise_loses_to_two_term_corroboration() {
     let d = context_retrieval_fixture("ctx-rerank");
@@ -105,7 +109,7 @@ fn a_dominant_file_read_error_is_not_an_unboosted_success() {
     let dir = context_retrieval_fixture("ctx-core-error");
     let project = dir.open();
     let connection =
-        rusqlite::Connection::open(crate::store::location::database_path(dir.root())).unwrap();
+        rusqlite::Connection::open(::store::location::database_path(dir.root())).unwrap();
     connection.execute("DROP TABLE edges", []).unwrap();
     assert!(context_rerank(&project, "core", &[], &[], vec![hit("lib/core.rs")]).is_err());
 }

@@ -1,17 +1,17 @@
 //! Whole members are chosen by query importance before any body is reduced to a source window.
-const GAP: usize = crate::tools::explore::source::BARE_GAP_MARKER.len();
+const GAP: usize = crate::explore::source::BARE_GAP_MARKER.len();
 use super::{
     bare_section_text, dedupe_source_parts, parts_of_members, rendered_members_cost,
     spine_window_of, ClusterPlan, ExploreCluster, ExploreRange, ALLOCATION_POLICY,
     EXACT_IMPORTANCE,
 };
-use crate::tools::explore::source::rendered_span_cost;
+use crate::explore::source::rendered_span_cost;
 pub(crate) fn shrink_cluster(
     plan: &ClusterPlan<'_>,
     c: &ExploreCluster,
     cap: usize,
     incidental_cap: Option<usize>,
-) -> Option<Vec<crate::tools::explore::source::SourcePart>> {
+) -> Option<Vec<crate::explore::source::SourcePart>> {
     if c.members.len() < 2 {
         return None;
     }
@@ -73,7 +73,7 @@ pub(crate) fn shrink_cluster(
             }
             if guarded && !keep.is_empty() && !protected(r) {
                 let current = *rendered.get_or_insert_with(|| {
-                    crate::tools::search::js_length(&bare_section_text(
+                    ::search::search::js_length(&bare_section_text(
                         &dedupe_source_parts(
                             &plan.view,
                             &parts_of_members(plan, &keep),
@@ -97,7 +97,7 @@ pub(crate) fn shrink_cluster(
             kept += size;
         }
         if let Some(r) = dropped {
-            if crate::tools::search::js_length(&bare_section_text(
+            if ::search::search::js_length(&bare_section_text(
                 &dedupe_source_parts(&plan.view, &parts_of_members(plan, &keep), &plan.served)
                     .parts,
             )) < ALLOCATION_POLICY.min_chars

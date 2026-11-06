@@ -1,7 +1,7 @@
 //! `Store::schema_version`: the version under the store's kit id.
 
-use crate::store::database::test_store::writer;
-use crate::store::schema::STORE_SCHEMA_VERSION;
+use crate::database::test_store::writer;
+use crate::schema::STORE_SCHEMA_VERSION;
 
 #[test]
 fn is_the_current_version_after_open() {

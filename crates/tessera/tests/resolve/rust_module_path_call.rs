@@ -2,7 +2,7 @@
 //! inline modules, public reexports, macro reexports, and standard-library module shadows keep their own identities.
 
 use crate::support::e2e::Graph;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn module_paths_choose_free_items_and_walk_reexports_without_guessing_missing_modules() {

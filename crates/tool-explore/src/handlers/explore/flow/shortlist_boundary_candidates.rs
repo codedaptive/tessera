@@ -1,9 +1,11 @@
 //! Conventional exact names precede ranked candidates, all verified by normalized containment.
 use super::{BoundaryCandidate, BoundaryShortlist};
-use crate::shared::{EdgeKind, Node, NodeKind};
-use crate::tools::{
-    graph::reader::GraphReader, project::IndexedProject, search::scoring::normalize_name_token,
-};
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::project::IndexedProject;
+use ::search::search::scoring::normalize_name_token;
 use std::collections::HashSet;
 pub(crate) fn shortlist_boundary_candidates(
     project: &IndexedProject,

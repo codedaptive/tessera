@@ -2,7 +2,8 @@
 //! public surface: `local_export_aliases` (fork `extractLocalExportAliases`) and `default_export_binding`
 //! (fork `defaultExportBinding`).
 
-use tessera::resolve::{default_export_binding, local_export_aliases};
+use ::resolve_base::default_export_binding;
+use ::resolve_base::local_export_aliases;
 
 #[test]
 fn local_export_aliases_pairs_each_exported_name_with_its_local_name() {

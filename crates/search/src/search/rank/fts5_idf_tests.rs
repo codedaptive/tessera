@@ -1,6 +1,6 @@
 //! `fts5_idf`.
 
-use crate::tools::search::rank::fts5_idf;
+use crate::search::rank::fts5_idf;
 
 #[test]
 fn a_rare_phrase_gets_the_log_ratio() {

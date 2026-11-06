@@ -3,8 +3,9 @@
 use regex::Regex;
 
 use super::angle_arguments::angle_arguments;
-use crate::resolve::context::{file_lines, ResolutionContext};
-use crate::shared::Node;
+use ::resolve_base::context::file_lines;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
 
 /// The type arguments `cls`'s head (its first nine lines, up to the first `{`) gives the supertype `sup`, as simple
 /// names (fork `headTypeArguments`): `DatabaseInitializer` for `: IntegrationTest<ParameterizedQueries.DatabaseInitializer>`.

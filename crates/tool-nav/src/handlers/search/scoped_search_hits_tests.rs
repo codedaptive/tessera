@@ -1,6 +1,7 @@
 use super::scoped_search_hits::scoped_search_hits;
-use crate::shared::NodeKind;
-use crate::tools::handlers::test_graph::{graph_project, symbol};
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::graph_project;
+use ::tool_support::handlers::test_graph::symbol;
 
 #[test]
 fn overfetches_before_filtering_then_cuts_before_generated_reordering() {

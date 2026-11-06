@@ -1,7 +1,8 @@
 //! Schema presence, conservative failures and the file-keyed memo define initialization.
 
 use super::{code_graph_dir, database_path, is_initialized, remove_directory};
-use crate::store::{test_dir::TestDir, Store};
+use crate::test_dir::TestDir;
+use crate::Store;
 use rusqlite::Connection;
 
 fn tableless(root: &TestDir) -> std::path::PathBuf {

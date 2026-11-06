@@ -1,7 +1,7 @@
 //! Short, query-anchored call chains from the selected context, with explicit synthesized hops.
-use crate::shared::EdgeKind;
-use crate::tools::graph::synthesized_hop::describe_synthesized_hop;
-use crate::tools::graph::traversal::Subgraph;
+use ::shared::EdgeKind;
+use ::graph::graph::synthesized_hop::describe_synthesized_hop;
+use ::graph::graph::traversal::Subgraph;
 use std::collections::{HashMap, HashSet};
 fn dfs(
     id: &str,

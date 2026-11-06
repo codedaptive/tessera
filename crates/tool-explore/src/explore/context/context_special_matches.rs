@@ -1,11 +1,11 @@
 //! Named copybooks and exact Han filenames lead ordinary lexical candidates.
 use super::ContextSpecialEntries;
-use crate::shared::{EdgeKind, NodeKind};
-use crate::tools::{
-    graph::{cobol_copybooks::find_named_copybooks, reader::GraphReader},
-    project::IndexedProject,
-    search::rank::SearchResult,
-};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::graph::graph::cobol_copybooks::find_named_copybooks;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::project::IndexedProject;
+use ::search::search::rank::SearchResult;
 use std::collections::HashSet;
 pub(super) fn context_special_matches(
     project: &IndexedProject,

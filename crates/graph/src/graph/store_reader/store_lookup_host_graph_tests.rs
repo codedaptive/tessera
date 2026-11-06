@@ -1,9 +1,9 @@
 //! `StoreLookupHost::graph`: the graph reader the host reads through.
 
-use crate::shared::NodeKind;
-use crate::tools::graph::reader::GraphReader;
-use crate::tools::graph::test_support::t_node;
-use crate::tools::search::rank::SearchOptions;
+use ::shared::NodeKind;
+use crate::graph::reader::GraphReader;
+use crate::graph::test_support::t_node;
+use ::search::search::rank::SearchOptions;
 
 use super::store_lookup_host::StoreLookupHost;
 use super::test_index::TestIndex;

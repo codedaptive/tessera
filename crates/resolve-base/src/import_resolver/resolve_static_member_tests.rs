@@ -2,8 +2,12 @@
 
 use super::resolve_static_member::resolve_static_member;
 use super::test_fixture::{decl, project};
-use crate::resolve::test_support::uref;
-use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use crate::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn member(kind: NodeKind, name: &str, file: &str, line: u32) -> Node {
     let mut n = decl(kind, name, file, line, false);

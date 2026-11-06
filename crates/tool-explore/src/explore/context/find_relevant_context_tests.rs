@@ -1,6 +1,8 @@
 use super::*;
-use crate::shared::{Language, NodeKind};
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn retrieval_uses_real_store_exact_prefix_and_camel_infix_channels() {
     let nodes = [
@@ -100,8 +102,8 @@ fn a_pending_graph_failure_is_reported_before_empty_or_zero_budget_success() {
     ] {
         project
             .graph()
-            .record_error(crate::store::StoreError::Unreadable {
-                path: crate::store::location::database_path(dir.root()),
+            .record_error(::store::StoreError::Unreadable {
+                path: ::store::location::database_path(dir.root()),
                 reason: "context read failed".into(),
             });
         let reason = find_relevant_context(&project, query, &opts).unwrap_err();
@@ -121,7 +123,7 @@ fn malformed_live_rows_are_errors_even_when_the_query_would_miss() {
     );
     let project = dir.open();
     let connection =
-        rusqlite::Connection::open(crate::store::location::database_path(dir.root())).unwrap();
+        rusqlite::Connection::open(::store::location::database_path(dir.root())).unwrap();
     connection
         .execute("UPDATE nodes SET kind = 'invalid_kind'", [])
         .unwrap();
@@ -143,8 +145,8 @@ fn an_unreadable_sidecar_is_an_error_not_a_successful_context_fallback() {
         false,
     );
     let project = dir.open();
-    let sidecar = crate::tools::search::corpus::search_sidecar_path(
-        &crate::store::location::database_path(dir.root()),
+    let sidecar = ::search::search::corpus::search_sidecar_path(
+        &::store::location::database_path(dir.root()),
     );
     std::fs::write(sidecar, b"not a SQLite database").unwrap();
     assert!(find_relevant_context(&project, "AlphaService", &Default::default()).is_err());
@@ -165,8 +167,8 @@ fn a_discarded_reader_is_an_error_not_a_successful_context_fallback() {
         true,
     );
     let project = dir.open();
-    let db = crate::store::location::database_path(dir.root());
-    let mut writer = crate::tools::search::corpus::SearchWriter::open(&db).unwrap();
+    let db = ::store::location::database_path(dir.root());
+    let mut writer = ::search::search::corpus::SearchWriter::open(&db).unwrap();
     writer.discard(&db).unwrap();
     assert!(find_relevant_context(&project, "AlphaService", &Default::default()).is_err());
 }
@@ -186,8 +188,8 @@ fn a_sidecar_read_failure_is_an_error_even_if_like_can_find_the_symbol() {
         true,
     );
     let project = dir.open();
-    let sidecar = crate::tools::search::corpus::search_sidecar_path(
-        &crate::store::location::database_path(dir.root()),
+    let sidecar = ::search::search::corpus::search_sidecar_path(
+        &::store::location::database_path(dir.root()),
     );
     let connection = rusqlite::Connection::open(sidecar).unwrap();
     // Every reader call reads search_meta first (its generation check), so this breaks the sidecar read.

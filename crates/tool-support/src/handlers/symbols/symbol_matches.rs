@@ -1,6 +1,6 @@
 //! `SymbolMatches`: the definitions a symbol argument names, and the note that goes with them.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// What `find_all_symbols` returns (the fork's `{ nodes, note }`).
 #[derive(Debug, Clone, PartialEq)]

@@ -2,7 +2,7 @@
 //! (tsconfig-baseurl-imports.test.ts 175-420).
 
 use serde_json::json;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 use crate::support::Project;
 

@@ -1,7 +1,8 @@
 use super::add_crate::add_crate;
 use super::graph_build::GraphBuild;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 #[test]
 fn a_manifest_with_a_package_name_adds_its_crate_once() {

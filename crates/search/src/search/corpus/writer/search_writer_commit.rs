@@ -1,7 +1,7 @@
 //! `SearchWriter::commit`.
 
 use super::search_writer::SearchWriter;
-use crate::tools::search::corpus::write_search_meta::write_search_meta;
+use crate::search::corpus::write_search_meta::write_search_meta;
 
 impl SearchWriter {
     /// End the batch `begin` started: bump the delta generation so readers reload the delta, write the live corpus

@@ -3,7 +3,7 @@
 use super::build_ask::BuildAsk;
 use super::client_key::client_key;
 use super::client_state::ClientState;
-use crate::sync::EnsureOutcome;
+use ::builder::EnsureOutcome;
 
 /// The fork's `MAX_BUILDING_ROOTS`: a server asked about many worktrees never remembers more builds than this.
 const MAX_BUILDING_ROOTS: usize = 256;

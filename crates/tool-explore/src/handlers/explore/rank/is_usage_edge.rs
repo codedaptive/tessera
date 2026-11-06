@@ -1,5 +1,5 @@
 //! Lexical containment is not evidence that another symbol uses this declaration.
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 pub(crate) fn is_usage_edge(kind: EdgeKind) -> bool {
     matches!(
         kind,

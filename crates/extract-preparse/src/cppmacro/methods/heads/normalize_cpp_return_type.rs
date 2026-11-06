@@ -4,7 +4,10 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use crate::extract::js::{js_regex, js_replace_all, js_trim_units, js_view};
+use ::source_files::js::js_regex;
+use ::source_files::js::js_replace_all;
+use ::source_files::js::js_trim_units;
+use ::source_files::js::js_view;
 
 /// Built-in and other non-class return types, which no method is called on (the fork's `CPP_NON_CLASS_RETURN`).
 const NON_CLASS: [&str; 28] = [

@@ -4,8 +4,8 @@ use super::{
     release_writer_lock_at_path, try_acquire_writer_lock_at_path, writer_lock_held_message,
     IndexIdentity, WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE,
 };
-use crate::server::control::ReleaseOutcome;
-use crate::shared::PROGRAM_NAME;
+use crate::control::ReleaseOutcome;
+use ::shared::PROGRAM_NAME;
 use std::path::{Path, PathBuf};
 
 /// Holds the selected database's fence before requesting server release, then its writer through work.

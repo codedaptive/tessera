@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::explore::session::*;
+use crate::explore::session::*;
 #[test]
 fn subtracts_at_u32_boundary_without_overflow() {
     let r = ExploreLineRange {

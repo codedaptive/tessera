@@ -1,6 +1,6 @@
 //! `EXTENSION_MAP`: file extension to language, the fork's `EXTENSION_MAP` (`src/extraction/grammars.ts`).
 
-use crate::shared::Language;
+use ::shared::Language;
 
 /// Each lowercase extension, with its dot, and the language it is parsed as, in the fork's order. The single source
 /// of "should this file be indexed" (`is_source_file`) and of path-only detection (`detect_language`).

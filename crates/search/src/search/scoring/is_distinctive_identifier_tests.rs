@@ -1,6 +1,6 @@
 //! `is_distinctive_identifier`: the fork's `__tests__/context-ranking.test.ts` (isDistinctiveIdentifier).
 
-use crate::tools::search::scoring::is_distinctive_identifier;
+use crate::search::scoring::is_distinctive_identifier;
 
 #[test]
 fn plain_dictionary_words_are_not_distinctive() {

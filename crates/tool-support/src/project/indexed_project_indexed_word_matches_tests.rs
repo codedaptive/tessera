@@ -1,7 +1,9 @@
 use super::test_project::{file_record, node, TestProject};
-use crate::shared::{Language, Node, NodeKind};
-use crate::store::location::database_path;
-use crate::store::Store;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::store::location::database_path;
+use ::store::Store;
 
 fn with_text(id: &str, name: &str, docstring: &str, kind: NodeKind) -> Node {
     Node {

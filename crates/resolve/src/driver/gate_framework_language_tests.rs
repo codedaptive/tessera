@@ -1,11 +1,14 @@
 use super::gate_framework_language::gate_framework_language;
-use crate::resolve::{
-    context::MemoryContext,
-    frameworks::test_support::{reference, target},
-    name_match::gate_language_match,
-    types::{ResolvedBy, ResolvedRef},
-};
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use crate::frameworks::test_support::reference;
+use crate::frameworks::test_support::target;
+use crate::name_match::gate_language_match;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn the_cross_family_exception_is_only_for_framework_call_results() {

@@ -1,7 +1,7 @@
 //! `IndexResult`: what a cold build did.
 
 use super::{IndexTimings, ResolutionOutcome, UnsupportedExtensionCount};
-use crate::shared::ExtractionError;
+use ::shared::ExtractionError;
 
 /// The fork's `IndexResult`, for `index_repo`. The extraction counts add up to `files_discovered` when the build ran to the
 /// end: `files_indexed + files_unsupported + files_skipped + files_errored`. The row counts are what the store's

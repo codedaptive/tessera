@@ -1,5 +1,5 @@
 use super::index_command_help;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn describes_only_the_commands_accepted_flags() {

@@ -1,5 +1,5 @@
 use super::{search_stage, GrepError, GrepOptions, RawSearchResult};
-use crate::tools::project::IndexedProject;
+use ::tool_support::project::IndexedProject;
 
 /// Port of grep-core.ts `searchIndexText`: search and cap current hits without freshness or symbol lookups.
 pub fn search_index_text(

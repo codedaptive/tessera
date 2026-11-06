@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::build_base::{build_base, build_base_before_wal_check};
 use super::corpus_test_support::{kit_document_count, kit_hits, sqlite_objects};
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 fn tokens(text: &str) -> Vec<String> {
     text.split(' ').map(str::to_string).collect()

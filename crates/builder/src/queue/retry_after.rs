@@ -3,7 +3,8 @@
 use std::time::Duration;
 
 use super::{JobKind, QueuedJob};
-use crate::sync::{retry_delay, WatchSyncError};
+use ::watch_sync::retry_delay;
+use ::watch_sync::WatchSyncError;
 
 /// The first wait of the fork's catch-up retry (`queueCatchUp` in `holder.ts`): 1 s, doubling per attempt.
 const CATCH_UP_RETRY_BASE: Duration = Duration::from_secs(1);

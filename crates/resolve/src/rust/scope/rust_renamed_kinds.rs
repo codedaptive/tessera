@@ -1,7 +1,9 @@
 //! `rust_renamed_kinds`: what a bare Rust name a `use` renames may be, by the reference's kind.
 
-use crate::resolve::rust::modules::is_rust_module_item_kind;
-use crate::shared::{EdgeKind, NodeKind, ReferenceKind};
+use crate::rust::modules::is_rust_module_item_kind;
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn call_kind(k: NodeKind) -> bool {
     matches!(k, NodeKind::Function | NodeKind::Struct | NodeKind::Union | NodeKind::EnumMember | NodeKind::Variable | NodeKind::Constant)

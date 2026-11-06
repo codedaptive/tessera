@@ -1,9 +1,8 @@
 //! Start call-local instrumentation with the raw limit, independent of process-environment access.
 use super::explore_file_limits::ExploreFileLimits;
-use crate::tools::explore::{
-    diagnostics::{ExploreDiagnostics, ExploreOutputBudget},
-    session::ExploreProjectState,
-};
+use crate::explore::diagnostics::ExploreDiagnostics;
+use crate::explore::diagnostics::ExploreOutputBudget;
+use crate::explore::session::ExploreProjectState;
 
 pub(crate) fn start_explore_diagnostics(
     setting: Option<&str>,

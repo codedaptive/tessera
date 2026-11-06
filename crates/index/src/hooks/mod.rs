@@ -1,6 +1,4 @@
-//! Git sync hooks, the fork's `src/sync/git-hooks.ts`: an opt-in alternative to the live watcher (off on WSL2
-//! `/mnt` drives, see `watch_disabled_reason`) that refreshes the index after commit, merge and checkout. Each project
-//! root gets its own marker-delimited block in each hook, and user content is never lost.
+//! index's modules from the sync lane.
 
 mod block_owner;
 mod block_owner_new;
@@ -22,7 +20,6 @@ mod remove_git_sync_hook;
 mod root_key;
 mod strip_marker_blocks;
 mod write_hook;
-
 pub use default_sync_hooks::DEFAULT_SYNC_HOOKS;
 pub use git_hook_name::GitHookName;
 pub use git_hook_result::GitHookResult;
@@ -30,10 +27,8 @@ pub use install_git_sync_hook::install_git_sync_hook;
 pub use is_git_repo::is_git_repo;
 pub use is_sync_hook_installed::is_sync_hook_installed;
 pub use remove_git_sync_hook::remove_git_sync_hook;
-
 #[cfg(test)]
 mod hooks_test_support;
-
 #[cfg(test)]
 mod block_owner_new_tests;
 #[cfg(test)]

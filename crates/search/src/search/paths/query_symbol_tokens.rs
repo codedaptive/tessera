@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::tools::search::js_length;
+use crate::search::js_length;
 
 /// Symbol tokens consulted per query: explore's named-symbol seeder's cap.
 const MAX_SYMBOL_TOKENS: usize = 16;

@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use crate::shared::Language;
+use ::shared::Language;
 
 /// The parts of a project's `codegraph.json` discovery reads, passed in by the caller (loading the file is not
 /// discovery's job). All empty is the zero-config default. Patterns are gitignore syntax, matched case-insensitively

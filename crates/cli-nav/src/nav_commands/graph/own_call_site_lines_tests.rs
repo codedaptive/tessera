@@ -1,5 +1,5 @@
 use super::own_call_site_lines::own_call_site_lines;
-use crate::shared::Edge;
+use ::shared::Edge;
 use serde_json::json;
 
 fn edge(source: &str, target: &str, line: Option<u32>) -> Edge {

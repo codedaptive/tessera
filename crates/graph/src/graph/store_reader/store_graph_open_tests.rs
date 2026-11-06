@@ -1,9 +1,9 @@
 //! `StoreGraph::open`: a reader over an existing index; no index is the store's error, and no file is created.
 
-use crate::shared::NodeKind;
-use crate::store::StoreError;
-use crate::tools::graph::reader::GraphReader;
-use crate::tools::graph::test_support::t_node;
+use ::shared::NodeKind;
+use ::store::StoreError;
+use crate::graph::reader::GraphReader;
+use crate::graph::test_support::t_node;
 
 use super::store_graph::StoreGraph;
 use super::test_index::TestIndex;

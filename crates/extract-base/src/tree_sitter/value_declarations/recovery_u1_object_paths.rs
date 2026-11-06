@@ -3,7 +3,9 @@
 
 use super::native_fixture::{ExportAncestor, Native};
 use super::observe::{extract_checked, kinds_named, node_named, refs_from};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn js_owner() -> Native {
     let mut native = Native::new("javascript", Language::Javascript);

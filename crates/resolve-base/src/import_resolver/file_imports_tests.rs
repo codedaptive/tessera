@@ -2,8 +2,8 @@
 
 use super::js_import_resolver::JsImportResolver;
 use super::test_fixture::project;
-use crate::resolve::types::ReExport;
-use crate::shared::Language;
+use crate::types::ReExport;
+use ::shared::Language;
 
 #[test]
 fn imports_are_read_from_the_file_and_an_unreadable_file_has_none() {

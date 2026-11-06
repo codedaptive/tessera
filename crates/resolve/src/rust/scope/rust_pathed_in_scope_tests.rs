@@ -1,7 +1,9 @@
 use super::rust_pathed_in_scope::rust_pathed_in_scope;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::RustCaller;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn a_crate_path_names_the_item_of_the_module_it_walks_to() {

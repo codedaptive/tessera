@@ -2,7 +2,8 @@
 //! (f2b04c92 languages/c-cpp.ts:2743-2751), read on the C++ grammar's own parse.
 
 use super::is_cpp_constructor_declaration;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 
 fn first_of_kind(kind: &str, source: &str) -> bool {
     let mut verdict = None;

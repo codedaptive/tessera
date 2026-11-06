@@ -2,7 +2,9 @@
 
 use super::super::mask::RawStrings;
 use super::blank_code_points;
-use crate::extract::js::{is_word, js_view, word_end};
+use ::source_files::js::is_word;
+use ::source_files::js::js_view;
+use ::source_files::js::word_end;
 
 /// Heads whose type argument parses natively, or that are no call.
 const EXCLUDED: &[&[u8]] = &[

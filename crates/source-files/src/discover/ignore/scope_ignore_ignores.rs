@@ -1,6 +1,6 @@
 //! `ScopeIgnore::ignores`: one root-relative path against the workspace scope.
 
-use crate::extract::discover::ScopeIgnore;
+use crate::discover::ScopeIgnore;
 
 impl ScopeIgnore {
     /// Whether `rel` (root-relative, `/`-separated, a trailing `/` for a folder) is out of scope, in the fork's order:

@@ -2,10 +2,15 @@ use std::sync::atomic::AtomicBool;
 
 use super::index_test_support::write;
 use super::{index_repo, IndexOptions, IndexPhase, IndexProgress, ResolutionOutcome};
-use crate::shared::EdgeKind;
-use crate::store::Store;
-use crate::sync::git::fake_git::{temp_dir, FakeGit};
-use crate::sync::{GitAnswer, NoSearchSink, RecordingSearchSink, SinkCall, INDEXED_AT_COMMIT_KEY};
+use ::shared::EdgeKind;
+use ::store::Store;
+use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::FakeGit;
+use ::repo_state::GitAnswer;
+use crate::NoSearchSink;
+use crate::RecordingSearchSink;
+use crate::SinkCall;
+use crate::INDEXED_AT_COMMIT_KEY;
 
 #[test]
 fn a_store_write_that_fails_ends_the_build_with_its_error() {
@@ -19,7 +24,7 @@ fn a_store_write_that_fails_ends_the_build_with_its_error() {
 
 /// A folder outside git (discovery walks it), with a Rust module root, two good modules and an undeclared file the
 /// kernel defers. The root declares only the valid modules, so `a`'s cross-file import is a real Rust binding.
-fn project(name: &str) -> (crate::sync::git::test_dir::TestDir, Store) {
+fn project(name: &str) -> (::repo_state::git::test_dir::TestDir, Store) {
     let dir = temp_dir(name);
     let root = dir.join("project");
     write(&root, "src/a.rs", "use crate::b::b;\npub fn a() { b(); }\n");
@@ -190,5 +195,5 @@ fn scan_config_low_level_index_repo_default_reads_no_codegraph_json() {
     index_repo(&root, &writer, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert!(writer.file_by_path("src/b.rs").unwrap().is_some(), "the low-level default is the zero-config build");
     assert!(writer.file_by_path("page.tmpl").unwrap().is_none(), "no configured discovery overrides");
-    assert_eq!(writer.file_by_path("src/b.rs").unwrap().unwrap().language, crate::shared::Language::Rust);
+    assert_eq!(writer.file_by_path("src/b.rs").unwrap().unwrap().language, ::shared::Language::Rust);
 }

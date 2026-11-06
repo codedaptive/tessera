@@ -1,5 +1,5 @@
 use super::*;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 #[test]
 fn executable_definitions_but_not_structural_signatures_compete_for_bodies() {
     for kind in [NodeKind::Function, NodeKind::Method, NodeKind::Component] {

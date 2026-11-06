@@ -1,7 +1,8 @@
 //! Exact member pricing uses source prefix sums, not repeated full body allocation.
-const GAP: usize = crate::tools::explore::source::BARE_GAP_MARKER.len();
+const GAP: usize = crate::explore::source::BARE_GAP_MARKER.len();
 use super::{section_ranges_of, ClusterPlan, ExploreRange};
-use crate::tools::explore::{session::ExploreLineRange, source::rendered_span_cost};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::rendered_span_cost;
 pub(crate) fn rendered_members_cost(plan: &ClusterPlan<'_>, members: &[ExploreRange]) -> usize {
     let mut refs = members.iter().collect::<Vec<_>>();
     refs.sort_by_key(|r| r.start);

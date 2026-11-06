@@ -1,9 +1,13 @@
 //! `extract_dart_body_type_ref` run on every node of a native Dart body from inside a real extraction (f2b04c92
 //! tree-sitter.ts:7614-7631, #2327). The hook runs at the file root and returns true, so the walker adds nothing.
 
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::{extract_tree_sitter, ExtractorContext, LanguageHooks};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 fn every_node(node: Node, ctx: &mut ExtractorContext) {

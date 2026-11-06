@@ -1,8 +1,10 @@
 use super::phrase_matches::PhraseMatches;
 use super::search_reader::SearchReader;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{node, padded_legacy_sidecar};
-use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::node;
+use crate::search::corpus::corpus_test_support::padded_legacy_sidecar;
+use crate::search::corpus::search_sidecar_path;
+use crate::search::corpus::SearchWriter;
 
 /// The phrase answers a padded format-1 or format-2 sidecar must give (`padded_legacy_sidecar`): real node ids only.
 fn assert_padded_answers(reader: &mut SearchReader) {

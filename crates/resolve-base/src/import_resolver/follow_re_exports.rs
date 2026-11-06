@@ -4,9 +4,10 @@ use std::collections::HashSet;
 
 use super::export_want::ExportWant;
 use super::js_import_resolver::JsImportResolver;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::ReExport;
-use crate::shared::{Language, Node};
+use crate::context::ResolutionContext;
+use crate::types::ReExport;
+use ::shared::Language;
+use ::shared::Node;
 
 impl JsImportResolver {
     /// What `file` forwards for `want`: a named `export { x as y } from` (to chase `y`, look for `x` in the module), a

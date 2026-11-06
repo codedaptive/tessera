@@ -1,10 +1,15 @@
 //! A lone same-file definition is decisive; a sibling class's method or the caller itself is not.
 
 use super::is_decisive_same_file_match::is_decisive_same_file_match;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
-fn r(from: &str) -> crate::resolve::types::UnresolvedRef {
+fn r(from: &str) -> ::resolve_base::types::UnresolvedRef {
     uref(
         from,
         "go",

@@ -1,8 +1,11 @@
 //! A by-name guess landing on the caller through another object.
 
 use super::is_foreign_receiver_self_loop::is_foreign_receiver_self_loop;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn another_objects_call_to_the_callers_name_is_no_recursion() {

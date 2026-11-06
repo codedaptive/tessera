@@ -1,6 +1,9 @@
 use super::{neighbour_nodes, NeighbourRows, NeighbourSide};
-use crate::shared::{EdgeKind, NodeKind};
-use crate::tools::handlers::test_graph::{edge, graph_project, symbol};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use crate::handlers::test_graph::edge;
+use crate::handlers::test_graph::graph_project;
+use crate::handlers::test_graph::symbol;
 
 #[test]
 fn empty_rows_have_no_annotations() {

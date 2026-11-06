@@ -7,7 +7,7 @@ use super::bounded_measurement::bounded_measurement;
 use super::measurement_registry::MeasurementRegistry;
 use super::measurement_test_support::{wait_until, LIMIT};
 use super::PendingChangeCounts;
-use crate::store::StoreError;
+use ::store::StoreError;
 
 // Distinct roots: a call on a root already in flight joins that measurement instead of taking a slot.
 fn root(name: &str) -> &Path {

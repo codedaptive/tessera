@@ -1,8 +1,8 @@
 //! `call_result_name` on each language's native parse (f2b04c92 tree-sitter.ts:6172-6237).
 
 use super::call_result_name::call_result_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
-use crate::shared::Language;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 fn calls<'t>(node: Node<'t>, kind: &str, found: &mut Vec<Node<'t>>) {

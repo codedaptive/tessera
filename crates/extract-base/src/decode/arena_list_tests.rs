@@ -1,6 +1,6 @@
 use super::arena_list::arena_list;
 use super::test_tables::str_ref;
-use crate::buffers::NONE;
+use ::kernel::buffers::NONE;
 
 #[test]
 fn absent_list_is_none() {

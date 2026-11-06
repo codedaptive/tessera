@@ -1,7 +1,7 @@
 //! Upward index resolution for commands that adopt an initialized ancestor.
 
-use crate::server::anchor::nearest_index_root;
-use crate::shared::git::resolve_path;
+use ::server_core::anchor::nearest_index_root;
+use ::shared::git::resolve_path;
 use std::path::{Path, PathBuf};
 
 /// Resolves a path against `cwd`, adopting the nearest schema-bearing index if one exists.

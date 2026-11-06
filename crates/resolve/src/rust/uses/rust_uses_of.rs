@@ -11,9 +11,9 @@ use super::rust_mod_blocks::rust_mod_blocks;
 use super::rust_use_scopes::rust_use_scopes;
 use super::rust_uses::RustUses;
 use super::use_statements::use_statements;
-use crate::resolve::rust::cargo::rust_dependency_crates;
-use crate::resolve::rust::scopes::blank_rust_code;
-use crate::resolve::rust::RustCx;
+use crate::rust::cargo::rust_dependency_crates;
+use crate::rust::scopes::blank_rust_code;
+use crate::rust::RustCx;
 
 /// Whether the `use` at `kw` may be in a block: indented, or after a brace on its line.
 fn may_be_nested(text: &str, kw: usize) -> bool {

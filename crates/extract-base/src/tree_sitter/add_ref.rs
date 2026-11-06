@@ -1,7 +1,8 @@
 //! A reference from the current semantic scope, positioned on its syntax rather than its target.
 
 use super::ExtractorContext;
-use crate::{extract::markup::bare_ref, shared::EdgeKind};
+use crate::markup::bare_ref;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

@@ -1,5 +1,5 @@
 use super::{test_support::*, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn every_class_like_kind_but_not_an_enclosing_function_qualifies_as_a_member_owner() {

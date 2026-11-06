@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::ProjectConfig;
-use crate::resolve::test_support::disk_context;
+use crate::test_support::disk_context;
 
 fn pkg(path: &'static str, value: serde_json::Value) -> (&'static str, String) {
     (path, value.to_string())

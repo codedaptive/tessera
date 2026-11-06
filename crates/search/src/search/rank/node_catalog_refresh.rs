@@ -1,7 +1,8 @@
 //! `NodeCatalog::refresh`.
 
 use super::node_catalog::NodeCatalog;
-use crate::store::{CatalogNode, Store};
+use ::store::CatalogNode;
+use ::store::Store;
 
 /// Nodes read per `node_catalog_after` page: large enough that a 200k-node index is 40 reads, small enough that a
 /// page never holds much memory twice.

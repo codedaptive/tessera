@@ -1,6 +1,7 @@
 use super::print_query_text;
-use crate::cli::{ASCII_GLYPHS, UNICODE_GLYPHS};
-use crate::tools::search::rank::SearchResult;
+use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::UNICODE_GLYPHS;
+use ::search::search::rank::SearchResult;
 use serde_json::json;
 
 fn hit(name: &str, kind: &str, path: &str, line: u32, signature: Option<&str>) -> SearchResult {

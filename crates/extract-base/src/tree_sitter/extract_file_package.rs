@@ -1,7 +1,7 @@
 //! The first configured file-level package wraps every declaration, even ones preceding it in the file.
 
 use super::{ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

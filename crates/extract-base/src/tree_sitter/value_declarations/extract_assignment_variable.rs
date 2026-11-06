@@ -3,7 +3,8 @@
 use super::super::{
     docstring_for, initializer_signature, ExtractorContext, NodeExtra, WalkedSyntaxIds,
 };
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

@@ -1,8 +1,11 @@
 //! `unresolved_type_member_edges`: the resolver's own Swift memo answers for its final failures.
 
 use super::ReferenceResolver;
-use crate::resolve::test_support::{node_at, swift_project, uref};
-use crate::shared::{EdgeKind, Language};
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 #[test]
 fn a_failed_static_call_on_a_project_type_links_to_the_type() {

@@ -7,7 +7,9 @@
 use super::native_fixture::Native;
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::{c_family, edges_in};
-use crate::shared::{EdgeKind, ExtractionResult, Language};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 fn instantiates_in<'a>(result: &'a ExtractionResult, owner: &str) -> Vec<&'a str> {
     edges_in(result, owner, EdgeKind::Instantiates)

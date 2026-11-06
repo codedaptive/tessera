@@ -12,7 +12,7 @@ use super::watch_error_kind::WatchErrorKind;
 use super::watch_state::WatchState;
 use super::worker_message::WorkerMessage;
 use super::{ChangeSet, FileWatcher, WatchOptions, WatchStartError};
-use crate::sync::watch_disabled_reason;
+use crate::watch_disabled_reason;
 
 impl FileWatcher {
     /// Starts watching `root` (the work tree's top level). Returns once the watches are in place, so changes made

@@ -3,8 +3,12 @@
 
 use super::native_fixture::Native;
 use super::observe::{all_refs, extract_checked, kinds_named, node_named, nodes_named, refs_from};
-use crate::extract::tree_sitter::{LanguageHooks, MetadataHooks};
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::MetadataHooks;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 /// Java's `final` modifier marks a field constant, as the pin's `isConst` hook does for Java and C#.

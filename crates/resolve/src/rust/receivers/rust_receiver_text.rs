@@ -1,12 +1,14 @@
 //! `rust_receiver_text`: receiver evidence is read at the original UTF-16 reference's byte boundary.
 
-use crate::resolve::rust::{
-    modules::rust_ref_offset,
-    scope::{rust_scoped_key, rust_scopes_of},
-    scopes::{angle_close, ident_at, skip_space, RustScopes},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::scope::rust_scoped_key;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::angle_close;
+use crate::rust::scopes::ident_at;
+use crate::rust::scopes::skip_space;
+use crate::rust::scopes::RustScopes;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 fn args_end(s: &RustScopes, from: usize) -> Option<usize> {
     let mut p = skip_space(s.code.as_bytes(), from);
@@ -90,7 +92,7 @@ fn walked_receiver(s: &RustScopes, start: usize, method: &str) -> Option<String>
                 return None;
             }
             let after = s.code.get(end..).unwrap_or_default();
-            if crate::resolve::rust::types::rust_captures(
+            if crate::rust::types::rust_captures(
                 &format!(r"^\s*\.\s*{}\s*\(", regex::escape(name)),
                 after,
             )

@@ -4,8 +4,8 @@ use std::path::Path;
 
 use persistence_kit::StorageError;
 
-use crate::store::database::base::kit_error::kit_error;
-use crate::store::database::StoreError;
+use crate::database::base::kit_error::kit_error;
+use crate::database::StoreError;
 
 #[test]
 fn an_io_error_off_wsl_stays_a_kit_error() {

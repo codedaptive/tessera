@@ -1,9 +1,10 @@
 //! `ServeEnv::from_process`.
 
 use super::{ServeEnv, ServeMode};
-use crate::server::allowlist::MCP_TOOLS_ENV;
-use crate::server::projects::PROJECT_IDLE_ENV;
-use crate::server::proxy::{DAEMON_INTERNAL_ENV, HOST_PPID_ENV};
+use ::server_core::allowlist::MCP_TOOLS_ENV;
+use ::server_core::projects::PROJECT_IDLE_ENV;
+use ::server_host::proxy::DAEMON_INTERNAL_ENV;
+use ::server_host::proxy::HOST_PPID_ENV;
 
 impl ServeEnv {
     /// The environment `env` describes (one variable's value by name; `std::env::var(..).ok()` in the binary)

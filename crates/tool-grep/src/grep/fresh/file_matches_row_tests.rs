@@ -1,7 +1,10 @@
 use super::file_matches_row::file_matches_row;
-use crate::extract::{hash_content, oversize_stamp, MAX_SOURCE_FILE_SIZE_BYTES};
-use crate::shared::{test_support::TempDir, Language};
-use crate::tools::project::test_project::file_record;
+use ::source_files::hash_content;
+use ::source_files::oversize_stamp;
+use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;
+use ::shared::test_support::TempDir;
+use ::shared::Language;
+use ::tool_support::project::test_project::file_record;
 use std::time::UNIX_EPOCH;
 
 #[test]

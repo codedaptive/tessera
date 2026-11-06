@@ -1,7 +1,7 @@
 //! A function-valued Lua assignment is named by its binding, not its anonymous function syntax.
 
 use super::super::{ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

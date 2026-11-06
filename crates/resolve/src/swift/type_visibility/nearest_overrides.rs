@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use super::chain::Chain;
 use super::swift_types::SwiftTypes;
-use crate::shared::Node;
+use ::shared::Node;
 
 impl SwiftTypes<'_> {
     /// The inherited candidates no other candidate overrides (fork `nearestOverrides`): a member whose owner is a

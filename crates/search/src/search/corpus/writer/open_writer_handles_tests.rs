@@ -1,6 +1,6 @@
 use super::open_writer_handles::open_writer_handles;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::kit_hits;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::kit_hits;
 
 #[test]
 fn reopening_keeps_what_the_delta_holds() {

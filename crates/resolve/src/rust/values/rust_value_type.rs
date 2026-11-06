@@ -3,12 +3,12 @@
 use super::{
     rust_call_value_type, rust_field_value, rust_local_type, rust_trailing_call, rust_unwrapped,
 };
-use crate::resolve::rust::{
-    scopes::{split_rust_top_level, RustScopes},
-    types::{rust_captures, RustWrittenType},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::scopes::RustScopes;
+use crate::rust::types::rust_captures;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn rust_value_type(
     value: &str,

@@ -1,5 +1,5 @@
 use super::unsafe_index_root_reason;
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 use std::path::Path;
 
 #[test]

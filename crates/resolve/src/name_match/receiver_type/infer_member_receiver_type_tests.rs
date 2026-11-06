@@ -1,8 +1,10 @@
 //! A receiver typed as a member of the class around the call.
 
 use super::infer_member_receiver_type::infer_member_receiver_type;
-use crate::resolve::test_support::{swift_project, uref};
-use crate::shared::{EdgeKind, Language};
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 const FILE: &str = "class ImageCacheTests {
     var cache: ImageCache!

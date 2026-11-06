@@ -1,6 +1,6 @@
 //! `Store::nodes_by_name`: exact and case-sensitive, ordered by file.
 
-use crate::store::database::test_store::seeded;
+use crate::database::test_store::seeded;
 
 #[test]
 fn finds_every_node_of_the_name_in_file_order() {

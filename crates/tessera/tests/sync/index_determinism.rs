@@ -1,11 +1,15 @@
-//! Two cold builds of the same tree give the same store: this repository's own `src/shared`, built and resolved twice
+//! Two cold builds of the same tree give the same store: this repository's own `crates/shared/src`, built and resolved twice
 //! on several threads with one fixed clock, read back row by row.
 
 use std::path::Path;
 
-use tessera::shared::{EdgeKind, ReferenceKind};
-use tessera::store::Store;
-use tessera::sync::{index_repo, IndexOptions, NoSearchSink, ResolutionOutcome};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use ::store::Store;
+use ::index::index_repo;
+use ::index::IndexOptions;
+use ::index::NoSearchSink;
+use ::index::ResolutionOutcome;
 
 use crate::support::temp_tree;
 
@@ -66,7 +70,7 @@ fn build(root: &Path, db: &Path) -> Store {
 #[test]
 fn the_same_tree_built_twice_gives_the_same_store() {
     let tree = temp_tree("index-determinism");
-    let shared = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/shared");
+    let shared = Path::new(env!("CARGO_MANIFEST_DIR")).join("../shared/src");
     let first = snapshot(&build(&shared, &tree.root.join("first.db")));
     let second = snapshot(&build(&shared, &tree.root.join("second.db")));
     assert!(first.len() > 100, "{} rows", first.len());

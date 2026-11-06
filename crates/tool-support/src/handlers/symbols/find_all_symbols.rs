@@ -2,13 +2,14 @@
 
 use std::collections::HashSet;
 
-use crate::server::projects::ProjectHandle;
-use crate::shared::{Language, Node};
-use crate::tools::graph::go_package::GoPackageReader;
-use crate::tools::graph::symbol_lookup::{
-    is_qualified_symbol, qualified_symbol_matches, SymbolLookupHost,
-};
-use crate::tools::project::IndexedProject;
+use ::server_core::projects::ProjectHandle;
+use ::shared::Language;
+use ::shared::Node;
+use ::graph::graph::go_package::GoPackageReader;
+use ::graph::graph::symbol_lookup::is_qualified_symbol;
+use ::graph::graph::symbol_lookup::qualified_symbol_matches;
+use ::graph::graph::symbol_lookup::SymbolLookupHost;
+use crate::project::IndexedProject;
 
 use super::symbol_matches::SymbolMatches;
 

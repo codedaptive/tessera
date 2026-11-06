@@ -12,8 +12,8 @@ use rusqlite::Connection;
 
 use super::heal_oversized_wal::{flight_waiters, pause_after_first_pass};
 use super::wal_heal_threshold_bytes::WAL_HEAL_THRESHOLD_BYTES;
-use crate::store::test_dir::TestDir;
-use crate::store::Store;
+use crate::test_dir::TestDir;
+use crate::Store;
 
 pub(super) const MIB: u64 = 1024 * 1024;
 

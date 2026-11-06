@@ -4,15 +4,18 @@ use super::{
     is_minified_script::is_minified_script, is_test_suite_path::is_test_suite_path,
     private_is_file_local::private_is_file_local,
 };
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::objc::is_objc_file_local_elsewhere;
-use crate::resolve::rust::{
-    modules::rust_module_dir,
-    scope::{is_rust_trait_impl_method, rust_scoped_key},
-    RustCx, RustMemo,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{is_test_path, Language, Node, Visibility};
+use ::resolve_base::context::ResolutionContext;
+use crate::objc::is_objc_file_local_elsewhere;
+use crate::rust::modules::rust_module_dir;
+use crate::rust::scope::is_rust_trait_impl_method;
+use crate::rust::scope::rust_scoped_key;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::is_test_path;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::Visibility;
 
 fn rust_visible(
     candidate: &Node,

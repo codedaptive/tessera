@@ -1,11 +1,17 @@
 //! Port of resolution.test.ts "Name Matcher" and "Ubiquitous-name ceiling" cases, over `MemoryContext`.
 
 use super::match_reference;
-use crate::resolve::rust::RustMemo;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::resolve::types::{ResolvedBy, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use crate::rust::RustMemo;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn call(name: &str, file: &str, language: Language, line: u32) -> UnresolvedRef {
     uref("caller", name, EdgeKind::Calls.into(), file, language, line)
@@ -262,8 +268,8 @@ fn a_type_never_inherits_from_itself() {
 
 #[test]
 fn swift_chained_and_member_calls_go_through_the_receiver_strategies() {
-    use crate::resolve::context::ResolutionContext;
-    use crate::resolve::test_support::swift_project;
+    use ::resolve_base::context::ResolutionContext;
+    use crate::test_support::swift_project;
     let ctx = swift_project(&[(
         "Sources/A/T.swift",
         "final class Reader {\n    func read() -> Int { 0 }\n}\nfinal class Tape {\n    func read() -> Int { 1 }\n}\n",

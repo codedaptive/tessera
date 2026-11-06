@@ -4,13 +4,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::projected::projected;
-use crate::store::database::query::text_column::text_column;
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::database::query::text_in_chunks::text_in_chunks;
-use crate::store::database::writes::retryable_receiver_rows::retryable_receiver_rows;
-use crate::store::row::{RowError, SqlValue};
+use crate::database::base::store_error::StoreError;
+use crate::database::query::projected::projected;
+use crate::database::query::text_column::text_column;
+use crate::database::query::text_eq::text_eq;
+use crate::database::query::text_in_chunks::text_in_chunks;
+use crate::database::writes::retryable_receiver_rows::retryable_receiver_rows;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 /// Select failed row ids without updates. All three populations are frozen before selection: non-module tail
 /// and member lookups share their sum, whole-name has its own count, and module tails use only their own count.

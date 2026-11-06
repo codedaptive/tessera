@@ -4,7 +4,9 @@
 
 use super::native_fixture::Native;
 use super::observe::{all_refs, extract_checked, refs_from};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 // Guard (tree-sitter.ts:1960-1972, 5021-5039): a re-export links each source-side binding name from the file, never
 // an alias and never `default`.

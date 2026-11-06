@@ -1,7 +1,8 @@
 //! `indexed_dirty_paths`: the uncommitted paths the index holds, when the stored set can be trusted.
 
 use super::INDEXED_DIRTY_PATHS_KEY;
-use crate::store::{Store, StoreError};
+use ::store::Store;
+use ::store::StoreError;
 
 /// The paths stored under `INDEXED_DIRTY_PATHS_KEY` when the set was written for `stamp` (the fork's
 /// `indexedDirtyPaths`); `None` when nothing is stored, when it is not the `{"commit", "paths"}` object, when its

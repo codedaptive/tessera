@@ -4,13 +4,14 @@ use super::{
     rust_bare_type_candidates, rust_is_primitive_type, rust_is_std_type, rust_path_type_candidates,
     rust_type_path,
 };
-use crate::resolve::rust::{
-    cargo::{rust_dependency_crates, rust_project_crates},
-    modules::is_rust_item_visible_from,
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, Node, NodeKind};
+use crate::rust::cargo::rust_dependency_crates;
+use crate::rust::cargo::rust_project_crates;
+use crate::rust::modules::is_rust_item_visible_from;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// Nodes, outside flag, undeclared flag and the use's original name (fork `rustTypeLookup`).
 pub(crate) fn rust_type_lookup(

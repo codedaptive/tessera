@@ -1,8 +1,10 @@
 //! The fork's shared index selection for calls with or without an index builder.
 
 use super::git_root_by_stat::git_root_by_stat;
-use crate::shared::git::canonical_with_missing_tail;
-use crate::sync::{classify_nested_repository, NestedVerdict, SystemGit};
+use ::shared::git::canonical_with_missing_tail;
+use ::repo_state::classify_nested_repository;
+use ::repo_state::NestedVerdict;
+use ::repo_state::SystemGit;
 use super::nearest_index_root;
 use std::path::{Path, PathBuf};
 

@@ -2,9 +2,9 @@
 
 use super::built_source_of::built_source_of;
 use super::indexed_target::indexed_target;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::workspace_packages::WorkspaceImportTargets;
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use crate::workspace_packages::WorkspaceImportTargets;
+use ::shared::Language;
 
 /// The first declared target, in order (`exports` by condition, then the root's `main`-style fields), that the index
 /// holds, or that is build output the index lacks (`dist/index.js`), read as the source it is built from

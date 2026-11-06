@@ -12,7 +12,9 @@ use super::read_lines::read_lines;
 use super::start_until_stopped::start_until_stopped;
 use super::take_state_lock::take_state_lock;
 use super::BuilderProcessOptions;
-use crate::sync::{BuilderPush, BuilderService, BuilderToServer};
+use ::builder::BuilderPush;
+use ::builder::BuilderService;
+use ::builder::BuilderToServer;
 
 /// A builder that started exits zero on every shutdown (4fdda779 main.ts:154-163).
 const EXIT_OK: i32 = 0;

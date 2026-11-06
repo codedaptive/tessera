@@ -1,12 +1,13 @@
-use crate::sync::git::test_dir::TestDir;
+use ::repo_state::git::test_dir::TestDir;
 
 use super::super::builder_test_support::{indexed_repo, node_id, search_ids};
-use super::compact_search::compact_search;
-use crate::shared::Node;
-use crate::store::location::database_path;
-use crate::store::Store;
-use crate::sync::{is_sink_warning, store_nodes};
-use crate::tools::search::corpus::SearchWriter;
+use ::index::project_index::compact_search;
+use ::shared::Node;
+use ::store::location::database_path;
+use ::store::Store;
+use ::index::is_sink_warning;
+use ::index::store_nodes;
+use ::search::search::corpus::SearchWriter;
 
 /// `count` nodes named `ghost` in `src/ghost.rs`, none of them in the store: copies of `like` with their own ids.
 fn ghosts(like: &Node, count: usize) -> Vec<Node> {

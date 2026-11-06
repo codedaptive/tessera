@@ -2,8 +2,8 @@
 
 use std::sync::{MutexGuard, PoisonError};
 
-use crate::store::database::base::connection::Connection;
-use crate::store::database::base::store::Store;
+use crate::database::base::connection::Connection;
+use crate::database::base::store::Store;
 
 impl Store {
     /// The connection, locked for as long as the guard lives. The guarded value is only cloned from, swapped

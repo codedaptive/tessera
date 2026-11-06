@@ -4,14 +4,15 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use crate::shared::Language;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::projected::projected;
-use crate::store::database::query::text_column::text_column;
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::database::query::text_in_chunks::IN_CHUNK;
-use crate::store::row::{RowError, SqlValue};
+use ::shared::Language;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::projected::projected;
+use crate::database::query::text_column::text_column;
+use crate::database::query::text_eq::text_eq;
+use crate::database::query::text_in_chunks::IN_CHUNK;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 impl Store {
     /// Reopen failed references of `language`: `None` matches all, `Some(&[])` none, and `Some(parts)` matches

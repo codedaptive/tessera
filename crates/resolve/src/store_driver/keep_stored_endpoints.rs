@@ -2,8 +2,9 @@
 
 use std::collections::{BTreeSet, HashSet};
 
-use crate::shared::Edge;
-use crate::store::{Store, StoreError};
+use ::shared::Edge;
+use ::store::Store;
+use ::store::StoreError;
 
 /// The edges of `edges` whose source and target are both stored nodes, in their order; `dropped` counts the rest
 /// (the fork's `insertEdges`, which skips an edge with a missing end instead of failing its foreign key).

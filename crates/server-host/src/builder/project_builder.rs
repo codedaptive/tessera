@@ -13,7 +13,7 @@ pub trait ProjectBuilder: Send + Sync {
     fn ensure(&self, project_path: &Path, anchor_root: &Path) -> ProjectEnsureOutcome;
 
     /// The last freshness pushed for `root`, read locally without starting a client or doing IPC.
-    fn freshness(&self, _root: &Path) -> Option<crate::sync::BuilderFreshness> {
+    fn freshness(&self, _root: &Path) -> Option<::builder::BuilderFreshness> {
         None
     }
 

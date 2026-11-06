@@ -1,5 +1,5 @@
 use super::detect_swiftui::detect_swiftui;
-use crate::resolve::context::MemoryContext;
+use ::resolve_base::context::MemoryContext;
 
 #[test]
 fn import_and_literal_project_extensions_detect_without_guessing_other_paths() {

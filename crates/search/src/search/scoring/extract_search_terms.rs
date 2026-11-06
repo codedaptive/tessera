@@ -5,7 +5,8 @@ use std::sync::OnceLock;
 use regex::Regex;
 
 use super::split_camel_humps::split_camel_humps;
-use crate::tools::search::scoring::{is_stop_word, stem_variants};
+use crate::search::scoring::is_stop_word;
+use crate::search::scoring::stem_variants;
 
 /// The search terms of `query`, lowercased and deduplicated, in this order:
 /// 1. whole camelCase/PascalCase compounds (`scrapeLoop`, `UserService`), 3+ characters;

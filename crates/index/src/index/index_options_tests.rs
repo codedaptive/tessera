@@ -1,6 +1,7 @@
 use super::IndexOptions;
-use crate::extract::ScanConfig;
-use crate::sync::git::fake_git::{not_a_repository, FakeGit};
+use ::source_files::ScanConfig;
+use ::repo_state::git::fake_git::not_a_repository;
+use ::repo_state::git::fake_git::FakeGit;
 
 #[test]
 fn the_default_leaves_scan_policy_to_the_entry_point_with_resolution() {

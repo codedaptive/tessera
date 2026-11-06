@@ -2,7 +2,7 @@ use super::{
     resolve_explore_file_limits::resolve_explore_file_limits,
     start_explore_diagnostics::start_explore_diagnostics,
 };
-use crate::tools::explore::diagnostics::get_explore_output_budget;
+use crate::explore::diagnostics::get_explore_output_budget;
 use serde_json::json;
 
 #[test]

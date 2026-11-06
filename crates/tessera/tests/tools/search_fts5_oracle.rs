@@ -4,11 +4,14 @@
 //! and the same bm25 values (bit for bit on arm64, else within 1e-9) for the fork's `"term"* OR ...` queries over
 //! a seeded random corpus. R4 of the design note (a query term with no tokens) is probed here too.
 
-use tessera::tools::search::query::fts_phrases;
-use tessera::tools::search::rank::{
-    fts5_bm25, phrase_column_instances, Fts5CorpusStats, Fts5PhraseInRow, FORK_BM25_WEIGHTS,
-};
-use tessera::tools::search::tokenize::{fts_tokens, FtsToken};
+use ::search::search::query::fts_phrases;
+use ::search::search::rank::fts5_bm25;
+use ::search::search::rank::phrase_column_instances;
+use ::search::search::rank::Fts5CorpusStats;
+use ::search::search::rank::Fts5PhraseInRow;
+use ::search::search::rank::FORK_BM25_WEIGHTS;
+use ::search::search::tokenize::fts_tokens;
+use ::search::search::tokenize::FtsToken;
 
 use crate::fts5_oracle_corpus::{random_queries, random_rows, FIXED_QUERIES};
 use crate::fts5_oracle_table::{OracleRow, OracleTable, COLUMNS};

@@ -1,12 +1,15 @@
 use super::rust_named_type_call;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{
-    types::{rust_read_type, RustWrittenType},
-    RustCx, RustMemo,
-};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::resolve::types::ResolvedRef;
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::types::rust_read_type;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::types::ResolvedRef;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn a_named_type_selects_its_own_inherent_method() {

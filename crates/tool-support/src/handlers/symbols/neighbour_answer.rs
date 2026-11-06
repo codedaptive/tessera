@@ -8,12 +8,15 @@ use super::neighbour_nodes;
 use super::neighbour_side::NeighbourSide;
 use super::node_list_line::node_list_line;
 use super::outside_focus_lines;
-use crate::server::protocol::ToolResult;
-use crate::tools::graph::symbol_lookup::group_definitions;
-use crate::tools::handlers::focus::{focus_prefixes_of_call, split_by_focus};
-use crate::tools::handlers::{clamped_number, required_string, tool_failure};
-use crate::tools::project::IndexedProject;
-use crate::tools::text::truncate_output;
+use ::server_core::protocol::ToolResult;
+use ::graph::graph::symbol_lookup::group_definitions;
+use crate::handlers::focus::focus_prefixes_of_call;
+use crate::handlers::focus::split_by_focus;
+use crate::handlers::clamped_number;
+use crate::handlers::required_string;
+use crate::handlers::tool_failure;
+use crate::project::IndexedProject;
+use crate::text::truncate_output;
 use serde_json::{Map, Value};
 
 /// The fork's callers/callees answers (src/mcp/tools.ts, 4fdda779). Required `symbol`, optional definition

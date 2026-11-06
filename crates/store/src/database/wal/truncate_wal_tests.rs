@@ -10,8 +10,8 @@ use super::test_wal::{
 };
 use super::truncate_outcome::TruncateOutcome;
 use super::truncate_wal::truncate_wal;
-use crate::store::database::base::kit_storage::kit_storage;
-use crate::store::test_dir::TestDir;
+use crate::database::base::kit_storage::kit_storage;
+use crate::test_dir::TestDir;
 
 #[test]
 fn truncates_a_wal_no_other_connection_holds() {

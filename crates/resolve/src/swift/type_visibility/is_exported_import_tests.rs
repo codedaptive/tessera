@@ -1,6 +1,7 @@
 use super::is_exported_import::is_exported_import;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn import(signature: Option<&str>) -> bool {
     let mut n = node(

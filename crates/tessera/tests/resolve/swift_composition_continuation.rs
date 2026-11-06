@@ -2,7 +2,7 @@
 //! `swift-composition-continuation.test.ts`, its indexed-project half). Not ported: the `joinSwiftCompositionContinuations`
 //! rewrite itself, which is extraction (the extract lane's).
 
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 use crate::support::e2e::Graph;
 

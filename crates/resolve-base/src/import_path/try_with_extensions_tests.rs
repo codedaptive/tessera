@@ -2,7 +2,7 @@
 
 use super::test_fixture::project;
 use super::try_with_extensions::try_with_extensions;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn the_first_suffix_in_language_order_wins() {

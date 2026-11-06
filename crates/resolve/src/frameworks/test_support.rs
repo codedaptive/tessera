@@ -1,13 +1,17 @@
 //! In-memory framework fixtures shared by sibling unit tests.
 
 use super::{FrameworkExtractionResult, FrameworkResolver};
-use crate::resolve::{
-    context::ResolutionContext,
-    rust::RustMemo,
-    test_support::{node, uref},
-    types::{ResolvedRef, UnresolvedRef},
-};
-use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc, Mutex,

@@ -5,8 +5,9 @@ use std::sync::OnceLock;
 use regex::Regex;
 
 use super::angle_arguments::angle_arguments;
-use crate::resolve::context::{file_lines, ResolutionContext};
-use crate::shared::Node;
+use ::resolve_base::context::file_lines;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
 
 fn parameter_name() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

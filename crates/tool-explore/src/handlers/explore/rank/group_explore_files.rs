@@ -4,13 +4,12 @@ use super::{
     ambient_declaration_files, is_low_value_file, is_usage_edge, relevance_kind_weight,
     ExploreFileGroup,
 };
-use crate::shared::NodeKind;
-use crate::tools::{
-    explore::diagnostics::ExploreCandidateMeta,
-    graph::{reader::GraphReader, symbol_lookup::SymbolLookupHost},
-    handlers::node::is_config_leaf_node,
-    project::IndexedProject,
-};
+use ::shared::NodeKind;
+use crate::explore::diagnostics::ExploreCandidateMeta;
+use ::graph::graph::reader::GraphReader;
+use ::graph::graph::symbol_lookup::SymbolLookupHost;
+use ::tool_support::handlers::node::is_config_leaf_node;
+use ::tool_support::project::IndexedProject;
 use std::collections::{HashMap, HashSet};
 pub(crate) fn group_explore_files(
     project: &IndexedProject,
@@ -44,7 +43,7 @@ pub(crate) fn group_explore_files(
     for n in g.subgraph.nodes() {
         let named_include = n.kind == NodeKind::Import
             && g.subgraph.roots.contains(&n.id)
-            && n.language == crate::shared::Language::Cobol;
+            && n.language == ::shared::Language::Cobol;
         if n.kind == NodeKind::Export
             || (n.kind == NodeKind::Import && !named_include)
             || is_config_leaf_node(n)

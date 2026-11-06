@@ -1,5 +1,4 @@
-//! `codegraph_node`: one symbol's place, source and trail, every definition of an ambiguous name, or a file read
-//! like the Read tool, as the fork's `handleNode` and `handleFileView` print them.
+//! tool-node's modules from the tools lane.
 
 mod container_kinds;
 mod container_outline;
@@ -9,10 +8,8 @@ mod file_symbol_map;
 mod format_node_details;
 mod format_trail;
 mod handle_file_view;
-mod handle_node;
-mod handle_node_js_offset;
-mod is_config_language;
-mod is_config_leaf_node;
+pub mod handle_node;
+pub mod handle_node_js_offset;
 mod is_file_stale_on_disk;
 mod js_whole_number;
 mod narrow_matches;
@@ -26,7 +23,6 @@ mod render_definitions;
 mod render_node_section;
 mod resolve_indexed_file;
 mod stale_node_section;
-
 pub use container_kinds::CONTAINER_KINDS;
 pub use container_outline::container_outline;
 pub use dependents_summary::dependents_summary;
@@ -37,8 +33,6 @@ pub use format_trail::format_trail;
 pub use handle_file_view::handle_file_view;
 pub use handle_node::handle_node;
 pub use handle_node_js_offset::handle_node_js_offset;
-pub use is_config_language::is_config_language;
-pub use is_config_leaf_node::is_config_leaf_node;
 pub use is_file_stale_on_disk::is_file_stale_on_disk;
 pub use narrow_matches::narrow_matches;
 pub use node_args::NodeArgs;
@@ -51,7 +45,6 @@ pub use render_definitions::render_definitions;
 pub use render_node_section::render_node_section;
 pub use resolve_indexed_file::resolve_indexed_file;
 pub use stale_node_section::stale_node_section;
-
 #[cfg(test)]
 mod container_outline_tests;
 #[cfg(test)]
@@ -70,10 +63,6 @@ mod handle_node_tests;
 mod handle_node_js_offset_tests;
 #[cfg(test)]
 mod js_whole_number_tests;
-#[cfg(test)]
-mod is_config_language_tests;
-#[cfg(test)]
-mod is_config_leaf_node_tests;
 #[cfg(test)]
 mod is_file_stale_on_disk_tests;
 #[cfg(test)]

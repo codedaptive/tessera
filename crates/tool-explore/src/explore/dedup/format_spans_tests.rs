@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::explore::session::*;
+use crate::explore::session::*;
 #[test]
 fn pointer_spans_are_bounded() {
     let r = (1..=6)

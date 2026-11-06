@@ -1,8 +1,11 @@
 //! `Store::delete_references_by_row_id`: only the rows named go; siblings, unknown ids and readers are handled.
 
-use crate::store::database::test_store::{reference, writer};
-use crate::store::database::{Store, StoreBatch, StoreError};
-use crate::store::test_dir::TestDir;
+use crate::database::test_store::reference;
+use crate::database::test_store::writer;
+use crate::database::Store;
+use crate::database::StoreBatch;
+use crate::database::StoreError;
+use crate::test_dir::TestDir;
 
 /// A writer holding three pending references from `a1` to `get` (lines 1, 2, 3) and one from `a2` to `get` (line 4).
 /// Returns their row ids in that order.

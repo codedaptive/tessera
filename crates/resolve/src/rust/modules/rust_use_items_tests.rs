@@ -1,6 +1,7 @@
 use super::rust_use_items::rust_use_items;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::sample_rust_project;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
 
 #[test]
 fn every_use_of_the_name_in_the_file_or_none_without_one() {

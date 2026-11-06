@@ -1,6 +1,6 @@
 //! Navigation help in Commander's fixed 80-column layout, without extension flags.
 
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 /// Describes each navigation command's arguments, options and defaults.
 pub(crate) fn nav_command_help(command: &str) -> String {

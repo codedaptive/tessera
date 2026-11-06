@@ -4,7 +4,7 @@ use std::time::Instant;
 
 use super::engine_test_support::hand_store;
 use super::sync_run::SyncRun;
-use crate::sync::IndexOptions;
+use crate::IndexOptions;
 
 #[test]
 fn follows_the_flag_and_is_false_without_one() {

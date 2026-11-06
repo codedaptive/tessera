@@ -6,7 +6,12 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use crate::extract::js::{is_js_space, is_word, js_regex, js_view, paren_group_end, word_end};
+use ::source_files::js::is_js_space;
+use ::source_files::js::is_word;
+use ::source_files::js::js_regex;
+use ::source_files::js::js_view;
+use ::source_files::js::paren_group_end;
+use ::source_files::js::word_end;
 
 /// Blank attribute macros after the name a declaration declares, or after its array brackets: thread-safety
 /// annotations on fields (`port::CondVar cv GUARDED_BY(mu);`), annotated parameters (`const absl::Cord* cord

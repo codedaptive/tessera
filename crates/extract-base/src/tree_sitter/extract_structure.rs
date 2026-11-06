@@ -2,7 +2,7 @@
 //! (f2b04c92 tree-sitter.ts:2694-2740, 2876-3041). Type aliases take `extract_type_alias` instead.
 
 use super::{declarations::{class_expression_head, CLASS_EXPRESSION_LANGUAGES}, extract_name, symbol_metadata, ExtractorContext};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

@@ -3,9 +3,12 @@
 //! in no impl or trait names nothing.
 
 use super::rust_self_type::rust_self_type;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Thing;\nimpl Thing {\n    pub fn run(&self) {}\n}\npub trait Shape {\n    fn area(&self) -> u8;\n}\nimpl Shape for Thing {\n    fn area(&self) -> u8 {\n        1\n    }\n}\nfn free() {}\n";
 

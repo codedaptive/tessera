@@ -1,8 +1,8 @@
 //! `KERNEL_LANGUAGES`: the languages the parsing kernel extracts.
 
-use crate::shared::Language;
+use ::shared::Language;
 
-/// The languages the kernel has a walker for, in the order of its own list (`crate::langs::LANGUAGES`, which
+/// The languages the kernel has a walker for, in the order of its own list (`::kernel::langs::LANGUAGES`, which
 /// `kernel_languages_tests.rs` checks this against). `extract_file` takes these; every other language needs a
 /// TypeScript-side extractor's Rust form (`TS_SIDE_LANGUAGES`).
 pub const KERNEL_LANGUAGES: [Language; 20] = [

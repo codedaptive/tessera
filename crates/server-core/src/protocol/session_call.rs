@@ -1,6 +1,6 @@
 //! Trusted session context supplied separately from a tool's wire arguments.
 
-use crate::server::allowlist::ToolAllowlist;
+use crate::allowlist::ToolAllowlist;
 use std::any::Any;
 use std::sync::Mutex;
 

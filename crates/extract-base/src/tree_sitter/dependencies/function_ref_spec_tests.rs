@@ -1,5 +1,5 @@
 use super::function_ref_spec;
-use crate::shared::Language;
+use ::shared::Language;
 #[test]
 fn specs_are_gated_and_cplusplus_requires_explicit_values() {
     assert!(function_ref_spec(Language::Erlang).is_none());

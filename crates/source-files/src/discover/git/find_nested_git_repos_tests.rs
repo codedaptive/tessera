@@ -1,6 +1,6 @@
 use std::fs;
 
-use crate::extract::discover::find_nested_git_repos;
+use crate::discover::find_nested_git_repos;
 
 #[test]
 fn finds_repos_within_the_depth_cap_and_outside_default_ignored_folders() {

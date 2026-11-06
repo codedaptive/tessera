@@ -11,13 +11,20 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use tessera::extract::{detect_language, extract_file};
-use tessera::resolve::frameworks::{extract_frameworks, FrameworkRegistry};
-use tessera::resolve::store_context::StoreContext;
-use tessera::resolve::store_driver::resolve_store_references;
-use tessera::resolve::types::UnresolvedRef;
-use tessera::shared::{Edge, FileRecord, Language, Node, UnresolvedReference};
-use tessera::store::{Store, StoreBatch};
+use ::source_files::detect_language;
+use ::extract::extract_file;
+use ::resolve::frameworks::extract_frameworks;
+use ::resolve::frameworks::FrameworkRegistry;
+use ::resolve_base::store_context::StoreContext;
+use ::resolve::store_driver::resolve_store_references;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Edge;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::UnresolvedReference;
+use ::store::Store;
+use ::store::StoreBatch;
 
 use super::built::Built;
 

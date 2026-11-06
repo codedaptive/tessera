@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 
 use persistence_kit::TypedValue;
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
 
 impl Store {
     /// Set `key` to `value`, stamped `updated_at` (milliseconds since the epoch, the caller's clock), replacing any

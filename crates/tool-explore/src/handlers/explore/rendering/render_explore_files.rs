@@ -4,7 +4,8 @@ use super::{
     file_render_budget, prepare_file_section, reservation_guarantee, restore_suppressed_source,
     ExploreAllocation, RenderContext, RenderLedger,
 };
-use crate::tools::{explore::diagnostics::ExploreDiagnostics, search::js_length};
+use crate::explore::diagnostics::ExploreDiagnostics;
+use ::search::search::js_length;
 pub(crate) fn render_explore_files(
     ctx: &RenderContext<'_>,
     files: &[ExploreFileGroup],

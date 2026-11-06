@@ -1,10 +1,12 @@
 use super::explore_allocation_candidates::explore_allocation_candidates;
 use super::explore_test_fixture::gather;
 use super::rank::{ExploreFileGroup, RankedExplore};
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::explore::diagnostics::ExploreCandidateMeta;
-use crate::tools::explore::session::ExploreLineRange;
-use crate::tools::project::test_project::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::explore::diagnostics::ExploreCandidateMeta;
+use crate::explore::session::ExploreLineRange;
+use ::tool_support::project::test_project::node;
 
 fn group(path: &str, nodes: Vec<Node>, meta: ExploreCandidateMeta) -> ExploreFileGroup {
     ExploreFileGroup {

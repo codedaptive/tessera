@@ -4,10 +4,12 @@
 use super::support::{fixture, language, tessera, Outcome, Project};
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
-use tessera::cli::{ASCII_GLYPHS, UNICODE_GLYPHS};
-use tessera::server::writer::{writer_pid_path, REBUILD_LOCK_FILE};
-use tessera::shared::test_support::TempDir;
-use tessera::shared::PROGRAM_NAME;
+use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::UNICODE_GLYPHS;
+use ::host_lock::writer::writer_pid_path;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::shared::test_support::TempDir;
+use ::shared::PROGRAM_NAME;
 
 fn ok(out: String) -> Outcome {
     Outcome { code: 0, out, err: String::new() }
@@ -35,7 +37,7 @@ fn count(path: &str) -> u32 {
     fixture().metadata()[path].1
 }
 
-fn full_tree(g: &tessera::cli::Glyphs) -> String {
+fn full_tree(g: &::cli_support::Glyphs) -> String {
     let (b, l, p) = (g.tree_branch, g.tree_last, g.tree_pipe);
     format!(
         "\nProject Structure (6 files):\n\n\

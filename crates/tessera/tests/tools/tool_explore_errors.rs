@@ -2,7 +2,7 @@
 //! source file that has gone from disk after indexing are each an error answer, never a not-found answer.
 use rusqlite::Connection;
 use serde_json::json;
-use tessera::store::location::database_path;
+use ::store::location::database_path;
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_calls::focused_call;

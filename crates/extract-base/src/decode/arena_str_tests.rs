@@ -1,7 +1,7 @@
 use super::arena_str::arena_str;
 use super::test_tables::str_ref;
-use crate::buffers::NONE;
-use crate::extract::KernelError;
+use ::kernel::buffers::NONE;
+use crate::KernelError;
 
 #[test]
 fn absent_offset_is_none() {

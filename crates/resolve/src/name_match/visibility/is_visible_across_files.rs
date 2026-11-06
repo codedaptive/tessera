@@ -1,10 +1,10 @@
 //! `is_visible_across_files`: visibility for callers without a resolver's Rust memo.
 
 use super::is_visible_target_with_rust::is_visible_target_with_rust;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::RustMemo;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::Node;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustMemo;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 /// Rejects a name match's settled target rather than promoting another candidate (fork `isVisibleAcrossFiles`).
 /// The driver's `RustMemo::is_visible_target` supplies typed-receiver evidence; fuzzy callers use this signature.

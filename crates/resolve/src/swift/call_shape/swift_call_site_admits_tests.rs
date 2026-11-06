@@ -1,9 +1,13 @@
 use super::swift_call::SwiftCall;
 use super::swift_call_kind::SwiftCallKind;
 use super::swift_call_site::SwiftCallSite;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn method(qualified: &str) -> Node {
     node(

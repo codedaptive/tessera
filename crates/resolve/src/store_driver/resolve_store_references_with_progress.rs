@@ -2,9 +2,11 @@
 
 use super::persist_batch::persist_batch;
 use super::StoreResolution;
-use crate::resolve::driver::{ImportStrategy, ReferenceResolver};
-use crate::resolve::store_context::StoreContext;
-use crate::store::{Store, StoreError};
+use ::resolve_base::driver::ImportStrategy;
+use crate::driver::ReferenceResolver;
+use ::resolve_base::store_context::StoreContext;
+use ::store::Store;
+use ::store::StoreError;
 
 /// `resolve_store_references`, with `progress` called after each persisted batch with the number of references
 /// tried so far in the run (both phases together), so a build can report its `Resolving` phase as it goes (the

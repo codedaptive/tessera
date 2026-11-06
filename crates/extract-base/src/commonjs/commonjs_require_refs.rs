@@ -2,9 +2,15 @@
 
 use std::collections::HashSet;
 
-use crate::extract::js::{is_js_space, is_word, js_trim, js_view};
+use ::source_files::js::is_js_space;
+use ::source_files::js::is_word;
+use ::source_files::js::js_trim;
+use ::source_files::js::js_view;
 use super::strip_c_style_comments;
-use crate::shared::{EdgeKind, Language, ReferenceKind, UnresolvedReference};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 /// The `imports` references a CommonJS `require('…')` makes, read from the source after extraction as the fork reads
 /// them beside the kernel's tables: one per distinct local specifier (a relative or rooted path, or a project alias

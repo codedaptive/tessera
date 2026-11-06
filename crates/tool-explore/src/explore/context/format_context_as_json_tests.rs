@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::graph::traversal::Subgraph;
+use ::graph::graph::traversal::Subgraph;
 #[test]
 fn empty_context_still_has_structured_arrays() {
     let c = build_task_context("", Subgraph::default(), &Default::default(), &mut |_| {
@@ -20,8 +20,10 @@ fn empty_context_still_has_structured_arrays() {
 
 #[test]
 fn nav_rework_populated_node_projection_matches_pinned_json_text() {
-    use crate::shared::{Language, NodeKind, Visibility};
-    use crate::tools::project::test_project::node;
+    use ::shared::Language;
+    use ::shared::NodeKind;
+    use ::shared::Visibility;
+    use ::tool_support::project::test_project::node;
     let mut n = node("alpha", NodeKind::Function, "src/a.rs", Language::Rust);
     n.signature = Some("fn alpha()".into());
     n.docstring = Some("docs".into());

@@ -1,6 +1,6 @@
 //! `NamedCopybook`: one copybook member a query names, with what the index knows about it.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// A copybook member and its source file(s) and include sites.
 #[derive(Debug, Clone, PartialEq)]

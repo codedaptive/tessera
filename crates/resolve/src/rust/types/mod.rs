@@ -1,4 +1,5 @@
-//! Rust written types and lexical type lookup, independent of shared method matching.
+//! resolve's modules from the resolve lane.
+
 mod rust_bare_type_candidates;
 mod rust_before_where;
 mod rust_derived_names;
@@ -67,7 +68,6 @@ pub(crate) use rust_type_kind::RustTypeKind;
 pub(crate) use rust_type_lookup::rust_type_lookup;
 pub(crate) use rust_type_read::RustTypeRead;
 pub(crate) use rust_written_type::RustWrittenType;
-
 #[cfg(test)]
 mod rust_alias_target_tests;
 #[cfg(test)]

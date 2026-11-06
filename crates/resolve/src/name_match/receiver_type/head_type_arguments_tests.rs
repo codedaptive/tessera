@@ -1,9 +1,10 @@
 //! The type arguments a head gives a supertype.
 
 use super::head_type_arguments::head_type_arguments;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn args(text: &str, sup: &str) -> Vec<String> {
     let mut ctx = MemoryContext::default();

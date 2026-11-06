@@ -1,6 +1,10 @@
 use super::in_degree::in_degree;
-use crate::shared::{Edge, EdgeKind, Language, NodeKind};
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Value};
 
 fn edge(source: &str, target: &str, kind: EdgeKind, line: Option<u32>) -> Edge {

@@ -4,8 +4,10 @@ use super::{
     rust_captures, rust_generic_bounds, rust_is_primitive_type, rust_path_head, rust_self_type,
     RustTypeKind, RustWrittenType,
 };
-use crate::resolve::rust::{scope::rust_scopes_of, scopes::split_rust_top_level, RustCx};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 fn traits(text: &str) -> Vec<String> {
     split_rust_top_level(text, b'+')

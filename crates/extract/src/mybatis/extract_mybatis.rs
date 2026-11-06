@@ -3,12 +3,19 @@
 
 use std::time::Instant;
 
-use super::super::js::{js_view, line_number, line_starts};
-use super::super::markup::{bare_ref, contains_edge, markup_file_node, now_ms};
+use ::source_files::js::js_view;
+use ::source_files::js::line_number;
+use ::source_files::js::line_starts;
+use ::extract_base::markup::bare_ref;
+use ::extract_base::markup::contains_edge;
+use ::extract_base::markup::markup_file_node;
+use ::extract_base::markup::now_ms;
 use super::{
     find_mapper_root, include_refids, include_target, quoted_attr, scan_statements, statement_node, strip_xml_comments,
 };
-use crate::shared::{EdgeKind, ExtractionResult, Language};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 /// The extraction of the XML file `file_path` with text `source`. Every file gets its file node (`markup_file_node`).
 /// A MyBatis 3 `<mapper namespace>` or iBatis 2 `<sqlMap>` file also gets a method node per statement element with

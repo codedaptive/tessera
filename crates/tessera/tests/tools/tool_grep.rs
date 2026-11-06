@@ -2,9 +2,10 @@
 use super::indexed_repo::IndexedRepo;
 use serde_json::{json, Value};
 use std::process::Command;
-use tessera::server::anchor::RepoAnchor;
-use tessera::server::protocol::{ToolCall, ToolResult};
-use tessera::tools::registry::tool_registry;
+use ::server_core::anchor::RepoAnchor;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::cli::registry::tool_registry;
 
 fn require_rg() {
     let program = std::env::var("CODEGRAPH_RG").unwrap_or_else(|_| "rg".into());
@@ -127,7 +128,7 @@ fn cross_file_exact_match_is_questionable_and_strict_drops_it() {
         .next()
         .unwrap();
     let edges = store
-        .edges_in(&target.id, &[tessera::shared::EdgeKind::Calls])
+        .edges_in(&target.id, &[::shared::EdgeKind::Calls])
         .unwrap();
     assert_eq!(edges.len(), 1);
     assert_eq!(

@@ -1,9 +1,10 @@
 //! Original-text location, UTF-16 coordinates, continuation bounds, and the Rust-only call-shape gate.
 
 use super::{rust_call_shape, RustCallShapeKind};
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::uref;
-use crate::shared::{EdgeKind, Language};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 fn shape(source: &str, name: &str, column: u32) -> Option<RustCallShapeKind> {
     let mut ctx = MemoryContext::default();

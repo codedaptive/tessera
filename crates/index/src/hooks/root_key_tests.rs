@@ -1,5 +1,5 @@
 use super::root_key::root_key;
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn the_resolved_root_or_the_lexical_one() {

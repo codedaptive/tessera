@@ -1,6 +1,6 @@
 //! The fork's `isLanguageSupported`: 32 WASM grammar IDs and nine custom/file-level formats.
 
-use crate::shared::Language;
+use ::shared::Language;
 
 // Grammar availability, not EXTENSION_MAP membership: cfquery has no built-in extension.
 const SUPPORTED: [Language; 41] = [

@@ -3,7 +3,8 @@
 use std::collections::{HashMap, HashSet};
 
 use super::lower_path_index::LowerPathIndex;
-use crate::tools::search::paths::{QueryLineAnchor, QuerySetAsideMatch};
+use crate::search::paths::QueryLineAnchor;
+use crate::search::paths::QuerySetAsideMatch;
 
 /// The query's tokens, the index, the limits and lookups, and what the passes have found so far.
 pub(super) struct PinState<'a> {

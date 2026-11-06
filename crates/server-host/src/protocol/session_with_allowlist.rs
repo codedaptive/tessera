@@ -1,7 +1,7 @@
 //! `Session::with_allowlist`.
 
 use super::Session;
-use crate::server::allowlist::ToolAllowlist;
+use ::server_core::allowlist::ToolAllowlist;
 
 impl Session {
     /// The session with `allowlist` deciding what `tools/list` shows and which tools it may call

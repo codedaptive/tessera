@@ -2,7 +2,8 @@
 
 use serde_json::Value;
 
-use crate::shared::{Edge, Provenance};
+use ::shared::Edge;
+use ::shared::Provenance;
 
 use super::js_value::{js_string, js_truthy};
 use super::synthesized_hop::SynthesizedHop;

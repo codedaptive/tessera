@@ -2,7 +2,8 @@
 //! tests is resolution).
 
 use super::extract_razor;
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn names(path: &str, src: &str) -> Vec<String> {
     extract_razor(path, src)

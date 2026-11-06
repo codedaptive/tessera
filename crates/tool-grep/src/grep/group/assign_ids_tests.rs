@@ -1,5 +1,6 @@
 use super::assign_ids::assign_ids;
-use crate::tools::grep::result::{GrepGroup, GrepSymbolRef};
+use crate::grep::result::GrepGroup;
+use crate::grep::result::GrepSymbolRef;
 
 fn group(id: Option<&str>) -> GrepGroup {
     GrepGroup {

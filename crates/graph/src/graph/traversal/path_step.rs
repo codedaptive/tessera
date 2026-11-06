@@ -1,6 +1,7 @@
 //! `PathStep`: one step of a path `find_path` returns.
 
-use crate::shared::{Edge, Node};
+use ::shared::Edge;
+use ::shared::Node;
 
 /// A node on a path and the edge that led to it; the first step has no edge.
 #[derive(Debug, Clone, PartialEq)]

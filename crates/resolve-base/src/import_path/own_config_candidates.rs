@@ -1,10 +1,11 @@
 //! `own_config_candidates`: where the importing app's own config reads a bare specifier from.
 
 use super::is_esm_language::is_esm_language;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::path_aliases::{alias_and_base_url_candidates, apply_aliases};
-use crate::resolve::project_config::ProjectConfig;
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use crate::path_aliases::alias_and_base_url_candidates;
+use crate::path_aliases::apply_aliases;
+use crate::project_config::ProjectConfig;
+use ::shared::Language;
 
 /// `scheme:` at the start of a specifier (`node:fs`, `https://x`).
 fn has_scheme(import_path: &str) -> bool {

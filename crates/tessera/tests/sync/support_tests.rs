@@ -1,4 +1,5 @@
-use tessera::sync::{Git, GitAnswer};
+use ::repo_state::Git;
+use ::repo_state::GitAnswer;
 
 use crate::support::{git, temp_tree, PatientGit};
 

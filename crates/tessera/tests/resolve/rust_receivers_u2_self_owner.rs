@@ -9,7 +9,8 @@
 //! (each fixture has one).
 
 use crate::support::e2e::Graph;
-use tessera::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 
 /// `file:qualifiedName` of each `calls` target out of the method `run` of `file`, sorted.
 fn run_targets(g: &Graph, file: &str) -> Vec<String> {

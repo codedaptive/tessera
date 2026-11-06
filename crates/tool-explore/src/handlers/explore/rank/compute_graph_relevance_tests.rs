@@ -1,6 +1,6 @@
 use super::super::rendering::explore_render_fixture_tests::edge;
 use super::*;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 #[test]
 fn restart_mass_is_conserved_and_disconnected_nodes_get_no_seeded_mass() {
     let scores = compute_graph_relevance(

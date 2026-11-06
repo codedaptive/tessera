@@ -1,6 +1,10 @@
 use super::build_file_record;
-use crate::extract::{hash_content, size_exceeded_error, SourceStat};
-use crate::shared::{ExtractionResult, Language, Node};
+use ::source_files::hash_content;
+use ::source_files::size_exceeded_error;
+use ::source_files::SourceStat;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::Node;
 
 fn stat() -> SourceStat {
     SourceStat { size: 42, modified_at: 1_700_000_000_123 }

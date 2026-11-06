@@ -1,7 +1,10 @@
 //! Test-only mappings for exercising the generic walker, never a production language registration.
 
 use super::*;
-use crate::shared::{EdgeKind, ExtractionResult, Language, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 pub struct Config {
     pub functions: &'static [&'static str],
@@ -111,7 +114,7 @@ impl LanguageExtractor for Config {
 pub fn run(source: &str, config: &Config) -> ExtractionResult {
     extract_tree_sitter("src/test.rs", source, config)
 }
-pub fn named<'a>(result: &'a ExtractionResult, name: &str) -> &'a crate::shared::Node {
+pub fn named<'a>(result: &'a ExtractionResult, name: &str) -> &'a ::shared::Node {
     result
         .nodes
         .iter()

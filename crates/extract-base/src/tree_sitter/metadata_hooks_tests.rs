@@ -1,7 +1,9 @@
 use super::{
     callable_test_support::CallableFixture, extract_tree_sitter, test_support::*, WalkerOptions,
 };
-use crate::shared::{EdgeKind, ExtractionResult, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::ReferenceKind;
 
 #[test]
 fn absent_metadata_hooks_leave_function_flags_absent_instead_of_false() {

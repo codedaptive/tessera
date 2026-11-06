@@ -1,8 +1,13 @@
 //! The methods a by-name guess chooses among.
 
 use super::method_name_candidates::method_name_candidates;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn method(id: &str, qn: &str, file: &str, language: Language) -> Node {
     let name = qn.rsplit("::").next().unwrap();

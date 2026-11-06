@@ -2,7 +2,7 @@
 //! same-named modules in different crates. The fixture keeps the fork's public/private reexport boundaries.
 
 use crate::support::e2e::Graph;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn globs_bring_only_what_the_walked_module_passes_on() {

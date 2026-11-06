@@ -8,14 +8,25 @@
 //! reject unvalidated namesakes and non-call references; import and script controls preserve their own routing.
 //! The driver's outer Swift type, generic-parameter and Rust scope gates still apply to the retry's result.
 
-use super::{ImportStrategy, ReferenceResolver};
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::resolve::name_match::{gate_language_match, match_reference};
-use crate::resolve::rust::RustMemo;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{declared, node, rust_project, uref};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::resolve_base::driver::ImportStrategy;
+use super::ReferenceResolver;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::gate_language_match;
+use crate::name_match::match_reference;
+use crate::rust::RustMemo;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::test_support::declared;
+use ::resolve_base::test_support::node;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// `Foo::new()` returns `Foo`, which has a private `bar` in another file.
 const FOO_PRIVATE_BAR: &str = "pub struct Foo;\nimpl Foo {\n    pub fn new() -> Self {\n        Foo\n    }\n    fn bar(&self) {}\n}\n";
@@ -291,7 +302,7 @@ fn u3_a_private_synthetic_qualified_chain_answer_cannot_hitchhike_on_the_retry()
         Language::Rust,
         1,
     );
-    decoy.visibility = Some(crate::shared::Visibility::Private);
+    decoy.visibility = Some(::shared::Visibility::Private);
     ctx.add_node(decoy);
     let r = call_ref(&ctx, CHAIN, EdgeKind::Calls.into(), "src/b.rs", 3);
     assert_eq!(resolve(&ctx, &r), None);

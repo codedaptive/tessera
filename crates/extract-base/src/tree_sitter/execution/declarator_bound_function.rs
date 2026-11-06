@@ -1,6 +1,6 @@
 //! An anonymous function bound whole by a simple declarator (f2b04c92 tree-sitter.ts:7313-7334, #1669).
 
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// `const NAME = () => {…}` / `= function () {…}` in the JS family: the function is the declarator's whole value and

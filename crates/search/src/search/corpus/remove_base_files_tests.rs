@@ -1,6 +1,6 @@
 use super::base_path::base_path;
 use super::remove_base_files::remove_base_files;
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 fn touch(path: &std::path::Path) {
     std::fs::write(path, b"x").unwrap();

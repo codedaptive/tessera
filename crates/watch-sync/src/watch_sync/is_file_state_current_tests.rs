@@ -1,8 +1,9 @@
 //! Pins the fork's Windows metadata guard on any host: it is a pure function of the stat and the record.
 
 use super::is_file_state_current;
-use crate::extract::SourceStat;
-use crate::shared::{FileRecord, Language};
+use ::source_files::SourceStat;
+use ::shared::FileRecord;
+use ::shared::Language;
 
 fn record(size: u64, modified_at: i64) -> FileRecord {
     FileRecord {

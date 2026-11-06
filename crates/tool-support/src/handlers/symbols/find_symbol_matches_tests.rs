@@ -1,5 +1,7 @@
-use crate::shared::{Node, NodeKind};
-use crate::tools::handlers::test_graph::{graph_project, symbol};
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::handlers::test_graph::graph_project;
+use crate::handlers::test_graph::symbol;
 
 use super::find_symbol_matches::find_symbol_matches;
 

@@ -1,7 +1,7 @@
 //! Metadata defaults differ by semantic kind: absent flags never become false on every symbol.
 
 use super::{docstring_for, ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn symbol_metadata(node: Node, kind: NodeKind, ctx: &ExtractorContext) -> NodeExtra {

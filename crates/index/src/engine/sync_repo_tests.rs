@@ -1,11 +1,16 @@
 use super::engine_test_support::{built, put, snapshot};
-use crate::shared::EdgeKind;
-use crate::store::Store;
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::{
-    index_repo, sync_repo, IndexOptions, IndexPhase, NoSearchSink, RecordingSearchSink, ResolutionOutcome, SinkCall,
-    SyncResult,
-};
+use ::shared::EdgeKind;
+use ::store::Store;
+use ::repo_state::git::fake_git::temp_dir;
+use crate::index_repo;
+use crate::sync_repo;
+use crate::IndexOptions;
+use crate::IndexPhase;
+use crate::NoSearchSink;
+use crate::RecordingSearchSink;
+use crate::ResolutionOutcome;
+use crate::SinkCall;
+use crate::SyncResult;
 
 // A grouped use emits the two full bindings and one generic `crate` reference.
 const A: &str = "use crate::{helper, other};\n\npub fn a() {\n    helper();\n    other();\n}\n";
@@ -19,7 +24,7 @@ const FILES: [(&str, &str); 4] = [
 ];
 
 /// A cold build of `root` as it is now, resolved, every row stamped `indexed_at` 1.
-fn cold(root: &std::path::Path) -> (crate::sync::git::test_dir::TestDir, Store) {
+fn cold(root: &std::path::Path) -> (::repo_state::git::test_dir::TestDir, Store) {
     let dir = temp_dir("sync-repo-cold");
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     let options = IndexOptions { indexed_at: Some(1), ..IndexOptions::default() };
@@ -156,7 +161,7 @@ fn scan_config_low_level_sync_repo_default_reads_no_codegraph_json() {
     assert!(result.removed.is_empty(), "the low-level default keeps the zero-config scope: {result:?}");
     assert!(store.file_by_path("b.rs").unwrap().is_some());
     assert!(store.file_by_path("page.tmpl").unwrap().is_none(), "no configured discovery overrides");
-    assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, crate::shared::Language::Rust);
+    assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, ::shared::Language::Rust);
     assert!(!store.nodes_by_name("added").unwrap().is_empty());
 }
 

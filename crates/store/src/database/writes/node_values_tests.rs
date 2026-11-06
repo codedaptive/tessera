@@ -2,8 +2,8 @@
 
 use persistence_kit::TypedValue;
 
-use crate::store::database::test_store::node;
-use crate::store::database::writes::node_values::node_values;
+use crate::database::test_store::node;
+use crate::database::writes::node_values::node_values;
 
 #[test]
 fn adds_the_name_with_ascii_letters_lowered_only() {

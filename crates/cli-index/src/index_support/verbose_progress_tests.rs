@@ -1,6 +1,7 @@
 use super::verbose_progress;
-use crate::cli::ASCII_GLYPHS;
-use crate::sync::{IndexPhase, IndexProgress};
+use ::cli_support::ASCII_GLYPHS;
+use ::index::IndexPhase;
+use ::index::IndexProgress;
 use std::io::{self, Write};
 
 fn feed(state: &mut (Option<IndexPhase>, i64), elapsed: f64, p: IndexProgress, out: &mut Vec<u8>) {

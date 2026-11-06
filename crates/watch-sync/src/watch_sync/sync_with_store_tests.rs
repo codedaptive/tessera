@@ -1,9 +1,12 @@
 use super::watch_sync_test_support::{changed, rescan};
 use super::{sync_with_store, WatchSyncError};
-use crate::extract::{build_scope_ignore, ScanConfig};
-use crate::store::Store;
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::{index_repo, IndexOptions, NoSearchSink};
+use ::source_files::build_scope_ignore;
+use ::source_files::ScanConfig;
+use ::store::Store;
+use ::repo_state::git::fake_git::temp_dir;
+use ::index::index_repo;
+use ::index::IndexOptions;
+use ::index::NoSearchSink;
 
 #[test]
 fn syncs_the_named_paths_with_the_given_scope_and_a_rescan_whole() {

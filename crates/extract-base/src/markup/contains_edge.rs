@@ -1,6 +1,7 @@
 //! `contains_edge`: the `{ source, target, kind: 'contains' }` edge the fork's markup extractors write.
 
-use crate::shared::{Edge, EdgeKind};
+use ::shared::Edge;
+use ::shared::EdgeKind;
 
 /// A `contains` edge from `source` to `target`, with no line, column, metadata or provenance.
 pub(crate) fn contains_edge(source: &str, target: &str) -> Edge {

@@ -5,8 +5,9 @@ use std::path::{Component, Path};
 use super::common_dir_answer::CommonDirAnswer;
 use super::same_directory::same_directory;
 use super::{git_common_dir, git_worktree_root, NestedRepository, NestedVerdict};
-use crate::shared::git::{canonical_path, nearest_existing_directory};
-use crate::sync::Git;
+use ::shared::git::canonical_path;
+use ::shared::git::nearest_existing_directory;
+use crate::Git;
 
 /// The fork's `classifyNestedRepository`. The up-walk to the nearest index crosses a nested repository's boundary
 /// (an embedded clone, a submodule, a gitignored checkout) without noticing, so a caller asks this before answering

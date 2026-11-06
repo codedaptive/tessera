@@ -1,7 +1,8 @@
 //! `cfnptr_scan_files`: the cfnptr extraction sweep over a batch of C files (upstream's `cfnptr_scan_files`).
 
 use super::{CfnptrFacts, CfnptrField, CfnptrFileIn, CfnptrStructOut};
-use crate::cfnptr::{scan_file, StructExtent};
+use ::kernel::cfnptr::scan_file;
+use ::kernel::cfnptr::StructExtent;
 
 /// The sweep facts for each file, in input order: the kernel's `scan_file` over the file's raw text and struct
 /// extents, its output carried field for field into `CfnptrFacts`, as upstream's Node wrapper does.

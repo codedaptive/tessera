@@ -1,5 +1,5 @@
 use super::razor_block_refs;
-use crate::shared::Language;
+use ::shared::Language;
 
 fn refs(src: &str) -> Vec<(String, String, u32)> {
     let units: Vec<u16> = src.encode_utf16().collect();
@@ -33,7 +33,7 @@ fn a_block_the_kernel_declines_gives_a_warning_at_its_line_and_no_references() {
     let result = razor_block_refs("Page.razor", &units, "component:c");
     assert_eq!(result.errors.len(), 1);
     let warning = &result.errors[0];
-    assert_eq!((warning.severity, warning.line), (crate::shared::Severity::Warning, Some(2)));
+    assert_eq!((warning.severity, warning.line), (::shared::Severity::Warning, Some(2)));
     assert!(warning.message.starts_with("the kernel gave no result for a csharp code block: defer:"), "{}", warning.message);
     assert!(result.unresolved_references.iter().all(|r| r.line >= 6), "only the @code block's references");
     assert!(result.unresolved_references.iter().any(|r| r.reference_name == "Item"));

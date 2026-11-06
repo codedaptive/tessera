@@ -1,10 +1,9 @@
 use super::super::flow::ExploreFlow;
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::{
-    shared::NodeKind,
-    tools::{explore::source::SourceView, project::test_project::TestProject},
-};
+use ::shared::NodeKind;
+use crate::explore::source::SourceView;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn a_file_envelope_cannot_swallow_an_exact_body_or_explicit_anchor() {
     let mut envelope = sym("Class", 1, 100);
@@ -16,7 +15,7 @@ fn a_file_envelope_cannot_swallow_an_exact_body_or_explicit_anchor() {
     g.exact_ids.insert(exact.id.clone());
     g.anchor_spans.insert(
         "a.ts".into(),
-        vec![crate::tools::explore::session::ExploreLineRange { start: 70, end: 72 }],
+        vec![crate::explore::session::ExploreLineRange { start: 70, end: 72 }],
     );
     let flow = ExploreFlow::default();
     let text = "line\n".repeat(100);

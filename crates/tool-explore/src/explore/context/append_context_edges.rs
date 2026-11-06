@@ -1,5 +1,5 @@
 //! Context deduplicates relationship triples, not source call-site coordinates.
-use crate::shared::Edge;
+use ::shared::Edge;
 pub(super) fn append_context_edges(edges: &mut Vec<Edge>, incoming: &[Edge]) {
     for edge in incoming {
         if !edges

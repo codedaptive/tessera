@@ -8,7 +8,9 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::project_config_test_support::{cache_lock, config_path, mtime, set_mtime, strings, write_config, TempRoot};
-use crate::extract::{add_include_ignored_patterns, load_exclude_patterns, load_include_ignored_patterns};
+use crate::add_include_ignored_patterns;
+use crate::load_exclude_patterns;
+use crate::load_include_ignored_patterns;
 
 /// The writer's result for one new pattern, as its error kind on failure.
 fn add_one(root: &Path, pattern: &str) -> Result<usize, std::io::ErrorKind> {

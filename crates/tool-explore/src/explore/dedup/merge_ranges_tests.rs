@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::explore::session::*;
+use crate::explore::session::*;
 #[test]
 fn merges_without_detail_cap() {
     let r = (0..30)

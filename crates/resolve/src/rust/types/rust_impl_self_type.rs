@@ -1,7 +1,7 @@
 //! `rust_impl_self_type`: the implementing path and arguments after an impl's own generics.
 
 use super::rust_path_head;
-use crate::resolve::rust::scopes::angle_close;
+use crate::rust::scopes::angle_close;
 
 /// The impl's self path and whether it names a reference, as in the fork's `rustImplSelfType`.
 pub(crate) fn rust_impl_self_type(header: &str) -> Option<(Vec<String>, String, String, bool)> {

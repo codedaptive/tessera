@@ -1,5 +1,7 @@
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::handlers::test_graph::symbol;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::handlers::test_graph::symbol;
 
 use super::is_config_leaf_node::is_config_leaf_node;
 

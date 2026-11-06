@@ -2,9 +2,9 @@
 
 use persistence_kit::TypedValue;
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::text_eq::text_eq;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::text_eq::text_eq;
 
 impl Store {
     /// The value of `key`, or `None` when it was never set (the fork's `getMetadata`).

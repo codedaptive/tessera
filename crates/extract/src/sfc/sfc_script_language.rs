@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use super::super::js::js_regex;
-use crate::shared::Language;
+use ::source_files::js::js_regex;
+use ::shared::Language;
 
 static TS_LANG_ATTR: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r#"lang\s*=\s*["'](ts|typescript)["']"#, ""));
 static TSX_LANG_ATTR: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r#"lang\s*=\s*["']tsx["']"#, ""));

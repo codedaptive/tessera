@@ -1,6 +1,7 @@
 //! `CallSiteRow`: the fork's direct-neighbour row (src/graph/traversal.ts, 4fdda779).
 
-use crate::shared::{Edge, Node};
+use ::shared::Edge;
+use ::shared::Node;
 
 /// A direct caller or callee with its distinct edge sites to the requested symbol (fork #2909).
 #[derive(Debug, Clone, PartialEq)]

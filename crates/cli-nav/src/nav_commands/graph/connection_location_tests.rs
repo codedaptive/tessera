@@ -1,5 +1,6 @@
 use super::connection_location::connection_location;
-use crate::shared::{Edge, Node};
+use ::shared::Edge;
+use ::shared::Node;
 use serde_json::json;
 
 fn node(line: u32) -> Node {

@@ -10,10 +10,13 @@ use crate::test_child::TestChild;
 use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant};
 
-use tessera::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
-use tessera::store::location::database_path;
-use tessera::store::Store;
-use tessera::sync::{BuilderClientOptions, BuilderClientTimings, BuilderProcessOptions};
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::store::location::database_path;
+use ::store::Store;
+use ::builder_process::BuilderClientOptions;
+use ::builder_process::BuilderClientTimings;
+use ::builder_process::BuilderProcessOptions;
 
 use crate::builder_service_support::{options as service_options, JobLines};
 
@@ -116,7 +119,7 @@ pub fn big_cold_build_fixture(repo: &Path) {
 /// Cold-builds `repo` into its own index in this process.
 pub fn index(repo: &Path) {
     let store = Store::open_writer(&database_path(repo)).unwrap();
-    let options = tessera::sync::IndexOptions::default();
-    tessera::sync::index_repo(repo, &store, &options, &mut tessera::sync::NoSearchSink, &mut |_| {}, None).unwrap();
+    let options = ::index::IndexOptions::default();
+    ::index::index_repo(repo, &store, &options, &mut ::index::NoSearchSink, &mut |_| {}, None).unwrap();
     store.close().unwrap();
 }

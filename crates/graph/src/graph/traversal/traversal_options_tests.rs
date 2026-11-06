@@ -1,6 +1,7 @@
 //! `TraversalOptions::default` is the fork's DEFAULT_OPTIONS.
 
-use crate::tools::graph::traversal::{TraversalDirection, TraversalOptions};
+use crate::graph::traversal::TraversalDirection;
+use crate::graph::traversal::TraversalOptions;
 
 #[test]
 fn defaults_match_the_fork() {

@@ -1,7 +1,7 @@
 //! Constructor references attach to the current stack scope, positioned on the construction.
 
 use super::{super::ExtractorContext, instantiation_target};
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

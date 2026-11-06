@@ -2,7 +2,10 @@
 
 use super::client_key::client_key;
 use super::client_state::ClientState;
-use crate::sync::{BuilderPush, BuilderReply, BuilderToServer, WatchSyncError};
+use ::builder::BuilderPush;
+use ::builder::BuilderReply;
+use ::builder::BuilderToServer;
+use ::watch_sync::WatchSyncError;
 
 /// The fork's `onMessage`. A reply answers its waiting request (`ok` with its result; otherwise `LockUnavailable`
 /// for the error name `LockUnavailableError`, else `Failed`, the message kept); a reply nobody waits for is dropped.

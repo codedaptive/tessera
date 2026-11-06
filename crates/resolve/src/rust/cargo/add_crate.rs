@@ -4,8 +4,8 @@ use super::graph_build::GraphBuild;
 use super::parse_package_name::parse_package_name;
 use super::parse_target_paths::parse_target_paths;
 use super::rust_crate::RustCrate;
-use crate::resolve::paths::normalize_path;
-use crate::resolve::rust::RustCx;
+use ::resolve_base::paths::normalize_path;
+use crate::rust::RustCx;
 
 /// Adds the crate whose manifest is `dir/Cargo.toml` (`Cargo.toml` for `""`), queued for its dependencies to be read
 /// (the fork's `add`). The name is read from the `[package]` section (axum-core's manifest writes `categories = [ … ]`

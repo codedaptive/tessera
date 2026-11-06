@@ -2,9 +2,10 @@ use std::collections::HashSet;
 
 use super::rust_file_module::rust_file_module;
 use super::rust_use_path_items::rust_use_path_items;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::sample_rust_project;
-use crate::shared::NodeKind;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
+use ::shared::NodeKind;
 
 fn segs(path: &str) -> Vec<String> {
     path.split("::").map(String::from).collect()

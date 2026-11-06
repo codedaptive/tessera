@@ -1,5 +1,5 @@
 use super::{resolving_frameworks, test_support::Stub, FrameworkResolver};
-use crate::shared::Language;
+use ::shared::Language;
 use std::sync::Arc;
 
 #[test]

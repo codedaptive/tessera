@@ -1,7 +1,7 @@
 //! Exported initializer and store collections expose function-valued pairs and method shorthand.
 
 use super::super::ExtractorContext;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

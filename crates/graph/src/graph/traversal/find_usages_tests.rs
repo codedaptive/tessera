@@ -1,7 +1,7 @@
 //! `find_usages`: every incoming edge with its source.
 
-use crate::tools::graph::test_support::graph_fixture;
-use crate::tools::graph::traversal::GraphTraverser;
+use crate::graph::test_support::graph_fixture;
+use crate::graph::traversal::GraphTraverser;
 
 #[test]
 fn finds_the_usages_of_a_symbol() {

@@ -2,13 +2,14 @@
 
 use persistence_kit::RowStore;
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::writes::batch_report::BatchReport;
-use crate::store::database::writes::insert_edges::insert_edges;
-use crate::store::database::writes::insert_nodes::insert_nodes;
-use crate::store::database::writes::reference_values::reference_values;
-use crate::store::database::writes::store_batch::StoreBatch;
-use crate::store::row::{file_record_to_columns, storage_values};
+use crate::database::base::store_error::StoreError;
+use crate::database::writes::batch_report::BatchReport;
+use crate::database::writes::insert_edges::insert_edges;
+use crate::database::writes::insert_nodes::insert_nodes;
+use crate::database::writes::reference_values::reference_values;
+use crate::database::writes::store_batch::StoreBatch;
+use crate::row::file_record_to_columns;
+use crate::row::storage_values;
 
 /// Write `batch` on `rows` (the caller's transaction): nodes replace a stored id; edges keep a stored duplicate;
 /// references are stored pending; file records replace a stored path. `Store::write_batch` and

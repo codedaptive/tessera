@@ -2,14 +2,15 @@
 
 use persistence_kit::StoragePredicate;
 
-use crate::shared::{Edge, EdgeKind};
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::ascending::ascending;
-use crate::store::database::query::kinds_in::kinds_in;
-use crate::store::database::query::query_mapped::query_mapped;
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::row::edge_from_row;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::ascending::ascending;
+use crate::database::query::kinds_in::kinds_in;
+use crate::database::query::query_mapped::query_mapped;
+use crate::database::query::text_eq::text_eq;
+use crate::row::edge_from_row;
 
 impl Store {
     /// The edges whose `target` is `id`, of any of `kinds` (every kind when empty), ordered by kind, source, line and

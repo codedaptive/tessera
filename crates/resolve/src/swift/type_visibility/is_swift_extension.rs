@@ -2,7 +2,9 @@
 
 use super::declares_extension::declares_extension;
 use super::swift_types::SwiftTypes;
-use crate::shared::{Language, Node, NodeKind};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 impl SwiftTypes<'_> {
     /// Whether this Swift node is an `extension` of a type rather than its declaration. Extraction classifies an

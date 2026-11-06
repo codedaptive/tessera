@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use crate::sync::WorktreeIndexMismatch;
+use ::repo_state::WorktreeIndexMismatch;
 
 use super::change_counts::ChangeCounts;
 use super::render_status::render_status;

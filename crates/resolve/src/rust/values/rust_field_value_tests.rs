@@ -3,11 +3,17 @@
 //! use), a wrapper such as `Pin<P>` is not unwrapped, and a type no project node declares yields nothing.
 
 use super::rust_field_value::rust_field_value;
-use crate::resolve::rust::scope::rust_scopes_of;
-use crate::resolve::rust::types::RustWrittenType;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{disk_context, node, uref};
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::disk_context;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 const LIB: &str = concat!(
     "pub struct Inner;\n",

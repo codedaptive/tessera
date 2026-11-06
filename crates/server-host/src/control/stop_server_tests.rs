@@ -1,8 +1,9 @@
 use super::test_server::{start, write_lock};
 use super::{stop_server, StopOutcome, StopReport};
-use crate::server::daemon::{ServerLock, ServerPaths};
-use crate::shared::test_pids::dead_pid;
-use crate::shared::test_repo::TempDir;
+use crate::daemon::ServerLock;
+use crate::daemon::ServerPaths;
+use ::shared::test_pids::dead_pid;
+use ::shared::test_repo::TempDir;
 use std::time::Duration;
 
 // A server is never stopped here: the only servers this process can run are in this process. Stopping a real
@@ -61,7 +62,7 @@ fn a_live_holder_that_does_not_answer_as_the_server_is_left_alone() {
 
 #[test]
 fn a_server_of_the_same_a_newer_or_an_unknown_release_is_kept() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("stop-kept");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let daemon = start(&paths, "2.0.0");

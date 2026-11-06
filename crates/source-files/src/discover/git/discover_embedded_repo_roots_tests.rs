@@ -1,7 +1,8 @@
 use std::fs;
 
-use crate::extract::discover::run_git;
-use crate::extract::discover::{discover_embedded_repo_roots, ScanConfig};
+use crate::discover::run_git;
+use crate::discover::discover_embedded_repo_roots;
+use crate::discover::ScanConfig;
 
 #[test]
 fn finds_untracked_clones_and_opted_in_ignored_ones() {

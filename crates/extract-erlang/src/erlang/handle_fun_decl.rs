@@ -1,8 +1,9 @@
 //! Clause identity includes arity. A continuation extends only endLine, retaining the first clause's endColumn.
 
 use super::{atom_text, collapsed_text, named_arg_count, preceding_spec, ErlangState};
-use crate::extract::tree_sitter::{ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::extract_base::tree_sitter::NodeExtra;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 use std::cell::RefCell;
 
@@ -59,7 +60,7 @@ pub(crate) fn handle_fun_decl(
                 || facts.exports.contains(&name)
         };
         let extra = NodeExtra {
-            docstring: crate::docstring::preceding_docstring(spec.unwrap_or(node), ctx.source),
+            docstring: ::kernel::docstring::preceding_docstring(spec.unwrap_or(node), ctx.source),
             signature,
             is_exported: Some(exported),
             ..NodeExtra::default()

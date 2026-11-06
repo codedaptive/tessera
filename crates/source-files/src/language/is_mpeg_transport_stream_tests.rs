@@ -1,5 +1,5 @@
 use super::is_mpeg_transport_stream;
-use crate::extract::MPEG_TS_SNIFF_BYTES;
+use crate::MPEG_TS_SNIFF_BYTES;
 
 const PACKET: usize = 188;
 

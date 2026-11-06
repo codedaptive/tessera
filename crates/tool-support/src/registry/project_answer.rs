@@ -2,9 +2,9 @@
 
 use serde_json::{Map, Value};
 
-use crate::server::protocol::ToolResult;
-use crate::sync::WorktreeIndexMismatch;
-use crate::tools::project::IndexedProject;
+use ::server_core::protocol::ToolResult;
+use ::repo_state::WorktreeIndexMismatch;
+use crate::project::IndexedProject;
 
 /// A handler: the answer from the open project, the call's arguments with trusted session focus injected by
 /// `ProjectTool::call_with_answer`, and the worktree mismatch (`handle_status` prints it; most handlers leave it to `ProjectTool`).

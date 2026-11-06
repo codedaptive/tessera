@@ -1,7 +1,10 @@
 use super::super::extract_script_block;
 use super::add_options_members;
-use crate::ids::node_id;
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::kernel::ids::node_id;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn members_become_methods_owning_the_calls_written_in_them() {

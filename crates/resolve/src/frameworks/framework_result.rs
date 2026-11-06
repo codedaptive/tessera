@@ -2,9 +2,11 @@
 //! Callers supply convention-specific fork scores so these answers compete with imports and ordinary name matches.
 
 use super::pick_by_name_and_kind::pick_by_name_and_kind;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::NodeKind;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::NodeKind;
 
 pub(super) fn framework_result(
     r: &UnresolvedRef,

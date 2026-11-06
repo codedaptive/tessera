@@ -1,7 +1,8 @@
 //! `name_substring_scan_order`: calibrate each kind shape against the product's noncovering native scan.
 
 use super::name_substring_index::NameSubstringIndex;
-use crate::store::{Store, StoreError};
+use crate::Store;
+use crate::StoreError;
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
 /// PersistenceKit exposes no EXPLAIN. A name-free projection with unindexed updated_at prevents covering scans,

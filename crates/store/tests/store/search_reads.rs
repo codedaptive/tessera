@@ -4,13 +4,16 @@
 
 use std::path::Path;
 
-use tessera::shared::{Language, NodeKind};
-use tessera::store::{CatalogNode, Store, StoreBatch};
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::store::CatalogNode;
+use ::store::Store;
+use ::store::StoreBatch;
 
 use crate::rows::{file, node};
 use crate::temp_dir::TempDir;
 
-fn write_file(store: &Store, path: &str, ids: &[&str]) -> Result<(), tessera::store::StoreError> {
+fn write_file(store: &Store, path: &str, ids: &[&str]) -> Result<(), ::store::StoreError> {
     let nodes: Vec<_> = ids
         .iter()
         .zip(1..)

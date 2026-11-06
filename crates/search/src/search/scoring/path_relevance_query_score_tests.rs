@@ -1,6 +1,6 @@
 //! `PathRelevanceQuery::score`.
 
-use crate::tools::search::scoring::PathRelevanceQuery;
+use crate::search::scoring::PathRelevanceQuery;
 
 #[test]
 fn scores_basename_then_directory_or_else_full_path() {

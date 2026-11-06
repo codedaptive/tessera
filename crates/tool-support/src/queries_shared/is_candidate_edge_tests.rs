@@ -1,6 +1,6 @@
 use super::declared_instance_confidence::DECLARED_INSTANCE_CONFIDENCE;
 use super::is_candidate_edge::is_candidate_edge;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use serde_json::{json, Value};
 
 #[test]

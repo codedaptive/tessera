@@ -2,7 +2,8 @@
 
 use std::collections::HashSet;
 
-use crate::shared::{EdgeKind, Node};
+use ::shared::EdgeKind;
+use ::shared::Node;
 
 use super::graph_traverser::GraphTraverser;
 

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use super::start_service::start_service;
-use crate::sync::BuilderQueueError;
+use ::builder::BuilderQueueError;
 
 fn busy() -> BuilderQueueError {
     BuilderQueueError::Busy { path: PathBuf::from("/state/q.db") }

@@ -1,6 +1,6 @@
 //! Decimal JavaScript `parseInt` for command-line numeric arguments.
 
-use crate::tools::search::is_js_whitespace;
+use ::search::search::is_js_whitespace;
 
 /// Reads the signed decimal prefix, preserving negative zero and non-finite results.
 pub(crate) fn js_parse_int(text: &str) -> f64 {

@@ -1,11 +1,13 @@
 //! `method_name_candidates`: the methods a by-name guess for a member call chooses among.
 
 use super::owner_name::owner_name;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
-use crate::resolve::name_match::visibility::is_lexically_reachable;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{is_test_path, Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
+use crate::name_match::visibility::is_lexically_reachable;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::is_test_path;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// HTTP and CRUD action names a framework dispatches to a view or controller (fork `DISPATCHED_ACTIONS`).
 const DISPATCHED_ACTIONS: [&str; 17] = [

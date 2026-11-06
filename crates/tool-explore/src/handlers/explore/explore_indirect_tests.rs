@@ -1,6 +1,8 @@
 use super::{explore_blast_file_list, explore_blast_more};
-use crate::shared::{is_test_file, Node};
-use crate::tools::{graph::traversal::GraphTraverser, handlers::focus::in_focus};
+use ::shared::is_test_file;
+use ::shared::Node;
+use ::graph::graph::traversal::GraphTraverser;
+use ::tool_support::handlers::focus::in_focus;
 use std::collections::HashSet;
 pub(crate) fn explore_indirect_tests(
     traverser: &GraphTraverser<'_>,

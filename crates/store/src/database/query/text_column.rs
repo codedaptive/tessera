@@ -2,8 +2,9 @@
 
 use std::collections::BTreeMap;
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::row::{RowError, SqlValue};
+use crate::database::base::store_error::StoreError;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 /// A required text column, borrowed so selecting ids and matching names need not copy row values.
 pub(in crate::store::database) fn text_column<'a>(

@@ -4,8 +4,8 @@ use std::sync::PoisonError;
 
 use persistence_kit::Storage;
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
 
 impl Store {
     /// Close the store. PersistenceKit's `close` buffers nothing and the connection closes when the store is

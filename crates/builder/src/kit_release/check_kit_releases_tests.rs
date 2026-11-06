@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
 use super::check_kit_releases;
-use crate::sync::git::fake_git::FakeGit;
-use crate::sync::GitAnswer;
+use ::repo_state::git::fake_git::FakeGit;
+use ::repo_state::GitAnswer;
 
 fn tags(names: &[&str]) -> GitAnswer {
     let lines: Vec<String> =

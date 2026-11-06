@@ -4,8 +4,8 @@ use queuekit::{wall_now_secs, DrainLease, QueueBackend};
 
 use super::queue_test_support::{open_queue, TestClock};
 use super::{BuilderQueue, BuilderQueueError, JobKind, QueueClock, BUILDER_QUEUE_FILENAME};
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::git::test_dir::TestDir;
+use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::test_dir::TestDir;
 
 /// A fresh state dir whose builder lease another owner heartbeated `age_secs` ago, written through the Kit.
 fn dir_with_foreign_lease(name: &str, age_secs: f64) -> TestDir {

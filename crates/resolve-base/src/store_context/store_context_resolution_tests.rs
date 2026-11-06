@@ -2,10 +2,17 @@
 //! answer remembered (a second call reads nothing) unless the memos are off.
 
 use super::{MemoBounds, StoreContext};
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::test_support::{node, TempStore};
-use crate::shared::{Edge, EdgeKind, FileRecord, Language, Node, NodeKind, UnresolvedReference};
-use crate::store::StoreBatch;
+use crate::context::ResolutionContext;
+use crate::test_support::node;
+use crate::test_support::TempStore;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::UnresolvedReference;
+use ::store::StoreBatch;
 
 fn record(path: &str) -> FileRecord {
     FileRecord {

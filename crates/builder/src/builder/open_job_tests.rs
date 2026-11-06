@@ -5,9 +5,11 @@ use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::open_index_writer::take_opened_with;
 use super::open_job::open_job;
-use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
-use crate::store::location::database_path;
-use crate::sync::{JobKind, WatchSyncError};
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::store::location::database_path;
+use crate::JobKind;
+use ::watch_sync::WatchSyncError;
 
 #[test]
 fn the_open_takes_the_writer_slot_opens_the_index_watches_and_queues_the_catch_up() {

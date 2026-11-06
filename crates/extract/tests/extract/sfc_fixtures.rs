@@ -11,8 +11,11 @@
 use std::path::{Path, PathBuf};
 
 use crate::golden_case::{canon, golden_path};
-use tessera::extract::extract_markup_file;
-use tessera::shared::{EdgeKind, ExtractionResult, Language, NodeKind};
+use ::extract::extract_markup_file;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn fixtures_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/extract/fixtures/markup/sfc")
@@ -77,7 +80,7 @@ fn every_component_file_but_razor_is_a_file_holding_its_component() {
             continue;
         }
         assert_eq!(result.nodes[0].id, format!("file:{fixture}"));
-        let holds = |e: &&tessera::shared::Edge| e.kind == EdgeKind::Contains && e.target == component.id;
+        let holds = |e: &&::shared::Edge| e.kind == EdgeKind::Contains && e.target == component.id;
         assert_eq!(result.edges.iter().filter(holds).map(|e| e.source.as_str()).collect::<Vec<_>>(), [result.nodes[0].id.as_str()]);
     }
 }

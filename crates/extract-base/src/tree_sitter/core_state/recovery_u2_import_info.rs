@@ -3,8 +3,13 @@
 
 use super::native_fixture::Native;
 use super::observe::{all_refs, extract_checked};
-use crate::extract::tree_sitter::{ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::ImportHookOutcome;
+use crate::tree_sitter::ImportInfo;
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 struct ImportAs {

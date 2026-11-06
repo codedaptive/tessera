@@ -2,7 +2,7 @@ use super::{
     collect_explore_emission::collect_explore_emission,
     explore_test_fixture::{project, section},
 };
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 fn text(s: &super::rendering::FileSection) -> String {
     format!("{}\n\n```{}\n{}\n```", s.header, s.language, s.body)
 }
@@ -19,7 +19,7 @@ fn only_exact_source_in_a_surviving_fence_enters_history() {
     );
     assert_eq!(
         answer.source_bytes,
-        u64::try_from(crate::tools::search::js_length(&s.body)).unwrap()
+        u64::try_from(::search::search::js_length(&s.body)).unwrap()
     );
     let dropped =
         collect_explore_emission(&project, "alphaFlow", &[section()], "only a pointer", true)

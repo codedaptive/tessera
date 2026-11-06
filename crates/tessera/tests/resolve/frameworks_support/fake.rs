@@ -7,11 +7,17 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use serde_json::{Map, Value};
-use tessera::resolve::context::ResolutionContext;
-use tessera::resolve::frameworks::{FrameworkExtractionResult, FrameworkResolver};
-use tessera::resolve::rust::RustMemo;
-use tessera::resolve::types::{AlsoTarget, ResolvedBy, ResolvedRef, UnresolvedRef};
-use tessera::shared::{EdgeKind, Language, Node};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve::frameworks::FrameworkExtractionResult;
+use ::resolve::frameworks::FrameworkResolver;
+use ::resolve::rust::RustMemo;
+use ::resolve_base::types::AlsoTarget;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
 
 /// The calls a fake received, in order: `detect`, `clear`, `resolve:<reference name>`.
 pub type Log = Arc<Mutex<Vec<String>>>;

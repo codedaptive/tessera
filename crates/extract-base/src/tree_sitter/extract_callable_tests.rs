@@ -1,5 +1,8 @@
 use super::{test_support::*, LanguageExtractor, LanguageHooks, WalkerOptions};
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 struct Receiver;

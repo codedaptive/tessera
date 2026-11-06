@@ -1,9 +1,13 @@
 //! `extract_rust_impl_item` through a native Rust extraction, at module scope and in a body (f2b04c92
 //! tree-sitter.ts:8201-8276).
 
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::members_types::native_fixture::Native;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn extract(source: &str) -> ExtractionResult {
     let native = Native {

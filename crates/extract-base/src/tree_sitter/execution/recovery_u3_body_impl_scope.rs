@@ -5,8 +5,12 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, refs_from};
-use crate::extract::tree_sitter::WalkerOptions;
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use crate::tree_sitter::WalkerOptions;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn rust_trait_options() -> WalkerOptions {
     WalkerOptions {

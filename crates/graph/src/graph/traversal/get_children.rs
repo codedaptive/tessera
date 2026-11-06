@@ -1,6 +1,7 @@
 //! `GraphTraverser::get_children`: the nodes a node directly contains.
 
-use crate::shared::{EdgeKind, Node};
+use ::shared::EdgeKind;
+use ::shared::Node;
 
 use super::graph_traverser::GraphTraverser;
 

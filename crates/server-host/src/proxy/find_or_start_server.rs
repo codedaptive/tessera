@@ -1,7 +1,9 @@
 //! Finding the machine server, or starting it.
 
 use super::{connect_with_hello, server_candidates, ServerConnect, SERVER_HELLO_TIMEOUT};
-use crate::server::daemon::{ensure_state_dir, ClientHello, ServerPaths};
+use crate::daemon::ensure_state_dir;
+use crate::daemon::ClientHello;
+use crate::daemon::ServerPaths;
 use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::time::{Duration, Instant};

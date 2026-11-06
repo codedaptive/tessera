@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::project::test_project::TestProject;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn reading_source_preserves_cr_and_rejects_missing_or_outside_paths() {
     let fixture = TestProject::with_rows("source-read", &[], &[], &[], false);

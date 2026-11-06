@@ -1,7 +1,12 @@
 use super::super::rendering::explore_render_fixture_tests::gather;
 use super::add_explore_glue::add_explore_glue;
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 
 fn func(id: &str, path: &str) -> Node {
     node(id, NodeKind::Function, path, Language::Typescript)

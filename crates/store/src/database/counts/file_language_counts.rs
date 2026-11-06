@@ -1,9 +1,9 @@
 //! `Store::file_language_counts`: files per language.
 
-use crate::shared::Language;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::counts::value_counts::value_counts;
+use ::shared::Language;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::counts::value_counts::value_counts;
 
 impl Store {
     /// The number of files of each language that has any, in `Language::ALL` order (the fork's `getStats`

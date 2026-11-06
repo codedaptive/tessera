@@ -1,18 +1,22 @@
 //! The entry point for a binary: the command line to an exit code.
 
-use super::botlink::{botlink_argv, botlink_command};
-use super::ServeEnv;
-use super::nav_commands::{nav_command, support::strip_color_flags};
-use super::{
-    builder_command, daemon_command, glyphs_for_terminal, serve_command, worktree_hook_command,
-};
-use crate::server::proxy::current_parent_pid;
-use crate::shared::PROGRAM_NAME;
-use crate::tools::registry::tool_registry;
+use ::cli_botlink::botlink::botlink_argv;
+use ::cli_botlink::botlink::botlink_command;
+use ::cli_support::ServeEnv;
+use ::cli_nav::nav_commands::nav_command;
+use ::cli_nav::nav_commands::support::strip_color_flags;
+use ::cli_host::builder_command;
+use ::cli_host::daemon_command;
+use ::cli_support::glyphs_for_terminal;
+use ::cli_host::serve_command;
+use ::cli_host::worktree_hook_command;
+use ::server_host::proxy::current_parent_pid;
+use ::shared::PROGRAM_NAME;
+use crate::registry::tool_registry;
 use std::io::IsTerminal;
 
 /// Runs the command line `args` (without the program name) and returns the process exit code, for a binary
-/// whose `main` is `std::process::exit(tessera::cli::run(std::env::args().skip(1).collect()))`. `serve` runs
+/// whose `main` is `std::process::exit(crate::run(std::env::args().skip(1).collect()))`. `serve` runs
 /// with the process's working directory, environment (`ServeEnv`, with this binary as the index builder's
 /// program), stdio and the tools lane's registry (`tools::registry::tool_registry`), whose tools answer from
 /// the projects' indexes. `daemon` (alias `daemons`)
@@ -94,7 +98,7 @@ fn run_maintenance(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         Ok(cwd) => cwd,
         Err(error) => { eprintln!("cannot read the working directory: {error}"); return 1; }
     };
-    super::index_maintenance_command(command, args, &cwd, env,
+    ::cli_index::index_maintenance_command(command, args, &cwd, env,
         &glyphs_for_terminal(), &mut std::io::stdin().lock(),
         &mut std::io::stdout(), &mut std::io::stderr())
 }

@@ -1,8 +1,8 @@
 //! The first adjacent static module/function pair is the spawn/apply target, even in node/time-prefixed variants.
 
 use super::{atom_text, named_arg_count};
-use crate::extract::tree_sitter::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn erlang_mfa_call(

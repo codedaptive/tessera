@@ -5,7 +5,8 @@ use std::sync::Mutex;
 
 use super::context_memo::ContextMemo;
 use super::ContextProfile;
-use crate::store::{Store, StoreError};
+use ::store::Store;
+use ::store::StoreError;
 
 /// The `ResolutionContext` a build resolves against (the fork's store-backed context): the graph reads go to the
 /// index database, the file reads (`read_file`, `file_exists`, `is_directory`, `list_directories`) to the project

@@ -3,7 +3,8 @@
 use std::fs;
 use std::path::Path;
 
-use crate::extract::liquid::json::{parse_json, JsonKind};
+use crate::liquid::json::parse_json;
+use crate::liquid::json::JsonKind;
 
 use super::config_warning::config_warning;
 use super::extract_extensions::extract_extensions;

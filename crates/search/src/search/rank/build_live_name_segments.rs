@@ -2,9 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::shared::NodeKind;
-use crate::store::CatalogNode;
-use crate::tools::search::segments::split_identifier_segments;
+use ::shared::NodeKind;
+use ::store::CatalogNode;
+use crate::search::segments::split_identifier_segments;
 
 pub(super) fn build_live_name_segments(rows: &[CatalogNode]) -> BTreeMap<String, Vec<String>> {
     let names = rows

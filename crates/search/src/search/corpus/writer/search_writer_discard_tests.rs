@@ -1,6 +1,7 @@
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{docs_of, node};
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::docs_of;
+use crate::search::corpus::corpus_test_support::node;
 
 fn names(dir: &TempDir) -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(&dir.path)

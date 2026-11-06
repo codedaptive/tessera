@@ -5,10 +5,14 @@ use std::collections::HashSet;
 use super::add_stats::add_stats;
 use super::keep_stored_endpoints::keep_stored_endpoints;
 use super::StoreResolution;
-use crate::resolve::driver::ReferenceResolver;
-use crate::resolve::store_context::StoreContext;
-use crate::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
-use crate::store::{Store, StoreBatch, StoreError};
+use crate::driver::ReferenceResolver;
+use ::resolve_base::store_context::StoreContext;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
+use ::store::Store;
+use ::store::StoreBatch;
+use ::store::StoreError;
 
 /// Resolves `batch` and writes the outcome (the fork's `resolveAndPersistBatched`, per batch):
 /// 1. one write of the resolved references' edges followed by the `references` edges a Swift `Type.member()`

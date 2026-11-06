@@ -1,7 +1,7 @@
 //! `CLASS_EXPRESSION_LANGUAGES`: the languages whose `class` node is a class expression (f2b04c92 tree-sitter.ts:467).
 
 use super::CLASS_EXPRESSION_LANGUAGES;
-use crate::shared::Language;
+use ::shared::Language;
 
 // tree-sitter.ts:467: the TS/JS family and ArkTS, and nothing else.
 #[test]

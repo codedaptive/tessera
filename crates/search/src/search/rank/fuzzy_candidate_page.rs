@@ -3,8 +3,9 @@
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::node_catalog::NodeCatalog;
-use crate::tools::search::js_length;
-use crate::tools::search::query::{bounded_edit_distance, passes_name_filters};
+use crate::search::js_length;
+use crate::search::query::bounded_edit_distance;
+use crate::search::query::passes_name_filters;
 
 /// Nodes looked up per surviving name, as the fork's `LIMIT 5`.
 const PER_NAME: usize = 5;

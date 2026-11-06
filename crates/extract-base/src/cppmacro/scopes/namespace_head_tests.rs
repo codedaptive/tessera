@@ -1,5 +1,5 @@
 use super::namespace_head;
-use crate::extract::js::js_view;
+use ::source_files::js::js_view;
 
 /// The head after `namespace` at the start of `text`.
 fn head(text: &str) -> Option<(String, usize)> {

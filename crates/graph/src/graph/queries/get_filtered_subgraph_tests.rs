@@ -1,7 +1,7 @@
 //! `get_filtered_subgraph`: kept nodes in kind order, edges among them.
 
-use crate::tools::graph::queries::GraphQueryManager;
-use crate::tools::graph::test_support::graph_fixture;
+use crate::graph::queries::GraphQueryManager;
+use crate::graph::test_support::graph_fixture;
 
 #[test]
 fn keeps_the_filtered_nodes_and_the_edges_between_them() {

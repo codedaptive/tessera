@@ -5,7 +5,7 @@
 
 use std::collections::HashSet;
 
-use tessera::shared::Edge;
+use ::shared::Edge;
 
 use crate::support::e2e::Graph;
 use crate::support::store_index::store_index;
@@ -127,7 +127,7 @@ fn a_tie_by_name_takes_the_first_node_in_the_stores_order() {
     let calls: Vec<&Edge> = stored
         .edges
         .iter()
-        .filter(|e| e.kind == tessera::shared::EdgeKind::Calls)
+        .filter(|e| e.kind == ::shared::EdgeKind::Calls)
         .collect();
     let helper = calls
         .iter()

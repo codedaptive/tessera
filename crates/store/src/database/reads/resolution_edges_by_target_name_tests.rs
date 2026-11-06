@@ -1,8 +1,13 @@
 //! `Store::resolution_edges_by_target_name`: the fork's selection, ceiling, exclusions and order.
 
-use crate::shared::{EdgeKind, Language, Provenance};
-use crate::store::database::test_store::{edge, node, seeded, writer};
-use crate::store::database::StoreBatch;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Provenance;
+use crate::database::test_store::edge;
+use crate::database::test_store::node;
+use crate::database::test_store::seeded;
+use crate::database::test_store::writer;
+use crate::database::StoreBatch;
 
 #[test]
 fn reads_edges_into_nodes_of_the_names_with_their_source_file() {

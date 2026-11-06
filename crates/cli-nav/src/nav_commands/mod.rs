@@ -1,8 +1,7 @@
-//! Navigation commands answer from existing indexes through owner APIs.
+//! cli-nav's modules from the cli lane.
 
 mod graph;
 mod listing;
 mod query;
-pub(crate) mod support;
-
-pub(crate) use listing::nav_command;
+pub mod support;
+pub use listing::nav_command;

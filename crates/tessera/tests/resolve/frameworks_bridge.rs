@@ -18,14 +18,21 @@
 //!
 //! Every hand-made node claims a line its file's text has, except where a test says it models an unread file.
 
-use tessera::resolve::context::{MemoryContext, ResolutionContext};
-use tessera::resolve::driver::ReferenceResolver;
-use tessera::resolve::frameworks::{FrameworkRegistry, FrameworkResolver};
-use tessera::resolve::rust::RustMemo;
-use tessera::resolve::types::{ResolvedBy, UnresolvedRef};
-use tessera::shared::{
-    Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference,
-};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve::driver::ReferenceResolver;
+use ::resolve::frameworks::FrameworkRegistry;
+use ::resolve::frameworks::FrameworkResolver;
+use ::resolve::rust::RustMemo;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 use crate::frameworks_support::{
     hand_node, reference, store_edges, store_run, store_run_with_refs, Project,

@@ -1,14 +1,16 @@
-//! The cold-build measurement of this repository's own `src/`, 200 files per transaction on the default thread
+//! The cold-build measurement of this repository's own `crates/`, 200 files per transaction on the default thread
 //! count: once without resolution and once with it (the default). It prints its numbers; it asserts only that both
 //! builds succeeded, stored the same nodes and files, and that the resolved one has nothing pending.
 //!
-//! Run once: `make zone-test-one DIR=tests/sync CARGO_TEST_ARGS="--release -- --ignored --nocapture index_measurement"`.
+//! Run once: `make zone-test-one DIR=crates/tessera/tests/sync CARGO_TEST_ARGS="--release -- --ignored --nocapture index_measurement"`.
 
 use std::path::Path;
 use std::time::Instant;
 
-use tessera::store::Store;
-use tessera::sync::{index_repo, IndexOptions, NoSearchSink};
+use ::store::Store;
+use ::index::index_repo;
+use ::index::IndexOptions;
+use ::index::NoSearchSink;
 
 use crate::support::temp_tree;
 
@@ -16,7 +18,7 @@ use crate::support::temp_tree;
 #[ignore = "a measurement: two full cold builds of src/, run by hand in release"]
 fn cold_build_of_src() {
     let tree = temp_tree("index-measurement");
-    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let mut counts = Vec::new();
     for resolve in [false, true] {
         let store = Store::open_writer(&tree.root.join(format!("resolve-{resolve}.db"))).unwrap();

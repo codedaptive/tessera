@@ -3,7 +3,7 @@
 use super::event_filter::EventFilter;
 use super::is_always_ignored::is_always_ignored;
 use super::path_verdict::PathVerdict;
-use crate::extract::is_source_file;
+use ::source_files::is_source_file;
 
 impl EventFilter {
     /// The fork's `handleChange` filters, in its order, for a root-relative file path:

@@ -1,6 +1,7 @@
 //! `blank_c_va_arg_type_args`: the fork's `blankCVaArgQualifiedTypeArgs`.
 
-use crate::extract::js::{is_word, js_view};
+use ::source_files::js::is_word;
+use ::source_files::js::js_view;
 
 /// Blank a qualified or pointer type argument of `va_arg` (`va_arg(ap, const char *)`), comma included, leaving
 /// `va_arg(ap              )`; a one-token type (`va_arg(ap, int)`) parses natively and stays, a function-pointer

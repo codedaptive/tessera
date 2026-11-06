@@ -1,7 +1,7 @@
 //! `name_match_bonus`: the fork's `nameMatchBonus` arms (query-utils.ts:438-477), and the bound
 //! `__tests__/deprioritize-config.test.ts` pins on them.
 
-use crate::tools::search::scoring::name_match_bonus;
+use crate::search::scoring::name_match_bonus;
 
 #[test]
 fn whole_query_exact_match_is_80() {

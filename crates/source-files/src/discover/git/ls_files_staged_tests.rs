@@ -1,7 +1,7 @@
 use std::fs;
 
-use crate::extract::discover::ls_files_staged;
-use crate::extract::discover::run_git;
+use crate::discover::ls_files_staged;
+use crate::discover::run_git;
 
 #[test]
 fn lists_tracked_entries_with_modes_and_none_outside_git() {

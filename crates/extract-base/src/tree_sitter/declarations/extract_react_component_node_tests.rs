@@ -2,9 +2,14 @@
 //! (f2b04c92 tree-sitter.ts:2549-2680). Each fixture binds the TSX grammar, maps `lexical_declaration` as the variable
 //! type whose declarators reach the component rung, and parses cleanly.
 
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::{extract_tree_sitter, LanguageExtractor};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::LanguageExtractor;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn tsx(source: &str, functions: &'static [&'static str]) -> ExtractionResult {
     let mut native = Native::new("tsx", Language::Tsx);

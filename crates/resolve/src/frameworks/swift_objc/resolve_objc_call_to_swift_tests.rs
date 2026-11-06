@@ -7,10 +7,16 @@
 //! nodes are hand-made too, each on a line its file's text has.
 
 use super::resolve_objc_call_to_swift::resolve_objc_call_to_swift;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn swift(kind: NodeKind, name: &str, file: &str, line: u32) -> Node {
     node(&format!("{}:{file}:{name}:{line}", kind.as_str()), kind, name, name, file, Language::Swift, line)

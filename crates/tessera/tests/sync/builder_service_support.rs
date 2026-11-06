@@ -14,10 +14,14 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
-use tessera::sync::{
-    BuilderService, BuilderServiceOptions, BuilderTimings, BuilderToServer, SystemClock, WatchOptions, WatchProbe,
-    WatchSyncOptions,
-};
+use ::builder::BuilderService;
+use ::builder::BuilderServiceOptions;
+use ::builder::BuilderTimings;
+use ::builder::BuilderToServer;
+use ::builder::SystemClock;
+use ::watcher::WatchOptions;
+use ::watcher::WatchProbe;
+use ::watch_sync::WatchSyncOptions;
 
 /// Hang guard for real jobs (cold build, catch-up, and caughtUp replies) under machine load, not a bound under test.
 pub const LIMIT: Duration = Duration::from_secs(60);

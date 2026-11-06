@@ -1,7 +1,8 @@
 //! The detailed error log accompanying an index summary.
 
-use crate::shared::{iso_utc, Severity};
-use crate::sync::IndexResult;
+use ::shared::iso_utc;
+use ::shared::Severity;
+use ::index::IndexResult;
 use std::io;
 use std::path::Path;
 

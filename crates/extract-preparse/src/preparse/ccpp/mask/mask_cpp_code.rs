@@ -1,6 +1,7 @@
 //! `mask_cpp_code`: the fork's `maskCppCode`, the text the C++ macro scans match on.
 
-use crate::extract::js::{is_line_start, js_view};
+use ::source_files::js::is_line_start;
+use ::source_files::js::js_view;
 use super::cpp_lexemes;
 
 /// The `js_view` of `units` the macro scans match on, at the source's offsets: comments are spaces; a string or

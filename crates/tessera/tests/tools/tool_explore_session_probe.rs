@@ -7,8 +7,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
-use tessera::server::protocol::{SessionCall, Tool, ToolCall, ToolResult};
-use tessera::tools::explore::session::{ExploreEmission, ExploreSessionState};
+use ::server_core::protocol::SessionCall;
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::tool_explore::explore::session::ExploreEmission;
+use ::tool_explore::explore::session::ExploreSessionState;
 
 /// The probe's MCP name.
 pub const PROBE: &str = "explore_session_probe";

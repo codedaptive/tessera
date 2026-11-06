@@ -2,9 +2,14 @@ use super::super::gather::ExploreGather;
 use super::super::rendering::explore_render_fixture_tests::gather;
 use super::rescue_explore_signature_types::rescue_explore_signature_types;
 use super::ExploreFileGroup;
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use crate::tools::explore::diagnostics::ExploreCandidateMeta;
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::explore::diagnostics::ExploreCandidateMeta;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 use std::collections::{HashMap, HashSet};
 
 /// Each `(seed, type, type path)` is a function seed with a references edge to its type. The seeds form the tier in

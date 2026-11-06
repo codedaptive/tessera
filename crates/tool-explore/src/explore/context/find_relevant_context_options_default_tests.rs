@@ -1,5 +1,5 @@
 use super::*;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 #[test]
 fn defaults_include_unions_and_exclude_imports() {
     let o = FindRelevantContextOptions::default();

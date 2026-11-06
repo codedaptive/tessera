@@ -3,7 +3,7 @@
 //! `__tests__/mpeg-ts-not-typescript.test.ts`. The fork's `git commit` is `git add -A` here: the listing reads the
 //! index either way. The gamma source bodies are stand-ins; what is pinned is the NUL byte in one accepted `.ts`.
 
-use tessera::extract::ScanConfig;
+use ::source_files::ScanConfig;
 
 use crate::scan_stats_support::{
     assert_progress_matches, git_init, git_tree, plain_tree, scan, sorted, tally, tree, write_bytes, write_files,

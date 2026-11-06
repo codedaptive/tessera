@@ -1,8 +1,11 @@
 //! `supertype_names`: what a type name extends or conforms to, by name (fork context `getSupertypes`).
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::swift::type_visibility::{swift_extended_conformances, SwiftMemo};
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::swift::type_visibility::swift_extended_conformances;
+use crate::swift::type_visibility::SwiftMemo;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The kinds that declare supertypes (fork `SUPERTYPE_BEARING_KINDS`).
 fn bears_supertypes(n: &Node) -> bool {

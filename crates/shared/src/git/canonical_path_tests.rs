@@ -1,5 +1,5 @@
 use super::canonical_path;
-use crate::shared::test_repo::TempDir;
+use crate::test_repo::TempDir;
 
 #[test]
 fn an_existing_path_is_its_realpath() {

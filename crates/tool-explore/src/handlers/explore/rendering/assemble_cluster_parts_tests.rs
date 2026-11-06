@@ -1,7 +1,7 @@
 use super::super::flow::ExploreFlow;
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::tools::project::test_project::TestProject;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn assembly_keeps_parts_and_proven_back_references_separate() {
     let fixture = TestProject::with_rows("assemble", &[], &[], &[], false);
@@ -11,7 +11,7 @@ fn assembly_keeps_parts_and_proven_back_references_separate() {
     let p = plan("  alpha();\r\n", vec![range(1, 1, 10.0)]);
     let part = p
         .view
-        .render(crate::tools::explore::session::ExploreLineRange { start: 1, end: 1 })
+        .render(crate::explore::session::ExploreLineRange { start: 1, end: 1 })
         .unwrap();
     let (_, body, parts, covered) = assemble_cluster_parts(
         &context(&project, &g, &flow),

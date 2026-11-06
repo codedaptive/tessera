@@ -1,6 +1,6 @@
 //! `extract_prose_candidates`: the fork's `__tests__/identifier-segments.test.ts` (extractProseCandidates).
 
-use crate::tools::search::segments::extract_prose_candidates;
+use crate::search::segments::extract_prose_candidates;
 
 #[test]
 fn keeps_content_words_and_drops_short_function_words() {

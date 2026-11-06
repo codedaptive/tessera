@@ -1,7 +1,7 @@
 //! Only shorthand RTK hook-convention bindings become generated functions.
 
 use super::super::{ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

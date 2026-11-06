@@ -1,8 +1,11 @@
 use super::swift_hierarchy_at::swift_hierarchy_at;
 use super::swift_type_closure::swift_type_closure;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn ctx() -> MemoryContext {
     let mut c = MemoryContext::default();

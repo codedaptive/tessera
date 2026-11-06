@@ -5,10 +5,12 @@
 use std::time::{Duration, SystemTime};
 
 use serde_json::json;
-use tessera::extract::{
-    detect_language, extract_file, is_source_file, load_extension_overrides, load_scan_config,
-};
-use tessera::shared::Language;
+use ::source_files::detect_language;
+use ::extract::extract_file;
+use ::source_files::is_source_file;
+use ::source_files::load_extension_overrides;
+use ::source_files::load_scan_config;
+use ::shared::Language;
 
 use crate::discovery_support::{scan, temp_tree, write};
 use crate::project_config_support::{config_path, has, language_map, set_mtime, write_config, write_json};

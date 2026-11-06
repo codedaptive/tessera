@@ -1,4 +1,4 @@
-use crate::extract::discover::normalize_path;
+use crate::discover::normalize_path;
 
 #[test]
 fn turns_backslashes_into_slashes() {

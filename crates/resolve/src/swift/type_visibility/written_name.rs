@@ -6,7 +6,7 @@ use regex::Regex;
 
 use super::generic_args::strip_generic_args;
 use super::swift_types::SwiftTypes;
-use crate::resolve::types::UnresolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 /// A qualifier segment: a name, its generic arguments, then a dot.
 const SEGMENT: &str = r"[A-Za-z_][A-Za-z0-9_]*(?:<[^<>]*(?:<[^<>]*>[^<>]*)*>)?\s*\.\s*";

@@ -6,7 +6,7 @@ use super::find_es_imports::find_es_imports;
 use super::parse_specifier::parse_specifier;
 use super::split_specifier_list::split_specifier_list;
 use super::without_jsdoc_prefixes::without_jsdoc_prefixes;
-use crate::resolve::types::ImportMapping;
+use crate::types::ImportMapping;
 
 fn binding(
     local: &str,

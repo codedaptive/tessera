@@ -1,7 +1,8 @@
 use super::super::flow::ExploreFlow;
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::tools::{explore::source::SourceView, project::test_project::TestProject};
+use crate::explore::source::SourceView;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn no_named_flow_does_not_select_an_adaptive_section() {
     let fixture = TestProject::with_rows("adaptive-section", &[], &[], &[], false);

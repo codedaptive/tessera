@@ -3,7 +3,8 @@
 use std::path::Path;
 use std::sync::Mutex;
 
-use crate::store::{Store, StoreError};
+use ::store::Store;
+use ::store::StoreError;
 
 use super::store_graph::StoreGraph;
 

@@ -1,7 +1,7 @@
 //! The proxy between one MCP client and the machine server.
 
 use super::LinkState;
-use crate::server::protocol::Session;
+use crate::protocol::Session;
 use std::io::Write;
 use std::sync::{Condvar, Mutex};
 use std::thread::JoinHandle;

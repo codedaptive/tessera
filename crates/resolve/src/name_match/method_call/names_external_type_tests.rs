@@ -1,7 +1,7 @@
 //! Receivers written as type names.
 
 use super::names_external_type::names_external_type;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn a_capitalized_identifier_by_language() {

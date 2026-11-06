@@ -1,10 +1,10 @@
 //! `Session::shared`.
 
 use super::Session;
-use crate::server::allowlist::ToolAllowlist;
-use crate::server::anchor::RepoAnchor;
-use crate::server::engine::Engine;
-use crate::server::focus::session_focus_entries;
+use ::server_core::allowlist::ToolAllowlist;
+use ::server_core::anchor::RepoAnchor;
+use crate::engine::Engine;
+use ::server_core::focus::session_focus_entries;
 use std::sync::Arc;
 
 impl Session {

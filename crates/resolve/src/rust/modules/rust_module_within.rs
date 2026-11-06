@@ -1,8 +1,8 @@
 //! `rust_module_within`: is a module another, or one declared inside it?
 
 use super::rust_module::RustModule;
-use crate::resolve::rust::uses::rust_uses_of;
-use crate::resolve::rust::RustCx;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
 
 /// Whether module `inner` is `outer` or one declared inside it, inline or in a file below its directory (the fork's
 /// `rustModuleWithin`).

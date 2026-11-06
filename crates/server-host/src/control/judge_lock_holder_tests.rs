@@ -1,5 +1,5 @@
 use super::{judge_lock_holder, LockHolder};
-use crate::server::daemon::ServerLock;
+use crate::daemon::ServerLock;
 
 const NOW: u64 = 1_000_000;
 

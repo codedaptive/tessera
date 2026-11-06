@@ -2,8 +2,9 @@
 
 use regex::Regex;
 
-use crate::resolve::context::{file_lines, ResolutionContext};
-use crate::shared::Node;
+use ::resolve_base::context::file_lines;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
 
 /// What `type_name` stands for as a type parameter of one of `decls`, read from each head (its first six lines, up to
 /// `{`; fork `typeParameterBoundIn`): `Some(Some(bound))` for `<T extends Bound>`, `<T : Bound>`, `<T: Bound>` or

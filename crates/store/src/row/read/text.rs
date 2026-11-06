@@ -1,7 +1,9 @@
 //! `text`: a required text column.
 
 use super::required::required;
-use crate::store::row::{ColumnSource, RowError, SqlValue};
+use crate::row::ColumnSource;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 /// The text in `column`. Any other storage class, NULL included, is `RowError::WrongType`.
 pub(in crate::store::row) fn text<R: ColumnSource + ?Sized>(

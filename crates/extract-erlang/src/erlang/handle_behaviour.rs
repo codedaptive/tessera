@@ -1,8 +1,8 @@
 //! A behaviour attribute implements the named callback contract from the current module namespace.
 
 use super::atom_text;
-use crate::extract::tree_sitter::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn handle_behaviour(node: Node, ctx: &mut ExtractorContext) {

@@ -33,6 +33,6 @@ pub(crate) fn not_a_repository() -> GitAnswer {
 /// returned guard drops. Hold it in a local for the whole test: a temporary (`temp_dir(..).join(..)`) is removed at
 /// the end of its statement.
 pub(crate) fn temp_dir(name: &str) -> super::TestDir {
-    let owner = crate::shared::test_support::TempDir::new(&format!("sync-unit-{name}"));
+    let owner = ::shared::test_support::TempDir::new(&format!("sync-unit-{name}"));
     super::TestDir { path: owner.path.clone(), _owner: owner }
 }

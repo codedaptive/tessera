@@ -6,7 +6,8 @@ use std::sync::{Arc, Mutex};
 use super::metadata_guard::metadata_guard;
 use super::watch_sync_state::WatchSyncState;
 use super::WatchSyncOptions;
-use crate::sync::{now_ms, WatchOptions};
+use ::index::now_ms;
+use ::watcher::WatchOptions;
 
 /// `options.watch` with:
 /// - `on_seen` marking each source event pending in `state` (wall clock);

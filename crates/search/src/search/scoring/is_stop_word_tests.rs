@@ -1,6 +1,6 @@
 //! `is_stop_word`: the fork's `STOP_WORDS` (query-utils.ts:60-78).
 
-use crate::tools::search::scoring::is_stop_word;
+use crate::search::scoring::is_stop_word;
 
 #[test]
 fn knows_english_and_code_noise_words() {

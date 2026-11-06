@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use persistence_kit::StorageError;
 
-use crate::store::database::StoreError;
+use crate::database::StoreError;
 
 fn backend(text: &str) -> StoreError {
     StoreError::Kit(StorageError::BackendError {

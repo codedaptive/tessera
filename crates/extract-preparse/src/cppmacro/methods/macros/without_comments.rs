@@ -4,7 +4,8 @@ use std::sync::LazyLock;
 
 use regex::bytes::Regex;
 
-use crate::extract::js::{js_regex, js_replace_all};
+use ::source_files::js::js_regex;
+use ::source_files::js::js_replace_all;
 
 /// `units` with each `/* … */` and then each `//` comment (to the line's end) turned to one space.
 pub(crate) fn without_comments(units: &[u16]) -> Vec<u16> {

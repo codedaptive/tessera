@@ -1,7 +1,7 @@
 //! `flag`.
 
 use super::flag;
-use crate::store::row::SqlValue;
+use crate::row::SqlValue;
 
 #[test]
 fn a_flag_is_the_number_one() {

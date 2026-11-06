@@ -4,8 +4,9 @@ use std::collections::BTreeMap;
 
 use persistence_kit::{RowStore, StoragePredicate};
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::row::{sql_row, SqlValue};
+use crate::database::base::store_error::StoreError;
+use crate::row::sql_row;
+use crate::row::SqlValue;
 
 /// The `columns` of the rows of `table` matching `predicate`, in no particular order, each through `sql_row`. A
 /// row that does not convert fails the whole call, as in `query_mapped`.

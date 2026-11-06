@@ -2,7 +2,7 @@
 
 use super::is_type_kind::is_type_kind;
 use super::swift_types::SwiftTypes;
-use crate::shared::Language;
+use ::shared::Language;
 
 impl SwiftTypes<'_> {
     /// Whether `path` is `owner` behind one module qualifier (fork `moduleQualified`): `Vapor::HTTPStatus` for

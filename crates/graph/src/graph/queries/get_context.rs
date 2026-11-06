@@ -1,7 +1,8 @@
 //! `GraphQueryManager::get_context`: a node with its ancestors, children, references, types and imports.
 
-use crate::shared::{EdgeKind, NodeKind};
-use crate::tools::graph::traversal::NodeEdge;
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use crate::graph::traversal::NodeEdge;
 
 use super::graph_query_manager::GraphQueryManager;
 use super::node_context::NodeContext;
@@ -18,8 +19,8 @@ impl GraphQueryManager<'_> {
         let ancestors = self.traverser.get_ancestors(node_id);
         let children = self.traverser.get_children(node_id);
 
-        let refs = |edges: Vec<crate::shared::Edge>,
-                    far: fn(&crate::shared::Edge) -> &str|
+        let refs = |edges: Vec<::shared::Edge>,
+                    far: fn(&::shared::Edge) -> &str|
          -> Vec<NodeEdge> {
             edges
                 .into_iter()
@@ -34,7 +35,7 @@ impl GraphQueryManager<'_> {
         let incoming_refs = refs(self.reader.incoming_edges(node_id, &[]), |e| &e.source);
         let outgoing_refs = refs(self.reader.outgoing_edges(node_id, &[]), |e| &e.target);
 
-        let mut types: Vec<crate::shared::Node> = Vec::new();
+        let mut types: Vec<::shared::Node> = Vec::new();
         for kind in [EdgeKind::TypeOf, EdgeKind::Returns] {
             for edge in self.reader.outgoing_edges(node_id, &[kind]) {
                 if let Some(t) = self.reader.node_by_id(&edge.target) {

@@ -1,8 +1,8 @@
 //! Erlang-specific call/reference spelling; the common body walker still descends into every call's arguments.
 
 use super::{atom_text, erlang_fun_reference, erlang_static_call, ErlangState};
-use crate::extract::tree_sitter::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn erlang_call(node: Node, ctx: &mut ExtractorContext, state: &ErlangState) {

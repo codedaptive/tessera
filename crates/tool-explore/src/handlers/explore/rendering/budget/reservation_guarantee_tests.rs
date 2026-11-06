@@ -1,6 +1,6 @@
 use super::super::explore_render_fixture_tests::group;
 use super::*;
-use crate::tools::explore::diagnostics::get_explore_output_budget;
+use crate::explore::diagnostics::get_explore_output_budget;
 #[test]
 fn named_excess_is_soft_rather_than_promised_twice() {
     let budget = get_explore_output_budget(1);

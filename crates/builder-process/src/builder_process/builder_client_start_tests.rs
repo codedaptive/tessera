@@ -2,7 +2,8 @@ use std::time::Duration;
 
 use super::builder_client_test_support::{script, ANSWERING};
 use super::BuilderClient;
-use crate::sync::{EnsureOutcome, WatchSyncError};
+use ::builder::EnsureOutcome;
+use ::watch_sync::WatchSyncError;
 
 #[test]
 fn the_builder_runs_as_a_child_and_its_answers_come_back() {

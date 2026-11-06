@@ -4,7 +4,7 @@
 
 use super::native_fixture::{ExportAncestor, Native};
 use super::observe::{extract_checked, node_named};
-use crate::shared::Language;
+use ::shared::Language;
 
 fn class_expressions() -> Native {
     let mut native = Native::new("typescript", Language::Typescript);

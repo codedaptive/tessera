@@ -6,7 +6,8 @@
 //! `file:name` of each reference source, sorted.
 
 use crate::support::e2e::Graph;
-use tessera::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 
 const MODE: &str = "pub enum Mode {\n    A,\n    B,\n    C(u8),\n    D { x: u8 },\n}\n\npub fn takes(_m: Mode) {}\n\npub fn current() -> Mode { Mode::B }\n";
 

@@ -1,8 +1,10 @@
 //! `render_status`: the text of `codegraph_status`.
 
-use crate::shared::{iso_utc, PROGRAM_NAME};
-use crate::sync::{worktree_mismatch_warning, WorktreeIndexMismatch};
-use crate::tools::text::megabytes_fixed_two;
+use ::shared::iso_utc;
+use ::shared::PROGRAM_NAME;
+use ::repo_state::worktree_mismatch_warning;
+use ::repo_state::WorktreeIndexMismatch;
+use ::tool_support::text::megabytes_fixed_two;
 
 use super::status_facts::StatusFacts;
 

@@ -7,7 +7,8 @@ use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
 use super::test_service::TestService;
 use super::BuilderService;
-use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::WRITER_LOCK_FILE;
 
 #[test]
 fn an_indexed_root_is_held_once_however_often_it_is_asked() {

@@ -1,4 +1,4 @@
-//! Integration tests for `tessera::sync` over real temp folders: the live watcher on the OS's own file events
+//! Integration tests for `::index` over real temp folders: the live watcher on the OS's own file events
 //! (create, modify, delete, a coalesced burst, ignored paths, the git-operation hold, a new folder), the git
 //! hooks and worktree helpers against real git repositories, the cold build of a repository into a store
 //! (a multi-language repository read back, resolution of a Swift and TypeScript one in a cold build and a sync,

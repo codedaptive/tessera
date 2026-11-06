@@ -1,7 +1,10 @@
 //! `node_to_columns`: the fork's insert conventions for `nodes`.
 
 use super::{node_to_columns, ColumnSource, SqlValue};
-use crate::shared::{Language, Node, NodeKind, Visibility};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 
 pub(super) fn bare_node() -> Node {
     Node {

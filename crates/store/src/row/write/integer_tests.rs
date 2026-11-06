@@ -1,7 +1,7 @@
 //! `integer`.
 
 use super::integer;
-use crate::store::row::SqlValue;
+use crate::row::SqlValue;
 
 #[test]
 fn integers_widen_to_i64() {

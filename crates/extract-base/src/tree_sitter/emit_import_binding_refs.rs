@@ -3,7 +3,7 @@
 //! A side-effect import binds none.
 
 use super::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

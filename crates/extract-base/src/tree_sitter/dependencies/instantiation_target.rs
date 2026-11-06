@@ -2,7 +2,7 @@
 //! Normalization follows f2b04c92 tree-sitter.ts:6556-6642.
 
 use super::super::execution::scala_base_type_name;
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// The class a construction names and the node naming it: a Go composite literal's named type with its package

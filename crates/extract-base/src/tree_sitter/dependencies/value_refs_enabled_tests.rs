@@ -1,5 +1,5 @@
 use super::value_refs_enabled;
-use crate::shared::Language;
+use ::shared::Language;
 #[test]
 fn erlang_and_cpp_are_outside_the_pinned_value_gate() {
     assert!(!value_refs_enabled(Language::Erlang));

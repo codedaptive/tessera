@@ -1,7 +1,7 @@
 //! Ruby `require` / `require_relative` link the required file (f2b04c92 tree-sitter.ts:5122-5159).
 
 use super::super::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

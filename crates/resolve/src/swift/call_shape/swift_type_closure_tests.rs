@@ -1,5 +1,5 @@
 use super::swift_type_closure::swift_type_closure;
-use crate::resolve::context::MemoryContext;
+use ::resolve_base::context::MemoryContext;
 
 #[test]
 fn an_unknown_type_is_its_own_closure_and_a_std_one_walks_the_table() {

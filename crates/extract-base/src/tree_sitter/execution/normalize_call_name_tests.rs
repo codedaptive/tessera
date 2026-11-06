@@ -1,7 +1,7 @@
 //! Sibling tests for `normalize_call_name` (f2b04c92 tree-sitter.ts:6470-6495).
 
 use super::normalize_call_name;
-use crate::shared::Language;
+use ::shared::Language;
 
 fn normalized(name: &str, language: Language) -> String {
     normalize_call_name(name.to_string(), language)

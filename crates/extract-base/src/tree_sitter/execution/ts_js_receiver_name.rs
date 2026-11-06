@@ -4,7 +4,7 @@ use super::{
     is_js_member_chain, is_unresolved_ts_js_chain, keeps_bare_ts_js_receiver,
     peel_ts_prefixed_callee, ts_this_subscript_receiver,
 };
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// The name of `method` called on `receiver` through `func`, or an empty name when the call names nothing: a

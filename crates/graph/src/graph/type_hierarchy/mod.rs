@@ -1,5 +1,4 @@
-//! The type hierarchy: the fork's type-hierarchy.ts. What is above a type, what is below it (the fan a call
-//! through it can land on), and which of its members redeclare an ancestor's, derived once for every surface.
+//! graph's modules from the tools lane.
 
 mod build_type_hierarchy;
 mod can_have_hierarchy;
@@ -20,7 +19,6 @@ mod type_hierarchy;
 mod type_hierarchy_override_of;
 mod walk_ancestors;
 mod walk_descendants;
-
 pub use build_type_hierarchy::build_type_hierarchy;
 pub use can_have_hierarchy::can_have_hierarchy;
 pub use count_implementers::count_implementers;
@@ -34,7 +32,6 @@ pub use max_descendant_depth::MAX_DESCENDANT_DEPTH;
 pub use max_descendants::MAX_DESCENDANTS;
 pub use override_match::OverrideMatch;
 pub use type_hierarchy::TypeHierarchy;
-
 #[cfg(test)]
 mod build_type_hierarchy_tests;
 #[cfg(test)]

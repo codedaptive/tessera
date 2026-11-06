@@ -1,7 +1,7 @@
 use serde_json::json;
 
-use crate::tools::handlers::project_path_property::project_path_property;
-use crate::tools::handlers::read_only_annotations::read_only_annotations;
+use ::tool_support::handlers::project_path_property::project_path_property;
+use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 
 use super::status_definition::status_definition;
 

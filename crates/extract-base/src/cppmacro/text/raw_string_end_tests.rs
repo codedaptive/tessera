@@ -1,5 +1,5 @@
 use super::raw_string_end;
-use crate::extract::js::js_view;
+use ::source_files::js::js_view;
 
 fn any(_: &[u8]) -> bool {
     true

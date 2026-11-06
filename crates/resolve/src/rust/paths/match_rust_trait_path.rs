@@ -1,16 +1,17 @@
 //! `match_rust_trait_path`: an outside trait's imported alias selects a project impl through its first argument.
 
 use super::rust_use_path;
-use crate::resolve::rust::{
-    calls::{rust_first_arg_is, rust_pick_method},
-    cargo::{rust_dependency_crates, rust_project_crates},
-    modules::rust_ref_offset,
-    scope::rust_trait_impl_header,
-    types::RustCallResult,
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, NodeKind};
+use crate::rust::calls::rust_first_arg_is;
+use crate::rust::calls::rust_pick_method;
+use crate::rust::cargo::rust_dependency_crates;
+use crate::rust::cargo::rust_project_crates;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::scope::rust_trait_impl_header;
+use crate::rust::types::RustCallResult;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 pub(crate) fn match_rust_trait_path(
     owner: &str,

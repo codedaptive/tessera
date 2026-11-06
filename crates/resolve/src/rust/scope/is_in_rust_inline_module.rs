@@ -1,9 +1,10 @@
 //! `is_in_rust_inline_module`: is a candidate declared directly in an inline module of a name?
 
-use crate::resolve::rust::modules::rust_node_offset;
-use crate::resolve::rust::uses::{rust_block_at, rust_uses_of};
-use crate::resolve::rust::RustCx;
-use crate::shared::Node;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::uses::rust_block_at;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 /// Whether `candidate` is declared directly in an inline `mod <name> { … }` of its own file (the fork's
 /// `isInRustInlineModule`): the only way a path through `name` reaches it, since an inline module adds nothing to its

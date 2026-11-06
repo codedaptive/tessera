@@ -1,6 +1,6 @@
 use super::*;
-use crate::shared::NodeKind;
-use crate::tools::explore::session::ExploreLineRange;
+use ::shared::NodeKind;
+use crate::explore::session::ExploreLineRange;
 #[test]
 fn definition_start_not_body_overlap_decides_elision() {
     let n = ElidedSymbolRef {

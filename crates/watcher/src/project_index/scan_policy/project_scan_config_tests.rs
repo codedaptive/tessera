@@ -3,9 +3,9 @@ use std::fs::{self, FileTimes};
 use std::time::Duration;
 
 use super::project_scan_config;
-use crate::extract::ScanConfig;
-use crate::shared::Language;
-use crate::sync::git::fake_git::temp_dir;
+use ::source_files::ScanConfig;
+use ::shared::Language;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn an_explicit_snapshot_replaces_every_project_setting_even_when_empty() {

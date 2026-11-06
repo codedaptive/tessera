@@ -1,4 +1,4 @@
-use crate::shared::Language;
+use ::shared::Language;
 
 use super::test_project::TestProject;
 

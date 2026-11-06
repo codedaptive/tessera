@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use crate::sync::git::test_dir::TestDir;
+use ::repo_state::git::test_dir::TestDir;
 
 use super::test_service::TestService;
 use super::builder_test_support::{fast_watch, indexed_repo, service_with, write, OtherProcess, Recorded};
@@ -8,7 +8,7 @@ use super::caught_up::caught_up;
 use super::ensure_root::ensure_root;
 use super::hold_root::hold_root;
 use super::{BuilderFreshness, BuilderPush, BuilderToServer, EnsureOutcome};
-use crate::server::writer::WRITER_LOCK_FILE;
+use ::host_lock::writer::WRITER_LOCK_FILE;
 
 /// The freshness states pushed after the first `from` messages.
 fn states_after(sent: &[BuilderToServer], from: usize) -> Vec<BuilderFreshness> {

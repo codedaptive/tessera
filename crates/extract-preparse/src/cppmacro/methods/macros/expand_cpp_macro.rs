@@ -6,7 +6,9 @@ use std::sync::LazyLock;
 use regex::bytes::Regex;
 
 use super::CppMacro;
-use crate::extract::js::{js_regex, js_replace_all, js_trim_units};
+use ::source_files::js::js_regex;
+use ::source_files::js::js_replace_all;
+use ::source_files::js::js_trim_units;
 
 /// The expansion of `cpp_macro` for the arguments `args` (as written): each identifier of the body that names a
 /// parameter replaced by its argument, trimmed (a later parameter of the same name wins), then each `a ## b`

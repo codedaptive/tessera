@@ -2,7 +2,7 @@
 //! modules. The edited-use/sync case belongs to sync; its cold `super::Mutex` binding is asserted here.
 
 use crate::support::e2e::Graph;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn a_use_walks_its_module_reexports_and_inline_modules_instead_of_ranking_namesakes() {

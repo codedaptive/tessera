@@ -1,15 +1,17 @@
 //! `rust_trait_methods`: a trait's declaration, then its supertraits' declarations.
 
 use super::rust_trait_of;
-use crate::resolve::rust::{
-    modules::rust_node_offset,
-    scope::rust_scopes_of,
-    scopes::split_rust_top_level,
-    types::{rust_captures, rust_path_head, rust_type_lookup},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, Node, NodeKind};
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::types::rust_captures;
+use crate::rust::types::rust_path_head;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 pub(crate) fn rust_trait_methods(
     traits: &[Node],

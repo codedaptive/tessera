@@ -1,6 +1,7 @@
 use super::rust_uses_of::rust_uses_of;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 fn uses_of(text: &str) -> std::sync::Arc<super::rust_uses::RustUses> {
     let mut ctx = MemoryContext::default();

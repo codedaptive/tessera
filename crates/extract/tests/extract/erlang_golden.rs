@@ -12,7 +12,7 @@ use std::path::PathBuf;
 
 use serde::Serialize;
 use serde_json::{json, Value};
-use tessera::shared::ExtractionResult;
+use ::shared::ExtractionResult;
 
 use crate::erlang_support::extract_erlang;
 

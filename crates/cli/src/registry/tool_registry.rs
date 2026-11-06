@@ -1,19 +1,29 @@
 //! `tool_registry`: the tools the server serves.
 
-use crate::server::protocol::ToolRegistry;
-use crate::tools::handlers::callees::{callees_definition, handle_callees};
-use crate::tools::handlers::callers::{callers_definition, handle_callers};
-use crate::tools::handlers::explore::{explore_definition, handle_explore};
-use crate::tools::handlers::files::{files_definition, handle_files};
-use crate::tools::handlers::grep::{grep_definition, handle_grep, GrepTool};
-use crate::tools::handlers::impact::{handle_impact, impact_definition};
-use crate::tools::handlers::node::{handle_node, node_definition};
-use crate::tools::handlers::search::{handle_search, search_definition};
-use crate::tools::handlers::status::{handle_status, status_definition};
+use ::server_core::protocol::ToolRegistry;
+use ::tool_nav::handlers::callees::callees_definition;
+use ::tool_nav::handlers::callees::handle_callees;
+use ::tool_nav::handlers::callers::callers_definition;
+use ::tool_nav::handlers::callers::handle_callers;
+use ::tool_explore::handlers::explore::explore_definition;
+use ::tool_explore::handlers::explore::handle_explore;
+use ::tool_nav::handlers::files::files_definition;
+use ::tool_nav::handlers::files::handle_files;
+use ::tool_grep::handlers::grep::grep_definition;
+use ::tool_grep::handlers::grep::handle_grep;
+use ::tool_grep::handlers::grep::GrepTool;
+use ::tool_nav::handlers::impact::handle_impact;
+use ::tool_nav::handlers::impact::impact_definition;
+use ::tool_node::handlers::node::handle_node;
+use ::tool_node::handlers::node::node_definition;
+use ::tool_nav::handlers::search::handle_search;
+use ::tool_nav::handlers::search::search_definition;
+use ::tool_status::handlers::status::handle_status;
+use ::tool_status::handlers::status::status_definition;
 
-use super::explore_tool::ExploreTool;
-use super::project_answer::ProjectAnswer;
-use super::project_tool::ProjectTool;
+use ::tool_explore::registry::explore_tool::ExploreTool;
+use ::tool_support::registry::project_answer::ProjectAnswer;
+use ::tool_support::registry::project_tool::ProjectTool;
 
 /// Tools in fork listing order, including `GREP_TOOL` after files. Explore adds trusted capability text.
 /// `GrepTool` selects the fork's nearest index after shared project admission; the table uses

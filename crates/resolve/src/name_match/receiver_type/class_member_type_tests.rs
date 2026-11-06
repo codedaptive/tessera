@@ -1,9 +1,12 @@
 //! The type a class declares a member with.
 
 use super::class_member_type::class_member_type;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, node_at, swift_project};
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 const SWIFT: &str = "class Tests {
     var cache: ImageCache!

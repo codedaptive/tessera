@@ -1,7 +1,11 @@
 use super::rust_glob_covers::rust_glob_covers;
-use crate::resolve::rust::uses::RustUses;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use crate::rust::uses::RustUses;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn a_glob_over_the_module_or_a_super_glob_reaches_the_candidate() {

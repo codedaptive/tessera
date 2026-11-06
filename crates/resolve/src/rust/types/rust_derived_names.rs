@@ -1,7 +1,9 @@
 //! `rust_derived_names`: only attributes attached to the selected owner declare its derives.
 
-use crate::resolve::rust::{modules::rust_node_offset, scope::rust_scopes_of, RustCx};
-use crate::shared::Node;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 pub(crate) fn rust_derived_names(decl: &Node, cx: RustCx) -> Vec<String> {
     let Some(scopes) = rust_scopes_of(&decl.file_path, cx) else {
@@ -21,7 +23,7 @@ pub(crate) fn rust_derived_names(decl: &Node, cx: RustCx) -> Vec<String> {
     while !scopes.code.is_char_boundary(window) {
         window += 1;
     }
-    let attrs = crate::resolve::rust::types::rust_captures(
+    let attrs = crate::rust::types::rust_captures(
         r"((?:#\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*)+)(?:pub(?:\s*\([^()]*\))?\s+)?$",
         &scopes.code[window..keyword],
     );

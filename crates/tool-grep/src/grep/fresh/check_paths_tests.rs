@@ -1,7 +1,7 @@
 use super::check_paths::check_paths;
-use crate::shared::Language;
-use crate::tools::grep::search::raw_hit::RawHit;
-use crate::tools::project::test_project::TestProject;
+use ::shared::Language;
+use crate::grep::search::raw_hit::RawHit;
+use ::tool_support::project::test_project::TestProject;
 
 #[test]
 fn missing_rows_are_changed_and_line_only_languages_are_recorded() {

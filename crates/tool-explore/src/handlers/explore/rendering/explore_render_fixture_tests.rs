@@ -1,23 +1,25 @@
 //! Shared call-local fixtures for the source-planning and delivery siblings.
 use super::super::{flow::ExploreFlow, gather::ExploreGather, rank::ExploreFileGroup};
 use super::*;
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use crate::tools::{
-    explore::{
-        dedup::file_fingerprint,
-        diagnostics::{get_explore_output_budget, ExploreCandidateMeta},
-        session::{
-            ExploreCallRecord, ExploreEmission, ExploreFileEmission, ExploreLineRange,
-            ExploreProjectState,
-        },
-        source::SourceView,
-    },
-    graph::traversal::Subgraph,
-    project::IndexedProject,
-};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::explore::dedup::file_fingerprint;
+use crate::explore::diagnostics::get_explore_output_budget;
+use crate::explore::diagnostics::ExploreCandidateMeta;
+use crate::explore::session::ExploreCallRecord;
+use crate::explore::session::ExploreEmission;
+use crate::explore::session::ExploreFileEmission;
+use crate::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreProjectState;
+use crate::explore::source::SourceView;
+use ::graph::graph::traversal::Subgraph;
+use ::tool_support::project::IndexedProject;
 use std::collections::{HashMap, HashSet};
 pub(crate) fn sym(name: &str, start: u32, end: u32) -> Node {
-    let mut n = crate::tools::project::test_project::node(
+    let mut n = ::tool_support::project::test_project::node(
         name,
         NodeKind::Function,
         "a.ts",
@@ -150,7 +152,7 @@ pub(crate) fn section() -> FileSection {
 pub(crate) fn ledger(sections: Vec<FileSection>, ceiling: usize) -> RenderLedger {
     let total_chars = sections
         .iter()
-        .map(|s| crate::tools::search::js_length(&section_text(s)))
+        .map(|s| ::search::search::js_length(&section_text(s)))
         .sum();
     RenderLedger {
         sections,

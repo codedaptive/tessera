@@ -9,10 +9,17 @@
 
 use std::time::{Duration, Instant};
 
-use tessera::resolve::context::{MemoryContext, ResolutionContext};
-use tessera::resolve::frameworks::{FrameworkExtractionResult, FrameworkRegistry, FrameworkResolver};
-use tessera::resolve::rust::RustMemo;
-use tessera::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve::frameworks::FrameworkExtractionResult;
+use ::resolve::frameworks::FrameworkRegistry;
+use ::resolve::frameworks::FrameworkResolver;
+use ::resolve::rust::RustMemo;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 use crate::frameworks_support::{hand_node, reference, store_run, Project};
 

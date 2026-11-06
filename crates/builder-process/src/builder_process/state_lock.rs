@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use crate::server::lockfile::LockSnapshot;
+use ::host_lock::lockfile::LockSnapshot;
 
 /// The lock's name in the state folder. It is the fork's `builder.pid` (who the builder is and whose server it
 /// serves), made a lock: created exclusively, so one builder runs per state folder.

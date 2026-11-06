@@ -1,5 +1,4 @@
-//! The fork's `languages/cpp-brace-scopes.ts`: a C++ file's braces and namespaces read from its text, which the
-//! macro-method pass uses to place an invocation (the kernel keeps its own copy for its walker, private to it).
+//! extract-base's modules from the extract lane.
 
 mod cpp_brace_scopes;
 mod cpp_brace_scopes_at_namespace_scope;
@@ -21,7 +20,6 @@ mod scan_cpp_brace_scopes;
 mod scope_paren_end;
 mod scope_word_end;
 mod skip_scope_blank;
-
 pub(crate) use cpp_brace_scopes::CppBraceScopes;
 pub(crate) use directive_end::directive_end;
 pub(crate) use is_scan_blank::is_scan_blank;
@@ -33,7 +31,6 @@ pub(crate) use scan_cpp_brace_scopes::scan_cpp_brace_scopes;
 pub(crate) use scope_paren_end::scope_paren_end;
 pub(crate) use scope_word_end::scope_word_end;
 pub(crate) use skip_scope_blank::skip_scope_blank;
-
 #[cfg(test)]
 mod cpp_brace_scopes_at_namespace_scope_tests;
 #[cfg(test)]

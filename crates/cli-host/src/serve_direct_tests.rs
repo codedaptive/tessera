@@ -1,5 +1,9 @@
-use super::{serve_direct, ServeEnv};
-use crate::server::protocol::{Tool, ToolCall, ToolRegistry, ToolResult};
+use super::serve_direct;
+use ::cli_support::ServeEnv;
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::protocol::ToolResult;
 use serde_json::{json, Value};
 use std::io::Cursor;
 
@@ -39,7 +43,7 @@ fn serve(tools: Option<&str>) -> Vec<Value> {
 
 #[test]
 fn serves_until_input_closes_with_the_processs_allowlist() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let open = serve(None);
     assert_eq!(open[0]["result"], json!({}));
     assert_eq!(
@@ -53,8 +57,8 @@ fn serves_until_input_closes_with_the_processs_allowlist() {
 
 #[test]
 fn serve_direct_settles_live_measurement() {
-    let _measurements = crate::sync::measurement_test_lock();
-    crate::server::engine::shutdown_settles_measurement::shutdown_settles_measurement(|| {
+    let _measurements = ::repo_state::measurement_test_lock();
+    ::server_host::engine::shutdown_settles_measurement::shutdown_settles_measurement(|| {
         serve_direct(
             &std::env::temp_dir(),
             &[],

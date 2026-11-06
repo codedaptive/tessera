@@ -3,7 +3,7 @@
 use persistence_kit::StorageError;
 
 use super::WatchSyncError;
-use crate::store::StoreError;
+use ::store::StoreError;
 
 /// Lock texts the store's `is_busy` does not cover: `SQLITE_LOCKED`'s "database table is locked" (a table lock inside
 /// one connection's shared cache), and "database is busy". Both name another writer, not a broken index.

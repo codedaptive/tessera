@@ -1,5 +1,6 @@
 //! Human-readable context source size.
-use crate::tools::explore::{js_fixed, FixedPrecision};
+use crate::explore::js_fixed;
+use crate::explore::FixedPrecision;
 pub fn format_bytes(bytes: usize) -> String {
     if bytes < 1024 {
         format!("{bytes} bytes")

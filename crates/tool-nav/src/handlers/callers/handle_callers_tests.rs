@@ -1,7 +1,10 @@
 use serde_json::json;
 
-use crate::shared::{EdgeKind, NodeKind};
-use crate::tools::handlers::test_graph::{edge, graph_project, symbol};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::edge;
+use ::tool_support::handlers::test_graph::graph_project;
+use ::tool_support::handlers::test_graph::symbol;
 
 use super::handle_callers::handle_callers;
 

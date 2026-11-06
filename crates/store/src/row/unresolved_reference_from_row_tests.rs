@@ -2,7 +2,8 @@
 
 use super::unresolved_reference_to_columns_tests::bare_reference;
 use super::{unresolved_reference_from_row, unresolved_reference_to_columns, SqlValue};
-use crate::shared::{Language, UnresolvedReference};
+use ::shared::Language;
+use ::shared::UnresolvedReference;
 
 /// The row the database holds after inserting `reference`: its id and the column defaults added.
 fn stored(reference: &UnresolvedReference, id: i64) -> Vec<(&'static str, SqlValue)> {

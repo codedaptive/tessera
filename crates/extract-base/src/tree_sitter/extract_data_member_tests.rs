@@ -1,12 +1,15 @@
 use super::{extract_tree_sitter, test_support::*, LanguageExtractor};
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// Java with its class and field kinds only: a test-only extractor for the fields of one class body.
 struct JavaFields;
 
 impl LanguageExtractor for JavaFields {
     fn grammar(&self) -> ::tree_sitter::Language {
-        crate::langs::grammar_for("java").unwrap()
+        ::kernel::langs::grammar_for("java").unwrap()
     }
     fn language(&self) -> Language {
         Language::Java

@@ -4,7 +4,7 @@
 
 use std::sync::OnceLock;
 
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 use crate::support::e2e::Graph;
 

@@ -15,8 +15,12 @@ use persistence_kit::{
     BackendConfiguration, Column, EstateConfiguration, OrderClause, RowKey, SchemaDeclaration,
     SqliteStorage, Storage, StoragePredicate, TypedValue,
 };
-use tessera::store::schema::{store_schema, STORE_KIT_ID, STORE_SCHEMA_VERSION};
-use tessera::store::{Store, StoreBatch, StoreError};
+use ::store::schema::store_schema;
+use ::store::schema::STORE_KIT_ID;
+use ::store::schema::STORE_SCHEMA_VERSION;
+use ::store::Store;
+use ::store::StoreBatch;
+use ::store::StoreError;
 
 use crate::rows::node;
 use crate::temp_dir::TempDir;

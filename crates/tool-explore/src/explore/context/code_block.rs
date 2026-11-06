@@ -1,5 +1,6 @@
 //! A source block and the symbol it describes.
-use crate::shared::{Language, Node};
+use ::shared::Language;
+use ::shared::Node;
 #[derive(Clone, Debug)]
 pub struct CodeBlock {
     pub content: String,

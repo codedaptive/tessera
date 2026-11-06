@@ -16,7 +16,7 @@ fn the_folder_exists_while_held_derefs_to_its_path_and_is_removed_on_drop() {
         as_path.to_path_buf()
     };
     // Own this test's path independently so an assertion failure in a leak regression still cleans its fixture.
-    let _cleanup = crate::shared::test_support::TempDir { path: path.clone() };
+    let _cleanup = ::shared::test_support::TempDir { path: path.clone() };
     assert!(!path.exists());
 }
 
@@ -30,6 +30,6 @@ fn the_folder_is_removed_when_its_test_panics() {
     });
     assert!(outcome.is_err());
     let path = take.recv().unwrap();
-    let _cleanup = crate::shared::test_support::TempDir { path: path.clone() };
+    let _cleanup = ::shared::test_support::TempDir { path: path.clone() };
     assert!(!path.exists());
 }

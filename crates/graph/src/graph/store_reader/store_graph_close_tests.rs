@@ -1,5 +1,5 @@
-use crate::shared::NodeKind;
-use crate::tools::graph::test_support::t_node;
+use ::shared::NodeKind;
+use crate::graph::test_support::t_node;
 
 use super::store_graph::StoreGraph;
 use super::test_index::TestIndex;

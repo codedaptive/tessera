@@ -6,7 +6,7 @@ use super::corpus_test_support::format_one_sidecar;
 use super::read_search_meta::read_search_meta;
 use super::search_schema::search_schema;
 use super::sidecar_storage::sidecar_storage;
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 #[test]
 fn a_sidecar_without_the_row_has_no_meta() {

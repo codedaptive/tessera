@@ -1,6 +1,6 @@
 use super::{test_support::*, ErlangExtractor};
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::shared::EdgeKind;
+use ::extract_base::tree_sitter::extract_tree_sitter;
+use ::shared::EdgeKind;
 
 #[test]
 fn reusing_an_adapter_for_the_same_path_never_reuses_exports_or_clause_merge_or_server_macros() {

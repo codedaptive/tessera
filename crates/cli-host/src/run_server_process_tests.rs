@@ -1,8 +1,12 @@
-use super::{run_server_process, ServeEnv, ServeMode};
-use crate::server::daemon::{Daemon, ServerPaths};
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::protocol::ToolRegistry;
+use super::run_server_process;
+use ::cli_support::ServeEnv;
+use ::cli_support::ServeMode;
+use ::server_host::daemon::Daemon;
+use ::server_host::daemon::ServerPaths;
+use ::server_host::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::server_core::protocol::ToolRegistry;
 
 // The serving path blocks until a signal, so it is run through the binary (tests/cli); these are its exits.
 
@@ -25,7 +29,7 @@ fn a_state_dir_it_cannot_name_exits_one() {
 
 #[test]
 fn a_lock_another_server_holds_exits_zero() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let state = std::env::temp_dir().join(format!("tessera-rsp-{}", std::process::id()));
     std::fs::create_dir_all(&state).unwrap();
     let state = std::fs::canonicalize(&state).unwrap();

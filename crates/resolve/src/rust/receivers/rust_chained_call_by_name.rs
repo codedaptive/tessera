@@ -1,8 +1,12 @@
 //! `rust_chained_call_by_name`: every strategy and gate sees the bare chain-tail call, not its receiver spelling.
 
-use crate::resolve::rust::{scope::rust_scoped_key, types::rust_captures, RustCx};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::rust::scope::rust_scoped_key;
+use crate::rust::types::rust_captures;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 pub(crate) fn rust_chained_call_by_name(r: &UnresolvedRef, cx: RustCx) -> Option<UnresolvedRef> {
     if r.language != Language::Rust || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) {

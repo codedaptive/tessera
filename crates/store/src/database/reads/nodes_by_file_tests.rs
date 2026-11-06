@@ -1,6 +1,6 @@
 //! `Store::nodes_by_file`: a file's nodes by start line.
 
-use crate::store::database::test_store::seeded;
+use crate::database::test_store::seeded;
 
 #[test]
 fn lists_the_files_nodes_by_line() {

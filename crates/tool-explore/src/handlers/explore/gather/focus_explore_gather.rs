@@ -1,5 +1,6 @@
 use super::ExploreGather;
-use crate::tools::{graph::traversal::Subgraph, handlers::focus::in_focus};
+use ::graph::graph::traversal::Subgraph;
+use ::tool_support::handlers::focus::in_focus;
 
 pub(crate) fn focus_explore_gather(g: &mut ExploreGather, prefixes: Option<&[String]>) {
     let mut inside = Subgraph::default();

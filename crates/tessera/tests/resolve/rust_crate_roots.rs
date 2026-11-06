@@ -2,14 +2,14 @@
 //! (ripgrep's `crates/core/main.rs`), and a package whose `name` its manifest writes after an array (fork
 //! `rust-crate-roots.test.ts`).
 
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 use crate::support::e2e::Graph;
 use crate::support::rust_e2e::kind_qn_at;
 
 /// The fork's `describeEdges`: `kind qn file:line` of each `kind` edge out of the nodes of `file` (named `name`).
 fn described(g: &Graph, file: &str, kind: EdgeKind, name: Option<&str>) -> Vec<String> {
-    let from = |n: &tessera::shared::Node| n.file_path == file && name.is_none_or(|w| n.name == w);
+    let from = |n: &::shared::Node| n.file_path == file && name.is_none_or(|w| n.name == w);
     g.out_of(from, &[kind])
         .into_iter()
         .map(|(_, t)| kind_qn_at(t))

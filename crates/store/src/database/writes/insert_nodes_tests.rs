@@ -1,9 +1,10 @@
 //! `insert_nodes`: counts and the replace path, below `write_batch`.
 
-use crate::store::database::base::in_transaction::in_transaction;
-use crate::store::database::test_store::{node, writer};
-use crate::store::database::writes::batch_report::BatchReport;
-use crate::store::database::writes::insert_nodes::insert_nodes;
+use crate::database::base::in_transaction::in_transaction;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::database::writes::batch_report::BatchReport;
+use crate::database::writes::insert_nodes::insert_nodes;
 
 #[test]
 fn inserting_an_existing_id_replaces_it() {

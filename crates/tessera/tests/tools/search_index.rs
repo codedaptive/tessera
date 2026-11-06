@@ -2,11 +2,18 @@
 
 use std::path::PathBuf;
 
-use tessera::shared::test_support::TempDir;
-use tessera::shared::{Language, Node, NodeKind};
-use tessera::store::{Store, StoreBatch};
-use tessera::tools::search::corpus::{SearchReader, SearchWriter};
-use tessera::tools::search::rank::{search_nodes, NodeCatalog, SearchOptions, SearchResult};
+use ::shared::test_support::TempDir;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::store::Store;
+use ::store::StoreBatch;
+use ::search::search::corpus::SearchReader;
+use ::search::search::corpus::SearchWriter;
+use ::search::search::rank::search_nodes;
+use ::search::search::rank::NodeCatalog;
+use ::search::search::rank::SearchOptions;
+use ::search::search::rank::SearchResult;
 
 /// A node of `kind` named `name` in `file`, qualified `qualified`, with the fields search does not read filled in.
 pub fn sym(id: &str, kind: NodeKind, name: &str, qualified: &str, file: &str) -> Node {

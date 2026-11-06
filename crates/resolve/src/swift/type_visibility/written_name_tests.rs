@@ -1,8 +1,9 @@
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::uref;
-use crate::shared::{EdgeKind, Language};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 const SRC: &str = "let x: Build.Id = y
 let m = API.PackageController.Model()

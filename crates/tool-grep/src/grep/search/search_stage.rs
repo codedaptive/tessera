@@ -2,10 +2,11 @@ use super::{
     batch_paths, normalize_grep_prefix, rank_paths, rg_program, run_rg_batch, searchable_paths,
     CappedHits, GrepError, GrepOptions, RawSearchResult,
 };
-use crate::server::projects::ProjectHandle;
-use crate::tools::grep::{lookup::js_pattern_error, result::GrepTruncated};
-use crate::tools::handlers::focus::in_focus;
-use crate::tools::project::IndexedProject;
+use ::server_core::projects::ProjectHandle;
+use crate::grep::lookup::js_pattern_error;
+use crate::grep::result::GrepTruncated;
+use ::tool_support::handlers::focus::in_focus;
+use ::tool_support::project::IndexedProject;
 use std::collections::HashMap;
 
 /// Port of grep-core.ts `searchStage` with `withIndexDb`'s pattern check on an already-open project.

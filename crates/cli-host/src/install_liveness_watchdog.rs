@@ -1,7 +1,9 @@
 //! The liveness watchdog of a `serve --mcp` process.
 
-use super::ServeEnv;
-use crate::server::supervise::{kill_wedged_process, liveness_timeout, spawn_liveness_watchdog};
+use ::cli_support::ServeEnv;
+use ::server_host::supervise::kill_wedged_process;
+use ::server_host::supervise::liveness_timeout;
+use ::server_host::supervise::spawn_liveness_watchdog;
 
 /// Starts the liveness watchdog for this process (`spawn_liveness_watchdog`) with `beat` as its heartbeat, as
 /// the fork installs one in every long-lived mode (server, proxy, direct): a heartbeat silent for longer than

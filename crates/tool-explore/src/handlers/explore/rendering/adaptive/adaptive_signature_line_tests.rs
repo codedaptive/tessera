@@ -1,6 +1,6 @@
 use super::super::explore_render_fixture_tests::sym;
 use super::*;
-use crate::tools::explore::source::SourceView;
+use crate::explore::source::SourceView;
 #[test]
 fn every_allowed_name_offset_is_selected_but_the_fifth_line_falls_back_to_start() {
     for offset in 0..4 {

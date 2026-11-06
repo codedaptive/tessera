@@ -1,8 +1,10 @@
 //! `IndexedProject::search_nodes_limited`: the one body behind `search_nodes` (a count) and `search_nodes_js_limit`
 //! (a JS number).
 
-use crate::shared::{Language, Node, NodeKind};
-use crate::tools::search::rank::SearchLimit;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::search::search::rank::SearchLimit;
 
 use super::test_project::{file_record, node, TestProject};
 

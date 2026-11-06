@@ -1,8 +1,9 @@
 //! Which node kinds an inheritance edge may target.
 
 use super::is_supertype_target;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use crate::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn target(kind: NodeKind, language: Language) -> bool {
     is_supertype_target(&node("n", kind, "X", "a::X", "a", language, 1))

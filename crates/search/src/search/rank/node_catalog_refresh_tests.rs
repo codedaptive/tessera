@@ -2,8 +2,8 @@
 
 use super::node_catalog::NodeCatalog;
 use super::rank_fixture::{node, RankIndex};
-use crate::shared::Node;
-use crate::store::Store;
+use ::shared::Node;
+use ::store::Store;
 
 #[test]
 fn loads_every_page_in_row_order_and_reloads_only_after_a_commit() {

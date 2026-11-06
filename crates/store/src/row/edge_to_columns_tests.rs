@@ -1,7 +1,9 @@
 //! `edge_to_columns`: the fork's insert conventions for `edges`.
 
 use super::{edge_to_columns, ColumnSource, SqlValue};
-use crate::shared::{Edge, EdgeKind, Provenance};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Provenance;
 
 pub(super) fn bare_edge() -> Edge {
     Edge {

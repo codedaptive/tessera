@@ -4,8 +4,9 @@ use crate::process_slot::process_slot;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use tessera::shared::PROGRAM_NAME;
-use tessera::store::{location::database_path, Store};
+use ::shared::PROGRAM_NAME;
+use ::store::location::database_path;
+use ::store::Store;
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 struct Project(PathBuf);
@@ -153,7 +154,7 @@ fn index_fences_then_requests_release_and_never_recreates_without_confirmation()
     let _slot = process_slot(false);
     use std::io::{BufRead, BufReader, Write};
     use std::os::unix::net::{UnixListener, UnixStream};
-    use tessera::server::daemon::ServerPaths;
+    use ::server_host::daemon::ServerPaths;
     for released in [false, true] {
         let p = Project::new(); p.init(); p.source("replacement");
         let state = p.0.join("state"); std::fs::create_dir_all(&state).unwrap();
@@ -234,7 +235,7 @@ struct FakeServer { socket: PathBuf, handle: std::thread::JoinHandle<Option<Rele
 fn fake_release_server(state: &Path, root: &Path, released: bool) -> FakeServer {
     use std::io::{BufRead, BufReader, Write};
     use std::os::unix::net::UnixListener;
-    use tessera::server::daemon::ServerPaths;
+    use ::server_host::daemon::ServerPaths;
     let paths = ServerPaths::for_state_dir(state).unwrap();
     let (socket, listener) = paths.sockets.iter()
         .find_map(|path| UnixListener::bind(path).ok().map(|l| (path.clone(), l))).unwrap();

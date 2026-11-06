@@ -2,7 +2,7 @@
 
 use super::max_swift_types::MAX_SWIFT_TYPES;
 use super::swift_decl_of::swift_decl_of;
-use crate::resolve::context::ResolutionContext;
+use ::resolve_base::context::ResolutionContext;
 
 /// A Swift type and every supertype and protocol the project says it has (`swift_decl_of`), transitively (fork
 /// `swiftTypeClosure`).

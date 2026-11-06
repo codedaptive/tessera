@@ -1,7 +1,7 @@
 use super::spawn_idle_closer;
 use super::test_opener::{counting_opener, Counts};
 use super::OpenProjects;
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 

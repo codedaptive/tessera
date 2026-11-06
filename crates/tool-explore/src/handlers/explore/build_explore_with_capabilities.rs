@@ -10,18 +10,15 @@ use super::{
     rank::rank_explore_files,
     rendering::{allocate_explore_budget, render_explore_files, ExploreAnswer, RenderContext},
 };
-use crate::server::projects::ProjectHandle;
-use crate::tools::{
-    explore::{
-        dedup::explore_dedup_enabled,
-        diagnostics::get_explore_output_budget,
-        session::{explore_project_key, ExploreProjectState},
-    },
-    graph::reader::GraphReader,
-    handlers::focus::focus_prefixes_of_call,
-    project::IndexedProject,
-    search::js_length,
-};
+use ::server_core::projects::ProjectHandle;
+use crate::explore::dedup::explore_dedup_enabled;
+use crate::explore::diagnostics::get_explore_output_budget;
+use crate::explore::session::explore_project_key;
+use crate::explore::session::ExploreProjectState;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::handlers::focus::focus_prefixes_of_call;
+use ::tool_support::project::IndexedProject;
+use ::search::search::js_length;
 use serde_json::{Map, Value};
 
 pub(crate) fn build_explore_with_capabilities(

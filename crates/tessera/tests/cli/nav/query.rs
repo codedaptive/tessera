@@ -3,10 +3,10 @@
 use super::support::{fixture, tessera, Outcome};
 use crate::process_slot::process_slot;
 use serde_json::Value;
-use tessera::cli::UNICODE_GLYPHS;
-use tessera::shared::test_support::TempDir;
-use tessera::tools::project::IndexedProject;
-use tessera::tools::search::rank::search_results_json;
+use ::cli_support::UNICODE_GLYPHS;
+use ::shared::test_support::TempDir;
+use ::tool_support::project::IndexedProject;
+use ::search::search::rank::search_results_json;
 
 #[test]
 fn text_answer_shows_kind_location_and_signature() {

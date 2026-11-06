@@ -1,6 +1,4 @@
-//! The driver's writing side against the index database (the fork's `resolveAndPersistBatched`, the core): the
-//! store's pending references resolved batch by batch over a `StoreContext`, their edges written, the failures
-//! parked, the counts returned.
+//! resolve's modules from the resolve lane.
 
 mod add_stats;
 mod keep_stored_endpoints;
@@ -8,11 +6,9 @@ mod persist_batch;
 mod resolve_store_references;
 mod resolve_store_references_with_progress;
 mod store_resolution;
-
 pub use resolve_store_references::resolve_store_references;
 pub use resolve_store_references_with_progress::resolve_store_references_with_progress;
 pub use store_resolution::StoreResolution;
-
 #[cfg(test)]
 mod add_stats_tests;
 #[cfg(test)]

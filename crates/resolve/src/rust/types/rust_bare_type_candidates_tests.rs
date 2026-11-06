@@ -1,10 +1,10 @@
 use super::rust_bare_type_candidates;
-use crate::resolve::{
-    context::ResolutionContext,
-    rust::{RustCx, RustMemo},
-    test_support::RustCaller,
-};
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 #[test]
 fn own_file_types_precede_outside_and_proximity_fallbacks() {
     let p = RustCaller::new();

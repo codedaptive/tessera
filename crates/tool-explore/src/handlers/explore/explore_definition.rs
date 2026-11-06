@@ -1,6 +1,7 @@
 //! The pinned explore definition, independent of the handler's index reads.
-use crate::tools::handlers::focus::scope_property;
-use crate::tools::handlers::{project_path_property, read_only_annotations};
+use ::tool_support::handlers::focus::scope_property;
+use ::tool_support::handlers::project_path_property;
+use ::tool_support::handlers::read_only_annotations;
 use serde_json::{json, Value};
 pub fn explore_definition() -> Value {
     json!({

@@ -1,7 +1,7 @@
 //! One `imports` ref per named binding of a TS/JS re-export (f2b04c92 tree-sitter.ts:5011-5039).
 
 use super::super::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

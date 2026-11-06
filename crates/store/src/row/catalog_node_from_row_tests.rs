@@ -1,8 +1,9 @@
 //! `catalog_node_from_row`: the projected catalog columns, and unknown enum text.
 
 use super::{catalog_node_from_row, RowError, SqlValue};
-use crate::shared::{Language, NodeKind};
-use crate::store::CatalogNode;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::CatalogNode;
 
 fn row(kind: &str) -> Vec<(&'static str, SqlValue)> {
     vec![

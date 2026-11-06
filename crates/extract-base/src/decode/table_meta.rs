@@ -1,6 +1,6 @@
 //! `TableMeta`: what the meta table says about one file's tables.
 
-use crate::shared::ExtractionError;
+use ::shared::ExtractionError;
 
 /// The row counts of the three row tables and the errors the walker reported.
 #[derive(Debug, Clone, Default, PartialEq)]

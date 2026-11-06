@@ -1,9 +1,17 @@
 //! `extract_hooked_import` through native extractions whose import hook handles the statement (f2b04c92
 //! tree-sitter.ts:4775-4835).
 
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::{extract_tree_sitter, ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind};
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::ImportHookOutcome;
+use crate::tree_sitter::ImportInfo;
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 /// An import hook that handles every statement as the module `module`.

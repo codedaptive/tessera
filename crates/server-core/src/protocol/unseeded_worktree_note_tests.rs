@@ -1,6 +1,6 @@
-use super::session_builder_support_tests::worktree_text;
+use ::server_host::protocol::session_builder_support_tests::worktree_text;
 use super::unseeded_worktree_note::unseeded_worktree_note;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 use std::path::Path;
 
 #[test]

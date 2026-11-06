@@ -1,7 +1,7 @@
 //! Walking a node of an error-recovered C++ file in the scopes its source braces put it in
 //! (f2b04c92 tree-sitter.ts:1517-1535).
 
-use crate::extract::tree_sitter::ExtractorContext;
+use crate::tree_sitter::ExtractorContext;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

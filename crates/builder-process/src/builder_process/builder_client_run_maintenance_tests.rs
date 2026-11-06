@@ -1,6 +1,9 @@
 use super::builder_client_test_support::script;
 use super::BuilderClient;
-use crate::sync::{MaintenanceReport, MaintenanceStep, StepOutcome, WatchSyncError};
+use ::builder::MaintenanceReport;
+use ::builder::MaintenanceStep;
+use ::builder::StepOutcome;
+use ::watch_sync::WatchSyncError;
 
 /// The failure a builder answers any first request other than `runMaintenance` with.
 const NOT_MAINTENANCE: &str = "not a runMaintenance request";

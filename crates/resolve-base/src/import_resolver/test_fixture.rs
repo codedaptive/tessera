@@ -1,8 +1,10 @@
 //! Fixtures for the import resolver's unit tests: files with their nodes in a `MemoryContext`.
 
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, Node, NodeKind};
+use crate::context::MemoryContext;
+use crate::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// A node of a TypeScript file, exported or not.
 pub(super) fn decl(kind: NodeKind, name: &str, path: &str, line: u32, exported: bool) -> Node {

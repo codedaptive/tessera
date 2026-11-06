@@ -1,6 +1,7 @@
 use super::rust_impl_line_at::rust_impl_line_at;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 #[test]
 fn the_nearest_header_above() {

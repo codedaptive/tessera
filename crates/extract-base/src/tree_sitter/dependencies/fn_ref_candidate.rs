@@ -1,7 +1,7 @@
 //! Captured values retain source positions and gate policy until the whole file is known.
 
 use super::CaptureMode;
-use crate::shared::UnresolvedReference;
+use ::shared::UnresolvedReference;
 
 pub(crate) struct FnRefCandidate {
     pub reference: UnresolvedReference,

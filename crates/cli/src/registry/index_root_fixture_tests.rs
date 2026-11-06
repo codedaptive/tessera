@@ -7,15 +7,23 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::Value;
 
-use crate::server::allowlist::ToolAllowlist;
-use crate::server::anchor::RepoAnchor;
-use crate::server::projects::{OpenProjects, ProjectOpener};
-use crate::server::protocol::{SessionCall, ToolCall, ToolResult};
-use crate::shared::{FileRecord, Language, Node, NodeKind};
-use crate::store::location::database_path;
-use crate::store::{Store, StoreBatch};
-use crate::tools::project::open_indexed_project;
-use crate::tools::project::test_project::{file_record, node};
+use ::server_core::allowlist::ToolAllowlist;
+use ::server_core::anchor::RepoAnchor;
+use ::server_core::projects::OpenProjects;
+use ::server_core::projects::ProjectOpener;
+use ::server_core::protocol::SessionCall;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::store::location::database_path;
+use ::store::Store;
+use ::store::StoreBatch;
+use ::tool_support::project::open_indexed_project;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::node;
 
 use super::tool_registry::tool_registry;
 

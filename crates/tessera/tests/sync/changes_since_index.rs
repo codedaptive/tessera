@@ -4,11 +4,16 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use tessera::store::Store;
-use tessera::sync::{
-    changes_since_index, count_changes_since_index, end_freshness_measurements, index_repo,
-    set_default_measurement_timeout, ChangesSinceIndexOptions, IndexOptions, NoSearchSink, PendingChangeCounts,
-};
+use ::store::Store;
+use ::repo_state::changes_since_index;
+use ::repo_state::count_changes_since_index;
+use ::repo_state::end_freshness_measurements;
+use ::index::index_repo;
+use ::repo_state::set_default_measurement_timeout;
+use ::repo_state::ChangesSinceIndexOptions;
+use ::index::IndexOptions;
+use ::index::NoSearchSink;
+use ::repo_state::PendingChangeCounts;
 
 use crate::support::{git, temp_tree, write};
 

@@ -1,7 +1,8 @@
 //! Separate bounded definition and callable substring batches, preserving fork scan-order ties.
-use crate::shared::NodeKind;
-use crate::store::NameSubstringOptions;
-use crate::tools::{project::IndexedProject, search::rank::SearchResult};
+use ::shared::NodeKind;
+use ::store::NameSubstringOptions;
+use ::tool_support::project::IndexedProject;
+use ::search::search::rank::SearchResult;
 pub(super) fn context_substring_matches(
     project: &IndexedProject,
     word: &str,

@@ -1,8 +1,8 @@
 use super::ExploreGather;
-use crate::shared::NodeKind;
-use crate::tools::{
-    explore::session::ExploreLineRange, graph::reader::GraphReader, project::IndexedProject,
-};
+use ::shared::NodeKind;
+use crate::explore::session::ExploreLineRange;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::project::IndexedProject;
 
 pub(crate) fn expand_explore_anchors(project: &IndexedProject, g: &mut ExploreGather) {
     for anchor in &g.anchors {

@@ -1,5 +1,5 @@
 use super::write_hook::write_hook;
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn writes_the_file_and_fails_on_a_missing_folder() {

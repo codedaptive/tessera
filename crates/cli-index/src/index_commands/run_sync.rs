@@ -1,10 +1,15 @@
 //! Incremental CLI sync through the sync lane's complete project entry point.
 
 use super::{print_sync_result, with_released_index_writer, INDEX_COMMAND_BUSY_TIMEOUT};
-use crate::cli::{index_support::IndexOptions, Glyphs, ServeEnv};
-use crate::shared::git::canonical_with_missing_tail;
-use crate::store::location::{database_path, is_initialized};
-use crate::sync::{sync_project_index, IndexOptions as SyncOptions, SystemGit};
+use crate::index_support::IndexOptions;
+use ::cli_support::Glyphs;
+use ::cli_support::ServeEnv;
+use ::shared::git::canonical_with_missing_tail;
+use ::store::location::database_path;
+use ::store::location::is_initialized;
+use ::index::sync_project_index;
+use ::index::IndexOptions as SyncOptions;
+use ::repo_state::SystemGit;
 use std::io::{self, Write};
 use std::path::Path;
 

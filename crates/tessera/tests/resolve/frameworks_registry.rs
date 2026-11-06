@@ -14,20 +14,30 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
-use tessera::extract::extract_file;
-use tessera::resolve::context::{MemoryContext, ResolutionContext};
-use tessera::resolve::driver::{ImportStrategy, ReferenceResolver};
-use tessera::resolve::frameworks::{
-    applicable_frameworks, extract_frameworks, resolving_frameworks, FrameworkRegistry,
-    FrameworkResolver,
-};
-use tessera::resolve::name_match::{match_by_qualified_name, match_reference};
-use tessera::resolve::rust::RustMemo;
-use tessera::resolve::swift::type_visibility::SwiftMemo;
-use tessera::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use tessera::shared::{
-    Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference,
-};
+use ::extract::extract_file;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::driver::ImportStrategy;
+use ::resolve::driver::ReferenceResolver;
+use ::resolve::frameworks::applicable_frameworks;
+use ::resolve::frameworks::extract_frameworks;
+use ::resolve::frameworks::resolving_frameworks;
+use ::resolve::frameworks::FrameworkRegistry;
+use ::resolve::frameworks::FrameworkResolver;
+use ::resolve::name_match::match_by_qualified_name;
+use ::resolve::name_match::match_reference;
+use ::resolve::rust::RustMemo;
+use ::resolve::swift::type_visibility::SwiftMemo;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
 
 use crate::frameworks_support::{hand_node, persist, reference, Fake, Log, Project};
 
@@ -50,7 +60,7 @@ fn list(items: Vec<Fake>) -> Vec<Arc<dyn FrameworkResolver>> {
         .collect()
 }
 
-fn swift_call(name: &str) -> tessera::resolve::types::UnresolvedRef {
+fn swift_call(name: &str) -> ::resolve_base::types::UnresolvedRef {
     reference(
         "fn:App/Caller.swift:caller:1",
         name,

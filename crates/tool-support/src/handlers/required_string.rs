@@ -2,8 +2,8 @@
 
 use serde_json::{Map, Value};
 
-use crate::server::protocol::ToolResult;
-use crate::tools::search::js_length;
+use ::server_core::protocol::ToolResult;
+use ::search::search::js_length;
 
 use super::error_result::error_result;
 

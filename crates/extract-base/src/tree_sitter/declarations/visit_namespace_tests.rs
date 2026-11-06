@@ -1,11 +1,15 @@
 //! `visit_namespace`: named C++ namespace blocks prefix their body, C# block namespaces scope only their own body
 //! (f2b04c92 tree-sitter.ts:1617-1656). Each fixture is checked to parse cleanly as its own grammar.
 
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::test_context::with_context;
-use crate::extract::tree_sitter::test_support::Config;
-use crate::extract::tree_sitter::{extract_tree_sitter, LanguageExtractor, LanguageHooks};
-use crate::shared::{ExtractionResult, Language, NodeKind};
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::test_context::with_context;
+use crate::tree_sitter::test_support::Config;
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::LanguageExtractor;
+use crate::tree_sitter::LanguageHooks;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 /// Test-only C# package hook naming a namespace by its `name` field, as csharp.ts:89-94 does.

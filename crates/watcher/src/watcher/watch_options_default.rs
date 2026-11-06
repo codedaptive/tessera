@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use super::WatchOptions;
-use crate::sync::WatchProbe;
+use crate::WatchProbe;
 
 /// The fork's default debounce.
 const DEFAULT_DEBOUNCE: Duration = Duration::from_millis(2000);

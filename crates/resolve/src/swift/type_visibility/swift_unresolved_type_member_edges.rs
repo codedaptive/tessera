@@ -7,9 +7,15 @@ use serde_json::{json, Map};
 use super::is_swift_type_member_call::is_swift_type_member_call;
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Edge, EdgeKind, Language, NodeKind, Provenance, ReferenceKind, Visibility};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::Provenance;
+use ::shared::ReferenceKind;
+use ::shared::Visibility;
 
 /// `references` edges for Swift static calls whose member is external (fork `swiftUnresolvedTypeMemberEdges`):
 /// `MyTool.main()` with `struct MyTool: ParsableCommand`. The member is the library's, so the call fails, but the
@@ -42,7 +48,7 @@ pub fn swift_unresolved_type_member_edges(
         };
         let type_name = receiver.rsplit('.').next().unwrap_or(receiver);
         let from = ctx.get_node_by_id(&r.from_node_id);
-        let visible = |d: &crate::shared::Node| t.static_call_visible(d, &r.file_path);
+        let visible = |d: &::shared::Node| t.static_call_visible(d, &r.file_path);
         let Some(decl) = t.declaration_for(type_name, receiver, r, from.as_ref(), Some(&visible))
         else {
             continue;

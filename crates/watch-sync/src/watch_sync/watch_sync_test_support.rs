@@ -10,7 +10,11 @@ use std::time::Duration;
 use super::driver_message::DriverMessage;
 use super::watch_sync_state::WatchSyncState;
 use super::{SyncRunner, WatchSync, WatchSyncError, WatchSyncOptions};
-use crate::sync::{new_index_result, ChangeSet, SyncResult, WatchOptions, WatchProbe};
+use ::index::new_index_result;
+use ::watcher::ChangeSet;
+use ::index::SyncResult;
+use ::watcher::WatchOptions;
+use ::watcher::WatchProbe;
 
 /// The driver tests' debounce: the five backoffs before a degrade add up to 310 ms.
 pub(super) const FAST: Duration = Duration::from_millis(10);

@@ -1,12 +1,12 @@
 //! `rust_specialized`: concrete impl arguments precede blanket instantiations.
 
-use crate::resolve::rust::{
-    modules::rust_node_offset,
-    scope::rust_scopes_of,
-    scopes::{rust_bounds_of, rust_impl_at, split_rust_top_level},
-    RustCx,
-};
-use crate::shared::Node;
+use crate::rust::modules::rust_node_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::rust_bounds_of;
+use crate::rust::scopes::rust_impl_at;
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::RustCx;
+use ::shared::Node;
 
 fn args(method: &Node, cx: RustCx) -> Option<(String, String)> {
     let scopes = rust_scopes_of(&method.file_path, cx)?;
@@ -15,7 +15,7 @@ fn args(method: &Node, cx: RustCx) -> Option<(String, String)> {
         return None;
     }
     Some((
-        crate::resolve::rust::types::rust_impl_self_type(&scopes.code[b.at..b.from])?.2,
+        crate::rust::types::rust_impl_self_type(&scopes.code[b.at..b.from])?.2,
         b.generics.clone(),
     ))
 }

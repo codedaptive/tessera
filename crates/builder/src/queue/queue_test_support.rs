@@ -4,8 +4,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 use super::{BuilderQueue, JobKind, QueueClock, QueuedJob};
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::git::test_dir::TestDir;
+use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::test_dir::TestDir;
 
 /// A clock the test sets.
 pub(super) struct TestClock(AtomicU64);

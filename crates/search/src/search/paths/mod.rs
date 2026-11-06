@@ -1,7 +1,4 @@
-//! Query paths: the fork's query-paths.ts, file-path recognition for explore queries. Spans that name files
-//! (`src/routes/[id]/+page.svelte`, `chat-manager.ts`, `background-image-table`) are resolved against the indexed
-//! file list and pinned, with their line references, instead of being shredded into words. Pure string work: the
-//! two questions that need the disk or the index are asked of the caller (`QueryPathOptions`).
+//! search's modules from the tools lane.
 
 mod basename_stems;
 mod extract_query_paths;
@@ -24,14 +21,12 @@ mod query_symbol_tokens;
 mod resolve_span;
 mod slash_basename;
 mod strip_wrapping;
-
 pub use extract_query_paths::extract_query_paths;
 pub use query_line_anchor::QueryLineAnchor;
 pub use query_might_contain_paths::query_might_contain_paths;
 pub use query_path_extraction::QueryPathExtraction;
 pub use query_path_options::QueryPathOptions;
 pub use query_set_aside_match::QuerySetAsideMatch;
-
 #[cfg(test)]
 mod basename_stems_tests;
 #[cfg(test)]

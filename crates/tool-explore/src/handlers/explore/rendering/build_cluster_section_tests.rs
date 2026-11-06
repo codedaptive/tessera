@@ -1,7 +1,7 @@
 use super::super::flow::ExploreFlow;
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::tools::project::test_project::TestProject;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn a_final_section_cap_drops_source_without_claiming_its_ranges() {
     let fixture = TestProject::with_rows("cluster-cap", &[], &[], &[], false);

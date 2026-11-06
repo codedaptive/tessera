@@ -1,7 +1,8 @@
 //! `cpp_operator_call_name` on native C++ parses (f2b04c92 tree-sitter.ts:6024-6069, #1247).
 
 use super::cpp_operator_call_name::cpp_operator_call_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 
 /// The operator call name of the body's first call, read as the walker reads it (`function` field or first child).
 fn operator_name(body: &str) -> Option<String> {

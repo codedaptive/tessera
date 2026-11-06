@@ -2,10 +2,11 @@
 //! `depth || '2'`), the not-found answer from the top five search names, and the file note.
 
 use super::graph_command;
-use crate::cli::nav_commands::support::NavArgs;
-use crate::cli::UNICODE_GLYPHS as G;
-use crate::shared::{Edge, Node};
-use crate::tools::project::test_project::TestProject;
+use crate::nav_commands::support::NavArgs;
+use ::cli_support::UNICODE_GLYPHS as G;
+use ::shared::Edge;
+use ::shared::Node;
+use ::tool_support::project::test_project::TestProject;
 use serde_json::{json, Value};
 
 fn node(id: &str, name: &str, path: &str) -> Node {

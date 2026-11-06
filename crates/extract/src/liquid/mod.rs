@@ -1,7 +1,4 @@
-//! The Liquid extractor: the fork's `LiquidExtractor`, a hand-written scan of Liquid templates (Shopify, Jekyll) for
-//! the snippets and sections they render, their schema blocks and their variables, and of Shopify JSON templates for
-//! the sections they list (read by `json/`). Offsets are the fork's UTF-16 units, scanned through `js_view`.
-//! Crate-internal: `extract_markup_file` is the caller.
+//! extract's modules from the extract lane.
 
 mod add_liquid_node;
 mod add_schemas;
@@ -12,7 +9,6 @@ mod capture_name_end;
 mod extract_liquid;
 mod find_tag_occurrences;
 mod group_text;
-pub(in crate::extract) mod json;
 mod liquid_block_tags;
 mod liquid_out;
 mod liquid_position;
@@ -21,7 +17,6 @@ mod schema_name;
 mod silent_region_at;
 mod silent_regions;
 mod tag_occurrence;
-
 pub(crate) use add_liquid_node::add_liquid_node;
 pub(crate) use add_schemas::add_schemas;
 pub(crate) use add_shopify_sections::add_shopify_sections;
@@ -39,7 +34,6 @@ pub(crate) use schema_name::schema_name;
 pub(crate) use silent_region_at::silent_region_at;
 pub(crate) use silent_regions::silent_regions;
 pub(crate) use tag_occurrence::TagOccurrence;
-
 #[cfg(test)]
 mod add_liquid_node_tests;
 #[cfg(test)]

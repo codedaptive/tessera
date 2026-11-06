@@ -5,7 +5,8 @@ use std::sync::{Arc, Mutex};
 
 use super::line_sender::line_sender;
 use super::process_event::ProcessEvent;
-use crate::sync::{BuilderPush, BuilderToServer};
+use ::builder::BuilderPush;
+use ::builder::BuilderToServer;
 
 #[derive(Clone, Default)]
 struct Shared(Arc<Mutex<Vec<u8>>>);

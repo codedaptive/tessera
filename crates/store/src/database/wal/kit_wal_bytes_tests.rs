@@ -5,8 +5,8 @@ use persistence_kit::{StorageIntrospection, StorageStats};
 
 use super::kit_wal_bytes::kit_wal_bytes;
 use super::test_wal::{holder, wal_len, MIB};
-use crate::store::database::base::kit_storage::kit_storage;
-use crate::store::test_dir::TestDir;
+use crate::database::base::kit_storage::kit_storage;
+use crate::test_dir::TestDir;
 
 /// SQLite-shaped stats with only the two values `kit_wal_bytes` reads chosen by the test.
 fn stats(page_size: Option<i32>, wal_frame_count: Option<i32>) -> StorageStats {

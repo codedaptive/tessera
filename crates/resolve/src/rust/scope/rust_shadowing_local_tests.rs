@@ -1,9 +1,11 @@
 use super::rust_shadowing_local::rust_shadowing_local;
-use crate::resolve::rust::modules::rust_ref_offset;
-use crate::resolve::rust::scopes::RustBindingKind;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::RustCaller;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::scopes::RustBindingKind;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const CALLS: ReferenceKind = ReferenceKind::Edge(EdgeKind::Calls);
 

@@ -1,6 +1,6 @@
 //! `literal_end`: the string and character literal alternatives of the fork's C/C++ comment-and-literal regexes.
 
-use crate::extract::js::is_word;
+use ::source_files::js::is_word;
 
 /// Past the string or character literal starting at `at`, or None when none starts there. These are the fork's
 /// `"(?:\\[\s\S]|[^"\\])*(?:"|$)` and `(?<!\w)(?:u8|[LuU])?'(?:\\[\s\S]|[^'\\])*(?:'|$)`: a literal runs to its

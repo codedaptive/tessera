@@ -1,7 +1,7 @@
 //! A running machine server.
 
 use super::{ClientEntry, ServerLock};
-use crate::server::engine::Engine;
+use crate::engine::Engine;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;

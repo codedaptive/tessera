@@ -3,11 +3,16 @@
 
 use std::path::Path;
 
-use crate::shared::test_support::TempDir;
-use crate::shared::{Edge, FileRecord, Language, Node, NodeKind};
-use crate::store::location::database_path;
-use crate::store::{Store, StoreBatch};
-use crate::tools::search::corpus::SearchWriter;
+use ::shared::test_support::TempDir;
+use ::shared::Edge;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::store::location::database_path;
+use ::store::Store;
+use ::store::StoreBatch;
+use ::search::search::corpus::SearchWriter;
 
 use super::indexed_project::IndexedProject;
 

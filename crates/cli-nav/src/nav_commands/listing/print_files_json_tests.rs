@@ -3,8 +3,11 @@
 //! out, two-space indent.
 
 use super::print_files_json;
-use crate::shared::{ExtractionError, FileRecord, Language, Severity};
-use crate::tools::project::test_project::file_record;
+use ::shared::ExtractionError;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Severity;
+use ::tool_support::project::test_project::file_record;
 
 fn print(records: &[FileRecord]) -> String {
     let files: Vec<&FileRecord> = records.iter().collect();

@@ -1,10 +1,12 @@
 //! `markup_file_node`: the file node the fork's `MyBatisExtractor.createFileNode` and
 //! `LiquidExtractor.createFileNode` both make.
 
-use super::super::js::line_ranges;
+use ::source_files::js::line_ranges;
 use super::markup_node;
-use crate::ids::node_id;
-use crate::shared::{Language, Node, NodeKind};
+use ::kernel::ids::node_id;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The file node of `file_path`, read as `language`, whose text has `js_view` `view`. Its id is the hashed
 /// `node_id(path, "file", path, 1)`, not the kernel's `file:<path>`; its name is the path's last `/` segment (the

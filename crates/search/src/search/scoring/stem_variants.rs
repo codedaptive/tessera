@@ -1,6 +1,6 @@
 //! `stem_variants`: the fork's `getStemVariants` (query-utils.ts).
 
-use crate::tools::search::js_length;
+use crate::search::js_length;
 
 /// Rough stems of `term` (lowercased) by English suffix, used as FTS prefixes so `caching` also finds `cache`:
 /// - `-ing` (over 5): the base, base + `e`, and the base undoubled (`running` → run);

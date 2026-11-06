@@ -1,5 +1,5 @@
 use super::*;
-use crate::resolve::strip_comments::blank_string_contents;
+use ::strip_comments::strip_comments::blank_string_contents;
 #[test]
 fn literal_and_runtime_specifiers_diverge_only_at_the_argument() {
     for (text, runtime) in [

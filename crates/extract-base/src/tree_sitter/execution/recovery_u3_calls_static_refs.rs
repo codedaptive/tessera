@@ -7,8 +7,10 @@
 use super::native_fixture::Native;
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::{c_family, edges_in, kotlin, located_in, swift};
-use crate::extract::tree_sitter::LanguageHooks;
-use crate::shared::{EdgeKind, ExtractionResult, Language};
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 fn references_in<'a>(result: &'a ExtractionResult, owner: &str) -> Vec<(&'a str, u32, u32)> {

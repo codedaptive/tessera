@@ -34,7 +34,7 @@ fn resurrect_imports_json_text_matches_sqlite_including_first_duplicate_key() {
             )
             .unwrap();
         let actual = match json_ref_name(metadata) {
-            Some(crate::store::row::SqlValue::Text(value)) => Some(value),
+            Some(crate::row::SqlValue::Text(value)) => Some(value),
             _ => None,
         };
         assert_eq!(actual, expected, "{metadata}");

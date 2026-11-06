@@ -1,14 +1,23 @@
 //! `serve --mcp` as the detached machine server.
 
-use super::{install_liveness_watchdog, serve_builder, serve_engine, ServeEnv};
-use crate::server::control::{judge_lock_holder, probe_server_identity, LockHolder};
-use crate::server::daemon::{
-    clear_stale_server_lock, client_sweep_interval, ensure_state_dir, state_dir,
-    wait_for_stop_signal, Daemon, DaemonStartError, ServerPaths,
-};
-use crate::server::lockfile::is_process_alive;
-use crate::server::projects::project_idle_timeout;
-use crate::server::protocol::ToolRegistry;
+use super::install_liveness_watchdog;
+use super::serve_builder;
+use super::serve_engine;
+use ::cli_support::ServeEnv;
+use ::server_host::control::judge_lock_holder;
+use ::server_host::control::probe_server_identity;
+use ::server_host::control::LockHolder;
+use ::server_host::daemon::clear_stale_server_lock;
+use ::server_host::daemon::client_sweep_interval;
+use ::server_host::daemon::ensure_state_dir;
+use ::server_host::daemon::state_dir;
+use ::server_host::daemon::wait_for_stop_signal;
+use ::server_host::daemon::Daemon;
+use ::server_host::daemon::DaemonStartError;
+use ::server_host::daemon::ServerPaths;
+use ::host_lock::lockfile::is_process_alive;
+use ::server_core::projects::project_idle_timeout;
+use ::server_core::protocol::ToolRegistry;
 use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 

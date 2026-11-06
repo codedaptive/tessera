@@ -3,8 +3,8 @@
 use super::edge_metadata::edge_metadata;
 use super::promote_edge_kind::promote_edge_kind;
 use super::ReferenceResolver;
-use crate::resolve::types::ResolvedRef;
-use crate::shared::Edge;
+use ::resolve_base::types::ResolvedRef;
+use ::shared::Edge;
 
 impl ReferenceResolver<'_> {
     /// One edge per resolved reference, plus one per `also_targets` entry sharing the kind and confidence (fork

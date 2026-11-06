@@ -4,10 +4,9 @@ use super::{
     super::ExtractorContext, candidate_values, fn_ref_rule, function_ref_spec, normalize_fn_value,
     FnRefCandidate,
 };
-use crate::{
-    extract::markup::bare_ref,
-    shared::{EdgeKind, ReferenceKind},
-};
+use crate::markup::bare_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

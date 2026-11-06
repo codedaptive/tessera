@@ -3,8 +3,10 @@
 use super::liquid::extract_liquid;
 use super::mybatis::extract_mybatis;
 use super::sfc::{extract_astro, extract_razor, extract_svelte, extract_vue};
-use super::{KernelError, FILE_LEVEL_LANGUAGES};
-use crate::shared::{ExtractionResult, Language};
+use ::extract_base::KernelError;
+use ::extract_base::FILE_LEVEL_LANGUAGES;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 /// Extract `content` (the text of `file_path`) as `language` the way the fork's `extractFromSource`
 /// (`src/extraction/tree-sitter.ts`) does for the `TS_SIDE_LANGUAGES` it routes to a hand-written extractor:
@@ -28,7 +30,7 @@ pub fn extract_markup_file(file_path: &str, content: &str, language: Language) -
         Language::Razor => Ok(extract_razor(file_path, content)),
         Language::Liquid => Ok(extract_liquid(file_path, content)),
         Language::Xml => Ok(extract_mybatis(file_path, content)),
-        Language::Erlang => Ok(super::tree_sitter::extract_tree_sitter(file_path, content, &super::erlang::ErlangExtractor::default())),
+        Language::Erlang => Ok(::extract_base::tree_sitter::extract_tree_sitter(file_path, content, &::extract_erlang::erlang::ErlangExtractor::default())),
         _ if FILE_LEVEL_LANGUAGES.contains(&language) => Ok(ExtractionResult::default()),
         _ => Err(KernelError::NotMarkup(language)),
     }

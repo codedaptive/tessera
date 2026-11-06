@@ -4,12 +4,14 @@ use super::{
     rust_methods_named, rust_named_type_call, rust_outside_type_call, rust_pick_method,
     rust_trait_of, rust_traits_method_call, rust_wrapper_method,
 };
-use crate::resolve::rust::{
-    scope::is_rust_trait_impl_method,
-    types::{rust_std_methods, rust_type_lookup, RustTypeKind, RustTypeRead},
-    RustCx,
-};
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
+use crate::rust::scope::is_rust_trait_impl_method;
+use crate::rust::types::rust_std_methods;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustTypeRead;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 /// Outer `None` leaves the decision open: unread type, ambiguous owners, unlocated trait or incomplete alias lookup;
 /// `Some(None)` authoritatively names no project method.

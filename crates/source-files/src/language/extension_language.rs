@@ -1,7 +1,7 @@
 //! `extension_language`: one lookup in `EXTENSION_MAP`.
 
 use super::EXTENSION_MAP;
-use crate::shared::Language;
+use ::shared::Language;
 
 /// The language `EXTENSION_MAP` gives a lowercase, dotted extension, if any.
 pub(super) fn extension_language(ext: &str) -> Option<Language> {

@@ -1,7 +1,7 @@
 //! Taking the server lock.
 
 use super::{LockAcquire, ServerLock};
-use crate::server::lockfile::create_lock_file;
+use ::host_lock::lockfile::create_lock_file;
 use std::path::Path;
 
 /// Creates `pid_file` holding `lock`'s record, in one atomic step (`create_lock_file`), as the fork's

@@ -1,7 +1,7 @@
 //! `SearchWriter::begin`.
 
 use super::search_writer::SearchWriter;
-use crate::tools::search::corpus::read_search_meta::read_search_meta;
+use crate::search::corpus::read_search_meta::read_search_meta;
 
 impl SearchWriter {
     /// Start a sync batch: one transaction on the sidecar and one on the delta tier, both holding SQLite's write lock

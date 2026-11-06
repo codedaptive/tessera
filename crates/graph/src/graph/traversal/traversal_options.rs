@@ -1,6 +1,7 @@
 //! `TraversalOptions`: the bounds and filters of a BFS or DFS traversal.
 
-use crate::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 
 use super::traversal_direction::TraversalDirection;
 

@@ -1,9 +1,10 @@
 use std::collections::HashSet;
 
-use crate::extract::discover::default_ignore_patterns;
-use crate::extract::discover::defaults_only_ignore;
-use crate::shared::GitignoreRules;
-use crate::extract::discover::{DefaultIgnore, ScopeIgnore};
+use crate::discover::default_ignore_patterns;
+use crate::discover::defaults_only_ignore;
+use ::shared::GitignoreRules;
+use crate::discover::DefaultIgnore;
+use crate::discover::ScopeIgnore;
 
 fn matcher(project: &[&str]) -> DefaultIgnore {
     let mut all = default_ignore_patterns();

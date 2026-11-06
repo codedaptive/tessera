@@ -1,7 +1,7 @@
 //! Ruby calls name their parts `receiver` and `method` (f2b04c92 tree-sitter.ts:5582-5639, #1108).
 
 use super::super::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

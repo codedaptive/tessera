@@ -13,7 +13,7 @@
 //!   no-`::<` check on the edge metadata are both asserted here.
 
 use crate::support::e2e::Graph;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 const FILES: &[(&str, &str)] = &[
     (

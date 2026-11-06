@@ -1,6 +1,6 @@
 //! `is_exported_import`: is a Swift import node an `@_exported import`?
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// Whether this import node is an `@_exported import`. Its signature is the whole import statement as extraction stored
 /// it (attributes included), so the attribute is a whitespace-separated token before the `import` keyword.

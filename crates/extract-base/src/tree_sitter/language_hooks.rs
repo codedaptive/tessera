@@ -2,7 +2,7 @@
 //! A true `extract_call` skips only default call extraction, leaving child traversal to the caller.
 
 use super::{ExtractorContext, ImportHookOutcome};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
 

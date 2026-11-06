@@ -9,7 +9,9 @@ use super::maintenance::maintenance_job;
 use super::open_job::open_job;
 use super::service_shared::ServiceShared;
 use super::sync_job::sync_job;
-use crate::sync::{JobKind, QueuedJob, WatchSyncError};
+use crate::JobKind;
+use crate::QueuedJob;
+use ::watch_sync::WatchSyncError;
 
 /// The body of each kind that exists: a root's writable open (`open_job`), a cold build (`cold_build_job`), a
 /// caller's sync, a catch-up and a watcher's sync (`sync_job`), and individual maintenance steps (`maintenance_job`).

@@ -5,7 +5,7 @@ pub(super) fn match_balanced_paren(text: &str, open: usize) -> Option<usize> {
         return None;
     }
     // A malformed or huge argument list is not enough evidence to announce a dispatch site.
-    let tail = crate::extract::utf16_prefix(tail, 300);
+    let tail = ::source_files::utf16_prefix(tail, 300);
     let mut depth = 0usize;
     for (offset, ch) in tail.char_indices() {
         if ch == '(' {

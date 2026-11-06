@@ -1,7 +1,10 @@
 //! Script-visible sync summaries, with unsuccessful owner results kept off the success path.
 
-use crate::cli::{format_duration, index_support::format_number, Glyphs};
-use crate::sync::{ResolutionOutcome, SyncResult};
+use ::cli_support::format_duration;
+use crate::index_support::format_number;
+use ::cli_support::Glyphs;
+use ::index::ResolutionOutcome;
+use ::index::SyncResult;
 use std::io::{self, Write};
 
 /// Prints owner warnings and the pinned success summary, or returns a failure for the command's diagnostic.

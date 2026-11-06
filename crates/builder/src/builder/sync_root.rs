@@ -7,7 +7,8 @@ use super::await_job::await_job;
 use super::hold_phase::HoldPhase;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
-use crate::sync::{JobKind, WatchSyncError};
+use crate::JobKind;
+use ::watch_sync::WatchSyncError;
 
 /// How long the wait for an open sleeps between rechecks when nothing is announced (every change is announced).
 const RECHECK: Duration = Duration::from_secs(1);

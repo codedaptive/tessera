@@ -1,8 +1,10 @@
 //! `call_site_location`: a caller's edit locations (src/mcp/tools.ts, fork 4fdda779).
 
 use super::line_suffix;
-use crate::shared::{Edge, Node};
-use crate::tools::graph::call_sites::{call_site_lines, format_call_site_lines};
+use ::shared::Edge;
+use ::shared::Node;
+use ::graph::graph::call_sites::call_site_lines;
+use ::graph::graph::call_sites::format_call_site_lines;
 
 // The fork caps each list entry at ten sites so busy callers stay compact.
 const MCP_CALL_SITES_SHOWN: usize = 10;

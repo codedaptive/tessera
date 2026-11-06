@@ -1,6 +1,8 @@
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{docs_of, meta_of, node};
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::docs_of;
+use crate::search::corpus::corpus_test_support::meta_of;
+use crate::search::corpus::corpus_test_support::node;
 
 #[test]
 fn removing_a_file_retires_its_nodes_and_their_tokens() {

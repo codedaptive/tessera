@@ -1,7 +1,7 @@
 //! Extract each applicable framework's contribution, preserving detection order and reference identity.
 
 use super::{applicable_frameworks, FrameworkExtractionResult, FrameworkResolver};
-use crate::shared::Language;
+use ::shared::Language;
 use std::sync::Arc;
 
 pub fn extract_frameworks(

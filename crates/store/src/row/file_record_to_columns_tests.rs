@@ -1,7 +1,10 @@
 //! `file_record_to_columns`: the fork's upsert conventions for `files`.
 
 use super::{file_record_to_columns, ColumnSource, SqlValue};
-use crate::shared::{ExtractionError, FileRecord, Language, Severity};
+use ::shared::ExtractionError;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Severity;
 
 pub(super) fn bare_file() -> FileRecord {
     FileRecord {

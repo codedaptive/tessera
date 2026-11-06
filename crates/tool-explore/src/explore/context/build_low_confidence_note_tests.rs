@@ -1,6 +1,6 @@
 use super::expand_context_tests::n;
 use super::*;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 #[test]
 fn note_is_honest_and_deduplicates_directories() {
     let text = build_low_confidence_note(&[n("a", NodeKind::Function), n("b", NodeKind::Function)]);

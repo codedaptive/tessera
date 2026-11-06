@@ -7,9 +7,10 @@ use super::freshness_of::freshness_of;
 use super::hold_phase::HoldPhase;
 use super::service_shared::ServiceShared;
 use super::BuilderFreshness;
-use crate::server::lockfile::is_process_alive;
-use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
-use crate::sync::JobKind;
+use ::host_lock::lockfile::is_process_alive;
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use crate::JobKind;
 
 /// Reads each open hold's watcher state and returns the ones that differ from the last pushed (recorded as pushed;
 /// the caller sends them), so an unchanged state goes out once. A hold whose `writer.pid` another process owns is

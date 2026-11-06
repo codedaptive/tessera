@@ -1,7 +1,7 @@
 //! `is_minified_script`: is a file a minified or bundled script?
 
-use crate::resolve::context::ResolutionContext;
-use crate::shared::is_minified_content;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::is_minified_content;
 
 /// Whether `file_path` is a minified or bundled script (fork `isMinifiedScript`): a `.js`, `.mjs` or `.cjs` file (any
 /// case) named `*.min.js` / `*-min.mjs`, or whose text the shared `is_minified_content` reads as one. Read per

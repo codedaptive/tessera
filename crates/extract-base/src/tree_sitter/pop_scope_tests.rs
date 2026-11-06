@@ -1,5 +1,5 @@
 use super::{test_support::*, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn leaving_a_scope_restores_the_parent_for_the_next_declaration() {

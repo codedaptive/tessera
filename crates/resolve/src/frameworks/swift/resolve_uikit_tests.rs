@@ -1,9 +1,8 @@
 use super::resolve_uikit::resolve_uikit;
-use crate::resolve::{
-    context::MemoryContext,
-    frameworks::test_support::{reference, target},
-};
-use crate::shared::NodeKind;
+use ::resolve_base::context::MemoryContext;
+use crate::frameworks::test_support::reference;
+use crate::frameworks::test_support::target;
+use ::shared::NodeKind;
 
 #[test]
 fn suffixes_require_their_conventional_kinds_and_carry_the_source_confidence() {

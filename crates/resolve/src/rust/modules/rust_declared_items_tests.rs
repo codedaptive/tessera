@@ -1,8 +1,9 @@
 use super::rust_declared_items::rust_declared_items;
 use super::rust_file_module::rust_file_module;
 use super::rust_submodule::rust_submodule;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::sample_rust_project;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
 
 #[test]
 fn items_a_module_declares_at_its_own_level() {

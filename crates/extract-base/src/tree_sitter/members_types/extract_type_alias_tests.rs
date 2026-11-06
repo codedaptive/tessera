@@ -1,5 +1,5 @@
-use crate::extract::tree_sitter::members_types::sibling_test_support::run;
-use crate::shared::Language;
+use crate::tree_sitter::members_types::sibling_test_support::run;
+use ::shared::Language;
 
 #[test]
 fn u1_sibling_extract_type_alias() {

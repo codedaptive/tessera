@@ -1,8 +1,9 @@
 //! `declarator_bound_function` on native JavaScript and Python parses (f2b04c92 tree-sitter.ts:7313-7334, #1669).
 
 use super::declarator_bound_function::declarator_bound_function;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
-use crate::shared::Language;
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
+use ::shared::Language;
 
 fn bound(grammar: &str, language: Language, function_kind: &str, source: &str) -> bool {
     let mut bound = false;

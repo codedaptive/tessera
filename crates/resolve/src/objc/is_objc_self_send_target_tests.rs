@@ -1,6 +1,8 @@
 use super::is_objc_self_send_target::is_objc_self_send_target;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn objc(kind: NodeKind, qualified: &str, file: &str) -> Node {
     let name = qualified.rsplit("::").next().unwrap_or(qualified);

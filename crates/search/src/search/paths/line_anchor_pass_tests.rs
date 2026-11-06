@@ -3,7 +3,7 @@
 use super::line_anchor_pass::line_anchor_pass;
 use super::pin_state::PinState;
 use super::pin_state_fixture::{paths, pin_state};
-use crate::tools::search::paths::QueryLineAnchor;
+use crate::search::paths::QueryLineAnchor;
 
 fn anchor(file: &str, start: u32, end: u32) -> QueryLineAnchor {
     QueryLineAnchor {

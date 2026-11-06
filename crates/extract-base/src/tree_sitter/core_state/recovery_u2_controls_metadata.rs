@@ -4,8 +4,10 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named, node_named};
-use crate::extract::tree_sitter::MetadataHooks;
-use crate::shared::{Language, NodeKind, Visibility};
+use crate::tree_sitter::MetadataHooks;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 use ::tree_sitter::Node;
 
 struct AllFlags;

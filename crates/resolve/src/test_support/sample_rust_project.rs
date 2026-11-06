@@ -1,7 +1,7 @@
 //! The sample Rust crate most of the Rust module and use tests read.
 
 use super::rust_project::rust_project;
-use crate::resolve::context::MemoryContext;
+use ::resolve_base::context::MemoryContext;
 
 /// The sample crate `app`: modules in files and inline, a private module, an enum's variants, a glob re-export of an
 /// inline module, a dependency from outside the project, and a caller that `use`s them (one `use` in a function's body).

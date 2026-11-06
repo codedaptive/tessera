@@ -4,7 +4,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::resolve::types::ImportMapping;
+use crate::types::ImportMapping;
 
 fn require_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

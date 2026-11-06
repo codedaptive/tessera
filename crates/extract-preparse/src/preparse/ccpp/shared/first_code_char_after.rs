@@ -1,6 +1,6 @@
 //! `first_code_char_after`: the fork's `firstCodeCharAfter`.
 
-use crate::extract::js::js_trim;
+use ::source_files::js::js_trim;
 
 /// The first unit of code in `lines` (from the first), past blank lines and comments; None at the end of the file.
 pub(crate) fn first_code_char_after(lines: &[&[u8]]) -> Option<u8> {

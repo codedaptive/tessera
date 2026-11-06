@@ -1,9 +1,11 @@
 //! Sibling tests for `record_cpp_fn_ptr_bindings` (f2b04c92 tree-sitter.ts:7278-7311, recordCppFnPtrBinding 7285, the
 //! binding pass 7573-7594), observed on native C++ parses through the calls a bound local fans out to (6502-6514).
 
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::members_types::native_fixture::Native;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 /// The calls emitted from the function `f` of the C++ `source`, in order.
 fn calls_from_f(source: &str) -> Vec<String> {

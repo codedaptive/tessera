@@ -1,7 +1,7 @@
 //! `RustCx`: what every Rust scope rule reads, the context and the resolver's Rust memo.
 
 use super::rust_memo::RustMemo;
-use crate::resolve::context::ResolutionContext;
+use ::resolve_base::context::ResolutionContext;
 
 /// The context a Rust rule reads the graph and the files through, and the memo it keeps what it read in.
 #[derive(Clone, Copy)]

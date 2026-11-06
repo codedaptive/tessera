@@ -1,5 +1,6 @@
 use super::test_support::*;
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn references_use_the_current_scope_and_leave_transport_fields_absent() {

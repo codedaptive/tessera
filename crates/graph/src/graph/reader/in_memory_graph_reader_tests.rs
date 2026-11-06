@@ -1,8 +1,15 @@
 //! `InMemoryGraph`'s reads return the fork's SQL orders.
 
-use crate::shared::{EdgeKind as E, Language, NodeKind as K};
-use crate::tools::graph::reader::{GraphReader, InMemoryGraph};
-use crate::tools::graph::test_support::{edge, file, graph_fixture, node, t_node};
+use ::shared::EdgeKind as E;
+use ::shared::Language;
+use ::shared::NodeKind as K;
+use crate::graph::reader::GraphReader;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::file;
+use crate::graph::test_support::graph_fixture;
+use crate::graph::test_support::node;
+use crate::graph::test_support::t_node;
 
 fn ids<T>(items: &[T], f: impl Fn(&T) -> String) -> Vec<String> {
     items.iter().map(f).collect()

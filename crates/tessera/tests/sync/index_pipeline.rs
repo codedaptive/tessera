@@ -5,12 +5,17 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use tessera::extract::ScanConfig;
-use tessera::shared::{EdgeKind, Language, NodeKind};
-use tessera::store::Store;
-use tessera::sync::{
-    build_project_index, index_repo, sync_project_index, IndexOptions, NoSearchSink, ResolutionOutcome,
-};
+use ::source_files::ScanConfig;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::store::Store;
+use ::index::build_project_index;
+use ::index::index_repo;
+use ::index::sync_project_index;
+use ::index::IndexOptions;
+use ::index::NoSearchSink;
+use ::index::ResolutionOutcome;
 
 use crate::support::{git, temp_tree, write};
 

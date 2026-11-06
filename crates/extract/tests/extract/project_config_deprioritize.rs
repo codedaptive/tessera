@@ -3,7 +3,7 @@
 //! scores) is not in this lane and is not here.
 
 use serde_json::json;
-use tessera::extract::load_deprioritize_patterns;
+use ::source_files::load_deprioritize_patterns;
 
 use crate::discovery_support::temp_tree;
 use crate::project_config_support::{strings, write_json};

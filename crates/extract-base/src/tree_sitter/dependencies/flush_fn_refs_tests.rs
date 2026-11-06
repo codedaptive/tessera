@@ -2,7 +2,9 @@ use super::super::{
     callable_test_support::CallableFixture, extract_tree_sitter, test_support::named,
 };
 use super::test_support::Config;
-use crate::shared::{ExtractionResult, Language, ReferenceKind};
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 fn config(
     language: Language,
@@ -73,7 +75,7 @@ fn recovery_u3_fn_ref_c_body_initializer_table_is_gated_by_name() {
     // The pin names a C function by its `declarator` field's inner declarator (tree-sitter.ts 125-153); the plain
     // config has no such naming, so without this hook `run` is never a node.
     struct DeclaratorName;
-    impl crate::extract::tree_sitter::LanguageHooks for DeclaratorName {
+    impl crate::tree_sitter::LanguageHooks for DeclaratorName {
         fn resolve_name(&self, node: ::tree_sitter::Node, source: &str) -> Option<String> {
             let declarator = node.child_by_field_name("declarator")?.child_by_field_name("declarator")?;
             (node.kind() == "function_definition").then(|| source[declarator.byte_range()].to_string())
@@ -100,7 +102,7 @@ fn recovery_u3_fn_ref_cpp_body_argument_needs_an_explicit_address_of() {
     // The pin names a C++ function by its `declarator` field's inner declarator (tree-sitter.ts 125-153); the plain
     // config has no such naming, so without this hook neither `run` nor `callback` is a node.
     struct DeclaratorName;
-    impl crate::extract::tree_sitter::LanguageHooks for DeclaratorName {
+    impl crate::tree_sitter::LanguageHooks for DeclaratorName {
         fn resolve_name(&self, node: ::tree_sitter::Node, source: &str) -> Option<String> {
             let declarator = node.child_by_field_name("declarator")?.child_by_field_name("declarator")?;
             (node.kind() == "function_definition").then(|| source[declarator.byte_range()].to_string())

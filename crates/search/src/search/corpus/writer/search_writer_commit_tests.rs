@@ -1,9 +1,11 @@
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{
-    docs_of, kit_document_count, kit_hits, meta_of, node,
-};
-use crate::tools::search::corpus::SearchReader;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::docs_of;
+use crate::search::corpus::corpus_test_support::kit_document_count;
+use crate::search::corpus::corpus_test_support::kit_hits;
+use crate::search::corpus::corpus_test_support::meta_of;
+use crate::search::corpus::corpus_test_support::node;
+use crate::search::corpus::SearchReader;
 
 #[test]
 fn a_commit_without_a_rebuild_starts_a_corpus_with_no_base() {

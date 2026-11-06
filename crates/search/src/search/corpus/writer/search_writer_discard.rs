@@ -3,10 +3,10 @@
 use std::path::Path;
 
 use super::search_writer::SearchWriter;
-use crate::store::location::remove_database_files;
-use crate::tools::search::corpus::delta_path::delta_path;
-use crate::tools::search::corpus::remove_base_files::remove_base_files;
-use crate::tools::search::corpus::search_sidecar_path::search_sidecar_path;
+use ::store::location::remove_database_files;
+use crate::search::corpus::delta_path::delta_path;
+use crate::search::corpus::remove_base_files::remove_base_files;
+use crate::search::corpus::search_sidecar_path::search_sidecar_path;
 
 impl SearchWriter {
     /// The index at `db_path` was deleted: delete the sidecar beside it, with its `-wal` and `-shm`, the delta tier

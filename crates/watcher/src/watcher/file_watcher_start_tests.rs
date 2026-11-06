@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use super::{FileWatcher, WatchOptions, WatchStartError};
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::WatchProbe;
+use ::repo_state::git::fake_git::temp_dir;
+use crate::WatchProbe;
 
 fn no_watch() -> WatchOptions {
     let env = HashMap::from([("CODEGRAPH_NO_WATCH".to_string(), "1".to_string())]);

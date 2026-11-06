@@ -6,8 +6,9 @@ use super::export_want::ExportWant;
 use super::js_import_resolver::JsImportResolver;
 use super::reexport_max_depth::REEXPORT_MAX_DEPTH;
 use super::test_fixture::{decl, project};
-use crate::resolve::context::MemoryContext;
-use crate::shared::{Language, NodeKind};
+use crate::context::MemoryContext;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn want(name: &str) -> ExportWant {
     ExportWant {

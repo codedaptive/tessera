@@ -2,7 +2,7 @@
 
 use super::longest_name::longest_name;
 use super::workspace_packages::WorkspacePackages;
-use crate::resolve::paths::dir_of;
+use crate::paths::dir_of;
 
 /// The path dependency the nearest declaring manifest above `from_file` maps `import_path` to.
 fn scoped_package(

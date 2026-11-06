@@ -2,8 +2,10 @@ use super::builder_test_support::{indexed_repo, repo, service, OtherProcess, LON
 use super::caught_up::caught_up;
 use super::ensure_root::ensure_root;
 use super::{EnsureOutcome, UnbuiltDirectory};
-use crate::server::writer::{read_writer_lock, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
-use crate::sync::JobKind;
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use crate::JobKind;
 
 fn key(root: &std::path::Path) -> String {
     root.to_string_lossy().into_owned()

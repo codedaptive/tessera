@@ -1,4 +1,4 @@
-//! Member metadata, native type positions and alias contracts.
+//! extract-base's modules from the extract lane.
 
 mod emit_type_ref;
 mod extract_csharp_primary_ctor_param_refs;
@@ -23,12 +23,10 @@ pub(crate) use is_builtin_type::is_builtin_type;
 mod property_bodies;
 mod walk_csharp_type_position;
 mod walk_php_type_position;
-
 #[cfg(test)]
 pub(crate) mod native_fixture;
 #[cfg(test)]
 pub(crate) mod sibling_test_support;
-
 #[cfg(test)]
 mod emit_type_ref_tests;
 #[cfg(test)]

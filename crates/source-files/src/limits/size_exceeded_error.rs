@@ -1,7 +1,8 @@
 //! `size_exceeded_error`: the warning recorded for a file over the size limit.
 
 use super::MAX_SOURCE_FILE_SIZE_BYTES;
-use crate::shared::{ExtractionError, Severity};
+use ::shared::ExtractionError;
+use ::shared::Severity;
 
 /// The fork's `size_exceeded` warning, word for word: such a file is stored with this error and no nodes, a skip
 /// marker that stops every sync from retrying it.

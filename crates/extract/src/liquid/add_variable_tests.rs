@@ -1,7 +1,8 @@
-use super::super::js::line_starts;
+use ::source_files::js::line_starts;
 use super::{add_variable, LiquidOut, TagOccurrence};
-use crate::ids::NodeIdAllocator;
-use crate::shared::{ExtractionResult, NodeKind};
+use ::kernel::ids::NodeIdAllocator;
+use ::shared::ExtractionResult;
+use ::shared::NodeKind;
 
 #[test]
 fn a_variable_spans_its_tag_match() {

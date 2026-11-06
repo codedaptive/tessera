@@ -2,9 +2,9 @@
 
 use super::cache_key::cache_key;
 use super::js_import_resolver::JsImportResolver;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::import_path::resolve_import_path;
-use crate::shared::Language;
+use crate::context::ResolutionContext;
+use crate::import_path::resolve_import_path;
+use ::shared::Language;
 
 impl JsImportResolver {
     /// The project file `source`, written in `from_file`, names (see `resolve_import_path`). Remembered per language,

@@ -1,8 +1,10 @@
 //! The live maximum edge id, including an empty store and deletions.
 
-use crate::shared::EdgeKind;
-use crate::store::database::test_store::{edge, writer};
-use crate::store::database::{Store, StoreBatch};
+use ::shared::EdgeKind;
+use crate::database::test_store::edge;
+use crate::database::test_store::writer;
+use crate::database::Store;
+use crate::database::StoreBatch;
 
 #[test]
 fn resurrect_reads_max_edge_id_tracks_live_rows_without_writing() {

@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use crate::sync::Git;
+use crate::Git;
 
 /// The fork's `commitDistance` as a `CommitDistance`: `git rev-list --count a...b` (the symmetric difference) run
 /// in `dir`'s repository.

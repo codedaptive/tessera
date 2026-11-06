@@ -1,7 +1,9 @@
 //! `is_objc_file_local_elsewhere`: is a node a C type or global another Objective-C source file keeps to itself?
 
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// The file extensions of a C-family translation unit (fork `C_SOURCE_EXT`): what such a file defines `static` or at
 /// file scope is its own, unlike a header's, which every file that includes it holds.

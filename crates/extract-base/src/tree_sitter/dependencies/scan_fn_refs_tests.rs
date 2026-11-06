@@ -2,7 +2,8 @@ use super::super::{
     callable_test_support::CallableFixture, extract_tree_sitter, ExtractorContext, LanguageHooks,
     NodeExtra,
 };
-use crate::shared::{NodeKind, ReferenceKind};
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 struct Consume {
     walk: bool,

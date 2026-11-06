@@ -2,8 +2,8 @@
 
 use persistence_kit::StoragePredicate;
 
-use crate::shared::EdgeKind;
-use crate::store::database::query::kinds_in::kinds_in;
+use ::shared::EdgeKind;
+use crate::database::query::kinds_in::kinds_in;
 
 #[test]
 fn no_kinds_is_no_filter_and_kinds_are_their_text() {

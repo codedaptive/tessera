@@ -1,9 +1,8 @@
 //! Immutable, call-local source inputs. Prior state is typed and trusted, never read from wire args.
 use super::super::{flow::ExploreFlow, gather::ExploreGather};
-use crate::tools::{
-    explore::{diagnostics::ExploreOutputBudget, session::ExploreProjectState},
-    project::IndexedProject,
-};
+use crate::explore::diagnostics::ExploreOutputBudget;
+use crate::explore::session::ExploreProjectState;
+use ::tool_support::project::IndexedProject;
 pub(crate) struct RenderContext<'a> {
     pub project: &'a IndexedProject,
     pub gather: &'a ExploreGather,

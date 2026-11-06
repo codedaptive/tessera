@@ -1,6 +1,6 @@
 //! CLI generated-file down-ranking without changing relevance order within a tier.
 
-use crate::tools::search::rank::SearchResult;
+use ::search::search::rank::SearchResult;
 
 /// Stable sorting puts handwritten files before generated files.
 pub(crate) fn rank_query_results(

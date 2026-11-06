@@ -6,12 +6,19 @@
 //! Not ported: the viewer's entry-point and ui-server assertions, which are not resolution. SwiftUI and UIKit use the
 //! trait's empty extraction result; their kernel nodes need no framework duplicates.
 
-use tessera::extract::extract_file;
-use tessera::resolve::context::{MemoryContext, ResolutionContext};
-use tessera::resolve::frameworks::{FrameworkRegistry, FrameworkResolver};
-use tessera::resolve::rust::RustMemo;
-use tessera::resolve::types::ResolvedBy;
-use tessera::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind, Visibility};
+use ::extract::extract_file;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve::frameworks::FrameworkRegistry;
+use ::resolve::frameworks::FrameworkResolver;
+use ::resolve::rust::RustMemo;
+use ::resolve_base::types::ResolvedBy;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::shared::Visibility;
 
 use crate::frameworks_support::{hand_node, reference, Project};
 

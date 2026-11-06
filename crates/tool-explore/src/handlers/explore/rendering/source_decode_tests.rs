@@ -1,5 +1,5 @@
 use super::*;
-use crate::tools::project::test_project::TestProject;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn invalid_disk_utf8_cannot_be_claimed_as_verbatim_lossy_source() {
     let fixture = TestProject::with_rows("decode", &[], &[], &[], false);

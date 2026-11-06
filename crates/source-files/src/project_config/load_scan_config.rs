@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::extract::ScanConfig;
+use crate::ScanConfig;
 
 use super::load_parsed_config::load_parsed_config;
 

@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use super::add_stats::add_stats;
-use crate::resolve::types::ResolutionStats;
+use ::resolve_base::types::ResolutionStats;
 
 fn stats(total: usize, resolved: usize, methods: &[(&str, usize)]) -> ResolutionStats {
     ResolutionStats {

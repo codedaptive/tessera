@@ -1,6 +1,6 @@
 //! Exact definitions precede named and unnamed spine bodies, then unique names and named base methods.
 use super::{is_adaptive_callable, AdaptiveRoles, RenderContext};
-use crate::shared::Node;
+use ::shared::Node;
 pub(crate) fn adaptive_body_priority(
     ctx: &RenderContext<'_>,
     roles: &AdaptiveRoles<'_>,

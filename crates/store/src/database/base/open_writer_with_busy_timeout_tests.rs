@@ -2,8 +2,9 @@
 
 use std::time::{Duration, Instant};
 
-use crate::store::database::test_store::writer;
-use crate::store::database::{Store, StoreBatch};
+use crate::database::test_store::writer;
+use crate::database::Store;
+use crate::database::StoreBatch;
 
 const SHORT: Duration = Duration::from_millis(100);
 

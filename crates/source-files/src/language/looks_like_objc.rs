@@ -1,6 +1,6 @@
 //! `looks_like_objc`: whether a `.h` file holds Objective-C.
 
-use crate::extract::content::utf16_prefix;
+use crate::content::utf16_prefix;
 
 /// The Objective-C directives a header declares classes and protocols with.
 const OBJC_DIRECTIVES: [&str; 4] = ["@interface", "@implementation", "@protocol", "@synthesize"];

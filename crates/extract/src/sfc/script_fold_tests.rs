@@ -1,5 +1,5 @@
 use super::ScriptFold;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn compares_by_every_field() {

@@ -3,11 +3,19 @@
 use serde_json::{json, Map, Value};
 
 use super::ReferenceResolver;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::resolve::types::{AlsoTarget, ResolvedBy, ResolvedRef};
-use crate::shared::{Edge, EdgeKind, Language, NodeKind, ReferenceKind};
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::AlsoTarget;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
-fn kinds() -> crate::resolve::context::MemoryContext {
+fn kinds() -> ::resolve_base::context::MemoryContext {
     let n = |id: &str, kind, lang| node(id, kind, id, id, "f", lang, 1);
     context_of(vec![
         n("fn", NodeKind::Function, Language::Typescript),

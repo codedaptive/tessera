@@ -3,9 +3,11 @@ use std::cell::Cell;
 use rusqlite::Connection;
 use serde_json::Map;
 
-use crate::shared::{FileRecord, Language};
-use crate::store::location::database_path;
-use crate::tools::project::test_project::{file_record, TestProject};
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::store::location::database_path;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::TestProject;
 
 use super::handle_status_with_measure::handle_status_with_measure;
 

@@ -2,7 +2,7 @@
 //! in commander's flag text; freshness flags are not supported here.
 
 use super::QUERY_OPTIONS;
-use crate::cli::nav_commands::support::parse_nav_args;
+use crate::nav_commands::support::parse_nav_args;
 
 fn parse(args: &[&str]) -> Result<Vec<(String, String)>, String> {
     let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();

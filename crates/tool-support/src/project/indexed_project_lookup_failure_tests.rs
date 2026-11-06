@@ -1,7 +1,8 @@
 use super::test_project::{node, TestProject};
-use crate::shared::{Language, NodeKind};
-use crate::store::location::database_path;
-use crate::tools::graph::symbol_lookup::SymbolLookupHost;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::store::location::database_path;
+use ::graph::graph::symbol_lookup::SymbolLookupHost;
 
 #[test]
 fn nav_rework_failed_symbol_search_keeps_the_error_for_the_callers_report() {

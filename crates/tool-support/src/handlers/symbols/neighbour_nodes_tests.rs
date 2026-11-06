@@ -1,7 +1,10 @@
 use super::neighbour_nodes::neighbour_nodes;
 use super::NeighbourSide;
-use crate::shared::{EdgeKind, NodeKind};
-use crate::tools::handlers::test_graph::{edge, graph_project, symbol};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use crate::handlers::test_graph::edge;
+use crate::handlers::test_graph::graph_project;
+use crate::handlers::test_graph::symbol;
 
 #[test]
 fn overloads_deduplicate_both_directions_and_keep_edge_labels() {

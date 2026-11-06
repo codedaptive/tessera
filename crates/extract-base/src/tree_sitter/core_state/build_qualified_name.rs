@@ -1,7 +1,7 @@
 //! Qualified name from the semantic scope only, never the file path (f2b04c92 tree-sitter.ts:2205-2225).
 
-use crate::extract::tree_sitter::ExtractorContext;
-use crate::shared::NodeKind;
+use crate::tree_sitter::ExtractorContext;
+use ::shared::NodeKind;
 
 impl ExtractorContext<'_> {
     /// C++ namespaces lead; an owner with a written scope or object path replaces everything before it,

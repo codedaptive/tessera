@@ -2,12 +2,14 @@
 
 use std::time::Instant;
 
-use super::commonjs::commonjs_require_refs;
-use super::cppmacro::append_cpp_macro_methods;
-use super::decode::decode_tables;
-use super::preparse::pre_parse;
-use super::{KernelError, KERNEL_LANGUAGES};
-use crate::shared::{ExtractionResult, Language};
+use ::extract_base::commonjs::commonjs_require_refs;
+use ::extract_preparse::cppmacro::append_cpp_macro_methods;
+use ::extract_base::decode::decode_tables;
+use ::extract_preparse::preparse::pre_parse;
+use ::extract_base::KernelError;
+use ::extract_base::KERNEL_LANGUAGES;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 /// Extract `content` (the text of `file_path`) as `language` with the kernel's walker for that language, then
 /// decode its tables, with some of the fork's TypeScript-side steps around the kernel call: the offset-preserving
@@ -32,22 +34,22 @@ pub fn extract_file(file_path: &str, content: &str, language: Language) -> Resul
     let pre = pre_parse(file_path, source, language);
     let content: &str = &pre;
     let lang = language.as_str();
-    let out = crate::stack::run_guarded(|| match lang {
-        "java" => crate::java::extract(file_path, content),
-        "python" => crate::python::extract(file_path, content),
-        "go" => crate::go::extract(file_path, content),
-        "c" | "cpp" => crate::ccpp::extract(file_path, content, lang),
-        "rust" => crate::rustlang::extract(file_path, content),
-        "csharp" => crate::csharp::extract(file_path, content),
-        "ruby" => crate::ruby::extract(file_path, content),
-        "php" => crate::php::extract(file_path, content),
-        "swift" => crate::swift::extract(file_path, content),
-        "kotlin" => crate::kotlin::extract(file_path, content),
-        "r" => crate::rlang::extract(file_path, content),
-        "lua" | "luau" => crate::lua::extract(file_path, content, lang),
-        "scala" => crate::scala::extract(file_path, content),
-        "dart" => crate::dart::extract(file_path, content),
-        _ => crate::tsjs::extract(file_path, content, lang),
+    let out = ::kernel::stack::run_guarded(|| match lang {
+        "java" => ::kernel::java::extract(file_path, content),
+        "python" => ::kernel::python::extract(file_path, content),
+        "go" => ::kernel::go::extract(file_path, content),
+        "c" | "cpp" => ::kernel::ccpp::extract(file_path, content, lang),
+        "rust" => ::kernel::rustlang::extract(file_path, content),
+        "csharp" => ::kernel::csharp::extract(file_path, content),
+        "ruby" => ::kernel::ruby::extract(file_path, content),
+        "php" => ::kernel::php::extract(file_path, content),
+        "swift" => ::kernel::swift::extract(file_path, content),
+        "kotlin" => ::kernel::kotlin::extract(file_path, content),
+        "r" => ::kernel::rlang::extract(file_path, content),
+        "lua" | "luau" => ::kernel::lua::extract(file_path, content, lang),
+        "scala" => ::kernel::scala::extract(file_path, content),
+        "dart" => ::kernel::dart::extract(file_path, content),
+        _ => ::kernel::tsjs::extract(file_path, content, lang),
     })
     .map_err(|message| {
         if message.contains("defer:") {

@@ -3,7 +3,7 @@
 use std::time::Instant;
 
 use super::StoreContext;
-use crate::resolve::test_support::TempStore;
+use crate::test_support::TempStore;
 
 #[test]
 fn a_call_lands_in_its_own_table() {

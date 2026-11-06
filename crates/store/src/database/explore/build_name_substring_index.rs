@@ -2,7 +2,8 @@
 
 use super::name_substring_index::NameSubstringIndex;
 use super::name_substring_kinds::NAME_SUBSTRING_KINDS;
-use crate::store::{Store, StoreError};
+use crate::Store;
+use crate::StoreError;
 use persistence_kit::{Column, OrderClause, StoragePredicate, TypedValue};
 use std::collections::HashMap;
 

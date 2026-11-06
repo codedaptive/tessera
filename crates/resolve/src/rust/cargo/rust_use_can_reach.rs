@@ -4,9 +4,9 @@ use std::collections::BTreeSet;
 
 use super::rust_crate_dir_of::rust_crate_dir_of;
 use super::rust_crate_graph_of::rust_crate_graph_of;
-use crate::resolve::rust::RustCx;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::Node;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 /// Whether a `use` path from one of `roots` (the first segments of the paths that bind the name) can name
 /// `candidate`, by its crate (the fork's `rustUseCanReach`). A path from a crate the file's own manifest depends on

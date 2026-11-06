@@ -1,4 +1,5 @@
-//! Types written by bindings, fields, pattern declarations and call signatures.
+//! resolve's modules from the resolve lane.
+
 mod rust_call_value_type;
 mod rust_collection_item;
 pub(crate) use rust_call_value_type::rust_call_value_type;
@@ -47,7 +48,6 @@ pub(crate) use rust_trailing_call::rust_trailing_call;
 pub(crate) use rust_tuple_field::rust_tuple_field;
 pub(crate) use rust_unwrapped::rust_unwrapped;
 pub(crate) use rust_value_type::rust_value_type;
-
 #[cfg(test)]
 mod rust_binding_type_tests;
 #[cfg(test)]

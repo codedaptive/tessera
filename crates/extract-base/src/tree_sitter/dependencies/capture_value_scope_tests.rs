@@ -1,5 +1,5 @@
 use super::super::{test_context::with_context, test_support::Config, NodeExtra};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 #[test]
 fn only_distinctive_file_values_become_targets_and_callables_become_readers() {
     with_context("fn reader() {}", &Config::default(), |ctx, root| {

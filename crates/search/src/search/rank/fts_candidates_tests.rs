@@ -6,8 +6,9 @@ use super::candidate_filters::CandidateFilters;
 use super::fts_candidates::fts_candidates;
 use super::node_catalog::NodeCatalog;
 use super::rank_fixture::{ids, node, of_kind, RankIndex};
-use crate::shared::{Node, NodeKind};
-use crate::tools::search::query::FieldFilters;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::search::query::FieldFilters;
 
 fn fts(
     index: &mut RankIndex,

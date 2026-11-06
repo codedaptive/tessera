@@ -1,10 +1,14 @@
 //! `body_structure_kind` asked of native nodes from inside a real extraction (f2b04c92 tree-sitter.ts:7710-7736,
 //! isClassTypeNode 2689-2692). The hook runs at the file root and returns true, so the walker adds nothing.
 
-use crate::extract::tree_sitter::members_types::native_fixture::Native;
-use crate::extract::tree_sitter::members_types::sibling_test_support::find;
-use crate::extract::tree_sitter::{extract_tree_sitter, ExtractorContext, LanguageHooks, WalkerOptions};
-use crate::shared::{Language, NodeKind};
+use crate::tree_sitter::members_types::native_fixture::Native;
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::LanguageHooks;
+use crate::tree_sitter::WalkerOptions;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 struct Probe {

@@ -7,18 +7,27 @@ use super::find_best_match::find_best_match;
 use super::is_decisive_same_file_match::is_decisive_same_file_match;
 use super::method_call::rust_std_method_name;
 use super::visibility::is_lexically_reachable;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::objc::ObjcSite;
-use crate::resolve::rust::call_shape::{is_rust_call_target, rust_call_shape};
-use crate::resolve::rust::scope::is_rust_name_in_scope;
-use crate::resolve::rust::types::rust_captures;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::swift::call_shape::SwiftCallSite;
-use crate::resolve::types::{
-    is_importable_kind, is_inheritance_ref, is_supertype_target, same_language_family, ResolvedBy,
-    ResolvedRef, UnresolvedRef,
-};
-use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::objc::ObjcSite;
+use crate::rust::call_shape::is_rust_call_target;
+use crate::rust::call_shape::rust_call_shape;
+use crate::rust::scope::is_rust_name_in_scope;
+use crate::rust::types::rust_captures;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::swift::call_shape::SwiftCallSite;
+use ::resolve_base::types::is_importable_kind;
+use ::resolve_base::types::is_inheritance_ref;
+use ::resolve_base::types::is_supertype_target;
+use ::resolve_base::types::same_language_family;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// Whether `n` may be named by `r` on its name alone. `import` nodes are statements, never definitions; value
 /// references stay in the language family; an inheritance reference needs a type that can be inherited; an `imports`

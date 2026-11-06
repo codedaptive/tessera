@@ -1,8 +1,12 @@
 //! `Session::tools_call`: the one dispatch of an MCP `tools/call`.
 
 use super::seed_worktree_index::seed_worktree_index;
-use super::{ErrorCode, Session, SessionCall, ToolCall, ToolResult};
-use crate::server::anchor::session_call_guard;
+use ::server_core::protocol::ErrorCode;
+use super::Session;
+use ::server_core::protocol::SessionCall;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
+use ::server_core::anchor::session_call_guard;
 use serde_json::{Map, Value};
 
 /// The fork's internal session-argument keys. Trusted scope and state travel separately on `ToolCall` and

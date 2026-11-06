@@ -17,9 +17,13 @@ use super::{
     extract_one, run_extraction_pool, write_bundles, FileBundle, IndexOptions, IndexPhase,
     IndexProgress, IndexResult, ResolutionOutcome,
 };
-use crate::extract::ScanSkipStats;
-use crate::store::{Store, StoreError};
-use crate::sync::{begin_git_index_state, finish_git_index_state, rebuild_search, SearchSink};
+use ::source_files::ScanSkipStats;
+use ::store::Store;
+use ::store::StoreError;
+use crate::begin_git_index_state;
+use crate::finish_git_index_state;
+use crate::rebuild_search;
+use ::search::SearchSink;
 
 /// The fork's `indexAll`, without its framework passes: discovers the in-scope files under `root`, sorts them,
 /// extracts every discovered file with `extract_one` on `run_extraction_pool`'s threads, and writes them through

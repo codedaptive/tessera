@@ -4,10 +4,10 @@ use std::collections::BTreeMap;
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use crate::shared::UnresolvedReference;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::reference_tail::reference_name_tail;
+use ::shared::UnresolvedReference;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::reference_tail::reference_name_tail;
 
 impl Store {
     /// Mark each of `references` failed by its `row_id`, one transaction for all (the fork's

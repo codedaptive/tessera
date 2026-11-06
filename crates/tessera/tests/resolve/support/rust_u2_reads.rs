@@ -2,7 +2,8 @@
 //! `calls` target out of the nodes of a file named as given), its `callsAt` shapes (each `calls` edge made on a line,
 //! read as its target's qualified name with `resolvedBy` and, where asked, `refName`; or as `qualifiedName@file:line`).
 
-use tessera::shared::{EdgeKind, Provenance};
+use ::shared::EdgeKind;
+use ::shared::Provenance;
 
 use super::e2e::Graph;
 

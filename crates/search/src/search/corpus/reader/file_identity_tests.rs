@@ -1,5 +1,5 @@
 use super::file_identity::file_identity;
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 #[test]
 fn a_missing_file_or_a_folder_has_none() {

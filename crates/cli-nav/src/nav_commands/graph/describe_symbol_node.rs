@@ -1,6 +1,6 @@
 //! Definition headings for graph command text.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// Uses the qualified name when present, and always includes the start line.
 pub(crate) fn describe_symbol_node(node: &Node) -> String {

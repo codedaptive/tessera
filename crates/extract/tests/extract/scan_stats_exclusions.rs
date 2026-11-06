@@ -2,7 +2,7 @@
 //! folders on both enumeration paths, plus CodeGraph data folders on the fallback walk. A nested `.gitignore`
 //! applies to its folder's subtree, not sibling folders.
 
-use tessera::extract::ScanConfig;
+use ::source_files::ScanConfig;
 
 use crate::scan_stats_support::{git_tree, plain_tree, scan, scan_both, tally};
 

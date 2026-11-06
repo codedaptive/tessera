@@ -2,7 +2,9 @@
 
 use super::edge_to_columns_tests::bare_edge;
 use super::{edge_from_row, edge_to_columns, SqlValue};
-use crate::shared::{Edge, EdgeKind, Provenance};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Provenance;
 
 #[test]
 fn edges_round_trip() {

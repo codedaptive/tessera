@@ -1,7 +1,8 @@
 use super::super::flow::ExploreFlow;
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::{shared::NodeKind, tools::project::test_project::TestProject};
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn wanted_spans_ignore_file_bookkeeping_and_keep_named_importance() {
     let fixture = TestProject::with_rows("wanted", &[], &[], &[], false);

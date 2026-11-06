@@ -1,6 +1,6 @@
 use super::builder_client_test_support::{script, ANSWERING};
 use super::BuilderClient;
-use crate::sync::BuilderFreshness;
+use ::builder::BuilderFreshness;
 
 #[test]
 fn the_last_push_for_a_root_however_it_is_spelled() {

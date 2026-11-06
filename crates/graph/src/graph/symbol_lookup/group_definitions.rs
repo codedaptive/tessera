@@ -1,6 +1,6 @@
 //! `group_definitions`: one group per definition, optionally narrowed to a file.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 use super::definition_groups::DefinitionGroups;
 

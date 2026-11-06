@@ -1,8 +1,12 @@
 //! `promote_edge_kind`: the edge kind a resolved reference becomes.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::ResolvedRef;
-use crate::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::ResolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// The kinds a Go `type` declaration produces.
 fn is_go_type(kind: NodeKind) -> bool {

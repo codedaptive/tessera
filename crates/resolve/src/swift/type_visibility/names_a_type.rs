@@ -2,7 +2,7 @@
 
 use super::is_type_kind::is_type_kind;
 use super::swift_types::SwiftTypes;
-use crate::shared::Language;
+use ::shared::Language;
 
 impl SwiftTypes<'_> {
     /// Whether any Swift type node (an extension counts: it is indexed as a class) has this name.

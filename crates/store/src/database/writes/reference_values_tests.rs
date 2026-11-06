@@ -2,8 +2,8 @@
 
 use persistence_kit::TypedValue;
 
-use crate::store::database::test_store::reference;
-use crate::store::database::writes::reference_values::reference_values;
+use crate::database::test_store::reference;
+use crate::database::writes::reference_values::reference_values;
 
 #[test]
 fn adds_the_member_tail_and_leaves_status_to_the_default() {

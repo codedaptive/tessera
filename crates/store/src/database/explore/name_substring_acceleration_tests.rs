@@ -1,9 +1,12 @@
 //! Private-cache and no-scan proof for every eligible shape in the public two-plan oracle matrix.
 
 use super::record_reads::record_reads;
-use crate::shared::NodeKind;
-use crate::store::database::test_store::{node, writer};
-use crate::store::{NameSubstringOptions, Store, StoreBatch};
+use ::shared::NodeKind;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::NameSubstringOptions;
+use crate::Store;
+use crate::StoreBatch;
 use rusqlite::{params_from_iter, types::Value, Connection};
 
 #[test]

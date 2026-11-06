@@ -1,2 +1,2 @@
 //! Explore shares the tools-wide Read-style source numbering.
-pub use crate::tools::text::number_source_lines;
+pub use ::tool_support::text::number_source_lines::number_source_lines;

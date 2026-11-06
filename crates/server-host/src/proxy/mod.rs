@@ -1,6 +1,4 @@
-//! The proxy an MCP host spawns (`serve --mcp`, spec item 2): it finds or starts the machine server, checks it
-//! runs this version, answers the handshake itself, pipes every other message to it, serves in-process while
-//! no server answers, and ends with its host (stdin closed, or the parent-pid watchdog).
+//! server-host's modules from the server lane.
 
 mod connect_with_hello;
 mod current_parent_pid;
@@ -30,10 +28,9 @@ mod run_proxy;
 mod server_candidates;
 mod server_connect;
 mod server_hello_timeout;
-mod spawn_detached_server;
-mod spawn_ppid_watchdog;
-mod supervision_lost_reason;
-
+pub mod spawn_detached_server;
+pub mod spawn_ppid_watchdog;
+pub mod supervision_lost_reason;
 pub use connect_with_hello::connect_with_hello;
 pub use current_parent_pid::current_parent_pid;
 pub use daemon_internal_env::DAEMON_INTERNAL_ENV;
@@ -53,13 +50,11 @@ pub use server_hello_timeout::SERVER_HELLO_TIMEOUT;
 pub use spawn_detached_server::spawn_detached_server;
 pub use spawn_ppid_watchdog::spawn_ppid_watchdog;
 pub use supervision_lost_reason::supervision_lost_reason;
-
 use link_send::link_send;
-use link_state::{LinkState, LinkStatus};
-
+use link_state::LinkState;
+use link_state::LinkStatus;
 #[cfg(test)]
 mod test_out;
-
 #[cfg(test)]
 mod connect_with_hello_tests;
 #[cfg(test)]

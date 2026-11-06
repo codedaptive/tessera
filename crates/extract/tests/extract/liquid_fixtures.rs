@@ -14,8 +14,10 @@
 use std::path::{Path, PathBuf};
 
 use crate::golden_case::{canon, golden_path};
-use tessera::extract::extract_markup_file;
-use tessera::shared::{ExtractionResult, Language, NodeKind};
+use ::extract::extract_markup_file;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn fixtures_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/extract/fixtures/markup/liquid")

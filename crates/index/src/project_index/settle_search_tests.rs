@@ -1,6 +1,7 @@
 use super::settle_search;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+use ::shared::test_support::TempDir;
+use ::search::search::corpus::search_sidecar_path;
+use ::search::search::corpus::SearchWriter;
 
 #[test]
 fn settling_drops_a_failed_writer_but_keeps_a_current_one() {

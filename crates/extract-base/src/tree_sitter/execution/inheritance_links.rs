@@ -1,7 +1,8 @@
 //! The supertype links one child of a declaration writes (f2b04c92 tree-sitter.ts extractInheritance 7797-8170).
 
 use super::{extends_clause_links, go_embedded_type_name, strip_cpp_template_args, supertype_name};
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// `(name, kind, position)` for each supertype `child` names, under a declaration of kind `parent_kind`. Container

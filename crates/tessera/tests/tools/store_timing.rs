@@ -4,9 +4,11 @@
 
 use std::time::Instant;
 
-use tessera::shared::{Edge, EdgeKind as E, NodeKind as K};
-use tessera::tools::graph::reader::GraphReader;
-use tessera::tools::graph::traversal::GraphTraverser;
+use ::shared::Edge;
+use ::shared::EdgeKind as E;
+use ::shared::NodeKind as K;
+use ::graph::graph::reader::GraphReader;
+use ::graph::graph::traversal::GraphTraverser;
 
 use crate::index::written;
 use crate::project::{edge, file, node};

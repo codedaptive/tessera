@@ -1,5 +1,5 @@
 use super::focus_prefixes_for_index::focus_prefixes_for_index;
-use crate::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 fn entries(values: &[&str]) -> Vec<String> {
     values.iter().map(|s| s.to_string()).collect()

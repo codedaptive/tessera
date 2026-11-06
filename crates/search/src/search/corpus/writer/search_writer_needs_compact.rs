@@ -3,8 +3,8 @@
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
 use super::search_writer::SearchWriter;
-use crate::tools::search::corpus::doc_tier::DocTier;
-use crate::tools::search::corpus::read_search_meta::read_search_meta;
+use crate::search::corpus::doc_tier::DocTier;
+use crate::search::corpus::read_search_meta::read_search_meta;
 
 /// The delta's bound as a share of the live nodes: the design's ~2% (search-core-design.md, "compact() folds delta
 /// into a new base when the delta passes ~2% of N"), in hundredths.

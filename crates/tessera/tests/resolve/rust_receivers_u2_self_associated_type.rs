@@ -3,7 +3,7 @@
 //! Fixture as in the fork's `beforeAll` (no `lib.rs`, as the fork has none).
 
 use crate::support::e2e::Graph;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 const FILES: &[(&str, &str)] = &[
     ("Cargo.toml", "[package]\nname = \"serde\"\n"),

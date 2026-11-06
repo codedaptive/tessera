@@ -1,6 +1,10 @@
-use crate::resolve::rust::{scope::rust_scoped_key, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::scope::rust_scoped_key;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn typed_marks_reach_visibility_and_clearing_removes_them() {

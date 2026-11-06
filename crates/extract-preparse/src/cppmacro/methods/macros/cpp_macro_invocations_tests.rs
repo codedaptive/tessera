@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use super::cpp_macro_invocations;
-use crate::extract::js::js_view;
+use ::source_files::js::js_view;
 
 fn calls(text: &str) -> Vec<(String, usize, usize, Vec<String>)> {
     let units: Vec<u16> = text.encode_utf16().collect();

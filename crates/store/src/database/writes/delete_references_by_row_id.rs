@@ -2,9 +2,9 @@
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::text_in_chunks::IN_CHUNK;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::text_in_chunks::IN_CHUNK;
 
 impl Store {
     /// Delete the `unresolved_refs` rows whose row id (`UnresolvedReference::row_id`) is in `row_ids`, in one

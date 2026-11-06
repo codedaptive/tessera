@@ -1,8 +1,9 @@
 //! The four pattern lists share validation; the fork spells the deprioritize warning's article differently.
 //! Trim UTF-16 before converting to Rust String, where lone surrogates become U+FFFD.
 
-use crate::extract::js::js_trim_units;
-use crate::extract::liquid::json::{JsonKind, JsonValue};
+use crate::js::js_trim_units;
+use crate::liquid::json::JsonKind;
+use crate::liquid::json::JsonValue;
 
 use super::config_property::config_property;
 use super::PROJECT_CONFIG_FILENAME;

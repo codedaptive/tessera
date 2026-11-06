@@ -1,8 +1,9 @@
 //! Record fields are direct children; their types and defaults are consumed, not walked as executable calls.
 
 use super::{atom_text, collapsed_text};
-use crate::extract::tree_sitter::{ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use ::extract_base::tree_sitter::ExtractorContext;
+use ::extract_base::tree_sitter::NodeExtra;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 pub(crate) fn handle_record_decl(node: Node, ctx: &mut ExtractorContext) {
@@ -10,7 +11,7 @@ pub(crate) fn handle_record_decl(node: Node, ctx: &mut ExtractorContext) {
         return;
     };
     let extra = NodeExtra {
-        docstring: crate::docstring::preceding_docstring(node, ctx.source),
+        docstring: ::kernel::docstring::preceding_docstring(node, ctx.source),
         signature: Some(collapsed_text(&ctx.source[node.byte_range()], 300)),
         ..NodeExtra::default()
     };

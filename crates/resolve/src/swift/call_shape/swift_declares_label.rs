@@ -2,8 +2,8 @@
 
 use regex::Regex;
 
-use crate::resolve::context::ResolutionContext;
-use crate::shared::Node;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
 
 /// Argument labels the standard library's collection and string methods take (fork `SWIFT_STD_LABELS`): a call giving
 /// one of them proves nothing about whose method it is.

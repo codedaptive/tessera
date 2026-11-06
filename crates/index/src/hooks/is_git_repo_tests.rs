@@ -2,8 +2,9 @@ use std::path::Path;
 
 use super::hooks_test_support::repo_git;
 use super::is_git_repo;
-use crate::sync::git::fake_git::{temp_dir, FakeGit};
-use crate::sync::GitAnswer;
+use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::FakeGit;
+use ::repo_state::GitAnswer;
 
 #[test]
 fn true_only_when_git_says_true() {

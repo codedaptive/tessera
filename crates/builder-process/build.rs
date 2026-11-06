@@ -7,8 +7,8 @@
 /// (`git describe --tags --abbrev=0`), or `unknown` when git gives none. The result is `TESSERA_KIT_REPOS`, read with `env!`: entries `name|release|path` joined by `;`, one per
 /// repository, in Cargo.toml order.
 fn record_kit_repos() {
-    println!("cargo:rerun-if-changed=Cargo.toml");
-    let manifest = std::fs::read_to_string("Cargo.toml").expect("read Cargo.toml");
+    println!("cargo:rerun-if-changed=../../Cargo.toml");
+    let manifest = std::fs::read_to_string("../../Cargo.toml").expect("read Cargo.toml");
     let mut roots: Vec<String> = Vec::new();
     for line in manifest.lines().filter(|l| !l.trim_start().starts_with('#')) {
         let Some(start) = line.find("path = \"") else { continue };

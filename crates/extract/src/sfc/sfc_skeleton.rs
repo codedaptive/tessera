@@ -1,8 +1,9 @@
 //! `sfc_skeleton`: the start the fork's Svelte, Vue and Astro `extract` share.
 
 use super::{component_name, component_node, sfc_file_node};
-use super::super::markup::contains_edge;
-use crate::shared::{ExtractionResult, Language};
+use ::extract_base::markup::contains_edge;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 /// The result a `language` component file `file_path` (with `js_view` `view` and extension `ext`) starts from: its
 /// file node, its component node, and the file's `contains` edge to the component; with the component's id.

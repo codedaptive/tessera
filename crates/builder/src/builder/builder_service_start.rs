@@ -7,7 +7,8 @@ use super::run_jobs::run_jobs;
 use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::{BuilderService, BuilderServiceOptions};
-use crate::sync::{BuilderQueue, BuilderQueueError};
+use crate::BuilderQueue;
+use crate::BuilderQueueError;
 
 impl BuilderService {
     /// Opens the builder queue in `options.state_dir` (`BuilderQueue::open`: `Busy` while another live builder uses

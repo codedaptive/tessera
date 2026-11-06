@@ -1,8 +1,9 @@
 //! `tessera builder`: the index builder process as a command of the one binary (SPEC item 9).
 
-use super::ServeEnv;
-use crate::server::daemon::state_dir;
-use crate::sync::{run_builder, BuilderProcessOptions};
+use ::cli_support::ServeEnv;
+use ::server_host::daemon::state_dir;
+use ::builder_process::run_builder;
+use ::builder_process::BuilderProcessOptions;
 use std::io::{Read, Write};
 
 /// Runs the index builder of the state dir in `env` (`CODEGRAPH_STATE_DIR`, else `~/.codegraph`, as `daemon`

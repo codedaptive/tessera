@@ -1,6 +1,7 @@
 use std::path::Path;
 
-use super::{NoSearchSink, SearchSink};
+use super::NoSearchSink;
+use ::search::search::SearchSink;
 
 #[test]
 fn every_call_is_accepted() {

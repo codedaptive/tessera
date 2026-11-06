@@ -1,8 +1,12 @@
 use super::explore_flow::ExploreFlow;
 use super::flow_step::FlowStep;
 use super::focus_named_flow::focus_named_flow;
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use crate::tools::project::test_project::node;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
 use std::collections::HashSet;
 
 fn parse_node() -> Node {

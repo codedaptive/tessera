@@ -4,8 +4,9 @@ use super::adaptive::{
     adaptive_eligible, emit_adaptive_source, rank_adaptive_bodies, select_adaptive_bodies,
 };
 use super::{AdaptiveSource, FileBudget, RenderContext};
-use crate::shared::NodeKind;
-use crate::tools::explore::source::{source_line_cost, SourceView};
+use ::shared::NodeKind;
+use crate::explore::source::source_line_cost;
+use crate::explore::source::SourceView;
 pub(crate) fn build_adaptive_source(
     ctx: &RenderContext<'_>,
     group: &ExploreFileGroup,

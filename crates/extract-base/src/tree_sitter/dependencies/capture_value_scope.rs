@@ -2,7 +2,8 @@
 //! Variables, constants, functions, methods and components retain reader extents.
 
 use super::{super::ExtractorContext, value_refs_enabled, ValueRefScope};
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

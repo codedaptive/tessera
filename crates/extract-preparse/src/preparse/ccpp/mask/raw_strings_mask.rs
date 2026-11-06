@@ -1,6 +1,7 @@
 //! `RawStrings::mask`: the fork's `maskCppRawStrings`.
 
-use crate::extract::js::{is_word, js_view};
+use ::source_files::js::is_word;
+use ::source_files::js::js_view;
 use super::{literal_end, RawStrings};
 
 impl RawStrings {

@@ -4,11 +4,13 @@ use std::collections::HashMap;
 
 use persistence_kit::RowStore;
 
-use crate::shared::{Edge, Language};
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::projected::projected;
-use crate::store::database::query::text_in_chunks::text_in_chunks;
-use crate::store::row::{RowError, SqlValue};
+use ::shared::Edge;
+use ::shared::Language;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::projected::projected;
+use crate::database::query::text_in_chunks::text_in_chunks;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 /// Source node id -> (file path, language), for the stored source nodes of `edges`, read with only those three
 /// columns, one query per `IN_CHUNK` ids. A source not stored has no entry. Unknown language text is

@@ -2,7 +2,8 @@
 //! source for callers, the target for callees) is the node, in first-seen order.
 
 use super::relationships;
-use crate::shared::{Edge, EdgeKind};
+use ::shared::Edge;
+use ::shared::EdgeKind;
 use serde_json::json;
 
 fn edge(source: &str, target: &str, kind: &str) -> Edge {

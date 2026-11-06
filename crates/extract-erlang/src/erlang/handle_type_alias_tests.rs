@@ -1,5 +1,5 @@
 use super::test_support::*;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn type_alias_and_opaque_have_signatures_but_no_executable_body_references() {

@@ -2,10 +2,10 @@
 
 use persistence_kit::RowStore;
 
-use crate::store::database::base::in_transaction::in_transaction;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::search::bump_revision::bump_revision;
+use crate::database::base::in_transaction::in_transaction;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::search::bump_revision::bump_revision;
 
 impl Store {
     /// Refuse a reader (`StoreError::ReadOnly`), then run `work` on the connection's rows in one transaction

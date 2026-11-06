@@ -1,8 +1,9 @@
 //! JavaScript String(rawVal) on the JSON arena; nested arrays join without recursion.
 //! Rust String output replaces lone UTF-16 surrogates with U+FFFD.
 
-use crate::extract::liquid::json::{JsonKind, JsonValue};
-use crate::shared::js_number_string;
+use crate::liquid::json::JsonKind;
+use crate::liquid::json::JsonValue;
+use ::shared::js_number_string;
 
 pub(super) fn diagnostic_value_string(values: &[JsonValue], value: usize) -> String {
     if matches!(values[value].kind, JsonKind::Null) {

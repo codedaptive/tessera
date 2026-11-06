@@ -1,5 +1,5 @@
 use super::RustCaller;
-use crate::resolve::context::ResolutionContext;
+use ::resolve_base::context::ResolutionContext;
 
 #[test]
 fn the_fixture_indexes_source_but_keeps_its_manifest_on_disk_only() {

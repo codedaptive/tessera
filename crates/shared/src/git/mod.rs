@@ -1,6 +1,4 @@
-//! Path and git helpers shared by the lanes: canonical spellings of a directory, and the bounded git calls that find
-//! a directory's working-tree root and git common dir. Moved from src/server/git when sync needed them too (charter
-//! rule 6); the server lane deletes its copy and repoints to this one.
+//! shared's modules from the shared lane.
 
 mod canonical_path;
 mod canonical_with_missing_tail;
@@ -15,7 +13,6 @@ mod nearest_existing_directory;
 mod read_child_activity;
 mod resolve_path;
 mod wait_bounded;
-
 pub use canonical_path::canonical_path;
 pub use canonical_with_missing_tail::canonical_with_missing_tail;
 pub use child_activity::ChildActivity;
@@ -29,7 +26,6 @@ pub use nearest_existing_directory::nearest_existing_directory;
 pub use read_child_activity::read_child_activity;
 pub use resolve_path::resolve_path;
 pub use wait_bounded::wait_bounded;
-
 #[cfg(test)]
 mod canonical_path_tests;
 #[cfg(test)]

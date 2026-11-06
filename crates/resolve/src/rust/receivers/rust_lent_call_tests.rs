@@ -1,10 +1,11 @@
 use super::rust_lent_call;
-use crate::resolve::rust::{
-    types::{RustCallResult, RustWrittenType},
-    RustCx, RustMemo,
-};
-use crate::resolve::test_support::RustCaller;
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::types::RustCallResult;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::RustCaller;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn option_lending_without_question_mark_is_authoritatively_stds() {

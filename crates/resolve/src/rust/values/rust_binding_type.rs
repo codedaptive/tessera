@@ -1,12 +1,12 @@
 //! `rust_binding_type`: annotations, initializers and pattern fields all retain lexical type identity.
 
 use super::{rust_iterated_element, rust_site_type, rust_tuple_field, rust_value_type};
-use crate::resolve::rust::{
-    scopes::{RustBinding, RustBindingKind, RustScopes},
-    types::RustWrittenType,
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::scopes::RustBinding;
+use crate::rust::scopes::RustBindingKind;
+use crate::rust::scopes::RustScopes;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn rust_binding_type(
     b: &RustBinding,

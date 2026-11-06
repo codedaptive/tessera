@@ -1,7 +1,8 @@
 //! Type-position references use their explicit declaration owner without changing traversal scope.
 
 use super::super::ExtractorContext;
-use crate::{extract::markup::bare_ref, shared::EdgeKind};
+use crate::markup::bare_ref;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

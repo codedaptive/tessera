@@ -2,8 +2,12 @@
 
 use std::path::Path;
 
-use crate::extract::discover::{git_visible_files, scan_directory_walk, tally_skip, ScanConfig, ScanSkipStats};
-use crate::extract::is_source_file;
+use crate::discover::git_visible_files;
+use crate::discover::scan_directory_walk;
+use crate::discover::tally_skip;
+use crate::discover::ScanConfig;
+use crate::discover::ScanSkipStats;
+use crate::is_source_file;
 
 /// The same discovery as `scan_directory`, with optional synchronous progress and caller-owned skip counts.
 /// Progress runs immediately on acceptance with a count starting at one for each invocation and a root-relative,

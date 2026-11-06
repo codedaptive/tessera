@@ -1,6 +1,6 @@
 use super::spawn_detached_server;
-use crate::server::daemon::ServerPaths;
-use crate::shared::test_repo::TempDir;
+use crate::daemon::ServerPaths;
+use ::shared::test_repo::TempDir;
 
 #[test]
 fn starts_the_binary_with_its_output_going_to_the_state_dirs_log() {

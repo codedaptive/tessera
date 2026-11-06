@@ -1,10 +1,11 @@
 //! Resolve bounded flow candidates before focus partitioning, using the fork's overload/container evidence.
 use super::super::gather::{explore_query_tokens, is_precise_token};
 use super::{longest_named_chain, ExploreFlow};
-use crate::shared::{NodeKind, Provenance};
-use crate::tools::{
-    graph::reader::GraphReader, handlers::symbols::find_all_symbols, project::IndexedProject,
-};
+use ::shared::NodeKind;
+use ::shared::Provenance;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::handlers::symbols::find_all_symbols;
+use ::tool_support::project::IndexedProject;
 use std::collections::HashSet;
 pub(crate) fn resolve_named_flow(
     project: &IndexedProject,

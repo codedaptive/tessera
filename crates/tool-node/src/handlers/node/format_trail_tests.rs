@@ -1,7 +1,11 @@
 use serde_json::{json, Map};
 
-use crate::shared::{EdgeKind, NodeKind, Provenance};
-use crate::tools::handlers::test_graph::{edge, graph_project, symbol};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::shared::Provenance;
+use ::tool_support::handlers::test_graph::edge;
+use ::tool_support::handlers::test_graph::graph_project;
+use ::tool_support::handlers::test_graph::symbol;
 
 use super::format_trail::format_trail;
 

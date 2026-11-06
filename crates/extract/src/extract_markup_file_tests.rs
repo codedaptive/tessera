@@ -1,5 +1,11 @@
-use super::{extract_markup_file, KernelError, FILE_LEVEL_LANGUAGES, KERNEL_LANGUAGES, TS_SIDE_LANGUAGES};
-use crate::shared::{ExtractionResult, Language, NodeKind};
+use super::extract_markup_file;
+use ::extract_base::KernelError;
+use ::extract_base::FILE_LEVEL_LANGUAGES;
+use ::extract_base::KERNEL_LANGUAGES;
+use ::extract_base::TS_SIDE_LANGUAGES;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// The markup extractors and the native grammar-driven Erlang extractor reached through this entry.
 const HANDLED: [Language; 7] =

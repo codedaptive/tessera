@@ -7,9 +7,11 @@ use regex::Regex;
 use super::read_swift_call::read_swift_call;
 use super::swift_call_site::SwiftCallSite;
 use super::swift_hierarchy_at::swift_hierarchy_at;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 impl<'r> SwiftCallSite<'r> {
     /// Reads a Swift `calls` reference to a plain identifier: how it is written (`read_swift_call`) and the types around

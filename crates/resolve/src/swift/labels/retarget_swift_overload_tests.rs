@@ -1,8 +1,12 @@
 use super::retarget_swift_overload::retarget_swift_overload;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::resolve::types::{ResolvedBy, ResolvedRef};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 const SRC: &str = "class T {
     func tableView(_ t: Int, numberOfRowsInSection s: Int) -> Int { 0 }

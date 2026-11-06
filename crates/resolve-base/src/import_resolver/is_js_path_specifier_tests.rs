@@ -2,8 +2,10 @@
 
 use super::is_js_path_import_ref::is_js_path_import_ref;
 use super::is_js_path_specifier::is_js_path_specifier;
-use crate::resolve::test_support::uref;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 #[test]
 fn paths_aliases_and_scoped_packages_are_path_specifiers() {

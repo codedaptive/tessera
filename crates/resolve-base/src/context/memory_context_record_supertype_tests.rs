@@ -1,10 +1,11 @@
 //! Recorded supertype edges read back through the trait.
 
 use super::{MemoryContext, ResolutionContext};
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use crate::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
-fn class(id: &str) -> crate::shared::Node {
+fn class(id: &str) -> ::shared::Node {
     node(id, NodeKind::Class, id, id, "a.swift", Language::Swift, 1)
 }
 

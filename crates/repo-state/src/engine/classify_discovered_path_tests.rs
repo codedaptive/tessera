@@ -1,8 +1,11 @@
 use super::classify_discovered_path::classify_discovered_path;
-use super::engine_test_support::put;
+use ::index::engine::engine_test_support::put;
 use super::path_change::PathChange;
-use crate::extract::{hash_content, oversize_stamp, MAX_SOURCE_FILE_SIZE_BYTES, MPEG_TS_SNIFF_BYTES};
-use crate::sync::git::fake_git::temp_dir;
+use ::source_files::hash_content;
+use ::source_files::oversize_stamp;
+use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;
+use ::source_files::MPEG_TS_SNIFF_BYTES;
+use crate::git::fake_git::temp_dir;
 
 #[test]
 fn discovered_text_is_compared_by_content_hash() {

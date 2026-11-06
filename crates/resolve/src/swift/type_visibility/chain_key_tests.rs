@@ -1,7 +1,7 @@
 use super::chain::Chain;
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::test_support::swift_project;
+use crate::test_support::swift_project;
 
 #[test]
 fn the_supertype_an_owner_names_as_written_or_module_qualified() {

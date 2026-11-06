@@ -8,12 +8,14 @@ use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
-use tessera::cli::{serve_direct, ServeEnv};
-use tessera::store::location::database_path;
-use tessera::store::Store;
-use tessera::sync::{index_repo, IndexOptions};
-use tessera::tools::registry::tool_registry;
-use tessera::tools::search::corpus::SearchWriter;
+use ::cli_host::serve_direct;
+use ::cli_support::ServeEnv;
+use ::store::location::database_path;
+use ::store::Store;
+use ::index::index_repo;
+use ::index::IndexOptions;
+use ::cli::registry::tool_registry;
+use ::search::search::corpus::SearchWriter;
 
 /// A committed repository at `dir` holding `src/app/main.ts` and `src/lib.rs`, indexed with its search sidecar.
 fn indexed_repo(dir: &Path) -> PathBuf {

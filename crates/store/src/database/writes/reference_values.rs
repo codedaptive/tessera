@@ -4,10 +4,11 @@ use std::collections::BTreeMap;
 
 use persistence_kit::TypedValue;
 
-use crate::shared::UnresolvedReference;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::reference_tail::member_tail;
-use crate::store::row::{storage_values, unresolved_reference_to_columns};
+use ::shared::UnresolvedReference;
+use crate::database::base::store_error::StoreError;
+use crate::reference_tail::member_tail;
+use crate::row::storage_values;
+use crate::row::unresolved_reference_to_columns;
 
 /// `unresolved_reference_to_columns` plus `member_tail`. `id`, `status`, `name_tail` and `module_parked` are left to
 /// the database: a new reference is pending and parked under nothing.

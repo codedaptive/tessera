@@ -1,8 +1,9 @@
 //! `Store::references_from`: one node's references of the kinds asked, any status, by name then row id.
 
-use crate::shared::{EdgeKind, ReferenceKind};
-use crate::store::database::test_references::with_references;
-use crate::store::database::Store;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use crate::database::test_references::with_references;
+use crate::database::Store;
 
 /// `(reference_name, line)` of each reference `references_from` returns.
 fn names_and_lines(store: &Store, node: &str, kinds: &[ReferenceKind]) -> Vec<(String, u32)> {

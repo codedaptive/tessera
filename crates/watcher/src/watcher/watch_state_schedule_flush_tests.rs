@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use super::watcher_test_support::state_for;
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn each_event_pushes_the_emission_back() {

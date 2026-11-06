@@ -1,7 +1,7 @@
 use std::fs;
 
-use crate::extract::discover::read_git_exclude_extra_patterns;
-use crate::extract::discover::run_git;
+use crate::discover::read_git_exclude_extra_patterns;
+use crate::discover::run_git;
 
 #[test]
 fn reads_info_exclude_and_the_configured_excludes_file() {

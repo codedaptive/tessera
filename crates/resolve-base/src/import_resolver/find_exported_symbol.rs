@@ -16,9 +16,10 @@ use super::reexport_max_depth::REEXPORT_MAX_DEPTH;
 use super::stated_default::StatedDefault;
 use super::stated_default_export::stated_default_export;
 use super::unstated_default_guess::unstated_default_guess;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::import_path::is_esm_language;
-use crate::shared::{Language, Node};
+use crate::context::ResolutionContext;
+use crate::import_path::is_esm_language;
+use ::shared::Language;
+use ::shared::Node;
 
 impl JsImportResolver {
     /// Finds the export `want` names in `file`, following `export { x } from './other'` and `export * from './other'`

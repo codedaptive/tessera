@@ -1,6 +1,6 @@
 //! Gap names spend only spare metadata room; they never displace selected source.
 use super::{format_gap_marker, symbols_between_ranges, ElidedSymbolRef, SourcePart};
-use crate::tools::search::js_length;
+use ::search::search::js_length;
 pub fn join_parts_with_named_gaps(
     path: &str,
     parts: &[SourcePart],

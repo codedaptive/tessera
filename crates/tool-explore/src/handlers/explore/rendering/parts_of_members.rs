@@ -1,6 +1,7 @@
 //! Re-merge selected whole members and only then add context padding and spine windows.
 use super::{section_ranges_of, ClusterPlan, ExploreRange};
-use crate::tools::explore::{session::ExploreLineRange, source::SourcePart};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::SourcePart;
 pub(crate) fn parts_of_members(
     plan: &ClusterPlan<'_>,
     members: &[ExploreRange],

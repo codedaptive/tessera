@@ -1,8 +1,12 @@
 //! Type names the project declares no owner of.
 
 use super::is_undeclared_type_name::is_undeclared_type_name;
-use crate::resolve::test_support::{context_of, node, uref};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn a_capitalized_name_with_no_owner_of_the_family() {

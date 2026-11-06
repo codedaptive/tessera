@@ -1,9 +1,13 @@
 //! Test-only: a writer store holding references of several nodes, kinds, names and statuses.
 
-use crate::shared::{EdgeKind, ReferenceKind, UnresolvedReference};
-use crate::store::database::test_store::{reference, writer};
-use crate::store::database::{Store, StoreBatch};
-use crate::store::test_dir::TestDir;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
+use crate::database::test_store::reference;
+use crate::database::test_store::writer;
+use crate::database::Store;
+use crate::database::StoreBatch;
+use crate::test_dir::TestDir;
 
 /// A writer holding eight references, each on the line given here (rows written in this order):
 /// 1 `a1 -> zeta` calls, 2 `a1 -> Base` extends, 3 `a1 -> alpha` calls (then parked as failed), 4 `a2 -> alpha`

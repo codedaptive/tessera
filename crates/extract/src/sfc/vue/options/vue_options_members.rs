@@ -1,6 +1,8 @@
 //! `vue_options_members`: the fork's `vueOptionsMembers` (`src/extraction/vue-options-api.ts`).
 
-use super::super::super::super::js::{index_of, js_trim, js_view};
+use ::source_files::js::index_of;
+use ::source_files::js::js_trim;
+use ::source_files::js::js_view;
 use super::{is_function_value, object_members, options_object_start, OptionsMember};
 
 /// The options a component declares as functions of its own (Nuxt 2's `asyncData` to `middleware` included).

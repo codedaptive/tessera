@@ -1,5 +1,5 @@
 use super::cut_query_results;
-use crate::tools::search::rank::SearchResult;
+use ::search::search::rank::SearchResult;
 use serde_json::json;
 
 fn hits(count: usize) -> Vec<SearchResult> {

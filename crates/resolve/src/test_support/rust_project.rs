@@ -1,7 +1,7 @@
 //! A Rust project for unit tests: source files through the kernel extractor, manifests on disk only.
 
 use super::swift_project::swift_project;
-use crate::resolve::context::MemoryContext;
+use ::resolve_base::context::MemoryContext;
 
 /// A `MemoryContext` holding `files`: each `.toml` file on disk only (manifests are no indexed files), every other one
 /// indexed with the nodes the kernel extracts from it.

@@ -1,6 +1,6 @@
 //! The built-in ignore patterns every scan applies, the fork's `DEFAULT_IGNORE_PATTERNS` (`src/extraction/index.ts`).
 
-use crate::extract::discover::JVM_BUILD_PACKAGE_DIRS;
+use crate::discover::JVM_BUILD_PACKAGE_DIRS;
 
 /// Dependency, build, cache and tooling output directories across the supported ecosystems, curated from the
 /// github/gitignore templates, so the graph reflects the project's code without needing a `.gitignore`. They apply

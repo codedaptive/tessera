@@ -1,10 +1,10 @@
 //! Emit selected bodies and capped signatures in source order, without changing the disk bytes of real spans.
 use super::{adaptive_signature, adaptive_signature_line, AdaptiveBodies, AdaptiveSource};
-use crate::shared::Node;
-use crate::tools::explore::{
-    session::ExploreLineRange,
-    source::{elided_body_note, SourcePart, SourceView},
-};
+use ::shared::Node;
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::elided_body_note;
+use crate::explore::source::SourcePart;
+use crate::explore::source::SourceView;
 pub(crate) fn emit_adaptive_source(
     path: &str,
     view: &SourceView<'_>,

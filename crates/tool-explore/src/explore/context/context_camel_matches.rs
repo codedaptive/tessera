@@ -1,10 +1,10 @@
 //! Camel-infix and compound candidates use the store's substring API, not tools-owned SQL.
 use super::context_substring_matches;
-use crate::shared::is_test_file;
-use crate::tools::{
-    project::IndexedProject,
-    search::{js_length, rank::SearchResult, scoring::PathRelevanceQuery},
-};
+use ::shared::is_test_file;
+use ::tool_support::project::IndexedProject;
+use ::search::search::js_length;
+use ::search::search::rank::SearchResult;
+use ::search::search::scoring::PathRelevanceQuery;
 use std::collections::HashSet;
 pub(super) fn context_camel_matches(
     project: &IndexedProject,
@@ -95,7 +95,7 @@ pub(super) fn context_camel_matches(
         results.push(r);
     }
     if symbols.len() >= 2 {
-        let mut compound: Vec<(crate::shared::Node, HashSet<String>)> = Vec::new();
+        let mut compound: Vec<(::shared::Node, HashSet<String>)> = Vec::new();
         for sym in symbols {
             let title = format!(
                 "{}{}",

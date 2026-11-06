@@ -1,6 +1,6 @@
 //! `StatedDefault`: what an `export default` statement exports.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// What a file's `export default` statement exports.
 #[derive(Debug, Clone, PartialEq)]

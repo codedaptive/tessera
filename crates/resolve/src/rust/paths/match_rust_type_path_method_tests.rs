@@ -2,9 +2,13 @@
 //! the walked type's impl method. A std head, a lowercase type segment, or a method the type does not declare names none.
 
 use super::match_rust_type_path_method::match_rust_type_path_method;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const LIB: &str =
     "pub mod util;\npub fn f() {\n    let _last = 0;\n    crate::util::Thing::make();\n}\n";

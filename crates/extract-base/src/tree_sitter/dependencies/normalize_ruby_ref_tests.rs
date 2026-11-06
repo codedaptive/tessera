@@ -1,5 +1,5 @@
 use super::test_support::normalized;
-use crate::shared::Language;
+use ::shared::Language;
 #[test]
 fn ruby_symbols_only_name_methods_at_registration_sites() {
     assert_eq!(

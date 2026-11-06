@@ -2,7 +2,7 @@
 //! TypeScript parses, where `await f<T>(x)` is a call whose callee is `await f` (#2586).
 
 use super::peel_ts_prefixed_callee;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "await f<T>(x); !settings.get<boolean>('X'); void apiRequest<T>(); await /* c */ g<T>(y); h<T>();";

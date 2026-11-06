@@ -1,7 +1,9 @@
 //! Test-only context construction for isolated node, scope and hook behaviour.
 
 use super::{test_support::Config, ExtractorContext, LanguageExtractor};
-use crate::shared::{ExtractionResult, Language, NodeKind};
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 pub fn with_context<T>(
@@ -20,7 +22,7 @@ pub fn with_context<T>(
         result: ExtractionResult::default(),
         node_stack: Vec::new(),
         ids: Default::default(),
-        line_starts: crate::textutil::line_starts(source),
+        line_starts: ::kernel::textutil::line_starts(source),
         dependencies: Default::default(),
         hook_frames: Vec::new(),
         namespace_prefix: Vec::new(),
@@ -32,7 +34,7 @@ pub fn with_context<T>(
         cpp_brace: None,
         owns_objects: Default::default(),
     };
-    let file = crate::extract::markup::markup_node(
+    let file = crate::markup::markup_node(
         "file:src/test.rs".into(),
         NodeKind::File,
         "test.rs",

@@ -1,5 +1,4 @@
-//! `codegraph_files`: the indexed files as a tree, a flat list or by language, as the fork's `handleFiles` prints
-//! them. `glob_matches` and `normalize_path_filter` are public for the CLI's `files`, which filters the same way.
+//! tool-nav's modules from the tools lane.
 
 mod files_args;
 mod files_definition;
@@ -11,7 +10,6 @@ mod glob_matches;
 mod handle_files;
 mod normalize_path_filter;
 mod read_files_args;
-
 pub use files_args::FilesArgs;
 pub use files_definition::files_definition;
 pub use files_format::FilesFormat;
@@ -22,7 +20,6 @@ pub use glob_matches::glob_matches;
 pub use handle_files::handle_files;
 pub use normalize_path_filter::normalize_path_filter;
 pub use read_files_args::read_files_args;
-
 #[cfg(test)]
 mod files_definition_tests;
 #[cfg(test)]

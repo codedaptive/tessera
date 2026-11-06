@@ -1,5 +1,6 @@
 use super::{git_output, GitEnvPolicy};
-use crate::shared::test_repo::{init_repo, TempDir};
+use crate::test_repo::init_repo;
+use crate::test_repo::TempDir;
 
 #[test]
 fn returns_trimmed_stdout_of_a_successful_call() {

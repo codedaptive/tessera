@@ -1,5 +1,5 @@
 use super::sync_failure_reason::sync_failure_reason;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 
 #[test]
 fn the_forks_text_names_this_program_and_the_last_error() {

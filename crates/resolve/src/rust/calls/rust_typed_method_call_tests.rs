@@ -3,11 +3,18 @@
 //! has no answer at all. An external alias's target is never a project namesake's method.
 
 use super::rust_typed_method_call::rust_typed_method_call;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::types::{rust_read_type, RustTypeKind, RustTypeRead, RustWrittenType};
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::types::rust_read_type;
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustTypeRead;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub struct Thing;\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        1\n    }\n}\npub type Alias = Thing;\npub type Json = serde_json::Value;\npub struct Value;\nimpl Value {\n    pub fn run(&self) -> u8 {\n        2\n    }\n}\nfn f(x: Thing) {\n    let _last = 0;\n}\n";
 

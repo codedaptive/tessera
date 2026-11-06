@@ -1,7 +1,7 @@
 //! Proving a server lock by its socket hello.
 
-use crate::server::daemon::ServerLock;
-use crate::server::proxy::read_server_hello;
+use crate::daemon::ServerLock;
+use crate::proxy::read_server_hello;
 use std::os::unix::net::UnixStream;
 use std::time::Duration;
 

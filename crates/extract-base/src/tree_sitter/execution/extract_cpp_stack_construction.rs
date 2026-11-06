@@ -2,7 +2,7 @@
 
 use super::super::ExtractorContext;
 use super::{cpp_stack_constructions, strip_cpp_template_args};
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

@@ -2,7 +2,8 @@
 
 use serde_json::Value;
 
-use crate::shared::{Edge, EdgeKind};
+use ::shared::Edge;
+use ::shared::EdgeKind;
 
 /// The fork's `edgeLabel`: `None` for a call; "callback registration" for a function passed as a value (fork #756,
 /// metadata `fnRef: true`: where the callback is wired, not where it runs); "instantiation", "import" and

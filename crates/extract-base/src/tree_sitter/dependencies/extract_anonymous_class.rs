@@ -4,10 +4,9 @@ use super::{
     super::{ExtractorContext, NodeExtra},
     instantiation_target,
 };
-use crate::{
-    extract::markup::bare_ref,
-    shared::{EdgeKind, NodeKind},
-};
+use crate::markup::bare_ref;
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

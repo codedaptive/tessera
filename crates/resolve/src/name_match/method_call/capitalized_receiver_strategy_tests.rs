@@ -1,10 +1,12 @@
 //! A call on an instance named after its class.
 
 use super::capitalized_receiver_strategy::capitalized_receiver_strategy;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::test_support::{swift_project, uref};
-use crate::resolve::types::ResolvedBy;
-use crate::shared::{EdgeKind, Language};
+use ::resolve_base::context::ResolutionContext;
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 #[test]
 fn a_receiver_whose_capitalized_name_is_a_class() {

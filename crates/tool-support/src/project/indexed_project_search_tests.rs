@@ -1,5 +1,5 @@
-use crate::shared::Language;
-use crate::tools::search::corpus::SearchWriter;
+use ::shared::Language;
+use ::search::search::corpus::SearchWriter;
 
 use super::test_project::TestProject;
 

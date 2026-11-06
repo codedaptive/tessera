@@ -1,6 +1,6 @@
 use super::builder_test_support::idle_shared;
 use super::BuilderService;
-use crate::sync::JobKind;
+use crate::JobKind;
 
 #[test]
 fn returns_the_running_job_and_waiting_jobs_in_lease_order_without_changing_them() {

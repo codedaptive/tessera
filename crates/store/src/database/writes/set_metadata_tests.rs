@@ -1,6 +1,6 @@
 //! `Store::set_metadata`: set and replace.
 
-use crate::store::database::test_store::writer;
+use crate::database::test_store::writer;
 
 #[test]
 fn a_second_set_replaces_the_first() {

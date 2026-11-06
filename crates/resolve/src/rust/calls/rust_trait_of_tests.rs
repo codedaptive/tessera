@@ -3,9 +3,13 @@
 //! trait's body, is not the trait's declaration.
 
 use super::rust_trait_of::rust_trait_of;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{context_of, node};
-use crate::shared::{Language, Node, NodeKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// `trait Shape` at lines 1 to 11 of `src/lib.rs` (`node` ends an item ten lines after its start).
 fn shape_trait(name: &str) -> Node {

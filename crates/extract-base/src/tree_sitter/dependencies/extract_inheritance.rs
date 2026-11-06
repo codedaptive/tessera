@@ -3,8 +3,9 @@
 
 use super::super::execution::{inheritance_links, is_dart_type_name};
 use super::super::ExtractorContext;
-use crate::extract::markup::bare_ref;
-use crate::shared::{EdgeKind, Language};
+use crate::markup::bare_ref;
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

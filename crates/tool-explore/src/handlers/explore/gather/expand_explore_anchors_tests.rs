@@ -1,8 +1,11 @@
 use super::super::rendering::explore_render_fixture_tests::gather;
 use super::expand_explore_anchors::expand_explore_anchors;
-use crate::shared::{Language, NodeKind};
-use crate::tools::project::test_project::{file_record, node, TestProject};
-use crate::tools::search::paths::QueryLineAnchor;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::file_record;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
+use ::search::search::paths::QueryLineAnchor;
 
 fn anchor(start: u32, end: u32) -> QueryLineAnchor {
     QueryLineAnchor {

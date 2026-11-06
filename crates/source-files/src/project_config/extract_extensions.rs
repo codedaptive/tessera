@@ -2,8 +2,9 @@
 
 use std::collections::HashMap;
 
-use crate::extract::liquid::json::{JsonKind, JsonValue};
-use crate::shared::Language;
+use crate::liquid::json::JsonKind;
+use crate::liquid::json::JsonValue;
+use ::shared::Language;
 
 use super::config_property::config_property;
 use super::diagnostic_value_string::diagnostic_value_string;

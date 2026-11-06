@@ -16,13 +16,13 @@ pub(crate) fn docstring_for(node: Node, ctx: &ExtractorContext) -> Option<String
         options.docstring_skips_directives,
     );
     let preceding = match flags {
-        (false, false, false) => crate::docstring::preceding_docstring_stepping_over(
+        (false, false, false) => ::kernel::docstring::preceding_docstring_stepping_over(
             anchor,
             ctx.source,
             options.docstring_step_over,
         ),
         (true, true, true) if options.docstring_step_over.is_empty() => {
-            crate::docstring::preceding_go_doc_comment(anchor, ctx.source)
+            ::kernel::docstring::preceding_go_doc_comment(anchor, ctx.source)
         }
         _ => filtered_docstring(anchor, ctx.source, &options),
     };

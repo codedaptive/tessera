@@ -1,7 +1,7 @@
 //! `Store::counts`: rows per table, pending references only.
 
-use crate::store::database::test_store::seeded;
-use crate::store::database::GraphCounts;
+use crate::database::test_store::seeded;
+use crate::database::GraphCounts;
 
 #[test]
 fn counts_each_table() {

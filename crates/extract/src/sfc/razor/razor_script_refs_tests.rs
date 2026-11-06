@@ -1,9 +1,9 @@
 //! Fork `processScriptBlocks` reference collection.
 
 use super::razor_script_refs::razor_script_refs;
-use crate::shared::Language;
+use ::shared::Language;
 
-fn refs(source: &str) -> crate::shared::ExtractionResult {
+fn refs(source: &str) -> ::shared::ExtractionResult {
     razor_script_refs(
         "Views/Test.cshtml",
         &source.encode_utf16().collect::<Vec<_>>(),

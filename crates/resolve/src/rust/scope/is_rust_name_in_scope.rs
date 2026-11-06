@@ -8,14 +8,19 @@ use super::rust_line_path::rust_line_path;
 use super::rust_pathed_in_scope::rust_pathed_in_scope;
 use super::rust_scoped_key::rust_scoped_key;
 use super::rust_variant_in_scope::rust_variant_in_scope;
-use crate::resolve::rust::modules::{
-    is_rust_item_visible_from, is_rust_module_item_kind, rust_ref_offset,
-};
-use crate::resolve::rust::modules::{rust_use_items_at, rust_visible_use_at};
-use crate::resolve::rust::RustCx;
-use crate::resolve::rust::{rust_byte_column, rust_lines_of};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use crate::rust::modules::is_rust_item_visible_from;
+use crate::rust::modules::is_rust_module_item_kind;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::modules::rust_use_items_at;
+use crate::rust::modules::rust_visible_use_at;
+use crate::rust::RustCx;
+use crate::rust::rust_byte_column;
+use crate::rust::rust_lines_of;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// The variant a type read names right after the name (`Mode::A`, `Self::A` in an impl), when it is one: an upper-case
 /// segment after `::`.

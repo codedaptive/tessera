@@ -1,6 +1,7 @@
 use super::declares_extension::declares_extension;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn lines(text: &str) -> Vec<String> {
     text.lines().map(str::to_string).collect()

@@ -1,7 +1,9 @@
 //! Declaration-only damping is a graph probe over candidate files, never a substitute dominant-file policy.
 use super::super::gather::is_interface_owned_member;
-use crate::shared::{EdgeKind, NodeKind};
-use crate::tools::{graph::reader::GraphReader, project::IndexedProject};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::project::IndexedProject;
 use std::collections::HashSet;
 pub(crate) fn ambient_declaration_files(
     project: &IndexedProject,

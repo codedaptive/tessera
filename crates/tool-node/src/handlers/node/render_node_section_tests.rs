@@ -1,5 +1,9 @@
-use crate::shared::{EdgeKind, Node, NodeKind};
-use crate::tools::handlers::test_graph::{edge, source_project, symbol};
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::edge;
+use ::tool_support::handlers::test_graph::source_project;
+use ::tool_support::handlers::test_graph::symbol;
 
 use super::render_node_section::render_node_section;
 

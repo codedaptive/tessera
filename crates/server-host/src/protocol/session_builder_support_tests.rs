@@ -1,14 +1,20 @@
 //! Fixtures for the session's builder gate, using schema-bearing empty indexes and stand-in handles, never a real build.
 
-use super::{Session, Tool, ToolCall, ToolRegistry, ToolResult};
-use crate::server::anchor::resolve_repo_anchor;
-use crate::server::builder::test_builder::RecordingBuilder;
-use crate::server::builder::{ProjectBuilder, ProjectEnsureOutcome};
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::shared::PROGRAM_NAME;
-use crate::store::location::database_path;
-use crate::sync::BuilderFreshness;
+use super::Session;
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::protocol::ToolResult;
+use ::server_core::anchor::resolve_repo_anchor;
+use crate::builder::test_builder::RecordingBuilder;
+use crate::builder::ProjectBuilder;
+use crate::builder::ProjectEnsureOutcome;
+use crate::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::shared::PROGRAM_NAME;
+use ::store::location::database_path;
+use ::builder::BuilderFreshness;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -27,7 +33,7 @@ pub(super) fn marker(root: &Path) {
     let path = database_path(root);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     // Index selection requires the real schema even though tool calls use FakeProject handles.
-    crate::store::Store::open_writer(&path).unwrap().close().unwrap();
+    ::store::Store::open_writer(&path).unwrap().close().unwrap();
 }
 
 pub(super) fn fresh(root: &Path) -> BuilderFreshness {

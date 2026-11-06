@@ -2,8 +2,11 @@
 
 use std::sync::PoisonError;
 
-use crate::shared::NodeKind;
-use crate::tools::search::rank::{search_nodes_core, SearchLimit, SearchOptions, SearchResult};
+use ::shared::NodeKind;
+use ::search::search::rank::search_nodes_core;
+use ::search::search::rank::SearchLimit;
+use ::search::search::rank::SearchOptions;
+use ::search::search::rank::SearchResult;
 
 use super::indexed_project::IndexedProject;
 

@@ -1,6 +1,7 @@
 use super::kernel_error_entry;
-use crate::extract::KernelError;
-use crate::shared::{Language, Severity};
+use ::extract_base::KernelError;
+use ::shared::Language;
+use ::shared::Severity;
 
 #[test]
 fn a_defer_is_an_error_with_the_kernels_message_and_the_defer_code() {

@@ -1,10 +1,11 @@
 use super::open_writer_handles::open_writer_handles;
 use super::retire_docs::retire_docs;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{docs_of, kit_hits};
-use crate::tools::search::corpus::doc_row::doc_row;
-use crate::tools::search::corpus::doc_tier::DocTier;
-use crate::tools::search::corpus::search_meta::SearchMeta;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::docs_of;
+use crate::search::corpus::corpus_test_support::kit_hits;
+use crate::search::corpus::doc_row::doc_row;
+use crate::search::corpus::doc_tier::DocTier;
+use crate::search::corpus::search_meta::SearchMeta;
 
 fn row(id: &str, file: &str, length: i64, tier: i64) -> (String, String, i64, i64) {
     (id.to_string(), file.to_string(), length, tier)

@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use super::is_type_kind::is_type_kind;
 use super::swift_types::SwiftTypes;
-use crate::shared::Language;
+use ::shared::Language;
 
 /// How many levels of inheritance the walk follows.
 const DEPTH: usize = 4;

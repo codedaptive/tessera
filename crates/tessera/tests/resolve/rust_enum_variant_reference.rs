@@ -3,7 +3,8 @@
 //! selection in its associated-function controls belongs to U2; their reference-negative assertions are here.
 
 use crate::support::e2e::Graph;
-use tessera::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 
 const MODE: &str = "pub enum Mode { A, B, C(u8), D { x: u8 } }\npub fn takes(_m: Mode) {}\npub fn current() -> Mode { Mode::B }\n";
 

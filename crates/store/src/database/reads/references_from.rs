@@ -2,14 +2,15 @@
 
 use persistence_kit::StoragePredicate;
 
-use crate::shared::{ReferenceKind, UnresolvedReference};
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::ascending::ascending;
-use crate::store::database::query::query_mapped::query_mapped;
-use crate::store::database::query::reference_kinds_in::reference_kinds_in;
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::row::unresolved_reference_from_row;
+use ::shared::ReferenceKind;
+use ::shared::UnresolvedReference;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::ascending::ascending;
+use crate::database::query::query_mapped::query_mapped;
+use crate::database::query::reference_kinds_in::reference_kinds_in;
+use crate::database::query::text_eq::text_eq;
+use crate::row::unresolved_reference_from_row;
 
 impl Store {
     /// The `unresolved_refs` rows whose `from_node_id` is `node_id` and whose kind is any of `kinds`, pending and

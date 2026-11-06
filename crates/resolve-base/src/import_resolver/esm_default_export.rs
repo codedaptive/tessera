@@ -3,8 +3,8 @@
 use super::stated_default::StatedDefault;
 use super::stated_default_export::stated_default_export;
 use super::unstated_default_guess::unstated_default_guess;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::Node;
+use crate::context::ResolutionContext;
+use ::shared::Node;
 
 /// What `file`'s own `export default` statement declares or names, and nothing for an anonymous default. Only a default
 /// the statement leaves unnamed (`export default memo(Card)`, `new Service()`), or a module with no statement, falls

@@ -3,7 +3,8 @@ use super::{
     bare_section_text, cluster_focus_lines, dedupe_source_parts, note_cut_bodies,
     section_ranges_of, shrink_cluster, ClusterPlan, ClusterRender, ExploreCluster,
 };
-use crate::tools::{explore::source::window_to_ceiling, search::js_length};
+use crate::explore::source::window_to_ceiling;
+use ::search::search::js_length;
 pub(crate) fn render_cluster(
     plan: &ClusterPlan<'_>,
     c: &ExploreCluster,

@@ -2,8 +2,9 @@ use std::sync::Arc;
 use std::time::UNIX_EPOCH;
 
 use super::metadata_guard::metadata_guard;
-use crate::shared::{FileRecord, Language};
-use crate::sync::git::fake_git::temp_dir;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::repo_state::git::fake_git::temp_dir;
 
 fn record_of(path: &std::path::Path) -> FileRecord {
     let metadata = std::fs::metadata(path).unwrap();

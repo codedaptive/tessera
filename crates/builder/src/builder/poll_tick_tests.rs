@@ -4,8 +4,8 @@ use super::builder_test_support::{idle_shared, repo, OtherProcess};
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::poll_tick::poll_tick;
-use crate::server::writer::WRITER_LOCK_FILE;
-use crate::sync::JobKind;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use crate::JobKind;
 
 #[test]
 fn a_state_is_pushed_once_until_it_changes_and_an_opening_hold_not_at_all() {

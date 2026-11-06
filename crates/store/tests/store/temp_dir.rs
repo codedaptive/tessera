@@ -1,8 +1,8 @@
-//! `TempDir`: the shared test folder (`tessera::shared::test_support::TempDir`) with the store's index path.
+//! `TempDir`: the shared test folder (`::shared::test_support::TempDir`) with the store's index path.
 
 use std::path::PathBuf;
 
-use tessera::shared::test_support::TempDir as SharedTempDir;
+use ::shared::test_support::TempDir as SharedTempDir;
 
 /// A fresh folder for one test, removed when dropped; the folder itself is the shared `TempDir`.
 pub struct TempDir(SharedTempDir);
@@ -17,7 +17,7 @@ impl TempDir {
     pub fn index(&self) -> PathBuf {
         self.0
             .join(".codegraph")
-            .join(tessera::store::location::DATABASE_FILENAME)
+            .join(::store::location::DATABASE_FILENAME)
     }
 
     /// A path inside the folder.

@@ -2,7 +2,7 @@ use super::{
     callable_test_support::CallableFixture, extract_tree_sitter, test_support::*, LanguageHooks,
     MetadataHooks, WalkerOptions,
 };
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
 

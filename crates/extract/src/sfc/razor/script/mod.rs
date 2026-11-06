@@ -1,4 +1,4 @@
-//! Helpers porting the fork's `src/extraction/razor-script.ts`.
+//! extract's modules from the extract lane.
 
 mod blank_control;
 mod blank_razor;
@@ -11,11 +11,9 @@ mod keep_emitted_script;
 mod past_bracket;
 mod past_expression;
 mod skip_csharp_string;
-
 pub(crate) use blank_razor_comments::blank_razor_comments;
 pub(crate) use blank_razor_in_script::blank_razor_in_script;
 pub(crate) use is_javascript_block::is_javascript_block;
-
 #[cfg(test)]
 mod blank_control_tests;
 #[cfg(test)]

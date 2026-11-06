@@ -1,14 +1,15 @@
 //! `rust_type_path_blocked`: block-local use/module heads and outside roots block module-path matching.
 
-use crate::resolve::rust::{
-    cargo::{rust_dependency_crates, rust_project_crates},
-    modules::{rust_ref_offset, rust_visible_use_at},
-    scope::rust_scopes_of,
-    scopes::rust_inner_block_at,
-    uses::{rust_block_at, rust_uses_of},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::cargo::rust_dependency_crates;
+use crate::rust::cargo::rust_project_crates;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::modules::rust_visible_use_at;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::rust_inner_block_at;
+use crate::rust::uses::rust_block_at;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn rust_type_path_blocked(head: &str, r: &UnresolvedRef, cx: RustCx) -> bool {
     let offset = rust_ref_offset(r, cx);

@@ -1,6 +1,6 @@
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::node;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::node;
 
 #[test]
 fn begin_reads_the_totals_the_batch_starts_from() {

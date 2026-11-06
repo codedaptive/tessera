@@ -8,11 +8,12 @@ use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
-use tessera::shared::test_support::TempDir;
-use tessera::shared::FileRecord;
-use tessera::store::{location::database_path, Store};
-use tessera::tools::handlers::node::handle_node;
-use tessera::tools::project::IndexedProject;
+use ::shared::test_support::TempDir;
+use ::shared::FileRecord;
+use ::store::location::database_path;
+use ::store::Store;
+use ::tool_node::handlers::node::handle_node;
+use ::tool_support::project::IndexedProject;
 
 /// The shared fixture's sources: two directories holding a same-named function, a nested directory, a Python file
 /// and a capitalised top-level file (byte order puts it first, `localeCompare` last).

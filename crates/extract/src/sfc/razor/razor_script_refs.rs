@@ -2,10 +2,13 @@
 
 use std::collections::HashSet;
 
-use super::super::super::js::{is_js_space, js_view};
+use ::source_files::js::is_js_space;
+use ::source_files::js::js_view;
 use super::super::{extract_script_block, script_blocks, sfc_script_language};
 use super::script::{blank_razor_comments, blank_razor_in_script, is_javascript_block};
-use crate::shared::{ExtractionResult, Language, NodeKind};
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// The executable scripts' external references, attributed to the component in each block's language.
 /// Non-file, non-import node names across the blocks suppress references with matching root names; no nodes, edges

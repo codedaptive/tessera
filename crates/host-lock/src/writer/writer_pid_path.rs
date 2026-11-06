@@ -1,6 +1,6 @@
 //! Where a project's writer lock lives.
 
-use crate::store::location::code_graph_dir;
+use ::store::location::code_graph_dir;
 use std::path::{Path, PathBuf};
 
 /// The lock in the owner's selected data directory, as the fork's `getWriterPidPath`. Resolvable project

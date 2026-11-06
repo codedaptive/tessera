@@ -1,7 +1,10 @@
 //! The fork's extraction-level cases (`__tests__/cpp-macro-defined-methods.test.ts`), through `extract_file`.
 
-use crate::extract::extract_file;
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind};
+use ::extract::extract_file;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn lines(l: &[&str]) -> String {
     let mut text = l.join("\n");

@@ -1,9 +1,13 @@
 //! `lookup_symbol_nodes`: symbol-lookup.test.ts's module-qualified lookups (#173), `Session.request`, and
 //! "lookupSymbolNodes — the shared path", over fake hosts holding what those fixtures index to.
 
-use crate::shared::{Language, Node, NodeKind as K};
-use crate::tools::graph::symbol_lookup::{lookup_symbol_nodes, SymbolLookupResult};
-use crate::tools::graph::test_support::{node, FakeLookupHost};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind as K;
+use crate::graph::symbol_lookup::lookup_symbol_nodes;
+use crate::graph::symbol_lookup::SymbolLookupResult;
+use crate::graph::test_support::node;
+use crate::graph::test_support::FakeLookupHost;
 
 fn rust_workspace() -> FakeLookupHost {
     let rs = Language::Rust;

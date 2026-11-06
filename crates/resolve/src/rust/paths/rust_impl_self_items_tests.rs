@@ -2,10 +2,13 @@
 //! reference impl (`impl Trait for &Thing`) names no owned type, so its methods have no self items.
 
 use super::rust_impl_self_items::rust_impl_self_items;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project};
-use crate::shared::{Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 #[test]
 fn an_inherent_impl_names_its_self_type_items() {

@@ -1,6 +1,7 @@
 //! An oversize spine body keeps its definition head plus the recorded next-hop call window.
 use super::ExploreRange;
-use crate::tools::explore::{session::ExploreLineRange, source::SPINE_WINDOW};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::SPINE_WINDOW;
 pub(crate) fn spine_window_of(g: &ExploreRange) -> Vec<ExploreLineRange> {
     let Some(call) = g.spine_call_line else {
         return vec![ExploreLineRange {

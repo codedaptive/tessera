@@ -2,7 +2,7 @@
 //! TypeScript supertype clauses.
 
 use super::supertype_name;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const JAVA: &str = "class A extends a.Base<Integer> implements Store<String>, I {} class B extends x.Plain {}";

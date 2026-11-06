@@ -1,7 +1,9 @@
 //! Bounded whole-file value-read pass from f2b04c92 tree-sitter.ts:1338-1493.
 
 use super::{super::ExtractorContext, binding_names, value_refs_enabled, ValueRefScope};
-use crate::shared::{is_generated_file, Edge, EdgeKind};
+use ::shared::is_generated_file;
+use ::shared::Edge;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 use std::collections::{HashMap, HashSet};
 

@@ -1,11 +1,12 @@
 //! `extraction.test.ts` "Function extraction" (nine cases, fork f2b04c92 lines 12303-12915): clause merging, arity
 //! identity, export flags, `-spec` and clause-header signatures, and doc comments.
 
-use tessera::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 use crate::erlang_support::{extract_erlang, named, qualified, names, CALLS};
 
-fn functions<'a>(result: &'a tessera::shared::ExtractionResult, name: &str) -> Vec<&'a tessera::shared::Node> {
+fn functions<'a>(result: &'a ::shared::ExtractionResult, name: &str) -> Vec<&'a ::shared::Node> {
     result.nodes.iter().filter(|n| n.kind == NodeKind::Function && n.name == name).collect()
 }
 

@@ -6,11 +6,20 @@ use std::path::Path;
 
 use super::result_outcome::result_outcome;
 use super::{kernel_error_entry, FileBundle, FileOutcome};
-use crate::extract::{
-    build_file_record, detect_language, extract_file, extract_markup_file, indexed_text, read_bounded_source,
-    size_exceeded_error, KernelError, SourceStat, KERNEL_LANGUAGES,
-};
-use crate::shared::{ExtractionError, ExtractionResult, Language, Severity};
+use ::extract_base::build_file_record;
+use ::source_files::detect_language;
+use ::extract::extract_file;
+use ::extract::extract_markup_file;
+use ::source_files::indexed_text;
+use ::source_files::read_bounded_source;
+use ::source_files::size_exceeded_error;
+use ::extract_base::KernelError;
+use ::source_files::SourceStat;
+use ::extract_base::KERNEL_LANGUAGES;
+use ::shared::ExtractionError;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::Severity;
 
 /// The fork's per-file step of `indexAll`, for the file at `root`/`file_path` (`file_path` root-relative and
 /// `/`-separated, as discovery gives it). The file is read without holding more than the size limit, its indexed

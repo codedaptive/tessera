@@ -1,8 +1,9 @@
 //! A receiver named after a method's owner.
 
 use super::receiver_names_owner::receiver_names_owner;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn a_shared_word_or_the_owners_name() {

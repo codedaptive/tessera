@@ -2,9 +2,11 @@
 
 use std::sync::LazyLock;
 
-use crate::resolve::rust::scopes::split_rust_top_level;
-use crate::resolve::rust::types::rust_captures;
-use crate::resolve::rust::{scope::rust_scopes_of, scopes::rust_inner_block_at, RustCx};
+use crate::rust::scopes::split_rust_top_level;
+use crate::rust::types::rust_captures;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::rust_inner_block_at;
+use crate::rust::RustCx;
 
 // Reuse the compiled regex to avoid per-lookup compilation; a compile error yields no path.
 // Cap each matched use tree at 2000 characters to bound per-statement parsing work.

@@ -1,7 +1,8 @@
 use super::super::flow::ExploreFlow;
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::tools::{explore::source::SourceView, project::test_project::TestProject};
+use crate::explore::source::SourceView;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn a_small_whole_file_keeps_disk_indentation_and_cr() {
     let fixture = TestProject::with_rows("whole", &[], &[], &[], false);

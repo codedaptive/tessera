@@ -7,10 +7,15 @@ use super::declared_in::declared_in;
 use super::is_type_kind::is_type_kind;
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::shared_dir_depth;
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{Language, Node, NodeKind, Visibility};
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::shared_dir_depth;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 
 /// `TestHelpers.make()` (`is_swift_type_call`) lands on the `make` the project type `TestHelpers` declares (fork
 /// `resolveSwiftTypeCall`): its own, one an `extension TestHelpers` adds in any file, or one a project supertype or a

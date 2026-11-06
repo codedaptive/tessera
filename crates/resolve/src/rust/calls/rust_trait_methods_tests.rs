@@ -3,11 +3,17 @@
 //! not found.
 
 use super::rust_trait_methods::rust_trait_methods;
-use crate::resolve::context::{MemoryContext, ResolutionContext};
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{rust_project, source_ref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 const SRC: &str = "pub trait Base {\n    fn area(&self) -> u8;\n}\npub trait Shape: Base {\n    fn name(&self) -> u8;\n}\npub trait Deep: Shape {\n    fn depth(&self) -> u8;\n}\n";
 

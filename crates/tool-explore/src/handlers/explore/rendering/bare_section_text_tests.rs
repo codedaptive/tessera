@@ -1,8 +1,7 @@
 use super::*;
-use crate::tools::explore::{
-    session::ExploreLineRange,
-    source::{SourcePart, BARE_GAP_MARKER},
-};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::SourcePart;
+use crate::explore::source::BARE_GAP_MARKER;
 #[test]
 fn disjoint_parts_share_the_funded_bare_marker() {
     let parts = [

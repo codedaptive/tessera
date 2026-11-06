@@ -2,7 +2,7 @@
 
 use super::super::ExtractorContext;
 use super::is_literal_receiver;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

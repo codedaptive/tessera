@@ -1,9 +1,13 @@
 //! `resolve_one` applies the type-parameter gate to what the strategies found.
 
 use super::ReferenceResolver;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// `T` is a class in one file, and `wrap<T>` (or a plain `wrap`) refers to `T` in another.
 fn project(wrap_head: &str) -> MemoryContext {
@@ -35,7 +39,7 @@ fn project(wrap_head: &str) -> MemoryContext {
     ctx
 }
 
-fn type_ref() -> crate::resolve::types::UnresolvedRef {
+fn type_ref() -> ::resolve_base::types::UnresolvedRef {
     uref(
         "wrap",
         "T",

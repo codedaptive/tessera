@@ -2,9 +2,11 @@
 
 use super::lexical_scope_of::lexical_scope_of;
 use super::local_declaration_scope::local_declaration_scope;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// Types a function body can declare for itself (fork `LOCAL_TYPE_KINDS`).
 fn is_local_type_kind(kind: NodeKind) -> bool {

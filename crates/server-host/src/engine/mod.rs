@@ -1,16 +1,14 @@
-//! The engine: what every session of one server shares, its tools, its open projects and its index builder.
+//! server-host's modules from the server lane.
 
 mod builder_guidance;
 mod engine;
 mod engine_new;
 mod engine_stop;
 mod engine_with_builder;
-
 pub(crate) use builder_guidance::BuilderGuidance;
 pub use engine::Engine;
-
-#[cfg(test)]
-pub(crate) mod shutdown_settles_measurement;
+#[cfg(any(test, feature = "test-support"))]
+pub mod shutdown_settles_measurement;
 #[cfg(test)]
 mod engine_new_tests;
 #[cfg(test)]

@@ -1,7 +1,7 @@
 //! Who shares explore history: a second session on the same engine starts clean, aliases and subfolders of one project
 //! share its history under its resolved root, and two projects under one anchor keep separate histories.
 use serde_json::json;
-use tessera::shared::test_support::TempDir;
+use ::shared::test_support::TempDir;
 
 use super::indexed_repo::IndexedRepo;
 use super::tool_explore_session_env::opted_in;

@@ -1,7 +1,12 @@
 use super::group_hits::group_hits;
-use crate::shared::{Edge, EdgeKind, Language, NodeKind};
-use crate::tools::grep::{fresh::PathChecks, RawHit};
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::grep::fresh::PathChecks;
+use crate::grep::RawHit;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 use serde_json::json;
 
 #[test]

@@ -5,7 +5,8 @@
 //! qualified references, the export flags, the implements references, and the silence on dynamic targets. The fork's
 //! fixtures are inline there; they are copied here unchanged, as the fork writes them.
 
-use tessera::shared::{ExtractionResult, NodeKind};
+use ::shared::ExtractionResult;
+use ::shared::NodeKind;
 
 use crate::erlang_support::{extract_erlang, from_node, named, names, qualified, CALLS, IMPLEMENTS, REFERENCES};
 

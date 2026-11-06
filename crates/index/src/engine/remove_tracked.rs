@@ -4,8 +4,9 @@ use std::collections::HashSet;
 
 use super::incoming_edges::incoming_edges;
 use super::reattach_edges::reattach_edges;
-use crate::shared::UnresolvedReference;
-use crate::store::{Store, StoreError};
+use ::shared::UnresolvedReference;
+use ::store::Store;
+use ::store::StoreError;
 
 /// The fork's `removeTracked`, its read half: the edges other files have into the file at `path` (except from files
 /// in `rewritten`, see `incoming_edges`) go back to the references that made them (their callers live in files this

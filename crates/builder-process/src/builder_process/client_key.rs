@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::shared::git::canonical_path;
+use ::shared::git::canonical_path;
 
 /// The fork's `canonicalProjectRoot`, as the builder keys its holds (its private `root_key`): the root's real path,
 /// as text. The client keys `held`, `building` and `fresh` by it.

@@ -1,6 +1,6 @@
 //! The fork's guidance for a directory refused by automatic indexing or whose build failed.
 
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 use std::path::Path;
 
 /// An empty unsafe reason is a failed build, matching the fork's truthiness check.

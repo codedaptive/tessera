@@ -1,8 +1,9 @@
 //! `JsImportResolver::re_export_source`: the module a file passes a name on from.
 
 use super::js_import_resolver::JsImportResolver;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{ReExport, UnresolvedRef};
+use crate::context::ResolutionContext;
+use crate::types::ReExport;
+use crate::types::UnresolvedRef;
 
 impl JsImportResolver {
     /// The module the reference's file passes `name` on from with `export { name } from './x'` (or `export { name as

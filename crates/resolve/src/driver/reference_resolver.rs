@@ -1,12 +1,13 @@
 //! `ReferenceResolver`: resolves unresolved references against a `ResolutionContext`.
 
-use super::import_strategy::ImportStrategy;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::frameworks::{FrameworkRegistry, FrameworkResolver};
-use crate::resolve::rust::RustMemo;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::type_parameters::TypeParameterMemo;
-use crate::shared::Language;
+use ::resolve_base::driver::import_strategy::ImportStrategy;
+use ::resolve_base::context::ResolutionContext;
+use crate::frameworks::FrameworkRegistry;
+use crate::frameworks::FrameworkResolver;
+use crate::rust::RustMemo;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::type_parameters::TypeParameterMemo;
+use ::shared::Language;
 use std::{cell::RefCell, collections::HashMap, sync::Arc};
 
 /// The resolution driver: reads the graph, owns a framework registry and optionally uses an import strategy.

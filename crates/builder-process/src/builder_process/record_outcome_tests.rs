@@ -3,7 +3,8 @@ use std::time::Duration;
 use super::build_ask::BuildAsk;
 use super::client_state::ClientState;
 use super::record_outcome::record_outcome;
-use crate::sync::{EnsureOutcome, UnbuiltDirectory};
+use ::builder::EnsureOutcome;
+use ::builder::UnbuiltDirectory;
 
 fn state() -> ClientState {
     ClientState::new(Duration::from_millis(200))

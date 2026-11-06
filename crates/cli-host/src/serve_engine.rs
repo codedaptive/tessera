@@ -1,10 +1,11 @@
 //! The engine `serve` serves from.
 
-use crate::server::builder::ProjectBuilder;
-use crate::server::engine::Engine;
-use crate::server::projects::{OpenProjects, ProjectOpener};
-use crate::server::protocol::ToolRegistry;
-use crate::tools::project::open_indexed_project;
+use ::server_host::builder::ProjectBuilder;
+use ::server_host::engine::Engine;
+use ::server_core::projects::OpenProjects;
+use ::server_core::projects::ProjectOpener;
+use ::server_core::protocol::ToolRegistry;
+use ::tool_support::project::open_indexed_project;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;

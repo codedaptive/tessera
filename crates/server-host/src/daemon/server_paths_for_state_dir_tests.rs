@@ -1,5 +1,5 @@
 use super::ServerPaths;
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 
 #[test]
 fn the_state_dir_socket_comes_first_then_the_tmp_fallback_keyed_on_identity() {

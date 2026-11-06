@@ -1,6 +1,7 @@
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::test_support::{node_at, swift_project};
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
 
 const XA: &str = "x/A.swift";
 const YB: &str = "y/B.swift";
@@ -21,7 +22,7 @@ fn a_copys_own_body_and_the_extensions_nearest_it() {
         node_at(&ctx, YB, 2),
         node_at(&ctx, XE, 2),
     ];
-    let ids = |v: Vec<crate::shared::Node>| v.into_iter().map(|n| n.name).collect::<Vec<_>>();
+    let ids = |v: Vec<::shared::Node>| v.into_iter().map(|n| n.name).collect::<Vec<_>>();
     let types = [x.clone(), y.clone()];
     assert_eq!(
         ids(t.of_declaration(members.clone(), &x, &types, "T")),

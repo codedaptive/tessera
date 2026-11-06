@@ -1,6 +1,7 @@
 //! `QueryPathExtraction`: what `extract_query_paths` found in a query (the fork's query-paths.ts).
 
-use crate::tools::search::paths::{QueryLineAnchor, QuerySetAsideMatch};
+use crate::search::paths::QueryLineAnchor;
+use crate::search::paths::QuerySetAsideMatch;
 
 /// The file paths a query named, resolved against the indexed files, and the query without them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

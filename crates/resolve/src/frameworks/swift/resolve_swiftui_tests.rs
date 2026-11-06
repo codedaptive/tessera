@@ -1,9 +1,9 @@
 use super::resolve_swiftui::resolve_swiftui;
-use crate::resolve::{
-    context::MemoryContext,
-    frameworks::test_support::{reference, target},
-};
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use crate::frameworks::test_support::reference;
+use crate::frameworks::test_support::target;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn view_structs_precede_models_and_classes_take_the_model_fallback() {

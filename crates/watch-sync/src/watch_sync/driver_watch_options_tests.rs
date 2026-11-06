@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use super::driver_watch_options::driver_watch_options;
 use super::watch_sync_test_support::state;
 use super::WatchSyncOptions;
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn on_seen_marks_the_file_pending() {

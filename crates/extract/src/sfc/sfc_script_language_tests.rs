@@ -1,5 +1,5 @@
 use super::sfc_script_language;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn ts_and_typescript_are_typescript_for_every_host() {

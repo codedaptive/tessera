@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use crate::tools::search::scoring::PathRelevanceQuery;
+use crate::search::scoring::PathRelevanceQuery;
 
 fn words(q: &PathRelevanceQuery) -> Vec<(Vec<&str>, i32)> {
     q.words

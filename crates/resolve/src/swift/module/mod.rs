@@ -1,4 +1,4 @@
-//! The SwiftPM module a Swift file belongs to, from its path alone (fork `swift-module.ts`).
+//! resolve's modules from the resolve lane.
 
 mod c99_allowed_ranges;
 mod c99_non_initial_digits;
@@ -9,12 +9,10 @@ mod module_of;
 mod swift_module;
 mod swift_module_identity;
 mod swift_module_name;
-
 pub use module_of::ModuleOf;
 pub use swift_module::swift_module;
 pub use swift_module_identity::swift_module_identity;
 pub use swift_module_name::swift_module_name;
-
 #[cfg(test)]
 mod dir_segments_tests;
 #[cfg(test)]

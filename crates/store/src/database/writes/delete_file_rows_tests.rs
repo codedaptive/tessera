@@ -1,6 +1,6 @@
 //! `Store::delete_file_rows`: the file, its nodes, their edges both ways and their references go; others stay.
 
-use crate::store::database::test_store::seeded;
+use crate::database::test_store::seeded;
 
 #[test]
 fn removes_a_file_and_everything_hanging_off_its_nodes() {

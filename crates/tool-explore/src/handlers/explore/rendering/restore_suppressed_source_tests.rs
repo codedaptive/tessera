@@ -1,12 +1,12 @@
 use super::explore_render_fixture_tests::*;
 use super::*;
-use crate::tools::search::js_length;
+use ::search::search::js_length;
 #[test]
 fn restoration_is_funded_by_the_actual_replacement_and_keeps_only_full_source_proof() {
     let mut section = section();
     section
         .full_ranges
-        .push(crate::tools::explore::session::ExploreLineRange { start: 8, end: 8 });
+        .push(crate::explore::session::ExploreLineRange { start: 8, end: 8 });
     let expected_proof = section.full_proof_ranges.clone();
     let mut l = ledger(vec![section], 10_000);
     restore_suppressed_source(&mut l);

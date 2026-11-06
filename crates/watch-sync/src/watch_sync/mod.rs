@@ -1,9 +1,4 @@
-//! Watch-driven sync, the fork's `FileWatcher` sync scheduling (`src/sync/watcher.ts`: `scheduleSync`, `flush`,
-//! the retry and degrade paths, `rearmAfterLockContention`, `getPendingFiles`) and its Windows metadata guard
-//! (`src/index.ts`'s `isIndexedFileStateCurrent`), over `watcher` and `engine`.
-//!
-//! `WatchSync` is the handle; `WatchSyncState` is what its driver decides by, one method per file, with time passed
-//! in; `run_driver` is the thread that runs the syncs. `SyncRunner` is the seam a host (and a test) gives it.
+//! watch-sync's modules from the sync lane.
 
 mod classify_store_error;
 mod driver_message;
@@ -44,9 +39,7 @@ mod watch_sync_state_rearm;
 mod watch_sync_state_rearmed;
 mod watch_sync_state_see;
 mod watch_sync_stop;
-
-pub(in crate::sync) use retry_delay::retry_delay;
-
+pub use retry_delay::retry_delay;
 pub use classify_store_error::classify_store_error;
 pub use is_file_state_current::is_file_state_current;
 pub use pending_file::PendingFile;
@@ -55,10 +48,8 @@ pub use sync_with_store::sync_with_store;
 pub use watch_sync::WatchSync;
 pub use watch_sync_error::WatchSyncError;
 pub use watch_sync_options::WatchSyncOptions;
-
 #[cfg(test)]
 mod watch_sync_test_support;
-
 #[cfg(test)]
 mod classify_store_error_tests;
 #[cfg(test)]

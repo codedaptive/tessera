@@ -3,9 +3,12 @@
 
 use std::path::Path;
 
-use crate::shared::test_repo::TempDir;
-use crate::shared::{Edge, FileRecord, Node};
-use crate::store::{Store, StoreBatch};
+use ::shared::test_repo::TempDir;
+use ::shared::Edge;
+use ::shared::FileRecord;
+use ::shared::Node;
+use ::store::Store;
+use ::store::StoreBatch;
 
 use super::store_graph::StoreGraph;
 

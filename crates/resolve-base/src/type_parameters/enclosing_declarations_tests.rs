@@ -1,9 +1,10 @@
 //! The declarations around a line.
 
 use super::enclosing_declarations::enclosing_declarations;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use crate::context::MemoryContext;
+use crate::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn only_declaration_kinds_spanning_the_line() {

@@ -3,15 +3,18 @@
 use super::has_any_possible_match::has_any_possible_match;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
-use crate::resolve::name_match::gate_language_match;
-use crate::resolve::rust::scope::match_rust_use_bound_name;
-use crate::resolve::rust::RustCx;
-use crate::resolve::swift::type_visibility::{
-    gate_swift_type_target, resolve_swift_qualified_supertype,
-};
-use crate::resolve::type_parameters::gate_type_parameter;
-use crate::resolve::types::{is_inheritance_ref, ResolvedRef, UnresolvedRef};
-use crate::shared::{Language, NodeKind, ReferenceKind};
+use crate::name_match::gate_language_match;
+use crate::rust::scope::match_rust_use_bound_name;
+use crate::rust::RustCx;
+use crate::swift::type_visibility::gate_swift_type_target;
+use crate::swift::type_visibility::resolve_swift_qualified_supertype;
+use ::resolve_base::type_parameters::gate_type_parameter;
+use ::resolve_base::types::is_inheritance_ref;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 impl ReferenceResolver<'_> {
     /// The import strategy's answer, passed through the language gate: for a Rust path, the item it names through the
@@ -66,7 +69,7 @@ impl ReferenceResolver<'_> {
     /// Swift type visibility, generic parameters and Rust scope gate every answer. Rust receiver chains normalize
     /// before any strategy or gate; the returned edge retains the original reference spelling.
     pub fn resolve_one(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
-        if let Some(by_name) = crate::resolve::rust::receivers::rust_chained_call_by_name(
+        if let Some(by_name) = crate::rust::receivers::rust_chained_call_by_name(
             r,
             RustCx {
                 ctx: self.ctx,

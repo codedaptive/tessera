@@ -4,9 +4,13 @@ use std::path::Path;
 
 use super::classify_store_error::classify_store_error;
 use super::WatchSyncError;
-use crate::extract::ScopeIgnore;
-use crate::store::Store;
-use crate::sync::{sync_paths, ChangeSet, IndexOptions, SearchSink, SyncResult};
+use ::source_files::ScopeIgnore;
+use ::store::Store;
+use ::index::sync_paths;
+use ::watcher::ChangeSet;
+use ::index::IndexOptions;
+use ::search::SearchSink;
+use ::index::SyncResult;
 
 /// `sync_paths` for one change set (a whole-tree `sync_repo` when it asks for a rescan) with the watcher's scope,
 /// no progress and no cancel, its store error sorted into contention or failure (`classify_store_error`). A

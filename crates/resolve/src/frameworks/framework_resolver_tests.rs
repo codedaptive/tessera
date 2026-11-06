@@ -1,11 +1,11 @@
 use std::cell::Cell;
 
 use super::{test_support::reference, FrameworkResolver};
-use crate::resolve::{
-    context::{MemoryContext, ResolutionContext},
-    rust::RustMemo,
-    types::{ResolvedRef, UnresolvedRef},
-};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustMemo;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 #[derive(Default)]
 struct Minimal {

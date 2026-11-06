@@ -2,7 +2,10 @@
 //! Expected JSON comes from Node's `JSON.stringify(value, null, 2)`.
 
 use super::{search_results_json, SearchResult};
-use crate::shared::{Language, Node, NodeKind, Visibility};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::Visibility;
 
 fn minimal_node() -> Node {
     Node {

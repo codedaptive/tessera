@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::tools::search::scoring::normalize_name_token;
+use crate::search::scoring::normalize_name_token;
 
 /// Shorter names (`api`, `app`, `core`, `web`) collide with real query terms too often to down-weight.
 const MIN_PROJECT_TOKEN_CHARS: usize = 5;

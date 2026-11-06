@@ -2,8 +2,10 @@
 
 use std::collections::HashMap;
 
-use crate::shared::{EdgeKind, Node, NodeKind};
-use crate::tools::graph::reader::GraphReader;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use crate::graph::reader::GraphReader;
 
 use super::hierarchy_entry::HierarchyEntry;
 use super::override_match::OverrideMatch;

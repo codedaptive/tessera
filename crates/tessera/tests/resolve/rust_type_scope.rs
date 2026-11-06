@@ -2,7 +2,7 @@
 //! inline test modules still resolve. Receiver inference is not needed to assert these reference targets.
 
 use crate::support::e2e::Graph;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn external_imports_and_paths_do_not_capture_project_types_but_local_uses_still_resolve() {

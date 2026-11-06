@@ -1,6 +1,9 @@
 //! Interface signatures are members of a shape, not callable implementations.
-use crate::shared::{EdgeKind, Node, NodeKind};
-use crate::tools::{graph::reader::GraphReader, project::IndexedProject};
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::project::IndexedProject;
 pub(crate) fn is_interface_owned_member(project: &IndexedProject, node: &Node) -> bool {
     matches!(node.kind, NodeKind::Method | NodeKind::Property)
         && project

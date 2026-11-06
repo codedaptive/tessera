@@ -1,7 +1,8 @@
 use super::*;
-use crate::shared::{Language, NodeKind};
-use crate::tools::explore::session::ExploreLineRange;
-use crate::tools::project::test_project::node;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::explore::session::ExploreLineRange;
+use ::tool_support::project::test_project::node;
 
 #[test]
 fn names_only_overlapping_definitions_once_in_input_order() {

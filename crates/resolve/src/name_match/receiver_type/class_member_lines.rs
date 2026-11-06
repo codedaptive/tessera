@@ -4,8 +4,9 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::resolve::context::{file_lines, ResolutionContext};
-use crate::shared::Node;
+use ::resolve_base::context::file_lines;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
 
 /// A string or character literal, `//` comment, or one-line `/* … */` comment.
 fn literal() -> &'static Regex {

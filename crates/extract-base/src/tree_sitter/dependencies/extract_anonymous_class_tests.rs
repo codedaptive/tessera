@@ -2,7 +2,10 @@ use super::{
     super::{extract_tree_sitter, test_support::named},
     test_support::Config,
 };
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 #[test]
 fn anonymous_overrides_have_class_scopes_in_both_walkers() {
     for source in [

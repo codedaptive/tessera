@@ -1,7 +1,12 @@
 use super::explore_indirect_tests::explore_indirect_tests;
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind};
-use crate::tools::graph::traversal::GraphTraverser;
-use crate::tools::project::test_project::{node, TestProject};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::graph::graph::traversal::GraphTraverser;
+use ::tool_support::project::test_project::node;
+use ::tool_support::project::test_project::TestProject;
 
 fn func(id: &str, path: &str) -> Node {
     node(id, NodeKind::Function, path, Language::Typescript)

@@ -1,6 +1,6 @@
 //! `StoreGraph::settle`: a store read's result as a `GraphReader` value.
 
-use crate::store::StoreError;
+use ::store::StoreError;
 
 use super::store_graph::StoreGraph;
 

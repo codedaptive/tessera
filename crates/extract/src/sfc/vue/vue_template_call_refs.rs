@@ -2,10 +2,16 @@
 
 use std::collections::HashMap;
 
-use super::super::super::js::{js_view, line_starts};
+use ::source_files::js::js_view;
+use ::source_files::js::line_starts;
 use super::super::markup_ref;
 use super::template::vue_template_calls;
-use crate::shared::{Edge, EdgeKind, Language, Node, NodeKind, UnresolvedReference};
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::UnresolvedReference;
 
 /// The calls the template of the Vue component `source` (UTF-16, at `file_path`) makes, as the component's (node
 /// `component`), each at the line and column (UTF-16) it is written at. A bare call to one of the component's own

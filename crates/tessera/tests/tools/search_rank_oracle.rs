@@ -3,9 +3,12 @@
 //! FTS query (`ORDER BY bm25 LIMIT max(limit * 5, 100) OFFSET`) and its LIKE query must give the same ids in the same
 //! order as `fts_candidates` and `like_candidates`, and the same scores (FTS within 1e-9).
 
-use tessera::shared::{Node, NodeKind};
-use tessera::tools::search::query::fts_phrases;
-use tessera::tools::search::rank::{fts_candidates, like_candidates, CandidateFilters};
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::search::search::query::fts_phrases;
+use ::search::search::rank::fts_candidates;
+use ::search::search::rank::like_candidates;
+use ::search::search::rank::CandidateFilters;
 
 use crate::fts5_oracle_corpus::{random_queries, random_rows, FIXED_QUERIES};
 use crate::fts5_oracle_table::{OracleRow, OracleTable};

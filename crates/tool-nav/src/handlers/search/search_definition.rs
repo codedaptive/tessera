@@ -2,9 +2,9 @@
 
 use serde_json::{json, Value};
 
-use crate::tools::handlers::focus::scope_property;
-use crate::tools::handlers::project_path_property::project_path_property;
-use crate::tools::handlers::read_only_annotations::read_only_annotations;
+use ::tool_support::handlers::focus::scope_property;
+use ::tool_support::handlers::project_path_property::project_path_property;
+use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 
 /// The fork's entry in its `tools` list: name, description, the input schema (`query`, `kind`, `limit`,
 /// `scope`, `projectPath`, in that order, `query` required) and the read-only annotations. `scope: "repo"`

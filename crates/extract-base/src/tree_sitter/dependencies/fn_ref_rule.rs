@@ -1,14 +1,14 @@
 //! Candidate container dispatch from f2b04c92 function-ref.ts; absent languages have no rules.
 
 use super::CaptureMode;
-use crate::shared::Language;
+use ::shared::Language;
 
 pub(crate) fn fn_ref_rule(
     language: Language,
     kind: &str,
 ) -> Option<(CaptureMode, Option<&'static str>)> {
     use CaptureMode::*;
-    use Language::*;
+    use ::shared::language::Language::*;
     let rules: &[(&str, CaptureMode, Option<&str>)] = match language {
         Typescript | Tsx | Javascript | Jsx => &[
             ("arguments", Args, None),

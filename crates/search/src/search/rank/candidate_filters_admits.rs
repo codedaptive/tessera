@@ -1,8 +1,9 @@
 //! `CandidateFilters::admits`.
 
 use super::candidate_filters::CandidateFilters;
-use crate::shared::{Language, NodeKind};
-use crate::tools::search::query::passes_field_filters;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::search::query::passes_field_filters;
 
 impl CandidateFilters {
     /// Whether a node passes the kind, language and field filters (`passes_field_filters`). Empty kinds admit all

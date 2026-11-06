@@ -1,11 +1,13 @@
 //! Holds a real measurement in discovery, on a FIFO `.gitignore`, while shutdown runs.
 
-use crate::shared::test_repo::TempDir;
-use crate::store::Store;
-use crate::sync::{
-    changes_since_index, end_freshness_measurements, index_repo, ChangesSinceIndexOptions,
-    IndexOptions, NoSearchSink,
-};
+use ::shared::test_repo::TempDir;
+use ::store::Store;
+use ::repo_state::changes_since_index;
+use ::repo_state::end_freshness_measurements;
+use ::index::index_repo;
+use ::repo_state::ChangesSinceIndexOptions;
+use ::index::IndexOptions;
+use ::index::NoSearchSink;
 use std::fs::OpenOptions;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};

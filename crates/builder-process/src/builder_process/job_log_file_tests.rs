@@ -1,7 +1,7 @@
 use std::fs;
 
 use super::job_log_file::job_log_file;
-use crate::sync::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn lines_are_appended_with_their_newlines() {

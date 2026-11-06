@@ -3,7 +3,7 @@
 use super::chain::Chain;
 use super::is_type_kind::is_type_kind;
 use super::swift_types::SwiftTypes;
-use crate::shared::Language;
+use ::shared::Language;
 
 impl SwiftTypes<'_> {
     /// The project's extensions of a type it does not declare, by the path each extends (fork `extensionsOnly`):

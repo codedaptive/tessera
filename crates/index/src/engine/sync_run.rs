@@ -4,8 +4,8 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
-use crate::store::Store;
-use crate::sync::IndexOptions;
+use ::store::Store;
+use crate::IndexOptions;
 
 /// The fixed inputs of one sync, passed to its steps together.
 pub(super) struct SyncRun<'a> {

@@ -3,7 +3,7 @@ use super::explore_diagnostics_tests::diag;
 use super::*;
 #[test]
 fn contract() {
-    let dir = crate::shared::test_support::TempDir::new("diag-emit");
+    let dir = ::shared::test_support::TempDir::new("diag-emit");
     let p = dir.join("a.jsonl");
     let d = ExploreDiagnostics::start(
         Some(p.to_str().unwrap()),

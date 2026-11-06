@@ -1,7 +1,7 @@
 use std::error::Error;
 
-use crate::store::StoreError;
-use crate::sync::ProjectIndexError;
+use ::store::StoreError;
+use crate::ProjectIndexError;
 
 #[test]
 fn the_original_store_error_is_the_source() {

@@ -2,7 +2,8 @@
 //! (f2b04c92 tree-sitter.ts:295-325), read on the Swift grammar's own parse.
 
 use super::swift_property_info;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 
 fn info(kind: &str, source: &str) -> (Option<String>, bool, bool) {
     let mut info = None;

@@ -4,11 +4,10 @@ use super::{
     context_special_matches, context_text_matches, expand_context, extract_symbols_from_query,
     resolve_context_imports, FindRelevantContextOptions, RelevantContext,
 };
-use crate::tools::{
-    graph::traversal::Subgraph,
-    project::IndexedProject,
-    search::scoring::{extract_search_terms, is_distinctive_identifier},
-};
+use ::graph::graph::traversal::Subgraph;
+use ::tool_support::project::IndexedProject;
+use ::search::search::scoring::extract_search_terms;
+use ::search::search::scoring::is_distinctive_identifier;
 use std::collections::HashSet;
 pub fn find_relevant_context(
     project: &IndexedProject,
@@ -76,7 +75,7 @@ pub fn find_relevant_context(
             .collect::<HashSet<_>>();
         let mut ordered = special.copybooks;
         ordered.sort_by_key(|r| {
-            if r.node.kind != crate::shared::NodeKind::Import {
+            if r.node.kind != ::shared::NodeKind::Import {
                 0
             } else if files.contains(&r.node.file_path) {
                 1

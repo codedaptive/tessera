@@ -1,8 +1,8 @@
-use super::engine_test_support::put;
+use ::index::engine::engine_test_support::put;
 use super::sync_candidate::SyncCandidate;
 use super::whole_tree_candidates::whole_tree_candidates;
-use crate::extract::ScanConfig;
-use crate::sync::git::fake_git::temp_dir;
+use ::source_files::ScanConfig;
+use crate::git::fake_git::temp_dir;
 
 fn candidate(path: &str, tracked_hash: Option<&str>, in_scope: bool) -> SyncCandidate {
     SyncCandidate { path: path.into(), tracked_hash: tracked_hash.map(str::to_string), in_scope }

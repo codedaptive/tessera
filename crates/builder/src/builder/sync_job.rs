@@ -6,11 +6,15 @@ use super::hold_search::put_back_search;
 use super::lock_unavailable::lock_unavailable;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
-use crate::server::writer::mark_writer_ready;
-use crate::sync::project_index::sync_project_with_store;
-use crate::sync::{
-    classify_store_error, ChangeSet, IndexOptions, JobKind, QueuedJob, SyncResult, WatchSyncError,
-};
+use ::host_lock::writer::mark_writer_ready;
+use ::index::project_index::sync_project_with_store;
+use ::watch_sync::classify_store_error;
+use ::watcher::ChangeSet;
+use ::index::IndexOptions;
+use crate::JobKind;
+use crate::QueuedJob;
+use ::index::SyncResult;
+use ::watch_sync::WatchSyncError;
 
 /// Syncs through the shared project composition with this job's retained store and search writer: a `watch-sync`
 /// the paths it names, every other kind (and a `watch-sync` with no paths) the whole tree, one file per transaction.

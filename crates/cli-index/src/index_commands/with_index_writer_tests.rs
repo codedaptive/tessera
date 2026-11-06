@@ -1,7 +1,9 @@
 use super::with_index_writer;
-use crate::shared::{git::canonical_with_missing_tail, test_support::TempDir};
-use crate::store::location::database_path;
-use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
+use ::shared::git::canonical_with_missing_tail;
+use ::shared::test_support::TempDir;
+use ::store::location::database_path;
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::WRITER_LOCK_FILE;
 
 #[test]
 fn command_owns_the_writer_for_work_and_releases_it_on_error() {

@@ -1,5 +1,5 @@
 use super::{remove_lock_if_unchanged, snapshot_lock, LockRemoval};
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 
 #[test]
 fn removes_only_the_file_that_was_judged() {

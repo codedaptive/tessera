@@ -2,7 +2,7 @@
 //! native TypeScript receivers.
 
 use super::ts_this_subscript_receiver;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "class A { m() { this.items[0].go(); this.#q[k].go(); this['svc'].go(); this[k].go(); \

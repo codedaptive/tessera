@@ -1,6 +1,6 @@
 //! Admit weak lexical retrieval without claiming that its context is comprehensive.
 use super::LOW_CONFIDENCE_MARKER;
-use crate::shared::Node;
+use ::shared::Node;
 pub fn build_low_confidence_note(entries: &[Node]) -> String {
     let mut dirs = Vec::new();
     for n in entries {

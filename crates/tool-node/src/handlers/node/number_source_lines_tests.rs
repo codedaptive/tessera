@@ -1,4 +1,4 @@
-use super::number_source_lines::number_source_lines;
+use ::tool_support::text::number_source_lines;
 
 #[test]
 fn each_line_gets_its_number_and_a_tab() {

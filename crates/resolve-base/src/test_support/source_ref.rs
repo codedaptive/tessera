@@ -1,8 +1,9 @@
 //! `source_ref`: an unresolved Rust reference written at a fixture's text, for the Rust rule tests.
 
 use super::uref;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, ReferenceKind};
+use crate::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 /// A reference named `name`, from node `from`, written at the first occurrence of `text` in `source` (`file`): its line
 /// and its column (bytes from the line start) are where the text starts.

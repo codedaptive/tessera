@@ -1,6 +1,6 @@
 //! A pointer names current source already delivered in the same conversation.
 use super::format_spans;
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 pub fn format_back_reference(
     path: &str,
     covered: &[ExploreLineRange],

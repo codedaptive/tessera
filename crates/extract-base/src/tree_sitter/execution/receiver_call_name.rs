@@ -1,7 +1,7 @@
 //! A member call on a receiver that is not a plain name, by language (f2b04c92 tree-sitter.ts:6133-6386).
 
 use super::{call_result_name, rust_receiver_chain, swift_unwrapped_text, ts_js_receiver_name};
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 /// A receiver chain the resolver can type is kept with the method; any other keeps the bare method name. An empty

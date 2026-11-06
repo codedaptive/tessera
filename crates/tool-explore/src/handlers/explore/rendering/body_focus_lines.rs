@@ -1,7 +1,7 @@
 //! Anchors, next-hop sites and calls into the question's other symbols fund body windows.
 use super::RenderContext;
-use crate::shared::Node;
-use crate::tools::graph::reader::GraphReader;
+use ::shared::Node;
+use ::graph::graph::reader::GraphReader;
 use std::collections::HashSet;
 pub(crate) fn body_focus_lines(ctx: &RenderContext<'_>, node: &Node) -> Vec<u32> {
     let mut focus = ctx

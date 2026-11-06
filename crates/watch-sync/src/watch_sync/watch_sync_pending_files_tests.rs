@@ -1,6 +1,6 @@
 use super::watch_sync_test_support::{changed, locked, push, scripted, started, WAIT};
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::now_ms;
+use ::repo_state::git::fake_git::temp_dir;
+use ::index::now_ms;
 
 #[test]
 fn a_seen_file_is_pending_until_a_sync_covering_it_commits() {

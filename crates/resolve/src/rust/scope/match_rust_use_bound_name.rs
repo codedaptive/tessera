@@ -4,12 +4,20 @@ use super::rust_path_target::rust_path_target;
 use super::rust_renamed_kinds::rust_renamed_kinds;
 use super::rust_scoped_key::rust_scoped_key;
 use super::rust_shadowing_local::rust_shadowing_local;
-use crate::resolve::rust::modules::{rust_ref_offset, rust_use_items_at, rust_visible_use_at};
-use crate::resolve::rust::scopes::RustBindingKind;
-use crate::resolve::rust::RustCx;
-use crate::resolve::rust::{rust_byte_column, rust_lines_of};
-use crate::resolve::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, Node, ReferenceKind};
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::modules::rust_use_items_at;
+use crate::rust::modules::rust_visible_use_at;
+use crate::rust::scopes::RustBindingKind;
+use crate::rust::RustCx;
+use crate::rust::rust_byte_column;
+use crate::rust::rust_lines_of;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::ReferenceKind;
 
 /// The path a `let` holds a function by (`let take = crate::other::take;`, a turbofish and spaces dropped), if its value
 /// is a path.

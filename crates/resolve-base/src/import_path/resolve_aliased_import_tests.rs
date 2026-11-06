@@ -4,8 +4,8 @@ use serde_json::json;
 
 use super::resolve_aliased_import::resolve_aliased_import;
 use super::test_fixture::project;
-use crate::resolve::project_config::ProjectConfig;
-use crate::shared::Language;
+use crate::project_config::ProjectConfig;
+use ::shared::Language;
 
 fn resolve(
     import: &str,

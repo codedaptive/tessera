@@ -1,7 +1,9 @@
 use super::search_reader::SearchReader;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{node, padded_legacy_sidecar};
-use crate::tools::search::corpus::{search_sidecar_path, SearchWriter};
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::node;
+use crate::search::corpus::corpus_test_support::padded_legacy_sidecar;
+use crate::search::corpus::search_sidecar_path;
+use crate::search::corpus::SearchWriter;
 
 #[test]
 fn a_padded_format_two_sidecar_expands_to_its_real_terms_only_before_and_after_migration() {

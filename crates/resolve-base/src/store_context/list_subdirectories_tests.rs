@@ -1,7 +1,7 @@
 //! `list_subdirectories`: directories only, sorted; nothing for a missing folder or a file.
 
 use super::list_subdirectories::list_subdirectories;
-use crate::resolve::test_support::TempStore;
+use crate::test_support::TempStore;
 
 #[test]
 fn lists_only_directories_sorted() {

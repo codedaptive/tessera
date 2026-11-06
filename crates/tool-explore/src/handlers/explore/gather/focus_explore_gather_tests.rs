@@ -1,7 +1,10 @@
 use super::super::rendering::explore_render_fixture_tests::gather;
 use super::focus_explore_gather::focus_explore_gather;
-use crate::shared::{Edge, EdgeKind, Language, NodeKind};
-use crate::tools::project::test_project::node;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::node;
 
 fn calls(source: &str, target: &str) -> Edge {
     Edge {

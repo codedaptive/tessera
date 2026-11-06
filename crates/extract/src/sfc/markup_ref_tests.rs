@@ -1,5 +1,7 @@
 use super::markup_ref;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 #[test]
 fn carries_the_file_and_language() {

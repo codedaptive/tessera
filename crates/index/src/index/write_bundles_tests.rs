@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use super::{extract_one, write_bundles, FileBundle};
-use crate::store::Store;
-use crate::sync::git::fake_git::temp_dir;
+use ::store::Store;
+use ::repo_state::git::fake_git::temp_dir;
 
 fn bundle(root: &Path, rel: &str, body: &str) -> FileBundle {
     let path = root.join(rel);

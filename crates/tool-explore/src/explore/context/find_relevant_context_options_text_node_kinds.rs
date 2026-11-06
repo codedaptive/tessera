@@ -3,7 +3,7 @@
 //! whose names merely share the query's prefix. Exact, seed and graph expansion keep their own handling.
 
 use super::FindRelevantContextOptions;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 /// context/index.ts's text-search fallback, in its order: every kind but `parameter` and `import`.
 const TEXT_FALLBACK_KINDS: [NodeKind; 21] = [

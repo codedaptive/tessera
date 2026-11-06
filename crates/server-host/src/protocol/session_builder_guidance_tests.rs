@@ -2,15 +2,23 @@ use super::session_builder_support_tests::{
     assert_text, building_text, call, ensures, marker, none, unbuilt_text, worktree_text, Harness,
     ProbeTool, HANDLER_TEXT,
 };
-use super::{Session, ToolRegistry};
-use crate::server::anchor::resolve_repo_anchor;
-use crate::server::builder::test_builder::RecordingBuilder;
-use crate::server::builder::{ProjectBuilder, ProjectEnsureOutcome, UnbuiltDirectory};
-use crate::server::engine::Engine;
-use crate::server::projects::{open_fake_project, OpenProjects};
-use crate::server::writer::{read_writer_lock, writer_pid_path, REBUILD_LOCK_FILE};
-use crate::shared::test_repo::{add_worktree, init_repo, TempDir};
-use crate::sync::BuilderFreshness;
+use super::Session;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::anchor::resolve_repo_anchor;
+use crate::builder::test_builder::RecordingBuilder;
+use crate::builder::ProjectBuilder;
+use crate::builder::ProjectEnsureOutcome;
+use crate::builder::UnbuiltDirectory;
+use crate::engine::Engine;
+use ::server_core::projects::open_fake_project;
+use ::server_core::projects::OpenProjects;
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::writer_pid_path;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::shared::test_repo::add_worktree;
+use ::shared::test_repo::init_repo;
+use ::shared::test_repo::TempDir;
+use ::builder::BuilderFreshness;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};

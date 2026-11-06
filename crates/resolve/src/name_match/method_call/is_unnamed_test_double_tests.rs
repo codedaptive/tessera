@@ -1,9 +1,12 @@
 //! A test double's method nothing at the call names.
 
 use super::is_unnamed_test_double::is_unnamed_test_double;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, uref};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn check(owner: &str, receiver: &str, caller_text: &str) -> bool {
     let mut ctx = MemoryContext::default();

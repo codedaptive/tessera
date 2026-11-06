@@ -1,11 +1,16 @@
 //! The late fallback's only provenance is a validated Rust scoped factory chain.
 
 use super::match_rust_scoped_fallback::match_rust_scoped_fallback;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{node, rust_project, uref};
-use crate::resolve::types::ResolvedBy;
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::test_support::node;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 const SOURCE: &str =
     "pub struct Foo;\nimpl Foo {\n    pub fn new() -> Self { Foo }\n    fn bar(&self) {}\n}\n";

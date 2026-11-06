@@ -1,4 +1,5 @@
-//! Rust-exclusive method lookup; shared receiver routing lives in `name_match`.
+//! resolve's modules from the resolve lane.
+
 mod rust_type_method_fallback;
 pub(crate) use rust_type_method_fallback::rust_type_method_fallback;
 mod rust_alias_impl_methods;
@@ -67,7 +68,6 @@ pub(crate) use rust_trait_methods::rust_trait_methods;
 pub(crate) use rust_trait_of::rust_trait_of;
 pub(crate) use rust_traits_method_call::rust_traits_method_call;
 pub(crate) use rust_typed_method_call::rust_typed_method_call;
-
 #[cfg(test)]
 mod is_rust_foreign_impl_callable_tests;
 #[cfg(test)]

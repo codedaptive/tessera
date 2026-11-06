@@ -6,8 +6,8 @@ use super::rust_paths_items::rust_paths_items;
 use super::rust_ref_offset::rust_ref_offset;
 use super::rust_use_items::rust_use_items;
 use super::rust_visible_use_at::rust_visible_use_at;
-use crate::resolve::rust::RustCx;
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 /// The ids of what the `use`s binding `name` where `r` is name (the fork's `rustUseItemsAt`): `fn first() { use
 /// crate::util::take; take() }` reaches util's `take`, the next function's `use crate::a::take;` a's. Empty for a name

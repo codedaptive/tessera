@@ -4,12 +4,16 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use super::{compact_search, open_hold_search, settle_search, ProjectIndexError};
-use crate::store::Store;
-use crate::sync::{
-    is_sink_warning, sync_paths, ChangeSet, IndexOptions, IndexProgress, NoSearchSink, SearchSink,
-    SyncResult,
-};
-use crate::tools::search::corpus::SearchWriter;
+use ::store::Store;
+use crate::is_sink_warning;
+use crate::sync_paths;
+use ::watcher::ChangeSet;
+use crate::IndexOptions;
+use crate::IndexProgress;
+use crate::NoSearchSink;
+use ::search::SearchSink;
+use crate::SyncResult;
+use ::search::search::corpus::SearchWriter;
 
 /// Borrows the caller's store and takes/returns its search writer without closing the store. Opens and checks search
 /// only when no writer is retained. Named changes stay partial; `full_rescan` uses the whole-tree engine. A healthy
@@ -38,7 +42,7 @@ pub(in crate::sync) fn sync_project_with_store(
         None => &mut no_search,
     };
     let options = IndexOptions {
-        scan: Some(super::project_scan_config(root, options.scan.as_ref())),
+        scan: Some(::watcher::project_index::project_scan_config(root, options.scan.as_ref())),
         ..options.clone()
     };
     let mut result = match sync_paths(root, store, changes, &options, None, sink, progress, cancel) {

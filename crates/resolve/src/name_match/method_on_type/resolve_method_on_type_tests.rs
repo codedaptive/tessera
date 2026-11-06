@@ -1,11 +1,18 @@
 //! A method looked up on a type, then on what the type conforms to.
 
 use super::resolve_method_on_type::resolve_method_on_type;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::{node, rust_project, swift_project, uref};
-use crate::resolve::types::{ResolvedBy, UnresolvedRef};
-use crate::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::test_support::node;
+use crate::test_support::rust_project;
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn call(file: &str, kind: ReferenceKind) -> UnresolvedRef {
     uref("caller", "x.parse", kind, file, Language::Swift, 3)
@@ -26,7 +33,7 @@ fn target(ctx: &MemoryContext, type_name: &str, method: &str, r: &UnresolvedRef)
 }
 
 fn ctx_qn(ctx: &MemoryContext, id: &str) -> String {
-    use crate::resolve::context::ResolutionContext;
+    use ::resolve_base::context::ResolutionContext;
     let n = ctx.get_node_by_id(id).expect("target node");
     format!("{}@{}", n.qualified_name, n.file_path)
 }
@@ -182,7 +189,7 @@ fn a_method_of_another_language_family_is_not_the_types() {
 
 #[test]
 fn u3_rust_the_inherent_method_answers_a_function_reference_beside_a_trait_method() {
-    use crate::resolve::context::ResolutionContext;
+    use ::resolve_base::context::ResolutionContext;
     // fork name-matcher.ts:14221-14228: where one Rust type has the name, its inherent method is picked before a
     // trait's of that name, which makes the one match a function reference needs (line 7 is the inherent `bar`).
     let src = "pub struct Foo;\npub trait Tick { fn bar(&self); }\nimpl Tick for Foo {\n    fn bar(&self) {}\n}\nimpl Foo {\n    pub fn bar(&self) {}\n}\n";
@@ -218,7 +225,7 @@ fn rust_target(
     r: &UnresolvedRef,
     by: ResolvedBy,
 ) -> Option<(String, u32)> {
-    use crate::resolve::context::ResolutionContext;
+    use ::resolve_base::context::ResolutionContext;
     resolve_method_on_type(type_name, method, r, ctx, &SwiftMemo::default(), 0.9, by)
         .and_then(|m| ctx.get_node_by_id(&m.target_node_id))
         .map(|n| (n.file_path, n.start_line))

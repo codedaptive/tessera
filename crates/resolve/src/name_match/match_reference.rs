@@ -8,11 +8,16 @@ use super::match_by_qualified_name::match_by_qualified_name;
 use super::match_class_method::match_class_method;
 use super::method_call::match_method_call;
 use super::other_supertype_named::other_supertype_named;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::{calls::match_rust_call, types::RustCallResult, RustCx, RustMemo};
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::types::{is_inheritance_ref, ResolvedRef, UnresolvedRef};
-use crate::shared::Language;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::calls::match_rust_call;
+use crate::rust::types::RustCallResult;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::swift::type_visibility::SwiftMemo;
+use ::resolve_base::types::is_inheritance_ref;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 
 fn match_chain(
     r: &UnresolvedRef,

@@ -1,8 +1,9 @@
 //! `MemoryContext` answers the ten `ResolutionContext` reads, in insertion order.
 
 use super::{MemoryContext, ResolutionContext};
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use crate::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn context() -> MemoryContext {
     let mut ctx = MemoryContext::default();
@@ -42,7 +43,7 @@ fn context() -> MemoryContext {
 #[test]
 fn node_lookups_keep_insertion_order() {
     let ctx = context();
-    let ids = |nodes: Vec<crate::shared::Node>| nodes.into_iter().map(|n| n.id).collect::<Vec<_>>();
+    let ids = |nodes: Vec<::shared::Node>| nodes.into_iter().map(|n| n.id).collect::<Vec<_>>();
     assert_eq!(ids(ctx.get_nodes_by_name("run")), ["1", "2"]);
     assert_eq!(ids(ctx.get_nodes_in_file("a.ts")), ["1", "3"]);
     assert_eq!(ids(ctx.get_nodes_by_qualified_name("b.ts::run")), ["2"]);

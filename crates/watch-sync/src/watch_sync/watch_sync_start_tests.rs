@@ -2,8 +2,9 @@ use std::collections::HashMap;
 
 use super::watch_sync_test_support::{fast_options, scripted};
 use super::WatchSync;
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::{WatchProbe, WatchStartError};
+use ::repo_state::git::fake_git::temp_dir;
+use ::watcher::WatchProbe;
+use ::watcher::WatchStartError;
 
 #[test]
 fn starts_watching_with_nothing_pending_and_no_sync() {

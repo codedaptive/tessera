@@ -6,7 +6,8 @@
 
 use std::sync::OnceLock;
 
-use tessera::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 
 use crate::support::e2e::Graph;
 

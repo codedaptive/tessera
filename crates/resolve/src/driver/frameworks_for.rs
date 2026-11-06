@@ -1,8 +1,9 @@
 //! The detected frameworks whose resolution reads a language.
 
 use super::ReferenceResolver;
-use crate::resolve::frameworks::{resolving_frameworks, FrameworkResolver};
-use crate::shared::Language;
+use crate::frameworks::resolving_frameworks;
+use crate::frameworks::FrameworkResolver;
+use ::shared::Language;
 use std::sync::Arc;
 
 impl ReferenceResolver<'_> {

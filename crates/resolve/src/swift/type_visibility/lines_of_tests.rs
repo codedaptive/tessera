@@ -1,6 +1,6 @@
 use super::swift_memo::SwiftMemo;
 use super::swift_types::SwiftTypes;
-use crate::resolve::context::MemoryContext;
+use ::resolve_base::context::MemoryContext;
 
 #[test]
 fn split_at_either_line_end_and_none_for_a_missing_file() {

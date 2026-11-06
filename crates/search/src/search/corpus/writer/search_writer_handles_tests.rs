@@ -1,6 +1,6 @@
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::store::location::remove_database_files;
+use ::shared::test_support::TempDir;
+use ::store::location::remove_database_files;
 
 #[test]
 fn closed_handles_are_opened_again_and_open_ones_are_kept() {

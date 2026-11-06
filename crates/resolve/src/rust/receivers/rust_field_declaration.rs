@@ -1,12 +1,12 @@
 //! `rust_field_declaration`: pin-project fields remain readable even when their macro hides the struct node.
 
-use crate::resolve::rust::{
-    rust_lines_of,
-    types::{rust_captures, rust_type_text_at},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, NodeKind};
+use crate::rust::rust_lines_of;
+use crate::rust::types::rust_captures;
+use crate::rust::types::rust_type_text_at;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// A field's written type and whether its own declaration has `#[pin]` (fork `rustFieldDeclaration`).
 pub(crate) fn rust_field_declaration(

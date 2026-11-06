@@ -1,8 +1,9 @@
 use super::rust_enum_variants::rust_enum_variants;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::sample_rust_project;
-use crate::shared::NodeKind;
+use ::resolve_base::context::ResolutionContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::sample_rust_project;
+use ::shared::NodeKind;
 
 #[test]
 fn the_variant_written_inside_the_enum() {

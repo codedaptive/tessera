@@ -1,9 +1,14 @@
 //! Native lifecycle for the grammar-driven walker. The parser and tree release their allocations on return.
 
 use super::{parser_error_result, CppBraceState, ExtractorContext, LanguageExtractor};
-use crate::extract::commonjs::commonjs_require_refs;
-use crate::extract::markup::{markup_node, now_ms};
-use crate::shared::{ExtractionError, ExtractionResult, Language, NodeKind, Severity};
+use crate::commonjs::commonjs_require_refs;
+use crate::markup::markup_node;
+use crate::markup::now_ms;
+use ::shared::ExtractionError;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::Severity;
 use std::time::Instant;
 
 pub(crate) fn extract_tree_sitter(
@@ -31,8 +36,8 @@ pub(crate) fn extract_tree_sitter(
         extractor,
         result: ExtractionResult::default(),
         node_stack: vec![format!("file:{path}")],
-        ids: crate::ids::NodeIdAllocator::default(),
-        line_starts: crate::textutil::line_starts(&parsed),
+        ids: ::kernel::ids::NodeIdAllocator::default(),
+        line_starts: ::kernel::textutil::line_starts(&parsed),
         dependencies: Default::default(),
         hook_frames: Vec::new(),
         namespace_prefix: Vec::new(),

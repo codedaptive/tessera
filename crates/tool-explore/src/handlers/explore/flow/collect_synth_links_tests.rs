@@ -1,9 +1,8 @@
 use super::super::rendering::explore_render_fixture_tests::{edge, sym};
 use super::*;
-use crate::{
-    shared::{EdgeKind, Provenance},
-    tools::project::test_project::TestProject,
-};
+use ::shared::EdgeKind;
+use ::shared::Provenance;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn two_node_synthesized_links_survive_without_a_three_node_flow() {
     let a = sym("alpha", 1, 2);

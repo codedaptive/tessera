@@ -1,7 +1,7 @@
 //! One explore call's candidate evidence, never shared between sessions.
-use crate::tools::{
-    explore::session::ExploreLineRange, graph::traversal::Subgraph, search::paths::QueryLineAnchor,
-};
+use crate::explore::session::ExploreLineRange;
+use ::graph::graph::traversal::Subgraph;
+use ::search::search::paths::QueryLineAnchor;
 use std::collections::{HashMap, HashSet};
 pub(crate) struct ExploreGather {
     pub query: String,

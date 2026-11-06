@@ -1,6 +1,6 @@
 //! `StoreGraph::close`.
 
-use crate::store::StoreError;
+use ::store::StoreError;
 
 use super::store_graph::StoreGraph;
 

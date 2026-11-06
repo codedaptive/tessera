@@ -2,13 +2,18 @@
 //! and a namesake type in another file never lending its methods to this one.
 
 use super::rust_owned_methods::rust_owned_methods;
-use crate::resolve::rust::{RustCx, RustMemo};
-use crate::resolve::test_support::{declared, rust_project, source_ref};
-use crate::shared::{EdgeKind, Node, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::declared;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::ReferenceKind;
 
 const LIB: &str = "pub struct Thing;\nimpl Thing {\n    pub fn get(&self) -> u8 {\n        1\n    }\n}\npub trait Shape {\n    fn get(&self) -> u8;\n}\nimpl Shape for Thing {\n    fn get(&self) -> u8 {\n        2\n    }\n}\n";
 
-fn refer(source: &str) -> crate::resolve::types::UnresolvedRef {
+fn refer(source: &str) -> ::resolve_base::types::UnresolvedRef {
     source_ref(
         source,
         "pub struct Thing",

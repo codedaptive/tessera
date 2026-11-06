@@ -1,12 +1,14 @@
 //! Vapor handlers precede controller, Fluent model and middleware conventions.
 
 use super::{resolve_vapor_handler::resolve_vapor_handler, VaporFramework};
-use crate::resolve::{
-    context::ResolutionContext,
-    frameworks::{framework_result::framework_result, FrameworkResolver},
-    types::{ResolvedBy, ResolvedRef, UnresolvedRef},
-};
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::frameworks::framework_result::framework_result;
+use crate::frameworks::FrameworkResolver;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 pub(super) fn resolve_vapor(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<ResolvedRef> {
     if r.language != Language::Swift {

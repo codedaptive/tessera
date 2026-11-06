@@ -1,7 +1,7 @@
 //! Default ordinary retrieval excludes low-information kinds; special channels inspect the original option.
 
 use super::FindRelevantContextOptions;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 impl FindRelevantContextOptions {
     pub(super) fn ordinary_node_kinds(&self) -> &[NodeKind] {

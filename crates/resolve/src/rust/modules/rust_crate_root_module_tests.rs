@@ -1,6 +1,7 @@
 use super::rust_crate_root_module::rust_crate_root_module;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 fn project() -> MemoryContext {
     let mut ctx = MemoryContext::default();

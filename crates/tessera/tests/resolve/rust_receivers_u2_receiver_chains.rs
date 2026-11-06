@@ -10,7 +10,8 @@
 //! The fork's `callsAt(name, file, line)` with its `refName` is `Graph::calls_on_line_with_ref`.
 
 use crate::support::e2e::Graph;
-use tessera::shared::{EdgeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 
 const ISSUE: &[(&str, &str)] = &[
     (

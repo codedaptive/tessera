@@ -1,8 +1,10 @@
 //! A Swift property inside a type (f2b04c92 tree-sitter.ts:1857-1928).
 
 use super::swift_property_info;
-use crate::extract::tree_sitter::{DispatchOutcome, ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use crate::tree_sitter::DispatchOutcome;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::NodeExtra;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

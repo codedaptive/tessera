@@ -1,7 +1,7 @@
 //! Only the current semantic owner classifies functions as members; a file or a namespace does not.
 
 use super::ExtractorContext;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 impl ExtractorContext<'_> {
     pub fn inside_class(&self) -> bool {

@@ -1,10 +1,9 @@
 use super::super::explore_render_fixture_tests::{context, gather, sym};
 use super::*;
-use crate::tools::{
-    explore::source::{rendered_span_cost, SourceView},
-    handlers::explore::flow::ExploreFlow,
-    project::test_project::TestProject,
-};
+use crate::explore::source::rendered_span_cost;
+use crate::explore::source::SourceView;
+use crate::handlers::explore::flow::ExploreFlow;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn protected_bodies_are_paid_before_incidental_bodies_and_the_first_body_is_never_empty() {
     let fixture = TestProject::with_rows("adaptive-fund", &[], &[], &[], false);

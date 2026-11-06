@@ -5,7 +5,7 @@
 use super::candidate_filters::CandidateFilters;
 use super::fuzzy_candidates::fuzzy_candidates;
 use super::rank_fixture::{catalog, ids, node};
-use crate::tools::search::query::FieldFilters;
+use crate::search::query::FieldFilters;
 
 #[test]
 fn with_a_path_filter_the_largest_limit_gives_every_near_hit_that_passes() {

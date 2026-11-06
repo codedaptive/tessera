@@ -3,13 +3,13 @@ use super::{
     explore_query_tokens, is_identifier_shaped_token, is_interface_owned_member, is_precise_token,
     is_seed_test_path, ExploreGather,
 };
-use crate::shared::{Node, NodeKind};
-use crate::tools::{
-    graph::reader::GraphReader,
-    handlers::{focus::in_focus, symbols::find_all_symbols},
-    project::IndexedProject,
-    search::scoring::normalize_name_token,
-};
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::handlers::focus::in_focus;
+use ::tool_support::handlers::symbols::find_all_symbols;
+use ::tool_support::project::IndexedProject;
+use ::search::search::scoring::normalize_name_token;
 use std::collections::HashSet;
 pub(crate) fn seed_explore_names(
     project: &IndexedProject,

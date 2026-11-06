@@ -1,6 +1,6 @@
 //! `phrase_column_instances`: how many times an FTS5 phrase occurs in each column of a row.
 
-use crate::tools::search::tokenize::FtsToken;
+use crate::search::tokenize::FtsToken;
 
 /// Instances of `phrase` (its tokens, from `fts_tokens`) in each of `columns` (each column's tokens), as FTS5
 /// counts them for bm25(): every position where the phrase's tokens follow one another inside one column, the last

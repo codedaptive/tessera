@@ -1,6 +1,6 @@
 //! `is_js_whitespace`.
 
-use crate::tools::search::is_js_whitespace;
+use crate::search::is_js_whitespace;
 
 #[test]
 fn matches_javascript_backslash_s() {

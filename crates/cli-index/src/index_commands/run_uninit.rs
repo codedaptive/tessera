@@ -1,8 +1,12 @@
 //! Remove one initialized project and its owned git sync-hook blocks.
 
-use crate::cli::{index_support::IndexOptions, Glyphs};
-use crate::store::location::{is_initialized, remove_directory};
-use crate::sync::{remove_git_sync_hook, SystemGit, DEFAULT_SYNC_HOOKS};
+use crate::index_support::IndexOptions;
+use ::cli_support::Glyphs;
+use ::store::location::is_initialized;
+use ::store::location::remove_directory;
+use ::index::remove_git_sync_hook;
+use ::repo_state::SystemGit;
+use ::index::DEFAULT_SYNC_HOOKS;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
 

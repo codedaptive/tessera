@@ -2,8 +2,9 @@
 
 use super::declared_in::declared_in;
 use super::swift_types::SwiftTypes;
-use crate::resolve::name_match::shared_dir_depth;
-use crate::shared::{Node, NodeKind};
+use crate::name_match::shared_dir_depth;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 impl SwiftTypes<'_> {
     /// The members of the type at `path` (its body's and its extensions') that belong to `decl`'s copy of it (fork

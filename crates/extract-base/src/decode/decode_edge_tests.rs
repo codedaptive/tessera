@@ -1,8 +1,12 @@
 use super::decode_edge::decode_edge;
 use super::test_tables::TestTables;
-use crate::buffers::{EdgeRow, EDGE_ROW_SIZE, NONE};
-use crate::extract::KernelError;
-use crate::shared::{Edge, EdgeKind, Provenance};
+use ::kernel::buffers::EdgeRow;
+use ::kernel::buffers::EDGE_ROW_SIZE;
+use ::kernel::buffers::NONE;
+use crate::KernelError;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Provenance;
 
 fn ids() -> Vec<String> {
     vec!["file:a.go".to_string(), "function:1".to_string()]

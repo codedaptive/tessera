@@ -1,7 +1,9 @@
 //! `integer`: a required integer column.
 
 use super::required::required;
-use crate::store::row::{ColumnSource, RowError, SqlValue};
+use crate::row::ColumnSource;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 /// The integer in `column`, converted to the field's type. A value the type cannot hold (a negative line, say) is
 /// `RowError::OutOfRange`. Any other storage class, NULL included, is `RowError::WrongType`.

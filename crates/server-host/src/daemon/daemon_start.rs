@@ -5,8 +5,8 @@ use super::{
     remove_own_server_lock, Accepting, Daemon, DaemonStartError, LockAcquire, ServerHello,
     ServerLock, ServerPaths,
 };
-use crate::server::engine::Engine;
-use crate::server::projects::spawn_idle_closer;
+use crate::engine::Engine;
+use ::server_core::projects::spawn_idle_closer;
 use std::collections::HashMap;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};

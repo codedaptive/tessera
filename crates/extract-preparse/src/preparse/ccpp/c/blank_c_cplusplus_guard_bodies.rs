@@ -1,6 +1,7 @@
 //! `blank_c_cplusplus_guard_bodies`: the fork's `blankCCplusplusGuardBodies`.
 
-use crate::extract::js::{js_view, line_ranges};
+use ::source_files::js::js_view;
+use ::source_files::js::line_ranges;
 
 /// Guards are tiny; a longer region is something else.
 const MAX_BODY_LINES: usize = 40;

@@ -3,9 +3,9 @@
 use super::stated_default::StatedDefault;
 use super::stated_default_export::stated_default_export;
 use super::test_fixture::{decl, project};
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
-fn stated(src: &str, nodes: Vec<crate::shared::Node>) -> StatedDefault {
+fn stated(src: &str, nodes: Vec<::shared::Node>) -> StatedDefault {
     let ctx = project(&[("a.ts", src)], nodes);
     stated_default_export("a.ts", &ctx)
 }

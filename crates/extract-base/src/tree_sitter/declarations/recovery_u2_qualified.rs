@@ -4,8 +4,8 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, node_named};
-use crate::extract::tree_sitter::LanguageHooks;
-use crate::shared::Language;
+use crate::tree_sitter::LanguageHooks;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 struct Receiver;

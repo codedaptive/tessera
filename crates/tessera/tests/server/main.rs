@@ -13,8 +13,11 @@ use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
-use tessera::server::anchor::{resolve_repo_anchor, MISSING_PROJECT_PATH_TEXT};
-use tessera::server::protocol::{serve_lines, Session, ToolRegistry};
+use ::server_core::anchor::resolve_repo_anchor;
+use ::server_core::anchor::MISSING_PROJECT_PATH_TEXT;
+use ::server_host::protocol::serve_lines;
+use ::server_host::protocol::Session;
+use ::server_core::protocol::ToolRegistry;
 
 /// One client of a server running on a thread: requests go in through a pipe, answers come back through one.
 struct Client {

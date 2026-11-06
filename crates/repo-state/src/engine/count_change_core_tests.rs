@@ -3,13 +3,16 @@ use std::sync::{Arc, Mutex};
 use super::changes_since_index::changes_since_index_with_phases;
 use super::count_change_core::{count_change_core, CountPhase};
 use super::count_changes_since_index::count_changes_since_index_with_phases;
-use super::engine_test_support::{built, put};
+use ::index::engine::engine_test_support::built;
+use ::index::engine::engine_test_support::put;
 use super::measurement_phase::{MeasurementPhase, PhaseHook};
 use super::measurement_stop::MeasurementStop;
 use super::measurement_test_support::{database_of, database_reader, probe, LONG};
 use super::{ChangesSinceIndexOptions, PendingChangeCounts};
-use crate::extract::{hash_content, ScanConfig};
-use crate::store::{StoreBatch, StoreError};
+use ::source_files::hash_content;
+use ::source_files::ScanConfig;
+use ::store::StoreBatch;
+use ::store::StoreError;
 
 #[test]
 fn classified_observes_applied_results_before_the_next_candidate() {
@@ -88,7 +91,7 @@ fn inline_and_worker_load_tracked_hashes_before_discovery() {
             .unwrap()
             .unwrap()
         };
-        crate::sync::end_freshness_measurements();
+        crate::end_freshness_measurements();
         assert_eq!(
             counts,
             PendingChangeCounts {
@@ -98,7 +101,7 @@ fn inline_and_worker_load_tracked_hashes_before_discovery() {
             "the pre-discovery hash was used"
         );
         assert_eq!(
-            crate::sync::count_changes_since_index(&root, &reader, &ScanConfig::default()).unwrap(),
+            crate::count_changes_since_index(&root, &reader, &ScanConfig::default()).unwrap(),
             PendingChangeCounts::default(),
             "the writer's later hash is visible only to the next count"
         );

@@ -1,14 +1,14 @@
 //! `match_rust_self_field_call`: self's field is typed from its struct, never a method-name guess.
 
-use crate::resolve::rust::{
-    calls::rust_typed_method_call,
-    modules::rust_ref_offset,
-    scope::rust_scopes_of,
-    types::{rust_captures, rust_read_type},
-    values::rust_field_value,
-    RustCx,
-};
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
+use crate::rust::calls::rust_typed_method_call;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::types::rust_captures;
+use crate::rust::types::rust_read_type;
+use crate::rust::values::rust_field_value;
+use crate::rust::RustCx;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn match_rust_self_field_call(
     field: &str,

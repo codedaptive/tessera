@@ -1,7 +1,7 @@
 //! JavaScript slicing and truncation detection for ranked query results.
 
 use super::super::support::js_slice_end;
-use crate::tools::search::rank::SearchResult;
+use ::search::search::rank::SearchResult;
 
 /// The comparison uses the original numeric limit, not the clamped slice index.
 pub(crate) fn cut_query_results(

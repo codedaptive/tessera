@@ -1,6 +1,7 @@
 //! `CatalogNode`: one node as the node catalog reads it.
 
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// The columns of one `nodes` row that name search filters and ranks by, with the row's SQLite `rowid`. Rows are
 /// read in `row_id` order: the order nodes were first stored, which a search uses to break ties between equal

@@ -4,7 +4,8 @@
 
 use super::native_fixture::Native;
 use super::observe::extract_checked;
-use crate::shared::{ExtractionResult, Language};
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 fn rust_native() -> Native {
     Native {

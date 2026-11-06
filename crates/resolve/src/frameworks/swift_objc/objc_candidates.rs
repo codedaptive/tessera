@@ -5,8 +5,10 @@ use std::collections::BTreeMap;
 use super::{
     swift_base_names_for_objc_selector::swift_base_names_for_objc_selector, SwiftObjcFramework,
 };
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 // Common Cocoa names are too generic to pick a project-local implementation reliably; leave them to ordinary matching.
 const GENERIC_NAMES: &[&str] = &[

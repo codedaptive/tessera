@@ -1,12 +1,13 @@
 use super::test_server::start;
-use super::{request_project_release, ReleaseOutcome};
-use crate::server::daemon::ServerPaths;
-use crate::shared::test_repo::TempDir;
+use super::request_project_release;
+use ::host_lock::control::ReleaseOutcome;
+use crate::daemon::ServerPaths;
+use ::shared::test_repo::TempDir;
 use std::time::Duration;
 
 #[test]
 fn the_server_releases_the_root_and_without_one_there_is_no_server() {
-    let _measurements = crate::sync::measurement_test_lock();
+    let _measurements = ::repo_state::measurement_test_lock();
     let tmp = TempDir::new("release");
     let paths = ServerPaths::for_state_dir(&tmp.path).unwrap();
     let wait = Duration::from_secs(5);

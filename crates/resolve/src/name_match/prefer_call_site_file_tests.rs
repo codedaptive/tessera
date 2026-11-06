@@ -1,10 +1,11 @@
 //! Port of resolution.test.ts `preferCallSiteFile` cases: the call site's own file first, order kept.
 
 use super::prefer_call_site_file;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
-fn named(id: &str, file: &str) -> crate::shared::Node {
+fn named(id: &str, file: &str) -> ::shared::Node {
     node(
         id,
         NodeKind::Function,
@@ -16,7 +17,7 @@ fn named(id: &str, file: &str) -> crate::shared::Node {
     )
 }
 
-fn ids(nodes: &[crate::shared::Node]) -> Vec<&str> {
+fn ids(nodes: &[::shared::Node]) -> Vec<&str> {
     nodes.iter().map(|n| n.id.as_str()).collect()
 }
 

@@ -1,5 +1,5 @@
 use super::test_support::*;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn send_request_uses_handle_call_and_self_target_uses_the_file_basename() {

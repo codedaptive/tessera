@@ -3,7 +3,7 @@
 use super::rust_join::rust_join;
 use super::rust_module::RustModule;
 use super::rust_parent_dir::rust_parent_dir;
-use crate::resolve::rust::RustCx;
+use crate::rust::RustCx;
 
 /// How many directories the walk up looks into.
 const MAX_LEVELS: usize = 64;

@@ -1,8 +1,12 @@
 //! `cross_file_paths`: the files at the far end of a file's edges, from batched store reads, as the in-memory
 //! reader lists them.
 
-use crate::shared::{EdgeKind as E, Language, NodeKind as K};
-use crate::tools::graph::test_support::{edge, file, node};
+use ::shared::EdgeKind as E;
+use ::shared::Language;
+use ::shared::NodeKind as K;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::file;
+use crate::graph::test_support::node;
 
 use super::cross_file_paths::cross_file_paths;
 use super::test_index::TestIndex;

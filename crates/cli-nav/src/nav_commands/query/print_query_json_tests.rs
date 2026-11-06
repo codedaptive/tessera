@@ -1,5 +1,5 @@
 use super::print_query_json;
-use crate::tools::search::rank::SearchResult;
+use ::search::search::rank::SearchResult;
 use serde_json::{json, Value};
 
 fn hit(id: &str, score: f64) -> SearchResult {

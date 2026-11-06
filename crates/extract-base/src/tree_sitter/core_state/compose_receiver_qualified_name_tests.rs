@@ -1,8 +1,8 @@
 //! `compose_receiver_qualified_name`: a symbol whose declaration spells its owner, anchored in the enclosing C++
 //! namespaces (f2b04c92 tree-sitter.ts:2181-2188).
 
-use crate::extract::tree_sitter::test_context::with_context;
-use crate::extract::tree_sitter::test_support::Config;
+use crate::tree_sitter::test_context::with_context;
+use crate::tree_sitter::test_support::Config;
 
 fn compose(prefix: &[&str], receiver: &str, name: &str) -> String {
     with_context("fn f() {}", &Config::default(), |ctx, _| {

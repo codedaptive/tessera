@@ -2,8 +2,8 @@
 
 use super::cpp_macro_methods;
 use super::macros::may_define_cpp_macro_methods;
-use crate::extract::js::js_view;
-use crate::shared::ExtractionResult;
+use ::source_files::js::js_view;
+use ::shared::ExtractionResult;
 
 /// Add to `result` (a C++ file's extraction) the methods the file's own function-like macros define where the file
 /// invokes them: protobuf's `PROTOBUF_DEFINE_ACCESSOR(FieldDescriptor, number, int)`, the macro being `inline TYPE

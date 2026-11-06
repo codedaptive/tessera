@@ -1,8 +1,9 @@
 //! `CandidateFilters::admits`.
 
 use super::candidate_filters::CandidateFilters;
-use crate::shared::{Language, NodeKind};
-use crate::tools::search::query::FieldFilters;
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::search::query::FieldFilters;
 
 #[test]
 fn empty_filters_admit_everything() {

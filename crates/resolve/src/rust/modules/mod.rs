@@ -1,7 +1,4 @@
-//! Rust's module tree, walked as Rust does (fork `name-matcher.ts`'s module walk): the module a file or an offset is,
-//! a crate's root, what `crate::`, `self::`, `super::` and a crate's name start from, the items a module declares, the
-//! ones its `use`s and globs pass on, the `use`s that bind a name where a reference is, and who can name a private
-//! item.
+//! resolve's modules from the resolve lane.
 
 mod is_rust_item_visible_from;
 mod is_rust_module_item_kind;
@@ -36,7 +33,6 @@ mod rust_visible_use;
 mod rust_visible_use_at;
 mod rust_walk_modules;
 mod walked;
-
 pub(crate) use is_rust_item_visible_from::is_rust_item_visible_from;
 pub(crate) use is_rust_module_item_kind::is_rust_module_item_kind;
 pub(crate) use rust_crate_root_module::rust_crate_root_module;
@@ -51,7 +47,6 @@ pub(crate) use rust_use_items_at::rust_use_items_at;
 pub(crate) use rust_use_path_items::rust_use_path_items;
 pub(crate) use rust_visible_use::RustVisibleUse;
 pub(crate) use rust_visible_use_at::rust_visible_use_at;
-
 #[cfg(test)]
 mod is_rust_item_visible_from_tests;
 #[cfg(test)]

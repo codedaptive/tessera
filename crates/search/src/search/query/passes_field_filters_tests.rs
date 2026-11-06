@@ -1,6 +1,7 @@
 //! `passes_field_filters`.
 
-use crate::tools::search::query::{passes_field_filters, FieldFilters};
+use crate::search::query::passes_field_filters;
+use crate::search::query::FieldFilters;
 
 fn filters(paths: &[&str], names: &[&str]) -> FieldFilters {
     FieldFilters {

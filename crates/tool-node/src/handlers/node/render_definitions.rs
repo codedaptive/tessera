@@ -1,9 +1,9 @@
 //! `render_definitions`: the answer for a name with several definitions.
 
-use crate::shared::Node;
-use crate::tools::project::IndexedProject;
-use crate::tools::search::js_length;
-use crate::tools::text::truncate_output;
+use ::shared::Node;
+use ::tool_support::project::IndexedProject;
+use ::search::search::js_length;
+use ::tool_support::text::truncate_output;
 
 use super::render_node_section::render_node_section;
 

@@ -2,7 +2,7 @@
 
 use super::add_file::add_file;
 use super::record_reads::record_reads;
-use crate::store::database::test_store::writer;
+use crate::database::test_store::writer;
 
 #[test]
 fn generated_paths_among_chunks_deduplicates_and_returns_only_index_flags() {

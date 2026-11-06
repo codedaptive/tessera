@@ -1,6 +1,6 @@
 use super::builder_client_test_support::{script, ANSWERING};
 use super::BuilderClient;
-use crate::sync::EnsureOutcome;
+use ::builder::EnsureOutcome;
 
 #[test]
 fn a_ready_answer_is_held_for_a_restarted_builder() {

@@ -4,8 +4,17 @@
 
 use super::native_fixture::Native;
 use super::observe::extract_checked;
-use crate::extract::tree_sitter::{extract_tree_sitter, ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks};
-use crate::shared::{EdgeKind, ExtractionResult, Language, NodeKind, ReferenceKind, Severity};
+use crate::tree_sitter::extract_tree_sitter;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::ImportHookOutcome;
+use crate::tree_sitter::ImportInfo;
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::shared::Severity;
 use ::tree_sitter::Node;
 use std::borrow::Cow;
 use std::cell::Cell;

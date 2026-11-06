@@ -34,12 +34,12 @@ fn public_environment_child() {
     let Ok(expected) = std::env::var("TESSERA_DIR_NAME_EXPECTED") else {
         return;
     };
-    let dirname: fn() -> String = crate::store::location::code_graph_dir_name;
-    assert_eq!(crate::store::location::DEFAULT_CODEGRAPH_DIR, ".codegraph");
+    let dirname: fn() -> String = crate::location::code_graph_dir_name;
+    assert_eq!(crate::location::DEFAULT_CODEGRAPH_DIR, ".codegraph");
     for _ in 0..2 {
         assert_eq!(dirname(), expected);
         assert_eq!(
-            crate::store::location::database_path(std::path::Path::new("/projects/app")),
+            crate::location::database_path(std::path::Path::new("/projects/app")),
             std::path::Path::new("/projects/app")
                 .join(&expected)
                 .join("tessera.db")

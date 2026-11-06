@@ -1,9 +1,10 @@
 //! The type parameters a class head declares.
 
 use super::class_type_parameters::class_type_parameters;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn params(text: &str, name: &str) -> Vec<String> {
     let mut ctx = MemoryContext::default();

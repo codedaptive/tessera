@@ -3,7 +3,8 @@ use super::{
     centered_window_of, fill_source_parts, head_window_of, SourcePart, SourceView, BARE_GAP_MARKER,
     MIN_WINDOW_LINES, SPINE_WINDOW,
 };
-use crate::tools::{explore::session::ExploreLineRange, search::js_length};
+use crate::explore::session::ExploreLineRange;
+use ::search::search::js_length;
 pub fn window_to_ceiling(
     view: &SourceView<'_>,
     parts: &[SourcePart],

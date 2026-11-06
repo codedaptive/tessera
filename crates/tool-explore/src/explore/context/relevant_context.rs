@@ -1,5 +1,5 @@
 //! Context retrieval's graph and honest confidence signal.
-use crate::tools::graph::traversal::Subgraph;
+use ::graph::graph::traversal::Subgraph;
 #[derive(Clone, Debug)]
 pub struct RelevantContext {
     pub subgraph: Subgraph,

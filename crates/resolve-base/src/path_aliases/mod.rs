@@ -1,5 +1,4 @@
-//! Project import-path aliases (fork `path-aliases.ts`): `compilerOptions.paths` and `baseUrl` of the tsconfig or
-//! jsconfig, with `extends` chains, applied to an import specifier.
+//! resolve-base's modules from the resolve lane.
 
 mod alias_and_base_url_candidates;
 mod alias_map;
@@ -11,14 +10,12 @@ mod load_nearest_aliases;
 mod load_project_aliases;
 mod resolve_extends_target;
 mod split_wildcard;
-
 pub use alias_and_base_url_candidates::alias_and_base_url_candidates;
 pub use alias_map::AliasMap;
 pub use alias_pattern::AliasPattern;
 pub use apply_aliases::apply_aliases;
 pub use load_nearest_aliases::load_nearest_aliases;
 pub use load_project_aliases::load_project_aliases;
-
 #[cfg(test)]
 mod alias_and_base_url_candidates_tests;
 #[cfg(test)]

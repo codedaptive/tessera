@@ -6,7 +6,9 @@
 use super::native_fixture::Native;
 use super::observe::extract_checked;
 use super::recovery_u3_calls_fixture::{edges_in, kotlin, swift};
-use crate::shared::{EdgeKind, ExtractionResult, Language};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
 
 fn rust(source: &str) -> ExtractionResult {
     let native = Native {

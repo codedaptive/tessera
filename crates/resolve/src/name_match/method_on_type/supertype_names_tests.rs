@@ -1,9 +1,9 @@
 //! The supertypes a type name has, by name.
 
 use super::supertype_names::supertype_names;
-use crate::resolve::swift::type_visibility::SwiftMemo;
-use crate::resolve::test_support::swift_project;
-use crate::shared::Language;
+use crate::swift::type_visibility::SwiftMemo;
+use crate::test_support::swift_project;
+use ::shared::Language;
 
 #[test]
 fn the_resolved_supertypes_of_every_declaration_of_the_name() {

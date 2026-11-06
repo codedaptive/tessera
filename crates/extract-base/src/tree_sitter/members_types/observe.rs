@@ -2,12 +2,16 @@
 //! A fixture that does not parse as its grammar fails at the parse check, so a behaviour failure never hides one.
 
 use super::native_fixture::Native;
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::shared::{EdgeKind, ExtractionResult, Node, NodeKind, ReferenceKind};
+use crate::tree_sitter::extract_tree_sitter;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 pub fn extract_checked(path: &str, source: &str, native: &Native) -> ExtractionResult {
     let mut parser = ::tree_sitter::Parser::new();
-    let language = crate::extract::tree_sitter::LanguageExtractor::grammar(native);
+    let language = crate::tree_sitter::LanguageExtractor::grammar(native);
     parser.set_language(&language).expect("language");
     let tree = parser.parse(source, None).expect("tree");
     assert!(

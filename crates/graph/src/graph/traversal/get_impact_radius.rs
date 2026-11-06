@@ -2,7 +2,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 
 use super::depth_visits::{enter_at_depth, nearer_than_before};
 use super::graph_traverser::GraphTraverser;

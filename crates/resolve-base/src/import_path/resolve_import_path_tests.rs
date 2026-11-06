@@ -5,9 +5,9 @@ use serde_json::json;
 
 use super::resolve_import_path;
 use super::test_fixture::project;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::project_config::ProjectConfig;
-use crate::shared::Language;
+use crate::context::MemoryContext;
+use crate::project_config::ProjectConfig;
+use ::shared::Language;
 
 fn resolve(import: &str, from: &str, language: Language, ctx: &MemoryContext) -> Option<String> {
     resolve_import_path(import, from, language, ctx, &ProjectConfig::default())

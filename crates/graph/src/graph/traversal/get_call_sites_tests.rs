@@ -1,9 +1,17 @@
 use std::collections::HashMap;
 
-use crate::shared::{Edge, EdgeKind as E, FileRecord, Language, Node, NodeKind as K};
-use crate::tools::graph::reader::{GraphReader, InMemoryGraph};
-use crate::tools::graph::test_support::{edge, t_node};
-use crate::tools::graph::traversal::{CallSiteDirection as D, GraphTraverser};
+use ::shared::Edge;
+use ::shared::EdgeKind as E;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind as K;
+use crate::graph::reader::GraphReader;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::t_node;
+use crate::graph::traversal::CallSiteDirection as D;
+use crate::graph::traversal::GraphTraverser;
 
 #[test]
 fn call_site_rows_group_all_sites_by_caller() {

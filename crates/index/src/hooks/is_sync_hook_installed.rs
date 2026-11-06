@@ -6,7 +6,7 @@ use super::block_owner::BlockOwner;
 use super::block_roots::block_roots;
 use super::git_hooks_dir::git_hooks_dir;
 use super::GitHookName;
-use crate::sync::Git;
+use ::repo_state::Git;
 
 /// The fork's `isSyncHookInstalled`: some hook in `hooks` holds a block this project owns (a block for another root
 /// does not count).

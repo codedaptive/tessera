@@ -3,13 +3,13 @@
 use super::search_writer::SearchWriter;
 use super::unique_nodes::unique_nodes;
 use super::write_base_tables::write_base_tables;
-use crate::shared::Node;
-use crate::store::location::remove_database_files;
-use crate::tools::search::corpus::base_path::base_path;
-use crate::tools::search::corpus::build_base::build_base;
-use crate::tools::search::corpus::node_search_tokens::node_search_tokens;
-use crate::tools::search::corpus::read_search_meta::read_search_meta;
-use crate::tools::search::corpus::remove_base_files::remove_base_files;
+use ::shared::Node;
+use ::store::location::remove_database_files;
+use crate::search::corpus::base_path::base_path;
+use crate::search::corpus::build_base::build_base;
+use crate::search::corpus::node_search_tokens::node_search_tokens;
+use crate::search::corpus::read_search_meta::read_search_meta;
+use crate::search::corpus::remove_base_files::remove_base_files;
 
 impl SearchWriter {
     /// Replace the whole corpus with `nodes`, every node the store holds (after a full index). In order: a new base

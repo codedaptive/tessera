@@ -2,7 +2,8 @@ use super::builder_test_support::{indexed_repo, service, OtherProcess, LONG};
 use super::caught_up::caught_up;
 use super::hold_root::hold_root;
 use super::{BuilderFreshness, BuilderPush, BuilderToServer};
-use crate::server::writer::{read_writer_lock, WRITER_LOCK_FILE};
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::WRITER_LOCK_FILE;
 
 fn pushes(sent: &[BuilderToServer]) -> Vec<BuilderFreshness> {
     sent.iter()

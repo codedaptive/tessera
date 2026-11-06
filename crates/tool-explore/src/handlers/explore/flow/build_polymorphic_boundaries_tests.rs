@@ -1,9 +1,8 @@
 use super::super::rendering::explore_render_fixture_tests::{edge, sym};
 use super::*;
-use crate::{
-    shared::{EdgeKind, NodeKind},
-    tools::project::test_project::TestProject,
-};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::tool_support::project::test_project::TestProject;
 #[test]
 fn a_real_eight_implementation_method_family_announces_runtime_dispatch() {
     let mut base = sym("Shape", 1, 2);

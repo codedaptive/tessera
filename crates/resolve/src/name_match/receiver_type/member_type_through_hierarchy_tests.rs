@@ -1,9 +1,13 @@
 //! A member's type through the class and its supertypes.
 
 use super::member_type_through_hierarchy::member_type_through_hierarchy;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::{node, node_at, swift_project};
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 #[test]
 fn the_classes_own_member_then_an_inherited_one() {

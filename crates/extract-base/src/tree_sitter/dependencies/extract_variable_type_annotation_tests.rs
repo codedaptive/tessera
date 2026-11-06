@@ -1,7 +1,8 @@
 use super::super::{
     callable_test_support::CallableFixture, extract_tree_sitter, test_support::named,
 };
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 #[test]
 fn local_annotations_stay_with_the_callable_and_never_mint_local_symbols() {
     let result = extract_tree_sitter(

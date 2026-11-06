@@ -2,8 +2,11 @@
 //! (`describe('Liquid imports')` and the same-line declarations case), and name cases from 4fdda779.
 
 use super::extract_liquid;
-use crate::ids::node_id;
-use crate::shared::{EdgeKind, ExtractionResult, Node, NodeKind};
+use ::kernel::ids::node_id;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn of_kind(result: &ExtractionResult, kind: NodeKind) -> Vec<&Node> {
     result.nodes.iter().filter(|n| n.kind == kind).collect()

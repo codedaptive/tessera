@@ -1,9 +1,10 @@
 //! `resolve_store_references`: resolve every pending reference in the store and persist the outcome.
 
 use super::{resolve_store_references_with_progress, StoreResolution};
-use crate::resolve::driver::ImportStrategy;
-use crate::resolve::store_context::StoreContext;
-use crate::store::{Store, StoreError};
+use ::resolve_base::driver::ImportStrategy;
+use ::resolve_base::store_context::StoreContext;
+use ::store::Store;
+use ::store::StoreError;
 
 /// Resolves the store's pending references over `ctx` (a `StoreContext` on the same `store`), with `imports` asked
 /// first when given, and persists each batch before reading on (the fork's `resolveAndPersistBatched`, the core).

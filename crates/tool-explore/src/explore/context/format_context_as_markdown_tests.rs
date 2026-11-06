@@ -1,7 +1,7 @@
 use super::expand_context_tests::n;
 use super::*;
-use crate::shared::NodeKind;
-use crate::tools::graph::traversal::Subgraph;
+use ::shared::NodeKind;
+use ::graph::graph::traversal::Subgraph;
 #[test]
 fn generated_entries_sort_last_and_related_generated_symbols_disappear() {
     let mut sub = Subgraph::default();

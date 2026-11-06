@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use super::service_shared::ServiceShared;
-use crate::sync::WatchSync;
+use ::watch_sync::WatchSync;
 
 /// How long the wait for another handle sleeps between tries: a re-arm holds one for the moment of a watcher start,
 /// and announces when it lets go, so this only bounds a missed wake-up.

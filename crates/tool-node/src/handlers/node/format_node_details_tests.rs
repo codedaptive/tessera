@@ -1,5 +1,6 @@
-use crate::shared::{Node, NodeKind};
-use crate::tools::handlers::test_graph::symbol;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::symbol;
 
 use super::format_node_details::format_node_details;
 

@@ -8,8 +8,8 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::SystemTime;
 
 use serde_json::Value;
-use tessera::extract::PROJECT_CONFIG_FILENAME;
-use tessera::shared::Language;
+use ::source_files::PROJECT_CONFIG_FILENAME;
+use ::shared::Language;
 
 static CACHE_LOCK: Mutex<()> = Mutex::new(());
 

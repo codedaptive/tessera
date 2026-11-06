@@ -4,8 +4,9 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, node_named};
-use crate::extract::tree_sitter::WalkerOptions;
-use crate::shared::{Language, Node};
+use crate::tree_sitter::WalkerOptions;
+use ::shared::Language;
+use ::shared::Node;
 
 fn typescript_functions() -> Native {
     let mut native = Native::new("typescript", Language::Typescript);

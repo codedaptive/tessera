@@ -3,7 +3,7 @@ use std::fs;
 use super::load_parsed_config::load_parsed_config;
 use super::parsed_config::ParsedConfig;
 use super::project_config_test_support::{cache_lock, config_path, mtime, set_mtime, strings, write_config, TempRoot};
-use crate::extract::clear_project_config_cache;
+use crate::clear_project_config_cache;
 
 #[test]
 fn even_an_invalid_snapshot_is_cached_until_mtime_changes_or_the_cache_is_cleared() {

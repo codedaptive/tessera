@@ -3,8 +3,9 @@ use std::collections::HashSet;
 use super::engine_test_support::{call, hand_store, node};
 use super::prepare_replacement::prepare_replacement;
 use super::replacement_report::ReplacementReport;
-use crate::shared::Node;
-use crate::sync::{FileBundle, FileOutcome};
+use ::shared::Node;
+use crate::FileBundle;
+use crate::FileOutcome;
 
 fn bundle(path: &str, nodes: Vec<Node>) -> FileBundle {
     FileBundle {

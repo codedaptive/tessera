@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// `nodes` with each id once, the last node given for an id in place of the earlier ones (a later node replaces an
 /// earlier one, as a write to the store does), in the order of each id's first appearance.

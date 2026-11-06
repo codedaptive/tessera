@@ -1,8 +1,14 @@
 //! `Store::replace_file_rows`: the old rows go and the new ones land in one transaction, which moves the revision once.
 
-use crate::shared::EdgeKind;
-use crate::store::database::test_store::{edge, file, node, reference, seeded};
-use crate::store::database::{BatchReport, ReplaceReport, StoreBatch};
+use ::shared::EdgeKind;
+use crate::database::test_store::edge;
+use crate::database::test_store::file;
+use crate::database::test_store::node;
+use crate::database::test_store::reference;
+use crate::database::test_store::seeded;
+use crate::database::BatchReport;
+use crate::database::ReplaceReport;
+use crate::database::StoreBatch;
 
 #[test]
 fn deletes_the_old_rows_and_writes_the_new_ones() {
@@ -125,10 +131,10 @@ fn a_failed_delete_keeps_the_old_rows_and_writes_none_of_the_new() {
 fn a_reader_is_refused() {
     let (dir, store) = seeded("replace-reader");
     drop(store);
-    let reader = crate::store::database::Store::open_reader(&dir.join(".codegraph/tessera.db"))
+    let reader = crate::database::Store::open_reader(&dir.join(".codegraph/tessera.db"))
         .expect("reader");
     let err = reader
         .replace_file_rows(&["b.ts"], &StoreBatch::default())
         .expect_err("refused");
-    assert!(matches!(err, crate::store::database::StoreError::ReadOnly));
+    assert!(matches!(err, crate::database::StoreError::ReadOnly));
 }

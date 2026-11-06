@@ -1,8 +1,10 @@
 //! `rust_ref_offset`: where a reference is in its file's text.
 
-use crate::resolve::rust::uses::rust_uses_of;
-use crate::resolve::rust::{rust_byte_column, rust_lines_of, RustCx};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::rust_byte_column;
+use crate::rust::rust_lines_of;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 /// The byte offset of `r` in its file's text: its byte line start plus its UTF-16 column converted on the original
 /// line (the fork's `rustRefOffset`, adapted to byte-based scans). Stored coordinates are unchanged.

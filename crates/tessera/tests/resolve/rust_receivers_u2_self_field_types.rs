@@ -5,7 +5,7 @@
 //! `beforeAll`. The fork's `callsFrom` is `Graph::calls_at`.
 
 use crate::support::e2e::Graph;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 const CONFIG: &str = "pub struct Config;\n\nimpl Config {\n    pub fn load(&self) {}\n}\n";
 

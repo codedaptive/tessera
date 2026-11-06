@@ -1,13 +1,12 @@
 //! `rust_bare_type_candidates`: a bare type's own-file, external-use, glob, std and proximity order.
 
 use super::rust_is_std_type;
-use crate::resolve::rust::{
-    modules::{rust_glob_scope, rust_module_dir},
-    uses::rust_uses_of,
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::Node;
+use crate::rust::modules::rust_glob_scope;
+use crate::rust::modules::rust_module_dir;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
 
 /// Candidate nodes and whether the name instead belongs to an outside crate.
 pub(crate) fn rust_bare_type_candidates(

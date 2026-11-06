@@ -1,6 +1,6 @@
 //! `rust_path_head`: a type's path, last name and type arguments.
 
-use crate::resolve::rust::scopes::angle_close;
+use crate::rust::scopes::angle_close;
 
 /// `crate::Worker<T>` → (`crate`, `Worker`, `T`); no associated projection or trailing text.
 pub(crate) fn rust_path_head(text: &str) -> Option<(Vec<String>, String, String)> {

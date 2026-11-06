@@ -2,7 +2,8 @@
 //! aliased cfg-duplicate follows discovery order, not the lexical order of hashed node IDs. Neither needs U2/U3.
 
 use crate::support::e2e::Graph;
-use tessera::shared::{EdgeKind, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
 
 #[test]
 fn a_non_ascii_impl_header_does_not_panic_associated_type_resolution() {

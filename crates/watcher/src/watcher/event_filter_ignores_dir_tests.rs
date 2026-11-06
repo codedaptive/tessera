@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use super::event_filter::EventFilter;
-use crate::extract::ScanConfig;
-use crate::sync::git::fake_git::temp_dir;
+use ::source_files::ScanConfig;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn folder_rules_match_the_folder_form_and_the_root_is_never_ignored() {

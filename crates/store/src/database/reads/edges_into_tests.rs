@@ -1,6 +1,6 @@
 //! `Store::edges_into`: incoming edges of many nodes.
 
-use crate::store::database::test_store::seeded;
+use crate::database::test_store::seeded;
 
 #[test]
 fn collects_the_incoming_edges_of_every_target() {

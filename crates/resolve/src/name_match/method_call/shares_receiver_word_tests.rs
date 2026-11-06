@@ -1,8 +1,9 @@
 use super::shares_receiver_word::shares_receiver_word;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::NodeKind;
 
-fn method(qualified: &str) -> crate::shared::Node {
+fn method(qualified: &str) -> ::shared::Node {
     node(
         "1",
         NodeKind::Method,

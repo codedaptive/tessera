@@ -3,7 +3,8 @@
 //! for each Svelte or Vue file. It reads nothing else; a fixture that needs more declares its node by hand.
 
 use regex::Regex;
-use tessera::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// A declaration found at the start of a line.
 pub struct Found {

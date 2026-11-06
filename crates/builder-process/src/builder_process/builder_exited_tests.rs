@@ -6,7 +6,8 @@ use super::builder_exited::builder_exited;
 use super::client_state::ClientState;
 use super::running_builder::RunningBuilder;
 use super::BuilderClientTimings;
-use crate::sync::{BuilderFreshness, WatchSyncError};
+use ::builder::BuilderFreshness;
+use ::watch_sync::WatchSyncError;
 
 fn running(generation: u64, started_at: Instant) -> ClientState {
     let mut state = ClientState::new(Duration::from_millis(200));

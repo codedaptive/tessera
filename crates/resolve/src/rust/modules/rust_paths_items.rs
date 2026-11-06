@@ -4,8 +4,8 @@ use std::collections::HashSet;
 
 use super::rust_module_at::rust_module_at;
 use super::rust_use_path_items::rust_use_path_items;
-use crate::resolve::rust::uses::RustUsePath;
-use crate::resolve::rust::RustCx;
+use crate::rust::uses::RustUsePath;
+use crate::rust::RustCx;
 
 /// The ids of what the `use` paths `paths` of `file_path` name, each walked from the module it is written in (the
 /// fork's `rustPathsItems`); `None` when one cannot be followed. IDs are deduplicated in discovery order, matching

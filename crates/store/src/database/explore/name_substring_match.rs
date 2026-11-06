@@ -1,6 +1,6 @@
 //! `NameSubstringMatch`: a node and the fork's constant substring score.
 
-use crate::shared::Node;
+use ::shared::Node;
 
 /// A name-substring hit. The LIKE read returns every score as 1.0, without tools-side ranking.
 #[derive(Clone, Debug, PartialEq)]

@@ -1,6 +1,6 @@
 //! `normalize_name_token`.
 
-use crate::tools::search::scoring::normalize_name_token;
+use crate::search::scoring::normalize_name_token;
 
 #[test]
 fn lowercases_and_keeps_ascii_alphanumerics_only() {

@@ -4,7 +4,10 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, refs_from};
-use crate::shared::{EdgeKind, ExtractionResult, Language, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 fn fn_refs_from<'a>(result: &'a ExtractionResult, owner: &str) -> Vec<&'a str> {
     let ids: Vec<&str> = result.nodes.iter().filter(|n| n.name == owner).map(|n| n.id.as_str()).collect();

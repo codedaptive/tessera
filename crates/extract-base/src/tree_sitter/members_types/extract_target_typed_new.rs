@@ -1,7 +1,8 @@
 //! A C# root new() initializer instantiates its declared member type, not its child expressions.
 
 use super::super::ExtractorContext;
-use crate::shared::{EdgeKind, Language};
+use ::shared::EdgeKind;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

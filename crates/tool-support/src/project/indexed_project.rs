@@ -3,9 +3,10 @@
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use crate::tools::graph::store_reader::StoreGraph;
-use crate::tools::search::corpus::SearchReader;
-use crate::tools::search::rank::{NodeCatalog, SearchOptions};
+use ::graph::graph::store_reader::StoreGraph;
+use ::search::search::corpus::SearchReader;
+use ::search::search::rank::NodeCatalog;
+use ::search::search::rank::SearchOptions;
 
 use super::index_stat::IndexStat;
 

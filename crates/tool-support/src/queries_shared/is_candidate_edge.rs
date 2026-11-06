@@ -1,5 +1,5 @@
 use super::DECLARED_INSTANCE_CONFIDENCE;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use serde_json::{Map, Value};
 
 /// Port of suspects.ts `isCandidateEdge`, including SQLite's JSON confidence coercion.

@@ -3,8 +3,8 @@
 use super::exported_nodes::exported_nodes;
 use super::local_export_aliases::local_export_aliases;
 use super::nodes_in_file_named::nodes_in_file_named;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::Node;
+use crate::context::ResolutionContext;
+use ::shared::Node;
 
 /// What `file` exports as `name`: the first exported declaration of that name, else the declaration a local export
 /// clause or CommonJS assignment binds to it (`export { impl as alias }`: the file's first node named `impl`, exported

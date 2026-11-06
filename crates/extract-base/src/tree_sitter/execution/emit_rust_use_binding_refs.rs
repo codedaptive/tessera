@@ -1,7 +1,7 @@
 //! One `imports` ref per binding of a Rust `use` declaration (f2b04c92 tree-sitter.ts:5041-5105).
 
 use super::super::ExtractorContext;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

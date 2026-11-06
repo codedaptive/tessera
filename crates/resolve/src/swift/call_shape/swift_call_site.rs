@@ -1,7 +1,7 @@
 //! `SwiftCallSite`: what a bare Swift call's site lets a by-name candidate be.
 
 use super::swift_call::SwiftCall;
-use crate::resolve::types::UnresolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 
 /// A bare Swift call's site, read once for every candidate of its name (the Swift filter and ranking of the fork's
 /// `matchByExactName`). Built by `SwiftCallSite::read`; asked with `admits`, then `nearest`.

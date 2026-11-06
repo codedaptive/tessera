@@ -3,7 +3,8 @@
 use std::collections::BTreeMap;
 
 use super::json;
-use crate::store::row::{RowError, SqlValue};
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 #[test]
 fn json_is_compact_and_none_is_null() {

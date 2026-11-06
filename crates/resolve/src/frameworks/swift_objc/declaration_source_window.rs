@@ -1,7 +1,7 @@
 //! The declaration line and its preceding attribute lines, when source is readable.
 
-use crate::resolve::context::ResolutionContext;
-use crate::shared::Node;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
 
 // Probe three preceding lines, matching the fork's bounded window for attributes on separate lines.
 const SOURCE_PROBE_LINES: usize = 3;

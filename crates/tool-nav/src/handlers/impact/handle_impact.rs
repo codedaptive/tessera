@@ -4,18 +4,22 @@ use std::collections::HashSet;
 
 use serde_json::{Map, Value};
 
-use crate::server::protocol::ToolResult;
-use crate::shared::Node;
-use crate::sync::WorktreeIndexMismatch;
-use crate::tools::graph::symbol_lookup::group_definitions;
-use crate::tools::graph::traversal::GraphTraverser;
-use crate::tools::handlers::symbols::{file_filter_note, find_all_symbols, line_suffix};
-use crate::tools::handlers::{clamped_number, required_string, tool_failure};
-use crate::tools::project::IndexedProject;
-use crate::tools::text::truncate_output;
+use ::server_core::protocol::ToolResult;
+use ::shared::Node;
+use ::repo_state::WorktreeIndexMismatch;
+use ::graph::graph::symbol_lookup::group_definitions;
+use ::graph::graph::traversal::GraphTraverser;
+use ::tool_support::handlers::symbols::file_filter_note;
+use ::tool_support::handlers::symbols::find_all_symbols;
+use ::tool_support::handlers::symbols::line_suffix;
+use ::tool_support::handlers::clamped_number;
+use ::tool_support::handlers::required_string;
+use ::tool_support::handlers::tool_failure;
+use ::tool_support::project::IndexedProject;
+use ::tool_support::text::truncate_output;
 
 use super::format_focused_impact;
-use crate::tools::handlers::focus::focus_prefixes_of_call;
+use ::tool_support::handlers::focus::focus_prefixes_of_call;
 
 /// The fork's `handleImpact`: `symbol` is required; `depth` defaults to 2, held to 1..=10
 /// (a fraction walks as the next whole depth, as the fork's `depth >= maxDepth` test does); `file` narrows to the

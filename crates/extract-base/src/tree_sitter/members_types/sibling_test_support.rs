@@ -2,7 +2,9 @@
 
 use super::super::{extract_tree_sitter, LanguageHooks};
 use super::native_fixture::{ExportAncestor, Native};
-use crate::shared::{ExtractionResult, Language, NodeKind};
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 struct GoAliases;
@@ -49,7 +51,7 @@ pub fn run(grammar: &'static str, language: Language, source: &str) -> Extractio
 
 pub fn with_syntax(grammar: &str, source: &str, f: impl FnOnce(Node)) {
     let mut parser = ::tree_sitter::Parser::new();
-    parser.set_language(&crate::langs::grammar_for(grammar).unwrap()).unwrap();
+    parser.set_language(&::kernel::langs::grammar_for(grammar).unwrap()).unwrap();
     let tree = parser.parse(source, None).unwrap();
     f(tree.root_node());
 }

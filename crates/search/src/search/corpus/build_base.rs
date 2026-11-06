@@ -9,8 +9,8 @@ use corpus_kit::engine::InvertedIndexStore;
 use persistence_kit::Storage;
 
 use super::sidecar_storage::sidecar_storage;
-use crate::shared::checkpoint_wal_only;
-use crate::store::location::remove_database_files;
+use ::shared::checkpoint_wal_only;
+use ::store::location::remove_database_files;
 
 /// Write the base tier at `path`: the postings of every `(node id, file path, tokens)` in `docs` (the path is not
 /// posted). The Kit's `IngestPostingsShard` writes one sorted transaction (9 s for 200k nodes where `index` per node

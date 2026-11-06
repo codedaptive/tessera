@@ -2,10 +2,12 @@
 
 use std::path::Path;
 
-use crate::store::Store;
-use crate::sync::git::fake_git::{not_a_repository, temp_dir, FakeGit};
-use crate::sync::git::test_dir::TestDir;
-use crate::sync::GitAnswer;
+use ::store::Store;
+use ::repo_state::git::fake_git::not_a_repository;
+use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::fake_git::FakeGit;
+use ::repo_state::git::test_dir::TestDir;
+use ::repo_state::GitAnswer;
 
 /// A fresh store in a temp folder.
 pub(super) fn store(name: &str) -> (TestDir, Store) {

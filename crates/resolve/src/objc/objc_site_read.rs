@@ -4,8 +4,8 @@ use super::objc_call_shape::objc_call_shape;
 use super::objc_hierarchy_at::objc_hierarchy_at;
 use super::objc_shape::ObjcShape;
 use super::objc_site::ObjcSite;
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::UnresolvedRef;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::UnresolvedRef;
 
 impl<'r> ObjcSite<'r> {
     /// Reads the reference's call shape (`objc_call_shape`) and, for a message to `self` or `super`, the sender's

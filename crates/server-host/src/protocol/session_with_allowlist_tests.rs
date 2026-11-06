@@ -1,6 +1,7 @@
-use super::fake_tool::echo;
-use super::{Session, ToolRegistry};
-use crate::server::allowlist::ToolAllowlist;
+use ::server_core::protocol::fake_tool::echo;
+use super::Session;
+use ::server_core::protocol::ToolRegistry;
+use ::server_core::allowlist::ToolAllowlist;
 use serde_json::{json, Value};
 
 fn listed(session: &Session) -> Value {

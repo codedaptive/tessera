@@ -1,5 +1,5 @@
 use super::*;
-use crate::resolve::strip_comments::CommentLang;
+use ::strip_comments::strip_comments::CommentLang;
 #[test]
 fn mappings_follow_the_scanner_languages() {
     assert_eq!(boundary_comment_lang("tsx"), Some(CommentLang::TypeScript));

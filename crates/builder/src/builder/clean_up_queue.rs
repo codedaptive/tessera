@@ -1,7 +1,7 @@
 //! `clean_up_queue`: run the queue cleanup seam under the service's state lock.
 
 use super::service_shared::ServiceShared;
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 /// Serialize cleanup with queue operations and report a queue failure through the builder's request path.
 pub(super) fn clean_up_queue(shared: &ServiceShared) -> Result<usize, WatchSyncError> {

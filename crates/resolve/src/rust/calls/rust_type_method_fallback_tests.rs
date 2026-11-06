@@ -1,9 +1,10 @@
 use super::rust_type_method_fallback;
-use crate::resolve::{
-    rust::{RustCx, RustMemo},
-    test_support::{rust_project, source_ref},
-};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 #[test]
 fn an_inherent_alias_impl_precedes_the_provided_method_stage() {
     let src = "pub struct Value;\npub type Alias = Value;\nimpl Alias {\n pub fn get(&self) {}\n}\nfn f() { here(); }";

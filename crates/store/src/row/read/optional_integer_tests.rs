@@ -1,7 +1,7 @@
 //! `optional_integer`.
 
 use super::optional_integer;
-use crate::store::row::SqlValue;
+use crate::row::SqlValue;
 
 #[test]
 fn absent_and_null_are_none_and_zero_is_kept() {

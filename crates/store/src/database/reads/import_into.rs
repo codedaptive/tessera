@@ -1,6 +1,6 @@
 //! `ImportInto`: the importing file, language and written module specifier of one import edge.
 
-use crate::shared::Language;
+use ::shared::Language;
 
 /// One importing edge's source context. Several edges may give identical values; `imports_into` keeps them all.
 #[derive(Debug, Clone, PartialEq, Eq)]

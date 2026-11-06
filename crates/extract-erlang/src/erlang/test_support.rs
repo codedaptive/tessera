@@ -1,8 +1,11 @@
 //! Test-only Erlang extraction and syntax access, without a second traversal implementation.
 
 use super::ErlangExtractor;
-use crate::extract::tree_sitter::extract_tree_sitter;
-use crate::shared::{EdgeKind, ExtractionResult, Node, ReferenceKind};
+use ::extract_base::tree_sitter::extract_tree_sitter;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Node;
+use ::shared::ReferenceKind;
 
 pub fn run(source: &str) -> ExtractionResult {
     extract_tree_sitter("src/m.erl", source, &ErlangExtractor::default())

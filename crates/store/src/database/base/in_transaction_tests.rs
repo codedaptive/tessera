@@ -1,9 +1,11 @@
 //! `in_transaction`: an error rolls the whole transaction back.
 
-use crate::store::database::base::in_transaction::in_transaction;
-use crate::store::database::test_store::{node, writer};
-use crate::store::database::StoreError;
-use crate::store::row::{node_to_columns, storage_values};
+use crate::database::base::in_transaction::in_transaction;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::database::StoreError;
+use crate::row::node_to_columns;
+use crate::row::storage_values;
 
 #[test]
 fn an_error_rolls_back_every_write_of_the_transaction() {

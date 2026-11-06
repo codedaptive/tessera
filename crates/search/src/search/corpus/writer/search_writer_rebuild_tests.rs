@@ -1,9 +1,11 @@
 use super::search_writer::SearchWriter;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::corpus_test_support::{
-    docs_of, kit_document_count, kit_hits, meta_of, node,
-};
-use crate::tools::search::corpus::search_meta::SearchMeta;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::corpus_test_support::docs_of;
+use crate::search::corpus::corpus_test_support::kit_document_count;
+use crate::search::corpus::corpus_test_support::kit_hits;
+use crate::search::corpus::corpus_test_support::meta_of;
+use crate::search::corpus::corpus_test_support::node;
+use crate::search::corpus::search_meta::SearchMeta;
 
 #[test]
 fn a_rebuild_writes_a_base_the_tables_and_the_totals() {

@@ -1,6 +1,6 @@
 //! `split_identifier_segments`: the fork's `__tests__/identifier-segments.test.ts` (splitIdentifierSegments).
 
-use crate::tools::search::segments::split_identifier_segments;
+use crate::search::segments::split_identifier_segments;
 
 #[test]
 fn splits_camel_and_pascal_case_at_humps() {

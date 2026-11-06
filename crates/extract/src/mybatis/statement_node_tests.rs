@@ -1,6 +1,9 @@
-use super::super::js::{js_view, line_starts};
+use ::source_files::js::js_view;
+use ::source_files::js::line_starts;
 use super::{find_mapper_root, scan_statements, statement_node};
-use crate::shared::{Language, Node, NodeKind};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn first_node(path: &str, text: &str, id: &str) -> Node {
     let units: Vec<u16> = text.encode_utf16().collect();
@@ -42,5 +45,5 @@ fn the_id_hashes_the_utf16_offset_not_the_line() {
     let stripped = super::strip_xml_comments(&text.encode_utf16().collect::<Vec<u16>>());
     let n = first_node("utf16.xml", &String::from_utf16_lossy(&stripped), "x");
     assert_eq!(n.id, "method:ac2da531cd97c6daeef01448d9daf97d");
-    assert_eq!(n.id, crate::ids::node_id("utf16.xml", "method", "a.B::x", 39));
+    assert_eq!(n.id, ::kernel::ids::node_id("utf16.xml", "method", "a.B::x", 39));
 }

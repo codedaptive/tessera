@@ -58,7 +58,7 @@ fn indexed_file_counts_use_the_forks_grouping() {
     let g = gather();
     let flow = ExploreFlow::default();
     let mut ctx = context(&project, &g, &flow);
-    ctx.budget = crate::tools::explore::diagnostics::get_explore_output_budget(123456);
+    ctx.budget = crate::explore::diagnostics::get_explore_output_budget(123456);
     let text = build_explore_epilogue(
         &ctx,
         &ranked(),
@@ -91,6 +91,6 @@ fn a_tight_epilogue_never_exceeds_its_room() {
         false,
     )
     .unwrap();
-    assert!(crate::tools::search::js_length(&text) <= 150);
+    assert!(::search::search::js_length(&text) <= 150);
     assert!(text.contains("alphaFlow:1"), "{text}");
 }

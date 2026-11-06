@@ -7,7 +7,8 @@ use std::time::Duration;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use super::stop_watch::stop_watch;
-use crate::server::writer::{release_writer_lock, WRITER_LOCK_FILE};
+use ::host_lock::writer::release_writer_lock;
+use ::host_lock::writer::WRITER_LOCK_FILE;
 
 /// How long a wait sleeps between rechecks when nothing is announced (every change is announced).
 const RECHECK: Duration = Duration::from_secs(1);

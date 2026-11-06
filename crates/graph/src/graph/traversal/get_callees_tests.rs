@@ -1,9 +1,12 @@
 //! `get_callees`: graph.test.ts callees, #774, #1086 and #1974.
 
-use crate::shared::{EdgeKind as E, NodeKind as K};
-use crate::tools::graph::reader::InMemoryGraph;
-use crate::tools::graph::test_support::{edge, graph_fixture, t_node};
-use crate::tools::graph::traversal::GraphTraverser;
+use ::shared::EdgeKind as E;
+use ::shared::NodeKind as K;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::graph_fixture;
+use crate::graph::test_support::t_node;
+use crate::graph::traversal::GraphTraverser;
 
 #[test]
 fn gets_the_callees_of_a_function_in_edge_order() {

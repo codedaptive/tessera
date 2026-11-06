@@ -2,7 +2,7 @@
 //! receivers.
 
 use super::rust_receiver_chain;
-use crate::extract::tree_sitter::members_types::sibling_test_support::with_syntax;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 use ::tree_sitter::Node;
 
 const SOURCE: &str = "fn f() { self.services.store.put(); self.store().put(); vis.map.get(); self.0.run(); \

@@ -2,8 +2,8 @@
 
 use super::rust_module::RustModule;
 use super::rust_parent_dir::rust_parent_dir;
-use crate::resolve::rust::cargo::rust_crate_graph_of;
-use crate::resolve::rust::RustCx;
+use crate::rust::cargo::rust_crate_graph_of;
+use crate::rust::RustCx;
 
 /// The root of the library of the project crate at `crate_dir` (the fork's `rustLibModule`): what a path that starts
 /// with the crate's name (`tokio::sync::…`) walks from. Its manifest's `[lib] path`, else `src/lib.rs`; `None` when the

@@ -4,7 +4,12 @@
 use std::collections::HashMap;
 
 use super::extract_vue;
-use crate::shared::{EdgeKind, ExtractionResult, Language, Node, NodeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 fn component(r: &ExtractionResult) -> &Node {
     r.nodes.iter().find(|n| n.kind == NodeKind::Component).unwrap_or_else(|| panic!("component node"))

@@ -1,12 +1,13 @@
-use super::{ImportStrategy, ReferenceResolver};
-use crate::resolve::{
-    context::{MemoryContext, ResolutionContext},
-    frameworks::{
-        test_support::{reference, Stub},
-        FrameworkRegistry,
-    },
-    types::{ResolvedBy, ResolvedRef, UnresolvedRef},
-};
+use ::resolve_base::driver::ImportStrategy;
+use super::ReferenceResolver;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::context::ResolutionContext;
+use crate::frameworks::test_support::reference;
+use crate::frameworks::test_support::Stub;
+use crate::frameworks::FrameworkRegistry;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::ResolvedRef;
+use ::resolve_base::types::UnresolvedRef;
 use std::sync::Arc;
 
 struct Imported(f64);

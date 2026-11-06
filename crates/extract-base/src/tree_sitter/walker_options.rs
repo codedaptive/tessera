@@ -1,6 +1,6 @@
 //! Non-AST configuration of the shared dispatcher.
 
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 
 #[derive(Default)]
 pub(crate) struct WalkerOptions {

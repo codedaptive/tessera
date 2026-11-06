@@ -2,7 +2,7 @@
 
 use persistence_kit::{ColumnDeclaration as Col, TableDeclaration, TypedValue};
 
-use crate::store::row::ABSENT_COORDINATE;
+use crate::row::ABSENT_COORDINATE;
 
 /// One row per relationship. `id` is a nullable INTEGER primary key, which SQLite makes the rowid and fills in
 /// when an insert leaves it out (PersistenceKit cannot declare AUTOINCREMENT). `line` and `col` are NOT NULL with

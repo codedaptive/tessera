@@ -1,5 +1,6 @@
 //! One file's final source section; ranges under-report any discarded source and never over-report it.
-use crate::tools::explore::{session::ExploreLineRange, source::ExploreWantedSpan};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::ExploreWantedSpan;
 pub(crate) struct FileSection {
     pub path: String,
     pub header: String,

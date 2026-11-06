@@ -1,6 +1,6 @@
 //! Read only the prior state for this project; untracked calls have no session block.
 use super::ExploreDiagnostics;
-use crate::tools::explore::session::ExploreProjectState;
+use crate::explore::session::ExploreProjectState;
 use serde_json::json;
 impl ExploreDiagnostics {
     pub fn note_session(&mut self, prior: Option<&ExploreProjectState>) {

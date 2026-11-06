@@ -1,4 +1,4 @@
-//! The resolver's types (fork `src/resolution/types.ts`) and the small predicates over them.
+//! resolve-base's modules from the resolve lane.
 
 mod also_target;
 mod code_family;
@@ -17,7 +17,6 @@ mod resolved_ref;
 mod resolved_ref_new;
 mod same_language_family;
 mod unresolved_ref;
-
 pub use also_target::AlsoTarget;
 pub use crosses_code_boundary::crosses_code_boundary;
 pub use import_mapping::ImportMapping;
@@ -31,7 +30,6 @@ pub use resolved_by::ResolvedBy;
 pub use resolved_ref::ResolvedRef;
 pub use same_language_family::same_language_family;
 pub use unresolved_ref::UnresolvedRef;
-
 #[cfg(test)]
 mod crosses_code_boundary_tests;
 #[cfg(test)]

@@ -1,6 +1,7 @@
 //! The sockets a launcher tries.
 
-use crate::server::daemon::{ServerLock, ServerPaths};
+use crate::daemon::ServerLock;
+use crate::daemon::ServerPaths;
 use std::path::PathBuf;
 
 /// The sockets to try, in order, as the fork's launcher: the one the lock names first (the server may have

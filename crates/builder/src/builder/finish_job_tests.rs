@@ -3,7 +3,9 @@ use super::finish_job::finish_job;
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::StepOutcome;
-use crate::sync::{JobKind, WatchSyncError, MAINTENANCE_ROOT};
+use crate::JobKind;
+use ::watch_sync::WatchSyncError;
+use crate::MAINTENANCE_ROOT;
 
 #[test]
 fn a_catch_up_that_ran_marks_its_hold_caught_up_and_its_waiters_get_the_outcome() {

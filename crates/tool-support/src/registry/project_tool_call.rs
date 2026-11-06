@@ -1,6 +1,9 @@
 //! `Tool` requires these methods in one implementation; project execution is shared in `call_with_answer`.
 use super::project_tool::ProjectTool;
-use crate::server::protocol::{SessionCall, Tool, ToolCall, ToolResult};
+use ::server_core::protocol::SessionCall;
+use ::server_core::protocol::Tool;
+use ::server_core::protocol::ToolCall;
+use ::server_core::protocol::ToolResult;
 use serde_json::Value;
 
 impl Tool for ProjectTool {

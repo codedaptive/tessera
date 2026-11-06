@@ -2,7 +2,7 @@
 //! must be converted on the original line, not the byte-preserving blanked text, without rewriting edge metadata.
 
 use crate::support::e2e::Graph;
-use tessera::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn utf16_columns_reach_scoped_aliases_and_preserve_the_emitted_edge_position() {

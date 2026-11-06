@@ -1,6 +1,7 @@
 use super::one_owners_method::one_owners_method;
-use crate::resolve::{context::MemoryContext, frameworks::test_support::target};
-use crate::shared::NodeKind;
+use ::resolve_base::context::MemoryContext;
+use crate::frameworks::test_support::target;
+use ::shared::NodeKind;
 
 #[test]
 fn request_overload_precedes_earlier_overloads_and_different_owners_are_ambiguous() {
@@ -18,7 +19,7 @@ fn request_overload_precedes_earlier_overloads_and_different_owners_are_ambiguou
     request.start_line = 4;
     request.end_line = 4;
     let owner =
-        |node: &crate::shared::Node| node.qualified_name.rsplit_once("::").unwrap().0.to_string();
+        |node: &::shared::Node| node.qualified_name.rsplit_once("::").unwrap().0.to_string();
     assert_eq!(
         one_owners_method(&[first.clone(), request.clone()], owner, &ctx),
         Some("request".into())

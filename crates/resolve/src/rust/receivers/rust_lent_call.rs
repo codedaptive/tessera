@@ -1,15 +1,20 @@
 //! `rust_lent_call`: lending is not Deref; NonNull exposes its pointee only through as_ref/as_mut.
 
-use crate::resolve::rust::{
-    calls::{rust_methods_named, rust_pick_method, rust_through_wrapper, rust_typed_method_call},
-    scope::is_rust_trait_impl_method,
-    types::{
-        rust_generic_bounds, rust_is_std_type, rust_path_head, rust_read_type, rust_type_lookup,
-        rust_type_text_at, RustCallResult, RustWrittenType,
-    },
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::calls::rust_methods_named;
+use crate::rust::calls::rust_pick_method;
+use crate::rust::calls::rust_through_wrapper;
+use crate::rust::calls::rust_typed_method_call;
+use crate::rust::scope::is_rust_trait_impl_method;
+use crate::rust::types::rust_generic_bounds;
+use crate::rust::types::rust_is_std_type;
+use crate::rust::types::rust_path_head;
+use crate::rust::types::rust_read_type;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::types::rust_type_text_at;
+use crate::rust::types::RustCallResult;
+use crate::rust::types::RustWrittenType;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn rust_lent_call(
     mut written: RustWrittenType,
@@ -75,7 +80,7 @@ fn owner_decision(
 fn pinned_call(written: &RustWrittenType, r: &UnresolvedRef, cx: RustCx) -> RustCallResult {
     let read = rust_read_type(written, r, cx);
     let inner = match &read.kind {
-        crate::resolve::rust::types::RustTypeKind::Named { name, .. } => Some(name.as_str()),
+        crate::rust::types::RustTypeKind::Named { name, .. } => Some(name.as_str()),
         _ => None,
     };
     let own = inner.map_or_else(Vec::new, |inner| {

@@ -1,7 +1,8 @@
 //! `ImportStrategy`: how the driver asks the import resolver, without depending on it.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::types::{ResolvedRef, UnresolvedRef};
+use crate::context::ResolutionContext;
+use crate::types::ResolvedRef;
+use crate::types::UnresolvedRef;
 
 /// The import resolver as the driver sees it (the fork's `resolveViaImport` and the pre-filter's import escapes).
 pub trait ImportStrategy {

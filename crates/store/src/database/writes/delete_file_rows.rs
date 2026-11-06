@@ -1,8 +1,8 @@
 //! `Store::delete_file_rows`: remove everything a file contributed, for a sync.
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::writes::delete_rows_of_file::delete_rows_of_file;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::writes::delete_rows_of_file::delete_rows_of_file;
 
 impl Store {
     /// Delete the file at `path` and everything that hangs off its nodes, in one transaction: edges from or to them,

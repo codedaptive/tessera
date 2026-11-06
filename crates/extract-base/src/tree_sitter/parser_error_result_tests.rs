@@ -3,7 +3,9 @@
 use std::time::{Duration, Instant};
 
 use super::parser_error_result;
-use crate::shared::{ExtractionError, Language, Severity};
+use ::shared::ExtractionError;
+use ::shared::Language;
+use ::shared::Severity;
 
 fn only_error(language: Language) -> ExtractionError {
     let result = parser_error_result("src/app.erl", language, Instant::now());

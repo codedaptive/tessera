@@ -1,8 +1,10 @@
 //! Only `extends` and `implements` references are inheritance references.
 
 use super::is_inheritance_ref;
-use crate::resolve::test_support::uref;
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use crate::test_support::uref;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 fn of_kind(kind: ReferenceKind) -> bool {
     is_inheritance_ref(&uref("a", "B", kind, "a.ts", Language::Typescript, 1))

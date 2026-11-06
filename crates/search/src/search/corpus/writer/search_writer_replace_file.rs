@@ -3,9 +3,9 @@
 use super::retire_docs::retire_docs;
 use super::search_writer::SearchWriter;
 use super::unique_nodes::unique_nodes;
-use crate::tools::search::corpus::doc_row::doc_row;
-use crate::tools::search::corpus::doc_tier::DocTier;
-use crate::tools::search::corpus::node_search_tokens::node_search_tokens;
+use crate::search::corpus::doc_row::doc_row;
+use crate::search::corpus::doc_tier::DocTier;
+use crate::search::corpus::node_search_tokens::node_search_tokens;
 
 impl SearchWriter {
     /// Inside a batch: the file at `path` now holds exactly `nodes`. Its earlier live nodes, and any live node with
@@ -14,7 +14,7 @@ impl SearchWriter {
     pub fn replace_file(
         &mut self,
         path: &str,
-        nodes: &[crate::shared::Node],
+        nodes: &[::shared::Node],
     ) -> Result<(), String> {
         let (Some(handles), Some(meta)) = (self.handles.as_ref(), self.batch.as_mut()) else {
             return Err("search sidecar: replace_file outside begin/commit".to_string());

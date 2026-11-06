@@ -2,8 +2,9 @@
 
 use regex::Regex;
 
-use crate::resolve::context::{file_lines, ResolutionContext};
-use crate::shared::Node;
+use ::resolve_base::context::file_lines;
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Node;
 
 /// Whether `func`'s body binds `name` itself (fork `bindsNameItself`): a `var`/`val`/`let`, an `out` variable, a
 /// `foreach` or `for (… name :` loop variable, or a lambda parameter (`name =>`, `(a, name) =>`, `name ->`). Such a

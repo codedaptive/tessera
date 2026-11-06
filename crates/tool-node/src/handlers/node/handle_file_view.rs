@@ -1,17 +1,18 @@
 //! `handle_file_view`: `codegraph_node`'s file mode, a file read like the Read tool.
 
-use crate::server::projects::ProjectHandle;
-use crate::server::protocol::ToolResult;
-use crate::shared::{NodeKind, PROGRAM_NAME};
-use crate::tools::disk::path_within_root;
-use crate::tools::graph::reader::GraphReader;
-use crate::tools::handlers::tool_failure;
-use crate::tools::project::IndexedProject;
-use crate::tools::text::truncate_output;
+use ::server_core::projects::ProjectHandle;
+use ::server_core::protocol::ToolResult;
+use ::shared::NodeKind;
+use ::shared::PROGRAM_NAME;
+use ::graph::disk::path_within_root;
+use ::graph::graph::reader::GraphReader;
+use ::tool_support::handlers::tool_failure;
+use ::tool_support::project::IndexedProject;
+use ::tool_support::text::truncate_output;
 
 use super::dependents_summary::dependents_summary;
 use super::file_symbol_map::file_symbol_map;
-use super::is_config_language::is_config_language;
+use ::tool_support::handlers::node::is_config_language::is_config_language;
 use super::numbered_file_text::numbered_file_text;
 use super::resolve_indexed_file::resolve_indexed_file;
 

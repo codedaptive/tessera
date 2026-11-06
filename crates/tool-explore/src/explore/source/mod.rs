@@ -1,4 +1,5 @@
-//! Byte-preserving source-span rendering, delivery proof and bounded completeness metadata.
+//! tool-explore's modules from the tools lane.
+
 mod bias_header_symbols;
 pub use bias_header_symbols::bias_header_symbols;
 mod elided_body_note;
@@ -28,7 +29,6 @@ pub use header_symbols::HeaderSymbols;
 mod join_parts_with_named_gaps;
 pub use join_parts_with_named_gaps::join_parts_with_named_gaps;
 mod number_source_lines;
-pub use number_source_lines::number_source_lines;
 mod render_source_range;
 pub use render_source_range::render_source_range;
 mod room_for_lines;
@@ -119,3 +119,5 @@ mod symbols_between_ranges_tests;
 mod symbols_not_in_ranges_tests;
 #[cfg(test)]
 mod window_to_ceiling_tests;
+
+pub use number_source_lines::number_source_lines;

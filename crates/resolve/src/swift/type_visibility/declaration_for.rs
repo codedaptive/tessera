@@ -6,8 +6,9 @@ use super::pick_declaration::pick_declaration;
 use super::scored::Scored;
 use super::swift_types::SwiftTypes;
 use super::written_path::written_path;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{Language, Node};
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
+use ::shared::Node;
 
 impl SwiftTypes<'_> {
     /// The project's own declaration of the type a site names, when exactly one fits.

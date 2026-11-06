@@ -2,12 +2,14 @@
 
 use std::path::Path;
 
-use crate::server::lockfile::is_process_alive;
-use crate::server::writer::{
-    is_rebuild_in_progress, read_writer_lock, writer_lock_held_message, writer_pid_path, REBUILD_LOCK_FILE,
-    WRITER_LOCK_FILE,
-};
-use crate::sync::WatchSyncError;
+use ::host_lock::lockfile::is_process_alive;
+use ::host_lock::writer::is_rebuild_in_progress;
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::writer_lock_held_message;
+use ::host_lock::writer::writer_pid_path;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::watch_sync::WatchSyncError;
 
 /// `LockUnavailable` (the fork's `LockUnavailableError`) when another live process holds `rebuild.pid` of `root`
 /// (an index rebuild) or its `writer.pid`; `None` when the root is free for this process to write. A sync job asks

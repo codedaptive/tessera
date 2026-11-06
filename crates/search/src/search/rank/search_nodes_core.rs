@@ -8,12 +8,15 @@ use super::{
 };
 use super::fts_candidate_page::fts_candidate_page;
 use super::fuzzy_candidate_page::fuzzy_candidate_page;
-use crate::shared::Node;
-use crate::store::Store;
-use crate::tools::search::corpus::SearchReader;
-use crate::tools::search::js_length;
-use crate::tools::search::query::{field_filters_of, parse_query, passes_field_filters};
-use crate::tools::search::scoring::{search_score, PathRelevanceQuery};
+use ::shared::Node;
+use ::store::Store;
+use crate::search::corpus::SearchReader;
+use crate::search::js_length;
+use crate::search::query::field_filters_of;
+use crate::search::query::parse_query;
+use crate::search::query::passes_field_filters;
+use crate::search::scoring::search_score;
+use crate::search::scoring::PathRelevanceQuery;
 
 use super::like_gate_rejects::like_gate_rejects;
 use super::search_budgets::SearchBudgets;

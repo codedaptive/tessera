@@ -1,8 +1,10 @@
 //! `indexed_text`: the text the index parses and hashes for a file read with `read_bounded_source`.
 
-use crate::extract::{
-    has_mpeg_ts_extension, is_mpeg_transport_stream, oversize_stamp, BoundedSource, MPEG_TS_SNIFF_BYTES,
-};
+use crate::has_mpeg_ts_extension;
+use crate::is_mpeg_transport_stream;
+use crate::oversize_stamp;
+use crate::BoundedSource;
+use crate::MPEG_TS_SNIFF_BYTES;
 
 /// The fork's `readSourceOrStamp`: the oversize stamp when the file is over the limit (its bytes were never read);
 /// `None` when a `.ts` file's head is an MPEG transport stream, which is video, not TypeScript; otherwise the bytes

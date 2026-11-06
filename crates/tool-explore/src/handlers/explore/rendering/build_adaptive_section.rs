@@ -4,13 +4,11 @@ use super::{
     build_adaptive_source, dedupe_source_parts, wanted_from_nodes, BuiltSource, FileBudget,
     RenderContext,
 };
-use crate::tools::{
-    explore::{
-        session::ExploreLineRange,
-        source::{file_section_header, prove_emitted_ranges, SourceView},
-    },
-    search::js_length,
-};
+use crate::explore::session::ExploreLineRange;
+use crate::explore::source::file_section_header;
+use crate::explore::source::prove_emitted_ranges;
+use crate::explore::source::SourceView;
+use ::search::search::js_length;
 pub(crate) fn build_adaptive_section(
     ctx: &RenderContext<'_>,
     group: &ExploreFileGroup,
@@ -46,7 +44,7 @@ pub(crate) fn build_adaptive_section(
     let dd = dedupe_source_parts(view, &selected.parts, served);
     let mut parts = dd.parts;
     let mut trimmed = 0usize;
-    let with_tail = |parts: &[crate::tools::explore::source::SourcePart], extra: usize| {
+    let with_tail = |parts: &[crate::explore::source::SourcePart], extra: usize| {
         let mut lines = parts.iter().map(|p| p.text.clone()).collect::<Vec<_>>();
         let dropped = selected.dropped + extra;
         if dropped > 0 {

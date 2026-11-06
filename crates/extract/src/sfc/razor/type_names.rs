@@ -1,6 +1,7 @@
 //! `type_names`: the fork's `RazorExtractor.typeNames`.
 
-use super::super::super::js::{is_js_space, js_trim};
+use ::source_files::js::is_js_space;
+use ::source_files::js::js_trim;
 use super::last_segment;
 
 /// The capitalized type names in the type expression `expr` (a `js_view`): split at runs of `<`, `>`, `,` and

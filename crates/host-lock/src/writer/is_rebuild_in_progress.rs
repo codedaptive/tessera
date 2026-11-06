@@ -1,7 +1,7 @@
 //! Whether an index rebuild owns a project.
 
 use super::{read_writer_lock, REBUILD_LOCK_FILE};
-use crate::server::lockfile::is_process_alive;
+use crate::lockfile::is_process_alive;
 use std::path::Path;
 
 /// Whether another live process holds `rebuild.pid` of `project_root`, as the fork's `isRebuildInProgress`: the

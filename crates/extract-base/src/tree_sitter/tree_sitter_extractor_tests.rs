@@ -6,7 +6,12 @@
 
 use super::extract_tree_sitter;
 use super::rust_test_extractor::RustTestExtractor;
-use crate::shared::{EdgeKind, ExtractionResult, Node, NodeKind, ReferenceKind, Severity};
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+use ::shared::Severity;
 
 fn run(source: &str) -> ExtractionResult {
     extract_tree_sitter("src/sample.rs", source, &RustTestExtractor)

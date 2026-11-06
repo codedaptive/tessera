@@ -4,8 +4,9 @@ use super::rust_join::rust_join;
 use super::rust_module::RustModule;
 use super::rust_walk_modules::rust_walk_modules;
 use super::walked::Walked;
-use crate::resolve::rust::uses::{rust_block_at, rust_uses_of};
-use crate::resolve::rust::RustCx;
+use crate::rust::uses::rust_block_at;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::RustCx;
 
 /// How many `pub use` hops the walk follows through re-exported modules.
 const MAX_DEPTH: usize = 8;

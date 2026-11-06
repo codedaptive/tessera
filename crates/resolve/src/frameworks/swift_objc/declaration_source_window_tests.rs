@@ -2,9 +2,11 @@
 //! declaration's line and the three lines above it, joined by '\n'; nothing when the file cannot be read.
 
 use super::declaration_source_window::declaration_source_window;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::test_support::node;
-use crate::shared::{Language, Node, NodeKind};
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::node;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// Six numbered lines; the declaration a test asks about is on the line it names.
 const SIX: &str = "l1\nl2\nl3\nl4\nl5\nl6\n";

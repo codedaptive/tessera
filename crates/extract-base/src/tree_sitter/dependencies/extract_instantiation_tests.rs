@@ -1,5 +1,6 @@
 use super::super::{callable_test_support::CallableFixture, extract_tree_sitter};
-use crate::shared::{EdgeKind, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 #[test]
 fn qualified_generic_constructors_name_the_bare_class_and_keep_child_calls() {
     let result = extract_tree_sitter(

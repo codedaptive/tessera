@@ -1,6 +1,6 @@
 //! `ident_end`: the macro-method pass's `wordEnd`.
 
-use crate::extract::js::is_word;
+use ::source_files::js::is_word;
 
 /// The end of the ASCII identifier (`[A-Za-z_]\w*`) starting at `at` in `view`, or None when none starts there.
 pub(crate) fn ident_end(view: &[u8], at: usize) -> Option<usize> {

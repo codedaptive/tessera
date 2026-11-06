@@ -7,7 +7,7 @@ fn opening_another_reader_preserves_the_live_readers_posix_lock() {
     use rusqlite::{Connection, ErrorCode};
     use std::process::Command;
     use std::time::Duration;
-    use tessera::store::Store;
+    use ::store::Store;
 
     if let Some(path) = std::env::var_os("TESSERA_READER_LOCK_CHILD") {
         let connection = Connection::open(path).unwrap();

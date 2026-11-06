@@ -1,6 +1,7 @@
 //! Definition starts absent from every source span actually delivered.
 use super::ElidedSymbolRef;
-use crate::tools::explore::session::{ranges_cover, ExploreLineRange};
+use crate::explore::session::ranges_cover;
+use crate::explore::session::ExploreLineRange;
 pub fn symbols_not_in_ranges(
     candidates: &[ElidedSymbolRef],
     ranges: &[ExploreLineRange],

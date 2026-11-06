@@ -9,14 +9,14 @@ use std::time::{Duration, Instant};
 
 use super::measurement_phase::MeasurementPhase;
 use super::measurement_stop::MeasurementStop;
-use crate::store::Store;
+use ::store::Store;
 
 /// Drop after all held callers are released, before the fixture's project and index are removed.
 pub(super) struct EndMeasurements;
 
 impl Drop for EndMeasurements {
     fn drop(&mut self) {
-        crate::sync::end_freshness_measurements();
+        crate::end_freshness_measurements();
     }
 }
 
@@ -27,7 +27,7 @@ pub(super) const LIMIT: Duration = Duration::from_secs(10);
 pub(super) const LONG: Duration = Duration::from_secs(60);
 
 /// Serializes tests sharing the status registry, including other modules' unit tests such as server daemon-stop tests.
-/// Those tests acquire it as `crate::sync::measurement_test_lock()`, which recovers from a poisoned lock.
+/// Those tests acquire it as `crate::measurement_test_lock()`, which recovers from a poisoned lock.
 pub(crate) static PROBES: Mutex<()> = Mutex::new(());
 
 pub(crate) fn probe() -> MutexGuard<'static, ()> {

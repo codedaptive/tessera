@@ -3,7 +3,7 @@
 use serde_json::Value;
 
 use super::SearchResult;
-use crate::shared::js_number_string;
+use ::shared::js_number_string;
 
 /// Render hits as `JSON.stringify(results, null, 2)`, without a trailing newline.
 /// The row's key order, null visibility and concrete flags differ from `Node`'s serde shape;

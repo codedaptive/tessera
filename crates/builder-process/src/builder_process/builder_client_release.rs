@@ -3,7 +3,7 @@
 use super::client_key::client_key;
 use super::client_rpc::client_rpc;
 use super::BuilderClient;
-use crate::sync::BuilderRequest;
+use ::builder::BuilderRequest;
 
 impl BuilderClient {
     /// Ask the builder to stop the root's watcher, close its index and free `writer.pid`. Wait for the reply at most

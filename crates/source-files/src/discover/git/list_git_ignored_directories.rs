@@ -2,9 +2,9 @@
 
 use std::path::Path;
 
-use crate::extract::discover::is_whole_cwd_entry;
-use crate::extract::discover::normalize_path;
-use crate::extract::discover::run_git;
+use crate::discover::is_whole_cwd_entry;
+use crate::discover::normalize_path;
+use crate::discover::run_git;
 
 /// The fork's `listGitIgnoredDirectories`: `git ls-files -o -i --exclude-standard --directory` from `root`, each entry
 /// relative to `root` (git prints paths relative to its working directory, also when `root` is a subfolder of the

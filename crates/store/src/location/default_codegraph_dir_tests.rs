@@ -2,6 +2,6 @@
 
 #[test]
 fn the_public_default_is_codegraph() {
-    let default: &str = crate::store::location::DEFAULT_CODEGRAPH_DIR;
+    let default: &str = crate::location::DEFAULT_CODEGRAPH_DIR;
     assert_eq!(default, ".codegraph");
 }

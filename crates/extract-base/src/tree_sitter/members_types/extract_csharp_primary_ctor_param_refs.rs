@@ -1,7 +1,7 @@
 //! Primary constructor parameters live in a direct parameter_list, not a parameters field.
 
 use super::super::ExtractorContext;
-use crate::shared::Language;
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

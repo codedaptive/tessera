@@ -1,9 +1,18 @@
 //! `GraphReader` for `StoreGraph`: every read over a real index equals `InMemoryGraph`'s over the same rows, order
 //! included; the reads the store does not have yet give their neutral result.
 
-use crate::shared::{Edge, EdgeKind as E, FileRecord, Language, Node, NodeKind as K};
-use crate::tools::graph::reader::{GraphReader, InMemoryGraph};
-use crate::tools::graph::test_support::{edge, file, graph_fixture_rows, node};
+use ::shared::Edge;
+use ::shared::EdgeKind as E;
+use ::shared::FileRecord;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind as K;
+use crate::graph::reader::GraphReader;
+use crate::graph::reader::InMemoryGraph;
+use crate::graph::test_support::edge;
+use crate::graph::test_support::file;
+use crate::graph::test_support::graph_fixture_rows;
+use crate::graph::test_support::node;
 
 use super::test_index::TestIndex;
 

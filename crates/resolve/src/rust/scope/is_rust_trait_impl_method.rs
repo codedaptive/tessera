@@ -1,9 +1,10 @@
 //! `is_rust_trait_impl_method`: does a Rust method sit in an `impl Trait for Type` block?
 
 use super::rust_impl_header_line::rust_impl_header_line;
-use crate::resolve::rust::rust_lines_of;
-use crate::resolve::rust::RustCx;
-use crate::shared::{Node, NodeKind};
+use crate::rust::rust_lines_of;
+use crate::rust::RustCx;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 /// Whether the Rust method `candidate` sits in an `impl Trait for Type` block (the fork's `isRustTraitImplMethod`):
 /// such a method carries no `pub` (the trait decides its visibility), so the extractor records it as private; it is

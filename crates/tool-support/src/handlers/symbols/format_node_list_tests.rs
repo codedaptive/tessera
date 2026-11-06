@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use crate::shared::NodeKind;
-use crate::tools::handlers::test_graph::symbol;
+use ::shared::NodeKind;
+use crate::handlers::test_graph::symbol;
 
 use super::format_node_list::format_node_list;
 

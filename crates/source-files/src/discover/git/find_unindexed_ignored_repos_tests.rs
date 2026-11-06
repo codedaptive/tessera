@@ -1,7 +1,8 @@
 use std::fs;
 
-use crate::extract::discover::run_git;
-use crate::extract::discover::{find_unindexed_ignored_repos, ScanConfig};
+use crate::discover::run_git;
+use crate::discover::find_unindexed_ignored_repos;
+use crate::discover::ScanConfig;
 
 #[test]
 fn names_the_ignored_repos_not_opted_in() {

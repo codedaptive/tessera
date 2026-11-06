@@ -1,7 +1,9 @@
 //! `optional_text`: an optional text column.
 
 use super::text::text;
-use crate::store::row::{ColumnSource, RowError, SqlValue};
+use crate::row::ColumnSource;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 /// The text in `column`, or `None` when the column is absent or NULL (the fork's `row.x ?? undefined`). An empty
 /// string stays an empty string.

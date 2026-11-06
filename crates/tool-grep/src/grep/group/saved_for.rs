@@ -1,5 +1,7 @@
-use crate::store::{Store, StoreError};
-use crate::tools::grep::result::{GrepGroup, GrepSaved};
+use ::store::Store;
+use ::store::StoreError;
+use crate::grep::result::GrepGroup;
+use crate::grep::result::GrepSaved;
 use std::collections::HashSet;
 
 /// Port of grep-core.ts `savedFor`: sum indexed sizes once per retained path with a row.

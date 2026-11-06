@@ -1,14 +1,16 @@
 //! The server's ensure gate and the lifecycle guidance a call must answer before its handler runs.
 
-use super::building_note::building_note;
-use super::insert_bounded::insert_bounded;
+use ::server_core::protocol::building_note::building_note;
+use ::server_core::protocol::insert_bounded::insert_bounded;
 use super::needs_builder_ensure::needs_builder_ensure;
-use crate::server::anchor::{git_root_by_stat, select_index_root_for_call};
-use super::unbuilt_directory_note::unbuilt_directory_note;
-use super::unseeded_worktree_note::unseeded_worktree_note;
-use crate::server::builder::ProjectEnsureOutcome;
-use crate::server::engine::Engine;
-use crate::server::writer::{read_writer_lock, REBUILD_LOCK_FILE};
+use ::server_core::anchor::git_root_by_stat;
+use ::server_core::anchor::select_index_root_for_call;
+use ::server_core::protocol::unbuilt_directory_note::unbuilt_directory_note;
+use ::server_core::protocol::unseeded_worktree_note::unseeded_worktree_note;
+use crate::builder::ProjectEnsureOutcome;
+use crate::engine::Engine;
+use ::host_lock::writer::read_writer_lock;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
 use std::path::Path;
 
 /// None lets the handler run. Building is an immediate success-shaped note unless a decoded rebuild.pid

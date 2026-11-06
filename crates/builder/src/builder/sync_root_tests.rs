@@ -2,8 +2,8 @@ use super::builder_test_support::{has_node, indexed_repo, service, write, OtherP
 use super::caught_up::caught_up;
 use super::hold_root::hold_root;
 use super::sync_root::sync_root;
-use crate::server::writer::WRITER_LOCK_FILE;
-use crate::sync::WatchSyncError;
+use ::host_lock::writer::WRITER_LOCK_FILE;
+use ::watch_sync::WatchSyncError;
 
 #[test]
 fn a_held_root_syncs_as_a_job_and_answers_the_files_changed() {

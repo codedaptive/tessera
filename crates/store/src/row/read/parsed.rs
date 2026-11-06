@@ -3,7 +3,8 @@
 use std::str::FromStr;
 
 use super::text::text;
-use crate::store::row::{ColumnSource, RowError};
+use crate::row::ColumnSource;
+use crate::row::RowError;
 
 /// The variant the text in `column` names. A name the enum does not know is `RowError::UnknownValue`; the fork
 /// casts it through unchecked, which a Rust enum cannot hold.

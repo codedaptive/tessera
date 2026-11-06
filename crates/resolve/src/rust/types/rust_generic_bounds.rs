@@ -1,11 +1,11 @@
 //! `rust_generic_bounds`: parameters belong to the function and impl around their written site.
 
 use super::RustWrittenType;
-use crate::resolve::rust::{
-    scope::rust_scopes_of,
-    scopes::{rust_bounds_of, rust_fn_at, rust_impl_at},
-    RustCx,
-};
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::rust_bounds_of;
+use crate::rust::scopes::rust_fn_at;
+use crate::rust::scopes::rust_impl_at;
+use crate::rust::RustCx;
 
 pub(crate) fn rust_generic_bounds(
     name: &str,

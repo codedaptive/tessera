@@ -1,5 +1,5 @@
 use super::*;
-use crate::shared::NodeKind;
+use ::shared::NodeKind;
 #[test]
 fn only_definition_starts_strictly_in_the_hole_count() {
     let n = |name: &str, kind: NodeKind, start_line| ElidedSymbolRef {

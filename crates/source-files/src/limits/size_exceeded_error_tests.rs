@@ -1,5 +1,5 @@
 use super::size_exceeded_error;
-use crate::shared::Severity;
+use ::shared::Severity;
 
 #[test]
 fn is_the_forks_size_exceeded_warning() {

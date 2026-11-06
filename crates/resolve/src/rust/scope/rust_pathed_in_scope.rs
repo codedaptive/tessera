@@ -6,14 +6,18 @@ use super::is_rust_associated_item::is_rust_associated_item;
 use super::is_rust_generic_param::is_rust_generic_param;
 use super::rust_qualified_self::rust_qualified_self;
 use super::rust_trait_impl_header::rust_trait_impl_header;
-use crate::resolve::rust::cargo::{
-    rust_dependency_crates, rust_project_crates, rust_use_can_reach,
-};
-use crate::resolve::rust::modules::rust_module_name;
-use crate::resolve::rust::uses::rust_uses_of;
-use crate::resolve::rust::{rust_byte_column, RustCx};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Node, NodeKind, ReferenceKind};
+use crate::rust::cargo::rust_dependency_crates;
+use crate::rust::cargo::rust_project_crates;
+use crate::rust::cargo::rust_use_can_reach;
+use crate::rust::modules::rust_module_name;
+use crate::rust::uses::rust_uses_of;
+use crate::rust::rust_byte_column;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 /// An associated item through a path: `Self::Err` in its impl, `<T as FromStr>::Err`; no module path names one (axum's
 /// `std::error::Error` is std's, not its file's `impl IntoResponseParts`'s `type Error`). A qualified self reads as

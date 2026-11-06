@@ -1,10 +1,10 @@
 //! `Store::write_batch`: write nodes, edges, references and file records in one transaction.
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::writes::batch_report::BatchReport;
-use crate::store::database::writes::store_batch::StoreBatch;
-use crate::store::database::writes::write_rows::write_rows;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::writes::batch_report::BatchReport;
+use crate::database::writes::store_batch::StoreBatch;
+use crate::database::writes::write_rows::write_rows;
 
 impl Store {
     /// Write `batch` in one transaction: all of it or, on an error, none of it. The builder writes one file's

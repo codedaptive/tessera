@@ -6,8 +6,10 @@
 
 use super::native_fixture::Native;
 use super::observe::{all_refs, extract_checked, kinds_named, node_named, refs_from};
-use crate::extract::tree_sitter::MetadataHooks;
-use crate::shared::{EdgeKind, Language, NodeKind};
+use crate::tree_sitter::MetadataHooks;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 // Guard, covered (tree-sitter.ts:227-233, 7880-7895): a generic supertype is named by its base type, so the Extends
 // reference reads `Base`, not `Base<T>`.

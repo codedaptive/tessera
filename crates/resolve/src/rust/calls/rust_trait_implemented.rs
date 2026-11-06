@@ -1,12 +1,12 @@
 //! `rust_trait_implemented`: direct and bounded blanket impls for provided trait methods.
 
-use crate::resolve::rust::{
-    scope::{parse_rust_impl_header, rust_scopes_of},
-    scopes::rust_bounds_of,
-    types::rust_path_head,
-    RustCx,
-};
-use crate::shared::{Language, NodeKind};
+use crate::rust::scope::parse_rust_impl_header;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::rust_bounds_of;
+use crate::rust::types::rust_path_head;
+use crate::rust::RustCx;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 pub(crate) fn rust_trait_implemented(
     trait_name: &str,

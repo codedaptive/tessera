@@ -1,10 +1,9 @@
 //! `rust_deref_target`: a custom pointer's Target, read in its impl's lexical scope.
 
 use super::{rust_captures, RustWrittenType};
-use crate::resolve::rust::{
-    scope::{parse_rust_impl_header, rust_scopes_of},
-    RustCx,
-};
+use crate::rust::scope::parse_rust_impl_header;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::RustCx;
 
 pub(crate) fn rust_deref_target(
     name: &str,

@@ -1,6 +1,7 @@
 use super::print_index_warnings;
-use crate::cli::ASCII_GLYPHS;
-use crate::shared::{ExtractionError, Severity};
+use ::cli_support::ASCII_GLYPHS;
+use ::shared::ExtractionError;
+use ::shared::Severity;
 
 fn error(code: &str, severity: Severity, message: &str, file: Option<&str>) -> ExtractionError {
     ExtractionError { code: Some(code.into()), severity, message: message.into(),

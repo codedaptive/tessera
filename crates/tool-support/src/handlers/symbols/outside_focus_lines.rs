@@ -1,7 +1,7 @@
 //! The separately capped outside-focus part of a callers answer.
 
 use super::node_list_line;
-use crate::shared::Node;
+use ::shared::Node;
 use std::collections::HashMap;
 
 /// The fork's `outsideFocusLines` (src/mcp/tools.ts, 4fdda779): count the full outside set, show its first

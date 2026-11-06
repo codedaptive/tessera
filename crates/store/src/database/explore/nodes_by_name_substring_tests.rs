@@ -1,8 +1,11 @@
 //! The fork's LIKE scan: filters, exclude-prefix, default and signed limits, and SQLite length order.
 
-use crate::shared::{Language, NodeKind};
-use crate::store::database::test_store::{node, writer};
-use crate::store::{NameSubstringOptions, StoreBatch};
+use ::shared::Language;
+use ::shared::NodeKind;
+use crate::database::test_store::node;
+use crate::database::test_store::writer;
+use crate::NameSubstringOptions;
+use crate::StoreBatch;
 
 #[test]
 fn substring_like_filters_and_length_order() {

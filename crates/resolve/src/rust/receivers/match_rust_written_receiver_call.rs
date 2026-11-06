@@ -1,18 +1,20 @@
 //! `match_rust_written_receiver_call`: bare and normalized chain calls are typed from their written receiver.
 
 use super::rust_receiver_text;
-use crate::resolve::rust::{
-    calls::{rust_derived_trait_method, rust_methods_named, rust_typed_method_call},
-    modules::rust_ref_offset,
-    scope::rust_scopes_of,
-    types::{
-        rust_read_type, rust_std_methods, rust_type_lookup, RustCallResult, RustTypeKind,
-        RustTypeRead,
-    },
-    values::rust_value_type,
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::calls::rust_derived_trait_method;
+use crate::rust::calls::rust_methods_named;
+use crate::rust::calls::rust_typed_method_call;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::types::rust_read_type;
+use crate::rust::types::rust_std_methods;
+use crate::rust::types::rust_type_lookup;
+use crate::rust::types::RustCallResult;
+use crate::rust::types::RustTypeKind;
+use crate::rust::types::RustTypeRead;
+use crate::rust::values::rust_value_type;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 /// The typed lookup's answer for the receiver's written type; when it names no method, the derive fallback, which the
 /// fork tries on a written receiver only (26743–26745). An unread lookup leaves the call to the other strategies.

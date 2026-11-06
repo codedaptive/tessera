@@ -6,7 +6,9 @@ use std::fs;
 use std::time::{Duration, SystemTime};
 
 use serde_json::{json, Value};
-use tessera::extract::{add_include_ignored_patterns, load_extension_overrides, load_include_ignored_patterns};
+use ::source_files::add_include_ignored_patterns;
+use ::source_files::load_extension_overrides;
+use ::source_files::load_include_ignored_patterns;
 
 use crate::discovery_support::temp_tree;
 use crate::project_config_support::{cache_lock, config_path, read_config, set_mtime, strings, write_config, write_json};

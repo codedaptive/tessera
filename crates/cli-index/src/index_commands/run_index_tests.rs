@@ -1,8 +1,12 @@
 use super::{build_index, run_index};
-use crate::cli::{index_support::IndexOptions, ASCII_GLYPHS, ServeEnv};
-use crate::shared::{test_support::TempDir, PROGRAM_NAME};
-use crate::store::location::{create_directory, database_path};
-use crate::store::Store;
+use crate::index_support::IndexOptions;
+use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::ServeEnv;
+use ::shared::test_support::TempDir;
+use ::shared::PROGRAM_NAME;
+use ::store::location::create_directory;
+use ::store::location::database_path;
+use ::store::Store;
 
 #[test]
 fn quiet_still_names_an_uninitialized_explicit_path_and_how_to_initialize_it() {

@@ -2,7 +2,8 @@
 
 use persistence_kit::StoragePredicate;
 
-use crate::store::database::query::text_in_chunks::{text_in_chunks, IN_CHUNK};
+use crate::database::query::text_in_chunks::text_in_chunks;
+use crate::database::query::text_in_chunks::IN_CHUNK;
 
 fn sizes(predicates: &[StoragePredicate]) -> Vec<usize> {
     predicates

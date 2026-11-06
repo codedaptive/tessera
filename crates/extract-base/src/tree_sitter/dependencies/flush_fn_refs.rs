@@ -1,7 +1,11 @@
 //! Whole-file function/import gate and first-use deduplication (f2b04c92 tree-sitter.ts:1182-1287).
 
 use super::{super::ExtractorContext, function_ref_spec, go_ref_scope, CaptureMode};
-use crate::shared::{is_generated_file, EdgeKind, Language, NodeKind, ReferenceKind};
+use ::shared::is_generated_file;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 use std::collections::{HashMap, HashSet};
 

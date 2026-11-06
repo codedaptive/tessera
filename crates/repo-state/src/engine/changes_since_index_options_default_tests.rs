@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use super::changes_since_index_options::ChangesSinceIndexOptions;
-use crate::extract::ScanConfig;
+use ::source_files::ScanConfig;
 
 #[test]
 fn the_default_is_the_forks_eight_second_probe_on_the_system_clock() {

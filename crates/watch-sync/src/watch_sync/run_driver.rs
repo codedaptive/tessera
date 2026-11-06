@@ -7,7 +7,8 @@ use std::time::Instant;
 use super::driver_message::DriverMessage;
 use super::driver_shared::DriverShared;
 use super::{SyncRunner, WatchSyncError};
-use crate::sync::{now_ms, FileWatcher};
+use ::index::now_ms;
+use ::watcher::FileWatcher;
 
 /// Waits for a message or the retry deadline, whichever is first (never polls), then runs every sync that is due,
 /// until a stop or every sender gone. Messages that arrived during a sync are taken in before the next one starts,

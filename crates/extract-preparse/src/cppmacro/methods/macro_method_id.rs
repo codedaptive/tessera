@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use crate::ids::node_id;
+use ::kernel::ids::node_id;
 
 /// The id of a method named `name` at `line` and `column` of `file_path`: the plain node id, or with `:column`
 /// when that is taken, or with `:column:k` (k from 1) until one is free. The id is added to `taken`.

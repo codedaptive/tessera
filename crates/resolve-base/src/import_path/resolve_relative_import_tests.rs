@@ -2,7 +2,7 @@
 
 use super::resolve_relative_import::resolve_relative_import;
 use super::test_fixture::project;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn reads_from_the_importing_files_folder_suffixes_then_the_path_as_written() {

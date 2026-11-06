@@ -1,12 +1,11 @@
 //! `rust_self_type`: the implementing type or trait named by Self at a source site.
 
 use super::{rust_captures, rust_path_head};
-use crate::resolve::rust::{
-    rust_lines_of,
-    scope::{parse_rust_impl_header, rust_impl_line_at},
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::rust_lines_of;
+use crate::rust::scope::parse_rust_impl_header;
+use crate::rust::scope::rust_impl_line_at;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 /// Name, written path root, implemented trait and whether this is a trait's own body.
 pub(crate) fn rust_self_type(

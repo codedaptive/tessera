@@ -1,6 +1,6 @@
 //! An enum body under the enum's scope: members split by name, everything else visited (tree-sitter.ts:3011-3037).
 
-use crate::extract::tree_sitter::ExtractorContext;
+use crate::tree_sitter::ExtractorContext;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

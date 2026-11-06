@@ -2,7 +2,7 @@
 
 use super::refresh_view::refresh_view;
 use super::search_reader::SearchReader;
-use crate::tools::search::rank::Fts5CorpusStats;
+use crate::search::rank::Fts5CorpusStats;
 
 impl SearchReader {
     /// The corpus totals FTS5's bm25() reads, after a generation check (`refresh_view`): live nodes and their tokens

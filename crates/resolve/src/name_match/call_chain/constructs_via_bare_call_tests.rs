@@ -1,7 +1,7 @@
 //! Languages where a bare capitalized call constructs.
 
 use super::constructs_via_bare_call::constructs_via_bare_call;
-use crate::shared::Language;
+use ::shared::Language;
 
 #[test]
 fn swift_and_its_kin_construct_java_and_csharp_do_not() {

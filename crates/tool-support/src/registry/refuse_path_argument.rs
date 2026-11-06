@@ -2,8 +2,8 @@
 
 use serde_json::{Map, Value};
 
-use crate::server::protocol::ToolResult;
-use crate::tools::handlers::error_result;
+use ::server_core::protocol::ToolResult;
+use crate::handlers::error_result;
 
 /// The longest path-shaped argument, in UTF-16 units (the fork's `MAX_PATH_LENGTH`).
 const MAX_PATH_LENGTH: usize = 4_096;

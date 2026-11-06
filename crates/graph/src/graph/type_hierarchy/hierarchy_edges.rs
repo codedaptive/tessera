@@ -1,7 +1,10 @@
 //! The batched edge read of one hierarchy level, and the entry an edge makes.
 
-use crate::shared::{Edge, EdgeKind, Node, Provenance};
-use crate::tools::graph::reader::GraphReader;
+use ::shared::Edge;
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::Provenance;
+use crate::graph::reader::GraphReader;
 
 use super::hierarchy_edge_kinds::HIERARCHY_EDGE_KINDS;
 use super::hierarchy_entry::HierarchyEntry;

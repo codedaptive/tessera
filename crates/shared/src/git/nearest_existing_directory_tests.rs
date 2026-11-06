@@ -1,5 +1,5 @@
 use super::nearest_existing_directory;
-use crate::shared::test_repo::TempDir;
+use crate::test_repo::TempDir;
 
 #[test]
 fn an_existing_directory_is_its_own_answer() {

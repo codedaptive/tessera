@@ -4,9 +4,10 @@ use super::{
     decode_writer_lock, is_foreign_lock_record_with_identity, IndexIdentity, WriterAcquire,
     WriterLockInfo,
 };
-use crate::server::lockfile::{
-    create_lock_file, is_process_alive, remove_lock_if_unchanged, snapshot_lock,
-};
+use crate::lockfile::create_lock_file;
+use crate::lockfile::is_process_alive;
+use crate::lockfile::remove_lock_if_unchanged;
+use crate::lockfile::snapshot_lock;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 

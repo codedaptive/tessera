@@ -4,8 +4,9 @@ use std::path::Path;
 
 use super::count_change_core::count_change_core;
 use super::PendingChangeCounts;
-use crate::extract::ScanConfig;
-use crate::store::{Store, StoreError};
+use ::source_files::ScanConfig;
+use ::store::Store;
+use ::store::StoreError;
 
 /// Count added, modified and removed files using discovery settings and full content hashes. Discovered files
 /// whose reads fail are skipped; indexed files absent from discovery are removed. Reads the caller's connection

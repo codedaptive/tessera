@@ -2,7 +2,7 @@
 
 use std::time::{Duration, Instant};
 
-use crate::extract::ScanConfig;
+use ::source_files::ScanConfig;
 
 /// Settings used when `changes_since_index` starts a new pending measurement. Calls joining the same lexically
 /// resolved root inherit the first pending call's scan, index path, timeout and clock; their own options are ignored.

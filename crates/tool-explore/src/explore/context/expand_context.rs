@@ -1,10 +1,13 @@
 //! Expand already-ranked entry points with the fork's hierarchy, BFS, diversity and edge-recovery stages.
 use super::{append_context_edges, cap_context_subgraph, FindRelevantContextOptions};
-use crate::shared::{EdgeKind, Node, NodeKind};
-use crate::tools::graph::reader::GraphReader;
-use crate::tools::graph::traversal::{
-    GraphTraverser, Subgraph, TraversalDirection, TraversalOptions,
-};
+use ::shared::EdgeKind;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::graph::graph::reader::GraphReader;
+use ::graph::graph::traversal::GraphTraverser;
+use ::graph::graph::traversal::Subgraph;
+use ::graph::graph::traversal::TraversalDirection;
+use ::graph::graph::traversal::TraversalOptions;
 fn is_type(kind: NodeKind) -> bool {
     matches!(
         kind,

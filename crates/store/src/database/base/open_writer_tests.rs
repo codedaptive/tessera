@@ -1,8 +1,8 @@
 //! `Store::open_writer`: creates the file and folder, records the version, reopens.
 
-use crate::store::database::test_store::writer;
-use crate::store::database::Store;
-use crate::store::schema::STORE_SCHEMA_VERSION;
+use crate::database::test_store::writer;
+use crate::database::Store;
+use crate::schema::STORE_SCHEMA_VERSION;
 
 #[test]
 fn creates_the_file_and_its_folder_and_records_the_version() {

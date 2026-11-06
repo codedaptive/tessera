@@ -1,9 +1,9 @@
 //! `Store::node_kind_counts`: nodes per kind.
 
-use crate::shared::NodeKind;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::counts::value_counts::value_counts;
+use ::shared::NodeKind;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::counts::value_counts::value_counts;
 
 impl Store {
     /// The number of nodes of each kind that has any, in `NodeKind::ALL` order (the fork's `getStats` `nodesByKind`).

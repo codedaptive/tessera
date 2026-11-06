@@ -3,8 +3,8 @@
 use super::{NodeCatalog, SearchOptions, SearchResult};
 use super::search_limit::SearchLimit;
 use super::search_nodes_core::search_nodes_core;
-use crate::store::Store;
-use crate::tools::search::corpus::SearchReader;
+use ::store::Store;
+use crate::search::corpus::SearchReader;
 
 /// Search with `limit` as the number the fork's `searchNodes` receives; the CLI's `parseInt` and `+ 1` are the
 /// caller's responsibility. `options.limit` is not read.

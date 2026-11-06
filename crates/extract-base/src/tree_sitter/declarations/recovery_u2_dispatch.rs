@@ -4,7 +4,8 @@
 
 use super::native_fixture::Native;
 use super::observe::{extract_checked, kinds_named};
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 // Guard, covered (tree-sitter.ts:2036-2044): an unmapped module wrapper is descended into, so the function it holds
 // is extracted.

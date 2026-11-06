@@ -1,8 +1,11 @@
 use super::swift_memo::SwiftMemo;
 use super::swift_unresolved_type_member_edges::swift_unresolved_type_member_edges;
-use crate::resolve::test_support::{node_at, swift_project, uref};
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Language};
+use crate::test_support::node_at;
+use crate::test_support::swift_project;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
 
 const A: &str = "A.swift";
 const SRC: &str = "struct MyTool: ParsableCommand {

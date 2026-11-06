@@ -12,13 +12,20 @@ use super::service_shared::ServiceShared;
 use super::service_state::ServiceState;
 use super::test_service::TestService;
 use super::{BuilderService, BuilderServiceOptions, BuilderTimings, BuilderToServer};
-use crate::server::writer::writer_pid_path;
-use crate::store::location::database_path;
-use crate::store::Store;
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::git::test_dir::TestDir;
-use crate::sync::{index_repo, BuilderQueue, IndexOptions, NoSearchSink, SystemClock, WatchOptions, WatchProbe, WatchSyncOptions};
-use crate::tools::search::corpus::SearchReader;
+use ::host_lock::writer::writer_pid_path;
+use ::store::location::database_path;
+use ::store::Store;
+use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::test_dir::TestDir;
+use ::index::index_repo;
+use crate::BuilderQueue;
+use ::index::IndexOptions;
+use ::index::NoSearchSink;
+use crate::SystemClock;
+use ::watcher::WatchOptions;
+use ::watcher::WatchProbe;
+use ::watch_sync::WatchSyncOptions;
+use ::search::search::corpus::SearchReader;
 
 /// Hang guard for coordination waits.
 pub(super) const LIMIT: Duration = Duration::from_secs(10);

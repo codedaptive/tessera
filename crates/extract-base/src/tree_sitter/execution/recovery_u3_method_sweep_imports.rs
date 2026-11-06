@@ -6,8 +6,14 @@
 
 use super::native_fixture::Native;
 use super::observe::extract_checked;
-use crate::extract::tree_sitter::{ExtractorContext, ImportHookOutcome, ImportInfo, LanguageHooks};
-use crate::shared::{EdgeKind, ExtractionResult, Language, ReferenceKind};
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::ImportHookOutcome;
+use crate::tree_sitter::ImportInfo;
+use crate::tree_sitter::LanguageHooks;
+use ::shared::EdgeKind;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 use ::tree_sitter::Node;
 
 /// A hook that handles every import as module `module`, leaving the module reference to the walker unless

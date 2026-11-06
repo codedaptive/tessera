@@ -2,7 +2,7 @@ use queuekit::QueueBackend;
 
 use super::queue_test_support::open_queue;
 use super::{BuilderQueueError, JobKind};
-use crate::sync::WatchSyncError;
+use ::watch_sync::WatchSyncError;
 
 fn locked() -> WatchSyncError {
     WatchSyncError::LockUnavailable("codegraph.lock is held".into())

@@ -1,8 +1,8 @@
 //! `value_counts`: one count per value; values with no rows are left out.
 
-use crate::shared::EdgeKind;
-use crate::store::database::counts::value_counts::value_counts;
-use crate::store::database::test_store::seeded;
+use ::shared::EdgeKind;
+use crate::database::counts::value_counts::value_counts;
+use crate::database::test_store::seeded;
 
 #[test]
 fn counts_each_value_that_has_rows() {

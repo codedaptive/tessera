@@ -1,5 +1,9 @@
 use super::engine_test_support::{built, put};
-use crate::sync::{sync_paths, ChangeSet, IndexOptions, RecordingSearchSink, SinkCall};
+use crate::sync_paths;
+use ::watcher::ChangeSet;
+use crate::IndexOptions;
+use crate::RecordingSearchSink;
+use crate::SinkCall;
 
 fn files() -> [(&'static str, &'static str); 2] {
     [("a.rs", "pub fn a() {}\n"), ("b.rs", "pub fn b() {}\n")]
@@ -27,9 +31,9 @@ fn only_the_named_files_that_changed_are_extracted_again() {
 fn a_named_file_the_project_now_excludes_leaves_the_index() {
     let (root, store) = built("sync-paths-excluded", &files());
     let options = IndexOptions {
-        scan: Some(crate::extract::ScanConfig {
+        scan: Some(::source_files::ScanConfig {
             exclude: vec!["b.rs".into()],
-            ..crate::extract::ScanConfig::default()
+            ..::source_files::ScanConfig::default()
         }),
         ..IndexOptions::default()
     };
@@ -68,9 +72,9 @@ fn a_change_set_that_asks_for_a_rescan_reconciles_the_whole_tree() {
 #[test]
 fn a_given_scope_is_the_one_the_named_paths_are_judged_by() {
     let (root, store) = built("sync-paths-given-scope", &files());
-    let mut excluding = crate::extract::ScanConfig::default();
+    let mut excluding = ::source_files::ScanConfig::default();
     excluding.exclude = vec!["b.rs".into()];
-    let scope = crate::extract::build_scope_ignore(&root, &excluding, None);
+    let scope = ::source_files::build_scope_ignore(&root, &excluding, None);
     let changes = ChangeSet { changed: vec!["b.rs".into()], ..ChangeSet::default() };
     let options = IndexOptions::default();
     let mut sink = RecordingSearchSink::default();
@@ -94,5 +98,5 @@ fn scan_config_low_level_sync_paths_default_reads_no_codegraph_json() {
     assert!(result.removed.is_empty(), "the low-level default keeps the zero-config scope: {result:?}");
     assert!(!store.nodes_by_name("b2").unwrap().is_empty());
     assert!(store.file_by_path("page.tmpl").unwrap().is_none(), "no configured discovery overrides");
-    assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, crate::shared::Language::Rust);
+    assert_eq!(store.file_by_path("b.rs").unwrap().unwrap().language, ::shared::Language::Rust);
 }

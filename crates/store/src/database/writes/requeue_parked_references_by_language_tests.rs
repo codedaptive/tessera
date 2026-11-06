@@ -2,10 +2,13 @@
 
 use std::collections::BTreeSet;
 
-use crate::shared::Language;
-use crate::store::database::test_store::{reference, writer};
-use crate::store::database::{Store, StoreBatch, StoreError};
-use crate::store::test_dir::TestDir;
+use ::shared::Language;
+use crate::database::test_store::reference;
+use crate::database::test_store::writer;
+use crate::database::Store;
+use crate::database::StoreBatch;
+use crate::database::StoreError;
+use crate::test_dir::TestDir;
 
 fn parked(label: &str) -> (TestDir, Store) {
     let (dir, store) = writer(label);
@@ -44,14 +47,14 @@ fn files(names: &[&str]) -> BTreeSet<String> {
     names.iter().map(|s| s.to_string()).collect()
 }
 
-fn rows(store: &Store) -> Vec<std::collections::BTreeMap<String, crate::store::row::SqlValue>> {
-    let order = crate::store::database::query::ascending::ascending("unresolved_refs", &["id"]);
+fn rows(store: &Store) -> Vec<std::collections::BTreeMap<String, crate::row::SqlValue>> {
+    let order = crate::database::query::ascending::ascending("unresolved_refs", &["id"]);
     store
         .rows()
         .query("unresolved_refs", None, &order, None, None)
         .unwrap()
         .into_iter()
-        .map(|r| crate::store::row::sql_row(r).unwrap())
+        .map(|r| crate::row::sql_row(r).unwrap())
         .collect()
 }
 
@@ -71,7 +74,7 @@ fn resurrect_reads_requeue_none_returns_count_files_and_preserves_other_rows() {
     for row in &mut expected[..10] {
         row.insert(
             "status".into(),
-            crate::store::row::SqlValue::Text("pending".into()),
+            crate::row::SqlValue::Text("pending".into()),
         );
     }
     assert_eq!(

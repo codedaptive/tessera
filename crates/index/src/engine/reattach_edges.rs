@@ -2,8 +2,10 @@
 
 use super::incoming_edge::IncomingEdge;
 use super::pair_reindexed_nodes::pair_reindexed_nodes;
-use crate::resolve::resurrect_ref::resurrect_ref_from_dropped_edge;
-use crate::shared::{Edge, Node, UnresolvedReference};
+use ::resolve_base::resurrect_ref::resurrect_ref_from_dropped_edge;
+use ::shared::Edge;
+use ::shared::Node;
+use ::shared::UnresolvedReference;
 
 /// The fork's `reattachCrossFileEdges`: for each of `incoming` (edges other files had into a file's `prior` nodes),
 /// the same edge onto the node of `next` that replaces its target (`pair_reindexed_nodes`), or, when no node

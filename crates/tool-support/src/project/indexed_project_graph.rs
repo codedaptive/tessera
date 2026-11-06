@@ -1,6 +1,6 @@
 //! `IndexedProject::graph`.
 
-use crate::tools::graph::store_reader::StoreGraph;
+use ::graph::graph::store_reader::StoreGraph;
 
 use super::indexed_project::IndexedProject;
 

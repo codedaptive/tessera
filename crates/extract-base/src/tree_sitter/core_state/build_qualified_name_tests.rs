@@ -1,10 +1,11 @@
 //! `build_qualified_name`: the qualified name from the semantic scope only, never the file path
 //! (f2b04c92 tree-sitter.ts:2205-2225). Each scope is a real node created on the context, then pushed.
 
-use crate::extract::tree_sitter::test_context::with_context;
-use crate::extract::tree_sitter::test_support::Config;
-use crate::extract::tree_sitter::{ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use crate::tree_sitter::test_context::with_context;
+use crate::tree_sitter::test_support::Config;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::NodeExtra;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 fn open_scope(ctx: &mut ExtractorContext, name: &str, syntax: Node) -> String {

@@ -1,5 +1,5 @@
 use super::test_support::*;
-use crate::shared::EdgeKind;
+use ::shared::EdgeKind;
 
 #[test]
 fn quoted_atoms_and_self_module_are_static_but_variable_modules_are_silent() {

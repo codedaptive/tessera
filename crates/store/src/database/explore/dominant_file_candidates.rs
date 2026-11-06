@@ -1,8 +1,8 @@
 //! `dominant_file_candidates`: all files ranked by in-file edge count, then binary path.
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::projected::projected;
-use crate::store::database::query::text_column::text_column;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::projected::projected;
+use crate::database::query::text_column::text_column;
 use persistence_kit::{RowStore, StoragePredicate};
 use std::collections::HashMap;
 

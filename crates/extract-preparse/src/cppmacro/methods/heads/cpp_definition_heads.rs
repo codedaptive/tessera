@@ -5,8 +5,14 @@ use std::sync::LazyLock;
 use regex::bytes::Regex;
 
 use super::super::lex::{ident_end, literal_close, matching};
-use super::{body_open_after, qualified_callable_at, strip_cpp_template_args, CppDefinitionHead};
-use crate::extract::js::{js_regex, js_replace_all, js_trim_units, js_view};
+use super::body_open_after;
+use super::qualified_callable_at;
+use ::extract_base::cppmacro::methods::heads::strip_cpp_template_args;
+use super::CppDefinitionHead;
+use ::source_files::js::js_regex;
+use ::source_files::js::js_replace_all;
+use ::source_files::js::js_trim_units;
+use ::source_files::js::js_view;
 
 /// The method definitions at the top level of a macro's expansion `units`, in order: a qualified name with an
 /// argument list and a body, the text since the last top-level `;`, `}` or body its leading text. A body or a group

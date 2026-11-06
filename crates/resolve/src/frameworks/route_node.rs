@@ -1,6 +1,8 @@
 //! Construct a route with its original source line and UTF-16 match width; columns start at zero.
 
-use crate::shared::{Language, Node, NodeKind};
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
 use std::ops::Range;
 
 pub(super) fn route_node(

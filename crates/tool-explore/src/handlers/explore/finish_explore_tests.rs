@@ -62,7 +62,7 @@ fn a_prefix_that_exhausts_the_cap_drops_source_and_its_history_together() {
         false,
     )
     .unwrap();
-    assert!(crate::tools::search::js_length(&answer.text) <= 19_500);
+    assert!(::search::search::js_length(&answer.text) <= 19_500);
     assert!(answer.text.contains("output truncated to budget"));
     assert!(answer.emission.files.is_empty());
     assert!(!answer.text.contains("```"));

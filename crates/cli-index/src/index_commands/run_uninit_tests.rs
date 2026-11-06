@@ -1,6 +1,7 @@
 use super::run_uninit;
-use crate::cli::{index_support::IndexOptions, ASCII_GLYPHS};
-use crate::shared::test_support::TempDir;
+use crate::index_support::IndexOptions;
+use ::cli_support::ASCII_GLYPHS;
+use ::shared::test_support::TempDir;
 use std::io::Cursor;
 
 #[test]

@@ -5,8 +5,9 @@ use std::sync::OnceLock;
 use regex::Regex;
 
 use super::objc_system_super::objc_system_super;
-use crate::resolve::context::ResolutionContext;
-use crate::shared::{Language, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 /// The superclasses the project's Objective-C class nodes named `name` declare, each once, in node order (fork
 /// `objcSupertypesOf`): read from the first line of each node's span that holds `@interface`, so an attribute macro on

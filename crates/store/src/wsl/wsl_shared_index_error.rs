@@ -4,7 +4,8 @@
 use std::fmt;
 use std::path::PathBuf;
 
-use crate::store::location::{DEFAULT_CODEGRAPH_DIR, WSL_CODEGRAPH_DIR};
+use crate::location::DEFAULT_CODEGRAPH_DIR;
+use crate::location::WSL_CODEGRAPH_DIR;
 
 /// A SQLite I/O error on the default-named index of a project on a Windows drive under WSL. Across the 9p/DrvFs
 /// bridge SQLite's file locking and its `-shm` shared memory do not hold between the two systems, so WSL's

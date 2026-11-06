@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use crate::extract::discover::relative_path;
+use crate::discover::relative_path;
 
 #[test]
 fn is_the_slash_separated_path_below_the_root() {

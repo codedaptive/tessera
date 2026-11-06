@@ -1,7 +1,8 @@
 use super::index_maintenance_command;
-use crate::cli::{ASCII_GLYPHS, ServeEnv};
-use crate::shared::test_support::TempDir;
-use crate::store::location::is_initialized;
+use ::cli_support::ASCII_GLYPHS;
+use ::cli_support::ServeEnv;
+use ::shared::test_support::TempDir;
+use ::store::location::is_initialized;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 
@@ -97,7 +98,7 @@ fn a_failed_command_names_itself_and_a_quiet_sync_stays_silent() {
 
 #[test]
 fn the_binary_entry_routes_maintenance_arguments_to_the_same_parsers() {
-    assert_eq!(crate::cli::run(vec!["uninit".into(), "--help".into()]), 0);
-    assert_eq!(crate::cli::run(vec!["init".into(), "-q".into()]), 1);
-    assert_eq!(crate::cli::run(vec!["status".into()]), 1);
+    assert_eq!(::cli::run(vec!["uninit".into(), "--help".into()]), 0);
+    assert_eq!(::cli::run(vec!["init".into(), "-q".into()]), 1);
+    assert_eq!(::cli::run(vec!["status".into()]), 1);
 }

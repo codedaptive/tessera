@@ -1,9 +1,11 @@
 use super::rust_call_value_type;
-use crate::resolve::{
-    rust::{scope::rust_scopes_of, RustCx, RustMemo},
-    test_support::{rust_project, source_ref},
-};
-use crate::shared::{EdgeKind, ReferenceKind};
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use crate::test_support::rust_project;
+use ::resolve_base::test_support::source_ref;
+use ::shared::EdgeKind;
+use ::shared::ReferenceKind;
 #[test]
 fn a_pointer_constructor_keeps_its_held_type_and_does_not_accept_a_try() {
     let src = "pub struct Item;\nfn f() { here(); }";

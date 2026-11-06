@@ -1,6 +1,6 @@
 use super::daemon_start_tests::engine;
 use super::{accept_connections, Accepting};
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader};
 use std::os::unix::net::{UnixListener, UnixStream};

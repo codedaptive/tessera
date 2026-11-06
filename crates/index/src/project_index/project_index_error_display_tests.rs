@@ -1,5 +1,5 @@
-use crate::store::StoreError;
-use crate::sync::ProjectIndexError;
+use ::store::StoreError;
+use crate::ProjectIndexError;
 
 #[test]
 fn display_keeps_the_store_message_and_exposes_warnings_separately() {

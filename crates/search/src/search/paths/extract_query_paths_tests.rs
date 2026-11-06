@@ -4,9 +4,11 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use crate::tools::search::paths::{
-    extract_query_paths, QueryLineAnchor, QueryPathExtraction, QueryPathOptions, QuerySetAsideMatch,
-};
+use crate::search::paths::extract_query_paths;
+use crate::search::paths::QueryLineAnchor;
+use crate::search::paths::QueryPathExtraction;
+use crate::search::paths::QueryPathOptions;
+use crate::search::paths::QuerySetAsideMatch;
 
 const INDEX: &[&str] = &[
     "src/routes/m/projects/[id]/runs/[runId]/+page.svelte",

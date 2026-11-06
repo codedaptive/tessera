@@ -7,9 +7,9 @@ use persistence_kit::Storage;
 
 use super::open_tier_index::open_tier_index;
 use super::tier_matches::tier_matches;
-use crate::shared::test_support::TempDir;
-use crate::tools::search::corpus::build_base::build_base;
-use crate::tools::search::corpus::sidecar_storage::sidecar_storage;
+use ::shared::test_support::TempDir;
+use crate::search::corpus::build_base::build_base;
+use crate::search::corpus::sidecar_storage::sidecar_storage;
 
 fn list(terms: &[&str]) -> Vec<String> {
     terms.iter().map(|t| t.to_string()).collect()

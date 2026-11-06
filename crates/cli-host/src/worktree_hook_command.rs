@@ -1,6 +1,7 @@
 //! `worktree-hook`: the worktree PreToolUse hook as a command of the one binary (ruling S-2).
 
-use crate::server::hook::{clear_git_environment, run_worktree_hook};
+use ::server_host::hook::clear_git_environment;
+use ::server_host::hook::run_worktree_hook;
 use std::io::{Read, Write};
 
 /// Runs the hook on `stdin` and `stdout` and returns its exit code, always 0, as the fork's

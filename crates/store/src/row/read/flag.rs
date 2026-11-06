@@ -1,6 +1,7 @@
 //! `flag`: a 0/1 column read as a boolean.
 
-use crate::store::row::{ColumnSource, SqlValue};
+use crate::row::ColumnSource;
+use crate::row::SqlValue;
 
 /// True exactly when `column` holds the number 1 (the fork's `row.x === 1`). Absent, NULL, 0, text and any other
 /// number are false.

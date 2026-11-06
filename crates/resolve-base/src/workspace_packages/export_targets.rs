@@ -1,6 +1,6 @@
 //! `export_targets`: the targets an `exports` value names, best first.
 
-use crate::resolve::jsonc::OrderedJson;
+use crate::jsonc::OrderedJson;
 
 /// Conditions an `exports` target is read through first: the ones TypeScript and the bundlers resolve by.
 const RESOLVING: [&str; 6] = [

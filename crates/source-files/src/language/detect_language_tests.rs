@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use super::detect_language;
-use crate::shared::Language;
+use ::shared::Language;
 
 fn path_only(path: &str) -> Language {
     detect_language(path, None, None, None)

@@ -8,7 +8,7 @@ use super::normalize_span::normalize_span;
 use super::pin_state::PinState;
 use super::resolve_span::resolve_span;
 use super::strip_wrapping::strip_wrapping;
-use crate::tools::search::js_length;
+use crate::search::js_length;
 
 /// Spans examined per query: a prose sentence is not 50 paths.
 const MAX_CANDIDATE_SPANS: usize = 8;

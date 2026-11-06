@@ -1,5 +1,7 @@
-use crate::shared::{Node, NodeKind};
-use crate::tools::handlers::test_graph::{source_project, symbol};
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::tool_support::handlers::test_graph::source_project;
+use ::tool_support::handlers::test_graph::symbol;
 
 use super::render_definitions::render_definitions;
 

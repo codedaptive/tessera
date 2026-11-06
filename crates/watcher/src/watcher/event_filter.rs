@@ -1,9 +1,10 @@
-//! `EventFilter`: the watcher's scope, built from `crate::extract`'s discovery rules.
+//! `EventFilter`: the watcher's scope, built from `::extract_base`'s discovery rules.
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use crate::extract::{ScanConfig, ScopeIgnore};
+use ::source_files::ScanConfig;
+use ::source_files::ScopeIgnore;
 
 /// The project's scan settings and the scope matcher `build_scope_ignore` makes from them (built-in defaults, root
 /// `.gitignore`, `.git/info/exclude`, `core.excludesFile`, the folders git reports ignored, embedded repos under

@@ -1,6 +1,10 @@
 use super::update_index_error_log;
-use crate::shared::{test_repo::TempDir, ExtractionError, Severity};
-use crate::sync::{IndexResult, IndexTimings, ResolutionOutcome};
+use ::shared::test_repo::TempDir;
+use ::shared::ExtractionError;
+use ::shared::Severity;
+use ::index::IndexResult;
+use ::index::IndexTimings;
+use ::index::ResolutionOutcome;
 
 fn result(errors: Vec<ExtractionError>, hard: usize) -> IndexResult {
     IndexResult { success: true, cancelled: false, files_discovered: 1, files_skipped_unsupported: None, top_unsupported_extensions: None, files_indexed: 1,

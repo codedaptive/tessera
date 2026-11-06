@@ -2,11 +2,13 @@
 //! rebuilds it, the rebuild warning on stderr so a `--json` answer on stdout stays parseable.
 
 use super::open_nav_project;
-use crate::cli::UNICODE_GLYPHS;
-use crate::server::writer::{writer_pid_path, REBUILD_LOCK_FILE};
-use crate::shared::test_support::TempDir;
-use crate::shared::{Language, PROGRAM_NAME};
-use crate::tools::project::test_project::TestProject;
+use ::cli_support::UNICODE_GLYPHS;
+use ::host_lock::writer::writer_pid_path;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::shared::test_support::TempDir;
+use ::shared::Language;
+use ::shared::PROGRAM_NAME;
+use ::tool_support::project::test_project::TestProject;
 use std::path::Path;
 
 /// Whether it opened (and closed again), and what it wrote to stderr.

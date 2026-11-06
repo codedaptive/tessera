@@ -1,7 +1,9 @@
 //! Enum member names from one member node, returning the first created (f2b04c92 tree-sitter.ts:3043-3076).
 
-use crate::extract::tree_sitter::{ExtractedNodeIndex, ExtractorContext, NodeExtra};
-use crate::shared::NodeKind;
+use crate::tree_sitter::ExtractedNodeIndex;
+use crate::tree_sitter::ExtractorContext;
+use crate::tree_sitter::NodeExtra;
+use ::shared::NodeKind;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {

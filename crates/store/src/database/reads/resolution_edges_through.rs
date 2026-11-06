@@ -4,18 +4,21 @@ use std::collections::{HashMap, HashSet};
 
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
-use crate::shared::Provenance;
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::projected::projected;
-use crate::store::database::query::text_column::text_column;
-use crate::store::database::query::text_eq::text_eq;
-use crate::store::database::query::text_in_chunks::text_in_chunks;
-use crate::store::database::reads::edge_source_nodes::edge_source_nodes;
-use crate::store::database::reads::json_ref_name::json_ref_name;
-use crate::store::database::reads::resolution_edge::ResolutionEdge;
-use crate::store::database::reads::through_names::through_names;
-use crate::store::row::{edge_from_row, sql_row, RowError, SqlValue};
+use ::shared::Provenance;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::projected::projected;
+use crate::database::query::text_column::text_column;
+use crate::database::query::text_eq::text_eq;
+use crate::database::query::text_in_chunks::text_in_chunks;
+use crate::database::reads::edge_source_nodes::edge_source_nodes;
+use crate::database::reads::json_ref_name::json_ref_name;
+use crate::database::reads::resolution_edge::ResolutionEdge;
+use crate::database::reads::through_names::through_names;
+use crate::row::edge_from_row;
+use crate::row::sql_row;
+use crate::row::RowError;
+use crate::row::SqlValue;
 
 impl Store {
     /// Edges from stored nodes in `file_path` whose extracted `refName` is in `names`, or has a nonempty prefix

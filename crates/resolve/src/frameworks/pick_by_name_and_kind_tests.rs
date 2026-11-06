@@ -2,8 +2,10 @@ use super::{
     pick_by_name_and_kind::pick_by_name_and_kind,
     test_support::{reference, target},
 };
-use crate::resolve::context::MemoryContext;
-use crate::shared::{EdgeKind, NodeKind, ReferenceKind};
+use ::resolve_base::context::MemoryContext;
+use ::shared::EdgeKind;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
 
 #[test]
 fn ranks_same_file_then_directory_then_preferred_folder_then_discovery() {
@@ -17,7 +19,7 @@ fn ranks_same_file_then_directory_then_preferred_folder_then_discovery() {
         ctx.add_node(target("Account", NodeKind::Struct, file));
     }
     let mut r = reference("Account");
-    let pick = |r: &crate::resolve::types::UnresolvedRef| {
+    let pick = |r: &::resolve_base::types::UnresolvedRef| {
         pick_by_name_and_kind(r, &[NodeKind::Struct], &["/Models/"], &ctx)
     };
     assert_eq!(pick(&r), Some("App/Caller.swift:Account".into()));

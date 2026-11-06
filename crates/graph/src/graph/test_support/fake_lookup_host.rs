@@ -1,7 +1,7 @@
 //! `FakeLookupHost`: a `SymbolLookupHost` over a node list, with a stand-in for the full-text search.
 
-use crate::shared::Node;
-use crate::tools::graph::symbol_lookup::SymbolLookupHost;
+use ::shared::Node;
+use crate::graph::symbol_lookup::SymbolLookupHost;
 
 /// Nodes by exact name in list order, and a search that returns, in list order, the nodes whose name starts
 /// with one of the query's words (ignoring case), at most `limit`, unless `search_override` gives the hits for a

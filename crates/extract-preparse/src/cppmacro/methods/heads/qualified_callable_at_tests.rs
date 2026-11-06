@@ -1,5 +1,5 @@
 use super::qualified_callable_at;
-use crate::extract::js::js_view;
+use ::source_files::js::js_view;
 
 fn callable(text: &str) -> Option<(Vec<String>, usize)> {
     let units: Vec<u16> = text.encode_utf16().collect();

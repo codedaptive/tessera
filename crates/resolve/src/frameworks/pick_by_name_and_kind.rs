@@ -1,9 +1,12 @@
 //! Scope-aware selection for framework naming conventions.
 
-use crate::resolve::context::ResolutionContext;
-use crate::resolve::name_match::{is_lexically_reachable, is_visible_across_files};
-use crate::resolve::types::{is_inheritance_ref, UnresolvedRef};
-use crate::shared::{Node, NodeKind};
+use ::resolve_base::context::ResolutionContext;
+use crate::name_match::is_lexically_reachable;
+use crate::name_match::is_visible_across_files;
+use ::resolve_base::types::is_inheritance_ref;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::Node;
+use ::shared::NodeKind;
 
 fn nested_type(node: &Node, ctx: &dyn ResolutionContext) -> bool {
     let Some((owner, _)) = node.qualified_name.rsplit_once("::") else {

@@ -4,9 +4,9 @@ use std::collections::BTreeMap;
 
 use persistence_kit::{Column, RowStore, StoragePredicate, TypedValue};
 
-use crate::store::database::base::store::Store;
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::text_in_chunks::text_in_chunks;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::text_in_chunks::text_in_chunks;
 
 impl Store {
     /// Set `status` back to `pending` on parked references, in one transaction, for the next resolution pass to try

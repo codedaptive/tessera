@@ -1,7 +1,7 @@
 //! The message for a writer lock another process holds.
 
 use super::WriterLockInfo;
-use crate::shared::PROGRAM_NAME;
+use ::shared::PROGRAM_NAME;
 use std::path::Path;
 
 /// What to tell a user whose writer lock at `pid_path` another live process holds (`existing`, None when its

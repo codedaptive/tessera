@@ -2,8 +2,9 @@ use super::crate_dependency_dir::crate_dependency_dir;
 use super::dependency_kind::DependencyKind;
 use super::graph_build::GraphBuild;
 use super::manifest_dependency::ManifestDependency;
-use crate::resolve::context::MemoryContext;
-use crate::resolve::rust::{RustCx, RustMemo};
+use ::resolve_base::context::MemoryContext;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
 
 fn dep(key: &str, path: Option<&str>, workspace: bool) -> ManifestDependency {
     ManifestDependency { key: key.into(), pkg: key.into(), path: path.map(String::from), workspace, kind: DependencyKind::Normal }

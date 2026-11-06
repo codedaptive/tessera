@@ -1,9 +1,10 @@
 //! `search_score`: the rescoring of each candidate in the fork's `searchNodes` (queries.ts:1886-1904).
 
-use crate::shared::Node;
-use crate::tools::search::scoring::{
-    kind_bonus, name_match_bonus, PathRelevanceQuery, DEPRIORITIZED_NAME_BONUS_SCALE,
-};
+use ::shared::Node;
+use crate::search::scoring::kind_bonus;
+use crate::search::scoring::name_match_bonus;
+use crate::search::scoring::PathRelevanceQuery;
+use crate::search::scoring::DEPRIORITIZED_NAME_BONUS_SCALE;
 
 /// A candidate's final score: its source score (`|bm25|` for an FTS row, the fixed score of a LIKE, fuzzy or
 /// filter-only row, the best score so far for an exact-name supplement) plus `kind_bonus`, the path relevance, and

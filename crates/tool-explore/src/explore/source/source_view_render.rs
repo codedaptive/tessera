@@ -1,6 +1,6 @@
 //! Slice only real lines, preserving their whitespace and original CR bytes.
 use super::{number_source_lines, SourcePart, SourceView};
-use crate::tools::explore::session::ExploreLineRange;
+use crate::explore::session::ExploreLineRange;
 impl SourceView<'_> {
     pub fn render(&self, range: ExploreLineRange) -> Option<SourcePart> {
         if range.start == 0 || range.end < range.start {

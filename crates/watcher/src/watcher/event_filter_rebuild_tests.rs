@@ -1,8 +1,8 @@
 use std::sync::{Arc, Mutex};
 
 use super::event_filter::EventFilter;
-use crate::extract::ScanConfig;
-use crate::sync::git::fake_git::temp_dir;
+use ::source_files::ScanConfig;
+use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
 fn picks_up_an_edited_gitignore_and_new_settings() {

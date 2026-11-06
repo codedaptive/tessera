@@ -1,5 +1,7 @@
 use super::{route_node::route_node, source_site::source_site};
-use crate::shared::{EdgeKind, Language, ReferenceKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::ReferenceKind;
 
 #[test]
 fn references_are_anchored_to_the_route_not_the_body_call() {

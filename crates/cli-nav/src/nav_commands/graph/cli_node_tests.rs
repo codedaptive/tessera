@@ -1,5 +1,5 @@
 use super::cli_node;
-use crate::shared::Node;
+use ::shared::Node;
 use serde_json::{json, Value};
 
 fn node() -> Node {

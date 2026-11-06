@@ -2,7 +2,8 @@
 //! (f2b04c92 tree-sitter.ts:470-472).
 
 use super::class_expression_head;
-use crate::extract::tree_sitter::members_types::sibling_test_support::{find, with_syntax};
+use crate::tree_sitter::members_types::sibling_test_support::find;
+use crate::tree_sitter::members_types::sibling_test_support::with_syntax;
 
 fn head(source: &str) -> String {
     let mut head = String::new();

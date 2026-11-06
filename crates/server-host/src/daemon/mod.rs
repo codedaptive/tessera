@@ -1,6 +1,4 @@
-//! The machine server (spec item 1): one server per user state dir, detached from every client, serving each
-//! connection over a Unix socket with a session of its own and one shared engine. Its lock, socket and log
-//! live in the state dir; a connection starts with the server hello and the optional client hello.
+//! server-host's modules from the server lane.
 
 mod accept_connections;
 mod accepting;
@@ -39,8 +37,7 @@ mod server_paths_for_state_dir;
 mod session_for_peers;
 mod state_dir;
 mod state_dir_identity;
-mod wait_for_stop_signal;
-
+pub mod wait_for_stop_signal;
 pub use accept_connections::accept_connections;
 pub use accepting::Accepting;
 pub use acquire_server_lock::acquire_server_lock;
@@ -70,7 +67,6 @@ pub use session_for_peers::session_for_peers;
 pub use state_dir::state_dir;
 pub use state_dir_identity::state_dir_identity;
 pub use wait_for_stop_signal::wait_for_stop_signal;
-
 #[cfg(test)]
 mod accept_connections_tests;
 #[cfg(test)]

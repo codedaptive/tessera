@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
-use crate::server::protocol::ToolResult;
-use crate::sync::WorktreeIndexMismatch;
-use crate::tools::handlers::tool_failure::tool_failure;
+use ::server_core::protocol::ToolResult;
+use ::repo_state::WorktreeIndexMismatch;
+use ::tool_support::handlers::tool_failure::tool_failure;
 
 use super::change_counts::ChangeCounts;
 use super::handle_status_result::handle_status_result;

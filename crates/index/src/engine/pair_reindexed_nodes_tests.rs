@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use super::engine_test_support::node;
 use super::pair_reindexed_nodes::pair_reindexed_nodes;
-use crate::shared::Node;
+use ::shared::Node;
 
 fn pairs(prior: &[Node], next: &[Node]) -> Vec<(String, String)> {
     let found: HashMap<String, String> = pair_reindexed_nodes(prior, next);

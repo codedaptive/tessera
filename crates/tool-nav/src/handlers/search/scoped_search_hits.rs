@@ -1,9 +1,9 @@
 //! Ranked search candidates filtered and cut by session focus before generated-file ordering.
 
-use crate::shared::NodeKind;
-use crate::tools::handlers::focus::in_focus;
-use crate::tools::project::IndexedProject;
-use crate::tools::search::rank::SearchResult;
+use ::shared::NodeKind;
+use ::tool_support::handlers::focus::in_focus;
+use ::tool_support::project::IndexedProject;
+use ::search::search::rank::SearchResult;
 use std::str::FromStr;
 
 /// The fork's `handleSearch` candidate pipeline. Return hits plus whether the whole-repo candidate set was

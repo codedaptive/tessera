@@ -6,7 +6,9 @@
 
 use super::native_fixture::Native;
 use super::observe::{all_refs, extract_checked, kinds_named};
-use crate::shared::{EdgeKind, Language, NodeKind};
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn cpp_aggregates() -> Native {
     let mut native = Native::new("cpp", Language::Cpp);

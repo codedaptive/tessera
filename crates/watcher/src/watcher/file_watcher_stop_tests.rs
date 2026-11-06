@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use super::{FileWatcher, WatchOptions};
-use crate::sync::git::fake_git::temp_dir;
-use crate::sync::WatchProbe;
+use ::repo_state::git::fake_git::temp_dir;
+use crate::WatchProbe;
 
 #[test]
 fn stopping_ends_the_watch_and_is_idempotent() {

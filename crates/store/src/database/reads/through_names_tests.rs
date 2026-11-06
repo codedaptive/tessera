@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use super::{json_ref_name::json_ref_name, through_names::through_names};
-use crate::store::row::SqlValue;
+use crate::row::SqlValue;
 
 #[test]
 fn resurrect_imports_through_predicate_matches_sqlite_scalar_casts_and_nuls() {

@@ -4,9 +4,11 @@ use serde_json::json;
 
 use super::js_import_resolver::JsImportResolver;
 use super::test_fixture::{decl, project};
-use crate::resolve::test_support::uref;
-use crate::resolve::types::UnresolvedRef;
-use crate::shared::{EdgeKind, Language, NodeKind};
+use crate::test_support::uref;
+use crate::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::NodeKind;
 
 fn imports(name: &str, file: &str) -> UnresolvedRef {
     uref(
@@ -19,7 +21,7 @@ fn imports(name: &str, file: &str) -> UnresolvedRef {
     )
 }
 
-fn app() -> crate::resolve::context::MemoryContext {
+fn app() -> crate::context::MemoryContext {
     let mut ctx = project(
         &[
             ("src/config.ts", "export const themes = [];\n"),

@@ -1,6 +1,6 @@
 //! `Store::all_files`: by path.
 
-use crate::store::database::test_store::seeded;
+use crate::database::test_store::seeded;
 
 #[test]
 fn lists_every_file_by_path() {

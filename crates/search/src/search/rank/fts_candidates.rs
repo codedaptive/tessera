@@ -3,8 +3,8 @@
 use super::candidate::Candidate;
 use super::candidate_filters::CandidateFilters;
 use super::node_catalog::NodeCatalog;
-use crate::store::Store;
-use crate::tools::search::corpus::SearchReader;
+use ::store::Store;
+use crate::search::corpus::SearchReader;
 use super::fts_candidate_page::fts_candidate_page;
 
 /// The rows FTS5 returns for the fork's `"term"* OR "term"* ...` query over `text`, with `|bm25(nodes_fts, 0, 20,

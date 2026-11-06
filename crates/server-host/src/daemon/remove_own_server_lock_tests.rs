@@ -1,6 +1,6 @@
 use super::remove_own_server_lock;
 use super::server_lock_tests::sample;
-use crate::shared::test_repo::TempDir;
+use ::shared::test_repo::TempDir;
 
 #[test]
 fn removes_only_a_lock_naming_the_pid() {

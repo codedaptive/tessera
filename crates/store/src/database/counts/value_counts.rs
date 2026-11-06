@@ -2,8 +2,8 @@
 
 use persistence_kit::RowStore;
 
-use crate::store::database::base::store_error::StoreError;
-use crate::store::database::query::text_eq::text_eq;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::text_eq::text_eq;
 
 /// `(value, rows)` for each of `values` that `table.column` holds at least once, in the order of `values`.
 /// PersistenceKit has no `GROUP BY`, so this is one indexed `COUNT(*)` per value; the enums are closed and small.

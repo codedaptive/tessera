@@ -1,5 +1,6 @@
 use super::sfc_file_node;
-use crate::shared::{Language, NodeKind};
+use ::shared::Language;
+use ::shared::NodeKind;
 
 #[test]
 fn spans_the_whole_file_with_the_kernel_file_id() {

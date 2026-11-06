@@ -1,15 +1,14 @@
 //! `match_rust_typed_receiver_call`: binding scope decides both successful and authoritative absent targets.
 
-use crate::resolve::rust::{
-    calls::rust_typed_method_call,
-    modules::rust_ref_offset,
-    scope::rust_scopes_of,
-    scopes::rust_binding_at,
-    types::{rust_read_type, RustCallResult},
-    values::rust_binding_type,
-    RustCx,
-};
-use crate::resolve::types::UnresolvedRef;
+use crate::rust::calls::rust_typed_method_call;
+use crate::rust::modules::rust_ref_offset;
+use crate::rust::scope::rust_scopes_of;
+use crate::rust::scopes::rust_binding_at;
+use crate::rust::types::rust_read_type;
+use crate::rust::types::RustCallResult;
+use crate::rust::values::rust_binding_type;
+use crate::rust::RustCx;
+use ::resolve_base::types::UnresolvedRef;
 
 pub(crate) fn match_rust_typed_receiver_call(
     receiver: &str,

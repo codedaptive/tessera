@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
-use crate::server::projects::{OpenProjects, ProjectOpener};
-use crate::shared::test_support::TempDir;
-use crate::shared::Language;
+use ::server_core::projects::OpenProjects;
+use ::server_core::projects::ProjectOpener;
+use ::shared::test_support::TempDir;
+use ::shared::Language;
 
 use super::open_indexed_project::open_indexed_project;
 use super::test_project::TestProject;
