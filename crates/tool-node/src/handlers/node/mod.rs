@@ -1,4 +1,5 @@
-//! tool-node's modules from the tools lane.
+//! `codegraph_node`: one symbol's place, source and trail, every definition of an ambiguous name, or a file read
+//! like the Read tool, as the fork's `handleNode` and `handleFileView` print them.
 
 mod container_kinds;
 mod container_outline;

@@ -1,4 +1,6 @@
-//! source-files's modules from the extract lane.
+//! Discovery without git: the directory walk, the files `include` forces in, and the path helpers both
+//! enumeration paths share. `is_codegraph_data_dir` is public (sync's watcher uses the same rule); the rest are
+//! discovery-internal.
 
 mod collect_included_files;
 mod include_static_roots;

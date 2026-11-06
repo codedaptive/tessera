@@ -1,4 +1,4 @@
-//! tool-nav's modules from the tools lane.
+//! `codegraph_callees`: the callees of a symbol, as the fork's `handleCallees` prints them (`symbols::neighbour_answer`).
 
 pub mod callees_definition;
 pub mod handle_callees;

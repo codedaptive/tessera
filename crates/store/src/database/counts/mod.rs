@@ -1,4 +1,4 @@
-//! store's modules from the store lane.
+//! Counts of rows, of node and edge kinds, and of file languages.
 
 pub(super) mod counts;
 pub(super) mod edge_kind_counts;

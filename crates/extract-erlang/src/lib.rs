@@ -1,4 +1,4 @@
-//! extract-erlang's modules from the extract lane.
+//! Erlang extraction hooks and native walker tests.
 
 pub mod erlang;
 

@@ -1,4 +1,4 @@
-//! graph's modules from the tools lane.
+//! Graph-level queries: the fork's queries.ts (`GraphQueryManager`), one method per file, over the traversals.
 
 mod find_by_qualified_name;
 mod find_circular_dependencies;

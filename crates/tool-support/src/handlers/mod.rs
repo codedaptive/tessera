@@ -1,4 +1,5 @@
-//! tool-support's modules from the tools lane.
+//! Shared tool handler helpers: read-only annotations, the `projectPath` property, error answers, and argument
+//! readers, alongside focus, node and symbol helpers. `crate::registry` adapts handlers to the server's `Tool`.
 
 pub mod focus;
 pub mod node;

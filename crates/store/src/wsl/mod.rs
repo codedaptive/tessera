@@ -1,4 +1,7 @@
-//! store's modules from the store lane.
+//! Windows and WSL sharing one index on a Windows drive (the fork's `src/db/wsl-shared-index.ts`, with the WSL
+//! detection it takes from `src/sync/watch-policy.ts`). A repo under `/mnt/<drive>/` can be indexed from both sides,
+//! and SQLite's locking does not hold across the bridge, so WSL's connection fails with a bare I/O error. These
+//! files turn that error into the instruction to give WSL its own index.
 
 mod detect_wsl;
 mod is_sqlite_io_error;

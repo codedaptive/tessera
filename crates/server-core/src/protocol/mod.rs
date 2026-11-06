@@ -1,4 +1,5 @@
-//! server-core's modules from the server lane.
+//! The MCP protocol of one session: JSON-RPC 2.0 lines in, answers out (`initialize`, `tools/list`,
+//! `tools/call`, `codegraph/releaseProject` and the probes), and the tool registry tool implementations plug into through `Tool`.
 
 pub mod building_note;
 mod error_code;

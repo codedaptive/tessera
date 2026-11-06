@@ -1,4 +1,4 @@
-//! tool-support's modules from the tools lane.
+//! Configuration-language and configuration-leaf classification for node handlers.
 
 pub mod is_config_language;
 pub mod is_config_leaf_node;

@@ -1,4 +1,6 @@
-//! server-host's modules from the server lane.
+//! The machine server (spec item 1): one server per user state dir, detached from every client, serving each
+//! connection over a Unix socket with a session of its own and one shared engine. Its lock, socket and log
+//! live in the state dir; a connection starts with the server hello and the optional client hello.
 
 mod accept_connections;
 mod accepting;

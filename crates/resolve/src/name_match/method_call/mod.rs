@@ -1,4 +1,5 @@
-//! resolve's modules from the resolve lane.
+//! Member calls through their receiver (fork `matchMethodCall`): a typed receiver, a class receiver, a receiver named
+//! after a class, then a guess by the method's name; and the receiver-word helpers the guesses share.
 
 mod capitalized_receiver_strategy;
 mod class_receiver_strategy;

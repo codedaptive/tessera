@@ -1,4 +1,4 @@
-//! extract-base's modules from the extract lane.
+//! Shared extraction helpers, kernel and file-level language lists, generated detection, and file records.
 
 #[macro_use] extern crate kernel;
 

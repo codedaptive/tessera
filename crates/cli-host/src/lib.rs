@@ -1,4 +1,4 @@
-//! cli-host's modules from the cli lane.
+//! Command-line server and builder startup, supervision and worktree hooks.
 
 pub mod builder_command;
 pub mod daemon_command;

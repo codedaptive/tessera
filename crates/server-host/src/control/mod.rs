@@ -1,4 +1,6 @@
-//! server-host's modules from the server lane.
+//! Control of the machine server from outside it, as the fork's `server-control`: who holds the server lock
+//! and whether that holder is proven to be the server (its socket hello names the lock's pid and version).
+//! A pid that fails the proof is never signalled.
 
 pub mod judge_lock_holder;
 mod lock_holder;

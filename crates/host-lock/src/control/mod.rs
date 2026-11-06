@@ -1,4 +1,4 @@
-//! host-lock's modules from the server lane.
+//! The outcome of releasing a host lock.
 
 mod release_outcome;
 pub use release_outcome::ReleaseOutcome;

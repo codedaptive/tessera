@@ -1,4 +1,4 @@
-//! tool-nav's modules from the tools lane.
+//! `codegraph_impact`: what changing a symbol reaches, as the fork's `handleImpact` prints it.
 
 mod format_focused_impact;
 mod format_impact;

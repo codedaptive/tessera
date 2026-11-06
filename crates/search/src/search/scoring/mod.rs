@@ -1,4 +1,6 @@
-//! search's modules from the tools lane.
+//! Scoring: the fork's query-utils.ts and the rescoring arithmetic of `searchNodes` (queries.ts:1886-1904), so the
+//! ranking step only plugs them in. `search_score` is one candidate's final score; the rest are its terms and the
+//! helpers explore shares (`extract_search_terms`, `is_distinctive_identifier`, ...).
 
 mod deprioritized_name_bonus_scale;
 pub mod derive_project_name_tokens;

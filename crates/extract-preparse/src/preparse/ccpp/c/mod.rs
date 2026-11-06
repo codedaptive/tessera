@@ -1,4 +1,4 @@
-//! extract-preparse's modules from the extract lane.
+//! C's passes (the C-only blanks of the fork's `languages/c-cpp.ts`) and its pipeline, `pre_parse_c`.
 
 mod blank_c_auto_inference;
 mod blank_c_cplusplus_guard_bodies;

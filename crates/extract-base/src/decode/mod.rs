@@ -1,4 +1,6 @@
-//! extract-base's modules from the extract lane.
+//! Decoding the kernel's five flat tables (meta, nodes, edges, refs, arena; layout in `kernel/src/buffers.rs`) into
+//! the shared data model, field for field as the fork's `decodeExtractBuffers` (`src/extraction/kernel/decode.ts`)
+//! does. `extract_file` calls the public decoder.
 
 mod arena_list;
 mod arena_str;

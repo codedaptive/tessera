@@ -1,4 +1,12 @@
-//! search's modules from the tools lane.
+//! Rank: the fork's node search (`searchNodes`, queries.ts:1777-1907) on the store and the search sidecar.
+//!
+//! `search_nodes` and `search_nodes_js_limit` share `search_nodes_core`: filter-only for empty text, otherwise FTS,
+//! LIKE and fuzzy in turn (`fts_candidate_page`, `like_candidates`, `fuzzy_candidate_page`), followed by the
+//! `exact_name_supplement` and rescoring. `SearchBudgets` applies `sqlite_limit` or `filtered_page_limit` and the
+//! final cut; `like_gate_rejects` checks the LIKE gate before its limit. FTS
+//! candidates come from the sidecar and are scored with FTS5's bm25() as the fork calls it (`bm25(nodes_fts, 0, 20,
+//! 5, 1, 2)`), computed from corpus statistics and a row's tokens (`fts5_bm25`, `phrase_column_instances`) rather
+//! than read from an FTS5 table. The other sources read the `NodeCatalog`, the store's catalog held in memory.
 
 mod candidate;
 mod candidate_filters;

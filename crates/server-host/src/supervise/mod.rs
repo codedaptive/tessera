@@ -1,4 +1,6 @@
-//! server-host's modules from the server lane.
+//! Backstops that end a process nobody is served by, as the fork's: the startup-handshake alarm (a session that
+//! never receives a byte is an abandoned launch) and the liveness watchdog (a process whose shared state stops
+//! answering is wedged, and is killed so a fresh one can start).
 
 pub mod arm_startup_alarm;
 mod heard_input;

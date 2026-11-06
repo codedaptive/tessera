@@ -1,3 +1,3 @@
-//! strip-comments's modules from the resolve lane.
+//! Comment and string masking for source-text scans.
 
 pub mod strip_comments;

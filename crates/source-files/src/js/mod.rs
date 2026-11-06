@@ -1,4 +1,6 @@
-//! source-files's modules from the extract lane.
+//! JavaScript string semantics for the passes ported from the fork's TypeScript: a source is its UTF-16 code units
+//! (`Vec<u16>`, so every offset and length is the one JavaScript computes), scanned through `js_view`, one byte per
+//! unit, with JavaScript's `\s`, `\w`, `trim` and regex reading.
 
 pub mod blank_units;
 pub mod index_of;

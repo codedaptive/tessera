@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! Reference resolution drivers, name matching and language-specific strategies.
 
 pub mod driver;
 pub mod frameworks;

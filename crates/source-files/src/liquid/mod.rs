@@ -1,3 +1,3 @@
-//! source-files's modules from the extract lane.
+//! JSON reading helpers for Liquid templates.
 
 pub mod json;

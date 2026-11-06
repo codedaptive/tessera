@@ -1,4 +1,4 @@
-//! extract-base's modules from the extract lane.
+//! Grammar-driven native extraction and the controlled context used by language hooks.
 
 mod add_ref;
 mod core_state;

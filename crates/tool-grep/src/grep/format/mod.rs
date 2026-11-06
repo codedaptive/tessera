@@ -1,4 +1,4 @@
-//! tool-grep's modules from the tools lane.
+//! grep's text and JSON answers.
 
 mod format_grep_header;
 mod format_grep_result;

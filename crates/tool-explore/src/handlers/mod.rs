@@ -1,3 +1,3 @@
-//! tool-explore's modules from the tools lane.
+//! The explore tool handler.
 
 pub mod explore;

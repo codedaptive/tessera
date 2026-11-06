@@ -1,4 +1,6 @@
-//! graph's modules from the tools lane.
+//! Graph traversal: the fork's traversal.ts (`GraphTraverser`). One method per file; the types it returns and
+//! takes (`Subgraph`, `TraversalOptions`, `TraversalDirection`, `NodeEdge`, `PathStep`, `CallSiteRow`,
+//! `CallSiteDirection`) are this module's own.
 
 mod adjacent_edges;
 mod call_site_direction;

@@ -1,4 +1,5 @@
-//! resolve-base's modules from the resolve lane.
+//! Project-relative path helpers. Every path is `/`-separated and relative to the project root, which is `""`; no
+//! helper touches the filesystem.
 
 mod dir_of;
 mod escapes_root;

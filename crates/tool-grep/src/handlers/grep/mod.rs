@@ -1,4 +1,4 @@
-//! tool-grep's modules from the tools lane.
+//! `codegraph_grep`: its definition, its answer, and the tool that serves it.
 
 pub mod grep_definition;
 mod grep_tool;

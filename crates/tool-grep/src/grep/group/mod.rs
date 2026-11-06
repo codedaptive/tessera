@@ -1,4 +1,4 @@
-//! tool-grep's modules from the tools lane.
+//! The grouping stage: hits attributed to their enclosing symbols, ranked, and the whole grep answer.
 
 mod assign_ids;
 mod grep_index;

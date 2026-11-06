@@ -1,4 +1,5 @@
-//! extract-base's modules from the extract lane.
+//! Generated-file detection, the fork's `src/extraction/generated-detection.ts`: the filename convention, the header
+//! banner, and unnamed minified scripts, joined into the `generated` flag a `FileRecord` carries.
 
 mod block_delims;
 mod comment_leader;

@@ -1,4 +1,7 @@
-//! extract-preparse's modules from the extract lane.
+//! The C function-pointer extraction sweep (upstream's `cfnptr_scan_files`, which its Node layer exposes) in Rust
+//! form: raw C text and struct extents in, the per-file facts resolve's fn-pointer synthesizer links out. The scan
+//! itself is the kernel's `crate::cfnptr::scan_file`; these types carry its input and output across the crate's
+//! public surface.
 
 mod cfnptr_facts;
 mod cfnptr_field;

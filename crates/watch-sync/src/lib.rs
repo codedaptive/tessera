@@ -1,4 +1,4 @@
-//! watch-sync's modules from the sync lane.
+//! Watch-driven synchronization and its scheduling interfaces.
 
 mod watch_sync;
 pub use watch_sync::*;

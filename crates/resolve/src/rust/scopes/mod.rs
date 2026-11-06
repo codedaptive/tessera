@@ -1,4 +1,9 @@
-//! resolve's modules from the resolve lane.
+//! A Rust file's blocks, functions and local bindings, read from its text (fork `rust-scopes.ts`): every parameter of a
+//! function or a closure, `let`, `if let` / `while let`, `let … else`, `for` and match-arm binding, where it is visible,
+//! and what the source writes of its type there. A reader, not a parser: comments and the contents of strings and
+//! characters are blanked first (byte offsets and newlines kept), brackets are paired, and each form is read from its
+//! keyword. A name a pattern may bind is bound, typed or not, so that it hides the declarations around it. Offsets are
+//! bytes (the fork's are UTF-16 units).
 
 mod angle_close;
 mod bind_closures;

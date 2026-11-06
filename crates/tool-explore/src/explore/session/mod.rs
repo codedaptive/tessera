@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Caller-owned bounded session-history algorithms; the production explore handler does not read or record this state.
 
 mod explore_line_range;
 pub use explore_line_range::ExploreLineRange;

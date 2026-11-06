@@ -1,4 +1,4 @@
-//! cli-support's modules from the cli lane.
+//! Command-line terminal glyphs, duration formatting, index commands and server settings.
 
 mod ascii_glyphs;
 pub mod format_duration;

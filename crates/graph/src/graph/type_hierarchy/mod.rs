@@ -1,4 +1,5 @@
-//! graph's modules from the tools lane.
+//! The type hierarchy: the fork's type-hierarchy.ts. What is above a type, what is below it (the fan a call
+//! through it can land on), and which of its members redeclare an ancestor's, derived once for every surface.
 
 pub mod build_type_hierarchy;
 mod can_have_hierarchy;

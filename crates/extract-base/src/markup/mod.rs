@@ -1,4 +1,6 @@
-//! extract-base's modules from the extract lane.
+//! The pieces every hand-written markup extractor shares (the SFC and Razor extractors, MyBatis and Liquid): the
+//! nodes, edges and references they build the way the fork's object literals do, and the `Date.now()` stamp.
+//! These helpers are public for the extractor crates.
 
 pub mod bare_ref;
 pub mod contains_edge;

@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Explore tool registration, calls and session dispatch.
 
 pub mod explore_tool;
 mod explore_tool_call;

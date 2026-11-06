@@ -1,4 +1,4 @@
-//! extract's modules from the extract lane.
+//! File and markup extraction, including Liquid, MyBatis and single-file components.
 
 pub mod extract_file;
 pub mod extract_markup_file;

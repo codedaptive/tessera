@@ -1,4 +1,4 @@
-//! server-core's modules from the server lane.
+//! Server protocol types, project handles, focus, repository anchors and tool policy.
 
 pub mod allowlist;
 pub mod anchor;

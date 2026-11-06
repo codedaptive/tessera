@@ -1,4 +1,7 @@
-//! resolve's modules from the resolve lane.
+//! Rust's module tree, walked as Rust does (fork `name-matcher.ts`'s module walk): the module a file or an offset is,
+//! a crate's root, what `crate::`, `self::`, `super::` and a crate's name start from, the items a module declares, the
+//! ones its `use`s and globs pass on, the `use`s that bind a name where a reference is, and who can name a private
+//! item.
 
 mod is_rust_item_visible_from;
 mod is_rust_module_item_kind;

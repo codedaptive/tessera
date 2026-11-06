@@ -1,4 +1,6 @@
-//! server-host's modules from the server lane.
+//! Server: the MCP server. JSON-RPC 2.0 over stdio, the required `projectPath`, the repo anchor, the session
+//! focus, the tool allowlist, and the worktree PreToolUse hook (docs/SPEC-codegraph-server-2026-10-30.md,
+//! items 4 to 8), and its use of the index builder (`builder`, item 9).
 
 pub mod builder;
 pub mod control;

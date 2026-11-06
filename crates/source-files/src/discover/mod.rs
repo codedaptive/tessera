@@ -1,4 +1,14 @@
-//! source-files's modules from the extract lane.
+//! File discovery for a repo root, the discovery half of the fork's `src/extraction/index.ts`: `git ls-files` plus
+//! untracked-not-ignored files, the built-in ignore set, `.gitignore` at every level, git's `info/exclude` and
+//! `core.excludesFile`, the project's include and exclude patterns, embedded repos, gitlinks and worktrees, build
+//! output below `src/`, and a directory walk when git does not list the root. Patterns match as the fork's npm
+//! `ignore` matcher does on these points: case-insensitively, braces literal, and a path under an ignored folder
+//! stays ignored.
+//!
+//! `ignore/` composes discovery rules using `::shared::GitignoreRules`, the generic pattern matcher;
+//! `git/` holds the git-backed listing, `walk/` the directory walk and path helpers. Discovery's crate-internal
+//! items are brought in here so each file names them by one path, `crate::discover::<item>`.
+//! `is_codegraph_data_dir` is public, as `crate::is_codegraph_data_dir`, for sync's watcher.
 
 mod git;
 mod ignore;

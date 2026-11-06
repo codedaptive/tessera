@@ -1,4 +1,4 @@
-//! resolve-base's modules from the resolve lane.
+//! Fixtures for the resolve unit tests: a node and a reference with the fields a test does not care about filled in.
 
 use ::shared::Language;
 use ::shared::Node;

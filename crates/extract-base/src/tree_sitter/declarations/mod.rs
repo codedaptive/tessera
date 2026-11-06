@@ -1,4 +1,4 @@
-//! extract-base's modules from the extract lane.
+//! The declaration ladder, namespaces, enum bodies and the naming helpers shared by the declaration handlers.
 
 mod class_expression_head;
 mod class_expression_languages;

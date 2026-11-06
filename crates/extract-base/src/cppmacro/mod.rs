@@ -1,4 +1,4 @@
-//! extract-base's modules from the extract lane.
+//! C++ method-head, brace-scope and text-scanning helpers.
 
 pub mod methods;
 pub mod scopes;

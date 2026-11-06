@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! Types written by bindings, fields, pattern declarations and call signatures.
 
 mod rust_call_value_type;
 mod rust_collection_item;

@@ -1,4 +1,7 @@
-//! graph's modules from the tools lane.
+//! Fixtures for the graph unit tests: nodes, edges and files with the fields a test does not care about filled in,
+//! and the hand-built graphs of the fork's test projects: `graph_fixture` (`__tests__/graph.test.ts`; its rows,
+//! `graph_fixture_rows`, for other readers), `hierarchy_fixture` and `stub_fan` (`__tests__/type-hierarchy.test.ts`);
+//! and `FakeLookupHost`, a symbol lookup host.
 
 mod fake_lookup_host;
 mod graph_fixture;

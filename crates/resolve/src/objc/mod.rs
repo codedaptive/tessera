@@ -1,4 +1,7 @@
-//! resolve's modules from the resolve lane.
+//! Objective-C by-name matching (fork name-matcher `objcCallShape`, `objcHierarchyAt`, `isObjcSelfSendTarget`,
+//! `objcSupertypesOf`, `OBJC_SYSTEM_SUPERS`, `isObjcFileLocalElsewhere`): what a bare name's site lets it mean. A
+//! message to `self` or `super` stays in the sender's class hierarchy, C call syntax never names a method, and a
+//! source file's own C types and globals stay its own.
 
 mod is_objc_file_local_elsewhere;
 mod is_objc_self_send_target;

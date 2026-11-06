@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! Rust written types and lexical type lookup, independent of shared method matching.
 
 mod rust_bare_type_candidates;
 mod rust_before_where;

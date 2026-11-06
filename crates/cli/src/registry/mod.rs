@@ -1,4 +1,4 @@
-//! cli's modules from the tools lane.
+//! The command-line tool registry and project-tool call tests.
 
 pub mod tool_registry;
 pub use tool_registry::tool_registry;

@@ -1,4 +1,16 @@
-//! host-lock's modules from the server lane.
+//! The project writer lock, as the fork's `writer-lock`: at most one long-lived writer (the process that owns a
+//! project's watcher and sync) per project, across state dirs and direct sessions. `writer.pid` (or
+//! `rebuild.pid`, taken by a rebuild or CLI sync) in the selected index folder holds the writer's record.
+//! Records carry the root and, when readable, an index identity and process start time for detecting copied
+//! indexes and reused PIDs. CLI selected-target calls use that database's identity; root-based public APIs
+//! use `<root>/.codegraph/codegraph.db`, which need not be the selected database.
+//! The copied-index rule checks the recorded root and identities against the caller-selected identity,
+//! including the recorded root's current `.codegraph` directory and database. Matching identities exempt
+//! a record because a holder can follow replacements behind aliases even when its stamp is out of date.
+//! So a copy at another path (cp -R, rsync, clonefile: new inodes, a one-link database) has foreign records,
+//! while a `.codegraph` symlink to the selected index, two `codegraph.db` symlinks to one file, a project
+//! moved within one filesystem and a hard-linked database do not.
+//! A detected reused PID is foreign regardless of those exemptions.
 
 #[cfg(test)]
 mod with_rebuild_locks_tests;

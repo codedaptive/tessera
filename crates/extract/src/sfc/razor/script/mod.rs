@@ -1,4 +1,4 @@
-//! extract's modules from the extract lane.
+//! Helpers porting the fork's `src/extraction/razor-script.ts`.
 
 mod blank_control;
 mod blank_razor;

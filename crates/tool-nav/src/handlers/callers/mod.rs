@@ -1,4 +1,4 @@
-//! tool-nav's modules from the tools lane.
+//! `codegraph_callers`: the callers of a symbol, as the fork's `handleCallers` prints them (`symbols::neighbour_answer`).
 
 pub mod callers_definition;
 pub mod handle_callers;

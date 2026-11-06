@@ -1,4 +1,4 @@
-//! resolve-base's modules from the resolve lane.
+//! Reading JSON with comments (tsconfig, package.json, oh-package.json5, deno.json), keeping object order.
 
 mod ordered_json;
 mod ordered_json_as_array;

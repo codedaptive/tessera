@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Explore context, source accounting and bounded session algorithms.
 
 pub mod context;
 pub mod dedup;

@@ -1,4 +1,7 @@
-//! search's modules from the tools lane.
+//! Query paths: the fork's query-paths.ts, file-path recognition for explore queries. Spans that name files
+//! (`src/routes/[id]/+page.svelte`, `chat-manager.ts`, `background-image-table`) are resolved against the indexed
+//! file list and pinned, with their line references, instead of being shredded into words. Pure string work: the
+//! two questions that need the disk or the index are asked of the caller (`QueryPathOptions`).
 
 mod basename_stems;
 pub mod extract_query_paths;

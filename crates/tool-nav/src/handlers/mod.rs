@@ -1,4 +1,4 @@
-//! tool-nav's modules from the tools lane.
+//! Callees, callers, files, impact and symbol-search handlers.
 
 pub mod callees;
 pub mod callers;

@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! Rust use paths, impl identity and associated function calls.
 
 mod rust_outside_path_type;
 mod rust_type_path_blocked;

@@ -1,4 +1,7 @@
-//! index's modules from the sync lane.
+//! Index: the cold build of one repository root into the store, from the fork's `ExtractionOrchestrator.indexAll`
+//! (`src/extraction/index.ts`). Discovery and extraction are `::source_files`' and `::extract`'s, the writes `::store`'s, the
+//! resolution `::resolve`'s; this module runs them in order on a bounded pool of threads. The pieces the sync
+//! engine runs a re-extraction with are shared within this crate.
 
 mod count_bundle;
 mod elapsed_ms;

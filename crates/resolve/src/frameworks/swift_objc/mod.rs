@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! Swift ↔ Objective-C selector bridging and declaration exposure.
 
 mod declaration_source_window;
 mod detect_swift_objc;

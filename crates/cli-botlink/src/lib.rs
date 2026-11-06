@@ -1,3 +1,3 @@
-//! cli-botlink's modules from the cli lane.
+//! Command-line botlink operations.
 
 pub mod botlink;

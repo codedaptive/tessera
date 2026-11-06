@@ -1,4 +1,5 @@
-//! graph's modules from the tools lane.
+//! The read side of the graph: the `GraphReader` trait every algorithm reads through, and `InMemoryGraph`, its
+//! in-memory implementation, which the tests use.
 
 mod graph_reader;
 mod in_memory_graph;

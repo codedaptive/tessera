@@ -1,4 +1,4 @@
-//! cli-nav's modules from the cli lane.
+//! Navigation commands answer from existing indexes through owner APIs.
 
 mod graph;
 mod listing;

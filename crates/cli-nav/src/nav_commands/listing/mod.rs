@@ -1,4 +1,4 @@
-//! cli-nav's modules from the cli lane.
+//! CLI node lookup and file listing.
 
 mod files_command;
 mod nav_command;

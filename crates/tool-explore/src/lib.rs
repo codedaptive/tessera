@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Explore context algorithms, handlers and tool registration.
 
 pub mod explore;
 pub mod handlers;

@@ -1,4 +1,4 @@
-//! builder's modules from the sync lane.
+//! Maintenance windows: ordered steps queued at the builder's lowest priority.
 
 mod maintenance_job;
 mod maintenance_report;

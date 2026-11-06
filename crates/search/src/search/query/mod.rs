@@ -1,4 +1,5 @@
-//! search's modules from the tools lane.
+//! Query parsing and field filters: the fork's query-parser.ts and the filter helpers of `searchNodes`
+//! (queries.ts:232-258, 2150-2158).
 
 mod bounded_edit_distance;
 mod field_filters;

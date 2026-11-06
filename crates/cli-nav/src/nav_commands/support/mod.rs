@@ -1,4 +1,4 @@
-//! cli-nav's modules from the cli lane.
+//! Shared parsing, numbers and diagnostics for navigation commands.
 
 mod js_number_text;
 mod js_parse_int;

@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Registered explore, with call-local retrieval, source rendering and conservative delivery proof.
 
 pub mod explore_definition;
 mod flow;

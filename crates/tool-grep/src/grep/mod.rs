@@ -1,4 +1,4 @@
-//! tool-grep's modules from the tools lane.
+//! grep: the fork's grep-by-symbol (`src/extensions/queries/grep/`).
 
 pub mod format;
 pub mod fresh;

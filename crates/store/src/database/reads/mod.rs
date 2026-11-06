@@ -1,4 +1,4 @@
-//! store's modules from the store lane.
+//! Store lookups: nodes, edges, references, files and metadata.
 
 pub(super) mod all_files;
 pub(super) mod cobol_files_by_stem;

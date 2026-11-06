@@ -1,4 +1,5 @@
-//! store's modules from the store lane.
+//! The WAL policy through PersistenceKit (R-12, R-13): the threshold from `CODEGRAPH_WAL_HEAL_MB`, the Kit's
+//! WAL size, and the background heal a writer open starts: the Kit's TRUNCATE checkpoint without VACUUM.
 
 pub(super) mod heal_oversized_wal;
 pub(super) mod kit_wal_bytes;

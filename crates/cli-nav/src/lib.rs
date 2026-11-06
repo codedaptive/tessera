@@ -1,3 +1,3 @@
-//! cli-nav's modules from the cli lane.
+//! Command-line navigation queries and their presentation.
 
 pub mod nav_commands;

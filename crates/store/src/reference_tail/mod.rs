@@ -1,4 +1,6 @@
-//! store's modules from the store lane.
+//! The tails a failed unresolved reference is parked under (`unresolved_refs.name_tail`), as CodeGraph's
+//! `src/db/reference-tail.ts` computes them, and the member tail the store keeps beside each reference
+//! (`unresolved_refs.member_tail`) for the retry of a member reference parked under its module.
 
 mod file_name_stem;
 mod import_path_keys;

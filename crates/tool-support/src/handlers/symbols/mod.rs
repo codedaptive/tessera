@@ -1,4 +1,6 @@
-//! tool-support's modules from the tools lane.
+//! What the symbol tools share: definitions plus lookup notes for callers/callees/impact (`find_all_symbols`),
+//! definitions without lookup notes for node (`find_symbol_matches`), the answer lines and headings, and the
+//! callers/callees traversal, call-site locations, list annotations and answers (`neighbour_answer`).
 
 mod call_site_location;
 mod definition_heading;

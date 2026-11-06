@@ -1,4 +1,6 @@
-//! extract-preparse's modules from the extract lane.
+//! Reading the method definitions a macro's expansion writes (the fork's `cppDefinitionHeads` and the helpers it
+//! and the node minting use, `normalizeCppReturnType` and `stripCppTemplateArgs` from `languages/c-cpp.ts` among
+//! them).
 
 mod body_open_after;
 mod cpp_definition_head;

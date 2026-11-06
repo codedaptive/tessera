@@ -1,4 +1,6 @@
-//! extract's modules from the extract lane.
+//! The template call scan: the fork's `vue-template-calls.ts`, the calls a Vue component's root `<template>`
+//! makes, found with a quote-aware tag scanner and a small JavaScript lexer over the directive values and
+//! interpolations. `ExprScan`'s methods (`expr_scan_word`, `expr_scan_punct`) each have a file.
 
 mod directive;
 mod directive_kind;

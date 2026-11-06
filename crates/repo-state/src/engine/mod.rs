@@ -1,4 +1,4 @@
-//! repo-state's modules from the sync lane.
+//! Change counts, freshness measurements and sync candidates.
 
 mod bounded_measurement;
 mod changes_since_index;

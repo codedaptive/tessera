@@ -1,3 +1,3 @@
-//! tool-grep's modules from the tools lane.
+//! The grep tool handler.
 
 pub mod grep;

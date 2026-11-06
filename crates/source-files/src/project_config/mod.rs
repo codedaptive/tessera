@@ -1,4 +1,4 @@
-//! source-files's modules from the extract lane.
+//! Project-scoped `codegraph.json`: validated extension and pattern settings, one shared mtime cache, and opt-in writes.
 
 mod add_include_ignored_patterns;
 mod cache_entry;

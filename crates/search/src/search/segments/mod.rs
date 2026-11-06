@@ -1,4 +1,6 @@
-//! search's modules from the tools lane.
+//! Identifier segments: the fork's identifier-segments.ts. Symbol names split into the words a person uses for them
+//! in prose, and prose normalized into words to look those segments up with. Not used by `searchNodes`: it feeds
+//! the name-segment vocabulary and explore's seeding.
 
 mod extract_prose_candidates;
 pub mod extract_segment_search_words;

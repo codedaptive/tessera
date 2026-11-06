@@ -1,4 +1,4 @@
-//! extract-base's modules from the extract lane.
+//! Control types shared by the declaration dispatcher, member handlers and the capture scanner.
 
 mod cpp_brace_state;
 mod cpp_brace_state_scan;

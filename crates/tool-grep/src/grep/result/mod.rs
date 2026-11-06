@@ -1,4 +1,4 @@
-//! tool-grep's modules from the tools lane.
+//! grep's result types: plain data. Their one JSON form is `grep::format::grep_result_json`.
 
 mod grep_group;
 mod grep_hit;

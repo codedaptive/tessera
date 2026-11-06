@@ -1,4 +1,5 @@
-//! resolve-base's modules from the resolve lane.
+//! Reading imports and re-exports out of JS/TS text (fork `import-resolver.ts`: `extractImportMappings`,
+//! `extractReExports` and their helpers). Hand-scanned where the fork uses look-around regexes.
 
 mod boundary_before;
 mod clean_specifier_list;

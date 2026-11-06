@@ -1,4 +1,6 @@
-//! resolve's modules from the resolve lane.
+//! Swift argument labels (fork name-matcher `swiftArgumentLabels`, `swiftLabelsFit`, `swiftCallFitsLabels` and the
+//! `cppParenListAfter` / `splitCppTopLevel` readers they use): a Swift overload is told apart by its labels as much as by
+//! its argument count.
 
 mod paren_list_after;
 mod retarget_swift_overload;

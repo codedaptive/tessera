@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Byte-preserving source-span rendering, delivery proof and bounded completeness metadata.
 
 mod bias_header_symbols;
 pub use bias_header_symbols::bias_header_symbols;

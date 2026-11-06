@@ -1,4 +1,6 @@
-//! resolve-base's modules from the resolve lane.
+//! Import specifiers to files (fork `import-resolver.ts`: `resolveImportPath` and what it calls), for the ES-module
+//! family: relative specifiers, aliases (`paths`, `baseUrl`), workspace packages, emitted extensions (`./x.js` for
+//! `x.ts`), index files and build output read as the source it is built from.
 
 mod built_source_of;
 mod built_sources_of;

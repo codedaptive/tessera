@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Written switch and match guards, separated by grammar.
 
 use super::branch_condition_text;
 use super::BranchGuard;

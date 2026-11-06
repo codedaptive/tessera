@@ -1,4 +1,4 @@
-//! cli-index's modules from the cli lane.
+//! Parsing and plain-text presentation shared by index maintenance commands.
 
 mod verbose_progress;
 pub(crate) use verbose_progress::verbose_progress;

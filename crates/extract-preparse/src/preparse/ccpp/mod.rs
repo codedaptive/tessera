@@ -1,4 +1,6 @@
-//! extract-preparse's modules from the extract lane.
+//! C and C++'s `preParse` (the fork's `languages/c-cpp.ts`): offset-preserving blanks of the macro shapes
+//! tree-sitter cannot read, so the kernel parses the text it parses in the fork. `mask` is what the passes match
+//! on, `shared` the passes both languages run, `c` and `cpp` each language's own passes and pipeline.
 
 mod c;
 mod cpp;

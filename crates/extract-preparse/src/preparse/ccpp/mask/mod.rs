@@ -1,4 +1,5 @@
-//! extract-preparse's modules from the extract lane.
+//! What the C and C++ passes match on: the source with raw strings masked (`RawStrings`), with comments and
+//! literals masked (`mask_comments_and_literals`, `mask_cpp_code`), and the spans a pass blanks.
 
 mod blank_spans;
 mod cpp_lexemes;

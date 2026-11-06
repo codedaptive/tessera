@@ -1,4 +1,4 @@
-//! extract-base's modules from the extract lane.
+//! Member metadata, native type positions and alias contracts.
 
 mod emit_type_ref;
 mod extract_csharp_primary_ctor_param_refs;

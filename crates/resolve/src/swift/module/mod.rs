@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! The SwiftPM module a Swift file belongs to, from its path alone (fork `swift-module.ts`).
 
 mod c99_allowed_ranges;
 mod c99_non_initial_digits;

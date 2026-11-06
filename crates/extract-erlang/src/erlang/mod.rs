@@ -1,4 +1,4 @@
-//! extract-erlang's modules from the extract lane.
+//! Erlang form and call hooks for the shared native tree-sitter walker.
 
 mod atom_text;
 mod collapsed_text;

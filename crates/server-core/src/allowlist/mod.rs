@@ -1,4 +1,5 @@
-//! server-core's modules from the server lane.
+//! The tool allowlist (`CODEGRAPH_MCP_TOOLS`): which tools `tools/list` shows a session and which it may call.
+//! The server owns the listing policy; tool crates provide implementations of `protocol::Tool`.
 
 mod default_mcp_tools;
 mod mcp_tools_env;

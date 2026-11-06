@@ -1,4 +1,5 @@
-//! extract-base's modules from the extract lane.
+//! Lexing pieces both of the fork's C++ scanners use (`cpp-brace-scopes.ts` and `cpp-macro-methods.ts`): comments
+//! and raw strings, on a `js_view` with UTF-16 offsets (searching is `js::index_of`).
 
 pub mod block_comment_end;
 pub mod is_raw_string_prefix;

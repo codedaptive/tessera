@@ -1,4 +1,6 @@
-//! cli-botlink's modules from the cli lane.
+//! `tessera botlink` (also invoked as `tessera-botLink`): mootx01's botLink for Tessera (R-4). One process per
+//! MCP operation (`ping`, `list`, `call`, `rpc`) against the one Tessera server on this machine, reached on its
+//! local Unix socket, with exactly one JSON value on stdout, for agents that cannot hold an MCP connection.
 
 mod bot_call;
 mod bot_exit;

@@ -1,4 +1,5 @@
-//! source-files's modules from the extract lane.
+//! Discovery through git: the listings, embedded repos, gitlinks, submodules and worktrees, and the
+//! git-visible file set.
 
 mod classify_git_dir;
 mod collect_git_files;

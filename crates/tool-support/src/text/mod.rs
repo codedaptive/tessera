@@ -1,4 +1,4 @@
-//! tool-support's modules from the tools lane.
+//! Text helpers the tools' answers share: how the fork formats what they print.
 
 pub mod follow_up_name;
 pub use follow_up_name::follow_up_name;

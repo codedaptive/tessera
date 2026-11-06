@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! SwiftUI, UIKit and Vapor conventions.
 
 mod closing_brace;
 mod closure_call_names;

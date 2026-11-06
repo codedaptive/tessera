@@ -1,4 +1,6 @@
-//! shared's modules from the shared lane.
+//! Product-shared code: the shared data model (CodeGraph's `src/types.ts`),
+//! git and path helpers,
+//! and utilities.
 
 #[macro_use]
 mod string_enum;

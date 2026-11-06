@@ -1,4 +1,4 @@
-//! watcher's modules from the sync lane.
+//! File watching, watch policy and project scan configuration.
 
 mod policy;
 pub mod project_index;

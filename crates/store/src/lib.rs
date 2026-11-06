@@ -1,4 +1,7 @@
-//! store's modules from the store lane.
+//! Store: Tessera's index database, on PersistenceKit (rulings R-2, R-3). It holds the format (`schema`), the
+//! database itself (`Store`: open, write, look up, delete, count), where the index file is, the mapping between
+//! `::shared` types and column values, and the tails failed references are parked under.
+//! The database API is exposed through `Store`.
 
 mod database;
 pub mod location;

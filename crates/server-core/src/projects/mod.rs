@@ -1,4 +1,9 @@
-//! server-core's modules from the server lane.
+//! Projects on demand (spec item 2): the table of open projects a server holds, each opened when a call needs it
+//! and closed after it has gone unused for the idle timeout (10 minutes), or when a client asks for its release.
+//! The project handle is a trait: the server serves `::tool_support::project::IndexedProject` (opened by
+//! `::tool_support::project::open_indexed_project`, given by the CLI), and the stand-in `FakeProject` serves the tests.
+//! A table may tell a hook each root it lets go of (`with_release_hook`): the server's releases it from the
+//! index builder.
 
 mod fake_project;
 mod fake_project_handle;

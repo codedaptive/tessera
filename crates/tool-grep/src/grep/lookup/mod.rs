@@ -1,4 +1,4 @@
-//! tool-grep's modules from the tools lane.
+//! The per-hit pure lookups.
 
 mod enclosing_node;
 mod is_line_only_language;

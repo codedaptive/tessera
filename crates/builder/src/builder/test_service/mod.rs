@@ -1,4 +1,4 @@
-//! builder's modules from the sync lane.
+//! Event-driven unit-test service teardown before repository guards drop.
 
 mod test_service;
 mod test_service_deref;

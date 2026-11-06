@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Observational diagnostics; disabled calls create no instrument.
 
 mod attribute_source_bytes;
 pub use attribute_source_bytes::attribute_source_bytes;

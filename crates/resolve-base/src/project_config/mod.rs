@@ -1,4 +1,5 @@
-//! resolve-base's modules from the resolve lane.
+//! What a resolver run reads once about the project: its aliases, its workspace packages and its manifests. The fork
+//! keeps these on its resolution context; here they live in a `ProjectConfig` the import resolver owns.
 
 mod aliases;
 mod is_declared_package;

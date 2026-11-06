@@ -1,4 +1,4 @@
-//! extract-preparse's modules from the extract lane.
+//! The lexing helpers of the fork's `cpp-macro-methods.ts`, on a `js_view` with UTF-16 offsets.
 
 mod ident_end;
 mod literal_close;

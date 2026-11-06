@@ -1,4 +1,4 @@
-//! host-lock's modules from the server lane.
+//! Host lock files, project writer locks and release outcomes.
 
 pub mod control;
 pub mod lockfile;

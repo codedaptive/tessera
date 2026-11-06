@@ -1,4 +1,5 @@
-//! resolve's modules from the resolve lane.
+//! The resolution driver (fork `src/resolution/index.ts`, the core): resolves references in the fork's order and
+//! creates the edges.
 
 mod clear_caches;
 mod create_edges;

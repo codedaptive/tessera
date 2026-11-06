@@ -1,4 +1,8 @@
-//! index's modules from the sync lane.
+//! Search: where the builder calls the search sidecar (design note `search-core-design.md`, "Writer = the
+//! builder"). The search crate writes the sidecar (`SearchWriter`); this module owns the call sites: the `SearchSink`
+//! seam it is called through, a no-op and a recording sink, the call points (a full index's rebuild, a sync batch,
+//! an index's discard, the startup check of a sidecar's stamp), and the warning a failed call leaves in a result
+//! (`sink_warning`, `is_sink_warning`).
 
 mod check_search;
 mod discard_index;

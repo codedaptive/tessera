@@ -1,4 +1,5 @@
-//! server-core's modules from the server lane.
+//! The repo anchor and the one call guard: the launch directory fixes the repository a session answers for,
+//! and every tool call names a `projectPath` inside it (spec items 4, 6 and 8).
 
 #[cfg(test)]
 mod unsafe_index_root_reason_tests;

@@ -1,4 +1,6 @@
-//! index's modules from the sync lane.
+//! Git sync hooks, the fork's `src/sync/git-hooks.ts`: an opt-in alternative to the live watcher (off on WSL2
+//! `/mnt` drives, see `watch_disabled_reason`) that refreshes the index after commit, merge and checkout. Each project
+//! root gets its own marker-delimited block in each hook, and user content is never lost.
 
 mod block_owner;
 mod block_owner_new;

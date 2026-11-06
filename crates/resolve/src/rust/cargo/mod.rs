@@ -1,4 +1,7 @@
-//! resolve's modules from the resolve lane.
+//! The project's crates, read from its Cargo manifests (fork `frameworks/cargo-workspace.ts`'s manifest readers, and the
+//! crate graph of `name-matcher.ts`): the workspace's members by crate name, each manifest's dependencies however they
+//! are written, which project crates each depends on, and whether a `use` from a crate can name an item of another.
+//! The manifests are no indexed files: they are read from disk through the context.
 
 mod add_crate;
 mod cargo_workspace_crate_map;

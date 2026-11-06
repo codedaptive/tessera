@@ -1,4 +1,5 @@
-//! extract's modules from the extract lane.
+//! The Options API reader: the fork's `vue-options-api.ts`, the functions a Vue component declares in the options
+//! object it default-exports, found with a bracket- and string-aware scan of the script block.
 
 mod is_function_value;
 mod match_close;

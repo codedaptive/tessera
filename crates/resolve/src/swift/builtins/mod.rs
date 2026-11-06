@@ -1,4 +1,5 @@
-//! resolve's modules from the resolve lane.
+//! Swift standard-library name lists the resolver reads (fork `swift-builtins.ts`): the methods a call needs receiver
+//! evidence for, and the raw-value types an enum's inheritance clause may name.
 
 mod is_swift_raw_value_type;
 mod is_swift_std_method_name;

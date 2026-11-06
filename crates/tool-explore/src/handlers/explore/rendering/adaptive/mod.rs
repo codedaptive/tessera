@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Adaptive admission, body funding and source-order skeleton emission use call-local planning state, not shared history.
 
 use super::super::rank::ExploreFileGroup;
 use super::body_focus_lines;

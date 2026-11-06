@@ -1,4 +1,4 @@
-//! tool-support's modules from the tools lane.
+//! Call-local session focus: translate repo-relative entries, filter finding tools, and partition impact tools.
 
 mod focus_prefixes_for_index;
 pub mod focus_prefixes_of_call;

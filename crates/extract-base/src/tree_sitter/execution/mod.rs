@@ -1,4 +1,5 @@
-//! extract-base's modules from the extract lane.
+//! Executable code: the body visitor, call and receiver naming, constructions, member reads, bound function names,
+//! Rust impls and route macros (f2b04c92 tree-sitter.ts:442-760, 5283-6845, 7219-7745, 8201-8276).
 
 mod body_structure_kind;
 #[cfg(test)]

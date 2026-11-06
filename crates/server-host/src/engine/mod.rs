@@ -1,4 +1,4 @@
-//! server-host's modules from the server lane.
+//! The engine: what every session of one server shares, its tools, its open projects and its index builder.
 
 mod builder_guidance;
 mod engine;

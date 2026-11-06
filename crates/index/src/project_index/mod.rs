@@ -1,4 +1,4 @@
-//! index's modules from the sync lane.
+//! Project-level index operations shared by builder jobs and one-shot callers; locks remain caller-owned.
 
 mod build_project_index;
 pub mod compact_search;

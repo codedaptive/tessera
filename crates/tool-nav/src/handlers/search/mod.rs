@@ -1,4 +1,5 @@
-//! tool-nav's modules from the tools lane.
+//! `codegraph_search`: the node search by name, as the fork's `handleSearch` prints it. `search_hits` is the hits
+//! before their text.
 
 mod format_search_results;
 pub mod handle_search;

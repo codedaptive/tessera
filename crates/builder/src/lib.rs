@@ -1,4 +1,4 @@
-//! builder's modules from the sync lane.
+//! Index builder services, job queues and Kit release checks.
 
 pub mod builder;
 mod kit_release;

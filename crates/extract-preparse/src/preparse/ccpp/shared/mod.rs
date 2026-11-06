@@ -1,4 +1,5 @@
-//! extract-preparse's modules from the extract lane.
+//! The passes C and C++ share: annotation macro calls, lone macro lines, leading attribute macros, Foundation enum
+//! macros, CUDA constructs, and the directive-line restore every pipeline ends with.
 
 mod blank_annotation_macro_calls;
 mod blank_c_leading_attr_macros;

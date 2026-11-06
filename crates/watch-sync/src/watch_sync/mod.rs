@@ -1,4 +1,9 @@
-//! watch-sync's modules from the sync lane.
+//! Watch-driven sync, the fork's `FileWatcher` sync scheduling (`src/sync/watcher.ts`: `scheduleSync`, `flush`,
+//! the retry and degrade paths, `rearmAfterLockContention`, `getPendingFiles`) and its Windows metadata guard
+//! (`src/index.ts`'s `isIndexedFileStateCurrent`), over `watcher` and `engine`.
+//!
+//! `WatchSync` is the handle; `WatchSyncState` is what its driver decides by, one method per file, with time passed
+//! in; `run_driver` is the thread that runs the syncs. `SyncRunner` is the seam a host (and a test) gives it.
 
 mod classify_store_error;
 mod driver_message;

@@ -1,4 +1,16 @@
-//! search's modules from the tools lane.
+//! Corpus: the search sidecar, the storage half of node search (design note `search-core-design.md`, section 2).
+//!
+//! The sidecar holds, beside the index, which nodes contain which FTS5 tokens, as CorpusKit posting lists, and the
+//! corpus totals FTS5's bm25() needs. Its files, all in WAL mode:
+//! - `tessera-search.db` (`search_sidecar_path`): the Tessera tables (`search_schema`): one row per node with its
+//!   file, length and tier, and the live totals, generations and store revision stamp (`SearchMeta`);
+//! - `tessera-search-base-<generation>.db` (`base_path`): the Kit's postings of every node at the last rebuild,
+//!   bulk-written through a shard merged into a Kit store and never edited, because readers reload it whole;
+//! - `tessera-search-delta.db` (`delta_path`): the Kit's postings of the nodes synced since then.
+//!
+//! `SearchWriter` (`writer`) is the builder's (it implements `crate::SearchSink`); `SearchReader` (`reader`)
+//! is the server's. The reader takes vocabulary and match sets from the Kit's built index; ranking is `rank`'s.
+//! The pieces both halves use (file names, the schema, the meta row, a node's tokens, building a base) stay here.
 
 mod base_path;
 mod base_prefix;

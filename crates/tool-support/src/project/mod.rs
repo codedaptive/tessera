@@ -1,4 +1,10 @@
-//! tool-support's modules from the tools lane.
+//! The tools' open project: `IndexedProject`, the `ProjectHandle` the server's open-project table holds for an
+//! indexed project, its opener (`open_indexed_project`), the seam from a handle back to it (`with_indexed_project`)
+//! and the stat of its index files (`IndexStat`, `stat_index`). `IndexedProject` is also the symbol lookup's host
+//! (`SymbolLookupHost`): exact names from the store, the node search on the store and its search sidecar.
+//! `IndexedProject::search_nodes`, `IndexedProject::search_nodes_js_limit` and
+//! `IndexedProject::search_nodes_js_limit_raw_kind` share `search_nodes_limited`, which reads the current
+//! `deprioritize` patterns per call to damp ranking without excluding matching paths.
 
 mod index_stat;
 mod indexed_project_context_segment_seeds;

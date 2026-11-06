@@ -1,4 +1,4 @@
-//! search's modules from the tools lane.
+//! Node search, query processing and search-sidecar operations.
 
 pub mod search;
 

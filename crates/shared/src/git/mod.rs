@@ -1,4 +1,5 @@
-//! shared's modules from the shared lane.
+//! Shared path and git helpers: canonical spellings of a directory, and the bounded git calls that find
+//! a directory's working-tree root and git common dir.
 
 pub mod canonical_path;
 pub mod canonical_with_missing_tail;

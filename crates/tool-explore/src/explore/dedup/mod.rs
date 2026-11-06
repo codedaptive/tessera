@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Prove-it range dedup: absent or mismatched fingerprints always re-serve.
 
 mod range_dedup;
 pub use range_dedup::RangeDedup;

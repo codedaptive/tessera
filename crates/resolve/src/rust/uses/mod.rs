@@ -1,4 +1,7 @@
-//! resolve's modules from the resolve lane.
+//! What a Rust file's `use`s bind, read from its text (fork `name-matcher.ts`'s `rustUsesOf` and its helpers): each
+//! name a project `use` binds with the paths that bind it, the standard library's apart, the globs, the names brought
+//! in from outside the project, the block each `use` is written in (a function's body binds a name there alone; a
+//! macro's braces are the scope around them), and the inline modules (`mod tests { … }`).
 
 mod is_pub_use;
 mod is_rust_macro_brace;

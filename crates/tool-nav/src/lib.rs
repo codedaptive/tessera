@@ -1,4 +1,4 @@
-//! tool-nav's modules from the tools lane.
+//! Graph-navigation and symbol-search tool handlers.
 
 pub mod handlers;
 

@@ -1,4 +1,6 @@
-//! source-files's modules from the extract lane.
+//! Language detection from a path and, when given, the file's bytes: the fork's `detectLanguage`, `isSourceFile`,
+//! `EXTENSION_MAP` and the MPEG-TS check (`src/extraction/grammars.ts`). Which detected languages the kernel extracts
+//! is `KERNEL_LANGUAGES`; the rest are `TS_SIDE_LANGUAGES`.
 
 mod detect_language;
 mod extension_language;

@@ -1,4 +1,5 @@
-//! server-host's modules from the server lane.
+//! The worktree PreToolUse hook (spec item 7): a Claude Code hook on `mcp__codegraph__.*` that sets the call's
+//! `projectPath` to the git root of the calling agent's `cwd`.
 
 pub mod clear_git_environment;
 mod decide_hook_output;

@@ -1,4 +1,4 @@
-//! builder's modules from the sync lane.
+//! Moot Kit release checks over the repositories recorded by build.rs in `TESSERA_KIT_REPOS`.
 
 mod check_kit_releases;
 mod kit_repo;

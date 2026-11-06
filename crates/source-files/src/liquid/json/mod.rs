@@ -1,4 +1,6 @@
-//! source-files's modules from the extract lane.
+//! The JSON reader the Liquid extractor needs: Shopify theme JSON as the fork's npm `jsonc-parser` reads it
+//! (comments and trailing commas, any error dropping the file) and `{% schema %}` blocks as `JSON.parse` reads them,
+//! on UTF-16 units so offsets are the fork's; and JavaScript's reading of the values it gives.
 
 pub mod js_truthy;
 pub mod js_value_string;

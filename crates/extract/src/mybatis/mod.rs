@@ -1,4 +1,7 @@
-//! extract's modules from the extract lane.
+//! The XML extractor: the fork's `MyBatisExtractor` (`src/extraction/mybatis-extractor.ts`), regex and string
+//! scans over the source's UTF-16 units, as the fork's are. MyBatis 3 and iBatis 2 mapper files give a method node
+//! per SQL statement; every other XML file gives its file node alone. Crate-internal: `extract_markup_file` is
+//! the caller.
 
 mod build_signature;
 mod extract_mybatis;

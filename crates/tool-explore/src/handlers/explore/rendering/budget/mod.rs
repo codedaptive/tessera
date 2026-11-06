@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Ranked source reservations and the cost of spending them.
 
 use super::RenderContext;
 use super::RenderLedger;

@@ -1,4 +1,5 @@
-//! extract-preparse's modules from the extract lane.
+//! The fork's `languages/cpp-macro-methods.ts`: C++ methods a file's own function-like macros define, minted where
+//! the file invokes them.
 
 mod append_cpp_macro_methods;
 mod compose_qualified_name;

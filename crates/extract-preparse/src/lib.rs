@@ -1,4 +1,4 @@
-//! extract-preparse's modules from the extract lane.
+//! Source preparsing, C++ macro scans and C function-pointer sweeps.
 
 mod cfnptr_sweep;
 pub mod cppmacro;

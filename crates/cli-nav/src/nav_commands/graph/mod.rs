@@ -1,4 +1,4 @@
-//! cli-nav's modules from the cli lane.
+//! CLI graph commands built on graph lookup and traversal APIs.
 
 mod cli_definition;
 mod cli_node;

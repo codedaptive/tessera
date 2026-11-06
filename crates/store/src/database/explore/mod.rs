@@ -1,4 +1,4 @@
-//! store's modules from the store lane.
+//! The store-owned explore reads: name substrings and the dominant-file heuristic.
 
 mod build_name_substring_index;
 mod compute_dominant_file;

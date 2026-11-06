@@ -1,4 +1,6 @@
-//! repo-state's modules from the sync lane.
+//! The git seam: the `Git` trait every git call of the sync module goes through, and its real implementation. The
+//! path helpers git callers need (`canonical_path`, `nearest_existing_directory`) and the environment rule
+//! (`git_env_removes`) are `::shared::git`'s, used as they are.
 
 mod git;
 mod git_answer;

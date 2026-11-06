@@ -1,4 +1,5 @@
-//! store's modules from the store lane.
+//! The store's format: its tables and indexes as a PersistenceKit `SchemaDeclaration`, the kit id its version is
+//! recorded under, and that version.
 
 mod edges_table;
 mod files_table;

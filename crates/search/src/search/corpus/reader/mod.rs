@@ -1,4 +1,5 @@
-//! search's modules from the tools lane.
+//! The reader half of the sidecar: `SearchReader`, one file per method, the generation check (`refresh_view`),
+//! in-memory tier snapshots (`ReaderView`, `TierIndex`), vocabulary prefix ranges, and `PhraseMatches`.
 
 mod file_identity;
 mod load_tier_sets;

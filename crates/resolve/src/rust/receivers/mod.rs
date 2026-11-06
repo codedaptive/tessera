@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! Rust receiver decisions, including source-written and extractor-retained chains.
 
 mod rust_field_declaration;
 mod rust_lent_call;

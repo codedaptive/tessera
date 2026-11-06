@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! Rust's shared call-shape eligibility, read from original source without activating another language.
 
 mod is_rust_call_target;
 mod rust_call_receiver_name;

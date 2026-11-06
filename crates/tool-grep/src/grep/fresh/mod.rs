@@ -1,4 +1,4 @@
-//! tool-grep's modules from the tools lane.
+//! Whether a hit's file still matches its index row.
 
 mod check_paths;
 mod file_matches_row;

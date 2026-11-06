@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! A method looked up on a known type (fork `resolveMethodOnType` and the context's `getSupertypes`).
 
 mod resolve_method_on_type;
 mod rust_inherent_methods;

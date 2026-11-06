@@ -1,4 +1,6 @@
-//! extract-preparse's modules from the extract lane.
+//! A file's own function-like macros and where its code invokes them (the fork's `cppCodeScan`,
+//! `cppMacroDirectives`, `cppMacroInvocations`, `liveMacro` and `expandCppMacro`), and the quick test that a file
+//! may define a method with one.
 
 mod cpp_code_scan;
 mod cpp_macro;

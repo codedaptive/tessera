@@ -1,4 +1,4 @@
-//! extract-base's modules from the extract lane.
+//! Generic dependency capture, normalization and whole-file finalization.
 
 mod binding_names;
 mod candidate_values;

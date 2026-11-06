@@ -1,4 +1,4 @@
-//! tool-grep's modules from the tools lane.
+//! The search stage: the indexed files in scope, ripgrep over them, and the hit cap.
 
 mod batch_paths;
 mod capped_hits;

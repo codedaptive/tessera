@@ -1,4 +1,6 @@
-//! resolve-base's modules from the resolve lane.
+//! `StoreContext`: the `ResolutionContext` over the index database (`::store`) and the project root on disk,
+//! with bounded per-run memos of its answers (`MemoBounds`) and the counts of its own work (`ContextProfile`,
+//! `ReadCounts`).
 
 mod context_memo;
 mod context_memo_new;

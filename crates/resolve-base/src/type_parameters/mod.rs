@@ -1,4 +1,6 @@
-//! resolve-base's modules from the resolve lane.
+//! Type parameters are not project symbols (fork `src/resolution/type-parameters.ts`): a name an enclosing declaration
+//! declares as a type parameter means that parameter, never a symbol elsewhere that shares it. The index does not
+//! record type parameters, so they are read from the declaration heads around a reference.
 
 mod collect_cpp_templates;
 mod collect_go_receiver;

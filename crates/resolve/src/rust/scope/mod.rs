@@ -1,4 +1,7 @@
-//! resolve's modules from the resolve lane.
+//! What a bare Rust name or a path can mean where it is written (fork `name-matcher.ts`'s `isRustNameInScope`,
+//! `matchRustUseBoundName`, `rustPathTarget` and `isRustNameFromStd`, with their helpers): the scope filter and gate of
+//! every bare name's answer, the local or renamed item the scope binds a bare name to, the item a path names through
+//! the modules, and whether a name came from the standard library.
 
 mod declares_rust_variant;
 mod is_in_enclosing_rust_impl;

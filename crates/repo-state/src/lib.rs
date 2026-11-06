@@ -1,4 +1,4 @@
-//! repo-state's modules from the sync lane.
+//! Repository change measurements, git operations and worktree discovery.
 
 pub mod engine;
 pub mod git;

@@ -1,3 +1,3 @@
-//! tool-node's modules from the tools lane.
+//! Node lookup and source-reading tool handling.
 
 pub mod handlers;

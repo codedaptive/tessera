@@ -1,4 +1,4 @@
-//! store's modules from the store lane.
+//! The `Store` type and its connection: opening as writer or reader, closing, errors, and the one write transaction every write runs in.
 
 pub(super) mod close;
 pub(super) mod connection;

@@ -1,4 +1,5 @@
-//! resolve's modules from the resolve lane.
+//! Chained calls, `inner().method`: the method of the type the inner call gives (fork `matchDottedCallChain` and
+//! `lookupCalleeReturnType`).
 
 mod constructs_via_bare_call;
 mod lookup_callee_return_type;

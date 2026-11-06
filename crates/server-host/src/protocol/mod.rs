@@ -1,4 +1,4 @@
-//! server-host's modules from the server lane.
+//! Line-based protocol serving and server session dispatch.
 
 mod needs_builder_ensure;
 mod seed_worktree_index;

@@ -1,4 +1,5 @@
-//! watcher's modules from the sync lane.
+//! The watch policy, the fork's `src/sync/watch-policy.ts`: whether the live watcher runs for a project (the env
+//! switches and the WSL Windows-drive rule) and the debounce override, so the watcher and the server agree.
 
 mod detect_wsl;
 mod is_windows_drive_mount;

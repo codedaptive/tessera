@@ -1,4 +1,4 @@
-//! cli-nav's modules from the cli lane.
+//! CLI symbol search, ranking, limits and output through the tools APIs.
 
 mod cut_query_results;
 mod print_query_json;

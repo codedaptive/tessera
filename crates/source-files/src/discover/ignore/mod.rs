@@ -1,4 +1,5 @@
-//! source-files's modules from the extract lane.
+//! Ignore matching: gitignore-syntax rules matched as the fork's npm `ignore` matcher matches them, the
+//! built-in defaults, a repo's root ignore sources, the build-output rule below `src/`, and the workspace scope.
 
 mod build_default_ignore;
 mod build_output_folder_under_src;

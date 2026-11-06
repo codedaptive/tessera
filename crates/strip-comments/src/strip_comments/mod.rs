@@ -1,4 +1,7 @@
-//! strip-comments's modules from the resolve lane.
+//! Blanking comments and string contents so a regex over source text cannot match inside them (fork
+//! `src/resolution/strip-comments.ts`). Every function returns text of the same byte length, newlines kept, so a
+//! match offset in the result is the same offset in the source. Shared by the language resolvers, name matching and
+//! the framework scanners.
 
 mod blank_range;
 pub mod blank_string_contents;

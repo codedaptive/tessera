@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Ranked source reservations, whole-line rendering and conservative delivery proof.
 
 mod adaptive;
 mod adaptive_decision;

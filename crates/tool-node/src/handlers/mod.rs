@@ -1,3 +1,3 @@
-//! tool-node's modules from the tools lane.
+//! The node tool handler.
 
 pub mod node;

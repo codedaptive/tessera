@@ -1,4 +1,5 @@
-//! builder's modules from the sync lane.
+//! A builder hold's search writer returned with its generation check (`put_back_search`).
+//! Shared open/compact/settle helpers are imported only for the unchanged builder sibling tests.
 
 mod put_back_search;
 pub(super) use put_back_search::put_back_search;

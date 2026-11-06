@@ -1,4 +1,4 @@
-//! watcher's modules from the sync lane.
+//! Project scan defaults shared by index operations and watcher sources.
 
 mod project_scan_config;
 pub use project_scan_config::project_scan_config;

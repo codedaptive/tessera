@@ -1,4 +1,4 @@
-//! store's modules from the store lane.
+//! What a search sidecar reads: the node catalog in row order and the revision counter.
 
 pub(super) mod bump_revision;
 pub(super) mod catalog_node;

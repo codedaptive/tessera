@@ -1,4 +1,4 @@
-//! cli-index's modules from the cli lane.
+//! Finite index maintenance commands and their process supervision.
 
 mod index_maintenance_command;
 pub use index_maintenance_command::index_maintenance_command;

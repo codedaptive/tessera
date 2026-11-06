@@ -1,4 +1,8 @@
-//! store's modules from the store lane.
+//! Rows: the mapping between the `::shared` types and the column values of the store's tables, with the
+//! fork's conventions (`src/db/queries.ts`). A boolean is stored as 1 or 0 and read back as "is 1". An absent
+//! optional is NULL, except an edge's line or column, stored as `ABSENT_COORDINATE`. A list or object is stored as
+//! compact JSON text and read back as `None` when the text is empty or does not parse to the field's shape.
+//! `storage_values` and `sql_row` convert to and from PersistenceKit's values.
 
 mod absent_coordinate;
 mod catalog_node_from_row;

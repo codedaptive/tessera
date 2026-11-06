@@ -1,4 +1,4 @@
-//! tool-explore's modules from the tools lane.
+//! Context assembly after retrieval: graph expansion, bounded code blocks and formatting.
 
 mod append_context_edges;
 use append_context_edges::append_context_edges;

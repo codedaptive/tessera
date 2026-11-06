@@ -1,4 +1,5 @@
-//! store's modules from the store lane.
+//! Where a project's index is on disk, and how it is discarded (the fork's `DATABASE_FILENAME`, `getDatabasePath`
+//! and `removeDatabaseFiles` in `src/db/index.ts`, with the data-directory naming of `src/directory.ts` they use).
 
 pub mod code_graph_dir;
 pub mod code_graph_dir_name;

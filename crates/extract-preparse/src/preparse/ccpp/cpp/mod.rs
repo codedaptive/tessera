@@ -1,4 +1,5 @@
-//! extract-preparse's modules from the extract lane.
+//! C++'s passes (the C++-only blanks and rewrites of the fork's `languages/c-cpp.ts`) and its pipeline,
+//! `pre_parse_cpp`.
 
 mod blank_cpp_api_prefix_macros;
 mod blank_cpp_declarator_attribute_macros;

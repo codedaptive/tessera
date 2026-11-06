@@ -1,4 +1,5 @@
-//! source-files's modules from the extract lane.
+//! A file's content as the index sees it: the text it parses and hashes (`indexed_text`), its hash (the fork's
+//! `hashContent`), and UTF-8 validity.
 
 mod hash_content;
 mod indexed_text;

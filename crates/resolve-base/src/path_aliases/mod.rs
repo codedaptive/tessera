@@ -1,4 +1,5 @@
-//! resolve-base's modules from the resolve lane.
+//! Project import-path aliases (fork `path-aliases.ts`): `compilerOptions.paths` and `baseUrl` of the tsconfig or
+//! jsconfig, with `extends` chains, applied to an import specifier.
 
 mod alias_and_base_url_candidates;
 mod alias_map;

@@ -1,4 +1,6 @@
-//! tool-support's modules from the tools lane.
+//! The tools as the server serves them: `tool_registry` builds the `ToolRegistry` the CLI's `serve` hands the
+//! server. Project-backed tools share `ProjectTool::call_with_answer`; explore adds trusted listing text and
+//! per-session emission history after that shared project admission.
 
 mod not_indexed_text;
 pub mod project_answer;

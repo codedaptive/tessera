@@ -1,4 +1,5 @@
-//! extract-base's modules from the extract lane.
+//! CommonJS `require('…')` as an import reference (the fork's `src/extraction/commonjs-requires.ts`), read from the
+//! source after the kernel's extraction.
 
 pub mod commonjs_require_refs;
 mod strip_c_style_comments;

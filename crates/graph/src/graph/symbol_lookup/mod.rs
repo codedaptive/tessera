@@ -1,4 +1,5 @@
-//! graph's modules from the tools lane.
+//! Symbol lookup: the fork's symbol-lookup.ts. The single path from a name a person or agent typed to the
+//! node(s) it means, so every verb that takes a name resolves it the same way.
 
 mod definition_groups;
 pub mod group_definitions;

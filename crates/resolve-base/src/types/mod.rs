@@ -1,4 +1,4 @@
-//! resolve-base's modules from the resolve lane.
+//! The resolver's types (fork `src/resolution/types.ts`) and the small predicates over them.
 
 mod also_target;
 mod code_family;

@@ -1,4 +1,5 @@
-//! store's modules from the store lane.
+//! The writes: batches of rows, deleting or replacing a file's rows, parking, re-opening and deleting references,
+//! deleting edges or turning them back into references, metadata.
 
 pub(super) mod batch_report;
 pub(super) mod delete_edge_rows;

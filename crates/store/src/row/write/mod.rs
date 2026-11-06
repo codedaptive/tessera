@@ -1,4 +1,5 @@
-//! store's modules from the store lane.
+//! Writing one column with the fork's conventions (`src/db/queries.ts`, its insert statements), one function per
+//! file. Shared by the `*_to_columns` functions.
 
 mod coordinate;
 mod flag;

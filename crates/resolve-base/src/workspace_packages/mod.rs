@@ -1,4 +1,5 @@
-//! resolve-base's modules from the resolve lane.
+//! JS/TS workspace (monorepo) package resolution (fork `workspace-packages.ts`): the members of npm, yarn, bun and
+//! pnpm workspaces, ohpm `file:` dependencies and npm path dependencies, and the rewrite of an import of one of them.
 
 mod collect_path_deps;
 mod compile_glob;

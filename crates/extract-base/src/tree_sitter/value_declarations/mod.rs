@@ -1,4 +1,4 @@
-//! extract-base's modules from the extract lane.
+//! Native variable declarations and function-bearing object owners.
 
 mod extract_assigned_object_owner;
 mod extract_assignment_variable;

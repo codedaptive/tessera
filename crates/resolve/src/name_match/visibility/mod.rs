@@ -1,4 +1,5 @@
-//! resolve's modules from the resolve lane.
+//! Whether a reference can name a declaration: by its lexical scope (fork `isLexicallyReachable`), and from another
+//! file at all (fork `isVisibleAcrossFiles`).
 
 mod is_lexically_reachable;
 mod is_minified_script;

@@ -1,4 +1,8 @@
-//! builder's modules from the sync lane.
+//! Lead allowance (sync-maintenance-job): this bridge declares builder files and their tests, exceeded 150 lines before this request, and keeps maintenance files in their own folder.
+//! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
+//! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
+//! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; `format_job_line`
+//! writes its job-log lines. State, jobs, threads, watchers, and search writers stay private.
 
 mod await_job;
 mod builder_freshness;

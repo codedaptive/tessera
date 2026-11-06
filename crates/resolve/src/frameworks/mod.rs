@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! Framework registry, scoped resolution and extraction.
 
 pub mod applicable_frameworks;
 pub mod extract_frameworks;

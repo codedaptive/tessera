@@ -1,4 +1,7 @@
-//! graph's modules from the tools lane.
+//! The graph read from the index database: `StoreGraph`, a `GraphReader` over a `::store::Store` opened as a
+//! reader. The algorithms in `graph` read it as they read `reader::InMemoryGraph`, with the same results.
+//! `StoreLookupHost` is the symbol lookup's host over the same index: names from the store, the node search on the
+//! store and its search sidecar.
 
 mod batch_order;
 mod cross_file_paths;

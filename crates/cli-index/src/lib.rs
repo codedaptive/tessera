@@ -1,4 +1,4 @@
-//! cli-index's modules from the cli lane.
+//! Command-line index maintenance and its supporting operations.
 
 mod index_support;
 mod index_commands;

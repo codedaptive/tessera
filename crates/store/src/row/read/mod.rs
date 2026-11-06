@@ -1,4 +1,5 @@
-//! store's modules from the store lane.
+//! Reading one column with the fork's conventions (`src/db/queries.ts`, its `rowTo*` functions), one function per
+//! file. Shared by the `*_from_row` functions.
 
 mod coordinate;
 mod flag;

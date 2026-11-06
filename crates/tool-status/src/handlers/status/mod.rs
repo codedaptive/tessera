@@ -1,4 +1,4 @@
-//! tool-status's modules from the tools lane.
+//! `codegraph_status`: the index's health, as the fork's `handleStatus` prints it.
 
 mod change_counts;
 pub mod handle_status;

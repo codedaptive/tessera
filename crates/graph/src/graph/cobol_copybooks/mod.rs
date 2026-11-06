@@ -1,4 +1,5 @@
-//! graph's modules from the tools lane.
+//! COBOL copybooks a query names: the fork's cobol-copybooks.ts. A copybook member name is how COBOL code is
+//! talked about, so a query token naming one asks for the copybook's source and every statement that includes it.
 
 mod copybook_member_tokens;
 pub mod find_named_copybooks;

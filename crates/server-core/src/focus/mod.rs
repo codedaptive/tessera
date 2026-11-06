@@ -1,4 +1,5 @@
-//! server-core's modules from the server lane.
+//! The session focus: `serve --mcp --focus <dir>` values, directories relative to the repository root, checked
+//! and normalised here and kept on the session as repo-relative entries (spec item 5).
 
 mod focus_arg_error;
 mod focus_arg_error_display;

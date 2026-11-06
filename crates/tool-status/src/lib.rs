@@ -1,3 +1,3 @@
-//! tool-status's modules from the tools lane.
+//! Index-status tool handling.
 
 pub mod handlers;

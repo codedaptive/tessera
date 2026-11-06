@@ -1,4 +1,6 @@
-//! server-host's modules from the server lane.
+//! The proxy an MCP host spawns (`serve --mcp`, spec item 2): it finds or starts the machine server, checks it
+//! runs this version, answers the handshake itself, pipes every other message to it, serves in-process while
+//! no server answers, and ends with its host (stdin closed, or the parent-pid watchdog).
 
 pub mod connect_with_hello;
 pub mod current_parent_pid;

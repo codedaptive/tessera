@@ -1,4 +1,4 @@
-//! source-files's modules from the extract lane.
+//! Source-file discovery, content, language detection, limits and project configuration.
 
 pub mod content;
 mod discover;

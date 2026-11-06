@@ -1,4 +1,6 @@
-//! resolve's modules from the resolve lane.
+//! A receiver's type, read from its declaration: a local or parameter in the function around the call (fork
+//! `inferLocalReceiverType`), or a field or property of the class around it and its supertypes (fork
+//! `inferMemberReceiverType`), and what a type parameter is bounded by (fork `typeParameterBound`).
 
 mod angle_arguments;
 mod binds_name_itself;

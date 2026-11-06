@@ -1,4 +1,4 @@
-//! tool-support's modules from the tools lane.
+//! Query helpers shared by the tools that read the graph's questionable edges.
 
 mod declared_instance_confidence;
 pub mod is_candidate_edge;

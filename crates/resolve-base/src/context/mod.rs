@@ -1,4 +1,4 @@
-//! resolve-base's modules from the resolve lane.
+//! The read interface the resolvers call, and its in-memory implementation.
 
 pub mod file_lines;
 mod memory_context;

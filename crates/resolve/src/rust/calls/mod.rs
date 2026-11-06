@@ -1,4 +1,4 @@
-//! resolve's modules from the resolve lane.
+//! Rust-exclusive method lookup; shared receiver routing lives in `name_match`.
 
 mod rust_type_method_fallback;
 pub(crate) use rust_type_method_fallback::rust_type_method_fallback;

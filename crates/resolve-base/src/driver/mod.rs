@@ -1,4 +1,4 @@
-//! resolve-base's modules from the resolve lane.
+//! The import-resolution strategy interface.
 
 pub mod import_strategy;
 pub use import_strategy::ImportStrategy;

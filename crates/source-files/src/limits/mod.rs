@@ -1,4 +1,5 @@
-//! source-files's modules from the extract lane.
+//! The size and parse-time limits: the fork's `src/file-limits.ts` (the 1 MB limit, the oversize stamp, bounded
+//! reads) and `src/extraction/parse-budget.ts` (the request-time parse budget).
 
 mod bounded_source;
 mod indexed_hash_input;

@@ -1,4 +1,10 @@
-//! builder's modules from the sync lane.
+//! The index builder's job queue (SPEC items 9 and 10), the fork's `JobQueue` (`src/extensions/host/builder/
+//! queue.ts`) on a QueueKit file so its jobs outlive the builder process.
+//!
+//! `BuilderQueue` is the queue, one method per file; `JobKind`, `QueuedJob` and `QueueState` are what goes in and
+//! comes out; `QueueClock` is the time it decides by. The rest are its private pieces: the order (`pick_next`),
+//! coalescing (`coalesce_target`), the retry rule (`retry_after`), the Kit drain lease (`BuilderLease`), and the
+//! QueueKit file underneath, with failed-commit reconnects (`BuilderQueue::kit_call`).
 
 mod builder_lease;
 mod builder_lease_drop;

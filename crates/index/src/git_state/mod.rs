@@ -1,4 +1,7 @@
-//! index's modules from the sync lane.
+//! Git state: which commit the index was last brought up to date at, and which uncommitted paths it holds, kept in
+//! the store's metadata as the fork keeps them (`beginGitIndexState`, `finishGitIndexState`, `indexedDirtyPaths` in
+//! `src/extraction/index.ts`). A build and a sync record it around their writes; the git fast path of a later change
+//! check reads it.
 
 mod begin_git_index_state;
 mod finish_git_index_state;

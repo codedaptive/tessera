@@ -1,4 +1,5 @@
-//! extract's modules from the extract lane.
+//! The Svelte extractor: the fork's `SvelteExtractor` (`src/extraction/svelte-extractor.ts`). Crate-internal:
+//! `extract_markup_file` is the caller.
 
 mod extract_svelte;
 mod is_module_script;
