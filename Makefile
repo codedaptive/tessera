@@ -4,7 +4,7 @@
 CARGO ?= cargo
 .PHONY: test-one check fmt fmt-one lines bin
 
-# DIR=crates/<crate> lists or runs its library tests; /src/<a>/<b> filters to a::b::.
+# DIR=crates/<crate> runs its library tests and its integration targets; /src/<a>/<b> runs library tests filtered to a::b::.
 # DIR=crates/<crate>/tests runs every integration target; /tests/<target> selects one.
 # A bare CARGO_TEST_ARGS name replaces the module filter; dash arguments are appended.
 test-one:
@@ -12,7 +12,7 @@ test-one:
 	@case "$(DIR)" in \
 	  crates/*) d="$(DIR)"; d=$${d%/}; p=$${d#crates/}; p=$${p%%/*}; rest=$${d#crates/$$p}; \
 	    case "$$rest" in \
-	      "") $(CARGO) test -p "$$p" --lib $(CARGO_TEST_ARGS) ;; \
+	      "") $(CARGO) test -p "$$p" --lib --tests $(CARGO_TEST_ARGS) ;; \
 	      /src/*) m=$$(echo "$${rest#/src/}" | sed 's|/|::|g'); \
 	        case "$(CARGO_TEST_ARGS)" in \
 	          ""|-*) $(CARGO) test -p "$$p" --lib "$$m::" $(CARGO_TEST_ARGS) ;; \
