@@ -17,7 +17,7 @@ use crate::Store;
 
 pub(super) const MIB: u64 = 1024 * 1024;
 
-const GROW_CHILD: &str = "store::database::wal::test_wal::grow_wal_child";
+const GROW_CHILD: &str = "database::wal::test_wal::grow_wal_child";
 
 /// Set in a lifecycle child, so its test body runs only there.
 const HEAL_CHILD: &str = "TESSERA_WAL_HEAL_CHILD";

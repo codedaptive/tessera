@@ -50,7 +50,7 @@ fn parent_loss_aborts_with_one_true_wedges_are_killed_and_progress_survives() {
     for case in ["parent", "wedge", "progress", "storage"] {
         let tmp = ::shared::test_support::TempDir::new("command-watch-progress");
         let r = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", "cli::index_commands::with_command_supervision_tests::command_watchdog_child", "--nocapture"])
+            .args(["--exact", "index_commands::with_command_supervision_tests::command_watchdog_child", "--nocapture"])
             .env("TESSERA_TEST_COMMAND_WATCH", case).env("TESSERA_TEST_COMMAND_DB", tmp.join("data")).output().unwrap();
         let stderr = String::from_utf8_lossy(&r.stderr);
         match case {

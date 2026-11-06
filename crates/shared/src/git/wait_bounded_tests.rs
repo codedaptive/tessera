@@ -23,7 +23,7 @@ fn spinning_child(ms: u64) -> Child {
     Command::new(std::env::current_exe().expect("test binary"))
         .args([
             "--exact",
-            "shared::git::wait_bounded_tests::child_spins_for_the_time_it_is_told",
+            "git::wait_bounded_tests::child_spins_for_the_time_it_is_told",
             "--test-threads=1",
         ])
         .env(SPIN_MS, ms.to_string())

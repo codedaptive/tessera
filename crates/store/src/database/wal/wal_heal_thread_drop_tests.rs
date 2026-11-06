@@ -43,7 +43,7 @@ fn drop_joins_the_blocked_heal() {
 
 #[test]
 fn dropping_a_writer_store_waits_for_its_heal() {
-    run_heal_child("store::database::wal::wal_heal_thread_drop_tests::store_drop_child");
+    run_heal_child("database::wal::wal_heal_thread_drop_tests::store_drop_child");
 }
 
 #[test]

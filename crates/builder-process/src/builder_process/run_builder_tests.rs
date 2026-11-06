@@ -396,7 +396,7 @@ fn signal_handler_child(name: &str) {
 // slow: starts a separate test process to isolate its signal handlers.
 #[test]
 fn handlers_keep_installed_until_the_last_drop() {
-    signal_handler_child("sync::builder_process::run_builder_tests::signal_guards_child");
+    signal_handler_child("builder_process::run_builder_tests::signal_guards_child");
 }
 
 #[test]
@@ -428,7 +428,7 @@ fn signal_guards_child() {
 // slow: starts a separate test process to isolate its signal handlers.
 #[test]
 fn handlers_second_install_does_not_erase_a_signal() {
-    signal_handler_child("sync::builder_process::run_builder_tests::signal_delivery_child");
+    signal_handler_child("builder_process::run_builder_tests::signal_delivery_child");
 }
 
 #[test]

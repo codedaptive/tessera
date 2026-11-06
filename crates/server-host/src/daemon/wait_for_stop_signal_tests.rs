@@ -23,7 +23,7 @@ fn sigterm_ends_the_wait_instead_of_the_process() {
     let out = std::process::Command::new(std::env::current_exe().expect("test binary"))
         .args([
             "--exact",
-            "server::daemon::wait_for_stop_signal_tests::child_returns_the_signal_it_receives",
+            "daemon::wait_for_stop_signal_tests::child_returns_the_signal_it_receives",
             "--test-threads=1",
         ])
         .env(CHILD, "1")

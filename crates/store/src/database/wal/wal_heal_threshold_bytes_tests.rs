@@ -5,7 +5,7 @@ use std::process::Command;
 use super::resolve_wal_heal_bytes::resolve_wal_heal_bytes;
 use super::wal_heal_threshold_bytes::WAL_HEAL_THRESHOLD_BYTES;
 
-const CHILD: &str = "store::database::wal::wal_heal_threshold_bytes_tests::configured_child";
+const CHILD: &str = "database::wal::wal_heal_threshold_bytes_tests::configured_child";
 
 #[test]
 fn is_the_environment_resolved() {

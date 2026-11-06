@@ -3,7 +3,7 @@
 use std::ffi::OsStr;
 use std::process::{Command, Output};
 
-const CHILD: &str = "store::location::code_graph_dir_name_tests::public_environment_child";
+const CHILD: &str = "location::code_graph_dir_name_tests::public_environment_child";
 
 fn environment_case(configured: Option<&OsStr>, expected: &str) -> Output {
     // Per-child environments keep these cases independent of every parallel test in the parent.

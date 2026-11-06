@@ -3,7 +3,7 @@ use super::{writer_pid_path, WRITER_LOCK_FILE};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-const CHILD: &str = "server::writer::writer_pid_path_tests::writer_path_environment_child";
+const CHILD: &str = "writer::writer_pid_path_tests::writer_path_environment_child";
 
 #[test]
 fn is_in_the_projects_index_folder_by_its_real_path() {

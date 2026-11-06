@@ -59,7 +59,7 @@ fn probing_all_public_predicates_preserves_a_live_store_writers_posix_lock() {
         // The child runs only this test's inspection branch. output() waits and reaps it, and
         // closing a descriptor in that separate process cannot release the parent's POSIX locks.
         let mut child = Command::new(std::env::current_exe().unwrap());
-        child.args(["--exact", "store::location::probe_schema_tests::probing_all_public_predicates_preserves_a_live_store_writers_posix_lock", "--nocapture"]);
+        child.args(["--exact", "location::probe_schema_tests::probing_all_public_predicates_preserves_a_live_store_writers_posix_lock", "--nocapture"]);
         child.env("TESSERA_LOCATION_LOCK_CHILD", &path);
         child.env_remove("TESSERA_LOCATION_EXPECT_LOCKED");
         if locked {

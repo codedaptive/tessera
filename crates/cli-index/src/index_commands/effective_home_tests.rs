@@ -22,7 +22,7 @@ fn injected_home_controls_admission_and_default_state_without_index_or_network_w
 #[test]
 fn unset_home_uses_the_native_account_for_admission_and_state_without_contacting_a_server() {
     let output = std::process::Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", "cli::index_commands::effective_home_tests::native_home_child", "--nocapture"])
+        .args(["--exact", "index_commands::effective_home_tests::native_home_child", "--nocapture"])
         .env_remove("HOME").env("TESSERA_TEST_NATIVE_HOME", "1").output().unwrap();
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed; 0 failed;"));

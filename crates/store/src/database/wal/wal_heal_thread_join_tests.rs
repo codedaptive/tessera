@@ -28,7 +28,7 @@ fn a_worker_panic_has_no_report() {
 
 #[test]
 fn closing_a_writer_store_waits_for_its_heal() {
-    run_heal_child("store::database::wal::wal_heal_thread_join_tests::store_close_child");
+    run_heal_child("database::wal::wal_heal_thread_join_tests::store_close_child");
 }
 
 #[test]

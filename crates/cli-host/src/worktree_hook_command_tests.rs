@@ -35,7 +35,7 @@ fn the_command_runs_in_a_child_process() {
     let out = std::process::Command::new(std::env::current_exe().expect("test binary"))
         .args([
             "--exact",
-            "cli::worktree_hook_command_tests::child_clears_its_git_variables_and_prints_nothing_for_a_foreign_payload",
+            "worktree_hook_command_tests::child_clears_its_git_variables_and_prints_nothing_for_a_foreign_payload",
             "--test-threads=1",
         ])
         .env(CHILD, "1")
