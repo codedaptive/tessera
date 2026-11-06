@@ -1,4 +1,4 @@
-//! The one-file sync measurement on this repository's own `crates/`: a copy of it cold-built and resolved into a
+//! The one-file sync measurement on each workspace crate's `src/`: copies cold-built and resolved into a
 //! store, one file edited, then synced by its named path and, after a second edit, by a whole-tree reconcile, each
 //! resolving what it wrote. It prints its numbers; it asserts only that each sync found exactly the one change and
 //! resolved, and that the store's counts match a cold build.
@@ -18,7 +18,7 @@ use ::index::NoSearchSink;
 use ::index::ResolutionOutcome;
 use ::index::SyncResult;
 
-use crate::support::{copy_tree, temp_tree};
+use crate::support::{copy_crate_sources, temp_tree};
 
 /// The file edited: a mid-sized one other files call into.
 const EDITED: &str = "store/src/database/writes/write_batch.rs";
@@ -53,11 +53,11 @@ fn report(label: &str, wall: f64, r: &SyncResult) {
 }
 
 #[test]
-#[ignore = "a measurement: a cold build of src/ and two one-file syncs, run by hand in release"]
+#[ignore = "a measurement: a cold build of each crate's src/ and two one-file syncs, run by hand in release"]
 fn one_file_sync_of_src() {
     let tree = temp_tree("sync-measurement");
     let src = tree.root.join("src");
-    copy_tree(&Path::new(env!("CARGO_MANIFEST_DIR")).join(".."), &src);
+    copy_crate_sources(&src);
     let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
     let began = Instant::now();
     let built = index_repo(&src, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();

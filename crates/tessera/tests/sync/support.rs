@@ -55,7 +55,18 @@ pub fn write(root: &Path, rel: &str, body: &str) {
     fs::write(path, body).unwrap();
 }
 
-/// Copies the folder `from` to `to`, recursively (for the measurements' copy of `src/`).
+/// Copies each workspace crate's `src/` folder to `to/<crate>/src` for the measurements.
+pub fn copy_crate_sources(to: &Path) {
+    for entry in fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()).unwrap() {
+        let entry = entry.unwrap();
+        let src = entry.path().join("src");
+        if src.is_dir() {
+            copy_tree(&src, &to.join(entry.file_name()).join("src"));
+        }
+    }
+}
+
+/// Copies the folder `from` to `to`, recursively (for the measurements' copies of each crate's `src/`).
 pub fn copy_tree(from: &Path, to: &Path) {
     fs::create_dir_all(to).unwrap();
     for entry in fs::read_dir(from).unwrap() {

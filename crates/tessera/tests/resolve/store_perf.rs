@@ -1,4 +1,4 @@
-//! The release measurement of store-backed resolution: a copy of this crate's `crates/` cold-built by sync's
+//! The release measurement of store-backed resolution: copies of each workspace crate's `src/` cold-built by sync's
 //! `index_repo` with resolution off, then `resolve_store_references_with_progress` over a `StoreContext` timed per
 //! batch and in total, its `ContextProfile` printed as a table, and a digest of every stored edge printed so two
 //! runs can be compared: once with every memo off (the baseline) and once with the default bounds. After each run,
@@ -7,11 +7,11 @@
 //!
 //! Run it by hand, in release, one test at a time: `make zone-test-one DIR=crates/tessera/tests/resolve CARGO_TEST_ARGS="--release
 //! -- --ignored --nocapture --test-threads=1 store_perf"`. `TESSERA_PERF_SRC` names another tree to copy instead of
-//! `crates/`.
+//! each workspace crate's `src/`.
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::time::Instant;
 
 use ::resolve_base::context::ResolutionContext;
@@ -146,12 +146,19 @@ fn print_fan_out(ctx: &StoreContext<'_>, refs: &[UnresolvedReference]) {
 /// The whole measurement, the context's memos sized by `bounds`; `label` names the run in the output.
 fn measure(label: &str, bounds: MemoBounds) {
     println!("== {label}");
-    let source = std::env::var_os("TESSERA_PERF_SRC")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join(".."));
     let dir = std::env::temp_dir().join(format!("tessera-store-perf-{label}-{}", std::process::id()));
     let root = dir.join("root");
-    copy_tree(&source, &root.join("src"));
+    if let Some(source) = std::env::var_os("TESSERA_PERF_SRC") {
+        copy_tree(Path::new(&source), &root.join("src"));
+    } else {
+        for entry in std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()).expect("read crates") {
+            let entry = entry.expect("a crate entry");
+            let src = entry.path().join("src");
+            if src.is_dir() {
+                copy_tree(&src, &root.join(entry.file_name()).join("src"));
+            }
+        }
+    }
     let store = Store::open_writer(&dir.join("index").join("tessera.db")).expect("open the store");
     let options = IndexOptions { files_per_batch: 200, resolve: false, ..IndexOptions::default() };
     let began = Instant::now();
@@ -184,14 +191,14 @@ fn measure(label: &str, bounds: MemoBounds) {
 
 /// The baseline: every memo off (`MemoBounds::none()`), so each call reads the store or the disk.
 #[test]
-#[ignore = "slow: a release measurement over a copy of src/ (minutes without memos); run by hand"]
+#[ignore = "slow: a release measurement over copies of each crate's src/ (minutes without memos); run by hand"]
 fn store_perf_without_memos() {
     measure("without-memos", MemoBounds::none());
 }
 
 /// The context as a build makes it (`StoreContext::new`, the default bounds).
 #[test]
-#[ignore = "slow: a release measurement over a copy of src/; run by hand"]
+#[ignore = "slow: a release measurement over copies of each crate's src/; run by hand"]
 fn store_perf_with_memos() {
     measure("with-memos", MemoBounds::default());
 }
