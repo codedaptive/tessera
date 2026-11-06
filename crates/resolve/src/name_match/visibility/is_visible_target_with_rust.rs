@@ -1,0 +1,67 @@
+//! `is_visible_target_with_rust`: cross-file gates observe the resolver's typed-reference marks.
+
+use super::{
+    is_minified_script::is_minified_script, is_test_suite_path::is_test_suite_path,
+    private_is_file_local::private_is_file_local,
+};
+use ::resolve_base::context::ResolutionContext;
+use crate::objc::is_objc_file_local_elsewhere;
+use crate::rust::modules::rust_module_dir;
+use crate::rust::scope::is_rust_trait_impl_method;
+use crate::rust::scope::rust_scoped_key;
+use crate::rust::RustCx;
+use crate::rust::RustMemo;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::is_test_path;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::Visibility;
+
+fn rust_visible(
+    candidate: &Node,
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    memo: &RustMemo,
+) -> bool {
+    if candidate.visibility != Some(Visibility::Private) {
+        return true;
+    }
+    if memo
+        .typed
+        .lock()
+        .is_ok_and(|typed| typed.contains(&rust_scoped_key(r)))
+        || is_rust_trait_impl_method(candidate, RustCx { ctx, memo })
+    {
+        return true;
+    }
+    r.file_path
+        .starts_with(&format!("{}/", rust_module_dir(&candidate.file_path)))
+}
+
+/// Same-file targets pass. Across files, test-suite targets require test callers; minified scripts and
+/// language-specific file-local declarations are rejected. Rust admits items not marked private, trait-impl
+/// methods, typed-marked targets and private items under their module directory.
+pub(crate) fn is_visible_target_with_rust(
+    candidate: &Node,
+    r: &UnresolvedRef,
+    ctx: &dyn ResolutionContext,
+    memo: &RustMemo,
+) -> bool {
+    if candidate.file_path == r.file_path {
+        return true;
+    }
+    if is_minified_script(&candidate.file_path, ctx) {
+        return false;
+    }
+    if is_test_suite_path(&candidate.file_path) && !is_test_path(&r.file_path) {
+        return false;
+    }
+    if is_objc_file_local_elsewhere(candidate, r) {
+        return false;
+    }
+    if candidate.language == Language::Rust {
+        return rust_visible(candidate, r, ctx, memo);
+    }
+    !(private_is_file_local(candidate.language)
+        && candidate.visibility == Some(Visibility::Private))
+}

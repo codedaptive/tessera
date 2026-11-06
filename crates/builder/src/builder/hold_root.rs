@@ -1,0 +1,65 @@
+//! `hold_root`: hold a root that has an index (the fork's `HolderSet.hold`).
+
+use std::path::Path;
+use std::time::Instant;
+
+use super::hold::Hold;
+use super::hold_phase::HoldPhase;
+use super::hold_result::HoldResult;
+use super::root_key::root_key;
+use super::service_shared::ServiceShared;
+use ::host_lock::writer::is_rebuild_in_progress;
+use crate::JobKind;
+
+/// Holds `root`: queues its `open` job (`open_job`: `writer.pid`, the writable open, the watcher, the catch-up) and
+/// waits at most `open_wait` for it, since it queues behind whatever job runs and a cold build is never preempted.
+/// A root already held answers as soon as its open has run; one being released is waited out first, so the new
+/// hold never takes `writer.pid` for the old one's teardown to free. Nothing is opened while another process holds
+/// `rebuild.pid` (`Rebuilding`). See `HoldResult` for the answers.
+pub(super) fn hold_root(shared: &ServiceShared, root: &Path) -> HoldResult {
+    let key = root_key(root);
+    let deadline = Instant::now() + shared.options.timing.open_wait;
+    let mut state = shared.lock();
+    let generation = loop {
+        match state.holds.get(&key) {
+            Some(hold) if hold.closed => {}
+            Some(hold) if matches!(hold.phase, HoldPhase::Failed(_)) => {
+                state.holds.remove(&key);
+                continue;
+            }
+            Some(hold) => break hold.generation,
+            None => {
+                if is_rebuild_in_progress(root) {
+                    return HoldResult::Rebuilding;
+                }
+                let generation = state.next_generation;
+                state.next_generation += 1;
+                if let Err(e) = state.queue.enqueue(JobKind::Open, &key, &[]) {
+                    return HoldResult::Failed(e.to_string());
+                }
+                state.holds.insert(key.clone(), Hold::opening(generation));
+                shared.notify();
+                break generation;
+            }
+        }
+        let now = Instant::now();
+        if now >= deadline || state.stopping {
+            return HoldResult::Opening;
+        }
+        state = shared.wait(state, deadline - now);
+    };
+    loop {
+        match state.holds.get(&key).filter(|hold| hold.generation == generation).map(|hold| &hold.phase) {
+            // Released while it opened: the fork's open answers `held` for a hold it finds closed.
+            None => return HoldResult::Held,
+            Some(HoldPhase::Opening) => {}
+            Some(HoldPhase::Failed(error)) => return HoldResult::Failed(error.clone()),
+            Some(HoldPhase::Held | HoldPhase::Foreign { .. }) => return HoldResult::Held,
+        }
+        let now = Instant::now();
+        if now >= deadline || state.stopping {
+            return HoldResult::Opening;
+        }
+        state = shared.wait(state, deadline - now);
+    }
+}

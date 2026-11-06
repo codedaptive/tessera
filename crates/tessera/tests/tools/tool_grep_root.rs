@@ -1,0 +1,111 @@
+//! The grep adapter reopens the nearest index after ordinary worktree admission.
+use serde_json::json;
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+use std::sync::{Arc, Mutex};
+use ::server_core::allowlist::ToolAllowlist;
+use ::server_core::anchor::RepoAnchor;
+use ::server_core::projects::OpenProjects;
+use ::server_core::projects::ProjectOpener;
+use ::server_core::protocol::SessionCall;
+use ::server_core::protocol::ToolCall;
+use ::shared::test_support::TempDir;
+use ::store::location::database_path;
+use ::store::Store;
+use ::index::index_repo;
+use ::index::IndexOptions;
+use ::tool_support::project::open_indexed_project;
+use ::cli::registry::tool_registry;
+use ::search::search::corpus::SearchWriter;
+
+fn index(root: &Path) {
+    let db = database_path(root);
+    let store = Store::open_writer(&db).unwrap();
+    let mut sidecar = SearchWriter::open(&db).unwrap();
+    assert!(
+        index_repo(
+            root,
+            &store,
+            &IndexOptions {
+                threads: 1,
+                ..IndexOptions::default()
+            },
+            &mut sidecar,
+            &mut |_| {},
+            None
+        )
+        .unwrap()
+        .success
+    );
+    store.close().unwrap();
+}
+
+#[test]
+fn nested_subproject_uses_nearest_index_in_bare_and_session_calls() {
+    let program = std::env::var("CODEGRAPH_RG").unwrap_or_else(|_| "rg".into());
+    assert!(Command::new(program).arg("--version").output().is_ok_and(|o| o.status.success()), "ripgrep is required for this test: install rg or set CODEGRAPH_RG");
+    let tmp = TempDir::new("grep-nearest-index");
+    let root = tmp.join("repo");
+    fs::create_dir_all(root.join("sub")).unwrap();
+    assert!(Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(&root)
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .status()
+        .unwrap()
+        .success());
+    fs::write(
+        root.join("root.ts"),
+        "export const root = 'sharedneedle';\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("sub/inner.ts"),
+        "export const inner = 'sharedneedle';\n",
+    )
+    .unwrap();
+    index(&root);
+    index(&root.join("sub"));
+    for builder in [None, Some(false), Some(true)] {
+        let opener: ProjectOpener = Arc::new(open_indexed_project);
+        let projects = Arc::new(OpenProjects::new(opener, None));
+        let call = ToolCall {
+            project_path: root.join("sub/deep/missing"),
+            focus: vec![],
+            args: json!({"pattern":"sharedneedle"})
+                .as_object()
+                .unwrap()
+                .clone(),
+            anchor: RepoAnchor {
+                launch_dir: root.clone(),
+                root: root.clone(),
+                common_dir: None,
+            },
+            projects,
+        };
+        let registry = tool_registry();
+        let tool = registry.get("codegraph_grep").expect("grep registered");
+        let slot = Mutex::new(None);
+        let allowlist = ToolAllowlist::default();
+        let result = match builder {
+            None => tool.call(&call),
+            Some(has_builder) => tool.call_in_session(
+                &call,
+                &SessionCall {
+                    session_state: &slot,
+                    has_builder,
+                    allowlist: &allowlist,
+                },
+            ),
+        }
+        .unwrap();
+        assert!(!result.is_error, "{}", result.content[0].text);
+        let answer = &result.content[0].text;
+        assert!(
+            answer.contains("inner.ts") && !answer.contains("root.ts"),
+            "{builder:?}: {answer}"
+        );
+    }
+}

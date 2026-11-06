@@ -1,0 +1,24 @@
+//! `exported_by_name`: what a file exports under a name.
+
+use super::exported_nodes::exported_nodes;
+use super::local_export_aliases::local_export_aliases;
+use super::nodes_in_file_named::nodes_in_file_named;
+use crate::context::ResolutionContext;
+use ::shared::Node;
+
+/// What `file` exports as `name`: the first exported declaration of that name, else the declaration a local export
+/// clause or CommonJS assignment binds to it (`export { impl as alias }`: the file's first node named `impl`, exported
+/// or not), so an importer asking for the renamed name reaches the real symbol instead of falling to the name matcher,
+/// which cannot cross the rename.
+pub fn exported_by_name(file: &str, name: &str, ctx: &dyn ResolutionContext) -> Option<Node> {
+    let declared = exported_nodes(file, ctx);
+    if let Some(direct) = declared.iter().find(|n| n.name == name) {
+        return Some(direct.clone());
+    }
+    let content = ctx.read_file(file).filter(|c| c.contains("export"))?;
+    // The first alias of a name that has a declaration wins; one the file exports directly is not an alias.
+    local_export_aliases(&content)
+        .into_iter()
+        .filter(|(exported, _)| exported == name)
+        .find_map(|(_, local)| nodes_in_file_named(file, &local, ctx).into_iter().next())
+}

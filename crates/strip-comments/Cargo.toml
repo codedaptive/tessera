@@ -1,0 +1,11 @@
+[package]
+name = "strip-comments"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex.workspace = true
+
+[features]
+test-support = []

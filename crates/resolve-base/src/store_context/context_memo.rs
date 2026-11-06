@@ -1,0 +1,31 @@
+//! `ContextMemo`: a `StoreContext`'s remembered answers, one LRU per read.
+
+use std::collections::HashSet;
+
+use super::lru_memo::LruMemo;
+use ::shared::Node;
+
+/// The answers a `StoreContext` remembers for one resolution run, each memo bounded by its `MemoBounds` entry.
+///
+/// Why they stay right: during a run the store driver writes edges, deletes resolved reference rows and parks the
+/// failed ones; it writes no node and no file record, and a run does not write the project's files. So every memo
+/// but the two supertype ones holds for the whole run. The supertype answers read `extends`/`implements` edges and
+/// reference rows, which a batch's writes change: the driver calls `StoreContext::forget_supertypes` with the
+/// nodes whose rows it wrote or deleted, before the next batch reads.
+#[derive(Debug)]
+pub(super) struct ContextMemo {
+    pub(super) nodes_by_name: LruMemo<Vec<Node>>,
+    pub(super) nodes_in_file: LruMemo<Vec<Node>>,
+    pub(super) nodes_by_qualified_name: LruMemo<Vec<Node>>,
+    pub(super) node_by_id: LruMemo<Option<Node>>,
+    pub(super) file_text: LruMemo<Option<String>>,
+    pub(super) file_exists: LruMemo<bool>,
+    pub(super) is_directory: LruMemo<bool>,
+    pub(super) list_directories: LruMemo<Vec<String>>,
+    pub(super) supertype_nodes: LruMemo<Vec<Node>>,
+    pub(super) supertype_names: LruMemo<Vec<String>>,
+    /// Whether the indexed files are remembered once read (`MemoBounds::all_files`).
+    pub(super) keep_files: bool,
+    /// The indexed files, sorted, and the same paths as a set, once read.
+    pub(super) files: Option<(Vec<String>, HashSet<String>)>,
+}

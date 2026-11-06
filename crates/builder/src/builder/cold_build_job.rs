@@ -1,0 +1,102 @@
+//! `cold_build_job`: the body of a `cold-build` job.
+
+use std::path::Path;
+
+use super::root_key::root_key;
+use super::service_shared::ServiceShared;
+use ::host_lock::writer::release_writer_lock;
+use ::host_lock::writer::try_acquire_writer_lock;
+use ::host_lock::writer::WriterAcquire;
+use ::host_lock::writer::REBUILD_LOCK_FILE;
+use ::store::location::database_path;
+use ::store::StoreError;
+use ::index::build_project_index;
+use ::watch_sync::classify_store_error;
+use ::index::IndexOptions;
+use ::index::IndexResult;
+use ::index::ResolutionOutcome;
+use ::watch_sync::WatchSyncError;
+
+/// File bundles per store transaction in a cold build: the store's advised bound for a bulk load
+/// (`docs/lanes/store.md`, "Bulk load": 166 s down to 40 s at 200k nodes). Syncs keep one file per transaction, so
+/// a reader never waits long behind an edit.
+pub(super) const COLD_BUILD_FILES_PER_BATCH: usize = 200;
+
+/// Builds the index of `root` from nothing (`build_project_index`) with `rebuild.pid` taken in mode `cold-build`, so
+/// no other process's hold opens the root while it is half written (this builder's own `ensure` answers `building`
+/// from its `building` set until the job ends). Whatever the outcome the root stops counting as building; a build
+/// that failed is remembered, so `ensure` answers `none` for it until this builder restarts. Another live process
+/// holding `rebuild.pid` is contention, not a failed build.
+pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), WatchSyncError> {
+    let path = Path::new(root);
+    let outcome = build(shared, path);
+    let mut state = shared.lock();
+    let key = root_key(path);
+    state.building.remove(&key);
+    if matches!(outcome, Err(WatchSyncError::Failed(_))) {
+        state.failed_builds.insert(key);
+    }
+    drop(state);
+    shared.notify();
+    outcome
+}
+
+/// Caller-owned rebuild lock around the shared store/search build composition. The job logs result warnings and
+/// failed-discard diagnostics, then classifies the engine's result; no builder reply carries those warnings.
+fn build(shared: &ServiceShared, root: &Path) -> Result<(), WatchSyncError> {
+    match try_acquire_writer_lock(root, "cold-build", REBUILD_LOCK_FILE) {
+        Ok(WriterAcquire::Acquired { .. }) => {}
+        Ok(WriterAcquire::Taken { .. }) => {
+            return Err(WatchSyncError::LockUnavailable(
+                "another process holds rebuild.pid".into(),
+            ));
+        }
+        Err(e) => {
+            return Err(WatchSyncError::Failed(format!(
+                "could not take rebuild.pid: {e}"
+            )))
+        }
+    }
+    // Pin store/search placement for the shared build; the server lock APIs still resolve from `root`.
+    let db_path = database_path(root);
+    let options = IndexOptions {
+        files_per_batch: COLD_BUILD_FILES_PER_BATCH,
+        ..IndexOptions::default()
+    };
+    let built = build_project_index(
+        root,
+        &db_path,
+        &options,
+        shared.options.timing.store_busy_timeout,
+        &mut |_| {},
+        None,
+    );
+    if let Err(error) = &built {
+        error
+            .warnings
+            .iter()
+            .for_each(|warning| shared.log(&format!("{}: {warning}", root.display())));
+    }
+    release_writer_lock(root, REBUILD_LOCK_FILE);
+    if let Ok(result) = &built {
+        result
+            .warnings
+            .iter()
+            .for_each(|warning| shared.log(&format!("{}: {warning}", root.display())));
+    }
+    build_outcome(built.map_err(|error| error.error))
+}
+
+/// What a build's result makes of the job: a success is done; a result that is not a success (a resolution a store
+/// error stopped, a build that did not run to the end) or a store error is a failed build, with why.
+pub(super) fn build_outcome(built: Result<IndexResult, StoreError>) -> Result<(), WatchSyncError> {
+    let failed = |why: String| WatchSyncError::Failed(format!("the cold build failed: {why}"));
+    match built {
+        Ok(result) if result.success => Ok(()),
+        Ok(result) => Err(failed(match result.resolution {
+            ResolutionOutcome::Failed { error } => format!("resolution stopped: {error}"),
+            _ => "it did not run to the end".to_string(),
+        })),
+        Err(e) => Err(failed(classify_store_error(&e).message().to_string())),
+    }
+}

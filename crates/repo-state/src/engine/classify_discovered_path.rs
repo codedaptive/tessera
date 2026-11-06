@@ -1,0 +1,36 @@
+//! `classify_discovered_path`: compare a status full-scan candidate with its indexed hash.
+
+use std::path::Path;
+
+use super::path_change::PathChange;
+use ::source_files::hash_content;
+use ::source_files::indexed_text;
+use ::source_files::read_bounded_source;
+
+/// The fork's `getChangedFiles` full-scan fallback: discovery absence removes a tracked path. A discovered path
+/// is read directly, without an existence precheck: even a file lost between discovery and reading is unreadable
+/// and skipped for this count, unlike per-path sync reconciliation. A successfully read non-text candidate removes
+/// a tracked path; other content is compared with the indexed hash using extraction's bounded-read and decoding rules.
+pub(super) fn classify_discovered_path(
+    root: &Path,
+    path: &str,
+    tracked_hash: Option<&str>,
+    discovered: bool,
+) -> PathChange {
+    let gone = || if tracked_hash.is_some() { PathChange::Removed } else { PathChange::Absent };
+    if !discovered {
+        return gone();
+    }
+    let source = match read_bounded_source(&root.join(path)) {
+        Ok(source) => source,
+        Err(err) => return PathChange::Unreadable(err.to_string()),
+    };
+    let Some(text) = indexed_text(path, &source) else {
+        return gone();
+    };
+    match tracked_hash {
+        None => PathChange::Added,
+        Some(hash) if hash == hash_content(&text) => PathChange::Unchanged,
+        Some(_) => PathChange::Modified,
+    }
+}

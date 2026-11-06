@@ -1,0 +1,40 @@
+//! `RustMemo`: Rust scope and receiver evidence and decisions, kept for one resolver.
+
+use std::collections::{BTreeSet, HashSet};
+use std::sync::{Arc, Mutex};
+
+use super::cargo::RustCrateGraph;
+use super::scopes::RustScopes;
+use super::uses::RustUses;
+use ::resolve_base::memo::Memo;
+
+/// The fork's per-context `WeakMap` memos of the Rust rules (`RUST_CRATES`, `RUST_CRATE_GRAPHS`, `RUST_USES`,
+/// `RUST_SCOPES`, `RUST_USE_ITEMS`, `RUST_VISIBLE_ITEMS`, `RUST_GLOB_ITEMS`, `RUST_PATH_TARGETS`, `RUST_SCOPED_REFS`),
+/// plus typed-reference marks and receiver chains, one per resolver: `clear` drops them when the graph changes.
+/// A memo serves one context. Unlike the fork's 64-file `RUST_SCOPES`, read files are kept for the resolver's life.
+#[derive(Debug, Default)]
+pub struct RustMemo {
+    /// The workspace's crate names → member directories, under the key `""`.
+    pub(crate) crate_map: Memo<Arc<Vec<(String, String)>>>,
+    /// The project's crate graph, under the key `""`.
+    pub(crate) graph: Memo<Arc<RustCrateGraph>>,
+    /// The project's own crate names (`project`) and the crates its manifests depend on (`dependencies`).
+    pub(crate) crate_names: Memo<Arc<BTreeSet<String>>>,
+    /// Per file: its `use`s and inline modules.
+    pub(crate) uses: Memo<Arc<RustUses>>,
+    /// Per file: its lines as written (`None` for a file that cannot be read).
+    pub(crate) lines: Memo<Option<Arc<Vec<String>>>>,
+    /// Per file: its blocks, functions and bindings (`None` for a file that cannot be read).
+    pub(crate) scopes: Memo<Option<Arc<RustScopes>>>,
+    /// Discovery-ordered, deduplicated IDs from a name's uses/globs (per file/block), including on cache hits;
+    /// `None` when they cannot be followed.
+    pub(crate) item_ids: Memo<Option<Arc<Vec<String>>>>,
+    /// Per file, module and path: the id of the item a path names.
+    pub(crate) path_targets: Memo<Option<String>>,
+    /// The references `match_rust_use_bound_name` answered from the scope around them, by `scoped_key`.
+    pub(crate) scoped: Mutex<HashSet<String>>,
+    /// Successful decisions requiring typed visibility, keyed by the normalized reference's identity.
+    pub(crate) typed: Mutex<HashSet<String>>,
+    /// Receiver links retained when the driver resolves a chained call by its bare name.
+    pub(crate) chains: Memo<Vec<String>>,
+}

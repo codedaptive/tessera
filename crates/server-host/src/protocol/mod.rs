@@ -1,0 +1,47 @@
+//! Line-based protocol serving and server session dispatch.
+
+mod needs_builder_ensure;
+mod seed_worktree_index;
+pub mod serve_lines;
+mod session;
+mod session_dispatch;
+mod session_handle_line;
+mod session_new;
+mod session_release_project;
+mod session_shared;
+mod session_tools_call;
+mod session_with_allowlist;
+pub use serve_lines::serve_lines;
+pub use session::Session;
+#[cfg(test)]
+mod needs_builder_ensure_tests;
+#[cfg(test)]
+mod seed_worktree_index_tests;
+#[cfg(test)]
+mod serve_lines_tests;
+#[cfg(test)]
+mod session_dispatch_tests;
+#[cfg(test)]
+mod session_handle_line_tests;
+#[cfg(test)]
+mod session_new_tests;
+#[cfg(test)]
+mod session_release_project_tests;
+#[cfg(test)]
+mod session_shared_tests;
+#[cfg(test)]
+mod session_tests;
+#[cfg(test)]
+mod session_tools_call_tests;
+#[cfg(test)]
+mod session_call_tests;
+#[cfg(test)]
+mod session_builder_bounded_tests;
+#[cfg(test)]
+mod session_builder_gate_tests;
+#[cfg(test)]
+mod session_builder_guidance_tests;
+#[cfg(any(test, feature = "test-support"))]
+pub mod session_builder_support_tests;
+#[cfg(test)]
+mod session_with_allowlist_tests;

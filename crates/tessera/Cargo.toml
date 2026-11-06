@@ -1,0 +1,40 @@
+[package]
+name = "tessera"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli = { path = "../cli" }
+
+[dev-dependencies]
+builder = { path = "../builder" }
+builder-process = { path = "../builder-process" }
+cli-host = { path = "../cli-host" }
+cli-support = { path = "../cli-support" }
+extract = { path = "../extract" }
+graph = { path = "../graph" }
+host-lock = { path = "../host-lock" }
+index = { path = "../index" }
+kernel = { path = "../kernel" }
+libc.workspace = true
+regex.workspace = true
+repo-state = { path = "../repo-state" }
+resolve = { path = "../resolve" }
+resolve-base = { path = "../resolve-base" }
+rusqlite.workspace = true
+search = { path = "../search" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+server-host = { path = "../server-host" }
+shared = { path = "../shared" }
+source-files = { path = "../source-files" }
+store = { path = "../store" }
+tool-explore = { path = "../tool-explore" }
+tool-node = { path = "../tool-node" }
+tool-support = { path = "../tool-support" }
+watch-sync = { path = "../watch-sync" }
+watcher = { path = "../watcher" }
+
+[features]
+test-support = []

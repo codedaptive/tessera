@@ -1,0 +1,68 @@
+//! `extract_file`: one source file through the parsing kernel, decoded into the shared data model.
+
+use std::time::Instant;
+
+use ::extract_base::commonjs::commonjs_require_refs;
+use ::extract_preparse::cppmacro::append_cpp_macro_methods;
+use ::extract_base::decode::decode_tables;
+use ::extract_preparse::preparse::pre_parse;
+use ::extract_base::KernelError;
+use ::extract_base::KERNEL_LANGUAGES;
+use ::shared::ExtractionResult;
+use ::shared::Language;
+
+/// Extract `content` (the text of `file_path`) as `language` with the kernel's walker for that language, then
+/// decode its tables, with some of the fork's TypeScript-side steps around the kernel call: the offset-preserving
+/// `preParse` first (`pre_parse`: C, C++ and C# blanking), so for those languages the kernel parses the bytes it
+/// parses in the fork, and after the decode what is read from the source as written: a CommonJS `require`
+/// reference, and for C++ the methods the file's own macros define (`append_cpp_macro_methods`, which the fork runs
+/// after `tryKernelExtract` returns). Not applied: the fork's `preParse` hooks for TypeScript/TSX, Kotlin and Swift,
+/// and its restore of TypeScript re-export signatures from the source as written. The walk runs under the kernel's
+/// stack guard and dispatches exactly as upstream's `extract_file` (`kernel/src/lib.rs`); the decode is the fork's
+/// `decodeExtractBuffers`. `duration_ms` is the wall time up to the CommonJS references, as the fork's
+/// `tryKernelExtract` measures it (the macro methods come after).
+///
+/// Errors: a language not in `KERNEL_LANGUAGES` is `Unsupported`; a kernel message containing `defer:` (parse
+/// errors, nesting deeper than the stack allows) is `Defer`; any other kernel message is `Failed`; tables that do
+/// not decode are `Decode`.
+pub fn extract_file(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError> {
+    if !KERNEL_LANGUAGES.contains(&language) {
+        return Err(KernelError::Unsupported(language));
+    }
+    let started = Instant::now();
+    let source = content;
+    let pre = pre_parse(file_path, source, language);
+    let content: &str = &pre;
+    let lang = language.as_str();
+    let out = ::kernel::stack::run_guarded(|| match lang {
+        "java" => ::kernel::java::extract(file_path, content),
+        "python" => ::kernel::python::extract(file_path, content),
+        "go" => ::kernel::go::extract(file_path, content),
+        "c" | "cpp" => ::kernel::ccpp::extract(file_path, content, lang),
+        "rust" => ::kernel::rustlang::extract(file_path, content),
+        "csharp" => ::kernel::csharp::extract(file_path, content),
+        "ruby" => ::kernel::ruby::extract(file_path, content),
+        "php" => ::kernel::php::extract(file_path, content),
+        "swift" => ::kernel::swift::extract(file_path, content),
+        "kotlin" => ::kernel::kotlin::extract(file_path, content),
+        "r" => ::kernel::rlang::extract(file_path, content),
+        "lua" | "luau" => ::kernel::lua::extract(file_path, content, lang),
+        "scala" => ::kernel::scala::extract(file_path, content),
+        "dart" => ::kernel::dart::extract(file_path, content),
+        _ => ::kernel::tsjs::extract(file_path, content, lang),
+    })
+    .map_err(|message| {
+        if message.contains("defer:") {
+            KernelError::Defer(message)
+        } else {
+            KernelError::Failed(message)
+        }
+    })?;
+    let mut result = decode_tables(&out, file_path, language)?;
+    result.unresolved_references.extend(commonjs_require_refs(file_path, source, language));
+    result.duration_ms = started.elapsed().as_secs_f64() * 1000.0;
+    if language == Language::Cpp {
+        append_cpp_macro_methods(&mut result, file_path, source, content);
+    }
+    Ok(result)
+}

@@ -1,80 +1,106 @@
-# Tessera: one Rust crate, a full rewrite of CodeGraph (docs/MISSION-tessera-2026-10-30.md).
-# Owned by the orchestrator. A lane that needs a dependency asks for it; it is added here in one line.
-[package]
-name = "tessera"
+# Tessera workspace: command crates share one dependency version and one parsing kernel.
+[workspace]
+members = ["crates/*"]
+exclude = ["kernel", "kernel-grammars"]
+resolver = "2"
+
+[workspace.package]
 version = "0.1.0"
 edition = "2021"
 publish = false
-description = "Tessera: a fast, deterministic code-graph server for agents, a Rust rewrite of CodeGraph"
 
-[lib]
-name = "tessera"
-path = "src/lib.rs"
-
-[dependencies]
+[workspace.dependencies]
+# Used by builder, cli-nav, extract, host-lock, resolve-base, server-core, server-host, shared, store, tool-explore.
 serde = { version = "1", features = ["derive"] }
 # preserve_order: JSON objects keep the order keys were inserted, as JavaScript objects do (CodeGraph's answers and
 # `Edge.metadata` depend on it); without it serde_json sorts keys.
+# Used by builder, builder-process, cli, cli-botlink, cli-host, cli-nav, extract, extract-base, graph, host-lock, index, resolve, resolve-base, search, server-core, server-host, shared, source-files, store, tessera, tool-explore, tool-grep, tool-nav, tool-node, tool-status, tool-support.
 serde_json = { version = "1", features = ["preserve_order"] }
-# src/extract file discovery: gitignore-syntax matching (the fork uses npm `ignore` for ignore, include and exclude).
+# crates/source-files discovery: gitignore-syntax matching (the fork uses npm `ignore` for ignore, include and exclude).
+# Used by shared, source-files.
 ignore = "0.4"
-# src/sync Kit release check (R-19, K-41): SemVer 2.0 parsing and precedence of published v<semver> tags, prerelease
+# crates/builder Kit release check (R-19, K-41): SemVer 2.0 parsing and precedence of published v<semver> tags, prerelease
 # and build metadata included. Already in the lock file through the build, so it adds no new crate.
+# Used by builder.
 semver = "1"
-# src/sync file watcher (QueueKit already pulls notify 6 in, so this adds no new crate to the lock file).
+# crates/watcher file watcher (QueueKit already pulls notify 6 in, so this adds no new crate to the lock file).
+# Used by watcher.
 notify = "6"
 # The kernel's five vendored grammars, compiled once by their own crate (R-20). The path is codeteam's read-only
 # kernel pin checkout of this repository, the same in every worktree, so cargo reuses the compiled grammars from its
 # warm clone. After a change to kernel-grammars/ lands on main, codeteam repins it (codeteam repin ... kernel).
+# Used by kernel.
 kernel-grammars = { path = "/Users/bob/devlop/team-tessera/kernel/current/kernel-grammars" }
 # Moot's Kits, from the published library repos (R-3, docs/RULINGS.md): PersistenceKit and QueueKit in moot-system,
 # CorpusKit in moot-memory, at the current release (v1.1.0, branch 1.1.x), used as they are. Absolute paths: every
 # worktree of this team is on this machine.
+# Used by builder, search, shared, store, tool-support, watch-sync.
 persistence-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/PersistenceKit/rust" }
+# Used by builder.
 queuekit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/kits/QueueKit/rust", features = ["persistencekit"] }
+# Used by search.
 corpus-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-memory/packages/kits/CorpusKit/rust" }
 # PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
 # builds, so it adds no crate to the lock file. Production use is only store's read-only schema probe
-# (src/store/location, the fork's isInitialized), which the Kit cannot do (MOOT-KIT-ISSUES 17, S-19); every other
+# (crates/store/src/location, the fork's isInitialized), which the Kit cannot do (MOOT-KIT-ISSUES 17, S-19); every other
 # database access goes through PersistenceKit. Tests also use it as the FTS5 oracle for the tools lane's search tests.
+# Used by builder, search, store, tessera, tool-explore, tool-status, tool-support.
 rusqlite = "0.31"
 
 # The parsing kernel (kernel/, a git subtree of upstream's codegraph-kernel/, used unchanged). These are upstream's
 # own dependency lines from kernel/Cargo.toml, napi and napi-derive left out (that is the Node layer, which
-# src/extract replaces). The grammar pins stay exactly as upstream has them; kernel/Cargo.toml says why each is pinned,
+# crates/extract-base replaces). The grammar pins stay exactly as upstream has them; kernel/Cargo.toml says why each is pinned,
 # and Cargo.lock started from kernel/Cargo.lock. Bump them only by pulling a new upstream kernel.
+# Used by extract-base, extract-erlang, kernel, source-files, tool-explore.
 tree-sitter = "0.25"
+# Used by builder, kernel, resolve-base, server-host, source-files.
 sha2 = "0.10"
+# Used by extract, extract-base, extract-preparse, graph, kernel, resolve, resolve-base, search, shared, source-files, store, strip-comments, tessera, tool-explore, tool-grep, tool-support.
 regex = "1"
+# Used by extract-base, kernel.
 tree-sitter-typescript = "0.23"
+# Used by kernel.
 tree-sitter-javascript = "0.25"
+# Used by kernel.
 tree-sitter-java = "0.23"
+# Used by kernel.
 tree-sitter-python = "0.23"
+# Used by kernel.
 tree-sitter-go = "0.23"
+# Used by kernel.
 tree-sitter-c = "=0.24.2"
+# Used by kernel.
 tree-sitter-cpp = "=0.23.4"
+# Used by extract-base, kernel, source-files.
 tree-sitter-rust = "=0.24.2"
+# Used by kernel.
 tree-sitter-c-sharp = "=0.23.5"
+# Used by kernel.
 tree-sitter-ruby = "=0.23.1"
+# Used by kernel.
 tree-sitter-php = "=0.24.2"
+# Used by kernel.
 tree-sitter-r = "=1.2.0"
+# Used by kernel.
 tree-sitter-luau = "=1.2.0"
+# Used by kernel.
 tree-sitter-language = "0.1"
 
 # Grammars for the languages the kernel lacks (R-5, S-5; extract's grammar-walker brief): each pinned exactly to the
 # revision the fork's wasm was built from, so Tessera parses as the fork does; a bump follows the fork's. These are
 # Tessera's own lines, not upstream's: the kernel block above stays as upstream has it.
+# Used by extract-base, extract-erlang.
 tree-sitter-erlang = "=0.19.0"
 
-[target.'cfg(unix)'.dependencies]
+# Used by builder-process, host-lock, kernel, server-host, shared, source-files, store, tessera, tool-grep.
 libc = "0.2"
 
 
 # AriaMcpKit is never a dependency (docs/MISSION): it is the starting point the server lane read.
 
-[dev-dependencies]
-# tests/extract/jsonc_crate_comparison.rs: the crate read beside the extractor's own JSON reader, to keep the record of
+# crates/extract/tests/extract/jsonc_crate_comparison.rs: the crate read beside the extractor's own JSON reader, to keep the record of
 # where the two differ (the extractor does not use the crate: its answers differ from npm jsonc-parser's in four cases).
+# Used by extract.
 jsonc-parser = "0.34"
 
 # corpus-kit names persistence-kit and convergence-kit by git (moot-system v1.1.0); point those at the same checkout as

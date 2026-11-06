@@ -1,0 +1,106 @@
+//! The project writer lock, as the fork's `writer-lock`: at most one long-lived writer (the process that owns a
+//! project's watcher and sync) per project, across state dirs and direct sessions. `writer.pid` (or
+//! `rebuild.pid`, taken by a rebuild or CLI sync) in the selected index folder holds the writer's record.
+//! Records carry the root and, when readable, an index identity and process start time for detecting copied
+//! indexes and reused PIDs. CLI selected-target calls use that database's identity; root-based public APIs
+//! use `<root>/.codegraph/codegraph.db`, which need not be the selected database.
+//! The copied-index rule checks the recorded root and identities against the caller-selected identity,
+//! including the recorded root's current `.codegraph` directory and database. Matching identities exempt
+//! a record because a holder can follow replacements behind aliases even when its stamp is out of date.
+//! So a copy at another path (cp -R, rsync, clonefile: new inodes, a one-link database) has foreign records,
+//! while a `.codegraph` symlink to the selected index, two `codegraph.db` symlinks to one file, a project
+//! moved within one filesystem and a hard-linked database do not.
+//! A detected reused PID is foreign regardless of those exemptions.
+
+#[cfg(test)]
+mod with_rebuild_locks_tests;
+mod with_rebuild_locks;
+pub use with_rebuild_locks::with_rebuild_locks;
+mod decode_writer_lock;
+mod index_identity;
+mod is_foreign_lock_record;
+pub mod is_rebuild_in_progress;
+pub mod mark_writer_ready;
+mod read_index_identity;
+pub mod read_writer_lock;
+mod rebuild_lock_file;
+pub mod release_writer_lock;
+pub mod try_acquire_writer_lock;
+mod writer_acquire;
+mod writer_lock_file;
+pub mod writer_lock_held_message;
+mod writer_lock_info;
+mod writer_lock_info_stamped;
+pub mod writer_pid_path;
+mod is_foreign_lock_record_with_identity;
+pub mod read_index_identity_at_database;
+pub mod release_writer_lock_at_path;
+pub mod try_acquire_writer_lock_at_path;
+pub mod with_rebuild_locks_at_database;
+mod writer_lock_info_stamped_with_identity;
+pub(crate) use is_foreign_lock_record_with_identity::is_foreign_lock_record_with_identity;
+pub use read_index_identity_at_database::read_index_identity_at_database;
+pub use release_writer_lock_at_path::release_writer_lock_at_path;
+pub use try_acquire_writer_lock_at_path::try_acquire_writer_lock_at_path;
+pub use with_rebuild_locks_at_database::with_rebuild_locks_at_database;
+pub use decode_writer_lock::decode_writer_lock;
+pub use index_identity::IndexIdentity;
+pub use is_foreign_lock_record::is_foreign_lock_record;
+pub use is_rebuild_in_progress::is_rebuild_in_progress;
+pub use mark_writer_ready::mark_writer_ready;
+pub use read_index_identity::read_index_identity;
+pub use read_writer_lock::read_writer_lock;
+pub use rebuild_lock_file::REBUILD_LOCK_FILE;
+pub use release_writer_lock::release_writer_lock;
+pub use try_acquire_writer_lock::try_acquire_writer_lock;
+pub use writer_acquire::WriterAcquire;
+pub use writer_lock_file::WRITER_LOCK_FILE;
+pub use writer_lock_held_message::writer_lock_held_message;
+pub use writer_lock_info::WriterLockInfo;
+pub use writer_pid_path::writer_pid_path;
+#[cfg(test)]
+mod decode_writer_lock_tests;
+#[cfg(test)]
+mod index_identity_tests;
+#[cfg(test)]
+mod is_foreign_lock_record_tests;
+#[cfg(test)]
+mod is_rebuild_in_progress_tests;
+#[cfg(test)]
+mod mark_writer_ready_tests;
+#[cfg(test)]
+mod read_index_identity_tests;
+#[cfg(test)]
+mod read_writer_lock_tests;
+#[cfg(test)]
+mod rebuild_lock_file_tests;
+#[cfg(test)]
+mod release_writer_lock_tests;
+#[cfg(test)]
+mod test_project;
+#[cfg(test)]
+mod try_acquire_writer_lock_tests;
+#[cfg(test)]
+mod writer_acquire_tests;
+#[cfg(test)]
+mod writer_lock_file_tests;
+#[cfg(test)]
+mod writer_lock_held_message_tests;
+#[cfg(test)]
+mod writer_lock_info_stamped_tests;
+#[cfg(test)]
+mod writer_lock_info_tests;
+#[cfg(test)]
+mod writer_pid_path_tests;
+#[cfg(test)]
+mod try_acquire_writer_lock_at_path_tests;
+#[cfg(test)]
+mod release_writer_lock_at_path_tests;
+#[cfg(test)]
+mod with_rebuild_locks_at_database_tests;
+#[cfg(test)]
+mod read_index_identity_at_database_tests;
+#[cfg(test)]
+mod writer_lock_info_stamped_with_identity_tests;
+#[cfg(test)]
+mod is_foreign_lock_record_with_identity_tests;

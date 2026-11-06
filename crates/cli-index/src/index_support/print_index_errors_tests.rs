@@ -1,0 +1,35 @@
+use super::print_index_errors;
+use ::cli_support::ASCII_GLYPHS;
+use ::shared::ExtractionError;
+use ::shared::Severity;
+use ::index::IndexResult;
+use ::index::IndexTimings;
+use ::index::ResolutionOutcome;
+
+fn result() -> IndexResult {
+    IndexResult { success: true, cancelled: false, files_discovered: 0, files_skipped_unsupported: None, top_unsupported_extensions: None, files_indexed: 0,
+        files_unsupported: 0, files_skipped: 0, files_errored: 0, nodes_created: 0,
+        edges_created: 0, references_stored: 0, errors: vec![],
+        resolution: ResolutionOutcome::NotRun { reason: String::new() },
+        timings: IndexTimings::default(), warnings: vec![] }
+}
+
+#[test]
+fn file_error_count_controls_the_breakdown_even_without_error_entries() {
+    let mut r = result(); r.files_errored = 1;
+    let mut out = Vec::new();
+    print_index_errors(&r, true, &ASCII_GLYPHS, &mut out).unwrap();
+    assert_eq!(String::from_utf8(out).unwrap(), "Error breakdown\n[i] See .codegraph/errors.log for details\n");
+}
+
+#[test]
+fn salvage_detail_hint_is_independent_of_indexed_count_but_requires_a_project() {
+    let mut r = result();
+    r.errors.push(ExtractionError { code: Some("salvaged_stripped".into()), severity: Severity::Warning,
+        message: "salvaged".into(), file_path: None, line: None, column: None });
+    for (project, expected) in [(false, ""), (true, "[i] See .codegraph/errors.log for details\n")] {
+        let mut out = Vec::new();
+        print_index_errors(&r, project, &ASCII_GLYPHS, &mut out).unwrap();
+        assert_eq!(String::from_utf8(out).unwrap(), expected);
+    }
+}

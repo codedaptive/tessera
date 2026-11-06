@@ -1,0 +1,24 @@
+//! Standard-library method names.
+
+use super::is_std_method_name::is_std_method_name;
+use ::shared::Language;
+
+#[test]
+fn swifts_list_and_none_yet_for_the_others() {
+    assert!(is_std_method_name(Language::Swift, "sorted"));
+    assert!(is_std_method_name(Language::Swift, "map"));
+    assert!(!is_std_method_name(Language::Swift, "imageCachedType"));
+    assert!(!is_std_method_name(Language::Kotlin, "map"));
+}
+
+#[test]
+fn u3_rust_names_the_shared_broad_list_and_leaves_out_the_owner_specific_ones() {
+    // fork name-matcher.ts:6875-6889 RUST_STD_METHODS: the Option/Result/iterator/collection names a project type
+    // rarely carries itself. `get` and `set` are left out (serde's `Attr::set`, clap's own `get`).
+    assert!(is_std_method_name(Language::Rust, "unwrap"));
+    assert!(is_std_method_name(Language::Rust, "map"));
+    assert!(is_std_method_name(Language::Rust, "len"));
+    assert!(!is_std_method_name(Language::Rust, "get"));
+    assert!(!is_std_method_name(Language::Rust, "set"));
+    assert!(!is_std_method_name(Language::Rust, "short"));
+}

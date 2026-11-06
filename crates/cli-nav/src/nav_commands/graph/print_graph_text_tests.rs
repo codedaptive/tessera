@@ -1,0 +1,132 @@
+//! The fork's text answers at 4fdda779: callers/callees `codegraph.ts:2692-2721`, impact `2823-2850`. `console.log` adds the
+//! newline after each line; `warn` and `info` print on stdout.
+
+use super::{print_graph_text, CollectedDefinition, GraphAnswer};
+use ::cli_support::UNICODE_GLYPHS as G;
+use ::shared::Edge;
+use ::shared::Node;
+use serde_json::json;
+
+fn node(id: &str, kind: &str, path: &str, line: u32) -> Node {
+    serde_json::from_value(json!({
+        "id": id, "kind": kind, "name": id, "qualifiedName": "", "filePath": path,
+        "language": "typescript", "startLine": line, "endLine": line, "startColumn": 0, "endColumn": 0, "updatedAt": 0,
+    }))
+    .unwrap()
+}
+
+fn edge(source: &str, target: &str, kind: &str) -> Edge {
+    serde_json::from_value(json!({"source": source, "target": target, "kind": kind})).unwrap()
+}
+
+fn entry(group: Vec<Node>, nodes: Vec<Node>, edges: Vec<Edge>) -> CollectedDefinition {
+    CollectedDefinition { group, nodes, edges, ..CollectedDefinition::default() }
+}
+
+fn print(command: &str, collected: Vec<CollectedDefinition>, number: f64, note: Option<&str>) -> String {
+    let answer = GraphAnswer {
+        command, symbol: "t", file: None, filtered_out: note.is_some(), note: note.map(String::from),
+        collected, union: CollectedDefinition::default(), number,
+    };
+    let mut out = Vec::new();
+    print_graph_text(&answer, &G, &mut out).unwrap();
+    String::from_utf8(out).unwrap()
+}
+
+fn callers_of_t() -> CollectedDefinition {
+    entry(
+        vec![node("t", "function", "t.ts", 1)],
+        vec![node("a", "method", "a.ts", 2), node("F", "file", "f.ts", 0)],
+        vec![edge("a", "t", "calls"), edge("F", "t", "imports"), edge("F", "t", "references")],
+    )
+}
+
+#[test]
+fn one_definition_heads_its_list_and_kinds_other_than_calls_are_bracketed() {
+    assert_eq!(
+        print("callers", vec![callers_of_t()], 20.0, None),
+        "\nCallers of \"t\" (2):\n\nfunction t (typescript) — t.ts:1\n\
+         method      a\n  a.ts:2\n\n\
+         file        F [imports, references]\n  f.ts\n\n"
+    );
+}
+
+#[test]
+fn a_cut_list_counts_shown_of_total_and_ends_with_the_hint() {
+    assert_eq!(
+        print("callees", vec![callers_of_t()], 1.0, None),
+        // `a` is listed though no edge targets it: the fork prints every kept node, with no bracket when it has no kinds.
+        "\nCallees of \"t\" (1 of 2):\n\nfunction t (typescript) — t.ts:1\nmethod      a\n  a.ts:2\n\nShowing 1 of 2; pass --limit to widen.\n"
+    );
+    // NaN: slice(0, NaN) is empty, and 2 > NaN is false, so the count is the total and there is no hint.
+    assert_eq!(print("callers", vec![callers_of_t()], f64::NAN, None), "\nCallers of \"t\" (2):\n\nfunction t (typescript) — t.ts:1\n");
+}
+
+#[test]
+fn callers_show_capped_own_sites_and_recursion_before_relationships() {
+    let target = node("t", "function", "t.ts", 1);
+    let mut edges: Vec<Edge> = (1..=12).map(|line| serde_json::from_value(json!({"source":"t", "target":"t", "kind":"calls", "line":line})).unwrap()).collect();
+    edges.push(edge("t", "t", "references"));
+    let mut recursive = entry(vec![target.clone()], vec![target], edges);
+    recursive.recursive.insert("t".into());
+    assert_eq!(print("callers", vec![recursive], 20.0, None), "\nCallers of \"t\" (1):\n\nfunction t (typescript) — t.ts:1\nfunction    t (calls itself) [references]\n  t.ts:1, 2, 3, 4, 5, 6, 7, 8, 9, 10, +2 more\n\n");
+}
+
+#[test]
+fn callees_show_declaration_even_when_edges_have_sites() {
+    let edges = vec![serde_json::from_value(json!({"source":"t", "target":"a", "kind":"calls", "line":9})).unwrap()];
+    let entry = entry(vec![node("t", "function", "t.ts", 1)], vec![node("a", "function", "a.ts", 4)], edges);
+    assert_eq!(print("callees", vec![entry], 20.0, None), "\nCallees of \"t\" (1):\n\nfunction t (typescript) — t.ts:1\nfunction    a\n  a.ts:4\n\n");
+}
+
+#[test]
+fn no_results_for_one_definition_is_an_info_line() {
+    let lonely = entry(vec![node("t", "function", "t.ts", 1)], vec![], vec![]);
+    assert_eq!(
+        print("callees", vec![lonely], 20.0, None),
+        format!("\nCallees of \"t\" (0):\n\nfunction t (typescript) — t.ts:1\n{} No callees found for \"t\"\n", G.info)
+    );
+}
+
+#[test]
+fn several_definitions_get_one_header_and_a_heading_each() {
+    let lonely = entry(vec![node("t", "function", "u.ts", 7)], vec![], vec![]);
+    let note = "no definition of \"t\" matches file \"x\" — showing all definitions instead.";
+    assert_eq!(
+        print("callers", vec![callers_of_t(), lonely], 1.0, Some(note)),
+        format!(
+            "{} {note}\n\
+             \nCallers of \"t\" — 2 distinct definitions (narrow with --file):\n\
+             \nfunction t (typescript) — t.ts:1 (1 of 2):\n\nmethod      a\n  a.ts:2\n\nShowing 1 of 2; pass --limit to widen.\n\
+             \nfunction t (typescript) — u.ts:7 (0):\n\n  (no callers)\n",
+            G.warn
+        )
+    );
+}
+
+#[test]
+fn impact_groups_each_radius_by_file_in_first_seen_order() {
+    let radius = entry(
+        vec![node("t", "function", "t.ts", 1)],
+        vec![node("t", "function", "t.ts", 1), node("a", "method", "a.ts", 2), node("t3", "variable", "t.ts", 3), node("F", "file", "a.ts", 0)],
+        vec![],
+    );
+    assert_eq!(
+        print("impact", vec![radius], 2.0, None),
+        "\nImpact of changing \"t\" — 4 affected symbols:\n\nfunction t (typescript) — t.ts:1\n\
+         t.ts\n  function    t:1\n  variable    t3:3\n\n\
+         a.ts\n  method      a:2\n  file        F\n\n"
+    );
+}
+
+#[test]
+fn impact_with_several_definitions_heads_each_radius() {
+    let one = entry(vec![node("t", "function", "t.ts", 1)], vec![node("t", "function", "t.ts", 1)], vec![]);
+    let two = entry(vec![node("t", "function", "u.ts", 4)], vec![node("t", "function", "u.ts", 4)], vec![]);
+    assert_eq!(
+        print("impact", vec![one, two], 2.0, None),
+        "\nImpact of changing \"t\" — 2 distinct definitions (each with its own blast radius; narrow with --file):\n\
+         \nfunction t (typescript) — t.ts:1 — 1 affected symbols:\n\nt.ts\n  function    t:1\n\n\
+         \nfunction t (typescript) — u.ts:4 — 1 affected symbols:\n\nu.ts\n  function    t:4\n\n"
+    );
+}

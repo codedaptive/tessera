@@ -1,0 +1,25 @@
+[package]
+name = "builder-process"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+builder = { path = "../builder" }
+host-lock = { path = "../host-lock" }
+index = { path = "../index" }
+repo-state = { path = "../repo-state" }
+serde_json.workspace = true
+shared = { path = "../shared" }
+watch-sync = { path = "../watch-sync" }
+watcher = { path = "../watcher" }
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+builder = { path = "../builder", features = ["test-support"] }
+repo-state = { path = "../repo-state", features = ["test-support"] }
+
+[features]
+test-support = []

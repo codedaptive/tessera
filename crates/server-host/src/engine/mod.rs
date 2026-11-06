@@ -1,0 +1,19 @@
+//! The engine: what every session of one server shares, its tools, its open projects and its index builder.
+
+mod builder_guidance;
+mod engine;
+mod engine_new;
+mod engine_stop;
+mod engine_with_builder;
+pub(crate) use builder_guidance::BuilderGuidance;
+pub use engine::Engine;
+#[cfg(any(test, feature = "test-support"))]
+pub mod shutdown_settles_measurement;
+#[cfg(test)]
+mod engine_new_tests;
+#[cfg(test)]
+mod engine_tests;
+#[cfg(test)]
+mod engine_stop_tests;
+#[cfg(test)]
+mod engine_with_builder_tests;

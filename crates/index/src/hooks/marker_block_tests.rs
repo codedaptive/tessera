@@ -1,0 +1,23 @@
+use super::marker_block::marker_block;
+use ::shared::PROGRAM_NAME;
+
+#[test]
+fn names_its_root_and_quotes_it_for_sh() {
+    let block = marker_block("/r/it's here");
+    let lines: Vec<&str> = block.lines().collect();
+    assert_eq!(lines.first(), Some(&"# >>> codegraph sync hook >>>"));
+    assert_eq!(lines.last(), Some(&"# <<< codegraph sync hook <<<"));
+    assert!(lines.contains(&"# codegraph-root: /r/it's here"));
+    let run = format!("  ( {PROGRAM_NAME} sync '/r/it'\\''s here' >/dev/null 2>&1 & ) >/dev/null 2>&1");
+    assert!(lines.contains(&run.as_str()), "{block}");
+    assert_eq!(lines.len(), 9);
+}
+
+#[test]
+fn every_command_it_names_is_the_program_name() {
+    let block = marker_block("/r");
+    assert!(block.contains(&format!("if command -v {PROGRAM_NAME} >/dev/null 2>&1; then")), "{block}");
+    assert!(block.contains(&format!("remove with `{PROGRAM_NAME} uninit`")), "{block}");
+    let commands: Vec<&str> = block.lines().filter(|line| !line.starts_with("# >>>") && !line.starts_with("# <<<")).collect();
+    assert!(commands.iter().all(|line| !line.contains("codegraph sync") && !line.contains("codegraph uninit")), "{block}");
+}

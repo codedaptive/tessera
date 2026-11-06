@@ -1,0 +1,78 @@
+//! Name matching (fork `name-matcher.ts`, the language-neutral core): qualified name, `Receiver.method`, exact name,
+//! and the scoring that picks among several same-named candidates; for Swift the shared instance-method machinery:
+//! a method on a known type (`method_on_type`), chained calls (`call_chain`), receiver types (`receiver_type`), member
+//! calls through their receiver (`method_call`) and lexical reach (`visibility`); whether another file can name a
+//! declaration at all (`visibility`, which the driver asks of the name match it settles on, though not on the
+//! TypeScript/JavaScript/Python chain-call path); and the fuzzy last resort (`fuzzy`).
+
+mod ambiguous_name_ceiling;
+mod call_chain;
+mod closest_copy;
+mod compute_path_proximity;
+mod dir_segments;
+mod ends_at_scope_boundary;
+mod find_best_match;
+mod fuzzy;
+mod gate_language_match;
+mod is_decisive_same_file_match;
+mod match_by_exact_name;
+pub mod match_by_qualified_name;
+mod match_class_method;
+pub mod match_reference;
+mod method_call;
+mod method_on_type;
+mod other_supertype_named;
+mod owner_path_of;
+mod path_proximity_from_dirs;
+mod prefer_call_site_file;
+mod receiver_type;
+mod shared_dir_depth;
+mod visibility;
+pub(crate) use call_chain::match_scoped_call_chain;
+pub use gate_language_match::gate_language_match;
+pub use match_by_exact_name::match_by_exact_name;
+pub use match_by_qualified_name::match_by_qualified_name;
+pub use match_class_method::match_class_method;
+pub use match_reference::match_reference;
+pub(crate) use method_call::shares_receiver_word;
+pub use prefer_call_site_file::prefer_call_site_file;
+pub(crate) use receiver_type::infer_member_receiver_type;
+pub(crate) use shared_dir_depth::shared_dir_depth;
+pub(crate) use visibility::is_lexically_reachable;
+pub(crate) use visibility::is_visible_across_files;
+#[cfg(test)]
+mod closest_copy_tests;
+#[cfg(test)]
+mod compute_path_proximity_tests;
+#[cfg(test)]
+mod dir_segments_tests;
+#[cfg(test)]
+mod ends_at_scope_boundary_tests;
+#[cfg(test)]
+mod find_best_match_tests;
+#[cfg(test)]
+mod gate_language_match_tests;
+#[cfg(test)]
+mod is_decisive_same_file_match_tests;
+#[cfg(test)]
+mod match_by_exact_name_tests;
+#[cfg(test)]
+mod match_by_qualified_name_tests;
+#[cfg(test)]
+mod match_class_method_tests;
+#[cfg(test)]
+mod match_reference_fuzzy_tests;
+#[cfg(test)]
+mod match_reference_inheritance_tests;
+#[cfg(test)]
+mod match_reference_tests;
+#[cfg(test)]
+mod other_supertype_named_tests;
+#[cfg(test)]
+mod owner_path_of_tests;
+#[cfg(test)]
+mod path_proximity_from_dirs_tests;
+#[cfg(test)]
+mod prefer_call_site_file_tests;
+#[cfg(test)]
+mod shared_dir_depth_tests;

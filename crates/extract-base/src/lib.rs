@@ -1,0 +1,36 @@
+//! Shared extraction helpers, kernel and file-level language lists, generated detection, and file records.
+
+#[macro_use] extern crate kernel;
+
+pub mod build_file_record;
+pub mod commonjs;
+pub mod cppmacro;
+pub mod decode;
+mod extraction_version;
+mod file_level_languages;
+mod generated;
+mod kernel_error;
+mod kernel_languages;
+pub mod markup;
+mod ts_side_languages;
+pub mod tree_sitter;
+pub use build_file_record::build_file_record;
+pub use extraction_version::EXTRACTION_VERSION;
+pub use file_level_languages::FILE_LEVEL_LANGUAGES;
+pub use generated::*;
+pub use kernel_error::KernelError;
+pub use kernel_languages::KERNEL_LANGUAGES;
+pub use ts_side_languages::TS_SIDE_LANGUAGES;
+#[cfg(test)]
+mod build_file_record_tests;
+#[cfg(test)]
+mod extraction_version_tests;
+#[cfg(test)]
+mod file_level_languages_tests;
+#[cfg(test)]
+mod kernel_error_tests;
+#[cfg(test)]
+mod kernel_languages_tests;
+#[cfg(test)]
+mod ts_side_languages_tests;
+

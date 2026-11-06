@@ -1,0 +1,80 @@
+//! The MCP protocol of one session: JSON-RPC 2.0 lines in, answers out (`initialize`, `tools/list`,
+//! `tools/call`, `codegraph/releaseProject` and the probes), and the tool registry tool implementations plug into through `Tool`.
+
+pub mod building_note;
+mod error_code;
+pub mod error_reply;
+pub mod insert_bounded;
+pub mod unbuilt_directory_note;
+pub mod unseeded_worktree_note;
+mod protocol_version;
+pub mod result_reply;
+pub mod server_info;
+mod session_call;
+mod tool;
+mod tool_call;
+mod tool_content;
+mod tool_registry;
+mod tool_registry_default;
+mod tool_registry_definitions;
+mod tool_registry_get;
+mod tool_registry_listed_definitions;
+mod tool_registry_new;
+mod tool_registry_register;
+mod tool_result;
+mod tool_result_text;
+pub use error_code::ErrorCode;
+pub use protocol_version::PROTOCOL_VERSION;
+pub use server_info::server_info;
+pub use session_call::SessionCall;
+pub use tool::Tool;
+pub use tool_call::ToolCall;
+pub use tool_content::ToolContent;
+pub use tool_registry::ToolRegistry;
+pub use tool_result::ToolResult;
+pub use error_reply::error_reply;
+pub use result_reply::result_reply;
+#[cfg(any(test, feature = "test-support"))]
+pub mod fake_tool;
+#[cfg(test)]
+mod building_note_tests;
+#[cfg(test)]
+mod unbuilt_directory_note_tests;
+#[cfg(test)]
+mod unseeded_worktree_note_tests;
+#[cfg(test)]
+mod error_code_tests;
+#[cfg(test)]
+mod error_reply_tests;
+#[cfg(test)]
+mod protocol_version_tests;
+#[cfg(test)]
+mod result_reply_tests;
+#[cfg(test)]
+mod server_info_tests;
+#[cfg(test)]
+mod insert_bounded_tests;
+#[cfg(test)]
+mod tool_call_tests;
+#[cfg(test)]
+mod tool_content_tests;
+#[cfg(test)]
+mod tool_registry_default_tests;
+#[cfg(test)]
+mod tool_registry_definitions_tests;
+#[cfg(test)]
+mod tool_registry_get_tests;
+#[cfg(test)]
+mod tool_registry_listed_definitions_tests;
+#[cfg(test)]
+mod tool_registry_new_tests;
+#[cfg(test)]
+mod tool_registry_register_tests;
+#[cfg(test)]
+mod tool_registry_tests;
+#[cfg(test)]
+mod tool_result_tests;
+#[cfg(test)]
+mod tool_result_text_tests;
+#[cfg(test)]
+mod tool_tests;

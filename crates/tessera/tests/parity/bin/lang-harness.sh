@@ -1,0 +1,70 @@
+#!/bin/sh
+# The language-sample run (crates/tessera/tests/parity/README.md, "Language samples"): the query set of lang-queries.tsv against
+# each language's sample (samples.tsv), through the same adapter, normaliser and comparer as bin/run-harness.sh.
+#
+#   crates/tessera/tests/parity/bin/lang-harness.sh [fork|tessera] [--fetch] [language...]     (default: fork, every language)
+#
+# --fetch first runs bin/lang-fetch.sh for the named languages (the one step that may create LANG_TEST_DIR).
+# fork writes each language's goldens: golden/lang/<language>/ when the set is at most LANG_GOLDEN_MAX_KB (48) KB
+# and no answer is over 256 KB, else LANG_TEST_DIR/golden/<language>/ with its hash in golden/lang/outside.tsv.
+# tessera answers into the run folder and compares with the fork's goldens, the R-1 list excusing what it covers;
+# today it stops at once: "not built", exit 3. A language whose sample is missing, or all of them when
+# LANG_TEST_DIR does not exist, is SKIPPED, never passed. Prints one line per language and the summary
+# "lang-samples: <p> passed, <f> failed, <s> skipped"; exits non-zero when any language failed.
+#
+# Steps per language: clone the sample (from its LANG_TEST_DIR checkout) into PARITY_WORK/runs/lang-<side>/<lang>,
+# build its index, answer every query, stop the tool. Then one Rust step (harness_lang, through make, so the run
+# is recorded) normalises, judges, checks correct/<language>.tsv and compares.
+set -u
+PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
+REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
+SIDE=fork; fetch=0; langs=""
+for a in "$@"; do
+  case "$a" in
+    fork|tessera) SIDE=$a ;;
+    --fetch) fetch=1 ;;
+    -*) echo "usage: bin/lang-harness.sh [fork|tessera] [--fetch] [language...]" >&2; exit 2 ;;
+    *) langs="$langs $a" ;;
+  esac
+done
+. "$PARITY_DIR/bin/lib.sh"
+. "$PARITY_DIR/bin/lang-lib.sh"
+max_kb=${LANG_GOLDEN_MAX_KB:-48}
+[ -n "$langs" ] || langs=$(sample_languages)
+for l in $langs; do
+  [ -n "$(sample_field "$l" 2)" ] && [ -n "$(symbol_field "$l" 2)" ] || { echo "lang-harness: no sample or symbols for '$l'" >&2; exit 2; }
+done
+[ "$fetch" = 0 ] || sh "$PARITY_DIR/bin/lang-fetch.sh" $langs || echo "lang-harness: some samples could not be fetched; they are skipped" >&2
+[ -d "$LANG_TEST_DIR" ] || echo "lang-harness: LANG_TEST_DIR $LANG_TEST_DIR does not exist; every language is skipped"
+
+mkdir -p "$PARITY_WORK"
+root="$PARITY_WORK/runs/lang-$SIDE"
+if [ "$SIDE" = fork ]; then sh "$PARITY_DIR/bin/prepare-fork.sh" || exit 1; fi
+side_env "$root"
+tool version >/dev/null || { rc=$?; echo "lang-harness: $SIDE: not built (adapter exit $rc); nothing written" >&2; exit "$rc"; }
+fresh_dir "$root"
+
+outcomes="$root/outcomes.tsv"; : >"$outcomes"
+for lang in $langs; do
+  url=$(sample_field "$lang" 2); commit=$(sample_field "$lang" 3); sample=$(sample_dir "$url")
+  run="$root/$lang"; left=-; state=answered
+  if [ "$SIDE" = tessera ]; then left=$(golden_for "$lang") || { left=-; state=no-golden; }; fi
+  if [ ! -d "$LANG_TEST_DIR" ]; then state=no-location
+  elif ! sample_at "$sample" "$commit"; then state=no-sample
+  elif [ "$state" = answered ]; then
+    run_language "$lang" "$run" "$sample" "$commit" || state=index-failed
+  fi
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$lang" "$state" "$(symbol_field "$lang" 2)" \
+    "$run/raw" "$run/answers" "$run/subst.tsv" "$left" >>"$outcomes"
+  echo "  $lang: $state"
+done
+
+PARITY_OUTCOMES="$outcomes" PARITY_SIDE="$SIDE" make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity \
+  ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_lang -- --ignored --nocapture" >"$root/lang.log" 2>&1
+rc=$?
+grep -E '^(lang |lang-samples:|  [a-z])' "$root/lang.log"
+grep -q '^lang-samples:' "$root/lang.log" || { echo "lang-harness: the Rust step did not run; see $root/lang.log" >&2; tail -20 "$root/lang.log" >&2; exit 1; }
+if [ "$SIDE" = fork ]; then
+  awk -F '\t' '$2 == "answered" { print $1 }' "$outcomes" | while read -r lang; do place_golden "$lang" "$root/$lang/answers"; done
+fi
+exit "$rc"

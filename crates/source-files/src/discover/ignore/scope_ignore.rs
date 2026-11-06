@@ -1,0 +1,29 @@
+//! `ScopeIgnore`: the workspace-scope matcher, embedded repos and project settings included.
+
+use std::collections::HashSet;
+
+use ::shared::GitignoreRules;
+use crate::discover::DefaultIgnore;
+
+/// The fork's `ScopeIgnore`, built by `build_scope_ignore`. Ordinary paths get the root's matcher plus the folders
+/// git reports as ignored; paths inside an embedded repo get that repo's own matcher, since the parent's `.gitignore`
+/// hides a child repo from git, not from the index. Shared by the scan and anything that prunes folders (a watcher),
+/// so their scopes cannot drift apart.
+pub struct ScopeIgnore {
+    /// Built-in defaults, root `.gitignore`, `.git/info/exclude`, `core.excludesFile`.
+    pub(in crate::discover) root_matcher: DefaultIgnore,
+    /// Each embedded repo's root (root-relative, trailing slash) and matcher, longest root first so a path in a
+    /// nested embedded repo hits the innermost one.
+    pub(in crate::discover) embedded: Vec<(String, DefaultIgnore)>,
+    /// The built-in defaults alone, which apply to every full path.
+    pub(in crate::discover) defaults: DefaultIgnore,
+    /// The project's `exclude` patterns, checked first against the full path.
+    pub(in crate::discover) exclude: Option<GitignoreRules>,
+    /// The project's `include` patterns, and the folders leading to them, which stay walkable.
+    pub(in crate::discover) include: Option<GitignoreRules>,
+    pub(in crate::discover) include_roots: Vec<String>,
+    /// Folders `git ls-files --exclude-standard` reports as ignored (root-relative, trailing slash), matched as
+    /// literal path prefixes, never as patterns: as a pattern `src/` would also hide every `src/` below the root, and
+    /// a folder named `[draft]` would read as a glob.
+    pub(in crate::discover) git_ignored_dirs: HashSet<String>,
+}

@@ -1,0 +1,12 @@
+//! `UniquePaths::insert`: add a path once.
+
+use crate::discover::UniquePaths;
+
+impl UniquePaths {
+    /// Adds `path` at the end unless it is already there.
+    pub(in crate::discover) fn insert(&mut self, path: String) {
+        if self.seen.insert(path.clone()) {
+            self.order.push(path);
+        }
+    }
+}

@@ -1,0 +1,285 @@
+//! Exact-name matching: eligibility filters, the single-candidate confidences, ranking and the ceiling.
+
+use super::match_by_exact_name;
+use crate::rust::RustMemo;
+use ::resolve_base::test_support::context_of;
+use ::resolve_base::test_support::node;
+use ::resolve_base::test_support::uref;
+use ::resolve_base::types::ResolvedBy;
+use ::resolve_base::types::UnresolvedRef;
+use ::shared::EdgeKind;
+use ::shared::Language;
+use ::shared::Node;
+use ::shared::NodeKind;
+use ::shared::ReferenceKind;
+
+fn call(name: &str, file: &str, language: Language) -> UnresolvedRef {
+    uref("caller", name, EdgeKind::Calls.into(), file, language, 5)
+}
+
+fn func(id: &str, name: &str, file: &str, language: Language, line: u32) -> Node {
+    node(
+        id,
+        NodeKind::Function,
+        name,
+        &format!("{file}::{name}"),
+        file,
+        language,
+        line,
+    )
+}
+
+fn target(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, f64)> {
+    match_by_exact_name(r, &context_of(nodes), &RustMemo::default()).map(|m| {
+        assert_eq!(m.resolved_by, ResolvedBy::ExactMatch);
+        (m.target_node_id, m.confidence)
+    })
+}
+
+#[test]
+fn a_lone_candidate_resolves_at_point_nine() {
+    let got = target(
+        &call("myFunction", "main.ts", Language::Typescript),
+        vec![func("f", "myFunction", "test.ts", Language::Typescript, 10)],
+    );
+    assert_eq!(got, Some(("f".into(), 0.9)));
+}
+
+#[test]
+fn a_lone_cross_language_candidate_gets_half() {
+    let got = target(
+        &call("go", "a.ts", Language::Typescript),
+        vec![func("f", "go", "x.py", Language::Python, 1)],
+    );
+    assert_eq!(got, Some(("f".into(), 0.5)));
+}
+
+#[test]
+fn no_candidate_resolves_to_nothing() {
+    assert_eq!(
+        target(&call("go", "a.ts", Language::Typescript), vec![]),
+        None
+    );
+}
+
+#[test]
+fn import_nodes_are_never_candidates() {
+    let import = node(
+        "i",
+        NodeKind::Import,
+        "react",
+        "a.ts::react",
+        "a.ts",
+        Language::Typescript,
+        1,
+    );
+    assert_eq!(
+        target(&call("react", "b.ts", Language::Typescript), vec![import]),
+        None
+    );
+}
+
+/// The trait sits in the reference's own file: a bare Rust name reaches only what is in scope there.
+#[test]
+fn an_inheritance_reference_needs_a_type() {
+    let r = uref(
+        "c",
+        "Error",
+        EdgeKind::Extends.into(),
+        "a.rs",
+        Language::Rust,
+        1,
+    );
+    let variant = node(
+        "v",
+        NodeKind::EnumMember,
+        "Error",
+        "a.rs::E::Error",
+        "a.rs",
+        Language::Rust,
+        3,
+    );
+    assert_eq!(target(&r, vec![variant.clone()]), None);
+    let class = node(
+        "t",
+        NodeKind::Trait,
+        "Error",
+        "a.rs::Error",
+        "a.rs",
+        Language::Rust,
+        1,
+    );
+    assert_eq!(target(&r, vec![variant, class]), Some(("t".into(), 0.9)));
+}
+
+#[test]
+fn an_imports_reference_never_targets_a_member() {
+    let r = uref(
+        "c",
+        "path",
+        EdgeKind::Imports.into(),
+        "a.ts",
+        Language::Typescript,
+        1,
+    );
+    let prop = node(
+        "p",
+        NodeKind::Property,
+        "path",
+        "b.ts::I::path",
+        "b.ts",
+        Language::Typescript,
+        2,
+    );
+    assert_eq!(target(&r, vec![prop]), None);
+}
+
+#[test]
+fn a_value_reference_stays_in_its_language_family() {
+    let r = uref(
+        "c",
+        "go",
+        ReferenceKind::FunctionRef,
+        "a.ts",
+        Language::Typescript,
+        1,
+    );
+    assert_eq!(
+        target(&r, vec![func("py", "go", "x.py", Language::Python, 1)]),
+        None
+    );
+    // the same family is eligible, but a lone candidate in another language still scores 0.5
+    assert_eq!(
+        target(&r, vec![func("js", "go", "x.js", Language::Javascript, 1)]),
+        Some(("js".into(), 0.5))
+    );
+}
+
+#[test]
+fn a_same_file_definition_among_several_gets_point_nine() {
+    let nodes = vec![
+        func("far", "go", "z/other.py", Language::Python, 1),
+        func("own", "go", "a/me.py", Language::Python, 1),
+    ];
+    assert_eq!(
+        target(&call("go", "a/me.py", Language::Python), nodes),
+        Some(("own".into(), 0.9))
+    );
+}
+
+#[test]
+fn the_callers_own_copy_gets_point_eight() {
+    let mk = |id: &str, file: &str| {
+        node(
+            id,
+            NodeKind::Function,
+            "go",
+            "flymod::go",
+            file,
+            Language::C,
+            1,
+        )
+    };
+    let nodes = vec![mk("a", "p/q/r/s/t/u/v0/m.c"), mk("b", "p/q/r/s/t/u/v1/m.c")];
+    assert_eq!(
+        target(&call("go", "p/q/r/s/t/u/v1/main.c", Language::C), nodes),
+        Some(("b".into(), 0.8))
+    );
+}
+
+#[test]
+fn a_near_directory_gets_point_seven_and_a_far_one_point_four() {
+    let near = vec![
+        func("a", "go", "apps/a/s.py", Language::Python, 1),
+        func("b", "go", "apps/b/s.py", Language::Python, 1),
+    ];
+    let (_, confidence) = target(&call("go", "apps/a/h.py", Language::Python), near).unwrap();
+    assert_eq!(confidence, 0.7);
+    let far = vec![
+        func("a", "go", "x/s.py", Language::Python, 1),
+        func("b", "go", "y/s.py", Language::Python, 1),
+    ];
+    let (_, confidence) = target(&call("go", "q/h.py", Language::Python), far).unwrap();
+    assert_eq!(confidence, 0.4);
+}
+
+#[test]
+fn more_candidates_than_the_ceiling_decline() {
+    let many = |n: usize| {
+        (0..n)
+            .map(|i| {
+                func(
+                    &format!("m{i}"),
+                    "render",
+                    &format!("t/w{i}.js"),
+                    Language::Javascript,
+                    1,
+                )
+            })
+            .collect()
+    };
+    assert_eq!(
+        target(
+            &call("render", "t/caller.js", Language::Javascript),
+            many(501)
+        ),
+        None
+    );
+    assert!(target(
+        &call("render", "t/caller.js", Language::Javascript),
+        many(500)
+    )
+    .is_some());
+}
+
+/// A Rust file of a std-named `Pool::len` (line 3) and a caller on line 5 holding the chain `expr`, with `pool`
+/// declared nowhere. The reference names `len` at the column where `expr` writes it.
+fn chained_len(expr: &str) -> (::resolve_base::context::MemoryContext, UnresolvedRef) {
+    let prefix = "pub fn caller() -> Option<usize> { ";
+    let source = format!(
+        "pub struct Pool;\nimpl Pool {{\n    pub fn len(&self) -> usize {{ 0 }}\n}}\n{prefix}{expr} }}\n"
+    );
+    let mut ctx = ::resolve_base::context::MemoryContext::default();
+    ctx.add_file("src/lib.rs", &source);
+    ctx.add_node(node(
+        "len-method",
+        NodeKind::Method,
+        "len",
+        "Pool::len",
+        "src/lib.rs",
+        Language::Rust,
+        3,
+    ));
+    let mut r = uref(
+        "caller",
+        "len",
+        EdgeKind::Calls.into(),
+        "src/lib.rs",
+        Language::Rust,
+        5,
+    );
+    r.column = u32::try_from(prefix.len() + expr.find("len").unwrap()).unwrap();
+    (ctx, r)
+}
+
+fn chained_len_target(expr: &str) -> Option<String> {
+    let (ctx, r) = chained_len(expr);
+    match_by_exact_name(&r, &ctx, &RustMemo::default()).map(|m| m.target_node_id)
+}
+
+#[test]
+fn u3_review_whitespace_exact_rejects_a_std_namesake_behind_a_spaced_unknown_factory_return() {
+    // fork name-matcher.ts:5897 and :5927-5953: `pool() ? .len()` names no receiver word, so the std-named `len` of
+    // `Pool` is no candidate. `pool` is declared nowhere, so no factory return vouches for it either.
+    assert_eq!(chained_len_target("pool() ? .len()"), None);
+}
+
+#[test]
+fn u3_review_whitespace_exact_keeps_the_unspaced_chain_as_its_control() {
+    // Control, fork name-matcher.ts:5897 and :5979: `pool()?.len()` names `pool`, which shares Pool's word, so
+    // Pool's `len` stays the candidate.
+    assert_eq!(
+        chained_len_target("pool()?.len()"),
+        Some("len-method".to_string())
+    );
+}

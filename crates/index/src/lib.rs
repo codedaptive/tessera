@@ -1,0 +1,21 @@
+//! Index building and incremental synchronization.
+//!
+//! - `hooks`: git hooks that refresh the index when the live watcher is off.
+//! - `index`: cold builds with discovery, extraction, writes and resolution.
+//! - `search`: calls to the search sidecar through the `SearchSink` seam.
+//! - `project_index`: shared store/search build, discard and sync operations; callers own lock policy.
+//! - `git_state`: the indexed commit and uncommitted paths.
+//! - `engine`: incremental synchronization of an index with its tree.
+
+pub mod engine;
+mod git_state;
+mod hooks;
+mod index;
+pub mod project_index;
+mod search;
+pub use engine::*;
+pub use git_state::*;
+pub use hooks::*;
+pub use index::*;
+pub use project_index::*;
+pub use search::*;

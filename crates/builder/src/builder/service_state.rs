@@ -1,0 +1,73 @@
+//! `ServiceState`: what the builder service decides by, behind its one lock.
+
+use std::collections::{HashMap, HashSet};
+
+use super::hold::Hold;
+use super::job_outcome::JobOutcome;
+use super::maintenance::StepOutcome;
+use crate::BuilderQueue;
+
+/// The queue, the held roots by canonical root, the roots whose cold build is queued or running (the fork's
+/// `BuilderSeedHost.cold`) and those whose build failed in this builder (not built again until it restarts), and
+/// the finished jobs someone waits on.
+pub(super) struct ServiceState {
+    pub(super) queue: BuilderQueue,
+    pub(super) holds: HashMap<String, Hold>,
+    pub(super) building: HashSet<String>,
+    pub(super) failed_builds: HashSet<String>,
+    /// How many callers wait on each job id (`await_job`); only those jobs' outcomes are kept.
+    pub(super) waiters: HashMap<String, usize>,
+    /// Outcomes of finished jobs with waiters, until the last of them has taken it.
+    pub(super) outcomes: HashMap<String, JobOutcome>,
+    /// Step results by job id, retained with the job outcome while any waiter remains.
+    pub(super) maintenance: HashMap<String, StepOutcome>,
+    pub(super) next_generation: u64,
+    /// `stop` was called: no job is leased any more, and every waiter gives up.
+    pub(super) stopping: bool,
+    /// The first stop owns teardown; later stops, including Drop, do nothing.
+    pub(super) stopped: bool,
+    /// The job runner's thread has left its loop.
+    pub(super) runner_done: bool,
+}
+
+impl ServiceState {
+    /// A state over `queue`, with every cold build a previous builder left queued counted as building.
+    pub(super) fn new(queue: BuilderQueue) -> ServiceState {
+        let left = queue.state();
+        let building = left
+            .running
+            .iter()
+            .chain(&left.waiting)
+            .filter(|job| job.kind.is_cold())
+            .map(|job| job.root.clone())
+            .collect();
+        ServiceState {
+            queue,
+            holds: HashMap::new(),
+            building,
+            failed_builds: HashSet::new(),
+            waiters: HashMap::new(),
+            outcomes: HashMap::new(),
+            maintenance: HashMap::new(),
+            next_generation: 1,
+            stopping: false,
+            stopped: false,
+            runner_done: false,
+        }
+    }
+
+    /// The hold of `key` when it is still the one of `generation`.
+    pub(super) fn hold_mut(&mut self, key: &str, generation: u64) -> Option<&mut Hold> {
+        self.holds.get_mut(key).filter(|hold| hold.generation == generation)
+    }
+
+    /// Whether the hold of `key` and `generation` still takes writes: not released, this process's to write, and the
+    /// service not stopping.
+    pub(super) fn is_live(&self, key: &str, generation: u64) -> bool {
+        !self.stopping
+            && self
+                .holds
+                .get(key)
+                .is_some_and(|hold| hold.generation == generation && !hold.closed && hold.owner)
+    }
+}

@@ -1,0 +1,24 @@
+[package]
+name = "cli-index"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cli-support = { path = "../cli-support" }
+host-lock = { path = "../host-lock" }
+index = { path = "../index" }
+repo-state = { path = "../repo-state" }
+server-core = { path = "../server-core" }
+server-host = { path = "../server-host" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+watcher = { path = "../watcher" }
+
+[dev-dependencies]
+cli = { path = "../cli" }
+repo-state = { path = "../repo-state", features = ["test-support"] }
+shared = { path = "../shared", features = ["test-support"] }
+
+[features]
+test-support = []

@@ -1,0 +1,92 @@
+//! The tools' open project: `IndexedProject`, the `ProjectHandle` the server's open-project table holds for an
+//! indexed project, its opener (`open_indexed_project`), the seam from a handle back to it (`with_indexed_project`)
+//! and the stat of its index files (`IndexStat`, `stat_index`). `IndexedProject` is also the symbol lookup's host
+//! (`SymbolLookupHost`): exact names from the store, the node search on the store and its search sidecar.
+//! `IndexedProject::search_nodes`, `IndexedProject::search_nodes_js_limit` and
+//! `IndexedProject::search_nodes_js_limit_raw_kind` share `search_nodes_limited`, which reads the current
+//! `deprioritize` patterns per call to damp ranking without excluding matching paths.
+
+mod index_stat;
+mod indexed_project_context_segment_seeds;
+mod indexed_project_context_search_nodes;
+#[cfg(test)]
+mod indexed_project_context_search_nodes_tests;
+mod indexed_project_indexed_word_matches;
+mod indexed_project_unseen_explore_names;
+mod indexed_project_explore_miss_diagnostics;
+mod explore_miss_diagnostics;
+pub(crate) use explore_miss_diagnostics::ExploreMissDiagnostics;
+mod indexed_project;
+mod indexed_project_close;
+mod indexed_project_context_exact_matches;
+#[cfg(test)]
+mod indexed_project_context_exact_matches_tests;
+mod indexed_project_db_path;
+mod indexed_project_deprioritized_paths;
+#[cfg(test)]
+mod indexed_project_deprioritized_paths_tests;
+mod indexed_project_graph;
+mod indexed_project_open;
+mod indexed_project_project_name_tokens;
+#[cfg(test)]
+mod indexed_project_project_name_tokens_tests;
+mod indexed_project_opened_stat;
+mod indexed_project_root;
+mod indexed_project_search;
+mod indexed_project_search_nodes;
+mod indexed_project_search_nodes_limited;
+mod indexed_project_search_nodes_js_limit;
+mod indexed_project_search_nodes_js_limit_raw_kind;
+#[cfg(test)]
+mod indexed_project_search_nodes_js_limit_raw_kind_tests;
+mod indexed_project_symbol_lookup;
+pub mod open_indexed_project;
+pub mod stat_index;
+pub mod with_indexed_project;
+pub use index_stat::IndexStat;
+pub use indexed_project::IndexedProject;
+pub use open_indexed_project::open_indexed_project;
+pub use stat_index::stat_index;
+pub use with_indexed_project::with_indexed_project;
+#[cfg(any(test, feature = "test-support"))]
+pub mod test_project;
+#[cfg(test)]
+mod indexed_project_close_tests;
+#[cfg(test)]
+mod indexed_project_db_path_tests;
+#[cfg(test)]
+mod indexed_project_graph_tests;
+#[cfg(test)]
+mod indexed_project_lookup_failure_tests;
+#[cfg(test)]
+mod indexed_project_open_tests;
+#[cfg(test)]
+mod indexed_project_opened_stat_tests;
+#[cfg(test)]
+mod indexed_project_root_tests;
+#[cfg(test)]
+mod indexed_project_search_nodes_tests;
+#[cfg(test)]
+mod indexed_project_search_tests;
+#[cfg(test)]
+mod indexed_project_symbol_lookup_tests;
+#[cfg(test)]
+mod open_indexed_project_tests;
+#[cfg(test)]
+mod stat_index_tests;
+#[cfg(test)]
+mod with_indexed_project_tests;
+#[cfg(test)]
+mod indexed_project_context_segment_seeds_tests;
+#[cfg(test)]
+mod indexed_project_explore_miss_diagnostics_tests;
+#[cfg(test)]
+mod indexed_project_indexed_word_matches_tests;
+#[cfg(test)]
+mod indexed_project_unseen_explore_names_tests;
+#[cfg(test)]
+mod indexed_project_search_nodes_js_limit_tests;
+#[cfg(test)]
+mod indexed_project_search_nodes_limited_tests;
+#[cfg(test)]
+mod indexed_project_search_nodes_usize_max_tests;

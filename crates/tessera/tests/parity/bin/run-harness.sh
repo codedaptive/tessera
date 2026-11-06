@@ -1,0 +1,79 @@
+#!/bin/sh
+# The one command (crates/tessera/tests/parity/README.md): runs the whole harness against one tool and writes its answer set.
+#
+#   crates/tessera/tests/parity/bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries]
+#
+# fork (the default) writes the goldens, crates/tessera/tests/parity/golden/fork/. tessera writes PARITY_WORK/answers/tessera
+# (never the goldens); today it stops at once with "tessera: not built", exit 3. --out writes elsewhere.
+# --only-queries skips the scenarios (a quick look at the query answers alone).
+#
+# Steps: build the fork if needed; clone the pinned corpus into a fresh run folder; build its index; answer every
+# line of queries.tsv; run every scenarios/*.sh; stop the tool's server and builder; normalise the raw answers into
+# the answer set (the Rust normaliser, through make, so the run is recorded). Raw answers stay in the run folder,
+# PARITY_WORK/runs/<side>/raw.
+set -u
+PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
+REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
+SIDE=fork; out=""; scenarios=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    fork|tessera) SIDE=$1 ;;
+    --out) out=$2; shift ;;
+    --only-queries) scenarios=0 ;;
+    *) echo "usage: bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries]" >&2; exit 2 ;;
+  esac
+  shift
+done
+. "$PARITY_DIR/bin/lib.sh"
+[ -n "$out" ] || { [ "$SIDE" = fork ] && out="$PARITY_DIR/golden/fork" || out="$PARITY_WORK/answers/$SIDE"; }
+mkdir -p "$PARITY_WORK"
+
+if [ "$SIDE" = fork ]; then sh "$PARITY_DIR/bin/prepare-fork.sh" || exit 1; fi
+run="$PARITY_WORK/runs/$SIDE"
+side_env "$run"
+tool version >/dev/null || { rc=$?; echo "run-harness: $SIDE: not built (adapter exit $rc); nothing written" >&2; exit "$rc"; }
+sh "$PARITY_DIR/bin/prepare-corpus.sh" || exit 1
+
+fresh_dir "$run"
+make_side_dirs
+raw="$run/raw"
+echo "run-harness: $SIDE, run folder $run"
+clone_corpus "$run/repo" || exit 1
+capture "$raw/index/build.txt" tool index "$run/repo" || { echo "run-harness: index failed: $raw/index/build.txt" >&2; exit 1; }
+
+grep -v '^#' "$PARITY_DIR/queries.tsv" | while IFS= read -r line; do
+  [ -n "$line" ] || continue
+  # Split on tabs into the positional parameters: <tool> <id> <args...>.
+  old_ifs=$IFS; IFS='	'; set -f; set -- $line; set +f; IFS=$old_ifs
+  t=$1; id=$2; shift 2
+  capture "$raw/$t/$id.txt" tool query "$run/repo" "$t" "$@"
+  echo "  $t/$id (exit $?)"
+done
+
+if [ "$scenarios" = 1 ]; then
+  for s in "$PARITY_DIR"/scenarios/*.sh; do
+    name=$(basename "$s" .sh)
+    echo "  scenario $name"
+    capture "$raw/scenarios/$name.txt" sh "$s" "$SIDE" "$run/scen/$name"
+  done
+fi
+tool stop
+
+# The run's own paths, for the normaliser: each folder in its spelling, its physical spelling, and the macOS
+# firmlink spelling (/System/Volumes/Data/...), which a tool may print for the same folder.
+subst="$run/subst.tsv"
+: >"$subst"
+for pair in "RUN:$run" "WORK:$PARITY_WORK" "FORK:$PARITY_WORK/fork" "HOME:$HOME"; do
+  token="<${pair%%:*}>"; dir=${pair#*:}
+  phys=$(cd "$dir" 2>/dev/null && pwd -P) || phys=$dir
+  printf '%s\t%s\n%s\t%s\n%s\t%s\n' "$token" "$dir" "$token" "$phys" "$token" "/System/Volumes/Data$phys" >>"$subst"
+done
+
+echo "run-harness: normalising $raw into $out"
+mkdir -p "$out"
+PARITY_RAW="$raw" PARITY_OUT="$out" PARITY_SUBST="$subst" PARITY_SIDE="$SIDE" \
+  make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity \
+  ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_normalise -- --ignored --nocapture" >"$run/normalise.log" 2>&1 || {
+  echo "run-harness: normalise failed; see $run/normalise.log" >&2; tail -20 "$run/normalise.log" >&2; exit 1; }
+grep 'parity: normalised' "$run/normalise.log"
+echo "run-harness: $(find "$out" -name '*.txt' | wc -l | tr -d ' ') answers, $(du -sk "$out" | cut -f1) KB in $out"
