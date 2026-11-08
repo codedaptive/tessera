@@ -5,19 +5,23 @@ use ::shared::test_repo::init_repo;
 use ::shared::test_support::TempDir;
 use crate::handlers::explore::explore_definition;
 use crate::handlers::explore::handle_explore;
-use ::cli::registry::index_root_fixture_tests::answer;
-use ::cli::registry::index_root_fixture_tests::index_at;
-use ::cli::registry::index_root_fixture_tests::open_table;
-use ::cli::registry::index_root_fixture_tests::sentinel_kept;
-use ::cli::registry::index_root_fixture_tests::sentinel_slot;
-use ::cli::registry::index_root_fixture_tests::wire_call;
-use ::cli::registry::index_root_fixture_tests::Form;
-use ::cli::registry::index_root_fixture_tests::FORMS;
+use ::tool_support::registry::index_root_fixture_tests::answer;
+use ::tool_support::registry::index_root_fixture_tests::index_at;
+use ::tool_support::registry::index_root_fixture_tests::open_table;
+use ::tool_support::registry::index_root_fixture_tests::sentinel_kept;
+use ::tool_support::registry::index_root_fixture_tests::sentinel_slot;
+use ::tool_support::registry::index_root_fixture_tests::wire_call;
+use ::tool_support::registry::index_root_fixture_tests::Form;
+use ::tool_support::registry::index_root_fixture_tests::FORMS;
 use super::explore_tool::ExploreTool;
 use ::tool_support::registry::project_tool::ProjectTool;
+fn explore() -> ExploreTool {
+    ExploreTool { project: ProjectTool { name: "codegraph_explore", definition: explore_definition, answer: handle_explore, worktree_notice: true } }
+}
+
 #[test]
 fn the_adapter_keeps_the_registered_name_and_definition() {
-    let tool = ExploreTool { project: ProjectTool { name: "codegraph_explore", definition: explore_definition, answer: handle_explore, worktree_notice: true } };
+    let tool = explore();
     assert_eq!(tool.name(), "codegraph_explore");
     assert_eq!(tool.definition(), explore_definition());
 }
@@ -33,7 +37,7 @@ fn tools_index_root_explore_answers_from_the_worktrees_own_index_in_every_form()
         let projects = open_table();
         let slot = sentinel_slot();
         let request = wire_call(&path, &repo, json!({"query": "root"}), &projects);
-        let result = answer("codegraph_explore", form, &request, &slot);
+        let result = answer(&explore(), form, &request, &slot);
         assert!(!result.content[0].text.starts_with("The project at"), "{form:?}");
         assert_eq!(projects.roots(), [repo.clone()], "{form:?}");
         assert!(sentinel_kept(&slot), "{form:?}");
@@ -50,12 +54,12 @@ fn tools_index_root_explore_refuses_an_ancestor_above_a_nested_repository_only_f
     for form in [Form::Bare, Form::Session { has_builder: false }] {
         let projects = open_table();
         let request = wire_call(&path, &outer, json!({"query": "outer"}), &projects);
-        answer("codegraph_explore", form, &request, &sentinel_slot());
+        answer(&explore(), form, &request, &sentinel_slot());
         assert_eq!(projects.roots(), [outer.clone()], "{form:?}");
     }
     let projects = open_table();
     let request = wire_call(&path, &outer, json!({"query": "outer"}), &projects);
-    let result = answer("codegraph_explore", Form::Session { has_builder: true }, &request, &sentinel_slot());
+    let result = answer(&explore(), Form::Session { has_builder: true }, &request, &sentinel_slot());
     assert!(
         result.content[0]
             .text
@@ -76,13 +80,13 @@ fn tools_index_root_explore_wire_keys_named_like_the_trusted_flag_choose_nothing
     let projects = open_table();
     let forged_true = json!({"query": "outer", "has_builder": true, "builder": true});
     let request = wire_call(&path, &outer, forged_true, &projects);
-    answer("codegraph_explore", Form::Session { has_builder: false }, &request, &sentinel_slot());
+    answer(&explore(), Form::Session { has_builder: false }, &request, &sentinel_slot());
     assert_eq!(projects.roots(), [outer.clone()]);
     let projects = open_table();
     let forged_false = json!({"query": "outer", "has_builder": false, "builder": false});
     let request = wire_call(&path, &outer, forged_false, &projects);
     let slot = sentinel_slot();
-    let result = answer("codegraph_explore", Form::Session { has_builder: true }, &request, &slot);
+    let result = answer(&explore(), Form::Session { has_builder: true }, &request, &slot);
     assert!(
         result.content[0]
             .text

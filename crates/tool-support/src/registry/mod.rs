@@ -1,7 +1,9 @@
-//! The tools as the server serves them: `tool_registry` builds the `ToolRegistry` the CLI's `serve` hands the
-//! server. Project-backed tools share `ProjectTool::call_with_answer`; explore adds trusted listing text and
+//! Shared support for server tool adapters, including project admission and path refusal.
+//! Project-backed tools share `ProjectTool::call_with_answer`; explore adds trusted listing text and
 //! per-session emission history after that shared project admission.
 
+#[cfg(any(test, feature = "test-support"))]
+pub mod index_root_fixture_tests;
 mod not_indexed_text;
 pub mod project_answer;
 pub mod project_tool;
@@ -18,3 +20,5 @@ pub use refuse_sensitive_path::refuse_sensitive_path;
 mod not_indexed_text_tests;
 #[cfg(test)]
 mod refuse_path_argument_tests;
+#[cfg(test)]
+mod refuse_sensitive_path_tests;

@@ -1,6 +1,6 @@
 use super::*;
 #[test]
-fn schema_matches_pinned_explore_and_it_is_registered() {
+fn schema_matches_pinned_explore() {
     let d = explore_definition();
     assert_eq!(d["name"], "codegraph_explore");
     assert_eq!(d["inputSchema"]["required"], serde_json::json!(["query"]));
@@ -22,7 +22,4 @@ fn schema_matches_pinned_explore_and_it_is_registered() {
         .as_str()
         .unwrap()
         .starts_with("PRIMARY TOOL — call FIRST"));
-    assert!(::cli::registry::tool_registry()
-        .get("codegraph_explore")
-        .is_some());
 }

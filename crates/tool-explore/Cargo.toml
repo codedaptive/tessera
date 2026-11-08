@@ -21,7 +21,6 @@ tool-support = { path = "../tool-support" }
 tree-sitter.workspace = true
 
 [dev-dependencies]
-cli = { path = "../cli", features = ["test-support"] }
 rusqlite.workspace = true
 shared = { path = "../shared", features = ["test-support"] }
 tool-support = { path = "../tool-support", features = ["test-support"] }

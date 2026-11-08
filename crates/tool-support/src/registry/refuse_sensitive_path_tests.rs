@@ -3,10 +3,10 @@ use std::path::Path;
 
 use ::server_core::anchor::select_index_root_for_call;
 use ::shared::test_support::TempDir;
-use ::tool_support::sensitive_path::validate_project_path_with_home;
+use crate::sensitive_path::validate_project_path_with_home;
 
-use ::cli::registry::index_root_fixture_tests::index_at;
-use ::tool_support::registry::refuse_sensitive_path;
+use super::index_root_fixture_tests::index_at;
+use crate::registry::refuse_sensitive_path;
 
 #[cfg(unix)]
 #[test]
