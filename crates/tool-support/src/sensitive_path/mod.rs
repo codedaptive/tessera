@@ -1,0 +1,41 @@
+//! Sensitive project path checks.
+
+mod fold_path_case;
+mod is_same_or_under;
+mod real_home;
+mod resolved_path;
+mod sensitive_directory_refusal;
+mod sensitive_directory_refusal_with_home;
+mod sensitive_home_trees;
+mod sensitive_paths;
+mod sensitive_system_paths;
+mod validate_project_path;
+mod validate_project_path_with_home;
+
+pub use sensitive_directory_refusal::sensitive_directory_refusal;
+pub use sensitive_directory_refusal_with_home::sensitive_directory_refusal_with_home;
+pub use validate_project_path::validate_project_path;
+pub use validate_project_path_with_home::validate_project_path_with_home;
+
+#[cfg(test)]
+mod fold_path_case_tests;
+#[cfg(test)]
+mod is_same_or_under_tests;
+#[cfg(test)]
+mod real_home_tests;
+#[cfg(test)]
+mod resolved_path_tests;
+#[cfg(test)]
+mod sensitive_home_trees_tests;
+#[cfg(test)]
+mod sensitive_paths_tests;
+#[cfg(test)]
+mod sensitive_system_paths_tests;
+#[cfg(test)]
+mod sensitive_directory_refusal_tests;
+#[cfg(test)]
+mod sensitive_directory_refusal_with_home_tests;
+#[cfg(test)]
+mod validate_project_path_tests;
+#[cfg(test)]
+mod validate_project_path_with_home_tests;

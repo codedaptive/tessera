@@ -1,7 +1,7 @@
 //! Shared project admission and answer execution for ordinary tools and trusted session adapters.
 use super::{
     not_indexed_text::not_indexed_text, project_tool::ProjectTool,
-    refuse_path_argument::refuse_path_argument,
+    refuse_path_argument::refuse_path_argument, refuse_sensitive_path,
 };
 use ::server_core::anchor::index_root_admission;
 use ::server_core::anchor::select_index_root_for_call;
@@ -15,12 +15,14 @@ use crate::handlers::error_result;
 use crate::handlers::focus::SESSION_FOCUS_ARG;
 use crate::project::with_indexed_project;
 use crate::project::IndexedProject;
+use crate::sensitive_path::validate_project_path;
 use serde_json::{json, Map, Value};
 
 impl ProjectTool {
-    /// In fork order: index-root admission, path checks, open, mismatch detection, trusted focus injection,
-    /// answer, then the successful answer's worktree notice. Builder presence and captured capabilities come
-    /// from typed context, not client-provided lookalike keys in the wire map.
+    /// In fork order: index-root admission, path checks, sensitive-path refusal, not-indexed guidance or
+    /// open, mismatch detection, trusted focus injection, answer, then the successful answer's worktree
+    /// notice. Builder presence and captured capabilities come from typed context, not client-provided
+    /// lookalike keys in the wire map.
     pub fn call_with_answer(
         &self,
         call: &ToolCall,
@@ -42,6 +44,15 @@ impl ProjectTool {
             if let Some(refused) = refuse_path_argument(&call.args, name) {
                 return Ok(refused);
             }
+        }
+        // Fork src/mcp/tools.ts:3695-3727 runs path checks before getCodeGraph, which selects and
+        // refuses at :2735-2736. PathRefusalError uses errorResult (:3843-3844, :10153-10157).
+        if let Some(message) = refuse_sensitive_path(
+            &call.project_path,
+            root.as_deref(),
+            validate_project_path,
+        ) {
+            return Ok(error_result(&message));
         }
         let Some(root) = root else {
             return Ok(ToolResult::text(not_indexed_text(&call.project_path)));
