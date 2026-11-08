@@ -13,10 +13,12 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 #[test]
 fn an_indexed_root_is_held_once_however_often_it_is_asked() {
     let root = indexed_repo("hold-twice-repo");
-    let recorded = recorded("hold-twice", LONG);
+    let recorded = recorded("hold-twice", Duration::ZERO);
     let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
-    assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
+    assert_eq!(hold_root(&service.shared, &root), HoldResult::Opening);
+    caught_up(&service.shared, &root.to_string_lossy());
     assert_eq!(hold_root(&service.shared, &root.join("src").join("..")), HoldResult::Held);
+    assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
     let opens = recorded.jobs.all().iter().filter(|l| l.contains("job start open")).count();
     assert_eq!(opens, 1, "the second hold answers from the first");
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));

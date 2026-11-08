@@ -1,4 +1,4 @@
-//! Uses `unsafe` 7 times: libc::signal and libc::raise, since std has no signal-disposition or signal-raising API.
+//! Uses `unsafe` 9 times: pre_exec, libc::signal and libc::raise; std has no signal-disposition or signal-raising API.
 use std::io::{Cursor, Write};
 use std::os::unix::net::UnixStream;
 use std::sync::mpsc;
@@ -113,6 +113,8 @@ fn every_request_read_before_the_close_is_answered() {
 #[test]
 fn closing_with_a_request_past_grace_removes_builder_pid() {
     const LONG: Duration = Duration::from_secs(60);
+    // Hang guard far above load: 60 s can be missed at load 80–100; no timing assertion depends on it.
+    const HANG: Duration = Duration::from_secs(600);
     let dir = Arc::new(temp_dir("run-builder-close-busy"));
     let mut opts = options(&dir);
     opts.exit_grace = Duration::from_millis(50);
@@ -123,7 +125,7 @@ fn closing_with_a_request_past_grace_removes_builder_pid() {
     let blocked = Mutex::new(blocked);
     opts.service.kit_releases = Arc::new(move || {
         entered.send(()).unwrap();
-        blocked.lock().unwrap().recv_timeout(LONG).unwrap();
+        let _ = blocked.lock().unwrap().recv();
         Ok("released".into())
     });
     let (reader, mut writer) = UnixStream::pair().unwrap();
@@ -131,11 +133,12 @@ fn closing_with_a_request_past_grace_removes_builder_pid() {
     let (done, finished) = mpsc::channel();
     let runner = std::thread::spawn(move || { done.send(run_builder(reader, out, opts)).unwrap(); });
     writeln!(writer, "{}", json!({"id": 1, "op": "runMaintenance"})).unwrap();
-    heard.recv_timeout(LONG).unwrap();
+    heard.recv().unwrap();
     drop(writer);
-    let code = finished.recv_timeout(LONG).unwrap();
+    let returned = finished.recv_timeout(HANG);
     let pid_removed = !dir.join(BUILDER_LOCK_FILE).exists();
-    release.send(()).unwrap();
+    let _ = release.send(());
+    let code = returned.expect("run_builder returned after the pipe close while the job was blocked");
     runner.join().unwrap();
     let deadline = Instant::now() + LONG;
     while Arc::strong_count(&dir) != 1 {
@@ -191,6 +194,8 @@ fn injected_stop_signal_uses_zero_grace_and_removes_builder_pid() {
 #[test]
 fn a_running_job_keeps_the_queue_after_its_runner_returns() {
     const LONG: Duration = Duration::from_secs(60);
+    // Hang guard far above load: 60 s can be missed at load 80–100; no timing assertion depends on it.
+    const HANG: Duration = Duration::from_secs(600);
     let dir = Arc::new(temp_dir("run-builder-queue-guard"));
     let mut opts = options(&dir);
     opts.exit_grace = Duration::from_millis(50);
@@ -201,22 +206,23 @@ fn a_running_job_keeps_the_queue_after_its_runner_returns() {
     let blocked = Mutex::new(blocked);
     opts.service.kit_releases = Arc::new(move || {
         entered.send(()).unwrap();
-        blocked.lock().unwrap().recv_timeout(LONG).unwrap();
+        let _ = blocked.lock().unwrap().recv();
         Ok("released".into())
     });
     let (reader, mut writer) = UnixStream::pair().unwrap();
     let (done, finished) = mpsc::channel();
     let runner = std::thread::spawn(move || { done.send(run_builder(reader, Captured::default(), opts)).unwrap(); });
     writeln!(writer, "{}", json!({"id": 1, "op": "runMaintenance"})).unwrap();
-    heard.recv_timeout(LONG).unwrap();
+    heard.recv().unwrap();
     drop(writer);
-    let first = finished.recv_timeout(LONG).unwrap();
+    let returned = finished.recv_timeout(HANG);
     let pid_removed = !dir.join(BUILDER_LOCK_FILE).exists();
     let mut second_opts = options(&dir);
     second_opts.queue_busy_wait = Duration::from_millis(50);
     second_opts.queue_retry = Duration::from_millis(10);
     let second = run_builder(Cursor::new(Vec::new()), Captured::default(), second_opts);
-    release.send(()).unwrap();
+    let _ = release.send(());
+    let first = returned.expect("run_builder returned after the pipe close while the job was blocked");
     runner.join().unwrap();
     let deadline = Instant::now() + LONG;
     while Arc::strong_count(&dir) != 1 {
@@ -381,9 +387,22 @@ fn pipe_close_grants_the_running_job_its_grace() {
 
 // The actual process handlers are exercised only in disposable child test processes.
 fn signal_handler_child(name: &str) {
-    let mut child = Other(Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", name, "--ignored", "--nocapture"])
-        .spawn().unwrap());
+    use std::os::unix::process::CommandExt;
+    let mut command = Command::new(std::env::current_exe().unwrap());
+    command.args(["--exact", name, "--ignored", "--nocapture"]);
+    if name == "builder_process::run_builder_tests::signal_guards_child" {
+        // Launched as a gate may launch it, with both signals ignored: ignored dispositions survive exec, so the
+        // child must set the defaults it checks itself.
+        // SAFETY: the child calls only async-signal-safe signal before exec.
+        unsafe {
+            command.pre_exec(|| {
+                libc::signal(libc::SIGINT, libc::SIG_IGN);
+                libc::signal(libc::SIGTERM, libc::SIG_IGN);
+                Ok(())
+            });
+        }
+    }
+    let mut child = Other(command.spawn().unwrap());
     let deadline = Instant::now() + Duration::from_secs(60);
     let status = loop {
         if let Some(status) = child.0.try_wait().unwrap() { break status; }
@@ -403,6 +422,10 @@ fn handlers_keep_installed_until_the_last_drop() {
 #[ignore = "isolated signal-handler child"]
 fn signal_guards_child() {
     use super::install_stop_signals::install_stop_signals;
+    for signal in [libc::SIGTERM, libc::SIGINT] {
+        // SAFETY: the disposable child sets its own signal dispositions before installing handlers.
+        unsafe { libc::signal(signal, libc::SIG_DFL) };
+    }
     let (first, _) = install_stop_signals();
     let (second, second_source) = install_stop_signals();
     drop(first);

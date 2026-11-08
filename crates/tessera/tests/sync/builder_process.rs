@@ -2,8 +2,9 @@
 //! binary run on `builder_child`, which calls `run_builder`) and an `ensure` of a fresh repository goes `building`, then
 //! `ready`, the locks naming the builder's pid; a builder killed with SIGKILL is restarted after the backoff, a request
 //! made while it is down waits for the new one and is answered, and the held roots are taken up again with no
-//! further call; closing the pipe allows a running job its grace, and a zero-grace close exits 0 and removes
-//! `builder.pid` even when the running job has not ended.
+//! further call; closing the pipe while a cold build is held at its start waits for that job: a request queued
+//! behind it is answered "stopping" before the build is let go, and the builder exits 0 only after the build ends;
+//! a zero-grace close exits 0 and removes `builder.pid` even before its job ends.
 
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
@@ -25,6 +26,10 @@ use crate::builder_process_support::{
 };
 use crate::support::{temp_tree, write};
 use crate::test_client::TestClient;
+
+// Only the pipe-close test's child gets this path; each cold build it runs is held at its start until the parent
+// creates the file.
+const COLD_BUILD_GATE: &str = "TESSERA_BUILDER_PROCESS_TEST_COLD_BUILD_GATE";
 
 #[test]
 fn the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
@@ -85,24 +90,34 @@ fn a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_the_r
 
 #[test]
 fn closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
+    // Hang guard only: stop wakes on the runner's completion, so the job does not race the production grace.
+    const EXIT_GRACE_MS: &str = "600000";
     let tree = temp_tree("builder-process-close");
-    let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
-    for n in 0..200 {
-        write(&repo, &format!("src/m{n}.rs"), &format!("pub fn f{n}() {{ g{n}(); }}\npub fn g{n}() {{}}\n"));
-    }
+    let (repo, state, gate) = (tree.root.join("repo"), tree.root.join("state"), tree.root.join("release-cold-build"));
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
     let root = repo.to_string_lossy().into_owned();
-    let mut child = spawn_builder(&state, None);
+    let mut child = spawn_builder(&state, Some(EXIT_GRACE_MS), &[(COLD_BUILD_GATE, &gate)]);
     let mut stdin = child.0.stdin.take().unwrap();
     let mut lines = BufReader::new(child.0.stdout.take().unwrap()).lines().map_while(Result::ok);
     assert!(lines.by_ref().any(|l| l.contains("\"op\":\"ready\"")), "the builder said ready");
 
-    writeln!(stdin, "{}", serde_json::json!({ "id": 1, "op": "ensure", "projectPath": root })).unwrap();
-    assert!(lines.by_ref().any(|l| l.contains("\"kind\":\"building\"")));
+    writeln!(stdin, "{}", serde_json::json!({ "id": 1, "op": "ensure", "projectPath": repo })).unwrap();
+    let building = lines.by_ref().find(|l| l.contains("\"id\":1")).expect("ensure is answered");
+    assert!(building.contains("\"kind\":\"building\""), "{building}");
     assert!(wait_until(|| builder_log(&state).iter().any(|l| l.contains(" job start cold-build "))));
+    // The cold build holds the runner, so this window's steps stay queued and their waiter is still waiting when
+    // the pipe closes.
+    writeln!(stdin, "{}", serde_json::json!({ "id": 2, "op": "runMaintenance" })).unwrap();
     drop(stdin);
+    let stopping = lines.by_ref().find(|l| l.contains("\"id\":2")).expect("runMaintenance is answered");
+    assert!(stopping.contains("\"ok\":false") && stopping.contains("the index builder is stopping"), "{stopping}");
+    assert!(!job_ended_ok(&state, "cold-build", &root), "the build is still held: {:?}", builder_log(&state));
+    // That reply exists only once stop has set `stopping` and woken the waiters; stop then parks until the runner
+    // is done (builder_service_stop.rs:33-38), which it marks only after the running job ends (run_jobs.rs:46).
+    // So the build is let go while shutdown is already waiting on it.
+    std::fs::write(&gate, "").unwrap();
 
-    let status = child.0.wait().unwrap();
-    assert_eq!(status.code(), Some(0));
+    assert_eq!(child.0.wait().unwrap().code(), Some(0));
     assert!(job_ended_ok(&state, "cold-build", &root), "the running job ended before the exit: {:?}", builder_log(&state));
     assert_eq!(builder_pid_file(&state), None, "builder.pid is removed on the way out");
 }
@@ -116,7 +131,7 @@ fn a_request_still_waiting_when_the_grace_runs_out_exits_zero_and_removes_builde
     }
     write(&small, "src/a.rs", "pub fn a() {}\n");
     index(&small);
-    let mut child = spawn_builder(&state, Some("0"));
+    let mut child = spawn_builder(&state, Some("0"), &[]);
     let mut stdin = child.0.stdin.take().unwrap();
     let mut lines = BufReader::new(child.0.stdout.take().unwrap()).lines().map_while(Result::ok);
     assert!(lines.by_ref().any(|l| l.contains("\"op\":\"ready\"")));
@@ -157,11 +172,25 @@ fn a_real_builder_answers_clean_up_queue_with_zero_removed_and_keeps_its_queue()
 }
 
 /// The builder process of the tests above: `run_builder` on this process's stdin and stdout, its exit code this
-/// process's. Does nothing when run without the state folder they give it.
+/// process's. Does nothing when run without the state folder they give it. Given a gate path in `COLD_BUILD_GATE`,
+/// it writes each cold build's start line to `builder.log`, then holds that job until the gate file exists.
 #[test]
 #[ignore = "the builder process the builder_process tests start"]
 fn builder_child() {
     let Ok(state_dir) = std::env::var(BUILDER_STATE_DIR) else { return };
-    let code = run_builder(std::io::stdin(), std::io::stdout(), process_options(Path::new(&state_dir)));
+    let mut options = process_options(Path::new(&state_dir));
+    if let Some(gate) = std::env::var_os(COLD_BUILD_GATE) {
+        let job_log = options.service.job_log.clone();
+        // The runner writes a job's start line with the service lock released, right before running it
+        // (run_jobs.rs:32-34), so waiting here holds the leased cold build. The gate is made by the parent, another
+        // process with no event to wait on: this 25 ms poll is the only wait on it.
+        options.service.job_log = Arc::new(move |line: &str| {
+            job_log(line);
+            while line.contains(" job start cold-build ") && !Path::new(&gate).is_file() {
+                std::thread::sleep(Duration::from_millis(25));
+            }
+        });
+    }
+    let code = run_builder(std::io::stdin(), std::io::stdout(), options);
     std::process::exit(code);
 }

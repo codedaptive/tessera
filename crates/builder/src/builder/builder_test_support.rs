@@ -69,6 +69,15 @@ impl<T: Clone> Recorder<T> {
         }
         true
     }
+
+    /// Waits on the event alone, with no deadline, until `check` holds for the items so far: for a real job's end
+    /// under load, where any wall-clock bound is one the machine can outrun.
+    pub(super) fn wait_until(&self, check: impl Fn(&[T]) -> bool) {
+        let mut items = self.items.lock().unwrap();
+        while !check(&items) {
+            items = self.added.wait(items).unwrap();
+        }
+    }
 }
 
 /// A service's options with fast retry and poll periods, hang guards for open and recovery, and the production

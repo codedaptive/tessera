@@ -1,4 +1,6 @@
-use super::builder_test_support::{indexed_repo, service};
+use std::time::Duration;
+
+use super::builder_test_support::{indexed_repo, service, service_with};
 use super::caught_up::caught_up;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
@@ -13,9 +15,10 @@ fn a_root_not_held_answers_at_once() {
 #[test]
 fn a_held_root_answers_once_its_catch_up_ran() {
     let root = indexed_repo("caught-up-repo");
-    let (service, recorded) = service("caught-up");
-    assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
+    let (service, recorded) = service_with("caught-up", |o| o.timing.open_wait = Duration::ZERO);
+    assert_eq!(hold_root(&service.shared, &root), HoldResult::Opening);
     caught_up(&service.shared, &root.to_string_lossy());
+    assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
     let key = root.to_string_lossy().into_owned();
     assert!(recorded.jobs.all().iter().any(|l| l.ends_with(&format!("job end catch-up {key} ok"))));
     assert!(service.shared.lock().holds[&key].caught_up);

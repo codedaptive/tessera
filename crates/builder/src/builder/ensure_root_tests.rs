@@ -1,4 +1,4 @@
-use super::builder_test_support::{indexed_repo, repo, service, OtherProcess, LONG};
+use super::builder_test_support::{indexed_repo, repo, service, OtherProcess};
 use super::caught_up::caught_up;
 use super::ensure_root::ensure_root;
 use super::{EnsureOutcome, UnbuiltDirectory};
@@ -18,7 +18,9 @@ fn a_fresh_repository_is_built_once_and_then_held_ready() {
     let path = key(&root);
     assert_eq!(ensure_root(&service.shared, &path), EnsureOutcome::Building { root: path.clone() });
     assert_eq!(ensure_root(&service.shared, &path), EnsureOutcome::Building { root: path.clone() }, "still building");
-    assert!(recorded.jobs.wait_for_within(LONG, |lines| lines.iter().any(|l| l.contains("job end cold-build") && l.ends_with(" ok"))));
+    recorded.jobs.wait_until(|lines| lines.iter().any(|l| l.contains("job end cold-build")));
+    let ends: Vec<_> = recorded.jobs.all().into_iter().filter(|l| l.contains("job end cold-build")).collect();
+    assert!(ends.iter().all(|l| l.ends_with(" ok")), "{ends:?}");
     let builds = recorded.jobs.all().iter().filter(|l| l.contains("job start cold-build")).count();
     assert_eq!(builds, 1, "a second ensure while it builds queues nothing");
     assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None, "the build let rebuild.pid go");

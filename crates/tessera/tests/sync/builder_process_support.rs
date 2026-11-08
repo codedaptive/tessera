@@ -58,8 +58,9 @@ pub fn process_options(state_dir: &Path) -> BuilderProcessOptions {
 }
 
 /// The builder process started directly, its stdin and stdout piped, its exit grace `exit_grace_ms`
-/// (`CODEGRAPH_BUILDER_EXIT_GRACE_MS`; the default 30 s when `None`). Killed and reaped on drop, even on panic.
-pub fn spawn_builder(state_dir: &Path, exit_grace_ms: Option<&str>) -> TestChild {
+/// (`CODEGRAPH_BUILDER_EXIT_GRACE_MS`; the default 30 s when `None`), with `envs` added (a test's gate paths). Killed
+/// and reaped on drop, even on panic.
+pub fn spawn_builder(state_dir: &Path, exit_grace_ms: Option<&str>, envs: &[(&str, &Path)]) -> TestChild {
     let mut command = Command::new(std::env::current_exe().unwrap());
     match exit_grace_ms {
         Some(ms) => command.env("CODEGRAPH_BUILDER_EXIT_GRACE_MS", ms),
@@ -68,6 +69,7 @@ pub fn spawn_builder(state_dir: &Path, exit_grace_ms: Option<&str>) -> TestChild
     TestChild(command
         .args(child_args())
         .env(BUILDER_STATE_DIR, state_dir)
+        .envs(envs.iter().copied())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
