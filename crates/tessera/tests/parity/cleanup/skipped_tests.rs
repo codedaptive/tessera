@@ -1,0 +1,110 @@
+//! The harness's skip path from a sandbox, against the fake adapter (FAKE_SKIP, fixtures/fake_tool.sh). A query the
+//! adapter skips (exit 4) leaves no answer file, and its row (tool, id, the reason from the last stderr line) goes to
+//! `<out>/skipped.tsv` (C3) with the scenarios --only-queries left out and, for side tessera, the index step. A run
+//! with nothing skipped leaves no skipped.tsv. lang-harness.sh refuses side tessera before creating anything.
+use std::fs;
+use std::path::Path;
+
+use crate::test_dir::TestDir;
+
+use super::{base_env, build_sandbox, run_sh, set_var, ShRun, FORK_COMMIT};
+
+const QUERIES: &str = "# two queries\nnode\tmcp-client\tMcpClient\nsearch\tdaemon-http\tDaemonHttp\t-l\t5\n";
+
+fn harness(root: &Path, args: &[&str], env: &[(String, String)]) -> ShRun {
+    run_sh(&root.join("crates/tessera/tests/parity/bin/run-harness.sh"), args, env)
+}
+
+/// A sandbox with the two-query set, the scenario sync-after-edits copied in, and the fake skipping every search.
+fn skip_setup(root: &Path) -> Vec<(String, String)> {
+    let commit = build_sandbox(root, &["sync-after-edits"]);
+    fs::write(root.join("crates/tessera/tests/parity/queries.tsv"), QUERIES).unwrap();
+    let mut env = base_env(root, &commit);
+    set_var(&mut env, "FAKE_SKIP", "search");
+    env
+}
+
+#[test]
+fn skipped_a_query_the_adapter_skips_has_no_answer_and_a_skipped_tsv_row() {
+    let root = TestDir::new("skipped-run");
+    let env = skip_setup(&root.path);
+    let out = harness(&root.path, &["tessera", "--only-queries"], &env);
+    assert_eq!(out.code, 0, "run-harness failed: {}{}", out.stdout, out.stderr);
+    let answers = root.path.join("work/answers/tessera");
+    assert!(answers.join("node/mcp-client.txt").exists(), "the answered query has no answer file");
+    assert!(
+        !answers.join("search/daemon-http.txt").exists(),
+        "the skipped query left an answer file"
+    );
+    let text = fs::read_to_string(answers.join("skipped.tsv")).expect("skipped.tsv in the out set");
+    let mut lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.first(), Some(&"# tool\tquery\treason"), "{text}");
+    lines.remove(0);
+    lines.sort();
+    assert_eq!(
+        lines,
+        vec![
+            "index\tbuild\tcold build by the machine server, not init",
+            "scenarios\tsync-after-edits\tnot run (--only-queries)",
+            "search\tdaemon-http\tnot served: search",
+        ],
+        "{text}"
+    );
+}
+
+#[test]
+fn skipped_a_tessera_run_keeps_the_cold_build_answer_outside_raw() {
+    let root = TestDir::new("skipped-cold");
+    let env = skip_setup(&root.path);
+    let out = harness(&root.path, &["tessera", "--only-queries"], &env);
+    assert_eq!(out.code, 0, "run-harness failed: {}{}", out.stdout, out.stderr);
+    let run = root.path.join("work/runs/tessera");
+    assert!(run.join("cold-build.txt").exists(), "no cold-build.txt in the run folder");
+    assert!(!run.join("raw/index/build.txt").exists(), "the index answer is still under raw/");
+}
+
+#[test]
+fn skipped_a_run_with_nothing_skipped_removes_an_old_skipped_tsv() {
+    let root = TestDir::new("skipped-none");
+    let commit = build_sandbox(&root.path, &[]);
+    fs::write(root.path.join("crates/tessera/tests/parity/queries.tsv"), QUERIES).unwrap();
+    fs::create_dir_all(root.path.join("work/fork")).unwrap();
+    fs::write(root.path.join("work/fork/.parity-built"), FORK_COMMIT).unwrap();
+    let out_dir = root.path.join("out");
+    fs::create_dir_all(&out_dir).unwrap();
+    fs::write(out_dir.join("skipped.tsv"), "# tool\tquery\treason\nnode\told\tstale\n").unwrap();
+    let env = base_env(&root.path, &commit);
+    let out_arg = out_dir.display().to_string();
+    let out = harness(&root.path, &["fork", "--only-queries", "--out", &out_arg], &env);
+    assert_eq!(out.code, 0, "run-harness failed: {}{}", out.stdout, out.stderr);
+    assert!(out_dir.join("search/daemon-http.txt").exists(), "the run wrote no answers");
+    assert!(
+        !out_dir.join("skipped.tsv").exists(),
+        "a run with nothing skipped kept the old skipped.tsv"
+    );
+}
+
+#[test]
+fn skipped_lang_harness_refuses_tessera_with_exit_3_and_creates_no_run_root() {
+    let root = TestDir::new("skipped-lang");
+    let commit = build_sandbox(&root.path, &[]);
+    let bin = root.path.join("tessera-bin");
+    fs::write(&bin, "#!/bin/sh\nexit 0\n").unwrap();
+    let mut perms = fs::metadata(&bin).unwrap().permissions();
+    std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o755);
+    fs::set_permissions(&bin, perms).unwrap();
+    let mut env = base_env(&root.path, &commit);
+    set_var(&mut env, "TESSERA_BIN", &bin.display().to_string());
+    let out = run_sh(&root.path.join("crates/tessera/tests/parity/bin/lang-harness.sh"), &["tessera"], &env);
+    assert_eq!(out.code, 3, "lang-harness tessera: {}{}", out.stdout, out.stderr);
+    assert!(
+        out.stderr.lines().any(|l| l
+            == "lang-harness: tessera: the language run is not wired yet (parity-tessera-side covers the corpus run only)"),
+        "stderr lacks the refusal: {}",
+        out.stderr
+    );
+    assert!(
+        !root.path.join("work/runs/lang-tessera").exists(),
+        "lang-harness tessera created its run root"
+    );
+}

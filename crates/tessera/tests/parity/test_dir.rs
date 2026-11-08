@@ -1,5 +1,6 @@
-//! A scratch folder for one test, under the system temp dir, removed when the test ends. A test helper: the tests
-//! that use it are its tests. `new`, `write`, `read` and the removal on drop are in test_dir_<name>.rs.
+//! A scratch folder for one test, removed on drop only after its registered processes have provably exited.
+//! Unproved teardown retains the folder and reports its path. Construction, writing, reading and drop live in
+//! test_dir_<name>.rs; process ownership is registered separately so path-only construction remains compatible.
 use std::path::PathBuf;
 
 /// A folder this test made and owns, at `path`.

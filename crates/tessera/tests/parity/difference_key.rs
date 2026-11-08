@@ -5,7 +5,9 @@ use crate::difference::Difference;
 impl Difference {
     pub fn key(&self) -> &AnswerKey {
         match self {
-            Difference::Differs { key, .. } | Difference::MissingLeft { key } | Difference::MissingRight { key } => key,
+            Difference::Differs { key, .. }
+            | Difference::MissingLeft { key }
+            | Difference::MissingRight { key } => key,
         }
     }
 }

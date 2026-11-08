@@ -7,12 +7,12 @@
 # --fetch first runs bin/lang-fetch.sh for the named languages (the one step that may create LANG_TEST_DIR).
 # fork writes each language's goldens: golden/lang/<language>/ when the set is at most LANG_GOLDEN_MAX_KB (48) KB
 # and no answer is over 256 KB, else LANG_TEST_DIR/golden/<language>/ with its hash in golden/lang/outside.tsv.
-# tessera answers into the run folder and compares with the fork's goldens, the R-1 list excusing what it covers;
-# today it stops at once: "not built", exit 3. A language whose sample is missing, or all of them when
-# LANG_TEST_DIR does not exist, is SKIPPED, never passed. Prints one line per language and the summary
+# tessera refuses with exit 3 before creating anything: the language run is not wired yet.
+# On the fork side a missing sample, or every sample when LANG_TEST_DIR is absent, is SKIPPED, never passed.
+# Prints one line per language and the summary
 # "lang-samples: <p> passed, <f> failed, <s> skipped"; exits non-zero when any language failed.
 #
-# Steps per language: clone the sample (from its LANG_TEST_DIR checkout) into PARITY_WORK/runs/lang-<side>/<lang>,
+# Steps per language: clone the sample from LANG_TEST_DIR into PARITY_WORK/runs/lang-<side>/<lang>/repo,
 # build its index, answer every query, stop the tool. Then one Rust step (harness_lang, through make, so the run
 # is recorded) normalises, judges, checks correct/<language>.tsv and compares.
 set -u
@@ -27,6 +27,10 @@ for a in "$@"; do
     *) langs="$langs $a" ;;
   esac
 done
+if [ "$SIDE" = tessera ]; then
+  echo 'lang-harness: tessera: the language run is not wired yet (parity-tessera-side covers the corpus run only)' >&2
+  exit 3
+fi
 . "$PARITY_DIR/bin/lib.sh"
 . "$PARITY_DIR/bin/lang-lib.sh"
 max_kb=${LANG_GOLDEN_MAX_KB:-48}
@@ -42,8 +46,9 @@ root="$PARITY_WORK/runs/lang-$SIDE"
 if [ "$SIDE" = fork ]; then sh "$PARITY_DIR/bin/prepare-fork.sh" || exit 1; fi
 side_env "$root"
 tool version >/dev/null || { rc=$?; echo "lang-harness: $SIDE: not built (adapter exit $rc); nothing written" >&2; exit "$rc"; }
-fresh_dir "$root"
+node "$PARITY_DIR/bin/owned_paths.mjs" create "$root" >/dev/null || exit 2
 
+failed=0
 outcomes="$root/outcomes.tsv"; : >"$outcomes"
 for lang in $langs; do
   url=$(sample_field "$lang" 2); commit=$(sample_field "$lang" 3); sample=$(sample_dir "$url")
@@ -52,7 +57,7 @@ for lang in $langs; do
   if [ ! -d "$LANG_TEST_DIR" ]; then state=no-location
   elif ! sample_at "$sample" "$commit"; then state=no-sample
   elif [ "$state" = answered ]; then
-    run_language "$lang" "$run" "$sample" "$commit" || state=index-failed
+    run_language "$lang" "$run" "$sample" "$commit" || { state=index-failed; failed=1; }
   fi
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$lang" "$state" "$(symbol_field "$lang" 2)" \
     "$run/raw" "$run/answers" "$run/subst.tsv" "$left" >>"$outcomes"
@@ -67,4 +72,5 @@ grep -q '^lang-samples:' "$root/lang.log" || { echo "lang-harness: the Rust step
 if [ "$SIDE" = fork ]; then
   awk -F '\t' '$2 == "answered" { print $1 }' "$outcomes" | while read -r lang; do place_golden "$lang" "$root/$lang/answers"; done
 fi
+[ "$failed" = 0 ] || rc=1
 exit "$rc"

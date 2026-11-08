@@ -4,13 +4,13 @@
 #   crates/tessera/tests/parity/bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries]
 #
 # fork (the default) writes the goldens, crates/tessera/tests/parity/golden/fork/. tessera writes PARITY_WORK/answers/tessera
-# (never the goldens); today it stops at once with "tessera: not built", exit 3. --out writes elsewhere.
-# --only-queries skips the scenarios (a quick look at the query answers alone).
+# (never the goldens), using TESSERA_BIN through botlink. --out writes elsewhere.
+# --only-queries lists the scenarios as skipped; unsupported queries also go into skipped.tsv, not answers.
 #
-# Steps: build the fork if needed; clone the pinned corpus into a fresh run folder; build its index; answer every
-# line of queries.tsv; run every scenarios/*.sh; stop the tool's server and builder; normalise the raw answers into
-# the answer set (the Rust normaliser, through make, so the run is recorded). Raw answers stay in the run folder,
-# PARITY_WORK/runs/<side>/raw.
+# Steps: build the fork if needed; clone the pinned corpus into a fresh run folder; wait for its index; answer
+# queries.tsv; run scenarios/*.sh unless omitted; normalise answers through make so the run is recorded.
+# Tessera's cold-build status stays outside raw/. On exit, prove stop before removing repo, state and home.
+# Raw answers stay in the run folder, PARITY_WORK/runs/<side>/raw.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
@@ -34,30 +34,50 @@ side_env "$run"
 tool version >/dev/null || { rc=$?; echo "run-harness: $SIDE: not built (adapter exit $rc); nothing written" >&2; exit "$rc"; }
 sh "$PARITY_DIR/bin/prepare-corpus.sh" || exit 1
 
-fresh_dir "$run"
-make_side_dirs
+own_run "$run" repo
+make_side_dirs || exit 1
 raw="$run/raw"
 echo "run-harness: $SIDE, run folder $run"
 clone_corpus "$run/repo" || exit 1
-capture "$raw/index/build.txt" tool index "$run/repo" || { echo "run-harness: index failed: $raw/index/build.txt" >&2; exit 1; }
+skips="$run/skipped.tsv"; : >"$skips"
+index_answer="$raw/index/build.txt"
+if [ "$SIDE" = tessera ]; then
+  index_answer="$run/cold-build.txt"
+  printf 'index\tbuild\tcold build by the machine server, not init\n' >>"$skips"
+fi
+capture "$index_answer" tool index "$run/repo" || { echo "run-harness: index failed: $index_answer" >&2; exit 1; }
 
 grep -v '^#' "$PARITY_DIR/queries.tsv" | while IFS= read -r line; do
   [ -n "$line" ] || continue
   # Split on tabs into the positional parameters: <tool> <id> <args...>.
   old_ifs=$IFS; IFS='	'; set -f; set -- $line; set +f; IFS=$old_ifs
   t=$1; id=$2; shift 2
-  capture "$raw/$t/$id.txt" tool query "$run/repo" "$t" "$@"
-  echo "  $t/$id (exit $?)"
+  answer="$raw/$t/$id.txt"
+  capture "$answer" tool query "$run/repo" "$t" "$@"
+  rc=$?
+  if [ "$rc" = 4 ]; then
+    # capture ends with the exit marker; the preceding line is the adapter's last stderr line.
+    reason=$(tail -2 "$answer" | head -1)
+    printf '%s\t%s\t%s\n' "$t" "$id" "${reason#tessera: skipped: }" >>"$skips"
+    rm -f "$answer"
+  fi
+  echo "  $t/$id (exit $rc)"
 done
 
+scenario_rc=0
 if [ "$scenarios" = 1 ]; then
   for s in "$PARITY_DIR"/scenarios/*.sh; do
     name=$(basename "$s" .sh)
     echo "  scenario $name"
-    capture "$raw/scenarios/$name.txt" sh "$s" "$SIDE" "$run/scen/$name"
+    capture "$raw/scenarios/$name.txt" sh "$s" "$SIDE" "$run/scen/$name" || scenario_rc=1
+  done
+else
+  for s in "$PARITY_DIR"/scenarios/*.sh; do
+    [ -f "$s" ] || continue
+    printf 'scenarios\t%s\tnot run (--only-queries)\n' "$(basename "$s" .sh)" >>"$skips"
   done
 fi
-tool stop
+# The exit owner proves stop before deleting only this shell's resources, never child-retained repos.
 
 # The run's own paths, for the normaliser: each folder in its spelling, its physical spelling, and the macOS
 # firmlink spelling (/System/Volumes/Data/...), which a tool may print for the same folder.
@@ -75,5 +95,11 @@ PARITY_RAW="$raw" PARITY_OUT="$out" PARITY_SUBST="$subst" PARITY_SIDE="$SIDE" \
   make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity \
   ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_normalise -- --ignored --nocapture" >"$run/normalise.log" 2>&1 || {
   echo "run-harness: normalise failed; see $run/normalise.log" >&2; tail -20 "$run/normalise.log" >&2; exit 1; }
+if [ -s "$skips" ]; then
+  { printf '# tool\tquery\treason\n'; cat "$skips"; } >"$out/skipped.tsv"
+else
+  rm -f "$out/skipped.tsv"
+fi
 grep 'parity: normalised' "$run/normalise.log"
 echo "run-harness: $(find "$out" -name '*.txt' | wc -l | tr -d ' ') answers, $(du -sk "$out" | cut -f1) KB in $out"
+exit "$scenario_rc"

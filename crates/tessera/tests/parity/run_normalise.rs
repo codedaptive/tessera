@@ -15,7 +15,8 @@ mod entry {
     use crate::side_substitutions::side_substitutions;
 
     fn var(name: &str) -> String {
-        std::env::var(name).unwrap_or_else(|_| panic!("{name} is not set: run bin/run-harness.sh, not this test"))
+        std::env::var(name)
+            .unwrap_or_else(|_| panic!("{name} is not set: run bin/run-harness.sh, not this test"))
     }
 
     #[test]
@@ -27,7 +28,11 @@ mod entry {
         let side = std::env::var("PARITY_SIDE").unwrap_or_else(|_| "fork".into());
         let subs = side_substitutions(&subst, &side).expect("the side's substitutions");
         let written = normalise_answer_dir(&raw, &out, &subs).expect("normalise the raw answers");
-        println!("parity: normalised {written} answers from {} into {}", raw.display(), out.display());
+        println!(
+            "parity: normalised {written} answers from {} into {}",
+            raw.display(),
+            out.display()
+        );
         assert!(written > 0, "no raw answers under {}", raw.display());
     }
 }

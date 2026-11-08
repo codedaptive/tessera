@@ -16,10 +16,15 @@ pub fn read_correct_answers(text: &str) -> Result<Vec<CorrectAnswer>, String> {
         if fields.len() < 4 {
             return Err(bad("want id, tool/query, under, field=value..."));
         }
-        let (tool, query) = fields[1].split_once('/').ok_or_else(|| bad("the answer is not tool/query"))?;
+        let (tool, query) = fields[1]
+            .split_once('/')
+            .ok_or_else(|| bad("the answer is not tool/query"))?;
         let pairs = fields[3..]
             .iter()
-            .map(|p| p.split_once('=').map(|(k, v)| (k.to_string(), v.to_string())))
+            .map(|p| {
+                p.split_once('=')
+                    .map(|(k, v)| (k.to_string(), v.to_string()))
+            })
             .collect::<Option<Vec<_>>>()
             .ok_or_else(|| bad("a pair is not field=value"))?;
         entries.push(CorrectAnswer {

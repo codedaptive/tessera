@@ -8,7 +8,11 @@ fn row(handling: &str) -> String {
 
 #[test]
 fn an_answers_row_is_read_with_its_patterns() {
-    let got = read_known_differences(&format!("# c\n\n{}", row("answers:search/type@swift,*/*@rust"))).unwrap();
+    let got = read_known_differences(&format!(
+        "# c\n\n{}",
+        row("answers:search/type@swift,*/*@rust")
+    ))
+    .unwrap();
     assert_eq!(
         got,
         vec![KnownDifference {
@@ -26,13 +30,18 @@ fn an_answers_row_is_read_with_its_patterns() {
 #[test]
 fn a_normalise_row_reads_its_mapping_with_spaces_spelled_out() {
     let got = read_known_differences(&row("normalise:tessera\\s=>codegraph\\s")).unwrap();
-    assert_eq!(got[0].normalise, Some(("tessera ".into(), "codegraph ".into())));
+    assert_eq!(
+        got[0].normalise,
+        Some(("tessera ".into(), "codegraph ".into()))
+    );
     assert!(got[0].answers.is_empty());
 }
 
 #[test]
 fn answers_dash_names_no_answer() {
-    assert!(read_known_differences(&row("answers:-")).unwrap()[0].answers.is_empty());
+    assert!(read_known_differences(&row("answers:-")).unwrap()[0]
+        .answers
+        .is_empty());
 }
 
 #[test]
@@ -50,12 +59,23 @@ fn malformed_rows_are_errors_naming_their_line() {
 
 #[test]
 fn the_checked_in_list_holds_the_tables_rows_rows_1_and_5_normalised() {
-    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/parity/known-differences.tsv"));
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/parity/known-differences.tsv"
+    ));
     let rows = read_known_differences(&text.unwrap()).unwrap();
     let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
     assert_eq!(ids, ["1", "2", "3", "4", "5", "6"]);
-    assert_eq!(rows[0].normalise, Some(("tessera ".into(), "codegraph ".into())));
-    assert_eq!(rows[4].normalise, Some(("tessera.db".into(), "codegraph.db".into())));
+    assert_eq!(
+        rows[0].normalise,
+        Some(("tessera ".into(), "codegraph ".into()))
+    );
+    assert_eq!(
+        rows[4].normalise,
+        Some(("tessera.db".into(), "codegraph.db".into()))
+    );
     let listed = [&rows[1], &rows[2], &rows[3], &rows[5]];
-    assert!(listed.iter().all(|r| r.normalise.is_none() && r.answers.is_empty()));
+    assert!(listed
+        .iter()
+        .all(|r| r.normalise.is_none() && r.answers.is_empty()));
 }

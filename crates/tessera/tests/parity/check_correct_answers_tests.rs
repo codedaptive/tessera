@@ -20,10 +20,13 @@ const SEARCH: &str = r#"[{"node": {"name": "Grammar", "kind": "interface","fileP
 "#;
 
 fn set() -> AnswerSet {
-    [(AnswerKey::new("callees", "highlight"), CALLEES), (AnswerKey::new("search", "grammar"), SEARCH)]
-        .into_iter()
-        .map(|(k, t)| (k, t.to_string()))
-        .collect()
+    [
+        (AnswerKey::new("callees", "highlight"), CALLEES),
+        (AnswerKey::new("search", "grammar"), SEARCH),
+    ]
+    .into_iter()
+    .map(|(k, t)| (k, t.to_string()))
+    .collect()
 }
 
 fn entry(id: &str, answer: (&str, &str), under: &str, pairs: &[(&str, &str)]) -> CorrectAnswer {
@@ -31,19 +34,36 @@ fn entry(id: &str, answer: (&str, &str), under: &str, pairs: &[(&str, &str)]) ->
         id: id.into(),
         answer: AnswerKey::new(answer.0, answer.1),
         under: under.into(),
-        fields: pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
+        fields: pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect(),
     }
 }
 
 fn call(file: &str, line: &str) -> CorrectAnswer {
-    entry("call", ("callees", "highlight"), "callees", &[("name", "tokenize"), ("filePath", file), ("startLine", line)])
+    entry(
+        "call",
+        ("callees", "highlight"),
+        "callees",
+        &[
+            ("name", "tokenize"),
+            ("filePath", file),
+            ("startLine", line),
+        ],
+    )
 }
 
 #[test]
 fn a_call_resolved_to_its_definition_and_an_existing_symbol_pass() {
     let entries = [
         call("Sources/Splash/Tokenizer.swift", "12"),
-        entry("sym", ("search", "grammar"), "node", &[("name", "Grammar"), ("kind", "interface")]),
+        entry(
+            "sym",
+            ("search", "grammar"),
+            "node",
+            &[("name", "Grammar"), ("kind", "interface")],
+        ),
     ];
     assert_eq!(check_correct_answers(&entries, &set()), vec![]);
 }
@@ -53,47 +73,82 @@ fn a_call_resolved_to_another_target_fails() {
     let entries = [call("Sources/Splash/Other.swift", "12")];
     assert_eq!(
         check_correct_answers(&entries, &set()),
-        vec![CorrectFailure::NoMatch { id: "call".into(), answer: AnswerKey::new("callees", "highlight") }]
+        vec![CorrectFailure::NoMatch {
+            id: "call".into(),
+            answer: AnswerKey::new("callees", "highlight")
+        }]
     );
 }
 
 #[test]
 fn the_queried_symbol_itself_does_not_count_as_its_callee() {
-    let entries = [entry("self", ("callees", "highlight"), "callees", &[("name", "highlight")])];
+    let entries = [entry(
+        "self",
+        ("callees", "highlight"),
+        "callees",
+        &[("name", "highlight")],
+    )];
     assert_eq!(check_correct_answers(&entries, &set()).len(), 1);
 }
 
 #[test]
 fn a_missing_symbol_fails() {
-    let entries = [entry("sym", ("search", "grammar"), "node", &[("name", "Theme"), ("kind", "struct")])];
+    let entries = [entry(
+        "sym",
+        ("search", "grammar"),
+        "node",
+        &[("name", "Theme"), ("kind", "struct")],
+    )];
     assert_eq!(
         check_correct_answers(&entries, &set()),
-        vec![CorrectFailure::NoMatch { id: "sym".into(), answer: AnswerKey::new("search", "grammar") }]
+        vec![CorrectFailure::NoMatch {
+            id: "sym".into(),
+            answer: AnswerKey::new("search", "grammar")
+        }]
     );
 }
 
 #[test]
 fn an_answer_the_set_lacks_fails() {
-    let entries = [entry("x", ("search", "absent"), "*", &[("name", "Grammar")])];
+    let entries = [entry(
+        "x",
+        ("search", "absent"),
+        "*",
+        &[("name", "Grammar")],
+    )];
     assert_eq!(
         check_correct_answers(&entries, &set()),
-        vec![CorrectFailure::NoAnswer { id: "x".into(), answer: AnswerKey::new("search", "absent") }]
+        vec![CorrectFailure::NoAnswer {
+            id: "x".into(),
+            answer: AnswerKey::new("search", "absent")
+        }]
     );
 }
 
 #[test]
 fn a_text_answer_fails_as_not_json() {
     let mut s = set();
-    s.insert(AnswerKey::new("search", "text"), "Grammar  protocol\n--- exit 0 ---\n".into());
+    s.insert(
+        AnswerKey::new("search", "text"),
+        "Grammar  protocol\n--- exit 0 ---\n".into(),
+    );
     let entries = [entry("t", ("search", "text"), "*", &[("name", "Grammar")])];
     assert_eq!(
         check_correct_answers(&entries, &s),
-        vec![CorrectFailure::NotJson { id: "t".into(), answer: AnswerKey::new("search", "text") }]
+        vec![CorrectFailure::NotJson {
+            id: "t".into(),
+            answer: AnswerKey::new("search", "text")
+        }]
     );
 }
 
 #[test]
 fn star_matches_any_object_anywhere() {
-    let entries = [entry("any", ("search", "grammar"), "*", &[("filePath", "Sources/Splash/Grammar.swift")])];
+    let entries = [entry(
+        "any",
+        ("search", "grammar"),
+        "*",
+        &[("filePath", "Sources/Splash/Grammar.swift")],
+    )];
     assert_eq!(check_correct_answers(&entries, &set()), vec![]);
 }
