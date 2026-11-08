@@ -333,7 +333,12 @@ unit test: the lib test binary would race sync's two 8 s default assertions.
   - The 160-unit cut on an astral character gives U+FFFD in MCP text (S-69, known difference 15).
   - rg batches run one after another; the hits kept are the same.
   - The fork's win32 path branch is not ported.
-- **Sensitive paths.** The fork's sensitive-directory refusal at grep's two checks (grep-mcp.ts:45, 50) comes with tools-sensitive-path (S-71).
+- **Sensitive paths.** The fork's sensitive-directory refusal at grep's two checks (grep-mcp.ts:45, 50) landed with
+  tools-sensitive-path (7e310da1). The checks live in `shared::sensitive_path` (S-71 step 2): `validate_project_path`,
+  `validate_project_path_with_home`, `sensitive_directory_refusal` and `sensitive_directory_refusal_with_home`. Their
+  callers are the registry's `refuse_sensitive_path` (`project_tool_call_with_answer.rs`) and `grep_tool_call.rs`;
+  tools repoints both and deletes `crates/tool-support/src/sensitive_path/`. The tests stay beside the code in
+  `shared` (S-75: no fixture above it).
 
 ## Queue as of 2026-11-03
 

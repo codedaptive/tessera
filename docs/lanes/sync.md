@@ -77,7 +77,9 @@ Test-only items are not listed.
   `FileOutcome` follows the fork's per-file count (sync-files-errored-count, fork 4fdda779 index.ts:2702-2720): a
   `parser_error` is `Errored`; nodes > 0 is `Indexed`; zero nodes with an error-severity entry is `Errored`
   (`files_errored`); zero nodes in yaml, twig or properties (tracked at file level) is `Indexed`; otherwise `Empty`
-  (recorded, counted in `files_skipped`). Still open (R-11 gaps, sync follow-ups): `SyncResult.failed` omits
+  (recorded, counted in `files_skipped`). Sync re-extracts a `parser_error` row even when its bytes match, and the
+  stat pre-filter never skips it (K-48, fork index.ts:3972-3977; `crates/index/src/engine/never_parsed.rs`,
+  `SyncCandidate.never_parsed`); other error rows are not retried. Still open (R-11 gaps, sync follow-ups): `SyncResult.failed` omits
   error-bearing files (index.ts:4081), and a grammar-unavailable file stores a zero-node row where the fork stores
   none (index.ts:2671).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
@@ -85,7 +87,10 @@ Test-only items are not listed.
   shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
   `end_freshness_measurements` (`end_freshness_measurements.rs`, stop and join every live count, S-40);
   `ChangesSinceIndexOptions` (`changes_since_index_options.rs`); `PendingChangeCounts`
-  (`pending_change_counts.rs`).
+  (`pending_change_counts.rs`); `heal_zero_node_rows` and `refresh_stats` (`heal_zero_node_rows.rs`,
+  `refresh_stats.rs`). In repo-state's `engine/`: `merge_candidates` (`merge_candidates.rs`, pub, called by index);
+  `SyncCandidate` carries `tracked_stat` (stored size and whole-ms mtime) and `never_parsed`; `PathChange::Restat`
+  (same content hash under a new stat: keep the rows, refresh the record's stat).
 - **watcher/:** `FileWatcher` (`file_watcher.rs`), the live handle; `WatchOptions` (`watch_options.rs`); `ChangeSet`
   (`change_set.rs`); `WatchStartError` (`watch_start_error.rs`).
 - **watch_sync/:** `WatchSync` (`watch_sync.rs`), the watcher joined to the engine; `WatchSyncOptions`,
@@ -366,8 +371,10 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 7. **Engine pieces not ported yet** (`reports/sync-engine-notes.md`, "Not ported", 2026-10-31; checked with `rg` over
    `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src` on 2026-11-03): the definition delta and `resurrectStaleResolutionEdges`, Python resurrection,
    `reopenReferencesThroughRemovedFiles`, the parked-reference requeue (store's `requeue_retryable_parked_references`
-   has no sync caller yet: parked group 3), `healZeroNodeRows` and the size and mtime pre-filter (both heal). Ported:
-   edges moved onto a replaced file's new nodes, or turned back into pending references when their target goes
+   has no sync caller yet: parked group 3). Ported: `healZeroNodeRows` (`sync_repo` heals error-free zero-node rows
+   before the full reconcile) and the size and nonzero-mtime pre-filter, with the same-bytes stat refresh in one
+   `write_batch` (sync-resurrect-heal, ef132124); edges moved onto a replaced file's new nodes, or turned back into
+   pending references when their target goes
    (`engine/reattach_edges.rs`, `engine/remove_files.rs`).
 8. **Resolution runs in production.** A cold build and a sync end with `resolve_step` (`crates/index/src/index/resolve_step.rs`),
    the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`). The
@@ -375,8 +382,8 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 9. **Hook marker text.** The block markers keep the fork's `# >>> codegraph sync hook >>>` and
    `# <<< codegraph sync hook <<<` (`hooks/hook_markers.rs:4-6`), so a block either tool installed is found and
    replaced by the other; the commands inside use `PROGRAM_NAME` (S-6).
-10. **Heal comment.** The paused heal also fixes a stale cold-build comment in `builder_timings.rs`, after a read and
-    impact check (`reports/handoff.md`).
+10. **Heal comment.** Done with the heal (ef132124): `builder_timings.rs` says the hold writer's busy timeout covers
+    holds and their sync batches, and cold builds open with their own 30 s (`cold_build_job.rs`).
 11. **Resolution batch of 100 (K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 100 (`crates/index/src/index/resolve_step.rs:18`).
     The fork's default is 5,000 (`resolveAndPersistBatched`, `src/resolution/index.ts:2562`), and the fork stays
     alive on a slow batch by yielding after every reference (`index.ts:2363-2367`), not through batch size. Tessera
@@ -410,11 +417,10 @@ make zone-test-status
 
 From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
 
-1. **sync-resurrect-heal** (af9b36e0f623d15a9): next, now that scan-config and the summary (S-18) have landed. No
-   edits yet. Scope:
-   a zero-node heal, a size and whole-millisecond mtime pre-filter through `extract::stat_of`, a same-bytes stat
-   refresh, and a 30 s cold-build timeout. The short sync timeout is unchanged. The before-and-after measurement is
-   still missing.
+1. **sync-resurrect-heal**: landed 2026-11-08 (ef132124). The zero-node heal, the size and whole-millisecond mtime
+   pre-filter, the same-bytes stat refresh, the 30 s cold-build busy timeout, and the K-48 `parser_error` retry. The
+   short sync timeout is unchanged. The before-and-after measurement is still missing. Follow-up queued in the lane:
+   grammar-unavailable (the fork stores no row, index.ts:2671).
 2. **Parked group 3** (`sync-resurrect-parked`): the bounded parked-reference retry through store's
    `requeue_retryable_parked_references` and `reference_tail::module_reference_keys` (store's read "S7" in
    `reports/sync-resurrect-design.md`, not settled S-7; on main), and the S-20 pending-only orphan sweep, with resolving

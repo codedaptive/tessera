@@ -1,0 +1,154 @@
+//! Sensitive-directory refusal with an isolated home (fork security.test.ts:419-570).
+
+use std::fs;
+use std::os::unix::fs::symlink;
+use std::path::{Path, PathBuf};
+
+use super::sensitive_directory_refusal_with_home as refusal;
+use crate::test_support::TempDir;
+
+struct Fixture {
+    dir: TempDir,
+    home: PathBuf,
+    links: Vec<PathBuf>,
+}
+
+impl Fixture {
+    fn new(name: &str) -> Self {
+        let dir = TempDir::new(name);
+        let home = dir.join("home");
+        fs::create_dir_all(home.join(".ssh")).unwrap();
+        fs::create_dir_all(home.join(".config/nvim")).unwrap();
+        Self { dir, home, links: Vec::new() }
+    }
+
+    fn link(&mut self, target: &Path, name: &str) -> PathBuf {
+        let link = self.dir.join(name);
+        symlink(target, &link).unwrap();
+        self.links.push(link.clone());
+        link
+    }
+}
+
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        for link in self.links.iter().rev() {
+            fs::remove_file(link).unwrap();
+        }
+    }
+}
+
+fn home_message(path: &Path) -> Option<String> {
+    Some(format!("Refusing to operate on sensitive directory: {}", path.display()))
+}
+
+fn resolved_message(path: &Path, target: &Path, system: bool) -> Option<String> {
+    let kind = if system { "sensitive system directory" } else { "sensitive directory" };
+    Some(format!("Refusing to operate on {kind}: {} (resolves to {})", path.display(), target.display()))
+}
+
+// fork security.test.ts:422-425; utils.ts:378-388.
+#[test]
+fn system_exact_paths_are_refused() {
+    for path in ["/", "/etc", "/ETC"] {
+        assert_eq!(refusal(Path::new(path), None), Some(format!("Refusing to operate on sensitive system directory: {path}")));
+    }
+}
+
+// fork security.test.ts:422-425; utils.ts:285-303.
+#[cfg(target_os = "macos")]
+#[test]
+fn macos_system_real_path_is_refused() {
+    assert_eq!(refusal(Path::new("/private/etc"), None), Some("Refusing to operate on sensitive system directory: /private/etc".into()));
+}
+
+// fork security.test.ts:503-520; utils.ts:369-388.
+#[test]
+fn symlink_to_system_directory_names_its_real_target() {
+    let mut f = Fixture::new("sensitive-system-link");
+    let link = f.link(Path::new("/etc"), "etc-link");
+    assert_eq!(refusal(&link, Some(&f.home)), resolved_message(&link, &fs::canonicalize("/etc").unwrap(), true));
+}
+
+// fork security.test.ts:508-517.
+#[test]
+fn symlink_to_ssh_names_its_real_target() {
+    let mut f = Fixture::new("sensitive-ssh-link");
+    let ssh = f.home.join(".ssh");
+    let link = f.link(&ssh, "ssh-link");
+    assert_eq!(refusal(&link, Some(&f.home)), resolved_message(&link, &ssh, false));
+}
+
+// fork security.test.ts:508-515.
+#[test]
+fn symlink_to_config_and_its_child_are_refused() {
+    let mut f = Fixture::new("sensitive-config-link");
+    let config = f.home.join(".config");
+    let link = f.link(&config, "config-link");
+    assert_eq!(refusal(&link, Some(&f.home)), resolved_message(&link, &config, false));
+    assert_eq!(refusal(&link.join("nvim"), Some(&f.home)), resolved_message(&link.join("nvim"), &config.join("nvim"), false));
+}
+
+// fork security.test.ts:518-520.
+#[test]
+fn symlink_to_ordinary_directory_is_allowed() {
+    let mut f = Fixture::new("sensitive-ordinary-link");
+    let project = f.dir.join("project");
+    fs::create_dir(&project).unwrap();
+    let link = f.link(&project, "project-link");
+    assert_eq!(refusal(&link, Some(&f.home)), None);
+}
+
+// fork security.test.ts:523-532.
+#[test]
+fn linked_ssh_refuses_its_real_target_and_another_link() {
+    let mut f = Fixture::new("sensitive-dotfiles");
+    let ssh = f.home.join(".ssh");
+    let dotfiles = f.dir.join("dotfiles");
+    fs::create_dir(&dotfiles).unwrap();
+    fs::remove_dir(&ssh).unwrap();
+    symlink(&dotfiles, &ssh).unwrap();
+    f.links.push(ssh.clone());
+    let link = f.link(&ssh, "other-ssh");
+    assert_eq!(refusal(&dotfiles, Some(&f.home)), home_message(&dotfiles));
+    assert_eq!(refusal(&link, Some(&f.home)), resolved_message(&link, &dotfiles, false));
+}
+
+// fork security.test.ts:535-543.
+#[test]
+fn linked_home_refuses_both_real_and_linked_spellings() {
+    let mut f = Fixture::new("sensitive-linked-home");
+    let real = f.dir.join("real-home");
+    fs::create_dir_all(real.join(".aws")).unwrap();
+    let linked = f.link(&real, "linked-home");
+    assert_eq!(refusal(&real.join(".aws"), Some(&linked)), home_message(&real.join(".aws")));
+    assert_eq!(refusal(&linked.join(".aws"), Some(&linked)), home_message(&linked.join(".aws")));
+}
+
+// fork security.test.ts:508-515; utils.ts:363-367.
+#[test]
+fn missing_descendant_of_ssh_is_refused_without_stat() {
+    let f = Fixture::new("sensitive-missing");
+    let path = f.home.join(".ssh/missing");
+    assert_eq!(refusal(&path, Some(&f.home)), home_message(&path));
+}
+
+// fork security.test.ts:545-553.
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[test]
+fn case_variants_of_sensitive_home_trees_are_refused() {
+    let f = Fixture::new("sensitive-case");
+    let upper_home = PathBuf::from(f.home.to_string_lossy().to_uppercase());
+    for path in [f.home.join(".SSH"), f.home.join(".Config/nvim"), upper_home.join(".config")] {
+        assert_eq!(refusal(&path, Some(&f.home)), home_message(&path));
+    }
+}
+
+// fork security.test.ts:470-489, 508-517; utils.ts:310-325.
+#[test]
+fn home_cache_is_keyed_by_home() {
+    let a = Fixture::new("sensitive-cache-a");
+    let b = Fixture::new("sensitive-cache-b");
+    assert_eq!(refusal(&a.home.join(".ssh"), Some(&a.home)), home_message(&a.home.join(".ssh")));
+    assert_eq!(refusal(&b.home.join(".ssh"), Some(&b.home)), home_message(&b.home.join(".ssh")));
+}

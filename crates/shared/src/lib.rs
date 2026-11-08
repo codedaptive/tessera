@@ -31,6 +31,7 @@ pub mod posix_basename;
 mod program_name;
 mod provenance;
 mod reference_kind;
+pub mod sensitive_path;
 mod severity;
 mod unresolved_reference;
 mod visibility;
@@ -64,6 +65,10 @@ pub use posix_basename::posix_basename;
 pub use program_name::PROGRAM_NAME;
 pub use provenance::Provenance;
 pub use reference_kind::ReferenceKind;
+pub use sensitive_path::{
+    sensitive_directory_refusal, sensitive_directory_refusal_with_home, validate_project_path,
+    validate_project_path_with_home,
+};
 pub use severity::Severity;
 pub use unresolved_reference::UnresolvedReference;
 pub use visibility::Visibility;
