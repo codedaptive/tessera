@@ -25,12 +25,18 @@ use ::tool_status::handlers::status::status_definition;
 use ::tool_support::project::open_indexed_project;
 use ::tool_support::project::test_project::TestProject;
 
-use crate::registry::index_root_fixture_tests::{
-    answer, index_at, open_table, sentinel_kept, sentinel_slot, wire_call, Form, FORMS,
+use ::tool_support::registry::index_root_fixture_tests::{
+    answer as answer_with, index_at, open_table, sentinel_kept, sentinel_slot, wire_call, Form, SessionSlot, FORMS,
 };
 use ::tool_support::registry::project_answer::ProjectAnswer;
 use ::tool_support::registry::project_tool::ProjectTool;
 use crate::registry::tool_registry::tool_registry;
+
+/// The registered tool named `tool`'s answer to `call`, through the shared index-root fixture.
+fn answer(tool: &str, form: Form, call: &ToolCall, slot: &SessionSlot) -> ToolResult {
+    let registry = tool_registry();
+    answer_with(registry.get(tool).expect("the tool is registered"), form, call, slot)
+}
 
 /// A call of `tool` on `path` with `args`, in a session anchored (outside git) at `anchor`, over `projects`.
 fn call(

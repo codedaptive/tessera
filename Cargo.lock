@@ -2144,7 +2144,6 @@ dependencies = [
 name = "tool-explore"
 version = "0.1.0"
 dependencies = [
- "cli",
  "graph",
  "kernel",
  "regex",
