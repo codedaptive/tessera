@@ -2,6 +2,11 @@
 
 Bob's rulings, numbered, never renumbered. Each: question, answer, reason, what was not chosen.
 
+Since branch flow v5 (codeteam R-18 and R-19, Bob, 2026-11-08), the older words below read as their v5 counterparts:
+"on exchange" means on integration, through a landing; a "feature" Kong reviews is a work order's landing;
+"push up" and "integrate" mean `codeteam-land land`; "READY" means Kong's `land` verdict. Codeteam's R-numbers are
+its own: Tessera's R-18 is still the reference pin below.
+
 ## R-1. Kernel-only differences do not fail the parity test (Bob, 2026-10-31)
 - Question: at the Done gate (MISSION:47), do answer differences caused only by the fork's kernel fixes not yet merged upstream count as parity failures?
 - Answer: no. Each is listed as a known difference; Tessera replaces the fork only after those fixes are merged upstream and pulled into `kernel/`.
