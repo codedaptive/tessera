@@ -13,10 +13,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
 ## Boundary
 - **Owns:** `crates/store/src/`, `crates/store/tests/store/`.
-- **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0) for every database access (R-12, R-13).
-  Two read-only `rusqlite` checks remain in `location/probe_schema.rs` and `location/probe_wal.rs` until store-kit-only
-  moves them onto the Kit (S-49; S-19 withdrawn). No other production engine access. Deleting a discarded index's files
-  with no connection open is not Kit access (S-49).
+- **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0) for every database access (R-12,
+  R-13). No production code reaches SQLite beside the Kit; `rusqlite` is used by tests only (oracles and fixtures).
+  Deleting a closed, discarded index's files (`remove_database_files`, `remove_directory`) is not Kit access (S-49).
 - **Not here:** traversal algorithms and text search (tools lane; CorpusKit for search), the builder queue (sync).
 
 ## Public surface
@@ -133,10 +132,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `DominantFileResult { file_path: String, edge_count: usize, next_edge_count: usize }`.
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
-  made). The call changed nothing and may be retried. False for every other error.
+  made). The call may be retried once the other writer is done. False for every other error.
 - `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (1).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
-  `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-19):
+  `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-49):
   `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
   `has_schemaless_db(project_root) -> bool`, `has_foreign_db_file(project_root) -> bool`,
   `create_directory(project_root) -> io::Result<()>` (with the fork's ensureGitignore),
@@ -168,12 +167,14 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id and the version.
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
-  so paths outside stay `crate::store::...`. Helpers are visible to the whole of `database`
-  (`pub(in crate::store::database)`), no further; other folders reach them by module path.
+  so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
+  (`pub(in crate::database)`), no further; other folders reach them by module path. `kit_storage`,
+  `READER_BUSY_TIMEOUT_SECS` and `StoreError::is_not_a_database` are `pub(crate)`, visible to the whole store crate,
+  because `location/probe_schema.rs` opens the index through the same Kit connection.
   - `base/`: `store.rs` (the type, with the busy timeout its connection was opened with), `connection.rs` (the Kit
     storage and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
     `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`;
-    helpers `kit_storage`, `kit_error`, `is_wal_database`, `lock_connection`, `rows`,
+    helpers `kit_storage`, `kit_error`, `is_not_a_database`, `READER_BUSY_TIMEOUT_SECS`, `lock_connection`, `rows`,
     `require_writer`, `in_transaction`, `write_transaction`, `reconnect`;
   - `writes/`: `write_batch` (`store_batch.rs`, `batch_report.rs`), `delete_file_rows`, `replace_file_rows`
     (`replace_report.rs`), `park_references`, `requeue_parked_references`, `requeue_parked_references_by_language`,
@@ -202,20 +203,30 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 ## Invariants
 - **Every column is `Int` or `Text`.** A reader that skips the Kit's `open` therefore decodes every row exactly.
   `store_schema_tests` guards this.
-- **A reader never writes to the main database file:**
+- **A reader writes no rows, schema or version:**
   - it checks that the file exists, because the Kit would create it;
-  - it asks SQLite for existing journal mode through a READ_ONLY connection before constructing the Kit connection,
-    which would switch a non-WAL file to WAL. It never opens its own header descriptor: closing one could release
-    a live connection's POSIX locks. Non-WAL and NOTADB/CORRUPT files are `SchemaVersion { found: 0 }` (S-22);
-    open/I/O failures are `Unreadable`; SQLite's lock still held past the reader's `READER_BUSY_TIMEOUT_SECS` (5 s,
-    the same wait the Kit connection then gets) is the retryable `StoreError::Kit` (`is_busy`), never `Unreadable`
-    (S-27). `crates/store/tests/store/reader_lock.rs` asserts a reader's lock before and after another
-    reader opens; the probe's sibling tests check main-file bytes and mtime. SQLite-managed `-wal`/`-shm` creation
-    beside a WAL-format file (including a damaged one) is allowed (S-24); missing and non-WAL inputs create nothing;
+  - it opens only through the Kit (`kit_storage`) with `READER_BUSY_TIMEOUT_SECS` (5 s). The Kit sets WAL on connect,
+    so every file a reader has opened is WAL. SQLite manages the descriptors, so closing a connection keeps a live
+    connection's POSIX locks (`crates/store/tests/store/reader_lock.rs`). A file SQLite refuses as not a database is
+    `SchemaVersion { found: 0 }` (S-22); SQLite's lock held past 5 s is the retryable `StoreError::Kit` (`is_busy`,
+    S-27); a non-UTF-8 path is `InvalidPath` and a WSL-shared I/O failure is `Wsl`; other connection failures
+    (no permission, a corrupt first page, a symlinked path) are `Unreadable`;
   - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
-  - it reads the version with a plain query.
+  - it reads the version with `current_schema_version_for`: a version other than `STORE_SCHEMA_VERSION` is
+    `SchemaVersion` (0: no store version could be read).
+- **The location probe** (`probe_schema`, behind `is_initialized`, `has_schemaless_db`, `has_foreign_db_file`) opens
+  the same Kit connection with the same 5 s timeout: a path that is not a regular file is unknown; a file SQLite
+  refuses as not a database is foreign; any other Kit error is unknown and counts as initialized; store version 0 is
+  schemaless (the Kit can return 0 on read failure); a version above 0 is initialized. Files under 100 bytes and empty
+  files are never opened. The answer is memoized by path, mtime and size.
+- **Known differences (S-49):** a stray rollback-mode or non-Tessera SQLite file at Tessera's own index path is
+  switched to WAL when a probe or reader opens it (its header bytes and mtime change; SQLite may create `-wal`/`-shm`);
+  a SQLite file with a `nodes` table but no store version is schemaless, not initialized; a corrupt file whose Kit
+  connection fails is `Unreadable` to a reader, not `SchemaVersion { found: 0 }`; the Kit refuses a symlinked index
+  path (`sqlite.rs:935-942`), so the probe answers unknown (counted as initialized) and a reader returns `Unreadable`.
 
-  `crates/store/tests/store/kit_contract.rs` fails if any of these Kit behaviours changes.
+  `crates/store/tests/store/kit_contract.rs` fails if any of these Kit behaviours changes, including the switch to WAL
+  on connect (`the_kits_connection_switches_a_file_to_wal_on_connect`, kit_contract.rs:151).
 - **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
   `delete_references_by_row_id` / `delete_edges_by_id` /

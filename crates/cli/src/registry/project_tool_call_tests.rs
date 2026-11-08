@@ -170,8 +170,7 @@ fn a_bad_path_argument_is_refused_before_the_index_is_looked_for() {
 #[test]
 fn an_index_that_will_not_open_is_the_database_open_failure() {
     let project = TestProject::new("tool-call-broken", &[("a.rs", Language::Rust, 1)], false);
-    // An index recorded by a newer Tessera, with this version's tables: the probe admits its `nodes` table,
-    // but the store's reader refuses its version.
+    // The probe admits the nonzero store version, but the store's reader refuses the newer version.
     let db = database_path(project.root());
     remove_database_files(&db).unwrap();
     SqliteStorage::new(EstateConfiguration::new(

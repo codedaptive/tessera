@@ -41,9 +41,9 @@ queuekit = { path = "/Users/bob/devlop/published-moot-libs/moot-system/packages/
 # Used by search.
 corpus-kit = { path = "/Users/bob/devlop/published-moot-libs/moot-memory/packages/kits/CorpusKit/rust" }
 # PersistenceKit's own SQLite binding, same version, no features of its own: it links the SQLite the Kit already
-# builds, so it adds no crate to the lock file. Production use is only store's read-only schema probe
-# (crates/store/src/location, the fork's isInitialized), which the Kit cannot do (MOOT-KIT-ISSUES 17, S-19); every other
-# database access goes through PersistenceKit. Tests also use it as the FTS5 oracle for the tools lane's search tests.
+# builds, so it adds no crate to the lock file. Store uses it only in tests, though it is declared in store's
+# [dependencies]; production database access goes through PersistenceKit (S-49). Tests also use it as the FTS5
+# oracle for the tools lane's search tests.
 # Used by builder, search, store, tessera, tool-explore, tool-status, tool-support.
 rusqlite = "0.31"
 

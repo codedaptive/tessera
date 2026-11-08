@@ -11,8 +11,9 @@ Turn a repo into what the index stores, one file at a time:
 1. find the files to index (`scan_directory`) and the language of each (`detect_language`);
 2. read each within the size limit, decide the text indexed and its hash (`read_bounded_source`, `indexed_text`,
    `hash_content`);
-3. extract nodes, edges and unresolved references: the kernel's 20 languages through `extract_file`, nine of the
-   other 21 through `extract_markup_file`;
+3. extract nodes, edges and unresolved references: `extract_language_source` routes kernel languages through
+   `extract_file`, with a walker fallback for supported deferrals, and other languages through `extract_markup_file`.
+   Sync still calls the two lower-level entries directly;
 4. describe the file (`build_file_record`, with the `generated` flag).
 
 Built so far (one request each): `kernel-entry` (the kernel entry, the table decoder, the cfnptr sweep, the two
@@ -59,6 +60,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 
 | Module | What it exports |
 |---|---|
+| `extract_language_source` | `extract_language_source(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError>` (kernel and markup routing, supported walker fallback; no frameworks) |
 | `extract_file` | `extract_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (kernel languages) |
 | `extract_markup_file` | `extract_markup_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (hand-written extractors, file-level languages) |
 | `kernel_error` | `KernelError` (`Defer`, `Unsupported`, `NotMarkup`, `Failed`, `Decode`; `Display`, `Error`) |
@@ -74,7 +76,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
 
 Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `mybatis`, `sfc`, `liquid`) is
-`pub(crate)` or private: reached only through the two entries.
+`pub(crate)` or private: reached through the extraction entries.
 
 ### How a caller runs it (the shape of `crates/index/src/index/extract_one.rs`, simplified)
 
@@ -106,7 +108,8 @@ Top-level files:
   file-level languages, and Erlang through the generic walker (`tree_sitter/`); any other language is `NotMarkup`.
 - `tree_sitter/` the generic grammar-driven walker, the fork's `TreeSitterExtractor` (`src/extraction/tree-sitter.ts` at
   f2b04c92), for every bound grammar. C++ brace-scope recovery comes through cppmacro's `pub(crate)` re-exports of
-  `scan_cpp_brace_scopes` and `strip_cpp_template_args`. Production routes only Erlang through it today.
+  `scan_cpp_brace_scopes` and `strip_cpp_template_args`. Erlang uses it directly; `extract_language_source` also
+  routes supported kernel deferrals through it.
 - `kernel_error.rs` `KernelError`.
 - `kernel_languages.rs`, `ts_side_languages.rs`, `file_level_languages.rs` the three language lists.
 - `extraction_version.rs` `EXTRACTION_VERSION`.
@@ -182,8 +185,10 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   `CODEGRAPH_KERNEL_CCPP_ERROR_EXTRACT=1`, `kernel/src/ccpp/mod.rs`), and the stack guard returns
   `defer: nesting too deep` (`kernel/src/stack.rs`). `extract_file` maps any message containing
   `defer:` to `KernelError::Defer` and returns no result: the CommonJS and macro-method passes do not run. The fork
-  takes its wasm `TreeSitterExtractor` path for such a file; Tessera has no fallback. Sync records the file with no
-  nodes and a `kernel_defer` error (`crates/index/src/index/kernel_error_entry.rs`).
+  takes its wasm `TreeSitterExtractor` path for such a file. `extract_language_source` tries the Rust walker for
+  Swift, Rust, C and C++ deferrals; other deferrals remain errors (`walker_fallback.rs`). It adds no frameworks
+  (S-77). Sync does not call this entry yet: it records a deferred file with no nodes and a `kernel_defer` error
+  (`crates/index/src/index/kernel_error_entry.rs`).
 - **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
   refusal into a warning (no code) naming the language and the kernel's message, and the block gives no nodes. Razor
   calls `extract_file` itself (`sfc/razor/razor_block_refs.rs`): a declined C# block gives no references and a warning
@@ -210,7 +215,8 @@ In the fork (`src/extraction/tree-sitter.ts` `extractFromSource`), arkts, pascal
 erlang and terraform run through its generic `TreeSitterExtractor`. `cfml` and `cfscript` files go to the hand-written
 `CfmlExtractor`, a dialect switch that hands script and SQL to the cfscript and cfquery grammars through
 `TreeSitterExtractor`, and Pascal's `.dfm`/`.fmx` forms go to the hand-written `DfmExtractor`. Tessera ports that walker
-as `tree_sitter/` (grammar-walker, S-36), and so far only Erlang is wired to it. Each other language joins through its
+as `tree_sitter/` (grammar-walker, S-36): Erlang uses it directly, and Swift, Rust, C and C++ use it on supported
+kernel deferrals through `extract_language_source`. Each other language joins through its
 own grammar feature, which binds the grammar and closes its rows of the S-36 deferred-proof table red-first
 (`workcrews/extract/ledger/reports/grammar-walker-acceptance.md`). Until then, the walker branches that only Solidity,
 Pascal, Objective-C, ArkTS, CFScript, VB.NET or COBOL reach are unproved. Erlang is not done until parity's R-5 sample run
@@ -242,8 +248,10 @@ Tessera replaces the fork.
 
 ## Known differences from the fork
 
-- **No wasm fallback:** a file the kernel defers has no nodes (see the defer rule); a deferred script block in a
-  component gives a warning and nothing else (the fork recovers partial results). Open for Orc/Bob: recover or warn.
+- **Deferred extraction:** `extract_language_source` has a Rust walker fallback for Swift, Rust, C and C++;
+  sync still uses `extract_file`, so a file it defers has no nodes (see the defer rule). Markup extraction does not
+  use the fallback for script blocks: Svelte, Vue and Astro warn and omit a deferred block; Razor drops an inline
+  script block without a warning and warns for a declined C# block. The fork recovers partial results.
 - **preParse not ported** for TypeScript/TSX (`blankFlowSyntax`, `blankExportTypeStar`), Kotlin (`preParseKotlin`) and
   Swift (`joinSwiftCompositionContinuations`), nor the TypeScript re-export signature restore (`pre_parse.rs`,
   `extract_file.rs`).
