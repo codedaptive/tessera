@@ -51,7 +51,7 @@ We avoid Large Code Files (Problematic):
 
 ### Naming (Rust)
 - The file is named after its symbol in snake_case (`open_database.rs`). Folders follow the module path.
-- Each folder's `mod.rs` is its bridge: it declares the folder's files and `pub use`s the public symbols. `lib.rs` is the crate's bridge.
+- Each folder's `mod.rs` is its bridge: it declares the folder's files and `pub use`s the public symbols. Each crate's `lib.rs` is its bridge.
 - The Swift convention is set when the Swift port starts.
 
 ### Tests
