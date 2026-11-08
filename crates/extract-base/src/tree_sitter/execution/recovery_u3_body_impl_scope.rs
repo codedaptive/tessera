@@ -66,13 +66,14 @@ fn recovery_u3_rust_generic_and_reference_implementing_types_are_unwrapped() {
     assert_eq!(refs_from(&result, "Target", EdgeKind::Implements), ["Greet"]);
 }
 
-// Pinned (extractRustImplItem 8229-8234, findTypeInScope 8269 `isPath ? 0`): `m::Target<u8>` is a path once the
-// generic wrapper is unwrapped, so the impl in `f` links the file's `Target`, not the one declared in `f`.
+// Pinned (4fdda779 findTypeInScope, tree-sitter.ts:8384-8569): `crate::Target<u8>` is a path once the generic wrapper
+// is unwrapped, and `crate` anchors it at the file root, so the impl in `f` links the file's `Target`, not the one
+// declared in `f`.
 #[test]
 fn recovery_u3_rust_path_under_a_generic_wrapper_searches_the_file_scope() {
     let result = extract_checked(
         "src/test.rs",
-        "struct Target { x: u32 }\nfn f() {\n    struct Target { y: u32 }\n    impl Show for m::Target<u8> {}\n}\n",
+        "struct Target { x: u32 }\nfn f() {\n    struct Target { y: u32 }\n    impl Show for crate::Target<u8> {}\n}\n",
         &rust_native(),
     );
     let targets = ids_named(&result, "Target");

@@ -101,3 +101,28 @@ fn repeated_and_overlapping_modifiers_append_after_decorators_without_dedup() {
         .into();
     assert_eq!(named(&result, "f").decorators.as_ref(), Some(&expected));
 }
+
+// Fork 4fdda779 tree-sitter.ts:2934-2946: extractInterface omits visibility regardless of interfaceKind.
+// A class path classified as a trait still uses extractClass's visibility hook (2742-2765).
+#[test]
+fn interface_traits_omit_visibility_while_class_traits_keep_it() {
+    for (interfaces, classes, expected) in [
+        (&["trait_item"][..], &[][..], None),
+        (&[][..], &["trait_item"][..], Some(Visibility::Public)),
+    ] {
+        let config = Config {
+            interfaces,
+            classes,
+            options: || super::WalkerOptions {
+                interface_kind: Some(NodeKind::Trait),
+                ..Default::default()
+            },
+            metadata: Box::new(Metadata),
+            ..Default::default()
+        };
+        with_context("pub trait Shape {}", &config, |ctx, root| {
+            let extra = super::symbol_metadata(root.named_child(0).unwrap(), NodeKind::Trait, ctx);
+            assert_eq!(extra.visibility, expected);
+        });
+    }
+}

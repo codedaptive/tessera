@@ -42,7 +42,7 @@ pub fn extract_tree_sitter(
         hook_frames: Vec::new(),
         namespace_prefix: Vec::new(),
         object_path_owners: Default::default(),
-        type_parent_ids: Default::default(),
+        rust_type_ids: Default::default(),
         re_exports_as_written: None,
         re_export_imports: 0,
         walk_declared_types: extractor.language() == Language::C

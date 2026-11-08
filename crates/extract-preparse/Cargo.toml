@@ -10,9 +10,12 @@ kernel = { path = "../kernel" }
 regex.workspace = true
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
+tree-sitter.workspace = true
 
 [dev-dependencies]
 extract = { path = "../extract" }
+serde_json.workspace = true
+tree-sitter.workspace = true
 
 [features]
 test-support = []

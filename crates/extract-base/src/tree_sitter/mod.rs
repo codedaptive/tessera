@@ -79,17 +79,19 @@ pub(crate) use declaration_kind::declaration_kind;
 pub(crate) use declarations::react_component_hoc;
 pub(crate) use declarations::swift_property_info;
 pub(crate) use docstring_for::docstring_for;
+pub(crate) use execution::rust_impl_type_name;
+pub use members_types::C_CLASS_LIKE_SPECIFIERS;
 pub(crate) use extract_name::extract_name;
 pub use extract_tree_sitter::extract_tree_sitter;
 pub use extractor_context::ExtractorContext;
 pub use import_info::ImportInfo;
 pub use language_extractor::LanguageExtractor;
 pub use language_hooks::LanguageHooks;
-pub(crate) use metadata_hooks::MetadataHooks;
+pub use metadata_hooks::MetadataHooks;
 pub use node_extra::NodeExtra;
 pub(crate) use parser_error_result::parser_error_result;
 pub(crate) use symbol_metadata::symbol_metadata;
-pub(crate) use walker_options::WalkerOptions;
+pub use walker_options::WalkerOptions;
 #[cfg(test)]
 mod add_ref_tests;
 #[cfg(test)]

@@ -14,7 +14,8 @@ impl LanguageHooks for Receiver {
 #[test]
 fn receiver_methods_have_both_file_and_owning_type_containment() {
     let result = run(
-        "struct Owner {} fn go() { target(); }",
+        // In an impl: Rust takes the owning type through the enclosing impl_item (4fdda779 tree-sitter.ts:2884-2911).
+        "struct Owner {} impl Owner { fn go() { target(); } }",
         &Config {
             structs: &["struct_item"],
             hooks: Box::new(Receiver),
@@ -149,6 +150,33 @@ fn an_unowned_named_function_under_a_pair_key_keeps_its_own_name() {
     let names: Vec<&str> = result.nodes.iter().map(|n| n.name.as_str()).collect();
     assert!(names.contains(&"actual"), "{names:?}");
     assert_eq!(refs(&result, &named(&result, "actual").id), ["target"]);
+}
+
+struct RustImplReceiver;
+impl LanguageHooks for RustImplReceiver {
+    fn receiver_type(&self, node: Node, source: &str) -> Option<String> {
+        let name = node.child_by_field_name("name")?;
+        (&source[name.byte_range()] == "run").then(|| "Owner".to_owned())
+    }
+}
+
+#[test]
+fn r18_5_rust_method_owner_is_not_an_earlier_functions_namesake() {
+    let native = native_fixture::Native {
+        functions: &["function_item"],
+        structs: &["struct_item"],
+        walker_options: || WalkerOptions { allow_bodiless_struct: true, ..Default::default() },
+        hooks: Box::new(RustImplReceiver),
+        ..native_fixture::Native::bound("rust", Language::Rust)
+    };
+    let source = "fn early() {\n struct Owner;\n}\nstruct Owner;\nimpl T for Owner {\n fn run(&self) {}\n}\n";
+    let result = super::extract_tree_sitter("src/lib.rs", source, &native);
+    let owners: Vec<_> = result.nodes.iter().filter(|n| n.name == "Owner" && n.kind == NodeKind::Struct).collect();
+    assert_eq!(owners.len(), 2);
+    let method = result.nodes.iter().find(|n| n.name == "run" && n.kind == NodeKind::Method).unwrap();
+    let owns = |id: &str| result.edges.iter().any(|edge| edge.kind == EdgeKind::Contains && edge.source == id && edge.target == method.id);
+    assert!(!owns(&owners[0].id));
+    assert!(owns(&owners[1].id));
 }
 
 #[path = "members_types/native_fixture.rs"]

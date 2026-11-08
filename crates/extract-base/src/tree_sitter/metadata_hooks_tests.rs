@@ -4,6 +4,48 @@ use super::{
 use ::shared::EdgeKind;
 use ::shared::ExtractionResult;
 use ::shared::ReferenceKind;
+use super::MetadataHooks;
+
+struct LegacyMetadata;
+impl MetadataHooks for LegacyMetadata {
+    fn visibility(&self, _: ::tree_sitter::Node) -> Option<::shared::Visibility> { Some(::shared::Visibility::Private) }
+    fn is_static(&self, _: ::tree_sitter::Node) -> Option<bool> { Some(true) }
+    fn is_async(&self, _: ::tree_sitter::Node) -> Option<bool> { Some(true) }
+    fn is_const(&self, _: ::tree_sitter::Node) -> bool { true }
+    fn is_abstract(&self, _: ::tree_sitter::Node) -> bool { true }
+}
+
+fn metadata_tree() -> ::tree_sitter::Tree {
+    let mut parser = ::tree_sitter::Parser::new();
+    parser.set_language(&tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()).unwrap();
+    parser.parse("class A {}", None).unwrap()
+}
+
+#[test]
+fn defer_fallback_visibility_in_delegates_to_legacy_hook() {
+    let tree = metadata_tree();
+    assert_eq!(LegacyMetadata.visibility_in(tree.root_node(), "class A {}"), Some(::shared::Visibility::Private));
+}
+#[test]
+fn defer_fallback_is_static_in_delegates_to_legacy_hook() {
+    let tree = metadata_tree();
+    assert_eq!(LegacyMetadata.is_static_in(tree.root_node(), "class A {}"), Some(true));
+}
+#[test]
+fn defer_fallback_is_async_in_delegates_to_legacy_hook() {
+    let tree = metadata_tree();
+    assert_eq!(LegacyMetadata.is_async_in(tree.root_node(), "class A {}"), Some(true));
+}
+#[test]
+fn defer_fallback_is_const_in_delegates_to_legacy_hook() {
+    let tree = metadata_tree();
+    assert!(LegacyMetadata.is_const_in(tree.root_node(), "class A {}"));
+}
+#[test]
+fn defer_fallback_is_abstract_in_delegates_to_legacy_hook() {
+    let tree = metadata_tree();
+    assert!(LegacyMetadata.is_abstract_in(tree.root_node(), "class A {}"));
+}
 
 #[test]
 fn absent_metadata_hooks_leave_function_flags_absent_instead_of_false() {

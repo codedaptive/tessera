@@ -1,4 +1,4 @@
-//! Shared extraction helpers, kernel and file-level language lists, generated detection, and file records.
+//! Shared extraction helpers, the tree-sitter walker and Rust and Swift extractors, language lists, and file records.
 
 #[macro_use] extern crate kernel;
 
@@ -11,6 +11,9 @@ mod file_level_languages;
 mod generated;
 mod kernel_error;
 mod kernel_languages;
+mod is_js_whitespace;
+pub mod rust;
+pub mod swift;
 pub mod markup;
 mod ts_side_languages;
 pub mod tree_sitter;
@@ -20,6 +23,7 @@ pub use file_level_languages::FILE_LEVEL_LANGUAGES;
 pub use generated::*;
 pub use kernel_error::KernelError;
 pub use kernel_languages::KERNEL_LANGUAGES;
+pub use is_js_whitespace::is_js_whitespace;
 pub use ts_side_languages::TS_SIDE_LANGUAGES;
 #[cfg(test)]
 mod build_file_record_tests;
@@ -33,4 +37,6 @@ mod kernel_error_tests;
 mod kernel_languages_tests;
 #[cfg(test)]
 mod ts_side_languages_tests;
+#[cfg(test)]
+mod is_js_whitespace_tests;
 

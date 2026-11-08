@@ -21,10 +21,14 @@ pub(crate) fn symbol_metadata(node: Node, kind: NodeKind, ctx: &ExtractorContext
         } else {
             None
         },
-        visibility: if matches!(kind, NodeKind::Interface | NodeKind::TypeAlias) {
+        // The fork's interface path omits visibility even when mapped to a trait
+        // (4fdda779 tree-sitter.ts:2934-2946); class-path traits still read their visibility hook.
+        visibility: if matches!(kind, NodeKind::Interface | NodeKind::TypeAlias)
+            || ctx.extractor.interface_types().contains(&node.kind())
+        {
             None
         } else {
-            hooks.visibility(node)
+            hooks.visibility_in(node, ctx.source)
         },
         is_exported: match kind {
             NodeKind::Method if !ctx.extractor.options().methods_are_top_level => None,
@@ -32,15 +36,15 @@ pub(crate) fn symbol_metadata(node: Node, kind: NodeKind, ctx: &ExtractorContext
             _ if variable => Some(hooks.is_exported(node, ctx.source).unwrap_or(false)),
             _ => hooks.is_exported(node, ctx.source),
         },
-        is_async: if callable { hooks.is_async(node) } else { None },
+        is_async: if callable { hooks.is_async_in(node, ctx.source) } else { None },
         is_static: if member {
-            Some(hooks.is_static(node).unwrap_or(false))
+            Some(hooks.is_static_in(node, ctx.source).unwrap_or(false))
         } else if callable {
-            hooks.is_static(node)
+            hooks.is_static_in(node, ctx.source)
         } else {
             None
         },
-        is_abstract: if kind == NodeKind::Method && hooks.is_abstract(node) {
+        is_abstract: if kind == NodeKind::Method && hooks.is_abstract_in(node, ctx.source) {
             Some(true)
         } else {
             None

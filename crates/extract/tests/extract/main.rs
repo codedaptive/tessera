@@ -1,4 +1,4 @@
-//! Integration tests for `::extract_base`: each of the kernel's 20 languages extracts a fixture taken from the
+//! Integration tests for extraction and discovery: each of the kernel's 20 languages extracts a fixture taken from the
 //! fork's `__tests__/fixtures` (commit f2b04c92) to the nodes, edges and references pinned in `golden/`; XML, yaml,
 //! twig and properties files, the Vue, Svelte, Astro and Razor components, and the Liquid templates and Shopify JSON
 //! templates from the fork's tests through `extract_markup_file` (`markup_fixtures`, `sfc_fixtures`,
@@ -11,7 +11,12 @@
 //! Erlang tests exercise the grammar-driven route through `extract_markup_file`: fork extraction cases, ordered
 //! goldens excluding only duration/timestamps, and extraction preconditions for resolution, not resolved edges.
 //! Discovery and scan fixture lifecycle tests cover cleanup, overlapping roots and Git configuration isolation.
+//! Deferred kernel files exercise the Swift, Rust and C/C++ walker fallback against fork goldens.
 
+mod defer_corpus;
+mod defer_fallback;
+mod defer_fallback_ccpp;
+mod defer_fallback_rust;
 mod discovery_git_repos;
 mod discovery_scope;
 mod discovery_support;

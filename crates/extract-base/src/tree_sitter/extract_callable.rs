@@ -2,7 +2,7 @@
 
 use super::{execution::commonjs_export_name, extract_name, is_owned_object_kind, symbol_metadata, ExtractorContext};
 use crate::markup::contains_edge;
-use ::shared::NodeKind;
+use ::shared::{Language, NodeKind};
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
@@ -66,20 +66,8 @@ impl ExtractorContext<'_> {
         };
         let id = self.result.nodes[index].id.clone();
         if !self.inside_class() {
-            if let Some(owner) = receiver.and_then(|receiver| {
-                self.result.nodes.iter().find(|n| {
-                    n.name == receiver
-                        && matches!(
-                            n.kind,
-                            NodeKind::Class
-                                | NodeKind::Struct
-                                | NodeKind::Union
-                                | NodeKind::Enum
-                                | NodeKind::Trait
-                        )
-                })
-            }) {
-                self.result.edges.push(contains_edge(&owner.id, &id));
+            if let Some(owner) = receiver.and_then(|receiver| receiver_owner(node, &receiver, self)) {
+                self.result.edges.push(contains_edge(&owner, &id));
             }
         }
         self.push_scope(id.clone());
@@ -91,6 +79,24 @@ impl ExtractorContext<'_> {
         }
         self.pop_scope();
     }
+}
+
+/// Rust ownership shares the impl trait-edge lookup; other languages match the receiver among extracted types.
+fn receiver_owner(node: Node, receiver: &str, ctx: &ExtractorContext) -> Option<String> {
+    if ctx.extractor.language() == Language::Rust {
+        let mut parent = node.parent();
+        while let Some(ancestor) = parent {
+            if ancestor.kind() == "impl_item" {
+                return ctx.find_type_in_scope(ancestor);
+            }
+            parent = ancestor.parent();
+        }
+        return None;
+    }
+    ctx.result.nodes.iter().find(|node| {
+        node.name == receiver && matches!(node.kind,
+            NodeKind::Class | NodeKind::Struct | NodeKind::Union | NodeKind::Enum | NodeKind::Trait)
+    }).map(|node| node.id.clone())
 }
 
 /// An anonymous function value is named by what binds it: its variable declarator, or the property a

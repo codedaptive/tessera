@@ -23,8 +23,8 @@ pub struct ExtractorContext<'a> {
     pub namespace_prefix: Vec<String>,
     /// Owner ID to the qualified name that replaces the scope before it: a written scope or an object path.
     pub object_path_owners: HashMap<String, String>,
-    /// Struct, union, enum or class ID to the scope ID it was created in, for lexical impl-target lookup.
-    pub type_parent_ids: HashMap<String, String>,
+    /// Rust struct, union, enum or class declaration start byte to its extracted ID, for AST-scope impl lookup.
+    pub rust_type_ids: HashMap<usize, String>,
     /// The re-export as-written verdict, asked at most once per file and only for a changed source.
     pub re_exports_as_written: Option<bool>,
     /// Import nodes minted by re-exports: they are not symbols for the parse-error warning.

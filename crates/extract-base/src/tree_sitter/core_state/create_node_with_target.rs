@@ -1,18 +1,14 @@
 //! Common identity, span, metadata and containment for hook-created and default-dispatched symbols.
 
-use crate::tree_sitter::ExtractedNodeIndex;
-use crate::tree_sitter::ExtractorContext;
-use crate::tree_sitter::NodeExtra;
-use crate::markup::contains_edge;
-use crate::markup::markup_node;
-use crate::markup::now_ms;
-use ::shared::NodeKind;
+use crate::tree_sitter::{ExtractedNodeIndex, ExtractorContext, NodeExtra};
+use crate::markup::{contains_edge, markup_node, now_ms};
+use ::shared::{Language, NodeKind};
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
     /// Returns the index of the stored node so hooks can extend it without holding a mutable borrow across a walk.
     /// `value_target` false keeps the symbol out of the value-read targets but still records its reader extent:
-    /// a local or path-owned object is not a file-level value (f2b04c92 tree-sitter.ts:3390-3430).
+    /// a local or path-owned object is not a file-level value.
     pub(crate) fn create_node_with_target(
         &mut self,
         kind: NodeKind,
@@ -64,18 +60,19 @@ impl ExtractorContext<'_> {
         node.decorators = extra.decorators;
         node.type_parameters = extra.type_parameters;
         node.return_type = extra.return_type;
-        // Symbol-level modifiers append after the captured decorators, complete and in order
-        // (f2b04c92 tree-sitter.ts:2096-2103).
+        // Symbol-level modifiers append after the captured decorators, in order.
         let modifiers = self.extractor.metadata().modifiers(syntax);
         if !modifiers.is_empty() {
             node.decorators
                 .get_or_insert_with(Vec::new)
                 .extend(modifiers);
         }
+        if self.extractor.language() == Language::Rust
+            && matches!(kind, NodeKind::Struct | NodeKind::Union | NodeKind::Enum | NodeKind::Class)
+        {
+            self.rust_type_ids.insert(syntax.start_byte(), node.id.clone());
+        }
         if let Some(parent) = self.node_stack.last() {
-            if matches!(kind, NodeKind::Struct | NodeKind::Union | NodeKind::Enum | NodeKind::Class) {
-                self.type_parent_ids.insert(node.id.clone(), parent.clone());
-            }
             self.result.edges.push(contains_edge(parent, &node.id));
         }
         let kept_target = (!value_target).then(|| self.dependencies.targets.get(name).cloned());

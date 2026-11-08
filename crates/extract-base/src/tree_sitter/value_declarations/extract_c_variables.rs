@@ -36,7 +36,7 @@ impl ExtractorContext<'_> {
                 continue;
             }
             self.create_node(
-                if self.extractor.metadata().is_const(node) {
+                if self.extractor.metadata().is_const_in(node, self.source) {
                     NodeKind::Constant
                 } else {
                     NodeKind::Variable

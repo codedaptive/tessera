@@ -3,7 +3,7 @@
 use ::shared::NodeKind;
 
 #[derive(Default)]
-pub(crate) struct WalkerOptions {
+pub struct WalkerOptions {
     pub methods_are_top_level: bool,
     pub skip_bodiless_class: bool,
     pub allow_bodiless_struct: bool,

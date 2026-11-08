@@ -44,6 +44,10 @@ impl ExtractorContext<'_> {
         let entry = self.node_stack.clone();
         self.push_scope(id.clone());
         self.extract_inheritance(node);
+        // The class and aggregate paths read member types (tree-sitter.ts:2776, 3017); enums do not.
+        if !matches!(kind, NodeKind::Interface | NodeKind::Enum) {
+            self.extract_c_member_type_refs(node, index);
+        }
         if matches!(kind, NodeKind::Class | NodeKind::Trait | NodeKind::Module | NodeKind::Struct | NodeKind::Union) {
             self.extract_csharp_primary_ctor_param_refs(node, &id);
         }

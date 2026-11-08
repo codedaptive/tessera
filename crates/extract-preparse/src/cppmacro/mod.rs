@@ -3,3 +3,4 @@
 
 mod methods;
 pub use methods::append_cpp_macro_methods;
+pub(crate) use methods::normalize_cpp_return_type;

@@ -1,5 +1,5 @@
 //! `create_node_with_target`: identity, span, metadata and containment of a created symbol, and whether it is a
-//! value-read target (f2b04c92 tree-sitter.ts:2049-2123, captureValueRefScope 1296-1328).
+//! value-read target.
 
 use crate::tree_sitter::test_context::with_context;
 use crate::tree_sitter::test_support::Config;
@@ -12,7 +12,7 @@ use ::tree_sitter::Node;
 
 const TWO_FUNCTIONS: &str = "fn f() {}\n\nfn g() {\n}\n";
 
-// tree-sitter.ts:2060-2062: an empty name is no symbol, so nothing is stored.
+// an empty name is no symbol, so nothing is stored.
 #[test]
 fn an_empty_name_creates_no_node() {
     let (created, count) = with_context("fn f() {}", &Config::default(), |ctx, root| {
@@ -22,7 +22,7 @@ fn an_empty_name_creates_no_node() {
     assert_eq!((created, count), (None, 1));
 }
 
-// tree-sitter.ts:2079-2091: `...extra` is spread after the built qualified name, so a supplied one wins.
+// A supplied qualified name takes precedence over the built one.
 #[test]
 fn a_supplied_qualified_name_replaces_the_built_one() {
     let names = with_context("fn f() {}", &Config::default(), |ctx, root| {
@@ -35,7 +35,7 @@ fn a_supplied_qualified_name_replaces_the_built_one() {
     assert_eq!(names, ("Given::q".to_string(), "ns::r".to_string()));
 }
 
-// tree-sitter.ts:2106-2117: the scope on top of the stack contains the new symbol.
+// the scope on top of the stack contains the new symbol.
 #[test]
 fn the_scope_on_top_contains_the_new_symbol() {
     let (edge, outer, inner) = with_context("fn f() {}", &Config::default(), |ctx, root| {
@@ -49,18 +49,25 @@ fn the_scope_on_top_contains_the_new_symbol() {
     assert_eq!(edge, Some((outer, inner, EdgeKind::Contains)));
 }
 
-// tree-sitter.ts:2111, 8248: only a struct, union, enum or class records the scope it was created in.
+// Rust impl-target declarations are keyed by their syntax start byte.
 #[test]
-fn only_an_impl_target_kind_records_its_type_parent() {
-    let parents = with_context("fn f() {}", &Config::default(), |ctx, root| {
-        [NodeKind::Struct, NodeKind::Union, NodeKind::Enum, NodeKind::Class, NodeKind::Interface, NodeKind::Function]
-            .map(|kind| {
-                let index = ctx.create_node(kind, kind.as_str(), root, NodeExtra::default()).unwrap();
-                ctx.type_parent_ids.get(&ctx.result.nodes[index].id).cloned()
-            })
-    });
-    let file = Some("file:src/test.rs".to_string());
-    assert_eq!(parents, [file.clone(), file.clone(), file.clone(), file, None, None]);
+fn rust_impl_target_kinds_are_recorded_by_declaration_start() {
+    for kind in [NodeKind::Struct, NodeKind::Union, NodeKind::Enum, NodeKind::Class] {
+        let (recorded, id) = with_context("fn f() {}", &Config::default(), |ctx, root| {
+            let declaration = root.named_child(0).unwrap();
+            let index = ctx.create_node(kind, kind.as_str(), declaration, NodeExtra::default()).unwrap();
+            (ctx.rust_type_ids.get(&declaration.start_byte()).cloned(), ctx.result.nodes[index].id.clone())
+        });
+        assert_eq!(recorded, Some(id), "{kind:?}");
+    }
+    for kind in [NodeKind::Interface, NodeKind::Function] {
+        let recorded = with_context("fn f() {}", &Config::default(), |ctx, root| {
+            let declaration = root.named_child(0).unwrap();
+            ctx.create_node(kind, kind.as_str(), declaration, NodeExtra::default()).unwrap();
+            ctx.rust_type_ids.get(&declaration.start_byte()).cloned()
+        });
+        assert_eq!(recorded, None, "{kind:?}");
+    }
 }
 
 struct Actual;
@@ -70,7 +77,7 @@ impl MetadataHooks for Actual {
     }
 }
 
-// tree-sitter.ts:2096-2103: symbol modifiers append after the captured decorators, which are kept.
+// symbol modifiers append after the captured decorators, which are kept.
 #[test]
 fn modifiers_append_after_the_captured_decorators() {
     let config = Config { metadata: Box::new(Actual), ..Config::default() };
@@ -86,7 +93,7 @@ fn modifiers_append_after_the_captured_decorators() {
     );
 }
 
-// tree-sitter.ts:1305, 1325-1327: a symbol created with `valueTarget` false is never a value-read target, yet its
+// a symbol created with `valueTarget` false is never a value-read target, yet its
 // extent is still a reader scope.
 #[test]
 fn a_non_target_symbol_is_a_reader_but_not_a_target() {
@@ -98,7 +105,7 @@ fn a_non_target_symbol_is_a_reader_but_not_a_target() {
     assert_eq!((targeted, reader), (false, true));
 }
 
-// tree-sitter.ts:1305-1318: the same symbol with `valueTarget` true at file scope is a target.
+// the same symbol with `valueTarget` true at file scope is a target.
 #[test]
 fn a_target_symbol_at_file_scope_is_a_value_target() {
     let target = with_context("fn f() {}", &Config::default(), |ctx, root| {
@@ -109,7 +116,7 @@ fn a_target_symbol_at_file_scope_is_a_value_target() {
     assert_eq!(target, Some((true, 1)));
 }
 
-// tree-sitter.ts:1305: a later local of the same name leaves the existing target and its count untouched.
+// A later non-target of the same name leaves the existing target and its count untouched.
 #[test]
 fn a_non_target_symbol_keeps_an_existing_target() {
     let kept = with_context(TWO_FUNCTIONS, &Config::default(), |ctx, root| {
@@ -131,7 +138,7 @@ impl LanguageHooks for SiblingBody {
     }
 }
 
-// tree-sitter.ts:2070-2077: a function or method spans a resolved body that ends past it; any other kind keeps the
+// a function or method spans a resolved body that ends past it; any other kind keeps the
 // declaration's own end.
 #[test]
 fn a_callable_extends_to_a_body_that_ends_past_it() {
@@ -146,7 +153,7 @@ fn a_callable_extends_to_a_body_that_ends_past_it() {
     assert_eq!(ends, [4, 4, 1]);
 }
 
-// tree-sitter.ts:2074: the body only ever extends the span; one ending inside the declaration changes nothing.
+// the body only ever extends the span; one ending inside the declaration changes nothing.
 #[test]
 fn a_body_inside_the_declaration_never_shortens_it() {
     let config = Config { hooks: Box::new(SiblingBody), ..Config::default() };

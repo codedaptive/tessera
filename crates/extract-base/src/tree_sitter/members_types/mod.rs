@@ -1,6 +1,17 @@
 //! Member metadata, native type positions and alias contracts.
 
+mod c_alias_type_names;
+mod c_class_like_specifiers;
+pub use c_class_like_specifiers::C_CLASS_LIKE_SPECIFIERS;
+mod c_member_type_names;
+mod c_type_name;
+mod collect_c_type_names;
+mod collect_declarator_type_names;
 mod emit_type_ref;
+mod extract_c_member_type_refs;
+mod inner_declarator;
+mod is_unnamed_member_type;
+mod push_c_type_refs;
 mod extract_csharp_primary_ctor_param_refs;
 mod extract_csharp_type_refs;
 mod extract_dart_type_refs;
@@ -71,3 +82,23 @@ mod walk_csharp_type_position_tests;
 mod walk_php_type_position_tests;
 #[cfg(test)]
 mod is_builtin_type_tests;
+#[cfg(test)]
+mod c_alias_type_names_tests;
+#[cfg(test)]
+mod c_member_type_names_tests;
+#[cfg(test)]
+mod collect_c_type_names_tests;
+#[cfg(test)]
+mod collect_declarator_type_names_tests;
+#[cfg(test)]
+mod inner_declarator_tests;
+#[cfg(test)]
+mod is_unnamed_member_type_tests;
+#[cfg(test)]
+mod c_class_like_specifiers_tests;
+#[cfg(test)]
+mod c_type_name_tests;
+#[cfg(test)]
+mod extract_c_member_type_refs_tests;
+#[cfg(test)]
+mod push_c_type_refs_tests;

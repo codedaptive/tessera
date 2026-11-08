@@ -139,6 +139,12 @@ mod receiver_call_name_tests;
 mod record_cpp_fn_ptr_binding;
 #[cfg(test)]
 mod record_cpp_fn_ptr_binding_tests;
+mod find_type_in_scope;
+mod rust_file_module_path;
+mod rust_scope_binding;
+mod rust_type_binding;
+mod rust_type_path;
+mod rust_use_binding;
 mod rust_impl_type_name;
 #[cfg(test)]
 mod rust_impl_type_name_tests;
@@ -209,3 +215,15 @@ pub(crate) use swift_wrapped_operand::swift_wrapped_operand;
 pub(crate) use ts_js_callee_name::ts_js_callee_name;
 pub(crate) use ts_js_receiver_name::ts_js_receiver_name;
 pub(crate) use ts_this_subscript_receiver::ts_this_subscript_receiver;
+#[cfg(test)]
+mod find_type_in_scope_tests;
+#[cfg(test)]
+mod rust_file_module_path_tests;
+#[cfg(test)]
+mod rust_scope_binding_tests;
+#[cfg(test)]
+mod rust_type_binding_tests;
+#[cfg(test)]
+mod rust_type_path_tests;
+#[cfg(test)]
+mod rust_use_binding_tests;

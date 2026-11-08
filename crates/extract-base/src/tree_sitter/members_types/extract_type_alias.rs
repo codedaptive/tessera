@@ -1,8 +1,8 @@
 //! Ordinary aliases continue declaration traversal; resolved aggregates consume their inner definition.
 
+use super::c_alias_type_names::c_alias_type_names;
 use super::super::{docstring_for, extract_name, ExtractorContext, NodeExtra};
-use ::shared::Language;
-use ::shared::NodeKind;
+use ::shared::{Language, NodeKind};
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
@@ -28,7 +28,7 @@ impl ExtractorContext<'_> {
                 docstring: docstring_for(node, self),
                 is_exported: self.extractor.metadata().is_exported(node, self.source),
                 visibility: if rust {
-                    self.extractor.metadata().visibility(node)
+                    self.extractor.metadata().visibility_in(node, self.source)
                 } else {
                     None
                 },
@@ -43,6 +43,11 @@ impl ExtractorContext<'_> {
         ) else {
             return false;
         };
+        // A C or C++ alias references what it names, so a change to a struct reaches what holds the alias.
+        if matches!(self.extractor.language(), Language::C | Language::Cpp) {
+            let owner = self.result.nodes[index].id.clone();
+            self.push_c_type_refs(c_alias_type_names(node, &name, self.source), &owner);
+        }
         if !super::super::dependencies::type_annotations_enabled(self.extractor.language()) {
             return false;
         }
