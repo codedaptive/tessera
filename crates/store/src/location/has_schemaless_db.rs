@@ -7,8 +7,8 @@ use super::is_initialized::is_initialized;
 use super::probe_schema::probe_schema;
 use super::schema_probe_result::SchemaProbeResult;
 
-/// True for an empty database file or proven SQLite file without the nodes table, provided the
-/// project is not initialized. Never deletes, repairs, or opens the file for writing.
+/// True for an empty database file or a SQLite file whose store version the Kit reads as 0, provided the
+/// project is not initialized. The probe may switch a SQLite file to WAL; never deletes or repairs the schema.
 pub fn has_schemaless_db(project_root: &Path) -> bool {
     let path = database_path(project_root);
     let Ok(metadata) = std::fs::metadata(&path) else {

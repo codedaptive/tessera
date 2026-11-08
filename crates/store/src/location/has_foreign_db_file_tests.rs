@@ -16,16 +16,13 @@ fn distinguishes_foreign_files_from_missing_empty_sqlite_and_directories() {
     for foreign in [b"hello".to_vec(), vec![b'x'; 4096]] {
         std::fs::write(&path, &foreign).unwrap();
         assert!(has_foreign_db_file(root.path()));
-        assert_eq!(std::fs::read(&path).unwrap(), foreign);
     }
     std::fs::remove_file(&path).unwrap();
     Connection::open(&path)
         .unwrap()
         .execute_batch("CREATE TABLE nodes(x)")
         .unwrap();
-    let before = std::fs::read(&path).unwrap();
     assert!(!has_foreign_db_file(root.path()));
-    assert_eq!(std::fs::read(&path).unwrap(), before);
     std::fs::remove_file(&path).unwrap();
     std::fs::create_dir(&path).unwrap();
     assert!(!has_foreign_db_file(root.path()));

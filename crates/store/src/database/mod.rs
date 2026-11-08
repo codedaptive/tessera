@@ -12,6 +12,8 @@ mod reads;
 mod search;
 mod wal;
 mod writes;
+pub(crate) use base::kit_storage::kit_storage;
+pub(crate) use base::reader_busy_timeout_secs::READER_BUSY_TIMEOUT_SECS;
 pub use base::Store;
 pub use base::StoreError;
 pub use counts::GraphCounts;

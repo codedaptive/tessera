@@ -55,11 +55,8 @@ fn memo_follows_an_in_place_schema_change_without_sleeping() {
     let db = tableless(&root);
     assert!(!is_initialized(root.path()));
     let before = std::fs::metadata(&db).unwrap();
+    drop(Store::open_writer(&db).unwrap());
     // No SQLite connection is alive while this fixture-only descriptor sets a distinct mtime.
-    Connection::open(&db)
-        .unwrap()
-        .execute_batch("CREATE TABLE nodes(x)")
-        .unwrap();
     let stamp = before.modified().unwrap() + std::time::Duration::from_secs(10);
     std::fs::File::open(&db)
         .unwrap()
@@ -68,6 +65,21 @@ fn memo_follows_an_in_place_schema_change_without_sleeping() {
     assert!(is_initialized(root.path()));
 }
 
+#[test]
+fn a_bare_nodes_table_without_a_store_version_is_not_initialized() {
+    let root = TestDir::new("initialized-bare-nodes");
+    let db = database_path(root.path());
+    std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+    Connection::open(&db)
+        .unwrap()
+        .execute_batch("CREATE TABLE nodes(x)")
+        .unwrap();
+    assert!(!is_initialized(root.path()));
+}
+
+// slow: is_initialized and has_foreign_db_file each open a Kit connection against the held EXCLUSIVE lock,
+// waiting out READER_BUSY_TIMEOUT_SECS twice (about 10 s); has_schemaless_db hits the memo. The 5 s reader
+// busy timeout is kept by S-49 because a shorter wait would turn a busy read into version 0.
 #[test]
 fn an_exclusively_locked_tableless_database_is_unknown_not_proven_schemaless() {
     let root = TestDir::new("initialized-locked");

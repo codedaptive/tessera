@@ -1,4 +1,5 @@
-//! `Store::open_reader`: no file is no index; a file that is not a store is refused untouched; a store reads.
+//! `Store::open_reader`: no file is no index; NOTADB or a missing store version yields version 0;
+//! other Kit constructor failures are unreadable, except retryable contention; a rollback-mode store opens.
 
 use crate::database::test_store::reference;
 use crate::database::test_store::seeded;
@@ -18,54 +19,122 @@ fn a_missing_file_is_no_index_and_is_not_created() {
     assert!(!path.exists());
 }
 
+// The Kit's connection may switch these files to WAL (a known difference under S-49): only the answer is pinned.
 #[test]
-fn a_file_that_is_not_a_wal_database_is_version_zero_and_stays_as_it_was() {
+fn an_empty_file_and_a_rollback_mode_sqlite_file_without_a_store_are_version_zero() {
     let dir = TestDir::new("reader-foreign");
-    let mut rollback = b"SQLite format 3\0".to_vec();
-    rollback.resize(100, 0);
-    rollback[18] = 1;
-    rollback[19] = 1;
-    for (name, bytes) in [("empty.db", Vec::new()), ("rollback.db", rollback)] {
-        let path = dir.join(name);
-        std::fs::write(&path, &bytes).expect("write");
-        assert!(matches!(
-            Store::open_reader(&path),
-            Err(StoreError::SchemaVersion {
-                found: 0,
-                expected: 1
-            })
-        ));
-        assert_eq!(
-            std::fs::read(&path).expect("read back"),
-            bytes,
-            "{name} changed"
+    std::fs::write(dir.join("empty.db"), b"").expect("write");
+    rusqlite::Connection::open(dir.join("tableless.db"))
+        .unwrap()
+        .execute_batch("CREATE TABLE fixture(x); DROP TABLE fixture;")
+        .unwrap();
+    rusqlite::Connection::open(dir.join("rollback.db"))
+        .unwrap()
+        .execute_batch("CREATE TABLE fixture(x); INSERT INTO fixture VALUES (1);")
+        .unwrap();
+    for name in ["empty.db", "tableless.db", "rollback.db"] {
+        assert!(
+            matches!(
+                Store::open_reader(&dir.join(name)),
+                Err(StoreError::SchemaVersion {
+                    found: 0,
+                    expected: 1
+                })
+            ),
+            "{name}"
         );
     }
 }
 
 #[test]
-fn a_real_rollback_database_is_refused_without_file_or_sidecar_changes() {
-    let dir = TestDir::new("reader-rollback");
-    let path = dir.join("rollback.db");
+fn a_file_that_is_not_sqlite_is_version_zero() {
+    let dir = TestDir::new("reader-not-sqlite");
+    for (name, bytes) in [
+        ("text.db", b"not SQLite".to_vec()),
+        ("filler.db", vec![b'x'; 4096]),
+    ] {
+        let path = dir.join(name);
+        std::fs::write(&path, &bytes).expect("write");
+        assert!(
+            matches!(
+                Store::open_reader(&path),
+                Err(StoreError::SchemaVersion {
+                    found: 0,
+                    expected: 1
+                })
+            ),
+            "{name}"
+        );
+    }
+}
+
+// Known difference under S-49: the Kit's connection fails on this file with a SQLite error that is neither
+// NOTADB nor busy, and the reader reports that as unreadable rather than as version 0.
+#[test]
+fn a_store_with_a_corrupt_first_page_is_unreadable() {
+    let dir = TestDir::new("reader-corrupt");
+    let path = dir.join("corrupt.db");
+    drop(Store::open_writer(&path).unwrap());
+    let mut bytes = std::fs::read(&path).unwrap();
+    // Page one's b-tree begins after the 100-byte database header; zero is not a b-tree page type.
+    bytes[100] = 0;
+    std::fs::write(&path, &bytes).unwrap();
+    let fixture = crate::database::base::kit_storage::kit_storage(&path, 1.0)
+        .err()
+        .expect("the Kit's connection fails on the corrupt fixture")
+        .to_string();
+    assert!(
+        fixture.contains("malformed") && !fixture.contains("file is not a database"),
+        "fixture error: {fixture}"
+    );
+    let error = Store::open_reader(&path)
+        .err()
+        .expect("a corrupt store is refused");
+    assert!(
+        matches!(error, StoreError::Unreadable { .. }),
+        "{error:?}"
+    );
+}
+
+// The Kit's connection switches this rollback-mode store to WAL so the reader can open it.
+#[test]
+fn a_rollback_mode_store_at_the_current_version_opens() {
+    let dir = TestDir::new("reader-rollback-store");
+    let path = dir.join("store.db");
+    drop(Store::open_writer(&path).unwrap());
     rusqlite::Connection::open(&path)
         .unwrap()
-        .execute_batch("CREATE TABLE fixture(x); INSERT INTO fixture VALUES (1);")
+        .execute_batch("PRAGMA journal_mode=DELETE")
         .unwrap();
-    let before = std::fs::read(&path).unwrap();
-    let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
-    assert!(matches!(
-        Store::open_reader(&path),
-        Err(StoreError::SchemaVersion {
-            found: 0,
-            expected: 1
-        })
-    ));
-    assert_eq!(std::fs::read(&path).unwrap(), before);
-    assert_eq!(
-        std::fs::metadata(&path).unwrap().modified().unwrap(),
-        modified
+    assert_eq!(std::fs::read(&path).unwrap()[18..20], [1, 1], "fixture is rollback mode");
+    let reader = Store::open_reader(&path).expect("open a rollback-mode store");
+    assert_eq!(reader.counts().expect("counts").nodes, 0);
+}
+
+// slow: waits out the reader's 5 s busy timeout, which is what it pins.
+#[test]
+fn contention_past_the_readers_busy_timeout_is_a_retryable_kit_error() {
+    use std::time::Duration;
+    use std::time::Instant;
+
+    let dir = TestDir::new("reader-busy");
+    let path = dir.join("exclusive.db");
+    drop(Store::open_writer(&path).unwrap());
+    let exclusive = rusqlite::Connection::open(&path).unwrap();
+    exclusive
+        .execute_batch("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE;")
+        .unwrap();
+    let started = Instant::now();
+    let error = Store::open_reader(&path)
+        .err()
+        .expect("an exclusive connection holds the reader off");
+    let waited = started.elapsed();
+    assert!(matches!(error, StoreError::Kit(_)), "{error:?}");
+    assert!(error.is_busy(), "{error:?}");
+    assert!(
+        waited >= Duration::from_secs(4),
+        "returned after {waited:?}, before the reader's busy timeout"
     );
-    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
 }
 
 #[cfg(unix)]
