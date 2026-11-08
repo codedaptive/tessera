@@ -4,10 +4,13 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
+use super::heal_zero_node_rows::heal_zero_node_rows;
+use super::never_parsed::never_parsed;
+use ::repo_state::engine::merge_candidates::merge_candidates;
 use super::run_sync::run_sync;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
-use ::repo_state::engine::whole_tree_candidates::whole_tree_candidates;
+use ::source_files::{scan_directory, SourceStat};
 use ::store::Store;
 use ::store::StoreError;
 use crate::now_ms;
@@ -17,12 +20,14 @@ use ::search::SearchSink;
 use crate::SyncResult;
 
 /// The fork's `sync` without named paths: a whole-tree reconcile against disk, never against git. Discovery lists
-/// the files to index (`scan_directory` with `options.scan`); every one of them, and every file the store records
-/// (`file_hashes`) that discovery no longer lists, is classified by its content hash: added, modified, removed or
-/// unchanged. Removed files' rows are deleted, added and modified files are extracted again and their rows
-/// replaced, the pending references are resolved unless `options.resolve` is off, and `search` gets one batch after
-/// the store's commits (see `run_sync`). Unchanged files cost a read and a hash, nothing more. An absent scan
-/// uses zero-config settings here; only project entry points load `codegraph.json`.
+/// the files to index (`scan_directory` with `options.scan`), then wiped zero-node rows are healed before loading
+/// tracked records with `all_files` (`4fdda779`, `src/extraction/index.ts`:3885-3894). Healing runs even when already
+/// cancelled. Every discovered or tracked path is classified: added, modified, removed or unchanged. A regular file
+/// with matching size and nonzero whole-ms mtime skips reading; otherwise a matching hash refreshes a changed stat.
+/// A tracked grammar-load failure bypasses both shortcuts and is re-extracted even when its bytes match.
+/// Removed files' rows are deleted, added and modified files are extracted again and their rows replaced, pending references are resolved
+/// unless `options.resolve` is off, and search receives changed files after the store's commits (see `run_sync`).
+/// An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
 ///
 /// `options` are a cold build's: threads, window, `files_per_batch`, `indexed_at` (the clock read once when
 /// `None`), resolve, `resolve_batch`, git. `progress` is called on this thread, `cancel` stops after the file being
@@ -39,7 +44,14 @@ pub fn sync_repo(
 ) -> Result<SyncResult, StoreError> {
     let started = Instant::now();
     let scan = options.scan.clone().unwrap_or_default();
-    let (candidates, files_checked) = whole_tree_candidates(root, store.file_hashes()?, &scan);
+    let paths = scan_directory(root, &scan);
+    heal_zero_node_rows(store)?;
+    let records = store.all_files()?;
+    let files_checked = paths.len();
+    let candidates = merge_candidates(paths, records.into_iter().map(|record| {
+        let never_parsed = never_parsed(&record);
+        (record.path, record.content_hash, Some(SourceStat { size: record.size, modified_at: record.modified_at }), never_parsed)
+    }).collect());
     let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
     let run = SyncRun {
         root,

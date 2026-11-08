@@ -1,4 +1,4 @@
-//! `reconcile`: classify every candidate of a sync, reading and hashing on the extraction pool.
+//! `reconcile`: classify every sync candidate on the extraction pool, pre-filtering by stat.
 
 use std::path::Path;
 
@@ -9,8 +9,10 @@ use super::sync_plan::SyncPlan;
 use crate::run_extraction_pool;
 
 /// Runs `classify_path` for each of `candidates` on `threads` threads (`window` ahead of the gathering, as for
-/// extraction) and gathers the verdicts into a plan, in candidate order. Reading and hashing every file of a large
-/// tree is the cost of a whole-tree sync, so it is spread like extraction is.
+/// extraction) and gathers the verdicts into a plan, in candidate order. Regular files whose recorded size and
+/// nonzero mtime match skip reading unless their grammar failed to load; other files' reads and hashes are spread
+/// like extraction. Grammar-load failures are retried even with matching content; otherwise matching hashes under
+/// a new stat count as unchanged and are also listed for a stat-only refresh.
 pub(super) fn reconcile(
     root: &Path,
     candidates: &[SyncCandidate],
@@ -20,7 +22,7 @@ pub(super) fn reconcile(
     let mut plan = SyncPlan::default();
     let classify = |i: usize| {
         let c = &candidates[i];
-        classify_path(root, &c.path, c.tracked_hash.as_deref(), c.in_scope)
+        classify_path(root, &c.path, c.tracked_hash.as_deref(), c.tracked_stat, c.never_parsed, c.in_scope)
     };
     run_extraction_pool(candidates.len(), threads, window, classify, |i, change| {
         let path = candidates[i].path.clone();
@@ -29,6 +31,10 @@ pub(super) fn reconcile(
             PathChange::Modified => plan.modified.push(path),
             PathChange::Removed => plan.removed.push(path),
             PathChange::Unchanged => plan.unchanged += 1,
+            PathChange::Restat(stat) => {
+                plan.restat.push((path, stat));
+                plan.unchanged += 1;
+            }
             PathChange::Absent => {}
             PathChange::Unreadable(err) => plan.unreadable.push((path, err)),
         }

@@ -20,6 +20,7 @@ mod measurement_settlement;
 mod measurement_shutdown;
 mod measurement_stop;
 mod measurement_worker;
+pub mod merge_candidates;
 pub mod path_change;
 mod pending_change_counts;
 mod set_default_measurement_timeout;
@@ -76,6 +77,8 @@ mod measurement_stop_tests;
 mod measurement_test_support_tests;
 #[cfg(test)]
 mod measurement_worker_tests;
+#[cfg(test)]
+mod merge_candidates_tests;
 #[cfg(test)]
 mod pending_change_counts_tests;
 #[cfg(test)]

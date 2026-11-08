@@ -29,9 +29,10 @@ use ::shared::Severity;
 /// with no nodes and a `no_extractor` warning). Every outcome but `Skipped` and `ReadError` carries a `FileRecord`
 /// stamped `indexed_at`, and every node gets `indexed_at` as its `updated_at` (the decoder's own clock reading is
 /// replaced, so a build with a fixed clock is reproducible); every reference without a file path or a language gets
-/// the file's (a cold build and a sync both write the bundle as made here); a file whose extraction gave no result is recorded with
-/// no nodes and its error, so a later sync does not retry it until it changes. A file's failure is in the bundle,
-/// never an error of this function.
+/// the file's (a cold build and a sync both write the bundle as made here). A file whose extraction gave no result is
+/// recorded with no nodes and its error; sync retries an in-scope, readable `parser_error` file even when its bytes
+/// match, but other errors do not trigger a retry by themselves. A file's failure is in the bundle, never an error
+/// of this function.
 pub fn extract_one(root: &Path, file_path: &str, overrides: &HashMap<String, Language>, indexed_at: i64) -> FileBundle {
     let source = match read_bounded_source(&root.join(file_path)) {
         Ok(source) => source,

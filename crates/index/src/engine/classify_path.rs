@@ -1,27 +1,43 @@
 //! `classify_path`: compare one path on disk with its record.
 
+use std::fs;
 use std::path::Path;
 
 use ::repo_state::engine::path_change::PathChange;
-use ::source_files::hash_content;
-use ::source_files::indexed_text;
-use ::source_files::read_bounded_source;
+use ::source_files::{hash_content, indexed_text, read_bounded_source, stat_of, SourceStat};
 
-/// The fork's per-path reconcile in `sync` for `root`/`path`: `tracked_hash` is the content hash the store records
-/// for it (`None` when it is not indexed) and `in_scope` whether discovery would index it. A path out of scope or
-/// missing on disk is `Removed` when tracked, else `Absent`. Otherwise the file is read as extraction reads it
-/// (`read_bounded_source`, `indexed_text`: an oversize file hashes as its size stamp, unread) and its hash compared:
-/// `Added`, `Modified` or `Unchanged`. A file that is not text to index (an MPEG transport stream named `.ts`) is
-/// `Removed` when tracked, else `Absent`; one that cannot be read is `Unreadable`, and its rows are kept.
+/// The fork's per-path reconcile in `sync` for `root`/`path`: `tracked_hash` is the stored content hash (`None` when
+/// not indexed), `tracked_stat` its optional size and whole-ms mtime, `never_parsed` whether its grammar failed
+/// to load, and `in_scope` whether discovery would index it. Out-of-scope or missing paths are `Removed` when
+/// tracked, else `Absent`, before any stat pre-filter.
 ///
-/// The fork first skips a tracked file whose size and modification time match its record without reading it; that
-/// pre-filter needs the record's stat compared with a stat taken the way extraction takes it, which `::extract_base`
-/// does not expose, so every candidate is read and hashed here.
-pub(super) fn classify_path(root: &Path, path: &str, tracked_hash: Option<&str>, in_scope: bool) -> PathChange {
+/// A regular file whose stat matches a recorded nonzero mtime is `Unchanged` without reading or hashing
+/// (`4fdda779`, `src/extraction/index.ts`:3976-3991), unless `never_parsed`: a grammar-load failure holds no parse
+/// of these bytes, so it skips the pre-filter and matching content is still `Modified` (:3970-3982, :4022).
+/// Rows with a real parse error are deterministic and are not retried. An edit preserving both size and whole-ms
+/// mtime is otherwise missed: the fork's accepted blind spot. Metadata failures and non-files fall through to reading.
+/// Otherwise read as extraction does (`read_bounded_source`, `indexed_text`: an oversize file hashes as its size
+/// stamp, unread). An untracked file is `Added`, a differing hash is `Modified`; a matching hash is `Restat` only
+/// when a supplied stat differs from the one read (:4029-4032), otherwise `Unchanged`. A file that is not text to
+/// index (an MPEG transport stream named `.ts`) is `Removed` when tracked, else `Absent`; read failures are
+/// `Unreadable`, keeping its rows.
+pub(super) fn classify_path(
+    root: &Path,
+    path: &str,
+    tracked_hash: Option<&str>,
+    tracked_stat: Option<SourceStat>,
+    never_parsed: bool,
+    in_scope: bool,
+) -> PathChange {
     let full = root.join(path);
     let gone = || if tracked_hash.is_some() { PathChange::Removed } else { PathChange::Absent };
     if !in_scope || !full.exists() {
         return gone();
+    }
+    if !never_parsed && tracked_stat.filter(|stat| stat.modified_at != 0).is_some_and(|stat| {
+        fs::metadata(&full).is_ok_and(|metadata| metadata.is_file() && stat_of(&metadata, metadata.len()) == stat)
+    }) {
+        return PathChange::Unchanged;
     }
     let source = match read_bounded_source(&full) {
         Ok(source) => source,
@@ -32,7 +48,8 @@ pub(super) fn classify_path(root: &Path, path: &str, tracked_hash: Option<&str>,
     };
     match tracked_hash {
         None => PathChange::Added,
-        Some(hash) if hash == hash_content(&text) => PathChange::Unchanged,
-        Some(_) => PathChange::Modified,
+        Some(hash) if hash != hash_content(&text) || never_parsed => PathChange::Modified,
+        Some(_) if tracked_stat.is_some_and(|stat| stat != source.stat) => PathChange::Restat(source.stat),
+        Some(_) => PathChange::Unchanged,
     }
 }

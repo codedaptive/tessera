@@ -1,6 +1,9 @@
 //! Engine: incremental sync of an index with its tree, from the fork's `ExtractionOrchestrator.sync` and its
-//! helpers (`src/extraction/index.ts`). A whole-tree reconcile (`sync_repo`) or the paths a change set names
-//! (`sync_paths`) are classified by content hash against the store's records; removed files' rows are deleted and
+//! helpers (`src/extraction/index.ts`). Whole-tree syncs (`sync_repo`) heal wiped zero-node rows before loading
+//! tracked records. Reconciles of the whole tree or the paths a change set names (`sync_paths`) pre-filter by size
+//! and nonzero whole-ms mtime, then compare content hashes; a matching hash under a new stat refreshes only the stat.
+//! Tracked grammar-load failures bypass both shortcuts and are re-extracted even when their bytes match.
+//! Removed files' rows are deleted and
 //! other files' edges into them resurrected as references; added and modified files are extracted and written with
 //! the cold build's pieces, other files' edges into them moved onto the new nodes, each file's old rows deleted in
 //! the transaction that writes its new ones; the pending references are resolved with the cold build's resolution
@@ -13,13 +16,16 @@
 //! that count, unlike per-path reconciliation.
 
 mod classify_path;
+mod heal_zero_node_rows;
 mod incoming_edge;
 mod incoming_edges;
+mod never_parsed;
 mod pair_reindexed_nodes;
 mod prepare_replacement;
 mod reattach_edges;
 mod reconcile;
 mod reextract;
+mod refresh_stats;
 mod remove_files;
 mod remove_tracked;
 mod replace_bundles;
@@ -40,7 +46,11 @@ pub mod engine_test_support;
 #[cfg(test)]
 mod classify_path_tests;
 #[cfg(test)]
+mod heal_zero_node_rows_tests;
+#[cfg(test)]
 mod incoming_edges_tests;
+#[cfg(test)]
+mod never_parsed_tests;
 #[cfg(test)]
 mod pair_reindexed_nodes_tests;
 #[cfg(test)]
@@ -51,6 +61,8 @@ mod reattach_edges_tests;
 mod reconcile_tests;
 #[cfg(test)]
 mod reextract_tests;
+#[cfg(test)]
+mod refresh_stats_tests;
 #[cfg(test)]
 mod remove_files_tests;
 #[cfg(test)]

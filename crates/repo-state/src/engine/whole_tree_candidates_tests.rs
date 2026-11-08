@@ -5,7 +5,7 @@ use ::source_files::ScanConfig;
 use crate::git::fake_git::temp_dir;
 
 fn candidate(path: &str, tracked_hash: Option<&str>, in_scope: bool) -> SyncCandidate {
-    SyncCandidate { path: path.into(), tracked_hash: tracked_hash.map(str::to_string), in_scope }
+    SyncCandidate { path: path.into(), tracked_hash: tracked_hash.map(str::to_string), tracked_stat: None, never_parsed: false, in_scope }
 }
 
 #[test]
