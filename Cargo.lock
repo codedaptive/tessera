@@ -681,8 +681,10 @@ dependencies = [
  "extract-base",
  "kernel",
  "regex",
+ "serde_json",
  "shared",
  "source-files",
+ "tree-sitter",
 ]
 
 [[package]]
