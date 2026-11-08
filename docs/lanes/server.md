@@ -1,4 +1,4 @@
-# Server lane (`src/server`, `src/cli`)
+# Server lane (`crates/{host-lock,server-core,server-host}/src`, `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src`)
 
 ## Purpose
 
@@ -12,20 +12,20 @@ The product contract is `docs/SPEC-codegraph-server-2026-10-30.md`; mission and 
 
 ## Boundary
 
-- **Owns:** `src/server/`, `src/cli/`, `tests/server/`, `tests/cli/`.
+- **Owns:** `crates/{host-lock,server-core,server-host}/src/`, `crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/`, `crates/tessera/tests/server/`, `crates/tessera/tests/cli/`.
 - **Tools seam:** `server::protocol::Tool` supplies a descriptor and handler; the tools lane supplies
   the registry and concrete indexed-project handles. Session admission and listing belong here.
 - **Builder seam:** `server::builder::ProjectBuilder` is the server-facing interface; the concrete
   adapter delegates to `sync::BuilderClient`. Queues, watchers, copying and index writes belong to sync.
 - **Storage seam:** server project handles are shared read-side resources, not database writers.
   Store and search implementation details stay with their owning lanes.
-- **Shared policy:** repository discovery and path operations use `src/shared/git/`.
+- **Shared policy:** repository discovery and path operations use `crates/shared/src/git/`.
 - **Outside this lane:** crate-root configuration, the vendored kernel, installation and harness
   deployment. The harness supplies focus and deploys the optional hook; the server is not codeteam-specific.
 
 ## Public surface
 
-The module bridges, `src/server/mod.rs` and `src/cli/mod.rs`, are the export maps.
+The module bridges, `crates/server-host/src/lib.rs` and `crates/cli/src/lib.rs`, are the export maps.
 The useful seams are deliberately smaller than the list of implementation files:
 
 - `protocol::{Session, serve_lines}`: one session's JSON-RPC dispatch and line transport.
@@ -57,12 +57,12 @@ The useful seams are deliberately smaller than the list of implementation files:
 
 ## Current serve wiring
 
-1. `src/cli/run.rs` supplies `tools::registry::tool_registry()` to `serve_command` and sets
+1. `crates/cli/src/run.rs` supplies `tools::registry::tool_registry()` to `serve_command` and sets
    `ServeEnv::builder_program` to the current executable. The registry registers the tools the tools
    lane has served so far (the list is `docs/lanes/tools.md`, "Tools served"); a tool is served only once tools registers it.
-2. `src/cli/serve_engine.rs` builds `OpenProjects` with `tools::project::open_indexed_project`.
+2. `crates/cli-host/src/serve_engine.rs` builds `OpenProjects` with `tools::project::open_indexed_project`.
    That opener supplies the tools lane's `IndexedProject`, not the server's test stand-in.
-3. `src/cli/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
+3. `crates/cli-host/src/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
    directory are available. It runs the executable's `builder` command through sync's `BuilderClient`.
 4. A registered tool call first passes the path/anchor guard and allowlist check. The session asks
    the builder to ensure the project before invoking the handler. The handler chooses the index root
@@ -154,8 +154,8 @@ uniqueness to the user state directory, not globally across all possible state d
 
 ### Environment knobs
 
-`src/cli/serve_env_from_process.rs` records the serving inputs; `src/cli/glyphs_for_terminal.rs`
-reads terminal inputs separately through `src/cli/supports_unicode.rs`. Timing parsers own their defaults and bounds.
+`crates/cli-support/src/serve_env_from_process.rs` records the serving inputs; `crates/cli-support/src/glyphs_for_terminal.rs`
+reads terminal inputs separately through `crates/cli-support/src/supports_unicode.rs`. Timing parsers own their defaults and bounds.
 
 | Input | Purpose |
 |---|---|
@@ -239,7 +239,7 @@ S-2 requires. It does not install hook settings or change the user's permission 
 
 ## Module map
 
-Folders below are under `src/server/`; each bridge declares and re-exports the small-file pieces.
+Folders below are under `crates/{host-lock,server-core,server-host}/src/`; each bridge declares and re-exports the small-file pieces.
 
 | Module | Responsibility |
 |---|---|
@@ -259,10 +259,10 @@ Folders below are under `src/server/`; each bridge declares and re-exports the s
 | `supervise/` | Startup-input alarm and liveness-watchdog backstops. |
 | `writer/` | Project writer/rebuild lock records and ownership checks used by sync. |
 
-`src/cli/` holds the command parsers, launch modes, environment and terminal presentation;
-`src/cli/botlink/` holds single-operation transport and argument handling.
-Sibling unit-test files are declared in the bridges. `tests/server/` exercises session policy,
-real sockets and indexed-tool serving; `tests/cli/` exercises commands and process behavior.
+`crates/{cli,cli-botlink,cli-host,cli-index,cli-nav,cli-support}/src/` holds the command parsers, launch modes, environment and terminal presentation;
+`crates/cli-botlink/src/botlink/` holds single-operation transport and argument handling.
+Sibling unit-test files are declared in the bridges. `crates/tessera/tests/server/` exercises session policy,
+real sockets and indexed-tool serving; `crates/tessera/tests/cli/` exercises commands and process behavior.
 
 ## Fork to Rust mapping (Rust only; there is one port)
 
@@ -270,14 +270,14 @@ These are responsibility mappings, not claims that every fork feature is registe
 
 | Fork responsibility | Rust home |
 |---|---|
-| MCP session and tool dispatch | `src/server/protocol/`, `src/server/engine/` |
-| Launch-root lifecycle and repo/worktree admission | `src/server/anchor/`, `src/shared/git/` |
-| Session focus and tool-surface policy | `src/server/focus/`, `src/server/allowlist/` |
-| Machine daemon, client proxy and external control | `src/server/daemon/`, `src/server/proxy/`, `src/server/control/` |
-| Project cache and idle close | `src/server/projects/` with the tools lane's opener |
-| Lazy builder client and writer ownership | `src/server/builder/`, `src/server/writer/`; builder implementation in `src/sync/` |
-| Worktree PreToolUse hook | `src/server/hook/`, `src/cli/worktree_hook_command.rs` |
-| Command dispatch and one-operation botLink | `src/cli/run.rs`, `src/cli/botlink/` |
+| MCP session and tool dispatch | `crates/{server-core,server-host}/src/protocol/`, `crates/server-host/src/engine/` |
+| Launch-root lifecycle and repo/worktree admission | `crates/server-core/src/anchor/`, `crates/shared/src/git/` |
+| Session focus and tool-surface policy | `crates/server-core/src/focus/`, `crates/server-core/src/allowlist/` |
+| Machine daemon, client proxy and external control | `crates/server-host/src/daemon/`, `crates/server-host/src/proxy/`, `crates/{host-lock,server-host}/src/control/` |
+| Project cache and idle close | `crates/server-core/src/projects/` with the tools lane's opener |
+| Lazy builder client and writer ownership | `crates/server-host/src/builder/`, `crates/host-lock/src/writer/`; builder implementation in `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src/` |
+| Worktree PreToolUse hook | `crates/server-host/src/hook/`, `crates/cli-host/src/worktree_hook_command.rs` |
+| Command dispatch and one-operation botLink | `crates/cli/src/run.rs`, `crates/cli-botlink/src/botlink/` |
 
 ## Known differences and open points
 
@@ -323,20 +323,20 @@ These are responsibility mappings, not claims that every fork feature is registe
   at the outcome root has mode `rebuild`, allowing the handler to use the existing index.
   Unbuilt-directory and unseeded-worktree guidance use server-owned outcome metadata and local server
   state, exercised through `RecordingBuilder`. The production adapter
-  (`src/server/builder/project_ensure_outcome_from_sync.rs`) maps sync's `NoIndex { worktree, unbuilt }`
+  (`crates/server-host/src/builder/project_ensure_outcome_from_sync.rs`) maps sync's `NoIndex { worktree, unbuilt }`
   to `None` with both optional notes kept: paths as sync spelled them, the unsafe reason verbatim. When
   sync sends neither, `None` can still use a local `.git` stat fallback for worktree guidance. This does
   not establish full index-selection parity or wait until a new index is ready.
 - **Builder release waits a bounded time:** `BuilderClient::release`
-  (`src/sync/builder_process/builder_client_release.rs`) waits for the builder's reply at most the
+  (`crates/builder-process/src/builder_process/builder_client_release.rs`) waits for the builder's reply at most the
   client's `stop_wait`, so shutdown does not hang on a builder that never replies; a timeout does not
   confirm that the slot was released. The external `control::request_project_release` takes its own
   timeout and applies read timeouts to server waits.
-- **Load flake:** `tests/cli/server_process.rs:54` (reconnect wait, 10 s per reply) can fail under heavy load; a lane follow-up.
+- **Load flake:** `crates/tessera/tests/cli/server_process.rs:54` (reconnect wait, 10 s per reply) can fail under heavy load; a lane follow-up.
 - **CLI/registry coverage:** the dispatcher implements only the commands listed above, and the production
   registry contains only status/files. Focus infrastructure and the spec do not imply unregistered tools.
 - **Executable naming and remaining hint coverage:** S-6 names the executable `tessera` and retains
-  `codegraph_*` MCP names. `src/cli/serve_info_text.rs` and `src/cli/serve_tty_text.rs` use
+  `codegraph_*` MCP names. `crates/cli-host/src/serve_info_text.rs` and `crates/cli-host/src/serve_tty_text.rs` use
   `shared::PROGRAM_NAME` (`tessera`) for executable hints. The explanatory text preserves the fork's
   tool list and installation/status guidance; those hints do not imply registry or command coverage.
 - **Presentation/identity:** `protocol::server_info` reports name `codegraph` and this crate's version,
@@ -346,28 +346,27 @@ These are responsibility mappings, not claims that every fork feature is registe
 ## Validation commands
 
 Run narrow commands from the worktree through make. These are reference commands; this guide is not
-itself a test receipt. Each completed index-command push requires all four selections and `make check`.
+itself a test receipt. Each completed index-command landing requires the lane's crates, its two test folders and `make check`.
 
 ```sh
-make zone-test-one DIR=src/server
-make zone-test-one DIR=src/cli
-make zone-test-one DIR=tests/server
-make zone-test-one DIR=tests/cli
+make zone-test-one DIR=crates/<crate>        # each of host-lock, server-core, server-host, cli-support, cli-index, cli-nav, cli-host, cli-botlink
+make zone-test-one DIR=crates/tessera/tests/server
+make zone-test-one DIR=crates/tessera/tests/cli
 make zone-test-status
 make check
 ```
 
-`tests/server/serve_real_tools.rs` contains assertions for status/files against a real index and
-builder startup/shutdown. `tests/server/machine_server.rs` covers shared clients, idle/release and
-shutdown over a socket. `tests/cli/index_commands.rs` ports the fork's explicit-index-path,
+`crates/tessera/tests/server/serve_real_tools.rs` contains assertions for status/files against a real index and
+builder startup/shutdown. `crates/tessera/tests/server/machine_server.rs` covers shared clients, idle/release and
+shutdown over a socket. `crates/tessera/tests/cli/index_commands.rs` ports the fork's explicit-index-path,
 noninteractive init and schema-less CLI/init cases, plus sync/uninit and release/hook lifecycle checks.
 Sibling unit tests cover root safety, result branches, command parsing, locks and scoped watchdogs.
 Their existence is not a receipt. No whole-product suite is run by the server lane.
 
 ## Doc drift
 
-Keep the wiring and tool inventory tied to `src/cli/run.rs`, `src/cli/serve_engine.rs`,
-`src/cli/serve_builder.rs` and `src/tools/registry/tool_registry.rs` when those seams change.
+Keep the wiring and tool inventory tied to `crates/cli/src/run.rs`, `crates/cli-host/src/serve_engine.rs`,
+`crates/cli-host/src/serve_builder.rs` and `crates/cli/src/registry/tool_registry.rs` when those seams change.
 Update the two open points only after their owning implementations change, not from a handoff claim.
 S-2's hook command and S-3's allowlist/release control request are implemented, not absent features.
 S-6's executable-name policy does not make the remaining fork hints accurate.

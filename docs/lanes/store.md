@@ -1,7 +1,7 @@
 # docs/lanes/store.md (draft for the orchestrator to place; replaces the store-schema draft)
 
 ## Purpose
-`src/store` is Tessera's index database, its own format on PersistenceKit (rulings R-2, R-3). It holds:
+`crates/store/src` is Tessera's index database, its own format on PersistenceKit (rulings R-2, R-3). It holds:
 - the format: tables and indexes as a Kit `SchemaDeclaration`, its kit id and version;
 - `Store`: opening the index as the one writer (the builder) or as a reader (the server), batched writes in one
   transaction, the lookups other lanes need, deleting a file's rows for a sync, parking failed references, counts;
@@ -12,7 +12,7 @@
 Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (with the measurement).
 
 ## Boundary
-- **Owns:** `src/store/`, `tests/store/`.
+- **Owns:** `crates/store/src/`, `crates/store/tests/store/`.
 - **Uses:** `crate::shared` unchanged; `persistence-kit` (path dependency, v1.1.0) for every database access (R-12, R-13).
   Two read-only `rusqlite` checks remain in `location/probe_schema.rs` and `location/probe_wal.rs` until store-kit-only
   moves them onto the Kit (S-49; S-19 withdrawn). No other production engine access. Deleting a discarded index's files
@@ -209,13 +209,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     a live connection's POSIX locks. Non-WAL and NOTADB/CORRUPT files are `SchemaVersion { found: 0 }` (S-22);
     open/I/O failures are `Unreadable`; SQLite's lock still held past the reader's `READER_BUSY_TIMEOUT_SECS` (5 s,
     the same wait the Kit connection then gets) is the retryable `StoreError::Kit` (`is_busy`), never `Unreadable`
-    (S-27). `tests/store/reader_lock.rs` asserts a reader's lock before and after another
+    (S-27). `crates/store/tests/store/reader_lock.rs` asserts a reader's lock before and after another
     reader opens; the probe's sibling tests check main-file bytes and mtime. SQLite-managed `-wal`/`-shm` creation
     beside a WAL-format file (including a damaged one) is allowed (S-24); missing and non-WAL inputs create nothing;
   - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
   - it reads the version with a plain query.
 
-  `tests/store/kit_contract.rs` fails if any of these Kit behaviours changes.
+  `crates/store/tests/store/kit_contract.rs` fails if any of these Kit behaviours changes.
 - **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
   `delete_references_by_row_id` / `delete_edges_by_id` /
@@ -228,7 +228,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   transaction or a failed `COMMIT` takes the new value with it. `set_metadata` is not a write transaction and does not
   move it. The first commit on a store starts it from the clock in microseconds, not 1, so an index discarded and
   rebuilt starts above every value the old one reached. An unreadable value is an error, never a restart.
-  `revision_tests.rs`, `write_transaction_tests.rs` and `tests/store/search_reads.rs` pin this.
+  `revision_tests.rs`, `write_transaction_tests.rs` and `crates/store/tests/store/search_reads.rs` pin this.
 - **Dominant-file memo (S-16).** The memo is a field on `Store`, keyed on `revision`, retained only on a reader
   (`writable == false`), including a None answer. Writers compute every time and see their own uncommitted rows;
   rolled-back answers cannot be cached. Construction starts empty and `reconnect` drops it. Metadata-only writes
@@ -241,12 +241,12 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   again gets new, higher ones. The fork's `INSERT OR REPLACE` instead moves a node stored again without a delete to
   the end. A sync deletes a file's rows before writing its new ones (sync's `replace_bundles`), so on that path
   the orders agree; a stored id written again without a delete is where they differ.
-  `tests/store/kit_contract.rs` pins that the Kit's quoted `"rowid"` reads SQLite's row key.
+  `crates/store/tests/store/kit_contract.rs` pins that the Kit's quoted `"rowid"` reads SQLite's row key.
 - **A failed `COMMIT` never leaves a transaction open** (Kit issue 4, `docs/MOOT-KIT-ISSUES.md`). The Kit lowers its
   depth before `COMMIT`, so after a failed commit its rollback does nothing and its next `BEGIN` fails. The store
   replaces the writer's connection instead (`Store::reconnect`): closing the old one rolls its transaction back and
   frees the write lock; the Kit's `open` then runs on the new one. The commit's error is still returned.
-  `write_transaction_tests.rs` and `tests/store/failed_commit.rs` force the failure with a foreign key deferred to
+  `write_transaction_tests.rs` and `crates/store/tests/store/failed_commit.rs` force the failure with a foreign key deferred to
   `COMMIT`, added from a raw connection, and show the next write commits.
 - **What the fork's SQL did that the Kit cannot:**
   - Nodes: insert, then upsert on a duplicate id. The last node of a repeated id in a batch wins. Empty id, name or
@@ -259,7 +259,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - **Row conventions:**
   - a flag is written 1 or 0 and read as `== 1`, so a node flag or a file's `generated` written as `None` reads back
     `Some(false)`: the store always holds a known value, as `FileRecord::generated`'s doc says
-    (`tests/store/unknown_flags.rs`);
+    (`crates/store/tests/store/unknown_flags.rs`);
   - an absent optional is NULL (an edge's coordinates are the exception);
   - JSON is compact, keeps its key order, and reads as `None` when empty, malformed or of the wrong shape;
   - unknown enum text is `RowError::UnknownValue`.
@@ -284,7 +284,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   provide no index bounds. The order must equal either kind/file/start-line/id or rowid order; anything else
   keeps SQL. The SQL fallback performs length ordering and LIMIT in Rust, so those do not affect its native
   scan plan. The calibration is a name-free projection, not another load of the name haystack and not a scan
-  per word. `tests/store/name_substring_index.rs` compares exact ordered results with **full-row** LIKE SQL,
+  per word. `crates/store/tests/store/name_substring_index.rs` compares exact ordered results with **full-row** LIKE SQL,
   across the fork's patterns, Unicode/ASCII cases, all/single/multiple/repeated kinds, prefix exclusion, and
   signed limits, under statistics proving both table and kind-index plans. It does not use id-only SQL as an oracle.
   `name_substring_acceleration_tests.rs` additionally checks the retained order for every oracle kind shape
@@ -308,7 +308,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   about 60 ms of CPU (table below), almost all of it the delete's `COMMIT`. `replace_file_rows` does both in one
   transaction (one `COMMIT`; see Measurements).
 
-## Measurements (`tests/store/measurement.rs`)
+## Measurements (`crates/store/tests/store/measurement.rs`)
 200,000 nodes, 600,000 edges, 4,000 files, release build, 2026-10-31. The machine was shared (load average about
 50), so wall time swung by up to 2x between runs; changes were judged by instructions retired, which load barely
 moves, with CPU time as a check.
@@ -364,8 +364,8 @@ Tried and not kept, because the numbers did not move:
 - **Out:** nothing in the crate calls `store` yet. The builder (sync), the tools and the server are its callers.
 
 ## Validation
-- `make zone-test-one DIR=src/store`
-- `make zone-test-one DIR=tests/store`; the measurement:
+- `make zone-test-one DIR=crates/store` (lib and integration tests)
+- `make zone-test-one DIR=crates/store/tests`; the measurement:
   `CARGO_TEST_ARGS="--release -- --ignored --nocapture --test-threads=1"` (about 7 minutes; one test at a time so the
   timings do not overlap); the bump and catalog alone: add `measure_the_revision_bump` (about 1 minute); the
   one-file replace alone: `measure_the_one_file_replace`.

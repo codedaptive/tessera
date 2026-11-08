@@ -1,6 +1,6 @@
 # Lane guide: extract
 
-Owner: the `extract` lane (`Coord-extract`). Walls: `src/extract`, `tests/extract`. Ports the extraction half of
+Owner: the `extract` lane (`Coord-extract`). Walls: the crates `source-files`, `extract-base`, `extract-preparse`, `extract-erlang` and `extract` (`rules/product.md`, R-22). Ports the extraction half of
 CodeGraph's `src/extraction` (the fork at commit `4fdda779`, codegraph-hub 1.6.2-sm.12, R-18; citations naming `f2b04c92`
 lines stay true for that commit) to Rust, around the parsing kernel mounted from `kernel/`.
 
@@ -26,36 +26,36 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
 
 ## Boundary
 
-- **Owns:** `src/extract/`, `tests/extract/` (fixtures under `tests/extract/fixtures`, goldens under
-  `tests/extract/golden`).
+- **Owns:** `crates/{extract,extract-base,extract-erlang,extract-preparse,source-files}/src/`, `crates/extract/tests/extract/` (fixtures under `crates/extract/tests/extract/fixtures`, goldens under
+  `crates/extract/tests/extract/golden`).
 - **`kernel/` (the orchestrator's):** upstream's walkers, used unchanged and reached as `crate::<module>` (the crate
   root mounts them). Extract replaces only upstream's Node layer (`kernel/src/lib.rs`, not compiled): its
   `extract_file` dispatch and its `cfnptr_scan_files`. A parser fix goes upstream, never into `kernel/`.
-- **`src/shared` (the orchestrator's):** the data model extract fills (`Node`, `Edge`, `UnresolvedReference`,
+- **`crates/shared/src` (the orchestrator's):** the data model extract fills (`Node`, `Edge`, `UnresolvedReference`,
   `ExtractionResult`, `ExtractionError`, `FileRecord`, `Language`).
 - **Store:** extract writes nothing to the database and opens no store.
 - **`codegraph.json`:** extract reads the project's config file (`load_*`, mtime-cached per root) and writes it in one
   place only, `add_include_ignored_patterns`, which a caller runs when the user accepts the fork's ignored-repository
   offer (server's CLI); nothing in extract writes it unasked. Wiring the loaded config into builds, syncs and the
   watcher is sync's (S-23, sync-scan-config); `deprioritize` in ranking is tools' (tools-deprioritize).
-- **Sync:** calls extract per file (`src/sync/index/extract_one.rs`: `extract_file` for `KERNEL_LANGUAGES`,
+- **Sync:** calls extract per file (`crates/index/src/index/extract_one.rs`: `extract_file` for `KERNEL_LANGUAGES`,
   `extract_markup_file` for every other language) and maps a `KernelError` to the file's error entry
-  (`src/sync/index/kernel_error_entry.rs`). Discovery's `ScanConfig`, `ScopeIgnore`, `build_scope_ignore`,
+  (`crates/index/src/index/kernel_error_entry.rs`). Discovery's `ScanConfig`, `ScopeIgnore`, `build_scope_ignore`,
   `scan_directory`, `is_source_file` and `is_codegraph_data_dir` serve its build and watcher. The per-file outcome,
   batching and writing are sync's.
 - **Resolve:** links the references extract leaves. The fork's framework extractors (Spring, Drupal, Play, under its
   `src/resolution/frameworks/`) are resolve's; neither extract entry runs them. `cfnptr_scan_files` is for resolve's
   fn-pointer synthesizer (no caller yet). Resolve's test support calls `extract_file` and `detect_language`.
 - **Tools:** reads `is_generated_file` for search ranking from `crate::shared` directly
-  (`src/tools/graph/store_reader/store_graph_generated_file_predicate.rs:5`).
-- **`is_generated_file` and `is_minified_content` live in `crate::shared`** (`src/shared/is_generated_file.rs`,
-  `src/shared/is_minified_content.rs`); extract's `detect_generated_file` calls both there, and tools and resolve
+  (`crates/graph/src/graph/store_reader/store_graph_generated_file_predicate.rs:5`).
+- **`is_generated_file` and `is_minified_content` live in `crate::shared`** (`crates/shared/src/is_generated_file.rs`,
+  `crates/shared/src/is_minified_content.rs`); extract's `detect_generated_file` calls both there, and tools and resolve
   import them from `crate::shared`. extract-test-cleanup removed the `is_generated_file` re-export, and grammar-walker
   removed the `is_minified_content` one (K-9); `generated/` re-exports neither.
 
 ## Public surface (`tessera::extract`)
 
-From `src/extract/mod.rs` and the submodule `mod.rs` files it `pub use *`s:
+From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub use *`s:
 
 | Module | What it exports |
 |---|---|
@@ -76,7 +76,7 @@ From `src/extract/mod.rs` and the submodule `mod.rs` files it `pub use *`s:
 Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `mybatis`, `sfc`, `liquid`) is
 `pub(crate)` or private: reached only through the two entries.
 
-### How a caller runs it (the shape of `src/sync/index/extract_one.rs`, simplified)
+### How a caller runs it (the shape of `crates/index/src/index/extract_one.rs`, simplified)
 
 ```rust
 let source = read_bounded_source(&root.join(path))?;          // bytes: None when over the limit
@@ -168,8 +168,8 @@ Taken from each module's doc comment.
 
 ## Kernel or Rust: the defer rule
 
-What the code hands to the kernel and what it does itself (`src/extract/extract_file.rs`,
-`src/extract/preparse/pre_parse.rs`, `src/extract/extract_markup_file.rs`):
+What the code hands to the kernel and what it does itself (`crates/extract/src/extract_file.rs`,
+`crates/extract-preparse/src/preparse/pre_parse.rs`, `crates/extract/src/extract_markup_file.rs`):
 
 - **Kernel:** the walk and the tree, for the 20 `KERNEL_LANGUAGES` only (`kernel_languages.rs`, checked against
   `crate::langs::LANGUAGES` by its test). `extract_file` refuses any other language as `Unsupported` before the call.
@@ -183,7 +183,7 @@ What the code hands to the kernel and what it does itself (`src/extract/extract_
   `defer: nesting too deep` (`kernel/src/stack.rs`). `extract_file` maps any message containing
   `defer:` to `KernelError::Defer` and returns no result: the CommonJS and macro-method passes do not run. The fork
   takes its wasm `TreeSitterExtractor` path for such a file; Tessera has no fallback. Sync records the file with no
-  nodes and a `kernel_defer` error (`src/sync/index/kernel_error_entry.rs`).
+  nodes and a `kernel_defer` error (`crates/index/src/index/kernel_error_entry.rs`).
 - **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
   refusal into a warning (no code) naming the language and the kernel's message, and the block gives no nodes. Razor
   calls `extract_file` itself (`sfc/razor/razor_block_refs.rs`): a declined C# block gives no references and a warning
@@ -193,7 +193,7 @@ What the code hands to the kernel and what it does itself (`src/extract/extract_
 
 ## The 21 languages the kernel lacks
 
-`TS_SIDE_LANGUAGES` (`src/extract/ts_side_languages.rs`), with what happens today. `extract_file` gives every one of them
+`TS_SIDE_LANGUAGES` (`crates/extract-base/src/ts_side_languages.rs`), with what happens today. `extract_file` gives every one of them
 `Unsupported`; the column is `extract_markup_file`'s answer, which is the path sync takes.
 
 | Language | Today | Code |
@@ -204,7 +204,7 @@ What the code hands to the kernel and what it does itself (`src/extract/extract_
 | xml | extracted: file node; for a MyBatis or iBatis mapper its statements, includes and `contains` edges | `mybatis/` |
 | yaml, twig, properties | file-level only: an empty result (no file node), `duration_ms` 0 | `file_level_languages.rs` |
 | erlang | extracted through the generic walker with the Erlang hooks (`ErlangExtractor`) | `extract_markup_file.rs:30`, `tree_sitter/`, `erlang/` |
-| arkts, pascal, objc, solidity, nix, cfml, cfscript, cfquery, cobol, vbnet, terraform | no extraction: `NotMarkup`; sync stores the file with no nodes and a `no_extractor` warning | `extract_markup_file.rs`, `src/sync/index/kernel_error_entry.rs` |
+| arkts, pascal, objc, solidity, nix, cfml, cfscript, cfquery, cobol, vbnet, terraform | no extraction: `NotMarkup`; sync stores the file with no nodes and a `no_extractor` warning | `extract_markup_file.rs`, `crates/index/src/index/kernel_error_entry.rs` |
 
 In the fork (`src/extraction/tree-sitter.ts` `extractFromSource`), arkts, pascal, objc, solidity, nix, cobol, vbnet,
 erlang and terraform run through its generic `TreeSitterExtractor`. `cfml` and `cfscript` files go to the hand-written
@@ -265,14 +265,14 @@ Tessera replaces the fork.
   a non-string schema name is written as text, as a template literal writes it (`liquid/schema_name.rs`); a lone
   surrogate in a name becomes U+FFFD; schema-name arrays deeper than 256 are written empty past that depth
   (`liquid/json/js_value_string.rs`). The reader is our own, not a crate: `jsonc-parser` 0.34 differs from npm
-  `jsonc-parser` on four inputs (`tests/extract/jsonc_crate_comparison.rs`; the crate is a dev-dependency only).
+  `jsonc-parser` on four inputs (`crates/extract/tests/extract/jsonc_crate_comparison.rs`; the crate is a dev-dependency only).
 - **Fork quirks kept on purpose** (the goldens pin them): the Svelte template-call column is the expression's `{`
   plus the call's offset, one before the callee (`sfc/svelte/svelte_template_calls.rs`); an Astro open expression sits
   at the line's last `{` (`sfc/astro/astro_template_calls.rs`). The markup-sfc request also lists `async *gen()` read as
   member `async`, Svelte `{$state()}` read as a call to `state` and Razor's tag regex on every line; the code does not
   mark those.
 - **Line starts** count `\n` only (`js/line_starts.rs`); U+2028 and U+2029 do not start a line.
-- **Goldens are our own output** (`tests/extract/golden`), not the fork's. Leads compared some outside make: the
+- **Goldens are our own output** (`crates/extract/tests/extract/golden`), not the fork's. Leads compared some outside make: the
   fork's MyBatis extractor matched on all 17 XML fixtures; its Svelte, Vue, Astro and Razor extractors on 58 of 59
   (`edge/deferred.vue` differs: the kernel refuses a broken script); its Liquid extractor on 26 of 28 (the two listed
   above). Parity proves the rest (R-5).
@@ -281,14 +281,15 @@ Tessera replaces the fork.
 
 | Purpose | Command |
 |---|---|
-| Unit tests of the lane | `make zone-test-one DIR=src/extract` (filter: `CARGO_TEST_ARGS=<name>`) |
-| Integration tests (fixtures, goldens, discovery over throwaway git repos) | `make zone-test-one DIR=tests/extract` |
+| The whole zone | `make zone-test-one DIR=crates/<crate>` for each of `source-files`, `extract-base`, `extract-preparse`, `extract-erlang`, `extract` (each runs its lib and integration tests) |
+| One module's unit tests | `make zone-test-one DIR=crates/<crate>/src/<module>` (filter: `CARGO_TEST_ARGS=<name>`) |
+| Integration tests (fixtures, goldens, discovery over throwaway git repos) | `make zone-test-one DIR=crates/extract/tests` |
 | Records | `make zone-test-status` |
 | Type check (the push gate) | `make check` |
 | Format | `make fmt` |
-| File length | `find src/extract -name '*.rs' ! -name '*_tests.rs' -exec wc -l {} + \| sort -n \| tail` |
+| File length | `find crates/{extract,extract-base,extract-erlang,extract-preparse,source-files}/src -name '*.rs' ! -name '*_tests.rs' -exec wc -l {} + \| sort -n \| tail` |
 
-The golden writers in `tests/extract` are `#[ignore]`d; they rewrite `tests/extract/golden` when run by name.
+The golden writers in `crates/extract/tests/extract` are `#[ignore]`d; they rewrite `crates/extract/tests/extract/golden` when run by name.
 
 ## Doc drift
 

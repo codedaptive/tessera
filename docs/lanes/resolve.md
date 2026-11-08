@@ -1,6 +1,6 @@
 # Lane guide: resolve
 
-Owner: the `resolve` lane (`Coord-resolve`). Walls: `src/resolve`, `tests/resolve`. Ports CodeGraph's `src/resolution`
+Owner: the `resolve` lane (`Coord-resolve`). Walls: the crates `strip-comments`, `resolve-base` and `resolve`, and `crates/tessera/tests/resolve` (`rules/product.md`, R-22). Ports CodeGraph's `src/resolution`
 (the fork at commit `4fdda779`, codegraph-hub 1.6.2-sm.12, R-18; citations naming `f2b04c92` lines stay true for that
 commit; about 81k lines) to Rust, a feature at a time.
 
@@ -148,8 +148,8 @@ languages; resolution uses `resolve_languages` when supplied, including an expli
 `initialize` clears the caches and detects again. `clear_caches` alone keeps the detection.
 
 The resolve tests compose the kernel, frameworks and store inside this lane. Product-wide wiring of framework
-extraction is not done yet: it belongs to the extract lane (`src/extract/extract_file.rs`) and the sync lane
-(`src/sync/index/extract_one.rs`). The fork's two Markdown import guards are omitted (S-37). Nothing in the pinned
+extraction is not done yet: it belongs to the extract lane (`crates/extract/src/extract_file.rs`) and the sync lane
+(`crates/index/src/index/extract_one.rs`). The fork's two Markdown import guards are omitted (S-37). Nothing in the pinned
 fork produces Markdown-language nodes, so no answer changes. The code-family gate stays. If Markdown support comes
 to both products, it brings its guards.
 
@@ -269,7 +269,7 @@ to both products, it brings its guards.
   `regex`, `serde_json` (with `preserve_order`), `sha2`.
 - Consumers (planned): the sync lane and the server call `resolve_store_references` (or `ReferenceResolver` over a
   `StoreContext`); `StoreContext`, the store-backed `ResolutionContext`, lives in this lane. Nothing outside
-  `src/resolve` calls them yet.
+  `crates/{resolve,resolve-base,strip-comments}/src` calls them yet.
 
 ## Fork to Rust mapping (Rust only; there is one port)
 
@@ -325,11 +325,11 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
 
 | Purpose | Command |
 |---|---|
-| Unit tests of the lane | `make zone-test-one DIR=src/resolve` (a module: `DIR=src/resolve/import_path`) |
-| Integration tests | `make zone-test-one DIR=tests/resolve` |
+| Tests of the lane | `make zone-test-one DIR=crates/<crate>` for each of `strip-comments`, `resolve-base`, `resolve` (a module: `DIR=crates/resolve-base/src/import_path`) |
+| Integration tests | `make zone-test-one DIR=crates/tessera/tests/resolve` |
 | Type check | `make check` |
-| Format only this lane | `make fmt-one DIR=src/resolve/<folder>` or `DIR=tests/resolve` (never `make fmt`: it also rewrites `kernel/` through `src/lib.rs`) |
-| File length | `make lines DIR=src/resolve`: source files over roughly 150 lines of code, counted as R-10 counts them |
+| Format only this lane | `make fmt-one DIR=crates/<crate>/src/<folder>` or `DIR=crates/tessera/tests/resolve` (never `make fmt`: it formats the whole workspace) |
+| File length | `make lines DIR=crates/<crate>`: source files over roughly 150 lines of code, counted as R-10 counts them |
 
 ## Next features, in order
 

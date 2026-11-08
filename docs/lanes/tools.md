@@ -1,4 +1,4 @@
-# Tools lane (`src/tools`, `tests/tools`)
+# Tools lane (`crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src`, `crates/tessera/tests/tools`)
 
 ## Purpose
 
@@ -7,27 +7,27 @@ The tools lane holds each MCP tool's logic and its output text. The agent reads 
 text as the pinned TypeScript fork at commit 4fdda779, codegraph-hub 1.6.2-sm.12 (R-18; `docs/MISSION-tessera-2026-10-30.md:23-25`,
 `docs/RULINGS.md` R-5 and R-1, `team/settled.md` S-6).
 
-The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown.md`, `src/tools/mod.rs`):
+The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown.md`, `crates/tool-support/src/lib.rs`):
 
-- `src/graph/` into `src/tools/graph/`: traversal, queries, symbol lookup, the graph reader.
-- `src/search/` into `src/tools/search/`: query parsing, tokenizing, BM25 ranking, node scoring.
-- `src/context/` into `src/tools/explore/context/`: context assembly and formatting for explore.
-- The tool handlers in `src/mcp/tools.ts` into `src/tools/handlers/`, one folder per tool.
+- `src/graph/` into `crates/graph/src/graph/`: traversal, queries, symbol lookup, the graph reader.
+- `src/search/` into `crates/search/src/search/`: query parsing, tokenizing, BM25 ranking, node scoring.
+- `src/context/` into `crates/tool-explore/src/explore/context/`: context assembly and formatting for explore.
+- The tool handlers in `src/mcp/tools.ts` into `crates/{tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src/handlers/`, one folder per tool.
 
 Status in one line: status, files, search, node, callers, callees, impact, explore and grep are on main; blast, orphans and suspects are not ported. "Tools served" has the table.
 
 ## Boundary
 
-**Owns:** `src/tools/` and `tests/tools/` (`rules/product.md`, "Each lane owns module folders under `src/`").
+**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-nav`, `tool-status`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
 
-**Consumes, by import (counted with grep over `src/tools`, not every use reviewed):**
+**Consumes, by import (counted with grep over `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src`, not every use reviewed):**
 
-- `crate::store`: a read-only `Store` (`Store::open_reader`, `src/tools/graph/store_reader/store_graph_open.rs`),
+- `crate::store`: a read-only `Store` (`Store::open_reader`, `crates/graph/src/graph/store_reader/store_graph_open.rs`),
   its reads and `store::location::database_path`. Store code is the store lane's.
-- `crate::server`: `Tool`, `ToolCall`, `SessionCall`, `ToolRegistry` (`src/server/protocol/`); `OpenProjects`
-  and `ProjectHandle` (`src/server/projects/`); `project_as_any`; `index_root_admission`; `ToolAllowlist`.
+- `crate::server`: `Tool`, `ToolCall`, `SessionCall`, `ToolRegistry` (`crates/{server-core,server-host}/src/protocol/`); `OpenProjects`
+  and `ProjectHandle` (`crates/server-core/src/projects/`); `project_as_any`; `index_root_admission`; `ToolAllowlist`.
 - `crate::sync`: `detect_worktree_index_mismatch`, `worktree_mismatch_notice`, `WorktreeIndexMismatch`,
-  `SystemGit` (`src/tools/registry/project_tool_call_with_answer.rs`), `SearchSink`, and `changes_since_index`
+  `SystemGit` (`crates/tool-support/src/registry/project_tool_call_with_answer.rs`), `SearchSink`, and `changes_since_index`
   with `ChangesSinceIndexOptions` and `PendingChangeCounts` (`handlers/status/read_status_changes.rs`). Sync owns
   the builder, every index write and the change measurement.
 - `crate::shared`: `Node`, `Edge`, `NodeKind`, `EdgeKind`, `Language`, `FileRecord`, `is_test_path`,
@@ -47,7 +47,7 @@ Status in one line: status, files, search, node, callers, callees, impact, explo
 
 ## Public surface
 
-One line per item. Paths are under `src/tools/` unless shown.
+One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src/` unless shown.
 
 **Registry** (`registry/`)
 
@@ -139,7 +139,7 @@ One line per item. Paths are under `src/tools/` unless shown.
 
 ## Tools served
 
-Source: `src/tools/registry/tool_registry.rs` (integration, 2026-11-03, with tools-explore). It registers eight
+Source: `crates/cli/src/registry/tool_registry.rs` (integration, 2026-11-03, with tools-explore). It registers eight
 tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 
 | MCP name | Handler file | State |
@@ -170,7 +170,7 @@ the worktree notice. `codegraph_status` sets its worktree notice off because it 
 The server gives a tool two trusted inputs, separate from wire arguments (`docs/lanes/server.md`, "Trusted
 tool-session context").
 
-- **Listing policy (S-25).** `SessionCall.allowlist` (`src/server/protocol/session_call.rs`) is the session's own
+- **Listing policy (S-25).** `SessionCall.allowlist` (`crates/server-core/src/protocol/session_call.rs`) is the session's own
   `ToolAllowlist`. `registry/explore_tool_call.rs` calls
   `session.allowlist.is_listed("codegraph_node")` and passes the result to
   `registry/handle_explore_in_session.rs`. That result decides whether explore's follow-up text names
@@ -197,7 +197,7 @@ argument named `has_builder` has no influence on `SessionCall.has_builder` (`doc
 
 ## Module map
 
-Folders under `src/tools/`. Each folder's `mod.rs` is the export map. The `explore/` folders and `handlers/explore/`
+Folders under `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src/`. Each folder's `mod.rs` is the export map. The `explore/` folders and `handlers/explore/`
 come with tools-explore.
 
 | Folder | Holds |
@@ -273,7 +273,7 @@ Each item says where the difference is recorded.
 3. **Latest index time.** Closed by tools-index-root: status reads `Store::last_indexed_at`
    (`handlers/status/read_status_facts.rs`), the fork's aggregate.
 4. **Index root.** Closed by tools-index-root: each tool call selects its index root with the server's
-   `select_index_root_for_call` (the fork's `selectIndexRoot` rules, `src/server/anchor/`) and the session's trusted
+   `select_index_root_for_call` (the fork's `selectIndexRoot` rules, `crates/server-core/src/anchor/`) and the session's trusted
    `has_builder`.
 5. **Shared helpers.** Tools use `crate::shared::is_test_file` and `crate::shared::locale_compare`; the tools copies
    are gone (tools-index-root). `locale_compare` orders printable ASCII as ICU does and other characters by code
@@ -286,7 +286,7 @@ Each item says where the difference is recorded.
    `context_search_nodes` and `context_camel_matches`. No group-level explore penalty.
 8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
    roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
-   statements count each. `make lines DIR=src/tools` lists nothing by that count.
+   statements count each. `make lines DIR=crates/<crate>` listed nothing by that count before the split (R-22 moves no file's size).
 9. **Not ported.** `blast`, `orphans`, `suspects`, the fresh and checkpoint flags, and dead-code. See "Tools served".
 10. **Did-you-mean and aggregation notes.** `handlers/symbols/find_all_symbols.rs` follows the fork's
     `findAllSymbols` by its own file comment. No golden comparison is recorded for it here.
@@ -296,11 +296,11 @@ Each item says where the difference is recorded.
 Run through make from the lane's worktree (`rules/product.md`; `.claude/skills/zone-tests`).
 
 ```sh
-make zone-test-one DIR=src/tools
-make zone-test-one DIR=tests/tools
+make zone-test-one DIR=crates/<crate>        # each of the eight crates: lib and integration tests
+make zone-test-one DIR=crates/tessera/tests/tools
 make check
-make lines DIR=src/tools
-make fmt-one DIR=src/tools/<folder>
+make lines DIR=crates/<crate>
+make fmt-one DIR=crates/<crate>/src/<folder>
 make zone-test-status
 ```
 
@@ -310,7 +310,7 @@ grew past the ceiling, and still counts as a test file. `make fmt-one` formats o
 `src/` or `tests/`. Lanes never run `make fmt`: it also rewrites `kernel/` through `src/lib.rs`'s `#[path]` lines. `zone-test-one` comes from codeteam's
 `zone.mk`, not from this repo's Makefile.
 
-Status tests (tools-status-tests-parallel, K-16): a `tests/tools` test that calls `codegraph_status` first binds
+Status tests (tools-status-tests-parallel, K-16): a `crates/tessera/tests/tools` test that calls `codegraph_status` first binds
 `let _status = status_calls();` (one process-wide lock; dropping the guard runs
 `crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`), and an audit
 test enforces it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
@@ -322,7 +322,7 @@ keeps 8 s. A test that needs the timeout to answer unknown is a `src` unit test 
 unit test: the lib test binary would race sync's two 8 s default assertions.
 
 ## codegraph_grep (tools-grep)
-- **The search.** `grep_index(project, pattern, &GrepOptions) -> Result<GrepResult, GrepError>` (`src/tools/grep/`). It is ripgrep-backed: `CODEGRAPH_RG` first, then `rg` on the PATH.
+- **The search.** `grep_index(project, pattern, &GrepOptions) -> Result<GrepResult, GrepError>` (`crates/tool-grep/src/grep/`). It is ripgrep-backed: `CODEGRAPH_RG` first, then `rg` on the PATH.
 - **Options.** `in`, `fixed`, `ignore_case` and `strict`, a 300-hit cap, `json`, and session focus.
 - **Each hit** carries its enclosing symbol and in-degree. There is a stale-file group.
 - **Renderers.** `format::{format_grep_result, zero_hit_note, grep_result_json}`.

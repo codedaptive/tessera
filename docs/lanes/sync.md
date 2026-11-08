@@ -1,18 +1,18 @@
-# Sync lane (`src/sync`, `tests/sync`)
+# Sync lane (`crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src`, `crates/tessera/tests/sync`)
 
 ## Purpose
 
 The sync lane keeps a code index in step with its worktree. It owns:
 
-- the live file watcher and the syncs it triggers (`src/sync/watcher/`, `src/sync/watch_sync/`);
-- incremental sync, whole tree or named paths (`src/sync/engine/`);
-- the cold build of a root (`src/sync/index/`) and the shared build, sync and discard operations callers use
-  (`src/sync/project_index/`);
-- the builder: its job queue on a QueueKit file (`src/sync/queue/`), its in-process service (`src/sync/builder/`),
-  and the process and client that run it (`src/sync/builder_process/`);
+- the live file watcher and the syncs it triggers (`crates/watcher/src/watcher/`, `crates/watch-sync/src/watch_sync/`);
+- incremental sync, whole tree or named paths (`crates/{index,repo-state}/src/engine/`);
+- the cold build of a root (`crates/index/src/index/`) and the shared build, sync and discard operations callers use
+  (`crates/{index,watcher}/src/project_index/`);
+- the builder: its job queue on a QueueKit file (`crates/builder/src/queue/`), its in-process service (`crates/builder/src/builder/`),
+  and the process and client that run it (`crates/builder-process/src/builder_process/`);
 - the worktree pieces that are ported: listing, borrowed-index detection, the nearest indexed sibling
-  (`src/sync/worktree/`), the git seam (`src/sync/git/`), and commit and dirty-path state (`src/sync/git_state/`);
-- git sync hooks (`src/sync/hooks/`) and the watch policy (`src/sync/policy/`).
+  (`crates/repo-state/src/worktree/`), the git seam (`crates/repo-state/src/git/`), and commit and dirty-path state (`crates/index/src/git_state/`);
+- git sync hooks (`crates/index/src/hooks/`) and the watch policy (`crates/watcher/src/policy/`).
 
 Fork areas it ports: the fork's `src/sync/` at 4fdda779 (R-18; the same five files: `git-hooks.ts`, `index.ts`, `watch-policy.ts`,
 `watcher.ts`, `worktree.ts`) and Tessera's host additions under `src/extensions/host/builder/` and
@@ -26,37 +26,37 @@ Checked against integration 6601d02 (sync-scan-config integrated), 2026-11-03.
 
 ## Boundary
 
-**Owns:** `src/sync/` and `tests/sync/` (`rules/product.md`, "Each lane owns module folders under `src/`").
+**Owns:** the crates `repo-state`, `watcher`, `index`, `watch-sync`, `builder`, `builder-process`, and `crates/tessera/tests/sync/` (`rules/product.md`, R-22).
 
-**Consumes, by import.** Counted with `rg -n "crate::<module>\b" src/sync`. The first number counts lines, test files
+**Consumes, by import.** Counted with `rg -n "crate::<module>\b" crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src`. The first number counts lines, test files
 included; the bracketed number leaves test files out. These are line counts, not distinct uses.
 
 - `crate::store`: 87 [44]. `Store` and its opens, `store::location::database_path`, `remove_database_files`
-  (`src/sync/project_index/build_project_index.rs:8`).
+  (`crates/index/src/project_index/build_project_index.rs:8`).
 - `crate::extract`: 54 [26]. `ScanConfig`, `load_scan_config`, `scan_directory`, `build_scope_ignore`
-  (`src/sync/project_index/scan_policy/project_scan_config.rs:5`, `src/sync/engine/whole_tree_candidates.rs:7`).
-- `crate::resolve`: 6 [6]. The resolution step and dropped-edge resurrection (`src/sync/index/resolve_step.rs:8-10`,
-  `src/sync/engine/reattach_edges.rs:5`).
-- `crate::shared`: 82 [38]. `ExtractionError`, `PROGRAM_NAME` (`src/sync/watch_sync/sync_failure_reason.rs:3`), and the
-  git helpers `canonical_path` and `git_env_removes` (`src/sync/worktree/detect_worktree_index_mismatch.rs:7`,
-  `src/sync/git/system_git_run.rs`).
+  (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:5`, `crates/repo-state/src/engine/whole_tree_candidates.rs:7`).
+- `crate::resolve`: 6 [6]. The resolution step and dropped-edge resurrection (`crates/index/src/index/resolve_step.rs:8-10`,
+  `crates/index/src/engine/reattach_edges.rs:5`).
+- `crate::shared`: 82 [38]. `ExtractionError`, `PROGRAM_NAME` (`crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3`), and the
+  git helpers `canonical_path` and `git_env_removes` (`crates/repo-state/src/worktree/detect_worktree_index_mismatch.rs:7`,
+  `crates/repo-state/src/git/system_git_run.rs`).
 - `crate::server`: 29 [13]. The writer and rebuild lock files and their checks, through `crate::server::writer`
-  and `crate::server::lockfile` (`src/sync/builder/cold_build_job.rs:7`, `src/sync/builder/open_job.rs:12`). The
+  and `crate::server::lockfile` (`crates/builder/src/builder/cold_build_job.rs:7`, `crates/builder/src/builder/open_job.rs:12`). The
   lock record format is the server's (`docs/lanes/server.md`, "Lazy builder client and writer ownership").
 - `crate::tools`: 21 [8]. The search sidecar `SearchWriter`, `search_sidecar_path`, `SearchReader`
-  (`src/sync/project_index/build_project_index.rs:13`). Sync calls the writer through its `SearchSink` seam
-  (`src/sync/search/search_sink.rs`), which the tools lane implements
-  (`src/tools/search/corpus/writer/search_writer_sink.rs:11`).
+  (`crates/index/src/project_index/build_project_index.rs:13`). Sync calls the writer through its `SearchSink` seam
+  (`crates/search/src/search/search_sink.rs`), which the tools lane implements
+  (`crates/search/src/search/corpus/writer/search_writer_sink.rs:11`).
 
 **Must not:**
 
 - Own transport, the CLI or the server's session and lock-record code. Those are the server lane's
   (`docs/lanes/server.md`). `tessera builder` wiring is server's (server.md:80).
 - Own schema, SQL or store policy (`docs/lanes/store.md`, "Not here"). Sync calls `Store` methods and writes no SQL.
-- Parse or extract. Extraction is `crate::extract`'s; sync runs it on a pool (`src/sync/index/run_extraction_pool.rs`).
+- Parse or extract. Extraction is `crate::extract`'s; sync runs it on a pool (`crates/index/src/index/run_extraction_pool.rs`).
 - Write tool text, search ranking or notices (`docs/lanes/tools.md`).
 - Load `codegraph.json` itself. The only loader call is `load_scan_config`, inside `project_scan_config`
-  (`src/sync/project_index/scan_policy/project_scan_config.rs:17`).
+  (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:17`).
 - Take or release a writer or rebuild lock in `build_project_index`, `sync_project_index` or
   `discard_project_index`. Lock policy is the caller's (`sync_project_index.rs:19-21`,
   `discard_project_index.rs:14-15`).
@@ -64,7 +64,7 @@ included; the bracketed number leaves test files out. These are line counts, not
 
 ## Public surface
 
-Re-exported from `src/sync/mod.rs` (`pub use <folder>::*`). The file is the module the folder's `mod.rs` names.
+Re-exported from `crates/index/src/lib.rs` (`pub use <folder>::*`). The file is the module the folder's `mod.rs` names.
 Test-only items are not listed.
 
 - **project_index/:** `build_project_index`, `sync_project_index`, `discard_project_index`
@@ -120,7 +120,7 @@ Test-only items are not listed.
 
 **Entry points other lanes call, with their current signatures:**
 
-`build_project_index` (`src/sync/project_index/build_project_index.rs:27-34`):
+`build_project_index` (`crates/index/src/project_index/build_project_index.rs:27-34`):
 
 ```rust
 pub fn build_project_index(
@@ -142,7 +142,7 @@ pub fn build_project_index(
 pub fn discard_project_index(db_path: &Path) -> io::Result<Option<String>>
 ```
 
-`changes_since_index` (`src/sync/engine/changes_since_index.rs:31-35`), the status tool's count. It is the fork's
+`changes_since_index` (`crates/repo-state/src/engine/changes_since_index.rs:31-35`), the status tool's count. It is the fork's
 `measurePendingChanges`. It runs in a worker, with at most two live workers and a default bound of 8 s (the fork's
 `MEASURE_TIMEOUT_MS`), and `None` means unknown. A test process can set the default bound with
 `set_default_measurement_timeout(Duration)` (`set_default_measurement_timeout.rs:11`), the fork's `timeoutMs`. It is
@@ -180,7 +180,7 @@ answer unknown while it runs.
 `crate::sync::measurement_test_lock`): the poison-recovering guard serializing unit tests that share the
 measurement registry; server's daemon-stop tests hold it while `Engine::stop` calls `end_freshness_measurements` (#5308).
 
-`run_builder` (`src/sync/builder_process/run_builder.rs:36-40`):
+`run_builder` (`crates/builder-process/src/builder_process/run_builder.rs:36-40`):
 
 ```rust
 pub fn run_builder<R, W>(stdin: R, stdout: W, options: BuilderProcessOptions) -> i32
@@ -215,7 +215,7 @@ not schedule it: the server's maintenance window does (R-15).
 The maintenance window (R-15, R-19, sync-maintenance-job). The server's entry is
 `BuilderClient::run_maintenance(&self) -> Result<MaintenanceReport, WatchSyncError>` (op `runMaintenance`). It has
 no reply deadline, because a window waits behind syncs and cold builds; a builder exit or stop still ends the wait.
-`run_maintenance` (`src/sync/builder/maintenance/run_maintenance.rs`) queues every step under one lock as its own
+`run_maintenance` (`crates/builder/src/builder/maintenance/run_maintenance.rs`) queues every step under one lock as its own
 lowest-class job, in this order:
 1. `MaintainCleanUp`;
 2. one `MaintainTruncateWal` per root the builder holds and owns (open, not closed);
@@ -241,7 +241,7 @@ What runs today:
 The truncate set is the roots this builder holds, not a registry-wide inventory. The server's timer and persisted
 window record are server-maintenance-window's work, not this feature's.
 
-`detect_worktree_index_mismatch` (`src/sync/worktree/detect_worktree_index_mismatch.rs:18-22`):
+`detect_worktree_index_mismatch` (`crates/repo-state/src/worktree/detect_worktree_index_mismatch.rs:18-22`):
 
 ```rust
 pub fn detect_worktree_index_mismatch(
@@ -251,16 +251,16 @@ pub fn detect_worktree_index_mismatch(
 ) -> Option<WorktreeIndexMismatch>
 ```
 
-**`IndexOptions.scan`** (`src/sync/index/index_options.rs:11-13`) is `pub scan: Option<ScanConfig>`. Per its doc,
+**`IndexOptions.scan`** (`crates/index/src/index/index_options.rs:11-13`) is `pub scan: Option<ScanConfig>`. Per its doc,
 `None` loads `codegraph.json` at the project entry points, and `Some`, even empty, is authoritative. Low-level
 `index_repo`, `sync_repo` and `sync_paths` use zero-config settings without loading. The resolution is
 `project_scan_config` (`project_scan_config.rs:11-19`): `Some` is cloned, `None` calls `load_scan_config(root)` once
 per operation, with `root` the scan root, not the database's parent. Called from `build_project_index.rs:51-54` and
 `sync_project_with_store.rs:41`.
 
-**`WatchOptions.scan_config`** (`src/sync/watcher/watch_options.rs:15-17`) is
+**`WatchOptions.scan_config`** (`crates/watcher/src/watcher/watch_options.rs:15-17`) is
 `pub scan_config: Option<Arc<dyn Fn() -> ScanConfig + Send + Sync>>`. `None` falls back to
-`project_scan_config(&root, None)` (`src/sync/watcher/watch_state_new.rs:26-28`). The source is called at start and
+`project_scan_config(&root, None)` (`crates/watcher/src/watcher/watch_state_new.rs:26-28`). The source is called at start and
 again when a scope file changes (`watch_options.rs:15-16`).
 
 ## Module map
@@ -285,7 +285,7 @@ again when a scope file changes (`watch_options.rs:15-16`).
 ## Fork to Rust mapping
 
 This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, from
-`git ls-tree -r --name-only f2b04c92 src/sync`. R-18 moved the reference to 4fdda779; what changed is in
+`git ls-tree -r --name-only f2b04c92 crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src`. R-18 moved the reference to 4fdda779; what changed is in
 `workcrews/sync/ledger/reports/sync-r18-catchup.md`. The lane breakdown is `workcrews/sync/ledger/reports/sync-breakdown.md`.
 
 | Fork file or area | Rust folder | State |
@@ -308,26 +308,26 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 ## Settled points that bind sync
 
 - **S-6** (`team/settled.md:53`): the binary is `tessera`. Every command hint in git hook scripts and warnings uses
-  `crate::shared::PROGRAM_NAME`. Sync does so in `src/sync/hooks/marker_block.rs:16-19` and
-  `src/sync/watch_sync/sync_failure_reason.rs:3-9`.
+  `crate::shared::PROGRAM_NAME`. Sync does so in `crates/index/src/hooks/marker_block.rs:16-19` and
+  `crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3-9`.
 - **S-10** (line 81): `GitignoreRules` moves to `crate::shared`; the `codegraph.json` loader is extract's. Sync loads
   settings only through `load_scan_config`, called from `project_scan_config` (`project_scan_config.rs:17`). The
   wiring S-10 queued for sync is in place.
 - **S-11** (line 88): test temp cleanup in sync is test-only, a joining guard with an event-driven ceiling. Production
   shutdown does not change.
 - **S-12** (line 95): `sync-ensure-none-fields` sets `unbuilt` only for a failed build. Unsafe-root refusal waits for
-  worktree-seed (`src/sync/builder/ensure_root.rs:29,41`).
-- **S-18** (line 138): the CLI's progress contract is `IndexProgress` (`src/sync/index/index_progress.rs`); the
+  worktree-seed (`crates/builder/src/builder/ensure_root.rs:29,41`).
+- **S-18** (line 138): the CLI's progress contract is `IndexProgress` (`crates/index/src/index/index_progress.rs`); the
   scanning phase reports each accepted file (count and path, total 0) on the calling thread. `IndexResult` carries
   the fork's discovery summary (sync-unsupported-summary): `files_skipped_unsupported: Option<usize>` (every file
   discovery rejected for its extension; ignored and excluded files are not counted) and
   `top_unsupported_extensions: Option<Vec<UnsupportedExtensionCount>>` (the five most frequent, by count, ties by
   `crate::shared::locale_compare`, S-35; non-ASCII ties are parity known difference 12). `None` means absent
   metadata, not always zero: no unsupported files, a sync's re-extraction, or a cancel already requested when
-  discovery ends. A later cancel keeps both. Cancellation stops as before (`src/sync/index/summarize_scan_skips.rs`,
+  discovery ends. A later cancel keeps both. Cancellation stops as before (`crates/index/src/index/summarize_scan_skips.rs`,
   `index_repo.rs`). `files_unsupported` stays the extraction outcome, not discovery's rejections.
 - **S-20** (line 153): sync owns the git-hook API `init` and `uninit` use, and the fork's pending-reference sweep.
-  `SyncResult` has no `pending_refs_*` fields today (`src/sync/engine/sync_result.rs:9-42`).
+  `SyncResult` has no `pending_refs_*` fields today (`crates/index/src/engine/sync_result.rs:9-42`).
 - **S-23** (line 174): the loader is wired once, in sync's shared entry points. That is `project_scan_config`, used by
   the build, the sync and the watcher. The CLI inherits it and has no loader of its own.
 - **S-26** (line 195): `tessera sync` releases the project, takes the writer lock, then calls `sync_project_index`.
@@ -336,22 +336,22 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 - **S-30** (line 223): one index target per rebuild. The caller selects the database path once through
   `store::location::database_path`; `build_project_index`, `sync_project_index` and `discard_project_index` take it
   unchanged (`build_project_index.rs:27-34`, `discard_project_index.rs:10-12`). The cold build job selects it once
-  (`src/sync/builder/cold_build_job.rs:58`).
+  (`crates/builder/src/builder/cold_build_job.rs:58`).
 - **S-32** (line 237), superseded by R-10 (`docs/RULINGS.md`, 2026-11-03): a file is one objective at roughly 150
   lines of code; comments and blank lines do not count, and a wrapped statement counts once.
 
 Read and left out, because they name no sync API: S-7 (name matching in resolve), S-8 (`is_test_path`, which sync does
-not use; `rg "is_test_path|GitignoreRules" src/sync` finds nothing), S-13 and S-25 (explore session state and tool
+not use; `rg "is_test_path|GitignoreRules" crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src` finds nothing), S-13 and S-25 (explore session state and tool
 allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up indexes, for every lane).
 
 ## Known differences and open points
 
-1. **One older file to split.** `src/sync/index/extract_one.rs` (158 lines as formatted, on the S-32 list; 68 lines of
+1. **One older file to split.** `crates/index/src/index/extract_one.rs` (158 lines as formatted, on the S-32 list; 68 lines of
    code by R-10's count) splits along its objectives the next time sync changes it (Bob, R-10, 2026-11-03).
-2. **`src/sync/builder/builder_test_support.rs` is test support.** CHARTER rule 3 counts it as a test file. At 137
+2. **`crates/builder/src/builder/builder_test_support.rs` is test support.** CHARTER rule 3 counts it as a test file. At 137
    lines of code by R-10's count it is under the ceiling. The Makefile filter leaves out only `*_tests.rs`, so it
    would be listed if it grew past 150.
-3. **Open worktree_real failure.** `tests/sync/worktree_real.rs:54` expected a borrowed index and got `None` once, at
+3. **Open worktree_real failure.** `crates/tessera/tests/sync/worktree_real.rs:54` expected a borrowed index and got `None` once, at
    baseline a3421676. Cause unknown. One diagnostic run passed (56 passed, 0 failed, 5 ignored, 17.46 s). The
    investigator recorded no reproduction. `workcrews/sync/ledger/issues.md` keeps it open. Four
    `[worktree_real trace]` lines are in HEAD and stay until final review. Do not fix by retry, timeout raise, ignore
@@ -359,17 +359,17 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 4. **Fork difference on the live holder.** The fork's `codegraph sync` runs beside a live server without a release.
    Tessera's sync asks for the release and fails closed (S-26).
 5. **Not ported.** `fresh`, the worktree registry, worktree-seed, worktree-cold-build, worktree-teardown and the
-   lifecycle CLI (breakdown items 5-10). `HousekeepingHook` (`src/sync/builder/housekeeping_hook.rs:1-8`) is kept by
+   lifecycle CLI (breakdown items 5-10). `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
    the service but not called; the timer and pass are not built.
 6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1552-1597`, #1187) and the `pending_refs_*` fields are
    absent. Pending-only recovery on an unchanged tree is not implemented. Parked as group 3.
 7. **Engine pieces not ported yet** (`reports/sync-engine-notes.md`, "Not ported", 2026-10-31; checked with `rg` over
-   `src/sync` on 2026-11-03): the definition delta and `resurrectStaleResolutionEdges`, Python resurrection,
+   `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src` on 2026-11-03): the definition delta and `resurrectStaleResolutionEdges`, Python resurrection,
    `reopenReferencesThroughRemovedFiles`, the parked-reference requeue (store's `requeue_retryable_parked_references`
    has no sync caller yet: parked group 3), `healZeroNodeRows` and the size and mtime pre-filter (both heal). Ported:
    edges moved onto a replaced file's new nodes, or turned back into pending references when their target goes
    (`engine/reattach_edges.rs`, `engine/remove_files.rs`).
-8. **Resolution runs in production.** A cold build and a sync end with `resolve_step` (`src/sync/index/resolve_step.rs`),
+8. **Resolution runs in production.** A cold build and a sync end with `resolve_step` (`crates/index/src/index/resolve_step.rs`),
    the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`). The
    engine note of 2026-10-31 that says `NotRun` predates it.
 9. **Hook marker text.** The block markers keep the fork's `# >>> codegraph sync hook >>>` and
@@ -377,13 +377,13 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    replaced by the other; the commands inside use `PROGRAM_NAME` (S-6).
 10. **Heal comment.** The paused heal also fixes a stale cold-build comment in `builder_timings.rs`, after a read and
     impact check (`reports/handoff.md`).
-11. **Resolution batch of 100 (K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 100 (`src/sync/index/resolve_step.rs:18`).
+11. **Resolution batch of 100 (K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 100 (`crates/index/src/index/resolve_step.rs:18`).
     The fork's default is 5,000 (`resolveAndPersistBatched`, `src/resolution/index.ts:2562`), and the fork stays
     alive on a slow batch by yielding after every reference (`index.ts:2363-2367`), not through batch size. Tessera
     reports progress only after each saved batch, and the CLI watchdog (60 s with no progress and no database or WAL
     change) killed init during a silent 5,000-reference batch. At 100, the watchdog fires only when references cost
     over about 600 ms each; the measured debug rate is about 95 ms. The graph is the same whatever the batch size
-    (`tests/sync/index_resolution.rs:246`). A 5,000-reference resolution now commits 50 times instead of once; no
+    (`crates/tessera/tests/sync/index_resolution.rs:246`). A 5,000-reference resolution now commits 50 times instead of once; no
     timing has been recorded for that.
 
 ## Validation commands
@@ -391,19 +391,19 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 Run through make from the lane's worktree (`rules/product.md`; `.claude/skills/zone-tests`).
 
 ```sh
-make zone-test-one DIR=src/sync
-make zone-test-one DIR=tests/sync
+make zone-test-one DIR=crates/<crate>        # each of the six crates: lib and integration tests
+make zone-test-one DIR=crates/tessera/tests/sync
 make check
-make lines DIR=src/sync
-make fmt-one DIR=src/sync/<folder>
+make lines DIR=crates/<crate>
+make fmt-one DIR=crates/<crate>/src/<folder>
 make zone-test-status
 ```
 
 - A filter is `CARGO_TEST_ARGS=<name>`. `make lines` lists files over roughly 150 lines of code, counted as R-10
   counts them (item 2 covers the test-support file).
-- `make fmt-one DIR=src/sync/<folder>` formats one folder. Never `make fmt`: it also rewrites `kernel/` through the
-  `#[path]` lines in `src/lib.rs` (`docs/lanes/tools.md`, "Validation commands").
-- The ignored measurement in `tests/sync/sync_measurement.rs` runs only when briefed, with `--release`. The heal brief
+- `make fmt-one DIR=crates/<crate>/src/<folder>` formats one folder. Never `make fmt`: it formats the whole workspace
+  (`docs/lanes/tools.md`, "Validation commands").
+- The ignored measurement in `crates/tessera/tests/sync/sync_measurement.rs` runs only when briefed, with `--release`. The heal brief
   names the exact command (`handoff.md`).
 
 ## Queue as of 2026-11-03
