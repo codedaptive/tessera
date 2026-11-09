@@ -4,10 +4,8 @@
 
 pub mod connect_with_hello;
 pub mod current_parent_pid;
-mod daemon_internal_env;
 mod daemon_retry;
 pub mod find_or_start_server;
-mod host_ppid_env;
 mod keep_link;
 mod link_send;
 mod link_state;
@@ -35,10 +33,8 @@ pub mod spawn_ppid_watchdog;
 pub mod supervision_lost_reason;
 pub use connect_with_hello::connect_with_hello;
 pub use current_parent_pid::current_parent_pid;
-pub use daemon_internal_env::DAEMON_INTERNAL_ENV;
 pub use daemon_retry::DaemonRetry;
 pub use find_or_start_server::find_or_start_server;
-pub use host_ppid_env::HOST_PPID_ENV;
 pub use keep_link::keep_link;
 pub use parse_daemon_retry::parse_daemon_retry;
 pub use parse_host_ppid::parse_host_ppid;
@@ -62,13 +58,9 @@ mod connect_with_hello_tests;
 #[cfg(test)]
 mod current_parent_pid_tests;
 #[cfg(test)]
-mod daemon_internal_env_tests;
-#[cfg(test)]
 mod daemon_retry_tests;
 #[cfg(test)]
 mod find_or_start_server_tests;
-#[cfg(test)]
-mod host_ppid_env_tests;
 #[cfg(test)]
 mod keep_link_tests;
 #[cfg(test)]
