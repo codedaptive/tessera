@@ -2,8 +2,8 @@ use std::fs;
 use std::path::Path;
 
 use ::server_core::anchor::select_index_root_for_call;
+use ::shared::sensitive_path::validate_project_path_with_home;
 use ::shared::test_support::TempDir;
-use crate::sensitive_path::validate_project_path_with_home;
 
 use super::index_root_fixture_tests::index_at;
 use crate::registry::refuse_sensitive_path;

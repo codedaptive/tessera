@@ -15,7 +15,7 @@ use crate::handlers::error_result;
 use crate::handlers::focus::SESSION_FOCUS_ARG;
 use crate::project::with_indexed_project;
 use crate::project::IndexedProject;
-use crate::sensitive_path::validate_project_path;
+use ::shared::sensitive_path::validate_project_path;
 use serde_json::{json, Map, Value};
 
 impl ProjectTool {

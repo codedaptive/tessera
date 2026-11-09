@@ -12,7 +12,7 @@ use ::tool_support::handlers::error_result;
 use ::tool_support::project::with_indexed_project;
 use ::tool_support::project::IndexedProject;
 use ::tool_support::registry::refuse_sensitive_path;
-use ::tool_support::sensitive_path::validate_project_path;
+use ::shared::sensitive_path::validate_project_path;
 use serde_json::{Map, Value};
 
 impl Tool for GrepTool {
