@@ -32,6 +32,7 @@ impl ServeEnv {
             host_ppid: env(HOST_PPID_ENV),
             ppid_poll: env("CODEGRAPH_PPID_POLL_MS"),
             client_sweep: env("CODEGRAPH_DAEMON_CLIENT_SWEEP_MS"),
+            install_check: env("CODEGRAPH_DAEMON_INSTALL_CHECK_MS"),
             startup_handshake: env("CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS"),
             no_watchdog: env("CODEGRAPH_NO_WATCHDOG"),
             watchdog_timeout: env("CODEGRAPH_WATCHDOG_TIMEOUT_MS"),

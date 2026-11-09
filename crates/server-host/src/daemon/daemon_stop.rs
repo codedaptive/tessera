@@ -13,8 +13,12 @@ impl Daemon {
     /// after stop; an abandoned builder RPC ends when the builder's owner stops the builder. The first call
     /// returns once the accept loop and idle closer have ended. Idempotent; a concurrent second call returns
     /// at once without waiting for the first.
+    /// The stop transition locks the install-change slot so no change is recorded after stop begins.
     pub fn stop(&self) {
-        if self.stopping.swap(true, Ordering::SeqCst) {
+        if {
+            let _install_change = self.install_change.lock().unwrap_or_else(|e| e.into_inner());
+            self.stopping.swap(true, Ordering::SeqCst)
+        } {
             return;
         }
         if let Some(maintenance) = &self.maintenance {
@@ -27,7 +31,7 @@ impl Daemon {
         for stream in clients {
             let _ = stream.shutdown(Shutdown::Both);
         }
-        // The accept loop is blocked in accept; one connection wakes it to see the stop flag.
+        // The accept loop polls the stop flag; one connection can wake it to see the flag sooner.
         let _ = UnixStream::connect(&self.socket_path);
         self.engine.stop();
         let threads = std::mem::take(&mut *self.threads.lock().unwrap_or_else(|e| e.into_inner()));

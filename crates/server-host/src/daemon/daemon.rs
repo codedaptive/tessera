@@ -12,7 +12,7 @@ use std::thread::JoinHandle;
 /// The machine server of one state dir (spec item 1), started with `Daemon::start`: it holds the lock, listens
 /// on its socket, and serves every connection with a session of its own over one shared `engine`, so every
 /// client on the machine is served by one process and one open-project table. It never stops for being idle;
-/// `stop` ends it (the detached server process calls it on SIGTERM or SIGINT).
+/// `stop` ends it (the detached server process calls it on SIGTERM, SIGINT or an install change).
 pub struct Daemon {
     /// The socket it listens on (the first usable candidate).
     pub socket_path: PathBuf,
@@ -23,6 +23,8 @@ pub struct Daemon {
     /// What its sessions share: the tools and the open projects.
     pub engine: Arc<Engine>,
     pub(super) stopping: Arc<AtomicBool>,
+    /// The first install change, read by the process's main thread to request a clean shutdown.
+    pub(super) install_change: Arc<Mutex<Option<String>>>,
     /// Present only with a builder; stopped before clients and the engine.
     pub(super) maintenance: Option<MaintenanceTimer>,
     /// The connections being served, by number, with each client's hello once read, so `stop` and the

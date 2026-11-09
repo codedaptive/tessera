@@ -4,20 +4,17 @@ use super::install_liveness_watchdog;
 use super::serve_builder;
 use super::serve_engine;
 use ::cli_support::ServeEnv;
-use ::server_host::control::judge_lock_holder;
-use ::server_host::control::probe_server_identity;
-use ::server_host::control::LockHolder;
-use ::server_host::daemon::clear_stale_server_lock;
-use ::server_host::daemon::client_sweep_interval;
-use ::server_host::daemon::ensure_state_dir;
-use ::server_host::daemon::state_dir;
-use ::server_host::daemon::wait_for_stop_signal;
-use ::server_host::daemon::Daemon;
-use ::server_host::daemon::DaemonStartError;
-use ::server_host::daemon::ServerPaths;
 use ::host_lock::lockfile::is_process_alive;
 use ::server_core::projects::project_idle_timeout;
 use ::server_core::protocol::ToolRegistry;
+use ::server_host::control::judge_lock_holder;
+use ::server_host::control::probe_server_identity;
+use ::server_host::control::LockHolder;
+use ::server_host::daemon::{
+    clear_stale_server_lock, client_sweep_interval, ensure_state_dir, install_changed_line,
+    install_changed_reason, install_check_interval, state_dir, wait_for_stop_signal, Daemon,
+    DaemonStartError, InstallStamp, ServerPaths,
+};
 use std::io::Write;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -28,16 +25,20 @@ const TAKEOVER_RETRY: Duration = Duration::from_millis(100);
 /// How long a probe of the lock's holder waits for its hello.
 const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 
-/// Runs this process as the machine server of the user's state dir until SIGTERM or SIGINT, and returns the
-/// exit code; `errors` is its log (`<state>/server.log`). As the fork's `startDaemonProcess`: a lock held by a
-/// live server (`judge_lock_holder`) means this one is redundant, so it says so and exits 0 (its launcher
-/// connects to the holder); a stale lock is cleared (`clear_stale_server_lock`, only while it still holds the
+/// Runs this process as the machine server of the user's state dir until SIGTERM, SIGINT or a detected install
+/// change, and returns the exit code; `errors` is its log (`<state>/server.log`). The install check runs only
+/// when enabled and the executable path and startup metadata are available. As the fork's `startDaemonProcess`:
+/// a lock held by a live server (`judge_lock_holder`) makes this one redundant, so it says so and exits 0 (its
+/// launcher connects to the holder); a stale lock is cleared (`clear_stale_server_lock`, only while it still holds the
 /// text judged) and taken on the next round; a state dir it cannot name, create or bind in exits 1, and the
 /// launcher serves its session in-process. Once serving, it sweeps for dead clients and runs the liveness
 /// watchdog (its heartbeat goes through the shared open-project table). Its engine opens projects from their
 /// indexes and runs the index builder of the state dir (`serve_builder`: started by the first tool call,
 /// stopped once the server has stopped). The server never exits for being idle.
 pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut dyn Write) -> i32 {
+    let install = std::env::current_exe()
+        .ok()
+        .and_then(|exe| InstallStamp::read(&exe).ok().map(|stamp| (exe, stamp)));
     let paths = state_dir(env.state_dir.as_deref(), env.home.as_deref()).and_then(|dir| {
         ensure_state_dir(&dir)
             .map_err(|e| format!("Cannot create the state dir {}: {e}", dir.display()))?;
@@ -101,13 +102,22 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
     if let Some(every) = client_sweep_interval(env.client_sweep.as_deref()) {
         daemon.sweep_dead_clients_every(every);
     }
+    if let (Some(every), Some((exe, stamp))) =
+        (install_check_interval(env.install_check.as_deref()), install)
+    {
+        daemon.check_install_every(every, move || install_changed_reason(&exe, &stamp, version));
+    }
     let pid = daemon.lock.pid;
     let socket = daemon.socket_path.display();
     let _ = writeln!(
         errors,
         "[CodeGraph daemon] Listening on {socket} (pid {pid}, v{version})."
     );
-    let signal = wait_for_stop_signal();
+    let signal = wait_for_stop_signal(&|| daemon.install_change().map(|_| "install changed"));
+    // Only when the install change ended the wait: one recorded just after a signal does not explain it.
+    if let Some(reason) = daemon.install_change().filter(|_| signal == "install changed") {
+        let _ = writeln!(errors, "{}", install_changed_line(&reason));
+    }
     let clients = daemon.client_count();
     let _ = writeln!(
         errors,

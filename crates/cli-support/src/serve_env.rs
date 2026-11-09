@@ -23,6 +23,8 @@ pub struct ServeEnv {
     pub ppid_poll: Option<String>,
     /// `CODEGRAPH_DAEMON_CLIENT_SWEEP_MS`: the server's dead-client sweep interval (`0` turns it off).
     pub client_sweep: Option<String>,
+    /// `CODEGRAPH_DAEMON_INSTALL_CHECK_MS`: the server's install check interval (`0` turns it off).
+    pub install_check: Option<String>,
     /// `CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS`: how long a session may go without its first byte (`0`: forever).
     pub startup_handshake: Option<String>,
     /// `CODEGRAPH_NO_WATCHDOG`: truthy turns the liveness watchdog off.

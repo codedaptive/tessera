@@ -43,6 +43,7 @@ fn reads_each_variable_and_keeps_the_parent_pid() {
         ("CODEGRAPH_HOST_PPID", "9"),
         ("CODEGRAPH_PPID_POLL_MS", "0"),
         ("CODEGRAPH_DAEMON_CLIENT_SWEEP_MS", "1"),
+        ("CODEGRAPH_DAEMON_INSTALL_CHECK_MS", "250"),
         ("CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS", "2"),
         ("CODEGRAPH_NO_WATCHDOG", "yes"),
         ("CODEGRAPH_WATCHDOG_TIMEOUT_MS", "3"),
@@ -57,6 +58,7 @@ fn reads_each_variable_and_keeps_the_parent_pid() {
     assert_eq!(got.host_ppid.as_deref(), Some("9"));
     assert_eq!(got.ppid_poll.as_deref(), Some("0"));
     assert_eq!(got.client_sweep.as_deref(), Some("1"));
+    assert_eq!(got.install_check.as_deref(), Some("250"));
     assert_eq!(got.startup_handshake.as_deref(), Some("2"));
     assert_eq!(got.no_watchdog.as_deref(), Some("yes"));
     assert_eq!(got.watchdog_timeout.as_deref(), Some("3"));

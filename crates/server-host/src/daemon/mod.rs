@@ -16,7 +16,9 @@ mod client_lines_read;
 mod client_peers;
 pub mod client_sweep_interval;
 mod daemon;
+mod daemon_check_install_every;
 mod daemon_client_count;
+mod daemon_install_change;
 mod daemon_reap_dead_clients;
 mod daemon_start;
 mod daemon_start_error;
@@ -26,6 +28,11 @@ mod daemon_sweep_dead_clients_every;
 pub mod ensure_state_dir;
 mod forward_client_lines;
 mod is_older_release;
+mod install_changed_line;
+mod install_changed_reason;
+mod install_check_interval;
+mod install_stamp;
+mod install_stamp_read;
 mod lock_acquire;
 mod max_hello_line_bytes;
 mod parse_client_hello_line;
@@ -58,6 +65,10 @@ pub use daemon::Daemon;
 pub use daemon_start_error::DaemonStartError;
 pub use ensure_state_dir::ensure_state_dir;
 pub use is_older_release::is_older_release;
+pub use install_changed_line::install_changed_line;
+pub use install_changed_reason::install_changed_reason;
+pub use install_check_interval::install_check_interval;
+pub use install_stamp::InstallStamp;
 pub use lock_acquire::LockAcquire;
 pub use max_hello_line_bytes::MAX_HELLO_LINE_BYTES;
 pub use parse_client_hello_line::parse_client_hello_line;
@@ -152,5 +163,15 @@ mod session_for_peers_tests;
 mod state_dir_identity_tests;
 #[cfg(test)]
 mod state_dir_tests;
+#[cfg(test)]
+mod install_changed_reason_tests;
+#[cfg(test)]
+mod install_stamp_read_tests;
+#[cfg(test)]
+mod install_changed_line_tests;
+#[cfg(test)]
+mod install_check_interval_tests;
+#[cfg(test)]
+mod daemon_check_install_every_tests;
 #[cfg(test)]
 mod wait_for_stop_signal_tests;

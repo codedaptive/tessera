@@ -8,6 +8,7 @@
 mod botlink;
 mod hold_slot;
 mod index_commands;
+mod install_check;
 mod nav;
 mod process_slot;
 mod process_slot_tests;

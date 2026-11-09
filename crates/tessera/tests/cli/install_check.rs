@@ -1,0 +1,97 @@
+use crate::process_slot::process_slot;
+use std::io::Read;
+use std::path::PathBuf;
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant};
+
+struct Server {
+    child: Child,
+    exe: PathBuf,
+    state: PathBuf,
+    socket: PathBuf,
+    _tmp: crate::Repo,
+}
+
+impl Server {
+    fn start(tag: &str) -> Self {
+        let tmp = crate::Repo::new(tag);
+        let exe = tmp.dir.join("tessera");
+        let state = tmp.dir.join("state");
+        std::fs::copy(env!("CARGO_BIN_EXE_tessera"), &exe).unwrap();
+        let child = Command::new(&exe)
+            .args(["serve", "--mcp"])
+            .env("CODEGRAPH_DAEMON_INTERNAL", "1")
+            .env("CODEGRAPH_STATE_DIR", &state)
+            .env("CODEGRAPH_DAEMON_INSTALL_CHECK_MS", "50")
+            .env_remove("CODEGRAPH_NO_DAEMON")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn().unwrap();
+        let mut server = Self { child, exe, state, socket: PathBuf::new(), _tmp: tmp };
+        let deadline = Instant::now() + Duration::from_secs(4);
+        loop {
+            if let Ok(raw) = std::fs::read_to_string(server.state.join("server.pid")) {
+                if let Ok(lock) = serde_json::from_str::<serde_json::Value>(&raw) {
+                    if let Some(socket) = lock["socketPath"].as_str() {
+                        server.socket = socket.into();
+                        break;
+                    }
+                }
+            }
+            assert!(server.child.try_wait().unwrap().is_none(), "server exited before publishing its lock");
+            assert!(Instant::now() < deadline, "server did not publish its lock");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        server
+    }
+
+    fn finish(&mut self) -> String {
+        let deadline = Instant::now() + Duration::from_secs(4);
+        let status = loop {
+            if let Some(status) = self.child.try_wait().unwrap() { break status; }
+            assert!(Instant::now() < deadline, "server did not exit after install changed");
+            std::thread::sleep(Duration::from_millis(10));
+        };
+        let mut stderr = String::new();
+        self.child.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
+        assert_eq!(status.code(), Some(0), "{stderr}");
+        assert!(!self.state.join("server.pid").exists());
+        assert!(!self.socket.exists());
+        stderr
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+// slow: copies and starts a real server process under the hang guard.
+#[test]
+fn install_check_removed_executable_stops_server_and_cleans_up() {
+    let _slot = process_slot(true);
+    let mut server = Server::start("install-removed-e2e");
+    std::fs::remove_file(&server.exe).unwrap();
+    let stderr = server.finish();
+    let lines: Vec<_> = stderr.lines().collect();
+    let removed = lines.iter().position(|line| line.starts_with("[CodeGraph daemon] Install removed (") && line.ends_with("/tessera is gone); exiting so the next session starts a server from the current install.")).expect("removed line");
+    let path = lines[removed].strip_prefix("[CodeGraph daemon] Install removed (").unwrap().strip_suffix(" is gone); exiting so the next session starts a server from the current install.").unwrap();
+    assert!(server.exe.ends_with(path) || std::path::Path::new(path).ends_with(&server.exe) || path.trim_start_matches("/private") == server.exe.to_string_lossy().trim_start_matches("/private"), "{path}");
+    assert_eq!(lines.get(removed + 1), Some(&"[CodeGraph daemon] Shutting down (install changed; clients=0)."));
+}
+
+// slow: copies and starts a real server process under the hang guard.
+#[test]
+fn install_check_replaced_executable_stops_server_and_cleans_up() {
+    let _slot = process_slot(true);
+    let mut server = Server::start("install-replaced-e2e");
+    let replacement = server.exe.with_extension("new");
+    std::fs::write(&replacement, b"different executable").unwrap();
+    std::fs::rename(replacement, &server.exe).unwrap();
+    let stderr = server.finish();
+    let expected = format!("[CodeGraph daemon] Install replaced (this daemon is v{}); exiting so the next session starts a server from the current install.\n[CodeGraph daemon] Shutting down (install changed; clients=0).", env!("CARGO_PKG_VERSION"));
+    assert!(stderr.contains(&expected), "{stderr}");
+}

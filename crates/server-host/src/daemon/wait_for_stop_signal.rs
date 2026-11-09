@@ -1,4 +1,4 @@
-//! The detached server's wait for SIGTERM or SIGINT.
+//! The detached server's wait for SIGTERM, SIGINT or a requested shutdown.
 //!
 //! Uses `unsafe` once: libc's `signal`, since std has no way to install a signal handler.
 
@@ -8,18 +8,16 @@ use std::time::Duration;
 /// The signal that arrived; 0 while none has. A handler may only touch an atomic like this.
 static RECEIVED: AtomicI32 = AtomicI32::new(0);
 
-/// How often the wait looks at `RECEIVED`. A stop request is answered within it.
+/// How often the wait looks for a signal or requested stop.
 const POLL: Duration = Duration::from_millis(50);
 
 extern "C" fn on_signal(signal: libc::c_int) {
     RECEIVED.store(signal, Ordering::SeqCst);
 }
 
-/// Blocks until this process receives SIGTERM (`daemon --stop`, a service manager) or SIGINT, and returns
-/// the signal's name, as the fork's server stops on either. The handlers are installed on the first call and
-/// replace the default action (immediate exit), so the caller can stop the server cleanly: remove its lock and
-/// socket.
-pub fn wait_for_stop_signal() -> &'static str {
+/// Blocks until SIGTERM, SIGINT or `requested` supplies a stop reason, returning that name or reason.
+/// The handlers replace immediate exit so the caller can remove the server's lock and socket cleanly.
+pub fn wait_for_stop_signal(requested: &dyn Fn() -> Option<&'static str>) -> &'static str {
     let handler = on_signal as extern "C" fn(libc::c_int) as libc::sighandler_t;
     // SAFETY: `on_signal` only stores to an atomic, which is async-signal-safe.
     unsafe {
@@ -30,7 +28,11 @@ pub fn wait_for_stop_signal() -> &'static str {
         match RECEIVED.load(Ordering::SeqCst) {
             libc::SIGTERM => return "SIGTERM",
             libc::SIGINT => return "SIGINT",
-            _ => std::thread::sleep(POLL),
+            _ => {}
         }
+        if let Some(reason) = requested() {
+            return reason;
+        }
+        std::thread::sleep(POLL);
     }
 }

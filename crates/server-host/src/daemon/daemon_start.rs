@@ -103,6 +103,7 @@ impl Daemon {
             lock,
             engine,
             stopping,
+            install_change: Arc::new(Mutex::new(None)),
             maintenance,
             clients,
             threads: Mutex::new(threads),
