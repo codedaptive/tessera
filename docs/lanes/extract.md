@@ -39,13 +39,15 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
   place only, `add_include_ignored_patterns`, which a caller runs when the user accepts the fork's ignored-repository
   offer (server's CLI); nothing in extract writes it unasked. Wiring the loaded config into builds, syncs and the
   watcher is sync's (S-23, sync-scan-config); `deprioritize` in ranking is tools' (tools-deprioritize).
-- **Sync:** calls extract per file (`crates/index/src/index/extract_one.rs`: `extract_file` for `KERNEL_LANGUAGES`,
-  `extract_markup_file` for every other language) and maps a `KernelError` to the file's error entry
-  (`crates/index/src/index/kernel_error_entry.rs`). Discovery's `ScanConfig`, `ScopeIgnore`, `build_scope_ignore`,
+- **Sync:** calls extract per file through `extract_language_source` (`crates/index/src/index/extract_one.rs` ->
+  `extract_from_source.rs`: the kernel or markup route with the Swift/Rust/C/C++ walker fallback, then the detected
+  frameworks appended by sync's `append_frameworks`, fork `tree-sitter.ts:10238-10284`) and maps a `KernelError` to
+  the file's error entry (`crates/index/src/index/kernel_error_entry.rs`). Discovery's `ScanConfig`, `ScopeIgnore`, `build_scope_ignore`,
   `scan_directory`, `is_source_file` and `is_codegraph_data_dir` serve its build and watcher. The per-file outcome,
   batching and writing are sync's.
 - **Resolve:** links the references extract leaves. The fork's framework extractors (Spring, Drupal, Play, under its
-  `src/resolution/frameworks/`) are resolve's; neither extract entry runs them. `cfnptr_scan_files` is for resolve's
+  `src/resolution/frameworks/`) are resolve's; no extract entry runs them (sync appends their output after
+  `extract_language_source`). `cfnptr_scan_files` is for resolve's
   fn-pointer synthesizer (no caller yet). Resolve's test support calls `extract_file` and `detect_language`.
 - **Tools:** reads `is_generated_file` for search ranking from `crate::shared` directly
   (`crates/graph/src/graph/store_reader/store_graph_generated_file_predicate.rs:5`).
@@ -88,11 +90,11 @@ let extraction = if source.bytes.is_none() {
     // oversize: never extracted; an empty result carrying `size_exceeded_error(path, source.stat.size)`
     ExtractionResult { errors: vec![size_exceeded_error(path, source.stat.size)], ..Default::default() }
 } else {
-    let entry = if KERNEL_LANGUAGES.contains(&language) {
-        extract_file(path, &text, language)
-    } else {
-        extract_markup_file(path, &text, language)
-    };
+    // sync's extract_from_source: the language step (kernel or markup route, walker fallback), then frameworks
+    let mut entry = extract_language_source(path, &text, language);
+    if let Ok(result) = &mut entry {
+        append_frameworks(result, path, &text, language, &frameworks); // sync's; failures become warnings (S-62)
+    }
     entry.unwrap_or_else(|err| { /* sync: an empty result carrying `kernel_error_entry(path, &err)` */ })
 };
 let record = build_file_record(path, &text, language, &source.stat, &extraction, indexed_at);

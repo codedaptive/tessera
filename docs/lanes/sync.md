@@ -349,10 +349,32 @@ Read and left out, because they name no sync API: S-7 (name matching in resolve)
 not use; `rg "is_test_path|GitignoreRules" crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src` finds nothing), S-13 and S-25 (explore session state and tool
 allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up indexes, for every lane).
 
+## Framework wiring (sync-frameworks-wiring, S-62, S-77)
+
+- **Per file.** `extract_one` calls `extract_from_source` (`crates/index/src/index/extract_from_source.rs`): extract's
+  `extract_language_source` (kernel or markup route, Swift/Rust/C/C++ walker fallback), then `append_frameworks`, which
+  runs resolve's `extract_frameworks` for the detected frameworks in registry order and appends their nodes and
+  references (`framework_reference`). A language error returns before any framework runs (fork `4fdda779`,
+  `tree-sitter.ts:10238-10284`).
+- **Failures.** Each framework that panics becomes one warning, `Framework extractor '<name>' failed: <message>`, with
+  the file path and no line, column or code (S-62 item 2); the other frameworks' output is kept.
+- **Cold build.** `index_repo` detects once over the sorted discovery paths before extraction (`detect_framework_names`,
+  fork `index.ts:2302-2309, 2505-2515`); workers rebuild the resolvers from those names (`frameworks_named`).
+- **Sync.** `sync_framework_names` (`crates/index/src/engine/`) detects nothing for a cancelled sync or one that extracts
+  no file. A whole-tree sync detects over discovery's paths; a named-path sync over the stored paths after removals plus
+  the additions, sorted and each once (fork `index.ts:2424, 4054-4058`).
+- **Detection context.** `DetectionContext` mirrors the fork's (`index.ts:2214-2293`): empty graph queries, a bounded
+  lossy `read_file`, every probe contained under the root with symlinks resolved, sorted directory names;
+  `file_exists` accepts files only, and no ported detector calls it.
+- **Not ported yet** (Kong, `exchange/Kong/ledger/reports/review-2026-11-09-sync-frameworks-wiring.md`, risks): the
+  fork's per-file `frameworksForFile` gate (needed with the first JS framework that declares `appDependencies`); the
+  detection staleness cache (a sync re-detects whenever it extracts; same set, more cost); one shared framework set for
+  extraction and resolution (`resolve_step` still detects on its own).
+
 ## Known differences and open points
 
-1. **One older file to split.** `crates/index/src/index/extract_one.rs` (158 lines as formatted, on the S-32 list; 68 lines of
-   code by R-10's count) splits along its objectives the next time sync changes it (Bob, R-10, 2026-11-03).
+1. **`extract_one.rs` is split** (sync-frameworks-wiring): 75 lines, with `recorded_bundle`, `unrecorded_bundle`,
+   `read_error_entry` and `kernel_error_outcome` in their own files (R-10).
 2. **`crates/builder/src/builder/builder_test_support.rs` is test support.** CHARTER rule 3 counts it as a test file. At 137
    lines of code by R-10's count it is under the ceiling. The Makefile filter leaves out only `*_tests.rs`, so it
    would be listed if it grew past 150.
