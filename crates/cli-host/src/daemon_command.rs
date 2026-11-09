@@ -20,7 +20,8 @@ const SERVER_STOP_WAIT: Duration = Duration::from_secs(10);
 /// (`CODEGRAPH_STATE_DIR`, else `~/.codegraph`): without arguments, prints its pid, version, uptime, socket
 /// and state dir to `out`, or that none runs; with `--stop`, stops it (`stop_server`: proven by its hello,
 /// SIGTERM, a wait) and says how that went. Returns the exit code: 1 when the server could not be stopped or
-/// reached, or for an unknown argument (on `err`).
+/// reached, or for an unknown argument (on `err`). Status lines colour their glyph as the fork's
+/// `success`/`info`/`error` helpers do (codegraph.ts:352-374): green, blue, red.
 pub fn daemon_command(
     args: &[String],
     env: &ServeEnv,
@@ -28,6 +29,7 @@ pub fn daemon_command(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
+    let c = &glyphs.colors;
     let mut stop = false;
     for arg in args {
         if arg == "--stop" {
@@ -49,13 +51,13 @@ pub fn daemon_command(
             let _ = writeln!(
                 err,
                 "{} Failed to reach the CodeGraph server: {why}",
-                glyphs.err
+                c.paint(c.red, glyphs.err)
             );
             return 1;
         }
     };
     let none = |out: &mut dyn Write| {
-        let _ = writeln!(out, "{} No CodeGraph server running.", glyphs.info);
+        let _ = writeln!(out, "{} No CodeGraph server running.", c.paint(c.blue, glyphs.info));
         0
     };
     // A state dir that does not exist has no server.
@@ -84,7 +86,7 @@ pub fn daemon_command(
             let _ = writeln!(
                 out,
                 "{} Stopped the CodeGraph server (pid {pid}, v{version}).",
-                glyphs.ok
+                c.paint(c.green, glyphs.ok)
             );
             0
         }
@@ -93,7 +95,7 @@ pub fn daemon_command(
             let _ = writeln!(
                 err,
                 "{} The CodeGraph server (pid {pid}) did not exit when asked to stop. Stop it with `kill -9 {pid}`.",
-                glyphs.err
+                c.paint(c.red, glyphs.err)
             );
             1
         }
@@ -103,7 +105,7 @@ pub fn daemon_command(
                 err,
                 "{} Process {pid} holds the server lock but did not answer as the CodeGraph server, so it was left \
                  running. If it is not a CodeGraph server, delete the stale server.pid in the state dir.",
-                glyphs.err
+                c.paint(c.red, glyphs.err)
             );
             1
         }

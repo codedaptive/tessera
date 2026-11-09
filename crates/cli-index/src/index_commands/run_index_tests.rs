@@ -9,6 +9,26 @@ use ::store::location::database_path;
 use ::store::Store;
 
 #[test]
+fn ansi_uninitialized_index_colors_error_and_guidance() {
+    let tmp = TempDir::new("cli-index-ansi");
+    let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    assert_eq!(run_index(&tmp.path, &IndexOptions::default(), &ServeEnv::default(), &g, &mut out, &mut err).unwrap(), 1);
+    assert_eq!(String::from_utf8(err).unwrap(), format!("\x1b[31m✗\x1b[0m CodeGraph not initialized in {}\n", tmp.path.display()));
+    assert_eq!(String::from_utf8(out).unwrap(), format!("\x1b[34mℹ\x1b[0m Run \"{PROGRAM_NAME} init\" first\n"));
+}
+
+#[test]
+fn ansi_index_refusal_colors_the_error_glyph() {
+    let tmp = TempDir::new("cli-index-refusal-ansi");
+    let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
+    let env = ServeEnv { home: Some(tmp.path.clone()), ..ServeEnv::default() };
+    let mut err = Vec::new();
+    assert_eq!(run_index(&tmp.path, &IndexOptions::default(), &env, &g, &mut Vec::new(), &mut err).unwrap(), 1);
+    assert!(String::from_utf8(err).unwrap().starts_with("\x1b[31m✗\x1b[0m Refusing to index "));
+}
+
+#[test]
 fn quiet_still_names_an_uninitialized_explicit_path_and_how_to_initialize_it() {
     let tmp = TempDir::new("cli-run-index");
     let options = IndexOptions { path: Some(tmp.path.to_string_lossy().into_owned()), quiet: true, ..IndexOptions::default() };

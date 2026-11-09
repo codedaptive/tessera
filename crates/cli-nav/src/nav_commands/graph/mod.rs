@@ -15,6 +15,7 @@ mod impact_depth;
 mod own_call_site_lines;
 mod print_graph_json;
 mod print_graph_text;
+mod print_impact_text;
 mod relationships;
 pub(crate) use graph_command::graph_command;
 pub(crate) use graph_options::graph_options;
@@ -31,6 +32,7 @@ use impact_depth::impact_depth;
 use own_call_site_lines::own_call_site_lines;
 use print_graph_json::print_graph_json;
 use print_graph_text::print_graph_text;
+use print_impact_text::print_impact_text;
 use relationships::relationships;
 #[cfg(test)]
 mod cli_definition_tests;
@@ -62,5 +64,7 @@ mod impact_depth_tests;
 mod print_graph_json_tests;
 #[cfg(test)]
 mod print_graph_text_tests;
+#[cfg(test)]
+mod print_impact_text_tests;
 #[cfg(test)]
 mod relationships_tests;

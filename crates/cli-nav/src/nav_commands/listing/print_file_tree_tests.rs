@@ -1,13 +1,19 @@
-//! The fork's `printFileTree` (`codegraph.ts:1985-2049`): directories before files, each in `localeCompare` order;
+//! The fork's `printFileTree` (`codegraph.ts:2132-2180` at `4fdda779`): directories before files, each in `localeCompare` order;
 //! the root unprinted at depth 0; an entry deeper than `maxDepth` skipped with what is under it (a NaN maximum
 //! skips nothing, `depth > NaN` being false); the last child's children indented four spaces.
 
 use super::print_file_tree;
-use ::cli_support::Glyphs;
-use ::cli_support::ASCII_GLYPHS;
-use ::cli_support::UNICODE_GLYPHS;
-use ::shared::FileRecord;
-use ::shared::Language;
+use ::cli_support::{Glyphs, ANSI_COLORS, ASCII_GLYPHS, UNICODE_GLYPHS};
+
+#[test]
+fn color_tree_paints_the_metadata_including_its_leading_space() {
+    let g = Glyphs { colors: ANSI_COLORS, ..UNICODE_GLYPHS };
+    let records = [file_record("a.py", Language::Python, 1)];
+    let mut out = Vec::new();
+    print_file_tree(&[&records[0]], true, None, &g, &mut out).unwrap();
+    assert_eq!(String::from_utf8(out).unwrap(), format!("{}a.py\x1b[2m (python, 1 symbols)\x1b[0m\n", g.tree_last));
+}
+use ::shared::{FileRecord, Language};
 use ::tool_support::project::test_project::file_record;
 
 fn records() -> Vec<FileRecord> {

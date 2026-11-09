@@ -1,10 +1,14 @@
-//! Human-readable CLI graph answers with definition-local counts and headings.
+//! Human-readable CLI graph answers (`codegraph.ts:2692-2720,2824-2826` at `4fdda779`).
 
 use super::super::support::js_slice_end;
-use super::{connection_location, describe_symbol_node, relationships, CollectedDefinition, GraphAnswer};
+use super::connection_location;
+use super::describe_symbol_node;
+use super::print_impact_text;
+use super::relationships;
+use super::CollectedDefinition;
+use super::GraphAnswer;
 use ::cli_support::Glyphs;
 use ::shared::EdgeKind;
-use ::shared::Node;
 use std::io::{self, Write};
 
 /// Prints warnings on stdout and keeps each definition's traversal in its own section.
@@ -13,8 +17,9 @@ pub(super) fn print_graph_text(
     glyphs: &Glyphs,
     out: &mut dyn Write,
 ) -> io::Result<()> {
+    let c = &glyphs.colors;
     if let Some(note) = &answer.note {
-        writeln!(out, "{} {note}", glyphs.warn)?;
+        writeln!(out, "{} {note}", c.paint(c.yellow, glyphs.warn))?;
     }
     let ambiguous = answer.collected.len() > 1;
     let title = match answer.command {
@@ -24,18 +29,28 @@ pub(super) fn print_graph_text(
     if ambiguous {
         let count = answer.collected.len();
         if answer.command == "impact" {
-            writeln!(out, "\nImpact of changing \"{}\" — {count} distinct definitions (each with its own blast radius; narrow with --file):", answer.symbol)?;
+            writeln!(
+                out,
+                "{}",
+                c.paint(c.bold, &format!(
+                    "\nImpact of changing \"{}\" — {count} distinct definitions (each with its own blast radius; narrow with --file):",
+                    answer.symbol
+                ))
+            )?;
         } else {
             writeln!(
                 out,
-                "\n{title} of \"{}\" — {count} distinct definitions (narrow with --file):",
-                answer.symbol
+                "{}",
+                c.paint(c.bold, &format!(
+                    "\n{title} of \"{}\" — {count} distinct definitions (narrow with --file):",
+                    answer.symbol
+                ))
             )?;
         }
     }
     for entry in &answer.collected {
         if answer.command == "impact" {
-            print_impact(answer, entry, ambiguous, out)?;
+            print_impact_text(answer, entry, ambiguous, glyphs, out)?;
         } else {
             print_connections(answer, entry, ambiguous, title, glyphs, out)?;
         }
@@ -51,6 +66,7 @@ fn print_connections(
     glyphs: &Glyphs,
     out: &mut dyn Write,
 ) -> io::Result<()> {
+    let c = &glyphs.colors;
     let total = entry.nodes.len();
     let nodes = &entry.nodes[..js_slice_end(total, answer.number)];
     let truncated = total.to_string().parse::<f64>().unwrap_or(f64::INFINITY) > answer.number;
@@ -62,19 +78,29 @@ fn print_connections(
     };
     let description = describe_symbol_node(&entry.group[0]);
     if ambiguous {
-        writeln!(out, "\n{description} ({count}):\n")?;
+        writeln!(
+            out,
+            "{}",
+            c.paint(c.bold, &format!("\n{description} ({count}):\n"))
+        )?;
     } else {
-        writeln!(out, "\n{title} of \"{}\" ({count}):\n", answer.symbol)?;
-        writeln!(out, "{description}")?;
+        writeln!(
+            out,
+            "{}",
+            c.paint(c.bold, &format!("\n{title} of \"{}\" ({count}):\n", answer.symbol))
+        )?;
+        writeln!(out, "{}", c.paint(c.dim, &description))?;
     }
     if total == 0 {
         if ambiguous {
-            writeln!(out, "  (no {})", answer.command)?;
+            writeln!(out, "{}", c.paint(c.dim, &format!("  (no {})", answer.command)))?;
         } else {
             writeln!(
                 out,
                 "{} No {} found for \"{}\"",
-                glyphs.info, answer.command, answer.symbol
+                c.paint(c.blue, glyphs.info),
+                answer.command,
+                answer.symbol
             )?;
         }
     }
@@ -94,56 +120,28 @@ fn print_connections(
         } else {
             ""
         };
-        writeln!(out, "{:<12}{}{itself}{relation}", node.kind.to_string(), node.name)?;
         writeln!(
             out,
-            "  {}{}\n",
-            node.file_path,
-            connection_location(answer.command, &entry.edges, node)
+            "{}{}{}",
+            c.paint(c.cyan, &format!("{:<12}", node.kind.to_string())),
+            c.paint(c.white, &node.name),
+            c.paint(c.dim, &format!("{itself}{relation}"))
+        )?;
+        writeln!(
+            out,
+            "{}\n",
+            c.paint(c.dim, &format!(
+                "  {}{}", node.file_path,
+                connection_location(answer.command, &entry.edges, node)
+            ))
         )?;
     }
     if truncated {
-        writeln!(out, "Showing {shown} of {total}; pass --limit to widen.")?;
-    }
-    Ok(())
-}
-
-fn print_impact(
-    answer: &GraphAnswer<'_>,
-    entry: &CollectedDefinition,
-    ambiguous: bool,
-    out: &mut dyn Write,
-) -> io::Result<()> {
-    let description = describe_symbol_node(&entry.group[0]);
-    let count = entry.nodes.len();
-    if ambiguous {
-        writeln!(out, "\n{description} — {count} affected symbols:\n")?;
-    } else {
         writeln!(
             out,
-            "\nImpact of changing \"{}\" — {count} affected symbols:\n",
-            answer.symbol
+            "{}",
+            c.paint(c.dim, &format!("Showing {shown} of {total}; pass --limit to widen."))
         )?;
-        writeln!(out, "{description}")?;
-    }
-    let mut by_file: Vec<(&str, Vec<&Node>)> = Vec::new();
-    for node in &entry.nodes {
-        match by_file.iter_mut().find(|(file, _)| *file == node.file_path) {
-            Some((_, nodes)) => nodes.push(node),
-            None => by_file.push((&node.file_path, vec![node])),
-        }
-    }
-    for (file, nodes) in by_file {
-        writeln!(out, "{file}")?;
-        for node in nodes {
-            let loc = if node.start_line == 0 {
-                String::new()
-            } else {
-                format!(":{}", node.start_line)
-            };
-            writeln!(out, "  {:<12}{}{loc}", node.kind.to_string(), node.name)?;
-        }
-        writeln!(out)?;
     }
     Ok(())
 }

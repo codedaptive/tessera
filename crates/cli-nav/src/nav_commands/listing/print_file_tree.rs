@@ -72,11 +72,12 @@ fn render(
     if !entry.name.is_empty() {
         write!(out, "{prefix}{connector}{}", entry.name)?;
         if let (Some(file), true) = (entry.file, metadata) {
+            let c = &glyphs.colors;
+            // The fork dims the leading space too (`codegraph.ts:2175` at `4fdda779`).
             write!(
                 out,
-                " ({}, {} symbols)",
-                file.language.as_str(),
-                file.node_count
+                "{}",
+                c.paint(c.dim, &format!(" ({}, {} symbols)", file.language.as_str(), file.node_count))
             )?;
         }
         writeln!(out)?;

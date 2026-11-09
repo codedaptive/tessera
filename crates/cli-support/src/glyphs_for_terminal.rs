@@ -1,18 +1,39 @@
-//! The glyph set this process prints with.
+//! The glyph set and colours this process prints with.
 
-use super::{supports_unicode, Glyphs, ASCII_GLYPHS, UNICODE_GLYPHS};
+use super::ansi_colors_enabled;
+use super::supports_unicode;
+use super::Glyphs;
+use super::ANSI_COLORS;
+use super::ASCII_GLYPHS;
+use super::PLAIN_COLORS;
+use super::UNICODE_GLYPHS;
+use std::io::IsTerminal;
 use std::sync::OnceLock;
 
-/// `UNICODE_GLYPHS` or `ASCII_GLYPHS` as `supports_unicode` decides from this process's environment, decided
-/// once and kept, so one run never mixes the two sets.
+/// Keeps the `supports_unicode` glyph set and palette for the run. Colour uses the process
+/// argv, not the stripped dispatch args (fork `src/bin/codegraph.ts:86-88` at `4fdda779`).
+/// Piped stdout is plain unless a higher-priority flag or environment setting enables colour;
+/// `ansi_colors_enabled` specifies the precedence.
 pub fn glyphs_for_terminal() -> &'static Glyphs {
-    static CHOSEN: OnceLock<&'static Glyphs> = OnceLock::new();
+    static CHOSEN: OnceLock<Glyphs> = OnceLock::new();
     CHOSEN.get_or_init(|| {
         let env = |name: &str| std::env::var(name).ok();
-        if supports_unicode(&env, cfg!(windows)) {
-            &UNICODE_GLYPHS
+        let base = if supports_unicode(&env, cfg!(windows)) {
+            UNICODE_GLYPHS
         } else {
-            &ASCII_GLYPHS
+            ASCII_GLYPHS
+        };
+        Glyphs {
+            colors: if ansi_colors_enabled(
+                &std::env::args().collect::<Vec<_>>(),
+                &env,
+                std::io::stdout().is_terminal(),
+            ) {
+                ANSI_COLORS
+            } else {
+                PLAIN_COLORS
+            },
+            ..base
         }
     })
 }

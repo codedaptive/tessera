@@ -44,6 +44,50 @@ fn run_env(cwd: &Path, state: &Path, env: &[(&str, &str)], args: &[&str]) -> (i3
     (r.status.code().unwrap_or(-1), format!("{}{}", String::from_utf8_lossy(&r.stdout), String::from_utf8_lossy(&r.stderr)))
 }
 
+fn color_output(p: &Project, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_tessera")).args(args).current_dir(&p.0)
+        .stdin(Stdio::null()).env("CODEGRAPH_STATE_DIR", p.0.join("state"))
+        .env("CODEGRAPH_NO_DAEMON", "1").env("CODEGRAPH_UNICODE", "1").env_remove("CODEGRAPH_ASCII")
+        .env_remove("CODEGRAPH_DIR").env_remove("CI").env_remove("FORCE_COLOR").env_remove("NO_COLOR")
+        .output().unwrap()
+}
+
+#[test]
+fn ansi_uninit_warning_and_no_color_override() {
+    let _slot = process_slot(false);
+    let p = Project::new();
+    let plain = color_output(&p, &["--no-color", "uninit"]);
+    assert!(plain.status.success());
+    assert_eq!(String::from_utf8(plain.stdout).unwrap(), format!("⚠ CodeGraph is not initialized in {}\n", p.0.display()));
+    let colored = color_output(&p, &["--color", "uninit"]);
+    assert!(colored.status.success());
+    assert_eq!(String::from_utf8(colored.stdout).unwrap(), format!("\x1b[33m⚠\x1b[0m CodeGraph is not initialized in {}\n", p.0.display()));
+}
+
+#[test]
+fn ansi_index_error_and_default_pipe() {
+    let _slot = process_slot(false);
+    let p = Project::new();
+    let plain = color_output(&p, &["index"]);
+    assert_eq!(plain.status.code(), Some(1));
+    assert_eq!(String::from_utf8(plain.stderr).unwrap(), format!("✗ CodeGraph not initialized in {}\n", p.0.display()));
+    let colored = color_output(&p, &["--color", "index"]);
+    assert_eq!(colored.status.code(), Some(1));
+    assert_eq!(String::from_utf8(colored.stderr).unwrap(), format!("\x1b[31m✗\x1b[0m CodeGraph not initialized in {}\n", p.0.display()));
+}
+
+#[test]
+fn ansi_daemon_info_and_no_color_override() {
+    let _slot = process_slot(false);
+    let p = Project::new();
+    let plain = color_output(&p, &["--no-color", "daemon"]);
+    assert!(plain.status.success());
+    assert_eq!(String::from_utf8(plain.stdout).unwrap(), "ℹ No CodeGraph server running.\n");
+    let colored = color_output(&p, &["--color", "daemon"]);
+    assert!(colored.status.success());
+    assert_eq!(String::from_utf8(colored.stdout).unwrap(), "\x1b[34mℹ\x1b[0m No CodeGraph server running.\n");
+}
+
 #[test]
 fn init_with_closed_stdin_builds_by_default_and_legacy_index_is_ignored() {
     let _slot = process_slot(false);

@@ -2,12 +2,21 @@
 //! newline after each line; `warn` and `info` print on stdout.
 
 use super::{print_graph_text, CollectedDefinition, GraphAnswer};
-use ::cli_support::UNICODE_GLYPHS as G;
-use ::shared::Edge;
-use ::shared::Node;
+use ::cli_support::{Glyphs, ANSI_COLORS, UNICODE_GLYPHS as G};
+
+#[test]
+fn color_callers_paints_header_description_relationships_and_limit() {
+    let g = Glyphs { colors: ANSI_COLORS, ..G };
+    let answer = GraphAnswer { command: "callers", symbol: "t", file: None, filtered_out: false, note: None, collected: vec![callers_of_t()], union: CollectedDefinition::default(), number: 1.0 };
+    let mut out = Vec::new();
+    print_graph_text(&answer, &g, &mut out).unwrap();
+    assert_eq!(String::from_utf8(out).unwrap(), "\x1b[1m\nCallers of \"t\" (1 of 2):\n\x1b[0m\n\x1b[2mfunction t (typescript) — t.ts:1\x1b[0m\n\x1b[36mmethod      \x1b[0m\x1b[37ma\x1b[0m\x1b[2m\x1b[0m\n\x1b[2m  a.ts:2\x1b[0m\n\n\x1b[2mShowing 1 of 2; pass --limit to widen.\x1b[0m\n");
+}
+
+use ::shared::{Edge, Node};
 use serde_json::json;
 
-fn node(id: &str, kind: &str, path: &str, line: u32) -> Node {
+pub(super) fn node(id: &str, kind: &str, path: &str, line: u32) -> Node {
     serde_json::from_value(json!({
         "id": id, "kind": kind, "name": id, "qualifiedName": "", "filePath": path,
         "language": "typescript", "startLine": line, "endLine": line, "startColumn": 0, "endColumn": 0, "updatedAt": 0,
@@ -19,7 +28,7 @@ fn edge(source: &str, target: &str, kind: &str) -> Edge {
     serde_json::from_value(json!({"source": source, "target": target, "kind": kind})).unwrap()
 }
 
-fn entry(group: Vec<Node>, nodes: Vec<Node>, edges: Vec<Edge>) -> CollectedDefinition {
+pub(super) fn entry(group: Vec<Node>, nodes: Vec<Node>, edges: Vec<Edge>) -> CollectedDefinition {
     CollectedDefinition { group, nodes, edges, ..CollectedDefinition::default() }
 }
 
@@ -101,21 +110,6 @@ fn several_definitions_get_one_header_and_a_heading_each() {
              \nfunction t (typescript) — u.ts:7 (0):\n\n  (no callers)\n",
             G.warn
         )
-    );
-}
-
-#[test]
-fn impact_groups_each_radius_by_file_in_first_seen_order() {
-    let radius = entry(
-        vec![node("t", "function", "t.ts", 1)],
-        vec![node("t", "function", "t.ts", 1), node("a", "method", "a.ts", 2), node("t3", "variable", "t.ts", 3), node("F", "file", "a.ts", 0)],
-        vec![],
-    );
-    assert_eq!(
-        print("impact", vec![radius], 2.0, None),
-        "\nImpact of changing \"t\" — 4 affected symbols:\n\nfunction t (typescript) — t.ts:1\n\
-         t.ts\n  function    t:1\n  variable    t3:3\n\n\
-         a.ts\n  method      a:2\n  file        F\n\n"
     );
 }
 

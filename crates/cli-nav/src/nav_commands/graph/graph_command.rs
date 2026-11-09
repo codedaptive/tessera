@@ -12,7 +12,8 @@ use ::graph::graph::symbol_lookup::lookup_symbol_nodes;
 use ::tool_support::project::IndexedProject;
 use std::{io::Write, path::Path};
 
-/// Resolves the requested symbol once, keeping misses informational and store errors fatal.
+/// Resolves the symbol once; misses paint only the info glyph
+/// (`codegraph.ts:366-367,2770` at `4fdda779`), and store errors are fatal.
 pub(crate) fn graph_command(
     command: &str,
     project: &IndexedProject,
@@ -21,6 +22,7 @@ pub(crate) fn graph_command(
     glyphs: &Glyphs,
     out: &mut dyn Write,
 ) -> Result<i32, String> {
+    let c = &glyphs.colors;
     let symbol = options.positionals[0].as_str();
     let packages = GoPackageReader::new(root);
     let targets =
@@ -37,7 +39,7 @@ pub(crate) fn graph_command(
         writeln!(
             out,
             "{} {}",
-            glyphs.info,
+            c.paint(c.blue, glyphs.info),
             format_symbol_not_found(symbol, &names)
         )
         .map_err(|error| error.to_string())?;

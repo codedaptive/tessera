@@ -1,4 +1,4 @@
-//! Script-visible indexing summaries, without terminal animation or color.
+//! Script-visible indexing summaries: the fork's clack log lines without clack's frame and colour.
 
 use super::{format_number as number, print_index_errors, print_index_warnings};
 use ::cli_support::format_duration;
