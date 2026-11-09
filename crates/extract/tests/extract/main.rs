@@ -12,7 +12,9 @@
 //! goldens excluding only duration/timestamps, and extraction preconditions for resolution, not resolved edges.
 //! Discovery and scan fixture lifecycle tests cover cleanup, overlapping roots and Git configuration isolation.
 //! Deferred kernel files exercise the Swift, Rust and C/C++ walker fallback against fork goldens.
+//! `c_statement_macro_names` checks references for selected C statement macros and extraction of their contexts.
 
+mod c_statement_macro_names;
 mod defer_corpus;
 mod defer_fallback;
 mod defer_fallback_ccpp;

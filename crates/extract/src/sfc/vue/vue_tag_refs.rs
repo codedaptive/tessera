@@ -18,10 +18,10 @@ static TAG: LazyLock<Option<Regex>> = LazyLock::new(|| js_regex(r"<([A-Za-z][A-Z
 const VUE_BUILTIN_COMPONENTS: [&str; 7] =
     ["Transition", "TransitionGroup", "KeepAlive", "Suspense", "Teleport", "Component", "Slot"];
 
-/// A `references` reference from `component_id` for every component tag on each line of `view` outside the
-/// `<script>` and `<style>` elements: a PascalCase tag as written, a kebab-case one (`<my-button>`) as
-/// `kebab_to_pascal` gives it, other than Vue's own; at the line, column one past the `<`. A lowercase tag without
-/// a hyphen is an HTML element.
+/// A `references` reference from `component_id` for each component tag on lines of `view` outside `<script>` and
+/// `<style>` elements with a body; self-closing elements' attributes are markup. PascalCase tags stay as written,
+/// kebab-case ones (`<my-button>`) use `kebab_to_pascal`, excluding Vue's own; at the line, column one past `<`.
+/// A lowercase tag without a hyphen is an HTML element.
 pub(crate) fn vue_tag_refs(view: &[u8], component_id: &str, file_path: &str) -> Vec<UnresolvedReference> {
     let Some(re) = TAG.as_ref() else { return Vec::new() };
     let covered = covered_lines(view);

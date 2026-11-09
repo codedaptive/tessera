@@ -12,11 +12,11 @@ use super::{is_module_script, svelte_template_calls, SVELTE_RUNES};
 use ::shared::ExtractionResult;
 use ::shared::Language;
 
-/// The extraction of the Svelte component `file_path` with text `source`: its file node holding its component
-/// node (named for the file without `.svelte`); each `<script>` block through the kernel as TypeScript
-/// (`lang="ts"`) or JavaScript, folded into the component (`fold_script_result`; an instance script is
-/// per-instance, a module script is not); the calls in `{…}` template expressions and the PascalCase tags outside
-/// `<script>` and `<style>`, as the component's; then every reference to a rune dropped. Offsets are UTF-16 units;
+/// The Svelte component `file_path` with text `source`: its file holds its component (named without `.svelte`);
+/// each `<script>` block through the kernel as TypeScript (`lang="ts"`) or JavaScript, folded into the component
+/// (`fold_script_result`; instance scripts are per-instance, module scripts are not). `{…}` template calls and
+/// PascalCase tags outside `<script>` and `<style>` elements with a body are the component's; self-closing ones'
+/// attributes are markup. Every reference to a rune is dropped. Offsets are UTF-16 units;
 /// `duration_ms` is the wall time of the whole call.
 pub(crate) fn extract_svelte(file_path: &str, source: &str) -> ExtractionResult {
     let started = Instant::now();

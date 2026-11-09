@@ -150,3 +150,14 @@ fn a_tsx_script_keeps_its_types_and_the_calls_inside_its_jsx() {
     let legacy = extract_vue("src/Legacy.vue", "<template><p>{{ total }}</p></template>\n<script>\nexport default { computed: { total() { return sum(1, 2); } } };\nfunction sum(a, b) { return a + b; }\n</script>\n");
     assert!(legacy.nodes.iter().any(|n| n.kind == NodeKind::Function && n.name == "sum"));
 }
+
+#[test]
+fn a_self_closing_script_src_leaves_the_markup_after_it_out_and_the_setup_block_whole() {
+    let src = "<template><div>{{ n }}</div></template>\n<script src=\"./legacy.js\" />\n<p>{{ stray(1) }}</p>\n<script setup>\nconst n = useCount()\nfunction greet() {\n  return n\n}\n</script>\n";
+    let r = extract_vue("src/Legacy.vue", src);
+    let greet = named(&r, NodeKind::Function, "greet").map(|n| (n.start_line, n.end_line));
+    assert_eq!(greet, Some((6, 8)));
+    assert_eq!(calls_from(&r, "useCount"), [component_id(&r)], "the `<script setup>` block's call is the component's");
+    let refs: Vec<(&str, u32)> = r.unresolved_references.iter().map(|x| (x.reference_name.as_str(), x.line)).collect();
+    assert!(refs.iter().all(|&(name, line)| name != "stray" && line >= 5), "{refs:?}");
+}

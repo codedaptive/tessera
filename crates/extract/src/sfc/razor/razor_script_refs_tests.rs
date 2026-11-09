@@ -60,3 +60,12 @@ fn typescript_attribute_sets_reference_language() {
         .iter()
         .any(|x| x.reference_name == "typedHelper" && x.language == Some(Language::Typescript)));
 }
+
+#[test]
+fn a_self_closing_script_does_not_swallow_the_following_inline_script() {
+    let r = refs("<script src=\"/external.js\" />\n<script>\n  inlineCall();\n</script>");
+    assert!(r.unresolved_references.iter().any(|x| x.reference_name == "inlineCall"
+        && x.line == 3
+        && x.from_node_id == "component"
+        && x.language == Some(Language::Javascript)));
+}
