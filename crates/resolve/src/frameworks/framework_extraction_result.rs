@@ -1,4 +1,4 @@
-//! The nodes and references a framework extracts from one file.
+//! The nodes and references frameworks extract from one file, and the frameworks whose extraction failed.
 
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
@@ -7,4 +7,8 @@ use ::shared::Node;
 pub struct FrameworkExtractionResult {
     pub nodes: Vec<Node>,
     pub references: Vec<UnresolvedRef>,
+    /// In `extract_frameworks`, one `(framework name, panic message)` per caught unwinding
+    /// `extract` panic, in run order. Failures returned by an `extract` implementation are not merged.
+    /// The message is the panic payload when it is a `&str` or `String`, otherwise `"panic"`.
+    pub failures: Vec<(String, String)>,
 }

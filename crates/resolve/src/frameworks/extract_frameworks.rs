@@ -1,7 +1,10 @@
-//! Extract each applicable framework's contribution, preserving detection order and reference identity.
+//! Extract applicable frameworks in detection order, preserving reference identity.
+//! Unwinding panics from `extract` are recorded so other frameworks can contribute.
+//! Aborting panics are not caught, and the panic hook still runs.
 
 use super::{applicable_frameworks, FrameworkExtractionResult, FrameworkResolver};
 use ::shared::Language;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
 
 pub fn extract_frameworks(
@@ -12,9 +15,20 @@ pub fn extract_frameworks(
 ) -> FrameworkExtractionResult {
     let mut result = FrameworkExtractionResult::default();
     for framework in applicable_frameworks(detected, language) {
-        let extracted = framework.extract(file, content);
-        result.nodes.extend(extracted.nodes);
-        result.references.extend(extracted.references);
+        match catch_unwind(AssertUnwindSafe(|| framework.extract(file, content))) {
+            Ok(extracted) => {
+                result.nodes.extend(extracted.nodes);
+                result.references.extend(extracted.references);
+            }
+            Err(payload) => result.failures.push((
+                framework.name().to_string(),
+                payload
+                    .downcast_ref::<&str>()
+                    .map(|message| (*message).to_string())
+                    .or_else(|| payload.downcast_ref::<String>().cloned())
+                    .unwrap_or_else(|| "panic".to_string()),
+            )),
+        }
     }
     result
 }

@@ -90,6 +90,7 @@ impl FrameworkResolver for Stub {
         FrameworkExtractionResult {
             nodes: self.nodes.clone(),
             references: self.references.clone(),
+            ..Default::default()
         }
     }
     fn clear_caches(&self) {
