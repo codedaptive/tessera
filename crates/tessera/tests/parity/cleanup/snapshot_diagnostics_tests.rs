@@ -20,8 +20,10 @@ mod snapshot_diag_fields;
 mod snapshot_diag_fixture;
 #[path = "snapshot_diag_trace.rs"]
 mod snapshot_diag_trace;
+#[path = "snapshot_diag_cap_tests.rs"]
+mod snapshot_diag_cap_tests;
 
-use crate::cleanup::fork_stop_tests::adapter;
+use crate::cleanup::fork_stop_tests::{adapter, clock, TEST_PS_CAP_MS};
 use crate::cleanup::{is_alive, run_sh, set_var, Reaper};
 use crate::test_dir::TestDir;
 
@@ -31,7 +33,9 @@ use snapshot_diag_fields::{
     assert_field, assert_no_secrets, assert_one_bounded_line, assert_timing, snippet,
 };
 use snapshot_diag_attempt::answered_attempt;
-use snapshot_diag_fixture::{malformed_row, setup, start_pair, stderr_with_secrets, target_stage};
+use snapshot_diag_fixture::{
+    malformed_row, setup, start_pair, stderr_with_secrets, target_stage,
+};
 
 /// The room an annotation has on one 2048-byte stop line: the `fork: stop unproven: role=… phase=… ` prefix (about 80
 /// bytes) and the terminating newline come off the top.
@@ -89,7 +93,7 @@ fn stop_names_an_empty_successful_ps_output_by_shape() {
     empty_ps_output_case(false);
 }
 
-// slow: the held first attempt spends the 2 s ps cap before the retry answers.
+// slow: the held first attempt spends the 10 s test ps cap before the retry answers.
 // slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_an_empty_ps_output_by_shape_on_the_retry_after_a_first_attempt_held_past_the_cap() {
@@ -107,7 +111,12 @@ fn empty_ps_output_case(held_first: bool) {
     if held_first {
         diag.hold(1);
     }
-    let stop = run_sh(&adapter(), &["fork", "stop"], &snapshot_diag_trace::traced(&diag));
+    let path = clock("snapshot_diag_clock.mjs");
+    let stop = run_sh(
+        &adapter(),
+        &["fork", "stop", "--test-clock", path.to_str().unwrap()],
+        &snapshot_diag_trace::traced(&diag),
+    );
     assert_eq!(
         stop.code,
         1,
@@ -120,7 +129,7 @@ fn empty_ps_output_case(held_first: bool) {
     );
     // Accept a retry only when the trace proves the first hit the cap and neither fixture recorded SIGTERM.
     let trace = diag.ps_trace();
-    let answered = answered_attempt(&trace, &diag.state);
+    let answered = answered_attempt(&trace, &diag.state, TEST_PS_CAP_MS);
     assert_eq!(trace.lines().count(), usize::try_from(answered).unwrap(), "ps trace:\n{trace}");
     // A shell killed at the cap can die before logging, so logged calls can be fewer than traced invocations.
     assert!(
@@ -152,7 +161,12 @@ fn stop_names_a_nonempty_unmatched_ps_row_by_shape_and_hides_its_text() {
         root: root.path.clone(),
     };
     diag.script(&malformed_row(), "", 0);
-    let stop = run_sh(&adapter(), &["fork", "stop"], &diag.env);
+    let path = clock("snapshot_diag_clock.mjs");
+    let stop = run_sh(
+        &adapter(),
+        &["fork", "stop", "--test-clock", path.to_str().unwrap()],
+        &diag.env,
+    );
     assert_eq!(
         stop.code,
         1,
@@ -186,7 +200,7 @@ fn stop_names_a_failing_ps_child_by_status_and_hides_its_stderr() {
     failing_ps_child_case(false);
 }
 
-// slow: the held first attempt spends the 2 s ps cap before the retry answers.
+// slow: the held first attempt spends the 10 s test ps cap before the retry answers.
 // slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_a_failing_ps_child_by_status_on_the_retry_after_a_first_attempt_held_past_the_cap() {
@@ -204,7 +218,12 @@ fn failing_ps_child_case(held_first: bool) {
     if held_first {
         diag.hold(1);
     }
-    let stop = run_sh(&adapter(), &["fork", "stop"], &snapshot_diag_trace::traced(&diag));
+    let path = clock("snapshot_diag_clock.mjs");
+    let stop = run_sh(
+        &adapter(),
+        &["fork", "stop", "--test-clock", path.to_str().unwrap()],
+        &snapshot_diag_trace::traced(&diag),
+    );
     assert_eq!(
         stop.code,
         1,
@@ -217,7 +236,7 @@ fn failing_ps_child_case(held_first: bool) {
     );
     // Accept a retry only when the trace proves the first hit the cap and neither fixture recorded SIGTERM.
     let trace = diag.ps_trace();
-    let answered = answered_attempt(&trace, &diag.state);
+    let answered = answered_attempt(&trace, &diag.state, TEST_PS_CAP_MS);
     assert_eq!(trace.lines().count(), usize::try_from(answered).unwrap(), "ps trace:\n{trace}");
     // A shell killed at the cap can die before logging, so logged calls can be fewer than traced invocations.
     assert!(
@@ -298,7 +317,12 @@ fn stop_names_the_post_term_stage_of_a_server_that_keeps_running() {
     let mut env = diag.env.clone();
     target_stage(&mut env, server, &mark);
     diag.script("", &stderr_with_secrets(), 1);
-    let stop = run_sh(&adapter(), &["fork", "stop"], &env);
+    let path = clock("snapshot_diag_clock.mjs");
+    let stop = run_sh(
+        &adapter(),
+        &["fork", "stop", "--test-clock", path.to_str().unwrap()],
+        &env,
+    );
     assert_eq!(
         stop.code,
         1,
@@ -332,7 +356,12 @@ fn stop_names_the_builder_stage_when_its_first_lookup_fails() {
     let mut env = diag.env.clone();
     target_stage(&mut env, builder, &diag.state.join("server.pid"));
     diag.script("", &stderr_with_secrets(), 1);
-    let stop = run_sh(&adapter(), &["fork", "stop"], &env);
+    let path = clock("snapshot_diag_clock.mjs");
+    let stop = run_sh(
+        &adapter(),
+        &["fork", "stop", "--test-clock", path.to_str().unwrap()],
+        &env,
+    );
     assert_eq!(
         stop.code,
         1,
@@ -365,7 +394,12 @@ fn stop_names_the_final_builder_stage_after_the_server_is_gone() {
     let mut env = diag.env.clone();
     target_stage(&mut env, builder, &mark);
     diag.script("", &stderr_with_secrets(), 1);
-    let stop = run_sh(&adapter(), &["fork", "stop"], &env);
+    let path = clock("snapshot_diag_clock.mjs");
+    let stop = run_sh(
+        &adapter(),
+        &["fork", "stop", "--test-clock", path.to_str().unwrap()],
+        &env,
+    );
     assert_eq!(
         stop.code,
         1,
@@ -418,7 +452,12 @@ fn stop_names_a_well_formed_row_that_fails_ownership_without_its_values() {
         diag.state.display()
     );
     diag.script(&format!("{row}\n"), "", 0);
-    let stop = run_sh(&adapter(), &["fork", "stop"], &diag.env);
+    let path = clock("snapshot_diag_clock.mjs");
+    let stop = run_sh(
+        &adapter(),
+        &["fork", "stop", "--test-clock", path.to_str().unwrap()],
+        &diag.env,
+    );
     assert_eq!(
         stop.code,
         1,

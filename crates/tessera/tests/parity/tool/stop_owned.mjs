@@ -29,11 +29,11 @@ function readPid(state, role) {
   }
 }
 
-async function terminate(target, context, budget, now, role = target?.role) {
+async function terminate(target, context, budget, now, psOptions, role = target?.role) {
   if (!target || target.kind !== 'owned') return;
   stage.role = role;
   const observe = options => {
-    const current = process_identity(target.pid, target.role, context, budget, options);
+    const current = process_identity(target.pid, target.role, context, budget, { ...options, ...psOptions });
     if (current.kind === 'gone' || current.kind === 'unobserved') return current;
     if (current.kind !== 'owned' || current.stamp !== target.stamp) {
       throw new Error(`process identity changed: ${target.pid}`);
@@ -84,8 +84,14 @@ async function stop_owned() {
   if (args.length !== 0 && (args.length !== 2 || args[0] !== '--test-clock')) {
     throw new Error('stop accepts only --test-clock <module path>');
   }
-  // Keep scheduler-stall tests explicit; ps children still use their unchanged real timeout.
-  const now = args.length ? (await import(pathToFileURL(path.resolve(args[1])).href)).now : () => performance.now();
+  // Test clocks may also set the real ps-child cap; production uses the snapshot's default.
+  const clock = args.length ? await import(pathToFileURL(path.resolve(args[1])).href) : undefined;
+  const now = clock ? clock.now : () => performance.now();
+  const psCapMs = clock?.ps_cap_ms;
+  if (psCapMs !== undefined && (!Number.isSafeInteger(psCapMs) || psCapMs <= 0)) {
+    throw new Error('invalid test ps cap');
+  }
+  const psOptions = psCapMs === undefined ? {} : { psCapMs };
   const budget = args.length ? stop_budget(20000, now) : stop_budget();
   const context = {
     fork: process.env.PARITY_FORK,
@@ -103,16 +109,16 @@ async function stop_owned() {
     budget();
     const pid = readPid(context.state, role);
     budget();
-    return pid === null ? null : { pid, role, ...process_identity(pid, role, context, budget, { postSignalOwned: false }) };
+    return pid === null ? null : { pid, role, ...process_identity(pid, role, context, budget, { postSignalOwned: false, ...psOptions }) };
   };
   // Validate both records before signalling either. Stop the server first so it cannot restart
   // a builder we just killed; retain the original builder identity even if it removes its PID early.
   const server = inspect('server');
   const builder = inspect('builder');
-  await terminate(server, context, budget, now);
+  await terminate(server, context, budget, now, psOptions);
   const finalBuilder = inspect('builder', 'final-builder');
-  await terminate(builder, context, budget, now);
-  if (finalBuilder && finalBuilder.pid !== builder?.pid) await terminate(finalBuilder, context, budget, now, 'final-builder');
+  await terminate(builder, context, budget, now, psOptions);
+  if (finalBuilder && finalBuilder.pid !== builder?.pid) await terminate(finalBuilder, context, budget, now, psOptions, 'final-builder');
   budget();
 }
 

@@ -54,7 +54,7 @@ function finishInvocation(trace, began, error) {
 
 function ps(pid, budget, trace) {
   const columns = darwin ? ['lstart', 'uid', 'stat', 'command'] : ['lstart', 'uid', 'stat'];
-  const cap = budget(2000);
+  const cap = budget(trace.psCapMs);
   const args = [darwin ? '-Eww' : '-ww', '-p', String(pid), ...columns.flatMap(column => ['-o', `${column}=`])];
   const options = {
     encoding: 'utf8',
@@ -238,8 +238,8 @@ function annotate(error, pid, trace, elapsed, left) {
 
 // Attach an allowlisted diagnostic when possible; the default still throws the original error.
 // Opted-in post-signal callers get an unobserved result for a final branded row, not proof of exit.
-export function process_snapshot(pid, budget = stop_budget(), { postSignalOwned = false, unobservedOnUnmatchedRow = false } = {}) {
-  const trace = { began: performance.now(), probe: 'not-eligible' };
+export function process_snapshot(pid, budget = stop_budget(), { postSignalOwned = false, unobservedOnUnmatchedRow = false, psCapMs = 2000 } = {}) {
+  const trace = { began: performance.now(), probe: 'not-eligible', psCapMs };
   try {
     return attempts(pid, budget, trace, postSignalOwned);
   } catch (error) {

@@ -1,6 +1,6 @@
 //! The stop-diagnostics fixture: a fake fork checkout whose server and builder are real local processes that record a
 //! SIGTERM, and a scripted `ps` stand-in first on the PATH. Tests configure canned output and status from files,
-//! a timeout mode, or a per-invocation hold, and can inspect logged calls and completed trace records.
+//! a timeout mode, a per-invocation hold or a delay before each answer, and inspect call logs and completed trace records.
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -24,6 +24,11 @@ impl SnapshotDiag {
         fs::write(self.folder.join("stdout"), stdout).unwrap();
         fs::write(self.folder.join("stderr"), stderr).unwrap();
         fs::write(self.folder.join("status"), status.to_string()).unwrap();
+    }
+
+    /// Delay each stand-in call before its hold or answer.
+    pub(super) fn delay(&self, seconds: u64) {
+        fs::write(self.folder.join("delay"), seconds.to_string()).unwrap();
     }
 
     /// Number of stand-in calls logged, including holds; a child killed before logging is absent.
