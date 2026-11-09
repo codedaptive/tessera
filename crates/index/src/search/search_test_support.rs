@@ -17,7 +17,7 @@ pub(super) fn store_with(name: &str, files: &[(&str, &str)]) -> (TestDir, Store)
         let file = root.join(path);
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         std::fs::write(&file, body).unwrap();
-        let bundle = extract_one(&root, path, &HashMap::new(), 7);
+        let bundle = extract_one(&root, path, &HashMap::new(), 7, &[]);
         write_bundles(&store, &[bundle]).unwrap();
     }
     (dir, store)

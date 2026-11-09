@@ -16,7 +16,7 @@ fn write(root: &Path, rel: &str, body: &[u8]) {
 }
 
 fn one(root: &Path, rel: &str) -> super::FileBundle {
-    extract_one(root, rel, &HashMap::new(), 1_700_000_000_000)
+    extract_one(root, rel, &HashMap::new(), 1_700_000_000_000, &[])
 }
 
 #[test]
@@ -97,10 +97,21 @@ fn a_component_language_goes_through_the_markup_entry() {
 }
 
 #[test]
-fn a_file_the_kernel_defers_is_recorded_with_the_defer_error() {
-    let root = temp_dir("extract-one-defer");
+fn rust_kernel_defer_uses_the_recovering_walker() {
+    let root = temp_dir("extract-one-rust-defer");
     write(&root, "broken.rs", b"fn broken( {\n");
     let bundle = one(&root, "broken.rs");
+    assert_eq!(bundle.outcome, FileOutcome::Indexed);
+    assert_eq!(bundle.nodes.len(), 1);
+    assert_eq!(bundle.errors.iter().map(|e| e.code.as_deref()).collect::<Vec<_>>(), [Some("parse_error")]);
+    assert_eq!(bundle.record.unwrap().node_count, 1);
+}
+
+#[test]
+fn a_language_without_a_walker_retains_the_defer_error() {
+    let root = temp_dir("extract-one-defer");
+    write(&root, "broken.py", b"def broken( :\n");
+    let bundle = one(&root, "broken.py");
     assert_eq!(bundle.outcome, FileOutcome::Deferred);
     assert!(bundle.nodes.is_empty());
     assert_eq!(bundle.errors[0].code.as_deref(), Some("kernel_defer"));
@@ -162,4 +173,39 @@ fn every_reference_carries_its_file_path_and_language() {
             assert_eq!((r.file_path.as_deref(), r.language), (Some(rel), Some(language)), "{r:?}");
         }
     }
+}
+
+#[test]
+fn frameworks_run_after_successful_language_extraction() {
+    use std::sync::Arc;
+    use super::index_test_support::Fake;
+    use ::resolve::frameworks::FrameworkResolver;
+    let root = temp_dir("extract-one-framework");
+    let source = "func app() {}\n";
+    write(&root, "App.swift", source.as_bytes());
+    let fake = Fake::new("framework", false);
+    let frameworks: Vec<Arc<dyn FrameworkResolver>> = vec![fake.clone()];
+    let bundle = extract_one(&root, "App.swift", &HashMap::new(), 42, &frameworks);
+    assert_eq!(bundle.outcome, FileOutcome::Indexed);
+    assert_eq!(bundle.nodes.last().unwrap().name, "framework");
+    assert_eq!(bundle.references.last().unwrap().reference_name, "framework");
+    assert_eq!(*fake.seen.lock().unwrap(), [("App.swift".into(), source.into())]);
+}
+
+#[test]
+fn frameworks_do_not_run_for_oversize_or_language_errors() {
+    use std::sync::Arc;
+    use super::index_test_support::Fake;
+    use ::resolve::frameworks::FrameworkResolver;
+    let root = temp_dir("extract-one-framework-errors");
+    write(&root, "big.swift", &vec![b' '; MAX_SOURCE_FILE_SIZE_BYTES as usize + 1]);
+    write(&root, "broken.py", b"def broken( :\n");
+    let fake = Fake::new("framework", false);
+    let frameworks: Vec<Arc<dyn FrameworkResolver>> = vec![fake.clone()];
+    let big = extract_one(&root, "big.swift", &HashMap::new(), 42, &frameworks);
+    let broken = extract_one(&root, "broken.py", &HashMap::new(), 42, &frameworks);
+    assert_eq!(big.outcome, FileOutcome::Oversize);
+    assert_eq!(broken.outcome, FileOutcome::Deferred);
+    assert!(big.nodes.is_empty() && broken.nodes.is_empty());
+    assert!(fake.seen.lock().unwrap().is_empty());
 }

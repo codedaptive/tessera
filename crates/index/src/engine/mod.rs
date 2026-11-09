@@ -31,6 +31,7 @@ mod remove_tracked;
 mod replace_bundles;
 mod replacement_report;
 mod run_sync;
+mod sync_framework_names;
 mod sync_paths;
 mod sync_plan;
 mod sync_repo;
@@ -77,3 +78,6 @@ mod sync_paths_tests;
 mod sync_repo_tests;
 #[cfg(test)]
 mod sync_run_cancelled_tests;
+
+#[cfg(test)]
+mod sync_framework_names_tests;

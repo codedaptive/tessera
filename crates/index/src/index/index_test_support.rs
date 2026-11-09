@@ -26,3 +26,48 @@ pub(super) fn store_in(name: &str) -> (TestDir, Store) {
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     (dir, store)
 }
+
+use std::sync::{Arc, Mutex};
+
+use ::resolve::frameworks::{FrameworkExtractionResult, FrameworkResolver};
+use ::resolve::rust::RustMemo;
+use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
+use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+
+pub(super) struct Fake {
+    pub name: &'static str,
+    pub panic: bool,
+    pub seen: Mutex<Vec<(String, String)>>,
+}
+
+impl Fake {
+    pub fn new(name: &'static str, panic: bool) -> Arc<Self> {
+        Arc::new(Self { name, panic, seen: Mutex::new(Vec::new()) })
+    }
+}
+
+impl FrameworkResolver for Fake {
+    fn name(&self) -> &str { self.name }
+    fn languages(&self) -> Option<&[Language]> { None }
+    fn detect(&self, _: &dyn ResolutionContext) -> Result<bool, String> { Ok(true) }
+    fn resolve(&self, _: &UnresolvedRef, _: &dyn ResolutionContext, _: &RustMemo) -> Option<ResolvedRef> { None }
+    fn extract(&self, file: &str, content: &str) -> FrameworkExtractionResult {
+        self.seen.lock().unwrap().push((file.into(), content.into()));
+        if self.panic { panic!("boom"); }
+        let id = format!("{}:{file}", self.name);
+        let node = Node {
+            id: id.clone(), kind: NodeKind::Route, name: self.name.into(), qualified_name: id.clone(),
+            file_path: file.into(), language: Language::Swift, start_line: 1, end_line: 1,
+            start_column: 0, end_column: 1, docstring: None, signature: None, visibility: None,
+            is_exported: None, is_async: None, is_static: None, is_abstract: None, decorators: None,
+            type_parameters: None, return_type: None, updated_at: 0,
+        };
+        let reference = UnresolvedRef {
+            from_node_id: id, reference_name: self.name.into(), reference_kind: ReferenceKind::Edge(EdgeKind::Calls),
+            line: 1, column: 0, file_path: file.into(), language: Language::Swift,
+            candidates: None, row_id: None, name_tail: None,
+        };
+        FrameworkExtractionResult { nodes: vec![node], references: vec![reference], ..FrameworkExtractionResult::default() }
+    }
+}

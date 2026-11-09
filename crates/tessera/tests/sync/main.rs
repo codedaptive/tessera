@@ -22,6 +22,7 @@ mod builder_search;
 mod builder_service;
 mod builder_service_support;
 mod changes_since_index;
+mod frameworks_wiring;
 mod git_hooks_real;
 mod index_determinism;
 mod index_discovery_summary;
