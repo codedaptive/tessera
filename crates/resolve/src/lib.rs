@@ -1,4 +1,4 @@
-//! Reference resolution drivers, name matching and language-specific strategies.
+//! Reference resolution drivers, name matching, language-specific strategies and callback-edge synthesis.
 
 pub mod driver;
 pub mod frameworks;
@@ -7,6 +7,7 @@ pub mod objc;
 pub mod rust;
 pub mod store_driver;
 pub mod swift;
+pub mod synthesis;
 
 #[cfg(test)]
 mod test_support;

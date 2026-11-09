@@ -6,6 +6,7 @@ pub mod rust_e2e;
 pub mod rust_u2_reads;
 mod scan;
 pub mod store_index;
+pub mod synth_index;
 
 use serde_json::Value;
 use ::resolve_base::context::MemoryContext;
