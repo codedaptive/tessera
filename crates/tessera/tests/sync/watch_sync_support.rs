@@ -68,7 +68,7 @@ pub fn live(repo: &Path, db: &Path, debounce: Duration) -> Live {
 }
 
 /// Waits until `holds` is true of a fresh reader on the store, checking after each committed sync; returns how
-/// long that took. Fails the test after `limit`.
+/// long that took. `limit` guards the wait; live tests use the file-event hang guard, not a measured sync bound.
 pub fn until(live: &Live, limit: Duration, holds: impl Fn(&Store) -> bool) -> Duration {
     let began = Instant::now();
     loop {

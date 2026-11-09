@@ -142,6 +142,8 @@ mod open_index_writer_tests;
 #[cfg(test)]
 mod open_job_tests;
 #[cfg(test)]
+mod pending_push_tests;
+#[cfg(test)]
 mod poll_holds_tests;
 #[cfg(test)]
 mod poll_tick_tests;

@@ -24,6 +24,7 @@ watcher = { path = "../watcher" }
 builder-process = { path = "../builder-process" }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 rusqlite.workspace = true
+watch-sync = { path = "../watch-sync", features = ["test-support"] }
 
 [features]
 test-support = []

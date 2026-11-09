@@ -30,6 +30,8 @@ mod watch_sync_is_recovering_from_lock;
 mod watch_sync_options;
 mod watch_sync_options_default;
 mod watch_sync_pending_files;
+#[cfg(any(test, feature = "test-support"))]
+mod watch_sync_push_changes;
 mod watch_sync_rearm_after_lock_contention;
 mod watch_sync_start;
 mod watch_sync_state;
@@ -89,6 +91,8 @@ mod watch_sync_is_recovering_from_lock_tests;
 mod watch_sync_options_default_tests;
 #[cfg(test)]
 mod watch_sync_pending_files_tests;
+#[cfg(test)]
+mod watch_sync_push_changes_tests;
 #[cfg(test)]
 mod watch_sync_rearm_after_lock_contention_tests;
 #[cfg(test)]

@@ -1,5 +1,8 @@
 //! `WatchSyncOptions`' default.
 
+use std::sync::Arc;
+use std::time::Instant;
+
 use super::WatchSyncOptions;
 use ::watcher::WatchOptions;
 
@@ -11,6 +14,7 @@ impl Default for WatchSyncOptions {
             watch: WatchOptions::default(),
             indexed_record: None,
             metadata_guard: cfg!(windows),
+            rearm_clock: Arc::new(Instant::now),
             on_synced: None,
             on_sync_error: None,
         }

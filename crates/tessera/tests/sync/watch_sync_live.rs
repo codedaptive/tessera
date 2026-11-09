@@ -1,24 +1,25 @@
-//! `WatchSync` on a real watcher and a real store: the store follows edits, adds and deletes within the debounce
-//! plus the sync time; a held writer lock gives retries, then a degrade, then a re-arm that catches up; a burst over
-//! 500 paths gives one full sync. Every wait is on a committed sync or a degrade, never a sleep.
+//! `WatchSync` on a real watcher and a real store: the store follows edits, adds and deletes; a held writer lock
+//! retries at least the previous scope, then degrades, then catches up after a re-arm. A burst can arrive in batches,
+//! but no by-name sync exceeds 500 paths. Waits are on committed syncs or degrades under a hang guard, not a
+//! delivery or sync bound, and never a sleep.
 
 use std::fs;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use crate::support::{temp_tree, write};
+use crate::support::{temp_tree, write, FILE_EVENT_HANG_GUARD};
 use crate::watch_sync_support::{has_node, indexed, live, until};
 
-/// A finite 90 s failure ceiling gives loaded watcher/store work ample scheduling headroom, not a measured
-/// worst case. `until` still returns as soon as the committed store follows.
-const LIMIT: Duration = Duration::from_secs(90);
-/// Elapsed checks allow the same ceiling, so they cannot reject a sync merely for exceeding a shorter budget.
+/// A hang guard for loaded watcher/store work, not a delivery or sync bound under test. `until` still returns
+/// as soon as the committed store follows.
+const LIMIT: Duration = FILE_EVENT_HANG_GUARD;
+/// Elapsed checks allow the same guard, so they cannot reject a sync merely for exceeding a shorter budget.
 const SYNC_BUDGET: Duration = LIMIT;
 
 #[test]
 fn live_waits_allow_loaded_syncs_without_a_shorter_elapsed_budget() {
-    assert_eq!(LIMIT, Duration::from_secs(90), "live waits use a finite generous ceiling");
-    assert!(SYNC_BUDGET >= LIMIT, "elapsed checks must allow the full live-wait ceiling");
+    assert_eq!(LIMIT, Duration::from_secs(600), "live waits use the file-event hang guard");
+    assert!(SYNC_BUDGET >= LIMIT, "elapsed checks must allow the full live-wait hang guard");
 }
 
 #[test]
@@ -53,7 +54,14 @@ fn the_store_follows_an_edit_an_add_and_a_delete() {
         assert!(took <= debounce + SYNC_BUDGET, "{step} took {took:?}");
     }
     let calls = live.calls.lock().unwrap();
-    assert!(calls.iter().all(|c| !c.full_rescan), "plain file events sync by name: {calls:?}");
+    // FSEvents can drop history and request a rescan. Every by-name call still names only the files we changed.
+    assert!(
+        calls.iter().filter(|c| !c.full_rescan).all(|c| {
+            c.added.iter().chain(&c.changed).chain(&c.removed)
+                .all(|path| matches!(path.as_str(), "src/a.rs" | "src/b.rs" | "src/c.rs"))
+        }),
+        "by-name syncs stay within the edited, added and deleted paths: {calls:?}"
+    );
 }
 
 // slow: real watcher retries, a degrade, and two committed catch-up/edit syncs can exceed five seconds.
@@ -73,7 +81,25 @@ fn a_held_writer_lock_retries_then_degrades_then_rearms_and_catches_up() {
     {
         let calls = live.calls.lock().unwrap();
         assert_eq!(calls.len(), 6, "the first try and five retries: {calls:?}");
-        assert!(calls.iter().all(|c| c.changed == ["src/a.rs"]), "the same paths each time: {calls:?}");
+        // Failed work stays owed; new watcher paths or a rescan request can widen a retry's scope.
+        assert!(
+            calls[0].full_rescan
+                || calls[0].added.iter().chain(&calls[0].changed).chain(&calls[0].removed)
+                    .any(|path| path == "src/a.rs"),
+            "the first scope covers the edit or the watcher's rescan request: {calls:?}"
+        );
+        for tries in calls.windows(2) {
+            let previous = &tries[0];
+            let retry = &tries[1];
+            assert!(
+                retry.full_rescan
+                    || (!previous.full_rescan
+                        && previous.added.iter().chain(&previous.changed).chain(&previous.removed).all(|path| {
+                            retry.added.iter().chain(&retry.changed).chain(&retry.removed).any(|named| named == path)
+                        })),
+                "every retry covers at least the previous scope: {calls:?}"
+            );
+        }
     }
 
     write(&repo, "src/b.rs", "pub fn b() {}\n");
@@ -88,9 +114,9 @@ fn a_held_writer_lock_retries_then_degrades_then_rearms_and_catches_up() {
     assert!(live.sync.degraded_reason().is_none() && !live.sync.is_recovering_from_lock());
 }
 
-// slow: 501 added files cross the full-sync threshold; the real watcher and store can take over five seconds.
+// slow: 501 added files reach the store through a real watcher, which can take over five seconds under load.
 #[test]
-fn a_burst_over_500_paths_is_one_full_sync() {
+fn a_burst_over_500_paths_respects_the_by_name_ceiling() {
     let tree = temp_tree("watch-sync-burst");
     let repo = tree.root.join("repo");
     write(&repo, "src/seed.rs", "pub fn seed() {}\n");
@@ -100,6 +126,12 @@ fn a_burst_over_500_paths_is_one_full_sync() {
     }
     until(&live, LIMIT, |store| store.file_hashes().unwrap().len() == 502);
     let calls = live.calls.lock().unwrap();
-    assert!(calls[0].full_rescan, "past the ceiling the first sync is a full one: {:?}", calls[0]);
-    assert_eq!(calls.iter().filter(|c| c.full_rescan).count(), 1, "one full sync");
+    // WatchSyncState::begin's SCOPED_SYNC_MAX_PENDING is 500 and private to watch-sync; FSEvents can split a burst.
+    assert!(
+        calls.iter().filter(|c| !c.full_rescan)
+            .all(|c| c.added.len() + c.changed.len() + c.removed.len() <= 500),
+        "no by-name sync exceeds the pending-path ceiling: {calls:?}"
+    );
+    // The deterministic ceiling proofs are watch_sync_state_begin_tests.rs::past_the_ceiling_a_burst_runs_one_full_sync
+    // and the driver-level 501/500 case in watch_sync_push_changes_tests.rs; live rescans do not identify the cause.
 }

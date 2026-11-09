@@ -55,11 +55,6 @@ impl<T: Clone> Recorder<T> {
         self.items.lock().unwrap().clone()
     }
 
-    /// Waits until `check` holds for the items so far, at most `LIMIT`; whether it did.
-    pub(super) fn wait_for(&self, check: impl Fn(&[T]) -> bool) -> bool {
-        self.wait_for_within(LIMIT, check)
-    }
-
     pub(super) fn wait_for_within(&self, bound: Duration, check: impl Fn(&[T]) -> bool) -> bool {
         let deadline = Instant::now() + bound;
         let mut items = self.items.lock().unwrap();
@@ -173,6 +168,13 @@ pub(super) fn fast_watch(options: &mut BuilderServiceOptions) {
     });
 }
 
+/// Fast watch options whose re-arm cooldown reads the supplied clock, independently of live event delivery.
+pub(super) fn fast_watch_with_rearm_clock(options: &mut BuilderServiceOptions, rearm_clock: Arc<dyn Fn() -> Instant + Send + Sync>) {
+    fast_watch(options);
+    let watch_options = options.watch_options.clone();
+    options.watch_options = Arc::new(move || WatchSyncOptions { rearm_clock: rearm_clock.clone(), ..watch_options() });
+}
+
 /// The shared part of a service with no threads, so a test drives each step itself.
 pub(super) fn idle_shared(name: &str) -> (Arc<ServiceShared>, Recorded) {
     idle_shared_with(name, |_| {})
@@ -232,7 +234,8 @@ pub(super) struct OtherProcess(pub(super) Child);
 
 impl OtherProcess {
     pub(super) fn start() -> OtherProcess {
-        OtherProcess(Command::new("sleep").arg("60").spawn().unwrap())
+        // A live-event wait can last up to HANG; the stand-in writer must stay alive for that wait.
+        OtherProcess(Command::new("sleep").arg(HANG.as_secs().to_string()).spawn().unwrap())
     }
 
     /// Writes its record to the lock path `writer_pid_path` gives for `root` and `lock_file`, as that process would

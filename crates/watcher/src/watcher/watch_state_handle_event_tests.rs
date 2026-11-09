@@ -18,6 +18,7 @@ fn a_create_event_records_each_path_as_created() {
     assert_eq!(state.pending.paths.get("b.rs"), Some(&true));
     state.handle_event(event(EventKind::Modify(ModifyKind::Any), &[root.join("c.rs")]), Instant::now());
     assert_eq!(state.pending.paths.get("c.rs"), Some(&false));
+    assert!(!state.pending.full_rescan);
 }
 
 #[test]

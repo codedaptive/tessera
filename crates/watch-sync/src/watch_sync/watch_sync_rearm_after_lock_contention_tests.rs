@@ -1,4 +1,8 @@
 use std::sync::mpsc;
+use std::sync::{Arc, Mutex};
+use std::time::Instant;
+
+use super::watch_sync_state_rearm::LOCK_REARM_COOLDOWN;
 
 use super::watch_sync_test_support::{changed, fast_options, locked, push, rescan, scripted, started, WAIT};
 use super::{WatchSync, WatchSyncError};
@@ -43,6 +47,26 @@ fn a_failed_rearm_is_throttled() {
     assert!(sync.rearm_after_lock_contention());
     degrades.recv_timeout(WAIT).expect("still held: degrades again");
     assert!(!sync.rearm_after_lock_contention(), "within the cooldown");
+}
+
+#[test]
+fn rearm_clock_controls_the_lock_contention_cooldown() {
+    let root = temp_dir("rearm-clock");
+    let (runner, _, _) = scripted(vec![], Some(locked()));
+    let (mut options, degrades) = fast_options();
+    let clock = Arc::new(Mutex::new(Instant::now()));
+    let rearm_clock = clock.clone();
+    options.rearm_clock = Arc::new(move || *rearm_clock.lock().unwrap());
+    let sync = WatchSync::start(&root, options, runner).unwrap();
+
+    push(&sync, changed(&["a.rs"]));
+    degrades.recv_timeout(WAIT).unwrap();
+    assert!(sync.rearm_after_lock_contention());
+    degrades.recv_timeout(WAIT).expect("still held: degrades again");
+    assert!(!sync.rearm_after_lock_contention(), "unchanged clock is within the cooldown");
+
+    *clock.lock().unwrap() += LOCK_REARM_COOLDOWN;
+    assert!(sync.rearm_after_lock_contention(), "the cooldown has elapsed on the injected clock");
 }
 
 #[test]

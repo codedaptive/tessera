@@ -23,8 +23,10 @@ use ::watcher::WatchOptions;
 use ::watcher::WatchProbe;
 use ::watch_sync::WatchSyncOptions;
 
-/// Hang guard for real jobs (cold build, catch-up, and caughtUp replies) under machine load, not a bound under test.
-pub const LIMIT: Duration = Duration::from_secs(60);
+/// Hang guard for real job events, file events and replies under machine load, not a bound under test.
+pub const EVENT_HANG_GUARD: Duration = Duration::from_secs(600);
+/// The service's configured bound for opening a held root, a timing under test.
+pub const OPEN_WAIT: Duration = Duration::from_secs(60);
 /// Set in the second process: the state dir its service uses.
 pub const CHILD_STATE_DIR: &str = "TESSERA_BUILDER_TEST_CHILD_STATE";
 
@@ -50,12 +52,18 @@ impl JobLines {
         self.all().iter().any(|l| l.ends_with(&format!(" job end {kind} {root} ok")))
     }
 
-    /// Waits until a job of `kind` on `root` has ended ok, at most `LIMIT`; whether it did.
+    /// Waits for a successful job end under `EVENT_HANG_GUARD`; returns whether it arrived.
     pub fn wait_ended_ok(&self, kind: &str, root: &str) -> bool {
-        let deadline = Instant::now() + LIMIT;
+        let end = format!(" job end {kind} {root} ok");
+        self.wait_for(|lines| lines.iter().any(|line| line.ends_with(&end)))
+    }
+
+    /// Checks `check` at each job line under `EVENT_HANG_GUARD`, including lines already recorded.
+    pub fn wait_for(&self, check: impl Fn(&[String]) -> bool) -> bool {
+        let deadline = Instant::now() + EVENT_HANG_GUARD;
         let mut lines = self.lines.lock().unwrap();
         loop {
-            if lines.iter().any(|l| l.ends_with(&format!(" job end {kind} {root} ok"))) {
+            if check(&lines) {
                 return true;
             }
             let now = Instant::now();
@@ -88,9 +96,9 @@ impl Wire {
         self.seen.iter().find(|m| m["id"] == id).unwrap().clone()
     }
 
-    /// Reads messages until `check` holds for those seen, at most `LIMIT`; whether it did.
+    /// Reads messages until `check` holds under `EVENT_HANG_GUARD`; returns whether it did.
     pub fn wait_for(&mut self, check: impl Fn(&[Value]) -> bool) -> bool {
-        let deadline = Instant::now() + LIMIT;
+        let deadline = Instant::now() + EVENT_HANG_GUARD;
         while !check(&self.seen) {
             let Ok(line) = self.messages.recv_timeout(deadline.saturating_duration_since(Instant::now())) else {
                 return false;
@@ -111,7 +119,7 @@ impl Wire {
     }
 }
 
-/// Options with fast retry and poll periods (50 ms and 20 ms), an open hang guard for queued work, and a fixed watch
+/// Options with fast retry and poll periods (50 ms and 20 ms), a 60 s open bound, and a fixed watch
 /// policy (on, 200 ms debounce); messages go to `send` as lines, job lines to `jobs`.
 pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> BuilderServiceOptions {
     let send = Mutex::new(send);
@@ -128,7 +136,7 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
             WatchSyncOptions { watch, ..WatchSyncOptions::default() }
         }),
         timing: BuilderTimings {
-            open_wait: LIMIT,
+            open_wait: OPEN_WAIT,
             own_retry: Duration::from_millis(50),
             poll: Duration::from_millis(20),
             ..BuilderTimings::default()

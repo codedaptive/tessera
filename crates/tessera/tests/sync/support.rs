@@ -21,6 +21,10 @@ static GIT_ENV: Once = Once::new();
 /// against `SystemGit`'s 5 s production bound.
 pub const REAL_GIT_HANG_GUARD: Duration = Duration::from_secs(60);
 
+/// Hang guard for real file events under machine load, not a delivery or sync bound under test. A loaded
+/// FSEvents service can deliver nothing for over a minute; waits return as soon as their event arrives.
+pub const FILE_EVENT_HANG_GUARD: Duration = Duration::from_secs(600);
+
 /// Real git with a hang guard for fixture calls under machine load (S-34), not a bound under test.
 /// rev-parse was measured at 8-14 s at load 160 against `SystemGit`'s 5 s bound.
 pub struct PatientGit;
@@ -113,7 +117,7 @@ pub fn read_again(set: &ChangeSet) -> Vec<String> {
     paths
 }
 
-/// The next change set, waited on (never slept for); fails the test after 5 seconds.
+/// The next change set, waited on (never slept for) under `FILE_EVENT_HANG_GUARD`, not a delivery bound.
 pub fn next(sets: &Receiver<ChangeSet>) -> ChangeSet {
-    sets.recv_timeout(Duration::from_secs(5)).expect("a change set within 5 s")
+    sets.recv_timeout(FILE_EVENT_HANG_GUARD).expect("a change set before the file-event hang guard expires")
 }

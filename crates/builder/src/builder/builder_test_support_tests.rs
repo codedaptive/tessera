@@ -1,8 +1,8 @@
-use std::sync::mpsc;
+use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use super::builder_test_support::{caught_up_or_hang, finish_or_hang, indexed_repo, recorded, repo, service_with, Recorder, HANG};
+use super::builder_test_support::{caught_up_or_hang, fast_watch_with_rearm_clock, finish_or_hang, indexed_repo, recorded, repo, service_with, Recorder, HANG};
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
 
@@ -81,6 +81,22 @@ fn caught_up_or_hang_returns_once_the_held_root_caught_up() {
     assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
     let key = root.to_string_lossy().into_owned();
     assert!(service.shared.lock().holds[&key].caught_up);
+}
+
+#[test]
+fn fast_watch_options_share_the_supplied_rearm_clock() {
+    let mut fixture = recorded("fast-watch-rearm-clock", Duration::ZERO);
+    let clock = Arc::new(Mutex::new(Instant::now()));
+    let held_clock = clock.clone();
+    fast_watch_with_rearm_clock(&mut fixture.options, Arc::new(move || *held_clock.lock().unwrap()));
+    let options = (fixture.options.watch_options)();
+    let cloned = options.clone();
+    assert_eq!(options.watch.debounce, Duration::from_millis(10));
+    assert_eq!((options.rearm_clock)(), *clock.lock().unwrap());
+    *clock.lock().unwrap() += Duration::from_secs(31);
+    assert_eq!((options.rearm_clock)(), *clock.lock().unwrap());
+    assert_eq!((cloned.rearm_clock)(), *clock.lock().unwrap());
+    assert_eq!(((fixture.options.watch_options)().rearm_clock)(), *clock.lock().unwrap());
 }
 
 #[test]

@@ -10,6 +10,7 @@ fn a_file_below_the_root_becomes_a_change() {
     let (mut state, _) = state_for(&root, Duration::from_millis(500));
     state.handle_path(&root.join("a.rs"), true, Instant::now());
     assert_eq!(state.pending.paths.get("a.rs"), Some(&true));
+    assert!(!state.pending.full_rescan);
     assert_eq!(state.tree_refresh_at, None);
 }
 

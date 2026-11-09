@@ -1,6 +1,7 @@
-//! The live watcher on real file events. Debounces are short (100 to 300 ms) and every wait is on the change set
-//! itself; the waits for "nothing yet" are bounded by a few debounces. Which of `added` and `changed` a new file
-//! lands in is only a hint on macOS (see `ChangeSet`), so the tests check `read_again`.
+//! The live watcher on real file events. Debounces are short (100 to 300 ms); positive waits are on the change set
+//! itself under the file-event hang guard, not a delivery bound. The "nothing yet" windows stay a few debounces.
+//! Which of `added` and `changed` a new file lands in is only a hint on macOS (see `ChangeSet`), so the tests check
+//! `read_again`, including every burst path in its first change set.
 
 use std::fs;
 use std::time::Duration;
@@ -16,7 +17,8 @@ fn a_created_file_arrives_to_be_read() {
     write(&tree.root, "a.rs", "fn a() {}");
     let set = next(&sets);
     assert_eq!(read_again(&set), ["a.rs"], "{set:?}");
-    assert!(set.removed.is_empty() && !set.full_rescan, "{set:?}");
+    // An OS overflow or a late temp-root event's tree refresh can also request a full rescan.
+    assert!(set.removed.is_empty(), "{set:?}");
 }
 
 #[test]
@@ -70,7 +72,8 @@ fn ignored_paths_produce_nothing() {
     write(&tree.root, "src.rs", "fn s() {}");
     let set = next(&sets);
     assert_eq!(read_again(&set), ["src.rs"], "only the source file in scope: {set:?}");
-    assert!(set.removed.is_empty() && !set.full_rescan);
+    // An OS overflow or a late temp-root event's tree refresh can also request a full rescan.
+    assert!(set.removed.is_empty());
 }
 
 #[test]

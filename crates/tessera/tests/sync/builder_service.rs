@@ -1,6 +1,6 @@
 //! The builder service over JSON lines on a temp repository: `ensure` builds a fresh repository (`building`, then
-//! `ready`); an edit reaches the store through the watcher and a queued `watch-sync` job, with the pending file
-//! pushed as `freshness` meanwhile and no state pushed twice in a row; a second builder (another process) holds
+//! `ready`); an edit reaches the store through the watcher and a queued `watch-sync` job, with any pending file
+//! pushed as `freshness` cleared afterward and no state pushed twice in a row; a second builder (another process) holds
 //! nothing while the first owns `writer.pid`, and takes the root once `release` frees it; a maintenance window
 //! queued before a sync lets the sync run first and still answers its five steps in order. Waits observe a message,
 //! an event, or the queue state; elapsed time alone never proves work happened.
@@ -25,8 +25,11 @@ use ::builder::QueueState;
 use ::builder::StepOutcome;
 use ::builder::MAINTENANCE_ROOT;
 
-use crate::builder_service_support::{in_process, options, JobLines, OtherBuilder, CHILD_STATE_DIR, LIMIT as LONG};
+use crate::builder_service_support::{in_process, options, JobLines, OtherBuilder, Wire, CHILD_STATE_DIR};
 use crate::support::{temp_tree, write};
+
+/// Hang guard for queue and maintenance observations, independent of file-event delivery.
+const LONG: Duration = Duration::from_secs(60);
 
 fn has_node(root: &Path, file: &str, name: &str) -> bool {
     let store = Store::open_reader(&database_path(root)).unwrap();
@@ -50,15 +53,7 @@ fn ensure_builds_a_fresh_repository_and_an_edit_reaches_the_store_through_a_queu
     assert_eq!(wire.request("caughtUp", json!({ "root": root }))["ok"], true);
 
     write(&repo, "src/a.rs", "pub fn a() {}\npub fn a2() {}\n");
-    let pending = |state: &Value| state["pendingFiles"].as_array().is_some_and(|files| files.contains(&json!("src/a.rs")));
-    assert!(wire.wait_for(|seen| seen.iter().any(|m| m["op"] == "freshness" && pending(&m["state"]))), "the pending file is pushed");
-    assert!(
-        wire.wait_for(|seen| {
-            let after: Vec<&Value> = seen.iter().skip_while(|m| !(m["op"] == "freshness" && pending(&m["state"]))).collect();
-            after.iter().any(|m| m["op"] == "freshness" && m["state"]["pendingFiles"] == json!([]))
-        }),
-        "the sync clears it"
-    );
+    wait_for_watch_edit(&mut wire, &jobs, &root, &repo);
     assert!(jobs.ended_ok("watch-sync", &root), "the edit went through a watch-sync job: {:?}", jobs.all());
     assert!(has_node(&repo, "src/a.rs", "a2"));
 
@@ -150,22 +145,38 @@ fn scan_config_ensure_builds_without_the_root_excluded_files() {
     assert_eq!(wire.request("caughtUp", json!({ "root": root }))["ok"], true);
     write(&repo, "gen/b.rs", "pub fn b() {}\npub fn b2() {}\n");
     write(&repo, "src/a.rs", "pub fn a() {}\npub fn a2() {}\n");
-    let pending = |state: &Value| {
-        state["pendingFiles"]
-            .as_array()
-            .is_some_and(|files| files.contains(&json!("src/a.rs")))
-    };
-    assert!(wire.wait_for(|seen| {
-        let after = seen
-            .iter()
-            .skip_while(|m| !(m["op"] == "freshness" && pending(&m["state"])));
-        after.into_iter().any(|m| m["op"] == "freshness" && m["state"]["pendingFiles"] == json!([]))
-    }));
+    wait_for_watch_edit(&mut wire, &jobs, &root, &repo);
     assert!(jobs.ended_ok("watch-sync", &root), "the configured watcher queued the sync: {:?}", jobs.all());
     assert!(has_node(&repo, "src/a.rs", "a2"));
     assert!(!has_node(&repo, "gen/b.rs", "b2"), "the watch-sync shares the cold build's scope");
     wire.close();
     serving.join().unwrap();
+}
+
+/// A dropped OS history can request a full rescan without naming `src/a.rs`, so only by-name pushes need clearing.
+/// Job lines wake the store check even when that full rescan leaves freshness unchanged.
+fn wait_for_watch_edit(wire: &mut Wire, jobs: &JobLines, root: &str, repo: &Path) {
+    let end = format!(" job end watch-sync {root} ok");
+    assert!(
+        jobs.wait_for(|lines| lines.iter().any(|line| line.ends_with(&end)) && has_node(repo, "src/a.rs", "a2")),
+        "the edit reaches the store through a watch-sync job: {:?}", jobs.all()
+    );
+    // Read pushes already sent before this reply; caughtUp does not request a sync of the edit.
+    assert_eq!(wire.request("caughtUp", json!({ "root": root }))["ok"], true);
+    assert!(wire.wait_for(|seen| {
+        seen.iter().rev().find(|m| m["op"] == "freshness" && m["state"]["root"] == root)
+            .is_some_and(|m| m["state"]["pendingFiles"] == json!([]))
+    }), "pendingFiles ends empty");
+    let states = wire.freshness(root);
+    // Both live-edit tests share this conditional because OS history can request a rescan without named paths.
+    // Deterministic proofs: builder's a_named_watch_change_pushes_pending_then_cleared_after_commit and
+    // watch-sync's push_changes_keeps_named_paths_pending_until_the_covering_sync_commits.
+    for (at, state) in states.iter().enumerate() {
+        if state["pendingFiles"].as_array().is_some_and(|files| files.contains(&json!("src/a.rs"))) {
+            assert!(states[at + 1..].iter().any(|state| state["pendingFiles"] == json!([])),
+                "every pushed pending src/a.rs is followed by an empty pendingFiles: {states:?}");
+        }
+    }
 }
 
 /// Polls the public queue snapshot until `check` holds, at most `LONG`; the snapshot is the observation, not the wait.
