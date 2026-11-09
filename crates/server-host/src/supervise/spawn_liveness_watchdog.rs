@@ -6,10 +6,12 @@ use std::time::{Duration, Instant};
 
 /// Starts the liveness watchdog, the fork's main-thread watchdog in this process's terms: a heartbeat thread
 /// calls `beat` (which must pass through the state every request needs: the open-project table, the proxy's
-/// link) every `timeout / 5` (between 50 ms and 2 s), and a watcher thread calls `on_wedged` once, with how long
-/// the heartbeat has been silent, when that exceeds `timeout`. A deadlock on that state stops the heartbeat and
-/// leaves every request hanging forever, with no other way out; the caller kills the process so a fresh one can
-/// start. Never fires on real work, which never holds that state for anywhere near the timeout.
+/// link) and sleeps `timeout / 5` (clamped to 50 ms-2 s) after each call; a watcher thread sleeps the same
+/// interval and calls `on_wedged` at most once, with how long the heartbeat has been silent, when that exceeds
+/// `timeout`. A deadlock on that state stops the heartbeat and leaves every request hanging forever, with no
+/// other way out; the caller kills the process so a fresh one can start. The default timeout (60 s,
+/// `liveness_timeout`) is meant to sit far above any legitimate hold of that state; a `beat` that runs, or a
+/// heartbeat descheduled, past `timeout` can fire it all the same, if the watcher reads the silence first.
 pub fn spawn_liveness_watchdog(
     timeout: Duration,
     beat: impl Fn() + Send + 'static,
@@ -27,10 +29,20 @@ pub fn spawn_liveness_watchdog(
     std::thread::spawn(move || loop {
         std::thread::sleep(every);
         let now = start.elapsed().as_millis() as u64;
-        let silent = Duration::from_millis(now.saturating_sub(last.load(Ordering::SeqCst)));
-        if silent > timeout {
+        if let Some(silent) = silence_past_timeout(timeout, last.load(Ordering::SeqCst), now) {
             on_wedged(silent);
             return;
         }
     });
+}
+
+/// Returns silence strictly past the timeout, saturating a future beat to zero; supplied times let tests check
+/// the decision without relying on thread scheduling or a real clock.
+pub(crate) fn silence_past_timeout(
+    timeout: Duration,
+    last_beat_ms: u64,
+    now_ms: u64,
+) -> Option<Duration> {
+    let silence = Duration::from_millis(now_ms.saturating_sub(last_beat_ms));
+    (silence > timeout).then_some(silence)
 }
