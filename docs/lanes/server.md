@@ -46,6 +46,9 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `allowlist::ToolAllowlist`: per-session listing and call policy, not tool implementation.
 - `daemon::{Daemon, ServerPaths, ClientHello}` and `control::request_project_release`: local shared
   server lifecycle, session handshake and external project-release request.
+- `daemon::{InstallStamp, install_changed_reason, install_changed_line, install_check_interval, wait_for_stop_signal}`:
+  the install check (see "Install check"); `wait_for_stop_signal(requested)` also returns when `requested` gives a
+  stop reason.
 - `hook::run_worktree_hook` and `cli::worktree_hook_command`: hook decision transport and command wrapper.
 - `cli::{run, parse_serve_args, serve_command, ServeOptions, ServeEnv, ServeMode}`: executable dispatch,
   launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
@@ -164,6 +167,7 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 | `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS` | Project idle close; default 10 minutes, zero disables idle close. |
 | `CODEGRAPH_HOST_PPID`, `CODEGRAPH_PPID_POLL_MS` | Host identity and parent-watch interval; zero interval disables it. |
 | `CODEGRAPH_DAEMON_CLIENT_SWEEP_MS` | Dead-client sweep interval; zero disables it. |
+| `CODEGRAPH_DAEMON_INSTALL_CHECK_MS` | Install check interval; default 30 s, zero disables it (fork `resolveInstallCheckMs`, `daemon.ts:992-997`). |
 | `CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS` | First-byte alarm; zero disables it. |
 | `CODEGRAPH_NO_WATCHDOG`, `CODEGRAPH_WATCHDOG_TIMEOUT_MS` | Liveness-watchdog disable and stall timeout. |
 | `CODEGRAPH_DAEMON_RETRY_MS`, `CODEGRAPH_DAEMON_RETRY_MAX_MS` | Proxy reconnection backoff; zero base disables retry. |
@@ -245,6 +249,24 @@ S-2 requires. It does not install hook settings or change the user's permission 
 - **The record:** one JSON line per window in `maintenance.jsonl`, keeping the last 30, including each step's result. A failed step is recorded and the window goes on. A failed record write loses that window's line but still advances the last finish in memory, so the steps don't rerun after each quiet spell. The record never appears in tool answers.
 - **Activity:** `Engine::last_call` holds the latest client activity. `serve_connection` stamps it once at connect if the client sent a hello or bytes, then on each client line (read on its own thread); replies are never stamped.
 - **Lifecycle:** `Daemon::start` starts the `MaintenanceTimer` only when the engine has a builder. `Daemon::stop` stops it first: it joins an idle timer, or abandons a running builder call without writing a record.
+
+## Install check (S-83)
+
+The machine server exits when its own binary is removed or replaced, as the fork's `checkInstall` does (fork
+`4fdda779`, `src/mcp/daemon.ts:119-146, 562-596`).
+- **The stamp:** `run_server_process` reads `InstallStamp::read(current_exe())` at start (device, inode, size,
+  mtime, through symlinks). The check is armed only when that read succeeds (the fork's `0.0.0-unknown` guard) and
+  `CODEGRAPH_DAEMON_INSTALL_CHECK_MS` is not zero.
+- **The decision:** `install_changed_reason` gives `Install removed (<path> is gone)` on ENOENT or ENOTDIR, and
+  `Install replaced (this daemon is v<version>)` when the stamp differs; any other read error counts as unchanged.
+  A single binary cannot read the new install's version without running it, so a changed stamp stands in for the
+  fork's version comparison (S-83).
+- **The stop:** `Daemon::check_install_every` records the first change, and `wait_for_stop_signal(requested)` returns
+  "install changed"; the server then stops through the normal path and writes `install_changed_line`, the fork's
+  `[CodeGraph daemon] <reason>; exiting so the next session starts a server from the current install.` The line is
+  written only when the install change ended the wait, not for a change recorded just after a signal.
+- **Interlock:** `Daemon::stop` sets its stop flag under the install-change lock, and the checker records only under
+  that lock with the flag clear, so no change is recorded once stop has begun (the fork's `if (this.stopping)`).
 
 ## Module map
 
