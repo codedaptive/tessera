@@ -133,3 +133,4 @@ mod skipped_absent_tests;
 #[cfg(test)]
 mod compare_sh_tests;
 #[cfg(test)] mod target_dir_tests;
+#[cfg(test)] mod golden_fork_rows_tests;

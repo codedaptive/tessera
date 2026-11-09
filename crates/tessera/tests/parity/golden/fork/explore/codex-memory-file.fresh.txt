@@ -1,0 +1,397 @@
+**Exploration: apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift**
+
+Found 58 symbols across 1 file. 1 file pinned from the query.
+
+**Source Code**
+
+> The code below is the **verbatim, current on-disk source** of these files — re-read from disk on this call and line-numbered, byte-for-byte identical to what the Read tool returns. It is NOT a summary, outline, or stale cache. Treat each block as a Read you have already performed: do not Read a file shown here.
+
+**`apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift`** — calls(calls), setting(calls), root(calls), stateFile(calls), codexHome(calls), CodexHookState(references), CodexMemoryConfiguration(references), CodexPriorSetting(references), configuration(calls), secureWrite(calls), +71 more
+
+```swift
+9	import FoundationNetworking
+10	#endif
+11
+12	public enum CodexMemoryMode: String, Codable, Sendable {
+13	    case augment
+14	    case mootOnly = "moot-only"
+15	}
+16
+17	public struct CodexPriorSetting: Codable, Equatable, Sendable {
+18	    public var existed: Bool
+19	    public var rawValue: String?
+20
+21	    public init(existed: Bool, rawValue: String?) {
+22	        self.existed = existed
+23	        self.rawValue = rawValue
+24	    }
+25	}
+26
+27	public struct CodexMemoryConfiguration: Codable, Equatable, Sendable {
+28	    public var schemaVersion = 1
+29	    public var enabled: Bool
+30	    public var mode: CodexMemoryMode
+31	    public var automaticRecall: Bool
+32	    public var recallLimit: Int
+33	    public var recallCharacterBudget: Int
+34	    public var nativeMemorySnapshot: [String: CodexPriorSetting]?
+35	    public var codexConfigBackupPath: String?
+36
+37	    public init(
+38	        enabled: Bool = true,
+39	        mode: CodexMemoryMode = .augment,
+40	        automaticRecall: Bool = false,
+41	        recallLimit: Int = 3,
+42	        recallCharacterBudget: Int = 4_000,
+43	        nativeMemorySnapshot: [String: CodexPriorSetting]? = nil,
+44	        codexConfigBackupPath: String? = nil
+45	    ) {
+46	        self.enabled = enabled
+47	        self.mode = mode
+48	        self.automaticRecall = automaticRecall
+49	        self.recallLimit = min(max(recallLimit, 1), 5)
+50	        self.recallCharacterBudget = min(max(recallCharacterBudget, 500), 8_000)
+51	        self.nativeMemorySnapshot = nativeMemorySnapshot
+52	        self.codexConfigBackupPath = codexConfigBackupPath
+53	    }
+54	}
+55
+56	public struct CodexHookState: Codable, Equatable, Sendable {
+57	    public var observedMOOTRead = false
+58	    public var observedMOOTWrite = false
+59	    public var stopGateUsed = false
+60	    public var compacted = false
+61
+62	    public init() {}
+63	}
+64
+65	public enum CodexMemoryPaths {
+66	    public static func root(homeDirectory: URL) -> URL {
+67	        homeDirectory.appendingPathComponent(".mootx01/codex-memory", isDirectory: true)
+68	    }
+69
+70	    public static func configuration(homeDirectory: URL) -> URL {
+71	        root(homeDirectory: homeDirectory).appendingPathComponent("config.json")
+72	    }
+73
+74	    public static func sessions(homeDirectory: URL) -> URL {
+75	        root(homeDirectory: homeDirectory).appendingPathComponent("sessions", isDirectory: true)
+76	    }
+77
+78	    public static func chronicleIndex(homeDirectory: URL) -> URL {
+79	        root(homeDirectory: homeDirectory).appendingPathComponent("chronicle-index.json")
+80	    }
+81
+82	    public static func codexHome(homeDirectory: URL, environment: [String: String]) -> URL {
+83	        if let override = environment["CODEX_HOME"], !override.isEmpty {
+84	            return URL(fileURLWithPath: override, isDirectory: true)
+85	        }
+86	        return homeDirectory.appendingPathComponent(".codex", isDirectory: true)
+87	    }
+88
+89	    public static func codexConfig(homeDirectory: URL, environment: [String: String]) -> URL {
+90	        codexHome(homeDirectory: homeDirectory, environment: environment)
+91	            .appendingPathComponent("config.toml")
+92	    }
+93
+94	    public static func chronicleRoot(homeDirectory: URL, environment: [String: String]) -> URL {
+95	        codexHome(homeDirectory: homeDirectory, environment: environment)
+96	            .appendingPathComponent("memories_extensions/chronicle", isDirectory: true)
+97	    }
+98
+99	    public static func stateFile(sessionID: String, homeDirectory: URL) -> URL {
+100	        let safe = sessionID.unicodeScalars.map { scalar -> Character in
+101	            let allowed = CharacterSet.alphanumerics.contains(scalar) || scalar == "-" || scalar == "_"
+102	            return allowed ? Character(String(scalar)) : "_"
+103	        }
+104	        let name = String(safe.prefix(120))
+105	        return sessions(homeDirectory: homeDirectory)
+106	            .appendingPathComponent(name.isEmpty ? "unknown.json" : "\(name).json")
+107	    }
+108	}
+109
+110	public enum CodexMemoryStore {
+111	    public static func load(homeDirectory: URL) -> CodexMemoryConfiguration? {
+112	        let url = CodexMemoryPaths.configuration(homeDirectory: homeDirectory)
+113	        guard let data = try? Data(contentsOf: url) else { return nil }
+114	        return try? JSONDecoder().decode(CodexMemoryConfiguration.self, from: data)
+115	    }
+116
+117	    public static func save(_ config: CodexMemoryConfiguration, homeDirectory: URL) throws {
+118	        let url = CodexMemoryPaths.configuration(homeDirectory: homeDirectory)
+119	        try secureWrite(config, to: url)
+120	    }
+121
+122	    public static func loadState(sessionID: String, homeDirectory: URL) -> CodexHookState {
+123	        let url = CodexMemoryPaths.stateFile(sessionID: sessionID, homeDirectory: homeDirectory)
+124	        guard let data = try? Data(contentsOf: url),
+125	              let state = try? JSONDecoder().decode(CodexHookState.self, from: data)
+126	        else { return CodexHookState() }
+127	        return state
+128	    }
+129
+130	    public static func saveState(_ state: CodexHookState, sessionID: String, homeDirectory: URL) throws {
+131	        try secureWrite(state, to: CodexMemoryPaths.stateFile(
+132	            sessionID: sessionID, homeDirectory: homeDirectory))
+133	    }
+134
+135	    public static func removeState(sessionID: String, homeDirectory: URL) {
+136	        let url = CodexMemoryPaths.stateFile(sessionID: sessionID, homeDirectory: homeDirectory)
+137	        try? FileManager.default.removeItem(at: url)
+138	    }
+139
+140	    private static func secureWrite<T: Encodable>(_ value: T, to url: URL) throws {
+141	        let dir = url.deletingLastPathComponent()
+142	        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+143	        try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dir.path)
+144	        let encoder = JSONEncoder()
+145	        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+146	        let data = try encoder.encode(value)
+147	        try data.write(to: url, options: .atomic)
+148	        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+149	    }
+150	}
+151
+152	/// Narrow TOML editor for the three documented Codex memory settings. It
+153	/// preserves comments, ordering, unrelated keys, and unrelated tables.
+154	public enum CodexNativeMemorySettings {
+155	    public static let managedKeys = [
+156	        "features.memories",
+157	        "memories.generate_memories",
+158	        "memories.use_memories",
+159	    ]
+160
+161	    public static func snapshot(in text: String) -> [String: CodexPriorSetting] {
+162	        Dictionary(uniqueKeysWithValues: managedKeys.map { dotted in
+163	            let parts = dotted.split(separator: ".", maxSplits: 1).map(String.init)
+164	            let raw = value(in: text, table: parts[0], key: parts[1])
+165	            return (dotted, CodexPriorSetting(existed: raw != nil, rawValue: raw))
+166	        })
+167	    }
+168
+169	    public static func disableNativeMemories(in text: String) -> String {
+170	        var result = text
+171	        result = setting(in: result, table: "features", key: "memories", rawValue: "false")
+172	        result = setting(in: result, table: "memories", key: "generate_memories", rawValue: "false")
+173	        result = setting(in: result, table: "memories", key: "use_memories", rawValue: "false")
+174	        return result
+175	    }
+176
+177	    public static func restore(_ snapshot: [String: CodexPriorSetting], in text: String) -> String {
+178	        var result = text
+179	        for dotted in managedKeys {
+180	            guard let prior = snapshot[dotted] else { continue }
+181	            let parts = dotted.split(separator: ".", maxSplits: 1).map(String.init)
+182	            result = setting(
+183	                in: result, table: parts[0], key: parts[1],
+184	                rawValue: prior.existed ? prior.rawValue : nil)
+185	        }
+186	        return result
+187	    }
+188
+189	    public static func value(in text: String, table: String, key: String) -> String? {
+190	        let lines = text.components(separatedBy: "\n")
+191	        var activeTable: String?
+192	        for line in lines {
+193	            let trimmed = line.trimmingCharacters(in: .whitespaces)
+194	            if trimmed.hasPrefix("[") && trimmed.hasSuffix("]") {
+195	                activeTable = String(trimmed.dropFirst().dropLast())
+196	                continue
+197	            }
+198	            guard activeTable == table, !trimmed.hasPrefix("#"),
+199	                  let equal = trimmed.firstIndex(of: "=") else { continue }
+200	            let lhs = trimmed[..<equal].trimmingCharacters(in: .whitespaces)
+201	            if lhs == key {
+202	                return String(trimmed[trimmed.index(after: equal)...])
+203	                    .trimmingCharacters(in: .whitespaces)
+204	            }
+205	        }
+206	        return nil
+207	    }
+208
+209	    static func setting(in text: String, table: String, key: String, rawValue: String?) -> String {
+210	        var lines = text.components(separatedBy: "\n")
+211	        if lines.last == "" { lines.removeLast() }
+212	        var tableStart: Int?
+213	        var tableEnd = lines.count
+214	        for (index, line) in lines.enumerated() {
+215	            let trimmed = line.trimmingCharacters(in: .whitespaces)
+216	            guard trimmed.hasPrefix("[") && trimmed.hasSuffix("]") else { continue }
+217	            let name = String(trimmed.dropFirst().dropLast())
+218	            if name == table { tableStart = index; continue }
+219	            if tableStart != nil { tableEnd = index; break }
+220	        }
+221
+222	        if let start = tableStart {
+223	            var found: Int?
+224	            if start + 1 < tableEnd {
+225	                for index in (start + 1)..<tableEnd {
+226	                    let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
+227	                    guard !trimmed.hasPrefix("#"), let equal = trimmed.firstIndex(of: "=") else { continue }
+228	                    if trimmed[..<equal].trimmingCharacters(in: .whitespaces) == key {
+229	                        found = index
+230	                        break
+231	                    }
+232	                }
+233	            }
+234	            if let found {
+235	                if let rawValue { lines[found] = "\(key) = \(rawValue)" }
+236	                else { lines.remove(at: found) }
+237	            } else if let rawValue {
+238	                lines.insert("\(key) = \(rawValue)", at: tableEnd)
+239	            }
+240	        } else if let rawValue {
+241	            while lines.last?.trimmingCharacters(in: .whitespaces).isEmpty == true { lines.removeLast() }
+242	            if !lines.isEmpty { lines.append("") }
+243	            lines.append("[\(table)]")
+244	            lines.append("\(key) = \(rawValue)")
+245	        }
+246	        return lines.joined(separator: "\n") + "\n"
+247	    }
+248	}
+249
+250	public struct CodexRecallClient: Sendable {
+251	    private let endpoint: URL
+252	    private let session: URLSession
+253
+254	    public init(port: Int, requestTimeout: Double = 1.25, resourceTimeout: Double = 2.0) {
+255	        endpoint = URL(string: "http://127.0.0.1:\(port)")!
+256	        let configuration = URLSessionConfiguration.ephemeral
+257	        configuration.timeoutIntervalForRequest = requestTimeout
+258	        configuration.timeoutIntervalForResource = resourceTimeout
+259	        session = URLSession(configuration: configuration)
+260	    }
+261
+262	    public func recall(query: String, limit: Int) async throws -> String? {
+263	        let arguments: [String: Any] = [
+264	            "query": query,
+265	            "limit": min(max(limit, 1), 5),
+266	            // userConfirmed adds the confirmation constraint; the substrate's
+267	            // default frame still inserts currentlyBelieve, trustworthy, and
+268	            // sensitivityAtMost(elevated).
+269	            "filter": "userConfirmed",
+270	            "ack": "recall_distilled/v2",
+271	        ]
+272	        let body: [String: Any] = [
+273	            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+274	            "params": ["name": "moot_recall_distilled", "arguments": arguments],
+275	        ]
+276	        var request = URLRequest(url: endpoint)
+277	        request.httpMethod = "POST"
+278	        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+279	        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+280	        let (data, response) = try await session.data(for: request)
+281	        guard (response as? HTTPURLResponse)?.statusCode == 200,
+282	              let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+283	              json["error"] == nil,
+284	              let result = json["result"] as? [String: Any]
+285	        else { return nil }
+286	        if let content = result["content"] as? [[String: Any]] {
+287	            let text = content.compactMap { $0["text"] as? String }.joined(separator: "\n")
+288	            return text.isEmpty ? nil : text
+289	        }
+290	        return result["text"] as? String
+291	    }
+292	}
+293
+294	public struct ChronicleImportIndex: Codable, Equatable, Sendable {
+295	    public var hashes: [String: String]
+296	    public init(hashes: [String: String] = [:]) { self.hashes = hashes }
+297	}
+298
+299	public struct ChronicleImportSummary: Equatable, Sendable {
+300	    public var imported = 0
+301	    public var duplicates = 0
+302	    public var failed = 0
+303	    public init() {}
+304	}
+305
+306	public enum CodexChronicleImporter {
+307	    public static func markdownFiles(root: URL) -> [URL] {
+308	        guard let enumerator = FileManager.default.enumerator(
+309	            at: root,
+310	            includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey],
+311	            options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return [] }
+312	        return enumerator.compactMap { item -> URL? in
+313	            guard let url = item as? URL, url.pathExtension.lowercased() == "md",
+314	                  let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]),
+315	                  values.isRegularFile == true, values.isSymbolicLink != true else { return nil }
+316	            return url
+317	        }.sorted { $0.path < $1.path }
+318	    }
+319
+320	    public static func sha256(_ data: Data) -> String {
+321	        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+322	    }
+323
+324	    public static func run(
+325	        root: URL,
+326	        homeDirectory: URL,
+327	        daemon: some DaemonClient,
+328	        now: Date = Date()
+329	    ) async -> ChronicleImportSummary {
+330	        let indexURL = CodexMemoryPaths.chronicleIndex(homeDirectory: homeDirectory)
+331	        var index = (try? Data(contentsOf: indexURL))
+332	            .flatMap { try? JSONDecoder().decode(ChronicleImportIndex.self, from: $0) }
+333	            ?? ChronicleImportIndex()
+334	        var summary = ChronicleImportSummary()
+335	        for file in markdownFiles(root: root) {
+336	            guard let data = try? Data(contentsOf: file), let body = String(data: data, encoding: .utf8) else {
+337	                summary.failed += 1
+338	                continue
+339	            }
+340	            let digest = sha256(data)
+341	            if index.hashes.values.contains(digest) {
+342	                summary.duplicates += 1
+343	                continue
+344	            }
+345	            let rootPath = root.resolvingSymlinksInPath().standardizedFileURL.path
+346	            let filePath = file.resolvingSymlinksInPath().standardizedFileURL.path
+347	            let prefix = rootPath.hasSuffix("/") ? rootPath : rootPath + "/"
+348	            guard filePath.hasPrefix(prefix) else {
+349	                summary.failed += 1
+350	                continue
+351	            }
+352	            let relative = String(filePath.dropFirst(prefix.count))
+353	            let provenance = """
+354	            MOOTx01 import provenance:
+355	            - source: Codex Chronicle generated Markdown
+356	            - source_path: \(relative)
+357	            - source_sha256: \(digest)
+358	            - confirmation: unconfirmed
+359
+360	            \(body)
+361	            """
+362	            do {
+363	                let subject = HarnessMemoryIngest.extractSubject(from: provenance, fileName: relative)
+364	                let ok = try await daemon.fileMemory(
+365	                    location: "codex-chronicle/\(relative)", content: provenance,
+366	                    subject: subject,
+367	                    eventTime: (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? now,
+368	                    kind: "document")
+369	                if ok {
+370	                    index.hashes[relative] = digest
+371	                    summary.imported += 1
+372	                } else { summary.failed += 1 }
+373	            } catch { summary.failed += 1 }
+374	        }
+375	        if let data = try? JSONEncoder().encode(index) {
+376	            try? FileManager.default.createDirectory(
+377	                at: indexURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+378	            try? data.write(to: indexURL, options: .atomic)
+379	            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: indexURL.path)
+380	        }
+381	        return summary
+382	    }
+383	}
+384
+```
+
+
+---
+> **Complete source for 1 file is included above — do NOT re-read them.** If your question also needs files/symbols listed under "Not shown above" (or any area this call didn't cover), make ANOTHER codegraph_explore targeting those names — it returns the same source with line numbers and is cheaper and more complete than reading.
+
+> **Exploration guidance — advisory only, NOT a quota: this project (~2,853 files indexed) is usually covered in ≈2 focused explore calls, and extra calls are never rejected or rate-limited.** If the response above does not fully cover your question, run another codegraph_explore on the uncovered symbols — it is cheaper and more complete than Read. Only stop exploring when the response actually covers the flow you asked about.
+--- stderr ---
+codegraph-checkpoint {"head":"4e076e80da2779acfb84086b17f6173b0df5568e","dirtyHash":null,"pending":0,"fresh":true,"waitedMs":<N>,"timedOut":false}
+--- exit 0 ---

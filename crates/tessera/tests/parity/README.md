@@ -144,6 +144,11 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `main.rs` and the other `.rs` files | the normaliser and the comparer, with their tests |
 | `cleanup/` | sandbox harness regressions, real local process fixtures and bounded inspection evidence |
 
+When available in the resolve test suite, the ignored framework-detection tests read `$PARITY_WORK/corpus` (default
+`~/.cache/tessera-parity/corpus`), as cached by `bin/prepare-corpus.sh`. Run them with:
+
+    make zone-test-one DIR=crates/tessera/tests/resolve CARGO_TEST_ARGS='frameworks_detection -- --include-ignored'
+
 ## The query set
 
 `queries.tsv`, one query per line: tool, id, arguments. 58 queries over explore, node, search (the fork's
@@ -151,8 +156,8 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 `--fresh` and `--checkpoint` variants of explore, node, search, callers, callees and impact. Answers are CLI
 stdout for a fork CLI run, or unwrapped MCP text for fork MCP and Tessera runs, then stderr under
 `--- stderr ---` when there is any, then `--- exit <code> ---`. Skipped queries have no answer file.
-The recorded CLI set includes explore/memory-store answers absent from the current query rows and has no
-explore/codex-memory-file answers.
+`golden/fork/` has one answer per `queries.tsv` row, plus `index/build.txt` and one answer per scenario;
+`golden_fork_rows_tests.rs` checks for missing or unmatched answer paths and duplicate query rows.
 
 ## The scenarios
 
@@ -192,15 +197,15 @@ Reusing a retained run root is refused, even after its disposable resources have
 ## The golden set
 
 Kept in the repo when the whole set is at most 2 MB and no answer is over 256 KB; past either, it moves out of
-the repo with a fetch script. The fork's set is 63 answers, 452 KB on disk, the largest 31 KB, so it lives in
+the repo with a fetch script. The fork's set is 63 answers, 428 KB on disk, the largest 31 KB, so it lives in
 `golden/fork/` and there is no fetch script. (A blast in JSON from the far base alone was 0.6 MB, which is why the
 JSON blast query uses the near base.)
 
 The comparison uses the fork's MCP answers against Tessera's MCP answers. The separate set in
 `golden/fork-mcp/` contains 50 answers, 332 KB on disk, largest 25,192 bytes, within the same 2 MB / 256 KB rule.
-`golden/fork/` contains CLI and scenario answers, including the explore row mismatch described above. The explore
-queries pin the codex memory file path because the fork breaks equal-score ties by rowid. Regenerate the MCP set
-from the repo root with (no `CARGO_TARGET_DIR` export is needed):
+`golden/fork/` contains CLI and scenario answers. The explore queries pin the codex memory file path because the fork
+breaks equal-score ties by rowid. Regenerate the MCP set from the repo root with (no `CARGO_TARGET_DIR` export is
+needed):
 
     PARITY_WORK=<folder outside the repo> crates/tessera/tests/parity/bin/run-harness.sh fork --mcp
 
