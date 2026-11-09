@@ -1,8 +1,9 @@
 //! The fake TESSERA_BIN: a shell script under `<root>/fake` that logs each call (argv, physical cwd, HOME and
 //! CODEGRAPH_STATE_DIR) to `fake/log` and answers from files the test writes there: `reply.<n>`/`code.<n>` for the
-//! n-th call, else `reply`/`code`; when `clock` exists the n-th call sets it to the contents of `clock.<n>`
-//! when that file exists, else to n (a logical clock the test hands the adapter as PARITY_READY_CLOCK_FILE); `delay.<n>` holds the n-th call that many seconds after it is logged, before it
-//! answers; `daemon ...` sources `stop.sh` when present, then exits 0.
+//! n-th call, else `reply`/`code`. The n-th call waits before logging while `hold.<n>` exists; after
+//! logging, when `clock` exists the call sets it to the contents of `clock.<n>` if present, else to n (a logical
+//! clock the test hands the adapter as PARITY_READY_CLOCK_FILE). `delay.<n>` delays the call that many seconds
+//! after the clock update, before it answers; `daemon ...` sources `stop.sh` when present, then exits 0.
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -11,13 +12,18 @@ const SCRIPT: &str = r#"#!/bin/sh
 d='@DIR@'
 n=$(( $(cat "$d/count" 2>/dev/null || echo 0) + 1 ))
 echo "$n" > "$d/count"
-{
-  echo '--- call'
-  echo "cwd=$(pwd -P)"
-  echo "home=${HOME-<unset>}"
-  echo "state=${CODEGRAPH_STATE_DIR-<unset>}"
-  for a in "$@"; do echo "arg=$a"; done
-} >> "$d/log"
+while [ -f "$d/hold.$n" ]; do sleep 0.1; done
+# Build the record before appending to reduce the window for a partial log; literal newlines delimit records.
+rec="--- call
+cwd=$(pwd -P)
+home=${HOME-<unset>}
+state=${CODEGRAPH_STATE_DIR-<unset>}
+"
+for a in "$@"; do
+  rec="${rec}arg=$a
+"
+done
+printf '%s' "$rec" >> "$d/log"
 if [ -f "$d/clock" ]; then
   if [ -f "$d/clock.$n" ]; then cat "$d/clock.$n" > "$d/clock"; else echo "$n" > "$d/clock"; fi
 fi

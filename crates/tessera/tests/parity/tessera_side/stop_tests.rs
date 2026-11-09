@@ -1,6 +1,6 @@
-//! Unit 1 behaviour 7: `stop` reads server.pid / builder.pid in PARITY_STATE (Tessera's JSON lock records), runs
-//! `daemon --stop` and polls the pids under one bound, PARITY_STOP_TIMEOUT_S. The live processes are detached
-//! sleeps (not this test's children), killed by `Leftovers` whatever the outcome.
+//! Unit 1 behaviour 7: `stop` reads server.pid / builder.pid in PARITY_STATE (Tessera's JSON lock records). For
+//! valid, present pids it runs `daemon --stop` and polls under one bound, PARITY_STOP_TIMEOUT_S. The live
+//! processes are detached sleeps (not this test's children), killed by `Leftovers` whatever the outcome.
 use super::{
     alive, detached_sleep, fake_calls, run_adapter, side_dir, side_env, side_path, AdapterRun,
     Leftovers,
@@ -24,7 +24,7 @@ fn stop_within(dir: &TestDir, bound_s: &str) -> AdapterRun {
     run_adapter(&dir.path, &["stop"], &env)
 }
 
-/// `stop` under a 1 s bound, for the tests that prove the bound itself.
+/// `stop` under a 1 s bound for no-call and fail-closed cases.
 fn stop(dir: &TestDir) -> AdapterRun {
     stop_within(dir, "1")
 }
@@ -35,6 +35,65 @@ fn assert_one_daemon_stop(dir: &TestDir) {
     assert_eq!(calls[0].args, ["daemon", "--stop"]);
     assert_eq!(calls[0].home, side_path(&dir.path, "home"));
     assert_eq!(calls[0].state, side_path(&dir.path, "state"));
+}
+
+/// Retry in fresh fixtures until the fake supplies the scenario's evidence, not merely until time passes.
+fn stop_until_reached(
+    label: &str,
+    setup: impl Fn(&TestDir, usize),
+    reached: impl Fn(&TestDir, &AdapterRun, u32) -> bool,
+) -> usize {
+    // These bounds allow a loaded host to schedule the fake; their 15 s sum is only a hang guard.
+    for (attempt, bound) in [1, 2, 4, 8].into_iter().enumerate() {
+        let dir = side_dir(&format!("{label}-{bound}"));
+        let server = detached_sleep();
+        let _left = Leftovers { root: dir.path.clone(), pids: vec![server] };
+        server_pid(&dir, server);
+        setup(&dir, attempt);
+        let run = stop_within(&dir, &bound.to_string());
+        assert_eq!(run.code, 1, "{run:?}");
+        assert!(run.stderr.contains(&server.to_string()), "stderr names {server}: {run:?}");
+        assert!(alive(server), "the adapter sends no signal of its own");
+        let calls = fake_calls(&dir.path);
+        assert!(calls.len() <= 1, "at most one daemon --stop: {calls:?}");
+        for call in &calls {
+            assert_eq!(call.args, ["daemon", "--stop"]);
+            assert_eq!(call.home, side_path(&dir.path, "home"));
+            assert_eq!(call.state, side_path(&dir.path, "state"));
+        }
+        if reached(&dir, &run, bound) {
+            assert_one_daemon_stop(&dir);
+            return attempt;
+        }
+    }
+    panic!("{label}: fake never reached the scenario within 15 s of bounds (hang guard)");
+}
+
+/// Return false if the hung stop's pid evidence is missing or cannot be parsed.
+fn hung_stop_ended(dir: &TestDir, run: &AdapterRun, bound_s: u32) -> bool {
+    let Ok(hung) = std::fs::read_to_string(dir.path.join("fake/stop_pid"))
+        .unwrap_or_default()
+        .trim()
+        .parse::<u32>()
+    else {
+        return false;
+    };
+    let timeout_s = run.stderr.lines()
+        .find_map(|line| line.strip_prefix("tessera: daemon --stop timed out after ")?.strip_suffix(" s"))
+        .expect("hung stop must report its timeout")
+        .parse::<f64>()
+        .expect("hung stop timeout must be numeric");
+    assert!(
+        timeout_s > 0.0 && timeout_s <= f64::from(bound_s),
+        "child timeout {timeout_s} s must be positive and within attempt bound {bound_s} s: {run:?}",
+    );
+    // Allow up to 5 s to observe exit after the timeout diagnostic; the pid identifies the hung stop.
+    let gone = (0..100).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        !alive(hung)
+    });
+    assert!(gone, "the hung daemon --stop ({hung}) was killed at the bound");
+    true
 }
 
 #[test]
@@ -65,15 +124,21 @@ fn stop_succeeds_when_daemon_stop_ends_server_and_builder() {
 
 #[test]
 fn stop_names_a_survivor_after_the_bound() {
-    let dir = side_dir("stop-survivor");
-    let server = detached_sleep();
-    let _left = Leftovers { root: dir.path.clone(), pids: vec![server] };
-    server_pid(&dir, server);
-    let run = stop(&dir);
-    assert_eq!(run.code, 1, "{run:?}");
-    assert!(run.stderr.contains(&server.to_string()), "stderr names {server}: {run:?}");
-    assert_one_daemon_stop(&dir);
-    assert!(alive(server), "the adapter sends no signal of its own");
+    stop_until_reached("stop-survivor", |_, _| {}, |dir, _, _| fake_calls(&dir.path).len() == 1);
+}
+
+#[test]
+fn stop_names_a_survivor_after_a_starved_first_try() {
+    let attempt = stop_until_reached(
+        "stop-survivor-starved",
+        |dir, attempt| {
+            if attempt == 0 {
+                dir.write("fake/hold.1", "");
+            }
+        },
+        |dir, _, _| fake_calls(&dir.path).len() == 1,
+    );
+    assert!(attempt > 0, "the starved first attempt must be inconclusive");
 }
 
 #[test]
@@ -93,19 +158,25 @@ fn stop_fails_closed_on_a_builder_pid_without_a_numeric_pid() {
 }
 
 #[test]
+fn stop_ends_a_hung_daemon_stop_after_a_starved_first_try() {
+    let attempt = stop_until_reached(
+        "stop-hang-starved",
+        |dir, attempt| {
+            dir.write("fake/stop.sh", "echo $$ > \"$d/stop_pid\"\nexec sleep 300\n");
+            if attempt == 0 {
+                dir.write("fake/hold.1", "");
+            }
+        },
+        hung_stop_ended,
+    );
+    assert!(attempt > 0, "the starved first attempt must be inconclusive");
+}
+
+#[test]
 fn stop_ends_a_hung_daemon_stop_at_the_bound() {
-    let dir = side_dir("stop-hang");
-    let server = detached_sleep();
-    let _left = Leftovers { root: dir.path.clone(), pids: vec![server] };
-    server_pid(&dir, server);
-    dir.write("fake/stop.sh", "echo $$ > \"$d/stop_pid\"\nexec sleep 300\n");
-    let run = stop(&dir);
-    assert_eq!(run.code, 1, "{run:?}");
-    assert_one_daemon_stop(&dir);
-    let hung: u32 = dir.read("fake/stop_pid").trim().parse().unwrap();
-    let gone = (0..100).any(|_| {
-        std::thread::sleep(std::time::Duration::from_millis(50));
-        !alive(hung)
-    });
-    assert!(gone, "the hung daemon --stop ({hung}) was killed at the bound");
+    stop_until_reached(
+        "stop-hang",
+        |dir, _| dir.write("fake/stop.sh", "echo $$ > \"$d/stop_pid\"\nexec sleep 300\n"),
+        hung_stop_ended,
+    );
 }
