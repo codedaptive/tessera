@@ -13,6 +13,7 @@ use std::path::Path;
 use std::process::{Command, ExitStatus};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::Arc;
+use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use ::builder_process::run_builder;
@@ -92,25 +93,31 @@ fn a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_the_r
     assert_eq!(builder_pid_file(&state), Some(u64::from(replacement)), "the dead builder's lock was taken over");
 }
 
-// Hang guard for a builder child's stdout lines and its exit, far above load: those stay the waits.
-// On timeout the watchdog attempts to kill the child so a blocked read or wait can return and fail its assertion.
+// Hang guard far above load for a builder child's stdout and exit, and for a cancelled watchdog to finish.
+// For the child waits, the watchdog attempts a kill on timeout so a blocked read or wait can return and fail.
 const CHILD_HANG: Duration = Duration::from_secs(600);
 
 /// Attempts to send SIGKILL to `pid` once `bound` passes with nothing sent on the returned sender and the sender
-/// still alive; a send or a drop cancels it.
-fn kill_after(pid: u32, bound: Duration) -> mpsc::Sender<()> {
+/// still alive; a send or a drop cancels it. Returns the watchdog thread, whose result says whether it attempted the
+/// kill, and a receiver that disconnects as the thread ends, so a test can bound its wait before joining
+/// (`JoinHandle::join` takes no timeout).
+fn kill_after(pid: u32, bound: Duration) -> (mpsc::Sender<()>, JoinHandle<bool>, mpsc::Receiver<()>) {
     let (cancel, cancelled) = mpsc::channel();
-    std::thread::spawn(move || {
+    let (finished, ended) = mpsc::channel::<()>();
+    let thread = std::thread::spawn(move || {
+        let _finished = finished;
         if let Err(RecvTimeoutError::Timeout) = cancelled.recv_timeout(bound) {
             eprintln!("hang guard: child pid {pid} neither answered nor exited in {bound:?}; killing it");
             let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+            return true;
         }
+        false
     });
-    cancel
+    (cancel, thread, ended)
 }
 
-/// Polls `child` every 25 ms for at most `bound`; its exit status if it exited by then. The watchdog kills it from
-/// another thread, which announces nothing this one can wait on.
+/// Polls `child` every 25 ms until it exits or `bound` has elapsed, returning its status or `None`.
+/// Polling bounds the wait because the watchdog's kill attempt may not make the child exit.
 fn exit_within(child: &mut TestChild, bound: Duration) -> Option<ExitStatus> {
     let deadline = Instant::now() + bound;
     loop {
@@ -136,10 +143,15 @@ fn the_hang_watchdog_kills_a_child_that_outlives_its_bound() {
 #[test]
 fn a_cancelled_watchdog_leaves_the_child_alone() {
     let mut child = TestChild(Command::new("sleep").arg("60").spawn().unwrap());
-    drop(kill_after(child.0.id(), Duration::from_millis(50)));
+    // A bound far above load gives a scheduler-delayed cancellation time to arrive before the timeout.
+    // If cancellation is ignored, the watchdog attempts a kill at `LIMIT`, within the `CHILD_HANG` guard.
+    let (cancel, watchdog, ended) = kill_after(child.0.id(), LIMIT);
+    drop(cancel);
 
-    // A kill that never comes is no event to wait on, so this watches the child for six bounds instead.
-    assert_eq!(exit_within(&mut child, Duration::from_millis(300)), None, "the cancelled watchdog left it running");
+    // Disconnection marks the watchdog's exit path, after any kill attempt; joining checks its result and panic status.
+    assert_eq!(ended.recv_timeout(CHILD_HANG), Err(RecvTimeoutError::Disconnected), "hang guard: the watchdog ran on");
+    assert!(!watchdog.join().expect("the watchdog thread panicked"), "the cancelled watchdog sent no kill");
+    assert_eq!(child.0.try_wait().unwrap(), None, "the cancelled watchdog left it running");
 }
 
 #[test]
