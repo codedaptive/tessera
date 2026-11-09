@@ -1,4 +1,5 @@
-//! Fork walker golden from codegraph 1.6.2-sm.12 (4fdda779), without the native kernel.
+//! Fork walker golden: codegraph 1.6.2-sm.12 (4fdda779), without the native kernel.
+//! Recipe: crates/extract/tests/extract/defer_recipe/README.md.
 use super::RustExtractor;
 use crate::tree_sitter::{extract_tree_sitter, LanguageExtractor};
 use ::shared::{NodeKind, Visibility};

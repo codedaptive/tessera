@@ -1,15 +1,25 @@
-//! Corpus answers come from packaged codegraph 1.6.2-sm.12 at 4fdda779.
+//! Corpus: mootx01-ce at 4e076e80, the 104 files the kernel defers.
+//! Answers: packaged codegraph 1.6.2-sm.12 at 4fdda779, made by the tracked
+//! recipe `defer_recipe/README.md` with `defer_recipe/fork-extract.js`.
 use serde_json::Value;
 use ::extract::extract_language_source;
 use ::extract_base::KernelError;
 use ::shared::Language;
 
+fn required_dir(name: &str) -> std::path::PathBuf {
+    std::env::var_os(name).map(std::path::PathBuf::from).unwrap_or_else(|| {
+        panic!("{name} is unset; see crates/extract/tests/extract/defer_recipe/README.md")
+    })
+}
+
 // slow: extracts and compares 104 corpus files against their fork answers.
 #[test]
-#[ignore = "final: corpus answers come with K-47"]
+#[ignore = "a harness step: defer_recipe/README.md sets DEFER_CORPUS_CLONE and DEFER_CORPUS_ANSWERS"]
 fn defer_fallback_corpus_compares_fork_answers() {
-    let scratch = "/Users/bob/devlop/team-tessera/workcrews/extract/scratchpad";
-    let list = std::fs::read_to_string(format!("{scratch}/defer-fallback/defer-list.txt")).unwrap();
+    let corpus = required_dir("DEFER_CORPUS_CLONE");
+    let answers = required_dir("DEFER_CORPUS_ANSWERS");
+    let list = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/extract/defer_recipe/defer-list.txt")).unwrap();
     let mut totals = (0, 0, 0, 0, 0, 0);
     let mut failures = Vec::new();
     for path in list.lines().filter(|line| !line.is_empty()) {
@@ -18,8 +28,8 @@ fn defer_fallback_corpus_compares_fork_answers() {
             "swift" => Language::Swift, "rs" => Language::Rust, "h" => Language::C,
             "metal" => Language::Cpp, other => panic!("unknown extension: {other}"),
         };
-        let source = std::fs::read_to_string(format!("{scratch}/defer-fallback/corpus/{path}")).unwrap();
-        let golden: Value = serde_json::from_str(&std::fs::read_to_string(format!("{scratch}/defer-fallback/fork-answers/corpus/{}.json", path.replace('/', "__"))).unwrap()).unwrap();
+        let source = std::fs::read_to_string(corpus.join(path)).unwrap();
+        let golden: Value = serde_json::from_str(&std::fs::read_to_string(answers.join(format!("{}.json", path.replace('/', "__")))).unwrap()).unwrap();
         match std::panic::catch_unwind(|| extract_language_source(path, &source, language)) {
             Ok(Ok(result)) => {
                 totals.1 += 1;

@@ -1,0 +1,94 @@
+{
+  "nodes": [
+    {
+      "id": "file:try_await.swift",
+      "kind": "file",
+      "name": "try_await.swift",
+      "qualifiedName": "try_await.swift",
+      "filePath": "try_await.swift",
+      "language": "swift",
+      "startLine": 1,
+      "endLine": 12,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "struct:1025a3cc9d7f8c64fc89ba8be913f32c",
+      "kind": "struct",
+      "name": "Kit",
+      "qualifiedName": "Kit",
+      "filePath": "try_await.swift",
+      "language": "swift",
+      "startLine": 1,
+      "endLine": 11,
+      "startColumn": 0,
+      "endColumn": 1,
+      "visibility": "internal"
+    },
+    {
+      "id": "method:bb4791e60ef50392f2bd1e843a78cbbc",
+      "kind": "method",
+      "name": "restore",
+      "qualifiedName": "Kit::restore",
+      "filePath": "try_await.swift",
+      "language": "swift",
+      "startLine": 2,
+      "endLine": 8,
+      "startColumn": 4,
+      "endColumn": 5,
+      "visibility": "internal",
+      "isAsync": false,
+      "isStatic": false
+    },
+    {
+      "id": "method:a6f888c6c8de782c04f18e86d51b86f4",
+      "kind": "method",
+      "name": "received",
+      "qualifiedName": "Kit::received",
+      "filePath": "try_await.swift",
+      "language": "swift",
+      "startLine": 9,
+      "endLine": 10,
+      "startColumn": 4,
+      "endColumn": 5,
+      "visibility": "internal",
+      "isAsync": false,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:try_await.swift",
+      "target": "struct:1025a3cc9d7f8c64fc89ba8be913f32c",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:1025a3cc9d7f8c64fc89ba8be913f32c",
+      "target": "method:bb4791e60ef50392f2bd1e843a78cbbc",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:1025a3cc9d7f8c64fc89ba8be913f32c",
+      "target": "method:a6f888c6c8de782c04f18e86d51b86f4",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "method:bb4791e60ef50392f2bd1e843a78cbbc",
+      "referenceName": "best",
+      "referenceKind": "calls",
+      "line": 4,
+      "column": 25
+    },
+    {
+      "fromNodeId": "method:bb4791e60ef50392f2bd1e843a78cbbc",
+      "referenceName": "cas",
+      "referenceKind": "calls",
+      "line": 7,
+      "column": 22
+    }
+  ],
+  "errors": []
+}

@@ -1,4 +1,5 @@
-//! Rust walker answer from the packaged fork 4fdda779, without the native kernel.
+//! Rust walker answer: codegraph 1.6.2-sm.12 (4fdda779), without the native kernel.
+//! Recipe: crates/extract/tests/extract/defer_recipe/README.md.
 use serde_json::Value;
 use ::extract::{extract_file, extract_language_source};
 use ::extract_base::KernelError;

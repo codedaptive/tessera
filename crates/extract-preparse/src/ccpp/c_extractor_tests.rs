@@ -1,4 +1,5 @@
-//! C walker golden from fork 4fdda779.
+//! C walker golden: codegraph 1.6.2-sm.12 (4fdda779), without the native kernel.
+//! Recipe: crates/extract/tests/extract/defer_recipe/README.md.
 use super::CExtractor;
 use ::extract_base::tree_sitter::extract_tree_sitter;
 use ::shared::{EdgeKind, ReferenceKind};

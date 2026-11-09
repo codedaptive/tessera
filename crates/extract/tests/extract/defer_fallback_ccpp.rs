@@ -1,4 +1,5 @@
-//! Fork walker goldens produced by fork-extract.js from packaged codegraph 1.6.2-sm.12 (4fdda779).
+//! Fork walker goldens: codegraph 1.6.2-sm.12 (4fdda779), without the native kernel.
+//! Recipe and fork-extract.js: crates/extract/tests/extract/defer_recipe/README.md.
 use serde_json::Value;
 use ::extract::{extract_file, extract_language_source};
 use ::extract_base::KernelError;

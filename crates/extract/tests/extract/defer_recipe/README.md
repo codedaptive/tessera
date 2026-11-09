@@ -1,0 +1,102 @@
+# Deferred extraction fork answers
+
+Reproduce the wasm-walker answers from packaged codegraph **1.6.2-sm.12**,
+fork commit **4fdda779**, and compare Tessera against the 104 deferred files
+in mootx01-ce at **4e076e80**. Use Node.js 22.12 or newer and npm.
+Run commands from the Tessera repository root; use absolute paths for the
+package, corpus and answer directories. Scratch examples below use `/tmp`.
+
+## 1. Install the pinned fork package
+
+Obtain the team-codegraph release `colbymchenry-codegraph-1.6.2-sm.12.tgz`.
+On this machine it is in `/Users/bob/devlop/team-codegraph/releases/`.
+Install into a fresh directory (replace the prefix and tarball as needed):
+
+```sh
+npm install --offline --ignore-scripts --prefix /tmp/defer-followups-fork2 /Users/bob/devlop/team-codegraph/releases/colbymchenry-codegraph-1.6.2-sm.12.tgz
+```
+
+The package directory passed to the harness is
+`/tmp/defer-followups-fork2/node_modules/@colbymchenry/codegraph`, not the
+installation prefix. Offline installation requires its dependencies in npm's
+cache. The release is packed **without the native kernel**, so
+`extractFromSource` takes the wasm walker path.
+
+Without the tarball, use a disposable clone of the fork at `4fdda779`, install
+its build dependencies and build its distribution and wasm assets using its
+package scripts. Set `package.json`'s version to `1.6.2-sm.12`, ensure no
+native kernel binary is included,
+and run `npm pack --ignore-scripts` there. Install that tarball as above; do not
+build or repack in a shared fork checkout.
+
+## 2. Regenerate a fixture golden
+
+The fork answers are `crates/extract/tests/extract/golden/defer_fallback/*.json`.
+**Exclude `try_await.swift.tessera.json`**: that is Tessera's own answer, pinned
+by the live test in `defer_fallback.rs`, not a fork golden.
+
+For example, to regenerate the fork's `try_await.swift.json`:
+
+```sh
+node crates/extract/tests/extract/defer_recipe/fork-extract.js /tmp/defer-followups-fork2/node_modules/@colbymchenry/codegraph crates/extract/tests/extract/fixtures/defer_fallback try_await.swift swift > /tmp/defer-followups-try_await.swift.json
+```
+
+Compare parsed JSON with the corresponding golden before replacing it.
+Use the fixture's **filename** as the relative-path argument, not its absolute
+path or its path from the repository root: node IDs hash that argument.
+For other fixtures, languages are `.swift` → `swift`, `.rs` → `rust`,
+`.c` and `.h` → `c`, `.cpp` and `.metal` → `cpp`.
+Only fixtures with a corresponding fork golden are part of this recipe.
+
+The CommonJS harness requires `dist/extraction/grammars.js` and
+`dist/extraction/tree-sitter.js`, calls `initGrammars()`, loads each language
+with `loadGrammarsForLanguages([lang])`, and calls
+`extractFromSource(relativePath, source, lang)`. It removes each node's
+`updatedAt` and writes `{nodes, edges, unresolvedReferences, errors}` with
+`JSON.stringify(..., null, 1)`. Any package version other than `1.6.2-sm.12`
+is refused with a nonzero exit.
+
+## 3. Clone the corpus and generate its answers
+
+```sh
+git clone https://github.com/codedaptive/mootx01-ce.git /tmp/defer-followups-corpus
+git -C /tmp/defer-followups-corpus checkout 4e076e80
+node crates/extract/tests/extract/defer_recipe/fork-extract.js /tmp/defer-followups-fork2/node_modules/@colbymchenry/codegraph /tmp/defer-followups-corpus --list crates/extract/tests/extract/defer_recipe/defer-list.txt /tmp/defer-followups-answers
+du -sh /tmp/defer-followups-answers
+```
+
+Alternatively, clone from any local clone containing `4e076e80`; check out the
+commit only in the new clone, never in the source clone.
+`defer-list.txt` contains exactly **104 paths: 101 .swift, 1 .rs, 1 .h,
+1 .metal**. List mode uses the same mapping as `defer_corpus.rs`:
+`swift` → `swift`, `rs` → `rust`, `h` → `c`, `metal` → `cpp`.
+Each answer is named `<relative-path with / replaced by __>.json` in the
+answers directory. The harness prints `Wrote 104 answers` on completion.
+
+## 4. Run the corpus comparison
+
+```sh
+DEFER_CORPUS_CLONE=/tmp/defer-followups-corpus DEFER_CORPUS_ANSWERS=/tmp/defer-followups-answers make zone-test-one DIR=crates/extract/tests/extract CARGO_TEST_ARGS='defer_fallback_corpus_compares_fork_answers -- --ignored'
+```
+
+The zone record key **does not include these environment variables**. A cached
+record replays even if you change the clone or answers directory. Leave the
+inputs unchanged, or establish which inputs produced the record before citing
+it. `WAITING` is not a result: follow the emitted `zone-tool job wait` command
+until the record reports PASS or FAIL.
+
+The test uses the existing `a harness step:` ignore convention because its
+external inputs must first be prepared here; it does not claim R-21 `final:`.
+It reports per-file matches and mismatches and totals `files`, `ok`, `nodes`,
+`edges`, `refs`, and `exact`. Extraction errors, panics or a count other than
+104 fail the test. In the recorded run, the two mismatches were
+`SecretSyncLiveCloudKitProofTests.swift` and `DrawerStore.swift`, the two files
+named in R-1 known difference **row 14**. Mismatches do not fail the test: a
+PASS means the corpus extracted, not that all 104 answers were exact matches.
+
+## Why the inputs stay external
+
+The sources belong to another repository and the 104 fork answers are large
+JSON files. Neither is committed here. The pinned commit, tracked path list,
+harness and recipe let another developer reproduce them without copying that
+repository's code or the generated answer bulk into Tessera.

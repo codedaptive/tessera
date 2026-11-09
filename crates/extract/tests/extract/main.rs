@@ -11,7 +11,8 @@
 //! Erlang tests exercise the grammar-driven route through `extract_markup_file`: fork extraction cases, ordered
 //! goldens excluding only duration/timestamps, and extraction preconditions for resolution, not resolved edges.
 //! Discovery and scan fixture lifecycle tests cover cleanup, overlapping roots and Git configuration isolation.
-//! Deferred kernel files exercise the Swift, Rust and C/C++ walker fallback against fork goldens.
+//! Deferred kernel files exercise the Swift, Rust and C/C++ walker fallback against fork goldens;
+//! the Swift `try await` case also has a live test against Tessera's own answer.
 //! `c_statement_macro_names` checks references for selected C statement macros and extraction of their contexts.
 
 mod c_statement_macro_names;

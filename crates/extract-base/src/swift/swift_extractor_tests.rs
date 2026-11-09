@@ -1,5 +1,5 @@
-//! Swift walker fixtures and goldens in `crates/extract/tests/extract`, compared with the fork's walker
-//! from packaged codegraph 1.6.2-sm.12, commit 4fdda779, without the native kernel.
+//! Swift walker goldens: codegraph 1.6.2-sm.12 (4fdda779), without the native kernel.
+//! Recipe: crates/extract/tests/extract/defer_recipe/README.md.
 use crate::tree_sitter::extract_tree_sitter;
 use super::SwiftExtractor;
 use serde_json::{json, Value};
