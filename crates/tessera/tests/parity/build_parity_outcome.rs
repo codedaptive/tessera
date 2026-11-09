@@ -1,0 +1,33 @@
+//! Assemble a parity outcome with R-1 classification, both skip lists and K-28 tags.
+use std::collections::BTreeMap;
+
+use crate::answer_key::AnswerKey;
+use crate::answer_set::AnswerSet;
+use crate::compare_answer_sets::compare_answer_sets;
+use crate::k28_tag::k28_tag;
+use crate::known_difference::KnownDifference;
+use crate::parity_outcome::ParityOutcome;
+use crate::skipped_absent::skipped_absent;
+use crate::split_known::split_known;
+use crate::split_left_skipped::split_left_skipped;
+use crate::split_skipped::split_skipped;
+
+pub fn build_parity_outcome(
+    left: AnswerSet,
+    right: AnswerSet,
+    known: &[KnownDifference],
+    language: &str,
+    left_skips: &BTreeMap<AnswerKey, String>,
+    right_skips: &BTreeMap<AnswerKey, String>,
+) -> ParityOutcome {
+    let (diffs, known) = split_known(compare_answer_sets(&left, &right), known, language);
+    let (diffs, mut skipped) = split_skipped(diffs, right_skips);
+    let (diffs, left_skipped) = split_left_skipped(diffs, left_skips);
+    skipped.extend(left_skipped);
+    skipped.extend(skipped_absent(&left, &right, left_skips, right_skips));
+    let differences = diffs.into_iter().map(|diff| {
+        let tag = k28_tag(&diff, &left, &right);
+        (diff, tag)
+    }).collect();
+    ParityOutcome { left, right, differences, known, skipped }
+}

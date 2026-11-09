@@ -1,0 +1,42 @@
+**CodeGraph Status**
+
+**Files indexed:** 2853
+**Total nodes:** 71913
+**Total edges:** 235726
+**Database size:** <SIZE>
+**Latest file indexed:** <TIME>
+**Changes since index:** 0 added, 0 modified, 0 removed
+**Backend:** node:sqlite (Node built-in) — full WAL + FTS5
+**Index built with:** CodeGraph v1.6.2 (extraction 28)
+**Running CodeGraph:** v1.6.2 (extraction 28)
+**Re-index recommended:** no
+**Journal mode:** wal (concurrent reads safe)
+
+**Nodes by Kind:**
+- class: 934
+- constant: 2530
+- enum: 1340
+- enum_member: 4258
+- field: 7794
+- file: 2840
+- function: 11518
+- import: 11727
+- interface: 91
+- method: 22149
+- property: 968
+- struct: 4037
+- trait: 46
+- type_alias: 182
+- variable: 1499
+
+**Languages:**
+- c: 2 (1 with symbols)
+- cpp: 1
+- javascript: 6
+- python: 27
+- ruby: 1
+- rust: 869 (862 with symbols)
+- swift: 1934 (1932 with symbols)
+- xml: 1
+- yaml: 12
+--- exit 0 ---

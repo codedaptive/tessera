@@ -6,12 +6,15 @@
 //! from the environment. Other tests use hand-made answers or local cleanup fixtures, not the real fork or network.
 
 mod append_burndown;
+mod build_parity_outcome;
 mod burndown_row;
 mod k28_tag;
 mod parity_outcome;
 mod read_skipped;
 mod render_parity_report;
 mod split_skipped;
+mod split_left_skipped;
+mod skipped_absent;
 mod tally_tools;
 mod tool_tally;
 mod answer_json;
@@ -20,6 +23,7 @@ mod answer_key_display;
 mod answer_key_new;
 mod answer_set;
 mod check_correct_answers;
+mod compare_answer_dirs;
 mod compare_answer_sets;
 mod correct_answer;
 mod correct_failure;
@@ -56,6 +60,8 @@ mod test_dir_read;
 mod test_dir_write;
 
 #[cfg(test)]
+mod build_parity_outcome_tests;
+#[cfg(test)]
 mod answer_json_tests;
 #[cfg(test)]
 mod answer_key_display_tests;
@@ -65,6 +71,8 @@ mod answer_key_new_tests;
 mod answer_key_tests;
 #[cfg(test)]
 mod check_correct_answers_tests;
+#[cfg(test)]
+mod compare_answer_dirs_tests;
 #[cfg(test)]
 mod compare_answer_sets_tests;
 #[cfg(test)]
@@ -115,5 +123,13 @@ mod append_burndown_tests;
 #[cfg(test)]
 mod cleanup;
 
+#[cfg(test)] mod fork_mcp;
 #[cfg(test)]
 mod tessera_side;
+#[cfg(test)]
+mod split_left_skipped_tests;
+#[cfg(test)]
+mod skipped_absent_tests;
+#[cfg(test)]
+mod compare_sh_tests;
+#[cfg(test)] mod target_dir_tests;

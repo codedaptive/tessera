@@ -1,0 +1,25 @@
+**Callees of dispatch (20 found)**
+
+- run_lock (function) - apps/mootx01/rust/src/commands/unlock.rs:86
+- run (function) - apps/mootx01/rust/src/commands/proxy.rs:32
+- run_hook_capture (function) - apps/mootx01/rust/src/commands/enable.rs:87
+- run_import_chronicle (function) - apps/mootx01/rust/src/commands/codex_memory.rs:230
+- run (function) - apps/mootx01/rust/src/commands/dream.rs:43
+- run (function) - apps/mootx01/rust/src/commands/install.rs:24
+- run_unlock (function) - apps/mootx01/rust/src/commands/unlock.rs:40
+- run (function) - apps/mootx01/rust/src/commands/drain.rs:26
+- run (function) - apps/mootx01/rust/src/commands/uninstall.rs:22
+- run_disable (function) - apps/mootx01/rust/src/commands/enable.rs:48
+- data_dir (function) - apps/mootx01/rust/src/core/paths.rs:25
+- run (function) - apps/mootx01/rust/src/commands/upgrade.rs:24
+- run_doctor (function) - apps/mootx01/rust/src/commands/codex_memory.rs:132
+- run_hook (function) - apps/mootx01/rust/src/commands/codex_memory.rs:25
+- run (function) - apps/mootx01/rust/src/commands/db.rs:16
+- run_enable (function) - apps/mootx01/rust/src/commands/enable.rs:19
+- run (function) - apps/mootx01/rust/src/commands/status.rs:20
+- run (function) - apps/mootx01/rust/src/commands/query.rs:19
+- run (function) - apps/mootx01/rust/src/commands/serve.rs:72
+- Command (enum) - apps/mootx01/rust/src/cli.rs:31 — via reference
+
+Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes
+--- exit 0 ---

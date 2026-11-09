@@ -1,0 +1,62 @@
+**dispatch** (function)
+
+**Location:** apps/mootx01/rust/src/commands/mod.rs:31
+**Signature:** `(command: Command) -> ExitCode`
+
+```rust
+31	pub fn dispatch(command: Command) -> ExitCode {
+32	    match command {
+33	        Command::Serve { db, http } => serve::run(db, http),
+34	        Command::Install {
+35	            target, location, yes, grant_permissions, no_permissions, no_mgr, no_daemon, vault_on, depth, db,
+36	        } => install::run(target, location, yes, grant_permissions, no_permissions, no_mgr, no_daemon, vault_on, depth, db),
+37	        Command::Uninstall {
+38	            target,
+39	            location,
+40	            yes,
+41	            purge,
+42	        } => uninstall::run(target, location, yes, purge),
+43	        Command::Db(sub) => db::run(sub),
+44	        Command::Status => status::run(),
+45	        Command::Query { verb, db, json, args } => query::run(verb, db, json, args),
+46	        Command::Proxy { daemon_url } => proxy::run(daemon_url),
+47	        Command::Drain { db } => drain::run(db),
+48	        Command::Dream { db } => dream::run(db),
+49	        Command::Upgrade { from, check, yes, no_restart, converge_only } => {
+50	            upgrade::run(from, check, yes, no_restart, converge_only)
+51	        }
+52	        // sensitivity unlock / lock.
+53	        Command::Unlock { tier, db: _ } => {
+54	            // Resolve the data directory for the sidecar and daemon-port files.
+55	            // The `--db` flag (estate override) is accepted by the parser but the
+56	            // daemon itself owns grant-issuance — the estate name affects which
+57	            // estate is opened by `serve`, not which port to unlock on. The port
+58	            // is always resolved via the standard daemon-port-file mechanism.
+59	            let data_dir = paths::data_dir();
+60	            ExitCode::from(unlock::run_unlock(&tier, &data_dir) as u8)
+61	        }
+62	        Command::Lock => ExitCode::from(unlock::run_lock() as u8),
+63	        // Feature toggles (enable/disable harness-memory, memory-tool).
+64	        Command::Enable { feature, yes, ingest_all } => {
+65	            enable::run_enable(&feature, yes, ingest_all)
+66	        }
+67	        Command::Disable { feature, yes, restore_all, no_restore } => {
+68	            enable::run_disable(&feature, yes, restore_all, no_restore)
+69	        }
+70	        // PreToolUse capture hook entry point (called by the hook script installed
+71	        // at ~/.mootx01/hooks/capture-harness-memory.sh).
+72	        Command::HookCapture => enable::run_hook_capture(),
+73	        Command::CodexHook { event } => codex_memory::run_hook(&event),
+74	        Command::CodexMemoryDoctor => codex_memory::run_doctor(),
+75	        Command::CodexMemoryImportChronicle { yes } => codex_memory::run_import_chronicle(yes),
+76	        // Version/Help/HelpFor are handled in main before dispatch.
+77	        Command::Version | Command::Help | Command::HelpFor(_) => {
+78	            unreachable!("handled in main")
+79	        }
+80	    }
+81	}
+```
+**Trail — codegraph_node any of these to follow it (no Read needed)**
+**Calls →** run_lock (apps/mootx01/rust/src/commands/unlock.rs:86), run (apps/mootx01/rust/src/commands/proxy.rs:32), run_hook_capture (apps/mootx01/rust/src/commands/enable.rs:87), run_import_chronicle (apps/mootx01/rust/src/commands/codex_memory.rs:230), run (apps/mootx01/rust/src/commands/dream.rs:43), run (apps/mootx01/rust/src/commands/install.rs:24), run_unlock (apps/mootx01/rust/src/commands/unlock.rs:40), run (apps/mootx01/rust/src/commands/drain.rs:26), run (apps/mootx01/rust/src/commands/uninstall.rs:22), run_disable (apps/mootx01/rust/src/commands/enable.rs:48), data_dir (apps/mootx01/rust/src/core/paths.rs:25), run (apps/mootx01/rust/src/commands/upgrade.rs:24), +8 more
+**Called by ←** main (apps/mootx01/rust/src/main.rs:44)
+--- exit 0 ---

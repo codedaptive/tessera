@@ -45,6 +45,8 @@ case "$verb" in
     dir=$1; name=$2; shift 2
     [ "$name" = search ] && name=query
     cd "$dir" && fork_env node "$bin" "$name" "$@" ;;
+  mcp-query)
+    fork_env node "$here/fork_mcp_query.mjs" "$@" ;;
   call)
     fork_env node "$here/mcp-call.mjs" "$1" "$2" "$3" node "$bin" ;;
   jobs)

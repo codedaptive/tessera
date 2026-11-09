@@ -12,6 +12,7 @@
 #   sync <dir>                  bring the index of <dir> up to date with its working tree
 #   query <dir> <tool> <args..> one CLI query in <dir>; <tool> is a neutral name (explore, node, search, callers,
 #                               callees, impact, files, status, grep, blast, orphans, suspects, checkpoint)
+#   mcp-query <dir> <tool> <args...> fork only: one neutral query mapped to MCP, or exit 4 without a fork call
 #   cli <dir> <args...>         the tool's own CLI, unmapped (for a step no neutral verb covers)
 #   call <dir> <name> <json>    one MCP tools/call (codegraph_explore, codegraph_status, ...) through `serve --mcp`
 #                               started in <dir>; prints the answer text
@@ -29,7 +30,7 @@
 #
 # Exit codes: the verb's own (cli: the CLI's; call: 0 answered, 1 answered with an error, 2 no answer);
 # 2 for a usage error; 3 when the tool is not built (Tessera requires TESSERA_BIN for every verb but db-name);
-# 4 for skipped work (Tessera's last stderr line is `tessera: skipped: <reason>`, with empty stdout).
+# 4 for skipped work (last stderr line is `<side>: skipped: <reason>`, with empty stdout).
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 case "${1:-}" in

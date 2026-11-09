@@ -1,0 +1,50 @@
+**Impact: "CodexMemoryStore" affects 33 symbols**
+
+**apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift:**
+CodexMemoryStore:110, secureWrite:140, save:117, saveState:130, removeState:135, loadState:122, load:111
+
+**apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift:**
+enableCodexMemory:73, disableCodexMemory:337, run:53, run:319
+
+**apps/mootx01/Tests/MootInstallerCoreTests/CodexMemoryTests.swift:**
+secureState:41
+
+**packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/CloudKitStateActor.swift:**
+reenroll:648
+
+**examples/MootCalendarIngest/App/CalendarIngestModel.swift:**
+seedSampleCalendarEvents:213
+
+**apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift:**
+run:15, run:128
+
+**packages/kits/CorpusKit/Tests/CorpusKitTests/BasisChunkedPersistenceTests.swift:**
+upgradedEstateAcceptsMultiPartWrites:485
+
+**packages/kits/VectorKit/Sources/VectorKit/VectorStore.swift:**
+_ensureIndexBuilt:1958, addPayload:551, findNearest:1248, addPayloads:724, beginDeferredIndex:940
+
+**packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateHydration.swift:**
+rebuildDerivedAccelerators:193, open:101
+
+**packages/kits/GeniusLocusKit/Tests/GeniusLocusKitTests/HydrateRoundTripTests.swift:**
+vectorSidecarPersistsOnDerivedAcceleratorFlush:385, hydrateRoundTripMatrixTierEquivalence:265, rebuildPersistsSnapshotAndLoadsForward:440
+
+**packages/kits/AriaMcpKit/Sources/AriaMCP/RecipeTools.swift:**
+runDream:1582
+
+**packages/kits/GeniusLocusKit/Sources/GeniusLocusKit/EstateMaintenance.swift:**
+rebuildAfterPhysicalRemoval:158
+
+**apps/mootx01/Sources/mootx01/Commands/ServeCommand.swift:**
+run:45
+
+**apps/aria-mcp-server/Sources/aria-mcp/AriaMCPMain.swift:**
+run:66
+
+**packages/kits/ConvergenceKit/Sources/ConvergenceKitCloudKit/Engine/PushCycle.swift:**
+push:38
+
+**examples/MootCalendarIngest/App/ContentView.swift:**
+body:23
+--- exit 0 ---

@@ -1,35 +1,43 @@
 #!/bin/sh
 # The one command (crates/tessera/tests/parity/README.md): runs the whole harness against one tool and writes its answer set.
 #
-#   crates/tessera/tests/parity/bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries]
+#   crates/tessera/tests/parity/bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries] [--mcp]
 #
-# fork (the default) writes the goldens, crates/tessera/tests/parity/golden/fork/. tessera writes PARITY_WORK/answers/tessera
-# (never the goldens), using TESSERA_BIN through botlink. --out writes elsewhere.
-# --only-queries lists the scenarios as skipped; unsupported queries also go into skipped.tsv, not answers.
+# fork (the default) writes CLI goldens to crates/tessera/tests/parity/golden/fork/. fork --mcp writes queries only through
+# MCP to golden/fork-mcp/, using PARITY_WORK/runs/fork-mcp. tessera writes PARITY_WORK/answers/tessera
+# (never the goldens), using TESSERA_BIN through botlink; tessera --mcp is rejected. --out writes elsewhere.
+# --only-queries and --mcp list omitted scenarios as skipped; unsupported queries go into skipped.tsv, not answers.
 #
 # Steps: build the fork if needed; clone the pinned corpus into a fresh run folder; wait for its index; answer
 # queries.tsv; run scenarios/*.sh unless omitted; normalise answers through make so the run is recorded.
-# Tessera's cold-build status stays outside raw/. On exit, prove stop before removing repo, state and home.
-# Raw answers stay in the run folder, PARITY_WORK/runs/<side>/raw.
+# Tessera's cold-build status and --mcp's CLI index answer stay outside raw/. On exit, prove stop before removing
+# repo, state and home. Raw answers stay in PARITY_WORK/runs/<side>[-mcp]/raw.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
-SIDE=fork; out=""; scenarios=1
+SIDE=fork; out=""; scenarios=1; mcp=0; query_verb=query; scenario_skip='not run (--only-queries)'
+usage='usage: bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries] [--mcp]'
 while [ $# -gt 0 ]; do
   case "$1" in
     fork|tessera) SIDE=$1 ;;
     --out) out=$2; shift ;;
     --only-queries) scenarios=0 ;;
-    *) echo "usage: bin/run-harness.sh [fork|tessera] [--out DIR] [--only-queries]" >&2; exit 2 ;;
+    --mcp) mcp=1 ;;
+    *) echo "$usage" >&2; exit 2 ;;
   esac
   shift
 done
+if [ "$mcp" = 1 ] && [ "$SIDE" != fork ]; then echo "$usage" >&2; exit 2; fi
+mode=$SIDE
+if [ "$mcp" = 1 ]; then
+  mode=fork-mcp; scenarios=0; query_verb=mcp-query; scenario_skip='not run (--mcp: queries only)'
+fi
 . "$PARITY_DIR/bin/lib.sh"
-[ -n "$out" ] || { [ "$SIDE" = fork ] && out="$PARITY_DIR/golden/fork" || out="$PARITY_WORK/answers/$SIDE"; }
+[ -n "$out" ] || { [ "$SIDE" = fork ] && out="$PARITY_DIR/golden/$mode" || out="$PARITY_WORK/answers/$SIDE"; }
 mkdir -p "$PARITY_WORK"
 
 if [ "$SIDE" = fork ]; then sh "$PARITY_DIR/bin/prepare-fork.sh" || exit 1; fi
-run="$PARITY_WORK/runs/$SIDE"
+run="$PARITY_WORK/runs/$mode"
 side_env "$run"
 tool version >/dev/null || { rc=$?; echo "run-harness: $SIDE: not built (adapter exit $rc); nothing written" >&2; exit "$rc"; }
 sh "$PARITY_DIR/bin/prepare-corpus.sh" || exit 1
@@ -45,6 +53,10 @@ if [ "$SIDE" = tessera ]; then
   index_answer="$run/cold-build.txt"
   printf 'index\tbuild\tcold build by the machine server, not init\n' >>"$skips"
 fi
+if [ "$mcp" = 1 ]; then
+  index_answer="$run/index-build.txt"
+  printf 'index\tbuild\tCLI index, not an MCP tool (golden/fork/index/build.txt)\n' >>"$skips"
+fi
 capture "$index_answer" tool index "$run/repo" || { echo "run-harness: index failed: $index_answer" >&2; exit 1; }
 
 grep -v '^#' "$PARITY_DIR/queries.tsv" | while IFS= read -r line; do
@@ -53,12 +65,13 @@ grep -v '^#' "$PARITY_DIR/queries.tsv" | while IFS= read -r line; do
   old_ifs=$IFS; IFS='	'; set -f; set -- $line; set +f; IFS=$old_ifs
   t=$1; id=$2; shift 2
   answer="$raw/$t/$id.txt"
-  capture "$answer" tool query "$run/repo" "$t" "$@"
+  capture "$answer" tool "$query_verb" "$run/repo" "$t" "$@"
   rc=$?
   if [ "$rc" = 4 ]; then
     # capture ends with the exit marker; the preceding line is the adapter's last stderr line.
     reason=$(tail -2 "$answer" | head -1)
-    printf '%s\t%s\t%s\n' "$t" "$id" "${reason#tessera: skipped: }" >>"$skips"
+    reason=${reason#fork: skipped: }; reason=${reason#tessera: skipped: }
+    printf '%s\t%s\t%s\n' "$t" "$id" "$reason" >>"$skips"
     rm -f "$answer"
   fi
   echo "  $t/$id (exit $rc)"
@@ -74,7 +87,7 @@ if [ "$scenarios" = 1 ]; then
 else
   for s in "$PARITY_DIR"/scenarios/*.sh; do
     [ -f "$s" ] || continue
-    printf 'scenarios\t%s\tnot run (--only-queries)\n' "$(basename "$s" .sh)" >>"$skips"
+    printf 'scenarios\t%s\t%s\n' "$(basename "$s" .sh)" "$scenario_skip" >>"$skips"
   done
 fi
 # The exit owner proves stop before deleting only this shell's resources, never child-retained repos.
@@ -91,8 +104,9 @@ done
 
 echo "run-harness: normalising $raw into $out"
 mkdir -p "$out"
+# Do not let the recorded Rust step rebuild the whole workspace into the caller's target directory.
 PARITY_RAW="$raw" PARITY_OUT="$out" PARITY_SUBST="$subst" PARITY_SIDE="$SIDE" \
-  make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity \
+  env -u CARGO_TARGET_DIR make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity \
   ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_normalise -- --ignored --nocapture" >"$run/normalise.log" 2>&1 || {
   echo "run-harness: normalise failed; see $run/normalise.log" >&2; tail -20 "$run/normalise.log" >&2; exit 1; }
 if [ -s "$skips" ]; then

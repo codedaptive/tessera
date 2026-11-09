@@ -1,0 +1,15 @@
+**Callers of insertEntry — 2 distinct definitions (narrow with `file`)**
+
+**OutboxStore::insertEntry** (method) — packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:444
+- insertEntry (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:445 — calls itself
+- remintAll (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:435
+- append (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:97, 165, 170
+- insertEntry (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:451 — calls itself
+
+**FedOutboxStore::insertEntry** (method) — packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:313
+- append (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:202, 225, 230
+- insertEntry (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:318 — calls itself
+- insertEntry (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:328 — calls itself
+
+Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes
+--- exit 0 ---

@@ -1,0 +1,44 @@
+**Project Structure (34 files)**
+
+└── apps
+    └── mootx01
+        └── rust
+            ├── examples
+            │   └── svc_smoke.rs (rust, 3 symbols)
+            └── src
+                ├── commands
+                │   ├── codex_memory.rs (rust, 49 symbols)
+                │   ├── db.rs (rust, 20 symbols)
+                │   ├── drain.rs (rust, 10 symbols)
+                │   ├── dream.rs (rust, 10 symbols)
+                │   ├── enable.rs (rust, 13 symbols)
+                │   ├── harness_memory.rs (rust, 152 symbols)
+                │   ├── install.rs (rust, 69 symbols)
+                │   ├── mod.rs (rust, 5 symbols)
+                │   ├── proxy.rs (rust, 34 symbols)
+                │   ├── query.rs (rust, 11 symbols)
+                │   ├── serve.rs (rust, 26 symbols)
+                │   ├── status.rs (rust, 11 symbols)
+                │   ├── uninstall.rs (rust, 42 symbols)
+                │   ├── unlock.rs (rust, 6 symbols)
+                │   └── upgrade.rs (rust, 39 symbols)
+                ├── core
+                │   ├── clients.rs (rust, 33 symbols)
+                │   ├── daemon_client.rs (rust, 12 symbols)
+                │   ├── depth.rs (rust, 75 symbols)
+                │   ├── desktop_ext.rs (rust, 10 symbols)
+                │   ├── mcp_ownership.rs (rust, 48 symbols)
+                │   ├── merge.rs (rust, 71 symbols)
+                │   ├── mod.rs (rust, 1 symbols)
+                │   ├── paths.rs (rust, 21 symbols)
+                │   ├── permissions.rs (rust, 49 symbols)
+                │   ├── release.rs (rust, 40 symbols)
+                │   ├── sensitivity_crypto.rs (rust, 17 symbols)
+                │   ├── sensitivity_hashes.rs (rust, 28 symbols)
+                │   ├── service.rs (rust, 50 symbols)
+                │   ├── unlock_authority.rs (rust, 31 symbols)
+                │   └── update_advisor.rs (rust, 18 symbols)
+                ├── cli.rs (rust, 106 symbols)
+                ├── lib.rs (rust, 6 symbols)
+                └── main.rs (rust, 6 symbols)
+--- exit 0 ---

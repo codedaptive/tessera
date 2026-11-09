@@ -1,0 +1,8 @@
+**Impact: "dispatch" affects 2 symbols**
+
+**apps/mootx01/rust/src/commands/mod.rs:**
+dispatch:31
+
+**apps/mootx01/rust/src/main.rs:**
+main:15
+--- exit 0 ---

@@ -3,11 +3,11 @@
 # name (search is the fork's `query`); tool/<side>.sh maps it. An id ending .fresh or .checkpoint is that
 # query's --fresh or --checkpoint variant. df3fc8295, 327bdf570 and c4374d046 are corpus commits
 # 9, 6 and 2 behind the pin (the JSON blast uses the near one: from df3fc8295 its answer is 0.6 MB).
-explore	memory-store	CodexMemoryStore load save	--max-files	3
+explore	codex-memory-file	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	--max-files	1
 explore	outbox-insert	how does the outbox store insert entries	--max-files	3
 explore	mcp-client	McpClient DaemonHttp	--max-files	2
-explore	memory-store.fresh	CodexMemoryStore load save	--max-files	3	--fresh
-explore	memory-store.checkpoint	CodexMemoryStore load save	--max-files	3	--checkpoint
+explore	codex-memory-file.fresh	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	--max-files	1	--fresh
+explore	codex-memory-file.checkpoint	apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift	--max-files	1	--checkpoint
 node	codex-memory-store	CodexMemoryStore
 node	mcp-client	McpClient
 node	dispatch-in-file	dispatch	-f	apps/mootx01/rust/src/commands/mod.rs

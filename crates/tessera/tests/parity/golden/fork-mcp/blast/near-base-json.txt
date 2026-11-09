@@ -1,0 +1,441 @@
+{
+  "basis": "c4374d046...HEAD",
+  "depth": 2,
+  "changed": [
+    {
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "status": "modified",
+      "ranges": [
+        {
+          "start": 190,
+          "end": 190
+        },
+        {
+          "start": 409,
+          "end": 533
+        },
+        {
+          "start": 976,
+          "end": 1133
+        }
+      ],
+      "hunks": [
+        {
+          "start": 190,
+          "end": 190,
+          "lines": [
+            {
+              "n": 190,
+              "sign": "+"
+            }
+          ],
+          "dropped": 0
+        },
+        {
+          "start": 409,
+          "end": 533,
+          "lines": [
+            {
+              "n": 409,
+              "sign": "+"
+            },
+            {
+              "n": 410,
+              "sign": "+"
+            },
+            {
+              "n": 411,
+              "sign": "+"
+            },
+            {
+              "n": 412,
+              "sign": "+"
+            },
+            {
+              "n": 413,
+              "sign": "+"
+            },
+            {
+              "n": 414,
+              "sign": "+"
+            },
+            {
+              "n": 415,
+              "sign": "+"
+            },
+            {
+              "n": 416,
+              "sign": "+"
+            },
+            {
+              "n": 417,
+              "sign": "+"
+            },
+            {
+              "n": 418,
+              "sign": "+"
+            },
+            {
+              "n": 419,
+              "sign": "+"
+            },
+            {
+              "n": 420,
+              "sign": "+"
+            },
+            {
+              "n": 421,
+              "sign": "+"
+            },
+            {
+              "n": 422,
+              "sign": "+"
+            },
+            {
+              "n": 423,
+              "sign": "+"
+            },
+            {
+              "n": 424,
+              "sign": "+"
+            },
+            {
+              "n": 425,
+              "sign": "+"
+            },
+            {
+              "n": 426,
+              "sign": "+"
+            },
+            {
+              "n": 427,
+              "sign": "+"
+            },
+            {
+              "n": 428,
+              "sign": "+"
+            },
+            {
+              "n": 429,
+              "sign": "+"
+            },
+            {
+              "n": 430,
+              "sign": "+"
+            },
+            {
+              "n": 431,
+              "sign": "+"
+            },
+            {
+              "n": 432,
+              "sign": "+"
+            }
+          ],
+          "dropped": 101
+        },
+        {
+          "start": 976,
+          "end": 1133,
+          "lines": [
+            {
+              "n": 976,
+              "sign": "+"
+            },
+            {
+              "n": 977,
+              "sign": "+"
+            },
+            {
+              "n": 978,
+              "sign": "+"
+            },
+            {
+              "n": 979,
+              "sign": "+"
+            },
+            {
+              "n": 980,
+              "sign": "+"
+            },
+            {
+              "n": 981,
+              "sign": "+"
+            },
+            {
+              "n": 982,
+              "sign": "+"
+            },
+            {
+              "n": 983,
+              "sign": "+"
+            },
+            {
+              "n": 984,
+              "sign": "+"
+            },
+            {
+              "n": 985,
+              "sign": "+"
+            },
+            {
+              "n": 986,
+              "sign": "+"
+            },
+            {
+              "n": 987,
+              "sign": "+"
+            },
+            {
+              "n": 988,
+              "sign": "+"
+            },
+            {
+              "n": 989,
+              "sign": "+"
+            },
+            {
+              "n": 990,
+              "sign": "+"
+            },
+            {
+              "n": 991,
+              "sign": "+"
+            },
+            {
+              "n": 992,
+              "sign": "+"
+            },
+            {
+              "n": 993,
+              "sign": "+"
+            },
+            {
+              "n": 994,
+              "sign": "+"
+            },
+            {
+              "n": 995,
+              "sign": "+"
+            },
+            {
+              "n": 996,
+              "sign": "+"
+            },
+            {
+              "n": 997,
+              "sign": "+"
+            },
+            {
+              "n": 998,
+              "sign": "+"
+            },
+            {
+              "n": 999,
+              "sign": "+"
+            }
+          ],
+          "dropped": 134
+        }
+      ]
+    }
+  ],
+  "unindexed": [],
+  "deleted": [],
+  "seeds": [
+    {
+      "id": "function:f08ab187f486583b824e3203dfd70eff",
+      "name": "run_convergence",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L187-L191",
+      "wholeFile": false
+    },
+    {
+      "id": "function:9ca58340e46ae278c374d420b8c6712e",
+      "name": "remove_redundant_codex_direct_entry",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L414-L417",
+      "wholeFile": false
+    },
+    {
+      "id": "function:912e9b34c2b0e2be2cc2386d5fa2c714",
+      "name": "remove_redundant_codex_direct_entry_from",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L424-L467",
+      "wholeFile": false
+    },
+    {
+      "id": "function:16c815cde3d1c93396548f884658c3b5",
+      "name": "codex_plugin_owns_connection",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L472-L474",
+      "wholeFile": false
+    },
+    {
+      "id": "function:80aa02271f1bc41164619b0526577962",
+      "name": "codex_plugin_is_enabled",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L481-L511",
+      "wholeFile": false
+    },
+    {
+      "id": "function:bfa63e7f6498661490af26f60c8f6f40",
+      "name": "codex_plugin_is_installed",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L517-L532",
+      "wholeFile": false
+    },
+    {
+      "id": "function:66811f581df1d0dd23d96e07a9b6de5e",
+      "name": "tmp_codex_home",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L979-L987",
+      "wholeFile": false
+    },
+    {
+      "id": "function:b6c1cbfe960cbfdd23b3279536f410d5",
+      "name": "removes_mcp_servers_entry_when_plugin_owns_connection",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L994-L1036",
+      "wholeFile": false
+    },
+    {
+      "id": "function:5cc59beae12d26dec4505989056c4a5d",
+      "name": "skips_when_plugin_not_installed",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L1041-L1060",
+      "wholeFile": false
+    },
+    {
+      "id": "function:5fe592a42ac461ad4e793c4afbb85956",
+      "name": "no_op_when_mcp_table_absent",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L1065-L1093",
+      "wholeFile": false
+    },
+    {
+      "id": "function:e082b8be976228ef53dd0180a5f5abf6",
+      "name": "leaves_config_untouched_when_backup_fails",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L1099-L1133",
+      "wholeFile": false
+    },
+    {
+      "id": "file:apps/mootx01/rust/src/commands/upgrade.rs",
+      "name": "upgrade.rs",
+      "kind": "file",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L1-L1135",
+      "wholeFile": true
+    }
+  ],
+  "impacted": [
+    {
+      "id": "function:9991b280311aa4668076a38f149a62de",
+      "name": "converge_after_install",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L140-L151",
+      "relation": "calls",
+      "depth": 1
+    },
+    {
+      "id": "function:9d9b738fe2dbf407befc05ac85195efb",
+      "name": "run",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/upgrade.rs",
+      "span": "L24-L123",
+      "relation": "calls",
+      "depth": 1
+    },
+    {
+      "id": "function:6d23261360234d026a7c975849575a54",
+      "name": "dispatch",
+      "kind": "function",
+      "path": "apps/mootx01/rust/src/commands/mod.rs",
+      "span": "L31-L81",
+      "relation": "calls",
+      "depth": 2
+    }
+  ],
+  "modules": [
+    {
+      "label": "dispatch",
+      "labelSource": "symbol",
+      "key": "apps/mootx01/rust/src/commands/",
+      "files": [
+        "apps/mootx01/rust/src/commands/mod.rs"
+      ],
+      "symbols": [
+        {
+          "id": "function:6d23261360234d026a7c975849575a54",
+          "name": "dispatch",
+          "kind": "function",
+          "path": "apps/mootx01/rust/src/commands/mod.rs",
+          "span": "L31-L81",
+          "relation": "calls",
+          "depth": 2
+        }
+      ],
+      "from": [
+        "apps/mootx01/rust/src/commands/upgrade.rs"
+      ]
+    }
+  ],
+  "testModules": [],
+  "areas": [
+    {
+      "label": "remove_redundant_codex_direct_…",
+      "labelSource": "symbol",
+      "key": "apps/mootx01/rust/src/commands/",
+      "files": [
+        "apps/mootx01/rust/src/commands/upgrade.rs"
+      ],
+      "seeds": 12,
+      "tests": "none",
+      "testFiles": [],
+      "changedTestFiles": [],
+      "reached": 0,
+      "behavioural": 11,
+      "unreached": [
+        "run_convergence",
+        "remove_redundant_codex_direct_entry",
+        "remove_redundant_codex_direct_entry_from",
+        "codex_plugin_owns_connection",
+        "codex_plugin_is_enabled",
+        "codex_plugin_is_installed",
+        "tmp_codex_home",
+        "removes_mcp_servers_entry_when_plugin_owns_connection",
+        "skips_when_plugin_not_installed",
+        "no_op_when_mcp_table_absent",
+        "leaves_config_untouched_when_backup_fails"
+      ],
+      "seedNames": [
+        "remove_redundant_codex_direct_entry_from",
+        "tmp_codex_home",
+        "run_convergence",
+        "codex_plugin_is_enabled",
+        "codex_plugin_is_installed",
+        "codex_plugin_owns_connection",
+        "remove_redundant_codex_direct_entry",
+        "leaves_config_untouched_when_backup_fails",
+        "no_op_when_mcp_table_absent",
+        "removes_mcp_servers_entry_when_plugin_owns_connection",
+        "skips_when_plugin_not_installed",
+        "upgrade.rs"
+      ]
+    }
+  ]
+}
+--- exit 0 ---

@@ -1,11 +1,12 @@
-//! Count the union of answer keys once, in deterministic tool order.
+//! Count the union of answer and skipped keys once, in deterministic tool order.
 use std::collections::{BTreeMap, BTreeSet};
 use crate::parity_outcome::ParityOutcome;
 use crate::tool_tally::ToolTally;
 
 pub fn tally_tools(outcome: &ParityOutcome) -> Vec<ToolTally> {
     let mut rows = BTreeMap::new();
-    for key in outcome.left.keys().chain(outcome.right.keys()).collect::<BTreeSet<_>>() {
+    for key in outcome.left.keys().chain(outcome.right.keys())
+        .chain(outcome.skipped.iter().map(|(key, _)| key)).collect::<BTreeSet<_>>() {
         let row = rows.entry(key.tool.clone()).or_insert_with(|| ToolTally {
             tool: key.tool.clone(), compared: 0, equal: 0, different: 0, known: 0, skipped: 0, k28: 0,
         });

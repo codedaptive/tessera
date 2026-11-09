@@ -4,7 +4,7 @@
 #
 #   crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]
 #
-# LEFT defaults to the fork's goldens (crates/tessera/tests/parity/golden/fork), RIGHT to PARITY_WORK/answers/tessera.
+# LEFT defaults to the fork's MCP goldens (crates/tessera/tests/parity/golden/fork-mcp), RIGHT to PARITY_WORK/answers/tessera.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
@@ -12,7 +12,7 @@ REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
 export CORPUS_COMMIT
 # Report destinations and the binary identity must reach the recorded Rust step unchanged.
 export PARITY_REPORT PARITY_BURNDOWN TESSERA_COMMIT
-left=${1:-$PARITY_DIR/golden/fork}
+left=${1:-$PARITY_DIR/golden/fork-mcp}
 right=${2:-$PARITY_WORK/answers/tessera}
 for d in "$left" "$right"; do
   [ -d "$d" ] || { echo "compare: no answer set at $d" >&2; exit 2; }

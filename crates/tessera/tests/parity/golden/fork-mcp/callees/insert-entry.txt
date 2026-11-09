@@ -1,0 +1,12 @@
+**Callees of insertEntry — 2 distinct definitions (narrow with `file`)**
+
+**OutboxStore::insertEntry** (method) — packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:444
+- insertEntry (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:444 — calls itself
+- insertEntry (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:450 — calls itself
+- insert (method) - apps/Mootx01-App/Sources/MootGateway/Sync/SensitivityFilteredStorage.swift:284
+
+**FedOutboxStore::insertEntry** (method) — packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:313
+- insertEntry (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:313 — calls itself
+- insertEntry (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:323 — calls itself
+- insert (method) - apps/Mootx01-App/Sources/MootGateway/Sync/SensitivityFilteredStorage.swift:284
+--- exit 0 ---

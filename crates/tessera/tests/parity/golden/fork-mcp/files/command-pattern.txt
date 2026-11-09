@@ -1,0 +1,17 @@
+**Files (14)**
+
+- apps/mootx01/Sources/mootx01/Commands/CodexMemoryCommand.swift (swift, 19 symbols)
+- apps/mootx01/Sources/mootx01/Commands/DbCommand.swift (swift, 24 symbols)
+- apps/mootx01/Sources/mootx01/Commands/DrainCommand.swift (swift, 16 symbols)
+- apps/mootx01/Sources/mootx01/Commands/DreamCommand.swift (swift, 17 symbols)
+- apps/mootx01/Sources/mootx01/Commands/EnableCommand.swift (swift, 28 symbols)
+- apps/mootx01/Sources/mootx01/Commands/HookCaptureCommand.swift (swift, 13 symbols)
+- apps/mootx01/Sources/mootx01/Commands/InstallCommand.swift (swift, 25 symbols)
+- apps/mootx01/Sources/mootx01/Commands/ProxyCommand.swift (swift, 14 symbols)
+- apps/mootx01/Sources/mootx01/Commands/QueryCommand.swift (swift, 20 symbols)
+- apps/mootx01/Sources/mootx01/Commands/ServeCommand.swift (swift, 25 symbols)
+- apps/mootx01/Sources/mootx01/Commands/StatusCommand.swift (swift, 10 symbols)
+- apps/mootx01/Sources/mootx01/Commands/UninstallCommand.swift (swift, 11 symbols)
+- apps/mootx01/Sources/mootx01/Commands/UnlockCommand.swift (swift, 13 symbols)
+- apps/mootx01/Sources/mootx01/Commands/UpgradeCommand.swift (swift, 34 symbols)
+--- exit 0 ---

@@ -3,6 +3,8 @@
 # place), then npm ci, npm run build and the native kernel (scripts/build-kernel.sh, which needs a Rust toolchain),
 # so the fork extracts with the kernel as Tessera does. A finished build leaves PARITY_WORK/fork/.parity-built
 # holding the commit; a second call with the same commit does nothing. The build log is PARITY_WORK/fork-build.log.
+# Codeteam's cargo wrapper redirects CARGO_TARGET_DIR, but build-kernel.sh needs the fork-local target to find its
+# kernel build; set it only in the build subshell so callers need not export it themselves.
 set -eu
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$PARITY_DIR/harness.conf"
@@ -15,7 +17,7 @@ fi
 [ -d "$dest/.git" ] || git clone --quiet --no-checkout "$FORK_SOURCE" "$dest"
 git -C "$dest" checkout --quiet --detach "$FORK_COMMIT"
 echo "prepare-fork: building fork $FORK_COMMIT in $dest (log: $PARITY_WORK/fork-build.log)"
-( cd "$dest" && npm ci && npm run build && bash scripts/build-kernel.sh ) >"$PARITY_WORK/fork-build.log" 2>&1 || {
+( export CARGO_TARGET_DIR="$dest/codegraph-kernel/target"; cd "$dest" && npm ci && npm run build && bash scripts/build-kernel.sh ) >"$PARITY_WORK/fork-build.log" 2>&1 || {
   echo "prepare-fork: the build failed; last lines of $PARITY_WORK/fork-build.log:" >&2
   tail -20 "$PARITY_WORK/fork-build.log" >&2
   exit 1

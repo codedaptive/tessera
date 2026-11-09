@@ -1,8 +1,9 @@
 //! The recorded comparison step, invoked by bin/compare.sh through make.
 //!
 //! PARITY_LEFT and PARITY_RIGHT name the reference and candidate answer sets. PARITY_LANGUAGE defaults to corpus
-//! for the R-1 list. Missing candidate answers listed in skipped.tsv are SKIPPED, and K-28 tags label remaining
-//! differences without excusing them. Optional PARITY_REPORT and PARITY_BURNDOWN retain evidence and tallies.
+//! for the R-1 list. Each side's skipped.tsv can explain a missing answer; an absent skip file means an empty list.
+//! `compare_answer_dirs` loads the sets and skips, classifies R-1 differences, and tags eligible remaining differences with K-28.
+//! Optional PARITY_REPORT and PARITY_BURNDOWN retain evidence and tallies.
 //! Ignored in ordinary tests because it needs real answer sets; any unlisted difference still fails the step.
 
 #[cfg(test)]
@@ -10,24 +11,12 @@ mod entry {
     use std::path::{Path, PathBuf};
 
     use crate::append_burndown::append_burndown;
+    use crate::compare_answer_dirs::compare_answer_dirs;
     use crate::burndown_row::burndown_row;
-    use crate::compare_answer_sets::compare_answer_sets;
-    use crate::k28_tag::k28_tag;
-    use crate::load_answer_set::load_answer_set;
     use crate::parity_outcome::ParityOutcome;
     use crate::read_known_differences::read_known_differences;
-    use crate::read_skipped::read_skipped;
     use crate::render_parity_report::render_parity_report;
-    use crate::split_known::split_known;
-    use crate::split_skipped::split_skipped;
     use crate::tally_tools::tally_tools;
-
-    fn set_from(name: &str) -> crate::answer_set::AnswerSet {
-        let dir = PathBuf::from(std::env::var(name).unwrap_or_else(|_| {
-            panic!("{name} is not set: run bin/compare.sh, not this test")
-        }));
-        load_answer_set(&dir).unwrap_or_else(|e| panic!("{name}={}: {e}", dir.display()))
-    }
 
     fn write_artifacts(outcome: &ParityOutcome) {
         let report = std::env::var_os("PARITY_REPORT");
@@ -53,26 +42,18 @@ mod entry {
     #[test]
     #[ignore = "a harness step: bin/compare.sh sets PARITY_LEFT and PARITY_RIGHT"]
     fn harness_compare() {
-        let left = set_from("PARITY_LEFT");
-        let right = set_from("PARITY_RIGHT");
+        let left = PathBuf::from(std::env::var("PARITY_LEFT").unwrap_or_else(|_| {
+            panic!("PARITY_LEFT is not set: run bin/compare.sh, not this test")
+        }));
+        let right = PathBuf::from(std::env::var("PARITY_RIGHT").unwrap_or_else(|_| {
+            panic!("PARITY_RIGHT is not set: run bin/compare.sh, not this test")
+        }));
         let language = std::env::var("PARITY_LANGUAGE").unwrap_or_else(|_| "corpus".into());
         let list = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/known-differences.tsv");
         let known = read_known_differences(&std::fs::read_to_string(&list).expect("the R-1 list"))
             .expect("R-1 list");
-        let skip_path = PathBuf::from(std::env::var_os("PARITY_RIGHT").expect("PARITY_RIGHT"))
-            .join("skipped.tsv");
-        let skip_text = match std::fs::read_to_string(&skip_path) {
-            Ok(text) => text,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
-            Err(e) => panic!("{}: {e}", skip_path.display()),
-        };
-        let (diffs, known) = split_known(compare_answer_sets(&left, &right), &known, &language);
-        let (diffs, skipped) = split_skipped(diffs, &read_skipped(&skip_text).expect("skipped.tsv"));
-        let differences = diffs.into_iter().map(|diff| {
-            let tag = k28_tag(&diff, &left, &right);
-            (diff, tag)
-        }).collect();
-        let outcome = ParityOutcome { left, right, differences, known, skipped };
+        let outcome = compare_answer_dirs(&left, &right, &known, &language)
+            .unwrap_or_else(|e| panic!("{e}"));
         for (diff, reason) in &outcome.known {
             println!("KNOWN ({reason}) {diff}");
         }

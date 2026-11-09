@@ -58,14 +58,14 @@ fn malformed_rows_are_errors_naming_their_line() {
 }
 
 #[test]
-fn the_checked_in_list_holds_the_tables_rows_rows_1_and_5_normalised() {
+fn the_checked_in_list_holds_the_tables_rows_with_1_and_5_normalised() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
     ));
     let rows = read_known_differences(&text.unwrap()).unwrap();
     let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
-    assert_eq!(ids, ["1", "2", "3", "4", "5", "6"]);
+    assert_eq!(ids, ["1", "2", "3", "4", "5", "6", "15", "16"]);
     assert_eq!(
         rows[0].normalise,
         Some(("tessera ".into(), "codegraph ".into()))
@@ -74,7 +74,7 @@ fn the_checked_in_list_holds_the_tables_rows_rows_1_and_5_normalised() {
         rows[4].normalise,
         Some(("tessera.db".into(), "codegraph.db".into()))
     );
-    let listed = [&rows[1], &rows[2], &rows[3], &rows[5]];
+    let listed = [&rows[1], &rows[2], &rows[3], &rows[5], &rows[6], &rows[7]];
     assert!(listed
         .iter()
         .all(|r| r.normalise.is_none() && r.answers.is_empty()));

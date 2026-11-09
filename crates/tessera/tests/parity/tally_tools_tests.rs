@@ -110,6 +110,18 @@ fn tally_tools_counts_each_tool_compared_equal_different_known_skipped_and_k28()
 }
 
 #[test]
+fn tally_tools_counts_a_skip_absent_from_both_answer_sets() {
+    let outcome = ParityOutcome {
+        left: AnswerSet::new(),
+        right: AnswerSet::new(),
+        differences: Vec::new(),
+        known: Vec::new(),
+        skipped: vec![(key("checkpoint", "plain"), "no MCP tool".into())],
+    };
+    assert_eq!(tally_tools(&outcome), vec![row("checkpoint", [0, 0, 0, 0, 1, 0])]);
+}
+
+#[test]
 fn tally_tools_of_two_equal_sets_counts_everything_equal() {
     let both = set(&[("files", "flat", "a\n"), ("files", "tree", "b\n")]);
     let got = tally_tools(&ParityOutcome {

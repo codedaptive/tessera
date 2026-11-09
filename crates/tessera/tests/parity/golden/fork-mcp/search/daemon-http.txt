@@ -1,0 +1,26 @@
+**Search Results (5 found)**
+
+**DaemonHttp** (trait)
+apps/mootx01/rust/src/commands/harness_memory.rs:120
+
+**alive** (method)
+apps/mootx01/rust/src/commands/harness_memory.rs:122
+`(&self, port: u16) -> bool`
+
+**post_frame** (method)
+apps/mootx01/rust/src/commands/harness_memory.rs:124
+`(&self, port: u16, frame: &[u8]) -> io::Result<(u16, Vec<u8>)>`
+
+**run_ingest_sweep** (function)
+apps/mootx01/rust/src/commands/harness_memory.rs:1507
+`(daemon: &dyn DaemonHttp, port: u16, claude_dir: &Path, ingest_all: bool)`
+
+**disable** (function)
+apps/mootx01/rust/src/commands/harness_memory.rs:1260
+`(
+    yes: bool,
+    restore_all: bool,
+    no_restore: bool,
+    daemon: &dyn DaemonHttp,
+) -> Result<(), String>`
+--- exit 0 ---

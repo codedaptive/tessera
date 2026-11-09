@@ -21,10 +21,10 @@ PARITY_WORK defaults to `~/.cache/tessera-parity` (harness.conf).
 Other forms:
 
     TESSERA_BIN=/absolute/path/to/tessera crates/tessera/tests/parity/bin/run-harness.sh tessera --only-queries
-    crates/tessera/tests/parity/bin/run-harness.sh --out DIR      # write the answer set elsewhere
-    crates/tessera/tests/parity/bin/run-harness.sh --only-queries # skip the scenarios
-    crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]     # every difference, by tool and query (default: the fork's
-                                                   # goldens against PARITY_WORK/answers/tessera)
+    crates/tessera/tests/parity/bin/run-harness.sh --out DIR       # write the answer set elsewhere
+    crates/tessera/tests/parity/bin/run-harness.sh --only-queries  # skip the scenarios
+    crates/tessera/tests/parity/bin/run-harness.sh fork --mcp     # write the fork's MCP answer set, without scenarios
+    crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]     # default: golden/fork-mcp against PARITY_WORK/answers/tessera
 
 ## Tessera corpus run and reports
 
@@ -34,7 +34,7 @@ the version uses the first 12 hex digits of its SHA-256 and reports use `unknown
 
 Each served query (status, files, search, callers, callees, impact, node) goes through
 `TESSERA_BIN botlink call <tool> '<json>'`, launched from the corpus clone with that clone as `projectPath`.
-The adapter unwraps MCP text, without hiding differences from the fork CLI's output. The index step polls status
+The adapter unwraps MCP text, without hiding differences from the fork's MCP output. The index step polls status
 until its text starts `**CodeGraph Status**`; `PARITY_READY_POLL_S` defaults to 2 seconds and
 `PARITY_READY_TIMEOUT_S` to 1200 seconds, allowing a cold build rather than imposing a fixed wait. The 2-second
 poll interval avoids continuous status calls. Each call has a separate `PARITY_CALL_TIMEOUT_S` hang guard
@@ -45,8 +45,10 @@ with `index/build` listed as `cold build by the machine server, not init`.
 A query the adapter skips (exit 4) leaves no answer file. `<out>/skipped.tsv` starts with
 `# tool<TAB>query<TAB>reason` and records unsupported tools, `--fresh`, and CLI flags without an MCP form.
 `--only-queries` also lists every omitted scenario as `not run (--only-queries)`. A run with no skips removes an
-old skip list. The comparer treats a listed MissingRight as SKIPPED, not equal or different; an answered query
-still compares even if it is listed. Use `--only-queries` for Tessera: scenarios are not wired by this corpus order.
+old skip list. The comparer reads both sets' skip lists: a listed missing answer is SKIPPED, and a key either
+list names that neither set answers is also SKIPPED once, with the left reason taking precedence. Thus CLI-only
+rows skipped by both remain visible in the report and tally. Answers present on both sides still compare even if
+listed. Use `--only-queries` for Tessera: scenarios are not wired by this corpus order.
 
 K-28 tags identify fewer non-blank result lines supported by Tessera's status evidence: unresolved references for
 callers/callees/impact, or unresolved references/no search sidecar for search. A tag labels the mismatch; it
@@ -131,11 +133,14 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `golden/lang/` | the fork's language goldens that fit; `outside.tsv` hashes the rest |
 | `tool/tool.sh` | the adapter: one command line over either tool (`fork`, `tessera`); its header lists the verbs |
 | `tool/fork.sh`, `tool/tessera.sh`, `tool/mcp-call.mjs` | fork CLI/stdio and Tessera botlink adapters |
-| `tool/tessera_args.mjs`, `tool/tessera_run.mjs` | fork-argument mapping and bounded Tessera calls |
+| `tool/mcp_args.mjs`, `tool/fork_mcp_query.mjs` | neutral query mapping and fork MCP query dispatch |
+| `tool/tessera_args.mjs`, `tool/tessera_run.mjs` | Tessera's mapping gates and bounded calls |
 | `tool/stop_owned.mjs`, `tool/process_identity.mjs`, `tool/process_snapshot.mjs`, `tool/stop_budget.mjs` | observed fork termination, process ownership and shared stop budget |
 | `queries.tsv` | the query set (data) |
 | `scenarios/*.sh` | the scripted-edit scenarios |
-| `golden/fork/` | the fork's goldens: `<tool>/<id>.txt`, `index/build.txt`, `scenarios/<name>.txt` |
+| `golden/fork/` | the fork's CLI goldens: `<tool>/<id>.txt`, `index/build.txt`, `scenarios/<name>.txt` |
+| `golden/fork-mcp/` | the fork's MCP query answers and skip list |
+| `fork_mcp/` | fork MCP mapping, skipping and harness tests |
 | `main.rs` and the other `.rs` files | the normaliser and the comparer, with their tests |
 | `cleanup/` | sandbox harness regressions, real local process fixtures and bounded inspection evidence |
 
@@ -143,9 +148,11 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 
 `queries.tsv`, one query per line: tool, id, arguments. 58 queries over explore, node, search (the fork's
 `query`), callers, callees, impact, files, status, grep, blast, orphans, suspects and checkpoint, with the
-`--fresh` and `--checkpoint` variants of explore, node, search, callers, callees and impact. Each answer is the
-CLI's stdout on the fork side, or unwrapped MCP text on Tessera's side, then stderr under `--- stderr ---`
-when there is any, then `--- exit <code> ---`. Skipped queries have no answer file.
+`--fresh` and `--checkpoint` variants of explore, node, search, callers, callees and impact. Answers are CLI
+stdout for a fork CLI run, or unwrapped MCP text for fork MCP and Tessera runs, then stderr under
+`--- stderr ---` when there is any, then `--- exit <code> ---`. Skipped queries have no answer file.
+The recorded CLI set includes explore/memory-store answers absent from the current query rows and has no
+explore/codex-memory-file answers.
 
 ## The scenarios
 
@@ -189,6 +196,32 @@ the repo with a fetch script. The fork's set is 63 answers, 452 KB on disk, the 
 `golden/fork/` and there is no fetch script. (A blast in JSON from the far base alone was 0.6 MB, which is why the
 JSON blast query uses the near base.)
 
+The comparison uses the fork's MCP answers against Tessera's MCP answers. The separate set in
+`golden/fork-mcp/` contains 50 answers, 332 KB on disk, largest 25,192 bytes, within the same 2 MB / 256 KB rule.
+`golden/fork/` contains CLI and scenario answers, including the explore row mismatch described above. The explore
+queries pin the codex memory file path because the fork breaks equal-score ties by rowid. Regenerate the MCP set
+from the repo root with (no `CARGO_TARGET_DIR` export is needed):
+
+    PARITY_WORK=<folder outside the repo> crates/tessera/tests/parity/bin/run-harness.sh fork --mcp
+
+The harness first indexes through the CLI while no server exists, keeping that answer at `<run>/index-build.txt`,
+outside the answer set. It then sends every `queries.tsv` row through `tool/tool.sh fork mcp-query`;
+`tool/mcp_args.mjs` maps each row to the fork's MCP arguments. The first call starts the run's own fork server,
+which the owned stop stops. No scenarios run. The run folder is `PARITY_WORK/runs/fork-mcp`; use `--out DIR` to
+write the answer set elsewhere. Its `skipped.tsv` has 13 rows: index/build, five `-j` rows (`no MCP form: -j`),
+three checkpoint rows (`no MCP tool: checkpoint`), and four scenarios.
+
+To check repeatability, choose two fresh, distinct folders outside the repo and two separate output paths. Run
+these commands one after another; a status answer containing `Changes since index: unknown ...` in timeout form
+indicates a failed run that must be rerun:
+
+    PARITY_WORK=<work-a> crates/tessera/tests/parity/bin/run-harness.sh fork --mcp --out <out-a>
+    PARITY_WORK=<work-b> crates/tessera/tests/parity/bin/run-harness.sh fork --mcp --out <out-b>
+    diff -r <out-a> <out-b>
+    diff -r <out-a> crates/tessera/tests/parity/golden/fork-mcp
+
+The two fresh runs used for this set had empty diffs against each other and the committed set.
+
 ## Known differences (R-1)
 
 `known-differences.tsv` is Orc-Tessera's table of differences caused only by the kernel or by a ruling
@@ -200,7 +233,7 @@ JSON blast query uses the near base.)
   compares equal. Row 1 maps only `tessera` followed by a space (every command hint's form), anywhere in the
   answer; other spellings stay differences until Tessera's real output shows what the row must cover.
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
-  difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Rows 2 to 4 and 6 name known causes and
+  difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Rows 2 to 4, 6, 15 and 16 name known causes mirrored from Orc's table and
   match no answer yet (`answers:-`); a lane fills the patterns when Tessera's answers show where they land.
 
 A difference no row covers is a failure. `bin/compare.sh` compares the mootx01-ce set as language `corpus`
@@ -273,7 +306,9 @@ answer set; the language run does it on every answered set, the fork's included.
     make zone-test-one DIR=crates/tessera/tests/parity
 
 runs the normaliser and comparer tests (hand-made answer sets: identical, one differing, missing on either side,
-extra), the R-1 list (rows read, normalised rows compare equal, listed answers reported as known, others failing),
+extra, both skip lists and keys absent on both sides), the fork MCP mapping, skip and harness tests, the compare
+script's default and explicit paths, the R-1 list (rows read, normalised rows compare equal, listed answers reported
+as known, others failing),
 the language judge and summary (skipped never passed, empty graph failing), and the correct-answer checker
 (pass, wrong target, missing symbol). Cleanup regressions also run sandboxed harness/scenario/language scripts,
 exercise ownership refusal, partial clones, signals and unwind, and verify real local server/builder termination.
