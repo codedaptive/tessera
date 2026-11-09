@@ -1,6 +1,6 @@
 //! The stop-diagnostics fixture: a fake fork checkout whose server and builder are real local processes that record a
-//! SIGTERM, and a scripted `ps` stand-in first on the PATH. The stand-in reads its answer from files in its folder, so
-//! a test sets the output, status, hang or hold it needs and reads back its call count, never a timing.
+//! SIGTERM, and a scripted `ps` stand-in first on the PATH. Tests configure canned output and status from files,
+//! a timeout mode, or a per-invocation hold, and can inspect logged calls and completed trace records.
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -26,7 +26,7 @@ impl SnapshotDiag {
         fs::write(self.folder.join("status"), status.to_string()).unwrap();
     }
 
-    /// How many ps lookups the stand-in has answered, timeouts included.
+    /// Number of stand-in calls logged, including holds; a child killed before logging is absent.
     pub(super) fn calls(&self) -> usize {
         self.lookups().lines().count()
     }
@@ -34,6 +34,16 @@ impl SnapshotDiag {
     /// Each ps lookup's arguments, one per line: a pid and ps flags, never a secret.
     pub(super) fn lookups(&self) -> String {
         fs::read_to_string(self.folder.join("calls")).unwrap_or_default()
+    }
+
+    /// Hold one traced ps invocation beyond its cap.
+    pub(super) fn hold(&self, invocation: usize) {
+        fs::write(self.folder.join(format!("hold.{invocation}")), "").unwrap();
+    }
+
+    /// The preload's completed invocation records.
+    pub(super) fn ps_trace(&self) -> String {
+        fs::read_to_string(self.folder.join("trace")).unwrap_or_default()
     }
 
     /// Starts one fake fork process under `role` in `mode` (`respond` or `ignore`) and returns its pid.

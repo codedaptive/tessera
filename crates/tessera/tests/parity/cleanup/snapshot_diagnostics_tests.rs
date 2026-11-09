@@ -2,16 +2,24 @@
 //! tool/stop_owned.mjs). The failure is one line of at most 2 KiB. It names the failing stage's role and phase, the
 //! failure kind and status, current/last exec-API invocations, their caps and synchronous intervals, the whole lookup's
 //! duration and attempt, and the shape of ps output rather than its text. Diagnostics do not confer retry or signal authority.
-//! Adapter cases use real local server/builder processes and a scripted ps fixture. Association cases mock the OS calls;
+//! Adapter cases use real local server/builder processes and a scripted ps fixture. The tracing preload is adapter-only:
+//! the server/builder environment participates in identity proof and Darwin `ps -E` includes it in the process row.
+//! Association cases mock the OS calls;
 //! stop-routing cases model identity and intercept every signal. Those cases do not prove physical process exit.
 #[path = "snapshot_assoc_run.rs"]
 mod snapshot_assoc_run;
 #[path = "snapshot_assoc_stop.rs"]
 mod snapshot_assoc_stop;
+#[path = "snapshot_diag_attempt.rs"]
+mod snapshot_diag_attempt;
+#[path = "snapshot_diag_attempt_tests.rs"]
+mod snapshot_diag_attempt_tests;
 #[path = "snapshot_diag_fields.rs"]
 mod snapshot_diag_fields;
 #[path = "snapshot_diag_fixture.rs"]
 mod snapshot_diag_fixture;
+#[path = "snapshot_diag_trace.rs"]
+mod snapshot_diag_trace;
 
 use crate::cleanup::fork_stop_tests::adapter;
 use crate::cleanup::{is_alive, run_sh, set_var, Reaper};
@@ -22,6 +30,7 @@ use snapshot_assoc_stop::{run_scenario, run_stop, StopRun};
 use snapshot_diag_fields::{
     assert_field, assert_no_secrets, assert_one_bounded_line, assert_timing, snippet,
 };
+use snapshot_diag_attempt::answered_attempt;
 use snapshot_diag_fixture::{malformed_row, setup, start_pair, stderr_with_secrets, target_stage};
 
 /// The room an annotation has on one 2048-byte stop line: the `fork: stop unproven: role=… phase=… ` prefix (about 80
@@ -77,6 +86,17 @@ fn stop_hides_untrusted_pid_json_when_record_validation_fails() {
 // slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_an_empty_successful_ps_output_by_shape() {
+    empty_ps_output_case(false);
+}
+
+// slow: the held first attempt spends the 2 s ps cap before the retry answers.
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
+#[test]
+fn stop_names_an_empty_ps_output_by_shape_on_the_retry_after_a_first_attempt_held_past_the_cap() {
+    empty_ps_output_case(true);
+}
+
+fn empty_ps_output_case(held_first: bool) {
     let root = TestDir::new("snapshot-diag-empty");
     let diag = setup(&root.path);
     let (server, builder) = start_pair(&root.path, &diag, "respond", "respond");
@@ -84,7 +104,10 @@ fn stop_names_an_empty_successful_ps_output_by_shape() {
         root: root.path.clone(),
     };
     diag.script("", "", 0);
-    let stop = run_sh(&adapter(), &["fork", "stop"], &diag.env);
+    if held_first {
+        diag.hold(1);
+    }
+    let stop = run_sh(&adapter(), &["fork", "stop"], &snapshot_diag_trace::traced(&diag));
     assert_eq!(
         stop.code,
         1,
@@ -95,18 +118,27 @@ fn stop_names_an_empty_successful_ps_output_by_shape() {
         is_alive(server) && is_alive(builder),
         "an empty ps output signalled a run-owned process (pids {server}, {builder})"
     );
-    assert_eq!(
-        diag.calls(),
-        1,
-        "an empty ps output was looked up more than once"
+    // Accept a retry only when the trace proves the first hit the cap and neither fixture recorded SIGTERM.
+    let trace = diag.ps_trace();
+    let answered = answered_attempt(&trace, &diag.state);
+    assert_eq!(trace.lines().count(), usize::try_from(answered).unwrap(), "ps trace:\n{trace}");
+    // A shell killed at the cap can die before logging, so logged calls can be fewer than traced invocations.
+    assert!(
+        (1..=usize::try_from(answered).unwrap()).contains(&diag.calls()),
+        "lookups:\n{}\nps trace:\n{trace}",
+        diag.lookups()
     );
+    if held_first {
+        assert_eq!(answered, 2, "ps trace:\n{trace}");
+        assert_eq!(diag.calls(), 2, "the held call logs before it holds");
+    }
     assert_no_secrets(&stop.stderr);
     assert_one_bounded_line(&stop.stderr);
     assert_field(&stop.stderr, "role", "server");
     assert_field(&stop.stderr, "phase", "initial");
     assert_field(&stop.stderr, "kind", "unreadable-row");
     assert_field(&stop.stderr, "output", "empty");
-    assert_field(&stop.stderr, "attempt", "1/2");
+    assert_field(&stop.stderr, "attempt", &format!("{answered}/2"));
     assert_timing(&stop.stderr);
 }
 
@@ -151,6 +183,17 @@ fn stop_names_a_nonempty_unmatched_ps_row_by_shape_and_hides_its_text() {
 // slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
 #[test]
 fn stop_names_a_failing_ps_child_by_status_and_hides_its_stderr() {
+    failing_ps_child_case(false);
+}
+
+// slow: the held first attempt spends the 2 s ps cap before the retry answers.
+// slow: teardown may wait up to the 60 s fixture hang guard on a starved host.
+#[test]
+fn stop_names_a_failing_ps_child_by_status_on_the_retry_after_a_first_attempt_held_past_the_cap() {
+    failing_ps_child_case(true);
+}
+
+fn failing_ps_child_case(held_first: bool) {
     let root = TestDir::new("snapshot-diag-exit");
     let diag = setup(&root.path);
     let (server, builder) = start_pair(&root.path, &diag, "respond", "respond");
@@ -158,7 +201,10 @@ fn stop_names_a_failing_ps_child_by_status_and_hides_its_stderr() {
         root: root.path.clone(),
     };
     diag.script("", &stderr_with_secrets(), 1);
-    let stop = run_sh(&adapter(), &["fork", "stop"], &diag.env);
+    if held_first {
+        diag.hold(1);
+    }
+    let stop = run_sh(&adapter(), &["fork", "stop"], &snapshot_diag_trace::traced(&diag));
     assert_eq!(
         stop.code,
         1,
@@ -169,13 +215,20 @@ fn stop_names_a_failing_ps_child_by_status_and_hides_its_stderr() {
         is_alive(server) && is_alive(builder),
         "a failing ps child signalled a run-owned process (pids {server}, {builder})"
     );
-    assert_eq!(
-        diag.calls(),
-        1,
-        "a failing ps child was looked up more than once; lookups:\n{}\nstop: {}",
-        diag.lookups(),
-        snippet(&stop.stderr)
+    // Accept a retry only when the trace proves the first hit the cap and neither fixture recorded SIGTERM.
+    let trace = diag.ps_trace();
+    let answered = answered_attempt(&trace, &diag.state);
+    assert_eq!(trace.lines().count(), usize::try_from(answered).unwrap(), "ps trace:\n{trace}");
+    // A shell killed at the cap can die before logging, so logged calls can be fewer than traced invocations.
+    assert!(
+        (1..=usize::try_from(answered).unwrap()).contains(&diag.calls()),
+        "lookups:\n{}\nps trace:\n{trace}",
+        diag.lookups()
     );
+    if held_first {
+        assert_eq!(answered, 2, "ps trace:\n{trace}");
+        assert_eq!(diag.calls(), 2, "the held call logs before it holds");
+    }
     assert_no_secrets(&stop.stderr);
     assert!(
         !stop.stderr.contains("Command failed") && !stop.stderr.contains("lstart="),
@@ -188,7 +241,7 @@ fn stop_names_a_failing_ps_child_by_status_and_hides_its_stderr() {
     assert_field(&stop.stderr, "kind", "exit");
     assert_field(&stop.stderr, "status", "1");
     assert_field(&stop.stderr, "signal", "none");
-    assert_field(&stop.stderr, "attempt", "1/2");
+    assert_field(&stop.stderr, "attempt", &format!("{answered}/2"));
     assert_timing(&stop.stderr);
 }
 
