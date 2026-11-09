@@ -1,5 +1,5 @@
 //! `framework_reference`: a framework's `UnresolvedRef` as the shared model's `UnresolvedReference`, field by field
-//! (the fork pushes the framework's references into `unresolvedReferences` as they are, tree-sitter.ts 9823).
+//! (the fork pushes the framework's references into `unresolvedReferences` as they are, tree-sitter.ts:10274).
 
 use super::framework_reference::framework_reference;
 use ::resolve_base::types::UnresolvedRef;
