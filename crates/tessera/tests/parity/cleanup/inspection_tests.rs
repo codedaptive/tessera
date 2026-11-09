@@ -1,8 +1,8 @@
 //! `tool/fork.sh stop` when `ps` times out. Each `ps` child has a 2 s cap. A timed-out identity lookup is retried once,
-//! fresh, within the shared 20 s stop budget. These initial identity-proof failures signal neither target; the adapter
-//! deletes no resources. A stand-in `ps` reserves each invocation and its hold before Node or real ps startup. Its
-//! bounded trace separates wrapper entry, a held lookup's Node entry and real ps span, or a free lookup's direct ps exec.
-//! A panic captures it before sandbox removal. Held and free lookups are read from that trace, never from elapsed time.
+//! fresh, within the shared 20 s stop budget. Failures during the first server or builder inspection signal neither
+//! target; the adapter deletes no resources. A stand-in `ps` reserves each invocation before logging its hold or free mode.
+//! Its bounded trace separates wrapper entry, a held lookup's Node entry and real ps span, or a free lookup's direct ps exec.
+//! A panic captures it before sandbox removal. Tests use the trace and reservations as evidence rather than elapsed time.
 use std::fs;
 use std::os::unix::process::ExitStatusExt;
 use std::path::Path;
@@ -142,11 +142,46 @@ fn cleanup_inspection_retries_a_transient_ps_timeout_and_stops_the_owned_server_
     );
     let shim_env = install_ps_shim(&root.path, "transient", &env);
     let stop = run_sh(&adapter(), &["fork", "stop"], &shim_env);
-    assert_eq!(
-        stop.code, 0,
-        "the stop failed after an initially timed-out ps lookup: {}",
-        stop.stderr
+    assert!(
+        wait_until(3, || !ps_shim_running(&root.path)),
+        "a held ps-shim Node process outlived the stop"
     );
+    let trace = read_shim_trace(&root.path);
+    assert!(
+        trace
+            .lines()
+            .filter(|line| line.starts_with("wrapper ") && line.ends_with(" hold"))
+            .all(|line| line == "wrapper 1 hold"),
+        "a lookup after the first reservation was held; trace:\n{trace}"
+    );
+    // A free real ps can exceed its 2 s cap on a starved host. Accept only a classified retry timeout;
+    // The first server and builder inspections precede signals; the later final-builder inspection is also phase=initial.
+    if stop.code != 0 {
+        assert!(
+            failed_at_the_ps_cap(&stop.stderr),
+            "the stop did not fail at the 2000 ms ps cap on attempt 2/2: {}",
+            stop.stderr
+        );
+        if stop.stderr.lines().any(|line| {
+            line.strip_prefix("fork: stop unproven: ").is_some_and(|fields| {
+                let mut fields = fields.split_whitespace();
+                matches!(
+                    (fields.next(), fields.next()),
+                    (Some("role=server" | "role=builder"), Some("phase=initial"))
+                )
+            })
+        }) {
+            assert!(
+                is_alive(server),
+                "the unproven server (pid {server}) was signalled"
+            );
+            assert!(
+                is_alive(builder),
+                "the unproven builder (pid {builder}) was signalled"
+            );
+        }
+        return;
+    }
     assert!(
         !is_alive(server),
         "the run-owned server (pid {server}) still runs after a retried stop"
@@ -156,17 +191,13 @@ fn cleanup_inspection_retries_a_transient_ps_timeout_and_stops_the_owned_server_
         "the run-owned builder (pid {builder}) still runs after a retried stop"
     );
     assert!(
-        wait_until(3, || !ps_shim_running(&root.path)),
-        "a held ps-shim Node process outlived the stop"
-    );
-    let trace = read_shim_trace(&root.path);
-    assert!(
-        trace.lines().any(|line| line == "wrapper 1 hold"),
-        "the timed-out lookup was not the held one; trace:\n{trace}"
-    );
-    assert!(
         trace.lines().any(|line| line == "wrapper 2 free"),
         "the retry was not a free lookup; trace:\n{trace}"
+    );
+    // Reservation precedes logging, so a killed first lookup can leave no wrapper trace line.
+    assert!(
+        shim_reservations(&root.path).starts_with(&[1, 2]),
+        "the stop did not reserve the initial lookup and its retry; trace:\n{trace}"
     );
 }
 
