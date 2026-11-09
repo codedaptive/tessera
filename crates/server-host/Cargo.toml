@@ -16,6 +16,7 @@ server-core = { path = "../server-core" }
 sha2.workspace = true
 shared = { path = "../shared" }
 store = { path = "../store", optional = true }
+watch-sync = { path = "../watch-sync" }
 
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true

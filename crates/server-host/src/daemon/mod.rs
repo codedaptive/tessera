@@ -1,6 +1,7 @@
 //! The machine server (spec item 1): one server per user state dir, detached from every client, serving each
 //! connection over a Unix socket with a session of its own and one shared engine. Its lock, socket and log
 //! live in the state dir; a connection starts with the server hello and the optional client hello.
+//! Over 150 lines: this bridge declares each file in the folder on its own line and holds no code.
 
 mod accept_connections;
 mod accepting;
@@ -9,6 +10,9 @@ mod bind_first_usable_socket;
 pub mod clear_stale_server_lock;
 mod client_entry;
 mod client_hello;
+mod client_lines;
+mod client_lines_buf_read;
+mod client_lines_read;
 mod client_peers;
 pub mod client_sweep_interval;
 mod daemon;
@@ -20,6 +24,7 @@ mod daemon_start_error_display;
 mod daemon_stop;
 mod daemon_sweep_dead_clients_every;
 pub mod ensure_state_dir;
+mod forward_client_lines;
 mod is_older_release;
 mod lock_acquire;
 mod max_hello_line_bytes;
@@ -84,6 +89,8 @@ mod client_entry_tests;
 #[cfg(test)]
 mod client_hello_tests;
 #[cfg(test)]
+mod client_lines_tests;
+#[cfg(test)]
 mod client_peers_tests;
 #[cfg(test)]
 mod client_sweep_interval_tests;
@@ -105,6 +112,8 @@ mod daemon_sweep_dead_clients_every_tests;
 mod daemon_tests;
 #[cfg(test)]
 mod ensure_state_dir_tests;
+#[cfg(test)]
+mod forward_client_lines_tests;
 #[cfg(test)]
 mod is_older_release_tests;
 #[cfg(test)]

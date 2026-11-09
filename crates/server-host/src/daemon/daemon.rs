@@ -2,6 +2,7 @@
 
 use super::{ClientEntry, ServerLock};
 use crate::engine::Engine;
+use crate::maintenance::MaintenanceTimer;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
@@ -22,6 +23,8 @@ pub struct Daemon {
     /// What its sessions share: the tools and the open projects.
     pub engine: Arc<Engine>,
     pub(super) stopping: Arc<AtomicBool>,
+    /// Present only with a builder; stopped before clients and the engine.
+    pub(super) maintenance: Option<MaintenanceTimer>,
     /// The connections being served, by number, with each client's hello once read, so `stop` and the
     /// dead-client sweep can close them.
     pub(super) clients: Arc<Mutex<HashMap<u64, ClientEntry>>>,
