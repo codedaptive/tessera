@@ -237,6 +237,15 @@ The worktree hook matches `mcp__codegraph__` tools, preserves original tool-inpu
 output. The command clears inherited `GIT_*` variables except `GIT_EXEC_PATH`, as settled decision
 S-2 requires. It does not install hook settings or change the user's permission rules.
 
+## Maintenance window (spec items 15-18)
+
+`server_host::maintenance` runs the daily window.
+- **When:** it falls due 24 h after the last window finished, read from `maintenance.jsonl` in the state dir at start. It runs at the first 30-minute quiet spell, or after 48 h without one (R-15).
+- **What it calls:** `ProjectBuilder::run_maintenance`, which `BuilderOnDemand` sends to sync's `BuilderClient::run_maintenance`.
+- **The record:** one JSON line per window in `maintenance.jsonl`, keeping the last 30, including each step's result. A failed step is recorded and the window goes on. A failed record write loses that window's line but still advances the last finish in memory, so the steps don't rerun after each quiet spell. The record never appears in tool answers.
+- **Activity:** `Engine::last_call` holds the latest client activity. `serve_connection` stamps it once at connect if the client sent a hello or bytes, then on each client line (read on its own thread); replies are never stamped.
+- **Lifecycle:** `Daemon::start` starts the `MaintenanceTimer` only when the engine has a builder. `Daemon::stop` stops it first: it joins an idle timer, or abandons a running builder call without writing a record.
+
 ## Module map
 
 Folders below are under `crates/{host-lock,server-core,server-host}/src/`; each bridge declares and re-exports the small-file pieces.
