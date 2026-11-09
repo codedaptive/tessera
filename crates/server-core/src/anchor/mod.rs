@@ -12,6 +12,7 @@ pub use unsafe_index_root_reason::unsafe_index_root_reason;
 pub mod git_root_by_stat;
 pub mod index_root_admission;
 pub mod select_index_root_for_call;
+mod select_index_root_with_git;
 mod is_inside_anchor;
 mod missing_project_path_text;
 mod repo_anchor;
@@ -41,6 +42,8 @@ mod resolve_repo_anchor_tests;
 mod session_call_guard_tests;
 #[cfg(test)]
 mod select_index_root_for_call_tests;
+#[cfg(test)]
+mod select_index_root_with_git_tests;
 #[cfg(test)]
 mod patient_git;
 #[cfg(test)]
