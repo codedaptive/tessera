@@ -10,7 +10,8 @@ use ::resolve_base::memo::Memo;
 
 /// The fork's per-context `WeakMap` memos of the Rust rules (`RUST_CRATES`, `RUST_CRATE_GRAPHS`, `RUST_USES`,
 /// `RUST_SCOPES`, `RUST_USE_ITEMS`, `RUST_VISIBLE_ITEMS`, `RUST_GLOB_ITEMS`, `RUST_PATH_TARGETS`, `RUST_SCOPED_REFS`),
-/// plus typed-reference marks and receiver chains, one per resolver: `clear` drops them when the graph changes.
+/// plus typed-reference marks and receiver chains, one per resolver (fork at 4fdda779): `clear` drops them when
+/// the graph changes.
 /// A memo serves one context. Unlike the fork's 64-file `RUST_SCOPES`, read files are kept for the resolver's life.
 #[derive(Debug, Default)]
 pub struct RustMemo {

@@ -7,8 +7,7 @@ use regex::Regex;
 use super::rust_module::RustModule;
 use super::rust_nearest_root_module::rust_nearest_root_module;
 use super::rust_parent_dir::rust_parent_dir;
-use crate::rust::cargo::rust_crate_dir_of;
-use crate::rust::cargo::rust_crate_graph_of;
+use crate::rust::cargo::{rust_crate_dir_of, rust_crate_graph_of};
 use crate::rust::RustCx;
 
 fn target_re() -> &'static Regex {
@@ -20,16 +19,22 @@ fn root(file: &str) -> RustModule {
     RustModule { file: file.to_string(), dir: rust_parent_dir(file).to_string(), block: None, root: true, alt: None }
 }
 
-/// The root of the crate `file_path` is in (the fork's `rustCrateRootModule`): a test, example, bench or bin target's
-/// own file; for a file outside `src/`, the nearest root its manifest places there (ripgrep's `[[bin]] path =
-/// "crates/core/main.rs"`); else the package's `src/lib.rs` (or `src/main.rs`, which then holds crate-root items too
-/// as `alt`); in no crate the manifests name, the nearest `lib.rs` or `main.rs` above it. `None` when no single root is
-/// the file's: a `tests/support/` module serves every test that declares it.
+/// The root of the crate `file_path` is in (fork 4fdda779 `rustCrateRootModule`): an explicitly placed example, test
+/// or bench is its own root without checking file existence; otherwise a conventional target's file if it exists;
+/// for a file outside `src/`, the nearest existing lib or bin root its manifest places there (ripgrep's `[[bin]] path =
+/// "crates/core/main.rs"`); else `src/main.rs` for that file or when there is no `src/lib.rs`, and `src/lib.rs`
+/// otherwise, with the other root as `alt` when both exist; in no crate the manifests name, the nearest `lib.rs` or
+/// `main.rs` above it. `None` when no single root is
+/// the file's: a `tests/support/` module serves every test that declares it. Unlike the fork, this does not check
+/// `#[path]` claims when choosing a crate root.
 pub(crate) fn rust_crate_root_module(file_path: &str, cx: RustCx) -> Option<RustModule> {
     let graph = rust_crate_graph_of(cx);
     let Some(dir) = rust_crate_dir_of(file_path, &graph) else {
         return rust_nearest_root_module(file_path, cx);
     };
+    if graph.crates.get(&dir).is_some_and(|c| c.others.iter().any(|o| o == file_path)) {
+        return Some(root(file_path));
+    }
     let base = if dir.is_empty() { String::new() } else { format!("{dir}/") };
     let rel = &file_path[base.len().min(file_path.len())..];
     if let Some(t) = target_re().captures(rel) {

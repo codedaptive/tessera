@@ -4,8 +4,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 
-use crate::rust::cargo::rust_crate_dir_of;
-use crate::rust::cargo::rust_crate_graph_of;
+use crate::rust::cargo::{rust_crate_dir_of, rust_crate_graph_of};
 use crate::rust::RustCx;
 
 fn target_re() -> &'static Regex {
@@ -16,9 +15,10 @@ fn target_re() -> &'static Regex {
     })
 }
 
-/// Whether `file_path` is a Cargo target's root (the fork's `isRustTargetRoot`): its crate's `src/lib.rs`,
+/// Whether `file_path` is a Cargo target's root (fork 4fdda779 `isRustTargetRoot`): its crate's `src/lib.rs`,
 /// `src/main.rs`, `src/bin/x.rs`, `tests/x.rs`, `examples/x.rs`, `benches/x.rs` (or their `x/main.rs`), `build.rs`, or
-/// a root its manifest places with a `path`. In no crate the manifests name, a `lib.rs` or `main.rs` anywhere.
+/// a lib, bin, example, test or bench root its manifest places with a `path`. In no crate the manifests name,
+/// a `lib.rs` or `main.rs` anywhere.
 pub(crate) fn is_rust_target_root(file_path: &str, cx: RustCx) -> bool {
     let graph = rust_crate_graph_of(cx);
     let Some(dir) = rust_crate_dir_of(file_path, &graph) else {
@@ -26,7 +26,10 @@ pub(crate) fn is_rust_target_root(file_path: &str, cx: RustCx) -> bool {
         return base == "lib.rs" || base == "main.rs";
     };
     if let Some(c) = graph.crates.get(&dir) {
-        if c.lib.as_deref() == Some(file_path) || c.bins.iter().any(|b| b == file_path) {
+        if c.lib.as_deref() == Some(file_path)
+            || c.bins.iter().any(|b| b == file_path)
+            || c.others.iter().any(|o| o == file_path)
+        {
             return true;
         }
     }

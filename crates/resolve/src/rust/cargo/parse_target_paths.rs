@@ -1,4 +1,4 @@
-//! `parse_target_paths`: the library and binary roots a manifest places with a `path`.
+//! `parse_target_paths`: the target roots a manifest places with a `path` (fork 4fdda779).
 
 use std::sync::OnceLock;
 
@@ -11,33 +11,40 @@ fn path_re() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r#"^path\s*=\s*["']([^"'\n]+)["']"#).expect("literal regex"))
 }
 
-/// The target roots a manifest names with a `path` of their own (the fork's `parseTargetPaths`): `[lib] path = "…"`
-/// and each `[[bin]] path = "…"` (ripgrep's `crates/core/main.rs`), relative to the manifest's directory. A `#`
-/// comment is cut from each line first.
+#[derive(Clone, Copy)]
+enum TargetTable {
+    Lib,
+    Bin,
+    Other,
+}
+
+/// The explicit `[lib]`, `[[bin]]`, `[[example]]`, `[[test]]` and `[[bench]]` paths as written, with backslashes
+/// changed to `/` (fork 4fdda779 `parseTargetPaths`). A `#` comment is cut from each line first.
 pub(crate) fn parse_target_paths(cargo_toml: &str) -> RustTargetPaths {
     let mut out = RustTargetPaths::default();
-    let mut table: Option<bool> = None;
+    let mut table = None;
     for raw in cargo_toml.lines() {
         let line = raw.split('#').next().unwrap_or_default().trim();
         if line.starts_with('[') {
             table = match line {
-                "[lib]" => Some(true),
-                "[[bin]]" => Some(false),
+                "[lib]" => Some(TargetTable::Lib),
+                "[[bin]]" => Some(TargetTable::Bin),
+                "[[example]]" | "[[test]]" | "[[bench]]" => Some(TargetTable::Other),
                 _ => None,
             };
             continue;
         }
-        let Some(is_lib) = table else {
+        let Some(table) = table else {
             continue;
         };
         let Some(at) = path_re().captures(line).and_then(|c| c.get(1)) else {
             continue;
         };
         let at = at.as_str().replace('\\', "/");
-        if is_lib {
-            out.lib = Some(at);
-        } else {
-            out.bins.push(at);
+        match table {
+            TargetTable::Lib => out.lib = Some(at),
+            TargetTable::Bin => out.bins.push(at),
+            TargetTable::Other => out.others.push(at),
         }
     }
     out

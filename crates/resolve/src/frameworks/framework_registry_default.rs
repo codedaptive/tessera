@@ -1,16 +1,18 @@
-//! Four framework resolvers, including the Swift–Objective-C bridge, in fork discovery order.
+//! Five framework resolvers in fork discovery order.
 
-use super::{
-    swift::{SwiftuiFramework, UikitFramework, VaporFramework},
-    swift_objc::SwiftObjcFramework,
-    FrameworkRegistry,
-};
+use super::rust::RustFramework;
+use super::swift::SwiftuiFramework;
+use super::swift::UikitFramework;
+use super::swift::VaporFramework;
+use super::swift_objc::SwiftObjcFramework;
+use super::FrameworkRegistry;
 use std::sync::Arc;
 
 impl Default for FrameworkRegistry {
     fn default() -> Self {
         Self {
             resolvers: vec![
+                Arc::new(RustFramework),
                 Arc::new(SwiftuiFramework),
                 Arc::new(UikitFramework),
                 Arc::new(VaporFramework),

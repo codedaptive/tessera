@@ -1,4 +1,5 @@
 use super::rust_crate_root_module::rust_crate_root_module;
+use super::rust_module::RustModule;
 use ::resolve_base::context::MemoryContext;
 use crate::rust::RustCx;
 use crate::rust::RustMemo;
@@ -32,4 +33,29 @@ fn a_target_is_its_own_root_and_a_shared_test_module_has_none() {
     assert_eq!(file("tests/t.rs").as_deref(), Some("tests/t.rs"));
     assert_eq!(file("src/bin/tool/x.rs").as_deref(), Some("src/bin/tool/main.rs"));
     assert_eq!(file("tests/support/mod.rs"), None);
+}
+
+/// Fork 4fdda779: an explicitly placed example is its own root even without a file on disk.
+#[test]
+fn rust_crate_root_module_fork_example_path() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("Cargo.toml", "[package]\nname = \"app\"\n[[example]]\nname = \"x\"\npath = \"demos/x.rs\"\n");
+    let memo = RustMemo::default();
+    assert_eq!(
+        rust_crate_root_module("demos/x.rs", RustCx { ctx: &ctx, memo: &memo }),
+        Some(RustModule { file: "demos/x.rs".into(), dir: "demos".into(), block: None, root: true, alt: None })
+    );
+}
+
+/// Fork 4fdda779: an explicitly placed test under src is its own root even beside a library.
+#[test]
+fn rust_crate_root_module_fork_test_path_under_src() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("Cargo.toml", "[package]\nname = \"app\"\n[[test]]\nname = \"x\"\npath = \"src/it.rs\"\n");
+    ctx.add_disk_file("src/lib.rs", "");
+    let memo = RustMemo::default();
+    assert_eq!(
+        rust_crate_root_module("src/it.rs", RustCx { ctx: &ctx, memo: &memo }),
+        Some(RustModule { file: "src/it.rs".into(), dir: "src".into(), block: None, root: true, alt: None })
+    );
 }
