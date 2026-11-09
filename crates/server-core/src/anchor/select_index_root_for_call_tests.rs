@@ -5,7 +5,7 @@ use ::shared::test_repo::TempDir;
 use ::store::location::database_path;
 use ::repo_state::classify_nested_repository;
 use ::repo_state::NestedVerdict;
-use ::repo_state::SystemGit;
+use super::patient_git::PatientGit;
 use std::path::Path;
 
 #[test]
@@ -116,7 +116,7 @@ fn only_the_builder_context_rejects_an_index_above_a_foreign_nested_repository()
     let inner = init_repo(&outer.join("inner"));
     let path = inner.join("src/missing");
     assert!(matches!(
-        classify_nested_repository(&SystemGit, &path, &outer),
+        classify_nested_repository(&PatientGit, &path, &outer),
         NestedVerdict::Nested(_)
     ));
     assert_eq!(select_index_root_for_call(&path, false), Some(outer));
@@ -142,7 +142,7 @@ fn an_unknown_nested_repository_verdict_fails_closed_only_with_a_builder() {
     std::fs::write(inner.join(".git"), b"not a gitfile\n").unwrap();
     let path = inner.join("src");
     assert!(matches!(
-        classify_nested_repository(&SystemGit, &path, &outer),
+        classify_nested_repository(&PatientGit, &path, &outer),
         NestedVerdict::Unknown { .. }
     ));
     assert_eq!(select_index_root_for_call(&path, false), Some(outer));
@@ -159,7 +159,7 @@ fn both_contexts_allow_a_linked_worktree_to_borrow_a_same_repository_ancestor_in
     assert!(linked.join(".git").is_file());
     let path = linked.join("src/not-created/tail");
     assert!(matches!(
-        classify_nested_repository(&SystemGit, &path, &root),
+        classify_nested_repository(&PatientGit, &path, &root),
         NestedVerdict::NotNested
     ));
     for has_builder in [false, true] {

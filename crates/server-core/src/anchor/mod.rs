@@ -41,3 +41,7 @@ mod resolve_repo_anchor_tests;
 mod session_call_guard_tests;
 #[cfg(test)]
 mod select_index_root_for_call_tests;
+#[cfg(test)]
+mod patient_git;
+#[cfg(test)]
+mod patient_git_tests;
