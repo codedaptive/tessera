@@ -113,7 +113,8 @@ fn every_request_read_before_the_close_is_answered() {
 #[test]
 fn closing_with_a_request_past_grace_removes_builder_pid() {
     const LONG: Duration = Duration::from_secs(60);
-    // Hang guard far above load: 60 s can be missed at load 80–100; no timing assertion depends on it.
+    // Hang guard for the Kit-release and return waits, far above load: 60 s can be missed at load 80–100;
+    // no timing assertion depends on it.
     const HANG: Duration = Duration::from_secs(600);
     let dir = Arc::new(temp_dir("run-builder-close-busy"));
     let mut opts = options(&dir);
@@ -133,7 +134,7 @@ fn closing_with_a_request_past_grace_removes_builder_pid() {
     let (done, finished) = mpsc::channel();
     let runner = std::thread::spawn(move || { done.send(run_builder(reader, out, opts)).unwrap(); });
     writeln!(writer, "{}", json!({"id": 1, "op": "runMaintenance"})).unwrap();
-    heard.recv().unwrap();
+    heard.recv_timeout(HANG).expect("hang guard: the maintenance job did not reach its Kit release within 600 s");
     drop(writer);
     let returned = finished.recv_timeout(HANG);
     let pid_removed = !dir.join(BUILDER_LOCK_FILE).exists();
@@ -194,7 +195,8 @@ fn injected_stop_signal_uses_zero_grace_and_removes_builder_pid() {
 #[test]
 fn a_running_job_keeps_the_queue_after_its_runner_returns() {
     const LONG: Duration = Duration::from_secs(60);
-    // Hang guard far above load: 60 s can be missed at load 80–100; no timing assertion depends on it.
+    // Hang guard for the Kit-release and return waits, far above load: 60 s can be missed at load 80–100;
+    // no timing assertion depends on it.
     const HANG: Duration = Duration::from_secs(600);
     let dir = Arc::new(temp_dir("run-builder-queue-guard"));
     let mut opts = options(&dir);
@@ -213,7 +215,7 @@ fn a_running_job_keeps_the_queue_after_its_runner_returns() {
     let (done, finished) = mpsc::channel();
     let runner = std::thread::spawn(move || { done.send(run_builder(reader, Captured::default(), opts)).unwrap(); });
     writeln!(writer, "{}", json!({"id": 1, "op": "runMaintenance"})).unwrap();
-    heard.recv().unwrap();
+    heard.recv_timeout(HANG).expect("hang guard: the maintenance job did not reach its Kit release within 600 s");
     drop(writer);
     let returned = finished.recv_timeout(HANG);
     let pid_removed = !dir.join(BUILDER_LOCK_FILE).exists();

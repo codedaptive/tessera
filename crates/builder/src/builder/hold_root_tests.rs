@@ -1,7 +1,6 @@
 use std::time::Duration;
 
-use super::builder_test_support::{indexed_repo, recorded, repo, LONG};
-use super::caught_up::caught_up;
+use super::builder_test_support::{caught_up_or_hang, indexed_repo, recorded, repo, LONG};
 use super::hold_phase::HoldPhase;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
@@ -16,7 +15,7 @@ fn an_indexed_root_is_held_once_however_often_it_is_asked() {
     let recorded = recorded("hold-twice", Duration::ZERO);
     let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
     assert_eq!(hold_root(&service.shared, &root), HoldResult::Opening);
-    caught_up(&service.shared, &root.to_string_lossy());
+    caught_up_or_hang(&service.shared, &root.to_string_lossy());
     assert_eq!(hold_root(&service.shared, &root.join("src").join("..")), HoldResult::Held);
     assert_eq!(hold_root(&service.shared, &root), HoldResult::Held);
     let opens = recorded.jobs.all().iter().filter(|l| l.contains("job start open")).count();
@@ -30,7 +29,7 @@ fn an_open_that_outlasts_the_wait_answers_opening_and_carries_on() {
     let recorded = recorded("hold-opening", Duration::ZERO);
     let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
     assert_eq!(hold_root(&service.shared, &root), HoldResult::Opening);
-    caught_up(&service.shared, &root.to_string_lossy());
+    caught_up_or_hang(&service.shared, &root.to_string_lossy());
     let state = service.shared.lock();
     assert_eq!(state.holds.values().next().map(|hold| hold.phase.clone()), Some(HoldPhase::Held));
 }

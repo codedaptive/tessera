@@ -1,11 +1,11 @@
-//! Test support for the builder unit tests: temp repositories (indexed or not), a recorder that a test waits on
-//! (never a sleep), a service on fast timings with its sends and job lines recorded, and a stand-in for another live
-//! process.
+//! Test support for the builder unit tests: temp repositories (indexed or not), a recorder with event-driven waits,
+//! a service on fast timings with its sends and job lines recorded, and a stand-in for another live process.
 
 use std::collections::HashMap;
 use std::path::Path;
 use std::process::{Child, Command};
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{mpsc, Arc, Condvar, Mutex};
+use std::thread;
 use std::time::{Duration, Instant};
 
 use super::service_shared::ServiceShared;
@@ -31,6 +31,9 @@ use ::search::search::corpus::SearchReader;
 pub(super) const LIMIT: Duration = Duration::from_secs(10);
 /// Hang guard for real work under load, such as a queued open, cold build, or catch-up.
 pub(super) const LONG: Duration = Duration::from_secs(60);
+/// Hang guard far above load for a real job's event: the event stays the wait; the bound turns a stuck wait into
+/// a failure.
+pub(super) const HANG: Duration = Duration::from_secs(600);
 
 /// Items a service hands out, which a test waits on.
 pub(super) struct Recorder<T> {
@@ -70,13 +73,39 @@ impl<T: Clone> Recorder<T> {
         true
     }
 
-    /// Waits on the event alone, with no deadline, until `check` holds for the items so far: for a real job's end
-    /// under load, where any wall-clock bound is one the machine can outrun.
+    /// Waits on the event until `check` holds for the items so far, with `HANG` only to fail a stuck real job's wait.
     pub(super) fn wait_until(&self, check: impl Fn(&[T]) -> bool) {
-        let mut items = self.items.lock().unwrap();
-        while !check(&items) {
-            items = self.added.wait(items).unwrap();
+        self.wait_until_within(HANG, check);
+    }
+
+    /// Waits until `check` holds, panicking with the hang guard and `bound` if the event never arrives in time.
+    pub(super) fn wait_until_within(&self, bound: Duration, check: impl Fn(&[T]) -> bool) {
+        assert!(self.wait_for_within(bound, check), "hang guard: job event did not arrive within {bound:?}");
+    }
+}
+
+/// Production `caught_up` waits on the service's condvar with no deadline by design; tests bound it here so a
+/// stuck catch-up fails instead of hanging the gate.
+pub(super) fn caught_up_or_hang(shared: &Arc<ServiceShared>, root: &str) {
+    let shared = Arc::clone(shared);
+    let root = root.to_owned();
+    finish_or_hang(HANG, &format!("caught_up for {root}"), move || super::caught_up::caught_up(&shared, &root));
+}
+
+/// Runs `work` with a hang guard, re-raising its panic or failing if it does not finish within `bound`.
+pub(super) fn finish_or_hang(bound: Duration, what: &str, work: impl FnOnce() + Send + 'static) {
+    let (done, finished) = mpsc::channel();
+    let worker = thread::spawn(move || {
+        work();
+        done.send(()).unwrap();
+    });
+    match finished.recv_timeout(bound) {
+        Ok(()) | Err(mpsc::RecvTimeoutError::Disconnected) => {
+            if let Err(panic) = worker.join() {
+                std::panic::resume_unwind(panic);
+            }
         }
+        Err(mpsc::RecvTimeoutError::Timeout) => panic!("hang guard: {what} did not finish within {bound:?}"),
     }
 }
 

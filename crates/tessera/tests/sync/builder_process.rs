@@ -4,13 +4,16 @@
 //! made while it is down waits for the new one and is answered, and the held roots are taken up again with no
 //! further call; closing the pipe while a cold build is held at its start waits for that job: a request queued
 //! behind it is answered "stopping" before the build is let go, and the builder exits 0 only after the build ends;
-//! a zero-grace close exits 0 and removes `builder.pid` even before its job ends.
+//! a zero-grace close exits 0 and removes `builder.pid` even before its job ends. The hang watchdog the pipe-close
+//! test runs under kills a child that outlives its bound and leaves alone one whose watchdog was cancelled.
 
 use std::io::{BufRead, BufReader, Write};
+use std::os::unix::process::ExitStatusExt;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, ExitStatus};
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use ::builder_process::run_builder;
 use ::builder_process::BuilderClientTimings;
@@ -22,9 +25,10 @@ use ::builder::BUILDER_QUEUE_FILENAME;
 
 use crate::builder_process_support::{
     builder_log, builder_pid_file, client_options, index, job_ended_ok, process_options, spawn_builder, wait_until,
-    writer_pid, BUILDER_STATE_DIR,
+    writer_pid, BUILDER_STATE_DIR, LIMIT,
 };
 use crate::support::{temp_tree, write};
+use crate::test_child::TestChild;
 use crate::test_client::TestClient;
 
 // Only the pipe-close test's child gets this path; each cold build it runs is held at its start until the parent
@@ -88,6 +92,56 @@ fn a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_the_r
     assert_eq!(builder_pid_file(&state), Some(u64::from(replacement)), "the dead builder's lock was taken over");
 }
 
+// Hang guard for a builder child's stdout lines and its exit, far above load: those stay the waits.
+// On timeout the watchdog attempts to kill the child so a blocked read or wait can return and fail its assertion.
+const CHILD_HANG: Duration = Duration::from_secs(600);
+
+/// Attempts to send SIGKILL to `pid` once `bound` passes with nothing sent on the returned sender and the sender
+/// still alive; a send or a drop cancels it.
+fn kill_after(pid: u32, bound: Duration) -> mpsc::Sender<()> {
+    let (cancel, cancelled) = mpsc::channel();
+    std::thread::spawn(move || {
+        if let Err(RecvTimeoutError::Timeout) = cancelled.recv_timeout(bound) {
+            eprintln!("hang guard: child pid {pid} neither answered nor exited in {bound:?}; killing it");
+            let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+        }
+    });
+    cancel
+}
+
+/// Polls `child` every 25 ms for at most `bound`; its exit status if it exited by then. The watchdog kills it from
+/// another thread, which announces nothing this one can wait on.
+fn exit_within(child: &mut TestChild, bound: Duration) -> Option<ExitStatus> {
+    let deadline = Instant::now() + bound;
+    loop {
+        if let Some(status) = child.0.try_wait().unwrap() {
+            return Some(status);
+        }
+        if Instant::now() >= deadline {
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+}
+
+#[test]
+fn the_hang_watchdog_kills_a_child_that_outlives_its_bound() {
+    let mut child = TestChild(Command::new("sleep").arg("60").spawn().unwrap());
+    let _watchdog = kill_after(child.0.id(), Duration::from_millis(50));
+
+    let status = exit_within(&mut child, LIMIT).expect("the watchdog killed the child within LIMIT");
+    assert_eq!((status.code(), status.signal()), (None, Some(9)), "the child died of SIGKILL: {status:?}");
+}
+
+#[test]
+fn a_cancelled_watchdog_leaves_the_child_alone() {
+    let mut child = TestChild(Command::new("sleep").arg("60").spawn().unwrap());
+    drop(kill_after(child.0.id(), Duration::from_millis(50)));
+
+    // A kill that never comes is no event to wait on, so this watches the child for six bounds instead.
+    assert_eq!(exit_within(&mut child, Duration::from_millis(300)), None, "the cancelled watchdog left it running");
+}
+
 #[test]
 fn closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
     // Hang guard only: stop wakes on the runner's completion, so the job does not race the production grace.
@@ -97,6 +151,7 @@ fn closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
     write(&repo, "src/a.rs", "pub fn a() {}\n");
     let root = repo.to_string_lossy().into_owned();
     let mut child = spawn_builder(&state, Some(EXIT_GRACE_MS), &[(COLD_BUILD_GATE, &gate)]);
+    let watchdog = kill_after(child.0.id(), CHILD_HANG);
     let mut stdin = child.0.stdin.take().unwrap();
     let mut lines = BufReader::new(child.0.stdout.take().unwrap()).lines().map_while(Result::ok);
     assert!(lines.by_ref().any(|l| l.contains("\"op\":\"ready\"")), "the builder said ready");
@@ -118,6 +173,7 @@ fn closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
     std::fs::write(&gate, "").unwrap();
 
     assert_eq!(child.0.wait().unwrap().code(), Some(0));
+    drop(watchdog);
     assert!(job_ended_ok(&state, "cold-build", &root), "the running job ended before the exit: {:?}", builder_log(&state));
     assert_eq!(builder_pid_file(&state), None, "builder.pid is removed on the way out");
 }
