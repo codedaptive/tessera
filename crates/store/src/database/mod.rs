@@ -23,6 +23,7 @@ pub use explore::NameSubstringOptions;
 pub use reads::ImportInto;
 pub use reads::ResolutionEdge;
 pub use search::CatalogNode;
+pub use wal::checkpoint_wal_only;
 pub use wal::resolve_wal_heal_bytes;
 pub use wal::WAL_HEAL_THRESHOLD_BYTES;
 pub use writes::BatchReport;
