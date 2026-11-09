@@ -32,3 +32,29 @@ fn serves_each_connection_and_ends_on_the_stop_flag() {
     let _ = UnixStream::connect(&path);
     accepting.join().unwrap();
 }
+
+// slow: the hang guard waits for a blocked accept loop on failure.
+#[test]
+fn stops_without_a_connection_after_socket_is_unlinked() {
+    // S-34: a hang guard under machine load, not a bound under test.
+    const HANG_GUARD: std::time::Duration = std::time::Duration::from_secs(10);
+    let tmp = TempDir::new("accept-unlinked");
+    let path = tmp.join("s.sock");
+    let listener = UnixListener::bind(&path).unwrap();
+    let stopping = Arc::new(AtomicBool::new(false));
+    let shared = Accepting {
+        engine: Arc::new(engine()),
+        hello_line: "{\"hi\":1}".into(),
+        process_tools: None,
+        stopping: stopping.clone(),
+        clients: Arc::new(Mutex::new(HashMap::new())),
+    };
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        accept_connections(listener, shared);
+        tx.send(()).unwrap();
+    });
+    std::fs::remove_file(&path).unwrap();
+    stopping.store(true, Ordering::SeqCst);
+    assert!(rx.recv_timeout(HANG_GUARD).is_ok());
+}

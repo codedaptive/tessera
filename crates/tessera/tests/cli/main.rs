@@ -2,7 +2,8 @@
 //! from `-p` or the working directory, `--focus`) reach the session and the tool. `worktree_hook` runs the
 //! binary's `worktree-hook` command; `server_process` runs `serve --mcp` as hosts do, with the machine server;
 //! `botlink` runs the binary's `botlink` operations against a machine server; `nav` runs the binary's `node`,
-//! `files`, `callers`, `callees` and `impact` commands. `process_slot` coordinates this binary's process-spawning tests.
+//! `files`, `callers`, `callees` and `impact` commands. `process_slot` coordinates process-spawning tests;
+//! `stop_servers` cleans up discoverable detached servers.
 
 mod botlink;
 mod hold_slot;
@@ -10,6 +11,8 @@ mod index_commands;
 mod nav;
 mod process_slot;
 mod process_slot_tests;
+mod stop_servers;
+mod stop_servers_tests;
 mod server_process;
 mod worktree_hook;
 

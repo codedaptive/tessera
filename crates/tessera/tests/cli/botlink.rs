@@ -3,15 +3,12 @@
 //! needs no index), in a state dir of the test's own, so the machine's own server is never touched; one test
 //! has the binary start its own server, which serves the tools lane's tools. Stdout must be exactly one JSON
 //! line (or nothing), whatever the outcome.
-//!
-//! Uses `unsafe` once: `libc::kill`, to stop the detached server a test made the binary start (std can signal
-//! only a child it spawned itself).
 
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::SystemTime;
 use ::server_core::anchor::MISSING_PROJECT_PATH_TEXT;
 use ::server_host::daemon::Daemon;
 use ::server_host::daemon::ServerPaths;
@@ -19,9 +16,6 @@ use ::server_host::engine::Engine;
 use ::server_core::projects::open_fake_project;
 use ::server_core::projects::OpenProjects;
 use ::server_core::protocol::ToolRegistry;
-
-// S-34: a teardown hang guard under machine load, not a bound under test.
-const TEARDOWN_HANG_GUARD: Duration = Duration::from_secs(60);
 
 /// A machine server of this release for `state`, in this process, serving the fake `codegraph_explore`.
 fn start_server(state: &Path) -> Daemon {
@@ -132,7 +126,10 @@ fn a_non_local_address_is_refused_with_64_and_nothing_starts() {
     let _slot = process_slot(true);
     let r = super::Repo::new("botlink-refused");
     let state = r.dir.join("state");
-    let _server = StopServer(state.clone());
+    let _server = StopServer {
+        state: state.clone(),
+        created: SystemTime::now(),
+    };
     for args in [
         &["botlink", "ping", "--socket", "http://example.com:4242"][..],
         &["botlink", "list", "--socket", "10.0.0.1:4242"],
@@ -153,7 +150,10 @@ fn invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_runs() {
     let state = r.dir.join("state");
     let link = r.dir.join("tessera-botLink");
     std::os::unix::fs::symlink(tessera(), &link).unwrap();
-    let _server = StopServer(state.clone());
+    let _server = StopServer {
+        state: state.clone(),
+        created: SystemTime::now(),
+    };
     let (code, out) = run(&link, &["ping"], &r.repo(), &state, &[]);
     assert_eq!(code, 0, "{out:?}");
     let out = out.unwrap();
@@ -171,22 +171,14 @@ fn invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_runs() {
     assert_eq!(tools[0]["inputSchema"]["type"], json!("object"));
 }
 
-/// Stops the server published in the state dir when dropped, so no test leaves a process behind.
-struct StopServer(PathBuf);
+/// Waits for this guard's discoverable servers to exit before Repo deletes their state directory.
+struct StopServer {
+    state: PathBuf,
+    created: SystemTime,
+}
 
 impl Drop for StopServer {
     fn drop(&mut self) {
-        let lock = std::fs::read_to_string(self.0.join("server.pid")).ok();
-        let pid = lock
-            .and_then(|raw| serde_json::from_str::<Value>(&raw).ok())
-            .and_then(|lock| lock["pid"].as_i64())
-            .filter(|pid| *pid != i64::from(std::process::id()));
-        let Some(pid) = pid else { return };
-        // SAFETY: signalling the server this test started.
-        unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) };
-        let deadline = Instant::now() + TEARDOWN_HANG_GUARD;
-        while self.0.join("server.pid").exists() && Instant::now() < deadline {
-            std::thread::sleep(Duration::from_millis(20));
-        }
+        crate::stop_servers::stop_servers_of(&self.state, self.created);
     }
 }

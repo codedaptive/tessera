@@ -4,28 +4,30 @@
 
 use crate::process_slot::process_slot;
 use serde_json::{json, Value};
+use std::cell::RefCell;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
+use std::rc::Rc;
 use std::sync::mpsc::{channel, Receiver};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 // S-34: a hang guard under machine load, not a bound under test.
 const HANG_GUARD: Duration = Duration::from_secs(60);
 
 /// One `serve --mcp` process: its stdin, and its stdout lines as they arrive.
 struct Launcher {
-    child: Child,
+    child: Rc<RefCell<Child>>,
     stdin: Option<ChildStdin>,
     lines: Receiver<String>,
 }
 
 impl Launcher {
-    fn start(state: &Path, cwd: &Path, extra: &[(&str, &str)]) -> Launcher {
+    fn start(fixture: &Fixture, extra: &[(&str, &str)]) -> Launcher {
         let mut child = Command::new(env!("CARGO_BIN_EXE_tessera"))
             .args(["serve", "--mcp"])
-            .current_dir(cwd)
-            .env("CODEGRAPH_STATE_DIR", state)
+            .current_dir(fixture.repo())
+            .env("CODEGRAPH_STATE_DIR", fixture.state())
             .env_remove("CODEGRAPH_NO_DAEMON")
             .env_remove("CODEGRAPH_MCP_TOOLS")
             .envs(extra.iter().copied())
@@ -42,6 +44,8 @@ impl Launcher {
             }
         });
         let stdin = child.stdin.take();
+        let child = Rc::new(RefCell::new(child));
+        fixture.launchers.borrow_mut().push(child.clone());
         Launcher {
             child,
             stdin,
@@ -61,20 +65,36 @@ impl Launcher {
     /// Closes stdin, as a host that exits does, and returns the exit code.
     fn finish(mut self) -> i32 {
         drop(self.stdin.take());
-        self.child.wait().unwrap().code().unwrap_or(-1)
+        self.child.borrow_mut().wait().unwrap().code().unwrap_or(-1)
     }
 }
 
-/// A temp dir with a one-commit repository at `repo/` and a state dir path; stops the server it finds in the
-/// state dir when dropped, so a failing test leaves no process behind.
+impl Drop for Launcher {
+    fn drop(&mut self) {
+        stop_launcher(&mut self.child.borrow_mut());
+    }
+}
+
+fn stop_launcher(child: &mut Child) {
+    // Child remembers a reaped exit, so finish() and repeated cleanup cannot signal a reused pid.
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+/// A one-commit repository and state path. Cleanup kills and reaps launchers, then waits for discoverable
+/// servers before Repo deletes the state dir; it also runs when a test unwinds.
 struct Fixture {
     r: super::Repo,
+    created: SystemTime,
+    launchers: RefCell<Vec<Rc<RefCell<Child>>>>,
 }
 
 impl Fixture {
     fn new(tag: &str) -> Fixture {
         Fixture {
+            created: SystemTime::now(),
             r: super::Repo::new(&format!("proc-{tag}")),
+            launchers: RefCell::new(Vec::new()),
         }
     }
     fn repo(&self) -> PathBuf {
@@ -94,16 +114,10 @@ impl Fixture {
 
 impl Drop for Fixture {
     fn drop(&mut self) {
-        // Never this test process, which a stale record written by a test may name.
-        let own = i64::from(std::process::id());
-        if let Some(pid) = self
-            .server_lock()
-            .and_then(|l| l["pid"].as_i64())
-            .filter(|pid| *pid != own)
-        {
-            // SAFETY: signalling the test's own server process.
-            unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) };
+        for child in self.launchers.get_mut() {
+            stop_launcher(&mut child.borrow_mut());
         }
+        crate::stop_servers::stop_servers_of(&self.state(), self.created);
     }
 }
 
@@ -128,7 +142,7 @@ fn alive(pid: i64) -> bool {
 fn launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() {
     let _slot = process_slot(true);
     let f = Fixture::new("share");
-    let mut first = Launcher::start(&f.state(), &f.repo(), &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
+    let mut first = Launcher::start(&f, &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
     let init = first.request(
         0,
         "initialize",
@@ -138,11 +152,11 @@ fn launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() {
     assert_eq!(first.request(1, "ping", json!({}))["result"], json!({}));
     let lock = f.wait_for_lock();
     let server_pid = lock["pid"].as_i64().unwrap();
-    assert_ne!(server_pid, first.child.id() as i64);
+    assert_ne!(server_pid, first.child.borrow().id() as i64);
     assert_eq!(lock["version"], json!(env!("CARGO_PKG_VERSION")));
 
     // A second client joins the same server.
-    let mut second = Launcher::start(&f.state(), &f.repo(), &[]);
+    let mut second = Launcher::start(&f, &[]);
     let call = second.request(
         2,
         "tools/call",
@@ -185,7 +199,7 @@ fn launchers_share_one_server_that_outlives_a_client_and_stops_on_sigterm() {
 fn no_daemon_serves_the_session_directly_without_a_server() {
     let _slot = process_slot(true);
     let f = Fixture::new("direct");
-    let mut direct = Launcher::start(&f.state(), &f.repo(), &[("CODEGRAPH_NO_DAEMON", "1")]);
+    let mut direct = Launcher::start(&f, &[("CODEGRAPH_NO_DAEMON", "1")]);
     assert_eq!(direct.request(1, "ping", json!({}))["result"], json!({}));
     let released = direct.request(2, "codegraph/releaseProject", json!({"root": f.repo()}));
     assert_eq!(released["result"], json!({"released": true}));
@@ -198,10 +212,10 @@ fn no_daemon_serves_the_session_directly_without_a_server() {
 fn the_server_outlives_the_launcher_that_started_it() {
     let _slot = process_slot(true);
     let f = Fixture::new("outlive");
-    let mut first = Launcher::start(&f.state(), &f.repo(), &[]);
+    let mut first = Launcher::start(&f, &[]);
     assert_eq!(first.request(1, "ping", json!({}))["result"], json!({}));
     let server_pid = f.wait_for_lock()["pid"].as_i64().unwrap();
-    let mut second = Launcher::start(&f.state(), &f.repo(), &[]);
+    let mut second = Launcher::start(&f, &[]);
     assert_eq!(second.request(1, "ping", json!({}))["result"], json!({}));
     assert_eq!(first.finish(), 0);
     // Still the same server, and still serving the client that joined it.
@@ -222,8 +236,8 @@ fn a_launch_that_never_hears_a_byte_shuts_itself_down() {
         ("CODEGRAPH_STARTUP_HANDSHAKE_TIMEOUT_MS", "200"),
     ];
     // Its stdin stays open, as a host that killed the launcher chain but kept the pipes leaves it.
-    let mut silent = Launcher::start(&f.state(), &f.repo(), &extra);
-    let exited = wait_until(|| silent.child.try_wait().unwrap());
+    let silent = Launcher::start(&f, &extra);
+    let exited = wait_until(|| silent.child.borrow_mut().try_wait().unwrap());
     assert_eq!(exited.expect("the abandoned launch exits").code(), Some(0));
 }
 
@@ -232,11 +246,7 @@ fn a_launch_that_never_hears_a_byte_shuts_itself_down() {
 fn a_proxy_whose_server_was_stopped_starts_and_attaches_to_a_new_one() {
     let _slot = process_slot(true);
     let f = Fixture::new("reattach");
-    let mut client = Launcher::start(
-        &f.state(),
-        &f.repo(),
-        &[("CODEGRAPH_DAEMON_RETRY_MS", "50")],
-    );
+    let mut client = Launcher::start(&f, &[("CODEGRAPH_DAEMON_RETRY_MS", "50")]);
     let release = json!({"root": f.repo()});
     let reply = client.request(1, "codegraph/releaseProject", release.clone());
     assert_eq!(reply["result"], json!({"released": true}));
@@ -275,7 +285,7 @@ fn daemon(state: &Path, args: &[&str]) -> (i32, String) {
 fn daemon_shows_the_server_and_stop_ends_it() {
     let _slot = process_slot(true);
     let f = Fixture::new("control");
-    let mut client = Launcher::start(&f.state(), &f.repo(), &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
+    let mut client = Launcher::start(&f, &[("CODEGRAPH_DAEMON_RETRY_MS", "0")]);
     assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
     let server_pid = f.wait_for_lock()["pid"].as_i64().unwrap();
     // The lock is published before the server answers its first hello; wait for it to answer.
@@ -343,7 +353,7 @@ fn a_launcher_replaces_a_server_of_an_older_release() {
     });
     std::fs::write(f.state().join("server.pid"), lock.to_string()).unwrap();
 
-    let mut client = Launcher::start(&f.state(), &f.repo(), &[]);
+    let mut client = Launcher::start(&f, &[]);
     assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
     // The old one was signalled and exited; one from this install holds the lock now.
     assert!(!reaped.join().unwrap().success());
@@ -371,7 +381,7 @@ fn a_lock_naming_a_live_process_that_is_not_the_server_is_taken_over() {
         "stateId": format!("{}:{}", meta.dev(), meta.ino()),
     });
     std::fs::write(f.state().join("server.pid"), stale.to_string()).unwrap();
-    let mut client = Launcher::start(&f.state(), &f.repo(), &[]);
+    let mut client = Launcher::start(&f, &[]);
     assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
     let lock = wait_until(|| {
         f.server_lock()
@@ -382,4 +392,78 @@ fn a_lock_naming_a_live_process_that_is_not_the_server_is_taken_over() {
     let released = client.request(2, "codegraph/releaseProject", json!({"root": f.repo()}));
     assert_eq!(released["result"], json!({"released": true}));
     assert_eq!(client.finish(), 0);
+}
+
+// slow: real process startup and the exit hang guard can exceed 5 s.
+#[test]
+fn a_server_that_lost_its_state_dir_exits_on_sigterm() {
+    let _slot = process_slot(true);
+    let f = Fixture::new("lost-state");
+    let mut launcher = Launcher::start(&f, &[]);
+    assert_eq!(launcher.request(1, "ping", json!({}))["result"], json!({}));
+    let lock = f.wait_for_lock();
+    let pid = lock["pid"].as_i64().unwrap();
+    let socket = PathBuf::from(lock["socketPath"].as_str().unwrap());
+    assert_eq!(launcher.finish(), 0);
+    std::fs::remove_dir_all(f.state()).unwrap();
+    // Long temporary paths use a fallback socket outside the state dir; simulate its loss too.
+    if socket.exists() {
+        std::fs::remove_file(socket).unwrap();
+    }
+    // SAFETY: this pid belongs to the server started by this test.
+    unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) };
+    let exited = wait_until(|| (!alive(pid)).then_some(()));
+    if exited.is_none() {
+        // SAFETY: this pid belongs to the server started by this test.
+        unsafe { libc::kill(pid as libc::pid_t, libc::SIGKILL) };
+    }
+    assert!(exited.is_some(), "the server exits after its state dir is removed");
+}
+
+// slow: real process startup and replies can exceed 5 s under machine load.
+#[test]
+fn a_test_that_panics_after_its_server_started_leaves_no_process() {
+    let _slot = process_slot(true);
+    let mut server_pid = None;
+    let mut launcher_pid = None;
+    let mut state = None;
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let f = Fixture::new("panic-started");
+        state = Some(f.state());
+        let mut launcher = Launcher::start(&f, &[]);
+        launcher_pid = Some(i64::from(launcher.child.borrow().id()));
+        assert_eq!(launcher.request(1, "ping", json!({}))["result"], json!({}));
+        server_pid = Some(f.wait_for_lock()["pid"].as_i64().unwrap());
+        panic!("simulate a failing test");
+    }));
+    assert!(result.is_err());
+    let server_pid = server_pid.unwrap();
+    let launcher_pid = launcher_pid.unwrap();
+    let server_alive = alive(server_pid);
+    let launcher_alive = alive(launcher_pid);
+    for (pid, is_alive) in [(server_pid, server_alive), (launcher_pid, launcher_alive)] {
+        if is_alive {
+            // SAFETY: both pids belong to processes started by this test.
+            unsafe { libc::kill(pid as libc::pid_t, libc::SIGKILL) };
+        }
+    }
+    assert!(!launcher_alive, "launcher was not killed and reaped");
+    assert!(!server_alive, "server was not stopped");
+    assert!(!state.unwrap().exists(), "fixture repository was not removed");
+}
+
+// slow: real process startup and cleanup can exceed 5 s under machine load.
+#[test]
+fn a_test_that_panics_before_its_server_published_leaves_no_process() {
+    let _slot = process_slot(true);
+    let mut state = None;
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let f = Fixture::new("panic-before-publish");
+        state = Some(f.state());
+        let _launcher = Launcher::start(&f, &[]);
+        panic!("simulate a failing test before publication");
+    }));
+    assert!(result.is_err());
+    // A fork not yet exec'd when the launcher is killed cannot be seen by the guard: an accepted leftover.
+    assert!(crate::stop_servers::servers_of(&state.unwrap()).is_empty());
 }
