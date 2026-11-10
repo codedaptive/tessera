@@ -1,15 +1,11 @@
 //! `serve --mcp` as the detached machine server.
 
-use super::install_liveness_watchdog;
-use super::serve_builder;
-use super::serve_engine;
+use super::{install_liveness_watchdog, serve_builder, serve_engine, stop_within, SERVER_STOP_BACKSTOP};
 use ::cli_support::ServeEnv;
 use ::host_lock::lockfile::is_process_alive;
 use ::server_core::projects::project_idle_timeout;
 use ::server_core::protocol::ToolRegistry;
-use ::server_host::control::judge_lock_holder;
-use ::server_host::control::probe_server_identity;
-use ::server_host::control::LockHolder;
+use ::server_host::control::{judge_lock_holder, probe_server_identity, LockHolder};
 use ::server_host::daemon::{
     clear_stale_server_lock, client_sweep_interval, ensure_state_dir, install_changed_line,
     install_changed_reason, install_check_interval, state_dir, wait_for_stop_signal, Daemon,
@@ -34,7 +30,9 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 /// launcher serves its session in-process. Once serving, it sweeps for dead clients and runs the liveness
 /// watchdog (its heartbeat goes through the shared open-project table). Its engine opens projects from their
 /// indexes and runs the index builder of the state dir (`serve_builder`: started by the first tool call,
-/// stopped once the server has stopped). The server never exits for being idle.
+/// stopped once the server has stopped). The server never exits for being idle. The stop runs under
+/// `SERVER_STOP_BACKSTOP`: on overrun the watcher attempts to log one line and exits 0. A later server can
+/// clear a stale lock and reuse a stale socket path, subject to the usual takeover and filesystem checks.
 pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut dyn Write) -> i32 {
     let install = std::env::current_exe()
         .ok()
@@ -123,10 +121,23 @@ pub fn run_server_process(registry: ToolRegistry, env: &ServeEnv, errors: &mut d
         errors,
         "[CodeGraph daemon] Shutting down ({signal}; clients={clients})."
     );
-    daemon.stop();
-    if let Some(builder) = &builder {
-        builder.stop();
-    }
+    stop_within(
+        SERVER_STOP_BACKSTOP,
+        || {
+            daemon.stop();
+            if let Some(builder) = &builder {
+                builder.stop();
+            }
+        },
+        || {
+            let _ = writeln!(
+                std::io::stderr(),
+                "[CodeGraph daemon] Shutdown did not finish within {}ms; exiting anyway.",
+                SERVER_STOP_BACKSTOP.as_millis()
+            );
+            std::process::exit(0);
+        },
+    );
     0
 }
 

@@ -14,6 +14,8 @@ mod serve_info_text;
 mod serve_options;
 mod serve_through_server;
 mod serve_tty_text;
+mod server_stop_backstop;
+mod stop_within;
 pub mod worktree_hook_command;
 pub use builder_command::builder_command;
 pub use daemon_command::daemon_command;
@@ -25,9 +27,11 @@ pub use serve_command::serve_command;
 pub use serve_direct::serve_direct;
 pub use serve_options::ServeOptions;
 pub use serve_through_server::serve_through_server;
+pub use stop_within::stop_within;
 pub use worktree_hook_command::worktree_hook_command;
 use serve_builder::serve_builder;
 use serve_engine::serve_engine;
+use server_stop_backstop::SERVER_STOP_BACKSTOP;
 #[cfg(test)]
 mod builder_command_tests;
 #[cfg(test)]
@@ -56,5 +60,7 @@ mod serve_options_tests;
 mod serve_through_server_tests;
 #[cfg(test)]
 mod serve_tty_text_tests;
+#[cfg(test)]
+mod stop_within_tests;
 #[cfg(test)]
 mod worktree_hook_command_tests;

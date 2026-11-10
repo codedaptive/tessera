@@ -449,7 +449,153 @@ fn a_test_that_panics_after_its_server_started_leaves_no_process() {
     }
     assert!(!launcher_alive, "launcher was not killed and reaped");
     assert!(!server_alive, "server was not stopped");
-    assert!(!state.unwrap().exists(), "fixture repository was not removed");
+    assert!(
+        !state.unwrap().exists(),
+        "fixture repository was not removed"
+    );
+}
+
+struct HeldDiscovery {
+    fifo: PathBuf,
+    writer: Option<std::fs::File>,
+    pid: i64,
+}
+
+impl Drop for HeldDiscovery {
+    fn drop(&mut self) {
+        use std::os::unix::fs::OpenOptionsExt;
+        let reader = std::fs::OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NONBLOCK)
+            .open(&self.fifo);
+        let writer = std::fs::OpenOptions::new()
+            .write(true)
+            .custom_flags(libc::O_NONBLOCK)
+            .open(&self.fifo);
+        let _ = std::fs::remove_file(&self.fifo);
+        drop(self.writer.take());
+        drop(writer);
+        drop(reader);
+        if alive(self.pid) {
+            // SAFETY: this is the server owned by this test.
+            unsafe { libc::kill(self.pid as libc::pid_t, libc::SIGKILL) };
+        }
+    }
+}
+
+fn hold_discovery(f: &Fixture, client: &mut Launcher, pid: i64) -> HeldDiscovery {
+    use std::os::unix::fs::OpenOptionsExt;
+    let fifo = f.repo().join(".gitignore");
+    let mut held = HeldDiscovery {
+        fifo,
+        writer: None,
+        pid,
+    };
+    assert!(Command::new("mkfifo")
+        .arg(&held.fifo)
+        .status()
+        .unwrap()
+        .success());
+    let reply = client.request(
+        2,
+        "tools/call",
+        json!({"name": "codegraph_status", "arguments": {"projectPath": f.repo()}}),
+    );
+    assert!(reply.get("result").is_some(), "status call failed: {reply}");
+    held.writer = wait_until(|| {
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .custom_flags(libc::O_NONBLOCK)
+            .open(&held.fifo)
+        {
+            Ok(writer) => Some(writer),
+            Err(error) if error.raw_os_error() == Some(libc::ENXIO) => None,
+            Err(error) => panic!("opening FIFO writer: {error}"),
+        }
+    });
+    assert!(
+        held.writer.is_some(),
+        "status measurement did not open the FIFO"
+    );
+    held
+}
+
+fn indexed_server(f: &Fixture) -> (Launcher, i64) {
+    let output = Command::new(env!("CARGO_BIN_EXE_tessera"))
+        .args(["init", "--yes"])
+        .current_dir(f.repo())
+        .env("CODEGRAPH_STATE_DIR", f.state())
+        .env("CODEGRAPH_NO_DAEMON", "1")
+        .env_remove("CODEGRAPH_DIR")
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "index failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let mut client = Launcher::start(f, &[]);
+    assert_eq!(client.request(1, "ping", json!({}))["result"], json!({}));
+    let pid = f.wait_for_lock()["pid"].as_i64().unwrap();
+    (client, pid)
+}
+
+fn signal_server(pid: i64) {
+    // SAFETY: the pid is the server started by this test.
+    assert_eq!(unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) }, 0);
+}
+
+fn server_log(f: &Fixture) -> String {
+    std::fs::read_to_string(f.state().join("server.log")).unwrap_or_default()
+}
+
+// slow: the shutdown backstop deliberately waits eight seconds.
+#[test]
+fn a_server_whose_stop_hangs_exits_within_the_backstop() {
+    let _slot = process_slot(true);
+    let f = Fixture::new("stop-backstop");
+    let (mut client, pid) = indexed_server(&f);
+    let _held = hold_discovery(&f, &mut client, pid);
+    signal_server(pid);
+    let deadline = Instant::now() + Duration::from_secs(30);
+    while alive(pid) && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(
+        !alive(pid),
+        "server did not exit within the shutdown hang guard"
+    );
+    assert!(
+        server_log(&f).contains("did not finish within"),
+        "{}",
+        server_log(&f)
+    );
+}
+
+// slow: real process startup and the measurement deadline can exceed five seconds.
+#[test]
+fn a_second_sigterm_ends_a_server_whose_stop_hangs() {
+    let _slot = process_slot(true);
+    let f = Fixture::new("stop-repeat");
+    let (mut client, pid) = indexed_server(&f);
+    let _held = hold_discovery(&f, &mut client, pid);
+    signal_server(pid);
+    assert!(wait_until(|| server_log(&f).contains("Shutting down").then_some(())).is_some());
+    signal_server(pid);
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while alive(pid) && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(
+        !alive(pid),
+        "second SIGTERM did not terminate the server promptly"
+    );
+    assert!(
+        !server_log(&f).contains("did not finish within"),
+        "{}",
+        server_log(&f)
+    );
 }
 
 // slow: real process startup and cleanup can exceed 5 s under machine load.

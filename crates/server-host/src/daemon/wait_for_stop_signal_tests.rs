@@ -1,4 +1,64 @@
 use super::wait_for_stop_signal;
+use std::os::unix::process::ExitStatusExt;
+use std::time::{Duration, Instant};
+
+fn assert_child_killed_by(test: &str, signal: i32) {
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", test, "--test-threads=1"])
+        .env(CHILD, "1")
+        .spawn()
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    let status = loop {
+        if let Some(status) = child.try_wait().unwrap() {
+            break status;
+        }
+        if Instant::now() >= deadline {
+            child.kill().unwrap();
+            child.wait().unwrap();
+            panic!("child did not terminate after its second signal");
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    };
+    assert_eq!(status.signal(), Some(signal), "child status: {status}");
+}
+
+#[test]
+fn sigterm_has_default_action_after_signal_stop() {
+    if std::env::var(CHILD).is_ok() {
+        let raiser = std::thread::spawn(|| {
+            std::thread::sleep(Duration::from_millis(100));
+            // SAFETY: this signal is intentionally directed at the child.
+            unsafe { libc::raise(libc::SIGTERM) };
+        });
+        assert_eq!(wait_for_stop_signal(&|| None), "SIGTERM");
+        raiser.join().unwrap();
+        // SAFETY: this signal is intentionally directed at the child.
+        unsafe { libc::raise(libc::SIGTERM) };
+        return;
+    }
+    assert_child_killed_by(
+        "daemon::wait_for_stop_signal_tests::sigterm_has_default_action_after_signal_stop",
+        libc::SIGTERM,
+    );
+}
+
+#[test]
+fn sigint_has_default_action_after_requested_stop() {
+    if std::env::var(CHILD).is_ok() {
+        assert_eq!(
+            wait_for_stop_signal(&|| Some("install changed")),
+            "install changed"
+        );
+        // SAFETY: this signal is intentionally directed at the child.
+        unsafe { libc::raise(libc::SIGINT) };
+        return;
+    }
+    assert_child_killed_by(
+        "daemon::wait_for_stop_signal_tests::sigint_has_default_action_after_requested_stop",
+        libc::SIGINT,
+    );
+}
 
 /// Set for the child the test below spawns: the wait installs process-wide signal handlers, so it runs only in
 /// a child, never in this process, which every test shares.
