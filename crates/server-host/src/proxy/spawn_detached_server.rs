@@ -3,7 +3,7 @@
 //! Uses `unsafe` once: `pre_exec` to call `setsid` in the child, since std has no way to start a process in a
 //! session of its own.
 
-use super::{DAEMON_INTERNAL_ENV, HOST_PPID_ENV};
+use ::server_core::serve_env::{DAEMON_INTERNAL_ENV, HOST_PPID_ENV};
 use crate::daemon::ServerPaths;
 use std::os::unix::process::CommandExt;
 use std::process::{Command, Stdio};

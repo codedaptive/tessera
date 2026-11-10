@@ -329,7 +329,6 @@ name = "cli-support"
 version = "0.1.0"
 dependencies = [
  "server-core",
- "server-host",
  "shared",
  "store",
 ]
