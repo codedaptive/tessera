@@ -48,7 +48,8 @@ The useful seams are deliberately smaller than the list of implementation files:
   server lifecycle, session handshake and external project-release request.
 - `daemon::{InstallStamp, install_changed_reason, install_changed_line, install_check_interval, wait_for_stop_signal}`:
   the install check (see "Install check"); `wait_for_stop_signal(requested)` also returns when `requested` gives a
-  stop reason.
+  stop reason. Its signal handler and every normal return restore `SIG_DFL` for SIGTERM and SIGINT; once
+  restored, another such signal during shutdown terminates the process.
 - `hook::run_worktree_hook` and `cli::worktree_hook_command`: hook decision transport and command wrapper.
 - `cli::{run, parse_serve_args, serve_command, ServeOptions, ServeEnv, ServeMode}`: executable dispatch,
   launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
@@ -76,6 +77,12 @@ The useful seams are deliberately smaller than the list of implementation files:
      (`crate::sync::end_freshness_measurements`, fork engine.ts:203-221), and returns only when both
      have finished.
    - The builder is stopped after that, by whoever owns it (`serve_direct`, `run_server_process`).
+   - The detached server watches both stops with an 8 s backstop, including a hung freshness-worker join or builder
+     supervisor join. On timeout it attempts to write `[CodeGraph daemon] Shutdown did not finish within 8000ms; exiting anyway.`
+     to stderr (`<state>/server.log`) and exits 0. A later server can clear a stale lock and reuse a stale socket path,
+     subject to the usual takeover and filesystem checks. Eight seconds exceeds the builder client's 5 s stop wait
+     and is shorter than `daemon --stop`'s 10 s wait; scheduling and earlier shutdown work also take time. The fork's
+     proxy uses 20 s (15 s worker-start settle + 5 s); Tessera has no query worker pool (S-66).
    - A concurrent second `Daemon::stop` returns at once without waiting for the first.
    - Every lib unit test that stops a daemon or engine holds `crate::sync::measurement_test_lock()` as
      its first statement, never inside a helper; the lock is not reentrant.
@@ -262,7 +269,8 @@ The machine server exits when its own binary is removed or replaced, as the fork
   A single binary cannot read the new install's version without running it, so a changed stamp stands in for the
   fork's version comparison (S-83).
 - **The stop:** `Daemon::check_install_every` records the first change, and `wait_for_stop_signal(requested)` returns
-  "install changed"; the server then stops through the normal path and writes `install_changed_line`, the fork's
+  "install changed" with SIGTERM/SIGINT defaults restored; the server stops under the same 8 s backstop and writes
+  `install_changed_line`, the fork's
   `[CodeGraph daemon] <reason>; exiting so the next session starts a server from the current install.` The line is
   written only when the install change ended the wait, not for a change recorded just after a signal.
 - **Interlock:** `Daemon::stop` sets its stop flag under the install-change lock, and the checker records only under
