@@ -1,5 +1,5 @@
 //! Uses unsafe libc calls to inspect signal dispositions and signal isolated children.
-/// These tests spawn a real child process and signal it, so they are integration tests (rule 11).
+/// These tests use child processes and process-wide signal handlers, so they are integration tests (rule 11).
 mod integration {
     use super::super::wait_for_stop_signal;
     use std::io::Write;
@@ -105,8 +105,8 @@ mod integration {
         );
     }
 
-    /// Set for child processes: the wait installs process-wide signal handlers, so it runs only in
-    /// a child, never in this process, which every test shares.
+    /// Set for child processes: the wait installs process-wide signal handlers, so these tests run it
+    /// in a child rather than in the parent process shared by the tests.
     const CHILD: &str = "TESSERA_STOP_SIGNAL_CHILD";
 
     #[test]
