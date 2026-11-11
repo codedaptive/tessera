@@ -13,10 +13,10 @@ fn declaration_re() -> &'static Regex {
     })
 }
 
-/// True when `file_path` ends in `.go` (a call through a func field can sit in any Go file, fork :5319-5320) or
-/// `content` names a declaration word the interface passes read (fork :5317). This covers only the registry rows
-/// ported so far (`ifaceEdges`); the fork keeps its gate in step with its passes (fork :5308), so each pass ported
-/// adds its own clause here.
+/// True when `file_path` ends in `.go` (any Go file can hold the declarations the interface passes read, fork
+/// :5318-5320) or `content` names a declaration word the interface passes read (fork :5317). This covers only the
+/// registry rows ported so far (`ifaceEdges`); the fork keeps its gate in step with its passes (fork :5308), so each
+/// pass ported adds its own clause here.
 pub fn has_synthesis_pattern(file_path: &str, content: &str) -> bool {
     file_path.ends_with(".go") || declaration_re().is_match(content)
 }
