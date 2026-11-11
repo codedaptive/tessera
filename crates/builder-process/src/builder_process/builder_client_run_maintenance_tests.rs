@@ -39,19 +39,23 @@ fn report() -> MaintenanceReport {
     }
 }
 
-#[test]
-fn run_maintenance_sends_the_request_and_returns_the_report() {
-    let answer = format!(r#"{{"id":1,"ok":true,"result":{}}}"#, serde_json::to_string(&report()).unwrap());
-    assert_eq!(answering(&answer).run_maintenance(), Ok(report()));
-}
+mod integration {
+    use super::*;
 
-#[test]
-fn a_maintenance_reply_without_a_report_is_a_failure() {
-    for answer in [r#"{"id":1,"ok":true}"#, r#"{"id":1,"ok":true,"result":{"removed":0}}"#] {
-        assert_eq!(
-            answering(answer).run_maintenance(),
-            Err(WatchSyncError::Failed("the index builder's maintenance reply has no report".into())),
-            "{answer}"
-        );
+    #[test]
+    fn run_maintenance_sends_the_request_and_returns_the_report() {
+        let answer = format!(r#"{{"id":1,"ok":true,"result":{}}}"#, serde_json::to_string(&report()).unwrap());
+        assert_eq!(answering(&answer).run_maintenance(), Ok(report()));
+    }
+
+    #[test]
+    fn a_maintenance_reply_without_a_report_is_a_failure() {
+        for answer in [r#"{"id":1,"ok":true}"#, r#"{"id":1,"ok":true,"result":{"removed":0}}"#] {
+            assert_eq!(
+                answering(answer).run_maintenance(),
+                Err(WatchSyncError::Failed("the index builder's maintenance reply has no report".into())),
+                "{answer}"
+            );
+        }
     }
 }

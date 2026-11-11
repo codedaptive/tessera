@@ -60,18 +60,6 @@ fn a_second_open_in_the_same_process_is_refused_even_when_the_lease_file_looks_s
 }
 
 #[test]
-fn the_held_lease_is_kept_fresh_by_a_heartbeat() {
-    let (dir, _clock, _queue) = open_queue("open-heartbeat");
-    let t0 = wall_now_secs();
-    let probe = DrainLease::with_ttl(&dir, "tessera-builder", "probe".into(), 0.0);
-    let guard = Instant::now() + Duration::from_secs(20);
-    while !probe.is_held_by_other(t0 + 0.5) {
-        assert!(Instant::now() < guard, "no heartbeat written after t0 + 0.5 s within 20 s");
-        std::thread::sleep(Duration::from_millis(50));
-    }
-}
-
-#[test]
 fn reopening_puts_back_the_jobs_a_builder_left_claimed_and_keeps_finished_ones_without_running_them_again() {
     let (dir, clock, mut first) = open_queue("open-reclaim");
     let done = first.enqueue(JobKind::Sync, "/done", &[]).unwrap();
@@ -93,4 +81,20 @@ fn reopening_puts_back_the_jobs_a_builder_left_claimed_and_keeps_finished_ones_w
         ran.push(job.id);
     }
     assert_eq!(ran, [running, waiting], "the finished job is never returned again");
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn the_held_lease_is_kept_fresh_by_a_heartbeat() {
+        let (dir, _clock, _queue) = open_queue("open-heartbeat");
+        let t0 = wall_now_secs();
+        let probe = DrainLease::with_ttl(&dir, "tessera-builder", "probe".into(), 0.0);
+        let guard = Instant::now() + Duration::from_secs(20);
+        while !probe.is_held_by_other(t0 + 0.5) {
+            assert!(Instant::now() < guard, "no heartbeat written after t0 + 0.5 s within 20 s");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
 }

@@ -28,22 +28,6 @@ fn a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
 }
 
 #[test]
-fn a_build_another_process_is_running_is_contention_not_a_failed_build() {
-    let root = repo("cold-build-busy-repo");
-    let other = OtherProcess::start();
-    let (shared, _) = idle_shared("cold-build-busy");
-    other.holds(&root, REBUILD_LOCK_FILE);
-    let key = root.to_string_lossy().into_owned();
-    shared.lock().building.insert(key.clone());
-    assert_eq!(
-        cold_build_job(&shared, &key),
-        Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into()))
-    );
-    let state = shared.lock();
-    assert!(state.building.is_empty() && state.failed_builds.is_empty(), "a later ensure asks again");
-}
-
-#[test]
 fn a_build_that_is_not_a_success_is_a_failed_build_that_says_why() {
     let mut result = new_index_result(1, 0.0);
     result.success = true;
@@ -191,4 +175,24 @@ fn a_fenced_cold_build_is_refused_keeping_the_fence_and_not_marked_failed() {
     let lock = read_writer_lock(&root, REBUILD_LOCK_FILE).map(|lock| (lock.pid, lock.mode));
     assert_eq!(lock, Some((std::process::id(), "rebuild".to_string())), "the fence's rebuild.pid is untouched");
     state.fences.release_all();
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn a_build_another_process_is_running_is_contention_not_a_failed_build() {
+        let root = repo("cold-build-busy-repo");
+        let other = OtherProcess::start();
+        let (shared, _) = idle_shared("cold-build-busy");
+        other.holds(&root, REBUILD_LOCK_FILE);
+        let key = root.to_string_lossy().into_owned();
+        shared.lock().building.insert(key.clone());
+        assert_eq!(
+            cold_build_job(&shared, &key),
+            Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into()))
+        );
+        let state = shared.lock();
+        assert!(state.building.is_empty() && state.failed_builds.is_empty(), "a later ensure asks again");
+    }
 }

@@ -23,9 +23,13 @@ fn a_job_line_is_stamped_by_the_options_clock_and_a_log_line_goes_out_as_given()
     assert_eq!(recorded.logs.all(), ["a diagnostic"]);
 }
 
-#[test]
-fn a_wait_ends_at_its_timeout_with_the_lock_taken_again() {
-    let (shared, _) = idle_shared_with("service-shared-wait", |_| {});
-    let state = shared.wait(shared.lock(), Duration::from_millis(1));
-    assert!(!state.stopping);
+mod integration {
+    use super::*;
+
+    #[test]
+    fn a_wait_ends_at_its_timeout_with_the_lock_taken_again() {
+        let (shared, _) = idle_shared_with("service-shared-wait", |_| {});
+        let state = shared.wait(shared.lock(), Duration::from_millis(1));
+        assert!(!state.stopping);
+    }
 }
