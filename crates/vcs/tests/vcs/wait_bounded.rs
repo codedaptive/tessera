@@ -1,4 +1,4 @@
-use super::wait_bounded;
+use vcs::wait_bounded;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -23,7 +23,7 @@ fn spinning_child(ms: u64) -> Child {
     Command::new(std::env::current_exe().expect("test binary"))
         .args([
             "--exact",
-            "git::wait_bounded_tests::child_spins_for_the_time_it_is_told",
+            "wait_bounded::child_spins_for_the_time_it_is_told",
             "--test-threads=1",
         ])
         .env(SPIN_MS, ms.to_string())
