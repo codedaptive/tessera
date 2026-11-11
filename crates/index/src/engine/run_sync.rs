@@ -6,6 +6,7 @@ use super::reconcile::reconcile;
 use super::reextract::reextract;
 use super::refresh_stats::refresh_stats;
 use super::remove_files::remove_files;
+use super::sync_framework_names::sync_framework_names;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
 use ::store::StoreError;
@@ -28,8 +29,10 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, 
 
 /// The fork's `sync` after its walk: with `options.git`, the git state is begun (a full write when `scope.full`);
 /// the candidates are classified (`reconcile`); unless cancelled, stats for matching hashes are refreshed
-/// (`refresh_stats`) before removed files leave the index (`remove_files`), then added
-/// and modified ones are extracted again (`reextract`), each write one transaction that deletes the old rows and
+/// (`refresh_stats`) before removed files leave the index (`remove_files`). Unless cancelled, with files to
+/// extract, framework detection uses discovery's paths or the remaining stored paths plus additions
+/// (`sync_framework_names`; fork `4fdda779`, `src/extraction/index.ts`:2424,4054-4058). Added and modified files
+/// are extracted again (`reextract`), each write one transaction that deletes the old rows and
 /// writes the new ones. Edges into a removed or replaced file from another file this sync removes or extracts
 /// again are dropped, not moved or resurrected: their source nodes go in this sync (a file a cancelled sync did not
 /// reach keeps its old rows without those edges, and its unchanged record makes the next sync covering it extract
@@ -81,8 +84,12 @@ pub(super) fn run_sync(
     };
     let rewritten: HashSet<String> = changed.iter().chain(&plan.removed).cloned().collect();
     remove_files(run, plan.removed, &rewritten, &mut result)?;
-    let written =
-        if run.cancelled() { Vec::new() } else { reextract(run, &changed, &rewritten, &mut result, progress)? };
+    let frameworks = sync_framework_names(run, scope.scanned, &result.added, !changed.is_empty())?;
+    let written = if run.cancelled() {
+        Vec::new()
+    } else {
+        reextract(run, &changed, &rewritten, &mut result, progress, &frameworks)?
+    };
     result.cancelled = run.cancelled();
     result.extraction.cancelled = result.cancelled;
     result.extraction.resolution = if !result.cancelled && written.is_empty() && result.removed.is_empty() {

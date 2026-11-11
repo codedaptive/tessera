@@ -14,8 +14,8 @@ pub enum FileOutcome {
     Oversize,
     /// A language no extractor serves yet: recorded with no nodes and a `no_extractor` warning.
     Unsupported,
-    /// The kernel declined it (`defer:`: parse errors, or nesting deeper than the stack allows): recorded with no
-    /// nodes and a `kernel_defer` error. Tessera has no other extraction path to defer to.
+    /// The kernel declined it (`defer:`) and no walker recovered it: the language has no walker, or the guarded
+    /// walk failed. Recorded with no nodes and a `kernel_defer` error (fork tree-sitter.ts:10238-10251).
     Deferred,
     /// The kernel failed or its tables did not decode: recorded with no nodes and the error.
     Failed,

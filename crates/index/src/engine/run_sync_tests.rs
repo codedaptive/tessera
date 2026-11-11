@@ -25,7 +25,7 @@ fn scope_of(root: &Path) -> SyncScope {
         SyncCandidate { path: "a.rs".into(), tracked_hash: Some(hash_content(A)), tracked_stat: None, never_parsed: false, in_scope: true },
         SyncCandidate { path: "new.rs".into(), tracked_hash: None, tracked_stat: None, never_parsed: false, in_scope: true },
     ];
-    SyncScope { candidates, files_checked: 2, full: false }
+    SyncScope { candidates, files_checked: 2, scanned: None, full: false }
 }
 
 #[test]
