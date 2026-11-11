@@ -392,7 +392,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 5. **Not ported.** `fresh`, the worktree registry, worktree-seed, worktree-cold-build, worktree-teardown and the
    lifecycle CLI (breakdown items 5-10). `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
    the service but not called; the timer and pass are not built.
-6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1552-1597`, #1187) and the `pending_refs_*` fields are
+6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1733-1777` at 4fdda779, #1187) and the `pending_refs_*` fields are
    absent. Pending-only recovery on an unchanged tree is not implemented. Parked as group 3.
 7. **Engine pieces not ported yet** (`reports/sync-engine-notes.md`, "Not ported", 2026-10-31; checked with `rg` over
    `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src` on 2026-11-03): Python resurrection and
@@ -412,9 +412,10 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    replaced by the other; the commands inside use `PROGRAM_NAME` (S-6).
 10. **Heal comment.** Done with the heal (ef132124): `builder_timings.rs` says the hold writer's busy timeout covers
     holds and their sync batches, and cold builds open with their own 30 s (`cold_build_job.rs`).
-11. **Resolution batch of 100 (K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 100 (`crates/index/src/index/resolve_step.rs:18`).
-    The fork's default is 5,000 (`resolveAndPersistBatched`, `src/resolution/index.ts:2562`), and the fork stays
-    alive on a slow batch by yielding after every reference (`index.ts:2363-2367`), not through batch size. Tessera
+11. **Resolution batch of 100 (K-28, K-31).** `DEFAULT_RESOLVE_BATCH` is 100 (`crates/index/src/index/resolve_step.rs:22`).
+    The fork's default is 5,000 (`resolveAndPersistBatched`'s `batchSize`, `src/resolution/index.ts:2718`), and the
+    fork stays alive on a slow batch by yielding after every reference (`maybeYield`, `index.ts:2561-2564`), not
+    through batch size. Tessera
     reports progress only after each saved batch, and the CLI watchdog (60 s with no progress and no database or WAL
     change) killed init during a silent 5,000-reference batch. At 100, the watchdog fires only when references cost
     over about 600 ms each; the measured debug rate is about 95 ms. The graph is the same whatever the batch size
