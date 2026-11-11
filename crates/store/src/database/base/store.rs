@@ -11,8 +11,8 @@ use crate::database::wal::wal_heal_thread::WalHealThread;
 /// Tessera's index database at one path, open on one PersistenceKit SQLite connection. A writer
 /// (`Store::open_writer`, the builder) creates or migrates the file and may write; a reader (`Store::open_reader`,
 /// the server) writes no rows, schema or version; its Kit connection switches a non-WAL SQLite file to WAL.
-/// Calls on one `Store` share its one connection; the store does not serialise them against each other.
-/// The connection lock is held only briefly by its holders, including the row-handle clone (`Store::rows`),
+/// Calls on one `Store` share its one connection but are not all serialised against each other.
+/// The connection lock is held for operations including the row-handle clone (`Store::rows`),
 /// the swap in `Store::reconnect`, `Store::wal_size_bytes` and `Store::truncate_wal`.
 /// A server that wants reads side by side opens several readers.
 pub struct Store {
