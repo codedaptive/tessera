@@ -107,6 +107,32 @@ fn synthesis_replace_advances_revision_even_when_empty() {
 }
 
 #[test]
+fn synthesis_replace_moves_the_content_revision_only_when_edges_change() {
+    let (_dir, store) = writer("synthesis-content-revision");
+    let c0 = store.content_revision().unwrap();
+    let revision = store.revision().unwrap();
+    store.replace_synthesized_edges(&[], &[]).unwrap();
+    assert_eq!(store.content_revision().unwrap(), c0);
+    assert!(store.revision().unwrap() > revision);
+
+    let synthesized = marked("s", "new", 1, json!({"synthesizedBy":"test"}));
+    store.replace_synthesized_edges(&[synthesized], &[]).unwrap();
+    let c1 = store.content_revision().unwrap();
+    assert!(c1 > c0);
+
+    store.replace_synthesized_edges(&[], &[]).unwrap();
+    assert!(store.content_revision().unwrap() > c1);
+    let original = edge("s", "kept", EdgeKind::Calls, Some(2));
+    store.write_batch(&StoreBatch { edges: &[original], ..StoreBatch::default() }).unwrap();
+    let c2 = store.content_revision().unwrap();
+    let duplicate = marked("s", "kept", 2, json!({"synthesizedBy":"test"}));
+    let report = store.replace_synthesized_edges(&[duplicate], &[]).unwrap();
+    assert_eq!(report.removed_edges, 0);
+    assert_eq!(report.duplicate_edges, 1);
+    assert_eq!(store.content_revision().unwrap(), c2);
+}
+
+#[test]
 fn synthesis_replace_refuses_a_reader() {
     let (dir, _writer) = writer("synthesis-readonly");
     let reader = Store::open_reader(&dir.join(".codegraph/tessera.db")).unwrap();
