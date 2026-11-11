@@ -9,7 +9,7 @@ use corpus_kit::engine::InvertedIndexStore;
 use persistence_kit::Storage;
 
 use super::sidecar_storage::sidecar_storage;
-use ::shared::checkpoint_wal_only;
+use ::store::checkpoint_wal_only;
 use ::store::location::remove_database_files;
 
 /// Write the base tier at `path`: the postings of every `(node id, file path, tokens)` in `docs` (the path is not
