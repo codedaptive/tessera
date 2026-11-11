@@ -2,9 +2,10 @@
 
 use std::collections::HashSet;
 
+use super::rebind_wanted::rebind_wanted;
 use super::resurrect_stale_resolution_edges::resurrect_stale_resolution_edges;
+use super::summed_resolution::summed_resolution;
 use super::sync_run::SyncRun;
-use ::resolve::store_driver::StoreResolution;
 use ::store::StoreError;
 use crate::resolve_step;
 use crate::IndexProgress;
@@ -33,11 +34,12 @@ pub(super) fn rebind_step(
     result: &mut IndexResult,
     progress: &mut dyn FnMut(&IndexProgress),
 ) -> Result<(), StoreError> {
-    if result.cancelled || delta.is_empty() || !matches!(result.resolution, ResolutionOutcome::Ran(_)) {
+    if !rebind_wanted(result.cancelled, delta, &result.resolution) {
         return Ok(());
     }
+    // Taken after the first pass and before any reopening, where the fork takes it (`src/index.ts`:1421), so the
+    // edges the second pass writes for the references reopened here never count toward a name's ceiling.
     let counted_up_to = if changed.is_empty() { None } else { Some(run.store.max_edge_id()?) };
-    // The fork's retry of parked references by the names the re-extracted files carry would sit here.
     let rebound = resurrect_stale_resolution_edges(run.store, delta, changed, counted_up_to)?;
     let names: Vec<&str> = delta.iter().map(String::as_str).collect();
     let requeued = run.store.requeue_retryable_parked_references(&names, RETRY_PER_NAME_CEILING, RETRY_PER_MODULE_CEILING)?;
@@ -48,28 +50,8 @@ pub(super) fn rebind_step(
     let second = resolve_step(run.store, run.root, run.options, result, progress);
     result.timings.resolve_ms += first_ms;
     result.resolution = match (&result.resolution, second) {
-        (ResolutionOutcome::Ran(first), ResolutionOutcome::Ran(second)) => ResolutionOutcome::Ran(summed(first, second)),
+        (ResolutionOutcome::Ran(first), ResolutionOutcome::Ran(second)) => ResolutionOutcome::Ran(summed_resolution(first, second)),
         (_, other) => other,
     };
     Ok(())
-}
-
-/// `first` and `second` added together, with `second`'s counts of the index after it.
-fn summed(first: &StoreResolution, second: StoreResolution) -> StoreResolution {
-    let mut stats = second.stats;
-    stats.total += first.stats.total;
-    stats.resolved += first.stats.resolved;
-    stats.unresolved += first.stats.unresolved;
-    for (method, count) in &first.stats.by_method {
-        *stats.by_method.entry(method.clone()).or_default() += count;
-    }
-    StoreResolution {
-        stats,
-        edges: first.edges + second.edges,
-        duplicate_edges: first.duplicate_edges + second.duplicate_edges,
-        dropped_edges: first.dropped_edges + second.dropped_edges,
-        deleted: first.deleted + second.deleted,
-        parked: first.parked + second.parked,
-        counts: second.counts,
-    }
 }

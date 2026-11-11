@@ -28,6 +28,7 @@ mod plan_rebind;
 mod prepare_replacement;
 mod reattach_edges;
 mod rebind_step;
+mod rebind_wanted;
 mod reconcile;
 mod reextract;
 mod refresh_stats;
@@ -44,6 +45,7 @@ mod sync_repo;
 mod sync_result;
 mod sync_run;
 mod sync_run_cancelled;
+mod summed_resolution;
 mod sync_scope;
 pub use sync_paths::sync_paths;
 pub use sync_repo::sync_repo;
@@ -67,6 +69,8 @@ mod plan_rebind_tests;
 #[cfg(test)]
 mod prepare_replacement_tests;
 #[cfg(test)]
+mod rebind_wanted_tests;
+#[cfg(test)]
 mod reattach_edges_tests;
 #[cfg(test)]
 mod reconcile_tests;
@@ -86,6 +90,8 @@ mod run_sync_tests;
 mod sync_paths_tests;
 #[cfg(test)]
 mod sync_repo_tests;
+#[cfg(test)]
+mod summed_resolution_tests;
 #[cfg(test)]
 mod sync_run_cancelled_tests;
 
