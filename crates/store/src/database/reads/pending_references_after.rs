@@ -6,12 +6,10 @@ use ::shared::UnresolvedReference;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 use crate::database::query::ascending::ascending;
+use crate::database::query::prerequisite_kinds_term::prerequisite_kinds_term;
 use crate::database::query::query_mapped::query_mapped;
 use crate::database::query::text_eq::text_eq;
 use crate::row::unresolved_reference_from_row;
-
-/// The reference kinds resolution settles before the others (the fork's `getUnresolvedReferencesBatchAfter`, #1577).
-const PREREQUISITE_KINDS: [&str; 3] = ["imports", "extends", "implements"];
 
 impl Store {
     /// At most `limit` pending references with a row id above `after`, in row id order, each with its `row_id`
@@ -27,19 +25,7 @@ impl Store {
             text_eq("unresolved_refs", "status", "pending"),
             StoragePredicate::Gt(Column::new("unresolved_refs", "id"), TypedValue::Int(after)),
         ];
-        if let Some(wanted) = prerequisites {
-            let kinds = PREREQUISITE_KINDS
-                .iter()
-                .map(|k| TypedValue::Text(k.to_string()))
-                .collect();
-            let kind_in =
-                StoragePredicate::In(Column::new("unresolved_refs", "reference_kind"), kinds);
-            terms.push(if wanted {
-                kind_in
-            } else {
-                StoragePredicate::Not(Box::new(kind_in))
-            });
-        }
+        terms.extend(prerequisite_kinds_term(prerequisites));
         let predicate = StoragePredicate::And(terms);
         let order = ascending("unresolved_refs", &["id"]);
         let rows = self.rows();
