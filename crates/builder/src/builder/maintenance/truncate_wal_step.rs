@@ -7,8 +7,8 @@ use super::super::service_shared::ServiceShared;
 use super::step_outcome_of::step_outcome_of;
 use super::StepOutcome;
 
-/// Runs `Store::truncate_wal` on the root's store when the root is held, live and owned by this process, after
-/// releasing the service lock. Any other root is a `Failed` step naming it. Store's public API only (R-13: never
+/// Runs `Store::truncate_wal` on the root's store when the root is held, not released, and owned by this process,
+/// after releasing the service lock. Any other root is a `Failed` step naming it. Store's public API only (R-13: never
 /// PersistenceKit directly).
 pub(super) fn truncate_wal_step(shared: &ServiceShared, root: &str) -> StepOutcome {
     let store = {

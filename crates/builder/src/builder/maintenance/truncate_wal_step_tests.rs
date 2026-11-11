@@ -24,4 +24,32 @@ mod integration {
         caught_up(&service.shared, &key);
         assert_eq!(truncate_wal_step(&service.shared, &key), StepOutcome::Done("TRUNCATE checkpoint ran".into()));
     }
+
+    #[test]
+    fn a_released_hold_is_a_failed_step_naming_its_root() {
+        let repo = indexed_repo("truncate-closed-repo");
+        let (service, _) = service_with("truncate-closed", |_| {});
+        let key = root_key(&repo);
+        hold_root(&service.shared, &repo);
+        caught_up(&service.shared, &key);
+        service.shared.lock().holds.get_mut(&key).unwrap().closed = true;
+        assert_eq!(
+            truncate_wal_step(&service.shared, &key),
+            StepOutcome::Failed(format!("{key} is not held for writing by the index builder"))
+        );
+    }
+
+    #[test]
+    fn a_hold_another_process_owns_is_a_failed_step_naming_its_root() {
+        let repo = indexed_repo("truncate-not-owner-repo");
+        let (service, _) = service_with("truncate-not-owner", |_| {});
+        let key = root_key(&repo);
+        hold_root(&service.shared, &repo);
+        caught_up(&service.shared, &key);
+        service.shared.lock().holds.get_mut(&key).unwrap().owner = false;
+        assert_eq!(
+            truncate_wal_step(&service.shared, &key),
+            StepOutcome::Failed(format!("{key} is not held for writing by the index builder"))
+        );
+    }
 }
