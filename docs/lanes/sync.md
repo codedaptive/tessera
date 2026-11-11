@@ -240,7 +240,9 @@ What runs today:
 - The Kit release check runs `check_kit_releases`: `git ls-remote --tags origin` in each recorded Kit checkout
   (5 s bound per call), compared against the build's release by full SemVer precedence (`newer_release_tags`, the
   `semver` crate). It is read-only: it fetches nothing, rebuilds nothing and writes no checkout.
-- Truncate is `NotAvailable` until store's public truncate lands (#5370; R-13: never PersistenceKit directly).
+- Truncate calls `Store::truncate_wal` on each held root (R-13: never PersistenceKit directly): `Checkpointed` gives
+  `Done("TRUNCATE checkpoint ran")`; `Refused` or a root this builder does not hold gives `Failed`. It is never
+  `NotAvailable`.
 - Remove-gone and pins are `NotAvailable` until the worktree registry, teardown and the project registry are ported.
 
 The truncate set is the roots this builder holds, not a registry-wide inventory. The server's timer and persisted
