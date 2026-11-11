@@ -129,10 +129,11 @@ pub fn index_repo(
     flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
     result.cancelled = cancelled();
     result.resolution = resolve_step(store, root, options, &mut result, progress);
-    synthesis_step(&mut result, || {
-        let written = synthesize_store(store, &StoreContext::new(store, root))?;
-        Ok((written, store.counts()?.edges))
-    });
+    synthesis_step(
+        &mut result,
+        || synthesize_store(store, &StoreContext::new(store, root)),
+        || store.counts().map(|counts| counts.edges),
+    );
     result.success = !result.cancelled && !matches!(result.resolution, ResolutionOutcome::Failed { .. });
     result.warnings.extend(rebuild_search(store, search));
     if let (Some((git, snapshot)), true) = (&git_state, result.success) {

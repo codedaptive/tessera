@@ -43,6 +43,6 @@ pub struct IndexResult {
     pub resolution: ResolutionOutcome,
     /// Where the time went.
     pub timings: IndexTimings,
-    /// What went wrong without failing the build: a search sidecar call or callback synthesis that failed.
+    /// What went wrong without failing the build: a search sidecar call, callback synthesis or its edge count that failed.
     pub warnings: Vec<String>,
 }
