@@ -22,8 +22,8 @@ const RETRY_PER_MODULE_CEILING: usize = 5000;
 /// With files added or modified (`changed`, the paths the sync re-extracted), the per-name ceiling counts only the
 /// edges stored up to now (`src/index.ts`:1421); otherwise every edge counts. Edges from other files into nodes of a
 /// `delta` name are turned back into pending references (`resurrect_stale_resolution_edges`), and the parked
-/// references the fork retries by those names are pending again: one that failed because two definitions shared
-/// its name can resolve once one is gone. If either reopened anything, `resolve_step` runs again over every pending
+/// references the fork retries by those names are pending again: one that failed for want of a definition, or
+/// of a best match among several, can resolve once the name's definitions change. If either reopened anything, `resolve_step` runs again over every pending
 /// row and its counts are added into the first run's (`counts` are the second run's); a store error there makes
 /// the outcome `Failed`. A store error while reopening is returned.
 pub(super) fn rebind_step(

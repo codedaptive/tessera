@@ -32,7 +32,7 @@ const DEFAULT_RESOLVE_BATCH: usize = 100;
 /// one after each batch the driver persists (the references tried so far in the run), out of the references the
 /// build stored; a run stopped by a store error keeps the reports of the batches before it. A sync passes its
 /// re-extraction's result: every pending reference is tried, not only the ones that sync stored, so the count can
-/// pass that total.
+/// pass that total; a sync's second run (`rebind_step`) reports again from 0 against the same total.
 pub(crate) fn resolve_step(
     store: &Store,
     root: &Path,

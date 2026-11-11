@@ -53,7 +53,7 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, 
 /// The pending references are what this sync wrote: a re-extracted file's references (its old reference rows,
 /// pending or parked, were deleted with its other rows) and the ones resurrected from edges into removed or
 /// replaced nodes, plus any an earlier run left pending. A cold build's resolution deleted the rows it resolved and
-/// parked the rest, so those are not tried again. As in a cold build, the rows this run resolves are deleted and the
+/// parked the rest, so those are not tried again, except the parked ones under a changed definition name (`rebind_step`). As in a cold build, the rows this run resolves are deleted and the
 /// failures parked. A sync that wrote and removed nothing does not resolve: no reference can bind differently. A
 /// store error during resolution is `ResolutionOutcome::Failed` and makes `success` false; the rows the sync wrote
 /// stand. A store error while reopening is returned.

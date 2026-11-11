@@ -26,12 +26,13 @@ use crate::SyncResult;
 /// with matching size and nonzero whole-ms mtime skips reading; otherwise a matching hash refreshes a changed stat.
 /// A tracked grammar-load failure bypasses both shortcuts and is re-extracted even when its bytes match.
 /// Removed files' rows are deleted, added and modified files are extracted again and their rows replaced, pending references are resolved
-/// unless `options.resolve` is off, and search receives changed files after the store's commits (see `run_sync`).
+/// unless `options.resolve` is off, edges and parked references under changed definition names are reopened and
+/// resolved again after a resolution that ran (`rebind_step`), and search receives changed files after the store's commits (see `run_sync`).
 /// An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
 ///
 /// `options` are a cold build's: threads, window, `files_per_batch`, `indexed_at` (the clock read once when
 /// `None`), resolve, `resolve_batch`, git. `progress` is called on this thread, `cancel` stops after the file being
-/// handed over, as in `index_repo`. Errors: a store read or write before resolution that fails ends the sync with
+/// handed over, as in `index_repo`. Errors: a store read or write before resolution, or while reopening references after it, that fails ends the sync with
 /// that error; a file's own failure never does; a store error during resolution is `ResolutionOutcome::Failed` in
 /// the result, with `success` false.
 pub fn sync_repo(

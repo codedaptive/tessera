@@ -7,7 +7,7 @@ use ::shared::UnresolvedReference;
 use ::store::ResolutionEdge;
 
 /// The row ids to delete and the references to store pending in their place, in `candidates`' order (fork
-/// `4fdda779`, `src/extraction/index.ts`:3629-3644). An edge whose source file is in `changed` is skipped: the sync
+/// `4fdda779`, `src/extraction/index.ts`:3629-3643). An edge whose source file is in `changed` is skipped: the sync
 /// re-extracted that file and resolved its references moments ago. An edge without a `refName` stamp is skipped
 /// too (`resurrect_ref_from_dropped_edge` gives `None`): a wrong deletion is a permanent edge loss, so nothing is
 /// deleted that cannot be restored.
