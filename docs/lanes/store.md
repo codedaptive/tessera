@@ -155,6 +155,15 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `storage_values` / `sql_row`, the converters to and from the Kit's `TypedValue`.
 - `store::WAL_HEAL_THRESHOLD_BYTES` (`LazyLock<u64>`): 64 MiB, or `CODEGRAPH_WAL_HEAL_MB` read once per process. `store::resolve_wal_heal_bytes(Option<&str>) -> u64` follows the fork's `Number()` rules: trimmed, decimal/exponent and `0x`/`0o`/`0b` forms accepted; a finite value > 0 gives floor(n x 1 MiB) bytes, saturating at the top of `u64`; anything else gives 64 MiB.
 - `Store::wal_size_bytes() -> u64`: the WAL's size as PersistenceKit reports it (`StorageIntrospection::stats`): 32 + frames x (page_size + 24), 0 with no frames or when stats fail. `GraphCounts` is unchanged.
+- `Store::truncate_wal(&self) -> TruncateOutcome` (writer only): one TRUNCATE checkpoint through PersistenceKit, stopped
+  before VACUUM. `store::TruncateOutcome::Checkpointed` means the TRUNCATE ran; it may have been busy, so it does not
+  mean the WAL is empty. `Refused` means the result did not show that a checkpoint ran: the store is a reader (no Kit
+  maintenance), a write transaction is open on the same Store, or the Kit refused. It takes the connection lock, so it
+  never overlaps the connection swap inside `Store::reconnect`.
+- `store::checkpoint_wal_only(&dyn Storage) -> Result<MaintenanceReport, MaintenanceError>`: the Kit's maintenance
+  cancelled after its WAL checkpoint, so VACUUM never runs (S-63; moved here from `shared` by S-86). It returns the
+  Kit's raw result: `Err(Cancelled { at_phase: Vacuum })` is the only answer that proves the checkpoint ran; each caller
+  keeps its own reading of it (K-39). Store's WAL heal and the search base build use it.
 
 ## WAL heal
 
