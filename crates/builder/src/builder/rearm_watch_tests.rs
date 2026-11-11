@@ -1,3 +1,4 @@
+use super::rearm_watch;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -70,46 +71,50 @@ fn rearms(recorded: &Recorded, root: &Path) -> usize {
     recorded.logs.all().iter().filter(|l| **l == line).count()
 }
 
-#[test]
-fn an_ensure_rearms_a_parked_watcher_and_one_parked_again_within_the_cooldown_is_not_rearmed() {
-    // slow: contention retries and catch-up commits run through the real builder queue.
-    let clock = Arc::new(Mutex::new(Instant::now()));
-    let held_clock = clock.clone();
-    let (root, service, recorded) = parked("rearm-ensure", |options| {
-        fast_watch_with_rearm_clock(options, Arc::new(move || *held_clock.lock().unwrap()));
-    });
-    let key = root.to_string_lossy().into_owned();
-    let from = recorded.sent.all().len();
-    assert_eq!(ensure_root(&service.shared, &key), EnsureOutcome::Ready { root: key.clone() });
-    assert_eq!(rearms(&recorded, &root), 1);
-    assert!(service.freshness(&root).unwrap().watching, "watching again");
-    // The catch-up clears the reason; the held clock keeps the second park within the cooldown regardless of load.
-    let cleared = |sent: &[BuilderToServer]| states_after(sent, from).iter().any(|s| s.watching && s.degraded_reason.is_none());
-    assert!(recorded.sent.wait_for_within(HANG, cleared), "the catch-up after the re-arm commits");
-    park(&service, &recorded, &root, "pub fn a() {}\npub fn a3() {}\n");
-    assert_eq!(ensure_root(&service.shared, &key), EnsureOutcome::Ready { root: key.clone() });
-    assert_eq!(rearms(&recorded, &root), 1, "the watcher's cooldown holds the second re-arm");
-    assert!(!service.freshness(&root).unwrap().watching, "still parked");
+mod integration {
+    use super::*;
 
-    // watch-sync's private LOCK_REARM_COOLDOWN is 30 s; advance past it without a wall-clock wait.
-    *clock.lock().unwrap() += Duration::from_secs(31);
-    assert_eq!(ensure_root(&service.shared, &key), EnsureOutcome::Ready { root: key.clone() });
-    assert_eq!(rearms(&recorded, &root), 2, "the elapsed cooldown permits another re-arm");
-    assert!(service.freshness(&root).unwrap().watching, "watching after the cooldown");
-}
+    #[test]
+    fn an_ensure_rearms_a_parked_watcher_and_one_parked_again_within_the_cooldown_is_not_rearmed() {
+        // slow: contention retries and catch-up commits run through the real builder queue.
+        let clock = Arc::new(Mutex::new(Instant::now()));
+        let held_clock = clock.clone();
+        let (root, service, recorded) = parked("rearm-ensure", |options| {
+            fast_watch_with_rearm_clock(options, Arc::new(move || *held_clock.lock().unwrap()));
+        });
+        let key = root.to_string_lossy().into_owned();
+        let from = recorded.sent.all().len();
+        assert_eq!(ensure_root(&service.shared, &key), EnsureOutcome::Ready { root: key.clone() });
+        assert_eq!(rearms(&recorded, &root), 1);
+        assert!(service.freshness(&root).unwrap().watching, "watching again");
+        // The catch-up clears the reason; the held clock keeps the second park within the cooldown regardless of load.
+        let cleared = |sent: &[BuilderToServer]| states_after(sent, from).iter().any(|s| s.watching && s.degraded_reason.is_none());
+        assert!(recorded.sent.wait_for_within(HANG, cleared), "the catch-up after the re-arm commits");
+        park(&service, &recorded, &root, "pub fn a() {}\npub fn a3() {}\n");
+        assert_eq!(ensure_root(&service.shared, &key), EnsureOutcome::Ready { root: key.clone() });
+        assert_eq!(rearms(&recorded, &root), 1, "the watcher's cooldown holds the second re-arm");
+        assert!(!service.freshness(&root).unwrap().watching, "still parked");
 
-#[test]
-fn a_caught_up_rearms_a_parked_watcher() {
-    // slow: real contention retries park the watcher before catch-up re-arms it.
-    let (root, service, recorded) = parked("rearm-caught-up", fast_watch);
-    caught_up(&service.shared, &root.to_string_lossy());
-    assert_eq!(rearms(&recorded, &root), 1);
-    assert!(service.freshness(&root).unwrap().watching);
-}
+        // watch-sync's private LOCK_REARM_COOLDOWN is 30 s; advance past it without a wall-clock wait.
+        *clock.lock().unwrap() += Duration::from_secs(31);
+        assert_eq!(ensure_root(&service.shared, &key), EnsureOutcome::Ready { root: key.clone() });
+        assert_eq!(rearms(&recorded, &root), 2, "the elapsed cooldown permits another re-arm");
+        assert!(service.freshness(&root).unwrap().watching, "watching after the cooldown");
+    }
 
-#[test]
-fn a_root_not_held_has_nothing_to_rearm() {
-    let (service, recorded) = service_with("rearm-unheld", fast_watch);
-    super::rearm_watch::rearm_watch(&service.shared, Path::new("/nowhere"));
-    assert!(recorded.logs.all().is_empty());
+    #[test]
+    fn a_caught_up_rearms_a_parked_watcher() {
+        // slow: real contention retries park the watcher before catch-up re-arms it.
+        let (root, service, recorded) = parked("rearm-caught-up", fast_watch);
+        caught_up(&service.shared, &root.to_string_lossy());
+        assert_eq!(rearms(&recorded, &root), 1);
+        assert!(service.freshness(&root).unwrap().watching);
+    }
+
+    #[test]
+    fn a_root_not_held_has_nothing_to_rearm() {
+        let (service, recorded) = service_with("rearm-unheld", fast_watch);
+        super::rearm_watch::rearm_watch(&service.shared, Path::new("/nowhere"));
+        assert!(recorded.logs.all().is_empty());
+    }
 }
