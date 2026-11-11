@@ -4,7 +4,6 @@
 
 #[macro_use]
 mod string_enum;
-pub mod checkpoint_wal_only;
 mod edge;
 mod edge_kind;
 mod extraction_error;
@@ -42,7 +41,6 @@ pub mod test_pids;
 pub mod test_repo;
 #[doc(hidden)]
 pub mod test_support;
-pub use checkpoint_wal_only::checkpoint_wal_only;
 pub use edge::Edge;
 pub use edge_kind::EdgeKind;
 pub use extraction_error::ExtractionError;
@@ -72,8 +70,6 @@ pub use sensitive_path::{
 pub use severity::Severity;
 pub use unresolved_reference::UnresolvedReference;
 pub use visibility::Visibility;
-#[cfg(test)]
-mod checkpoint_wal_only_tests;
 #[cfg(test)]
 mod edge_kind_tests;
 #[cfg(test)]
