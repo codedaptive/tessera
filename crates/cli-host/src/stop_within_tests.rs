@@ -3,6 +3,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc};
 use std::time::Duration;
 
+// Bounds only a hang, so it is generous and load does not decide the result (S-34 rule 2).
+const HANG_GUARD: Duration = Duration::from_secs(10);
+
 #[test]
 fn overrun_releases_a_blocked_stop_on_the_calling_thread() {
     let (done_tx, done_rx) = mpsc::channel();
@@ -29,7 +32,7 @@ fn overrun_releases_a_blocked_stop_on_the_calling_thread() {
         done_tx.send(calls.load(Ordering::SeqCst)).unwrap();
     });
     stop_returning_rx
-        .recv_timeout(Duration::from_secs(10))
+        .recv_timeout(HANG_GUARD)
         .expect("overrun did not release stop");
     assert!(
         done_rx.recv_timeout(Duration::from_millis(100)).is_err(),
@@ -38,7 +41,7 @@ fn overrun_releases_a_blocked_stop_on_the_calling_thread() {
     watcher_release_tx.send(()).unwrap();
     assert_eq!(
         done_rx
-            .recv_timeout(Duration::from_secs(10))
+            .recv_timeout(HANG_GUARD)
             .expect("stop_within hung"),
         1
     );
@@ -60,7 +63,7 @@ fn immediate_stop_cancels_the_long_watcher_without_calling_overrun() {
         done_tx.send(()).unwrap();
     });
     done_rx
-        .recv_timeout(Duration::from_secs(3))
+        .recv_timeout(HANG_GUARD)
         .expect("watcher did not end promptly");
     assert_eq!(calls.load(Ordering::SeqCst), 0);
 }
