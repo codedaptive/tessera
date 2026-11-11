@@ -13,62 +13,6 @@ use crate::JobKind;
 use ::watch_sync::WatchSyncError;
 
 #[test]
-fn the_open_takes_the_writer_slot_opens_the_index_watches_and_queues_the_catch_up() {
-    let root = indexed_repo("open-job-repo");
-    let (shared, recorded) = idle_shared("open-job");
-    let key = root.to_string_lossy().into_owned();
-    shared.lock().holds.insert(key.clone(), Hold::opening(1));
-    assert_eq!(open_job(&shared, &key), Ok(()));
-    let watch = {
-        let mut state = shared.lock();
-        let hold = state.holds.get_mut(&key).unwrap();
-        assert_eq!((hold.phase.clone(), hold.owner, hold.store.is_some()), (HoldPhase::Held, true, true));
-        let waiting: Vec<JobKind> = state.queue.state().waiting.iter().map(|job| job.kind).collect();
-        assert_eq!(waiting, [JobKind::CatchUp]);
-        state.holds.get_mut(&key).unwrap().watch.take().expect("a watcher")
-    };
-    assert!(watch.is_active());
-    drop(watch);
-    let writer = read_writer_lock(&root, WRITER_LOCK_FILE).unwrap();
-    assert_eq!((writer.pid, writer.mode.as_str()), (std::process::id(), "builder"));
-    assert!(recorded.logs.all().iter().any(|l| l.starts_with(&format!("File watcher active for {key}"))));
-}
-
-#[test]
-fn a_root_another_live_process_writes_is_held_without_writes() {
-    let root = indexed_repo("open-job-foreign-repo");
-    let other = OtherProcess::start();
-    let (shared, _) = idle_shared("open-job-foreign");
-    other.holds(&root, WRITER_LOCK_FILE);
-    let key = root.to_string_lossy().into_owned();
-    shared.lock().holds.insert(key.clone(), Hold::opening(1));
-    assert_eq!(open_job(&shared, &key), Ok(()));
-    let state = shared.lock();
-    let hold = &state.holds[&key];
-    assert!(matches!(hold.phase, HoldPhase::Foreign { .. }), "{:?}", hold.phase);
-    assert!(!hold.owner && hold.store.is_none() && hold.watch.is_none() && hold.caught_up);
-    assert!(state.queue.state().waiting.is_empty(), "no catch-up for a root this process does not write");
-    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(other.0.id()), "the owner's record stays");
-}
-
-#[test]
-fn an_open_that_ends_after_a_stop_began_keeps_no_watcher_and_queues_no_catch_up() {
-    let root = indexed_repo("open-job-stopping-repo");
-    let (shared, _) = idle_shared("open-job-stopping");
-    let key = root.to_string_lossy().into_owned();
-    {
-        let mut state = shared.lock();
-        state.holds.insert(key.clone(), Hold::opening(1));
-        state.stopping = true;
-    }
-    assert_eq!(open_job(&shared, &key), Ok(()));
-    let state = shared.lock();
-    let hold = &state.holds[&key];
-    assert!(hold.owner && hold.store.is_some() && hold.watch.is_none(), "released by the stop, which owns it now");
-    assert!(state.queue.state().waiting.is_empty());
-}
-
-#[test]
 fn a_hold_released_while_its_open_waited_opens_nothing() {
     let root = indexed_repo("open-job-closed-repo");
     let (shared, _) = idle_shared("open-job-closed");
@@ -79,26 +23,6 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
     assert_eq!(open_job(&shared, &key), Ok(()));
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
     assert!(shared.lock().holds[&key].store.is_none());
-}
-
-#[test]
-fn an_index_another_connection_is_writing_fails_the_open_with_the_services_busy_timeout() {
-    let root = indexed_repo("open-job-busy-repo");
-    let (shared, _) = idle_shared_with("open-job-busy", |o| o.timing.store_busy_timeout = Duration::from_millis(200));
-    let key = root.to_string_lossy().into_owned();
-    shared.lock().holds.insert(key.clone(), Hold::opening(1));
-    let other = rusqlite::Connection::open(database_path(&root)).unwrap();
-    other.execute_batch("BEGIN IMMEDIATE").unwrap();
-    let _ = take_opened_with();
-    let outcome = open_job(&shared, &key);
-    let timeouts = take_opened_with();
-    other.execute_batch("ROLLBACK").unwrap();
-    assert!(matches!(outcome, Err(WatchSyncError::Failed(_))), "{outcome:?}");
-    assert_eq!(timeouts, [shared.options.timing.store_busy_timeout], "the store is asked exactly once");
-    assert_eq!(timeouts[0], Duration::from_millis(200), "the fixture's service timeout");
-    assert_ne!(timeouts[0], Duration::from_secs(30), "not open_writer's default");
-    assert!(matches!(shared.lock().holds[&key].phase, HoldPhase::Failed(_)));
-    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is let go");
 }
 
 // Fork holder.ts:364-373.
@@ -126,4 +50,84 @@ fn fenced_queued_open_serves_nothing_and_does_not_take_writer_pid() {
     assert!(!hold.owner && hold.store.is_none() && hold.watch.is_none() && hold.caught_up);
     assert!(state.queue.state().waiting.is_empty(), "no catch-up is queued");
     state.fences.release_all();
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn the_open_takes_the_writer_slot_opens_the_index_watches_and_queues_the_catch_up() {
+        let root = indexed_repo("open-job-repo");
+        let (shared, recorded) = idle_shared("open-job");
+        let key = root.to_string_lossy().into_owned();
+        shared.lock().holds.insert(key.clone(), Hold::opening(1));
+        assert_eq!(open_job(&shared, &key), Ok(()));
+        let watch = {
+            let mut state = shared.lock();
+            let hold = state.holds.get_mut(&key).unwrap();
+            assert_eq!((hold.phase.clone(), hold.owner, hold.store.is_some()), (HoldPhase::Held, true, true));
+            let waiting: Vec<JobKind> = state.queue.state().waiting.iter().map(|job| job.kind).collect();
+            assert_eq!(waiting, [JobKind::CatchUp]);
+            state.holds.get_mut(&key).unwrap().watch.take().expect("a watcher")
+        };
+        assert!(watch.is_active());
+        drop(watch);
+        let writer = read_writer_lock(&root, WRITER_LOCK_FILE).unwrap();
+        assert_eq!((writer.pid, writer.mode.as_str()), (std::process::id(), "builder"));
+        assert!(recorded.logs.all().iter().any(|l| l.starts_with(&format!("File watcher active for {key}"))));
+    }
+
+    #[test]
+    fn a_root_another_live_process_writes_is_held_without_writes() {
+        let root = indexed_repo("open-job-foreign-repo");
+        let other = OtherProcess::start();
+        let (shared, _) = idle_shared("open-job-foreign");
+        other.holds(&root, WRITER_LOCK_FILE);
+        let key = root.to_string_lossy().into_owned();
+        shared.lock().holds.insert(key.clone(), Hold::opening(1));
+        assert_eq!(open_job(&shared, &key), Ok(()));
+        let state = shared.lock();
+        let hold = &state.holds[&key];
+        assert!(matches!(hold.phase, HoldPhase::Foreign { .. }), "{:?}", hold.phase);
+        assert!(!hold.owner && hold.store.is_none() && hold.watch.is_none() && hold.caught_up);
+        assert!(state.queue.state().waiting.is_empty(), "no catch-up for a root this process does not write");
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(other.0.id()), "the owner's record stays");
+    }
+
+    #[test]
+    fn an_open_that_ends_after_a_stop_began_keeps_no_watcher_and_queues_no_catch_up() {
+        let root = indexed_repo("open-job-stopping-repo");
+        let (shared, _) = idle_shared("open-job-stopping");
+        let key = root.to_string_lossy().into_owned();
+        {
+            let mut state = shared.lock();
+            state.holds.insert(key.clone(), Hold::opening(1));
+            state.stopping = true;
+        }
+        assert_eq!(open_job(&shared, &key), Ok(()));
+        let state = shared.lock();
+        let hold = &state.holds[&key];
+        assert!(hold.owner && hold.store.is_some() && hold.watch.is_none(), "released by the stop, which owns it now");
+        assert!(state.queue.state().waiting.is_empty());
+    }
+
+    #[test]
+    fn an_index_another_connection_is_writing_fails_the_open_with_the_services_busy_timeout() {
+        let root = indexed_repo("open-job-busy-repo");
+        let (shared, _) = idle_shared_with("open-job-busy", |o| o.timing.store_busy_timeout = Duration::from_millis(200));
+        let key = root.to_string_lossy().into_owned();
+        shared.lock().holds.insert(key.clone(), Hold::opening(1));
+        let other = rusqlite::Connection::open(database_path(&root)).unwrap();
+        other.execute_batch("BEGIN IMMEDIATE").unwrap();
+        let _ = take_opened_with();
+        let outcome = open_job(&shared, &key);
+        let timeouts = take_opened_with();
+        other.execute_batch("ROLLBACK").unwrap();
+        assert!(matches!(outcome, Err(WatchSyncError::Failed(_))), "{outcome:?}");
+        assert_eq!(timeouts, [shared.options.timing.store_busy_timeout], "the store is asked exactly once");
+        assert_eq!(timeouts[0], Duration::from_millis(200), "the fixture's service timeout");
+        assert_ne!(timeouts[0], Duration::from_secs(30), "not open_writer's default");
+        assert!(matches!(shared.lock().holds[&key].phase, HoldPhase::Failed(_)));
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is let go");
+    }
 }
