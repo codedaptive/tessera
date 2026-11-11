@@ -1,7 +1,7 @@
 //! The builder's rebuild fences over JSON lines: `fence` takes the root's `rebuild.pid`, `drain` and `unfence`
 //! answer once the root's jobs are done, and `unfence` lets the lock go; another live process's `rebuild.pid`
 //! refuses the fence; a `null` kind and a relative root are refused with the fork's messages (4fdda779
-//! fences.ts, service.ts:121-126).
+//! fences.ts, service.ts:121-126); `ensure` of a fenced, indexed root answers `building` and opens nothing.
 
 use std::path::Path;
 use std::process::{Child, Command};
