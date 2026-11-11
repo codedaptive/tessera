@@ -22,11 +22,15 @@ fn fence_kind_parse_rejects_every_other_scalar_with_its_text() {
     }
 }
 
-// Fork fences.ts:46-49: only the two kinds are accepted; arrays and objects are refused too.
+// Fork fences.ts:46-49: only the two kinds are accepted, case included; arrays and objects are refused with their
+// compact JSON.
 #[test]
 fn fence_kind_parse_refuses_arrays_and_objects() {
-    for value in [json!([1, 2]), json!({"x": 1}), json!("Index")] {
-        let refused = FenceKind::parse(Some(&value)).expect_err("only index and release are kinds");
-        assert!(refused.starts_with("unknown fence kind: "), "{refused}");
+    for (value, error) in [
+        (json!([1, 2]), "unknown fence kind: [1,2]"),
+        (json!({"x": 1}), "unknown fence kind: {\"x\":1}"),
+        (json!("Index"), "unknown fence kind: Index"),
+    ] {
+        assert_eq!(FenceKind::parse(Some(&value)), Err(error.to_string()));
     }
 }

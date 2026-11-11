@@ -1,5 +1,5 @@
-use super::builder_test_support::{idle_shared, repo, OtherProcess};
-use super::{FenceKind, REBUILD_IN_PROGRESS_MESSAGE};
+use super::builder_test_support::{idle_shared, repo};
+use super::FenceKind;
 use crate::{JobKind, QueuedJob};
 use ::host_lock::writer::{read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire, REBUILD_LOCK_FILE};
 
@@ -30,22 +30,6 @@ fn fence_refuses_a_root_already_fenced() {
     );
     assert!(!state.fences.is_removing(&root), "the first lease, an index fence, is kept");
     state.fences.release_all();
-}
-
-// Fork fences.ts:137: another live process's rebuild.pid refuses the fence and stays its own.
-#[test]
-fn fence_refuses_another_live_process_rebuild_lock() {
-    let root = repo("fence-foreign");
-    let child = OtherProcess::start();
-    child.holds(&root, REBUILD_LOCK_FILE);
-    let (shared, _) = idle_shared("fence-foreign");
-    let mut state = shared.lock();
-    assert_eq!(
-        state.fences.fence(&root.to_string_lossy(), FenceKind::Index, None),
-        Err(REBUILD_IN_PROGRESS_MESSAGE.to_string())
-    );
-    assert!(!state.fences.is_fenced(&root));
-    assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE).unwrap().pid, child.0.id());
 }
 
 // Fork fences.ts:138-142: this pid's rebuild.pid under a running cold build of the root is in use, not a leftover.

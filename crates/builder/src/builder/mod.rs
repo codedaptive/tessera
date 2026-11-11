@@ -1,4 +1,6 @@
-//! Lead allowance (sync-maintenance-job): this bridge declares builder files and their tests, exceeded 150 lines before this request, and keeps maintenance files in their own folder.
+//! Lead allowance (sync-maintenance-job, sync-builder-fences): a bridge allowed past 150 lines because it only
+//! declares and re-exports this folder's files and their tests (small-files rule 3); maintenance files keep their
+//! own folder.
 //! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
 //! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
 //! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; `format_job_line`
@@ -187,6 +189,8 @@ mod queue_watch_sync_tests;
 #[cfg(test)]
 mod rearm_watch_tests;
 #[cfg(test)]
+mod rebuild_fences_default_tests;
+#[cfg(test)]
 mod rebuild_fences_drop_locks_tests;
 #[cfg(test)]
 mod rebuild_fences_fence_tests;
@@ -205,9 +209,17 @@ mod rebuild_fences_require_live_tests;
 #[cfg(test)]
 mod rebuild_in_progress_message_tests;
 #[cfg(test)]
+mod rebuild_lease_assert_live_tests;
+#[cfg(test)]
 mod rebuild_lease_is_idle_tests;
 #[cfg(test)]
-mod rebuild_lease_tests;
+mod rebuild_lease_note_writer_tests;
+#[cfg(test)]
+mod rebuild_lease_test_support;
+#[cfg(test)]
+mod rebuild_lease_track_tests;
+#[cfg(test)]
+mod rebuild_lease_writer_tests;
 #[cfg(test)]
 mod release_root_tests;
 #[cfg(test)]

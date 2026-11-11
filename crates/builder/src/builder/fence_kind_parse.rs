@@ -5,9 +5,10 @@ use serde_json::Value;
 use super::FenceKind;
 
 impl FenceKind {
-    /// The kind is IPC data: absent is `Index`, `"index"` and `"release"` are theirs, and anything else, a present
-    /// `null` included, is refused as "unknown fence kind: <value>". The value reads as the fork's `String(raw)`
-    /// does for a string, `null`, a number or a boolean; an array or an object reads as its JSON.
+    /// The kind is IPC data: absent is `Index`, `"index"` and `"release"` (case as written) are theirs, and anything
+    /// else, a present `null` included, is refused as "unknown fence kind: <value>". The value reads as the fork's
+    /// `String(raw)` does for a string (bare), `null`, a number or a boolean; an array or an object reads as its
+    /// compact JSON (`[1,2]`, `{"x":1}`).
     pub fn parse(raw: Option<&Value>) -> Result<FenceKind, String> {
         match raw {
             None => Ok(FenceKind::Index),

@@ -8,8 +8,9 @@ impl BuilderClient {
     /// Return once no job of `root` runs or waits on the builder's queue, one that reads `root` as its seed source
     /// included; jobs of other roots are not waited for. Return at once when the builder is down: it runs no job.
     /// Never fails: any failure of the request is taken as the builder having exited, so a refusal of the root is
-    /// not told apart from it. No timeout: a running index is waited for; a `Release` fence taken first keeps new
-    /// jobs of the root from starting, so this ends (4fdda779 client.ts:184-200).
+    /// not told apart from it. No timeout: a running index is waited for. A fence taken first refuses the root's
+    /// hold opens and their retries and its cold builds, but sync and watch-sync jobs of a fenced root are still
+    /// queued, and this waits for those too (4fdda779 client.ts:184-200).
     pub fn drain(&self, root: &str) {
         if !self.shared.lock().up {
             return;
