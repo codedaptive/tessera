@@ -47,7 +47,7 @@ fn signal_handler_child(name: &str) {
     use std::os::unix::process::CommandExt;
     let mut command = Command::new(std::env::current_exe().unwrap());
     command.args(["--exact", name, "--ignored", "--nocapture"]);
-    if name == "builder_process::run_builder_tests::signal_guards_child" {
+    if name == "builder_process::run_builder_tests::integration::signal_guards_child" {
         // Launched as a gate may launch it, with both signals ignored: ignored dispositions survive exec, so the
         // child must set the defaults it checks itself.
         // SAFETY: the child calls only async-signal-safe signal before exec.
@@ -67,51 +67,6 @@ fn signal_handler_child(name: &str) {
         std::thread::sleep(Duration::from_millis(25));
     };
     assert!(status.success(), "signal handler child failed: {status}");
-}
-
-#[test]
-#[ignore = "isolated signal-handler child"]
-fn signal_guards_child() {
-    use super::install_stop_signals::install_stop_signals;
-    for signal in [libc::SIGTERM, libc::SIGINT] {
-        // SAFETY: the disposable child sets its own signal dispositions before installing handlers.
-        unsafe { libc::signal(signal, libc::SIG_DFL) };
-    }
-    let (first, _) = install_stop_signals();
-    let (second, second_source) = install_stop_signals();
-    drop(first);
-    for signal in [libc::SIGTERM, libc::SIGINT] {
-        // SAFETY: the isolated child temporarily inspects and restores its own signal disposition.
-        let previous = unsafe { libc::signal(signal, libc::SIG_IGN) };
-        unsafe { libc::signal(signal, previous) };
-        assert_ne!(previous, libc::SIG_DFL, "a live guard must keep the handler installed");
-        assert_ne!(previous, libc::SIG_IGN, "a live guard must not ignore the signal");
-    }
-    // SAFETY: the second guard is live in this disposable child process.
-    assert_eq!(unsafe { libc::raise(libc::SIGTERM) }, 0);
-    assert!(second_source(), "the remaining guard receives signals");
-    drop(second);
-    for signal in [libc::SIGTERM, libc::SIGINT] {
-        // SAFETY: the isolated child checks and restores its own signal disposition.
-        let previous = unsafe { libc::signal(signal, libc::SIG_IGN) };
-        unsafe { libc::signal(signal, previous) };
-        assert_eq!(previous, libc::SIG_DFL, "the last guard restores the default");
-    }
-}
-
-#[test]
-#[ignore = "isolated signal-handler child"]
-fn signal_delivery_child() {
-    use super::install_stop_signals::install_stop_signals;
-    let (_first, first_source) = install_stop_signals();
-    // SAFETY: the handler was just installed in this disposable child process.
-    assert_eq!(unsafe { libc::raise(libc::SIGTERM) }, 0);
-    assert!(first_source(), "the first run observes its signal");
-    let (_second, second_source) = install_stop_signals();
-    assert!(first_source(), "starting a second run must not erase the first run's signal");
-    // SAFETY: both guards are still live in this disposable child process.
-    assert_eq!(unsafe { libc::raise(libc::SIGINT) }, 0);
-    assert!(first_source() && second_source(), "a signal reaches every active run");
 }
 
 struct Other(Child);
@@ -480,16 +435,61 @@ mod integration {
         assert!(!ended_before_return, "the running job remained blocked through exit");
     }
 
+    #[test]
+    #[ignore = "isolated signal-handler child"]
+    fn signal_guards_child() {
+        use super::super::install_stop_signals::install_stop_signals;
+        for signal in [libc::SIGTERM, libc::SIGINT] {
+            // SAFETY: the disposable child sets its own signal dispositions before installing handlers.
+            unsafe { libc::signal(signal, libc::SIG_DFL) };
+        }
+        let (first, _) = install_stop_signals();
+        let (second, second_source) = install_stop_signals();
+        drop(first);
+        for signal in [libc::SIGTERM, libc::SIGINT] {
+            // SAFETY: the isolated child temporarily inspects and restores its own signal disposition.
+            let previous = unsafe { libc::signal(signal, libc::SIG_IGN) };
+            unsafe { libc::signal(signal, previous) };
+            assert_ne!(previous, libc::SIG_DFL, "a live guard must keep the handler installed");
+            assert_ne!(previous, libc::SIG_IGN, "a live guard must not ignore the signal");
+        }
+        // SAFETY: the second guard is live in this disposable child process.
+        assert_eq!(unsafe { libc::raise(libc::SIGTERM) }, 0);
+        assert!(second_source(), "the remaining guard receives signals");
+        drop(second);
+        for signal in [libc::SIGTERM, libc::SIGINT] {
+            // SAFETY: the isolated child checks and restores its own signal disposition.
+            let previous = unsafe { libc::signal(signal, libc::SIG_IGN) };
+            unsafe { libc::signal(signal, previous) };
+            assert_eq!(previous, libc::SIG_DFL, "the last guard restores the default");
+        }
+    }
+
+    #[test]
+    #[ignore = "isolated signal-handler child"]
+    fn signal_delivery_child() {
+        use super::super::install_stop_signals::install_stop_signals;
+        let (_first, first_source) = install_stop_signals();
+        // SAFETY: the handler was just installed in this disposable child process.
+        assert_eq!(unsafe { libc::raise(libc::SIGTERM) }, 0);
+        assert!(first_source(), "the first run observes its signal");
+        let (_second, second_source) = install_stop_signals();
+        assert!(first_source(), "starting a second run must not erase the first run's signal");
+        // SAFETY: both guards are still live in this disposable child process.
+        assert_eq!(unsafe { libc::raise(libc::SIGINT) }, 0);
+        assert!(first_source() && second_source(), "a signal reaches every active run");
+    }
+
     // slow: starts a separate test process to isolate its signal handlers.
     #[test]
     fn handlers_keep_installed_until_the_last_drop() {
-        signal_handler_child("builder_process::run_builder_tests::signal_guards_child");
+        signal_handler_child("builder_process::run_builder_tests::integration::signal_guards_child");
     }
 
     // slow: starts a separate test process to isolate its signal handlers.
     #[test]
     fn handlers_second_install_does_not_erase_a_signal() {
-        signal_handler_child("builder_process::run_builder_tests::signal_delivery_child");
+        signal_handler_child("builder_process::run_builder_tests::integration::signal_delivery_child");
     }
 
     // slow: real queue startup and shutdown are guarded for load.
