@@ -36,7 +36,8 @@ included; the bracketed number leaves test files out. These are line counts, not
 - `crate::extract`: 54 [26]. `ScanConfig`, `load_scan_config`, `scan_directory`, `build_scope_ignore`
   (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:5`, `crates/repo-state/src/engine/whole_tree_candidates.rs:7`).
 - `crate::resolve`: 6 [6]. The resolution step and dropped-edge resurrection (`crates/index/src/index/resolve_step.rs:8-10`,
-  `crates/index/src/engine/reattach_edges.rs:5`).
+  `crates/index/src/engine/reattach_edges.rs:5`). A sync runs `resolve_step` a second time when the rebind reopened
+  anything (`crates/index/src/engine/rebind_step.rs`).
 - `crate::shared`: 82 [38]. `ExtractionError`, `PROGRAM_NAME` (`crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3`), and the
   git helpers `canonical_path` and `git_env_removes` (`crates/repo-state/src/worktree/detect_worktree_index_mismatch.rs:7`,
   `crates/repo-state/src/git/system_git_run.rs`).
@@ -240,7 +241,9 @@ What runs today:
 - The Kit release check runs `check_kit_releases`: `git ls-remote --tags origin` in each recorded Kit checkout
   (5 s bound per call), compared against the build's release by full SemVer precedence (`newer_release_tags`, the
   `semver` crate). It is read-only: it fetches nothing, rebuilds nothing and writes no checkout.
-- Truncate is `NotAvailable` until store's public truncate lands (#5370; R-13: never PersistenceKit directly).
+- Truncate calls `Store::truncate_wal` on each held root (R-13: never PersistenceKit directly): `Checkpointed` gives
+  `Done("TRUNCATE checkpoint ran")`; `Refused` or a root this builder does not hold gives `Failed`. It is never
+  `NotAvailable`.
 - Remove-gone and pins are `NotAvailable` until the worktree registry, teardown and the project registry are ported.
 
 The truncate set is the roots this builder holds, not a registry-wide inventory. The server's timer and persisted
@@ -391,9 +394,10 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1552-1597`, #1187) and the `pending_refs_*` fields are
    absent. Pending-only recovery on an unchanged tree is not implemented. Parked as group 3.
 7. **Engine pieces not ported yet** (`reports/sync-engine-notes.md`, "Not ported", 2026-10-31; checked with `rg` over
-   `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src` on 2026-11-03): the definition delta and `resurrectStaleResolutionEdges`, Python resurrection,
-   `reopenReferencesThroughRemovedFiles`, the parked-reference requeue (store's `requeue_retryable_parked_references`
-   has no sync caller yet: parked group 3). Ported: `healZeroNodeRows` (`sync_repo` heals error-free zero-node rows
+   `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src` on 2026-11-03): Python resurrection and
+   `reopenReferencesThroughRemovedFiles`. Ported: the definition delta, `resurrectStaleResolutionEdges` and the
+   parked-reference reopen by changed definition name (`engine/rebind_step.rs`, `definition_delta.rs`,
+   `resurrect_stale_resolution_edges.rs`; sync-rebind-reopen, f73a5648; fork `src/index.ts`:1634-1656); `healZeroNodeRows` (`sync_repo` heals error-free zero-node rows
    before the full reconcile) and the size and nonzero-mtime pre-filter, with the same-bytes stat refresh in one
    `write_batch` (sync-resurrect-heal, ef132124); edges moved onto a replaced file's new nodes, or turned back into
    pending references when their target goes
@@ -443,10 +447,13 @@ From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
    pre-filter, the same-bytes stat refresh, the 30 s cold-build busy timeout, and the K-48 `parser_error` retry. The
    short sync timeout is unchanged. The before-and-after measurement is still missing. Follow-up queued in the lane:
    grammar-unavailable (the fork stores no row, index.ts:2671).
-2. **Parked group 3** (`sync-resurrect-parked`): the bounded parked-reference retry through store's
+2. **Parked group 3** (`sync-resurrect-parked`): the by-name requeue is done in `rebind_step` (f73a5648), with the
+   fork's per-name and per-module ceilings. Still open: the bounded parked-reference retry through store's
    `requeue_retryable_parked_references` and `reference_tail::module_reference_keys` (store's read "S7" in
    `reports/sync-resurrect-design.md`, not settled S-7; on main), and the S-20 pending-only orphan sweep, with resolving
    and linking progress and `SyncResult.pending_refs_processed`, `_resolved` and `_unresolved`. Design:
    `reports/sync-resurrect-design.md`, `reports/sync-resurrect-parked-S20.md`.
-3. **After group 3:** the reopen design, then rebind, importers and workspace. The named backlog (registry, seed,
+3. **Rebind and reopen: done** (sync-rebind-reopen, f73a5648; it did not wait on group 3). Next: the S-91 parity items
+   (first resolution pass limited to the changed files; cold-build and sync-time synthesis), then importers and
+   workspace. The named backlog (registry, seed,
    cold build, teardown, fresh, lifecycle CLI) is unchanged (`todo.md`, item 5).

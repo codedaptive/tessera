@@ -13,8 +13,8 @@ use crate::search::rank::fts5_bm25;
 use crate::search::rank::phrase_column_instances;
 use crate::search::rank::Fts5PhraseInRow;
 use crate::search::rank::FORK_BM25_WEIGHTS;
-use crate::search::tokenize::fts_tokens;
-use crate::search::tokenize::FtsToken;
+use ::fts_tokens::fts_tokens;
+use ::fts_tokens::FtsToken;
 
 /// The rows FTS5 returns for the fork's `"term"* OR "term"* ...` query over `text`, with `|bm25(nodes_fts, 0, 20,
 /// 5, 1, 2)|` as each one's score.

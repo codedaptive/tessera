@@ -1,13 +1,55 @@
-use super::truncate_wal_step::truncate_wal_step;
-use super::StepOutcome;
+mod integration {
+    use super::super::super::builder_test_support::{idle_shared, indexed_repo, service_with};
+    use super::super::super::caught_up::caught_up;
+    use super::super::super::hold_root::hold_root;
+    use super::super::super::root_key::root_key;
+    use super::super::truncate_wal_step::truncate_wal_step;
+    use super::super::StepOutcome;
 
-#[test]
-fn truncate_is_not_available_until_the_store_seam_lands() {
-    match truncate_wal_step("/x/r") {
-        StepOutcome::NotAvailable(reason) => {
-            assert!(reason.contains("Store::truncate_wal"), "{reason}");
-            assert!(reason.contains("never PersistenceKit directly"), "{reason}");
-        }
-        other => panic!("expected NotAvailable, got {other:?}"),
+    #[test]
+    fn an_unheld_root_is_a_failed_step_naming_it() {
+        let (shared, _) = idle_shared("truncate-unheld");
+        assert_eq!(
+            truncate_wal_step(&shared, "/x/r"),
+            StepOutcome::Failed("/x/r is not held for writing by the index builder".into())
+        );
+    }
+
+    #[test]
+    fn a_held_owned_caught_up_root_is_checkpointed() {
+        let repo = indexed_repo("truncate-held-repo");
+        let (service, _) = service_with("truncate-held", |_| {});
+        let key = root_key(&repo);
+        hold_root(&service.shared, &repo);
+        caught_up(&service.shared, &key);
+        assert_eq!(truncate_wal_step(&service.shared, &key), StepOutcome::Done("TRUNCATE checkpoint ran".into()));
+    }
+
+    #[test]
+    fn a_released_hold_is_a_failed_step_naming_its_root() {
+        let repo = indexed_repo("truncate-closed-repo");
+        let (service, _) = service_with("truncate-closed", |_| {});
+        let key = root_key(&repo);
+        hold_root(&service.shared, &repo);
+        caught_up(&service.shared, &key);
+        service.shared.lock().holds.get_mut(&key).unwrap().closed = true;
+        assert_eq!(
+            truncate_wal_step(&service.shared, &key),
+            StepOutcome::Failed(format!("{key} is not held for writing by the index builder"))
+        );
+    }
+
+    #[test]
+    fn a_hold_another_process_owns_is_a_failed_step_naming_its_root() {
+        let repo = indexed_repo("truncate-not-owner-repo");
+        let (service, _) = service_with("truncate-not-owner", |_| {});
+        let key = root_key(&repo);
+        hold_root(&service.shared, &repo);
+        caught_up(&service.shared, &key);
+        service.shared.lock().holds.get_mut(&key).unwrap().owner = false;
+        assert_eq!(
+            truncate_wal_step(&service.shared, &key),
+            StepOutcome::Failed(format!("{key} is not held for writing by the index builder"))
+        );
     }
 }

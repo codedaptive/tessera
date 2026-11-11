@@ -1,0 +1,31 @@
+//! `FileReads for Store`: the file reads on a single layer.
+
+use ::shared::{FileRecord, Node};
+
+use super::file_reads::FileReads;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::explore::DominantFileResult;
+
+/// Each method calls the inherent method of the same name.
+impl FileReads for Store {
+    fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> {
+        Store::all_files(self)
+    }
+
+    fn file_by_path(&self, path: &str) -> Result<Option<FileRecord>, StoreError> {
+        Store::file_by_path(self, path)
+    }
+
+    fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError> {
+        Store::file_hashes(self)
+    }
+
+    fn cobol_files_by_stem(&self, member: &str) -> Result<Vec<Node>, StoreError> {
+        Store::cobol_files_by_stem(self, member)
+    }
+
+    fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError> {
+        Store::dominant_file(self)
+    }
+}

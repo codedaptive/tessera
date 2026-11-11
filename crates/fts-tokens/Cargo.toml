@@ -1,0 +1,8 @@
+[package]
+name = "fts-tokens"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+test-support = []

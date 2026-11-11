@@ -81,7 +81,7 @@ fn an_edit_an_add_and_a_delete_leave_the_store_a_cold_build_would_and_one_sideca
 }
 
 #[test]
-fn edges_follow_a_moved_target_and_rebind_from_a_deleted_one_trying_only_what_the_sync_wrote() {
+fn edges_follow_a_moved_target_and_rebind_from_a_deleted_one_then_rebind_by_the_moved_name() {
     let (root, store) = built("sync-repo-resolve", &FILES);
     assert_eq!(store.edges_out_of(&[&a_id(&store)], &[EdgeKind::Calls]).unwrap().len(), 2, "both calls resolved");
     assert_eq!(store.counts().unwrap().pending_references, 0);
@@ -97,9 +97,11 @@ fn edges_follow_a_moved_target_and_rebind_from_a_deleted_one_trying_only_what_th
     let ResolutionOutcome::Ran(run) = &result.extraction.resolution else {
         panic!("{:?}", result.extraction.resolution)
     };
-    // The rewritten root contributes three re-export references; the caller's call/import of `other` contributes
-    // two resurrected ones. The generic `crate` reference has no crate-root target and is parked.
-    assert_eq!((run.stats.total, run.deleted, run.parked), (5, 4, 1), "{run:?}");
+    // The first pass: the rewritten root contributes three re-export references; the caller's call/import of
+    // `other` contributes two resurrected ones. The generic `crate` reference has no crate-root target and is parked.
+    // `other` moved from c.rs to d.rs, so the rebind reopens the caller's two edges into it, and the second pass
+    // resolves them again: the counts are the two passes' sums.
+    assert_eq!((run.stats.total, run.deleted, run.parked), (7, 6, 1), "{run:?}");
     assert_eq!(run.counts.pending_references, 0);
     let (_cold_dir, cold_store) = cold(&root);
     assert_eq!(snapshot(&store), snapshot(&cold_store));

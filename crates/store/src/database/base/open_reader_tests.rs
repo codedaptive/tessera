@@ -6,6 +6,7 @@ use crate::database::test_store::seeded;
 use crate::database::Store;
 use crate::database::StoreBatch;
 use crate::database::StoreError;
+use crate::schema::STORE_SCHEMA_VERSION;
 use crate::test_dir::TestDir;
 
 #[test]
@@ -38,7 +39,7 @@ fn an_empty_file_and_a_rollback_mode_sqlite_file_without_a_store_are_version_zer
                 Store::open_reader(&dir.join(name)),
                 Err(StoreError::SchemaVersion {
                     found: 0,
-                    expected: 1
+                    expected: STORE_SCHEMA_VERSION
                 })
             ),
             "{name}"
@@ -60,7 +61,7 @@ fn a_file_that_is_not_sqlite_is_version_zero() {
                 Store::open_reader(&path),
                 Err(StoreError::SchemaVersion {
                     found: 0,
-                    expected: 1
+                    expected: STORE_SCHEMA_VERSION
                 })
             ),
             "{name}"

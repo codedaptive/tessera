@@ -757,6 +757,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "fts-tokens"
+version = "0.1.0"
+
+[[package]]
 name = "futures-channel"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1692,6 +1696,7 @@ name = "search"
 version = "0.1.0"
 dependencies = [
  "corpus-kit",
+ "fts-tokens",
  "persistence-kit",
  "regex",
  "rusqlite",
@@ -2047,6 +2052,7 @@ dependencies = [
  "cli-host",
  "cli-support",
  "extract",
+ "fts-tokens",
  "graph",
  "host-lock",
  "index",
@@ -2223,6 +2229,7 @@ dependencies = [
 name = "tool-support"
 version = "0.1.0"
 dependencies = [
+ "fts-tokens",
  "graph",
  "persistence-kit",
  "regex",

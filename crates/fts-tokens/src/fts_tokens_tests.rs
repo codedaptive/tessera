@@ -1,7 +1,7 @@
 //! `fts_tokens`. The SQLite oracle for random text and every code point is crates/tessera/tests/tools/search_fts5_oracle.rs.
 
-use crate::search::tokenize::fts_tokens;
-use crate::search::tokenize::FtsToken;
+use crate::fts_tokens;
+use crate::FtsToken;
 
 fn texts(text: &str) -> Vec<String> {
     fts_tokens(text).into_iter().map(|t| t.text).collect()

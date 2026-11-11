@@ -62,6 +62,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `delete_references_by_row_id(&[i64]) -> usize`: the references a resolution pass processed, by `row_id`, one
     transaction, chunks of 30,000; siblings of the same caller and name stay; returns the rows removed.
   - `set_metadata(key, value, updated_at)`.
+  - `replace_synthesized_edges(&[Edge], input_files: &[&str]) -> SynthesisReplaceReport { removed_edges,
+    inserted_edges, duplicate_edges, inputs }`: the fork's synthesis publish (`src/db/synthesis-stage.ts`) in one
+    transaction: deletes every edge with a top-level `synthesizedBy`, inserts the new set in chunks of 2,000 (stored
+    duplicates counted), and rewrites `synthesis_inputs` with the input files that are in `files`.
+  - `was_synthesis_input(path) -> bool` and `has_synthesized_edges_touching_file(path) -> bool` (the fork's query,
+    with the `registeredAt` `{path}:` prefix case): the synthesis gate's reads. Call them before a file's rows are
+    replaced: `delete_file_rows` and `replace_file_rows` drop the file's input row, as the fork does.
 - Lookups:
   - `node_by_id`, `nodes_by_ids`;
   - `nodes_by_name`, `nodes_by_qualified_name`, `nodes_by_lower_name` (ASCII case, ruling S-4);
@@ -97,6 +104,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `revision` before and after;
   - `node_catalog_of_file(path)`: the same for one file's nodes, in row id order;
   - `revision()`: the change stamp (see Invariants), 0 before any commit;
+  - `content_revision()`: the content stamp (see Invariants), 0 before any commit that changed index rows;
   - `max_edge_id() -> i64`: the greatest id of a stored edge, or 0 with no edges (not the allocation sequence).
   - `resolution_edges_by_source_language(language) -> Vec<ResolutionEdge>`: edges from stored source nodes of that
     language, excluding `contains` and heuristic provenance, keeping null provenance. Missing source nodes are
@@ -122,6 +130,12 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     row, edge kind, edge id: the fork's query has no `ORDER BY`, and this is the order its plan walks (the sorted
     `IN` list, `idx_nodes_name`, `idx_edges_target_kind`), made explicit. No joins in the Kit, so three reads: the target
     nodes by name, the edges into them, their source nodes.
+- The layered read API (R-24 D4), re-exported from the crate root: `IndexRead`, which has as supertraits `IndexLayer`
+  (`layer_id`, `revision`, `content_revision`, `last_indexed_at`) and the six part traits `NodeReads`, `EdgeReads`,
+  `FileReads`, `ReferenceReads`, `CountReads` and `CatalogReads`; and `LayerId` (a layer named by its database file). Each method
+  has the `Store` method's signature; `Store` implements them all as the single layer by delegating, and the traits
+  are object-safe. Callers move from `&Store` to `&dyn IndexRead`, a generic `T: IndexRead`, or one part trait;
+  inherent methods still win method lookup, so existing calls are unchanged.
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`.
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
@@ -133,7 +147,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
   made). The call may be retried once the other writer is done. False for every other error.
-- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (1).
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (2).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
   `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-49):
   `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
@@ -173,7 +187,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - Known differences from the fork: `journal_size_limit` is not set (Kit issue 18) and the fork test for it is not ported; no PASSIVE fold (the Kit's TRUNCATE folds); the WAL size is frame-derived (header-only reads 0, a torn frame is floored, exact to 2^32-1 frames); the disk-capacity precondition has no fork counterpart.
 
 ## Internal map
-- `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id and the version.
+- `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id, the version and the migrations
+  (`synthesis_inputs_migration.rs`, version 1 to 2).
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -184,7 +199,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     storage and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
     `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`;
     helpers `kit_storage`, `kit_error`, `is_not_a_database`, `READER_BUSY_TIMEOUT_SECS`, `lock_connection`, `rows`,
-    `require_writer`, `in_transaction`, `write_transaction`, `reconnect`;
+    `require_writer`, `in_transaction`, `write_transaction`, `reconnect`; `ChangeCountingRows` (a `RowStore`
+    wrapper that notes whether the work changed index content; `change_counting_rows_row_store.rs`) and its helpers
+    `is_content_table`, `is_file_stat_column`, `update_changes_content`, `upsert_changes_content`;
   - `writes/`: `write_batch` (`store_batch.rs`, `batch_report.rs`), `delete_file_rows`, `replace_file_rows`
     (`replace_report.rs`), `park_references`, `requeue_parked_references`, `requeue_parked_references_by_language`,
     `requeue_retryable_parked_references` (helpers `retryable_parked_ids`, `retryable_receiver_rows`),
@@ -201,8 +218,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     wide low-value filter, bounded generated-flag probes and the reader-only revision memo;
   - `counts/`: `counts` (`graph_counts.rs`), `node_kind_counts`, `edge_kind_counts`, `file_language_counts`; helper
     `value_counts`;
-  - `search/`: `node_catalog_after`, `node_catalog_of_file` (`catalog_node.rs`), `revision`; helpers
-    `catalog_rows`, `read_revision`, `bump_revision` (called by `base/write_transaction`), `revision_key`;
+  - `search/`: `node_catalog_after`, `node_catalog_of_file` (`catalog_node.rs`), `revision`, `content_revision`;
+    helpers `catalog_rows`, `read_counter`, `bump_counter`, `read_revision`, `bump_revision` (both counters bumped
+    by `base/write_transaction`), `revision_key`, `content_revision_key`;
+  - `layered/`: the read API's traits (one file each) and `Store`'s single-layer impl of each (`store_*_reads.rs`,
+    `store_index_layer.rs`), `LayerId`;
+  - `synthesis/`: `replace_synthesized_edges` (`synthesis_replace_report.rs`), `was_synthesis_input`,
+    `has_synthesized_edges_touching_file`; helpers `is_synthesized`, `synthesized_edges`;
   - `query/`: helpers shared by reads and writes: `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`,
     `reference_kinds_in`, `ascending`, `projected`, `text_column`;
   - `test_store.rs` and `test_references.rs`, test-only fixtures, at the top of `database/`.
@@ -239,7 +261,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
   `delete_references_by_row_id` / `delete_edges_by_id` /
-  `replace_edges_with_references` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
+  `replace_edges_with_references` / `replace_synthesized_edges` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
 - **The revision moves with every committed write transaction, and only then.** `write_transaction` runs
   `bump_revision` after the work succeeds, inside the same transaction: one read and one upsert of the
   `project_metadata` row `revision` (decimal text). So each of the write transactions above that commits moves it
@@ -249,6 +271,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   move it. The first commit on a store starts it from the clock in microseconds, not 1, so an index discarded and
   rebuilt starts above every value the old one reached. An unreadable value is an error, never a restart.
   `revision_tests.rs`, `write_transaction_tests.rs` and `crates/store/tests/store/search_reads.rs` pin this.
+- **The content revision moves only when a commit changed index rows.** The work writes through
+  `ChangeCountingRows`; when it changed a node, edge or reference row, or a file row beyond `size` and `modified_at`,
+  `write_transaction` also runs `bump_counter` on the `project_metadata` row `content_revision`, in the same
+  transaction (one more read and upsert, plus a pre-read per files upsert to compare). A stat-only refresh, an
+  empty delete, `set_metadata` and a rolled-back or failed commit leave it where it was. Parking and requeuing
+  references move it, as they change `unresolved_refs` rows (S-92). It is what an upper layer pins (D4);
+  `revision` stays the search sidecar's stamp. It starts from the clock like `revision`.
 - **Dominant-file memo (S-16).** The memo is a field on `Store`, keyed on `revision`, retained only on a reader
   (`writable == false`), including a None answer. Writers compute every time and see their own uncommitted rows;
   rolled-back answers cannot be cached. Construction starts empty and `reconnect` drops it. Metadata-only writes
@@ -273,7 +302,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     file path is skipped.
   - Edges: a duplicate of `(source, target, kind, line, col)` is skipped and the first kept. An absent line or column
     is stored as -1 (`ABSENT_COORDINATE`) so the unique constraint folds coordinate-less edges.
-  - Delete by file: explicit deletes replace `ON DELETE CASCADE`.
+  - Delete by file: explicit deletes replace `ON DELETE CASCADE`, except `synthesis_inputs`, whose migration keeps the
+    fork's `REFERENCES files(path) ON DELETE CASCADE`.
   - Store-written columns replace expression and partial indexes: `name_lower`, `member_tail`, `module_parked`.
   - `IN` lists are chunked at 30,000, under SQLite's 32,766-parameter limit.
 - **Row conventions:**
@@ -371,7 +401,10 @@ The revision bump (`measure_the_revision_bump`, a 200-files-per-batch store, 1,0
 empty raw Kit transactions): **0.19 M instructions and 0.028 ms CPU per write transaction**, the bump's read and
 upsert plus the pages it adds to the `COMMIT`. That is 0.4 % of a one-file write (49.7 M) and 0.06 % of a one-file
 sync (329 M). The same run's 200-files-per-batch write measured 243.9 G against 241 G in the table, 1.2 % more;
-the bump accounts for 4 M of the 2.9 G (20 batches), so the rest is a difference between runs, not the bump. Reading the whole catalog through a reader, 200,000 rows in pages of 10,000: 0.27 s wall, 3.38 G instructions.
+the bump accounts for 4 M of the 2.9 G (20 batches), so the rest is a difference between runs, not the bump.
+These figures predate the content revision. The bump step uses empty batches, which change no rows and so never bump
+the content revision. The write and sync figures (243.9 G, 49.7 M, 329 M) are whole operations measured before it,
+so they will move by its cost (a second bump and the files pre-read), which is not yet measured. Reading the whole catalog through a reader, 200,000 rows in pages of 10,000: 0.27 s wall, 3.38 G instructions.
 
 Tried and not kept, because the numbers did not move:
 - Nodes sorted by id and edges by their unique key before insert: 239.8 G instructions against 240.3 G at 200 files
@@ -395,6 +428,9 @@ Tried and not kept, because the numbers did not move:
 ## Open
 - PersistenceKit: no Kit changes (ruling R-6). The store works around issues 1 to 4 in `docs/MOOT-KIT-ISSUES.md`;
   a settable page cache (issue 1) is what would cut the delete's `COMMIT`, and is rechecked at each Moot release.
-- Name search, the synthesis metadata columns, `name_segment_vocab` and `synthesis_inputs` come as Kit migrations
-  when a lane asks for them.
+- Name search, the synthesis metadata columns and `name_segment_vocab` come as Kit migrations when a lane asks for
+  them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). Readers
+  never migrate, as in the fork; the builder's writer open does. Not ported: the Go `contains` retag and
+  `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
+  synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.

@@ -1,4 +1,4 @@
-//! `store_schema`: the store's tables and indexes as a PersistenceKit `SchemaDeclaration`.
+//! `store_schema`: the store's tables, indexes and migrations as a PersistenceKit `SchemaDeclaration`.
 
 use persistence_kit::SchemaDeclaration;
 
@@ -9,12 +9,14 @@ use super::project_metadata_table::project_metadata_table;
 use super::store_indices::store_indices;
 use super::store_kit_id::STORE_KIT_ID;
 use super::store_schema_version::STORE_SCHEMA_VERSION;
+use super::synthesis_inputs_migration::synthesis_inputs_migration;
 use super::unresolved_refs_table::unresolved_refs_table;
 
 /// The declaration the writer passes to `Storage::open`: `nodes`, `edges`, `files`, `unresolved_refs` and
 /// `project_metadata` under `STORE_KIT_ID` at `STORE_SCHEMA_VERSION`. Every column is `Int` or `Text`, so a reader
 /// that never calls `open` decodes every row exactly (PersistenceKit reads an undeclared INTEGER as `Int` and TEXT
-/// as `Text`). There are no migrations yet: version 1 is the format's first.
+/// as `Text`). One migration, version 1 to 2 (`synthesis_inputs_migration`), adds `synthesis_inputs` in SQL: it is
+/// not a declared table, because it has a foreign key to `files`, which the Kit cannot declare.
 pub fn store_schema() -> SchemaDeclaration {
     SchemaDeclaration::new(
         STORE_KIT_ID,
@@ -28,4 +30,5 @@ pub fn store_schema() -> SchemaDeclaration {
         ],
     )
     .with_indices(store_indices())
+    .with_migrations(vec![synthesis_inputs_migration()])
 }
