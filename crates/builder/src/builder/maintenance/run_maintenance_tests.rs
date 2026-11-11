@@ -11,7 +11,6 @@ use super::super::service_shared::ServiceShared;
 use super::super::service_state::ServiceState;
 use super::super::sync_root::sync_root;
 use super::run_maintenance::run_maintenance;
-use super::truncate_wal_step::truncate_wal_step;
 use super::{MaintenanceReport, StepOutcome};
 use crate::BuilderQueueError;
 use crate::JobKind;
@@ -91,7 +90,7 @@ mod integration {
         held.sort();
         assert_eq!(truncated, held, "each truncate entry names its canonical root");
         for step in &report.steps[1..3] {
-            assert_eq!(step.outcome, truncate_wal_step(step.root.as_deref().unwrap()));
+            assert_eq!(step.outcome, StepOutcome::Done("TRUNCATE checkpoint ran".into()));
         }
         assert!(report.steps.iter().filter(|step| step.step != STEPS[1]).all(|step| step.root.is_none()));
         assert_eq!(report.steps[0].outcome, StepOutcome::Done("removed 0 finished rows".into()));
@@ -101,8 +100,8 @@ mod integration {
 
         let lines = recorded.jobs.all();
         for key in &keys {
-            let ended = format!(" job end maintain-truncate-wal {key} failed: not available: ");
-            assert!(lines.iter().any(|line| line.contains(&ended)), "{key} truncated as a job: {lines:?}");
+            let ended = format!(" job end maintain-truncate-wal {key} ok");
+            assert!(lines.iter().any(|line| line.ends_with(&ended)), "{key} truncated as a job: {lines:?}");
         }
         let cleaned = format!(" job end maintain-clean-up {MAINTENANCE_ROOT} ok");
         assert!(lines.iter().any(|line| line.ends_with(&cleaned)), "{lines:?}");

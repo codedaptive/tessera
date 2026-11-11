@@ -1,4 +1,4 @@
-//! The FTS5 port (`tokenize::fts_tokens`, `rank::fts5_bm25`) against a real FTS5 table built as the fork builds
+//! The FTS5 port (`fts_tokens::fts_tokens`, `rank::fts5_bm25`) against a real FTS5 table built as the fork builds
 //! `nodes_fts`: the same token streams (text and position, every column of every row; one sweep puts every code
 //! point of the planes SQLite's tables describe through the tokenizer, and samples the rest), the same matched rows
 //! and the same bm25 values (bit for bit on arm64, else within 1e-9) for the fork's `"term"* OR ...` queries over
@@ -10,8 +10,8 @@ use ::search::search::rank::phrase_column_instances;
 use ::search::search::rank::Fts5CorpusStats;
 use ::search::search::rank::Fts5PhraseInRow;
 use ::search::search::rank::FORK_BM25_WEIGHTS;
-use ::search::search::tokenize::fts_tokens;
-use ::search::search::tokenize::FtsToken;
+use ::fts_tokens::fts_tokens;
+use ::fts_tokens::FtsToken;
 
 use crate::fts5_oracle_corpus::{random_queries, random_rows, FIXED_QUERIES};
 use crate::fts5_oracle_table::{OracleRow, OracleTable, COLUMNS};

@@ -7,7 +7,7 @@ use ::shared::Node;
 use ::shared::NodeKind;
 use ::search::search::rank::node_fts_columns;
 use ::search::search::rank::phrase_column_instances;
-use ::search::search::tokenize::fts_tokens;
+use ::fts_tokens::fts_tokens;
 
 impl IndexedProject {
     pub(crate) fn indexed_word_matches(
