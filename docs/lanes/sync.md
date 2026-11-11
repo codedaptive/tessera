@@ -205,7 +205,7 @@ The builder's shutdown follows the fork (S-64, sync-builder-ends-with-server; fo
 - **The queue.** It closes at once and refuses enqueue, retry and lease (`BuilderQueue::close`, `BuilderQueueError::Stopping`). Waiting rows stay in the durable QueueKit file (R-13), where the fork's in-memory queue drops them; their waiters still fail with the stopping error.
 - **Holds.** Hold teardown is bounded at 2 s (`builder_service_stop.rs:13`). A root still busy is left held, with one "left held" line, which is Tessera's own text.
 - **API.** `BuilderService::stop(&self, Duration) -> Instant` and `BuilderProcessOptions.stop_signal`.
-- **Not yet.** The fork's `fences.releaseAll()` in stop (service.ts:204) comes with sync-builder-fences (S-67). Meanwhile a dead pid's fence reads as not live (`lock_unavailable.rs:12-18`).
+- **Fences.** The fork's `fences.releaseAll()` in stop (service.ts:204) is `RebuildFences::release_all`, run after the teardown wait (sync-builder-fences, S-67). A dead pid's fence reads as not live (`lock_unavailable.rs:12-18`).
 
 The queue's lease is 3 s. Once that lease lapses, `builder.pid` is what keeps a second builder process off a live
 builder's jobs. So a caller of `BuilderQueue::open` or `BuilderService::start` outside `run_builder` must hold the
