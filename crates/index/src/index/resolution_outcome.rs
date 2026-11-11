@@ -11,7 +11,8 @@ pub enum ResolutionOutcome {
         reason: String,
     },
     /// Resolution ran over every pending reference: what `resolve_store_references` reports (stats, edges written,
-    /// duplicate and dropped edges, rows deleted and parked, the index's counts after the run).
+    /// duplicate and dropped edges, rows deleted and parked, the index's counts after the run). After a cold build,
+    /// `stats.by_method` also carries `callback-synthesis`: the edges synthesis wrote.
     Ran(StoreResolution),
     /// Resolution stopped on a store error: a write that failed, or a read error the `StoreContext` kept because
     /// the `ResolutionContext` trait cannot return it (`take_error`). The batches before it stay written, the rest

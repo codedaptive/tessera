@@ -13,11 +13,14 @@ use super::pool_shape::pool_shape;
 use super::resolve_step::resolve_step;
 use super::scan_index_paths::scan_index_paths;
 use super::summarize_scan_skips::summarize_scan_skips;
+use super::synthesis_step::synthesis_step;
 use super::{
     detect_framework_names, extract_one, frameworks_named, run_extraction_pool, write_bundles, FileBundle,
     IndexOptions, IndexPhase,
     IndexProgress, IndexResult, ResolutionOutcome,
 };
+use ::resolve::synthesis::synthesize_store;
+use ::resolve_base::store_context::StoreContext;
 use ::source_files::ScanSkipStats;
 use ::store::Store;
 use ::store::StoreError;
@@ -31,8 +34,9 @@ use ::search::SearchSink;
 /// those names (`index.ts`:2618-2622), extracts with `extract_one`, and hands the bundles over through
 /// the store's writer in sorted path order, `files_per_batch` files per transaction, while later files are still
 /// being extracted; then, unless `options.resolve` is off, resolves the stored references over the store
-/// (`resolve_step`). `store` is expected empty (a cold build deletes no row it did not write: resolution deletes
-/// only the reference rows it resolved). `progress` is called on this thread: initially and per accepted file in
+/// (`resolve_step`) and, when resolution ran, synthesizes callback edges over the resolved graph
+/// (`synthesize_store`, `synthesis_step`). `store` is expected empty (a cold build deletes no row it did not
+/// write: resolution deletes only the reference rows it resolved). `progress` is called on this thread: initially and per accepted file in
 /// discovery's loop, per file extracted and per batch written, and before and after resolution. `cancel` stops after the
 /// file being handed over: what was written stays written, resolution does not run, and the result says
 /// `cancelled`. An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
@@ -43,7 +47,8 @@ use ::search::SearchSink;
 ///
 /// Errors: a store write during extraction that fails ends the build with that error; a file's own failure never
 /// does. A store error during resolution does not: the extraction's rows stand, the result's `resolution` is
-/// `ResolutionOutcome::Failed` and `success` is false.
+/// `ResolutionOutcome::Failed` and `success` is false. A synthesis failure is a warning in the result, never an
+/// error or `success = false`.
 pub fn index_repo(
     root: &Path,
     store: &Store,
@@ -124,6 +129,10 @@ pub fn index_repo(
     flush_bundles(&mut buffer, &mut write, &mut result, &mut written, progress)?;
     result.cancelled = cancelled();
     result.resolution = resolve_step(store, root, options, &mut result, progress);
+    synthesis_step(&mut result, || {
+        let written = synthesize_store(store, &StoreContext::new(store, root))?;
+        Ok((written, store.counts()?.edges))
+    });
     result.success = !result.cancelled && !matches!(result.resolution, ResolutionOutcome::Failed { .. });
     result.warnings.extend(rebuild_search(store, search));
     if let (Some((git, snapshot)), true) = (&git_state, result.success) {
