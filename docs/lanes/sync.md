@@ -395,7 +395,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src` on 2026-11-03): Python resurrection and
    `reopenReferencesThroughRemovedFiles`. Ported: the definition delta, `resurrectStaleResolutionEdges` and the
    parked-reference reopen by changed definition name (`engine/rebind_step.rs`, `definition_delta.rs`,
-   `resurrect_stale_resolution_edges.rs`; sync-rebind-reopen, c1a19e2d; fork `src/index.ts`:1634-1656); `healZeroNodeRows` (`sync_repo` heals error-free zero-node rows
+   `resurrect_stale_resolution_edges.rs`; sync-rebind-reopen, f73a5648; fork `src/index.ts`:1634-1656); `healZeroNodeRows` (`sync_repo` heals error-free zero-node rows
    before the full reconcile) and the size and nonzero-mtime pre-filter, with the same-bytes stat refresh in one
    `write_batch` (sync-resurrect-heal, ef132124); edges moved onto a replaced file's new nodes, or turned back into
    pending references when their target goes
@@ -445,13 +445,13 @@ From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
    pre-filter, the same-bytes stat refresh, the 30 s cold-build busy timeout, and the K-48 `parser_error` retry. The
    short sync timeout is unchanged. The before-and-after measurement is still missing. Follow-up queued in the lane:
    grammar-unavailable (the fork stores no row, index.ts:2671).
-2. **Parked group 3** (`sync-resurrect-parked`): the by-name requeue is done in `rebind_step` (c1a19e2d), with the
+2. **Parked group 3** (`sync-resurrect-parked`): the by-name requeue is done in `rebind_step` (f73a5648), with the
    fork's per-name and per-module ceilings. Still open: the bounded parked-reference retry through store's
    `requeue_retryable_parked_references` and `reference_tail::module_reference_keys` (store's read "S7" in
    `reports/sync-resurrect-design.md`, not settled S-7; on main), and the S-20 pending-only orphan sweep, with resolving
    and linking progress and `SyncResult.pending_refs_processed`, `_resolved` and `_unresolved`. Design:
    `reports/sync-resurrect-design.md`, `reports/sync-resurrect-parked-S20.md`.
-3. **Rebind and reopen: done** (sync-rebind-reopen, c1a19e2d; it did not wait on group 3). Next: the S-91 parity items
+3. **Rebind and reopen: done** (sync-rebind-reopen, f73a5648; it did not wait on group 3). Next: the S-91 parity items
    (first resolution pass limited to the changed files; cold-build and sync-time synthesis), then importers and
    workspace. The named backlog (registry, seed,
    cold build, teardown, fresh, lifecycle CLI) is unchanged (`todo.md`, item 5).
