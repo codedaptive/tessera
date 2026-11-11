@@ -1,5 +1,5 @@
-//! Status calls share sync's measurement capacity, so tests serialize them with `status_calls()`.
-//! This checks that a panic while holding the lock does not block the next caller: the mutex recovers from poisoning.
+//! The `status_calls()` guard serializes tests to avoid competition for sync's measurement capacity.
+//! This checks that another caller can acquire the lock after a panic: `status_calls()` recovers a poisoned lock.
 
 use super::status_calls::status_calls;
 
