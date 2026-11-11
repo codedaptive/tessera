@@ -99,9 +99,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `revision()`: the change stamp (see Invariants), 0 before any commit;
   - `content_revision()`: the content stamp (see Invariants), 0 before any commit that changed index rows;
   - `max_edge_id() -> i64`: the greatest id of a stored edge, or 0 with no edges (not the allocation sequence).
-- The layered read API (R-24 D4), re-exported from the crate root: `IndexRead`, a supertrait of `IndexLayer`
-  (`layer_id`, `revision`, `content_revision`, `last_indexed_at`), `NodeReads`, `EdgeReads`, `FileReads`,
-  `ReferenceReads`, `CountReads` and `CatalogReads`, and `LayerId` (a layer named by its database file). Each method
+- The layered read API (R-24 D4), re-exported from the crate root: `IndexRead`, which has as supertraits `IndexLayer`
+  (`layer_id`, `revision`, `content_revision`, `last_indexed_at`) and the six part traits `NodeReads`, `EdgeReads`,
+  `FileReads`, `ReferenceReads`, `CountReads` and `CatalogReads`; and `LayerId` (a layer named by its database file). Each method
   has the `Store` method's signature; `Store` implements them all as the single layer by delegating, and the traits
   are object-safe. Callers move from `&Store` to `&dyn IndexRead`, a generic `T: IndexRead`, or one part trait;
   inherent methods still win method lookup, so existing calls are unchanged.
@@ -391,9 +391,9 @@ empty raw Kit transactions): **0.19 M instructions and 0.028 ms CPU per write tr
 upsert plus the pages it adds to the `COMMIT`. That is 0.4 % of a one-file write (49.7 M) and 0.06 % of a one-file
 sync (329 M). The same run's 200-files-per-batch write measured 243.9 G against 241 G in the table, 1.2 % more;
 the bump accounts for 4 M of the 2.9 G (20 batches), so the rest is a difference between runs, not the bump.
-These measurements predate the content revision. They cover the revision bump only, and `measure_the_revision_bump`
-uses empty batches, which change no rows and so never bump the content revision. Its cost (a second bump and the
-files pre-read) is not yet measured. Reading the whole catalog through a reader, 200,000 rows in pages of 10,000: 0.27 s wall, 3.38 G instructions.
+These figures predate the content revision. The bump step uses empty batches, which change no rows and so never bump
+the content revision. The write and sync figures (243.9 G, 49.7 M, 329 M) are whole operations measured before it,
+so they will move by its cost (a second bump and the files pre-read), which is not yet measured. Reading the whole catalog through a reader, 200,000 rows in pages of 10,000: 0.27 s wall, 3.38 G instructions.
 
 Tried and not kept, because the numbers did not move:
 - Nodes sorted by id and edges by their unique key before insert: 239.8 G instructions against 240.3 G at 200 files
