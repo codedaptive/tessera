@@ -312,10 +312,10 @@ grew past the ceiling, and still counts as a test file. `make fmt-one` formats o
 
 Status tests (tools-status-tests-parallel, K-16): a `crates/tessera/tests/tools` test that calls `codegraph_status` first binds
 `let _status = status_calls();` (one process-wide lock; dropping the guard runs
-`crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`), and an audit
-test enforces it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
-`handle_status_with_measure` (`cfg(test)`). The audit that every status-calling test takes the lock is its own test file,
-`handlers/status/status_owner_route_audit_tests.rs` (S-47: a `<name>_tests.rs` file tests only `<name>.rs`). `status_calls()` also sets
+`crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`). That binding is a
+Code convention, not a test: the change-reviewer checks it on changed lines and no test reads source to audit it
+(Bob's ruling, Designer-Model #6617). Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
+`handle_status_with_measure` (`cfg(test)`). `status_calls()` also sets
 `crate::sync::set_default_measurement_timeout` to `Duration::MAX` (capped at u64::MAX ns) while held
 (tools-status-test-bound, tools-status-load-flake), so load cannot turn a measured status line into unknown; production
 keeps 8 s. A test that needs the timeout to answer unknown is a `src` unit test with an injected measurement. Never set that default from a `src`
