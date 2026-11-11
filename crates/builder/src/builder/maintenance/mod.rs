@@ -6,6 +6,7 @@ mod maintenance_step;
 mod release_registrations;
 mod run_maintenance;
 mod step_outcome;
+mod step_outcome_of;
 mod truncate_wal_step;
 pub use maintenance_report::MaintenanceReport;
 pub use maintenance_step::MaintenanceStep;
@@ -22,6 +23,8 @@ mod maintenance_step_tests;
 mod release_registrations_tests;
 #[cfg(test)]
 mod run_maintenance_tests;
+#[cfg(test)]
+mod step_outcome_of_tests;
 #[cfg(test)]
 mod step_outcome_tests;
 #[cfg(test)]

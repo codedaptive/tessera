@@ -38,13 +38,6 @@ fn clean_up_runs_the_queue_seam_and_is_done_with_its_count() {
 }
 
 #[test]
-fn truncate_is_not_available_naming_the_store_seam() {
-    let (shared, _) = idle_shared("maintenance-truncate");
-    let reason = not_available(&shared, &job("m2", JobKind::MaintainTruncateWal, "/x/r"));
-    assert!(reason.contains("Store::truncate_wal"), "{reason}");
-}
-
-#[test]
 fn remove_gone_is_not_available_until_the_registry_and_teardown_are_ported() {
     let (shared, _) = idle_shared("maintenance-remove-gone");
     let reason = not_available(&shared, &job("m3", JobKind::MaintainRemoveGone, MAINTENANCE_ROOT));
@@ -76,4 +69,19 @@ fn kit_release_failed_with_the_seams_error() {
     let outcome = maintenance_job(&shared, &job("m6", JobKind::MaintainKitRelease, MAINTENANCE_ROOT));
     assert_eq!(outcome, Err(WatchSyncError::Failed("acme: git unavailable".into())));
     assert_eq!(recorded_outcome(&shared, "m6"), StepOutcome::Failed("acme: git unavailable".into()));
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn an_unheld_roots_truncate_records_and_answers_its_failure() {
+        let (shared, _) = idle_shared("maintenance-truncate");
+        let outcome = maintenance_job(&shared, &job("m2", JobKind::MaintainTruncateWal, "/x/r"));
+        assert_eq!(
+            recorded_outcome(&shared, "m2"),
+            StepOutcome::Failed("/x/r is not held for writing by the index builder".into())
+        );
+        assert_eq!(outcome, Err(WatchSyncError::Failed("/x/r is not held for writing by the index builder".into())));
+    }
 }
