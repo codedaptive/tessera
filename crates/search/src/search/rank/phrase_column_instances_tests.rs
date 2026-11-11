@@ -1,7 +1,7 @@
 //! `phrase_column_instances`.
 
 use crate::search::rank::phrase_column_instances;
-use crate::search::tokenize::fts_tokens;
+use ::fts_tokens::fts_tokens;
 
 fn count(columns: &[&str], phrase: &str, prefix: bool) -> Vec<u32> {
     let columns: Vec<_> = columns.iter().map(|c| fts_tokens(c)).collect();
