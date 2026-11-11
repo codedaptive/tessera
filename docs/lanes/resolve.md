@@ -269,7 +269,7 @@ to both products, it brings its guards.
 - Uses: `crate::shared` (`Node`, `NodeKind`, `Edge`, `EdgeKind`, `Language`, `ReferenceKind`, `UnresolvedReference`,
   `is_test_path`), `crate::store` (the reads and writes `StoreContext` and `resolve_store_references` call), crates
   `regex`, `serde_json` (with `preserve_order`), `sha2`.
-- Consumers: the sync lane and the server call `resolve_store_references` or its `_with_progress` or `_in_files_with_progress` variant (or `ReferenceResolver` over a
+- Consumers (the server's use is planned): the sync lane and the server call `resolve_store_references` or its `_with_progress` or `_in_files_with_progress` variant (or `ReferenceResolver` over a
   `StoreContext`); `StoreContext`, the store-backed `ResolutionContext`, lives in this lane. Sync's index step
   (`crates/index/src/index/resolve_step.rs`) calls `resolve_store_references_with_progress`; nothing calls
   `resolve_store_references_in_files_with_progress` yet (sync's pass 1 is its planned caller).
