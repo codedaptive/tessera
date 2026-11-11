@@ -42,7 +42,7 @@ fn synthesis_replace_recognizes_zero_and_object_but_not_invalid_json() {
     ];
     store.write_batch(&StoreBatch { edges: &edges, ..StoreBatch::default() }).unwrap();
     let raw = rusqlite::Connection::open(dir.join(".codegraph/tessera.db")).unwrap();
-    raw.execute("UPDATE edges SET metadata = '{bad' WHERE target = 'invalid'", []).unwrap();
+    raw.execute("UPDATE edges SET metadata = '{\"synthesizedBy\":\"x\"' WHERE target = 'invalid'", []).unwrap();
     drop(raw);
     assert_eq!(store.replace_synthesized_edges(&[], &[]).unwrap().removed_edges, 2);
     let remaining = store.edges_out("s", &[]).unwrap();

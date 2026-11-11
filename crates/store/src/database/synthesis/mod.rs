@@ -15,4 +15,6 @@ mod is_synthesized_tests;
 #[cfg(test)]
 mod replace_synthesized_edges_tests;
 #[cfg(test)]
+mod synthesized_edges_tests;
+#[cfg(test)]
 mod was_synthesis_input_tests;

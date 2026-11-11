@@ -24,6 +24,11 @@ fn null_missing_nested_or_invalid_metadata_is_not_synthesized() {
         r#""synthesizedBy""#,
         "{bad",
         "",
+        r#"{"synthesizedBy":"x""#,
+        r#"{"synthesizedBy":"#,
+        r#"synthesizedBy: x"#,
+        r#"{"synthesizedBy":"x",}"#,
+        r#"{synthesizedBy:"x"}"#,
     ] {
         assert!(!is_synthesized(metadata), "{metadata}");
     }
