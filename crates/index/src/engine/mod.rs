@@ -7,7 +7,8 @@
 //! other files' edges into them resurrected as references; added and modified files are extracted and written with
 //! the cold build's pieces, other files' edges into them moved onto the new nodes, each file's old rows deleted in
 //! the transaction that writes its new ones; the pending references are resolved with the cold build's resolution
-//! step; the search sidecar gets one batch after the store's commits. The status counts share one tracked-first,
+//! step, then other files' edges into names whose definitions the sync added or removed, and the parked references
+//! under those names, are reopened and resolved again; the search sidecar gets one batch after the store's commits. The status counts share one tracked-first,
 //! full-content scan without index-record writes or healing (SQLite may still create WAL/shared-memory files).
 //! `changes_since_index` shares pending work per lexically resolved root within the first caller's time bound;
 //! `count_changes_since_index` runs inline on the caller's connection without a bound or worker slot.
@@ -16,13 +17,17 @@
 //! that count, unlike per-path reconciliation.
 
 mod classify_path;
+mod definition_delta;
+mod definition_pairs;
 mod heal_zero_node_rows;
 mod incoming_edge;
 mod incoming_edges;
 mod never_parsed;
 mod pair_reindexed_nodes;
+mod plan_rebind;
 mod prepare_replacement;
 mod reattach_edges;
+mod rebind_step;
 mod reconcile;
 mod reextract;
 mod refresh_stats;
@@ -30,6 +35,7 @@ mod remove_files;
 mod remove_tracked;
 mod replace_bundles;
 mod replacement_report;
+mod resurrect_stale_resolution_edges;
 mod run_sync;
 mod sync_framework_names;
 mod sync_paths;
@@ -47,6 +53,8 @@ pub mod engine_test_support;
 #[cfg(test)]
 mod classify_path_tests;
 #[cfg(test)]
+mod definition_delta_tests;
+#[cfg(test)]
 mod heal_zero_node_rows_tests;
 #[cfg(test)]
 mod incoming_edges_tests;
@@ -54,6 +62,8 @@ mod incoming_edges_tests;
 mod never_parsed_tests;
 #[cfg(test)]
 mod pair_reindexed_nodes_tests;
+#[cfg(test)]
+mod plan_rebind_tests;
 #[cfg(test)]
 mod prepare_replacement_tests;
 #[cfg(test)]

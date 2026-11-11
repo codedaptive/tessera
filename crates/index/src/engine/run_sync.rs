@@ -2,6 +2,9 @@
 
 use std::collections::HashSet;
 
+use super::definition_delta::definition_delta;
+use super::definition_pairs::definition_pairs;
+use super::rebind_step::rebind_step;
 use super::reconcile::reconcile;
 use super::reextract::reextract;
 use super::refresh_stats::refresh_stats;
@@ -37,7 +40,11 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, 
 /// again are dropped, not moved or resurrected: their source nodes go in this sync (a file a cancelled sync did not
 /// reach keeps its old rows without those edges, and its unchanged record makes the next sync covering it extract
 /// it again). Unless `options.resolve` is off, resolution runs over the pending references with the cold build's
-/// call (`resolve_step`); then, after every store commit, `search` gets the batch: a replace for each file written,
+/// call (`resolve_step`). The (file, name) pairs of the removed, added and modified files, sampled before removal
+/// and after extraction, give the names whose definitions changed (`definition_delta`); after a resolution that
+/// ran, other files' edges into nodes of those names and the parked references under them are reopened and resolved
+/// again (`rebind_step`; fork `4fdda779`, `src/index.ts`:1634-1656). Then, after every store commit, `search` gets
+/// the batch: a replace for each file written,
 /// a remove for each file removed (`notify_search`). The git state is finished only when the sync succeeded, with
 /// the failed paths as retries. Stat-only refreshes advance `Store::revision` without entering either search list;
 /// a refresh-only sync sends no search batch. The sidecar's stamp then differs, and `check_search` rebuilds it on
@@ -49,7 +56,7 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, 
 /// parked the rest, so those are not tried again. As in a cold build, the rows this run resolves are deleted and the
 /// failures parked. A sync that wrote and removed nothing does not resolve: no reference can bind differently. A
 /// store error during resolution is `ResolutionOutcome::Failed` and makes `success` false; the rows the sync wrote
-/// stand.
+/// stand. A store error while reopening is returned.
 pub(super) fn run_sync(
     run: &SyncRun,
     scope: SyncScope,
@@ -83,6 +90,8 @@ pub(super) fn run_sync(
         warnings: plan.unreadable.iter().map(|(path, err)| format!("could not read {path}: {err}")).collect(),
     };
     let rewritten: HashSet<String> = changed.iter().chain(&plan.removed).cloned().collect();
+    let sampled: Vec<String> = rewritten.iter().cloned().collect();
+    let before = definition_pairs(run.store, &sampled)?;
     remove_files(run, plan.removed, &rewritten, &mut result)?;
     let frameworks = sync_framework_names(run, scope.scanned, &result.added, !changed.is_empty())?;
     let written = if run.cancelled() {
@@ -90,6 +99,7 @@ pub(super) fn run_sync(
     } else {
         reextract(run, &changed, &rewritten, &mut result, progress, &frameworks)?
     };
+    let delta = definition_delta(&before, &definition_pairs(run.store, &sampled)?);
     result.cancelled = run.cancelled();
     result.extraction.cancelled = result.cancelled;
     result.extraction.resolution = if !result.cancelled && written.is_empty() && result.removed.is_empty() {
@@ -97,6 +107,8 @@ pub(super) fn run_sync(
     } else {
         resolve_step(run.store, run.root, run.options, &mut result.extraction, progress)
     };
+    let fresh: HashSet<String> = changed.into_iter().collect();
+    rebind_step(run, &delta, &fresh, &mut result.extraction, progress)?;
     result.success = !result.cancelled && !matches!(result.extraction.resolution, ResolutionOutcome::Failed { .. });
     result.extraction.success = result.success;
     result.failed.sort();
