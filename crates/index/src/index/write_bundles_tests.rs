@@ -8,7 +8,7 @@ use ::repo_state::git::fake_git::temp_dir;
 fn bundle(root: &Path, rel: &str, body: &str) -> FileBundle {
     let path = root.join(rel);
     std::fs::write(&path, body).unwrap();
-    extract_one(root, rel, &HashMap::new(), 1)
+    extract_one(root, rel, &HashMap::new(), 1, &[])
 }
 
 #[test]
@@ -30,7 +30,7 @@ fn several_bundles_go_in_one_batch_and_a_bundle_without_a_record_adds_no_file() 
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     let a = bundle(&dir, "a.rs", "fn a() {}\n");
     let b = bundle(&dir, "b.rs", "fn b() {}\nfn c() {}\n");
-    let gone = extract_one(&dir, "gone.rs", &HashMap::new(), 1);
+    let gone = extract_one(&dir, "gone.rs", &HashMap::new(), 1, &[]);
     assert!(gone.record.is_none());
     let report = write_bundles(&store, &[a.clone(), b.clone(), gone]).unwrap();
     assert_eq!(report.nodes, a.nodes.len() + b.nodes.len());

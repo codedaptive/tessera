@@ -9,7 +9,7 @@ use corpus_kit::engine::InvertedIndexStore;
 use persistence_kit::Storage;
 
 use super::sidecar_storage::sidecar_storage;
-use ::shared::checkpoint_wal_only;
+use ::store::checkpoint_wal_only;
 use ::store::location::remove_database_files;
 
 /// Write the base tier at `path`: the postings of every `(node id, file path, tokens)` in `docs` (the path is not
@@ -92,7 +92,7 @@ fn build(
 }
 
 fn fold_wal(storage: &dyn Storage) {
-    // The shared adapter runs the Kit's checkpoint and stops before VACUUM.
+    // The store adapter attempts the Kit's checkpoint and stops before VACUUM.
     // Ignore the result: preflight can refuse before TRUNCATE, and the checkpoint can fail or be busy.
     // The post-close WAL stat decides whether the main file can be renamed.
     let _ = checkpoint_wal_only(storage);

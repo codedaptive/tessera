@@ -48,7 +48,7 @@ pub fn sync_repo(
     heal_zero_node_rows(store)?;
     let records = store.all_files()?;
     let files_checked = paths.len();
-    let candidates = merge_candidates(paths, records.into_iter().map(|record| {
+    let candidates = merge_candidates(paths.clone(), records.into_iter().map(|record| {
         let never_parsed = never_parsed(&record);
         (record.path, record.content_hash, Some(SourceStat { size: record.size, modified_at: record.modified_at }), never_parsed)
     }).collect());
@@ -66,6 +66,7 @@ pub fn sync_repo(
         SyncScope {
             candidates,
             files_checked,
+            scanned: Some(paths),
             full: true,
         },
         search,

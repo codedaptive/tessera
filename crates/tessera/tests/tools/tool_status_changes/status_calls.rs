@@ -21,7 +21,6 @@ pub(crate) fn status_calls() -> impl Sized {
     let _held = STATUS_CALLS.lock().unwrap_or_else(PoisonError::into_inner);
     // This process-wide default is local to the tests/tools process; sync tests in the lib test process
     // retain the 8 s default. The status tool and the test below construct options from this default.
-    // status_lock_audit.rs checks that detected status-calling tests take the guard before their first call.
     ::repo_state::set_default_measurement_timeout(STATUS_MEASUREMENT_BOUND);
     StatusCalls { _held }
 }
