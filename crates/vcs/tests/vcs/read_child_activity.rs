@@ -1,8 +1,8 @@
 // The platforms with a reading; elsewhere every process reads as idle by design.
 #![cfg(any(target_vendor = "apple", target_os = "linux"))]
 
-use super::read_child_activity;
-use crate::test_pids::dead_pid;
+use vcs::read_child_activity;
+use shared::test_pids::dead_pid;
 use std::process::Command;
 use std::time::{Duration, Instant};
 
