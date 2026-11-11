@@ -99,12 +99,6 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `revision()`: the change stamp (see Invariants), 0 before any commit;
   - `content_revision()`: the content stamp (see Invariants), 0 before any commit that changed index rows;
   - `max_edge_id() -> i64`: the greatest id of a stored edge, or 0 with no edges (not the allocation sequence).
-- The layered read API (R-24 D4), re-exported from the crate root: `IndexRead`, which has as supertraits `IndexLayer`
-  (`layer_id`, `revision`, `content_revision`, `last_indexed_at`) and the six part traits `NodeReads`, `EdgeReads`,
-  `FileReads`, `ReferenceReads`, `CountReads` and `CatalogReads`; and `LayerId` (a layer named by its database file). Each method
-  has the `Store` method's signature; `Store` implements them all as the single layer by delegating, and the traits
-  are object-safe. Callers move from `&Store` to `&dyn IndexRead`, a generic `T: IndexRead`, or one part trait;
-  inherent methods still win method lookup, so existing calls are unchanged.
   - `resolution_edges_by_source_language(language) -> Vec<ResolutionEdge>`: edges from stored source nodes of that
     language, excluding `contains` and heuristic provenance, keeping null provenance. Missing source nodes are
     excluded; target nodes need not exist. Each result carries the stored edge id, source file and source language.
@@ -129,6 +123,12 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     row, edge kind, edge id: the fork's query has no `ORDER BY`, and this is the order its plan walks (the sorted
     `IN` list, `idx_nodes_name`, `idx_edges_target_kind`), made explicit. No joins in the Kit, so three reads: the target
     nodes by name, the edges into them, their source nodes.
+- The layered read API (R-24 D4), re-exported from the crate root: `IndexRead`, which has as supertraits `IndexLayer`
+  (`layer_id`, `revision`, `content_revision`, `last_indexed_at`) and the six part traits `NodeReads`, `EdgeReads`,
+  `FileReads`, `ReferenceReads`, `CountReads` and `CatalogReads`; and `LayerId` (a layer named by its database file). Each method
+  has the `Store` method's signature; `Store` implements them all as the single layer by delegating, and the traits
+  are object-safe. Callers move from `&Store` to `&dyn IndexRead`, a generic `T: IndexRead`, or one part trait;
+  inherent methods still win method lookup, so existing calls are unchanged.
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`.
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
