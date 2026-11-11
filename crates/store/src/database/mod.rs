@@ -25,6 +25,7 @@ pub use reads::ResolutionEdge;
 pub use search::CatalogNode;
 pub use wal::checkpoint_wal_only;
 pub use wal::resolve_wal_heal_bytes;
+pub use wal::TruncateOutcome;
 pub use wal::WAL_HEAL_THRESHOLD_BYTES;
 pub use writes::BatchReport;
 pub use writes::ReplaceReport;
