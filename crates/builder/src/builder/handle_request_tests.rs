@@ -21,34 +21,6 @@ fn last_reply(sent: &[BuilderToServer]) -> BuilderReply {
         .expect("a reply")
 }
 
-#[test]
-fn each_request_gets_one_reply_with_its_id() {
-    let root = indexed_repo("handle-request-repo");
-    let (service, recorded) = service("handle-request");
-    let key = root.to_string_lossy().into_owned();
-    handle_request(&service.shared, BuilderRequest::Ensure { id: 1, project_path: key.clone(), anchor_root: None });
-    let ensured = last_reply(&recorded.sent.all());
-    assert_eq!((ensured.id, ensured.ok), (1, true));
-    assert_eq!(ensured.result, Some(serde_json::json!({ "kind": "ready", "root": key })));
-    handle_request(&service.shared, BuilderRequest::CaughtUp { id: 2, root: key.clone() });
-    assert_eq!(last_reply(&recorded.sent.all()), reply(2, Ok(None)));
-    handle_request(&service.shared, BuilderRequest::Sync { id: 3, root: key.clone() });
-    assert_eq!(last_reply(&recorded.sent.all()).result, Some(serde_json::json!({ "filesChanged": 0 })));
-    handle_request(&service.shared, BuilderRequest::Release { id: 4, root: key });
-    assert_eq!(last_reply(&recorded.sent.all()), reply(4, Ok(None)));
-}
-
-#[test]
-fn a_failure_names_its_error_as_the_forks_client_reads_it() {
-    let (service, recorded) = service("handle-request-failed");
-    handle_request(&service.shared, BuilderRequest::Sync { id: 7, root: "/nowhere".into() });
-    let failed = last_reply(&recorded.sent.all());
-    assert_eq!((failed.id, failed.ok, failed.error_name.as_deref()), (7, false, Some("Error")));
-    assert_eq!(failed.error.as_deref(), Some("/nowhere is not held by the index builder"));
-    let busy = reply(8, Err(WatchSyncError::LockUnavailable("held".into())));
-    assert_eq!((busy.error.as_deref(), busy.error_name.as_deref()), (Some("held"), Some("LockUnavailableError")));
-}
-
 /// The ids of the done rows in the queue file of `state_dir`, read on a connection of the test's own.
 fn done_ids(state_dir: &Path) -> Vec<String> {
     let path = state_dir.join(BUILDER_QUEUE_FILENAME).to_string_lossy().into_owned();
@@ -76,19 +48,85 @@ fn clean_up_queue_runs_the_seam_answers_removed_zero_and_keeps_done_rows() {
     assert_eq!(done_ids(&recorded.options.state_dir), [done], "the done row stays");
 }
 
+fn failed(id: u64, message: &str) -> BuilderToServer {
+    BuilderToServer::Reply(reply(id, Err(WatchSyncError::Failed(message.into()))))
+}
+
+// Fork service.ts:121-126; fences.ts:45-50, 128-145: fence, drain and unfence answer at once, a relative root
+// is refused before the kind, and a second fence of the root is refused.
 #[test]
-fn run_maintenance_replies_ok_with_the_windows_report_as_json() {
-    let (service, recorded) = service_with("handle-request-maintenance", |options| {
-        options.kit_releases = Arc::new(|| Ok("kit fine".into()));
-    });
-    handle_request(&service.shared, BuilderRequest::RunMaintenance { id: 6 });
-    let answered = last_reply(&recorded.sent.all());
-    assert_eq!((answered.id, answered.ok, answered.error.as_deref()), (6, true, None));
-    let report: MaintenanceReport = serde_json::from_value(answered.result.expect("a report")).unwrap();
-    let names: Vec<&str> = report.steps.iter().map(|step| step.step.as_str()).collect();
+fn fence_drain_and_unfence_answer_on_the_request_thread() {
+    let root = super::builder_test_support::repo("handle-request-fence-repo");
+    let name = root.to_string_lossy().into_owned();
+    let (shared, recorded) = idle_shared("handle-request-fence");
+    let fence = |id, root: &str, kind| BuilderRequest::Fence { id, root: root.into(), kind };
+    handle_request(&shared, fence(1, "relative", Some(serde_json::json!("bogus"))));
+    handle_request(&shared, fence(2, &name, Some(serde_json::Value::Null)));
+    handle_request(&shared, fence(3, &name, None));
+    handle_request(&shared, fence(4, &name, Some(serde_json::json!("release"))));
+    handle_request(&shared, BuilderRequest::Drain { id: 5, root: name.clone() });
+    handle_request(&shared, BuilderRequest::Unfence { id: 6, root: name.clone() });
+    handle_request(&shared, BuilderRequest::Unfence { id: 7, root: "relative".into() });
     assert_eq!(
-        names,
-        ["maintain-clean-up", "maintain-truncate-wal", "maintain-remove-gone", "maintain-pins", "maintain-kit-release"]
+        recorded.sent.all(),
+        [
+            failed(1, "the root must be an absolute path: relative"),
+            failed(2, "unknown fence kind: null"),
+            BuilderToServer::Reply(reply(3, Ok(None))),
+            failed(4, "Another index rebuild is already in progress."),
+            BuilderToServer::Reply(reply(5, Ok(None))),
+            BuilderToServer::Reply(reply(6, Ok(None))),
+            failed(7, "the root must be an absolute path: relative"),
+        ]
     );
-    assert_eq!(report.steps[4].outcome, StepOutcome::Done("kit fine".into()));
+    assert!(!shared.lock().fences.is_fenced(&root));
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn each_request_gets_one_reply_with_its_id() {
+        let root = indexed_repo("handle-request-repo");
+        let (service, recorded) = service("handle-request");
+        let key = root.to_string_lossy().into_owned();
+        handle_request(&service.shared, BuilderRequest::Ensure { id: 1, project_path: key.clone(), anchor_root: None });
+        let ensured = last_reply(&recorded.sent.all());
+        assert_eq!((ensured.id, ensured.ok), (1, true));
+        assert_eq!(ensured.result, Some(serde_json::json!({ "kind": "ready", "root": key })));
+        handle_request(&service.shared, BuilderRequest::CaughtUp { id: 2, root: key.clone() });
+        assert_eq!(last_reply(&recorded.sent.all()), reply(2, Ok(None)));
+        handle_request(&service.shared, BuilderRequest::Sync { id: 3, root: key.clone() });
+        assert_eq!(last_reply(&recorded.sent.all()).result, Some(serde_json::json!({ "filesChanged": 0 })));
+        handle_request(&service.shared, BuilderRequest::Release { id: 4, root: key });
+        assert_eq!(last_reply(&recorded.sent.all()), reply(4, Ok(None)));
+    }
+
+    #[test]
+    fn a_failure_names_its_error_as_the_forks_client_reads_it() {
+        let (service, recorded) = service("handle-request-failed");
+        handle_request(&service.shared, BuilderRequest::Sync { id: 7, root: "/nowhere".into() });
+        let failed = last_reply(&recorded.sent.all());
+        assert_eq!((failed.id, failed.ok, failed.error_name.as_deref()), (7, false, Some("Error")));
+        assert_eq!(failed.error.as_deref(), Some("/nowhere is not held by the index builder"));
+        let busy = reply(8, Err(WatchSyncError::LockUnavailable("held".into())));
+        assert_eq!((busy.error.as_deref(), busy.error_name.as_deref()), (Some("held"), Some("LockUnavailableError")));
+    }
+
+    #[test]
+    fn run_maintenance_replies_ok_with_the_windows_report_as_json() {
+        let (service, recorded) = service_with("handle-request-maintenance", |options| {
+            options.kit_releases = Arc::new(|| Ok("kit fine".into()));
+        });
+        handle_request(&service.shared, BuilderRequest::RunMaintenance { id: 6 });
+        let answered = last_reply(&recorded.sent.all());
+        assert_eq!((answered.id, answered.ok, answered.error.as_deref()), (6, true, None));
+        let report: MaintenanceReport = serde_json::from_value(answered.result.expect("a report")).unwrap();
+        let names: Vec<&str> = report.steps.iter().map(|step| step.step.as_str()).collect();
+        assert_eq!(
+            names,
+            ["maintain-clean-up", "maintain-truncate-wal", "maintain-remove-gone", "maintain-pins", "maintain-kit-release"]
+        );
+        assert_eq!(report.steps[4].outcome, StepOutcome::Done("kit fine".into()));
+    }
 }

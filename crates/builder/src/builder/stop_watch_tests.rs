@@ -18,20 +18,24 @@ fn started(root: &std::path::Path) -> WatchSync {
     WatchSync::start(root, WatchSyncOptions { watch, ..WatchSyncOptions::default() }, runner).unwrap()
 }
 
-#[test]
-fn the_last_handle_is_stopped_and_another_handle_is_waited_out() {
-    let root = repo("stop-watch-repo");
-    let (shared, _) = idle_shared("stop-watch");
-    let watch = Arc::new(started(&root));
-    let other = watch.clone();
-    let stopping = {
-        let shared = shared.clone();
-        std::thread::spawn(move || stop_watch(&shared, watch))
-    };
-    assert!(other.is_active());
-    // It cannot stop while this handle is alive.
-    assert!(!stopping.is_finished());
-    drop(other);
-    shared.notify();
-    stopping.join().unwrap();
+mod integration {
+    use super::*;
+
+    #[test]
+    fn the_last_handle_is_stopped_and_another_handle_is_waited_out() {
+        let root = repo("stop-watch-repo");
+        let (shared, _) = idle_shared("stop-watch");
+        let watch = Arc::new(started(&root));
+        let other = watch.clone();
+        let stopping = {
+            let shared = shared.clone();
+            std::thread::spawn(move || stop_watch(&shared, watch))
+        };
+        assert!(other.is_active());
+        // It cannot stop while this handle is alive.
+        assert!(!stopping.is_finished());
+        drop(other);
+        shared.notify();
+        stopping.join().unwrap();
+    }
 }

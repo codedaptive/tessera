@@ -16,30 +16,34 @@ fn a_free_root_or_one_this_process_writes_is_available() {
     assert_eq!(lock_unavailable(&root), None);
 }
 
-#[test]
-fn another_live_writer_or_a_rebuild_is_contention() {
-    let other = OtherProcess::start();
-    let root = repo("lock-writer");
-    other.holds(&root, WRITER_LOCK_FILE);
-    let Some(WatchSyncError::LockUnavailable(message)) = lock_unavailable(&root) else {
-        panic!("another writer's writer.pid is contention")
-    };
-    assert!(message.contains(&format!("PID {}", other.0.id())), "{message}");
+mod integration {
+    use super::*;
 
-    let rebuilding = repo("lock-rebuild");
-    other.holds(&rebuilding, REBUILD_LOCK_FILE);
-    let Some(WatchSyncError::LockUnavailable(message)) = lock_unavailable(&rebuilding) else {
-        panic!("a rebuild is contention")
-    };
-    assert!(message.contains("rebuild.pid"), "{message}");
-}
+    #[test]
+    fn another_live_writer_or_a_rebuild_is_contention() {
+        let other = OtherProcess::start();
+        let root = repo("lock-writer");
+        other.holds(&root, WRITER_LOCK_FILE);
+        let Some(WatchSyncError::LockUnavailable(message)) = lock_unavailable(&root) else {
+            panic!("another writer's writer.pid is contention")
+        };
+        assert!(message.contains(&format!("PID {}", other.0.id())), "{message}");
 
-#[test]
-fn a_dead_writers_lock_is_no_contention() {
-    let root = repo("lock-dead");
-    let mut other = OtherProcess::start();
-    other.holds(&root, WRITER_LOCK_FILE);
-    other.0.kill().unwrap();
-    other.0.wait().unwrap();
-    assert_eq!(lock_unavailable(&root), None);
+        let rebuilding = repo("lock-rebuild");
+        other.holds(&rebuilding, REBUILD_LOCK_FILE);
+        let Some(WatchSyncError::LockUnavailable(message)) = lock_unavailable(&rebuilding) else {
+            panic!("a rebuild is contention")
+        };
+        assert!(message.contains("rebuild.pid"), "{message}");
+    }
+
+    #[test]
+    fn a_dead_writers_lock_is_no_contention() {
+        let root = repo("lock-dead");
+        let mut other = OtherProcess::start();
+        other.holds(&root, WRITER_LOCK_FILE);
+        other.0.kill().unwrap();
+        other.0.wait().unwrap();
+        assert_eq!(lock_unavailable(&root), None);
+    }
 }

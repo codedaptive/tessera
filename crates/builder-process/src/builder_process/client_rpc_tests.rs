@@ -52,45 +52,49 @@ fn sync(id: u64) -> BuilderRequest {
 }
 
 #[test]
-fn the_request_goes_out_as_a_line_and_its_reply_is_the_answer() {
-    let lines = Lines::default();
-    let shared = up(Box::new(lines.clone()));
-    let builder = shared.clone();
-    let answering = std::thread::spawn(move || {
-        let mut state = builder.lock();
-        while !state.pending.contains_key(&1) {
-            state = builder.wait(state, Duration::from_secs(10));
-        }
-        state.pending.insert(1, Some(Ok(Some(json!({ "filesChanged": 3 })))));
-        drop(state);
-        builder.notify();
-    });
-    assert_eq!(client_rpc(&shared, sync, None), Ok(Some(json!({ "filesChanged": 3 }))));
-    answering.join().unwrap();
-    let sent: Value = serde_json::from_slice(&lines.0.lock().unwrap()).unwrap();
-    assert_eq!(sent, json!({ "op": "sync", "id": 1, "root": "/r" }));
-    assert!(shared.lock().pending.is_empty(), "the answer is taken out");
-}
-
-#[test]
-fn a_builder_that_is_not_up_in_time_is_not_running() {
-    let shared = up(Box::new(Lines::default()));
-    shared.lock().up = false;
-    assert_eq!(client_rpc(&shared, sync, None), Err(WatchSyncError::Failed("the index builder is not running".into())));
-}
-
-#[test]
-fn an_unanswered_request_fails_after_its_timeout() {
-    let shared = up(Box::new(Lines::default()));
-    let answer = client_rpc(&shared, sync, Some(Duration::from_millis(5)));
-    assert_eq!(answer, Err(WatchSyncError::Failed("the index builder did not answer within 5 ms".into())));
-    assert!(shared.lock().pending.is_empty());
-}
-
-#[test]
 fn a_write_that_fails_is_a_failure() {
     let shared = up(Box::new(Broken));
     let answer = client_rpc(&shared, sync, None);
     assert!(matches!(&answer, Err(WatchSyncError::Failed(m)) if m.starts_with("cannot write to the index builder")), "{answer:?}");
     assert!(shared.lock().pending.is_empty());
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn the_request_goes_out_as_a_line_and_its_reply_is_the_answer() {
+        let lines = Lines::default();
+        let shared = up(Box::new(lines.clone()));
+        let builder = shared.clone();
+        let answering = std::thread::spawn(move || {
+            let mut state = builder.lock();
+            while !state.pending.contains_key(&1) {
+                state = builder.wait(state, Duration::from_secs(10));
+            }
+            state.pending.insert(1, Some(Ok(Some(json!({ "filesChanged": 3 })))));
+            drop(state);
+            builder.notify();
+        });
+        assert_eq!(client_rpc(&shared, sync, None), Ok(Some(json!({ "filesChanged": 3 }))));
+        answering.join().unwrap();
+        let sent: Value = serde_json::from_slice(&lines.0.lock().unwrap()).unwrap();
+        assert_eq!(sent, json!({ "op": "sync", "id": 1, "root": "/r" }));
+        assert!(shared.lock().pending.is_empty(), "the answer is taken out");
+    }
+
+    #[test]
+    fn a_builder_that_is_not_up_in_time_is_not_running() {
+        let shared = up(Box::new(Lines::default()));
+        shared.lock().up = false;
+        assert_eq!(client_rpc(&shared, sync, None), Err(WatchSyncError::Failed("the index builder is not running".into())));
+    }
+
+    #[test]
+    fn an_unanswered_request_fails_after_its_timeout() {
+        let shared = up(Box::new(Lines::default()));
+        let answer = client_rpc(&shared, sync, Some(Duration::from_millis(5)));
+        assert_eq!(answer, Err(WatchSyncError::Failed("the index builder did not answer within 5 ms".into())));
+        assert!(shared.lock().pending.is_empty());
+    }
 }

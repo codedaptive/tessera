@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use super::builder_test_support::{has_node, idle_shared, idle_shared_with, node_id, repo, search_ids, write, OtherProcess};
 use super::cold_build_job::{build_outcome, build_with, cold_build_job, COLD_BUILD_FILES_PER_BATCH};
+use super::FenceKind;
 use ::host_lock::writer::{read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire};
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::store::location::database_path;
@@ -24,22 +25,6 @@ fn a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
     assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
     let state = shared.lock();
     assert!(state.building.is_empty() && state.failed_builds.is_empty());
-}
-
-#[test]
-fn a_build_another_process_is_running_is_contention_not_a_failed_build() {
-    let root = repo("cold-build-busy-repo");
-    let other = OtherProcess::start();
-    let (shared, _) = idle_shared("cold-build-busy");
-    other.holds(&root, REBUILD_LOCK_FILE);
-    let key = root.to_string_lossy().into_owned();
-    shared.lock().building.insert(key.clone());
-    assert_eq!(
-        cold_build_job(&shared, &key),
-        Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into()))
-    );
-    let state = shared.lock();
-    assert!(state.building.is_empty() && state.failed_builds.is_empty(), "a later ensure asks again");
 }
 
 #[test]
@@ -165,4 +150,49 @@ fn the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
     release_writer_lock(&root, REBUILD_LOCK_FILE);
     let warned = format!("{}: discard failed", root.display());
     assert!(recorded.logs.all().contains(&warned), "{:?}", recorded.logs.all());
+}
+
+// Fork seed-host.ts:81-83.
+#[test]
+fn a_fenced_cold_build_is_refused_keeping_the_fence_and_not_marked_failed() {
+    let root = repo("fenced-cold-build-repo");
+    let (shared, _) = idle_shared("fenced-cold-build");
+    let key = root.to_string_lossy().into_owned();
+    {
+        let mut state = shared.lock();
+        state.building.insert(key.clone());
+        state.fences.fence(&key, FenceKind::Index, None).unwrap();
+    }
+    assert_eq!(
+        cold_build_job(&shared, &key),
+        Err(WatchSyncError::Failed("the cold build was not started: an index rebuild holds the root".into()))
+    );
+    assert!(!database_path(&root).is_file(), "nothing was built");
+    let mut state = shared.lock();
+    assert!(state.building.is_empty(), "the root stops counting as building");
+    assert!(state.failed_builds.is_empty(), "a refusal is not a failed build");
+    assert!(state.fences.is_fenced(&root), "the lease is kept");
+    let lock = read_writer_lock(&root, REBUILD_LOCK_FILE).map(|lock| (lock.pid, lock.mode));
+    assert_eq!(lock, Some((std::process::id(), "rebuild".to_string())), "the fence's rebuild.pid is untouched");
+    state.fences.release_all();
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn a_build_another_process_is_running_is_contention_not_a_failed_build() {
+        let root = repo("cold-build-busy-repo");
+        let other = OtherProcess::start();
+        let (shared, _) = idle_shared("cold-build-busy");
+        other.holds(&root, REBUILD_LOCK_FILE);
+        let key = root.to_string_lossy().into_owned();
+        shared.lock().building.insert(key.clone());
+        assert_eq!(
+            cold_build_job(&shared, &key),
+            Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into()))
+        );
+        let state = shared.lock();
+        assert!(state.building.is_empty() && state.failed_builds.is_empty(), "a later ensure asks again");
+    }
 }

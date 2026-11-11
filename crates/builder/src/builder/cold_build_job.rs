@@ -1,4 +1,4 @@
-//! `cold_build_job`: the body of a `cold-build` job.
+//! `cold_build_job`: the body of a `cold-build` job (4fdda779 seed-host.ts:81-83 for the fenced root).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -32,38 +32,33 @@ pub(super) const COLD_BUILD_FILES_PER_BATCH: usize = 200;
 /// with backoff.
 const COLD_BUILD_BUSY_TIMEOUT: Duration = Duration::from_secs(30);
 
+/// Why a cold build of a fenced root fails: the fence's `rebuild.pid` names this pid, so the build would take it
+/// again and its release at the end would end the lease under it.
+const FENCED: &str = "the cold build was not started: an index rebuild holds the root";
+
 /// Builds the index of `root` from nothing (`build_project_index`) with `rebuild.pid` taken in mode `cold-build`, so
 /// no other process's hold opens the root while it is half written (this builder's own `ensure` answers `building`
 /// from its `building` set until the job ends). Whatever the outcome the root stops counting as building; a build
 /// that failed is remembered, so `ensure` answers `none` for it until this builder restarts. Another live process
-/// holding `rebuild.pid` is contention, not a failed build.
+/// holding `rebuild.pid` is contention, not a failed build. A root this service fenced is refused (`FENCED`) before
+/// `rebuild.pid` is taken, the fence's own record left as it is; nothing was tried, so it is not a failed build.
 pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), WatchSyncError> {
     let path = Path::new(root);
-    let outcome = build(shared, path);
+    let outcome = build(shared, path, build_project_index);
     let mut state = shared.lock();
     let key = root_key(path);
     state.building.remove(&key);
-    if matches!(outcome, Err(WatchSyncError::Failed(_))) {
+    if matches!(outcome, Some(Err(WatchSyncError::Failed(_)))) {
         state.failed_builds.insert(key);
     }
     drop(state);
     shared.notify();
-    outcome
+    outcome.unwrap_or_else(|| Err(WatchSyncError::Failed(FENCED.into())))
 }
 
-/// Caller-owned rebuild lock around the shared store/search build composition. The job logs result warnings and
-/// failed-discard diagnostics, then classifies the engine's result; no builder reply carries those warnings.
-fn build(shared: &ServiceShared, root: &Path) -> Result<(), WatchSyncError> {
-    build_with(shared, root, build_project_index)
-}
-
-/// Lets tests observe what the cold build hands the shared composition; production passes
-/// `build_project_index` itself.
-pub(super) fn build_with<F>(
-    shared: &ServiceShared,
-    root: &Path,
-    compose: F,
-) -> Result<(), WatchSyncError>
+/// Lets tests observe what the cold build hands the shared composition; the job passes `build_project_index`.
+#[cfg(test)]
+pub(super) fn build_with<F>(shared: &ServiceShared, root: &Path, compose: F) -> Result<(), WatchSyncError>
 where
     F: FnOnce(
         &Path,
@@ -74,18 +69,36 @@ where
         Option<&AtomicBool>,
     ) -> Result<IndexResult, ProjectIndexError>,
 {
-    match try_acquire_writer_lock(root, "cold-build", REBUILD_LOCK_FILE) {
+    build(shared, root, compose).unwrap_or_else(|| Err(WatchSyncError::Failed(FENCED.into())))
+}
+
+/// Caller-owned rebuild lock around the shared store/search build composition; `None` when the service fenced the
+/// root. The fence is checked and `rebuild.pid` taken under the service lock, so a fence cannot land between them.
+/// The job logs result warnings and failed-discard diagnostics, then classifies the engine's result; no builder
+/// reply carries those warnings.
+fn build<F>(shared: &ServiceShared, root: &Path, compose: F) -> Option<Result<(), WatchSyncError>>
+where
+    F: FnOnce(
+        &Path,
+        &Path,
+        &IndexOptions<'_>,
+        Duration,
+        &mut dyn FnMut(&IndexProgress),
+        Option<&AtomicBool>,
+    ) -> Result<IndexResult, ProjectIndexError>,
+{
+    let state = shared.lock();
+    if state.fences.is_fenced(root) {
+        return None;
+    }
+    let acquired = try_acquire_writer_lock(root, "cold-build", REBUILD_LOCK_FILE);
+    drop(state);
+    match acquired {
         Ok(WriterAcquire::Acquired { .. }) => {}
         Ok(WriterAcquire::Taken { .. }) => {
-            return Err(WatchSyncError::LockUnavailable(
-                "another process holds rebuild.pid".into(),
-            ));
+            return Some(Err(WatchSyncError::LockUnavailable("another process holds rebuild.pid".into())));
         }
-        Err(e) => {
-            return Err(WatchSyncError::Failed(format!(
-                "could not take rebuild.pid: {e}"
-            )))
-        }
+        Err(e) => return Some(Err(WatchSyncError::Failed(format!("could not take rebuild.pid: {e}")))),
     }
     // Pin store/search placement for the shared build; the server lock APIs still resolve from `root`.
     let db_path = database_path(root);
@@ -114,7 +127,7 @@ where
             .iter()
             .for_each(|warning| shared.log(&format!("{}: {warning}", root.display())));
     }
-    build_outcome(built.map_err(|error| error.error))
+    Some(build_outcome(built.map_err(|error| error.error)))
 }
 
 /// What a build's result makes of the job: a success is done; a result that is not a success (a resolution a store

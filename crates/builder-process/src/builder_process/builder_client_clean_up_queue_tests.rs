@@ -19,17 +19,21 @@ read -r line"#
     BuilderClient::start(script(&body).0)
 }
 
-#[test]
-fn clean_up_queue_sends_the_request_and_returns_the_removed_count() {
-    assert_eq!(answering(r#"{"id":1,"ok":true,"result":{"removed":0}}"#).clean_up_queue(), Ok(0));
-}
+mod integration {
+    use super::*;
 
-#[test]
-fn a_clean_up_reply_without_a_numeric_removed_is_a_failure() {
-    for answer in [r#"{"id":1,"ok":true}"#, r#"{"id":1,"ok":true,"result":{"removed":"none"}}"#] {
-        match answering(answer).clean_up_queue() {
-            Err(WatchSyncError::Failed(message)) => assert_ne!(message, NOT_CLEAN_UP, "the request reached the builder"),
-            other => panic!("{answer}: expected a failure, got {other:?}"),
+    #[test]
+    fn clean_up_queue_sends_the_request_and_returns_the_removed_count() {
+        assert_eq!(answering(r#"{"id":1,"ok":true,"result":{"removed":0}}"#).clean_up_queue(), Ok(0));
+    }
+
+    #[test]
+    fn a_clean_up_reply_without_a_numeric_removed_is_a_failure() {
+        for answer in [r#"{"id":1,"ok":true}"#, r#"{"id":1,"ok":true,"result":{"removed":"none"}}"#] {
+            match answering(answer).clean_up_queue() {
+                Err(WatchSyncError::Failed(message)) => assert_ne!(message, NOT_CLEAN_UP, "the request reached the builder"),
+                other => panic!("{answer}: expected a failure, got {other:?}"),
+            }
         }
     }
 }

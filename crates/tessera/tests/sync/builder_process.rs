@@ -4,7 +4,9 @@
 //! made while it is down waits for the new one and is answered, and the held roots are taken up again with no
 //! further call; closing the pipe while a cold build is held at its start waits for that job: a request queued
 //! behind it is answered "stopping" before the build is let go, and the builder exits 0 only after the build ends;
-//! a zero-grace close exits 0 and removes `builder.pid` even before its job ends. The hang watchdog the pipe-close
+//! a zero-grace close exits 0 and removes `builder.pid` even before its job ends. A fence taken through the client
+//! refuses a second lease with the builder's message, and `unfence` removes `rebuild.pid` so another lease can be
+//! taken. The hang watchdog the pipe-close
 //! test runs under kills a child that outlives its bound and leaves alone one whose watchdog was cancelled.
 
 use std::io::{BufRead, BufReader, Write};
@@ -17,12 +19,17 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use ::builder_process::run_builder;
+use ::builder_process::BuilderClient;
 use ::builder_process::BuilderClientTimings;
 use ::builder::BuilderQueue;
 use ::builder::EnsureOutcome;
+use ::builder::FenceKind;
 use ::builder::QueueState;
 use ::builder::SystemClock;
 use ::builder::BUILDER_QUEUE_FILENAME;
+use ::builder::REBUILD_IN_PROGRESS_MESSAGE;
+use ::host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
+use ::watch_sync::WatchSyncError;
 
 use crate::builder_process_support::{
     builder_log, builder_pid_file, client_options, index, job_ended_ok, process_options, spawn_builder, wait_until,
@@ -237,6 +244,54 @@ fn a_real_builder_answers_clean_up_queue_with_zero_removed_and_keeps_its_queue()
     assert!(state.join(BUILDER_QUEUE_FILENAME).is_file(), "the queue file stays");
     let reopened = BuilderQueue::open(&state, Arc::new(SystemClock)).unwrap();
     assert_eq!(reopened.state(), QueueState::default(), "no finished job comes back to run");
+}
+
+/// Runs `check` on a client of a real builder and a fresh repository, under the hang guard.
+fn client_fence_with_real_builder(check: impl FnOnce(&BuilderClient, &Path) + Send + 'static) {
+    let (done, observed) = mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        let tree = temp_tree("builder-process-fence");
+        let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
+        write(&repo, "src/a.rs", "pub fn a() {}\n");
+        let guard = TestClient::start(client_options(&state, Duration::from_secs(20)));
+        check(guard.client.as_ref().unwrap(), &repo);
+        drop(guard);
+        let _ = done.send(());
+    });
+    let completed = observed.recv_timeout(LIMIT);
+    if !matches!(completed, Err(RecvTimeoutError::Timeout)) {
+        worker.join().unwrap();
+    }
+    assert!(completed.is_ok(), "builder fence scenario exceeded the hang guard");
+}
+
+#[test]
+fn client_fence_real_builder_refuses_a_second_lease_with_verbatim_message() {
+    // Fork client.ts:174-182.
+    client_fence_with_real_builder(|client, repo| {
+        let root = repo.to_str().unwrap();
+        assert_eq!(client.fence(root, FenceKind::Index), Ok(()));
+        assert_eq!(
+            client.fence(root, FenceKind::Index),
+            Err(WatchSyncError::Failed("Another index rebuild is already in progress.".into()))
+        );
+        assert_eq!(REBUILD_IN_PROGRESS_MESSAGE, "Another index rebuild is already in progress.");
+    });
+}
+
+#[test]
+fn client_fence_unfence_removes_rebuild_pid_and_allows_another_lease() {
+    // Fork client.ts:202-214.
+    client_fence_with_real_builder(|client, repo| {
+        let root = repo.to_str().unwrap();
+        let lock = writer_pid_path(repo, REBUILD_LOCK_FILE);
+        assert_eq!(client.fence(root, FenceKind::Index), Ok(()));
+        assert!(lock.is_file(), "the fence took rebuild.pid");
+        client.unfence(root);
+        assert!(!lock.exists(), "unfence returned only after removing rebuild.pid");
+        assert_eq!(client.fence(root, FenceKind::Index), Ok(()));
+        client.unfence(root);
+    });
 }
 
 /// The builder process of the tests above: `run_builder` on this process's stdin and stdout, its exit code this

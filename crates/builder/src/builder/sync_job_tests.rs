@@ -14,7 +14,7 @@ use ::search::search::corpus::search_sidecar_path;
 
 fn job(kind: JobKind, root: &str, paths: &[&str]) -> QueuedJob {
     let paths = paths.iter().map(|p| p.to_string()).collect();
-    QueuedJob { id: "x".into(), kind, root: root.into(), paths, attempt: 0, not_before_ms: 0 }
+    QueuedJob { id: "x".into(), kind, root: root.into(), paths, also_roots: vec![], attempt: 0, not_before_ms: 0 }
 }
 
 /// `root` indexed and held writable by `shared`, as an open job leaves it (no watcher).
@@ -40,20 +40,6 @@ fn a_watch_sync_syncs_the_paths_it_names_and_a_sync_the_whole_tree() {
     assert!(has_node(&root, "src/a.rs", "a2"));
     let whole = sync_job(&shared, &job(JobKind::Sync, &key, &[])).unwrap();
     assert_eq!(whole.added, ["src/b.rs"]);
-}
-
-#[test]
-fn a_released_hold_refuses_and_a_rebuild_in_progress_is_contention() {
-    let (root, shared, key) = held("sync-job-refused");
-    let other = OtherProcess::start();
-    other.holds(&root, REBUILD_LOCK_FILE);
-    let busy = sync_job(&shared, &job(JobKind::CatchUp, &key, &[]));
-    assert!(matches!(busy, Err(WatchSyncError::LockUnavailable(_))), "{busy:?}");
-    shared.lock().holds.get_mut(&key).unwrap().closed = true;
-    assert_eq!(
-        sync_job(&shared, &job(JobKind::Sync, &key, &[])),
-        Err(WatchSyncError::Failed(format!("{key} was released by the index builder")))
-    );
 }
 
 #[test]
@@ -110,36 +96,6 @@ fn scan_config_catch_up_sync_skips_what_the_root_config_excludes() {
 }
 
 #[test]
-fn scan_config_sync_and_partial_watch_sync_agree_with_the_default_builder_watcher() {
-    for kind in [JobKind::Sync, JobKind::WatchSync] {
-        let (root, shared, key) = held("scan-config-sync-kinds");
-        write(&root, "codegraph.json", r#"{"exclude":["src/a.rs","gen/"]}"#);
-        write(&root, "gen/skip.rs", "pub fn skip() {}\n");
-        write(&root, "src/keep.rs", "pub fn keep() {}\n");
-        write(&root, "src/later.rs", "pub fn later() {}\n");
-        let options = (shared.options.watch_options)();
-        assert!(options.watch.scan_config.is_none());
-        let watch = ::watcher::FileWatcher::start(&root, options.watch, |_| {}).unwrap();
-        let scope = watch.scope().unwrap();
-        assert!(scope.ignores("src/a.rs") && scope.ignores("gen/skip.rs"));
-        assert!(!scope.ignores("src/keep.rs"));
-        let result = sync_job(
-            &shared,
-            &job(kind, &key, &["src/a.rs", "gen/skip.rs", "src/keep.rs"]),
-        )
-        .unwrap();
-        assert!(result.success, "{kind:?}: {result:?}");
-        assert_eq!(result.removed, ["src/a.rs"], "{kind:?}: {result:?}");
-        assert!(!has_node(&root, "gen/skip.rs", "skip"));
-        assert!(has_node(&root, "src/keep.rs", "keep"));
-        assert_eq!(has_node(&root, "src/later.rs", "later"), kind == JobKind::Sync);
-        if kind == JobKind::WatchSync {
-            assert_eq!(result.files_checked, 3, "the watch job stays partial");
-        }
-    }
-}
-
-#[test]
 fn a_sync_whose_delta_passes_its_bound_compacts_the_sidecar() {
     let (root, shared, key) = held("sync-job-compact");
     // More functions than the writer's floor for a compaction (1000 rows outside the base), in one new file.
@@ -152,4 +108,52 @@ fn a_sync_whose_delta_passes_its_bound_compacts_the_sidecar() {
     assert!(!writer.needs_compact().unwrap(), "the sync's delta was folded into a new base");
     drop(state);
     assert_eq!(search_ids(&root, "many500"), Some(vec![node_id(&root, "src/many.rs", "many500")]));
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn a_released_hold_refuses_and_a_rebuild_in_progress_is_contention() {
+        let (root, shared, key) = held("sync-job-refused");
+        let other = OtherProcess::start();
+        other.holds(&root, REBUILD_LOCK_FILE);
+        let busy = sync_job(&shared, &job(JobKind::CatchUp, &key, &[]));
+        assert!(matches!(busy, Err(WatchSyncError::LockUnavailable(_))), "{busy:?}");
+        shared.lock().holds.get_mut(&key).unwrap().closed = true;
+        assert_eq!(
+            sync_job(&shared, &job(JobKind::Sync, &key, &[])),
+            Err(WatchSyncError::Failed(format!("{key} was released by the index builder")))
+        );
+    }
+
+    #[test]
+    fn scan_config_sync_and_partial_watch_sync_agree_with_the_default_builder_watcher() {
+        for kind in [JobKind::Sync, JobKind::WatchSync] {
+            let (root, shared, key) = held("scan-config-sync-kinds");
+            write(&root, "codegraph.json", r#"{"exclude":["src/a.rs","gen/"]}"#);
+            write(&root, "gen/skip.rs", "pub fn skip() {}\n");
+            write(&root, "src/keep.rs", "pub fn keep() {}\n");
+            write(&root, "src/later.rs", "pub fn later() {}\n");
+            let options = (shared.options.watch_options)();
+            assert!(options.watch.scan_config.is_none());
+            let watch = ::watcher::FileWatcher::start(&root, options.watch, |_| {}).unwrap();
+            let scope = watch.scope().unwrap();
+            assert!(scope.ignores("src/a.rs") && scope.ignores("gen/skip.rs"));
+            assert!(!scope.ignores("src/keep.rs"));
+            let result = sync_job(
+                &shared,
+                &job(kind, &key, &["src/a.rs", "gen/skip.rs", "src/keep.rs"]),
+            )
+            .unwrap();
+            assert!(result.success, "{kind:?}: {result:?}");
+            assert_eq!(result.removed, ["src/a.rs"], "{kind:?}: {result:?}");
+            assert!(!has_node(&root, "gen/skip.rs", "skip"));
+            assert!(has_node(&root, "src/keep.rs", "keep"));
+            assert_eq!(has_node(&root, "src/later.rs", "later"), kind == JobKind::Sync);
+            if kind == JobKind::WatchSync {
+                assert_eq!(result.files_checked, 3, "the watch job stays partial");
+            }
+        }
+    }
 }
