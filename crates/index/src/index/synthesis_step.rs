@@ -9,7 +9,7 @@ use ::store::StoreError;
 /// The fork synthesizes callback edges right after a cold build's resolution, best-effort, never failing the index
 /// (`4fdda779`, `src/resolution/index.ts`:3225-3245, cold path `src/index.ts`:821-840). It records the written count
 /// as `byMethod['callback-synthesis']` (store-ignored duplicates included) and reports `edgesCreated` as the
-/// store's edge delta (`src/index.ts`:880-888): here, the edges past the resolution's `counts.edges`. Where the
+/// store's edge delta (`src/index.ts`:882-891): here, the edges past the resolution's `counts.edges`. Where the
 /// fork drops a failure (its empty catch at `index.ts`:3242-3244), this adds a warning to `result.warnings` and
 /// leaves `resolution` and `success` as they were.
 pub(crate) fn synthesis_step(

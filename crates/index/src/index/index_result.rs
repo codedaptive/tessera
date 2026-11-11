@@ -33,7 +33,7 @@ pub struct IndexResult {
     pub files_errored: usize,
     /// Nodes written.
     pub nodes_created: usize,
-    /// Edges written: extraction's, resolution's and callback synthesis's.
+    /// Edges written: extraction's, resolution's and, in a cold build, callback synthesis's.
     pub edges_created: usize,
     /// Unresolved references written.
     pub references_stored: usize,
