@@ -1,0 +1,17 @@
+//! `definition_pairs`: the (file, name) pairs of the nodes stored for some files.
+
+use std::collections::BTreeSet;
+
+use ::store::Store;
+use ::store::StoreError;
+
+/// The distinct (file path, node name) pairs of every node `store` holds for `paths`: the fork's
+/// `getNodeNamePairsByFiles` (fork `4fdda779`, `src/db/queries.ts`:5837). A sync samples them for the files it
+/// touches before and after it writes, and compares the samples per file (`definition_delta`).
+pub(super) fn definition_pairs(store: &Store, paths: &[String]) -> Result<BTreeSet<(String, String)>, StoreError> {
+    let mut pairs = BTreeSet::new();
+    for path in paths {
+        pairs.extend(store.nodes_by_file(path)?.into_iter().map(|node| (path.clone(), node.name)));
+    }
+    Ok(pairs)
+}
