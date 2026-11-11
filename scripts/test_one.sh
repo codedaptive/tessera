@@ -6,8 +6,10 @@
 #                group leads and the landing check run.
 #   integration  the library's `integration::` modules, then every test target in tests/ except `validation`.
 #   validation   the crate's `validation` test target (tests/validation/main.rs), in release.
-# DIR=crates/<crate>/src/<a>/<b> filters library tests to a::b:: (unit only). DIR=crates/<crate>/tests runs the
-# integration targets (GROUP=validation: the validation target); DIR=crates/<crate>/tests/<target> runs that target.
+# DIR=crates/<crate>/src/<a>/<b> filters library tests to a::b:: (unit only: libtest ORs its name filters, so one
+# call cannot select a module's `integration::` tests; run those with DIR=crates/<crate> GROUP=integration).
+# DIR=crates/<crate>/tests runs the integration targets (GROUP=validation: the validation target);
+# DIR=crates/<crate>/tests/<target> runs that target, and tests/validation runs in release like GROUP=validation.
 # CARGO (default cargo) and CARGO_TEST_ARGS come from the environment. A bare CARGO_TEST_ARGS name replaces a module's
 # filter; dash arguments are appended. Arguments after a `--` in CARGO_TEST_ARGS reach libtest beside the group filter.
 set -u
@@ -69,6 +71,7 @@ case "$rest" in
             [ -n "$targets" ] || { echo "test-one: $p has no integration targets"; exit 0; }
             $cargo test -p "$p" $targets $args
         fi ;;
+    /tests/validation) run_validation ;;
     /tests/*) $cargo test -p "$p" --test "${rest##*/}" $args ;;
     *) echo "test-one: DIR must name a crate, source module, or test target"; exit 2 ;;
 esac
