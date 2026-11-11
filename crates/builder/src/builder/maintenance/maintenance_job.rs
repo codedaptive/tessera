@@ -11,7 +11,8 @@ use crate::JobKind;
 use crate::QueuedJob;
 use ::watch_sync::WatchSyncError;
 
-/// Runs a step without the service lock, except for queue cleanup and recording its per-job outcome.
+/// Runs a step without the service lock, except for queue cleanup, reading a truncate's hold and recording its
+/// per-job outcome.
 /// Failure and unavailability also become job failures, so the job log records their reasons.
 pub(in crate::builder) fn maintenance_job(shared: &Arc<ServiceShared>, job: &QueuedJob) -> JobOutcome {
     let outcome = match job.kind {
@@ -19,7 +20,7 @@ pub(in crate::builder) fn maintenance_job(shared: &Arc<ServiceShared>, job: &Que
             Ok(removed) => StepOutcome::Done(format!("removed {removed} finished rows")),
             Err(error) => StepOutcome::Failed(error.to_string()),
         },
-        JobKind::MaintainTruncateWal => truncate_wal_step(&job.root),
+        JobKind::MaintainTruncateWal => truncate_wal_step(shared, &job.root),
         JobKind::MaintainRemoveGone => StepOutcome::NotAvailable(
             "the worktree registry and teardown are not ported (docs/lanes/sync.md:23)".into(),
         ),
