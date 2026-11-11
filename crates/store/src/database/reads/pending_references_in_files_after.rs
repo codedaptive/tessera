@@ -11,14 +11,16 @@ use crate::database::query::query_mapped::query_mapped;
 use crate::database::query::text_eq::text_eq;
 use crate::row::unresolved_reference_from_row;
 
-/// The most file names one query binds: the fork's chunk size (`src/db/queries.ts:48`, used by
-/// `getUnresolvedReferencesByFiles`, :4819-4852).
+/// The most file names one query binds: the fork's chunk size (`src/db/queries.ts:48`, applied in
+/// `getUnresolvedReferencesByFiles`, :4827-4829).
 const FILE_CHUNK: usize = 500;
 
 impl Store {
     /// The rows of `pending_references_after` restricted to `file_path IN files`: at most `limit` pending references
     /// with a row id above `after`, in row id order across every chunk of `files`, each with its `row_id`. Each
-    /// chunk's query seeks `idx_unresolved_file_path`. No files give no rows; a repeated file name counts once.
+    /// chunk's query filters on status, file path and id; the planner may use `idx_unresolved_file_path` or
+    /// `idx_unresolved_status_id`, and the latter can scan every pending row per chunk. No files give no rows; a
+    /// repeated file name counts once.
     pub fn pending_references_in_files_after(
         &self,
         files: &[String],
