@@ -1,19 +1,6 @@
 use super::builder_test_support::idle_shared;
-use super::{FenceKind, RebuildLease};
+use super::rebuild_lease_test_support::lease;
 use crate::JobKind;
-
-fn lease() -> RebuildLease {
-    RebuildLease {
-        key: "/project".into(),
-        root: "/project".into(),
-        kind: FenceKind::Index,
-        serial: 1,
-        ending: false,
-        released: false,
-        holds_writer: false,
-        jobs: Default::default(),
-    }
-}
 
 // Fork fences.ts:79-88: idle once every tracked job has left the queue, waiting or running.
 #[test]
