@@ -62,6 +62,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `delete_references_by_row_id(&[i64]) -> usize`: the references a resolution pass processed, by `row_id`, one
     transaction, chunks of 30,000; siblings of the same caller and name stay; returns the rows removed.
   - `set_metadata(key, value, updated_at)`.
+  - `replace_synthesized_edges(&[Edge], input_files: &[&str]) -> SynthesisReplaceReport { removed_edges,
+    inserted_edges, duplicate_edges, inputs }`: the fork's synthesis publish (`src/db/synthesis-stage.ts`) in one
+    transaction: deletes every edge with a top-level `synthesizedBy`, inserts the new set in chunks of 2,000 (stored
+    duplicates counted), and rewrites `synthesis_inputs` with the input files that are in `files`.
+  - `was_synthesis_input(path) -> bool` and `has_synthesized_edges_touching_file(path) -> bool` (the fork's query,
+    with the `registeredAt` `{path}:` prefix case): the synthesis gate's reads. Call them before a file's rows are
+    replaced: `delete_file_rows` and `replace_file_rows` drop the file's input row, as the fork does.
 - Lookups:
   - `node_by_id`, `nodes_by_ids`;
   - `nodes_by_name`, `nodes_by_qualified_name`, `nodes_by_lower_name` (ASCII case, ruling S-4);
@@ -140,7 +147,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
   made). The call may be retried once the other writer is done. False for every other error.
-- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (1).
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (2).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
   `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-49):
   `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
@@ -180,7 +187,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - Known differences from the fork: `journal_size_limit` is not set (Kit issue 18) and the fork test for it is not ported; no PASSIVE fold (the Kit's TRUNCATE folds); the WAL size is frame-derived (header-only reads 0, a torn frame is floored, exact to 2^32-1 frames); the disk-capacity precondition has no fork counterpart.
 
 ## Internal map
-- `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id and the version.
+- `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id, the version and the migrations
+  (`synthesis_inputs_migration.rs`, version 1 to 2).
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -215,6 +223,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     by `base/write_transaction`), `revision_key`, `content_revision_key`;
   - `layered/`: the read API's traits (one file each) and `Store`'s single-layer impl of each (`store_*_reads.rs`,
     `store_index_layer.rs`), `LayerId`;
+  - `synthesis/`: `replace_synthesized_edges` (`synthesis_replace_report.rs`), `was_synthesis_input`,
+    `has_synthesized_edges_touching_file`; helpers `is_synthesized`, `synthesized_edges`;
   - `query/`: helpers shared by reads and writes: `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`,
     `reference_kinds_in`, `ascending`, `projected`, `text_column`;
   - `test_store.rs` and `test_references.rs`, test-only fixtures, at the top of `database/`.
@@ -251,7 +261,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
   `delete_references_by_row_id` / `delete_edges_by_id` /
-  `replace_edges_with_references` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
+  `replace_edges_with_references` / `replace_synthesized_edges` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
 - **The revision moves with every committed write transaction, and only then.** `write_transaction` runs
   `bump_revision` after the work succeeds, inside the same transaction: one read and one upsert of the
   `project_metadata` row `revision` (decimal text). So each of the write transactions above that commits moves it
@@ -292,7 +302,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     file path is skipped.
   - Edges: a duplicate of `(source, target, kind, line, col)` is skipped and the first kept. An absent line or column
     is stored as -1 (`ABSENT_COORDINATE`) so the unique constraint folds coordinate-less edges.
-  - Delete by file: explicit deletes replace `ON DELETE CASCADE`.
+  - Delete by file: explicit deletes replace `ON DELETE CASCADE`, except `synthesis_inputs`, whose migration keeps the
+    fork's `REFERENCES files(path) ON DELETE CASCADE`.
   - Store-written columns replace expression and partial indexes: `name_lower`, `member_tail`, `module_parked`.
   - `IN` lists are chunked at 30,000, under SQLite's 32,766-parameter limit.
 - **Row conventions:**
@@ -417,6 +428,9 @@ Tried and not kept, because the numbers did not move:
 ## Open
 - PersistenceKit: no Kit changes (ruling R-6). The store works around issues 1 to 4 in `docs/MOOT-KIT-ISSUES.md`;
   a settable page cache (issue 1) is what would cut the delete's `COMMIT`, and is rechecked at each Moot release.
-- Name search, the synthesis metadata columns, `name_segment_vocab` and `synthesis_inputs` come as Kit migrations
-  when a lane asks for them.
+- Name search, the synthesis metadata columns and `name_segment_vocab` come as Kit migrations when a lane asks for
+  them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). Readers
+  never migrate, as in the fork; the builder's writer open does. Not ported: the Go `contains` retag and
+  `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
+  synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.

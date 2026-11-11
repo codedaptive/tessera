@@ -8,7 +8,8 @@ use ::shared::ExtractionError;
 /// writer reports it wrote.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IndexResult {
-    /// The build ran to the end and every write succeeded. A file's own error does not make it false.
+    /// The build ran to the end and every write succeeded. A file's own error or a callback synthesis failure
+    /// does not make it false.
     pub success: bool,
     /// The build was cancelled; what was written before stays written.
     pub cancelled: bool,
@@ -32,7 +33,7 @@ pub struct IndexResult {
     pub files_errored: usize,
     /// Nodes written.
     pub nodes_created: usize,
-    /// Edges written, extraction's and resolution's.
+    /// Edges written: extraction's, resolution's and, in a cold build, callback synthesis's.
     pub edges_created: usize,
     /// Unresolved references written.
     pub references_stored: usize,
@@ -42,6 +43,6 @@ pub struct IndexResult {
     pub resolution: ResolutionOutcome,
     /// Where the time went.
     pub timings: IndexTimings,
-    /// What went wrong outside the store without failing the build: a search sidecar call that failed.
+    /// What went wrong without failing the build: a search sidecar call, callback synthesis or its edge count that failed.
     pub warnings: Vec<String>,
 }

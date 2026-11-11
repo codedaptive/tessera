@@ -58,8 +58,9 @@ fn a_sequence_of_adds_edits_moves_and_deletes_stays_converged() {
     fixture.assert_converged();
 }
 
-// Removed duplicate re-opening a parked reference (fork 4fdda779: parked failures re-queued, src/extraction/index.ts
-// 3693-3726; the per-name retry, src/db/queries.ts:5011, and the reopen, :5294; the fork has no test). Tessera parks a
+// Removed duplicate re-opening a parked reference (fork 4fdda779: after the rebind, src/index.ts:1641-1650 reopens the
+// failed refs under the changed names, reopenFailedReferences(getRetryableFailedReferences(definitionDelta)), at
+// src/db/queries.ts:5294 and 5011; the fork has no test). Tessera parks a
 // call whose name has more than 500 definitions (`AMBIGUOUS_NAME_CEILING`, resolve/src/name_match/
 // match_by_exact_name.rs:122). With 501 `pct`s the unchanged caller is parked; deleting alpha.ts leaves 500, which a
 // cold build binds into zzz_defs.ts, so only a reopen of the parked call reaches it.

@@ -36,6 +36,7 @@ mod result_outcome;
 mod run_extraction_pool;
 mod scan_index_paths;
 mod summarize_scan_skips;
+mod synthesis_step;
 mod unrecorded_bundle;
 mod unsupported_extension_count;
 mod with_bundle_batch;
@@ -64,6 +65,7 @@ pub use new_index_result::new_index_result;
 pub use now_ms::now_ms;
 pub(crate) use pool_shape::pool_shape;
 pub(crate) use resolve_step::resolve_step;
+pub(crate) use synthesis_step::synthesis_step;
 pub(crate) use with_bundle_batch::with_bundle_batch;
 #[cfg(test)]
 mod index_test_support;
@@ -89,6 +91,8 @@ mod now_ms_tests;
 mod pool_shape_tests;
 #[cfg(test)]
 mod resolve_step_tests;
+#[cfg(test)]
+mod synthesis_step_tests;
 #[cfg(test)]
 mod result_outcome_tests;
 #[cfg(test)]

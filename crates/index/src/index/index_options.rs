@@ -25,7 +25,7 @@ pub struct IndexOptions<'a> {
     pub indexed_at: Option<i64>,
     /// Whether the stored references are resolved after the writes (`resolve_step`: a `StoreContext` over the store
     /// and the root, with a `JsImportResolver`); `false` leaves them pending, and the result says resolution did
-    /// not run.
+    /// not run. A cold build runs callback synthesis only when resolution ran.
     pub resolve: bool,
     /// Pending references read per resolution batch; 0 is 100.
     pub resolve_batch: usize,
