@@ -2,7 +2,9 @@
 //! The in-process index builder (SPEC item 9): held roots, a job runner, and JSON-line server messages.
 //! `BuilderService` starts with `BuilderServiceOptions` and serves `BuilderRequest`s as `BuilderToServer` replies
 //! or pushes carrying `EnsureOutcome` (including `UnbuiltDirectory`) and `BuilderFreshness`; `format_job_line`
-//! writes its job-log lines. State, jobs, threads, watchers, and search writers stay private.
+//! writes its job-log lines. `FenceKind` and `REBUILD_IN_PROGRESS_MESSAGE` belong to the rebuild fences the
+//! `fence`, `drain` and `unfence` requests drive. State, jobs, threads, watchers, fences and search writers stay
+//! private.
 
 mod await_job;
 mod builder_freshness;
@@ -27,8 +29,11 @@ mod builder_to_server_to_line;
 mod caught_up;
 mod clean_up_queue;
 mod cold_build_job;
+mod drain_root;
 mod ensure_outcome;
 mod ensure_root;
+mod fence_kind;
+mod fence_kind_parse;
 mod finish_job;
 mod format_job_line;
 mod freshness_of;
@@ -50,7 +55,25 @@ mod poll_holds;
 mod poll_tick;
 mod queue_watch_sync;
 mod rearm_watch;
+mod rebuild_fences;
+mod rebuild_fences_default;
+mod rebuild_fences_drop_locks;
+mod rebuild_fences_fence;
+mod rebuild_fences_is_fenced;
+mod rebuild_fences_is_removing;
+mod rebuild_fences_rebuild_held;
+mod rebuild_fences_refuse_if_removing;
+mod rebuild_fences_release_all;
+mod rebuild_fences_require_live;
+mod rebuild_in_progress_message;
+mod rebuild_lease;
+mod rebuild_lease_assert_live;
+mod rebuild_lease_is_idle;
+mod rebuild_lease_note_writer;
+mod rebuild_lease_track;
+mod rebuild_lease_writer;
 mod release_root;
+mod require_absolute_root;
 mod root_key;
 mod run_job;
 mod run_jobs;
@@ -61,6 +84,7 @@ mod stop_watch;
 mod sync_job;
 mod sync_root;
 mod unbuilt_directory;
+mod unfence_root;
 pub use builder_freshness::BuilderFreshness;
 pub use builder_push::BuilderPush;
 pub use builder_reply::BuilderReply;
@@ -70,7 +94,12 @@ pub use builder_service_options::BuilderServiceOptions;
 pub use builder_timings::BuilderTimings;
 pub use builder_to_server::BuilderToServer;
 pub use ensure_outcome::EnsureOutcome;
+pub use fence_kind::FenceKind;
 pub use format_job_line::format_job_line;
+pub(crate) use rebuild_fences::RebuildFences;
+pub use rebuild_in_progress_message::REBUILD_IN_PROGRESS_MESSAGE;
+pub(crate) use rebuild_lease::RebuildLease;
+pub(crate) use require_absolute_root::require_absolute_root;
 pub use housekeeping_hook::HousekeepingHook;
 pub use job_event::JobEvent;
 pub use maintenance::MaintenanceReport;
@@ -93,6 +122,8 @@ mod test_service;
 mod builder_test_support_tests;
 #[cfg(test)]
 mod await_job_tests;
+#[cfg(test)]
+mod builder_request_fences_tests;
 #[cfg(test)]
 mod builder_request_from_line_tests;
 #[cfg(test)]
@@ -120,9 +151,13 @@ mod clean_up_queue_tests;
 #[cfg(test)]
 mod cold_build_job_tests;
 #[cfg(test)]
+mod drain_root_tests;
+#[cfg(test)]
 mod ensure_outcome_tests;
 #[cfg(test)]
 mod ensure_root_tests;
+#[cfg(test)]
+mod fence_kind_parse_tests;
 #[cfg(test)]
 mod finish_job_tests;
 #[cfg(test)]
@@ -152,7 +187,31 @@ mod queue_watch_sync_tests;
 #[cfg(test)]
 mod rearm_watch_tests;
 #[cfg(test)]
+mod rebuild_fences_drop_locks_tests;
+#[cfg(test)]
+mod rebuild_fences_fence_tests;
+#[cfg(test)]
+mod rebuild_fences_is_fenced_tests;
+#[cfg(test)]
+mod rebuild_fences_is_removing_tests;
+#[cfg(test)]
+mod rebuild_fences_rebuild_held_tests;
+#[cfg(test)]
+mod rebuild_fences_refuse_if_removing_tests;
+#[cfg(test)]
+mod rebuild_fences_release_all_tests;
+#[cfg(test)]
+mod rebuild_fences_require_live_tests;
+#[cfg(test)]
+mod rebuild_in_progress_message_tests;
+#[cfg(test)]
+mod rebuild_lease_is_idle_tests;
+#[cfg(test)]
+mod rebuild_lease_tests;
+#[cfg(test)]
 mod release_root_tests;
+#[cfg(test)]
+mod require_absolute_root_tests;
 #[cfg(test)]
 mod root_key_tests;
 #[cfg(test)]
@@ -177,3 +236,5 @@ mod sync_job_tests;
 mod sync_root_tests;
 #[cfg(test)]
 mod unbuilt_directory_tests;
+#[cfg(test)]
+mod unfence_root_tests;

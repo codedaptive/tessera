@@ -92,3 +92,37 @@ fn run_maintenance_replies_ok_with_the_windows_report_as_json() {
     );
     assert_eq!(report.steps[4].outcome, StepOutcome::Done("kit fine".into()));
 }
+
+fn failed(id: u64, message: &str) -> BuilderToServer {
+    BuilderToServer::Reply(reply(id, Err(WatchSyncError::Failed(message.into()))))
+}
+
+// Fork service.ts:121-126; fences.ts:45-50, 128-145: fence, drain and unfence answer at once, a relative root
+// is refused before the kind, and a second fence of the root is refused.
+#[test]
+fn fence_drain_and_unfence_answer_on_the_request_thread() {
+    let root = super::builder_test_support::repo("handle-request-fence-repo");
+    let name = root.to_string_lossy().into_owned();
+    let (shared, recorded) = idle_shared("handle-request-fence");
+    let fence = |id, root: &str, kind| BuilderRequest::Fence { id, root: root.into(), kind };
+    handle_request(&shared, fence(1, "relative", Some(serde_json::json!("bogus"))));
+    handle_request(&shared, fence(2, &name, Some(serde_json::Value::Null)));
+    handle_request(&shared, fence(3, &name, None));
+    handle_request(&shared, fence(4, &name, Some(serde_json::json!("release"))));
+    handle_request(&shared, BuilderRequest::Drain { id: 5, root: name.clone() });
+    handle_request(&shared, BuilderRequest::Unfence { id: 6, root: name.clone() });
+    handle_request(&shared, BuilderRequest::Unfence { id: 7, root: "relative".into() });
+    assert_eq!(
+        recorded.sent.all(),
+        [
+            failed(1, "the root must be an absolute path: relative"),
+            failed(2, "unknown fence kind: null"),
+            BuilderToServer::Reply(reply(3, Ok(None))),
+            failed(4, "Another index rebuild is already in progress."),
+            BuilderToServer::Reply(reply(5, Ok(None))),
+            BuilderToServer::Reply(reply(6, Ok(None))),
+            failed(7, "the root must be an absolute path: relative"),
+        ]
+    );
+    assert!(!shared.lock().fences.is_fenced(&root));
+}

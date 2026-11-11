@@ -14,7 +14,7 @@ use ::search::search::corpus::search_sidecar_path;
 
 fn job(kind: JobKind, root: &str, paths: &[&str]) -> QueuedJob {
     let paths = paths.iter().map(|p| p.to_string()).collect();
-    QueuedJob { id: "x".into(), kind, root: root.into(), paths, attempt: 0, not_before_ms: 0 }
+    QueuedJob { id: "x".into(), kind, root: root.into(), paths, also_roots: vec![], attempt: 0, not_before_ms: 0 }
 }
 
 /// `root` indexed and held writable by `shared`, as an open job leaves it (no watcher).

@@ -1,0 +1,17 @@
+//! `RebuildFences::refuse_if_removing` (4fdda779 fences.ts:120-126).
+
+use std::path::Path;
+
+use super::RebuildFences;
+
+impl RebuildFences {
+    /// Refuses ("the index of <root> is being removed", `root` as the caller spelled it) when `is_removing`. For a
+    /// job that would open `root`, when it is asked for and again when it starts.
+    pub(crate) fn refuse_if_removing(&self, root: &str) -> Result<(), String> {
+        if self.is_removing(Path::new(root)) {
+            Err(format!("the index of {root} is being removed"))
+        } else {
+            Ok(())
+        }
+    }
+}
