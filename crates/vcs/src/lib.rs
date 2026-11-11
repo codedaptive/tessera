@@ -1,5 +1,6 @@
-//! The version-control seam (R-24.5, S-89): a leaf crate every crate that asks the version control system a
-//! question calls. Today it holds the bounded git spawn moved from `shared::git`: the call (`git_output`), the
+//! The version-control seam (R-24.5, S-89): the leaf crate meant to own every question Tessera asks the version
+//! control system. Today only `shared::git` calls it; `repo-state` and `source-files` still spawn git themselves
+//! until they move onto it. It holds the bounded git spawn moved from `shared::git`: the call (`git_output`), the
 //! no-progress wait (`wait_bounded`, `read_child_activity`) and the environment policy (`GitEnvPolicy`,
 //! `git_env_removes`). `shared::git` re-exports them so existing callers are unchanged.
 
