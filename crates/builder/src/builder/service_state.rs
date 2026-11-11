@@ -5,13 +5,16 @@ use std::collections::{HashMap, HashSet};
 use super::hold::Hold;
 use super::job_outcome::JobOutcome;
 use super::maintenance::StepOutcome;
+use super::RebuildFences;
 use crate::BuilderQueue;
 
-/// The queue, the held roots by canonical root, the roots whose cold build is queued or running (the fork's
-/// `BuilderSeedHost.cold`) and those whose build failed in this builder (not built again until it restarts), and
-/// the finished jobs someone waits on.
+/// The queue, the rebuild fences, the held roots by canonical root, the roots whose cold build is queued or running
+/// (the fork's `BuilderSeedHost.cold`) and those whose build failed in this builder (not built again until it
+/// restarts), and the finished jobs someone waits on.
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
+    /// This service's rebuild leases, under the same lock as the queue whose jobs they track.
+    pub(super) fences: RebuildFences,
     pub(super) holds: HashMap<String, Hold>,
     pub(super) building: HashSet<String>,
     pub(super) failed_builds: HashSet<String>,
@@ -43,6 +46,7 @@ impl ServiceState {
             .collect();
         ServiceState {
             queue,
+            fences: RebuildFences::default(),
             holds: HashMap::new(),
             building,
             failed_builds: HashSet::new(),

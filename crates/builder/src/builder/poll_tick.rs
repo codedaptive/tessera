@@ -6,6 +6,7 @@ use std::time::Instant;
 use super::freshness_of::freshness_of;
 use super::hold_phase::HoldPhase;
 use super::service_shared::ServiceShared;
+use super::service_state::ServiceState;
 use super::BuilderFreshness;
 use ::host_lock::lockfile::is_process_alive;
 use ::host_lock::writer::read_writer_lock;
@@ -13,19 +14,21 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 use crate::JobKind;
 
 /// Reads each open hold's watcher state and returns the ones that differ from the last pushed (recorded as pushed;
-/// the caller sends them), so an unchanged state goes out once. A hold whose `writer.pid` another process owns is
-/// tried again once its `next_try` is at or before `now`: when that process is gone its `open` is queued again,
-/// else the next try is `own_retry` later; while the owner lives no job is queued, so `builder.log` does not fill
-/// with retries. A hold still opening, failed or released is skipped.
+/// the caller sends them), so an unchanged state goes out once. A hold whose `writer.pid` another process owns, or
+/// whose root a rebuild holds, is tried again once its `next_try` is at or before `now`: while a rebuild holds the
+/// root (`RebuildFences::rebuild_held`) or the owner lives, the next try is `own_retry` later and no job is queued,
+/// so `builder.log` does not fill with retries; otherwise its `open` is queued again. A hold still opening, failed or
+/// released is skipped.
 pub(super) fn poll_tick(shared: &ServiceShared, now: Instant) -> Vec<BuilderFreshness> {
     let own_retry = shared.options.timing.own_retry;
     let mut state = shared.lock();
     let (mut pushes, mut opens) = (Vec::new(), Vec::new());
-    for (key, hold) in state.holds.iter_mut().filter(|(_, hold)| !hold.closed) {
+    let ServiceState { holds, fences, .. } = &mut *state;
+    for (key, hold) in holds.iter_mut().filter(|(_, hold)| !hold.closed) {
         match hold.phase {
             HoldPhase::Opening | HoldPhase::Failed(_) => continue,
             HoldPhase::Foreign { next_try } if now >= next_try => {
-                if other_writer_lives(key) {
+                if fences.rebuild_held(Path::new(key)) || other_writer_lives(key) {
                     hold.phase = HoldPhase::Foreign { next_try: now + own_retry };
                 } else {
                     hold.phase = HoldPhase::Opening;

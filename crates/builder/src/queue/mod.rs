@@ -16,10 +16,13 @@ mod builder_queue_clean_up;
 mod builder_queue_close;
 mod builder_queue_complete;
 mod builder_queue_enqueue;
+mod builder_queue_enqueue_with_also_roots;
 mod builder_queue_error;
 mod builder_queue_error_display;
 mod builder_queue_fail;
 mod builder_queue_filename;
+mod builder_queue_has_job;
+mod builder_queue_has_job_of;
 mod builder_queue_intake;
 mod builder_queue_kit_call;
 mod builder_queue_lease;
@@ -78,6 +81,12 @@ mod builder_queue_complete_tests;
 #[cfg(test)]
 mod builder_queue_enqueue_tests;
 #[cfg(test)]
+mod builder_queue_enqueue_with_also_roots_tests;
+#[cfg(test)]
+mod builder_queue_has_job_of_tests;
+#[cfg(test)]
+mod builder_queue_has_job_tests;
+#[cfg(test)]
 mod builder_queue_error_display_tests;
 #[cfg(test)]
 mod builder_queue_fail_tests;
@@ -121,6 +130,8 @@ mod next_stamp_tests;
 mod open_kit_tests;
 #[cfg(test)]
 mod pick_next_tests;
+#[cfg(test)]
+mod queued_job_also_roots_tests;
 #[cfg(test)]
 mod queued_job_from_kit_tests;
 #[cfg(test)]
