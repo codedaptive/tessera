@@ -120,7 +120,7 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   `query_pairs` with `exhaustive_scan`); no `search_terms` table and no padding documents; prefix expansion is a range
   over the tiers' term maps; format 1 and 2 sidecars migrate to 3 with the same answers. MOOT-KIT-ISSUES 7, 8, 11 closed.
   A base build (`build_base`) writes under `<base>.tmp`; after closing the CorpusKit connection it folds the building
-  WAL through `crate::shared::checkpoint_wal_only` (checkpoint only, no VACUUM; S-63), and after the last connection
+  WAL through `store::checkpoint_wal_only` (checkpoint only, no VACUUM; S-63, moved from `shared` by S-86), and after the last connection
   closes a stat of `<base>.tmp-wal` refuses a nonempty WAL or a failed stat before the rename (K-23, S-49 rule 2). A
   refused build tries to remove its shard and temporary store.
 - `search_nodes_js_limit`: `search/rank/` and `IndexedProject::search_nodes_js_limit(query, kinds, limit: f64)`. The
@@ -312,10 +312,10 @@ grew past the ceiling, and still counts as a test file. `make fmt-one` formats o
 
 Status tests (tools-status-tests-parallel, K-16): a `crates/tessera/tests/tools` test that calls `codegraph_status` first binds
 `let _status = status_calls();` (one process-wide lock; dropping the guard runs
-`crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`), and an audit
-test enforces it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
-`handle_status_with_measure` (`cfg(test)`). The audit that every status-calling test takes the lock is its own test file,
-`handlers/status/status_owner_route_audit_tests.rs` (S-47: a `<name>_tests.rs` file tests only `<name>.rs`). `status_calls()` also sets
+`crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`). That binding is a
+code convention, not a test, and no test reads source to audit it (Bob's ruling, Designer-Model #6617). It has no
+rule home yet: tools sent it to Designer-Model for the Code conventions list in rules/product.md, which does not list it. Unit tests read through the injected-measure seams `read_status_facts_with_measure` and
+`handle_status_with_measure` (`cfg(test)`). `status_calls()` also sets
 `crate::sync::set_default_measurement_timeout` to `Duration::MAX` (capped at u64::MAX ns) while held
 (tools-status-test-bound, tools-status-load-flake), so load cannot turn a measured status line into unknown; production
 keeps 8 s. A test that needs the timeout to answer unknown is a `src` unit test with an injected measurement. Never set that default from a `src`
