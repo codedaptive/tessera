@@ -97,7 +97,14 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `revision` before and after;
   - `node_catalog_of_file(path)`: the same for one file's nodes, in row id order;
   - `revision()`: the change stamp (see Invariants), 0 before any commit;
+  - `content_revision()`: the content stamp (see Invariants), 0 before any commit that changed index rows;
   - `max_edge_id() -> i64`: the greatest id of a stored edge, or 0 with no edges (not the allocation sequence).
+- The layered read API (R-24 D4), re-exported from the crate root: `IndexRead`, which has as supertraits `IndexLayer`
+  (`layer_id`, `revision`, `content_revision`, `last_indexed_at`) and the six part traits `NodeReads`, `EdgeReads`,
+  `FileReads`, `ReferenceReads`, `CountReads` and `CatalogReads`; and `LayerId` (a layer named by its database file). Each method
+  has the `Store` method's signature; `Store` implements them all as the single layer by delegating, and the traits
+  are object-safe. Callers move from `&Store` to `&dyn IndexRead`, a generic `T: IndexRead`, or one part trait;
+  inherent methods still win method lookup, so existing calls are unchanged.
   - `resolution_edges_by_source_language(language) -> Vec<ResolutionEdge>`: edges from stored source nodes of that
     language, excluding `contains` and heuristic provenance, keeping null provenance. Missing source nodes are
     excluded; target nodes need not exist. Each result carries the stored edge id, source file and source language.
@@ -184,7 +191,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     storage and its row interface, held behind a lock so the writer can replace them), `store_error.rs`,
     `is_busy`, `open_writer`, `open_writer_with_busy_timeout`, `open_reader`, `close`, `path`, `schema_version`;
     helpers `kit_storage`, `kit_error`, `is_not_a_database`, `READER_BUSY_TIMEOUT_SECS`, `lock_connection`, `rows`,
-    `require_writer`, `in_transaction`, `write_transaction`, `reconnect`;
+    `require_writer`, `in_transaction`, `write_transaction`, `reconnect`; `ChangeCountingRows` (a `RowStore`
+    wrapper that notes whether the work changed index content; `change_counting_rows_row_store.rs`) and its helpers
+    `is_content_table`, `is_file_stat_column`, `update_changes_content`, `upsert_changes_content`;
   - `writes/`: `write_batch` (`store_batch.rs`, `batch_report.rs`), `delete_file_rows`, `replace_file_rows`
     (`replace_report.rs`), `park_references`, `requeue_parked_references`, `requeue_parked_references_by_language`,
     `requeue_retryable_parked_references` (helpers `retryable_parked_ids`, `retryable_receiver_rows`),
@@ -201,8 +210,11 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     wide low-value filter, bounded generated-flag probes and the reader-only revision memo;
   - `counts/`: `counts` (`graph_counts.rs`), `node_kind_counts`, `edge_kind_counts`, `file_language_counts`; helper
     `value_counts`;
-  - `search/`: `node_catalog_after`, `node_catalog_of_file` (`catalog_node.rs`), `revision`; helpers
-    `catalog_rows`, `read_revision`, `bump_revision` (called by `base/write_transaction`), `revision_key`;
+  - `search/`: `node_catalog_after`, `node_catalog_of_file` (`catalog_node.rs`), `revision`, `content_revision`;
+    helpers `catalog_rows`, `read_counter`, `bump_counter`, `read_revision`, `bump_revision` (both counters bumped
+    by `base/write_transaction`), `revision_key`, `content_revision_key`;
+  - `layered/`: the read API's traits (one file each) and `Store`'s single-layer impl of each (`store_*_reads.rs`,
+    `store_index_layer.rs`), `LayerId`;
   - `query/`: helpers shared by reads and writes: `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`,
     `reference_kinds_in`, `ascending`, `projected`, `text_column`;
   - `test_store.rs` and `test_references.rs`, test-only fixtures, at the top of `database/`.
@@ -249,6 +261,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   move it. The first commit on a store starts it from the clock in microseconds, not 1, so an index discarded and
   rebuilt starts above every value the old one reached. An unreadable value is an error, never a restart.
   `revision_tests.rs`, `write_transaction_tests.rs` and `crates/store/tests/store/search_reads.rs` pin this.
+- **The content revision moves only when a commit changed index rows.** The work writes through
+  `ChangeCountingRows`; when it changed a node, edge or reference row, or a file row beyond `size` and `modified_at`,
+  `write_transaction` also runs `bump_counter` on the `project_metadata` row `content_revision`, in the same
+  transaction (one more read and upsert, plus a pre-read per files upsert to compare). A stat-only refresh, an
+  empty delete, `set_metadata` and a rolled-back or failed commit leave it where it was. Parking and requeuing
+  references move it, as they change `unresolved_refs` rows (S-92). It is what an upper layer pins (D4);
+  `revision` stays the search sidecar's stamp. It starts from the clock like `revision`.
 - **Dominant-file memo (S-16).** The memo is a field on `Store`, keyed on `revision`, retained only on a reader
   (`writable == false`), including a None answer. Writers compute every time and see their own uncommitted rows;
   rolled-back answers cannot be cached. Construction starts empty and `reconnect` drops it. Metadata-only writes
@@ -371,7 +390,10 @@ The revision bump (`measure_the_revision_bump`, a 200-files-per-batch store, 1,0
 empty raw Kit transactions): **0.19 M instructions and 0.028 ms CPU per write transaction**, the bump's read and
 upsert plus the pages it adds to the `COMMIT`. That is 0.4 % of a one-file write (49.7 M) and 0.06 % of a one-file
 sync (329 M). The same run's 200-files-per-batch write measured 243.9 G against 241 G in the table, 1.2 % more;
-the bump accounts for 4 M of the 2.9 G (20 batches), so the rest is a difference between runs, not the bump. Reading the whole catalog through a reader, 200,000 rows in pages of 10,000: 0.27 s wall, 3.38 G instructions.
+the bump accounts for 4 M of the 2.9 G (20 batches), so the rest is a difference between runs, not the bump.
+These figures predate the content revision. The bump step uses empty batches, which change no rows and so never bump
+the content revision. The write and sync figures (243.9 G, 49.7 M, 329 M) are whole operations measured before it,
+so they will move by its cost (a second bump and the files pre-read), which is not yet measured. Reading the whole catalog through a reader, 200,000 rows in pages of 10,000: 0.27 s wall, 3.38 G instructions.
 
 Tried and not kept, because the numbers did not move:
 - Nodes sorted by id and edges by their unique key before insert: 239.8 G instructions against 240.3 G at 200 files
