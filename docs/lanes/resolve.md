@@ -148,8 +148,8 @@ languages; resolution uses `resolve_languages` when supplied, including an expli
 `initialize` clears the caches and detects again. `clear_caches` alone keeps the detection.
 
 The resolve tests compose the kernel, frameworks and store inside this lane. Product-wide wiring of framework
-extraction is not done yet: it belongs to the extract lane (`crates/extract/src/extract_file.rs`) and the sync lane
-(`crates/index/src/index/extract_one.rs`). The fork's two Markdown import guards are omitted (S-37). Nothing in the pinned
+extraction is in the sync lane: `extract_one` appends the frameworks detected once per build or sync (`crates/index`).
+Only `resolve_step`'s own detection remains separate (docs/lanes/sync.md, "Not ported yet"). The fork's two Markdown import guards are omitted (S-37). Nothing in the pinned
 fork produces Markdown-language nodes, so no answer changes. The code-family gate stays. If Markdown support comes
 to both products, it brings its guards.
 
