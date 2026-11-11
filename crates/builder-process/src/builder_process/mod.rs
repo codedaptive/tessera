@@ -17,8 +17,10 @@ mod build_ask;
 mod builder_client;
 mod builder_client_caught_up;
 mod builder_client_clean_up_queue;
+mod builder_client_drain;
 mod builder_client_drop;
 mod builder_client_ensure;
+mod builder_client_fence;
 mod builder_client_freshness;
 mod builder_client_options;
 mod builder_client_options_new;
@@ -30,6 +32,7 @@ mod builder_client_stop;
 mod builder_client_sync;
 mod builder_client_timings;
 mod builder_client_timings_default;
+mod builder_client_unfence;
 mod builder_exited;
 mod builder_process_options;
 mod builder_process_options_new;
@@ -75,6 +78,12 @@ mod builder_client_caught_up_tests;
 mod builder_client_clean_up_queue_tests;
 #[cfg(test)]
 mod builder_client_drop_tests;
+#[cfg(test)]
+mod builder_client_drain_tests;
+#[cfg(test)]
+mod builder_client_fence_tests;
+#[cfg(test)]
+mod builder_client_unfence_tests;
 #[cfg(test)]
 mod builder_client_ensure_tests;
 #[cfg(test)]
