@@ -11,7 +11,7 @@ use super::reader_busy_timeout::READER_BUSY_TIMEOUT_SECS;
 use super::tier_index::TierIndex;
 use crate::search::corpus::match_parameters::MATCH_PARAMETERS;
 use crate::search::corpus::sidecar_storage::sidecar_storage;
-use crate::search::tokenize::fts_tokens;
+use ::fts_tokens::fts_tokens;
 
 /// The tier at `path`, or `None` when there is no such file (a delta not created yet, or a base a rebuild has just
 /// replaced) or it was deleted or replaced while this opened it. The Kit's `open_readonly_for_storage` uses a

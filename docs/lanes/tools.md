@@ -132,7 +132,8 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   takes the CLI's raw `--kind`. An unknown kind answers as a known kind with no rows: it still merges with the text's
   `kind:` filters, and limit errors keep the fork's order. `None` or `""` means no kind (codegraph.ts:1520). Server's
   CLI moves to it in server-cli-query-kind.
-- `tokenize`, `rank`, `scoring`, `query`, `paths`, `segments`: `search/`. Pure functions (`search/mod.rs` header).
+- `rank`, `scoring`, `query`, `paths`, `segments`: `search/`. Pure functions (`search/mod.rs` header). The FTS5
+  tokenizer (`fts_tokens`, `FtsToken`) is in the leaf crate `crates/fts-tokens` (S-90).
 - `path_within_root()`: `disk/path_within_root.rs`. The containment check for reading project files.
 - `truncate_output()`, `megabytes_fixed_two()`, `number_source_lines()`, `follow_up_name()`: `text/`. Formatting
   shared by several answers. Names and paths are sorted with `crate::shared::locale_compare` (S-35).
@@ -230,7 +231,7 @@ come with tools-explore.
 | `registry/` | `tool_registry`, `ProjectTool`, `ExploreTool`, index-root and refusal text. |
 | `search/corpus/` | The search sidecar: `SearchReader` and `SearchWriter`. |
 | `search/paths/`, `query/`, `scoring/`, `segments/` | Path, query, node-scoring and identifier-segment functions. |
-| `search/rank/`, `search/tokenize/` | BM25 ranking over corpus statistics; FTS5-compatible tokenizer. |
+| `search/rank/` | BM25 ranking over corpus statistics; the FTS5-compatible tokenizer it uses is `crates/fts-tokens` (S-90). |
 | `text/` | Ordering and formatting helpers several answers share. |
 
 ## Fork to Rust mapping

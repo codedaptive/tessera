@@ -1,7 +1,7 @@
 //! `node_search_tokens`: the tokens a node is posted under.
 
 use ::shared::Node;
-use crate::search::tokenize::fts_tokens;
+use ::fts_tokens::fts_tokens;
 
 /// The FTS5 `unicode61` tokens of the node's `nodes_fts` columns in the fork's order (`id`, `name`,
 /// `qualified_name`, `docstring`, `signature`; a missing docstring or signature has none), concatenated. Each
