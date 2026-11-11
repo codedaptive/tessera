@@ -11,6 +11,11 @@ use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::watch_sync::WatchSyncError;
 
+#[test]
+fn hold_teardown_bound_is_two_seconds() {
+    assert_eq!(super::builder_service_stop::HOLD_TEARDOWN, Duration::from_secs(2));
+}
+
 mod integration {
     use super::*;
 
@@ -90,11 +95,6 @@ mod integration {
         assert_eq!(after, before, "ensure after stop must not queue a cold build: {outcome:?}");
         assert_eq!(reopened.waiting, before.waiting, "no cold-build row may survive reopening");
         assert!(!lines.iter().any(|line| line.contains(" job start cold-build ")), "{lines:?}");
-    }
-
-    #[test]
-    fn hold_teardown_bound_is_two_seconds() {
-        assert_eq!(super::builder_service_stop::HOLD_TEARDOWN, Duration::from_secs(2));
     }
 
     // slow: the retained watcher forces the two-second teardown deadline.
