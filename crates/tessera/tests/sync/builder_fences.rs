@@ -7,7 +7,9 @@ use std::path::Path;
 use std::process::{Child, Command};
 
 use serde_json::{json, Value};
-use ::host_lock::writer::{read_writer_lock, writer_pid_path, REBUILD_LOCK_FILE};
+use ::host_lock::writer::{read_writer_lock, writer_pid_path, REBUILD_LOCK_FILE, WRITER_LOCK_FILE};
+use ::store::location::database_path;
+use ::store::Store;
 
 use crate::builder_service_support::in_process;
 use crate::support::{temp_tree, write};
@@ -110,4 +112,23 @@ fn fence_drain_and_unfence_refuse_a_relative_root() {
     }
     wire.close();
     serving.join().unwrap();
+}
+
+// Fork holder.ts:216-224; worktree-lifecycle/seed.ts:1033.
+#[test]
+fn fenced_indexed_ensure_answers_building_without_opening() {
+    let tree = temp_tree("builder-fences-indexed-ensure");
+    let repo = tree.root.join("repo");
+    write(&repo, "src/a.rs", "pub fn a() {}\n");
+    let root = repo.to_string_lossy().into_owned();
+    Store::open_writer(&database_path(&repo)).unwrap().close().unwrap();
+    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    assert_eq!(wire.request("fence", json!({ "root": root }))["ok"], true);
+    let reply = wire.request("ensure", json!({ "projectPath": root }));
+    assert_eq!(reply["result"], json!({ "kind": "building", "root": root }));
+    assert_eq!(wire.request("unfence", json!({ "root": root }))["ok"], true);
+    wire.close();
+    serving.join().unwrap();
+    assert!(jobs.all().iter().all(|line| !line.contains(" job start open ")), "{:?}", jobs.all());
+    assert_eq!(read_writer_lock(&repo, WRITER_LOCK_FILE), None, "writer.pid is not taken");
 }

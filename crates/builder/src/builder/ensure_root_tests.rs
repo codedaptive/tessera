@@ -1,7 +1,7 @@
-use super::builder_test_support::{indexed_repo, repo, service, OtherProcess};
+use super::builder_test_support::{idle_shared, indexed_repo, repo, service, OtherProcess};
 use super::caught_up::caught_up;
 use super::ensure_root::ensure_root;
-use super::{EnsureOutcome, UnbuiltDirectory};
+use super::{EnsureOutcome, FenceKind, UnbuiltDirectory};
 use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::REBUILD_LOCK_FILE;
 use ::host_lock::writer::WRITER_LOCK_FILE;
@@ -68,4 +68,18 @@ fn a_rebuild_by_another_process_answers_building_and_queues_nothing() {
     assert_eq!(ensure_root(&service.shared, &key(&indexed)), EnsureOutcome::Building { root: key(&indexed) });
     let state = service.shared.lock();
     assert!(state.holds.is_empty() && state.building.is_empty(), "nothing held, nothing built");
+}
+
+// Fork worktree-lifecycle/seed.ts:1033, 1103.
+#[test]
+fn fenced_unindexed_ensure_answers_building_without_queuing_cold_build() {
+    let root = repo("fenced-ensure-repo");
+    let (shared, _) = idle_shared("fenced-ensure");
+    let path = key(&root);
+    shared.lock().fences.fence(&path, FenceKind::Index, None).unwrap();
+    assert_eq!(ensure_root(&shared, &path), EnsureOutcome::Building { root: path.clone() });
+    let mut state = shared.lock();
+    assert!(state.building.is_empty(), "no cold build is counted as building");
+    assert!(state.queue.state().waiting.is_empty(), "no cold build is queued");
+    state.fences.release_all();
 }

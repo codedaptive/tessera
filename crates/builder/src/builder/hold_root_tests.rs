@@ -1,11 +1,12 @@
 use std::time::Duration;
 
-use super::builder_test_support::{caught_up_or_hang, indexed_repo, recorded, repo, LONG};
+use super::builder_test_support::{caught_up_or_hang, idle_shared_with, indexed_repo, recorded, repo, LONG};
 use super::hold_phase::HoldPhase;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
 use super::test_service::TestService;
 use super::BuilderService;
+use super::FenceKind;
 use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 
@@ -45,4 +46,18 @@ fn a_root_with_no_index_fails_and_the_next_hold_tries_again() {
     assert_eq!(hold_root(&service.shared, &root), HoldResult::Failed(format!("{key} has no index")));
     assert_eq!(recorded.jobs.all().iter().filter(|l| l.contains("job start open")).count(), 2);
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
+}
+
+// Fork holder.ts:216-224.
+#[test]
+fn fenced_hold_answers_rebuilding_without_queuing_open() {
+    let root = indexed_repo("fenced-hold-repo");
+    let (shared, _) = idle_shared_with("fenced-hold", |options| options.timing.open_wait = Duration::ZERO);
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().fences.fence(&key, FenceKind::Index, None).unwrap();
+    assert_eq!(hold_root(&shared, &root), HoldResult::Rebuilding);
+    let mut state = shared.lock();
+    assert!(state.holds.is_empty(), "no hold is made");
+    assert!(state.queue.state().waiting.is_empty(), "no open is queued");
+    state.fences.release_all();
 }

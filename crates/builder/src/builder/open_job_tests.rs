@@ -1,10 +1,11 @@
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::builder_test_support::{idle_shared, idle_shared_with, indexed_repo, OtherProcess};
 use super::hold::Hold;
 use super::hold_phase::HoldPhase;
 use super::open_index_writer::take_opened_with;
 use super::open_job::open_job;
+use super::FenceKind;
 use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path;
@@ -98,4 +99,31 @@ fn an_index_another_connection_is_writing_fails_the_open_with_the_services_busy_
     assert_ne!(timeouts[0], Duration::from_secs(30), "not open_writer's default");
     assert!(matches!(shared.lock().holds[&key].phase, HoldPhase::Failed(_)));
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is let go");
+}
+
+// Fork holder.ts:364-373.
+#[test]
+fn fenced_queued_open_serves_nothing_and_does_not_take_writer_pid() {
+    let root = indexed_repo("fenced-open-repo");
+    let (shared, _) = idle_shared("fenced-open");
+    let key = root.to_string_lossy().into_owned();
+    {
+        let mut state = shared.lock();
+        state.holds.insert(key.clone(), Hold::opening(1));
+        state.fences.fence(&key, FenceKind::Index, None).unwrap();
+    }
+    let before = Instant::now();
+    assert_eq!(open_job(&shared, &key), Ok(()), "not a failure");
+    let after = Instant::now();
+    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is not taken");
+    let mut state = shared.lock();
+    let hold = &state.holds[&key];
+    let own_retry = shared.options.timing.own_retry;
+    match hold.phase {
+        HoldPhase::Foreign { next_try } => assert!(next_try >= before + own_retry && next_try <= after + own_retry),
+        ref phase => panic!("expected Foreign, got {phase:?}"),
+    }
+    assert!(!hold.owner && hold.store.is_none() && hold.watch.is_none() && hold.caught_up);
+    assert!(state.queue.state().waiting.is_empty(), "no catch-up is queued");
+    state.fences.release_all();
 }
