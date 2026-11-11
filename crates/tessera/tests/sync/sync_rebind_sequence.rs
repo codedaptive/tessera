@@ -1,7 +1,6 @@
 //! Sync rebind, continued (`sync_rebind.rs` has the single-step cases): the per-name ceiling on a hub name, a
 //! definition added across a sequence of syncs, and a removed duplicate re-opening a parked reference. Fork
-//! 4fdda779, `__tests__/sync-rebuild-convergence.test.ts` and extraction/index.ts; red until sync-rebind-reopen,
-//! `#[ignore]`d like the rest.
+//! 4fdda779, `__tests__/sync-rebuild-convergence.test.ts` and extraction/index.ts; they land with sync-rebind-reopen.
 
 use crate::sync_rebind_support::indexed;
 
@@ -9,7 +8,6 @@ use crate::sync_rebind_support::indexed;
 // `push` and every edge stays on its old target; `tug`, under the ceiling in the same sync, rebinds. Knowingly not
 // a cold build's answer for `push`.
 #[test]
-#[ignore = "red until sync-rebind-reopen"]
 fn a_name_over_the_ceiling_is_declined_while_a_rare_name_rebinds() {
     const OVER_CEILING: usize = 501;
     let hot: String =
@@ -32,7 +30,6 @@ fn a_name_over_the_ceiling_is_declined_while_a_rare_name_rebinds() {
 // edit, a move, a definition for a reference that never resolved, a delete of the winner, and a new winner last,
 // so the final state is one only re-resolution reaches.
 #[test]
-#[ignore = "red until sync-rebind-reopen"]
 fn a_sequence_of_adds_edits_moves_and_deletes_stays_converged() {
     let defn = |name: &str, body: &str| format!("export function {name}(n: number): number {{\n  return {body};\n}}\n");
     let caller = "export function run(): number {\n  return pct(1) + fmt(2) + collect(3);\n}\n";
@@ -67,7 +64,6 @@ fn a_sequence_of_adds_edits_moves_and_deletes_stays_converged() {
 // not bind it either, so this shape shows no reopen; it guards convergence only. A shape Tessera parks and then binds
 // is for the sync-rebind-reopen lead to name at tests-first.
 #[test]
-#[ignore = "red until sync-rebind-reopen"]
 fn a_removed_duplicate_reopens_a_parked_member_call() {
     let fixture = indexed("rebind-parked", &[
         ("src/caller.ts", "export function run(x: any): void {\n  x.go();\n}\n"),
