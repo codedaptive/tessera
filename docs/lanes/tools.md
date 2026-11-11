@@ -120,7 +120,7 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
   `query_pairs` with `exhaustive_scan`); no `search_terms` table and no padding documents; prefix expansion is a range
   over the tiers' term maps; format 1 and 2 sidecars migrate to 3 with the same answers. MOOT-KIT-ISSUES 7, 8, 11 closed.
   A base build (`build_base`) writes under `<base>.tmp`; after closing the CorpusKit connection it folds the building
-  WAL through `crate::shared::checkpoint_wal_only` (checkpoint only, no VACUUM; S-63), and after the last connection
+  WAL through `store::checkpoint_wal_only` (checkpoint only, no VACUUM; S-63, moved from `shared` by S-86), and after the last connection
   closes a stat of `<base>.tmp-wal` refuses a nonempty WAL or a failed stat before the rename (K-23, S-49 rule 2). A
   refused build tries to remove its shard and temporary store.
 - `search_nodes_js_limit`: `search/rank/` and `IndexedProject::search_nodes_js_limit(query, kinds, limit: f64)`. The
