@@ -13,6 +13,7 @@ builder-process = { path = "../builder-process" }
 cli-host = { path = "../cli-host" }
 cli-support = { path = "../cli-support" }
 extract = { path = "../extract" }
+fts-tokens = { path = "../fts-tokens" }
 graph = { path = "../graph" }
 host-lock = { path = "../host-lock" }
 index = { path = "../index" }
