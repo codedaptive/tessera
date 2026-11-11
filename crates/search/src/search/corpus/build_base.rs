@@ -92,7 +92,7 @@ fn build(
 }
 
 fn fold_wal(storage: &dyn Storage) {
-    // The shared adapter runs the Kit's checkpoint and stops before VACUUM.
+    // The store adapter attempts the Kit's checkpoint and stops before VACUUM.
     // Ignore the result: preflight can refuse before TRUNCATE, and the checkpoint can fail or be busy.
     // The post-close WAL stat decides whether the main file can be renamed.
     let _ = checkpoint_wal_only(storage);
