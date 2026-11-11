@@ -58,20 +58,23 @@ fn a_sequence_of_adds_edits_moves_and_deletes_stays_converged() {
     fixture.assert_converged();
 }
 
-// Removed duplicate re-opening a parked reference (fork extraction/index.ts:1641-1650, queries.ts:5011 and 5294;
-// the fork has no test). `x.go()` has two candidate `go` methods; once b.ts goes, one remains. Seen 2026-11-11 at
-// 4d98e14c: Tessera binds `x.go()` (receiver `any`) neither before nor after, and a cold build of the final tree does
-// not bind it either, so this shape shows no reopen; it guards convergence only. A shape Tessera parks and then binds
-// is for the sync-rebind-reopen lead to name at tests-first.
+// Removed duplicate re-opening a parked reference (fork 4fdda779: parked failures re-queued, src/extraction/index.ts
+// 3693-3726; the per-name retry, src/db/queries.ts:5011, and the reopen, :5294; the fork has no test). Tessera parks a
+// call whose name has more than 500 definitions (`AMBIGUOUS_NAME_CEILING`, resolve/src/name_match/
+// match_by_exact_name.rs:122). With 501 `pct`s the unchanged caller is parked; deleting alpha.ts leaves 500, which a
+// cold build binds into zzz_defs.ts, so only a reopen of the parked call reaches it.
 #[test]
-fn a_removed_duplicate_reopens_a_parked_member_call() {
+fn a_removed_duplicate_reopens_a_parked_call() {
+    const AT_CEILING: usize = 500;
+    let pct = "export function pct(n: number): number {\n  return n;\n}\n";
     let fixture = indexed("rebind-parked", &[
-        ("src/caller.ts", "export function run(x: any): void {\n  x.go();\n}\n"),
-        ("src/a.ts", "export class A {\n  go(): void {}\n}\n"),
-        ("src/b.ts", "export class B {\n  go(): void {}\n}\n"),
+        ("src/caller.ts", "export function run(): number {\n  return pct(1);\n}\n"),
+        ("src/alpha.ts", pct),
+        ("src/zzz_defs.ts", &pct.repeat(AT_CEILING)),
     ]);
-    assert!(fixture.call_targets("go").is_empty(), "two candidates: `x.go()` is not bound");
-    fixture.remove("src/b.ts");
+    assert!(fixture.call_targets("pct").is_empty(), "501 candidates: the call is parked, not bound");
+    fixture.remove("src/alpha.ts");
     fixture.sync();
+    assert_eq!(fixture.call_targets("pct"), ["src/zzz_defs.ts"], "500 candidates: the reopened call binds");
     fixture.assert_converged();
 }

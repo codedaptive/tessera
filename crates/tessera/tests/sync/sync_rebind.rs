@@ -4,9 +4,9 @@
 //! in workcrews/sync/ledger/reports/sync-rebind-reopen-preflight.md, "Fixture spec". Each caller file is left
 //! unchanged by the sync, so only a rebind can move its edge.
 //!
-//! At 4d98e14c five cases fail at an assertion (rename, both added-first cases, the hub, the sequence) and five
-//! already pass and stay as guards (line shift, move, delete, added-last, the parked call). They land together with
-//! sync-rebind-reopen, once it turns them green.
+//! At 4d98e14c six cases fail at an assertion (rename, both added-first cases, and in sync_rebind_sequence.rs the
+//! hub, the sequence and the parked call) and four already pass and stay as guards (line shift, move, delete,
+//! added-last). They land together with sync-rebind-reopen, once it turns them green.
 
 use crate::sync_rebind_support::indexed;
 
