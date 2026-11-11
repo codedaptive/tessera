@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc};
 use std::time::Duration;
 
-// Bounds only a hang, so it is generous and load does not decide the result (S-34 rule 2).
+// A generous timeout bounds waits for the test threads without testing their speed.
 const HANG_GUARD: Duration = Duration::from_secs(10);
 
 #[test]
