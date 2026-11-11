@@ -1,6 +1,6 @@
 use super::stop_within::stop_within;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{mpsc, Arc};
+use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
 // A generous timeout bounds waits for the test threads without testing their speed.
@@ -14,11 +14,14 @@ mod integration {
         let (done_tx, done_rx) = mpsc::channel();
         let (stop_returning_tx, stop_returning_rx) = mpsc::channel();
         let (watcher_release_tx, watcher_release_rx) = mpsc::channel();
+        let log: Arc<Mutex<Vec<&'static str>>> = Arc::new(Mutex::new(Vec::new()));
+        let stop_log = Arc::clone(&log);
         std::thread::spawn(move || {
             let caller = std::thread::current().id();
             let (release_tx, release_rx) = mpsc::channel();
             let calls = Arc::new(AtomicUsize::new(0));
             let overrun_calls = Arc::clone(&calls);
+            let watcher_log = Arc::clone(&stop_log);
             stop_within(
                 Duration::from_millis(50),
                 || {
@@ -30,23 +33,26 @@ mod integration {
                     overrun_calls.fetch_add(1, Ordering::SeqCst);
                     release_tx.send(()).unwrap();
                     let _ = watcher_release_rx.recv();
+                    watcher_log.lock().unwrap().push("watcher-end");
                 },
             );
+            stop_log.lock().unwrap().push("stop-returned");
             done_tx.send(calls.load(Ordering::SeqCst)).unwrap();
         });
         stop_returning_rx
             .recv_timeout(HANG_GUARD)
             .expect("overrun did not release stop");
-        assert!(
-            done_rx.recv_timeout(Duration::from_millis(100)).is_err(),
-            "returned before the watcher ended"
-        );
         watcher_release_tx.send(()).unwrap();
         assert_eq!(
             done_rx
                 .recv_timeout(HANG_GUARD)
                 .expect("stop_within hung"),
             1
+        );
+        assert_eq!(
+            *log.lock().unwrap(),
+            ["watcher-end", "stop-returned"],
+            "stop_within returned before its watcher ended"
         );
     }
 
