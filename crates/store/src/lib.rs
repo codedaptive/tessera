@@ -35,6 +35,7 @@ pub use database::ResolutionEdge;
 pub use database::Store;
 pub use database::StoreBatch;
 pub use database::StoreError;
+pub use database::SynthesisReplaceReport;
 pub use database::TruncateOutcome;
 pub use database::WAL_HEAL_THRESHOLD_BYTES;
 #[cfg(test)]

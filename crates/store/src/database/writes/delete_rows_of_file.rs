@@ -8,8 +8,9 @@ use crate::database::query::text_in_chunks::text_in_chunks;
 
 /// Delete the file at `path` and everything that hangs off its nodes, on `rows` (the caller's transaction): edges
 /// from or to them, references from them, the nodes, the file record. The fork gets the same from `ON DELETE
-/// CASCADE`, which PersistenceKit cannot declare. Returns the number of nodes deleted; a path with nothing stored
-/// deletes nothing and returns 0. `Store::delete_file_rows` and `Store::replace_file_rows` run it.
+/// CASCADE`, which PersistenceKit cannot declare. Deleting the file record also removes the file's
+/// `synthesis_inputs` row, by that table's own `ON DELETE CASCADE`. Returns the number of nodes deleted; a path with
+/// nothing stored deletes nothing and returns 0. `Store::delete_file_rows` and `Store::replace_file_rows` run it.
 pub(in crate::database) fn delete_rows_of_file(
     rows: &dyn RowStore,
     path: &str,
