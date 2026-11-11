@@ -10,6 +10,12 @@ fn the_index_tables_and_files_are_content() {
 }
 
 #[test]
+fn bm25_count_tables_are_content() {
+    assert!(is_content_table("search_lengths"));
+    assert!(is_content_table("search_terms"));
+}
+
+#[test]
 fn metadata_and_other_tables_are_not_content() {
     for table in ["project_metadata", "nodes_fts", "schema_versions", ""] {
         assert!(!is_content_table(table), "{table}");

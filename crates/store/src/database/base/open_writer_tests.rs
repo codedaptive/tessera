@@ -15,6 +15,19 @@ fn creates_the_file_and_its_folder_and_records_the_version() {
 }
 
 #[test]
+fn bm25_open_without_pending_preserves_both_revisions() {
+    let (_dir, store) = writer("bm25-open-no-pending");
+    let nodes = [crate::database::test_store::node("id", "name", "a.ts", 1)];
+    store.write_batch(&crate::database::StoreBatch { nodes: &nodes, ..Default::default() }).unwrap();
+    let before = (store.revision().unwrap(), store.content_revision().unwrap());
+    let path = store.path().to_path_buf();
+    drop(store);
+    let reopened = Store::open_writer(&path).unwrap();
+    assert_eq!((reopened.revision().unwrap(), reopened.content_revision().unwrap()), before);
+    assert_eq!(reopened.metadata("search_counts_pending").unwrap(), None);
+}
+
+#[test]
 fn reopens_an_existing_store() {
     let (dir, store) = writer("writer-reopen");
     store.close().expect("close");

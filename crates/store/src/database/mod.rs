@@ -2,9 +2,9 @@
 //! server); batched writes in one transaction; the lookups other crates need, as Kit predicates on plain indexes
 //! (design note `store-core-design.md`, section 5); deleting a file's rows for a sync; replacing the synthesized
 //! edges and the files synthesis read (`synthesis`); counts; the node catalog and revision a search sidecar reads;
-//! the WAL heal a writer open runs (`wal`); the read traits a reader can read the index through, which `Store`
-//! implements as a single layer (`layered`). One folder per part; every `Store` method is one file in its part's
-//! folder.
+//! the BM25 counts kept beside the nodes (`search_counts`); the WAL heal a writer open runs (`wal`); the read traits
+//! a reader can read the index through, which `Store` implements as a single layer (`layered`). One folder per
+//! part; every `Store` method is one file in its part's folder.
 
 mod base;
 mod counts;
@@ -13,6 +13,7 @@ mod layered;
 mod query;
 mod reads;
 mod search;
+mod search_counts;
 mod synthesis;
 mod wal;
 mod writes;
@@ -33,9 +34,12 @@ pub use layered::IndexRead;
 pub use layered::LayerId;
 pub use layered::NodeReads;
 pub use layered::ReferenceReads;
+pub use layered::StatsReads;
 pub use reads::ImportInto;
 pub use reads::ResolutionEdge;
 pub use search::CatalogNode;
+pub use search_counts::node_search_tokens;
+pub use search_counts::SearchTotals;
 pub use synthesis::SynthesisReplaceReport;
 pub use wal::checkpoint_wal_only;
 pub use wal::resolve_wal_heal_bytes;
