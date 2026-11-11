@@ -573,7 +573,7 @@ fn a_server_whose_stop_hangs_exits_within_the_backstop() {
     );
 }
 
-// slow: real process startup and the measurement deadline can exceed five seconds.
+// slow: real process startup and shutdown waiting on held discovery.
 #[test]
 fn a_second_sigterm_ends_a_server_whose_stop_hangs() {
     let _slot = process_slot(true);
@@ -583,18 +583,16 @@ fn a_second_sigterm_ends_a_server_whose_stop_hangs() {
     signal_server(pid);
     assert!(wait_until(|| server_log(&f).contains("Shutting down").then_some(())).is_some());
     signal_server(pid);
-    let deadline = Instant::now() + Duration::from_secs(3);
-    while alive(pid) && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(20));
-    }
     assert!(
-        !alive(pid),
-        "second SIGTERM did not terminate the server promptly"
+        wait_until(|| (!alive(pid)).then_some(())).is_some(),
+        "server did not exit within the hang guard after the second SIGTERM"
     );
+    let log = std::fs::read_to_string(f.state().join("server.log"))
+        .expect("read server log after the second SIGTERM");
+    assert!(log.contains("Shutting down"), "server did not log shutdown: {log}");
     assert!(
-        !server_log(&f).contains("did not finish within"),
-        "{}",
-        server_log(&f)
+        !log.contains("did not finish within"),
+        "the 8 s shutdown backstop, not the second SIGTERM, ended the server: {log}"
     );
 }
 
