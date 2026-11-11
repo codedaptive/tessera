@@ -11,7 +11,7 @@ impl Store {
     /// reference). 0 on a store no write has committed to. A reader sees each commit's value from its next call.
     ///
     /// Equal values mean no write committed in between; the value itself means nothing else (the first commit
-    /// starts it from the clock, see `bump_revision`). One primary-key read.
+    /// starts it from the clock, see `bump_counter`). One primary-key read.
     pub fn revision(&self) -> Result<u64, StoreError> {
         Ok(read_revision(self.rows().as_ref())?.unwrap_or(0))
     }

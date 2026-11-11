@@ -1,9 +1,14 @@
-//! The `Store` type and its connection: opening as writer or reader, closing, errors, and the one write transaction every write runs in.
+//! The `Store` type and its connection: opening as writer or reader, closing, errors, and the one write transaction
+//! every write runs in, with the rows that note whether its work changed index content.
 
+pub(super) mod change_counting_rows;
+pub(super) mod change_counting_rows_row_store;
 pub(super) mod close;
 pub(super) mod connection;
 pub(super) mod in_transaction;
 pub(super) mod is_busy;
+pub(super) mod is_content_table;
+pub(super) mod is_file_stat_column;
 pub(super) mod is_not_a_database;
 pub(super) mod kit_error;
 pub(super) mod kit_storage;
@@ -19,13 +24,21 @@ pub(super) mod rows;
 pub(super) mod schema_version;
 pub(super) mod store;
 pub(super) mod store_error;
+pub(super) mod update_changes_content;
+pub(super) mod upsert_changes_content;
 pub(super) mod write_transaction;
 pub use store::Store;
 pub use store_error::StoreError;
 #[cfg(test)]
+mod change_counting_rows_tests;
+#[cfg(test)]
 mod close_tests;
 #[cfg(test)]
 mod in_transaction_tests;
+#[cfg(test)]
+mod is_content_table_tests;
+#[cfg(test)]
+mod is_file_stat_column_tests;
 #[cfg(test)]
 mod is_busy_tests;
 #[cfg(test)]
@@ -46,5 +59,9 @@ mod reader_busy_timeout_secs_tests;
 mod schema_version_tests;
 #[cfg(test)]
 mod store_error_tests;
+#[cfg(test)]
+mod update_changes_content_tests;
+#[cfg(test)]
+mod upsert_changes_content_tests;
 #[cfg(test)]
 mod write_transaction_tests;
