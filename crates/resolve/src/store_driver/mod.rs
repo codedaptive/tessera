@@ -1,5 +1,5 @@
 //! The driver's writing side against the index database (the fork's `resolveAndPersistBatched`, the core): the
-//! store's pending references resolved batch by batch over a `StoreContext`, their edges written, the failures
+//! store's pending references (all, or those of a set of files) resolved batch by batch over a `StoreContext`, their edges written, the failures
 //! parked, the counts returned.
 
 mod add_stats;
