@@ -1,4 +1,5 @@
-//! fts-tokens (S-90), a leaf crate below `store` and `search`, which both count with it.
+//! fts-tokens (S-90), a leaf crate below `store` and `search`. `search` counts with it today; `store` will, for
+//! R-24 D4's merged BM25 statistics.
 //!
 //! FTS5's `unicode61` tokenizer as the fork's `nodes_fts` table declares it (no options), so the search
 //! index Tessera builds holds the tokens FTS5 would. `fts_tokens` is the tokenizer; the rest are SQLite's
