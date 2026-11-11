@@ -3,6 +3,8 @@
 //! `::shared` types and column values, and the tails failed references are parked under.
 //! The database API includes `Store` and re-exported types such as `TruncateOutcome`, as well as the free WAL
 //! functions `checkpoint_wal_only` and `resolve_wal_heal_bytes`.
+//! The read API is `IndexRead` and its parts (`IndexLayer`, `NodeReads`, `EdgeReads`, `FileReads`, `ReferenceReads`,
+//! `CountReads`, `CatalogReads`): the reads a reader can make of the index, with `Store` as a single layer.
 
 mod database;
 pub mod location;
@@ -14,11 +16,20 @@ pub use database::checkpoint_wal_only;
 pub use database::resolve_wal_heal_bytes;
 pub use database::BatchReport;
 pub use database::CatalogNode;
+pub use database::CatalogReads;
+pub use database::CountReads;
 pub use database::DominantFileResult;
+pub use database::EdgeReads;
+pub use database::FileReads;
 pub use database::GraphCounts;
 pub use database::ImportInto;
+pub use database::IndexLayer;
+pub use database::IndexRead;
+pub use database::LayerId;
 pub use database::NameSubstringMatch;
 pub use database::NameSubstringOptions;
+pub use database::NodeReads;
+pub use database::ReferenceReads;
 pub use database::ReplaceReport;
 pub use database::ResolutionEdge;
 pub use database::Store;
