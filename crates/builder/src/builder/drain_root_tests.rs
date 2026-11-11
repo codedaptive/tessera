@@ -1,9 +1,14 @@
 use std::sync::{mpsc, Arc};
+use std::time::Duration;
 
 use super::builder_test_support::{idle_shared, LONG};
 use super::drain_root::drain_root;
 use super::service_shared::ServiceShared;
 use crate::JobKind;
+
+/// How long a drain that must still be waiting is given to return wrongly. A correct drain cannot fail this wait;
+/// a busy machine can only make it miss an early return, never fail a right one.
+const STILL_WAITING: Duration = Duration::from_millis(200);
 
 /// Runs `drain_root` on its own thread; the receiver gets one message when it returns.
 fn drain_on_thread(shared: &Arc<ServiceShared>, root: &str) -> (mpsc::Receiver<()>, std::thread::JoinHandle<()>) {
@@ -27,11 +32,9 @@ fn fence_drain_waits_for_a_job_whose_also_roots_name_the_root() {
         job
     };
     let (done, worker) = drain_on_thread(&shared, "/source");
-    {
-        let mut state = shared.lock();
-        assert_eq!(done.try_recv(), Err(mpsc::TryRecvError::Empty), "drain returned under a running job");
-        state.queue.complete(&job).unwrap();
-    }
+    // Waited with the lock free, so a drain that returns while the job runs is seen here; a waiting drain passes.
+    assert_eq!(done.recv_timeout(STILL_WAITING), Err(mpsc::RecvTimeoutError::Timeout), "drain returned under a running job");
+    shared.lock().queue.complete(&job).unwrap();
     shared.notify();
     done.recv_timeout(LONG).unwrap();
     worker.join().unwrap();

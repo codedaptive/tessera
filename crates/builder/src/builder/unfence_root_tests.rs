@@ -1,6 +1,6 @@
 use std::path::Path;
 use std::sync::{mpsc, Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use super::builder_test_support::{idle_shared, repo, LONG};
 use super::service_shared::ServiceShared;
@@ -10,6 +10,10 @@ use crate::JobKind;
 use ::host_lock::writer::{
     read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire, REBUILD_LOCK_FILE, WRITER_LOCK_FILE,
 };
+
+/// How long an unfence that must still be waiting is given to return wrongly. A correct unfence cannot fail this
+/// wait; a busy machine can only make it miss an early return, never fail a right one.
+const STILL_WAITING: Duration = Duration::from_millis(200);
 
 /// Every release through the seam, as (root, lock file), across the tests of this file.
 static RELEASES: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
@@ -61,9 +65,10 @@ fn fence_unfence_waits_for_the_tracked_job_then_releases() {
     };
     let (done, worker) = unfence_on_thread(&shared, &key);
     wait_until_ending(&shared, &key);
+    // Waited with the lock free, so an unfence that returns while the job runs is seen here; a waiting one passes.
+    assert_eq!(done.recv_timeout(STILL_WAITING), Err(mpsc::RecvTimeoutError::Timeout), "unfence returned under a running job");
     {
         let mut state = shared.lock();
-        assert_eq!(done.try_recv(), Err(mpsc::TryRecvError::Empty), "unfence returned under a running job");
         assert!(state.fences.is_fenced(&root));
         assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE).unwrap().pid, std::process::id());
         state.queue.complete(&job).unwrap();
