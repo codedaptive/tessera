@@ -6,7 +6,9 @@ use ::store::{Store, StoreError};
 
 /// When `SYNTHESIS_PENDING_KEY` is `"1"`, rerun `synthesize_store`, set the key to `"0"` at `updated_at` and return
 /// the edge count; otherwise write nothing and return `None`. An error leaves the key at `"1"`, so a later sync
-/// retries (the fork's throw skips its `setMetadata('synthesis_pending', '0')`).
+/// retries (the fork's throw skips its `setMetadata('synthesis_pending', '0')`). Runs at once, as the fork does with
+/// `CODEGRAPH_SYNTH_MIN_INTERVAL_MS` unset; that opt-in hold (src/index.ts:1826-1828, 1906-1907, 1939-1950) is
+/// scheduling, the caller's.
 pub fn refresh_synthesis(
     store: &Store,
     ctx: &StoreContext<'_>,
