@@ -1,7 +1,6 @@
 //! `truncate_wal`: the Kit's maintenance pass stopped at the VACUUM boundary. Reaching it is `Checkpointed` (the
 //! TRUNCATE ran, busy or not); a refusal before the checkpoint, such as an open transaction, is `Refused`.
 
-
 use persistence_kit::Storage;
 
 use super::test_wal::{
@@ -12,19 +11,6 @@ use super::truncate_outcome::TruncateOutcome;
 use super::truncate_wal::truncate_wal;
 use crate::database::base::kit_storage::kit_storage;
 use crate::test_dir::TestDir;
-
-#[test]
-fn truncates_a_wal_no_other_connection_holds() {
-    let dir = TestDir::new("truncate-wal-alone");
-    let path = dir.join("index.db");
-    grow_wal_then_kill(&path, MIB / 2);
-    let storage = kit_storage(&path, 2.0).unwrap();
-    assert!(wal_len(&path) >= MIB / 2);
-    assert_eq!(truncate_wal(&storage), TruncateOutcome::Checkpointed);
-    // Checked while the Kit connection is open: its close, the last one, would delete the WAL anyway.
-    assert!(wal_path(&path).exists());
-    assert_eq!(wal_len(&path), 0);
-}
 
 #[test]
 fn never_vacuums() {
@@ -53,16 +39,34 @@ fn an_open_transaction_is_refused() {
     rows.rollback_transaction().unwrap();
 }
 
-#[test]
-fn a_pinned_reader_is_checkpointed_without_shrinking_the_wal() {
-    // slow: the TRUNCATE waits out the Kit connection's 2 s busy timeout on the pinned reader
-    let dir = TestDir::new("truncate-wal-pinned");
-    let path = dir.join("index.db");
-    let _holder = holder(&path, MIB / 2);
-    let _reader = pinning_reader(&path);
-    let before = wal_len(&path);
-    let storage = kit_storage(&path, 2.0).unwrap();
-    // A busy TRUNCATE still reaches the Vacuum boundary, where the cancel stops it (`never_vacuums` covers VACUUM).
-    assert_eq!(truncate_wal(&storage), TruncateOutcome::Checkpointed);
-    assert_eq!(wal_len(&path), before);
+// These tests use a child process or wait for a real busy timeout.
+mod integration {
+    use super::*;
+
+    #[test]
+    fn truncates_a_wal_no_other_connection_holds() {
+        let dir = TestDir::new("truncate-wal-alone");
+        let path = dir.join("index.db");
+        grow_wal_then_kill(&path, MIB / 2);
+        let storage = kit_storage(&path, 2.0).unwrap();
+        assert!(wal_len(&path) >= MIB / 2);
+        assert_eq!(truncate_wal(&storage), TruncateOutcome::Checkpointed);
+        // Checked while the Kit connection is open: its close, the last one, would delete the WAL anyway.
+        assert!(wal_path(&path).exists());
+        assert_eq!(wal_len(&path), 0);
+    }
+
+    #[test]
+    fn a_pinned_reader_is_checkpointed_without_shrinking_the_wal() {
+        // slow: the TRUNCATE waits out the Kit connection's 2 s busy timeout on the pinned reader
+        let dir = TestDir::new("truncate-wal-pinned");
+        let path = dir.join("index.db");
+        let _holder = holder(&path, MIB / 2);
+        let _reader = pinning_reader(&path);
+        let before = wal_len(&path);
+        let storage = kit_storage(&path, 2.0).unwrap();
+        // A busy TRUNCATE still reaches the Vacuum boundary, where the cancel stops it (`never_vacuums` covers VACUUM).
+        assert_eq!(truncate_wal(&storage), TruncateOutcome::Checkpointed);
+        assert_eq!(wal_len(&path), before);
+    }
 }

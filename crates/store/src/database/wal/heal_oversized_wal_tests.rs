@@ -60,31 +60,6 @@ fn a_missing_database_is_left_alone() {
 }
 
 #[test]
-fn heals_the_ratchet_killed_sessions_leave() {
-    let dir = TestDir::new("heal-ratchet");
-    let path = dir.join("index.db");
-    // Session 1 dies mid-write: the WAL survives it.
-    grow_wal_then_kill(&path, MIB / 2);
-    let after_first_kill = wal_len(&path);
-    // Session 2 appends to the same file: nothing ever shrank it.
-    grow_wal_then_kill(&path, MIB + MIB / 4);
-    let after_second_kill = wal_len(&path);
-    assert!(after_second_kill > after_first_kill);
-    assert!(after_second_kill > MIB);
-
-    let idle_connection = idle(&path);
-    let report = heal_oversized_wal(&path, MIB);
-    assert!(report.healed);
-    assert_eq!(report.before_bytes, after_second_kill);
-    assert_eq!(report.after_bytes, wal_len(&path));
-    assert!(wal_len(&path) < MIB);
-    let rows: i64 = idle_connection
-        .query_row("SELECT COUNT(*) FROM junk", [], |row| row.get(0))
-        .unwrap();
-    assert!(rows > 0);
-}
-
-#[test]
 fn a_busy_pass_leaves_the_wal_for_the_next_open() {
     // slow: the worker's 2 s checkpoint busy timeout, three passes
     let dir = TestDir::new("heal-busy");
@@ -195,4 +170,34 @@ fn a_heal_does_not_vacuum() {
     assert!(report.healed);
     assert!(wal_len(&path) <= MIB);
     assert_eq!(freelist_and_pages(&holder), before);
+}
+
+// This test uses a child process.
+mod integration {
+    use super::*;
+
+    #[test]
+    fn heals_the_ratchet_killed_sessions_leave() {
+        let dir = TestDir::new("heal-ratchet");
+        let path = dir.join("index.db");
+        // Session 1 dies mid-write: the WAL survives it.
+        grow_wal_then_kill(&path, MIB / 2);
+        let after_first_kill = wal_len(&path);
+        // Session 2 appends to the same file: nothing ever shrank it.
+        grow_wal_then_kill(&path, MIB + MIB / 4);
+        let after_second_kill = wal_len(&path);
+        assert!(after_second_kill > after_first_kill);
+        assert!(after_second_kill > MIB);
+
+        let idle_connection = idle(&path);
+        let report = heal_oversized_wal(&path, MIB);
+        assert!(report.healed);
+        assert_eq!(report.before_bytes, after_second_kill);
+        assert_eq!(report.after_bytes, wal_len(&path));
+        assert!(wal_len(&path) < MIB);
+        let rows: i64 = idle_connection
+            .query_row("SELECT COUNT(*) FROM junk", [], |row| row.get(0))
+            .unwrap();
+        assert!(rows > 0);
+    }
 }
