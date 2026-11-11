@@ -25,6 +25,7 @@ pub(super) mod nodes_by_name;
 pub(super) mod nodes_by_name_prefix;
 pub(super) mod nodes_by_qualified_name;
 pub(super) mod pending_references_after;
+pub(super) mod pending_references_in_files_after;
 pub(super) mod references_from;
 pub(super) mod references_from_nodes;
 pub(super) mod resolution_edge;
@@ -84,6 +85,8 @@ mod nodes_by_name_tests;
 mod nodes_by_qualified_name_tests;
 #[cfg(test)]
 mod pending_references_after_tests;
+#[cfg(test)]
+mod pending_references_in_files_after_tests;
 #[cfg(test)]
 mod references_from_nodes_tests;
 #[cfg(test)]
