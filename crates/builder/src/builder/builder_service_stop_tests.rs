@@ -91,7 +91,7 @@ mod integration {
         let lines = recorded.jobs.all();
         // The un-joined runner and stop's teardown thread can hold the service's last Arc past drop(service), and
         // the queue's lease goes only with it, so the test releases the queue itself before reopening it. Safe:
-        // no job is queued and the runner never touches the queue after stopping.
+        // no job is running and none is queued in this test, so no finish_job can reach the swapped-out queue.
         let spare = recorded.options.state_dir.join("spare");
         std::fs::create_dir_all(&spare).unwrap();
         let spare = BuilderQueue::open(&spare, Arc::new(SystemClock)).unwrap();
