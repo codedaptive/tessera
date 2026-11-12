@@ -32,7 +32,7 @@ For every verb except `db-name`, `TESSERA_BIN` must name an executable regular f
 non-executable binary produces `tessera: not built`, exit 3. `TESSERA_COMMIT` identifies the binary in its version line and reports; without it,
 the version uses the first 12 hex digits of its SHA-256 and reports use `unknown`.
 
-Each served query (status, files, search, callers, callees, impact, node) goes through
+Each served query (status, files, search, callers, callees, impact, node, explore, grep) goes through
 `TESSERA_BIN botlink call <tool> '<json>'`, launched from the corpus clone with that clone as `projectPath`.
 The adapter unwraps MCP text, without hiding differences from the fork's MCP output. The index step polls status
 until its text starts `**CodeGraph Status**`; `PARITY_READY_POLL_S` defaults to 2 seconds and
@@ -56,7 +56,9 @@ excuses nothing. Only the R-1 list excuses known differences, and the comparison
 
 Set `PARITY_REPORT=/path/report.md` for a dated Markdown report with the Tessera and corpus commits, per-tool
 tallies, difference excerpts and skipped list. Set `PARITY_BURNDOWN=/path/burndown.md` to append one dated row
-of different/compared counts in served-tool order and a K-28 count, with the table header written once.
+of different/compared counts for the seven C2 burn-down tools (status, files, search, callers, callees, impact,
+node) in that order and a K-28 count, with the table header written once; explore and grep tallies appear in the
+report's per-tool table, not the row.
 `bin/compare.sh` exports these settings, `TESSERA_COMMIT`, and harness.conf's `CORPUS_COMMIT` to the Rust step;
 artifacts are written even when differences fail the comparison. Skipped answers stay outside the denominator.
 
@@ -234,12 +236,16 @@ The two fresh runs used for this set had empty diffs against each other and the 
 
 - `normalise:<from>=><to>`: the normaliser maps Tessera's spelling to the fork's in Tessera's answers only
   (`PARITY_SIDE=tessera`), after the run's paths: row 1, the program name in command hints (`tessera ` to
-  `codegraph `), and row 5, the index file name (`tessera.db` to `codegraph.db`). An answer that differs only there
-  compares equal. Row 1 maps only `tessera` followed by a space (every command hint's form), anywhere in the
+  `codegraph `), row 5, the index file name (`tessera.db` to `codegraph.db`), and row 10, the status Backend line
+  (`**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar` to the fork's
+  `**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`, docs/lanes/tools.md item 2, ruled 2026-10-31). An
+  answer that differs only there compares equal. Row 1 maps only `tessera` followed by a space (every command hint's form), anywhere in the
   answer; other spellings stay differences until Tessera's real output shows what the row must cover.
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
-  difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Rows 2 to 4, 6, 15 and 16 name known causes mirrored from Orc's table and
-  match no answer yet (`answers:-`); a lane fills the patterns when Tessera's answers show where they land.
+  difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Row 3 excuses
+  `files/queuekit-flat@corpus` and `files/queuekit-grouped@corpus` (kernel-only Swift enum cases, R-1). Rows 2, 4,
+  6, 15 and 16 name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the
+  patterns when Tessera's answers show where they land.
 
 A difference no row covers is a failure. `bin/compare.sh` compares the mootx01-ce set as language `corpus`
 (`PARITY_LANGUAGE` overrides it).

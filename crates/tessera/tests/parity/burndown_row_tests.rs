@@ -1,5 +1,5 @@
 //! One PARITY_BURNDOWN row, exactly: the date, the Tessera commit, `<tool> m/q` (different over compared) for the
-//! seven served tools in C2 order whatever order the tallies come in (a tool with no tally reads 0/0), then the K-28
+//! seven C2 burn-down tools in order whatever order the tallies come in (a tool with no tally reads 0/0), then the K-28
 //! count over every tool.
 use crate::burndown_row::burndown_row;
 use crate::tool_tally::ToolTally;

@@ -1,4 +1,4 @@
-//! A stable served-tool order makes successive burn-down runs comparable.
+//! A stable order of the seven C2 burn-down tools makes successive burn-down runs comparable.
 use crate::tool_tally::ToolTally;
 
 pub fn burndown_row(tallies: &[ToolTally], date: &str, commit: &str) -> String {
