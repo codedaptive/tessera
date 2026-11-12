@@ -23,7 +23,11 @@ fn explore() -> ExploreTool {
 fn the_adapter_keeps_the_registered_name_and_definition() {
     let tool = explore();
     assert_eq!(tool.name(), "codegraph_explore");
-    assert_eq!(tool.definition(), explore_definition());
+    let mut expected = explore_definition();
+    let properties = expected["inputSchema"]["properties"].as_object_mut().unwrap();
+    properties.insert("fresh".into(), json!({"type":"boolean", "description":"Wait (bounded) until the index matches the working tree, then answer; ends a successful answer with a Checkpoint line."}));
+    properties.insert("checkpoint".into(), json!({"type":"boolean", "description":"End the answer with a Checkpoint line (git HEAD, hash of uncommitted changes, files the index has not caught up with) without waiting."}));
+    assert_eq!(tool.definition(), expected);
 }
 
 #[test]
