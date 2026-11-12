@@ -27,8 +27,8 @@ mod integration {
         hold_root(&service.shared, &root);
         caught_up(&service.shared, &key);
         service.stop(Duration::from_secs(5));
-        // Waits until the runner ended and the hold left the map (release_root's last step). LONG is only a hang
-        // guard: a job still running on the root leaves it held, so the guard fails loudly.
+        // Waits until the runner ended and the hold left the map, then checks writer.pid is freed by then. LONG is
+        // only a hang guard: a job still running on the root leaves it held, so the guard fails loudly.
         let limit = Instant::now() + LONG;
         let mut state = service.shared.lock();
         while !state.holds.is_empty() || !state.runner_done {
@@ -37,7 +37,7 @@ mod integration {
             state = service.shared.wait(state, left);
         }
         drop(state);
-        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is freed before the hold is removed");
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is freed by the time the hold has left the map");
         assert_eq!(sync_root(&service.shared, &key), Err(WatchSyncError::Failed(format!("{key} is not held by the index builder"))));
         service.stop(Duration::ZERO);
     }
@@ -178,8 +178,8 @@ mod integration {
         assert!(read_writer_lock(&root, WRITER_LOCK_FILE).is_some(), "native Drop still owns the release");
         let shared = service.shared.clone();
         drop(service);
-        // Waits until the hold left the map (release_root's last step); LONG is only a hang guard while Drop's bounded
-        // teardown releases the root.
+        // Waits until the hold left the map, then checks writer.pid is freed by then; LONG is only a hang guard while
+        // Drop's bounded teardown releases the root.
         let limit = Instant::now() + LONG;
         let mut state = shared.lock();
         while !state.holds.is_empty() {
@@ -188,7 +188,7 @@ mod integration {
             state = shared.wait(state, left);
         }
         drop(state);
-        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is freed before the hold is removed");
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is freed by the time the hold has left the map");
         drop(shared);
     }
 
