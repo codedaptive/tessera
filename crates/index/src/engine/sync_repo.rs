@@ -25,9 +25,10 @@ use crate::SyncResult;
 /// cancelled. Every discovered or tracked path is classified: added, modified, removed or unchanged. A regular file
 /// with matching size and nonzero whole-ms mtime skips reading; otherwise a matching hash refreshes a changed stat.
 /// A tracked grammar-load failure bypasses both shortcuts and is re-extracted even when its bytes match.
-/// Removed files' rows are deleted, added and modified files are extracted again and their rows replaced, pending references are resolved
-/// unless `options.resolve` is off, edges and parked references under changed definition names are reopened and
-/// resolved again after a resolution that ran (`rebind_step`), and search receives changed files after the store's commits (see `run_sync`).
+/// Removed files' rows are deleted, added and modified files are extracted again and their rows replaced; unless
+/// `options.resolve` is off, the changed files' pending references are resolved, then after that pass ran, edges and
+/// parked references under changed definition names are reopened (`rebind_step`) and every reference still pending
+/// is resolved (`sweep_step`); search receives changed files after the store's commits (see `run_sync`).
 /// An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
 ///
 /// `options` are a cold build's: threads, window, `files_per_batch`, `indexed_at` (the clock read once when
