@@ -1,5 +1,6 @@
-//! `refresh_synthesis`: the gated synthesis entry for a sync; no sync calls it yet (fork 4fdda779,
-//! src/index.ts:1816-1834, 1939-1949, 1981-1986).
+//! `refresh_synthesis`: the gated synthesis entry for a sync; `run_sync` (`crates/index/src/engine/run_sync.rs`)
+//! calls it through `refresh_step` after the sweep of a sync that resolved (fork 4fdda779, src/index.ts:1816-1834,
+//! 1939-1949, 1981-1986).
 
 use super::{synthesize_store, SYNTHESIS_PENDING_KEY};
 use ::resolve_base::store_context::StoreContext;

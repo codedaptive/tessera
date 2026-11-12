@@ -5,8 +5,8 @@ use ::store::{Store, StoreError};
 
 /// True when `SYNTHESIS_PENDING_KEY` is `"1"` or any reference is still pending (the fork counts
 /// `status = 'pending'`, queries.ts:4607-4622): an interrupted index may have stored files whose synthesis never
-/// ran. A sync caller is to call it before that sync stores new references and set the key to `"1"` when it returns
-/// true; no sync calls it yet.
+/// ran. `run_sync` (`crates/index/src/engine/run_sync.rs`) calls it through `open_synthesis` before the sync writes
+/// anything and sets the key to `"1"` when it returns true.
 pub fn synthesis_due(store: &Store) -> Result<bool, StoreError> {
     Ok(store.metadata(SYNTHESIS_PENDING_KEY)?.as_deref() == Some("1")
         || !store.pending_references_after(0, 1, None)?.is_empty())
