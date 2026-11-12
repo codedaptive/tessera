@@ -1,4 +1,4 @@
-//! Source-order assembly and header bias are measured from the selected cluster parts.
+//! Source-order assembly and header bias are measured from the selected cluster parts; `header_limit` caps the header's length.
 use super::{bare_section_text, cluster_header, ClusterPlan, ClusterRender, RenderContext};
 use ::graph::graph::reader::GraphReader;
 use crate::explore::dedup::merge_ranges;
