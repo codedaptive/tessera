@@ -4,7 +4,9 @@
 //! The database API includes `Store` and re-exported types such as `TruncateOutcome`, as well as the free WAL
 //! functions `checkpoint_wal_only` and `resolve_wal_heal_bytes`.
 //! The read API is `IndexRead` and its parts (`IndexLayer`, `NodeReads`, `EdgeReads`, `FileReads`, `ReferenceReads`,
-//! `CountReads`, `CatalogReads`): the reads a reader can make of the index, with `Store` as a single layer.
+//! `CountReads`, `CatalogReads`, `StatsReads`): the reads a reader can make of the index, with `Store` as a single
+//! layer. `StatsReads` answers BM25 counts in `SearchTotals` and per-term maps, over the tokens
+//! `node_search_tokens` gives a node.
 
 mod database;
 pub mod location;
@@ -13,6 +15,7 @@ pub mod row;
 pub mod schema;
 pub mod wsl;
 pub use database::checkpoint_wal_only;
+pub use database::node_search_tokens;
 pub use database::resolve_wal_heal_bytes;
 pub use database::BatchReport;
 pub use database::CatalogNode;
@@ -32,8 +35,10 @@ pub use database::NodeReads;
 pub use database::ReferenceReads;
 pub use database::ReplaceReport;
 pub use database::ResolutionEdge;
+pub use database::SearchTotals;
 pub use database::Store;
 pub use database::StoreBatch;
+pub use database::StatsReads;
 pub use database::StoreError;
 pub use database::SynthesisReplaceReport;
 pub use database::TruncateOutcome;
