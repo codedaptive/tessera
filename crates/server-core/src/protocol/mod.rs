@@ -11,6 +11,7 @@ mod protocol_version;
 pub mod result_reply;
 pub mod server_info;
 mod session_call;
+mod session_call_new;
 mod tool;
 mod tool_call;
 mod tool_content;
@@ -52,6 +53,8 @@ mod protocol_version_tests;
 mod result_reply_tests;
 #[cfg(test)]
 mod server_info_tests;
+#[cfg(test)]
+mod session_call_new_tests;
 #[cfg(test)]
 mod insert_bounded_tests;
 #[cfg(test)]
