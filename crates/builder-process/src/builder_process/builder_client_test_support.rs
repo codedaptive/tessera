@@ -6,8 +6,11 @@ use std::time::{Duration, Instant};
 
 use super::{BuilderClientOptions, BuilderClientTimings};
 
-/// How long any one wait of a client test may take before it fails.
+/// The bound for short client test waits and timings.
 pub(super) const LIMIT: Duration = Duration::from_secs(10);
+
+/// A hang guard far above load for a real child's event: the event remains the wait, and the bound fails a stuck wait.
+pub(super) const HANG: Duration = Duration::from_secs(600);
 
 /// A builder that says `ready`, answers `ensure` with a `freshness` push and `ready` for `/x/r`, `sync` with a
 /// `LockUnavailableError`, anything else with `ok`, and exits when its stdin closes.

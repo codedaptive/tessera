@@ -42,6 +42,8 @@ impl BuilderQueue {
             fail_submit_at: None,
             #[cfg(test)]
             clean_up_error: None,
+            #[cfg(test)]
+            released: None,
         };
         queue.intake()?;
         Ok(queue)
