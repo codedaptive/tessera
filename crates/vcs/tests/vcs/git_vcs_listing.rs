@@ -105,3 +105,42 @@ fn nested_repositories_are_the_gitlinks() {
     git(&repo, &["add", "vendor/nested"]);
     assert_eq!(GitVcs::default().nested_repositories(&repo), Ok(strings(&["vendor/nested"])));
 }
+
+#[test]
+fn untracked_folders_list_an_untracked_clone_as_one_entry() {
+    let tmp = TempDir::new("vcs-untracked-clone");
+    let repo = init_repo(&tmp.join("repo"));
+    // A clone inside the working copy, never added: its own .git stops git at its top folder.
+    init_repo(&repo.join("clone"));
+    std::fs::write(repo.join("loose.ts"), "l\n").unwrap();
+    assert_eq!(GitVcs::default().untracked_folders(&repo), Ok(strings(&["clone/", "loose.ts"])));
+}
+
+/// Set by `ignore_rule_files_unset_is_empty` for the child it spawns: the repository the child asks about.
+const CHILD_RULES_REPO: &str = "TESSERA_VCS_RULE_FILES_CHILD_REPO";
+
+/// The child's half: runs only inside the child process the test below spawns, with the user's global and system
+/// git config switched off, so `core.excludesFile` is unset whatever this machine's config says.
+#[test]
+fn child_sees_no_rule_files_when_core_excludes_file_is_unset() {
+    let Ok(repo) = std::env::var(CHILD_RULES_REPO) else {
+        return;
+    };
+    assert_eq!(GitVcs::default().ignore_rule_files(Path::new(&repo)), Ok(vec![]));
+}
+
+#[test]
+fn ignore_rule_files_unset_is_empty() {
+    let tmp = TempDir::new("vcs-rule-files-unset");
+    let repo = init_repo(&tmp.join("repo"));
+    let out = std::process::Command::new(std::env::current_exe().expect("test binary"))
+        .args(["--exact", "git_vcs_listing::child_sees_no_rule_files_when_core_excludes_file_is_unset", "--test-threads=1"])
+        .env(CHILD_RULES_REPO, &repo)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .output()
+        .expect("child runs");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success(), "{stdout}{}", String::from_utf8_lossy(&out.stderr));
+    assert!(stdout.contains("1 passed"), "{stdout}");
+}
