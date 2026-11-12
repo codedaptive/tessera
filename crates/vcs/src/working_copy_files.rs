@@ -4,7 +4,7 @@
 /// version-control system printed it.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct WorkingCopyFiles {
-    /// Tracked files (nested repositories excluded).
+    /// Tracked files (nested repositories excluded; skip-worktree entries whose file is missing are left out).
     pub tracked: Vec<String>,
     /// Tracked entries that are other repositories, recorded by revision rather than content.
     pub nested: Vec<String>,

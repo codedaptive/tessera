@@ -23,9 +23,10 @@ pub trait Vcs {
     /// (fork :1510-1523, :1718-1734).
     fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
 
-    /// 4. The tracked files, nested repositories and untracked, not-ignored entries listed for `dir`.
+    /// 4. The tracked files, nested repositories and untracked, not-ignored entries listed for `dir`; a skip-worktree
+    /// entry whose file is missing under `dir` is left out of the tracked files.
     /// Asked at crates/source-files/src/discover/git/collect_git_files.rs:30; the fork's `collectGitFiles` listings
-    /// (fork :1404, :1421) with its `lsFilesStaged` (fork :1338-1344).
+    /// (fork :1404, :1421, the skip-worktree drop at :1414) with its `lsFilesStaged` (fork :1338-1344).
     fn files(&self, dir: &Path) -> Result<WorkingCopyFiles, VcsError>;
 
     /// 5. Whether the working copy `dir` is in ignores `path`; a relative `path` is taken relative to `dir`.
