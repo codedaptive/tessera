@@ -1,6 +1,6 @@
-use super::{git_output, GitEnvPolicy};
-use crate::test_repo::init_repo;
-use crate::test_repo::TempDir;
+use vcs::{git_output, GitEnvPolicy};
+use shared::test_repo::init_repo;
+use shared::test_repo::TempDir;
 
 #[test]
 fn returns_trimmed_stdout_of_a_successful_call() {
@@ -74,7 +74,7 @@ fn inherited_git_variables_are_removed_in_a_child_process() {
     let out = std::process::Command::new(std::env::current_exe().expect("test binary"))
         .args([
             "--exact",
-            "git::git_output_tests::child_answers_from_its_cwd_despite_inherited_git_variables",
+            "git_output::child_answers_from_its_cwd_despite_inherited_git_variables",
             "--test-threads=1",
         ])
         .env(CHILD_REPO, &repo)

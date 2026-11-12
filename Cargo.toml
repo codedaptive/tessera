@@ -92,7 +92,7 @@ tree-sitter-language = "0.1"
 # Used by extract-base, extract-erlang.
 tree-sitter-erlang = "=0.19.0"
 
-# Used by builder-process, host-lock, kernel, server-host, shared, source-files, store, tessera, tool-grep.
+# Used by builder-process, host-lock, kernel, server-host, source-files, store, tessera, tool-grep, vcs.
 libc = "0.2"
 
 
