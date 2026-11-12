@@ -16,7 +16,7 @@ mod integration {
         let excludes = root.join("global-excludes");
         shared::test_repo::git(&repo, &["config", "core.excludesFile", &excludes.to_string_lossy()]);
         let lines = read_git_exclude_extra_patterns(&repo);
-        assert!(lines.contains(&"worktrees/".to_string()), "{lines:?}");
+        assert_eq!(lines.iter().filter(|line| *line == "worktrees/").count(), 1, "{lines:?}");
         assert!(lines.contains(&"scratch/".to_string()), "{lines:?}");
         fs::remove_dir_all(&root).unwrap();
     }
