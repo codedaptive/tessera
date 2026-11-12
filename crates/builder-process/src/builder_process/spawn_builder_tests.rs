@@ -38,8 +38,8 @@ mod integration {
         }
         assert!(state.child.is_some(), "the `released` naming $EXTRA arrived from the current child");
         assert_eq!(state.child.as_ref().map(|child| child.generation), Some(1));
-        // Drop this stdin handle; the script ends when the pending ensure drops its clone within ensure_timeout.
-        // Otherwise it waits on `read` until the test binary exits.
+        // Drop this stdin handle; the script ends once the resent ensure's clone, held only while it writes, is
+        // gone too. Otherwise it waits on `read` until the test binary exits.
         state.child.as_mut().unwrap().stdin = None;
     }
 
