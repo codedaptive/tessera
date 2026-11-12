@@ -1,5 +1,5 @@
 use super::git_operation_in_progress::git_operation_in_progress;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn a_lock_in_a_main_checkouts_git_folder() {

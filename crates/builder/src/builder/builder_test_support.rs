@@ -15,7 +15,7 @@ use super::{BuilderService, BuilderServiceOptions, BuilderTimings, BuilderToServ
 use ::host_lock::writer::writer_pid_path;
 use ::store::location::database_path;
 use ::store::Store;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::repo_state::git::test_dir::TestDir;
 use ::index::index_repo;
 use crate::BuilderQueue;

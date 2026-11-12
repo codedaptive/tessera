@@ -1,5 +1,5 @@
 use super::client_key::client_key;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn a_path_that_does_not_exist_is_normalised() {

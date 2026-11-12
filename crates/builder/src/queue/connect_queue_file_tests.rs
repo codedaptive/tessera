@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 use super::connect_queue_file::connect_queue_file;
 use super::BuilderQueueError;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn connects_creating_the_file_and_its_folder() {

@@ -31,10 +31,4 @@ pub fn not_a_repository() -> GitAnswer {
     GitAnswer::Exit { status: Some(128), stderr: "fatal: not a git repository (or any of the parent directories): .git\n".into() }
 }
 
-/// A fresh empty temp folder for one test, canonical (macOS temp folders sit behind a symlink), removed when the
-/// returned guard drops. Hold it in a local for the whole test: a temporary (`temp_dir(..).join(..)`) is removed at
-/// the end of its statement.
-pub fn temp_dir(name: &str) -> super::TestDir {
-    let owner = ::shared::test_support::TempDir::new(&format!("sync-unit-{name}"));
-    super::TestDir { path: owner.path.clone(), _owner: owner }
-}
+pub use super::temp_dir::temp_dir;

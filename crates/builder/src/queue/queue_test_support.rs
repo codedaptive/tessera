@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 use super::{BuilderQueue, JobKind, QueueClock, QueuedJob};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::repo_state::git::test_dir::TestDir;
 
 /// A clock the test sets.

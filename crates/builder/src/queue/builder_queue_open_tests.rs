@@ -4,7 +4,7 @@ use queuekit::{wall_now_secs, DrainLease, QueueBackend};
 
 use super::queue_test_support::{open_queue, TestClock};
 use super::{BuilderQueue, BuilderQueueError, JobKind, QueueClock, BUILDER_QUEUE_FILENAME};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::repo_state::git::test_dir::TestDir;
 
 /// A fresh state dir whose builder lease another owner heartbeated `age_secs` ago, written through the Kit.

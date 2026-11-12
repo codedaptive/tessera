@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use super::{classify_nested_repository_vcs, NestedRepository, NestedVerdict};
-use crate::git::fake_git::temp_dir;
+use crate::git::temp_dir;
 use crate::git::fake_vcs::FakeVcs;
 use crate::VcsError;
 

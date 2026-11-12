@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::fake_git::temp_dir;
+use super::temp_dir;
 
 #[test]
 fn the_folder_exists_while_held_derefs_to_its_path_and_is_removed_on_drop() {

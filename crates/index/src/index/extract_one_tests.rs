@@ -7,7 +7,7 @@ use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;
 use ::shared::Language;
 use ::shared::NodeKind;
 use ::shared::Severity;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 fn write(root: &Path, rel: &str, body: &[u8]) {
     let path = root.join(rel);

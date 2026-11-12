@@ -4,7 +4,7 @@ use super::index_test_support::write;
 use super::{index_repo, IndexOptions, IndexPhase, IndexProgress, ResolutionOutcome};
 use ::shared::EdgeKind;
 use ::store::Store;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::repo_state::git::fake_vcs::FakeVcs;
 use ::repo_state::Revision;
 use crate::NoSearchSink;

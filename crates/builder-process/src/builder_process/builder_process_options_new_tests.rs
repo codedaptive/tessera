@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use super::BuilderProcessOptions;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::builder::BuilderTimings;
 
 #[test]

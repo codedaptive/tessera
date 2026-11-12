@@ -1,6 +1,6 @@
 use super::hooks_test_support::repo_git;
 use super::{is_sync_hook_installed, GitHookName};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn legacy_git_wrapper_recognizes_an_old_block() {

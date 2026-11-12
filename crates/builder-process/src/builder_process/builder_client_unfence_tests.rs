@@ -5,7 +5,7 @@ use serde_json::json;
 
 use super::builder_client_test_support::{script, ANSWERING, LIMIT};
 use super::BuilderClient;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 mod integration {
     use super::*;

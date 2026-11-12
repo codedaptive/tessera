@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use super::watcher_test_support::{fake_watcher, state_for};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn adds_new_folders_and_closes_ones_that_left_the_scope() {

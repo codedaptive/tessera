@@ -3,7 +3,7 @@ use std::sync::Arc;
 use super::event_filter::EventFilter;
 use super::walk_watch_tree::walk_watch_tree;
 use ::source_files::ScanConfig;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn every_folder_in_scope_and_never_an_ignored_one() {

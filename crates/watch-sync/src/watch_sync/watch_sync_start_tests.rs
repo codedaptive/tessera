@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use super::watch_sync_test_support::{fast_options, scripted};
 use super::WatchSync;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::watcher::WatchProbe;
 use ::watcher::WatchStartError;
 

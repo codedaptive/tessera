@@ -4,7 +4,7 @@ use std::time::UNIX_EPOCH;
 use super::metadata_guard::metadata_guard;
 use ::shared::FileRecord;
 use ::shared::Language;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 fn record_of(path: &std::path::Path) -> FileRecord {
     let metadata = std::fs::metadata(path).unwrap();

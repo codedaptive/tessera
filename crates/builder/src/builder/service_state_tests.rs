@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use super::hold::Hold;
 use super::service_state::ServiceState;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use crate::BuilderQueue;
 use crate::JobKind;
 use crate::SystemClock;

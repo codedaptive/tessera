@@ -1,7 +1,8 @@
 use std::path::Path;
 
 use super::{classify_nested_repository, NestedRepository, NestedVerdict};
-use crate::git::fake_git::{temp_dir, FakeGit};
+use crate::git::fake_git::FakeGit;
+use crate::git::temp_dir;
 use crate::GitAnswer;
 
 #[test]

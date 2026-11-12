@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 use super::degrade_reasons::root_gone_reason;
 use super::watcher_test_support::state_for;
 use super::ChangeSet;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 const MS: fn(u64) -> Duration = Duration::from_millis;
 

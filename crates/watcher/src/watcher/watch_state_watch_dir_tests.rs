@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use super::degrade_reasons::exhaustion_reason;
 use super::watcher_test_support::{fake_watcher, os_error, state_for};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn watches_up_to_the_cap_and_warns_once_past_it() {

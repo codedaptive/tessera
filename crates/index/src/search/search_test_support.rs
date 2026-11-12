@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use ::store::Store;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::repo_state::git::test_dir::TestDir;
 use crate::extract_one;
 use crate::write_bundles;

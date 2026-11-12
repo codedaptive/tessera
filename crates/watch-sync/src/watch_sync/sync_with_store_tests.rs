@@ -3,7 +3,7 @@ use super::{sync_with_store, WatchSyncError};
 use ::source_files::build_scope_ignore;
 use ::source_files::ScanConfig;
 use ::store::Store;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::index::index_repo;
 use ::index::IndexOptions;
 use ::index::NoSearchSink;

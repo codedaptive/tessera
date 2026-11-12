@@ -1,5 +1,5 @@
 use super::{discard_index, RecordingSearchSink, SinkCall};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn the_index_and_its_sidecars_go_then_the_search_sidecar_is_told() {

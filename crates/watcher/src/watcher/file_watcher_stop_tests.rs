@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use super::{FileWatcher, WatchOptions};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use crate::WatchProbe;
 
 #[test]

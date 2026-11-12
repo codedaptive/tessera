@@ -3,7 +3,7 @@
 //! store driver (S-91, the sync's first pass over its changed files).
 
 mod integration {
-    use ::repo_state::git::fake_git::temp_dir;
+    use ::repo_state::git::temp_dir;
     use ::repo_state::git::test_dir::TestDir;
     use ::store::Store;
 

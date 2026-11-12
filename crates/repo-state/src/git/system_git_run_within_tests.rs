@@ -2,7 +2,7 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use super::fake_git::temp_dir;
+use super::temp_dir;
 use super::{GitAnswer, SystemGit};
 
 #[test]

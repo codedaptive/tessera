@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use super::watcher_test_support::state_for;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn one_check_per_burst_for_the_root_or_a_watched_folder_only() {

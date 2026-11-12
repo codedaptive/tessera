@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use super::state_lock::BUILDER_LOCK_FILE;
 use super::{run_builder, BuilderProcessOptions};
 use ::host_lock::lockfile::process_start_time;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[derive(Clone, Default)]
 struct Captured(Arc<Mutex<Vec<u8>>>);

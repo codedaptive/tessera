@@ -2,7 +2,7 @@ use std::path::Path;
 
 use super::hooks_test_support::repo_git;
 use super::is_git_repo;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::repo_state::git::fake_git::FakeGit;
 use ::repo_state::GitAnswer;
 

@@ -33,6 +33,10 @@ pub mod test_dir;
 #[cfg(any(test, feature = "test-support"))]
 pub(crate) use test_dir::TestDir;
 #[cfg(any(test, feature = "test-support"))]
+mod temp_dir;
+#[cfg(any(test, feature = "test-support"))]
+pub use temp_dir::temp_dir;
+#[cfg(any(test, feature = "test-support"))]
 mod test_dir_deref;
 #[cfg(any(test, feature = "test-support"))]
 mod test_dir_as_ref;

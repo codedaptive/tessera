@@ -1,6 +1,6 @@
 use super::block_owner::BlockOwner;
 use super::hooks_test_support::repo_vcs;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn owns_its_root_and_an_older_block_only_at_the_top_level() {

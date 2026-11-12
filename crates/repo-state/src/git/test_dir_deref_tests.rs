@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use super::fake_git::temp_dir;
+use super::temp_dir;
 
 #[test]
 fn a_folder_borrows_as_a_path_and_clones_only_its_path() {
