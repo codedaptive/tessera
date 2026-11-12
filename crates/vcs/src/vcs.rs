@@ -57,8 +57,8 @@ pub trait Vcs {
     fn untracked_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
 
     /// 7. The store `dir`'s working copy shares with its siblings; NotAWorkingCopy outside one.
-    /// Reproduces crates/repo-state/src/worktree/common_dir_answer_of.rs:13-24 and
-    /// crates/shared/src/git/git_common_dir.rs:9-20.
+    /// Reproduces crates/repo-state/src/worktree/common_dir_answer_of.rs:13-24; asked by
+    /// crates/shared/src/git/git_common_dir.rs:11-14.
     fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError>;
 
     /// 7. Every working copy sharing `dir`'s store, with the revision each has checked out.
@@ -67,8 +67,8 @@ pub trait Vcs {
 
     /// 8. The root of the working copy `dir` is in.
     /// Reproduces crates/repo-state/src/worktree/git_worktree_root.rs:11-13,
-    /// crates/shared/src/git/git_worktree_root.rs:9-16, crates/source-files/src/discover/git/git_visible_files.rs:20
-    /// and crates/index/src/hooks/block_owner_owns.rs:15.
+    /// crates/source-files/src/discover/git/git_visible_files.rs:20 and
+    /// crates/index/src/hooks/block_owner_owns.rs:15; asked by crates/shared/src/git/git_worktree_root.rs:10-14.
     fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError>;
 
     /// 9. How many revisions are on either side of `a` and `b` (their symmetric difference); both must be revision

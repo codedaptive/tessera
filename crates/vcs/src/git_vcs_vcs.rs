@@ -65,8 +65,8 @@ impl Vcs for GitVcs {
         git_untracked_folders(self.policy, dir)
     }
 
-    /// `git_shared_store`; reproduces crates/repo-state/src/worktree/common_dir_answer_of.rs:13-24 and
-    /// crates/shared/src/git/git_common_dir.rs:9-20.
+    /// `git_shared_store`; reproduces crates/repo-state/src/worktree/common_dir_answer_of.rs:13-24; asked by
+    /// crates/shared/src/git/git_common_dir.rs:11-14.
     fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError> {
         git_shared_store(self.policy, dir)
     }
@@ -76,8 +76,8 @@ impl Vcs for GitVcs {
         git_sibling_working_copies(self.policy, dir)
     }
 
-    /// `git_working_copy_root`; reproduces crates/repo-state/src/worktree/git_worktree_root.rs:11-13 and the three
-    /// other sites the trait lists.
+    /// `git_working_copy_root`; reproduces crates/repo-state/src/worktree/git_worktree_root.rs:11-13 and the two
+    /// other sites the trait lists; asked by crates/shared/src/git/git_worktree_root.rs:10-14.
     fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError> {
         git_working_copy_root(self.policy, dir)
     }
