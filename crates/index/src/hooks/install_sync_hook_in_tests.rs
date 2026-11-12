@@ -28,6 +28,24 @@ fn installs_all_default_hooks_executable_invoking_the_program_sync() {
 }
 
 #[test]
+fn install_replaces_an_older_block_of_its_own_tree() {
+    let root = temp_dir("install-older-block");
+    let vcs = repo_vcs(root.to_path_buf());
+    let hooks = root.join(".git/hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    std::fs::write(
+        hooks.join("post-commit"),
+        "#!/bin/sh\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\necho mine\n",
+    ).unwrap();
+    let result = install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
+    assert_eq!(result.installed, vec![GitHookName::PostCommit]);
+    assert_eq!(
+        read(&hooks.join("post-commit")),
+        format!("#!/bin/sh\n{}\n\necho mine\n", super::marker_block::marker_block(&super::root_key::root_key(&root))),
+    );
+}
+
+#[test]
 fn reinstalling_does_not_duplicate_the_block() {
     let root = temp_dir("install-idempotent");
     let vcs = repo_vcs(root.to_path_buf());

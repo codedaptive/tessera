@@ -29,6 +29,21 @@ fn keeps_user_content_when_the_hook_is_shared() {
 }
 
 #[test]
+fn remove_takes_out_an_older_block_of_its_own_tree() {
+    let root = temp_dir("remove-older-block");
+    let vcs = repo_vcs(root.to_path_buf());
+    let hooks = root.join(".git/hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    std::fs::write(
+        hooks.join("post-commit"),
+        "#!/bin/sh\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\necho mine\n",
+    ).unwrap();
+    let result = remove_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
+    assert_eq!(result.installed, vec![GitHookName::PostCommit]);
+    assert_eq!(read(&hooks.join("post-commit")), "#!/bin/sh\necho mine\n");
+}
+
+#[test]
 fn removes_only_its_own_roots_block() {
     let top = temp_dir("remove-roots");
     let app = top.join("packages/app");
