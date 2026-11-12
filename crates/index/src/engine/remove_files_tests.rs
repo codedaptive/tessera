@@ -22,7 +22,7 @@ fn a_removed_file_goes_with_its_resurrected_references_and_rewritten_callers_are
         SyncRun { root: &dir, store: &store, options: &options, indexed_at: 5, cancel: None, started: Instant::now() };
     let rewritten: HashSet<String> = ["b.rs".to_string(), "c.rs".to_string()].into();
     let mut result = empty_sync_result(0);
-    remove_files(&run, vec!["b.rs".into()], &rewritten, &mut result).unwrap();
+    remove_files(&run, vec!["b.rs".into()], &rewritten, &mut result, &mut false).unwrap();
     assert_eq!(result.removed, ["b.rs"]);
     assert_eq!((result.nodes_removed, result.references_resurrected), (1, 1));
     assert!(store.nodes_by_file("b.rs").unwrap().is_empty());
@@ -46,7 +46,7 @@ fn a_cancelled_run_removes_nothing() {
         started: Instant::now(),
     };
     let mut result = empty_sync_result(0);
-    remove_files(&run, vec!["b.rs".into()], &HashSet::new(), &mut result).unwrap();
+    remove_files(&run, vec!["b.rs".into()], &HashSet::new(), &mut result, &mut false).unwrap();
     assert!(result.removed.is_empty());
     assert_eq!(store.nodes_by_file("b.rs").unwrap().len(), 1);
 }
