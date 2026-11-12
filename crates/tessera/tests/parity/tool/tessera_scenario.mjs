@@ -1,6 +1,6 @@
 // The Tessera adapter's scenario verbs: answers read from the state dir (jobs, open-dbs) and skips for scenario
-// knobs Tessera does not serve. None of them starts a Tessera process. Returns null for anything else, which the
-// dispatcher then runs as usual.
+// knobs Tessera does not serve. None of them starts a Tessera process. Returns null for anything else, which
+// tool/tessera_gate.sh (through tessera_scenario_main.mjs) then hands to tool/tessera.sh unchanged.
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 

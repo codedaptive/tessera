@@ -25,8 +25,9 @@
 #
 # Environment: PARITY_STATE (absolute state dir; one per run, never the live ~/.codegraph), PARITY_HOME (sandbox
 # HOME), PARITY_FORK (fork only: the built checkout); optional PARITY_IDLE_MS (how long an unused database stays
-# open; both tools) and PARITY_COLD_BUILD_DELAY_MS (fork only: holds each cold build open that long, so a queue can
-# be observed; Tessera has no such hold and skips (exit 4) an index run while it is set).
+# open; both tools hand it to their server as CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS) and PARITY_COLD_BUILD_DELAY_MS
+# (fork only: holds each cold build open that long, so a queue can be observed; Tessera has no such hold and skips
+# (exit 4) an index run while it is set).
 # Tessera: TESSERA_BIN (executable regular file), optional TESSERA_COMMIT (version label; otherwise binary sha256).
 # PARITY_READY_POLL_S (default 2) and PARITY_READY_TIMEOUT_S (default 1200) bound Tessera's status readiness polling;
 # PARITY_CALL_TIMEOUT_S (default 120) bounds each Tessera call; PARITY_STOP_TIMEOUT_S (default 20) bounds its whole
@@ -39,6 +40,14 @@ set -u
 here=$(cd "$(dirname "$0")" && pwd)
 case "${1:-}" in
   fork) shift; exec sh "$here/fork.sh" "$@" ;;
-  tessera) shift; exec sh "$here/tessera.sh" "$@" ;;
+  tessera)
+    shift
+    # Tessera's server reads the idle timeout under this name (crates/cli-support/src/serve_env_from_process.rs).
+    [ -n "${PARITY_IDLE_MS:-}" ] && export CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS="$PARITY_IDLE_MS"
+    # The scenario gate answers jobs and open-dbs and skips what Tessera does not serve; it hands the rest on.
+    case "${1:-}" in
+      jobs|open-dbs|call|index) exec sh "$here/tessera_gate.sh" "$@" ;;
+      *) exec sh "$here/tessera.sh" "$@" ;;
+    esac ;;
   *) echo "usage: tool/tool.sh <fork|tessera> <verb> [args...]" >&2; exit 2 ;;
 esac

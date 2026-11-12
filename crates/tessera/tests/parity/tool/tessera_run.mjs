@@ -1,12 +1,10 @@
 #!/usr/bin/env node
 // Dispatch the Tessera adapter's verbs. Served queries all use botlink (no CLI fallback), so MCP text and
 // failures stay visible to parity rather than being hidden by route selection or answer rewriting.
-// Scenario verbs (jobs, open-dbs, a fresh call, an index under PARITY_COLD_BUILD_DELAY_MS) go to tessera_scenario.mjs first.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { tesseraArgs } from './tessera_args.mjs';
 import { tesseraProcess } from './tessera_process.mjs';
-import { tesseraScenario } from './tessera_scenario.mjs';
 import { tesseraIndex } from './tessera_index.mjs';
 import { tesseraStop } from './tessera_stop.mjs';
 
@@ -39,7 +37,7 @@ async function run([verb, ...args]) {
 }
 
 try {
-  const result = tesseraScenario(process.argv.slice(2)) ?? await run(process.argv.slice(2));
+  const result = await run(process.argv.slice(2));
   process.stdout.write(result.stdout);
   process.stderr.write(result.stderr);
   process.exitCode = result.code;
