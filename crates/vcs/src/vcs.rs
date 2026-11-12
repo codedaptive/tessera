@@ -33,9 +33,9 @@ pub trait Vcs {
     /// 5. The entries the working copy ignores under `dir`, collapsed (a wholly ignored folder is one entry ending
     /// in `/`; an ignored file outside one is listed by itself), relative to `dir`, the whole-`dir` entry left out.
     /// Reproduces crates/source-files/src/discover/git/list_ignored_dirs.rs:12 and
-    /// crates/source-files/src/discover/git/list_git_ignored_directories.rs:15-16 (whose `-C <root>` names the
-    /// folder the call already runs in); callers keep their own filtering (list_ignored_dirs keeps entries ending
-    /// in `/`; list_git_ignored_directories normalizes them and appends `/`).
+    /// crates/source-files/src/discover/git/list_git_ignored_directories.rs:15-16 (which names its root a second
+    /// time, the folder the call already runs in); callers keep their own filtering (list_ignored_dirs keeps entries
+    /// ending in `/`; list_git_ignored_directories normalizes them and appends `/`).
     fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
 
     /// 5. The ignore-rule files the user configured for `dir`'s working copy outside it, a leading `~` expanded
@@ -69,7 +69,7 @@ pub trait Vcs {
     /// and crates/index/src/hooks/block_owner_owns.rs:15.
     fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError>;
 
-    /// 9. How many revisions are on either side of `a` and `b` (their symmetric difference); both must be object
+    /// 9. How many revisions are on either side of `a` and `b` (their symmetric difference); both must be revision
     /// ids (Failed otherwise, before anything runs). Reproduces
     /// crates/repo-state/src/worktree/git_commit_distance_distance.rs:11-22; the walk-up at :14 stays with the
     /// caller.
