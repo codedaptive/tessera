@@ -115,6 +115,7 @@ mod synthesis_core;
 mod synthesis_interface;
 mod synthesis_interface_cap;
 mod synthesis_interface_js;
+mod synthesis_refresh;
 mod synthesis_store_entry;
 mod workspace_entries;
 mod workspace_nested;
