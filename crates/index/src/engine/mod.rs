@@ -6,9 +6,10 @@
 //! Removed files' rows are deleted and
 //! other files' edges into them resurrected as references; added and modified files are extracted and written with
 //! the cold build's pieces, other files' edges into them moved onto the new nodes, each file's old rows deleted in
-//! the transaction that writes its new ones; the pending references are resolved with the cold build's resolution
-//! step, then other files' edges into names whose definitions the sync added or removed, and the parked references
-//! under those names, are reopened and resolved again; the search sidecar gets one batch after the store's commits. The status counts share one tracked-first,
+//! the transaction that writes its new ones; the changed files' pending references are resolved with the cold
+//! build's resolution step, then other files' edges into names whose definitions the sync added or removed, and the
+//! parked references under those names, are reopened, and every reference still pending is resolved; the search
+//! sidecar gets one batch after the store's commits. The status counts share one tracked-first,
 //! full-content scan without index-record writes or healing (SQLite may still create WAL/shared-memory files).
 //! `changes_since_index` shares pending work per lexically resolved root within the first caller's time bound;
 //! `count_changes_since_index` runs inline on the caller's connection without a bound or worker slot.
@@ -46,6 +47,7 @@ mod sync_result;
 mod sync_run;
 mod sync_run_cancelled;
 mod summed_resolution;
+mod sweep_step;
 mod sync_scope;
 pub use sync_paths::sync_paths;
 pub use sync_repo::sync_repo;

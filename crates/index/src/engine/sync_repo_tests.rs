@@ -97,11 +97,10 @@ fn edges_follow_a_moved_target_and_rebind_from_a_deleted_one_then_rebind_by_the_
     let ResolutionOutcome::Ran(run) = &result.extraction.resolution else {
         panic!("{:?}", result.extraction.resolution)
     };
-    // The first pass: the rewritten root contributes three re-export references; the caller's call/import of
-    // `other` contributes two resurrected ones. The generic `crate` reference has no crate-root target and is parked.
-    // `other` moved from c.rs to d.rs, so the rebind reopens the caller's two edges into it, and the second pass
-    // resolves them again: the counts are the two passes' sums.
-    assert_eq!((run.stats.total, run.deleted, run.parked), (7, 6, 1), "{run:?}");
+    // The first pass tries lib.rs's three re-export references: two are deleted and the generic `crate` is parked.
+    // a.rs's two references were resurrected from its edges into the replaced and removed nodes during re-extraction,
+    // before the first pass, which skips them (a.rs is unchanged); the sweep resolves and deletes both: five tried.
+    assert_eq!((run.stats.total, run.deleted, run.parked), (5, 4, 1), "{run:?}");
     assert_eq!(run.counts.pending_references, 0);
     let (_cold_dir, cold_store) = cold(&root);
     assert_eq!(snapshot(&store), snapshot(&cold_store));
