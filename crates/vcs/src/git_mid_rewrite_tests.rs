@@ -105,6 +105,7 @@ fn pointer_without_gitdir_line_is_not_mid_rewrite() {
 fn pointer_to_missing_folder_is_not_mid_rewrite() {
     let dir = TempDir::new("mid-rewrite-missing-target");
     fs::write(dir.join(".git"), "gitdir: missing\n").unwrap();
+    fs::write(dir.join("index.lock"), "").unwrap();
     assert!(!git_mid_rewrite(&dir.path));
 }
 
