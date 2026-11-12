@@ -36,6 +36,59 @@ fn target(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, f64)> {
     })
 }
 
+fn lexical_reach_nodes(file: &str, language: Language) -> Vec<Node> {
+    let mut outer = node("outer", NodeKind::Function, "outer", "outer", file, language, 1);
+    outer.end_line = 10;
+    let mut nested = node(
+        "nested", NodeKind::Function, "join", "outer::join", file, language, 2,
+    );
+    nested.end_line = 4;
+    vec![outer, nested]
+}
+
+#[test]
+fn lexical_reach_swift_rejects_nested_function_from_outside() {
+    // fork name-matcher.ts:14655-14656 and :1733 isLexicallyReachable.
+    let r = uref("caller", "join", EdgeKind::Calls.into(), "a.swift", Language::Swift, 20);
+    assert_eq!(target(&r, lexical_reach_nodes("a.swift", Language::Swift)), None);
+}
+
+#[test]
+fn lexical_reach_python_rejects_nested_function_from_outside() {
+    // fork name-matcher.ts:14655-14656 and :1733 isLexicallyReachable.
+    let r = uref("caller", "join", EdgeKind::Calls.into(), "a.py", Language::Python, 20);
+    assert_eq!(target(&r, lexical_reach_nodes("a.py", Language::Python)), None);
+}
+
+#[test]
+fn lexical_reach_prefers_reachable_namesake_over_same_file_nested_function() {
+    // fork name-matcher.ts:14655-14656 and :1733 isLexicallyReachable.
+    let r = uref("caller", "join", EdgeKind::Calls.into(), "a.py", Language::Python, 20);
+    let mut nodes = lexical_reach_nodes("a.py", Language::Python);
+    nodes.push(func("top", "join", "b.py", Language::Python, 1));
+    assert_eq!(target(&r, nodes).map(|(id, _)| id), Some("top".into()));
+}
+
+#[test]
+fn lexical_reach_keeps_nested_function_inside_outer() {
+    // fork name-matcher.ts:14655-14656 and :1733 isLexicallyReachable.
+    let r = uref("caller", "join", EdgeKind::Calls.into(), "a.swift", Language::Swift, 5);
+    assert_eq!(
+        target(&r, lexical_reach_nodes("a.swift", Language::Swift)).map(|(id, _)| id),
+        Some("nested".into())
+    );
+}
+
+#[test]
+fn lexical_reach_keeps_c_nested_function_from_outside() {
+    // fork name-matcher.ts:14655-14656 and :1733 isLexicallyReachable.
+    let r = uref("caller", "join", EdgeKind::Calls.into(), "a.c", Language::C, 20);
+    assert_eq!(
+        target(&r, lexical_reach_nodes("a.c", Language::C)).map(|(id, _)| id),
+        Some("nested".into())
+    );
+}
+
 #[test]
 fn a_lone_candidate_resolves_at_point_nine() {
     let got = target(
