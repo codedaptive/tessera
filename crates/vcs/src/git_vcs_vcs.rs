@@ -92,7 +92,7 @@ impl Vcs for GitVcs {
         git_revision_distance(self.policy, dir, a, b)
     }
 
-    /// `git_mid_rewrite`, from the file system alone; no call site today.
+    /// `git_mid_rewrite`, from the file system alone; call sites on `Vcs::mid_rewrite`.
     fn mid_rewrite(&self, dir: &Path) -> Result<bool, VcsError> {
         Ok(git_mid_rewrite(dir))
     }
