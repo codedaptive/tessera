@@ -1,27 +1,29 @@
-use std::path::Path;
+use std::path::PathBuf;
 
 use super::common_dir_answer::CommonDirAnswer;
-use crate::git::fake_git::not_a_repository;
 use crate::git::fake_git::temp_dir;
-use crate::git::fake_git::FakeGit;
-use crate::GitAnswer;
+use crate::git::fake_vcs::FakeVcs;
+use crate::VcsError;
 
 #[test]
 fn a_relative_answer_is_resolved_against_the_folder() {
     let dir = temp_dir("common-relative");
     std::fs::create_dir(dir.join(".git")).unwrap();
-    let git = FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Ok(".git".into()));
-    assert_eq!(CommonDirAnswer::of(&git, &dir), CommonDirAnswer::Dir(dir.join(".git")));
+    let vcs = FakeVcs { shared_store: Box::new(|_| Ok(PathBuf::from(".git"))), ..FakeVcs::default() };
+    assert_eq!(CommonDirAnswer::of(&vcs, &dir), CommonDirAnswer::Dir(dir.join(".git")));
+    assert_eq!(*vcs.calls.borrow(), vec![("shared_store", dir.to_path_buf())]);
 }
 
 #[test]
-fn only_git_saying_so_is_not_a_repository() {
+fn only_not_a_working_copy_means_not_a_repository() {
     let dir = temp_dir("common-kinds");
-    assert_eq!(CommonDirAnswer::of(&FakeGit::new(|_: &Path, _: &[&str]| not_a_repository()), &dir), CommonDirAnswer::NotARepository);
-    let refused = GitAnswer::Exit { status: Some(128), stderr: "fatal: detected dubious ownership".into() };
-    assert_eq!(CommonDirAnswer::of(&FakeGit::new(move |_: &Path, _: &[&str]| refused.clone()), &dir), CommonDirAnswer::Failed);
-    let other = GitAnswer::Exit { status: Some(1), stderr: "not a git repository".into() };
-    assert_eq!(CommonDirAnswer::of(&FakeGit::new(move |_: &Path, _: &[&str]| other.clone()), &dir), CommonDirAnswer::Failed);
-    assert_eq!(CommonDirAnswer::of(&FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Unavailable), &dir), CommonDirAnswer::Failed);
-    assert_eq!(CommonDirAnswer::of(&FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Ok(String::new())), &dir), CommonDirAnswer::Failed);
+    for (error, expected) in [
+        (VcsError::NotAWorkingCopy, CommonDirAnswer::NotARepository),
+        (VcsError::Unavailable, CommonDirAnswer::Failed),
+        (VcsError::Failed("denied".into()), CommonDirAnswer::Failed),
+    ] {
+        let vcs = FakeVcs { shared_store: Box::new(move |_| Err(error.clone())), ..FakeVcs::default() };
+        assert_eq!(CommonDirAnswer::of(&vcs, &dir), expected);
+        assert_eq!(*vcs.calls.borrow(), vec![("shared_store", dir.to_path_buf())]);
+    }
 }

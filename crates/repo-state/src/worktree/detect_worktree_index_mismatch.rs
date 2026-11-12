@@ -5,7 +5,7 @@ use std::path::Path;
 use super::same_directory::same_directory;
 use super::{git_common_dir, git_worktree_root, WorktreeIndexMismatch};
 use ::shared::git::canonical_path;
-use crate::Git;
+use crate::Vcs;
 
 /// The fork's `detectWorktreeIndexMismatch`: `start_path` lives in one git working tree but the index it resolved
 /// (`index_root`) belongs to a different one, so answers reflect that tree's code (often another branch).
@@ -16,21 +16,21 @@ use crate::Git;
 /// index already covers, so its files are in that index). A genuine borrowed worktree shares the index root's git
 /// common dir; a nested repository does not, so only clearly different common dirs suppress the warning.
 pub fn detect_worktree_index_mismatch(
-    git: &dyn Git,
+    vcs: &dyn Vcs,
     start_path: &Path,
     index_root: &Path,
 ) -> Option<WorktreeIndexMismatch> {
-    let worktree_root = git_worktree_root(git, start_path)?;
+    let worktree_root = git_worktree_root(vcs, start_path)?;
     let index_root = canonical_path(index_root);
     if same_directory(&worktree_root, &index_root) {
         return None;
     }
-    let index_worktree_root = git_worktree_root(git, &index_root)?;
+    let index_worktree_root = git_worktree_root(vcs, &index_root)?;
     if !same_directory(&index_worktree_root, &index_root) {
         return None;
     }
-    let worktree_common = git_common_dir(git, &worktree_root);
-    let index_common = git_common_dir(git, &index_root);
+    let worktree_common = git_common_dir(vcs, &worktree_root);
+    let index_common = git_common_dir(vcs, &index_root);
     if let (Some(a), Some(b)) = (&worktree_common, &index_common) {
         if !same_directory(a, b) {
             return None;

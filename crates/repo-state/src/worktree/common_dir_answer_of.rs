@@ -1,25 +1,19 @@
-//! `CommonDirAnswer::of`: ask git for a folder's common dir.
+//! `CommonDirAnswer::of`: ask the version-control system for a folder's common dir.
 
 use std::path::Path;
 
 use super::common_dir_answer::CommonDirAnswer;
 use ::shared::git::canonical_path;
-use crate::Git;
-use crate::GitAnswer;
+use crate::{Vcs, VcsError};
 
 impl CommonDirAnswer {
-    /// Runs `git rev-parse --git-common-dir` in `dir`. git prints the common dir relative to `dir` unless it is
-    /// already absolute; the answer is canonical. `SystemGit` sets `LC_ALL=C`, so the English match on stderr holds.
-    pub(super) fn of(git: &dyn Git, dir: &Path) -> CommonDirAnswer {
-        match git.run(dir, &["rev-parse", "--git-common-dir"]) {
-            GitAnswer::Ok(out) if !out.is_empty() => {
-                let p = Path::new(&out);
-                CommonDirAnswer::Dir(canonical_path(&if p.is_absolute() { p.to_path_buf() } else { dir.join(p) }))
-            }
-            GitAnswer::Exit { status: Some(128), stderr } if stderr.to_lowercase().contains("not a git repository") => {
-                CommonDirAnswer::NotARepository
-            }
-            _ => CommonDirAnswer::Failed,
+    /// Asks `Vcs::shared_store` in `dir`. The store comes back relative to `dir` unless it is already absolute; the
+    /// answer is made absolute against `dir` and canonical. Only NotAWorkingCopy means "not a repository".
+    pub(super) fn of(vcs: &dyn Vcs, dir: &Path) -> CommonDirAnswer {
+        match vcs.shared_store(dir) {
+            Ok(store) => CommonDirAnswer::Dir(canonical_path(&dir.join(store))),
+            Err(VcsError::NotAWorkingCopy) => CommonDirAnswer::NotARepository,
+            Err(_) => CommonDirAnswer::Failed,
         }
     }
 }

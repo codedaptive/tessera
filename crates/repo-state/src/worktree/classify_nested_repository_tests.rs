@@ -1,34 +1,27 @@
 use std::path::{Path, PathBuf};
 
-use super::{classify_nested_repository, NestedRepository, NestedVerdict};
-use crate::git::fake_git::not_a_repository;
-use crate::git::fake_git::temp_dir;
-use crate::git::fake_git::FakeGit;
-use crate::GitAnswer;
+use super::{classify_nested_repository, classify_nested_repository_vcs, NestedRepository, NestedVerdict};
+use crate::git::fake_git::{temp_dir, FakeGit};
+use crate::git::fake_vcs::FakeVcs;
+use crate::{GitAnswer, VcsError};
 
-/// git over `trees` (root, common dir answer), innermost first; `index_common` overrides the answer for a cwd that
-/// is exactly `index_root`.
-fn fake(trees: Vec<(PathBuf, GitAnswer)>, index: Option<(PathBuf, GitAnswer)>) -> FakeGit<impl Fn(&Path, &[&str]) -> GitAnswer> {
-    FakeGit::new(move |cwd: &Path, args: &[&str]| {
-        if let (Some((root, answer)), ["rev-parse", "--git-common-dir"]) = (&index, args) {
-            if cwd == root {
-                return answer.clone();
+fn fake(trees: Vec<(PathBuf, Result<PathBuf, VcsError>)>, index: Option<(PathBuf, Result<PathBuf, VcsError>)>) -> FakeVcs {
+    let roots = trees.clone();
+    FakeVcs {
+        working_copy_root: Box::new(move |cwd| roots.iter().find(|(root, _)| cwd.starts_with(root)).map(|(root, _)| root.clone()).ok_or(VcsError::NotAWorkingCopy)),
+        shared_store: Box::new(move |cwd| {
+            if let Some((root, answer)) = &index {
+                if cwd == root { return answer.clone(); }
             }
-        }
-        let Some((root, common)) = trees.iter().find(|(root, _)| cwd.starts_with(root)) else {
-            return not_a_repository();
-        };
-        match args {
-            ["rev-parse", "--show-toplevel"] => GitAnswer::Ok(root.display().to_string()),
-            ["rev-parse", "--git-common-dir"] => common.clone(),
-            _ => GitAnswer::Unavailable,
-        }
-    })
+            trees.iter().find(|(root, _)| cwd.starts_with(root)).map(|(_, common)| common.clone()).unwrap_or(Err(VcsError::NotAWorkingCopy))
+        }),
+        ..FakeVcs::default()
+    }
 }
 
-fn dir_answer(p: &Path) -> GitAnswer {
+fn dir_answer(p: &Path) -> Result<PathBuf, VcsError> {
     std::fs::create_dir_all(p).unwrap();
-    GitAnswer::Ok(p.display().to_string())
+    Ok(p.to_path_buf())
 }
 
 #[test]
@@ -38,7 +31,8 @@ fn an_embedded_clone_below_the_index_root_is_nested_with_its_prefix() {
     std::fs::create_dir_all(clone.join("src")).unwrap();
     let git = fake(vec![(clone.clone(), dir_answer(&clone.join(".git"))), (base.clone(), dir_answer(&base.join(".git")))], None);
     let expected = NestedVerdict::Nested(NestedRepository { root: clone.clone(), rel_path: "vendor/lib".into() });
-    assert_eq!(classify_nested_repository(&git, &clone.join("src/missing.rs"), &base), expected);
+    assert_eq!(classify_nested_repository_vcs(&git, &clone.join("src/missing.rs"), &base), expected);
+    assert_eq!(*git.calls.borrow(), vec![("working_copy_root", clone.join("src")), ("shared_store", clone.clone()), ("shared_store", base.to_path_buf())]);
 }
 
 #[test]
@@ -48,10 +42,10 @@ fn the_index_roots_own_tree_and_its_linked_worktrees_are_not_nested() {
     std::fs::create_dir_all(&wt).unwrap();
     let common = dir_answer(&base.join(".git"));
     let git = fake(vec![(wt.clone(), common.clone()), (base.clone(), common)], None);
-    assert_eq!(classify_nested_repository(&git, &base.join("src"), &base), NestedVerdict::NotNested);
-    assert_eq!(classify_nested_repository(&git, &wt, &base), NestedVerdict::NotNested);
+    assert_eq!(classify_nested_repository_vcs(&git, &base.join("src"), &base), NestedVerdict::NotNested);
+    assert_eq!(classify_nested_repository_vcs(&git, &wt, &base), NestedVerdict::NotNested);
     // A repository at or above the index root (a sub-project with its own index) is not nested either.
-    assert_eq!(classify_nested_repository(&git, &base, &base.join("packages/app")), NestedVerdict::NotNested);
+    assert_eq!(classify_nested_repository_vcs(&git, &base, &base.join("packages/app")), NestedVerdict::NotNested);
 }
 
 #[test]
@@ -60,7 +54,7 @@ fn an_index_root_outside_any_repository_counts_as_nested() {
     let repo = base.join("repo");
     let git = fake(vec![(repo.clone(), dir_answer(&repo.join(".git")))], None);
     let expected = NestedVerdict::Nested(NestedRepository { root: repo.clone(), rel_path: "repo".into() });
-    assert_eq!(classify_nested_repository(&git, &repo, &base), expected);
+    assert_eq!(classify_nested_repository_vcs(&git, &repo, &base), expected);
 }
 
 #[test]
@@ -68,9 +62,26 @@ fn git_failing_is_unknown_and_keeps_the_assumed_repository_only_on_the_index_sid
     let base = temp_dir("nested-unknown");
     let repo = base.join("repo");
     std::fs::create_dir_all(&repo).unwrap();
-    let silent = FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Unavailable);
-    assert_eq!(classify_nested_repository(&silent, &repo, &base), NestedVerdict::Unknown { assumed_nested: None });
-    let git = fake(vec![(repo.clone(), dir_answer(&repo.join(".git")))], Some((base.clone(), GitAnswer::Unavailable)));
+    let silent = FakeVcs::default();
+    assert_eq!(classify_nested_repository_vcs(&silent, &repo, &base), NestedVerdict::Unknown { assumed_nested: None });
+    let git = fake(vec![(repo.clone(), dir_answer(&repo.join(".git")))], Some((base.to_path_buf(), Err(VcsError::Unavailable))));
     let assumed = NestedRepository { root: repo.clone(), rel_path: "repo".into() };
-    assert_eq!(classify_nested_repository(&git, &repo, &base), NestedVerdict::Unknown { assumed_nested: Some(assumed) });
+    assert_eq!(classify_nested_repository_vcs(&git, &repo, &base), NestedVerdict::Unknown { assumed_nested: Some(assumed) });
 }
+
+#[test]
+fn old_git_entry_point_still_classifies_an_embedded_clone() {
+    let base = temp_dir("nested-git-wrapper");
+    let repo = base.join("vendor/lib");
+    std::fs::create_dir_all(&repo).unwrap();
+    let root = repo.clone();
+    let index = base.to_path_buf();
+    let git = FakeGit::new(move |cwd: &Path, args: &[&str]| match args {
+        ["rev-parse", "--show-toplevel"] => GitAnswer::Ok(root.display().to_string()),
+        ["rev-parse", "--git-common-dir"] if cwd == index => GitAnswer::Ok(index.join(".git").display().to_string()),
+        ["rev-parse", "--git-common-dir"] => GitAnswer::Ok(root.join(".git").display().to_string()),
+        _ => GitAnswer::Unavailable,
+    });
+    assert_eq!(classify_nested_repository(&git, &repo, &base), NestedVerdict::Nested(NestedRepository { root: repo, rel_path: "vendor/lib".into() }));
+}
+
