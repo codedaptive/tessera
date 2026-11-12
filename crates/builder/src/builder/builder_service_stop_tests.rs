@@ -27,18 +27,17 @@ mod integration {
         hold_root(&service.shared, &root);
         caught_up(&service.shared, &key);
         service.stop(Duration::from_secs(5));
-        // LONG is only a hang guard: a job still running on the root leaves it held, so the guard fails loudly.
+        // Waits until the runner ended and the hold left the map (release_root's last step). LONG is only a hang
+        // guard: a job still running on the root leaves it held, so the guard fails loudly.
         let limit = Instant::now() + LONG;
         let mut state = service.shared.lock();
-        while !state.holds.is_empty() || read_writer_lock(&root, WRITER_LOCK_FILE).is_some() || !state.runner_done {
+        while !state.holds.is_empty() || !state.runner_done {
             let left = limit.saturating_duration_since(Instant::now());
-            assert!(!left.is_zero(), "service teardown did not finish within LONG");
+            assert!(!left.is_zero(), "the hold was not released or the runner did not end within LONG");
             state = service.shared.wait(state, left);
         }
-        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
-        assert!(state.holds.is_empty());
-        assert!(state.runner_done, "the runner ended");
         drop(state);
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is freed before the hold is removed");
         assert_eq!(sync_root(&service.shared, &key), Err(WatchSyncError::Failed(format!("{key} is not held by the index builder"))));
         service.stop(Duration::ZERO);
     }
@@ -179,16 +178,17 @@ mod integration {
         assert!(read_writer_lock(&root, WRITER_LOCK_FILE).is_some(), "native Drop still owns the release");
         let shared = service.shared.clone();
         drop(service);
-        // LONG is only a hang guard while Drop's bounded teardown releases the root.
+        // Waits until the hold left the map (release_root's last step); LONG is only a hang guard while Drop's bounded
+        // teardown releases the root.
         let limit = Instant::now() + LONG;
         let mut state = shared.lock();
-        while !state.holds.is_empty() || read_writer_lock(&root, WRITER_LOCK_FILE).is_some() {
+        while !state.holds.is_empty() {
             let left = limit.saturating_duration_since(Instant::now());
-            assert!(!left.is_zero(), "drop teardown did not finish within LONG");
+            assert!(!left.is_zero(), "drop teardown did not release the hold within LONG");
             state = shared.wait(state, left);
         }
         drop(state);
-        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is freed before the hold is removed");
         drop(shared);
     }
 
