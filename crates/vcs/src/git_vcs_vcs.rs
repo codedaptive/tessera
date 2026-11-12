@@ -1,6 +1,7 @@
 //! `GitVcs`'s `Vcs` impl: each question delegated to its git function under the instance's policy.
 
 use super::git_changed_between::git_changed_between;
+use super::git_content_ids::git_content_ids;
 use super::git_dirty_paths::git_dirty_paths;
 use super::git_files::git_files;
 use super::git_ignore_rule_files::git_ignore_rule_files;
@@ -15,7 +16,9 @@ use super::git_shared_store::git_shared_store;
 use super::git_sibling_working_copies::git_sibling_working_copies;
 use super::git_untracked_folders::git_untracked_folders;
 use super::git_working_copy_root::git_working_copy_root;
-use super::{ChangedPath, GitVcs, OwnRepository, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
+use super::{
+    ChangedPath, GitVcs, OwnRepository, PathContent, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles,
+};
 use std::path::{Path, PathBuf};
 
 impl Vcs for GitVcs {
@@ -95,5 +98,10 @@ impl Vcs for GitVcs {
     /// `git_mid_rewrite`, from the file system alone; call sites on `Vcs::mid_rewrite`.
     fn mid_rewrite(&self, dir: &Path) -> Result<bool, VcsError> {
         Ok(git_mid_rewrite(dir))
+    }
+
+    /// `git_content_ids`; no call site yet (S-112).
+    fn content_ids(&self, dir: &Path, paths: &[String]) -> Result<Vec<PathContent>, VcsError> {
+        git_content_ids(self.policy, dir, paths)
     }
 }
