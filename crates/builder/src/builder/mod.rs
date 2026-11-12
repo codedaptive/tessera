@@ -113,6 +113,8 @@ pub(crate) use self::stop_grace::StopGrace;
 #[cfg(any(test, feature = "test-support"))]
 pub use self::stop_grace_record::take_stop_graces;
 #[cfg(any(test, feature = "test-support"))]
+mod builder_service_await_teardown;
+#[cfg(any(test, feature = "test-support"))]
 mod stop_grace;
 #[cfg(any(test, feature = "test-support"))]
 mod stop_grace_record;
@@ -130,6 +132,8 @@ mod builder_request_fences_tests;
 mod builder_request_from_line_tests;
 #[cfg(test)]
 mod builder_request_id_tests;
+#[cfg(test)]
+mod builder_service_await_teardown_tests;
 #[cfg(test)]
 mod builder_service_freshness_tests;
 #[cfg(test)]

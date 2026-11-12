@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use super::super::builder_test_support::service;
+use super::super::builder_test_support::{service, LONG};
 use super::super::BuilderService;
 
 mod integration {
@@ -11,7 +11,7 @@ mod integration {
         let (mut guard, _recorded) = service("service-borrow-mut");
         let borrowed: &mut BuilderService = &mut guard;
         borrowed.stop(Duration::from_secs(60));
-        assert!(borrowed.threads.lock().unwrap().is_empty());
+        assert_eq!(borrowed.await_teardown(LONG), Some(2), "the runner and poller were joined");
         assert!(borrowed.shared.lock().runner_done);
     }
 }

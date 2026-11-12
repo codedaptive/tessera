@@ -18,7 +18,12 @@ mod integration {
             state.queue.enqueue(JobKind::Sync, "/sync", &[]).unwrap();
             state.queue.state()
         };
-        let service = BuilderService { shared, threads: std::sync::Mutex::new(vec![]) };
+        let service = BuilderService {
+            shared,
+            threads: std::sync::Mutex::new(vec![]),
+            teardown: std::sync::Mutex::new(None),
+            teardown_joined: std::sync::OnceLock::new(),
+        };
 
         assert_eq!(service.queue_state(), expected);
         assert_eq!(service.queue_state(), expected, "observing the queue does not lease or finish a job");

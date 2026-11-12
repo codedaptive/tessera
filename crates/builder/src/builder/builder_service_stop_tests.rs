@@ -27,17 +27,9 @@ mod integration {
         hold_root(&service.shared, &root);
         caught_up(&service.shared, &key);
         service.stop(Duration::from_secs(5));
-        // Waits until the runner ended and the hold left the map, then checks writer.pid is freed by then. LONG is
-        // only a hang guard: a job still running on the root leaves it held, so the guard fails loudly.
-        let limit = Instant::now() + LONG;
-        let mut state = service.shared.lock();
-        while !state.holds.is_empty() || !state.runner_done {
-            let left = limit.saturating_duration_since(Instant::now());
-            assert!(!left.is_zero(), "the hold was not released or the runner did not end within LONG");
-            state = service.shared.wait(state, left);
-        }
-        drop(state);
-        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is freed by the time the hold has left the map");
+        assert_eq!(service.await_teardown(LONG), Some(2), "the runner and the poller were joined");
+        assert!(service.shared.lock().holds.is_empty(), "teardown released every hold");
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "teardown freed writer.pid");
         assert_eq!(sync_root(&service.shared, &key), Err(WatchSyncError::Failed(format!("{key} is not held by the index builder"))));
         service.stop(Duration::ZERO);
     }
@@ -90,18 +82,12 @@ mod integration {
         let root = repo("service-stopped-new-root");
         let recorded = recorded("service-stopped-new-root", LONG);
         let service = BuilderService::start(recorded.options.clone()).unwrap();
-        service.stop(Duration::ZERO);
+        service.stop(LONG);
+        assert_eq!(service.await_teardown(LONG), Some(2), "the idle runner and poller were joined");
         let before = service.queue_state();
         let outcome = ensure_root(&service.shared, &root.to_string_lossy());
         let after = service.queue_state();
         let lines = recorded.jobs.all();
-        // The un-joined runner and stop's teardown thread can hold the service's last Arc past drop(service), and
-        // the queue's lease goes only with it, so the test releases the queue itself before reopening it. Safe:
-        // no job is running and none is queued in this test, so no finish_job can reach the swapped-out queue.
-        let spare = recorded.options.state_dir.join("spare");
-        std::fs::create_dir_all(&spare).unwrap();
-        let spare = BuilderQueue::open(&spare, Arc::new(SystemClock)).unwrap();
-        drop(std::mem::replace(&mut service.shared.lock().queue, spare));
         drop(service);
         let queue = BuilderQueue::open(&recorded.options.state_dir, Arc::new(SystemClock)).unwrap();
         let reopened = queue.state();
