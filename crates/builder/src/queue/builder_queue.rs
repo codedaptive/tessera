@@ -46,4 +46,9 @@ pub struct BuilderQueue {
     /// Test-only fault hook: when set, `clean_up` returns this error instead of its count.
     #[cfg(test)]
     pub(crate) clean_up_error: Option<super::BuilderQueueError>,
+    /// Test-only release signal. Fields drop in declaration order, so this one, declared after `_lease`, drops
+    /// only once the lease's drop has stopped its heartbeat and left the in-process guard: a test holding the
+    /// receiver sees `Disconnected` as the queue's release.
+    #[cfg(test)]
+    pub(crate) released: Option<std::sync::mpsc::Sender<()>>,
 }

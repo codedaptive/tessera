@@ -11,6 +11,23 @@ use crate::database::ReplaceReport;
 use crate::database::StoreBatch;
 
 #[test]
+fn bm25_replace_removes_old_counts_and_keeps_other_files() {
+    let (_dir, store) = seeded("bm25-replace");
+    let nodes = [node("b9", "gamma", "b.ts", 3)];
+    store.replace_file_rows(&["b.ts"], &StoreBatch { nodes: &nodes, ..StoreBatch::default() }).unwrap();
+    let raw = rusqlite::Connection::open(store.path()).unwrap();
+    let mut lengths = raw.prepare("SELECT node_id, length FROM search_lengths ORDER BY node_id").unwrap();
+    let rows = lengths.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?))).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+    // Each node has id, name, file stem, ts, name: five tokens.
+    assert_eq!(rows, [("a1".into(), 5), ("a2".into(), 5), ("b9".into(), 5)]);
+    let old: i64 = raw.query_row("SELECT count(*) FROM search_terms WHERE node_id='b1'", [], |r| r.get(0)).unwrap();
+    assert_eq!(old, 0);
+    // b9, gamma, b, ts are the new node's four distinct terms.
+    let new: i64 = raw.query_row("SELECT count(*) FROM search_terms WHERE node_id='b9'", [], |r| r.get(0)).unwrap();
+    assert_eq!(new, 4);
+}
+
+#[test]
 fn deletes_the_old_rows_and_writes_the_new_ones() {
     let (_dir, store) = seeded("replace-one");
     let nodes = [node("b9", "gamma", "b.ts", 3)];

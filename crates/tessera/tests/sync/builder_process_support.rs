@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 
 use crate::test_child::TestChild;
 use std::sync::{mpsc, Arc};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::WRITER_LOCK_FILE;
@@ -88,6 +88,20 @@ pub fn wait_until(check: impl Fn() -> bool) -> bool {
         std::thread::sleep(Duration::from_millis(25));
     }
     true
+}
+
+// The builder's QueueKit drain lease: QueueKit names it `<stream>.drain.lease`, and the builder's stream is
+// `tessera-builder` (crates/builder/src/queue/builder_stream.rs).
+const QUEUE_LEASE_FILE: &str = "tessera-builder.drain.lease";
+
+/// Whether a builder may take the queue of `state_dir`: `<state_dir>/tessera-builder.drain.lease` is absent,
+/// unreadable or unparseable, or its heartbeat is more than `BUILDER_LEASE_TTL` old. It mirrors `BuilderLease::take`
+/// on QueueKit's `DrainLease`: the same file (`<owner>\n<epoch seconds>`) and its rule for a foreign owner.
+pub fn queue_lease_free(state_dir: &Path) -> bool {
+    let Ok(text) = std::fs::read_to_string(state_dir.join(QUEUE_LEASE_FILE)) else { return true };
+    let Some(Ok(at)) = text.splitn(2, '\n').nth(1).map(|line| line.trim().parse::<f64>()) else { return true };
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs_f64();
+    now - at > ::builder::BUILDER_LEASE_TTL.as_secs_f64()
 }
 
 /// The lines of `<state_dir>/builder.log`.

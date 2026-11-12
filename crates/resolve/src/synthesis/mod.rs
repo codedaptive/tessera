@@ -2,10 +2,13 @@
 //! Only interface-impl is ported; the other synthesis passes belong to later requests.
 
 mod enclosing_fn;
+mod file_opens_synthesis;
+mod has_synthesis_pattern;
 mod is_manual_mock_hidden_from;
 mod is_manual_mock_path;
 mod make_line_at;
 mod max_callbacks_per_channel;
+mod refresh_synthesis;
 mod store_synthesis_graph;
 mod store_synthesis_graph_keep;
 mod store_synthesis_graph_new;
@@ -13,7 +16,10 @@ mod store_synthesis_graph_reads;
 mod store_synthesis_graph_take_error;
 mod synth_pass;
 mod synth_passes;
+mod synthesis_due;
 mod synthesis_graph;
+mod synthesis_inputs;
+mod synthesis_pending_key;
 mod synthesize_callback_edges;
 mod synthesize_store;
 mod write_synthesized_edges;
@@ -21,18 +27,30 @@ mod write_synthesized_edges;
 pub mod interface;
 
 pub use enclosing_fn::enclosing_fn;
+pub use file_opens_synthesis::file_opens_synthesis;
+pub use has_synthesis_pattern::has_synthesis_pattern;
 pub use is_manual_mock_hidden_from::is_manual_mock_hidden_from;
 pub use is_manual_mock_path::is_manual_mock_path;
 pub use make_line_at::make_line_at;
 pub use max_callbacks_per_channel::MAX_CALLBACKS_PER_CHANNEL;
+pub use refresh_synthesis::refresh_synthesis;
 pub use store_synthesis_graph::StoreSynthesisGraph;
 pub use synth_pass::SynthPass;
 pub use synth_passes::synth_passes;
+pub use synthesis_due::synthesis_due;
 pub use synthesis_graph::SynthesisGraph;
+pub use synthesis_inputs::synthesis_inputs;
+pub use synthesis_pending_key::SYNTHESIS_PENDING_KEY;
 pub use synthesize_callback_edges::synthesize_callback_edges;
 pub use synthesize_store::synthesize_store;
 pub use write_synthesized_edges::write_synthesized_edges;
 
+#[cfg(test)]
+mod has_synthesis_pattern_tests;
+#[cfg(test)]
+mod synthesis_inputs_tests;
+#[cfg(test)]
+mod synthesis_pending_key_tests;
 #[cfg(test)]
 mod enclosing_fn_tests;
 #[cfg(test)]

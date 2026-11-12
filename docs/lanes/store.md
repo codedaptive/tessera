@@ -93,6 +93,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `edges_out` / `edges_in (id, kinds)` in the fork's order; `edges_out_of` / `edges_into (ids, kinds)`, batched
     for traversal;
   - `pending_references_after(after_row_id, limit, prerequisites)`;
+  - `pending_references_in_files_after(files, after, limit, prerequisites)`: the same rows restricted to
+    `file_path IN files`, in row id order across chunks of 500 files (the fork's `getUnresolvedReferencesByFiles`
+    chunk), keyset-merged; no files read nothing, a repeated file counts once (store-pending-refs-in-files);
   - `references_from(node_id, kinds)` and `references_from_nodes(ids, kinds)`: references of any status from one node
     or many, ordered by (node id,) reference name, row id; no kinds read nothing;
   - `file_by_path`, `all_files`, `file_hashes`;
@@ -131,11 +134,18 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     `IN` list, `idx_nodes_name`, `idx_edges_target_kind`), made explicit. No joins in the Kit, so three reads: the target
     nodes by name, the edges into them, their source nodes.
 - The layered read API (R-24 D4), re-exported from the crate root: `IndexRead`, which has as supertraits `IndexLayer`
-  (`layer_id`, `revision`, `content_revision`, `last_indexed_at`) and the six part traits `NodeReads`, `EdgeReads`,
-  `FileReads`, `ReferenceReads`, `CountReads` and `CatalogReads`; and `LayerId` (a layer named by its database file). Each method
+  (`layer_id`, `revision`, `content_revision`, `last_indexed_at`) and the seven part traits `NodeReads`, `EdgeReads`,
+  `FileReads`, `ReferenceReads`, `CountReads`, `CatalogReads` and `StatsReads`; and `LayerId` (a layer named by its database file). Each method
   has the `Store` method's signature; `Store` implements them all as the single layer by delegating, and the traits
   are object-safe. Callers move from `&Store` to `&dyn IndexRead`, a generic `T: IndexRead`, or one part trait;
   inherent methods still win method lookup, so existing calls are unchanged.
+- BM25 counts (S-90, S-94), `StatsReads`: `search_totals(shadowed) -> SearchTotals { documents, tokens }`,
+  `term_document_counts(terms, shadowed)` and `prefix_document_counts(prefixes, shadowed)` (maps keyed by each
+  distinct term or prefix; a node counts once per prefix; the empty prefix counts nodes with any token). Each counts
+  one layer's live nodes outside the `shadowed` files, so layers add up. Phrase document frequency is search's (S-94).
+  While the count backfill is pending they return `StoreError::Unreadable`. `store::node_search_tokens(&Node)` gives
+  the FTS5 `unicode61` tokens (from `fts-tokens`) the counts are built from. Search still has its own copy
+  (`search/corpus/node_search_tokens.rs`) and moves onto this one in a later step (charter rule 6).
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`.
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
@@ -147,7 +157,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
   made). The call may be retried once the other writer is done. False for every other error.
-- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (2).
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (3).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
   `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-49):
   `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
@@ -188,7 +198,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 
 ## Internal map
 - `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id, the version and the migrations
-  (`synthesis_inputs_migration.rs`, version 1 to 2).
+  (`synthesis_inputs_migration.rs`, version 1 to 2; `search_counts_migration.rs`, 2 to 3, with the
+  `search_lengths` and `search_terms` tables).
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -221,6 +232,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `search/`: `node_catalog_after`, `node_catalog_of_file` (`catalog_node.rs`), `revision`, `content_revision`;
     helpers `catalog_rows`, `read_counter`, `bump_counter`, `read_revision`, `bump_revision` (both counters bumped
     by `base/write_transaction`), `revision_key`, `content_revision_key`;
+  - `search_counts/`: the BM25 count rows, written with each node (`write_node_search_counts`, from `insert_nodes`)
+    and deleted with its file (`delete_rows_of_file`) or a rewritten id; the writer open's one-time backfill
+    (`backfill_search_counts`, flag `search_counts_pending`); `Store`'s three `StatsReads` reads and `SearchTotals`;
   - `layered/`: the read API's traits (one file each) and `Store`'s single-layer impl of each (`store_*_reads.rs`,
     `store_index_layer.rs`), `LayerId`;
   - `synthesis/`: `replace_synthesized_edges` (`synthesis_replace_report.rs`), `was_synthesis_input`,
@@ -272,7 +286,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   rebuilt starts above every value the old one reached. An unreadable value is an error, never a restart.
   `revision_tests.rs`, `write_transaction_tests.rs` and `crates/store/tests/store/search_reads.rs` pin this.
 - **The content revision moves only when a commit changed index rows.** The work writes through
-  `ChangeCountingRows`; when it changed a node, edge or reference row, or a file row beyond `size` and `modified_at`,
+  `ChangeCountingRows`; when it changed a node, edge, reference or BM25 count row (`search_lengths`, `search_terms`), or a file row
+  beyond `size` and `modified_at`,
   `write_transaction` also runs `bump_counter` on the `project_metadata` row `content_revision`, in the same
   transaction (one more read and upsert, plus a pre-read per files upsert to compare). A stat-only refresh, an
   empty delete, `set_metadata` and a rolled-back or failed commit leave it where it was. Parking and requeuing
@@ -429,8 +444,14 @@ Tried and not kept, because the numbers did not move:
 - PersistenceKit: no Kit changes (ruling R-6). The store works around issues 1 to 4 in `docs/MOOT-KIT-ISSUES.md`;
   a settable page cache (issue 1) is what would cut the delete's `COMMIT`, and is rechecked at each Moot release.
 - Name search, the synthesis metadata columns and `name_segment_vocab` come as Kit migrations when a lane asks for
-  them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). Readers
-  never migrate, as in the fork; the builder's writer open does. Not ported: the Go `contains` retag and
+  them. `synthesis_inputs` came this way: store's first migration, version 1 to 2 (store-synthesis-replace). The BM25
+  count tables `search_lengths` and `search_terms` and the index `idx_unresolved_file_status_id` (file_path, status,
+  id) came in version 3 (store-bm25-counts). Its migration flags an index that holds nodes; the next writer open
+  builds every node's counts and clears the flag in one write transaction, before the WAL heal, moving both
+  revisions. A failed backfill fails the open and keeps the flag. That open holds the write lock for the whole
+  backfill, so another writer may fail as busy meanwhile. Readers
+  never migrate, as in the fork; the builder's writer open does, so a reader refuses a version 2 file until a writer
+  has opened it once. Not ported: the Go `contains` retag and
   `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
   synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.
