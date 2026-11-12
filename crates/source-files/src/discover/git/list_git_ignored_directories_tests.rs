@@ -1,7 +1,6 @@
 use std::fs;
 
 use crate::discover::list_git_ignored_directories;
-use crate::discover::run_git;
 
 #[test]
 fn lists_ignored_folders_relative_to_a_subfolder_root_without_the_self_entry() {
@@ -13,7 +12,7 @@ fn lists_ignored_folders_relative_to_a_subfolder_root_without_the_self_entry() {
     fs::write(root.join("app/pkg/app.ts"), "x").unwrap();
     fs::write(root.join("child/src/a.ts"), "x").unwrap();
     fs::write(root.join(".gitignore"), "build/\n/child/\n").unwrap();
-    run_git(&root, &["init", "-q"]).unwrap();
+    shared::test_repo::git(&root, &["init", "-q"]);
     assert_eq!(list_git_ignored_directories(&root.join("app")), ["pkg/build/"]);
     assert!(list_git_ignored_directories(&root.join("child")).is_empty());
     fs::remove_dir_all(&root).unwrap();

@@ -1,6 +1,5 @@
 use std::fs;
 
-use crate::discover::run_git;
 use crate::discover::build_scope_ignore;
 use crate::discover::ScanConfig;
 
@@ -11,7 +10,7 @@ fn prunes_folders_ignored_only_by_a_nested_gitignore() {
     fs::write(root.join("pkg/app.ts"), "x").unwrap();
     fs::write(root.join("pkg/build/out.ts"), "x").unwrap();
     fs::write(root.join("pkg/.gitignore"), "build/\n").unwrap();
-    run_git(&root, &["init", "-q"]).unwrap();
+    shared::test_repo::git(&root, &["init", "-q"]);
     let scope = build_scope_ignore(&root, &ScanConfig::default(), None);
     assert!(!scope.ignores("pkg/app.ts"));
     assert!(scope.ignores("pkg/build/"));
