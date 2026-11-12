@@ -44,7 +44,3 @@ mod session_call_guard_tests;
 mod select_index_root_for_call_tests;
 #[cfg(test)]
 mod select_index_root_with_git_tests;
-#[cfg(test)]
-mod patient_git;
-#[cfg(test)]
-mod patient_git_tests;

@@ -4,8 +4,8 @@ use crate::index_support::IndexOptions;
 use ::cli_support::Glyphs;
 use ::store::location::is_initialized;
 use ::store::location::remove_directory;
-use ::index::remove_git_sync_hook;
-use ::repo_state::SystemGit;
+use ::index::remove_git_sync_hook_vcs;
+use ::repo_state::GitVcs;
 use ::index::DEFAULT_SYNC_HOOKS;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
@@ -34,7 +34,7 @@ pub(crate) fn run_uninit(
         }
     }
     remove_directory(root)?;
-    let removed = remove_git_sync_hook(&SystemGit, root, &DEFAULT_SYNC_HOOKS);
+    let removed = remove_git_sync_hook_vcs(&GitVcs::default(), root, &DEFAULT_SYNC_HOOKS);
     if !removed.installed.is_empty() {
         let names = removed.installed.iter().map(|h| h.as_str()).collect::<Vec<_>>().join(", ");
         let plural = if removed.installed.len() > 1 { "s" } else { "" };

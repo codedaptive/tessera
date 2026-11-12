@@ -2,22 +2,24 @@
 
 use ::cli_support::Glyphs;
 use ::shared::PROGRAM_NAME;
-use ::index::install_git_sync_hook;
-use ::index::is_git_repo;
-use ::index::is_sync_hook_installed;
+use ::index::install_sync_hook_in;
+use ::index::is_git_repo_vcs;
+use ::index::sync_hook_installed_in;
 use ::watcher::watch_disabled_reason;
-use ::repo_state::Git;
+use ::repo_state::Vcs;
 use ::index::GitHookName;
 use ::index::GitHookResult;
 use ::watcher::WatchProbe;
 use ::index::DEFAULT_SYNC_HOOKS;
 use std::io::{self, BufRead, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Explains the disabled watcher and offers the owner's git hooks, including default hook install under
 /// `--yes`. EOF/cancellation skips the offer; hook installation is never reimplemented by the CLI.
+/// `vcs` answers whether `root` is in a working copy; `hooks_dir` names the hooks folder for `root` (`None`: none),
+/// and is asked only once the watcher is known to be disabled, so a live watcher costs no version-control call.
 pub(crate) fn offer_watch_fallback(
-    root: &Path, yes: bool, git: &dyn Git, probe: &WatchProbe,
+    root: &Path, yes: bool, vcs: &dyn Vcs, hooks_dir: &dyn Fn(&Path) -> Option<PathBuf>, probe: &WatchProbe,
     input: &mut dyn BufRead, g: &Glyphs, out: &mut dyn Write,
 ) -> io::Result<()> {
     let Some(reason) = watch_disabled_reason(root, probe) else { return Ok(()); };
@@ -25,8 +27,9 @@ pub(crate) fn offer_watch_fallback(
     writeln!(out, "{} Until you re-sync, the CodeGraph index stays frozen — it will not pick up edits on its own.", g.info)?;
     let manual = |out: &mut dyn Write| writeln!(out,
         "{} Run `{PROGRAM_NAME} sync` after changing files to refresh the index.", g.info);
-    if !is_git_repo(git, root) { return manual(out); }
-    if is_sync_hook_installed(git, root, &DEFAULT_SYNC_HOOKS) {
+    if !is_git_repo_vcs(vcs, root) { return manual(out); }
+    let hooks_dir = hooks_dir(root);
+    if sync_hook_installed_in(vcs, root, hooks_dir.clone(), &DEFAULT_SYNC_HOOKS) {
         return writeln!(out, "{} Git sync hooks are already installed — the index refreshes after commit / pull / checkout.", g.info);
     }
     if !yes {
@@ -36,7 +39,7 @@ pub(crate) fn offer_watch_fallback(
             HookChoice::Skipped => return writeln!(out, "{} Skipped — run `{PROGRAM_NAME} sync` after changes to refresh the index.", g.info),
         }
     }
-    report_hook_installation(root, install_git_sync_hook(git, root, &DEFAULT_SYNC_HOOKS), g, out)
+    report_hook_installation(root, install_sync_hook_in(vcs, root, hooks_dir, &DEFAULT_SYNC_HOOKS), g, out)
 }
 
 enum HookChoice { Install, Manual, Skipped }
