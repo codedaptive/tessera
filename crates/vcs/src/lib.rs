@@ -1,9 +1,9 @@
 //! The version-control seam (R-24.5, S-89): the leaf crate that answers the questions Tessera asks the version
 //! control system. It holds the trait `Vcs` (one method per question, in neutral words) and its one
-//! implementation, `GitVcs`, whose methods each make one bounded git call (`git_output`'s spawn) or two. It also
-//! holds that spawn: the call (`git_output`), the no-progress wait (`wait_bounded`, `read_child_activity`) and the
-//! environment policy (`GitEnvPolicy`, `git_env_removes`), which `shared::git` re-exports. The other crates still
-//! spawn git themselves; they move onto `Vcs` in later work orders.
+//! implementation, `GitVcs`, whose methods each make one to three bounded git calls (the spawn `git_run`). It also
+//! holds that spawn: the call (`git_output`, over `git_run`), the no-progress wait (`wait_bounded`,
+//! `read_child_activity`) and the environment policy (`GitEnvPolicy`, `git_env_removes`), which `shared::git`
+//! re-exports. No crate calls `Vcs` yet; the other crates spawn git themselves.
 
 mod change_kind;
 mod changed_path;

@@ -50,7 +50,7 @@ impl Vcs for GitVcs {
         git_working_copy_root(self.policy, dir)
     }
 
-    /// `git_shared_store`; reproduces crates/repo-state/src/worktree/common_dir_answer_of.rs:13-25 and
+    /// `git_shared_store`; reproduces crates/repo-state/src/worktree/common_dir_answer_of.rs:13-24 and
     /// crates/shared/src/git/git_common_dir.rs:9-20.
     fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError> {
         git_shared_store(self.policy, dir)

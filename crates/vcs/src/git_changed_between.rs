@@ -9,7 +9,7 @@ use std::path::Path;
 
 /// `git diff --name-status -z --no-renames <from> <to> --` in `dir`, read by `parse_name_status`: paths relative to
 /// the working copy's root. Both revisions must be object ids (`is_revision_id`), checked before git runs, as
-/// crates/repo-state/src/worktree/git_commit_distance_distance.rs:9-12 guards its arguments, so neither can reach
+/// crates/repo-state/src/worktree/git_commit_distance_distance.rs:11-13 guards its arguments, so neither can reach
 /// git as an option or a revision expression. No call site asks this today; R-24.5 names the question.
 pub(crate) fn git_changed_between(
     policy: GitEnvPolicy,
