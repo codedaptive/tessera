@@ -5,7 +5,7 @@
 //! (`git_output`, over `git_run`), the no-progress wait (`wait_bounded`, `read_child_activity`) and the environment
 //! policy (`GitEnvPolicy`, `git_env_removes`), which `shared::git` re-exports. `shared::git`'s `git_common_dir` and
 //! `git_worktree_root`, repo-state's worktree functions, index's git state and hooks, builder's `check_kit_releases`
-//! and source-files' discovery call it; repo-state's `SystemGit` delegates to it until sync's r24-vcs-sync-remove.
+//! and source-files' discovery call it.
 
 mod change_kind;
 mod changed_path;
