@@ -3,6 +3,22 @@
 use crate::database::test_store::seeded;
 
 #[test]
+fn bm25_delete_removes_only_that_files_counts() {
+    let (_dir, store) = seeded("bm25-delete");
+    store.delete_file_rows("b.ts").unwrap();
+    let raw = rusqlite::Connection::open(store.path()).unwrap();
+    let mut lengths = raw.prepare("SELECT node_id, length FROM search_lengths ORDER BY node_id").unwrap();
+    let rows = lengths.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?))).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+    // a1 alpha a ts alpha; a2 beta a ts beta: five tokens each.
+    assert_eq!(rows, [("a1".into(), 5), ("a2".into(), 5)]);
+    let remaining: i64 = raw.query_row("SELECT count(*) FROM search_terms WHERE file_path='b.ts'", [], |r| r.get(0)).unwrap();
+    assert_eq!(remaining, 0);
+    // Each surviving node has four distinct terms.
+    let terms: i64 = raw.query_row("SELECT count(*) FROM search_terms", [], |r| r.get(0)).unwrap();
+    assert_eq!(terms, 8);
+}
+
+#[test]
 fn removes_a_file_and_everything_hanging_off_its_nodes() {
     let (_dir, store) = seeded("delete-file");
     assert_eq!(store.delete_file_rows("b.ts").expect("delete"), 1);

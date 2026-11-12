@@ -11,6 +11,44 @@ use crate::database::BatchReport;
 use crate::database::StoreBatch;
 
 #[test]
+fn bm25_batch_records_repeated_length_and_distinct_terms() {
+    let (_dir, store) = writer("bm25-batch-counts");
+    let mut item = node("id", "Alpha", "a.ts", 1);
+    item.qualified_name = "alpha::Alpine".into();
+    item.docstring = Some("alpha alpha".into());
+    let nodes = [item];
+    store.write_batch(&StoreBatch { nodes: &nodes, ..StoreBatch::default() }).unwrap();
+    let raw = rusqlite::Connection::open(store.path()).unwrap();
+    let length: i64 = raw.query_row("SELECT length FROM search_lengths WHERE node_id='id'", [], |r| r.get(0)).unwrap();
+    // id, alpha, alpha, alpine, alpha, alpha: six occurrences.
+    assert_eq!(length, 6);
+    let mut query = raw.prepare("SELECT term FROM search_terms WHERE node_id='id' ORDER BY term").unwrap();
+    let terms = query.query_map([], |r| r.get::<_, String>(0)).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+    // The four alpha occurrences contribute one distinct term.
+    assert_eq!(terms, ["alpha", "alpine", "id"]);
+}
+
+#[test]
+fn bm25_upsert_replaces_old_terms_and_file() {
+    let (_dir, store) = writer("bm25-upsert");
+    let mut old = node("id", "Old", "old.ts", 1);
+    old.qualified_name = "Old".into();
+    old.docstring = Some("obsolete".into());
+    store.write_batch(&StoreBatch { nodes: &[old], ..StoreBatch::default() }).unwrap();
+    let mut new = node("id", "New", "new.ts", 1);
+    new.qualified_name = "New".into();
+    new.docstring = Some("current".into());
+    store.write_batch(&StoreBatch { nodes: &[new], ..StoreBatch::default() }).unwrap();
+    let raw = rusqlite::Connection::open(store.path()).unwrap();
+    let row: (String, i64) = raw.query_row("SELECT file_path, length FROM search_lengths WHERE node_id='id'", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
+    // id, new, new, current: four occurrences.
+    assert_eq!(row, ("new.ts".into(), 4));
+    let mut query = raw.prepare("SELECT term, file_path FROM search_terms WHERE node_id='id' ORDER BY term").unwrap();
+    let terms = query.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+    assert_eq!(terms, [("current".into(), "new.ts".into()), ("id".into(), "new.ts".into()), ("new".into(), "new.ts".into())]);
+}
+
+#[test]
 fn writes_every_part_and_reports_it() {
     let (_dir, store) = writer("batch-all");
     let nodes = [node("n", "n", "n.ts", 1)];
