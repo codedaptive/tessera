@@ -27,7 +27,7 @@ Status in one line: status, files, search, node, callers, callees, impact, explo
 - `crate::server`: `Tool`, `ToolCall`, `SessionCall`, `ToolRegistry` (`crates/{server-core,server-host}/src/protocol/`); `OpenProjects`
   and `ProjectHandle` (`crates/server-core/src/projects/`); `project_as_any`; `index_root_admission`; `ToolAllowlist`.
 - `crate::sync`: `detect_worktree_index_mismatch`, `worktree_mismatch_notice`, `WorktreeIndexMismatch`,
-  `SystemGit` (`crates/tool-support/src/registry/project_tool_call_with_answer.rs`), `SearchSink`, and `changes_since_index`
+  `GitVcs` (`crates/tool-support/src/registry/project_tool_call_with_answer.rs`), `SearchSink`, and `changes_since_index`
   with `ChangesSinceIndexOptions` and `PendingChangeCounts` (`handlers/status/read_status_changes.rs`). Sync owns
   the builder, every index write and the change measurement.
 - `crate::shared`: `Node`, `Edge`, `NodeKind`, `EdgeKind`, `Language`, `FileRecord`, `is_test_path`,
