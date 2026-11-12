@@ -265,7 +265,8 @@ Tessera replaces the fork.
 - **`errors`** from the MyBatis and Liquid extractors is always empty (`mybatis/extract_mybatis.rs`,
   `liquid/extract_liquid.rs`). The component extractors carry the kernel's errors from their script blocks
   (`sfc/fold_script_result.rs`) and the warnings for declined blocks.
-- **Discovery:** git is waited on without a timeout (the fork gives each call 5 to 60 s) (`discover/git/run_git.rs`).
+- **Discovery:** each git call goes through `vcs::GitVcs` and is bounded by `git_run` in `crates/vcs`: it stops after
+  10 s with no progress, and after 60 s in all (the fork gives each call 5 to 60 s).
   `scan_directory_with_options` calls its progress callback synchronously, once per accepted file, where the fork's
   `scanDirectoryAsync` reports from an async loop; the order and counts are the fork's. As in the fork, the fallback
   walk's final `include` union adds files without progress events or skip counts.
