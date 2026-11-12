@@ -3,25 +3,17 @@
 use std::path::Path;
 
 use crate::discover::read_gitignore_patterns;
-use crate::discover::resolve_git_dir;
+use crate::discover::read_rule_file_patterns;
 use vcs::{GitVcs, Vcs};
 
-/// The fork's `readGitExcludeExtraPatterns`: the lines of `.git/info/exclude` (when `root` has its own `.git`) and of
-/// the file `core.excludesFile` names (a leading `~` or `~/` expanded by `vcs` from `HOME`). Same semantics as the
-/// root `.gitignore`, so they join it in `build_default_ignore`; without them the walk's scope would differ from
-/// `git ls-files --exclude-standard`.
+/// The fork's `readGitExcludeExtraPatterns`: the lines of the files `ignore_rule_files` gives, in its order.
+/// First `<git dir>/info/exclude`, which comes only when `root` has its own `.git` entry; for a linked worktree it
+/// is the per-worktree file the fork reads (4fdda779 src/extraction/index.ts:499-512, :569-571; S-103). Then the
+/// file `core.excludesFile` names (a leading `~` or `~/` expanded by `vcs` from `HOME`). A file that doesn't exist
+/// is skipped. Same semantics as the root `.gitignore`, so they join it in `build_default_ignore`; without them the
+/// walk's scope would differ from `git ls-files --exclude-standard`.
 pub(in crate::discover) fn read_git_exclude_extra_patterns(root: &Path) -> Vec<String> {
-    let mut lines = Vec::new();
-    if let Some(git_dir) = resolve_git_dir(root) {
-        let exclude = git_dir.join("info").join("exclude");
-        if exclude.exists() {
-            lines.extend(read_gitignore_patterns(&exclude));
-        }
-    }
-    for path in GitVcs::default().ignore_rule_files(root).unwrap_or_default() {
-        if path.exists() {
-            lines.extend(read_gitignore_patterns(&path));
-        }
-    }
-    lines
+    read_rule_file_patterns(GitVcs::default().ignore_rule_files(root).unwrap_or_default(), |path| {
+        path.exists().then(|| read_gitignore_patterns(path))
+    })
 }
