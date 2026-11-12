@@ -6,9 +6,10 @@ use super::{GitEnvPolicy, VcsError};
 use std::path::{Path, PathBuf};
 
 /// `git rev-parse --show-toplevel` in `dir`, trimmed, as git prints it; an empty answer, or one that is not UTF-8,
-/// is Failed. The command of crates/repo-state/src/worktree/git_worktree_root.rs:11-13,
-/// crates/source-files/src/discover/git/git_visible_files.rs:20 and crates/index/src/hooks/block_owner_owns.rs:15;
-/// asked by crates/shared/src/git/git_worktree_root.rs:10-14.
+/// is Failed. The command of the fork's `gitWorktreeRootAsync` (4fdda779
+/// src/extensions/host/worktree-lifecycle/git.ts:196) and `getGitVisibleFiles` (src/extraction/index.ts:1536); asked at
+/// crates/repo-state/src/worktree/git_worktree_root.rs:12, crates/shared/src/git/git_worktree_root.rs:12,
+/// crates/source-files/src/discover/git/git_visible_files.rs:20 and crates/index/src/hooks/block_owner_owns.rs:14.
 pub(crate) fn git_working_copy_root(policy: GitEnvPolicy, dir: &Path) -> Result<PathBuf, VcsError> {
     reply_utf8_line(git_run(dir, &["rev-parse", "--show-toplevel"], policy)).map(PathBuf::from)
 }

@@ -15,7 +15,7 @@ use ::store::location::has_foreign_db_file;
 use ::store::location::has_schemaless_db;
 use ::store::location::is_initialized;
 use ::store::location::DATABASE_FILENAME;
-use ::repo_state::SystemGit;
+use ::repo_state::GitVcs;
 use ::watcher::WatchProbe;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
@@ -29,6 +29,7 @@ pub(crate) fn run_init(
     input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write,
 ) -> io::Result<i32> {
     writeln!(out, "Initializing CodeGraph")?;
+    let git = GitVcs::default();
     if let Some(reason) = unsafe_index_root_reason(root, effective_home(env).as_deref()).filter(|_| !options.force) {
         writeln!(out, "{} Refusing to initialize in {} — it looks like {reason}.", g.err, root.display())?;
         writeln!(out, "{} Run this inside a specific project directory, or pass --force if you really mean to index everything under it.", g.info)?;
@@ -37,7 +38,7 @@ pub(crate) fn run_init(
     if is_initialized(root) {
         writeln!(out, "{} Already initialized in {}", g.warn, root.display())?;
         writeln!(out, "{} Use \"{PROGRAM_NAME} index\" to re-index or \"{PROGRAM_NAME} sync\" to update", g.info)?;
-        let _ = offer_watch_fallback(root, options.yes, &SystemGit, &WatchProbe::default(), input, g, out);
+        let _ = offer_watch_fallback(root, options.yes, &git, &|r: &Path| git.hooks_dir(r).ok(), &WatchProbe::default(), input, g, out);
         return Ok(0);
     }
     // Pin writes to the physical target; a symlink target's name must not imply a WSL directory choice.
@@ -66,7 +67,7 @@ pub(crate) fn run_init(
         update_index_error_log(&data_dir, &result, now)?;
         print_index_result(&result, true, g, out)
     })?;
-    let _ = offer_watch_fallback(root, options.yes, &SystemGit, &WatchProbe::default(), input, g, out);
+    let _ = offer_watch_fallback(root, options.yes, &git, &|r: &Path| git.hooks_dir(r).ok(), &WatchProbe::default(), input, g, out);
     writeln!(out, "Done")?;
     Ok(0)
 }

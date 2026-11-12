@@ -25,7 +25,7 @@ use ::shared::Language;
 /// `extract_from_source` runs the language step with its Swift/Rust/C/C++ walker fallback, then appends the given
 /// frameworks' nodes, references and failure warnings (fork `4fdda779`, `src/extraction/index.ts`:2618-2622;
 /// `src/extraction/tree-sitter.ts`:10238-10284). An unserved language is recorded with no nodes and a `no_extractor`
-/// warning. Every outcome but `Skipped` and `ReadError` carries a `FileRecord`
+/// warning. Every outcome but `Skipped` and `ReadError` carries its indexed text and a `FileRecord`
 /// stamped `indexed_at`, and every node gets `indexed_at` as its `updated_at` (the decoder's own clock reading is
 /// replaced, so a build with a fixed clock is reproducible); every reference without a file path or a language gets
 /// the file's (a cold build and a sync both write the bundle as made here). A file whose extraction gave no result is
@@ -71,5 +71,6 @@ pub fn extract_one(
             }
         }
     };
-    recorded_bundle(file_path, &text, language, &source.stat, outcome, result, indexed_at)
+    let bundle = recorded_bundle(file_path, &text, language, &source.stat, outcome, result, indexed_at);
+    FileBundle { text: Some(text), ..bundle }
 }

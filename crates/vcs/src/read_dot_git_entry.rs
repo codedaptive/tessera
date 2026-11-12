@@ -4,10 +4,8 @@ use super::dot_git_entry::DotGitEntry;
 use std::fs;
 use std::path::Path;
 
-/// What `dir/.git` is: a folder, a file's text, or absent. Same checks as
-/// crates/source-files/src/discover/git/resolve_git_dir.rs:11-19 (metadata follows symlinks; an unreadable file
-/// counts as absent). A copy while source-files has no vcs dependency (S-103, S-102 step 1); extract's follow-up
-/// to r24-vcs-source-files removes source-files' copy.
+/// What `dir/.git` is: a folder, a file's text, or absent. Same checks as the fork's `resolveGitDir` (4fdda779
+/// src/extraction/index.ts:499-512): metadata follows symlinks; an unreadable file counts as absent.
 pub(crate) fn read_dot_git_entry(dir: &Path) -> DotGitEntry {
     let git_path = dir.join(".git");
     match fs::metadata(&git_path) {

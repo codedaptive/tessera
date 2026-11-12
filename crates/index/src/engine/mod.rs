@@ -17,22 +17,28 @@
 //! Discovery absence counts a tracked file as removed; a file lost between discovery and reading is skipped for
 //! that count, unlike per-path reconciliation.
 
+mod check_synthesis;
 mod classify_path;
 mod definition_delta;
 mod definition_pairs;
+mod distinct_files;
 mod heal_zero_node_rows;
 mod incoming_edge;
 mod incoming_edges;
 mod never_parsed;
+mod open_synthesis;
 mod pair_reindexed_nodes;
 mod plan_rebind;
 mod prepare_replacement;
 mod reattach_edges;
+mod rebind_reopen;
 mod rebind_step;
 mod rebind_wanted;
 mod reconcile;
 mod reextract;
 mod refresh_stats;
+mod refresh_step;
+mod remove_each;
 mod remove_files;
 mod remove_tracked;
 mod replace_bundles;
@@ -46,18 +52,24 @@ mod sync_repo;
 mod sync_result;
 mod sync_run;
 mod sync_run_cancelled;
+mod sync_run_synthesis_marks;
 mod summed_resolution;
 mod sweep_step;
 mod sync_scope;
+mod synthesis_marks;
 pub use sync_paths::sync_paths;
 pub use sync_repo::sync_repo;
 pub use sync_result::SyncResult;
 #[cfg(any(test, feature = "test-support"))]
 pub mod engine_test_support;
 #[cfg(test)]
+mod check_synthesis_tests;
+#[cfg(test)]
 mod classify_path_tests;
 #[cfg(test)]
 mod definition_delta_tests;
+#[cfg(test)]
+mod distinct_files_tests;
 #[cfg(test)]
 mod heal_zero_node_rows_tests;
 #[cfg(test)]
@@ -65,11 +77,15 @@ mod incoming_edges_tests;
 #[cfg(test)]
 mod never_parsed_tests;
 #[cfg(test)]
+mod open_synthesis_tests;
+#[cfg(test)]
 mod pair_reindexed_nodes_tests;
 #[cfg(test)]
 mod plan_rebind_tests;
 #[cfg(test)]
 mod prepare_replacement_tests;
+#[cfg(test)]
+mod rebind_reopen_tests;
 #[cfg(test)]
 mod rebind_wanted_tests;
 #[cfg(test)]
@@ -80,6 +96,10 @@ mod reconcile_tests;
 mod reextract_tests;
 #[cfg(test)]
 mod refresh_stats_tests;
+#[cfg(test)]
+mod refresh_step_tests;
+#[cfg(test)]
+mod remove_each_tests;
 #[cfg(test)]
 mod remove_files_tests;
 #[cfg(test)]

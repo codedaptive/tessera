@@ -16,5 +16,6 @@ pub(super) fn unrecorded_bundle(
         references: Vec::new(),
         record: None,
         errors,
+        text: None,
     }
 }

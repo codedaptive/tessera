@@ -1,9 +1,9 @@
 use ::shared::test_repo::add_worktree;
 use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;
-use ::repo_state::classify_nested_repository;
+use ::repo_state::classify_nested_repository_vcs;
 use ::repo_state::NestedVerdict;
-use super::patient_git::PatientGit;
+use ::repo_state::GitVcs;
 use super::select_index_root_for_call_tests::marker;
 use super::select_index_root_with_git::select_index_root_with_git;
 
@@ -15,15 +15,15 @@ fn only_the_builder_context_rejects_an_index_above_a_foreign_nested_repository()
     let inner = init_repo(&outer.join("inner"));
     let path = inner.join("src/missing");
     assert!(matches!(
-        classify_nested_repository(&PatientGit, &path, &outer),
+        classify_nested_repository_vcs(&GitVcs::default(), &path, &outer),
         NestedVerdict::Nested(_)
     ));
-    assert_eq!(select_index_root_with_git(&PatientGit, &path, false), Some(outer));
-    assert_eq!(select_index_root_with_git(&PatientGit, &path, true), None);
+    assert_eq!(select_index_root_with_git(&GitVcs::default(), &path, false), Some(outer));
+    assert_eq!(select_index_root_with_git(&GitVcs::default(), &path, true), None);
     marker(&inner);
     for has_builder in [false, true] {
         assert_eq!(
-            select_index_root_with_git(&PatientGit, &path, has_builder),
+            select_index_root_with_git(&GitVcs::default(), &path, has_builder),
             Some(inner.clone())
         );
     }
@@ -41,11 +41,11 @@ fn an_unknown_nested_repository_verdict_fails_closed_only_with_a_builder() {
     std::fs::write(inner.join(".git"), b"not a gitfile\n").unwrap();
     let path = inner.join("src");
     assert!(matches!(
-        classify_nested_repository(&PatientGit, &path, &outer),
+        classify_nested_repository_vcs(&GitVcs::default(), &path, &outer),
         NestedVerdict::Unknown { .. }
     ));
-    assert_eq!(select_index_root_with_git(&PatientGit, &path, false), Some(outer));
-    assert_eq!(select_index_root_with_git(&PatientGit, &path, true), None);
+    assert_eq!(select_index_root_with_git(&GitVcs::default(), &path, false), Some(outer));
+    assert_eq!(select_index_root_with_git(&GitVcs::default(), &path, true), None);
 }
 
 #[test]
@@ -58,12 +58,12 @@ fn both_contexts_allow_a_linked_worktree_to_borrow_a_same_repository_ancestor_in
     assert!(linked.join(".git").is_file());
     let path = linked.join("src/not-created/tail");
     assert!(matches!(
-        classify_nested_repository(&PatientGit, &path, &root),
+        classify_nested_repository_vcs(&GitVcs::default(), &path, &root),
         NestedVerdict::NotNested
     ));
     for has_builder in [false, true] {
         assert_eq!(
-            select_index_root_with_git(&PatientGit, &path, has_builder),
+            select_index_root_with_git(&GitVcs::default(), &path, has_builder),
             Some(root.clone()),
             "has_builder={has_builder}"
         );
@@ -76,9 +76,9 @@ fn an_outer_index_is_not_a_nested_repositories_own_index() {
     let outer = init_repo(&tmp.join("outer"));
     marker(&outer);
     let inner = init_repo(&outer.join("inner"));
-    assert_eq!(select_index_root_with_git(&PatientGit, &inner.join("src/missing"), true), None);
+    assert_eq!(select_index_root_with_git(&GitVcs::default(), &inner.join("src/missing"), true), None);
     marker(&inner);
-    assert_eq!(select_index_root_with_git(&PatientGit, &inner.join("src"), true), Some(inner));
+    assert_eq!(select_index_root_with_git(&GitVcs::default(), &inner.join("src"), true), Some(inner));
 }
 
 #[test]
@@ -88,5 +88,5 @@ fn a_linked_worktree_can_still_resolve_to_its_own_repositories_borrowed_index() 
     let linked = root.join("linked");
     add_worktree(&root, &linked);
     marker(&root);
-    assert_eq!(select_index_root_with_git(&PatientGit, &linked.join("src"), true), Some(root));
+    assert_eq!(select_index_root_with_git(&GitVcs::default(), &linked.join("src"), true), Some(root));
 }
