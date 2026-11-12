@@ -28,7 +28,6 @@ use ::builder::QueueState;
 use ::builder::SystemClock;
 use ::builder::BUILDER_QUEUE_FILENAME;
 use ::builder::REBUILD_IN_PROGRESS_MESSAGE;
-use ::host_lock::lockfile::is_process_alive;
 use ::host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
 use ::watch_sync::WatchSyncError;
 
@@ -65,8 +64,8 @@ fn the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
 
     client.stop();
     assert_eq!(client.pid(), None);
-    // A writer.pid naming a dead pid counts as free (crates/builder/src/builder/lock_unavailable.rs).
-    assert!(writer_pid(&repo).map_or(true, |pid| !is_process_alive(pid)), "the builder let go on its way out");
+    // writer.pid may outlive the exit (teardown is bounded by HOLD_TEARDOWN, then process::exit); release_root
+    // freeing it is proven in crates/builder/src/builder/release_root_tests.rs:30 and :70.
     assert_eq!(builder_pid_file(&state), None);
 }
 
