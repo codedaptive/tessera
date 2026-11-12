@@ -144,8 +144,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   distinct term or prefix; a node counts once per prefix; the empty prefix counts nodes with any token). Each counts
   one layer's live nodes outside the `shadowed` files, so layers add up. Phrase document frequency is search's (S-94).
   While the count backfill is pending they return `StoreError::Unreadable`. `store::node_search_tokens(&Node)` gives
-  the FTS5 `unicode61` tokens (from `fts-tokens`) the counts are built from. Search still has its own copy
-  (`search/corpus/node_search_tokens.rs`) and moves onto this one in a later step (charter rule 6).
+  the FTS5 `unicode61` tokens (from `fts-tokens`) the counts are built from; search's writer uses it too (charter
+  rule 6).
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`.
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
