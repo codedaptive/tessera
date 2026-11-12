@@ -3,7 +3,7 @@
 use super::rust_local_use_path::rust_local_use_path;
 use super::rust_path_item::rust_path_item;
 use super::rust_typed_owner::rust_typed_owner;
-use super::rust_typed_owner::TypedOwner;
+use super::typed_owner::TypedOwner;
 use crate::rust::modules::rust_module_at;
 use crate::rust::modules::rust_ref_offset;
 use crate::rust::RustCx;
