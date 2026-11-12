@@ -43,8 +43,8 @@ included; the bracketed number leaves test files out. These are line counts, not
   (`resolve::synthesis::synthesize_store`, from `crates/index/src/index/synthesis_step.rs`). A sync reruns synthesis
   after the sweep when it is pending (`crates/index/src/engine/refresh_step.rs`, `resolve::synthesis::refresh_synthesis`).
 - `crate::shared`: 82 [38]. `ExtractionError`, `PROGRAM_NAME` (`crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3`), and the
-  git helpers `canonical_path` and `git_env_removes` (`crates/repo-state/src/worktree/detect_worktree_index_mismatch.rs:7`,
-  `crates/repo-state/src/git/system_git_run_within.rs`).
+  git helpers `canonical_path` and `nearest_existing_directory` (`crates/repo-state/src/worktree/detect_worktree_index_mismatch.rs:7`,
+  `crates/repo-state/src/worktree/list_git_worktrees.rs:7`).
 - `crate::server`: 29 [13]. The writer and rebuild lock files and their checks, through `crate::server::writer`
   and `crate::server::lockfile` (`crates/builder/src/builder/cold_build_job.rs:7`, `crates/builder/src/builder/open_job.rs:12`). The
   lock record format is the server's (`docs/lanes/server.md`, "Lazy builder client and writer ownership").
@@ -112,19 +112,15 @@ Test-only items are not listed.
   `builder_lease_ttl.rs`, re-exported for `builder_process`).
 - **worktree/:** `detect_worktree_index_mismatch`, `WorktreeIndexMismatch`, `worktree_mismatch_notice`,
   `worktree_mismatch_warning`; `git_worktree_root`, `git_common_dir`; `list_git_worktrees`, `GitWorktreeEntry`;
-  `pick_nearest_indexed_sibling`, `SiblingIndex`; `GitCommitDistance`, `CommitDistance`; `classify_nested_repository`,
+  `pick_nearest_indexed_sibling`, `SiblingIndex`; `GitCommitDistance`, `CommitDistance`;
   `classify_nested_repository_vcs`, `nested_repository_below`, `NestedRepository`, `NestedVerdict`.
-- **git/:** `Vcs`, `GitVcs` (re-exported from `::vcs`), `GitAsVcs` (a `&dyn Git` asked as a `Vcs`), and `FakeVcs` (test
-  support). The worktree functions take a `&dyn Vcs`, except
-  `classify_nested_repository`, the kept `&dyn Git` wrapper over `classify_nested_repository_vcs`. Calls through `GitVcs` are bounded by vcs's `git_run`: 10 s with no
-  progress, 60 s in all. Kept beside them for callers outside sync until r24-vcs-sync-remove deletes them (S-102):
-  `Git` (trait), `GitAnswer`, `SystemGit` (`git.rs`, `git_answer.rs`, `system_git.rs`), and
-  `SystemGit::run_within(cwd, args, bound)` (`system_git_run_within.rs`). `Git::run` is `run_within` at `GIT_TIMEOUT`
-  (5 s, `system_git_run.rs`); `run_within` is the one alternative, for callers that need another bound.
+- **git/:** `Vcs`, `GitVcs` (re-exported from `::vcs`), and, for tests, `FakeVcs`, `TestDir` and `temp_dir`. The
+  worktree functions take a `&dyn Vcs`. Calls through `GitVcs` are bounded by vcs's `git_run`: 10 s with no
+  progress, 60 s in all.
 - **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`.
-- **hooks/:** `install_git_sync_hook`, `remove_git_sync_hook`, `is_sync_hook_installed`, `is_git_repo`, each also as a
-  `_vcs` function over `GitVcs`; `install_sync_hook_in`, `remove_sync_hook_in`, `sync_hook_installed_in`;
+- **hooks/:** `install_git_sync_hook_vcs`, `remove_git_sync_hook_vcs`, `is_sync_hook_installed_vcs` (over `GitVcs`),
+  `is_git_repo_vcs` (over a `&dyn Vcs`); `install_sync_hook_in`, `remove_sync_hook_in`, `sync_hook_installed_in`;
   `GitHookName`, `GitHookResult`, `DEFAULT_SYNC_HOOKS`.
 - **policy/:** `watch_disabled_reason` (`watch_disabled_reason.rs`), `WatchProbe` (`watch_probe.rs`), `detect_wsl`,
   `is_windows_drive_mount`, `parse_debounce_env`.
@@ -285,7 +281,7 @@ again when a scope file changes (`watch_options.rs:15-16`).
 | `builder/` | The in-process builder: held roots, job runner, JSON-line messages, service and threads. |
 | `builder_process/` | The builder as a process (`run_builder`) and the server's `BuilderClient`. |
 | `engine/` | Incremental sync: whole-tree and by-path reconcile, removal, resurrection, the bounded status count. |
-| `git/` | `Vcs` and `GitVcs`, `GitAsVcs`, the `Git` trait, `GitAnswer`, `SystemGit`, and the bounded child-process wait. |
+| `git/` | `Vcs` and `GitVcs` (from `::vcs`), and the test support: `FakeVcs`, `TestDir`, `temp_dir`. |
 | `git_state/` | Commit and dirty-path state kept in the store's metadata. |
 | `hooks/` | Git sync hooks: install, remove, detect, marker blocks. |
 | `index/` | Cold build: `index_repo`, extraction pool, bundle writes, resolution step, synthesis step, progress and results. |
