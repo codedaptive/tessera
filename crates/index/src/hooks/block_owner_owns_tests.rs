@@ -1,5 +1,5 @@
 use super::block_owner::BlockOwner;
-use super::hooks_test_support::repo_git;
+use super::hooks_test_support::repo_vcs;
 use ::repo_state::git::fake_git::temp_dir;
 
 #[test]
@@ -7,7 +7,7 @@ fn owns_its_root_and_an_older_block_only_at_the_top_level() {
     let top = temp_dir("owner");
     let app = top.join("app");
     std::fs::create_dir_all(&app).unwrap();
-    let git = repo_git(top.to_path_buf(), ".git/hooks");
+    let git = repo_vcs(top.to_path_buf());
     let top_owner = BlockOwner::new(&git, &top);
     assert!(top_owner.owns(Some(&top.display().to_string())));
     assert!(!top_owner.owns(Some(&app.display().to_string())));

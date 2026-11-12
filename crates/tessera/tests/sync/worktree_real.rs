@@ -1,7 +1,7 @@
 //! Worktree awareness against real git: the listing with HEADs, common dirs, a borrowed index, a nested clone, and
 //! the nearest indexed sibling by real commit distance.
 
-use std::{fs, path::{Path, PathBuf}, sync::Mutex, time::{Duration, Instant}};
+use std::{fmt::Debug, fs, path::{Path, PathBuf}, sync::Mutex, time::{Duration, Instant}};
 
 use ::repo_state::detect_worktree_index_mismatch;
 use ::repo_state::git_common_dir;
@@ -9,13 +9,17 @@ use ::repo_state::git_worktree_root;
 use ::repo_state::list_git_worktrees;
 use ::repo_state::nested_repository_below;
 use ::repo_state::pick_nearest_indexed_sibling;
-use ::repo_state::Git;
-use ::repo_state::GitAnswer;
+use ::repo_state::ChangedPath;
 use ::repo_state::GitCommitDistance;
+use ::repo_state::GitVcs;
+use ::repo_state::Revision;
 use ::repo_state::SiblingIndex;
-use ::repo_state::SystemGit;
+use ::repo_state::SiblingWorkingCopy;
+use ::repo_state::Vcs;
+use ::repo_state::VcsError;
+use ::repo_state::WorkingCopyFiles;
 
-use crate::support::{git, temp_tree, write, PatientGit, REAL_GIT_HANG_GUARD};
+use crate::support::{git, temp_tree, write};
 
 #[test]
 fn lists_worktrees_and_picks_the_nearest_indexed_sibling() {
@@ -31,19 +35,19 @@ fn lists_worktrees_and_picks_the_nearest_indexed_sibling() {
     git(&main, &["worktree", "add", "-q", "--detach", "../near", "HEAD~1"]);
     git(&main, &["worktree", "add", "-q", "--detach", "../far", "HEAD~2"]);
     git(&main, &["worktree", "add", "-q", "--detach", "../new", "HEAD"]);
-    let entries = list_git_worktrees(&PatientGit, &main).unwrap();
+    let entries = list_git_worktrees(&GitVcs::default(), &main).unwrap();
     let paths: Vec<_> = entries.iter().map(|e| e.path.clone()).collect();
     // git lists the main checkout first, then the linked worktrees in its own order (by name).
     assert_eq!(paths, [main.clone(), tree.root.join("far"), tree.root.join("near"), tree.root.join("new")]);
     assert!(entries.iter().all(|e| e.head.as_ref().is_some_and(|h| h.len() == 40)));
-    assert_eq!(git_common_dir(&PatientGit, &tree.root.join("new")), Some(main.join(".git")));
-    assert_eq!(git_worktree_root(&PatientGit, &tree.root.join("near")), Some(tree.root.join("near")));
+    assert_eq!(git_common_dir(&GitVcs::default(), &tree.root.join("new")), Some(main.join(".git")));
+    assert_eq!(git_worktree_root(&GitVcs::default(), &tree.root.join("near")), Some(tree.root.join("near")));
 
     let siblings: Vec<SiblingIndex> = entries
         .iter()
         .map(|e| SiblingIndex { worktree: e.path.clone(), commit: e.head.clone(), indexed: e.path != main })
         .collect();
-    let distance = GitCommitDistance { git: &PatientGit, dir: main.clone() };
+    let distance = GitCommitDistance { vcs: &GitVcs::default(), dir: main.clone() };
     let picked = pick_nearest_indexed_sibling(&tree.root.join("new"), &siblings, &distance);
     assert_eq!(picked, Some(tree.root.join("near")), "main is nearer still but has no index");
 }
@@ -60,7 +64,7 @@ fn a_borrowed_index_is_flagged_and_a_nested_clone_is_not() {
     git(&main, &["worktree", "add", "-q", ".claude/worktrees/x"]);
     let wt = main.join(".claude/worktrees/x");
     println!("[worktree_real trace] env after setup: {}", git_env_presence());
-    let recorder = RecordingGit::default();
+    let recorder = RecordingVcs::default();
     recorder.enter("borrowed_detect");
     let detected = detect_worktree_index_mismatch(&recorder, &wt, &main);
     recorder.print_trace("borrowed_detect");
@@ -118,24 +122,25 @@ fn is_numbered(name: &str, prefix: &str) -> bool {
     name.strip_prefix(prefix).is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-/// Delegates each `run` exactly once to `SystemGit` and keeps what was asked, what came back and how long it took,
-/// under the phase label set before the call. The answer is returned unchanged, with the shared real-git hang guard.
-/// Records only calls made through this wrapper, not fixture setup commands; it issues no extra git calls.
+/// Delegates each `Vcs` question exactly once to `GitVcs::default()` and keeps what was asked, what came back and how
+/// long it took, under the phase label set before the call. The answer is returned unchanged, under `git_run`'s own
+/// bound (10 s without progress, 60 s in all). Records only questions asked through this wrapper, not fixture setup
+/// commands; it asks nothing extra.
 #[derive(Default)]
-struct RecordingGit {
+struct RecordingVcs {
     phase: Mutex<&'static str>,
     calls: Mutex<Vec<CallRecord>>,
 }
 
 struct CallRecord {
     phase: &'static str,
-    cwd: PathBuf,
-    args: Vec<String>,
-    answer: GitAnswer,
+    dir: PathBuf,
+    asked: String,
+    answer: String,
     elapsed: Duration,
 }
 
-impl RecordingGit {
+impl RecordingVcs {
     fn enter(&self, phase: &'static str) {
         *self.phase.lock().unwrap() = phase;
     }
@@ -146,30 +151,78 @@ impl RecordingGit {
         println!("[worktree_real trace] reached {reached}");
         for (n, call) in self.calls.lock().unwrap().iter().enumerate() {
             println!(
-                "[worktree_real trace] call {n} phase={} cwd={} args={:?} elapsed={:?} answer={:?}",
+                "[worktree_real trace] call {n} phase={} dir={} asked={} elapsed={:?} answer={}",
                 call.phase,
-                call.cwd.display(),
-                call.args,
+                call.dir.display(),
+                call.asked,
                 call.elapsed,
                 call.answer
             );
         }
     }
-}
 
-impl Git for RecordingGit {
-    fn run(&self, cwd: &Path, args: &[&str]) -> GitAnswer {
+    /// Asks `question` of `GitVcs::default()` once and records it as `asked` in `dir`.
+    fn record<T: Debug>(&self, dir: &Path, asked: String, question: impl FnOnce(&GitVcs) -> T) -> T {
         let phase = *self.phase.lock().unwrap();
         let start = Instant::now();
-        let answer = SystemGit.run_within(cwd, args, REAL_GIT_HANG_GUARD);
+        let answer = question(&GitVcs::default());
         let elapsed = start.elapsed();
-        self.calls.lock().unwrap().push(CallRecord {
-            phase,
-            cwd: cwd.to_path_buf(),
-            args: args.iter().map(|arg| arg.to_string()).collect(),
-            answer: answer.clone(),
-            elapsed,
-        });
+        let record = CallRecord { phase, dir: dir.to_path_buf(), asked, answer: format!("{answer:?}"), elapsed };
+        self.calls.lock().unwrap().push(record);
         answer
+    }
+}
+
+impl Vcs for RecordingVcs {
+    fn revision(&self, dir: &Path) -> Result<Revision, VcsError> {
+        self.record(dir, "revision".into(), |vcs| vcs.revision(dir))
+    }
+
+    fn changed_between(&self, dir: &Path, from: &Revision, to: &Revision) -> Result<Vec<ChangedPath>, VcsError> {
+        self.record(dir, format!("changed_between({from:?}, {to:?})"), |vcs| vcs.changed_between(dir, from, to))
+    }
+
+    fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+        self.record(dir, "dirty_paths".into(), |vcs| vcs.dirty_paths(dir))
+    }
+
+    fn files(&self, dir: &Path) -> Result<WorkingCopyFiles, VcsError> {
+        self.record(dir, "files".into(), |vcs| vcs.files(dir))
+    }
+
+    fn is_ignored(&self, dir: &Path, path: &Path) -> Result<bool, VcsError> {
+        self.record(dir, format!("is_ignored({path:?})"), |vcs| vcs.is_ignored(dir, path))
+    }
+
+    fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+        self.record(dir, "ignored_folders".into(), |vcs| vcs.ignored_folders(dir))
+    }
+
+    fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
+        self.record(dir, "ignore_rule_files".into(), |vcs| vcs.ignore_rule_files(dir))
+    }
+
+    fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+        self.record(dir, "nested_repositories".into(), |vcs| vcs.nested_repositories(dir))
+    }
+
+    fn untracked_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
+        self.record(dir, "untracked_folders".into(), |vcs| vcs.untracked_folders(dir))
+    }
+
+    fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError> {
+        self.record(dir, "shared_store".into(), |vcs| vcs.shared_store(dir))
+    }
+
+    fn sibling_working_copies(&self, dir: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> {
+        self.record(dir, "sibling_working_copies".into(), |vcs| vcs.sibling_working_copies(dir))
+    }
+
+    fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError> {
+        self.record(dir, "working_copy_root".into(), |vcs| vcs.working_copy_root(dir))
+    }
+
+    fn revision_distance(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<u64, VcsError> {
+        self.record(dir, format!("revision_distance({a:?}, {b:?})"), |vcs| vcs.revision_distance(dir, a, b))
     }
 }

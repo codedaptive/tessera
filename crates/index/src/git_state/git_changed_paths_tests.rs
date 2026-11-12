@@ -1,27 +1,29 @@
 use std::path::Path;
 
 use super::git_changed_paths;
-use super::git_state_test_support::git;
-
-const STATUS: &str = "1 .M N... 100644 100644 100644 aaa bbb sub/a.rs\0\
-2 R. N... 100644 100644 100644 aaa bbb R100 sub/new.rs\0sub/old.rs\0\
-u UU N... 100644 100644 100644 100644 aaa bbb ccc sub/conflict.rs\0\
-? sub/untracked file.rs\0\
-1 .M N... 100644 100644 100644 aaa bbb sub/a.rs\0\
-? other/outside.rs";
+use ::repo_state::git::fake_vcs::FakeVcs;
+use ::repo_state::VcsError;
 
 #[test]
-fn every_kind_of_entry_gives_its_path_relative_to_the_root_once() {
-    let paths = git_changed_paths(&git("h", "sub/", Some(STATUS)), Path::new("/r/sub")).unwrap();
-    assert_eq!(paths, ["a.rs", "old.rs", "new.rs", "conflict.rs", "untracked file.rs"]);
+fn preserves_the_paths_and_their_order() {
+    let vcs = FakeVcs {
+        dirty_paths: Box::new(|_| Ok(vec!["z.rs".into(), "a.rs".into(), "z.rs".into()])),
+        ..FakeVcs::default()
+    };
+    assert_eq!(git_changed_paths(&vcs, Path::new("/r")), Some(vec!["z.rs".into(), "a.rs".into(), "z.rs".into()]));
+    let clean = FakeVcs { dirty_paths: Box::new(|_| Ok(vec![])), ..FakeVcs::default() };
+    assert_eq!(git_changed_paths(&clean, Path::new("/r")), Some(vec![]));
 }
 
 #[test]
-fn a_clean_tree_is_an_empty_list() {
-    assert_eq!(git_changed_paths(&git("h", "", Some("")), Path::new("/r")), Some(Vec::new()));
+fn an_error_has_no_answer() {
+    let vcs = FakeVcs { dirty_paths: Box::new(|_| Err(VcsError::Failed("oops".into()))), ..FakeVcs::default() };
+    assert_eq!(git_changed_paths(&vcs, Path::new("/r")), None);
 }
 
 #[test]
-fn outside_git_there_is_no_answer() {
-    assert_eq!(git_changed_paths(&git("h", "", None), Path::new("/r")), None);
+fn asks_for_the_requested_root() {
+    let vcs = FakeVcs::default();
+    assert_eq!(git_changed_paths(&vcs, Path::new("/r/sub")), None);
+    assert_eq!(*vcs.calls.borrow(), vec![("dirty_paths", Path::new("/r/sub").to_path_buf())]);
 }

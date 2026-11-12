@@ -11,29 +11,13 @@ use std::time::Duration;
 use ::shared::test_support::TempDir;
 use ::watcher::ChangeSet;
 use ::watcher::FileWatcher;
-use ::repo_state::GitAnswer;
-use ::repo_state::SystemGit;
 use ::watcher::WatchOptions;
 use ::watcher::WatchProbe;
 static GIT_ENV: Once = Once::new();
 
-/// Hang guard for real git under machine load (S-34), not a bound under test. At load 160, rev-parse took 8-14 s
-/// against `SystemGit`'s 5 s production bound.
-pub const REAL_GIT_HANG_GUARD: Duration = Duration::from_secs(60);
-
 /// Hang guard for real file events under machine load, not a delivery or sync bound under test. A loaded
 /// FSEvents service can deliver nothing for over a minute; waits return as soon as their event arrives.
 pub const FILE_EVENT_HANG_GUARD: Duration = Duration::from_secs(600);
-
-/// Real git with a hang guard for fixture calls under machine load (S-34), not a bound under test.
-/// rev-parse was measured at 8-14 s at load 160 against `SystemGit`'s 5 s bound.
-pub struct PatientGit;
-
-impl ::repo_state::Git for PatientGit {
-    fn run(&self, cwd: &Path, args: &[&str]) -> GitAnswer {
-        SystemGit.run_within(cwd, args, REAL_GIT_HANG_GUARD)
-    }
-}
 
 /// A temp folder removed on drop.
 pub struct TempTree {

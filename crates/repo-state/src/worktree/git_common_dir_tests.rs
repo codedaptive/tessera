@@ -1,20 +1,23 @@
-use std::path::Path;
-
 use super::git_common_dir;
-use crate::git::fake_git::not_a_repository;
 use crate::git::fake_git::temp_dir;
-use crate::git::fake_git::FakeGit;
-use crate::GitAnswer;
+use crate::git::fake_vcs::FakeVcs;
+use crate::VcsError;
 
 #[test]
-fn the_shared_git_folder_or_none() {
+fn the_shared_git_folder_is_resolved_against_the_asked_directory() {
     let dir = temp_dir("git-common-dir");
     std::fs::create_dir(dir.join(".git")).unwrap();
-    let common = dir.join(".git");
-    let answer = common.display().to_string();
-    let git = FakeGit::new(move |_: &Path, _: &[&str]| GitAnswer::Ok(answer.clone()));
-    assert_eq!(git_common_dir(&git, &dir), Some(common));
-    assert_eq!(git.calls.borrow()[0].1, ["rev-parse", "--git-common-dir"]);
-    assert_eq!(git_common_dir(&FakeGit::new(|_: &Path, _: &[&str]| not_a_repository()), &dir), None);
-    assert_eq!(git_common_dir(&FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Unavailable), &dir), None);
+    let vcs = FakeVcs { shared_store: Box::new(|dir| Ok(dir.join(".git"))), ..FakeVcs::default() };
+    assert_eq!(git_common_dir(&vcs, &dir), Some(dir.join(".git")));
+    assert_eq!(*vcs.calls.borrow(), vec![("shared_store", dir.to_path_buf())]);
+}
+
+#[test]
+fn errors_have_no_common_directory() {
+    let dir = temp_dir("git-common-dir-error");
+    for error in [VcsError::NotAWorkingCopy, VcsError::Unavailable, VcsError::Failed("denied".into())] {
+        let vcs = FakeVcs { shared_store: Box::new(move |_| Err(error.clone())), ..FakeVcs::default() };
+        assert_eq!(git_common_dir(&vcs, &dir), None);
+        assert_eq!(*vcs.calls.borrow(), vec![("shared_store", dir.to_path_buf())]);
+    }
 }

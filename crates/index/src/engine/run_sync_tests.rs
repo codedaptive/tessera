@@ -8,8 +8,7 @@ use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
 use ::source_files::hash_content;
-use ::repo_state::git::fake_git::FakeGit;
-use ::repo_state::GitAnswer;
+use ::repo_state::git::fake_vcs::FakeVcs;
 use crate::IndexOptions;
 use crate::RecordingSearchSink;
 use crate::INDEXED_AT_COMMIT_KEY;
@@ -65,10 +64,10 @@ fn with_git_a_partial_sync_keeps_the_stamp_and_records_its_paths_and_failures() 
     store.set_metadata(INDEXED_AT_COMMIT_KEY, "c1", 1).unwrap();
     store.set_metadata(INDEXED_DIRTY_PATHS_KEY, r#"{"commit":"c1","paths":[]}"#, 1).unwrap();
     std::fs::create_dir_all(root.join("dir.rs")).unwrap();
-    let git = FakeGit::new(|_: &Path, args: &[&str]| match args.first() {
-        Some(&"status") => GitAnswer::Ok("? new.rs".into()),
-        _ => GitAnswer::Ok(String::new()),
-    });
+    let git = FakeVcs {
+        dirty_paths: Box::new(|_| Ok(vec!["new.rs".into()])),
+        ..FakeVcs::default()
+    };
     let options = IndexOptions { git: Some(&git), ..IndexOptions::default() };
     let run =
         SyncRun { root: &root, store: &store, options: &options, indexed_at: 2, cancel: None, started: Instant::now() };
