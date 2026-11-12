@@ -10,6 +10,8 @@ use crate::discover::gitdir_target;
 /// points into some repo's `.git/worktrees/<name>` or a submodule's `.git/modules/<module>/worktrees/<name>` (either
 /// separator), and an embedded repo otherwise (a submodule checkout). An unreadable pointer falls back to `Embedded`,
 /// as the fork's does.
+/// Its `gitdir:` parse (`gitdir_target`, gitdir_line.rs) is still a copy of vcs's because of S-106; it becomes a
+/// `Vcs` method under question 6 (nested repositories) in a later orchestrator work order.
 pub(in crate::discover) fn classify_git_dir(dir: &Path) -> GitDirKind {
     let git = dir.join(".git");
     let Ok(metadata) = fs::metadata(&git) else {
