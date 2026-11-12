@@ -11,11 +11,8 @@ fn completed_empty_calls_record_and_release_the_slot_before_returning() {
     let fixture = TestProject::new("session-empty-answer", &[], true);
     let project = fixture.open();
     let slot = Mutex::new(None);
-    let session = SessionCall {
-        session_state: &slot,
-        has_builder: false,
-        allowlist: &ToolAllowlist::default(),
-    };
+    let allowlist = ToolAllowlist::default();
+    let session = SessionCall::new(&slot, false, &allowlist);
     for _ in 0..2 {
         let answer = handle_explore_in_session(
             &project,
@@ -46,11 +43,8 @@ fn completed_empty_calls_record_and_release_the_slot_before_returning() {
 fn invalid_queries_leave_the_initialized_state_empty_and_unlocked() {
     let fixture = TestProject::new("session-invalid-query", &[], true);
     let slot = Mutex::new(None);
-    let session = SessionCall {
-        session_state: &slot,
-        has_builder: false,
-        allowlist: &ToolAllowlist::default(),
-    };
+    let allowlist = ToolAllowlist::default();
+    let session = SessionCall::new(&slot, false, &allowlist);
     let answer = handle_explore_in_session(&fixture.open(), &Map::new(), None, &session, true);
     assert!(answer.is_error);
     assert_eq!(
