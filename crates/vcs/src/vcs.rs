@@ -61,7 +61,7 @@ pub trait Vcs {
     /// 6. Whether the folder holds a repository of its own, read from the folder's own entry alone: none, one of its
     /// own (distinct code to index), or another working copy of a repository stored elsewhere. A system that cannot
     /// read a folder's own entry keeps this default, Unavailable. No call site asks this today; source-files'
-    /// `classify_git_dir` will (S-106). The fork's `classifyGitDir` (fork :903-925).
+    /// `classify_git_dir` will (S-106). The fork's `classifyGitDir` (fork :903-924).
     fn own_repository(&self, _dir: &Path) -> Result<OwnRepository, VcsError> {
         Err(VcsError::Unavailable)
     }

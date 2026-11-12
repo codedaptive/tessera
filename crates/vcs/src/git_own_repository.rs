@@ -5,10 +5,11 @@ use super::gitdir_target::gitdir_target;
 use std::fs;
 use std::path::Path;
 
-/// The fork's `classifyGitDir` (4fdda779 src/extraction/index.ts:903-925), from the file system alone. A `.git` folder
+/// The fork's `classifyGitDir` (4fdda779 src/extraction/index.ts:903-924), from the file system alone. A `.git` folder
 /// is `Embedded`. A `.git` pointer file is `OtherWorkingCopy` when its target points into some repository's
 /// `.git/worktrees/<name>` or a submodule's `.git/modules/<module>/worktrees/<name>` (either separator), and
-/// `Embedded` otherwise (a submodule checkout); a pointer that cannot be read as text is `Embedded`, as the fork's is.
+/// `Embedded` otherwise (a submodule checkout); a pointer that is not valid UTF-8 is `Embedded` (the fork decodes
+/// such a file lossily and reads on, so it can answer the worktree case).
 /// `None` when `.git` is missing or neither a folder nor a file. Symbolic links are followed.
 pub(crate) fn git_own_repository(dir: &Path) -> OwnRepository {
     let git = dir.join(".git");
