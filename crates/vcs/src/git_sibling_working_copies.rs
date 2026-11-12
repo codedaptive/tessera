@@ -8,7 +8,7 @@ use std::path::Path;
 
 /// `git worktree list --porcelain` in `dir`, read by `parse_worktree_list`: the main checkout and each linked
 /// worktree in git's order, roots as printed. Asked today at
-/// crates/repo-state/src/worktree/list_git_worktrees.rs:14-19.
+/// crates/repo-state/src/worktree/list_git_worktrees.rs:16.
 pub(crate) fn git_sibling_working_copies(
     policy: GitEnvPolicy,
     dir: &Path,

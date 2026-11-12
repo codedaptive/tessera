@@ -20,4 +20,23 @@ mod integration {
         assert!(lines.contains(&"scratch/".to_string()), "{lines:?}");
         fs::remove_dir_all(&root).unwrap();
     }
+
+    /// A linked worktree reads its own `<common>/worktrees/<name>/info/exclude`, never the common
+    /// `<common>/info/exclude`, as the fork does (4fdda779 src/extraction/index.ts:499-512, :569-571; S-103).
+    /// Joins `read_git_exclude_extra_patterns` with `vcs::GitVcs` and real git's worktree layout.
+    #[test]
+    fn a_linked_worktree_reads_its_own_info_exclude_and_not_the_common_one() {
+        let tmp = shared::test_repo::TempDir::new("extra-excludes-worktree");
+        let repo = shared::test_repo::init_repo(&tmp.join("repo"));
+        let worktree = tmp.join("wt");
+        shared::test_repo::add_worktree(&repo, &worktree);
+        let pointer = fs::read_to_string(worktree.join(".git")).unwrap();
+        assert_eq!(pointer.trim(), format!("gitdir: {}", repo.join(".git/worktrees/wt").display()));
+        fs::create_dir_all(repo.join(".git/worktrees/wt/info")).unwrap();
+        fs::write(repo.join(".git/worktrees/wt/info/exclude"), "tessera-per-worktree-only/\n").unwrap();
+        fs::write(repo.join(".git/info/exclude"), "tessera-common-only/\n").unwrap();
+        let lines = read_git_exclude_extra_patterns(&worktree);
+        assert!(lines.contains(&"tessera-per-worktree-only/".to_string()), "{lines:?}");
+        assert!(!lines.contains(&"tessera-common-only/".to_string()), "{lines:?}");
+    }
 }
