@@ -102,7 +102,7 @@ pub fn match_by_exact_name(
         .filter(|n| in_scope(n))
         .filter(|n| is_rust_call_target(n, shape.as_ref(), rust_std_method_name(&n.name)))
         // Fork `name-matcher.ts:14655-14656`: nested locals are reachable only from inside their container, in every
-        // language (C and C++ are exempt inside `is_lexically_reachable`).
+        // language (C and C++ exempt: `lexical_scope_of` is skipped and `local_declaration_scope` gives no scope).
         .filter(|n| is_lexically_reachable(n, r, ctx))
         .collect();
     let nodes = swift.nearest(nodes);
