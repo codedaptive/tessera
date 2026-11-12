@@ -9,7 +9,7 @@ use ::store::location::database_path;
 use ::store::location::is_initialized;
 use ::index::sync_project_index;
 use ::index::IndexOptions as SyncOptions;
-use ::repo_state::SystemGit;
+use ::repo_state::GitVcs;
 use std::io::{self, Write};
 use std::path::Path;
 
@@ -27,7 +27,8 @@ pub(crate) fn run_sync(
     let db_path = canonical_with_missing_tail(&database_path(root));
     with_released_index_writer(root, &db_path, env, || {
         if !options.quiet { writeln!(out, "Syncing CodeGraph")?; }
-        let settings = SyncOptions { git: Some(&SystemGit), ..SyncOptions::default() };
+        let git = GitVcs::default();
+        let settings = SyncOptions { git: Some(&git), ..SyncOptions::default() };
         let result = match sync_project_index(root, &db_path, &settings, INDEX_COMMAND_BUSY_TIMEOUT, &mut |_| {}, None) {
             Ok(result) => result,
             Err(error) => {

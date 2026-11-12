@@ -4,30 +4,30 @@ use ::shared::test_repo::TempDir;
 use ::shared::test_repo::init_repo;
 use ::shared::PROGRAM_NAME;
 use ::watcher::WatchProbe;
-use ::repo_state::GitAnswer;
-use ::index::is_sync_hook_installed;
+use ::index::sync_hook_installed_in;
 use ::index::DEFAULT_SYNC_HOOKS;
-use ::repo_state::fake_git as fake_git;
-use ::repo_state::fake_git::FakeGit;
+use ::repo_state::fake_vcs::FakeVcs;
+use ::repo_state::VcsError;
 use std::collections::HashMap;
 use std::io::Cursor;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-/// Answers git from the repository on disk, so these tests spend no real git time against SystemGit's
-/// 5 s GIT_TIMEOUT (crates/repo-state/src/git/system_git_run.rs:10) under load (S-34 rule 2).
+/// Answers the working-copy question from the repository on disk, so these tests run no real git for it: a
+/// folder holding `.git` is its own working-copy root, any other is not a working copy.
 /// The real-git path is proved by crates/tessera/tests/sync/git_hooks_real.rs.
-fn disk_git() -> FakeGit<impl Fn(&Path, &[&str]) -> GitAnswer> {
-    FakeGit::new(|cwd, args| {
-        if !cwd.join(".git").is_dir() {
-            return fake_git::not_a_repository();
-        }
-        match args {
-            ["rev-parse", "--is-inside-work-tree"] => GitAnswer::Ok("true".into()),
-            ["rev-parse", "--git-path", "hooks"] => GitAnswer::Ok(".git/hooks".into()),
-            ["rev-parse", "--show-toplevel"] => GitAnswer::Ok(cwd.to_string_lossy().into_owned()),
-            _ => GitAnswer::Unavailable,
-        }
-    })
+fn disk_vcs() -> FakeVcs {
+    FakeVcs {
+        working_copy_root: Box::new(|cwd| {
+            if cwd.join(".git").is_dir() { Ok(cwd.to_path_buf()) } else { Err(VcsError::NotAWorkingCopy) }
+        }),
+        ..FakeVcs::default()
+    }
+}
+
+/// The hooks folder from the repository on disk, so no real git is run for it: `.git/hooks` inside a
+/// repository, none outside one.
+fn disk_hooks_dir(root: &Path) -> Option<PathBuf> {
+    root.join(".git").is_dir().then(|| root.join(".git").join("hooks"))
 }
 
 /// The disabled-watcher notice (ASCII glyphs) that opens every offer.
@@ -49,7 +49,7 @@ fn manual_guidance() -> String {
 /// What the offer prints for `root` with `yes` and `answer` as the only input, with the watcher disabled.
 fn offer_text(root: &Path, yes: bool, answer: &str) -> String {
     let mut out = Vec::new();
-    offer_watch_fallback(root, yes, &disk_git(), &probe(true), &mut Cursor::new(answer), &ASCII_GLYPHS, &mut out).unwrap();
+    offer_watch_fallback(root, yes, &disk_vcs(), &disk_hooks_dir, &probe(true), &mut Cursor::new(answer), &ASCII_GLYPHS, &mut out).unwrap();
     String::from_utf8(out).unwrap()
 }
 
@@ -60,9 +60,9 @@ fn probe(disabled: bool) -> WatchProbe {
 fn running_watcher_is_silent_and_a_plain_directory_gets_manual_guidance() {
     let tmp = TempDir::new("cli-watch-fallback");
     let mut out = Vec::new();
-    offer_watch_fallback(&tmp.path, true, &disk_git(), &probe(false), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
+    offer_watch_fallback(&tmp.path, true, &disk_vcs(), &disk_hooks_dir, &probe(false), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
     assert!(out.is_empty());
-    offer_watch_fallback(&tmp.path, true, &disk_git(), &probe(true), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
+    offer_watch_fallback(&tmp.path, true, &disk_vcs(), &disk_hooks_dir, &probe(true), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
     let text = String::from_utf8(out).unwrap();
     assert!(text.contains("Live file watching is disabled here — CODEGRAPH_NO_WATCH=1 is set."));
     assert!(text.contains(&format!("Run `{PROGRAM_NAME} sync` after changing files")));
@@ -71,11 +71,11 @@ fn running_watcher_is_silent_and_a_plain_directory_gets_manual_guidance() {
 fn yes_installs_owned_hooks_and_an_existing_install_is_not_offered_again() {
     let tmp = TempDir::new("cli-watch-hooks"); let root = init_repo(&tmp.join("repo"));
     let mut out = Vec::new();
-    offer_watch_fallback(&root, true, &disk_git(), &probe(true), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
-    assert!(is_sync_hook_installed(&disk_git(), &root, &DEFAULT_SYNC_HOOKS));
+    offer_watch_fallback(&root, true, &disk_vcs(), &disk_hooks_dir, &probe(true), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
+    assert!(sync_hook_installed_in(&disk_vcs(), &root, disk_hooks_dir(&root), &DEFAULT_SYNC_HOOKS));
     assert!(String::from_utf8(out).unwrap().contains("Installed git post-commit, post-merge, post-checkout hooks"));
     let mut out = Vec::new();
-    offer_watch_fallback(&root, false, &disk_git(), &probe(true), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
+    offer_watch_fallback(&root, false, &disk_vcs(), &disk_hooks_dir, &probe(true), &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
     assert!(String::from_utf8(out).unwrap().contains("Git sync hooks are already installed"));
 }
 #[test]
@@ -83,9 +83,9 @@ fn cancelling_or_selecting_manual_never_installs_a_hook() {
     let tmp = TempDir::new("cli-watch-manual"); let root = init_repo(&tmp.join("repo"));
     for answer in ["", "2\n"] {
         let mut out = Vec::new();
-        offer_watch_fallback(&root, false, &disk_git(), &probe(true), &mut Cursor::new(answer), &ASCII_GLYPHS, &mut out).unwrap();
+        offer_watch_fallback(&root, false, &disk_vcs(), &disk_hooks_dir, &probe(true), &mut Cursor::new(answer), &ASCII_GLYPHS, &mut out).unwrap();
         assert!(String::from_utf8(out).unwrap().contains(&format!("`{PROGRAM_NAME} sync`")));
-        assert!(!is_sync_hook_installed(&disk_git(), &root, &DEFAULT_SYNC_HOOKS));
+        assert!(!sync_hook_installed_in(&disk_vcs(), &root, disk_hooks_dir(&root), &DEFAULT_SYNC_HOOKS));
     }
 }
 #[test]
@@ -99,14 +99,14 @@ fn end_of_input_an_interrupt_and_an_escape_each_skip_the_offer() {
     let skipped = format!("[i] Skipped — run `{PROGRAM_NAME} sync` after changes to refresh the index.\n");
     for answer in ["", "\u{3}\n", "\u{1b}[A\n"] {
         assert_eq!(offer_text(&root, false, answer), format!("{}{}{}", watch_notice(), prompt(), skipped), "answer {answer:?}");
-        assert!(!is_sync_hook_installed(&disk_git(), &root, &DEFAULT_SYNC_HOOKS));
+        assert!(!sync_hook_installed_in(&disk_vcs(), &root, disk_hooks_dir(&root), &DEFAULT_SYNC_HOOKS));
     }
 }
 #[test]
 fn answer_one_installs_the_default_hooks_after_the_prompt() {
     let tmp = TempDir::new("cli-watch-answer-one"); let root = init_repo(&tmp.join("repo"));
     assert_eq!(offer_text(&root, false, "1\n"), format!("{}{}[OK] Installed git post-commit, post-merge, post-checkout hooks — the index refreshes in the background after each.\n[i] Run `{PROGRAM_NAME} sync` anytime to refresh immediately.\n", watch_notice(), prompt()));
-    assert!(is_sync_hook_installed(&disk_git(), &root, &DEFAULT_SYNC_HOOKS));
+    assert!(sync_hook_installed_in(&disk_vcs(), &root, disk_hooks_dir(&root), &DEFAULT_SYNC_HOOKS));
 }
 #[test]
 fn a_plain_directory_gets_manual_guidance_without_a_prompt() {
