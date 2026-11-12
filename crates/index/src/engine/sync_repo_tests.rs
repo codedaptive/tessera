@@ -3,7 +3,7 @@ use std::sync::atomic::AtomicBool;
 use super::engine_test_support::{built, later, put, set_mtime, snapshot, wipe, with_hash};
 use ::shared::{EdgeKind, ExtractionError, FileRecord, Severity};
 use ::store::{Store, StoreBatch};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use crate::index_repo;
 use crate::sync_repo;
 use crate::IndexOptions;

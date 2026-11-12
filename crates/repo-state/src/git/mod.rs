@@ -4,8 +4,6 @@
 
 pub use ::vcs::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 #[cfg(any(test, feature = "test-support"))]
-pub mod fake_git;
-#[cfg(any(test, feature = "test-support"))]
 pub mod fake_vcs;
 #[cfg(any(test, feature = "test-support"))]
 mod fake_vcs_default;

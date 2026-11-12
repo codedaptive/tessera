@@ -3,7 +3,7 @@ use super::reconcile::reconcile;
 use ::repo_state::engine::sync_candidate::SyncCandidate;
 use super::sync_plan::SyncPlan;
 use ::source_files::{hash_content, stat_of, SourceStat};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 fn candidate(path: &str, hash: Option<String>, in_scope: bool) -> SyncCandidate {
     SyncCandidate { path: path.into(), tracked_hash: hash, tracked_stat: None, never_parsed: false, in_scope }

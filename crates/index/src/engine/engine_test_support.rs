@@ -12,7 +12,7 @@ use ::shared::Node;
 use ::shared::NodeKind;
 use ::store::Store;
 use ::store::StoreBatch;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::repo_state::git::test_dir::TestDir;
 use crate::index_repo;
 use crate::new_index_result;
