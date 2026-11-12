@@ -21,6 +21,7 @@ mod rust_impl_header_line;
 mod rust_impl_line_at;
 mod rust_line_path;
 mod rust_local_use_path;
+mod rust_path_item;
 mod rust_path_target;
 mod rust_pathed_in_scope;
 mod rust_qualified_self;
@@ -75,6 +76,8 @@ mod rust_impl_line_at_tests;
 mod rust_line_path_tests;
 #[cfg(test)]
 mod rust_local_use_path_tests;
+#[cfg(test)]
+mod rust_path_item_tests;
 #[cfg(test)]
 mod rust_path_target_tests;
 #[cfg(test)]

@@ -64,6 +64,11 @@ const PATH_CALLER: &str = concat!(
     "    let _ = crate::core::clients::SERVER_NAME;\n",
     "    crate::core::clients::CURRENT_VERSION();\n",
     "}\n",
+    "fn grouped() {\n",
+    "    use crate::core::{service, clients};\n",
+    "    service::register();\n",
+    "    clients::register();\n",
+    "}\n",
 );
 
 fn path_fixture() -> RustCaller {
@@ -226,4 +231,21 @@ fn a_function_local_renamed_module_use_resolves_to_its_project_path() {
 fn a_nearer_block_mod_shadows_the_function_local_use() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("service::register", CALLS, 18, 8)), None);
+}
+
+// name-matcher.ts:11192-11215 — a brace group's binding in a function body expands like a plain local use.
+#[test]
+fn a_function_local_brace_group_use_resolves_its_call() {
+    let p = path_fixture();
+    assert_eq!(
+        path_answer(&p, path_ref("service::register", CALLS, 34, 4)),
+        Some(("src/core/service.rs".into(), "register".into(), 1)),
+    );
+}
+
+// name-matcher.ts:11203-11211 — each name a brace group binds expands to its own path, never a sibling's.
+#[test]
+fn a_brace_group_name_expands_to_its_own_path_not_a_siblings() {
+    let p = path_fixture();
+    assert_eq!(path_answer(&p, path_ref("clients::register", CALLS, 35, 4)), None);
 }

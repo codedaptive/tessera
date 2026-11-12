@@ -1,38 +1,15 @@
 //! `rust_path_target`: the item a Rust path names, walking the modules as Rust does.
 
-use std::collections::HashSet;
-
 use super::rust_local_use_path::rust_local_use_path;
-use super::rust_type_member::rust_type_member;
-use crate::rust::modules::rust_crate_root_module;
+use super::rust_path_item::rust_path_item;
 use crate::rust::modules::rust_module_at;
 use crate::rust::modules::rust_ref_offset;
-use crate::rust::modules::rust_use_items_at;
-use crate::rust::modules::rust_use_path_items;
 use crate::rust::modules::rust_visible_use_at;
-use crate::rust::uses::rust_uses_of;
 use crate::rust::RustCx;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
 use ::shared::Node;
-use ::shared::NodeKind;
 use ::shared::ReferenceKind;
-
-/// Kinds a path to a module's item names: a module-level `const` or `static` (extracted as a variable) too, never a
-/// method; the module's own items only, so never an impl's `const` (name-matcher.ts:11145-11150).
-fn is_path_item_kind(kind: NodeKind) -> bool {
-    matches!(
-        kind,
-        NodeKind::Function
-            | NodeKind::Struct
-            | NodeKind::Union
-            | NodeKind::Enum
-            | NodeKind::Trait
-            | NodeKind::TypeAlias
-            | NodeKind::Constant
-            | NodeKind::Variable
-    )
-}
 
 fn is_bare(head: &str) -> bool {
     !matches!(head, "crate" | "self" | "super")
@@ -80,7 +57,6 @@ pub(crate) fn rust_path_target(r: &UnresolvedRef, cx: RustCx) -> Option<Node> {
         // name-matcher.ts:11189-11222: a block-local `use` of the head, never for a type written alone.
         segs = rust_local_use_path(segs, &r.file_path, offset, from.block, !variants && !lone_type, cx)?;
     }
-    let bare = is_bare(&segs[0]);
     // name-matcher.ts:11225-11227: a type a `use` binds is that `use`'s, wherever it is written.
     let scope = owner_use
         .and_then(|u| u.paths.first().map(|p| format!("{}\0{}", u.block.map_or(-1, |b| b as i64), p.at)))
@@ -90,30 +66,8 @@ pub(crate) fn rust_path_target(r: &UnresolvedRef, cx: RustCx) -> Option<Node> {
     if let Some(hit) = cx.memo.path_targets.get(&key) {
         return hit.and_then(|id| cx.ctx.get_node_by_id(&id));
     }
-    // name-matcher.ts:11231-11246: the items a path's segments name.
-    let named = |path: &[String]| -> Option<Vec<Node>> {
-        if let [alone] = path {
-            let ids = rust_use_items_at(alone, r, cx)?;
-            return Some(ids.iter().filter_map(|id| cx.ctx.get_node_by_id(id)).collect());
-        }
-        let items = rust_use_path_items(path, &from, cx, &mut HashSet::new());
-        // A module declaring the head with a `#[path]` of its own: another module of that name at the root is not it.
-        if items.is_some() || !bare || rust_uses_of(&from.file, cx).path_mods.contains(&path[0]) {
-            return items;
-        }
-        let root = rust_crate_root_module(&r.file_path, cx)?;
-        rust_use_path_items(path, &root, cx, &mut HashSet::new())
-    };
-    // name-matcher.ts:11247-11255: a typed path's type, then its member; else the path's own item.
-    let target = if typed {
-        let (member, ty) = segs.split_last()?;
-        named(ty).unwrap_or_default().iter().find_map(|t| rust_type_member(t, member, cx))
-    } else {
-        named(&segs)
-            .unwrap_or_default()
-            .into_iter()
-            .find(|n| is_path_item_kind(n.kind) || (variants && n.kind == NodeKind::EnumMember))
-    };
+    // name-matcher.ts:11231-11255: the item the walked path names (`rust_path_item`).
+    let target = rust_path_item(&segs, typed, variants, offset, r, cx);
     cx.memo.path_targets.put(key, target.as_ref().map(|t| t.id.clone()));
     target
 }
