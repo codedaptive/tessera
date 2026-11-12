@@ -48,8 +48,8 @@ impl Vcs for GitVcs {
         git_ignored_folders(self.policy, dir)
     }
 
-    /// `git_ignore_rule_files`; reproduces
-    /// crates/source-files/src/discover/ignore/read_git_exclude_extra_patterns.rs:21-29 and :34-42.
+    /// `git_ignore_rule_files`: `<git dir>/info/exclude` (when `dir` has its own `.git`), then `core.excludesFile`;
+    /// reproduces crates/source-files/src/discover/ignore/read_git_exclude_extra_patterns.rs:15-29 and :34-42.
     fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         git_ignore_rule_files(self.policy, dir)
     }
