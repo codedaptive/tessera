@@ -112,7 +112,8 @@ Test-only items are not listed.
   `pick_nearest_indexed_sibling`, `SiblingIndex`; `GitCommitDistance`, `CommitDistance`; `classify_nested_repository`,
   `classify_nested_repository_vcs`, `nested_repository_below`, `NestedRepository`, `NestedVerdict`.
 - **git/:** `Vcs`, `GitVcs` (re-exported from `::vcs`), `GitAsVcs` (a `&dyn Git` asked as a `Vcs`), and `FakeVcs` (test
-  support). The worktree functions take a `&dyn Vcs`. Calls through `GitVcs` are bounded by vcs's `git_run`: 10 s with no
+  support). The worktree functions take a `&dyn Vcs`, except
+  `classify_nested_repository`, the kept `&dyn Git` wrapper over `classify_nested_repository_vcs`. Calls through `GitVcs` are bounded by vcs's `git_run`: 10 s with no
   progress, 60 s in all. Kept beside them for callers outside sync until r24-vcs-sync-remove deletes them (S-102):
   `Git` (trait), `GitAnswer`, `SystemGit` (`git.rs`, `git_answer.rs`, `system_git.rs`), and
   `SystemGit::run_within(cwd, args, bound)` (`system_git_run_within.rs`). `Git::run` is `run_within` at `GIT_TIMEOUT`
