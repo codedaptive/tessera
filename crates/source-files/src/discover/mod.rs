@@ -36,7 +36,6 @@ use git::collect_git_files;
 use git::find_ignored_embedded_repos;
 use git::find_nested_git_repos;
 use git::git_visible_files;
-use git::gitdir_target;
 use git::gitlink_embedded_repo_skipped;
 use git::is_ignored_by_enclosing_repo;
 use git::list_git_ignored_directories;

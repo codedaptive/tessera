@@ -1,47 +1,25 @@
 //! `classify_git_dir`: what a directory's `.git` entry makes it, for embedded-repo discovery.
 
-use std::fs;
 use std::path::Path;
 
 use crate::discover::GitDirKind;
-use crate::discover::gitdir_target;
+use vcs::{GitVcs, OwnRepository, Vcs, VcsError};
 
-/// The fork's `classifyGitDir`. A `.git` directory is an embedded clone. A `.git` pointer file is a worktree when it
-/// points into some repo's `.git/worktrees/<name>` or a submodule's `.git/modules/<module>/worktrees/<name>` (either
-/// separator), and an embedded repo otherwise (a submodule checkout). An unreadable pointer falls back to `Embedded`,
-/// as the fork's does.
-/// Its `gitdir:` parse (`gitdir_target`, gitdir_line.rs) is still a copy of vcs's because of S-106; it becomes a
-/// `Vcs` method under question 6 (nested repositories) in a later orchestrator work order.
+/// The fork's `classifyGitDir` (fork index.ts:903-924), answered by `Vcs::own_repository` through `GitVcs`: no
+/// repository entry is `None`, a repository of its own (a clone or a submodule checkout) is `Embedded`, and another
+/// working copy of a repository stored elsewhere is `Worktree`.
 pub(in crate::discover) fn classify_git_dir(dir: &Path) -> GitDirKind {
-    let git = dir.join(".git");
-    let Ok(metadata) = fs::metadata(&git) else {
-        return GitDirKind::None;
-    };
-    if metadata.is_dir() {
-        return GitDirKind::Embedded;
-    }
-    if !metadata.is_file() {
-        return GitDirKind::None;
-    }
-    let text = fs::read_to_string(&git).unwrap_or_default();
-    match gitdir_target(&text) {
-        Some(target) if points_into_worktrees(target) => GitDirKind::Worktree,
-        _ => GitDirKind::Embedded,
-    }
+    git_dir_kind_of(GitVcs::default().own_repository(dir))
 }
 
-/// The fork's `(^|[\\/])\.git[\\/](modules[\\/][^\\/]+[\\/])?worktrees[\\/]`: a `.git` path segment followed by
-/// `worktrees`, or by `modules`, one module name and `worktrees`.
-fn points_into_worktrees(target: &str) -> bool {
-    let segments: Vec<&str> = target.split(['/', '\\']).collect();
-    // `worktrees` must be followed by a separator, so it is never the last segment.
-    let before_last = segments.len().saturating_sub(1);
-    (0..before_last).any(|i| {
-        segments[i] == ".git"
-            && (segments.get(i + 1) == Some(&"worktrees") && i + 1 < before_last
-                || segments.get(i + 1) == Some(&"modules")
-                    && segments.get(i + 2).is_some_and(|name| !name.is_empty())
-                    && segments.get(i + 3) == Some(&"worktrees")
-                    && i + 3 < before_last)
-    })
+/// The `GitDirKind` for a `Vcs::own_repository` answer. An Err is `None`: `GitVcs` answers from the file system and
+/// does not err (it answers an unreadable pointer itself, as the fork does), so an Err comes only from a system that
+/// cannot read the folder's own entry, the trait's default `Unavailable`. That is the fork's failed stat of `.git`
+/// (fork :905-909), which answers 'none', so the folder is walked as ordinary files.
+pub(super) fn git_dir_kind_of(answer: Result<OwnRepository, VcsError>) -> GitDirKind {
+    match answer {
+        Ok(OwnRepository::Embedded) => GitDirKind::Embedded,
+        Ok(OwnRepository::OtherWorkingCopy) => GitDirKind::Worktree,
+        Ok(OwnRepository::None) | Err(_) => GitDirKind::None,
+    }
 }
