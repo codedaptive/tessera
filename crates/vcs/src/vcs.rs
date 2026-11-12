@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 /// Every method runs in `dir` as given (no walk up to the nearest existing folder) and returns paths as the
 /// version-control system prints them (not canonicalized; `shared_store`'s answer is joined onto `dir`): callers keep
 /// their own walk-up and canonical step. Each method's doc names the callers that ask its question and the fork code
-/// it reproduces (paths from the repository root; `fork :N` is 4fdda779 src/extraction/index.ts:N).
+/// it reproduces, where there is one (paths from the repository root; `fork :N` is 4fdda779 src/extraction/index.ts:N).
 pub trait Vcs {
     /// 1. The revision checked out in `dir`'s working copy; an empty answer is Failed.
     /// Asked at crates/index/src/git_state/begin_git_index_state.rs:25; the fork's `getGitHeadSha` (fork :1657).
