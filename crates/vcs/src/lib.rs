@@ -20,6 +20,7 @@ mod git_ignore_rule_files;
 mod git_ignored_folders;
 mod git_is_ignored;
 mod git_nested_repositories;
+mod git_own_repository;
 mod git_output;
 mod git_reply;
 mod git_revision;
@@ -34,9 +35,11 @@ mod git_vcs_hooks_dir;
 mod git_vcs_release_tags;
 mod git_vcs_vcs;
 mod git_working_copy_root;
+mod gitdir_target;
 mod info_exclude_file;
 mod is_revision_id;
 mod listed_entries;
+mod own_repository;
 mod parse_name_status;
 mod parse_porcelain_status;
 mod parse_revision_count;
@@ -67,6 +70,7 @@ pub use git_env_policy::GitEnvPolicy;
 pub use git_env_removes::git_env_removes;
 pub use git_output::git_output;
 pub use git_vcs::GitVcs;
+pub use own_repository::OwnRepository;
 pub use read_child_activity::read_child_activity;
 pub use revision::Revision;
 pub use sibling_working_copy::SiblingWorkingCopy;
@@ -74,6 +78,12 @@ pub use vcs::Vcs;
 pub use vcs_error::VcsError;
 pub use wait_bounded::wait_bounded;
 pub use working_copy_files::WorkingCopyFiles;
+#[cfg(test)]
+mod gitdir_target_tests;
+#[cfg(test)]
+mod git_own_repository_tests;
+#[cfg(test)]
+mod vcs_tests;
 #[cfg(test)]
 mod child_activity_tests;
 #[cfg(test)]

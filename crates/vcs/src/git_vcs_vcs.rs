@@ -7,13 +7,14 @@ use super::git_ignore_rule_files::git_ignore_rule_files;
 use super::git_ignored_folders::git_ignored_folders;
 use super::git_is_ignored::git_is_ignored;
 use super::git_nested_repositories::git_nested_repositories;
+use super::git_own_repository::git_own_repository;
 use super::git_revision::git_revision;
 use super::git_revision_distance::git_revision_distance;
 use super::git_shared_store::git_shared_store;
 use super::git_sibling_working_copies::git_sibling_working_copies;
 use super::git_untracked_folders::git_untracked_folders;
 use super::git_working_copy_root::git_working_copy_root;
-use super::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
+use super::{ChangedPath, GitVcs, OwnRepository, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 use std::path::{Path, PathBuf};
 
 impl Vcs for GitVcs {
@@ -56,6 +57,11 @@ impl Vcs for GitVcs {
     /// `git_nested_repositories`; call sites on `Vcs::nested_repositories`.
     fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
         git_nested_repositories(self.policy, dir)
+    }
+
+    /// `git_own_repository`, from the file system alone; no call site today.
+    fn own_repository(&self, dir: &Path) -> Result<OwnRepository, VcsError> {
+        Ok(git_own_repository(dir))
     }
 
     /// `git_untracked_folders`; call sites on `Vcs::untracked_folders`.
