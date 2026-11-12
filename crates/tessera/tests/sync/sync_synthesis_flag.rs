@@ -94,22 +94,24 @@ fn removing_a_file_synthesis_touched_or_read_sets_the_key_to_1() {
     }
 }
 
-/// (3) A rebind that reopens Circle's call into `util`, after util.swift's definitions change, marks synthesis pending
-/// for Circle.swift, a file synthesis read, so the sync's end reruns it: the synthesized edge whose conformance was
-/// deleted goes, and the key is no longer "1". An edit to util.swift that changes no definition reopens nothing, and
-/// the stale edge stays.
+/// (3) A sync that adds `util` to a new file, more.swift, changes the name's definitions, so its rebind reopens
+/// Circle's call into util.swift's `util`. Circle.swift is a file synthesis read, so that marks synthesis pending and
+/// the sync's end reruns it: the synthesized edge whose conformance was deleted goes, and the key is no longer "1".
+/// A new file that defines another name reopens nothing, and the stale edge stays. Neither more.swift opens synthesis
+/// itself (no declaration word, never read by synthesis).
 #[test]
 fn a_rebind_that_reopens_an_edge_from_a_file_synthesis_read_sets_the_key_to_1() {
     let calling = "class Circle: Drawable {\n    func draw() {\n        util()\n    }\n}\n";
     let mut project = files();
     project[1] = ("Circle.swift", calling);
-    for (util, rerun) in [("func util(_ n: Int = 0) {}\n", true), ("// util\nfunc util() {}\n", false)] {
+    for (more, rerun) in [("func util(_ s: String) {}\n", true), ("func other() {}\n", false)] {
         let fixture = settled(&format!("sync-flag-rebind-{rerun}"), &project);
+        assert_eq!(fixture.call_targets("util"), ["util.swift"], "Circle's call binds to util.swift");
         drop_conformance(&fixture.store);
-        fixture.write("util.swift", util);
+        fixture.write("more.swift", more);
         sync(&fixture, true);
         let left: &[&str] = if rerun { &[] } else { &["Drawable.swift:6 -> Circle.swift:2"] };
-        assert_eq!(synthesized(&fixture.store), left, "after util.swift became {util:?}");
+        assert_eq!(synthesized(&fixture.store), left, "after adding more.swift as {more:?}");
         assert_ne!(flag(&fixture.store).as_deref(), Some("1"), "a sync that resolved left synthesis pending");
     }
 }
