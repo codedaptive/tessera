@@ -31,6 +31,7 @@ mod rust_scopes_of;
 mod rust_shadowing_local;
 mod rust_trait_impl_header;
 mod rust_type_member;
+mod rust_typed_owner;
 mod rust_variant_in_scope;
 pub(crate) use is_rust_name_from_std::is_rust_name_from_std;
 pub(crate) use is_rust_name_in_scope::is_rust_name_in_scope;
@@ -96,5 +97,7 @@ mod rust_shadowing_local_tests;
 mod rust_trait_impl_header_tests;
 #[cfg(test)]
 mod rust_type_member_tests;
+#[cfg(test)]
+mod rust_typed_owner_tests;
 #[cfg(test)]
 mod rust_variant_in_scope_tests;

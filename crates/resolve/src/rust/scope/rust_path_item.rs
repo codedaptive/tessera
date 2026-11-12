@@ -30,7 +30,7 @@ fn is_path_item_kind(kind: NodeKind) -> bool {
 }
 
 /// The items `path`, written at `offset` of `r`'s file, names (name-matcher.ts:11231-11246; the walk's module is
-/// rebuilt here from `offset` because `RustModule` is private to `rust::modules`): one segment, what the
+/// rebuilt here from `offset` because `RustModule` is not re-exported by `rust::modules`): one segment, what the
 /// `use`s binding it there name; else the walk from the module it is written in, and for a bare head (not `crate`,
 /// `self` or `super`) the walk from its crate's root when that finds nothing, unless the module declares the head with
 /// a `#[path]` of its own.

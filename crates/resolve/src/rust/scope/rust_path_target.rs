@@ -2,9 +2,10 @@
 
 use super::rust_local_use_path::rust_local_use_path;
 use super::rust_path_item::rust_path_item;
+use super::rust_typed_owner::rust_typed_owner;
+use super::rust_typed_owner::TypedOwner;
 use crate::rust::modules::rust_module_at;
 use crate::rust::modules::rust_ref_offset;
-use crate::rust::modules::rust_visible_use_at;
 use crate::rust::RustCx;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
@@ -13,6 +14,12 @@ use ::shared::ReferenceKind;
 
 fn is_bare(head: &str) -> bool {
     !matches!(head, "crate" | "self" | "super")
+}
+
+/// A segment a path can hold: a letter or `_`, then letters, digits or `_` (name-matcher.ts:11174).
+fn is_ident(s: &str) -> bool {
+    s.bytes().next().is_some_and(|c| c.is_ascii_alphabetic() || c == b'_')
+        && s.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
 }
 
 /// The item a Rust path written in `r`'s file names (the fork's `rustPathTarget`, name-matcher.ts:11172-11258):
@@ -30,28 +37,14 @@ fn is_bare(head: &str) -> bool {
 pub(crate) fn rust_path_target(r: &UnresolvedRef, cx: RustCx) -> Option<Node> {
     let name = r.reference_name.strip_prefix("::").unwrap_or(&r.reference_name);
     let mut segs: Vec<String> = name.split("::").map(String::from).collect();
-    let ident = |s: &String| {
-        s.bytes().next().is_some_and(|c| c.is_ascii_alphabetic() || c == b'_')
-            && s.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
-    };
-    if segs.len() < 2 || !segs.iter().all(ident) {
+    if segs.len() < 2 || !segs.iter().all(|s| is_ident(s)) {
         return None;
     }
     let variants = r.reference_kind == ReferenceKind::Edge(EdgeKind::Imports);
     let offset = rust_ref_offset(r, cx);
     // name-matcher.ts:11182-11185: a path through a type is a call's alone, never `Self`'s, and a type written alone
-    // must be one a project `use` binds there.
-    let owner = &segs[segs.len() - 2];
-    let typed = !variants && owner.starts_with(|c: char| c.is_ascii_uppercase());
-    let lone_type = typed && segs.len() == 2;
-    let owner_use = if lone_type { rust_visible_use_at(owner, &r.file_path, offset, cx) } else { None };
-    if typed
-        && (r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls)
-            || owner == "Self"
-            || (lone_type && owner_use.as_ref().is_none_or(|u| u.paths.is_empty())))
-    {
-        return None;
-    }
+    // must be one a project `use` binds there (`rust_typed_owner`).
+    let TypedOwner { typed, lone_type, owner_use } = rust_typed_owner(&segs, variants, offset, r, cx)?;
     let from = rust_module_at(&r.file_path, offset, cx);
     if is_bare(&segs[0]) {
         // name-matcher.ts:11189-11222: a block-local `use` of the head, never for a type written alone.
