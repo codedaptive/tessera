@@ -16,6 +16,7 @@ fn bundle(path: &str, nodes: Vec<Node>) -> FileBundle {
         references: Vec::new(),
         record: None,
         errors: Vec::new(),
+        text: None,
     }
 }
 

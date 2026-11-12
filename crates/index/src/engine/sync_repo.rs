@@ -28,13 +28,15 @@ use crate::SyncResult;
 /// Removed files' rows are deleted, added and modified files are extracted again and their rows replaced; unless
 /// `options.resolve` is off, the changed files' pending references are resolved, then after that pass ran, edges and
 /// parked references under changed definition names are reopened (`rebind_step`) and every reference still pending
-/// is resolved (`sweep_step`); search receives changed files after the store's commits (see `run_sync`).
+/// is resolved (`sweep_step`), and when synthesis is pending (marked before the sync's first write, or by a removed,
+/// changed or reopened file synthesis read or wrote) it is rerun (`refresh_step`); search receives changed files after the
+/// store's commits (see `run_sync`).
 /// An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
 ///
 /// `options` are a cold build's: threads, window, `files_per_batch`, `indexed_at` (the clock read once when
 /// `None`), resolve, `resolve_batch`, git. `progress` is called on this thread, `cancel` stops after the file being
-/// handed over, as in `index_repo`. Errors: a store read or write before resolution, or while reopening references after it, that fails ends the sync with
-/// that error; a file's own failure never does; a store error during resolution is `ResolutionOutcome::Failed` in
+/// handed over, as in `index_repo`. Errors: a store read or write before resolution, or while reopening references
+/// or rerunning synthesis after it, that fails ends the sync with that error; a file's own failure never does; a store error during resolution is `ResolutionOutcome::Failed` in
 /// the result, with `success` false.
 pub fn sync_repo(
     root: &Path,
