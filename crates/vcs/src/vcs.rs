@@ -3,10 +3,10 @@
 use super::{ChangedPath, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
 use std::path::{Path, PathBuf};
 
-/// One method per question of R-24.5 / S-89. Every method runs in `dir` as given (no walk up to the nearest
-/// existing folder) and returns paths as the version-control system prints them (not canonicalized): callers keep
-/// their own walk-up and canonical step. Each method's doc names the call sites whose question it answers (paths
-/// from the repository root).
+/// The questions of R-24.5 / S-98: eight questions plus question 9; a question may have more than one method.
+/// Every method runs in `dir` as given (no walk up to the nearest existing folder) and returns paths as the
+/// version-control system prints them (not canonicalized): callers keep their own walk-up and canonical step. Each
+/// method's doc names the call sites whose question it answers (paths from the repository root).
 pub trait Vcs {
     /// 1. The revision checked out in `dir`'s working copy; an empty answer is Failed.
     /// Reproduces crates/index/src/git_state/begin_git_index_state.rs:25.
@@ -30,22 +30,48 @@ pub trait Vcs {
     /// Reproduces crates/source-files/src/discover/git/is_ignored_by_enclosing_repo.rs:9-11.
     fn is_ignored(&self, dir: &Path, path: &Path) -> Result<bool, VcsError>;
 
+    /// 5. The entries the working copy ignores under `dir`, collapsed (a wholly ignored folder is one entry ending
+    /// in `/`; an ignored file outside one is listed by itself), relative to `dir`, the whole-`dir` entry left out.
+    /// Reproduces crates/source-files/src/discover/git/list_ignored_dirs.rs:12 and
+    /// crates/source-files/src/discover/git/list_git_ignored_directories.rs:15-16 (whose `-C <root>` names the
+    /// folder the call already runs in); callers keep their own filtering (list_ignored_dirs keeps entries ending
+    /// in `/`; list_git_ignored_directories normalizes them and appends `/`).
+    fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
+
+    /// 5. The ignore-rule files the user configured for `dir`'s working copy outside it, a leading `~` expanded
+    /// with `HOME`; empty when none is set. Reproduces
+    /// crates/source-files/src/discover/ignore/read_git_exclude_extra_patterns.rs:21-29 and its `expand_user_path`
+    /// (:34-42); the caller keeps the exists check and the reading.
+    fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError>;
+
     /// 6. The nested repositories `dir`'s working copy tracks by revision, in listing order.
     /// Reproduces crates/source-files/src/discover/git/discover_embedded_repo_roots.rs:45-55.
     fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
 
-    /// 7a. The root of the working copy `dir` is in.
+    /// 6. The untracked, not-ignored entries under `dir`, collapsed as `ignored_folders` collapses them, relative
+    /// to `dir`, the whole-`dir` entry left out. Reproduces
+    /// crates/source-files/src/discover/git/discover_embedded_repo_roots.rs:38-39 (the caller keeps its
+    /// `/`-ending and defaults filter).
+    fn untracked_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
+
+    /// 7. The store `dir`'s working copy shares with its siblings; NotAWorkingCopy outside one.
+    /// Reproduces crates/repo-state/src/worktree/common_dir_answer_of.rs:13-24 and
+    /// crates/shared/src/git/git_common_dir.rs:9-20.
+    fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError>;
+
+    /// 7. Every working copy sharing `dir`'s store, with the revision each has checked out.
+    /// Reproduces crates/repo-state/src/worktree/list_git_worktrees.rs:14-19.
+    fn sibling_working_copies(&self, dir: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError>;
+
+    /// 8. The root of the working copy `dir` is in.
     /// Reproduces crates/repo-state/src/worktree/git_worktree_root.rs:11-13,
     /// crates/shared/src/git/git_worktree_root.rs:9-16, crates/source-files/src/discover/git/git_visible_files.rs:20
     /// and crates/index/src/hooks/block_owner_owns.rs:15.
     fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError>;
 
-    /// 7b. The store `dir`'s working copy shares with its siblings; NotAWorkingCopy outside one.
-    /// Reproduces crates/repo-state/src/worktree/common_dir_answer_of.rs:13-24 and
-    /// crates/shared/src/git/git_common_dir.rs:9-20.
-    fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError>;
-
-    /// 7c. Every working copy sharing `dir`'s store, with the revision each has checked out.
-    /// Reproduces crates/repo-state/src/worktree/list_git_worktrees.rs:14-19.
-    fn sibling_working_copies(&self, dir: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError>;
+    /// 9. How many revisions are on either side of `a` and `b` (their symmetric difference); both must be object
+    /// ids (Failed otherwise, before anything runs). Reproduces
+    /// crates/repo-state/src/worktree/git_commit_distance_distance.rs:11-22; the walk-up at :14 stays with the
+    /// caller.
+    fn revision_distance(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<u64, VcsError>;
 }

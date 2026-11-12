@@ -1,6 +1,6 @@
 //! `VcsError`: why a version-control question got no answer.
 
-/// Why a `Vcs` method gave no answer.
+/// Why a `Vcs` method, or one of `GitVcs`'s own methods, gave no answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum VcsError {
     /// The folder is not inside a working copy.
