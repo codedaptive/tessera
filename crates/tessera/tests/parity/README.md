@@ -56,11 +56,14 @@ excuses nothing. Only the R-1 list excuses known differences, and the comparison
 
 Set `PARITY_REPORT=/path/report.md` for a dated Markdown report with the Tessera and corpus commits, per-tool
 tallies, difference excerpts and skipped list. Set `PARITY_BURNDOWN=/path/burndown.md` to append one dated row
-of different/compared counts for the seven C2 burn-down tools (status, files, search, callers, callees, impact,
-node) in that order and a K-28 count, with the table header written once; explore and grep tallies appear in the
-report's per-tool table, not the row.
+holding `matched M/T` over every Done-1 row (S-111: matched is equal plus known, a skipped row counts as unmatched,
+and scenarios are excluded), then different/compared counts for the seven C2 burn-down tools (status, files, search,
+callers, callees, impact, node) in that order and a K-28 count. Rows go under the current table's header; when the
+file's last table has an older header or none, it is kept as it is and a new header starts a new table. Explore and
+grep counts appear in `matched M/T` and in the report's per-tool table, not as columns of the row.
 `bin/compare.sh` exports these settings, `TESSERA_COMMIT`, and harness.conf's `CORPUS_COMMIT` to the Rust step;
-artifacts are written even when differences fail the comparison. Skipped answers stay outside the denominator.
+artifacts are written even when differences fail the comparison. In the report's per-tool tallies, skipped answers
+stay outside the denominator.
 
 `bin/lang-harness.sh tessera` refuses with exit 3 before fetching or creating run directories, even with
 `TESSERA_BIN` set. Its diagnostic is:

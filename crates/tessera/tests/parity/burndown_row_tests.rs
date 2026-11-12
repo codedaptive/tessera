@@ -1,6 +1,6 @@
-//! One PARITY_BURNDOWN row, exactly: the date, the Tessera commit, `<tool> m/q` (different over compared) for the
-//! seven C2 burn-down tools in order whatever order the tallies come in (a tool with no tally reads 0/0), then the K-28
-//! count over every tool.
+//! One PARITY_BURNDOWN row: date, commit, matched over total excluding scenarios, then `<tool> m/q`
+//! (different over compared) for the seven C2 tools in order, with 0/0 for a missing tool, and the
+//! K-28 count over every tool, including scenarios.
 use crate::burndown_row::burndown_row;
 use crate::tool_tally::ToolTally;
 
@@ -28,6 +28,51 @@ fn burndown_row_writes_the_seven_tools_in_c2_order_with_the_k28_count() {
     ];
     assert_eq!(
         burndown_row(&tallies, "2026-11-04", "7e5457a"),
-        "| 2026-11-04 | 7e5457a | status 0/1 | files 0/0 | search 3/4 | callers 1/3 | callees 0/0 | impact 3/3 | node 2/6 | K-28 4 |\n"
+        "| 2026-11-04 | 7e5457a | matched 8/27 | status 0/1 | files 0/0 | search 3/4 | callers 1/3 | callees 0/0 | impact 3/3 | node 2/6 | K-28 4 |\n"
+    );
+}
+
+#[test]
+fn burndown_row_excludes_scenarios_from_matched_and_total_but_counts_their_k28() {
+    let tallies = [
+        ToolTally {
+            tool: "status".into(),
+            compared: 3,
+            equal: 1,
+            different: 1,
+            known: 1,
+            skipped: 0,
+            k28: 1,
+        },
+        ToolTally {
+            tool: "scenarios".into(),
+            compared: 4,
+            equal: 4,
+            different: 0,
+            known: 0,
+            skipped: 0,
+            k28: 2,
+        },
+    ];
+    assert_eq!(
+        burndown_row(&tallies, "2026-11-12", "abc123"),
+        "| 2026-11-12 | abc123 | matched 2/3 | status 1/3 | files 0/0 | search 0/0 | callers 0/0 | callees 0/0 | impact 0/0 | node 0/0 | K-28 3 |\n"
+    );
+}
+
+#[test]
+fn burndown_row_counts_skipped_only_tool_in_total_not_matched() {
+    let tallies = [ToolTally {
+        tool: "grep".into(),
+        compared: 0,
+        equal: 0,
+        different: 0,
+        known: 0,
+        skipped: 4,
+        k28: 0,
+    }];
+    assert_eq!(
+        burndown_row(&tallies, "2026-11-12", "abc123"),
+        "| 2026-11-12 | abc123 | matched 0/4 | status 0/0 | files 0/0 | search 0/0 | callers 0/0 | callees 0/0 | impact 0/0 | node 0/0 | K-28 0 |\n"
     );
 }
