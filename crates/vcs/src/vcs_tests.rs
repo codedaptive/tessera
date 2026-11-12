@@ -1,0 +1,37 @@
+use crate::{ChangedPath, OwnRepository, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
+use std::path::{Path, PathBuf};
+
+struct UnsupportedVcs;
+
+impl Vcs for UnsupportedVcs {
+    fn revision(&self, _: &Path) -> Result<Revision, VcsError> { unimplemented!() }
+    fn changed_between(&self, _: &Path, _: &Revision, _: &Revision) -> Result<Vec<ChangedPath>, VcsError> { unimplemented!() }
+    fn dirty_paths(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
+    fn files(&self, _: &Path) -> Result<WorkingCopyFiles, VcsError> { unimplemented!() }
+    fn is_ignored(&self, _: &Path, _: &Path) -> Result<bool, VcsError> { unimplemented!() }
+    fn ignored_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
+    fn ignore_rule_files(&self, _: &Path) -> Result<Vec<PathBuf>, VcsError> { unimplemented!() }
+    fn nested_repositories(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
+    fn untracked_folders(&self, _: &Path) -> Result<Vec<String>, VcsError> { unimplemented!() }
+    fn shared_store(&self, _: &Path) -> Result<PathBuf, VcsError> { unimplemented!() }
+    fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> { unimplemented!() }
+    fn working_copy_root(&self, _: &Path) -> Result<PathBuf, VcsError> { unimplemented!() }
+    fn revision_distance(&self, _: &Path, _: &Revision, _: &Revision) -> Result<u64, VcsError> { unimplemented!() }
+}
+
+#[test]
+fn own_repository_variants_are_copyable_comparable_and_debuggable() {
+    let embedded = OwnRepository::Embedded;
+    let copied = embedded;
+    assert_eq!(copied, embedded.clone());
+    assert_ne!(OwnRepository::None, OwnRepository::Embedded);
+    assert_ne!(OwnRepository::OtherWorkingCopy, OwnRepository::Embedded);
+    assert_ne!(OwnRepository::None, OwnRepository::OtherWorkingCopy);
+    assert_eq!(format!("{embedded:?}"), "Embedded");
+}
+
+#[test]
+fn own_repository_defaults_to_unavailable() {
+    let answer: Result<OwnRepository, VcsError> = UnsupportedVcs.own_repository(Path::new("/any"));
+    assert_eq!(answer, Err(VcsError::Unavailable));
+}

@@ -43,10 +43,18 @@ fn first_matching_line_wins() {
 }
 
 #[test]
-fn empty_first_target_is_none_even_if_a_later_target_exists() {
+fn blank_first_target_takes_the_next_gitdir_line() {
     assert_eq!(
         info_exclude_file(Path::new("/r/wt"), DotGitEntry::Pointer("gitdir:   \ngitdir: later\n".into())),
-        None
+        Some(PathBuf::from("/r/wt/gitdir: later/info/exclude"))
+    );
+}
+
+#[test]
+fn pointer_target_can_start_on_the_next_line() {
+    assert_eq!(
+        info_exclude_file(Path::new("/r/wt"), DotGitEntry::Pointer("gitdir:\n../m\n".into())),
+        Some(PathBuf::from("/r/wt/../m/info/exclude"))
     );
 }
 

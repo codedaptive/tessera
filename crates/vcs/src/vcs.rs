@@ -1,6 +1,6 @@
 //! `Vcs`: the questions Tessera asks the version-control system.
 
-use super::{ChangedPath, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
+use super::{ChangedPath, OwnRepository, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
 use std::path::{Path, PathBuf};
 
 /// The questions of R-24.5 / S-98: eight questions plus question 9; a question may have more than one method.
@@ -57,6 +57,14 @@ pub trait Vcs {
     /// Asked at crates/source-files/src/discover/git/discover_embedded_repo_roots.rs:43; the fork's
     /// `discoverEmbeddedRepoRoots` gitlink pass (fork :1196-1212).
     fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
+
+    /// 6. Whether the folder holds a repository of its own, read from the folder's own entry alone: none, one of its
+    /// own (distinct code to index), or another working copy of a repository stored elsewhere. A system that cannot
+    /// read a folder's own entry keeps this default, Unavailable. No call site asks this today; source-files'
+    /// `classify_git_dir` will (S-106). The fork's `classifyGitDir` (fork :903-925).
+    fn own_repository(&self, _dir: &Path) -> Result<OwnRepository, VcsError> {
+        Err(VcsError::Unavailable)
+    }
 
     /// 6. The untracked, not-ignored entries under `dir`, relative to `dir`, the whole-`dir` entry left out: a wholly
     /// untracked folder is one entry ending in `/`. Asked at
