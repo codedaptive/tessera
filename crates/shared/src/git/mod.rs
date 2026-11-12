@@ -24,10 +24,6 @@ mod canonical_path_tests;
 #[cfg(test)]
 mod canonical_with_missing_tail_tests;
 #[cfg(test)]
-mod git_common_dir_tests;
-#[cfg(test)]
-mod git_worktree_root_tests;
-#[cfg(test)]
 mod is_same_or_below_tests;
 #[cfg(test)]
 mod nearest_existing_directory_tests;

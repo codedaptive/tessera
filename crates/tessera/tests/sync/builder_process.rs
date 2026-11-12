@@ -64,12 +64,11 @@ fn the_client_spawns_the_builder_and_ensure_goes_building_then_ready() {
 
     client.stop();
     assert_eq!(client.pid(), None);
-    assert_eq!(writer_pid(&repo), None, "the builder let go on its way out");
+    // writer.pid may outlive the exit (teardown is bounded by HOLD_TEARDOWN, then process::exit); release_root
+    // freeing it is proven in crates/builder/src/builder/release_root_tests.rs:30 and :70.
     assert_eq!(builder_pid_file(&state), None);
 }
 
-// slow: the killed builder's queue lease lapses within the builder lease's 3 s TTL; its replacement waits that out
-// before saying `ready`, then takes the held roots again.
 #[test]
 fn a_killed_builder_is_restarted_answers_the_request_that_waited_and_holds_the_roots_again() {
     let tree = temp_tree("builder-process-kill");
@@ -197,7 +196,7 @@ fn closing_the_pipe_makes_run_builder_exit_zero_after_its_running_job() {
     assert_eq!(builder_pid_file(&state), None, "builder.pid is removed on the way out");
 }
 
-#[test] // slow: the child cold-builds a large repository before the pipe closes.
+#[test]
 fn a_request_still_waiting_when_the_grace_runs_out_exits_zero_and_removes_builder_pid() {
     let tree = temp_tree("builder-process-grace");
     let (big, small, state) = (tree.root.join("big"), tree.root.join("small"), tree.root.join("state"));

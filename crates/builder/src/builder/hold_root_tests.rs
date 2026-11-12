@@ -59,7 +59,8 @@ mod integration {
         let service = TestService(BuilderService::start(recorded.options.clone()).unwrap());
         let key = root.to_string_lossy().into_owned();
         assert_eq!(hold_root(&service.shared, &root), HoldResult::Failed(format!("{key} has no index")));
-        assert!(recorded.logs.all().iter().any(|l| l == &format!("Could not hold {key}: {key} has no index")));
+        // The failed open notifies its caller before it writes this line (open_job.rs `failed`), so wait for it.
+        recorded.logs.wait_until(|lines| lines.iter().any(|l| l == &format!("Could not hold {key}: {key} has no index")));
         assert_eq!(hold_root(&service.shared, &root), HoldResult::Failed(format!("{key} has no index")));
         assert_eq!(recorded.jobs.all().iter().filter(|l| l.contains("job start open")).count(), 2);
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);

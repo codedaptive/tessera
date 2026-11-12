@@ -89,6 +89,13 @@ mod integration {
         let outcome = ensure_root(&service.shared, &root.to_string_lossy());
         let after = service.queue_state();
         let lines = recorded.jobs.all();
+        // The un-joined runner and stop's teardown thread can hold the service's last Arc past drop(service), and
+        // the queue's lease goes only with it, so the test releases the queue itself before reopening it. Safe:
+        // no job is running and none is queued in this test, so no finish_job can reach the swapped-out queue.
+        let spare = recorded.options.state_dir.join("spare");
+        std::fs::create_dir_all(&spare).unwrap();
+        let spare = BuilderQueue::open(&spare, Arc::new(SystemClock)).unwrap();
+        drop(std::mem::replace(&mut service.shared.lock().queue, spare));
         drop(service);
         let queue = BuilderQueue::open(&recorded.options.state_dir, Arc::new(SystemClock)).unwrap();
         let reopened = queue.state();
