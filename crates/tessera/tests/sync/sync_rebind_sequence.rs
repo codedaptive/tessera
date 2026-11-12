@@ -81,7 +81,7 @@ fn a_removed_duplicate_reopens_a_parked_call() {
 }
 
 // Pass 1 over the changed files only (S-91; fork 4fdda779 resolves the changed files' references before the
-// watermark, src/index.ts:1378-1396 and 1414, and sweeps the rest after the rebind, :1733-1777). hot.ts holds 497
+// watermark, src/index.ts:1378-1396 and 1421, and sweeps the rest after the rebind, :1733-1777). hot.ts holds 497
 // unimported `push` calls; pinned.ts imports and calls zzz_mod.ts's `push`. The sync turns zzz_mod.ts's `push` into a
 // constant, which cannot pair with the old function (pair_reindexed_nodes, kind and name), so pinned.ts's import
 // and call go back to pending; and it adds aaa.ts, a new first `push`. The ceiling counts every non-heuristic edge
