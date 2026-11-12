@@ -1,7 +1,7 @@
 //! The harness's skip path from a sandbox, against the fake adapter (FAKE_SKIP, fixtures/fake_tool.sh). A query the
 //! adapter skips (exit 4) leaves no answer file, and its row (tool, id, the reason from the last stderr line) goes to
 //! `<out>/skipped.tsv` (C3) with the scenarios --only-queries left out and, for side tessera, the index step. A run
-//! with nothing skipped leaves no skipped.tsv. lang-harness.sh refuses side tessera before creating anything.
+//! with nothing skipped leaves no skipped.tsv. lang-harness.sh rejects tessera --mcp up front and runs tessera.
 use std::fs;
 use std::path::Path;
 
@@ -85,7 +85,7 @@ fn skipped_a_run_with_nothing_skipped_removes_an_old_skipped_tsv() {
 }
 
 #[test]
-fn skipped_lang_harness_refuses_tessera_with_exit_3_and_creates_no_run_root() {
+fn skipped_lang_harness_rejects_tessera_mcp_with_exit_2_and_runs_tessera_without_a_refusal() {
     let root = TestDir::new("skipped-lang");
     let commit = build_sandbox(&root.path, &[]);
     let bin = root.path.join("tessera-bin");
@@ -95,16 +95,18 @@ fn skipped_lang_harness_refuses_tessera_with_exit_3_and_creates_no_run_root() {
     fs::set_permissions(&bin, perms).unwrap();
     let mut env = base_env(&root.path, &commit);
     set_var(&mut env, "TESSERA_BIN", &bin.display().to_string());
-    let out = run_sh(&root.path.join("crates/tessera/tests/parity/bin/lang-harness.sh"), &["tessera"], &env);
-    assert_eq!(out.code, 3, "lang-harness tessera: {}{}", out.stdout, out.stderr);
+    let script = root.path.join("crates/tessera/tests/parity/bin/lang-harness.sh");
+    let out = run_sh(&script, &["tessera", "--mcp"], &env);
+    assert_eq!(out.code, 2, "lang-harness tessera --mcp: {}{}", out.stdout, out.stderr);
     assert!(
-        out.stderr.lines().any(|l| l
-            == "lang-harness: tessera: the language run is not wired yet (parity-tessera-side covers the corpus run only)"),
-        "stderr lacks the refusal: {}",
-        out.stderr
+        !root.path.join("work/runs").exists(),
+        "lang-harness tessera --mcp created a run root"
     );
+    let out = run_sh(&script, &["tessera"], &env);
+    assert_ne!(out.code, 3, "lang-harness tessera: {}{}", out.stdout, out.stderr);
     assert!(
-        !root.path.join("work/runs/lang-tessera").exists(),
-        "lang-harness tessera created its run root"
+        !out.stderr.contains("not wired yet"),
+        "lang-harness tessera still refuses: {}",
+        out.stderr
     );
 }
