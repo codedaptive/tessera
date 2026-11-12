@@ -11,7 +11,8 @@ impl GitVcs {
     /// Failed("<status or signal>: <first stderr line>"). Same command and output handling as
     /// crates/builder/src/kit_release/check_kit_releases.rs:30 reads through SystemGit
     /// (crates/repo-state/src/git/system_git_run_within.rs:56), so the "git exited ..." line of
-    /// check_kit_releases.rs:40-45 reads the same.
+    /// check_kit_releases.rs:40-45 reads the same. The bound is `git_run`'s (10 s stuck, 60 s in all), not
+    /// SystemGit's 5 s.
     pub fn release_tags(&self, dir: &Path) -> Result<String, VcsError> {
         release_tags_reply(git_run(dir, &["ls-remote", "--tags", "origin"], self.policy))
     }
