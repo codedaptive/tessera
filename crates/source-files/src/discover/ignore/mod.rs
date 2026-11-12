@@ -12,6 +12,7 @@ mod jvm_build_package_dirs;
 mod optional_rules;
 mod read_git_exclude_extra_patterns;
 mod read_gitignore_patterns;
+mod read_rule_file_patterns;
 mod scope_ignore;
 mod scope_ignore_ignores;
 pub use build_default_ignore::build_default_ignore;
@@ -24,6 +25,7 @@ pub(in crate::discover) use jvm_build_package_dirs::JVM_BUILD_PACKAGE_DIRS;
 pub(in crate::discover) use optional_rules::optional_rules;
 pub(in crate::discover) use read_git_exclude_extra_patterns::read_git_exclude_extra_patterns;
 pub(in crate::discover) use read_gitignore_patterns::read_gitignore_patterns;
+pub(in crate::discover) use read_rule_file_patterns::read_rule_file_patterns;
 pub use scope_ignore::ScopeIgnore;
 #[cfg(test)]
 mod build_default_ignore_tests;
@@ -47,6 +49,8 @@ mod optional_rules_tests;
 mod read_git_exclude_extra_patterns_tests;
 #[cfg(test)]
 mod read_gitignore_patterns_tests;
+#[cfg(test)]
+mod read_rule_file_patterns_tests;
 #[cfg(test)]
 mod scope_ignore_tests;
 #[cfg(test)]
