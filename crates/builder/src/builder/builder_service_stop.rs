@@ -22,7 +22,7 @@ impl BuilderService {
     /// it ends. After the teardown wait, whether or not the teardown finished in it, every rebuild fence is released
     /// (`writer.pid` where a lease took it, then `rebuild.pid`), so a bounded stop never leaves a root fenced
     /// (4fdda779 service.ts:203-206). The runner is not joined unless done. Returns the teardown deadline so the process can drain replies
-    /// within that same window. Idempotent: a second stop, including Drop after explicit stop, returns at once
+    /// within that same window. Idempotent: a second stop, including Drop's stop after explicit stop, returns at once
     /// without logging or starting teardown. In tests the effective stop hands its grace and the teardown wait it
     /// gives to `stop_grace_record` (read with `take_stop_graces`); a repeated stop hands nothing.
     pub fn stop(&self, grace: Duration) -> Instant {
