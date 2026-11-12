@@ -24,7 +24,8 @@ the fuzzy last resort for Swift and Objective-C
 registry with SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`; "Framework resolution").
 Every other language and the other framework resolvers are later features (the list is at the end). Callback
 synthesis (`synthesis::synthesize_store`) runs at the end of a cold build (S-65, sync's `synthesis_step`). A sync's
-refresh of it goes through the gated `refresh_synthesis`, which sync does not call yet (S-91, sync-refresh-synthesis).
+refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync` calls after the sweep, through
+`refresh_step` (`crates/index/src/engine/run_sync.rs:127-129`; S-91, sync-refresh-synthesis).
 
 ## Boundary
 
@@ -279,9 +280,11 @@ to both products, it brings its guards.
   `is_test_path`), `crate::store` (the reads and writes `StoreContext` and `resolve_store_references` call), crates
   `regex`, `serde_json` (with `preserve_order`), `sha2`.
 - Consumers (the server's use is planned): the sync lane and the server call `resolve_store_references` or its `_with_progress` or `_in_files_with_progress` variant (or `ReferenceResolver` over a
-  `StoreContext`); `StoreContext`, the store-backed `ResolutionContext`, lives in this lane. Sync's index step
-  (`crates/index/src/index/resolve_step.rs`) calls `resolve_store_references_with_progress`; nothing calls
-  `resolve_store_references_in_files_with_progress` yet (sync's pass 1 is its planned caller).
+  `StoreContext`); `StoreContext`, the store-backed `ResolutionContext`, lives in this lane. Sync's
+  `resolve_scoped_step` (`crates/index/src/index/resolve_scoped_step.rs`) makes both calls: with no file list
+  (`resolve_step.rs:31`, the cold build's resolution and a sync's sweep) it calls
+  `resolve_store_references_with_progress` (`resolve_scoped_step.rs:68`); with a sync's changed files (pass 1,
+  `run_sync.rs:122`) it calls `resolve_store_references_in_files_with_progress` (`resolve_scoped_step.rs:66`).
 
 ## Fork to Rust mapping (Rust only; there is one port)
 
