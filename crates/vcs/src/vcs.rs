@@ -26,7 +26,7 @@ pub trait Vcs {
     /// crates/source-files/src/discover/git/ls_files_staged.rs:10-12.
     fn files(&self, dir: &Path) -> Result<WorkingCopyFiles, VcsError>;
 
-    /// 5. Whether the working copy `dir` is in ignores `path`.
+    /// 5. Whether the working copy `dir` is in ignores `path`; a relative `path` is taken relative to `dir`.
     /// Reproduces crates/source-files/src/discover/git/is_ignored_by_enclosing_repo.rs:9-11.
     fn is_ignored(&self, dir: &Path, path: &Path) -> Result<bool, VcsError>;
 

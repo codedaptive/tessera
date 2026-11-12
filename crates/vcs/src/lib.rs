@@ -63,6 +63,8 @@ mod child_activity_tests;
 #[cfg(test)]
 mod git_env_policy_tests;
 #[cfg(test)]
+mod git_changed_between_tests;
+#[cfg(test)]
 mod git_env_removes_tests;
 #[cfg(test)]
 mod git_vcs_default_tests;

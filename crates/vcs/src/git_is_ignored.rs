@@ -8,9 +8,11 @@ use std::path::Path;
 
 /// `git check-ignore -q <path made absolute>` run in `dir`, as
 /// crates/source-files/src/discover/git/is_ignored_by_enclosing_repo.rs:9-11 asks it: exit 0 is ignored, exit 1
-/// is not ignored, anything else its `reply_error`. A path that cannot be made absolute is passed as given.
+/// is not ignored, anything else its `reply_error`. A relative `path` is taken relative to `dir` (git runs there,
+/// not in this process's directory); `dir.join(path)` is passed as it is when it cannot be made absolute.
 pub(crate) fn git_is_ignored(policy: GitEnvPolicy, dir: &Path, path: &Path) -> Result<bool, VcsError> {
-    let absolute = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
+    let joined = dir.join(path);
+    let absolute = std::path::absolute(&joined).unwrap_or(joined);
     match git_run(dir, &["check-ignore", "-q", &absolute.to_string_lossy()], policy) {
         GitReply::Ok(_) => Ok(true),
         GitReply::Exit { status: Some(1), .. } => Ok(false),

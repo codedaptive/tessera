@@ -2,8 +2,8 @@
 
 use super::GitEnvPolicy;
 
-/// The one `Vcs` implementation: each question is a bounded git call (`git_run`) under `policy`, which every call
-/// passes on (the worktree hook uses Hook, everything else Lifecycle).
+/// The one `Vcs` implementation: each question is one to three bounded git calls (`git_run`) under `policy`, which
+/// every call passes on (the worktree hook uses Hook, everything else Lifecycle).
 #[derive(Debug, Clone, Copy)]
 pub struct GitVcs {
     pub policy: GitEnvPolicy,
