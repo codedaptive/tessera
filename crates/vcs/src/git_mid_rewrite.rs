@@ -14,7 +14,7 @@ const GIT_LOCKS: [&str; 2] = ["index.lock", "HEAD.lock"];
 /// folder (a main checkout), or the target a `.git` pointer file names (a linked worktree or submodule), joined to
 /// `dir` (an absolute target replaces `dir`). The pointer is read with vcs's one gitdir parse (`gitdir_target`), so a
 /// blank first `gitdir:` line reads the following line. No `.git`, an unreadable or non-UTF-8 `.git`, a pointer
-/// naming no target and a missing target folder are all false. Read from disk, not asked of git: it runs on every
+/// naming no target and a missing target folder are all false. Read from disk, not asked of git: it will run on every
 /// emission.
 pub(crate) fn git_mid_rewrite(dir: &Path) -> bool {
     let git_dir = match read_dot_git_entry(dir) {
