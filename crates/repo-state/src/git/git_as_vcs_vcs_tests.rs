@@ -3,29 +3,43 @@ use std::path::{Path, PathBuf};
 use super::fake_git::FakeGit;
 use super::{GitAnswer, GitAsVcs, Revision, Vcs, VcsError};
 
+fn rev_parse(option: &str) -> Vec<(PathBuf, Vec<String>)> {
+    vec![(PathBuf::from("/example/checkout"), vec!["rev-parse".into(), option.into()])]
+}
+
 #[test]
-fn root_and_shared_store_translate_answers_and_issue_the_exact_question() {
+fn shared_store_joins_a_relative_answer_onto_the_folder_and_keeps_an_absolute_one() {
+    let dir = Path::new("/example/checkout");
+    for (text, expected) in [(".git", "/example/checkout/.git"), ("/main/checkout/.git", "/main/checkout/.git")] {
+        let git = FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Ok(text.into()));
+        assert_eq!(GitAsVcs(&git).shared_store(dir), Ok(PathBuf::from(expected)));
+        assert_eq!(*git.calls.borrow(), rev_parse("--git-common-dir"));
+    }
+}
+
+#[test]
+fn working_copy_root_is_the_answer_as_printed() {
+    let dir = Path::new("/example/checkout");
+    let git = FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Ok("/example/checkout".into()));
+    assert_eq!(GitAsVcs(&git).working_copy_root(dir), Ok(PathBuf::from("/example/checkout")));
+    assert_eq!(*git.calls.borrow(), rev_parse("--show-toplevel"));
+}
+
+#[test]
+fn root_and_shared_store_pass_git_failures_through_unjoined() {
     let dir = Path::new("/example/checkout");
     let cases = [
-        (GitAnswer::Ok("relative/path".into()), Ok(PathBuf::from("relative/path"))),
-        (GitAnswer::Ok(String::new()), Err(VcsError::Failed(String::new()))),
-        (GitAnswer::Exit { status: Some(128), stderr: "fatal: NOT A GIT REPOSITORY\n".into() }, Err(VcsError::NotAWorkingCopy)),
-        (GitAnswer::Exit { status: Some(1), stderr: " not a git repository \n".into() }, Err(VcsError::Failed("not a git repository".into()))),
-        (GitAnswer::Exit { status: Some(128), stderr: "  permission denied\n".into() }, Err(VcsError::Failed("permission denied".into()))),
-        (GitAnswer::Exit { status: None, stderr: " stopped \n".into() }, Err(VcsError::Failed("stopped".into()))),
-        (GitAnswer::Unavailable, Err(VcsError::Unavailable)),
+        (GitAnswer::Exit { status: Some(128), stderr: "fatal: NOT A GIT REPOSITORY\n".into() }, VcsError::NotAWorkingCopy),
+        (GitAnswer::Exit { status: Some(128), stderr: "  permission denied\n".into() }, VcsError::Failed("permission denied".into())),
+        (GitAnswer::Unavailable, VcsError::Unavailable),
     ];
     for (answer, expected) in cases {
         for (root, option) in [(true, "--show-toplevel"), (false, "--git-common-dir")] {
             let git = FakeGit::new(|_: &Path, _: &[&str]| answer.clone());
             let bridge = GitAsVcs(&git);
             let actual = if root { bridge.working_copy_root(dir) } else { bridge.shared_store(dir) };
-            if matches!(&answer, GitAnswer::Ok(text) if text.is_empty()) {
-                assert!(matches!(actual, Err(VcsError::Failed(_))));
-            } else {
-                assert_eq!(actual, expected);
-            }
-            assert_eq!(*git.calls.borrow(), vec![(dir.to_path_buf(), vec!["rev-parse".into(), option.into()])]);
+            assert_eq!(actual, Err(expected.clone()));
+            assert_eq!(*git.calls.borrow(), rev_parse(option));
         }
     }
 }

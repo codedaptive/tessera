@@ -47,6 +47,8 @@ mod test_dir_deref_tests;
 #[cfg(test)]
 mod test_dir_subdir_tests;
 #[cfg(test)]
+mod git_as_vcs_ask_tests;
+#[cfg(test)]
 mod git_as_vcs_vcs_tests;
 #[cfg(test)]
 mod git_as_vcs_hooks_dir_tests;

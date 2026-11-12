@@ -45,6 +45,8 @@ pub use worktree_mismatch_warning::worktree_mismatch_warning;
 #[cfg(test)]
 mod classify_nested_repository_tests;
 #[cfg(test)]
+mod classify_nested_repository_vcs_tests;
+#[cfg(test)]
 mod common_dir_answer_of_tests;
 #[cfg(test)]
 mod detect_worktree_index_mismatch_tests;

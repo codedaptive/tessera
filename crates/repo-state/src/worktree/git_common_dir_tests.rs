@@ -7,7 +7,7 @@ use crate::VcsError;
 fn the_shared_git_folder_is_resolved_against_the_asked_directory() {
     let dir = temp_dir("git-common-dir");
     std::fs::create_dir(dir.join(".git")).unwrap();
-    let vcs = FakeVcs { shared_store: Box::new(|_| Ok(".git".into())), ..FakeVcs::default() };
+    let vcs = FakeVcs { shared_store: Box::new(|dir| Ok(dir.join(".git"))), ..FakeVcs::default() };
     assert_eq!(git_common_dir(&vcs, &dir), Some(dir.join(".git")));
     assert_eq!(*vcs.calls.borrow(), vec![("shared_store", dir.to_path_buf())]);
 }

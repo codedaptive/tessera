@@ -41,16 +41,17 @@ impl Vcs for GitAsVcs<'_> {
         Err(VcsError::Unavailable)
     }
 
-    /// `git rev-parse --git-common-dir` in `dir`, as printed.
+    /// `git rev-parse --git-common-dir` in `dir`. git prints it relative to `dir` unless it is absolute, so it is
+    /// joined onto `dir` (an absolute answer kept), as `GitVcs` answers.
     fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError> {
-        self.ask(dir, &["rev-parse", "--git-common-dir"])
+        self.ask(dir, &["rev-parse", "--git-common-dir"]).map(|path| dir.join(path))
     }
 
     fn sibling_working_copies(&self, _: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> {
         Err(VcsError::Unavailable)
     }
 
-    /// `git rev-parse --show-toplevel` in `dir`, as printed.
+    /// `git rev-parse --show-toplevel` in `dir`, as printed (git prints it absolute), as `GitVcs` answers.
     fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError> {
         self.ask(dir, &["rev-parse", "--show-toplevel"])
     }
