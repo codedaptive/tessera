@@ -48,7 +48,7 @@ A query the adapter skips (exit 4) leaves no answer file. `<out>/skipped.tsv` st
 old skip list. The comparer reads both sets' skip lists: a listed missing answer is SKIPPED, and a key either
 list names that neither set answers is also SKIPPED once, with the left reason taking precedence. Thus CLI-only
 rows skipped by both remain visible in the report and tally. Answers present on both sides still compare even if
-listed. Use `--only-queries` for Tessera: scenarios are not wired by this corpus order.
+listed. `--only-queries` runs no scenarios; Tessera's run takes them too, so neither side needs it.
 
 K-28 tags identify fewer non-blank result lines supported by Tessera's status evidence: unresolved references for
 callers/callees/impact, or unresolved references/no search sidecar for search. A tag labels the mismatch; it
@@ -162,7 +162,8 @@ stdout for a fork CLI run, or unwrapped MCP text for fork MCP and Tessera runs, 
 ## The scenarios
 
 Each runs on its own throwaway corpus clone with its own state dir, through the adapter only, and prints a
-transcript: the answers it asked for and yes/no verdicts on what it observed.
+transcript: the answers it asked for and yes/no verdicts on what it observed. Both sides run them:
+`bin/run-harness.sh tessera` without `--only-queries` runs them for Tessera.
 
 | Scenario | What it checks |
 |---|---|
@@ -173,6 +174,17 @@ transcript: the answers it asked for and yes/no verdicts on what it observed.
 
 Verdicts, not raw job lines: when a watcher sync lands is timing, so the transcript states the order facts the
 spec fixes (SPEC 9-10) and nothing that moves between runs.
+
+A step the side's adapter cannot answer (exit 4) prints `not run: <reason>` in place of its answer, and a verdict
+that depends on that step prints `<label>: not run: <reason>`; a scenario whose index is skipped prints
+`scenario not run: <reason>` and stops. The step helpers are in `bin/scenario_steps.sh`. Known not run for
+Tessera today: `checkpoint` (no CLI command yet), `--fresh` queries and `fresh:true` calls (S-112), and all of
+`builder-queue` (Tessera has no cold-build hold).
+
+`bin/judge-scenarios.sh [LEFT] [RIGHT]` judges the yes/no verdicts of RIGHT's transcripts against LEFT's (defaults
+`golden/fork/scenarios` and `$PARITY_WORK/answers/tessera/scenarios`): it prints each scenario's verdict tally
+and the verdicts that are different, not run or missing, and fails on any different or missing. Answer text is reported, not judged: the fork's
+transcripts hold CLI output and Tessera's MCP text (S-60).
 
 ## What is normalised
 
