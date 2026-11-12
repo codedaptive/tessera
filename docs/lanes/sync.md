@@ -115,7 +115,8 @@ Test-only items are not listed.
   `pick_nearest_indexed_sibling`, `SiblingIndex`; `GitCommitDistance`, `CommitDistance`;
   `classify_nested_repository_vcs`, `nested_repository_below`, `NestedRepository`, `NestedVerdict`.
 - **git/:** `Vcs`, `GitVcs` (re-exported from `::vcs`), and, for tests, `FakeVcs`, `TestDir` and `temp_dir`. The
-  worktree functions take a `&dyn Vcs`. Calls through `GitVcs` are bounded by vcs's `git_run`: 10 s with no
+  worktree functions that ask git take a `&dyn Vcs`; the notice, the warning and `pick_nearest_indexed_sibling` take
+  none. Calls through `GitVcs` are bounded by vcs's `git_run`: 10 s with no
   progress, 60 s in all.
 - **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
   `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`.
