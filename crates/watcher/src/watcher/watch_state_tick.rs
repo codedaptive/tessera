@@ -3,8 +3,9 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+use vcs::{GitVcs, Vcs};
+
 use super::degrade_reasons::root_gone_reason;
-use super::git_operation_in_progress::git_operation_in_progress;
 use super::watch_state::WatchState;
 
 /// Longest the watcher holds bursts for one git operation. git removes its lock when the command ends; a lock left
@@ -39,7 +40,7 @@ impl WatchState {
         if self.stopped || !self.flush_at.is_some_and(|at| at <= now) {
             return;
         }
-        if git_operation_in_progress(&self.root) {
+        if GitVcs::default().mid_rewrite(&self.root).unwrap_or(false) {
             let since = *self.quiet_since.get_or_insert(now);
             if now.duration_since(since) < MAX_GIT_QUIET {
                 self.flush_at = Some(now + self.debounce);

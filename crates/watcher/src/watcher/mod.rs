@@ -3,7 +3,7 @@
 //! overflow and degrade on exhaustion, and hand each burst on as a `ChangeSet`.
 //!
 //! `FileWatcher` is the handle; `WatchState` is everything its thread owns, one method per file; the rest are the
-//! pieces it is made of (the filter, the pending set, the tree walk, the error and git-lock checks).
+//! pieces it is made of (the filter, the pending set, the tree walk, the error check).
 
 mod change_set;
 mod classify_watch_error;
@@ -21,7 +21,6 @@ mod file_watcher_is_active;
 mod file_watcher_scope;
 mod file_watcher_start;
 mod file_watcher_stop;
-mod git_operation_in_progress;
 mod is_always_ignored;
 mod max_dir_watches;
 mod path_verdict;
@@ -88,8 +87,6 @@ mod file_watcher_scope_tests;
 mod file_watcher_start_tests;
 #[cfg(test)]
 mod file_watcher_stop_tests;
-#[cfg(test)]
-mod git_operation_in_progress_tests;
 #[cfg(test)]
 mod is_always_ignored_tests;
 #[cfg(test)]
