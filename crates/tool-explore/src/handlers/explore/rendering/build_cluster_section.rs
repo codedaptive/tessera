@@ -98,7 +98,7 @@ pub(crate) fn build_cluster_section(
             next.shrunk = true;
         }
         selected[0].1 = next;
-        // The header names the cluster's symbols, not its text, so the one measured above is kept.
+        // The header measured before this re-render is kept; it is not rebuilt from the shrunk parts, as in the fork.
         let kept = std::mem::take(&mut assembled.0);
         assembled = assemble_cluster_parts(ctx, &plan, &selected, gap_budget, header_limit);
         assembled.0 = kept;

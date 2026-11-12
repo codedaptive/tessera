@@ -1,8 +1,9 @@
 //! Source-order assembly and header bias are measured from the selected cluster parts; `header_limit` caps the header's length.
-use super::{bare_section_text, cluster_header, ClusterPlan, ClusterRender, RenderContext};
+use super::{bare_section_text, ClusterPlan, ClusterRender, RenderContext};
 use ::graph::graph::reader::GraphReader;
 use crate::explore::dedup::merge_ranges;
 use crate::explore::session::ExploreLineRange;
+use crate::explore::source::cluster_header;
 use crate::explore::source::join_parts_with_named_gaps;
 use crate::explore::source::symbols_not_in_ranges;
 use crate::explore::source::ElidedSymbolRef;

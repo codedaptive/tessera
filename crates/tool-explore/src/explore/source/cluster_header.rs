@@ -1,7 +1,7 @@
 //! A cluster section's header lists fewer names when it must fit a length, so an overrun is paid from names, not source.
-use crate::explore::source::bias_header_symbols;
-use crate::explore::source::file_section_header;
-use crate::explore::source::ElidedSymbolRef;
+use super::bias_header_symbols;
+use super::file_section_header;
+use super::ElidedSymbolRef;
 use ::search::search::js_length;
 
 /// The header for `path` listing up to `cap` names (elided symbols first, then by frequency) with a `+N more` tail.
