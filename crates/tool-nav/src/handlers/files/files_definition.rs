@@ -8,7 +8,7 @@ use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 /// The fork's entry in its `tools` list, word for word: name, description, the input schema (`path`, `pattern`,
 /// `format`, `includeMetadata`, `maxDepth`, `projectPath`, in the fork's order; the server marks `projectPath`
 /// required) and the read-only annotations. The `fresh` and `checkpoint` properties the fork adds to every tool it
-/// lists are not here: they come with their behaviour.
+/// lists are not here: `ProjectTool::definition` adds them to the served schema.
 pub fn files_definition() -> Value {
     json!({
         "name": "codegraph_files",

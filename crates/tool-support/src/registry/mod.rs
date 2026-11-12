@@ -19,6 +19,8 @@ pub use refuse_sensitive_path::refuse_sensitive_path;
 #[cfg(test)]
 mod not_indexed_text_tests;
 #[cfg(test)]
+mod project_tool_call_tests;
+#[cfg(test)]
 mod refuse_path_argument_tests;
 #[cfg(test)]
 mod refuse_sensitive_path_tests;
