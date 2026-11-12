@@ -15,7 +15,6 @@ mod include_ignored_pattern_for;
 mod is_ignored_by_enclosing_repo;
 mod list_git_ignored_directories;
 mod list_ignored_dirs;
-mod resolve_git_dir;
 pub(in crate::discover) use classify_git_dir::classify_git_dir;
 pub(in crate::discover) use collect_git_files::collect_git_files;
 pub use discover_embedded_repo_roots::discover_embedded_repo_roots;
@@ -30,7 +29,6 @@ pub use include_ignored_pattern_for::include_ignored_pattern_for;
 pub(in crate::discover) use is_ignored_by_enclosing_repo::is_ignored_by_enclosing_repo;
 pub(in crate::discover) use list_git_ignored_directories::list_git_ignored_directories;
 pub(in crate::discover) use list_ignored_dirs::list_ignored_dirs;
-pub(in crate::discover) use resolve_git_dir::resolve_git_dir;
 #[cfg(test)]
 mod classify_git_dir_tests;
 #[cfg(test)]
@@ -59,5 +57,3 @@ mod is_ignored_by_enclosing_repo_tests;
 mod list_git_ignored_directories_tests;
 #[cfg(test)]
 mod list_ignored_dirs_tests;
-#[cfg(test)]
-mod resolve_git_dir_tests;
