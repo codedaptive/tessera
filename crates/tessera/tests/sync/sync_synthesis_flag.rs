@@ -1,7 +1,9 @@
-//! When a sync marks synthesis pending (sync-refresh-synthesis; fork 4fdda779 src/index.ts:1240-1245 per removed
-//! file, 1723-1726 per reopened file). The mark is `SYNTHESIS_PENDING_KEY` in the store's metadata. A sync that
-//! resolves reruns synthesis at its end and sets the key back to "0", so the removal case syncs with resolve off and
-//! reads the "1" it leaves; a rebind runs only in a sync that resolves, so the rebind case reads the rerun instead: Circle's `implements` edge is deleted behind the store's back, and only a rerun drops the
+//! When a sync marks synthesis pending (sync-refresh-synthesis; fork 4fdda779 src/index.ts:1226-1228 before the sync
+//! writes, 1240-1245 per removed file, 1723-1726 per reopened file), and that a cold build that synthesized clears
+//! the mark (`synthesis_step`'s settle). The mark is `SYNTHESIS_PENDING_KEY` in the store's metadata. A sync that
+//! resolves reruns synthesis at its end and sets the key back to "0", so the pending-reference and removal cases
+//! sync with resolve off and read the "1" it leaves; a rebind runs only in a sync that resolves, so the rebind case
+//! reads the rerun instead: Circle's `implements` edge is deleted behind the store's back, and only a rerun drops the
 //! synthesized edge that rests on it. Joins a cold build (`index_repo`), a sync (`sync_repo`), the resolve lane's
 //! synthesis gate and the store's metadata and synthesis tables.
 //!
@@ -9,7 +11,7 @@
 //! (one synthesized edge, Drawable.swift:6 -> Circle.swift:2, resting on Circle's `implements` edge); Helper.swift,
 //! read by synthesis (it names `class`) and touched by no synthesized edge; util.swift, neither.
 
-use ::index::{sync_repo, IndexOptions, NoSearchSink};
+use ::index::{index_repo, sync_repo, IndexOptions, NoSearchSink};
 use ::resolve::synthesis::SYNTHESIS_PENDING_KEY;
 use ::shared::EdgeKind;
 use ::store::Store;
@@ -79,6 +81,34 @@ fn drop_conformance(store: &Store) {
         .collect();
     assert_eq!(ids.len(), 1, "Circle's one conformance edge");
     assert_eq!(store.delete_edges_by_id(&ids).unwrap(), 1);
+}
+
+/// (4) A cold build whose synthesis ran and wrote an edge leaves the key at "0" (`synthesis_step`'s settle).
+#[test]
+fn a_cold_build_that_synthesized_leaves_the_key_at_0() {
+    let fixture = settled("sync-flag-cold", &files());
+    assert_eq!(flag(&fixture.store).as_deref(), Some("0"));
+}
+
+/// (1) Before it writes anything, a sync over a store with references still pending marks synthesis pending; with
+/// resolution off nothing reruns it, so the "1" stays. The edit is to util.swift, which opens nothing itself.
+#[test]
+fn a_sync_with_resolve_off_over_pending_references_leaves_the_key_at_1() {
+    let tree = crate::support::temp_tree("sync-flag-pending");
+    let root = tree.root.join("repo");
+    for (path, body) in files() {
+        crate::support::write(&root, path, body);
+    }
+    let store = Store::open_writer(&tree.root.join("index.db")).unwrap();
+    let off = IndexOptions { indexed_at: Some(1_000), resolve: false, ..IndexOptions::default() };
+    let built = index_repo(&root, &store, &off, &mut NoSearchSink, &mut |_| {}, None).unwrap();
+    assert!(built.success, "{built:?}");
+    assert!(has_pending_references(&store), "a build without resolution leaves its references pending");
+    assert_eq!(flag(&store), None, "no synthesis ran, so nothing set the key");
+    let fixture = Rebind { tree, root, store };
+    fixture.write("util.swift", "func util() {}\n\nfunc other() {}\n");
+    sync(&fixture, false);
+    assert_eq!(flag(&fixture.store).as_deref(), Some("1"));
 }
 
 /// (2) Removing a file a synthesized edge touches (Circle.swift), or one synthesis read (Helper.swift), marks
