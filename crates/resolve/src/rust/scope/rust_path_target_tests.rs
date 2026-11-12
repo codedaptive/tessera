@@ -97,7 +97,7 @@ fn path_answer(p: &RustCaller, r: UnresolvedRef) -> Option<(String, String, u32)
 
 // name-matcher.ts:11146-11150 — module constants are extracted as variables.
 #[test]
-fn fo4_imports_module_const_variable() {
+fn an_imports_path_reaches_a_module_constant_extracted_as_a_variable() {
     let p = path_fixture();
     assert_eq!(p.named("src/core/clients.rs", "SERVER_NAME").kind, NodeKind::Variable);
     assert_eq!(
@@ -108,7 +108,7 @@ fn fo4_imports_module_const_variable() {
 
 // name-matcher.ts:11146-11150 — module variables are path items for references too.
 #[test]
-fn fo4_references_module_const_variable() {
+fn a_references_path_reaches_a_module_constant_extracted_as_a_variable() {
     let p = path_fixture();
     assert_eq!(
         path_answer(&p, path_ref("crate::core::clients::SERVER_NAME", ReferenceKind::Edge(EdgeKind::References), 29, 12)),
@@ -118,7 +118,7 @@ fn fo4_references_module_const_variable() {
 
 // name-matcher.ts:11146-11150 — the call path also accepts a module static.
 #[test]
-fn fo4_calls_module_static_variable() {
+fn a_call_path_reaches_a_module_static() {
     let p = path_fixture();
     assert_eq!(
         path_answer(&p, path_ref("crate::core::clients::CURRENT_VERSION", CALLS, 30, 4)),
@@ -128,14 +128,14 @@ fn fo4_calls_module_static_variable() {
 
 // name-matcher.ts:11146-11150 — an impl constant is not a module's own path item.
 #[test]
-fn fo4_imported_impl_const_is_not_a_path_item() {
+fn an_imports_path_to_an_impl_constant_is_none() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("crate::content::Store::NAME", ReferenceKind::Edge(EdgeKind::Imports), 2, 4)), None);
 }
 
 // name-matcher.ts:11179-11185,11247-11251 — typed calls resolve inherent members.
 #[test]
-fn fo4_call_fully_qualified_inherent_method() {
+fn a_fully_qualified_call_path_reaches_the_types_inherent_method() {
     let p = path_fixture();
     assert_eq!(
         path_answer(&p, path_ref("crate::content::Store::put", CALLS, 22, 4)),
@@ -145,7 +145,7 @@ fn fo4_call_fully_qualified_inherent_method() {
 
 // name-matcher.ts:11183-11185,11232-11235 — a visible type use supplies a two-segment owner.
 #[test]
-fn fo4_call_imported_types_method() {
+fn a_call_through_a_type_a_use_imports_reaches_its_method() {
     let p = path_fixture();
     assert_eq!(
         path_answer(&p, path_ref("Storage::row_store", CALLS, 23, 4)),
@@ -155,7 +155,7 @@ fn fo4_call_imported_types_method() {
 
 // name-matcher.ts:11275-11283 — a typed call can name an enum variant.
 #[test]
-fn fo4_call_enum_variant() {
+fn a_typed_call_path_reaches_an_enum_variant() {
     let p = path_fixture();
     assert_eq!(
         path_answer(&p, path_ref("crate::audit::Value::Bitmap", CALLS, 24, 4)),
@@ -165,35 +165,35 @@ fn fo4_call_enum_variant() {
 
 // name-matcher.ts:11183-11185 — a bare type needs a visible project use.
 #[test]
-fn fo4_unbound_type_call_is_none() {
+fn a_call_through_a_type_no_use_binds_is_none() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("Widget::new", CALLS, 25, 4)), None);
 }
 
 // name-matcher.ts:11183-11185 — Self is not a typed path owner here.
 #[test]
-fn fo4_self_type_call_is_none() {
+fn a_self_type_call_path_is_none() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("Self::new", CALLS, 26, 4)), None);
 }
 
 // name-matcher.ts:11183-11185 — typed references do not resolve as calls.
 #[test]
-fn fo4_typed_reference_is_none() {
+fn a_typed_path_used_as_a_reference_is_none() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("crate::content::Store::put", ReferenceKind::Edge(EdgeKind::References), 27, 12)), None);
 }
 
 // name-matcher.ts:11287-11295 — a namesake's impl is not the requested type's impl.
 #[test]
-fn fo4_namesake_impl_method_is_none() {
+fn a_method_of_a_namesake_types_impl_is_never_the_named_types() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("crate::content::Other::put", CALLS, 28, 4)), None);
 }
 
 // name-matcher.ts:11192-11215 — expand a function-local module use.
 #[test]
-fn fo4_local_module_use_resolves_call() {
+fn a_function_local_module_use_resolves_its_call() {
     let p = path_fixture();
     assert_eq!(
         path_answer(&p, path_ref("service::register", CALLS, 5, 4)),
@@ -203,7 +203,7 @@ fn fo4_local_module_use_resolves_call() {
 
 // name-matcher.ts:11192-11221 — a local use is invisible in another function, including after memoization.
 #[test]
-fn fo4_local_module_use_does_not_escape_function() {
+fn a_function_local_module_use_is_invisible_in_another_function_even_after_memoization() {
     let p = path_fixture();
     let memo = RustMemo::default();
     let cx = RustCx { ctx: &p.ctx, memo: &memo };
@@ -213,7 +213,7 @@ fn fo4_local_module_use_does_not_escape_function() {
 
 // name-matcher.ts:11203-11211 — a local renamed use expands to its project path.
 #[test]
-fn fo4_local_renamed_module_use_resolves_call() {
+fn a_function_local_renamed_module_use_resolves_to_its_project_path() {
     let p = path_fixture();
     assert_eq!(
         path_answer(&p, path_ref("a::take", CALLS, 12, 4)),
@@ -223,7 +223,7 @@ fn fo4_local_renamed_module_use_resolves_call() {
 
 // name-matcher.ts:11195-11201,11219-11221 — a nearer block mod shadows the local use.
 #[test]
-fn fo4_nearer_block_module_blocks_local_use() {
+fn a_nearer_block_mod_shadows_the_function_local_use() {
     let p = path_fixture();
     assert_eq!(path_answer(&p, path_ref("service::register", CALLS, 18, 8)), None);
 }

@@ -2,7 +2,8 @@
 //! `it` list (the U1 file `rust_crate_path_calls.rs` holds 1, 2, 3, 6, 7, 8 and 20). The whole fork fixture is kept, with
 //! every workspace crate, so each namesake (the crate a caller does not depend on, the inline `mod a`s, the fn-local
 //! `Cache`) is present as in the fork. Paths are the fork's own. The fork's `callsFrom` reads `kind name file`, which is
-//! `calls_from` here.
+//! `calls_from` here. Cases 10 and 14 follow the fork's file at the pin 4fdda779, where their answers differ from
+//! f2b04c92's.
 //!
 //! Known limit (case 16, the fork's `it.fails`): the fork's actual answer is pinned as an active test
 //! (`b::Cache::open`, line 19), and the correct answer (`a::Cache::open`, line 10) sits beside it as an ignored test
@@ -474,12 +475,13 @@ fn std_s_default_default_and_string_from_link_nothing_in_the_project() {
 }
 
 #[test]
-fn a_path_to_a_trait_s_function_stays_unlinked_never_a_namesake_struct_s_method() {
-    // fork :539-541 (case 10): `crate::m::SomeTrait::get()` with `shapes.rs`'s struct `SomeTrait` and inherent `get`.
+fn a_path_to_a_trait_s_function_reaches_the_trait_s_own_declaration_never_a_namesake_struct_s_method() {
+    // fork :539-541 at 4fdda779 (case 10): `crate::m::SomeTrait::get()` reaches the trait's own declared `get` in m.rs,
+    // never the inherent `get` of `shapes.rs`'s namesake struct `SomeTrait`.
     let g = Graph::index(FILES);
     assert_eq!(
         calls_from(&g, CALLERS, "via_trait_path"),
-        Vec::<String>::new()
+        [format!("method get {LK}/src/m.rs")]
     );
 }
 
@@ -522,10 +524,10 @@ fn a_path_never_reaches_the_method_of_a_namesake_type_a_function_declares_in_its
 
 #[test]
 fn a_use_in_the_body_shadows_module_a_so_its_a_path_never_reaches_module_a_s_method() {
-    // fork :583-604 (case 14): `use crate::b as a; a::Cache::open()` in `caller` links nothing (its `a` is crate::b, and the
-    // path match declines a head a block's `use` binds); `control_a` (no `use`) reaches module a's `open` (line 4).
+    // fork :583-604 at 4fdda779 (case 14): `use crate::b as a; a::Cache::open()` in `caller` reaches module b's `open`
+    // (line 13), never module a's (its `a` is crate::b); `control_a` (no `use`) reaches module a's `open` (line 4).
     let g = Graph::index(FILES);
-    assert_eq!(g.calls_at(UAK_LIB, "caller"), Vec::<String>::new());
+    assert_eq!(g.calls_at(UAK_LIB, "caller"), [format!("{UAK_LIB}@13")]);
     assert_eq!(g.calls_at(UAK_LIB, "control_a"), [format!("{UAK_LIB}@4")]);
 }
 
