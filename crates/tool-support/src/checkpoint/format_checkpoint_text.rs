@@ -1,4 +1,4 @@
-//! `format_checkpoint_text`: the checkpoint's text line (fork checkpoint.ts:383-395).
+//! `format_checkpoint_text`: the checkpoint's text line (fork 4fdda779 checkpoint.ts:383-395).
 
 use super::{AnswerCheckpoint, Dirty};
 

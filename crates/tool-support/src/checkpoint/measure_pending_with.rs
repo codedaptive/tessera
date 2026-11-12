@@ -10,9 +10,9 @@ use ::store::StoreError;
 
 use crate::project::IndexedProject;
 
-/// The fork counts `getChangedFiles` (checkpoint.ts:232-239): added + modified + removed. `measure` gets the open
-/// project's root and store with default options, so call arguments cannot redirect it; no answer or an error is
-/// `None`, printed `pending=unknown`.
+/// The fork counts `getChangedFiles` (fork 4fdda779 checkpoint.ts:232-239): added + modified + removed. `measure`
+/// gets the open project's root and store with default options, so call arguments cannot redirect it; no answer or an
+/// error is `None`, printed `pending=unknown`.
 pub(super) fn measure_pending_with(
     project: &IndexedProject,
     measure: impl FnOnce(

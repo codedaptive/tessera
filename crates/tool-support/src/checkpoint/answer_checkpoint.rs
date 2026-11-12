@@ -1,4 +1,4 @@
-//! `AnswerCheckpoint`: the workspace state an answer was built against (fork checkpoint.ts:16-35).
+//! `AnswerCheckpoint`: the workspace state an answer was built against (fork 4fdda779 checkpoint.ts:16-35).
 
 use super::Dirty;
 

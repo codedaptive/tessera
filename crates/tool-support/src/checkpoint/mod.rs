@@ -1,5 +1,5 @@
 //! Answer checkpoints: which state of the workspace an answer reflects, and the footer that reports it
-//! (fork src/extensions/host/fresh/checkpoint.ts).
+//! (fork 4fdda779 src/extensions/host/fresh/checkpoint.ts).
 
 mod answer_checkpoint;
 mod append_checkpoint_footer;

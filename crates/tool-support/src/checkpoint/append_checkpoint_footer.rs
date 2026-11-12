@@ -1,4 +1,4 @@
-//! `append_checkpoint_footer`: end a successful answer with its Checkpoint line (fork checkpoint.ts:415-423).
+//! `append_checkpoint_footer`: end a successful answer with its Checkpoint line (fork 4fdda779 checkpoint.ts:415-423).
 
 use ::server_core::protocol::ToolResult;
 use serde_json::{Map, Value};

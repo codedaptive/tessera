@@ -1,4 +1,4 @@
-//! `read_checkpoint`: the checkpoint without a wait (fork checkpoint.ts:266-271, :249-263).
+//! `read_checkpoint`: the checkpoint without a wait (fork 4fdda779 checkpoint.ts:266-271, :249-263).
 
 use std::path::Path;
 
