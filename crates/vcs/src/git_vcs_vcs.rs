@@ -59,7 +59,7 @@ impl Vcs for GitVcs {
         git_nested_repositories(self.policy, dir)
     }
 
-    /// `git_own_repository`, from the file system alone; no call site today.
+    /// `git_own_repository`, from the file system alone; call sites on `Vcs::own_repository`.
     fn own_repository(&self, dir: &Path) -> Result<OwnRepository, VcsError> {
         Ok(git_own_repository(dir))
     }
