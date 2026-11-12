@@ -1,5 +1,4 @@
-//! R-1 rows 1 and 5 are handled by normalising Tessera's answers: after it, an answer differing only in the
-//! program name or the index file name equals the fork's.
+//! Rows 1, 5 and 10 normalise Tessera's program name, index file name and backend line to the fork's.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
 use crate::compare_answer_sets::compare_answer_sets;
@@ -16,23 +15,27 @@ fn checked_in_mappings() -> Vec<(String, String)> {
 }
 
 #[test]
-fn only_normalise_rows_give_mappings() {
+fn checked_in_normalise_rows_give_three_mappings_in_order() {
     assert_eq!(
         checked_in_mappings(),
         vec![
             ("tessera ".to_string(), "codegraph ".to_string()),
-            ("tessera.db".to_string(), "codegraph.db".to_string())
+            ("tessera.db".to_string(), "codegraph.db".to_string()),
+            (
+                "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".to_string(),
+                "**Backend:** node:sqlite (Node built-in) — full WAL + FTS5".to_string(),
+            )
         ]
     );
 }
 
 #[test]
-fn a_tessera_answer_differing_only_in_rows_1_and_5_compares_equal_after_normalising() {
+fn an_answer_differing_only_in_rows_1_5_and_10_compares_equal_after_normalising() {
     let mut subs = vec![("/w/run".to_string(), "<RUN>".to_string())];
     subs.extend(checked_in_mappings());
-    let fork = "Index: <RUN>/repo/.codegraph/codegraph.db\nRun `codegraph sync` to update.\n";
+    let fork = "Index: <RUN>/repo/.codegraph/codegraph.db\nRun `codegraph sync` to update.\n**Backend:** node:sqlite (Node built-in) — full WAL + FTS5\n";
     let tessera = normalise_text(
-        "Index: /w/run/repo/.codegraph/tessera.db\nRun `tessera sync` to update.\n",
+        "Index: /w/run/repo/.codegraph/tessera.db\nRun `tessera sync` to update.\n**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar\n",
         &subs,
     );
     let set = |t: &str| -> AnswerSet {
