@@ -21,37 +21,41 @@ fn edge(source: &str, target: &str) -> Edge {
     }
 }
 
-#[test]
-fn drops_edges_with_a_missing_end() {
-    let t = TempStore::new("stored-endpoints");
-    let f = |id: &str| {
-        node(
-            id,
-            NodeKind::Function,
-            id,
-            id,
-            "a.ts",
-            Language::Typescript,
-            1,
-        )
-    };
-    t.store
-        .write_batch(&StoreBatch {
-            nodes: &[f("a"), f("b")],
-            ..StoreBatch::default()
-        })
-        .expect("write");
-    let mut dropped = 0;
-    let edges = vec![
-        edge("b", "a"),
-        edge("a", "gone"),
-        edge("gone", "b"),
-        edge("a", "b"),
-    ];
-    let kept = keep_stored_endpoints(&t.store, edges, &mut dropped).expect("read");
-    assert_eq!(kept, [edge("b", "a"), edge("a", "b")]);
-    assert_eq!(dropped, 2);
-    let none = keep_stored_endpoints(&t.store, Vec::new(), &mut dropped).expect("read");
-    assert!(none.is_empty());
-    assert_eq!(dropped, 2);
+mod integration {
+    use super::*;
+
+    #[test]
+    fn drops_edges_with_a_missing_end() {
+        let t = TempStore::new("stored-endpoints");
+        let f = |id: &str| {
+            node(
+                id,
+                NodeKind::Function,
+                id,
+                id,
+                "a.ts",
+                Language::Typescript,
+                1,
+            )
+        };
+        t.store
+            .write_batch(&StoreBatch {
+                nodes: &[f("a"), f("b")],
+                ..StoreBatch::default()
+            })
+            .expect("write");
+        let mut dropped = 0;
+        let edges = vec![
+            edge("b", "a"),
+            edge("a", "gone"),
+            edge("gone", "b"),
+            edge("a", "b"),
+        ];
+        let kept = keep_stored_endpoints(&t.store, edges, &mut dropped).expect("read");
+        assert_eq!(kept, [edge("b", "a"), edge("a", "b")]);
+        assert_eq!(dropped, 2);
+        let none = keep_stored_endpoints(&t.store, Vec::new(), &mut dropped).expect("read");
+        assert!(none.is_empty());
+        assert_eq!(dropped, 2);
+    }
 }

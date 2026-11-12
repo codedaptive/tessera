@@ -67,99 +67,103 @@ fn id_of(ctx: &StoreContext<'_>, name: &str) -> String {
     ctx.get_nodes_by_name(name).first().expect(name).id.clone()
 }
 
-#[test]
-fn a_kept_store_error_writes_nothing() {
-    let t = project();
-    let ctx = StoreContext::new(&t.store, t.root());
-    let resolver = ReferenceResolver::new(&ctx);
-    let before = t.store.counts().expect("counts");
-    let _: Vec<String> = ctx.keep(Err(StoreError::ReadOnly));
-    let mut out = StoreResolution::default();
-    let err = persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out);
-    assert!(matches!(err, Err(StoreError::ReadOnly)));
-    assert_eq!(t.store.counts().expect("counts"), before);
-    assert_eq!(out, StoreResolution::default());
-}
+mod integration {
+    use super::*;
 
-#[test]
-fn a_type_member_edge_that_repeats_a_resolved_edge_loses_to_it() {
-    let t = project();
-    let ctx = StoreContext::new(&t.store, t.root());
-    let call = pending(&t)
-        .into_iter()
-        .find(|r| r.reference_name == "MyTool.main")
-        .expect("the static call");
-    // A `references` to the type at the call's own site resolves to the edge the failed call also gives.
-    let same_site = UnresolvedReference {
-        reference_name: "MyTool".into(),
-        reference_kind: EdgeKind::References.into(),
-        row_id: None,
-        ..call.clone()
-    };
-    t.store
-        .write_batch(&StoreBatch {
-            references: &[same_site],
-            ..StoreBatch::default()
-        })
-        .expect("write");
-    let resolver = ReferenceResolver::new(&ctx);
-    let mut out = StoreResolution::default();
-    persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out).expect("persist");
-    let edges = t
-        .store
-        .edges_out(&call.from_node_id, &[EdgeKind::References])
-        .expect("edges");
-    let by: Vec<Option<&str>> = edges
-        .iter()
-        .map(|e| {
-            e.metadata
-                .as_ref()
-                .and_then(|m| m.get("resolvedBy")?.as_str())
-        })
-        .collect();
-    assert_eq!(by, [Some("exact-match")]);
-    assert_eq!(out.duplicate_edges, 1);
-}
+    #[test]
+    fn a_kept_store_error_writes_nothing() {
+        let t = project();
+        let ctx = StoreContext::new(&t.store, t.root());
+        let resolver = ReferenceResolver::new(&ctx);
+        let before = t.store.counts().expect("counts");
+        let _: Vec<String> = ctx.keep(Err(StoreError::ReadOnly));
+        let mut out = StoreResolution::default();
+        let err = persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out);
+        assert!(matches!(err, Err(StoreError::ReadOnly)));
+        assert_eq!(t.store.counts().expect("counts"), before);
+        assert_eq!(out, StoreResolution::default());
+    }
 
-#[test]
-fn resolved_rows_go_and_failed_rows_stay_as_the_unresolved_supertypes() {
-    let t = project();
-    let ctx = StoreContext::new(&t.store, t.root());
-    let tool = id_of(&ctx, "MyTool");
-    // Before the pass both supertype rows are pending.
-    assert_eq!(
-        ctx.get_unresolved_supertype_names(&tool),
-        ["ParsableCommand", "Runner"]
-    );
-    let resolver = ReferenceResolver::new(&ctx);
-    let mut out = StoreResolution::default();
-    persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out).expect("persist");
-    assert_eq!(
-        ctx.get_unresolved_supertype_names(&tool),
-        ["ParsableCommand"]
-    );
-    assert!(ctx
-        .get_unresolved_supertype_names(&id_of(&ctx, "f"))
-        .is_empty());
-    assert!(out.stats.resolved > 0);
-    assert_eq!(out.deleted, out.stats.resolved);
-    assert_eq!(out.parked, out.stats.unresolved);
-    assert!(pending(&t).is_empty());
-}
+    #[test]
+    fn a_type_member_edge_that_repeats_a_resolved_edge_loses_to_it() {
+        let t = project();
+        let ctx = StoreContext::new(&t.store, t.root());
+        let call = pending(&t)
+            .into_iter()
+            .find(|r| r.reference_name == "MyTool.main")
+            .expect("the static call");
+        // A `references` to the type at the call's own site resolves to the edge the failed call also gives.
+        let same_site = UnresolvedReference {
+            reference_name: "MyTool".into(),
+            reference_kind: EdgeKind::References.into(),
+            row_id: None,
+            ..call.clone()
+        };
+        t.store
+            .write_batch(&StoreBatch {
+                references: &[same_site],
+                ..StoreBatch::default()
+            })
+            .expect("write");
+        let resolver = ReferenceResolver::new(&ctx);
+        let mut out = StoreResolution::default();
+        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out).expect("persist");
+        let edges = t
+            .store
+            .edges_out(&call.from_node_id, &[EdgeKind::References])
+            .expect("edges");
+        let by: Vec<Option<&str>> = edges
+            .iter()
+            .map(|e| {
+                e.metadata
+                    .as_ref()
+                    .and_then(|m| m.get("resolvedBy")?.as_str())
+            })
+            .collect();
+        assert_eq!(by, [Some("exact-match")]);
+        assert_eq!(out.duplicate_edges, 1);
+    }
 
-#[test]
-fn a_supertype_answer_remembered_before_the_batch_is_read_again_after_it() {
-    let t = project();
-    let ctx = StoreContext::new(&t.store, t.root());
-    let tool = id_of(&ctx, "MyTool");
-    assert!(ctx.get_supertype_nodes(&tool).is_empty(), "no conformance edge yet");
-    let resolver = ReferenceResolver::new(&ctx);
-    let mut out = StoreResolution::default();
-    persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out).expect("persist");
-    let names: Vec<String> = ctx
-        .get_supertype_nodes(&tool)
-        .into_iter()
-        .map(|n| n.name)
-        .collect();
-    assert_eq!(names, ["Runner"], "the written edge, not the remembered empty answer");
+    #[test]
+    fn resolved_rows_go_and_failed_rows_stay_as_the_unresolved_supertypes() {
+        let t = project();
+        let ctx = StoreContext::new(&t.store, t.root());
+        let tool = id_of(&ctx, "MyTool");
+        // Before the pass both supertype rows are pending.
+        assert_eq!(
+            ctx.get_unresolved_supertype_names(&tool),
+            ["ParsableCommand", "Runner"]
+        );
+        let resolver = ReferenceResolver::new(&ctx);
+        let mut out = StoreResolution::default();
+        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out).expect("persist");
+        assert_eq!(
+            ctx.get_unresolved_supertype_names(&tool),
+            ["ParsableCommand"]
+        );
+        assert!(ctx
+            .get_unresolved_supertype_names(&id_of(&ctx, "f"))
+            .is_empty());
+        assert!(out.stats.resolved > 0);
+        assert_eq!(out.deleted, out.stats.resolved);
+        assert_eq!(out.parked, out.stats.unresolved);
+        assert!(pending(&t).is_empty());
+    }
+
+    #[test]
+    fn a_supertype_answer_remembered_before_the_batch_is_read_again_after_it() {
+        let t = project();
+        let ctx = StoreContext::new(&t.store, t.root());
+        let tool = id_of(&ctx, "MyTool");
+        assert!(ctx.get_supertype_nodes(&tool).is_empty(), "no conformance edge yet");
+        let resolver = ReferenceResolver::new(&ctx);
+        let mut out = StoreResolution::default();
+        persist_batch(&t.store, &ctx, &resolver, &pending(&t), &mut out).expect("persist");
+        let names: Vec<String> = ctx
+            .get_supertype_nodes(&tool)
+            .into_iter()
+            .map(|n| n.name)
+            .collect();
+        assert_eq!(names, ["Runner"], "the written edge, not the remembered empty answer");
+    }
 }

@@ -5,8 +5,8 @@
 //! every tenth reference is resolved again on its own (nothing written) to time a resolved and a failing reference
 //! apart, and the names with the largest by-name answers are listed.
 //!
-//! Run it by hand, in release, one test at a time: `make zone-test-one DIR=crates/tessera/tests/resolve CARGO_TEST_ARGS="--release
-//! -- --ignored --nocapture --test-threads=1 store_perf"`. `TESSERA_PERF_SRC` names another tree to copy instead of
+//! Run it by hand, one test at a time (the validation target builds in release): `make zone-test-one
+//! DIR=crates/tessera/tests/validation CARGO_TEST_ARGS="-- --ignored --nocapture --test-threads=1 store_perf"`. `TESSERA_PERF_SRC` names another tree to copy instead of
 //! each workspace crate's `src/`.
 
 use std::collections::hash_map::DefaultHasher;

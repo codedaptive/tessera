@@ -7,7 +7,8 @@
 //! names what of its fork test it leaves out), and minified-call-targets, prod-to-test-suite, fuzzy-lexical-reach and
 //! fuzzy-case-sensitivity (`cross_file_visibility`, `fuzzy_matching`). `store_parity` runs the store-backed driver
 //! (`resolve_store_references` over a `StoreContext` on a temp-folder store, `support::store_index`) against the
-//! in-memory run on the same files.
+//! in-memory run on the same files; `store_refs_in_files` runs `resolve_store_references_in_files_with_progress` on
+//! a store left with every reference pending (`support::pending_index`).
 //!
 //! Not ported, each for its reason:
 //! - every `sync` case (`CodeGraph.sync`, sync-module-importers.test.ts, the sync halves of named-reexport-module and
@@ -98,7 +99,7 @@ mod rust_use_call;
 mod rust_use_path_module;
 mod rust_use_scopes;
 mod store_parity;
-mod store_perf;
+mod store_refs_in_files;
 mod support;
 mod swift_call_shape;
 mod swift_composition_continuation;
