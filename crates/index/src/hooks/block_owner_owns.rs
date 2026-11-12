@@ -1,7 +1,5 @@
 //! `BlockOwner::owns`: whether one hook block is the project's.
 
-use std::path::Path;
-
 use super::block_owner::BlockOwner;
 use super::root_key::root_key;
 
@@ -11,10 +9,9 @@ impl BlockOwner<'_> {
         match block_root {
             Some(root) => root == self.root,
             None => {
-                let toplevel = self.toplevel.get_or_init(|| {
-                    let answer = self.git.run(self.project_root, &["rev-parse", "--show-toplevel"]);
-                    answer.stdout().map(|out| root_key(Path::new(out)))
-                });
+                let toplevel = self
+                    .toplevel
+                    .get_or_init(|| self.vcs.working_copy_root(self.project_root).ok().map(|top| root_key(&top)));
                 toplevel.as_deref() == Some(self.root.as_str())
             }
         }
