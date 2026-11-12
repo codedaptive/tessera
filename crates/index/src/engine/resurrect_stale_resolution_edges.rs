@@ -2,6 +2,7 @@
 
 use std::collections::HashSet;
 
+use super::distinct_files::distinct_files;
 use super::plan_rebind::plan_rebind;
 use ::store::Store;
 use ::store::StoreError;
@@ -33,10 +34,5 @@ pub(super) fn resurrect_stale_resolution_edges(
         return Ok(Vec::new());
     }
     store.replace_edges_with_references(&ids, &references)?;
-    let mut seen = HashSet::new();
-    Ok(references
-        .into_iter()
-        .filter_map(|reference| reference.file_path)
-        .filter(|file| seen.insert(file.clone()))
-        .collect())
+    Ok(distinct_files(references.into_iter().map(|reference| reference.file_path)))
 }

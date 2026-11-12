@@ -21,6 +21,7 @@ mod check_synthesis;
 mod classify_path;
 mod definition_delta;
 mod definition_pairs;
+mod distinct_files;
 mod heal_zero_node_rows;
 mod incoming_edge;
 mod incoming_edges;
@@ -61,6 +62,8 @@ pub mod engine_test_support;
 mod classify_path_tests;
 #[cfg(test)]
 mod definition_delta_tests;
+#[cfg(test)]
+mod distinct_files_tests;
 #[cfg(test)]
 mod heal_zero_node_rows_tests;
 #[cfg(test)]
