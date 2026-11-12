@@ -7,6 +7,7 @@ mod edge_metadata;
 mod framework_candidates;
 mod frameworks_for;
 mod gate_framework_language;
+mod gate_imports_target;
 mod gate_rust_scope;
 mod has_any_possible_match;
 mod higher_confidence;
@@ -39,6 +40,8 @@ mod frameworks_for_tests;
 #[cfg(test)]
 mod gate_framework_language_tests;
 #[cfg(test)]
+mod gate_imports_target_tests;
+#[cfg(test)]
 mod gate_rust_scope_tests;
 #[cfg(test)]
 mod has_any_possible_match_tests;
@@ -60,6 +63,8 @@ mod resolve_framework_or_ordinary_tests;
 mod resolve_function_ref_tests;
 #[cfg(test)]
 mod resolve_member_chain_tests;
+#[cfg(test)]
+mod resolve_one_imports_target_tests;
 #[cfg(test)]
 mod resolve_one_qualified_supertype_tests;
 #[cfg(test)]
