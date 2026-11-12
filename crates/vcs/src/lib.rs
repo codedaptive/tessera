@@ -47,6 +47,7 @@ mod release_tags_reply;
 mod reply_error;
 mod reply_line;
 mod reply_text;
+mod reply_utf8_line;
 mod revision;
 mod rule_files_in_order;
 mod rule_files_reply;
@@ -114,5 +115,7 @@ mod reply_error_tests;
 mod reply_line_tests;
 #[cfg(test)]
 mod reply_text_tests;
+#[cfg(test)]
+mod reply_utf8_line_tests;
 #[cfg(test)]
 mod vcs_error_display_tests;
