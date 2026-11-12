@@ -9,7 +9,6 @@ mod find_nested_git_repos;
 mod find_unindexed_ignored_repos;
 mod git_dir_kind;
 mod git_visible_files;
-mod gitdir_line;
 mod gitlink_embedded_repo_skipped;
 mod include_ignored_pattern_for;
 mod is_ignored_by_enclosing_repo;
@@ -23,7 +22,6 @@ pub(in crate::discover) use find_nested_git_repos::find_nested_git_repos;
 pub use find_unindexed_ignored_repos::find_unindexed_ignored_repos;
 pub(in crate::discover) use git_dir_kind::GitDirKind;
 pub(in crate::discover) use git_visible_files::git_visible_files;
-pub(in crate::discover) use gitdir_line::gitdir_target;
 pub(in crate::discover) use gitlink_embedded_repo_skipped::gitlink_embedded_repo_skipped;
 pub use include_ignored_pattern_for::include_ignored_pattern_for;
 pub(in crate::discover) use is_ignored_by_enclosing_repo::is_ignored_by_enclosing_repo;
@@ -45,8 +43,6 @@ mod find_unindexed_ignored_repos_tests;
 mod git_dir_kind_tests;
 #[cfg(test)]
 mod git_visible_files_tests;
-#[cfg(test)]
-mod gitdir_line_tests;
 #[cfg(test)]
 mod gitlink_embedded_repo_skipped_tests;
 #[cfg(test)]
