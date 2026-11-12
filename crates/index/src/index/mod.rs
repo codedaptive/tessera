@@ -92,6 +92,8 @@ mod now_ms_tests;
 #[cfg(test)]
 mod pool_shape_tests;
 #[cfg(test)]
+mod resolve_scoped_step_tests;
+#[cfg(test)]
 mod resolve_step_tests;
 #[cfg(test)]
 mod synthesis_step_tests;
