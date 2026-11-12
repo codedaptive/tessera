@@ -267,7 +267,7 @@ answer set. `tessera --mcp` is a usage error (exit 2).
 
 `tessera` runs Tessera through its MCP adapter (`TESSERA_BIN`, botlink) in the run folder
 `PARITY_WORK/runs/lang-tessera`, with one throwaway state dir per language and the owned stop. When `TESSERA_BIN` is
-not an executable, `tool version` fails with exit 3 (`not built`) before anything is created. The cold build answer
+not an executable, `tool version` fails with exit 3 (`not built`) before any run folder is created. The cold build answer
 stays at `<run>/cold-build.txt`, outside the answer set. Each language is compared with its `golden-mcp` golden
 (below); a language without one is FAILED (no fork golden). Cold builds of debug binaries need a longer readiness
 deadline: set `PARITY_READY_TIMEOUT_S` (for example 3600).
