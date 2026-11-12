@@ -85,15 +85,16 @@ fn untracked_folders_collapse_a_wholly_untracked_folder() {
 }
 
 #[test]
-fn ignore_rule_files_expand_a_leading_tilde_with_home() {
+fn ignore_rule_files_are_info_exclude_then_core_excludes_file_with_a_tilde_expanded() {
     let tmp = TempDir::new("vcs-rule-files");
     let repo = init_repo(&tmp.join("repo"));
+    let exclude = repo.join(".git/info/exclude");
     git(&repo, &["config", "core.excludesFile", "~/tessera-it-ignore"]);
     let home = PathBuf::from(std::env::var("HOME").expect("HOME is set"));
-    assert_eq!(GitVcs::default().ignore_rule_files(&repo), Ok(vec![home.join("tessera-it-ignore")]));
+    assert_eq!(GitVcs::default().ignore_rule_files(&repo), Ok(vec![exclude.clone(), home.join("tessera-it-ignore")]));
     let absolute = tmp.join("rules/ignore");
     git(&repo, &["config", "core.excludesFile", absolute.to_str().unwrap()]);
-    assert_eq!(GitVcs::default().ignore_rule_files(&repo), Ok(vec![absolute]));
+    assert_eq!(GitVcs::default().ignore_rule_files(&repo), Ok(vec![exclude, absolute]));
 }
 
 #[test]
@@ -116,26 +117,29 @@ fn untracked_folders_list_an_untracked_clone_as_one_entry() {
     assert_eq!(GitVcs::default().untracked_folders(&repo), Ok(strings(&["clone/", "loose.ts"])));
 }
 
-/// Set by `ignore_rule_files_unset_is_empty` for the child it spawns: the repository the child asks about.
-const CHILD_RULES_REPO: &str = "TESSERA_VCS_RULE_FILES_CHILD_REPO";
+/// Set by `ignore_rule_files_with_core_excludes_file_unset` for the child it spawns: the temp folder holding `repo/`.
+const CHILD_RULES_DIR: &str = "TESSERA_VCS_RULE_FILES_CHILD_DIR";
 
 /// The child's half: runs only inside the child process the test below spawns, with the user's global and system
-/// git config switched off, so `core.excludesFile` is unset whatever this machine's config says.
+/// git config switched off, so `core.excludesFile` is unset whatever this machine's config says. A folder with no
+/// `.git` has no rule file at all; a repository has only its own `info/exclude`.
 #[test]
-fn child_sees_no_rule_files_when_core_excludes_file_is_unset() {
-    let Ok(repo) = std::env::var(CHILD_RULES_REPO) else {
+fn child_sees_only_info_exclude_when_core_excludes_file_is_unset() {
+    let Ok(dir) = std::env::var(CHILD_RULES_DIR) else {
         return;
     };
-    assert_eq!(GitVcs::default().ignore_rule_files(Path::new(&repo)), Ok(vec![]));
+    let (plain, repo) = (Path::new(&dir).to_path_buf(), Path::new(&dir).join("repo"));
+    assert_eq!(GitVcs::default().ignore_rule_files(&plain), Ok(vec![]), "no .git, no exclude file");
+    assert_eq!(GitVcs::default().ignore_rule_files(&repo), Ok(vec![repo.join(".git/info/exclude")]));
 }
 
 #[test]
-fn ignore_rule_files_unset_is_empty() {
+fn ignore_rule_files_with_core_excludes_file_unset() {
     let tmp = TempDir::new("vcs-rule-files-unset");
-    let repo = init_repo(&tmp.join("repo"));
+    init_repo(&tmp.join("repo"));
     let out = std::process::Command::new(std::env::current_exe().expect("test binary"))
-        .args(["--exact", "git_vcs_listing::child_sees_no_rule_files_when_core_excludes_file_is_unset", "--test-threads=1"])
-        .env(CHILD_RULES_REPO, &repo)
+        .args(["--exact", "git_vcs_listing::child_sees_only_info_exclude_when_core_excludes_file_is_unset", "--test-threads=1"])
+        .env(CHILD_RULES_DIR, &tmp.path)
         .env("GIT_CONFIG_GLOBAL", "/dev/null")
         .env("GIT_CONFIG_NOSYSTEM", "1")
         .output()
