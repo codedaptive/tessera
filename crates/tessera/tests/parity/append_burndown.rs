@@ -1,12 +1,22 @@
-//! Append runs without repeating the table header.
+//! Append a run's row to the current table, or keep an older or absent table untouched and start a new one.
 use std::fs::OpenOptions;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::Path;
 
+const HEADER_LINE: &str = "| date | commit | matched | status | files | search | callers | callees | impact | node | K-28 |";
+const SEPARATOR_LINE: &str = "|---|---|---|---|---|---|---|---|---|---|---|";
+
 pub fn append_burndown(path: &Path, row: &str) -> std::io::Result<()> {
-    let mut file = OpenOptions::new().create(true).append(true).open(path)?;
-    if file.metadata()?.len() == 0 {
-        file.write_all(b"| date | commit | status | files | search | callers | callees | impact | node | K-28 |\n|---|---|---|---|---|---|---|---|---|---|\n")?;
+    let mut file = OpenOptions::new().create(true).read(true).append(true).open(path)?;
+    let mut existing = String::new();
+    file.read_to_string(&mut existing)?;
+    let header = format!("{HEADER_LINE}\n{SEPARATOR_LINE}\n");
+    if existing.is_empty() {
+        return file.write_all(format!("{header}{row}").as_bytes());
     }
-    file.write_all(row.as_bytes())
+    if existing.lines().rev().find(|line| line.starts_with("| date |")) == Some(HEADER_LINE) {
+        return file.write_all(row.as_bytes());
+    }
+    let newline = if existing.ends_with('\n') { "" } else { "\n" };
+    file.write_all(format!("{newline}\n{header}{row}").as_bytes())
 }

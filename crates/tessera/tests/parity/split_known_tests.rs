@@ -3,6 +3,7 @@
 use crate::answer_key::AnswerKey;
 use crate::difference::Difference;
 use crate::known_difference::KnownDifference;
+use crate::read_known_differences::read_known_differences;
 use crate::split_known::split_known;
 
 fn row(id: &str, answers: &[&str], normalise: Option<(&str, &str)>) -> KnownDifference {
@@ -21,6 +22,33 @@ fn missing(tool: &str, query: &str) -> Difference {
     Difference::MissingRight {
         key: AnswerKey::new(tool, query),
     }
+}
+
+#[test]
+fn checked_in_known_row_3_excuses_only_queuekit_corpus_answers() {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/parity/known-differences.tsv"
+    ))
+    .unwrap();
+    let known = read_known_differences(&text).unwrap();
+    let flat = missing("files", "queuekit-flat");
+    let grouped = missing("files", "queuekit-grouped");
+    let status = missing("status", "text");
+    let (failures, excused) = split_known(
+        vec![flat.clone(), grouped.clone(), status.clone()],
+        &known,
+        "corpus",
+    );
+    let (swift_failures, swift_excused) = split_known(vec![flat.clone()], &known, "swift");
+    assert_eq!(swift_failures, vec![flat.clone()]);
+    assert!(swift_excused.is_empty());
+    assert_eq!(failures, vec![status]);
+    assert_eq!(excused.len(), 2);
+    assert_eq!(excused[0].0, flat);
+    assert!(excused[0].1.starts_with("#3 "));
+    assert_eq!(excused[1].0, grouped);
+    assert!(excused[1].1.starts_with("#3 "));
 }
 
 #[test]
