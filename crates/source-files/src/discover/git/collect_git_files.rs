@@ -9,11 +9,9 @@ use crate::discover::defaults_only_ignore;
 use crate::discover::find_ignored_embedded_repos;
 use ::shared::GitignoreRules;
 use crate::discover::gitlink_embedded_repo_skipped;
-use crate::discover::ls_files_staged;
 use crate::discover::normalize_path;
-use crate::discover::run_git;
-use crate::discover::staged_entries;
 use crate::discover::UniquePaths;
+use vcs::{GitVcs, Vcs};
 
 /// The fork's `collectGitFiles`: adds to `files`, each path prefixed with `prefix` so it stays relative to the scan
 /// root, the tracked files of `repo_dir` (active submodules expanded) and its untracked, not-ignored files; then
@@ -29,30 +27,24 @@ pub(in crate::discover) fn collect_git_files(
     embedded_roots: &mut Vec<String>,
     include_ignored: Option<&GitignoreRules>,
 ) -> Option<()> {
-    let tracked = ls_files_staged(repo_dir)?;
-    let mut gitlinks = Vec::new();
-    for (rel, is_gitlink) in staged_entries(&tracked) {
-        if is_gitlink {
-            gitlinks.push(rel.to_string());
-        } else {
-            files.insert(normalize_path(&format!("{prefix}{rel}")));
-        }
+    let listed = GitVcs::default().files(repo_dir).ok()?;
+    for rel in &listed.tracked {
+        files.insert(normalize_path(&format!("{prefix}{rel}")));
     }
 
     let defaults = defaults_only_ignore();
     let mut embedded = Vec::new();
-    let untracked = run_git(repo_dir, &["ls-files", "-z", "-o", "--exclude-standard"])?;
-    for rel in untracked.split('\0').filter(|rel| !rel.is_empty()) {
+    for rel in listed.untracked {
         if !rel.ends_with('/') {
             files.insert(normalize_path(&format!("{prefix}{rel}")));
-        } else if classify_git_dir(&repo_dir.join(rel)) == GitDirKind::Embedded && !defaults.ignores(rel) {
-            embedded.push(rel.to_string());
+        } else if classify_git_dir(&repo_dir.join(&rel)) == GitDirKind::Embedded && !defaults.ignores(&rel) {
+            embedded.push(rel);
         }
     }
 
-    if !gitlinks.is_empty() {
+    if !listed.nested.is_empty() {
         let repo_ignore = build_default_ignore(repo_dir);
-        for rel in gitlinks {
+        for rel in listed.nested {
             let rel_dir = if rel.ends_with('/') { rel } else { format!("{rel}/") };
             if !gitlink_embedded_repo_skipped(&rel_dir, prefix, &defaults, &repo_ignore, include_ignored)
                 && classify_git_dir(&repo_dir.join(&rel_dir)) == GitDirKind::Embedded

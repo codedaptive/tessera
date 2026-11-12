@@ -7,8 +7,8 @@ use crate::discover::find_nested_git_repos;
 use crate::discover::list_ignored_dirs;
 use crate::discover::normalize_path;
 use crate::discover::optional_rules;
-use crate::discover::run_git;
 use crate::discover::ScanConfig;
+use vcs::{GitVcs, Vcs};
 
 /// How many skipped repos are named at most: enough to make the point; a caller says "+N more" past it.
 const UNINDEXED_IGNORED_REPO_HINT_CAP: usize = 100;
@@ -18,7 +18,7 @@ const UNINDEXED_IGNORED_REPO_HINT_CAP: usize = 100;
 /// slash, so a caller can name them and offer the opt-in. Default-ignored folders are skipped; empty for a root git
 /// does not know; at most 100.
 pub fn find_unindexed_ignored_repos(root: &Path, config: &ScanConfig) -> Vec<String> {
-    if run_git(root, &["rev-parse", "--git-dir"]).is_none() {
+    if GitVcs::default().shared_store(root).is_err() {
         return Vec::new();
     }
     let defaults = defaults_only_ignore();

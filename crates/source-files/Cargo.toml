@@ -10,6 +10,7 @@ regex.workspace = true
 sha2.workspace = true
 shared = { path = "../shared" }
 tree-sitter.workspace = true
+vcs = { path = "../vcs" }
 
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
