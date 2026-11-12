@@ -4,7 +4,8 @@
 //! `GitVcs`'s own git-only methods off the trait (`hooks_dir`, `release_tags`). It also holds that spawn: the call
 //! (`git_output`, over `git_run`), the no-progress wait (`wait_bounded`, `read_child_activity`) and the environment
 //! policy (`GitEnvPolicy`, `git_env_removes`), which `shared::git` re-exports. `shared::git`'s `git_common_dir` and
-//! `git_worktree_root` call `GitVcs`; the other crates still spawn git themselves.
+//! `git_worktree_root`, repo-state's worktree functions, index's git state and hooks, builder's `check_kit_releases`
+//! and source-files' discovery call it; repo-state's `SystemGit` delegates to it until sync's r24-vcs-sync-remove.
 
 mod change_kind;
 mod changed_path;

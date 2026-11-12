@@ -17,7 +17,7 @@ use super::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, Wo
 use std::path::{Path, PathBuf};
 
 impl Vcs for GitVcs {
-    /// `git_revision`; reproduces crates/index/src/git_state/begin_git_index_state.rs:25.
+    /// `git_revision`; call sites on `Vcs::revision`.
     fn revision(&self, dir: &Path) -> Result<Revision, VcsError> {
         git_revision(self.policy, dir)
     }
@@ -27,64 +27,60 @@ impl Vcs for GitVcs {
         git_changed_between(self.policy, dir, from, to)
     }
 
-    /// `git_dirty_paths`; reproduces crates/index/src/git_state/git_changed_paths.rs:18-57.
+    /// `git_dirty_paths`; call sites on `Vcs::dirty_paths`.
     fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
         git_dirty_paths(self.policy, dir)
     }
 
-    /// `git_files`; reproduces crates/source-files/src/discover/git/collect_git_files.rs:32 and :44.
+    /// `git_files`; call sites on `Vcs::files`.
     fn files(&self, dir: &Path) -> Result<WorkingCopyFiles, VcsError> {
         git_files(self.policy, dir)
     }
 
-    /// `git_is_ignored`; reproduces crates/source-files/src/discover/git/is_ignored_by_enclosing_repo.rs:9-11.
+    /// `git_is_ignored`; call sites on `Vcs::is_ignored`.
     fn is_ignored(&self, dir: &Path, path: &Path) -> Result<bool, VcsError> {
         git_is_ignored(self.policy, dir, path)
     }
 
-    /// `git_ignored_folders`; reproduces crates/source-files/src/discover/git/list_ignored_dirs.rs:12 and
-    /// crates/source-files/src/discover/git/list_git_ignored_directories.rs:15-16.
+    /// `git_ignored_folders`; call sites on `Vcs::ignored_folders`.
     fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
         git_ignored_folders(self.policy, dir)
     }
 
     /// `git_ignore_rule_files`: `<git dir>/info/exclude` (when `dir` has its own `.git`), then `core.excludesFile`;
-    /// reproduces crates/source-files/src/discover/ignore/read_git_exclude_extra_patterns.rs:15-29 and :34-42.
+    /// call sites on `Vcs::ignore_rule_files`.
     fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
         git_ignore_rule_files(self.policy, dir)
     }
 
-    /// `git_nested_repositories`; reproduces
-    /// crates/source-files/src/discover/git/discover_embedded_repo_roots.rs:45-55.
+    /// `git_nested_repositories`; call sites on `Vcs::nested_repositories`.
     fn nested_repositories(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
         git_nested_repositories(self.policy, dir)
     }
 
-    /// `git_untracked_folders`; reproduces crates/source-files/src/discover/git/discover_embedded_repo_roots.rs:38-39.
+    /// `git_untracked_folders`; call sites on `Vcs::untracked_folders`.
     fn untracked_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
         git_untracked_folders(self.policy, dir)
     }
 
-    /// `git_shared_store` (an answer that is not UTF-8 is Failed); reproduces
-    /// crates/repo-state/src/worktree/common_dir_answer_of.rs:13-24; asked by
-    /// crates/shared/src/git/git_common_dir.rs:11-14.
+    /// `git_shared_store` (an answer that is not UTF-8 is Failed); call sites on
+    /// `Vcs::shared_store`.
     fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError> {
         git_shared_store(self.policy, dir)
     }
 
-    /// `git_sibling_working_copies`; reproduces crates/repo-state/src/worktree/list_git_worktrees.rs:14-19.
+    /// `git_sibling_working_copies`; call sites on `Vcs::sibling_working_copies`.
     fn sibling_working_copies(&self, dir: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError> {
         git_sibling_working_copies(self.policy, dir)
     }
 
-    /// `git_working_copy_root` (an answer that is not UTF-8 is Failed); reproduces
-    /// crates/repo-state/src/worktree/git_worktree_root.rs:11-13 and the two other sites the trait lists; asked by
-    /// crates/shared/src/git/git_worktree_root.rs:10-14.
+    /// `git_working_copy_root` (an answer that is not UTF-8 is Failed); call sites on
+    /// `Vcs::working_copy_root`.
     fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError> {
         git_working_copy_root(self.policy, dir)
     }
 
-    /// `git_revision_distance`; reproduces crates/repo-state/src/worktree/git_commit_distance_distance.rs:11-22.
+    /// `git_revision_distance`; call sites on `Vcs::revision_distance`.
     fn revision_distance(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<u64, VcsError> {
         git_revision_distance(self.policy, dir, a, b)
     }

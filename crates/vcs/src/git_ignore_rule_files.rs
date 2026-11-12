@@ -12,8 +12,8 @@ use std::path::{Path, PathBuf};
 /// followed to its per-worktree folder; returned whether or not the file exists), then
 /// `git config --get core.excludesFile` in `dir`, read by `rule_files_reply` with `HOME` for a leading `~`. A failed
 /// config call is an Err only when there is no exclude file to return. Same files, in the same order, as
-/// crates/source-files/src/discover/ignore/read_git_exclude_extra_patterns.rs:15-29 and its `expand_user_path`
-/// (:34-42); that site's `-C <root>` names the folder git already runs in, so it is left out here.
+/// the fork's `readGitExcludeExtraPatterns` and `expandUserPath` (4fdda779 src/extraction/index.ts:567-594, :554-558);
+/// its `-C <rootDir>` names the folder git already runs in, so it is left out here.
 pub(crate) fn git_ignore_rule_files(policy: GitEnvPolicy, dir: &Path) -> Result<Vec<PathBuf>, VcsError> {
     let exclude = info_exclude_file(dir, read_dot_git_entry(dir));
     let reply = git_run(dir, &["config", "--get", "core.excludesFile"], policy);
