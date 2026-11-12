@@ -31,7 +31,8 @@ pointer_case!(submodule_pointer_is_embedded, "gitdir: ../.git/modules/sub\n", Ow
 pointer_case!(worktree_pointer_is_other_working_copy, "gitdir: /r/.git/worktrees/wt\n", OwnRepository::OtherWorkingCopy);
 pointer_case!(windows_submodule_worktree_is_other_working_copy, "gitdir: C:\\r\\.git\\modules\\common\\worktrees\\f\n", OwnRepository::OtherWorkingCopy);
 pointer_case!(pointer_without_gitdir_line_is_embedded, "nothing\n", OwnRepository::Embedded);
-pointer_case!(non_utf8_pointer_is_embedded, b"gitdir: /r/.git/worktrees/\xff\n", OwnRepository::Embedded);
+pointer_case!(non_utf8_bytes_on_another_line_still_find_worktree, b"\xff\xfe junk\ngitdir: /r/.git/worktrees/wt\n", OwnRepository::OtherWorkingCopy);
+pointer_case!(non_utf8_bytes_inside_target_still_parse, b"gitdir: /r/.git/worktrees/\xff\n", OwnRepository::OtherWorkingCopy);
 pointer_case!(newline_crossing_finds_worktree, "gitdir:\n/r/.git/worktrees/wt\n", OwnRepository::OtherWorkingCopy);
 pointer_case!(worktrees_without_following_separator_is_embedded, "gitdir: /r/.git/worktrees\n", OwnRepository::Embedded);
 pointer_case!(worktrees_with_trailing_separator_is_other_working_copy, "gitdir: /r/.git/worktrees/\n", OwnRepository::OtherWorkingCopy);
