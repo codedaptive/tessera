@@ -1,7 +1,7 @@
 //! Narrative is optional; precise named identity survives even when no three-node flow connects.
 use super::{
-    build_dynamic_boundaries, build_polymorphic_boundaries, collect_synth_links, synth_edge_note,
-    ExploreFlow,
+    build_dynamic_boundaries, build_polymorphic_boundaries, collect_synth_links,
+    polymorphic_section_due, synth_edge_note, ExploreFlow,
 };
 use ::tool_support::project::IndexedProject;
 use std::collections::HashSet;
@@ -51,7 +51,7 @@ pub(crate) fn build_flow_narrative(
     } else {
         String::new()
     };
-    let poly = if prefixes.is_none() {
+    let poly = if polymorphic_section_due(flow.named.len(), prefixes.is_some()) {
         build_polymorphic_boundaries(project, flow)
     } else {
         String::new()
