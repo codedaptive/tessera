@@ -9,7 +9,7 @@ use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
 use ::repo_state::detect_worktree_index_mismatch;
 use ::repo_state::worktree_mismatch_notice;
-use ::repo_state::SystemGit;
+use ::repo_state::GitVcs;
 use ::repo_state::WorktreeIndexMismatch;
 use crate::handlers::error_result;
 use crate::handlers::focus::SESSION_FOCUS_ARG;
@@ -63,7 +63,7 @@ impl ProjectTool {
                 "{message}\nRetry the call once; if it persists, continue without codegraph for this task and pass the message above on to the user."
             ))),
         };
-        let mismatch = detect_worktree_index_mismatch(&SystemGit, &call.project_path, &root);
+        let mismatch = detect_worktree_index_mismatch(&GitVcs::default(), &call.project_path, &root);
         // Even an empty trusted focus overwrites any client-provided internal key.
         let mut args = call.args.clone();
         args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));
