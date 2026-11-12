@@ -46,6 +46,32 @@ fn lexical_reach_nodes(file: &str, language: Language) -> Vec<Node> {
     vec![outer, nested]
 }
 
+fn lexical_reach_typescript_local_variable_nodes() -> Vec<Node> {
+    let mut run = func("run", "run", "a.ts", Language::Typescript, 1);
+    run.end_line = 10;
+    let buffer = node(
+        "buffer", NodeKind::Variable, "buffer", "run::buffer", "a.ts", Language::Typescript, 3,
+    );
+    vec![run, buffer]
+}
+
+#[test]
+fn lexical_reach_typescript_rejects_local_variable_from_outside() {
+    // fork name-matcher.ts:14655-14656 and :1773-1778: a body-local variable belongs to that body.
+    let r = uref("caller", "buffer", EdgeKind::References.into(), "a.ts", Language::Typescript, 20);
+    assert_eq!(target(&r, lexical_reach_typescript_local_variable_nodes()), None);
+}
+
+#[test]
+fn lexical_reach_typescript_keeps_local_variable_inside_function() {
+    // fork name-matcher.ts:14655-14656 and :1773-1778: a body-local variable belongs to that body.
+    let r = uref("caller", "buffer", EdgeKind::References.into(), "a.ts", Language::Typescript, 5);
+    assert_eq!(
+        target(&r, lexical_reach_typescript_local_variable_nodes()).map(|(id, _)| id),
+        Some("buffer".into())
+    );
+}
+
 #[test]
 fn lexical_reach_swift_rejects_nested_function_from_outside() {
     // fork name-matcher.ts:14655-14656 and :1733 isLexicallyReachable.
