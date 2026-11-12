@@ -43,7 +43,6 @@ mod integration {
         service.stop(Duration::ZERO);
     }
 
-    // slow: opening the indexed repository and stopping its worker may take time under load.
     #[test]
     fn stopping_twice_and_dropping_logs_a_busy_root_only_once() {
         let root = indexed_repo("service-stop-once-repo");
@@ -82,7 +81,6 @@ mod integration {
         assert_eq!(count, 1, "stopping and Drop must log the busy root only once");
     }
 
-    // slow: starting and stopping the service opens its persistent queue.
     #[test]
     fn ensure_after_stop_does_not_write_a_cold_build() {
         use super::builder_test_support::repo;
@@ -113,7 +111,6 @@ mod integration {
         assert!(!lines.iter().any(|line| line.contains(" job start cold-build ")), "{lines:?}");
     }
 
-    // slow: the retained watcher forces the two-second teardown deadline.
     #[test]
     fn blocked_watcher_teardown_returns_on_its_deadline_then_releases_the_hold() {
         use super::builder_service_stop::HOLD_TEARDOWN;
