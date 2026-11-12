@@ -92,44 +92,48 @@ fn stored_edges(t: &TempStore) -> Vec<String> {
     out
 }
 
-#[test]
-fn resolves_writes_parks_and_counts() {
-    let t = project();
-    let (out, edges) = run(&t, 100);
-    assert_eq!(
-        edges,
-        [
-            "calls caller -> util Some(\"exact-match\")",
-            "extends child -> base Some(\"exact-match\")",
-        ]
-    );
-    assert_eq!(
-        (out.stats.total, out.stats.resolved, out.stats.unresolved),
-        (6, 4, 2)
-    );
-    assert_eq!(out.stats.by_method.values().sum::<usize>(), 4);
-    assert_eq!(
-        (out.edges, out.duplicate_edges, out.dropped_edges),
-        (2, 1, 1)
-    );
-    // Every resolved row goes, the dropped edge's too (the fork deletes what resolved); the failures are parked.
-    assert_eq!((out.deleted, out.parked), (4, 2));
-    assert_eq!(out.counts.pending_references, 0);
-    assert_eq!((out.counts.nodes, out.counts.edges), (4, 2));
-}
+mod integration {
+    use super::*;
 
-#[test]
-fn one_reference_per_batch_gives_the_same_graph() {
-    let (wide, wide_edges) = run(&project(), 100);
-    let (narrow, narrow_edges) = run(&project(), 1);
-    assert_eq!(narrow_edges, wide_edges);
-    assert_eq!(narrow, wide);
-}
+    #[test]
+    fn resolves_writes_parks_and_counts() {
+        let t = project();
+        let (out, edges) = run(&t, 100);
+        assert_eq!(
+            edges,
+            [
+                "calls caller -> util Some(\"exact-match\")",
+                "extends child -> base Some(\"exact-match\")",
+            ]
+        );
+        assert_eq!(
+            (out.stats.total, out.stats.resolved, out.stats.unresolved),
+            (6, 4, 2)
+        );
+        assert_eq!(out.stats.by_method.values().sum::<usize>(), 4);
+        assert_eq!(
+            (out.edges, out.duplicate_edges, out.dropped_edges),
+            (2, 1, 1)
+        );
+        // Every resolved row goes, the dropped edge's too (the fork deletes what resolved); the failures are parked.
+        assert_eq!((out.deleted, out.parked), (4, 2));
+        assert_eq!(out.counts.pending_references, 0);
+        assert_eq!((out.counts.nodes, out.counts.edges), (4, 2));
+    }
 
-#[test]
-fn a_store_without_pending_references_writes_nothing() {
-    let t = TempStore::new("store-driver-empty");
-    let ctx = StoreContext::new(&t.store, t.root());
-    let out = resolve_store_references(&t.store, &ctx, None, 10).expect("resolve");
-    assert_eq!(out, StoreResolution::default());
+    #[test]
+    fn one_reference_per_batch_gives_the_same_graph() {
+        let (wide, wide_edges) = run(&project(), 100);
+        let (narrow, narrow_edges) = run(&project(), 1);
+        assert_eq!(narrow_edges, wide_edges);
+        assert_eq!(narrow, wide);
+    }
+
+    #[test]
+    fn a_store_without_pending_references_writes_nothing() {
+        let t = TempStore::new("store-driver-empty");
+        let ctx = StoreContext::new(&t.store, t.root());
+        let out = resolve_store_references(&t.store, &ctx, None, 10).expect("resolve");
+        assert_eq!(out, StoreResolution::default());
+    }
 }

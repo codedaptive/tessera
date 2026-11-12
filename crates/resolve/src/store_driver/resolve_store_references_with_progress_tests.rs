@@ -37,22 +37,26 @@ fn project() -> TempStore {
     t
 }
 
-#[test]
-fn each_batch_reports_the_references_tried_so_far() {
-    let t = project();
-    let ctx = StoreContext::new(&t.store, t.root());
-    let mut reports = Vec::new();
-    let run = resolve_store_references_with_progress(&t.store, &ctx, None, 2, &mut |n| reports.push(n))
-        .expect("resolve");
-    // The prerequisite phase is one batch of one; the rest two batches of two and one.
-    assert_eq!(reports, [1, 3, 4]);
-    assert_eq!(run.stats.total, 4);
-}
+mod integration {
+    use super::*;
 
-#[test]
-fn the_result_is_the_one_without_progress() {
-    let (t, u) = (project(), project());
-    let with = resolve_store_references_with_progress(&t.store, &StoreContext::new(&t.store, t.root()), None, 3, &mut |_| {});
-    let without = resolve_store_references(&u.store, &StoreContext::new(&u.store, u.root()), None, 3);
-    assert_eq!(with.expect("with"), without.expect("without"));
+    #[test]
+    fn each_batch_reports_the_references_tried_so_far() {
+        let t = project();
+        let ctx = StoreContext::new(&t.store, t.root());
+        let mut reports = Vec::new();
+        let run = resolve_store_references_with_progress(&t.store, &ctx, None, 2, &mut |n| reports.push(n))
+            .expect("resolve");
+        // The prerequisite phase is one batch of one; the rest two batches of two and one.
+        assert_eq!(reports, [1, 3, 4]);
+        assert_eq!(run.stats.total, 4);
+    }
+
+    #[test]
+    fn the_result_is_the_one_without_progress() {
+        let (t, u) = (project(), project());
+        let with = resolve_store_references_with_progress(&t.store, &StoreContext::new(&t.store, t.root()), None, 3, &mut |_| {});
+        let without = resolve_store_references(&u.store, &StoreContext::new(&u.store, u.root()), None, 3);
+        assert_eq!(with.expect("with"), without.expect("without"));
+    }
 }
