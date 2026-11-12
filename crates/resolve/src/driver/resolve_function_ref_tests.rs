@@ -100,7 +100,7 @@ fn lexical_reach_same_file_picks_reachable_namesake() {
 
 #[test]
 fn lexical_reach_cross_file_unreachable_namesake_blocks_guess() {
-    // Fork name-matcher.ts:1601-1608, :1677: unreachable names still count against a cross-file guess.
+    // Fork name-matcher.ts:1601-1608, :1688: unreachable names still count against a cross-file guess.
     let mut nodes = lexical_fixture("a.py", Language::Python);
     nodes.push(at(
         "top", NodeKind::Function, "handler", "handler", "b.py", Language::Python, 1,
@@ -110,7 +110,7 @@ fn lexical_reach_cross_file_unreachable_namesake_blocks_guess() {
 
 #[test]
 fn lexical_reach_outside_nested_same_file_blocks_cross_file_guess() {
-    // Fork name-matcher.ts:1601-1608, :1677: the unreachable same-file name still blocks the guess.
+    // Fork name-matcher.ts:1601-1608, :1688: the unreachable same-file name still blocks the guess.
     let mut nodes = lexical_fixture("a.py", Language::Python);
     nodes.push(at(
         "top", NodeKind::Function, "handler", "handler", "b.py", Language::Python, 1,

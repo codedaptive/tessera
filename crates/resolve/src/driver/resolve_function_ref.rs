@@ -111,7 +111,7 @@ pub(super) fn resolve_function_ref(
         ));
     }
     // An unreachable namesake still counts against a lone cross-file guess: a name several functions use for
-    // themselves is as likely a local's (fork `name-matcher.ts:1677`).
+    // themselves is as likely a local's (fork `name-matcher.ts:1688`).
     match (candidates.as_slice(), named.len()) {
         ([only], 1) => Some(ResolvedRef::new(r, &only.id, 0.8, ResolvedBy::FunctionRef)),
         _ => None,
