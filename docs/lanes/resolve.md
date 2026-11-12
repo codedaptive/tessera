@@ -23,8 +23,8 @@ the fuzzy last resort for Swift and Objective-C
 (`resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`; "Rust resolution"); then the framework
 registry with SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`; "Framework resolution").
 Every other language and the other framework resolvers are later features (the list is at the end). Callback
-synthesis (`synthesis::synthesize_store`) runs at the end of a cold build (S-65, sync's `synthesis_step`); a sync's
-refresh of it (`refresh_synthesis`) is later work (S-91).
+synthesis (`synthesis::synthesize_store`) runs at the end of a cold build (S-65, sync's `synthesis_step`). A sync's
+refresh of it goes through the gated `refresh_synthesis`, which sync does not call yet (S-91, sync-refresh-synthesis).
 
 ## Boundary
 
@@ -61,6 +61,7 @@ refresh of it (`refresh_synthesis`) is later work (S-91).
 | `objc` | `ObjcSite` (`read`, `admits`), `objc_call_shape`, `ObjcShape` |
 | `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk) |
 | `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
+| `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; the interface-impl pass (`interface`, `synthesize_callback_edges`, `synth_passes`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`) and its helpers |
 | `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root` |
 
 ### The `ResolutionContext` trait (what the store lane implements)
@@ -238,6 +239,12 @@ to both products, it brings its guards.
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
   `resolve_store_references_with_progress` reports after each batch; `resolve_store_references_in_files_with_progress`
   does the same for the pending references of a set of files only. Both run their phases through `drive_phases`.
+- `synthesis/`: callback-edge synthesis over the resolved graph (fork 4fdda779 callback-synthesizer.ts); only the
+  interface-impl pass is ported. `synthesize_store` reads the graph through `StoreSynthesisGraph`, then replaces the
+  stored synthesized edges and synthesis inputs in one `Store::replace_synthesized_edges` (a read error returns before
+  any write). `refresh_synthesis` is the fork's gated `refreshSynthesis` (resolution/index.ts:3310-3325), with no
+  interval hold (`CODEGRAPH_SYNTH_MIN_INTERVAL_MS` unset is 0; a hold would be the caller's scheduling).
+  `file_opens_synthesis` is called before a file's rows go, because the store drops its synthesis-input row with them.
 - `test_support/` fixtures for the unit tests (`#[cfg(test)]`).
 
 ## Invariants
