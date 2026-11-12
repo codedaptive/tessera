@@ -37,6 +37,7 @@ mod reconcile;
 mod reextract;
 mod refresh_stats;
 mod refresh_step;
+mod remove_each;
 mod remove_files;
 mod remove_tracked;
 mod replace_bundles;
@@ -50,14 +51,18 @@ mod sync_repo;
 mod sync_result;
 mod sync_run;
 mod sync_run_cancelled;
+mod sync_run_synthesis_marks;
 mod summed_resolution;
 mod sweep_step;
 mod sync_scope;
+mod synthesis_marks;
 pub use sync_paths::sync_paths;
 pub use sync_repo::sync_repo;
 pub use sync_result::SyncResult;
 #[cfg(any(test, feature = "test-support"))]
 pub mod engine_test_support;
+#[cfg(test)]
+mod check_synthesis_tests;
 #[cfg(test)]
 mod classify_path_tests;
 #[cfg(test)]
@@ -90,6 +95,8 @@ mod reextract_tests;
 mod refresh_stats_tests;
 #[cfg(test)]
 mod refresh_step_tests;
+#[cfg(test)]
+mod remove_each_tests;
 #[cfg(test)]
 mod remove_files_tests;
 #[cfg(test)]
