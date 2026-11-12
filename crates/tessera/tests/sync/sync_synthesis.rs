@@ -1,6 +1,6 @@
-//! A sync gives the same synthesized edges as a cold build of the same tree (S-91 Done 3; sync-refresh-synthesis;
+//! A sync gives the same synthesized edges as a cold build of the same tree (S-91, MISSION Done 2; sync-refresh-synthesis;
 //! fork 4fdda779 src/index.ts:1240-1242, 1723-1726 set `synthesis_pending` for a file that opens synthesis, and
-//! :1939-1949 rerun it after the sync). The project: a Swift protocol whose extension's `draw` Circle overrides, which
+//! :1824-1836 rerun it after the sync). The project: a Swift protocol whose extension's `draw` Circle overrides, which
 //! a cold build's synthesis turns into one edge, Drawable.swift:6 -> Circle.swift:2. A sync then edits Circle.swift,
 //! the implementing file, and its synthesized edges are compared with a fresh cold build of the edited tree, both
 //! ways: an edit that adds an implementation (an edge the sync must add) and one that drops the conformance (an edge
