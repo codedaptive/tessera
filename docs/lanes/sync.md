@@ -40,7 +40,8 @@ included; the bracketed number leaves test files out. These are line counts, not
   references (`crates/index/src/index/resolve_scoped_step.rs`), the rebind only reopens
   (`crates/index/src/engine/rebind_step.rs`), and the sweep then resolves every reference still pending
   (`crates/index/src/engine/sweep_step.rs`). A cold build runs `resolve_step` then callback synthesis
-  (`resolve::synthesis::synthesize_store`, from `crates/index/src/index/synthesis_step.rs`).
+  (`resolve::synthesis::synthesize_store`, from `crates/index/src/index/synthesis_step.rs`). A sync reruns synthesis
+  after the sweep when it is pending (`crates/index/src/engine/refresh_step.rs`, `resolve::synthesis::refresh_synthesis`).
 - `crate::shared`: 82 [38]. `ExtractionError`, `PROGRAM_NAME` (`crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3`), and the
   git helpers `canonical_path` and `git_env_removes` (`crates/repo-state/src/worktree/detect_worktree_index_mismatch.rs:7`,
   `crates/repo-state/src/git/system_git_run_within.rs`).
@@ -410,7 +411,9 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    pending references when their target goes
    (`engine/reattach_edges.rs`, `engine/remove_files.rs`).
 8. **Resolution runs in production.** A sync resolves in three steps, `resolve_scoped_step` over the changed files,
-   `rebind_step` and `sweep_step` (`crates/index/src/engine/run_sync.rs`), and a
+   `rebind_step` and `sweep_step` (`crates/index/src/engine/run_sync.rs`); it marks synthesis pending and reruns it
+   after the sweep (`check_synthesis`, `refresh_step`), only when the sync was not cancelled and resolution ran (the
+   fork gates on the flag alone, `src/index.ts:1825`); and a
    cold build with `resolve_step` then `synthesis_step` (callback synthesis; an error is a warning and never fails the
    build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`). The
    engine note of 2026-10-31 that says `NotRun` predates it.
@@ -466,6 +469,6 @@ From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
    `reports/sync-resurrect-design.md`, `reports/sync-resurrect-parked-S20.md`.
 3. **Rebind and reopen: done** (sync-rebind-reopen, f73a5648; it did not wait on group 3). The S-91 parity items:
    the first resolution pass limited to the changed files is done (promoted 2339dc2e), as is cold-build synthesis
-   (`synthesis_step`); sync-time synthesis (`sync-refresh-synthesis`) is next, then importers and
+   (`synthesis_step`) and sync-time synthesis (`sync-refresh-synthesis`, `refresh_step`); next are importers and
    workspace. The named backlog (registry, seed,
    cold build, teardown, fresh, lifecycle CLI) is unchanged (`todo.md`, item 5).
