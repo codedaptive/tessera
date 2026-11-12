@@ -98,7 +98,8 @@ fn edges_follow_a_moved_target_and_rebind_from_a_deleted_one_then_rebind_by_the_
         panic!("{:?}", result.extraction.resolution)
     };
     // The first pass tries lib.rs's three re-export references: two are deleted and the generic `crate` is parked.
-    // Rebinding reopens the two references in a.rs, and the sweep resolves and deletes both: five tried in total.
+    // a.rs's two references were resurrected from its edges into the replaced and removed nodes during re-extraction,
+    // before the first pass, which skips them (a.rs is unchanged); the sweep resolves and deletes both: five tried.
     assert_eq!((run.stats.total, run.deleted, run.parked), (5, 4, 1), "{run:?}");
     assert_eq!(run.counts.pending_references, 0);
     let (_cold_dir, cold_store) = cold(&root);

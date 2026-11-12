@@ -8,8 +8,9 @@ use super::{IndexOptions, IndexProgress, IndexResult, ResolutionOutcome};
 use ::store::Store;
 
 /// Pending references per batch when `IndexOptions::resolve_batch` is 0. The fork defaults to 5,000
-/// (`src/resolution/index.ts:2562`); its `resolveBatchYielding` yields after every reference to keep the liveness
-/// heartbeat alive during a slow batch (`index.ts:2364-2366`), rather than relying on batch size.
+/// (`resolveAndPersistBatched`, `src/resolution/index.ts:2718`); its `resolveBatchYielding` checks for a yield after
+/// every reference (`maybeYield`, `src/resolution/index.ts:2561-2564`) to keep the liveness heartbeat alive during a
+/// slow batch, rather than relying on batch size.
 /// Tessera's CLI command watchdog (`crates/cli-index/src/index_commands/with_command_supervision.rs:11,46-51`) sees liveness
 /// through real progress and database/WAL changes, never a heartbeat thread. Each persisted batch reports progress
 /// and writes to the database, so batch size sets how often a sign of life arrives. At the measured debug-build
