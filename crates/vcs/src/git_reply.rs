@@ -1,6 +1,7 @@
 //! What one git call gave back (`GitReply`), before any caller reads it.
 
-/// The outcome of `git_run`: git's raw stdout on exit 0, its exit and stderr otherwise, or no answer at all.
+/// The outcome of `git_run_with_input` (and `git_run` over it): git's raw stdout on exit 0, its exit and stderr
+/// otherwise, or no answer at all.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum GitReply {
     /// Exit 0: stdout as git wrote it, untrimmed.

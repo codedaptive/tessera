@@ -1,10 +1,11 @@
 //! `Vcs`: the questions Tessera asks the version-control system.
 
-use super::{ChangedPath, OwnRepository, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
+use super::{ChangedPath, OwnRepository, PathContent, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
 use std::path::{Path, PathBuf};
 
-/// The questions of R-24.5 / S-98: eight questions plus questions 9 and 10; a question may have more than one method.
-/// Every method runs in `dir` as given (no walk up to the nearest existing folder) and returns paths as the
+/// The questions of R-24.5 / S-98: eight questions plus questions 9 to 11; a question may have more than one method.
+/// Every method runs in `dir` as given (no walk up to the nearest existing folder; `content_ids` takes its paths
+/// relative to the root of `dir`'s working copy) and returns paths as the
 /// version-control system prints them (not canonicalized; `shared_store`'s answer is joined onto `dir`): callers keep
 /// their own walk-up and canonical step. Each method's doc names the callers that ask its question and the fork code
 /// it reproduces, where there is one (paths from the repository root; `fork :N` is 4fdda779 src/extraction/index.ts:N).
@@ -103,6 +104,15 @@ pub trait Vcs {
     /// crates/watcher/src/watcher/watch_state_tick.rs (`WatchState::tick`, before each emission). No fork
     /// counterpart: the fork's watcher has no such check (Tessera's own, S-110).
     fn mid_rewrite(&self, _dir: &Path) -> Result<bool, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+
+    /// 11. What the working tree holds at each of `paths`, which are relative to the root of `dir`'s working copy
+    /// (unlike `dirty_paths`' answer, relative to `dir`): one answer per path, in the order given. A system that cannot
+    /// answer keeps this default, Unavailable. No call site yet: tools' checkpoint dirty hash will ask it (S-112). The
+    /// fork's `computeUncommittedHash` (src/extensions/host/fresh/checkpoint.ts:196-230), which sorts its entries for
+    /// the hash itself, so the order the hash needs is the caller's to set.
+    fn content_ids(&self, _dir: &Path, _paths: &[String]) -> Result<Vec<PathContent>, VcsError> {
         Err(VcsError::Unavailable)
     }
 }
