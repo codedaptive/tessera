@@ -8,9 +8,9 @@ use std::path::Path;
 /// The fork's `classifyGitDir` (4fdda779 src/extraction/index.ts:903-924), from the file system alone. A `.git` folder
 /// is `Embedded`. A `.git` pointer file is `OtherWorkingCopy` when its target points into some repository's
 /// `.git/worktrees/<name>` or a submodule's `.git/modules/<module>/worktrees/<name>` (either separator), and
-/// `Embedded` otherwise (a submodule checkout); a pointer that is not valid UTF-8 is `Embedded` (the fork decodes
-/// such a file lossily and reads on, so it can answer the worktree case).
-/// `None` when `.git` is missing or neither a folder nor a file. Symbolic links are followed.
+/// `Embedded` otherwise (a submodule checkout). A pointer that is not valid UTF-8 is decoded lossily, as the fork's
+/// `readFileSync(…, 'utf8')` does (one U+FFFD per maximal invalid subpart), and parsed on; an unreadable file is
+/// `Embedded`. `None` when `.git` is missing or neither a folder nor a file. Symbolic links are followed.
 pub(crate) fn git_own_repository(dir: &Path) -> OwnRepository {
     let git = dir.join(".git");
     let Ok(metadata) = fs::metadata(&git) else {
@@ -22,7 +22,8 @@ pub(crate) fn git_own_repository(dir: &Path) -> OwnRepository {
     if !metadata.is_file() {
         return OwnRepository::None;
     }
-    match fs::read_to_string(&git).ok().as_deref().and_then(gitdir_target) {
+    let text = fs::read(&git).ok().map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
+    match text.as_deref().and_then(gitdir_target) {
         Some(target) if points_into_worktrees(target) => OwnRepository::OtherWorkingCopy,
         _ => OwnRepository::Embedded,
     }

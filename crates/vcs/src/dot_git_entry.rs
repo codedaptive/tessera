@@ -5,8 +5,8 @@
 pub(crate) enum DotGitEntry {
     /// A folder: the working copy's own git directory.
     Folder,
-    /// A file (a linked worktree's or submodule's pointer), with its whole text unchanged.
+    /// A file (a linked worktree's or submodule's pointer), with its text, invalid UTF-8 replaced by U+FFFD.
     Pointer(String),
-    /// Missing, neither folder nor file, or a file that cannot be read as UTF-8 text.
+    /// Missing, neither folder nor file, or a file that cannot be read.
     Absent,
 }
