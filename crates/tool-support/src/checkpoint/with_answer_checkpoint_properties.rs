@@ -1,5 +1,5 @@
 //! `with_answer_checkpoint_properties`: a tool definition with the optional `fresh` and `checkpoint` properties
-//! (fork src/mcp/tools.ts:2066-2093).
+//! (fork src/mcp/tools.ts:2067-2094).
 
 use serde_json::{json, Value};
 
