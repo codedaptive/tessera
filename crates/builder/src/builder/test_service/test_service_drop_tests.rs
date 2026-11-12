@@ -11,7 +11,7 @@ mod integration {
 
     #[test]
     fn teardown_waits_for_a_running_jobs_end_before_removing_its_tree_on_success_and_unwind() {
-        // Residual limit: a job stuck beyond the fixture's 60 s end-event ceiling fails teardown and may outlive its
+        // Residual limit: a job stuck beyond a 60 s end-event wait (stop's, then Drop's) fails teardown and may outlive its
         // tree. This job waits on the stop condition itself, so its end is deterministic, with no sleep or timeout delay.
         for panics in [false, true] {
             let (send, take) = mpsc::channel();
