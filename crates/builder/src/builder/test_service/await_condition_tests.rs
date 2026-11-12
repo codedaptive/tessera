@@ -1,4 +1,4 @@
-use std::sync::{mpsc, Condvar, Mutex};
+use std::sync::{mpsc, Arc, Condvar, Mutex};
 use std::thread;
 use std::time::Duration;
 
@@ -65,4 +65,22 @@ fn keeps_waiting_after_notification_that_does_not_satisfy_condition() {
         }, HANG_GUARD));
     });
     assert_eq!(*state.lock().unwrap(), 2);
+}
+
+#[test]
+fn returns_false_when_a_nonzero_limit_passes_after_a_notification_that_does_not_satisfy_condition() {
+    // The waiter runs on its own thread and is not joined, so a wait that ignored its limit fails at the hang
+    // guard instead of hanging the run.
+    let shared = Arc::new((Mutex::new(0_u32), Condvar::new()));
+    let (result, outcome) = mpsc::channel();
+    thread::spawn(move || {
+        let guard = shared.0.lock().unwrap();
+        let notifier = shared.clone();
+        thread::spawn(move || {
+            *notifier.0.lock().unwrap() = 1;
+            notifier.1.notify_all();
+        });
+        let _ = result.send(await_condition(&shared.1, guard, |value| *value == 2, Duration::from_millis(20)));
+    });
+    assert_eq!(outcome.recv_timeout(HANG_GUARD), Ok(false));
 }

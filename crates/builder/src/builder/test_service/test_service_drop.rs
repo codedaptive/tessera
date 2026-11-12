@@ -5,7 +5,7 @@ use std::time::Duration;
 use super::await_condition::await_condition;
 use super::TestService;
 
-// The hang guard: a runner still running 60 s after stop is a hung test. Both waits end on the runner's end
+// The hang guard: a runner still running 60 s after stop returns is a hung test. Both waits end on the runner's end
 // event, never a polling sleep.
 const END_WAIT: Duration = Duration::from_secs(60);
 
@@ -19,7 +19,7 @@ impl Drop for TestService {
             // into an abort, but never report a successful test when its teardown has not observed runner end.
             eprintln!("test service teardown timed out: a writer may outlive its scratch tree");
             if !std::thread::panicking() {
-                panic!("test service runner did not end within 60 s");
+                panic!("test service runner did not end within 60 s of stop returning");
             }
         }
     }
