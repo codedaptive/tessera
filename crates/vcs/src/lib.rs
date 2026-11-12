@@ -3,12 +3,13 @@
 //! implementation, `GitVcs`, whose methods each make one to three bounded git calls (the spawn `git_run`), with
 //! `GitVcs`'s own git-only methods off the trait (`hooks_dir`, `release_tags`). It also holds that spawn: the call
 //! (`git_output`, over `git_run`), the no-progress wait (`wait_bounded`, `read_child_activity`) and the environment
-//! policy (`GitEnvPolicy`, `git_env_removes`), which `shared::git` re-exports. No crate calls `Vcs` yet; the other
-//! crates spawn git themselves.
+//! policy (`GitEnvPolicy`, `git_env_removes`), which `shared::git` re-exports. `shared::git`'s `git_common_dir` and
+//! `git_worktree_root` call `GitVcs`; the other crates still spawn git themselves.
 
 mod change_kind;
 mod changed_path;
 mod child_activity;
+mod dot_git_entry;
 mod git_changed_between;
 mod git_dirty_paths;
 mod git_env_policy;
@@ -32,6 +33,7 @@ mod git_vcs_hooks_dir;
 mod git_vcs_release_tags;
 mod git_vcs_vcs;
 mod git_working_copy_root;
+mod info_exclude_file;
 mod is_revision_id;
 mod listed_entries;
 mod parse_name_status;
@@ -40,11 +42,14 @@ mod parse_revision_count;
 mod parse_staged_entries;
 mod parse_worktree_list;
 mod read_child_activity;
+mod read_dot_git_entry;
 mod release_tags_reply;
 mod reply_error;
 mod reply_line;
 mod reply_text;
+mod reply_utf8_line;
 mod revision;
+mod rule_files_in_order;
 mod rule_files_reply;
 mod sibling_working_copy;
 mod staged_listing;
@@ -83,6 +88,12 @@ mod parse_revision_count_tests;
 #[cfg(test)]
 mod release_tags_reply_tests;
 #[cfg(test)]
+mod info_exclude_file_tests;
+#[cfg(test)]
+mod read_dot_git_entry_tests;
+#[cfg(test)]
+mod rule_files_in_order_tests;
+#[cfg(test)]
 mod rule_files_reply_tests;
 #[cfg(test)]
 mod git_env_removes_tests;
@@ -104,5 +115,7 @@ mod reply_error_tests;
 mod reply_line_tests;
 #[cfg(test)]
 mod reply_text_tests;
+#[cfg(test)]
+mod reply_utf8_line_tests;
 #[cfg(test)]
 mod vcs_error_display_tests;
