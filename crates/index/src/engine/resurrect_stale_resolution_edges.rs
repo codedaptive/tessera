@@ -2,6 +2,7 @@
 
 use std::collections::HashSet;
 
+use super::distinct_files::distinct_files;
 use super::plan_rebind::plan_rebind;
 use ::store::Store;
 use ::store::StoreError;
@@ -18,19 +19,20 @@ const PER_NAME_CEILING: usize = 500;
 /// (`resolution_edges_by_target_name`, counting toward the ceiling only edges up to `counted_up_to` when given),
 /// keeps those `plan_rebind` keeps, and replaces them with their references, pending, in one transaction, for the
 /// next resolution to bind against the graph as it is now. Deleting first matters: a rebind to the same target
-/// writes the same edge again, but one elsewhere would otherwise leave both. Returns the references resurrected.
+/// writes the same edge again, but one elsewhere would otherwise leave both. Returns the distinct source files of
+/// the references written, in first-seen order: the files whose resolution this reopened.
 pub(super) fn resurrect_stale_resolution_edges(
     store: &Store,
     delta: &[String],
     changed: &HashSet<String>,
     counted_up_to: Option<i64>,
-) -> Result<usize, StoreError> {
+) -> Result<Vec<String>, StoreError> {
     let names: Vec<&str> = delta.iter().map(String::as_str).collect();
     let candidates = store.resolution_edges_by_target_name(&names, PER_NAME_CEILING, counted_up_to)?;
     let (ids, references) = plan_rebind(candidates, changed);
     if references.is_empty() {
-        return Ok(0);
+        return Ok(Vec::new());
     }
     store.replace_edges_with_references(&ids, &references)?;
-    Ok(references.len())
+    Ok(distinct_files(references.into_iter().map(|reference| reference.file_path)))
 }

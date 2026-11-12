@@ -5,7 +5,8 @@ use ::extract_base::build_file_record;
 use ::source_files::SourceStat;
 use ::shared::{ExtractionResult, Language};
 
-/// Fill missing reference file paths and languages from the file.
+/// Fill missing reference file paths and languages from the file. The bundle's `text` is left `None`: `extract_one`
+/// fills it.
 pub(super) fn recorded_bundle(
     file_path: &str,
     text: &str,
@@ -37,5 +38,7 @@ pub(super) fn recorded_bundle(
         references,
         record: Some(record),
         errors: result.errors,
+        // `extract_one` moves its text in after this borrow of it.
+        text: None,
     }
 }

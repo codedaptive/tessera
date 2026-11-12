@@ -21,6 +21,7 @@ fn bundle(outcome: FileOutcome, errors: usize) -> FileBundle {
         references: Vec::new(),
         record: None,
         errors: vec![error; errors],
+        text: None,
     }
 }
 

@@ -19,7 +19,7 @@ use super::{
     IndexOptions, IndexPhase,
     IndexProgress, IndexResult, ResolutionOutcome,
 };
-use ::resolve::synthesis::synthesize_store;
+use ::resolve::synthesis::{synthesize_store, SYNTHESIS_PENDING_KEY};
 use ::resolve_base::store_context::StoreContext;
 use ::source_files::ScanSkipStats;
 use ::store::Store;
@@ -35,11 +35,12 @@ use ::search::SearchSink;
 /// the store's writer in sorted path order, `files_per_batch` files per transaction, while later files are still
 /// being extracted; then, unless `options.resolve` is off, resolves the stored references over the store
 /// (`resolve_step`) and, when resolution ran, synthesizes callback edges over the resolved graph
-/// (`synthesize_store`, `synthesis_step`). `store` is expected empty (a cold build deletes no row it did not
-/// write: resolution deletes only the reference rows it resolved). `progress` is called on this thread: initially and per accepted file in
-/// discovery's loop, per file extracted and per batch written, and before and after resolution. `cancel` stops after the
-/// file being handed over: what was written stays written, resolution does not run, and the result says
-/// `cancelled`. An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
+/// (`synthesize_store`, `synthesis_step`), setting `SYNTHESIS_PENDING_KEY` to `"0"` when that succeeded. `store` is
+/// expected empty (a cold build deletes no row it did not write: resolution deletes only the reference rows it
+/// resolved). `progress` is called on this thread: initially and per accepted file in discovery's loop, per file
+/// extracted and per batch written, and before and after resolution. `cancel` stops after the file being handed over:
+/// what was written stays written, resolution does not run, and the result says `cancelled`. An absent scan uses
+/// zero-config settings here; only project entry points load `codegraph.json`.
 ///
 /// Around the writes: with `options.git`, the git state is begun before discovery and, when the build succeeded,
 /// finished (`begin_git_index_state`, `finish_git_index_state`, as a full write). After them, cancelled or not,
@@ -47,8 +48,8 @@ use ::search::SearchSink;
 ///
 /// Errors: a store write during extraction that fails ends the build with that error; a file's own failure never
 /// does. A store error during resolution does not: the extraction's rows stand, the result's `resolution` is
-/// `ResolutionOutcome::Failed` and `success` is false. A synthesis failure is a warning in the result, never an
-/// error or `success = false`.
+/// `ResolutionOutcome::Failed` and `success` is false. A synthesis failure, or a failure to clear the pending flag
+/// after it, is a warning in the result, never an error or `success = false`.
 pub fn index_repo(
     root: &Path,
     store: &Store,
@@ -132,6 +133,7 @@ pub fn index_repo(
     synthesis_step(
         &mut result,
         || synthesize_store(store, &StoreContext::new(store, root)),
+        || store.set_metadata(SYNTHESIS_PENDING_KEY, "0", indexed_at),
         || store.counts().map(|counts| counts.edges),
     );
     result.success = !result.cancelled && !matches!(result.resolution, ResolutionOutcome::Failed { .. });

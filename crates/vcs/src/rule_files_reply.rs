@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 /// Exit 1 (the key is unset) is no files; any other failure is its `reply_error`. A success is stdout trimmed:
 /// blank is no files, otherwise one path, with a leading `~` or `~/` replaced by `home` when there is one (as
-/// crates/source-files/src/discover/ignore/read_git_exclude_extra_patterns.rs:34-42 expands it). Other paths are
+/// the fork's `expandUserPath`, 4fdda779 src/extraction/index.ts:554-558, expands it). Other paths are
 /// kept as written, neither joined nor checked.
 pub(crate) fn rule_files_reply(reply: GitReply, home: Option<&Path>) -> Result<Vec<PathBuf>, VcsError> {
     if let GitReply::Exit { status: Some(1), .. } = reply {
