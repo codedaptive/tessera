@@ -63,9 +63,14 @@ fn json_flag_rows_skip_without_a_call() {
     }
 }
 
+/// With no builder.log and no server.pid in the state dir, `jobs` and `open-dbs` answer empty with exit 0, read
+/// from the state dir alone: no Tessera process is started.
 #[test]
-fn jobs_and_open_dbs_skip_without_a_call() {
-    let dir = side_dir("skip-verbs");
-    assert_skipped(&dir.path, &["jobs"], "not served: jobs");
-    assert_skipped(&dir.path, &["open-dbs"], "not served: open-dbs");
+fn jobs_and_open_dbs_answer_empty_without_a_call() {
+    let dir = side_dir("empty-verbs");
+    for verb in ["jobs", "open-dbs"] {
+        let run = run_adapter(&dir.path, &[verb], &side_env(&dir.path));
+        assert_eq!((run.code, run.stdout.as_str()), (0, ""), "{verb}: {run:?}");
+        assert!(fake_calls(&dir.path).is_empty(), "{verb}: Tessera was called");
+    }
 }

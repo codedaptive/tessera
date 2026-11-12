@@ -15,14 +15,18 @@
 #   mcp-query <dir> <tool> <args...> fork only: one neutral query mapped to MCP, or exit 4 without a fork call
 #   cli <dir> <args...>         the tool's own CLI, unmapped (for a step no neutral verb covers)
 #   call <dir> <name> <json>    one MCP tools/call (codegraph_explore, codegraph_status, ...) through `serve --mcp`
-#                               started in <dir>; prints the answer text
-#   jobs                        the index builder's jobs so far, in order: "<start|end> <kind> <root>[ <status>]"
-#   open-dbs                    the index databases the machine server holds open, sorted, one per line
+#                               started in <dir>; prints the answer text. Tessera skips (exit 4) a call whose
+#                               <json> has `"fresh": true`: it has no fresh wait
+#   jobs                        the index builder's jobs so far, in order: "<start|end> <kind> <root>[ <status>]",
+#                               read from the state dir's builder.log (both tools); empty when there is none
+#   open-dbs                    the index databases the machine server holds open, sorted, one per line (both
+#                               tools; empty when no server runs)
 #   stop                        stop the machine server and the builder of this state dir
 #
 # Environment: PARITY_STATE (absolute state dir; one per run, never the live ~/.codegraph), PARITY_HOME (sandbox
 # HOME), PARITY_FORK (fork only: the built checkout); optional PARITY_IDLE_MS (how long an unused database stays
-# open) and PARITY_COLD_BUILD_DELAY_MS (holds each cold build open that long, so a queue can be observed).
+# open; both tools) and PARITY_COLD_BUILD_DELAY_MS (fork only: holds each cold build open that long, so a queue can
+# be observed; Tessera has no such hold and skips (exit 4) an index run while it is set).
 # Tessera: TESSERA_BIN (executable regular file), optional TESSERA_COMMIT (version label; otherwise binary sha256).
 # PARITY_READY_POLL_S (default 2) and PARITY_READY_TIMEOUT_S (default 1200) bound Tessera's status readiness polling;
 # PARITY_CALL_TIMEOUT_S (default 120) bounds each Tessera call; PARITY_STOP_TIMEOUT_S (default 20) bounds its whole
