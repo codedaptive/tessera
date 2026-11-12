@@ -1,5 +1,6 @@
 //! `Tool` requires these methods in one implementation; project execution is shared in `call_with_answer`.
 use super::project_tool::ProjectTool;
+use crate::checkpoint::with_answer_checkpoint_properties;
 use ::server_core::protocol::SessionCall;
 use ::server_core::protocol::Tool;
 use ::server_core::protocol::ToolCall;
@@ -12,7 +13,7 @@ impl Tool for ProjectTool {
     }
 
     fn definition(&self) -> Value {
-        (self.definition)()
+        with_answer_checkpoint_properties((self.definition)())
     }
 
     /// Bare calls have no trusted engine context, so selection uses the no-builder rules.

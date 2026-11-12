@@ -1,12 +1,14 @@
 # CodeGraph server spec
 
-Decided by Bob, 2026-10-30. Contains only those decisions.
+Decided by Bob, 2026-10-30. Contains only those decisions. R-24 (Bob, 2026-11-11) amended rules 3, 7 and 11 and added rule 19.
 
 ## Server
 
 1. **One server per computer.** It serves any repo or directory on the machine.
 2. **Databases on demand.** A database is opened when a call needs it and closed after **10 minutes** idle. There is no limit on how many are open at once.
-3. **An index always covers the whole repo** of its worktree.
+3. **An index covers the paths its folder holds** (R-24). For a full working copy, that is the whole repo. For a sparse one, it is only the paths checked out.
+   - A sparse folder registered over a base (rule 11) answers for the paths it doesn't hold from its base.
+   - A sparse folder with no base leaves those paths out of its answers, as the fork leaves out files that are not on disk.
 
 ## Launch settings (`serve --mcp …`)
 
@@ -18,9 +20,10 @@ Decided by Bob, 2026-10-30. Contains only those decisions.
 ## Calls
 
 6. **Every call needs a root path** (`projectPath`). A call without one gets: "missing argument: root path to the code you wish to query".
-7. **Worktree hook** (optional, shipped with CodeGraph). A Claude Code `PreToolUse` hook on `mcp__codegraph__.*` sets `projectPath` to the git root of the calling agent's `cwd`.
+7. **Worktree hook** (optional, shipped with CodeGraph). A Claude Code `PreToolUse` hook on `mcp__codegraph__.*` sets `projectPath` to the working-copy root of the calling agent's `cwd`.
    - **When deployed, it always wins.**
    - **When not deployed,** callers pass the path themselves.
+   - **Either way, a call on a registered folder is answered over its base** (R-24). The folder's own rows answer where it has them, its base's rows answer the rest, and the two are merged into one answer that covers the whole repo (rule 11).
 8. **No security or access control** beyond the repo anchor.
 
 ## Index building
@@ -30,7 +33,19 @@ Decided by Bob, 2026-10-30. Contains only those decisions.
 
 ## Worktree indexes
 
-11. **The first call on a worktree with no index copies one in** from a sibling worktree of the same repo and registers it. This is the worktree lifecycle already on `ours`, including cleanup when the worktree is gone and pins.
+11. **A folder gets its index by copy-in, or by registration over a base** (R-24).
+   - **With no registered base, the first call on a worktree with no index copies one in** from a sibling worktree of the same repo, and adds it to the worktree registry. This is the worktree lifecycle already on `ours`, including cleanup when the worktree is gone and pins. Done 2 compares it with the fork.
+   - **Registration.** A caller can register a folder over a *base*: another working copy of the same repo. The base's index answers for what the folder's own layer doesn't hold. A base can have a base of its own, so the folders form a stack. Registration is always explicit and never inferred from version control. codeteam registers each zone over integration (which has a full index) and each request over its zone.
+   - **A registered folder has its own index or an overlay, chosen when it is registered.** Neither is a copy of another index.
+     - An index holds every path the folder holds (rule 3).
+     - An overlay holds only the paths that differ from the base: those that version control reports as changed since the base's revision, plus uncommitted changes.
+   - **The overlay is built by the existing sync.** The sync reads through the base and writes only to the overlay.
+   - **Merged answers.** Where a folder's own layer holds a path, including a deleted path, its rows win and the base's rows for that path are hidden. This applies all the way down the stack.
+     - An edge in a base that points into a hidden row is resolved again, by name, against the merged view. It either finds where its target now is or is reported as unresolved.
+     - A merged answer equals the answer from one index synced with the same changes.
+   - **No mixed revisions.** A layer records the content revision of the base it was built over. When the base has moved, the layer is brought up to date before it answers.
+   - **A landing folds into the base.** When a folder's changes land in its base, the base's index is synced over the paths changed between its revision and the landed one. The same write records the landed revision. Nothing is rebuilt from scratch. A zone lands in integration the same way.
+   - **Cleanup.** When a registered folder is gone, its layer and its registration are removed, as copied indexes are.
 12. **The copy comes from the indexed sibling with the nearest commit.**
 13. **Standing worktrees are pinned**, so they're always open and current as the source for copies.
 
@@ -49,3 +64,10 @@ Decided by Bob, 2026-10-30. Contains only those decisions.
    - bringing pinned standing worktrees current (item 13);
    - noting when a newer Moot Kit release is published, so the `docs/MOOT-KIT-ISSUES.md` entries get rechecked (R-6).
 18. **Each window leaves a record** in the server's state directory: when it ran, each step's result. A failed step is recorded and the window goes on to the next. Tool answers do not show it before parity (Done 1 compares them with the fork); after parity it is shown in status.
+
+## Version control (Bob, 2026-11-11, R-24)
+
+19. **Tessera reads version control and never writes it.** It makes no commit, no ref move, no checkout and no staging write in a user's repo.
+   - **One seam.** Every version-control read in shipped code goes through one trait that names no version-control concept. Git is one implementation of it. Another can be added without touching the code that calls it.
+   - **Exempt:** test helpers that build real repos.
+   - **The one write** into a repo's version-control folder is installing the fork's sync hook, which a user asks for. It lives on the git implementation only, outside the trait, and changes no history.
