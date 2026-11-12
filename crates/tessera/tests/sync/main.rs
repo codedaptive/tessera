@@ -53,6 +53,8 @@ mod sync_measurement;
 mod sync_rebind;
 mod sync_rebind_sequence;
 mod sync_rebind_support;
+mod sync_synthesis;
+mod sync_synthesis_flag;
 mod watch_sync_live;
 mod watch_sync_measurement;
 mod watch_sync_support;
