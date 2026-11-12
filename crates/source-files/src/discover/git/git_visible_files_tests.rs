@@ -1,7 +1,6 @@
 use std::fs;
 
 use crate::discover::git_visible_files;
-use crate::discover::run_git;
 use crate::discover::ScanConfig;
 
 #[test]
@@ -12,8 +11,8 @@ fn applies_the_defaults_to_tracked_files_and_steps_aside_for_an_ignored_root() {
         fs::write(root.join(rel), "x").unwrap();
     }
     fs::write(root.join(".gitignore"), "/child/\n").unwrap();
-    run_git(&root, &["init", "-q"]).unwrap();
-    run_git(&root, &["add", "-f", "app.ts", "dist/out.ts"]).unwrap();
+    shared::test_repo::git(&root, &["init", "-q"]);
+    shared::test_repo::git(&root, &["add", "-f", "app.ts", "dist/out.ts"]);
     let mut files = git_visible_files(&root, &ScanConfig::default()).unwrap();
     files.sort();
     assert_eq!(files, [".gitignore", "app.ts"]);

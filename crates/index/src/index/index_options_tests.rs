@@ -1,7 +1,6 @@
 use super::IndexOptions;
 use ::source_files::ScanConfig;
-use ::repo_state::git::fake_git::not_a_repository;
-use ::repo_state::git::fake_git::FakeGit;
+use ::repo_state::git::fake_vcs::FakeVcs;
 
 #[test]
 fn the_default_leaves_scan_policy_to_the_entry_point_with_resolution() {
@@ -22,7 +21,7 @@ fn the_default_leaves_scan_policy_to_the_entry_point_with_resolution() {
 
 #[test]
 fn cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity() {
-    let git = FakeGit::new(|_, _| not_a_repository());
+    let git = FakeVcs::default();
     let options = IndexOptions {
         scan: None,
         threads: 2,
@@ -46,7 +45,7 @@ fn cloning_for_a_scan_snapshot_keeps_every_non_scan_option_and_git_identity() {
     assert_eq!(snapshot.indexed_at, Some(77));
     assert!(!snapshot.resolve);
     assert_eq!(snapshot.resolve_batch, 5);
-    assert!(std::ptr::eq(snapshot.git.unwrap(), options.git.unwrap()));
+    assert!(std::ptr::addr_eq(snapshot.git.unwrap(), options.git.unwrap()));
     assert!(options.scan.is_none(), "materializing a snapshot does not replace caller intent");
     let mut cloned = snapshot.clone();
     cloned.scan.as_mut().unwrap().exclude.clear();

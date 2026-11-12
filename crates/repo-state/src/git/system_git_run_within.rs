@@ -15,8 +15,9 @@ use ::shared::git::GitEnvPolicy;
 const POLL: Duration = Duration::from_millis(5);
 
 impl SystemGit {
-    /// Runs git with `bound`. Production paths go through `Git::run` at `GIT_TIMEOUT` (5 s); this method serves
+    /// Runs git with `bound`. `Git::run` calls it at `GIT_TIMEOUT` (5 s); this method serves
     /// callers needing another bound, such as test fixtures under load.
+    /// Kept beside the Vcs entry points for callers outside sync until r24-vcs-sync-remove deletes it (S-102).
     pub fn run_within(&self, cwd: &Path, args: &[&str], bound: Duration) -> GitAnswer {
         let mut command = Command::new("git");
         command.args(args).current_dir(cwd).env("LC_ALL", "C");

@@ -1,7 +1,7 @@
 //! `IndexOptions`: how `index_repo` runs a cold build.
 
 use ::source_files::ScanConfig;
-use ::repo_state::Git;
+use ::repo_state::Vcs;
 
 /// The settings of one cold build. Defaults use every core but one for extraction (at least one), one file per
 /// transaction, the clock read once at the start, stored references resolved over the store, and no git state
@@ -29,9 +29,9 @@ pub struct IndexOptions<'a> {
     pub resolve: bool,
     /// Pending references read per resolution batch; 0 is 100.
     pub resolve_batch: usize,
-    /// The git the commit stamp and the dirty paths are read through (`begin_git_index_state`); `None` records no
-    /// git state.
-    pub git: Option<&'a dyn Git>,
+    /// The version-control system HEAD and the dirty paths are read through (`begin_git_index_state`,
+    /// `finish_git_index_state`); `None` records no git state.
+    pub git: Option<&'a dyn Vcs>,
 }
 
 impl Default for IndexOptions<'_> {

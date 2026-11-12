@@ -5,8 +5,8 @@ use super::{index_repo, IndexOptions, IndexPhase, IndexProgress, ResolutionOutco
 use ::shared::EdgeKind;
 use ::store::Store;
 use ::repo_state::git::fake_git::temp_dir;
-use ::repo_state::git::fake_git::FakeGit;
-use ::repo_state::GitAnswer;
+use ::repo_state::git::fake_vcs::FakeVcs;
+use ::repo_state::Revision;
 use crate::NoSearchSink;
 use crate::RecordingSearchSink;
 use crate::SinkCall;
@@ -171,10 +171,11 @@ fn a_failing_sidecar_is_a_warning_and_the_build_still_succeeds() {
 
 #[test]
 fn with_git_a_finished_build_stamps_head_and_a_cancelled_one_leaves_the_stamp_cleared() {
-    let git = FakeGit::new(|_: &std::path::Path, args: &[&str]| match args {
-        ["rev-parse", "HEAD"] => GitAnswer::Ok("head1".into()),
-        _ => GitAnswer::Ok(String::new()),
-    });
+    let git = FakeVcs {
+        revision: Box::new(|_| Ok(Revision("head1".into()))),
+        dirty_paths: Box::new(|_| Ok(vec![])),
+        ..FakeVcs::default()
+    };
     let (root, store) = project("index-repo-git");
     let options = IndexOptions { git: Some(&git), ..IndexOptions::default() };
     index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();

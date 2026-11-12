@@ -1,6 +1,5 @@
 use std::fs;
 
-use crate::discover::run_git;
 use crate::discover::discover_embedded_repo_roots;
 use crate::discover::ScanConfig;
 
@@ -10,10 +9,10 @@ fn finds_untracked_clones_and_opted_in_ignored_ones() {
     for repo in ["vendor-src/lib", "packages/proj-a", "scratch/junk"] {
         fs::create_dir_all(root.join(repo)).unwrap();
         fs::write(root.join(repo).join("a.ts"), "x").unwrap();
-        run_git(&root.join(repo), &["init", "-q"]).unwrap();
+        shared::test_repo::git(&root.join(repo), &["init", "-q"]);
     }
     fs::write(root.join(".gitignore"), "/packages/\n/scratch/\n").unwrap();
-    run_git(&root, &["init", "-q"]).unwrap();
+    shared::test_repo::git(&root, &["init", "-q"]);
     let config = ScanConfig { include_ignored: vec!["packages/".into()], ..Default::default() };
     let mut roots = discover_embedded_repo_roots(&root, &config);
     roots.sort();

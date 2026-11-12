@@ -1,7 +1,6 @@
 use std::fs;
 
 use crate::discover::collect_git_files;
-use crate::discover::run_git;
 use crate::discover::UniquePaths;
 
 #[test]
@@ -11,9 +10,9 @@ fn lists_tracked_and_untracked_files_and_recurses_into_an_untracked_clone() {
     fs::write(root.join("tracked.ts"), "x").unwrap();
     fs::write(root.join("new.ts"), "x").unwrap();
     fs::write(root.join("sub/src/two.ts"), "x").unwrap();
-    run_git(&root.join("sub"), &["init", "-q"]).unwrap();
-    run_git(&root, &["init", "-q"]).unwrap();
-    run_git(&root, &["add", "tracked.ts"]).unwrap();
+    shared::test_repo::git(&root.join("sub"), &["init", "-q"]);
+    shared::test_repo::git(&root, &["init", "-q"]);
+    shared::test_repo::git(&root, &["add", "tracked.ts"]);
     let (mut files, mut embedded) = (UniquePaths::default(), Vec::new());
     collect_git_files(&root, "", &mut files, &mut embedded, None).unwrap();
     let mut listed = files.order.clone();

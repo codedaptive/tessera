@@ -13,7 +13,6 @@ use ::builder::BuilderServiceOptions;
 use ::builder::BuilderTimings;
 use ::index::SyncResult;
 use ::builder::SystemClock;
-use ::repo_state::SystemGit;
 use ::watcher::WatchOptions;
 use ::watch_sync::WatchSyncError;
 use ::watch_sync::WatchSyncOptions;
@@ -34,7 +33,7 @@ impl BuilderProcessOptions {
     /// environment's debounce (`WatchOptions::from_env`) with its syncs, failures and degrade logged, the service's
     /// default timings, the exit grace from `CODEGRAPH_BUILDER_EXIT_GRACE_MS` (default 30 s), and a dead builder's
     /// queue lease waited out for `BUILDER_LEASE_TTL` plus 1 s. Maintenance checks the build's Kit repository record
-    /// through `SystemGit`, whose calls are bounded.
+    /// through `GitVcs`, each call bounded by vcs's `git_run` (10 s without progress, 60 s in all).
     pub fn new(state_dir: impl Into<PathBuf>) -> BuilderProcessOptions {
         let state_dir = state_dir.into();
         let log: Arc<dyn Fn(&str) + Send + Sync> = Arc::new(|line: &str| eprintln!("[CodeGraph builder] {line}"));
@@ -48,7 +47,7 @@ impl BuilderProcessOptions {
             timing: BuilderTimings::default(),
             clock: Arc::new(SystemClock),
             housekeeping: None,
-            kit_releases: Arc::new(|| check_kit_releases(&SystemGit, env!("TESSERA_KIT_REPOS"))),
+            kit_releases: Arc::new(|| check_kit_releases(&::repo_state::GitVcs::default(), env!("TESSERA_KIT_REPOS"))),
         };
         BuilderProcessOptions {
             service,

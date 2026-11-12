@@ -2,11 +2,12 @@
 
 use std::path::Path;
 
-use crate::discover::run_git;
+use vcs::{GitVcs, Vcs};
 
-/// The fork's `isIgnoredByEnclosingRepo`: `git check-ignore -q <root>` succeeds. Git then lists nothing inside
-/// `root`, so the git listing steps aside for the directory walk. Asked only of a folder below its repo's root.
+/// The fork's `isIgnoredByEnclosingRepo`: the working copy `root` is in ignores `root` (made absolute). Git then
+/// lists nothing inside `root`, so the git listing steps aside for the directory walk; a failed answer is not
+/// ignored. Asked only of a folder below its repo's root.
 pub(in crate::discover) fn is_ignored_by_enclosing_repo(root: &Path) -> bool {
     let absolute = std::path::absolute(root).unwrap_or_else(|_| root.to_path_buf());
-    run_git(root, &["check-ignore", "-q", &absolute.to_string_lossy()]).is_some()
+    GitVcs::default().is_ignored(root, &absolute).unwrap_or(false)
 }

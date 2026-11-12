@@ -36,8 +36,10 @@ included; the bracketed number leaves test files out. These are line counts, not
 - `crate::extract`: 54 [26]. `ScanConfig`, `load_scan_config`, `scan_directory`, `build_scope_ignore`
   (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:5`, `crates/repo-state/src/engine/whole_tree_candidates.rs:7`).
 - `crate::resolve`: 6 [6]. The resolution step and dropped-edge resurrection (`crates/index/src/index/resolve_step.rs:8-10`,
-  `crates/index/src/engine/reattach_edges.rs:5`). A sync runs `resolve_step` a second time when the rebind reopened
-  anything (`crates/index/src/engine/rebind_step.rs`). A cold build then runs callback synthesis
+  `crates/index/src/engine/reattach_edges.rs:5`). A sync's first pass resolves only the changed files' pending
+  references (`crates/index/src/index/resolve_scoped_step.rs`), the rebind only reopens
+  (`crates/index/src/engine/rebind_step.rs`), and the sweep then resolves every reference still pending
+  (`crates/index/src/engine/sweep_step.rs`). A cold build runs `resolve_step` then callback synthesis
   (`resolve::synthesis::synthesize_store`, from `crates/index/src/index/synthesis_step.rs`).
 - `crate::shared`: 82 [38]. `ExtractionError`, `PROGRAM_NAME` (`crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3`), and the
   git helpers `canonical_path` and `git_env_removes` (`crates/repo-state/src/worktree/detect_worktree_index_mismatch.rs:7`,
@@ -395,8 +397,9 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 5. **Not ported.** `fresh`, the worktree registry, worktree-seed, worktree-cold-build, worktree-teardown and the
    lifecycle CLI (breakdown items 5-10). `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
    the service but not called; the timer and pass are not built.
-6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1733-1777` at 4fdda779, #1187) and the `pending_refs_*` fields are
-   absent. Pending-only recovery on an unchanged tree is not implemented. Parked as group 3.
+6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1733-1777` at 4fdda779, #1187) is ported as `sweep_step`
+   (`crates/index/src/engine/sweep_step.rs`), but runs only after a first pass that ran: pending-only recovery on an
+   unchanged tree is not implemented, and the `pending_refs_*` fields are absent. Parked as group 3.
 7. **Engine pieces not ported yet** (`reports/sync-engine-notes.md`, "Not ported", 2026-10-31; checked with `rg` over
    `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src` on 2026-11-03): Python resurrection and
    `reopenReferencesThroughRemovedFiles`. Ported: the definition delta, `resurrectStaleResolutionEdges` and the
@@ -406,7 +409,8 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    `write_batch` (sync-resurrect-heal, ef132124); edges moved onto a replaced file's new nodes, or turned back into
    pending references when their target goes
    (`engine/reattach_edges.rs`, `engine/remove_files.rs`).
-8. **Resolution runs in production.** A sync ends with `resolve_step` (`crates/index/src/index/resolve_step.rs`), and a
+8. **Resolution runs in production.** A sync resolves in three steps, `resolve_scoped_step` over the changed files,
+   `rebind_step` and `sweep_step` (`crates/index/src/engine/run_sync.rs`), and a
    cold build with `resolve_step` then `synthesis_step` (callback synthesis; an error is a warning and never fails the
    build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`). The
    engine note of 2026-10-31 that says `NotRun` predates it.
@@ -456,10 +460,12 @@ From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
 2. **Parked group 3** (`sync-resurrect-parked`): the by-name requeue is done in `rebind_step` (f73a5648), with the
    fork's per-name and per-module ceilings. Still open: the bounded parked-reference retry through store's
    `requeue_retryable_parked_references` and `reference_tail::module_reference_keys` (store's read "S7" in
-   `reports/sync-resurrect-design.md`, not settled S-7; on main), and the S-20 pending-only orphan sweep, with resolving
+   `reports/sync-resurrect-design.md`, not settled S-7; on main), and the S-20 sweep's pending-only case (the sweep
+   itself is `sweep_step`, promoted 2339dc2e), with resolving
    and linking progress and `SyncResult.pending_refs_processed`, `_resolved` and `_unresolved`. Design:
    `reports/sync-resurrect-design.md`, `reports/sync-resurrect-parked-S20.md`.
-3. **Rebind and reopen: done** (sync-rebind-reopen, f73a5648; it did not wait on group 3). Next: the S-91 parity items
-   (first resolution pass limited to the changed files; cold-build and sync-time synthesis), then importers and
+3. **Rebind and reopen: done** (sync-rebind-reopen, f73a5648; it did not wait on group 3). The S-91 parity items:
+   the first resolution pass limited to the changed files is done (promoted 2339dc2e), as is cold-build synthesis
+   (`synthesis_step`); sync-time synthesis (`sync-refresh-synthesis`) is next, then importers and
    workspace. The named backlog (registry, seed,
    cold build, teardown, fresh, lifecycle CLI) is unchanged (`todo.md`, item 5).

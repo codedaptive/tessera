@@ -144,8 +144,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   distinct term or prefix; a node counts once per prefix; the empty prefix counts nodes with any token). Each counts
   one layer's live nodes outside the `shadowed` files, so layers add up. Phrase document frequency is search's (S-94).
   While the count backfill is pending they return `StoreError::Unreadable`. `store::node_search_tokens(&Node)` gives
-  the FTS5 `unicode61` tokens (from `fts-tokens`) the counts are built from. Search still has its own copy
-  (`search/corpus/node_search_tokens.rs`) and moves onto this one in a later step (charter rule 6).
+  the FTS5 `unicode61` tokens (from `fts-tokens`) the counts are built from; search's writer uses it too (charter
+  rule 6).
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
   `edge_kind_counts`, `file_language_counts`.
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
@@ -258,7 +258,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     (no permission, a corrupt first page, a symlinked path) are `Unreadable`;
   - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
   - it reads the version with `current_schema_version_for`: a version other than `STORE_SCHEMA_VERSION` is
-    `SchemaVersion` (0: no store version could be read).
+    `SchemaVersion` (0: no store version could be read). Its message names the remedy for an older index only:
+    "run `tessera sync` to upgrade the index"; a newer index's message has no remedy, and 0's keeps its explanation
+    (`crates/store/src/database/base/store_error.rs:63-75`).
 - **The location probe** (`probe_schema`, behind `is_initialized`, `has_schemaless_db`, `has_foreign_db_file`) opens
   the same Kit connection with the same 5 s timeout: a path that is not a regular file is unknown; a file SQLite
   refuses as not a database is foreign; any other Kit error is unknown and counts as initialized; store version 0 is
