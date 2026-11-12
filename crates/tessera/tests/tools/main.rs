@@ -7,7 +7,8 @@
 //! `codegraph_files` answer through the server's `Tool` over a repository `index_repo` indexed
 //! (`tool_status_files`), and so do `codegraph_search`, `codegraph_callers`, `codegraph_callees` and
 //! `codegraph_impact` (`tool_nav`) and `codegraph_node` (`tool_node`), over `indexed_repo`. Call-site answers and
-//! trails are checked in `tool_call_sites`. `codegraph_explore` is
+//! trails are checked in `tool_call_sites`. A requested `checkpoint` footer ends answers measured on disk
+//! (`tool_checkpoint`). `codegraph_explore` is
 //! answered through the registered `Tool` over real indexes (`tool_explore`, with its `tool_explore_*` siblings).
 //! `tool_explore_session_*` drive explore through a real server `Session::handle_line`, with the session slot read
 //! through a test probe `Tool` (`tool_explore_session_probe`) and built over `tool_explore_session_fixture`. The dedup
@@ -31,6 +32,7 @@ mod search_sidecar;
 mod store_parity;
 mod store_timing;
 mod tool_call_sites;
+mod tool_checkpoint;
 mod tool_explore;
 mod tool_explore_budget;
 mod tool_explore_calls;

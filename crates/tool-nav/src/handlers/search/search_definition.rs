@@ -8,7 +8,8 @@ use ::tool_support::handlers::read_only_annotations::read_only_annotations;
 
 /// The fork's entry in its `tools` list: name, description, the input schema (`query`, `kind`, `limit`,
 /// `scope`, `projectPath`, in that order, `query` required) and the read-only annotations. `scope: "repo"`
-/// lifts the session focus for one call; fresh/checkpoint flags belong to the freshness feature.
+/// lifts the session focus for one call. The `fresh` and `checkpoint`
+/// properties are not here: `ProjectTool::definition` adds them to the served schema.
 pub fn search_definition() -> Value {
     json!({
         "name": "codegraph_search",
