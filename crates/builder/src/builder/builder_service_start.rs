@@ -38,6 +38,12 @@ impl BuilderService {
                 return Err(e);
             }
         };
-        Ok(BuilderService { shared, threads: Mutex::new(vec![runner, poller]) })
+        Ok(BuilderService {
+            shared,
+            threads: Mutex::new(vec![runner, poller]),
+            teardown: Mutex::new(None),
+            #[cfg(any(test, feature = "test-support"))]
+            teardown_joined: std::sync::OnceLock::new(),
+        })
     }
 }

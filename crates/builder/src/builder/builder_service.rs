@@ -1,6 +1,8 @@
 //! `BuilderService`: the index builder's logic, apart from its process (the fork's `BuilderService` in
 //! `src/extensions/host/builder/service.ts`, with its `HolderSet`).
 
+#[cfg(any(test, feature = "test-support"))]
+use std::sync::OnceLock;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
@@ -19,4 +21,10 @@ pub struct BuilderService {
     pub(super) shared: Arc<ServiceShared>,
     /// The runner and the poll thread, joined off-thread by `stop` (the runner only if done within the grace).
     pub(super) threads: Mutex<Vec<JoinHandle<()>>>,
+    /// The teardown thread the effective `stop` started, kept so a test can join it (`await_teardown`); it returns
+    /// how many service threads it joined. Nothing joins it in production: dropping the service detaches it.
+    pub(super) teardown: Mutex<Option<JoinHandle<usize>>>,
+    /// The teardown's join count once `await_teardown` has joined it, so every later wait answers the same.
+    #[cfg(any(test, feature = "test-support"))]
+    pub(super) teardown_joined: OnceLock<usize>,
 }
