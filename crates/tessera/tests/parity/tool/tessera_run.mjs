@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Dispatch the Tessera adapter's verbs. Served queries all use botlink (no CLI fallback), so MCP text and
 // failures stay visible to parity rather than being hidden by route selection or answer rewriting.
+// Scenario verbs (jobs, open-dbs, a fresh call, an index under PARITY_COLD_BUILD_DELAY_MS) go to tessera_scenario.mjs first.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { tesseraArgs } from './tessera_args.mjs';
