@@ -6,8 +6,8 @@ use sha2::{Digest, Sha256};
 use super::workspace_packages::WorkspacePackages;
 
 /// The workspace map as a stable string: every name, scope, directory and declared entry an import can be resolved by.
-/// Two loads that agree on it resolve every package import the same way; sync compares it with the one the index was
-/// built with to see a package.json edit. `none` for no workspace; otherwise the sha256 hex of its canonical JSON.
+/// Two loads that agree on it resolve every package import the same way. `none` for no workspace; otherwise the
+/// sha256 hex of its canonical JSON.
 pub fn workspace_fingerprint(ws: Option<&WorkspacePackages>) -> String {
     let Some(ws) = ws else { return "none".into() };
     let scoped: Vec<_> = ws

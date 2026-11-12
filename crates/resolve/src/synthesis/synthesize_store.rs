@@ -11,8 +11,9 @@ use ::store::{Store, StoreError};
 /// so a rerun leaves the store as a cold build would (the ported pass reads no synthesized edge); a read error is
 /// returned before any write (4fdda779, callback-synthesizer.ts:5471-5719). Ungated: the cold build's entry (fork
 /// resolution/index.ts:3225-3245), called by `crates/index/src/index/index_repo.rs` through
-/// `crates/index/src/index/synthesis_step.rs`. Syncs do not synthesize yet; a sync caller is to use the gated
-/// `refresh_synthesis` (the fork's sync reaches `refreshSynthesis`, resolution/index.ts:3310-3325).
+/// `crates/index/src/index/synthesis_step.rs`. A sync reaches synthesis through the gated `refresh_synthesis`, which
+/// `run_sync` (`crates/index/src/engine/run_sync.rs`) calls through `refresh_step` (the fork's sync reaches
+/// `refreshSynthesis`, resolution/index.ts:3310-3325).
 pub fn synthesize_store(store: &Store, ctx: &StoreContext<'_>) -> Result<usize, StoreError> {
     synthesize_with(store, &StoreSynthesisGraph::new(store), ctx)
 }
