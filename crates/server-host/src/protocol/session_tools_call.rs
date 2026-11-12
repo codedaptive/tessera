@@ -69,11 +69,8 @@ impl Session {
                         anchor,
                         projects: self.engine.projects.clone(),
                     };
-                    let session = SessionCall {
-                        session_state: &self.session_state,
-                        has_builder: self.engine.builder.is_some(),
-                        allowlist: &self.allowlist,
-                    };
+                    let session =
+                        SessionCall::new(&self.session_state, self.engine.builder.is_some(), &self.allowlist);
                     tool.call_in_session(&call, &session)
                         .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?
                 }
