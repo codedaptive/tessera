@@ -1,7 +1,6 @@
 //! The version-control seam of repo-state: `::vcs`'s `Vcs` and `GitVcs`, re-exported for the crates above, which
 //! the worktree functions take; and, for tests, `FakeVcs` and the test-folder support (`TestDir`, `temp_dir`). The
-//! path helpers (`canonical_path`, `nearest_existing_directory`) and the environment rule (`git_env_removes`) are
-//! `::shared::git`'s, used as they are.
+//! path helpers (`canonical_path`, `nearest_existing_directory`) are `::shared::git`'s, used as they are.
 
 pub use ::vcs::{ChangedPath, GitVcs, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles};
 #[cfg(any(test, feature = "test-support"))]
