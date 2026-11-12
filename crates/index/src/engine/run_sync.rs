@@ -56,8 +56,9 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, 
 /// false; the rows the sync wrote stand. A store error while reopening is returned.
 ///
 /// Synthesis is marked pending (`SYNTHESIS_PENDING_KEY` set to `"1"`, `open_synthesis`) before the sync writes
-/// anything when `synthesis_due` (a flag left set, or references pending; :1226-1228), else before the first
-/// removed, re-extracted or reopened file that makes it due (:1240-1245). After the sweep, a sync that resolved
+/// anything, the git state's begin included, when `synthesis_due` (a flag left set, or references pending;
+/// :1226-1228), else before the first removed, re-extracted or reopened file that makes it due (:1240-1245; for a
+/// reopened file :1723-1726, in the fork's Python reopen). After the sweep, a sync that resolved
 /// reruns synthesis when the flag is set (`refresh_step` with `refresh_synthesis`, :1824-1834); its store error is
 /// returned and leaves the flag set, for a later sync to retry.
 ///

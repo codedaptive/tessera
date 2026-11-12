@@ -28,8 +28,8 @@ use crate::SyncResult;
 /// Removed files' rows are deleted, added and modified files are extracted again and their rows replaced; unless
 /// `options.resolve` is off, the changed files' pending references are resolved, then after that pass ran, edges and
 /// parked references under changed definition names are reopened (`rebind_step`) and every reference still pending
-/// is resolved (`sweep_step`), and when synthesis is pending (marked before the sync's first write, or by a changed
-/// or reopened file synthesis read or wrote) it is rerun (`refresh_step`); search receives changed files after the
+/// is resolved (`sweep_step`), and when synthesis is pending (marked before the sync's first write, or by a removed,
+/// changed or reopened file synthesis read or wrote) it is rerun (`refresh_step`); search receives changed files after the
 /// store's commits (see `run_sync`).
 /// An absent scan uses zero-config settings here; only project entry points load `codegraph.json`.
 ///
