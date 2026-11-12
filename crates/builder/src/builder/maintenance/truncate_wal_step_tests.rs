@@ -37,6 +37,9 @@ mod integration {
             truncate_wal_step(&service.shared, &key),
             StepOutcome::Failed(format!("{key} is not held for writing by the index builder"))
         );
+        // Reopen it: stop's teardown waits out a closed hold as one already being released, and nothing else here
+        // removes it, so the guard's teardown wait would never end.
+        service.shared.lock().holds.get_mut(&key).unwrap().closed = false;
     }
 
     #[test]

@@ -31,6 +31,9 @@ pub(super) struct ServiceState {
     pub(super) stopped: bool,
     /// The job runner's thread has left its loop.
     pub(super) runner_done: bool,
+    /// Test support: stop's teardown thread has done its work; set as its last act, then announced.
+    #[cfg(any(test, feature = "test-support"))]
+    pub(super) teardown_done: bool,
 }
 
 impl ServiceState {
@@ -57,6 +60,8 @@ impl ServiceState {
             stopping: false,
             stopped: false,
             runner_done: false,
+            #[cfg(any(test, feature = "test-support"))]
+            teardown_done: false,
         }
     }
 

@@ -35,7 +35,7 @@ mod integration {
     }
 
     #[test]
-    fn a_release_waits_out_the_job_running_on_the_root_and_frees_writer_pid_before_the_hold_goes() {
+    fn a_release_waits_out_the_job_running_on_the_root_and_then_frees_writer_pid_and_hold() {
         let root = indexed_repo("release-root-running-repo");
         let (shared, _) = idle_shared("release-root-running");
         let key = root.to_string_lossy().into_owned();
@@ -69,6 +69,56 @@ mod integration {
         releasing.join().unwrap();
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
         assert!(shared.lock().holds.is_empty());
+    }
+
+    #[test]
+    fn a_release_frees_writer_pid_while_the_hold_is_still_in_the_map() {
+        use std::sync::{mpsc, Mutex};
+        use std::time::Instant;
+        use super::super::builder_test_support::{idle_shared_with, LONG};
+
+        let root = indexed_repo("release-root-order-repo");
+        let key = root.to_string_lossy().into_owned();
+        let (at_log, heard) = mpsc::channel();
+        let (ack, acknowledged) = mpsc::channel();
+        let acknowledged = Mutex::new(acknowledged);
+        let expected = format!("the index of {key} is still open elsewhere; it closes when that ends");
+        let (shared, _) = idle_shared_with("release-root-order", |options| {
+            options.log = Arc::new(move |line| {
+                if line == expected {
+                    at_log.send(()).unwrap();
+                    acknowledged.lock().unwrap().recv_timeout(LONG).unwrap();
+                }
+            });
+        });
+        assert!(matches!(try_acquire_writer_lock(&root, "builder", WRITER_LOCK_FILE).unwrap(), WriterAcquire::Acquired { .. }));
+        let store = Arc::new(Store::open_writer(&database_path(&root)).unwrap());
+        let mut hold = Hold::opening(1);
+        hold.phase = HoldPhase::Held;
+        hold.owner = true;
+        hold.store = Some(store.clone());
+        shared.lock().holds.insert(key.clone(), hold);
+        let releasing = {
+            let (shared, key) = (shared.clone(), key.clone());
+            std::thread::spawn(move || release_root(&shared, &key))
+        };
+        heard.recv_timeout(LONG).unwrap();
+        let state = shared.lock();
+        assert!(state.holds.contains_key(&key));
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).map(|w| w.pid), Some(std::process::id()));
+        ack.send(()).unwrap();
+        let deadline = Instant::now() + LONG;
+        // Swapping the writer release and hold removal blocks on this state lock before freeing writer.pid,
+        // so the hang guard fails. The real file has no event to wait on, so yield between checks.
+        while read_writer_lock(&root, WRITER_LOCK_FILE).is_some() {
+            assert!(Instant::now() < deadline, "hang guard: writer.pid was not freed while the hold stayed in the map");
+            std::thread::yield_now();
+        }
+        assert!(state.holds.contains_key(&key), "writer.pid was freed while the hold was still in the map");
+        drop(state);
+        releasing.join().unwrap();
+        assert!(shared.lock().holds.is_empty());
+        drop(store);
     }
 
     #[test]

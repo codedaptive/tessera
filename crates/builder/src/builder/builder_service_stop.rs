@@ -21,10 +21,14 @@ impl BuilderService {
     /// A busy hold is left held, retaining any writer.pid it owns; a cold build releases its own rebuild.pid when
     /// it ends. After the teardown wait, whether or not the teardown finished in it, every rebuild fence is released
     /// (`writer.pid` where a lease took it, then `rebuild.pid`), so a bounded stop never leaves a root fenced
-    /// (4fdda779 service.ts:203-206). The runner is not joined unless done. Returns the teardown deadline so the process can drain replies
-    /// within that same window. Idempotent: a second stop, including Drop's stop after explicit stop, returns at once
-    /// without logging or starting teardown. In tests the effective stop hands its grace and the teardown wait it
-    /// gives to `stop_grace_record` (read with `take_stop_graces`); a repeated stop hands nothing.
+    /// (4fdda779 service.ts:203-206). The runner is not joined unless done. Returns the teardown deadline so the
+    /// process can drain replies within that same window. Idempotent: a second stop, including Drop's stop after
+    /// explicit stop, returns at once without logging or starting teardown.
+    ///
+    /// The teardown thread's handle is kept in the service before stop returns; nothing waits on it here. A test
+    /// waits for the teardown's end with `await_teardown`, which joins that handle. In tests the effective stop also
+    /// hands its grace and the teardown wait it gives to `stop_grace_record` (read with `take_stop_graces`); a
+    /// repeated stop hands nothing.
     pub fn stop(&self, grace: Duration) -> Instant {
         let deadline = Instant::now() + grace;
         let mut state = self.shared.lock();
@@ -48,7 +52,7 @@ impl BuilderService {
         let threads = std::mem::take(&mut *self.threads.lock().unwrap_or_else(|e| e.into_inner()));
         let shared = self.shared.clone();
         let (finished, done) = mpsc::channel();
-        std::thread::spawn(move || {
+        let teardown = std::thread::spawn(move || {
             if let Some(root) = busy {
                 shared.log(&format!("{root} is left held: its job is still running"));
             }
@@ -58,14 +62,24 @@ impl BuilderService {
             for root in roots {
                 release_root(&shared, &root);
             }
-            for (index, handle) in threads.into_iter().enumerate() {
-                // The runner is first; a job beyond grace finishes on its own.
-                if index > 0 || runner_done {
+            // The runner is first; a job beyond grace finishes on its own, so its thread is not joined.
+            let joined = threads
+                .into_iter()
+                .enumerate()
+                .filter(|(index, _)| *index > 0 || runner_done)
+                .map(|(_, handle)| {
                     let _ = handle.join();
-                }
-            }
+                })
+                .count();
             let _ = finished.send(());
+            #[cfg(any(test, feature = "test-support"))]
+            {
+                shared.lock().teardown_done = true;
+                shared.notify();
+            }
+            joined
         });
+        *self.teardown.lock().unwrap_or_else(|e| e.into_inner()) = Some(teardown);
         let teardown_wait = teardown_deadline.saturating_duration_since(Instant::now());
         #[cfg(any(test, feature = "test-support"))]
         record_stop_grace(grace, teardown_wait);
