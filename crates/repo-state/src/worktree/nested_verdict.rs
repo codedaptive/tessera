@@ -1,4 +1,4 @@
-//! `NestedVerdict`: `classify_nested_repository`'s answer.
+//! `NestedVerdict`: `classify_nested_repository_vcs`'s answer.
 
 use super::NestedRepository;
 
