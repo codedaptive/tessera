@@ -25,6 +25,8 @@ mod built_source;
 pub(crate) use built_source::BuiltSource;
 mod cluster_focus_lines;
 pub(crate) use cluster_focus_lines::cluster_focus_lines;
+mod cluster_header;
+pub(crate) use cluster_header::cluster_header;
 mod cluster_plan;
 pub(crate) use cluster_plan::ClusterPlan;
 mod cluster_ranges;
@@ -101,6 +103,8 @@ mod build_cluster_section_tests;
 mod build_whole_source_tests;
 #[cfg(test)]
 mod cluster_focus_lines_tests;
+#[cfg(test)]
+mod cluster_header_tests;
 #[cfg(test)]
 mod cluster_ranges_tests;
 #[cfg(test)]

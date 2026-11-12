@@ -2,8 +2,8 @@
 use super::super::rank::ExploreFileGroup;
 use super::{
     assemble_cluster_parts, build_cluster_plan, cluster_focus_lines, note_cut_bodies,
-    render_cluster, section_ranges_of, select_source_clusters, BuiltSource, FileBudget,
-    RenderContext, ALLOCATION_POLICY,
+    render_cluster, section_overhead, section_ranges_of, select_source_clusters, BuiltSource,
+    FileBudget, RenderContext, ALLOCATION_POLICY,
 };
 use crate::explore::session::ExploreLineRange;
 use crate::explore::source::prove_emitted_ranges;
@@ -31,7 +31,14 @@ pub(crate) fn build_cluster_section(
         .nodes
         .first()
         .map_or(0, |n| n.language.to_string().len());
-    let mut assembled = assemble_cluster_parts(ctx, &plan, &selected, gap_budget);
+    let cost = |header: &str, body: &str| js_length(header) + 2 + js_length(body) + language + 11;
+    let mut assembled = assemble_cluster_parts(ctx, &plan, &selected, gap_budget, None);
+    // An overrun is paid first from the header: it lists fewer names, down to the length the file was funded for.
+    let mut header_limit = None;
+    if cost(&assembled.0, &assembled.1) > budget.remaining_render {
+        header_limit = Some(section_overhead(ctx, group).saturating_sub(2 + language + 11));
+        assembled = assemble_cluster_parts(ctx, &plan, &selected, gap_budget, header_limit);
+    }
     let mut reshrunk = std::collections::HashSet::new();
     let mut rank = selected.iter().map(|(i, _)| *i).collect::<Vec<_>>();
     rank.sort_by(|&i, &j| {
@@ -40,10 +47,7 @@ pub(crate) fn build_cluster_section(
             .total_cmp(&a.max_importance)
             .then(b.score.total_cmp(&a.score))
     });
-    while selected.len() > 1
-        && js_length(&assembled.0) + 2 + js_length(&assembled.1) + language + 11
-            > budget.remaining_render
-    {
+    while selected.len() > 1 && cost(&assembled.0, &assembled.1) > budget.remaining_render {
         let Some(&weakest) = rank
             .iter()
             .rev()
@@ -55,8 +59,7 @@ pub(crate) fn build_cluster_section(
             break;
         };
         let current = js_length(&super::bare_section_text(&selected[at].1.parts));
-        let over = js_length(&assembled.0) + 2 + js_length(&assembled.1) + language + 11
-            - budget.remaining_render;
+        let over = cost(&assembled.0, &assembled.1) - budget.remaining_render;
         let room = current.saturating_sub(over);
         let mut reduced = false;
         if room >= ALLOCATION_POLICY.min_chars && reshrunk.insert(weakest) {
@@ -70,12 +73,9 @@ pub(crate) fn build_cluster_section(
         if !reduced {
             selected.remove(at);
         }
-        assembled = assemble_cluster_parts(ctx, &plan, &selected, gap_budget);
+        assembled = assemble_cluster_parts(ctx, &plan, &selected, gap_budget, header_limit);
     }
-    if selected.len() == 1
-        && js_length(&assembled.0) + 2 + js_length(&assembled.1) + language + 11
-            > budget.remaining_render
-    {
+    if selected.len() == 1 && cost(&assembled.0, &assembled.1) > budget.remaining_render {
         let i = selected[0].0;
         let room = budget
             .remaining_render
@@ -98,11 +98,12 @@ pub(crate) fn build_cluster_section(
             next.shrunk = true;
         }
         selected[0].1 = next;
-        assembled = assemble_cluster_parts(ctx, &plan, &selected, gap_budget);
+        // The header names the cluster's symbols, not its text, so the one measured above is kept.
+        let kept = std::mem::take(&mut assembled.0);
+        assembled = assemble_cluster_parts(ctx, &plan, &selected, gap_budget, header_limit);
+        assembled.0 = kept;
     }
-    if js_length(&assembled.0) + 2 + js_length(&assembled.1) + language + 11
-        > budget.remaining_render
-    {
+    if cost(&assembled.0, &assembled.1) > budget.remaining_render {
         return None;
     }
     let (header, body, parts, covered) = assembled;

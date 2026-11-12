@@ -25,6 +25,7 @@ fn assembly_keeps_parts_and_proven_back_references_separate() {
             },
         )],
         1000,
+        None,
     );
     assert_eq!(body, part.text);
     assert_eq!(parts, [part]);
