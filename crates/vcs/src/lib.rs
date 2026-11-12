@@ -1,7 +1,7 @@
 //! The version-control seam (R-24.5, S-98): the leaf crate that answers the questions Tessera asks the version
 //! control system. It holds the trait `Vcs` (methods answering its questions, in neutral words) and its one
-//! implementation, `GitVcs`, whose methods each make one to three bounded git calls (the spawn `git_run`;
-//! `own_repository` and `mid_rewrite` make none, reading the file system), with
+//! implementation, `GitVcs`, whose methods each make one to three bounded git calls (the spawn `git_run_with_input`,
+//! `git_run` over it; `content_ids` up to two; `own_repository` and `mid_rewrite` none, reading the files), with
 //! `GitVcs`'s own git-only methods off the trait (`hooks_dir`, `release_tags`). It also holds that spawn: the call
 //! (`git_output`, over `git_run`), the no-progress wait (`wait_bounded`, `read_child_activity`) and the environment
 //! policy (`GitEnvPolicy`, `git_env_removes`), which `shared::git` re-exports. `shared::git`'s `git_common_dir` and
@@ -13,6 +13,7 @@ mod changed_path;
 mod child_activity;
 mod dot_git_entry;
 mod git_changed_between;
+mod git_content_ids;
 mod git_dirty_paths;
 mod git_env_policy;
 mod git_env_removes;
@@ -28,6 +29,7 @@ mod git_reply;
 mod git_revision;
 mod git_revision_distance;
 mod git_run;
+mod git_run_with_input;
 mod git_shared_store;
 mod git_sibling_working_copies;
 mod git_untracked_folders;
@@ -38,6 +40,7 @@ mod git_vcs_release_tags;
 mod git_vcs_vcs;
 mod git_working_copy_root;
 mod gitdir_target;
+mod hash_ids_reply;
 mod info_exclude_file;
 mod is_revision_id;
 mod listed_entries;
@@ -47,6 +50,7 @@ mod parse_porcelain_status;
 mod parse_revision_count;
 mod parse_staged_entries;
 mod parse_worktree_list;
+mod path_content;
 mod read_child_activity;
 mod read_dot_git_entry;
 mod release_tags_reply;
@@ -59,6 +63,8 @@ mod rule_files_in_order;
 mod rule_files_reply;
 mod sibling_working_copy;
 mod staged_listing;
+mod stdin_path_line;
+mod unhashed_content;
 mod vcs;
 mod vcs_error;
 mod vcs_error_display;
@@ -73,6 +79,7 @@ pub use git_env_removes::git_env_removes;
 pub use git_output::git_output;
 pub use git_vcs::GitVcs;
 pub use own_repository::OwnRepository;
+pub use path_content::PathContent;
 pub use read_child_activity::read_child_activity;
 pub use revision::Revision;
 pub use sibling_working_copy::SiblingWorkingCopy;
@@ -88,6 +95,12 @@ mod git_mid_rewrite_tests;
 mod git_own_repository_tests;
 #[cfg(test)]
 mod vcs_tests;
+#[cfg(test)]
+mod stdin_path_line_tests;
+#[cfg(test)]
+mod hash_ids_reply_tests;
+#[cfg(test)]
+mod unhashed_content_tests;
 #[cfg(test)]
 mod child_activity_tests;
 #[cfg(test)]
