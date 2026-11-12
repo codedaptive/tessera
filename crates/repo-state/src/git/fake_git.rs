@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use super::{Git, GitAnswer};
 
 /// Answers each call with `answer(cwd, args)` and records the calls it was asked.
+/// Kept beside the Vcs entry points for callers outside sync until r24-vcs-sync-remove deletes it (S-102).
 pub struct FakeGit<F: Fn(&Path, &[&str]) -> GitAnswer> {
     answer: F,
     pub calls: RefCell<Vec<(PathBuf, Vec<String>)>>,
@@ -25,6 +26,7 @@ impl<F: Fn(&Path, &[&str]) -> GitAnswer> Git for FakeGit<F> {
 }
 
 /// git's answer outside a repository.
+/// Kept beside the Vcs entry points for callers outside sync until r24-vcs-sync-remove deletes it (S-102).
 pub fn not_a_repository() -> GitAnswer {
     GitAnswer::Exit { status: Some(128), stderr: "fatal: not a git repository (or any of the parent directories): .git\n".into() }
 }

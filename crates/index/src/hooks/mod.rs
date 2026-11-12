@@ -10,25 +10,46 @@ mod default_sync_hooks;
 mod git_hook_name;
 mod git_hook_name_as_str;
 mod git_hook_result;
-mod git_hooks_dir;
 mod hook_markers;
 mod install_git_sync_hook;
+mod install_git_sync_hook_vcs;
+mod install_sync_hook_in;
 mod is_effectively_empty;
 mod is_git_repo;
+mod is_git_repo_vcs;
 mod is_shell_hook;
 mod is_sync_hook_installed;
+mod is_sync_hook_installed_vcs;
 mod marker_block;
 mod remove_git_sync_hook;
+mod remove_git_sync_hook_vcs;
+mod remove_sync_hook_in;
 mod root_key;
 mod strip_marker_blocks;
+mod sync_hook_installed_in;
 mod write_hook;
 pub use default_sync_hooks::DEFAULT_SYNC_HOOKS;
 pub use git_hook_name::GitHookName;
 pub use git_hook_result::GitHookResult;
 pub use install_git_sync_hook::install_git_sync_hook;
+pub use install_git_sync_hook_vcs::install_git_sync_hook_vcs;
+pub use install_sync_hook_in::install_sync_hook_in;
 pub use is_git_repo::is_git_repo;
+pub use is_git_repo_vcs::is_git_repo_vcs;
 pub use is_sync_hook_installed::is_sync_hook_installed;
+pub use is_sync_hook_installed_vcs::is_sync_hook_installed_vcs;
 pub use remove_git_sync_hook::remove_git_sync_hook;
+pub use remove_git_sync_hook_vcs::remove_git_sync_hook_vcs;
+pub use remove_sync_hook_in::remove_sync_hook_in;
+pub use sync_hook_installed_in::sync_hook_installed_in;
+#[cfg(test)]
+mod install_sync_hook_in_tests;
+#[cfg(test)]
+mod remove_sync_hook_in_tests;
+#[cfg(test)]
+mod sync_hook_installed_in_tests;
+#[cfg(test)]
+mod is_git_repo_vcs_tests;
 #[cfg(test)]
 mod hooks_test_support;
 #[cfg(test)]
@@ -39,8 +60,6 @@ mod block_owner_owns_tests;
 mod block_roots_tests;
 #[cfg(test)]
 mod git_hook_name_as_str_tests;
-#[cfg(test)]
-mod git_hooks_dir_tests;
 #[cfg(test)]
 mod install_git_sync_hook_tests;
 #[cfg(test)]

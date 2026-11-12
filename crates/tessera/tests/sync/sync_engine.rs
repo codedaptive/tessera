@@ -24,7 +24,8 @@ use ::index::SinkCall;
 use ::index::INDEXED_AT_COMMIT_KEY;
 use ::index::INDEXED_DIRTY_PATHS_KEY;
 
-use crate::support::{git, temp_tree, write, PatientGit};
+use ::repo_state::GitVcs;
+use crate::support::{git, temp_tree, write};
 
 /// Rust (a call across two files), TypeScript, Swift, Python and yaml.
 fn repository(root: &Path) {
@@ -213,7 +214,8 @@ fn in_a_git_repository_a_whole_tree_sync_stamps_head_and_keeps_the_uncommitted_p
     let head = git(&root, &["rev-parse", "HEAD"]);
     let store = build(&root, &tree.root.join("index.db"));
     change(&root);
-    let options = IndexOptions { git: Some(&PatientGit), ..options() };
+    let vcs = GitVcs::default();
+    let options = IndexOptions { git: Some(&vcs), ..options() };
     let result = sync_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert!(result.success, "{result:?}");
     assert_eq!(store.metadata(INDEXED_AT_COMMIT_KEY).unwrap(), Some(head.clone()));

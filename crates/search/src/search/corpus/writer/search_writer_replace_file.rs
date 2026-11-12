@@ -3,14 +3,15 @@
 use super::retire_docs::retire_docs;
 use super::search_writer::SearchWriter;
 use super::unique_nodes::unique_nodes;
+use ::store::node_search_tokens;
 use crate::search::corpus::doc_row::doc_row;
 use crate::search::corpus::doc_tier::DocTier;
-use crate::search::corpus::node_search_tokens::node_search_tokens;
 
 impl SearchWriter {
     /// Inside a batch: the file at `path` now holds exactly `nodes`. Its earlier live nodes, and any live node with
-    /// one of these ids, are retired; each node is posted in the delta tier under `node_search_tokens`, recorded in
-    /// `search_docs` under `path`, and counted in the live corpus totals. An error rolls the whole batch back.
+    /// one of these ids, are retired; each node is posted in the delta tier under `store::node_search_tokens`,
+    /// recorded in `search_docs` under `path`, and counted in the live corpus totals. An error rolls the whole batch
+    /// back.
     pub fn replace_file(
         &mut self,
         path: &str,

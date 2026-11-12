@@ -1597,6 +1597,7 @@ dependencies = [
  "shared",
  "source-files",
  "store",
+ "vcs",
 ]
 
 [[package]]
@@ -1904,6 +1905,7 @@ dependencies = [
  "shared",
  "tree-sitter",
  "tree-sitter-rust",
+ "vcs",
 ]
 
 [[package]]

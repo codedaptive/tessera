@@ -1,7 +1,6 @@
 use std::fs;
 
 use crate::discover::is_ignored_by_enclosing_repo;
-use crate::discover::run_git;
 
 #[test]
 fn is_true_only_for_a_folder_its_repo_ignores() {
@@ -9,7 +8,7 @@ fn is_true_only_for_a_folder_its_repo_ignores() {
     fs::create_dir_all(root.join("child")).unwrap();
     fs::create_dir_all(root.join("kept")).unwrap();
     fs::write(root.join(".gitignore"), "/child/\n").unwrap();
-    run_git(&root, &["init", "-q"]).unwrap();
+    shared::test_repo::git(&root, &["init", "-q"]);
     assert!(is_ignored_by_enclosing_repo(&root.join("child")));
     assert!(!is_ignored_by_enclosing_repo(&root.join("kept")));
     fs::remove_dir_all(&root).unwrap();

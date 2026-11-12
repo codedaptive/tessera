@@ -1,6 +1,7 @@
 //! `GitAnswer`: what one git call said.
 
 /// The outcome of one `Git::run`.
+/// Kept beside the Vcs entry points for callers outside sync until r24-vcs-sync-remove deletes it (S-102).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GitAnswer {
     /// git exited 0; its stdout, trimmed.

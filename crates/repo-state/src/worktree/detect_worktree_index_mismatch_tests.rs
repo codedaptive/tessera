@@ -1,23 +1,18 @@
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use super::{detect_worktree_index_mismatch, WorktreeIndexMismatch};
-use crate::git::fake_git::not_a_repository;
 use crate::git::fake_git::temp_dir;
-use crate::git::fake_git::FakeGit;
-use crate::GitAnswer;
+use crate::git::fake_vcs::FakeVcs;
+use crate::VcsError;
 
-/// `trees` are (working-tree root, common dir) pairs, innermost first; git answers for the first root a cwd is in.
-fn fake(trees: Vec<(PathBuf, PathBuf)>) -> FakeGit<impl Fn(&Path, &[&str]) -> GitAnswer> {
-    FakeGit::new(move |cwd: &Path, args: &[&str]| {
-        let Some((root, common)) = trees.iter().find(|(root, _)| cwd.starts_with(root)) else {
-            return not_a_repository();
-        };
-        match args {
-            ["rev-parse", "--show-toplevel"] => GitAnswer::Ok(root.display().to_string()),
-            ["rev-parse", "--git-common-dir"] => GitAnswer::Ok(common.display().to_string()),
-            _ => GitAnswer::Unavailable,
-        }
-    })
+/// `trees` are (working-tree root, common dir) pairs, innermost first.
+fn fake(trees: Vec<(PathBuf, PathBuf)>) -> FakeVcs {
+    let roots = trees.clone();
+    FakeVcs {
+        working_copy_root: Box::new(move |cwd| roots.iter().find(|(root, _)| cwd.starts_with(root)).map(|(root, _)| root.clone()).ok_or(VcsError::NotAWorkingCopy)),
+        shared_store: Box::new(move |cwd| trees.iter().find(|(root, _)| cwd.starts_with(root)).map(|(_, common)| common.clone()).ok_or(VcsError::NotAWorkingCopy)),
+        ..FakeVcs::default()
+    }
 }
 
 struct Layout {
@@ -43,6 +38,7 @@ fn flags_a_worktree_borrowing_the_main_checkout_index() {
     let git = fake(vec![(l.worktree.clone(), l.main.join(".git")), (l.main.clone(), l.main.join(".git"))]);
     let found = detect_worktree_index_mismatch(&git, &l.worktree, &l.main);
     assert_eq!(found, Some(WorktreeIndexMismatch { worktree_root: l.worktree.clone(), index_root: l.main.clone() }));
+    assert_eq!(*git.calls.borrow(), vec![("working_copy_root", l.worktree.clone()), ("working_copy_root", l.main.clone()), ("shared_store", l.worktree.clone()), ("shared_store", l.main.clone())]);
 }
 
 #[test]
@@ -78,10 +74,9 @@ fn still_flags_when_a_common_dir_is_unknown() {
     let l = layout("mismatch-unknown-common");
     let wt = l.worktree.clone();
     let main = l.main.clone();
-    let git = FakeGit::new(move |cwd: &Path, args: &[&str]| match args {
-        ["rev-parse", "--show-toplevel"] if cwd.starts_with(&wt) => GitAnswer::Ok(wt.display().to_string()),
-        ["rev-parse", "--show-toplevel"] => GitAnswer::Ok(main.display().to_string()),
-        _ => GitAnswer::Unavailable,
-    });
+    let git = FakeVcs {
+        working_copy_root: Box::new(move |cwd| Ok(if cwd.starts_with(&wt) { wt.clone() } else { main.clone() })),
+        ..FakeVcs::default()
+    };
     assert!(detect_worktree_index_mismatch(&git, &l.worktree, &l.main).is_some());
 }

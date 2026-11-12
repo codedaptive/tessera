@@ -5,11 +5,11 @@ use std::path::Path;
 
 use super::block_owner::BlockOwner;
 use super::root_key::root_key;
-use ::repo_state::Git;
+use ::repo_state::Vcs;
 
 impl<'a> BlockOwner<'a> {
-    /// Keys the project by its `root_key`; git is not asked anything until an older block needs the toplevel.
-    pub(super) fn new(git: &'a dyn Git, project_root: &'a Path) -> Self {
-        BlockOwner { git, project_root, root: root_key(project_root), toplevel: OnceCell::new() }
+    /// Keys the project by its `root_key`; `vcs` is not asked anything until an older block needs the toplevel.
+    pub(super) fn new(vcs: &'a dyn Vcs, project_root: &'a Path) -> Self {
+        BlockOwner { vcs, project_root, root: root_key(project_root), toplevel: OnceCell::new() }
     }
 }

@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 use std::fs;
 
-use crate::discover::run_git;
 use crate::discover::scan_directory;
 use crate::discover::ScanConfig;
 use ::shared::Language;
@@ -13,7 +12,7 @@ fn keeps_source_files_and_counts_override_extensions() {
         fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
         fs::write(root.join(rel), "x").unwrap();
     }
-    run_git(&root, &["init", "-q"]).unwrap();
+    shared::test_repo::git(&root, &["init", "-q"]);
     let mut plain = scan_directory(&root, &ScanConfig::default());
     plain.sort();
     assert_eq!(plain, ["src/a.ts"]);

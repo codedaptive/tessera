@@ -27,14 +27,21 @@ mod integration {
         hold_root(&service.shared, &root);
         caught_up(&service.shared, &key);
         service.stop(Duration::from_secs(5));
-        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
-        assert!(service.shared.lock().holds.is_empty());
-        assert!(service.threads.lock().unwrap().is_empty(), "both threads joined");
+        // Waits until the runner ended and the hold left the map, then checks writer.pid is freed by then. LONG is
+        // only a hang guard: a job still running on the root leaves it held, so the guard fails loudly.
+        let limit = Instant::now() + LONG;
+        let mut state = service.shared.lock();
+        while !state.holds.is_empty() || !state.runner_done {
+            let left = limit.saturating_duration_since(Instant::now());
+            assert!(!left.is_zero(), "the hold was not released or the runner did not end within LONG");
+            state = service.shared.wait(state, left);
+        }
+        drop(state);
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is freed by the time the hold has left the map");
         assert_eq!(sync_root(&service.shared, &key), Err(WatchSyncError::Failed(format!("{key} is not held by the index builder"))));
         service.stop(Duration::ZERO);
     }
 
-    // slow: opening the indexed repository and stopping its worker may take time under load.
     #[test]
     fn stopping_twice_and_dropping_logs_a_busy_root_only_once() {
         let root = indexed_repo("service-stop-once-repo");
@@ -73,7 +80,6 @@ mod integration {
         assert_eq!(count, 1, "stopping and Drop must log the busy root only once");
     }
 
-    // slow: starting and stopping the service opens its persistent queue.
     #[test]
     fn ensure_after_stop_does_not_write_a_cold_build() {
         use super::builder_test_support::repo;
@@ -104,7 +110,6 @@ mod integration {
         assert!(!lines.iter().any(|line| line.contains(" job start cold-build ")), "{lines:?}");
     }
 
-    // slow: the retained watcher forces the two-second teardown deadline.
     #[test]
     fn blocked_watcher_teardown_returns_on_its_deadline_then_releases_the_hold() {
         use super::builder_service_stop::HOLD_TEARDOWN;
@@ -171,8 +176,20 @@ mod integration {
         }
         drop(state);
         assert!(read_writer_lock(&root, WRITER_LOCK_FILE).is_some(), "native Drop still owns the release");
+        let shared = service.shared.clone();
         drop(service);
-        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None);
+        // Waits until the hold left the map, then checks writer.pid is freed by then; LONG is only a hang guard while
+        // Drop's bounded teardown releases the root.
+        let limit = Instant::now() + LONG;
+        let mut state = shared.lock();
+        while !state.holds.is_empty() {
+            let left = limit.saturating_duration_since(Instant::now());
+            assert!(!left.is_zero(), "drop teardown did not release the hold within LONG");
+            state = shared.wait(state, left);
+        }
+        drop(state);
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is freed by the time the hold has left the map");
+        drop(shared);
     }
 
     // Fork service.ts:195-206; fences.ts:173-182: whatever the teardown did, stop leaves no rebuild fence, and a

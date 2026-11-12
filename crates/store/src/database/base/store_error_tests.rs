@@ -4,6 +4,7 @@ use std::error::Error;
 use std::path::PathBuf;
 
 use persistence_kit::StorageError;
+use shared::PROGRAM_NAME;
 
 use crate::database::StoreError;
 
@@ -23,6 +24,61 @@ fn messages_say_what_failed() {
     assert!(StoreError::ReadOnly
         .to_string()
         .contains("opened for reading"));
+}
+
+#[test]
+fn an_unreadable_version_explains_zero_and_offers_no_sync() {
+    let message = StoreError::SchemaVersion {
+        found: 0,
+        expected: 3,
+    }
+    .to_string();
+    assert_eq!(
+        message,
+        "index format version 0; this Tessera reads version 3 (0: no store version could be read: not a Tessera index, or unreadable)"
+    );
+    assert!(!message.contains("sync"));
+}
+
+#[test]
+fn an_older_index_names_the_sync_remedy() {
+    let message = StoreError::SchemaVersion {
+        found: 2,
+        expected: 3,
+    }
+    .to_string();
+    assert_eq!(
+        message,
+        format!("index format version 2; this Tessera reads version 3; run `{PROGRAM_NAME} sync` to upgrade the index")
+    );
+}
+
+#[test]
+fn version_one_also_names_the_sync_remedy() {
+    let message = StoreError::SchemaVersion {
+        found: 1,
+        expected: 3,
+    }
+    .to_string();
+    assert_eq!(
+        message,
+        format!("index format version 1; this Tessera reads version 3; run `{PROGRAM_NAME} sync` to upgrade the index")
+    );
+}
+
+#[test]
+fn a_newer_index_says_no_remedy_and_no_unread_tail() {
+    let message = StoreError::SchemaVersion {
+        found: 4,
+        expected: 3,
+    }
+    .to_string();
+    assert_eq!(
+        message,
+        "index format version 4; this Tessera reads version 3"
+    );
+    assert!(!message.contains("sync"));
+    assert!(!message.contains("no store version could be read"));
 }
 
 #[test]

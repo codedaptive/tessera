@@ -2,7 +2,6 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::discover::run_git;
 use crate::discover::scan_directory;
 use crate::discover::scan_directory_with_options;
 use crate::discover::ScanConfig;
@@ -45,7 +44,7 @@ fn git_listing_reports_each_accepted_file_in_result_order_with_a_running_count()
     for rel in ["src/app.ts", "lib/util.py", "a.move", "docs/guide.md"] {
         write(&root, rel);
     }
-    run_git(&root, &["init", "-q"]).unwrap();
+    shared::test_repo::git(&root, &["init", "-q"]);
     let (files, events) = scan_recording(&root, None);
     let mut sorted = files.clone();
     sorted.sort();
@@ -75,7 +74,7 @@ fn tallies_rejected_files_on_the_git_path_and_on_the_walk() {
             write(root, rel);
         }
     }
-    run_git(&git, &["init", "-q"]).unwrap();
+    shared::test_repo::git(&git, &["init", "-q"]);
     for root in [&git, &plain] {
         let mut stats = ScanSkipStats::default();
         scan_directory_with_options(root, &ScanConfig::default(), None, Some(&mut stats));

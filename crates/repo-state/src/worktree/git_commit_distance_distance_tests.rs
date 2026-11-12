@@ -1,35 +1,27 @@
-use std::path::Path;
-
 use super::{CommitDistance, GitCommitDistance};
 use crate::git::fake_git::temp_dir;
-use crate::git::fake_git::FakeGit;
-use crate::GitAnswer;
+use crate::git::fake_vcs::FakeVcs;
+use crate::{Revision, VcsError};
 
 #[test]
-fn counts_the_symmetric_difference() {
+fn passes_revisions_to_vcs_in_the_nearest_existing_directory() {
     let dir = temp_dir("distance");
-    let git = FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Ok("7".into()));
-    let distance = GitCommitDistance { git: &git, dir: dir.clone() };
-    assert_eq!(distance.distance("abcd1234", "ef567890"), Some(7));
-    assert_eq!(git.calls.borrow()[0].1, ["rev-list", "--count", "abcd1234...ef567890"]);
+    let vcs = FakeVcs { revision_distance: Box::new(|_, a, b| {
+        assert_eq!(a, &Revision("HEAD".into()));
+        assert_eq!(b, &Revision("main~1".into()));
+        Ok(7)
+    }), ..FakeVcs::default() };
+    let distance = GitCommitDistance { vcs: &vcs, dir: dir.join("missing/path") };
+    assert_eq!(distance.distance("HEAD", "main~1"), Some(7));
+    assert_eq!(*vcs.calls.borrow(), vec![("revision_distance", dir.to_path_buf())]);
 }
 
 #[test]
-fn only_object_ids_reach_git() {
-    let dir = temp_dir("distance-ids");
-    let git = FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Ok("1".into()));
-    let distance = GitCommitDistance { git: &git, dir: dir.to_path_buf() };
-    for bad in ["--all", "HEAD", "abc", "main~1", &"a".repeat(65)] {
-        assert_eq!(distance.distance(bad, "abcd"), None, "{bad}");
-    }
-    assert!(git.calls.borrow().is_empty());
-}
-
-#[test]
-fn an_unknown_commit_or_odd_output_has_no_distance() {
+fn vcs_errors_have_no_distance() {
     let dir = temp_dir("distance-fail");
-    let failed = FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Exit { status: Some(128), stderr: "bad revision".into() });
-    assert_eq!(GitCommitDistance { git: &failed, dir: dir.clone() }.distance("abcd", "ef01"), None);
-    let odd = FakeGit::new(|_: &Path, _: &[&str]| GitAnswer::Ok("3 commits".into()));
-    assert_eq!(GitCommitDistance { git: &odd, dir: dir.to_path_buf() }.distance("abcd", "ef01"), None);
+    for error in [VcsError::NotAWorkingCopy, VcsError::Unavailable, VcsError::Failed("bad revision".into())] {
+        let vcs = FakeVcs { revision_distance: Box::new(move |_, _, _| Err(error.clone())), ..FakeVcs::default() };
+        assert_eq!(GitCommitDistance { vcs: &vcs, dir: dir.to_path_buf() }.distance("abcd", "ef01"), None);
+        assert_eq!(*vcs.calls.borrow(), vec![("revision_distance", dir.to_path_buf())]);
+    }
 }

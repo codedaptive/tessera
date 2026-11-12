@@ -38,10 +38,12 @@ pub trait Vcs {
     /// ending in `/`; list_git_ignored_directories normalizes them and appends `/`).
     fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
 
-    /// 5. The ignore-rule files the user configured for `dir`'s working copy outside it, a leading `~` expanded
-    /// with `HOME`; empty when none is set. Reproduces
-    /// crates/source-files/src/discover/ignore/read_git_exclude_extra_patterns.rs:21-29 and its `expand_user_path`
-    /// (:34-42); the caller keeps the exists check and the reading.
+    /// 5. The ignore-rule files the fork reads for `dir`'s working copy, in reading order: first the exclude file in
+    /// the store `dir`'s own store entry names (for a linked worktree that is its per-worktree folder, which git
+    /// itself does not read; git reads the common store's; S-103), returned whether or not it exists, then the file
+    /// the user configured outside it, a leading `~` expanded with `HOME`; empty when neither applies. A failure to read the configuration is an Err only when there is no exclude file to return.
+    /// Reproduces crates/source-files/src/discover/ignore/read_git_exclude_extra_patterns.rs:15-29 and its
+    /// `expand_user_path` (:34-42); the caller keeps the exists check and the reading.
     fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError>;
 
     /// 6. The nested repositories `dir`'s working copy tracks by revision, in listing order.
@@ -54,19 +56,20 @@ pub trait Vcs {
     /// `/`-ending and defaults filter).
     fn untracked_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
 
-    /// 7. The store `dir`'s working copy shares with its siblings; NotAWorkingCopy outside one.
-    /// Reproduces crates/repo-state/src/worktree/common_dir_answer_of.rs:13-24 and
-    /// crates/shared/src/git/git_common_dir.rs:9-20.
+    /// 7. The store `dir`'s working copy shares with its siblings; NotAWorkingCopy outside one; Failed when the
+    /// answer is not valid UTF-8, since such a path cannot be given back faithfully.
+    /// Reproduces crates/repo-state/src/worktree/common_dir_answer_of.rs:13-24; asked by
+    /// crates/shared/src/git/git_common_dir.rs:11-14.
     fn shared_store(&self, dir: &Path) -> Result<PathBuf, VcsError>;
 
     /// 7. Every working copy sharing `dir`'s store, with the revision each has checked out.
     /// Reproduces crates/repo-state/src/worktree/list_git_worktrees.rs:14-19.
     fn sibling_working_copies(&self, dir: &Path) -> Result<Vec<SiblingWorkingCopy>, VcsError>;
 
-    /// 8. The root of the working copy `dir` is in.
-    /// Reproduces crates/repo-state/src/worktree/git_worktree_root.rs:11-13,
-    /// crates/shared/src/git/git_worktree_root.rs:9-16, crates/source-files/src/discover/git/git_visible_files.rs:20
-    /// and crates/index/src/hooks/block_owner_owns.rs:15.
+    /// 8. The root of the working copy `dir` is in; Failed when the answer is not valid UTF-8, since such a path
+    /// cannot be given back faithfully. Reproduces crates/repo-state/src/worktree/git_worktree_root.rs:11-13,
+    /// crates/source-files/src/discover/git/git_visible_files.rs:20 and
+    /// crates/index/src/hooks/block_owner_owns.rs:15; asked by crates/shared/src/git/git_worktree_root.rs:10-14.
     fn working_copy_root(&self, dir: &Path) -> Result<PathBuf, VcsError>;
 
     /// 9. How many revisions are on either side of `a` and `b` (their symmetric difference); both must be revision

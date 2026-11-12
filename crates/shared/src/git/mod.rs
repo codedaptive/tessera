@@ -1,6 +1,6 @@
-//! Shared path and git helpers: canonical spellings of a directory, and the bounded git calls that find
-//! a directory's working-tree root and git common dir. The git spawn itself lives in the `vcs` crate
-//! (R-24.5, S-89) and is re-exported here, so callers' `::shared::git::` paths are unchanged.
+//! Shared path and git helpers: canonical spellings of a directory, and the two git helpers that find a
+//! directory's working-tree root and git common dir by asking the `vcs` crate's `GitVcs`. The git spawn helpers
+//! are re-exported from `vcs`, so callers' `::shared::git::` paths are unchanged.
 
 pub mod canonical_path;
 pub mod canonical_with_missing_tail;

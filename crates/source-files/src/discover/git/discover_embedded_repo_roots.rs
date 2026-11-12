@@ -10,20 +10,17 @@ use crate::discover::find_ignored_embedded_repos;
 use crate::discover::find_nested_git_repos;
 use ::shared::GitignoreRules;
 use crate::discover::gitlink_embedded_repo_skipped;
-use crate::discover::is_whole_cwd_entry;
-use crate::discover::ls_files_staged;
 use crate::discover::normalize_path;
 use crate::discover::optional_rules;
-use crate::discover::run_git;
-use crate::discover::staged_entries;
 use crate::discover::ScanConfig;
+use vcs::{GitVcs, Vcs};
 
 /// The fork's `discoverEmbeddedRepoRoots`: the embedded repo roots below `root` (root-relative, trailing slash),
 /// found the way the scan finds them, recursively: untracked clones, tracked gitlinks with a checkout that the scope
 /// rules keep, and the repos under ignored folders the project opted in (`include_ignored`); otherwise `.gitignore`
 /// is respected. Empty for a root git does not know: the directory walk reaches nested repos there itself.
 pub fn discover_embedded_repo_roots(root: &Path, config: &ScanConfig) -> Vec<String> {
-    if run_git(root, &["rev-parse", "--git-dir"]).is_none() {
+    if GitVcs::default().shared_store(root).is_err() {
         return Vec::new();
     }
     let include_ignored = optional_rules(&config.include_ignored);
@@ -34,21 +31,21 @@ pub fn discover_embedded_repo_roots(root: &Path, config: &ScanConfig) -> Vec<Str
 
 fn visit(repo: &Path, prefix: &str, include_ignored: Option<&GitignoreRules>, out: &mut Vec<String>) {
     let defaults = defaults_only_ignore();
+    let vcs = GitVcs::default();
     let mut candidates = Vec::new();
-    if let Some(listing) = run_git(repo, &["ls-files", "-z", "-o", "--exclude-standard", "--directory"]) {
-        for entry in listing.split('\0') {
-            if entry.ends_with('/') && !is_whole_cwd_entry(entry) && !defaults.ignores(entry) {
+    if let Ok(listing) = vcs.untracked_folders(repo) {
+        for entry in &listing {
+            if entry.ends_with('/') && !defaults.ignores(entry) {
                 candidates.extend(find_nested_git_repos(&repo.join(entry), entry));
             }
         }
     }
-    if let Some(staged) = ls_files_staged(repo) {
+    if let Ok(nested) = vcs.nested_repositories(repo) {
         let repo_ignore = build_default_ignore(repo);
-        for (rel, is_gitlink) in staged_entries(&staged) {
-            let rel_dir = if rel.ends_with('/') { rel.to_string() } else { format!("{rel}/") };
-            if is_gitlink
-                && !gitlink_embedded_repo_skipped(&rel_dir, prefix, &defaults, &repo_ignore, include_ignored)
-                && classify_git_dir(&repo.join(rel)) == GitDirKind::Embedded
+        for rel in nested {
+            let rel_dir = if rel.ends_with('/') { rel.clone() } else { format!("{rel}/") };
+            if !gitlink_embedded_repo_skipped(&rel_dir, prefix, &defaults, &repo_ignore, include_ignored)
+                && classify_git_dir(&repo.join(&rel)) == GitDirKind::Embedded
             {
                 candidates.push(rel_dir);
             }
