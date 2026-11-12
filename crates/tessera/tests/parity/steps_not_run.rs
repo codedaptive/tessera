@@ -1,11 +1,12 @@
 //! The steps a scenario transcript reports as not run.
+use crate::transcript_body::transcript_body;
 
-/// Each bare `not run: <reason>` line of `side`, with the `== <step>` header it sits under (empty before any
-/// header). Lines from the `--- stderr ---` or `--- exit <n> ---` tail on are not part of the transcript.
+/// Each bare `not run: <reason>` line in the body of `side` (transcript_body), with the `== <step>` header it sits
+/// under (empty before any header).
 pub fn steps_not_run(side: &str) -> Vec<(String, String)> {
     let mut step = "";
     let mut skipped = Vec::new();
-    for line in side.lines().take_while(|l| !(l.starts_with("--- ") && l.ends_with(" ---"))) {
+    for line in transcript_body(side) {
         if let Some(header) = line.strip_prefix("== ") {
             step = header;
         } else if let Some(reason) = line.strip_prefix("not run: ") {

@@ -138,6 +138,8 @@ mod compare_sh_tests;
 mod verdict_judgement;
 mod judge_scenario;
 mod steps_not_run;
+mod transcript_body;
+#[cfg(test)] mod transcript_body_tests;
 #[cfg(test)] mod judge_scenario_tests;
 #[cfg(test)] mod steps_not_run_tests;
 #[cfg(test)] mod scenario_steps_tests;
