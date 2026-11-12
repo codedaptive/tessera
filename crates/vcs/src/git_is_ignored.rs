@@ -6,8 +6,8 @@ use super::reply_error::reply_error;
 use super::{GitEnvPolicy, VcsError};
 use std::path::Path;
 
-/// `git check-ignore -q <path made absolute>` run in `dir`, as
-/// crates/source-files/src/discover/git/is_ignored_by_enclosing_repo.rs:9-11 asks it: exit 0 is ignored, exit 1
+/// `git check-ignore -q <path made absolute>` run in `dir`, as the fork's
+/// `isIgnoredByEnclosingRepo` (4fdda779 src/extraction/index.ts:1484-1495) asks it: exit 0 is ignored, exit 1
 /// is not ignored, anything else its `reply_error`. A relative `path` is taken relative to `dir` (git runs there,
 /// not in this process's directory); `dir.join(path)` is passed as it is when it cannot be made absolute.
 pub(crate) fn git_is_ignored(policy: GitEnvPolicy, dir: &Path, path: &Path) -> Result<bool, VcsError> {

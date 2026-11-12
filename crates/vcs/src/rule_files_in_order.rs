@@ -4,8 +4,8 @@ use super::VcsError;
 use std::path::PathBuf;
 
 /// `exclude` (when there is one) first, then `configured` in order. A failed configuration read still gives
-/// `exclude` alone, since crates/source-files/src/discover/ignore/read_git_exclude_extra_patterns.rs:15-20 reads
-/// the exclude file whatever its config call (:22) answers; with no `exclude` the error is returned.
+/// `exclude` alone, since the fork's `readGitExcludeExtraPatterns` (4fdda779 src/extraction/index.ts:567-594) reads
+/// the exclude file (:569-576) whatever its config call (:577-592) answers; with no `exclude` the error is returned.
 pub(crate) fn rule_files_in_order(
     exclude: Option<PathBuf>,
     configured: Result<Vec<PathBuf>, VcsError>,

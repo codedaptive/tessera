@@ -7,8 +7,8 @@ use super::staged_listing::staged_listing;
 use super::{GitEnvPolicy, VcsError, WorkingCopyFiles};
 use std::path::Path;
 
-/// The listings of crates/source-files/src/discover/git/collect_git_files.rs:32 and :44: `staged_listing` read by
-/// `parse_staged_entries` (gitlinks are `nested`, the rest `tracked`), then `ls-files -z -o --exclude-standard`
+/// The listings of the fork's `collectGitFiles` (4fdda779 src/extraction/index.ts:1404 and :1421): `staged_listing`
+/// read by `parse_staged_entries` (gitlinks are `nested`, the rest `tracked`), then `ls-files -z -o --exclude-standard`
 /// split on NUL with empty entries dropped (`untracked`, raw: a trailing `/` marks a folder git will not enter).
 /// Either listing failing is the error.
 pub(crate) fn git_files(policy: GitEnvPolicy, dir: &Path) -> Result<WorkingCopyFiles, VcsError> {
