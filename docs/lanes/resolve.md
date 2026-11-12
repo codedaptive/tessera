@@ -32,7 +32,7 @@ refresh of it (`refresh_synthesis`) is later work (S-91).
   file system; `store_context::StoreContext` implements the trait over the store's tables and the project root on disk,
   and tests use `MemoryContext`.
 - Writes: the resolvers write nothing (`ReferenceResolver::create_edges` returns `Vec<Edge>`).
-  `store_driver::resolve_store_references` is the one writer: per batch it writes the resolved edges (and the Swift
+  `store_driver::resolve_store_references` (and its `_with_progress` and `_in_files_with_progress` variants) is the one writer: per batch it writes the resolved edges (and the Swift
   type-member edges), deletes the resolved reference rows and parks the failures in the store.
 - Not here: parsing (kernel, extract lane), the store and sync (store, sync lanes), `module-importers.ts` (it reads and
   rewrites the database during sync: a later feature with a store-side query trait), the resolver pool, worker, memory
@@ -60,7 +60,7 @@ refresh of it (`refresh_synthesis`) is later work (S-91).
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
 | `objc` | `ObjcSite` (`read`, `admits`), `objc_call_shape`, `ObjcShape` |
 | `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk) |
-| `store_driver` | `resolve_store_references`, `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
+| `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
 | `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root` |
 
 ### The `ResolutionContext` trait (what the store lane implements)
@@ -236,6 +236,8 @@ to both products, it brings its guards.
 - `store_driver/` `resolve_store_references`: the core of the fork's `resolveAndPersistBatched`: two keyset phases over
   the pending references (prerequisites first), and per batch resolve, one edge write (edges whose ends the store does
   not hold dropped, the first edge winning on the store's unique key), delete the resolved rows, park the failures.
+  `resolve_store_references_with_progress` reports after each batch; `resolve_store_references_in_files_with_progress`
+  does the same for the pending references of a set of files only. Both run their phases through `drive_phases`.
 - `test_support/` fixtures for the unit tests (`#[cfg(test)]`).
 
 ## Invariants
@@ -259,7 +261,7 @@ to both products, it brings its guards.
   `expand_workspace_glob`, `read_package_entries`, `read_workspace_globs`, `workspace_glob_matches`,
   `promote_edge_kind`, `load_effective_options`, `read_manifest_scope`, `extract_js_imports`, `find_named_reexports`,
   `find_wildcard_reexports`, `match_es_import`, `parse_import_modifier`) have no sibling of their own; indirect coverage
-  stands in. Plain data types have none either. A few test files cover a group of small source files together
+  stands in. Plain data types have none either, nor has `resolve_store_references_in_files_with_progress` (it needs a real Store; its integration tests are Nagatha's). A few test files cover a group of small source files together
   (`import_resolver/default_export_tests.rs`, `module_refs_tests.rs`, `file_imports_tests.rs`, `import_path/indexed_target_tests.rs`).
 - `expect()` outside tests is used only for `Regex::new` of a literal pattern in a `OnceLock` (it cannot fail at run
   time and a panic names the pattern); nothing else in the lane unwraps.
@@ -269,9 +271,10 @@ to both products, it brings its guards.
 - Uses: `crate::shared` (`Node`, `NodeKind`, `Edge`, `EdgeKind`, `Language`, `ReferenceKind`, `UnresolvedReference`,
   `is_test_path`), `crate::store` (the reads and writes `StoreContext` and `resolve_store_references` call), crates
   `regex`, `serde_json` (with `preserve_order`), `sha2`.
-- Consumers (planned): the sync lane and the server call `resolve_store_references` (or `ReferenceResolver` over a
-  `StoreContext`); `StoreContext`, the store-backed `ResolutionContext`, lives in this lane. Nothing outside
-  `crates/{resolve,resolve-base,strip-comments}/src` calls them yet.
+- Consumers (the server's use is planned): the sync lane and the server call `resolve_store_references` or its `_with_progress` or `_in_files_with_progress` variant (or `ReferenceResolver` over a
+  `StoreContext`); `StoreContext`, the store-backed `ResolutionContext`, lives in this lane. Sync's index step
+  (`crates/index/src/index/resolve_step.rs`) calls `resolve_store_references_with_progress`; nothing calls
+  `resolve_store_references_in_files_with_progress` yet (sync's pass 1 is its planned caller).
 
 ## Fork to Rust mapping (Rust only; there is one port)
 

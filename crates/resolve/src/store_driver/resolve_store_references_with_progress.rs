@@ -1,5 +1,6 @@
 //! `resolve_store_references_with_progress`: `resolve_store_references`, reporting after each batch.
 
+use super::drive_phases::drive_phases;
 use super::persist_batch::persist_batch;
 use super::StoreResolution;
 use ::resolve_base::driver::ImportStrategy;
@@ -25,19 +26,17 @@ pub fn resolve_store_references_with_progress(
         None => ReferenceResolver::new(ctx),
     };
     let mut out = StoreResolution::default();
-    for prerequisites in [true, false] {
-        let mut after = 0;
-        loop {
-            let batch =
-                store.pending_references_after(after, batch_size.max(1), Some(prerequisites))?;
-            let Some(last) = batch.last().and_then(|r| r.row_id) else {
-                break;
-            };
-            after = last;
-            persist_batch(store, ctx, &resolver, &batch, &mut out)?;
+    drive_phases(
+        batch_size,
+        &mut |after, limit, prerequisites| {
+            store.pending_references_after(after, limit, Some(prerequisites))
+        },
+        &mut |batch| {
+            persist_batch(store, ctx, &resolver, batch, &mut out)?;
             progress(out.stats.total);
-        }
-    }
+            Ok(())
+        },
+    )?;
     out.counts = store.counts()?;
     Ok(out)
 }

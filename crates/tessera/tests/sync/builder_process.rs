@@ -32,8 +32,8 @@ use ::host_lock::writer::{writer_pid_path, REBUILD_LOCK_FILE};
 use ::watch_sync::WatchSyncError;
 
 use crate::builder_process_support::{
-    builder_log, builder_pid_file, client_options, index, job_ended_ok, process_options, spawn_builder, wait_until,
-    writer_pid, BUILDER_STATE_DIR, LIMIT,
+    builder_log, builder_pid_file, client_options, index, job_ended_ok, process_options, queue_lease_free,
+    spawn_builder, wait_until, writer_pid, BUILDER_STATE_DIR, LIMIT,
 };
 use crate::support::{temp_tree, write};
 use crate::test_child::TestChild;
@@ -240,6 +240,13 @@ fn a_real_builder_answers_clean_up_queue_with_zero_removed_and_keeps_its_queue()
     // The finished catch-up job's row is not visible through the public `BuilderQueue`; the file and the empty
     // queue a next builder reopens are.
     client.stop();
+    // The child can exit while its bounded teardown still holds the queue; the lease is free once released or past
+    // the TTL.
+    assert!(
+        wait_until(|| queue_lease_free(&state)),
+        "the builder child released its queue lease: {:?}",
+        builder_log(&state)
+    );
     assert!(state.join(BUILDER_QUEUE_FILENAME).is_file(), "the queue file stays");
     let reopened = BuilderQueue::open(&state, Arc::new(SystemClock)).unwrap();
     assert_eq!(reopened.state(), QueueState::default(), "no finished job comes back to run");
