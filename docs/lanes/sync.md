@@ -37,7 +37,8 @@ included; the bracketed number leaves test files out. These are line counts, not
   (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:5`, `crates/repo-state/src/engine/whole_tree_candidates.rs:7`).
 - `crate::resolve`: 6 [6]. The resolution step and dropped-edge resurrection (`crates/index/src/index/resolve_step.rs:8-10`,
   `crates/index/src/engine/reattach_edges.rs:5`). A sync runs `resolve_step` a second time when the rebind reopened
-  anything (`crates/index/src/engine/rebind_step.rs`).
+  anything (`crates/index/src/engine/rebind_step.rs`). A cold build then runs callback synthesis
+  (`resolve::synthesis::synthesize_store`, from `crates/index/src/index/synthesis_step.rs`).
 - `crate::shared`: 82 [38]. `ExtractionError`, `PROGRAM_NAME` (`crates/watch-sync/src/watch_sync/sync_failure_reason.rs:3`), and the
   git helpers `canonical_path` and `git_env_removes` (`crates/repo-state/src/worktree/detect_worktree_index_mismatch.rs:7`,
   `crates/repo-state/src/git/system_git_run.rs`).
@@ -281,7 +282,7 @@ again when a scope file changes (`watch_options.rs:15-16`).
 | `git/` | The `Git` trait, `GitAnswer`, `SystemGit`, and the bounded child-process wait. |
 | `git_state/` | Commit and dirty-path state kept in the store's metadata. |
 | `hooks/` | Git sync hooks: install, remove, detect, marker blocks. |
-| `index/` | Cold build: `index_repo`, extraction pool, bundle writes, resolution step, progress and results. |
+| `index/` | Cold build: `index_repo`, extraction pool, bundle writes, resolution step, synthesis step, progress and results. |
 | `policy/` | Watch policy: whether the watcher runs, WSL and Windows-drive checks, debounce override. |
 | `project_index/` | Shared build, sync and discard; scan policy; search settlement; project errors. |
 | `queue/` | The job queue on a QueueKit file: job kinds, coalescing, retry, cancel, status. |
@@ -402,8 +403,9 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    `write_batch` (sync-resurrect-heal, ef132124); edges moved onto a replaced file's new nodes, or turned back into
    pending references when their target goes
    (`engine/reattach_edges.rs`, `engine/remove_files.rs`).
-8. **Resolution runs in production.** A cold build and a sync end with `resolve_step` (`crates/index/src/index/resolve_step.rs`),
-   the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`). The
+8. **Resolution runs in production.** A sync ends with `resolve_step` (`crates/index/src/index/resolve_step.rs`), and a
+   cold build with `resolve_step` then `synthesis_step` (callback synthesis; an error is a warning and never fails the
+   build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`). The
    engine note of 2026-10-31 that says `NotRun` predates it.
 9. **Hook marker text.** The block markers keep the fork's `# >>> codegraph sync hook >>>` and
    `# <<< codegraph sync hook <<<` (`hooks/hook_markers.rs:4-6`), so a block either tool installed is found and
