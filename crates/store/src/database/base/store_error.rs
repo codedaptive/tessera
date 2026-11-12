@@ -3,6 +3,7 @@
 use std::fmt;
 use std::path::PathBuf;
 
+use ::shared::PROGRAM_NAME;
 use persistence_kit::StorageError;
 
 use crate::row::RowError;
@@ -59,10 +60,19 @@ impl fmt::Display for StoreError {
             StoreError::Unreadable { path, reason } => {
                 write!(f, "cannot read the index at {}: {reason}", path.display())
             }
-            StoreError::SchemaVersion { found, expected } => write!(
+            StoreError::SchemaVersion { found: 0, expected } => write!(
                 f,
-                "index format version {found}; this Tessera reads version {expected} (0: no store version could be read)"
+                "index format version 0; this Tessera reads version {expected} \
+                 (0: no store version could be read: not a Tessera index, or unreadable)"
             ),
+            StoreError::SchemaVersion { found, expected } if 0 < *found && found < expected => write!(
+                f,
+                "index format version {found}; this Tessera reads version {expected}; \
+                 run `{PROGRAM_NAME} sync` to upgrade the index"
+            ),
+            StoreError::SchemaVersion { found, expected } => {
+                write!(f, "index format version {found}; this Tessera reads version {expected}")
+            }
             StoreError::ReadOnly => write!(f, "the index was opened for reading; writes need the builder"),
         }
     }
