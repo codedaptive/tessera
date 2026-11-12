@@ -48,6 +48,56 @@ fn a_git_operation_holds_the_burst_until_its_lock_is_gone() {
 }
 
 #[test]
+fn a_head_lock_holds_the_burst_until_removed() {
+    let root = temp_dir("tick-head-lock");
+    std::fs::create_dir(root.join(".git")).unwrap();
+    std::fs::write(root.join(".git/HEAD.lock"), "").unwrap();
+    std::fs::write(root.join("a.rs"), "").unwrap();
+    let (mut state, emitted) = state_for(&root, MS(500));
+    let t0 = Instant::now();
+    state.handle_change("a.rs", false, t0);
+    state.tick(t0 + MS(300));
+    assert!(emitted.lock().unwrap().is_empty());
+    assert_eq!(state.flush_at, Some(t0 + MS(800)));
+    std::fs::remove_file(root.join(".git/HEAD.lock")).unwrap();
+    state.tick(t0 + MS(800));
+    assert_eq!(emitted.lock().unwrap().clone(), vec![ChangeSet { changed: vec!["a.rs".into()], ..ChangeSet::default() }]);
+    assert_eq!(state.flush_at, None);
+    state.tick(t0 + MS(1300));
+    assert_eq!(emitted.lock().unwrap().len(), 1);
+}
+
+#[test]
+fn a_gitdir_target_on_the_next_line_holds_the_burst() {
+    let root = temp_dir("tick-gitdir-next-line");
+    let target = root.join("git-target");
+    std::fs::create_dir(&target).unwrap();
+    std::fs::write(target.join("index.lock"), "").unwrap();
+    std::fs::write(root.join(".git"), format!("gitdir:\n{}\n", target.display())).unwrap();
+    std::fs::write(root.join("a.rs"), "").unwrap();
+    let (mut state, emitted) = state_for(&root, MS(500));
+    let t0 = Instant::now();
+    state.handle_change("a.rs", false, t0);
+    state.tick(t0 + MS(300));
+    assert!(emitted.lock().unwrap().is_empty());
+    assert_eq!(state.flush_at, Some(t0 + MS(800)));
+}
+
+#[test]
+fn an_empty_gitdir_pointer_does_not_hold_a_root_lock() {
+    let root = temp_dir("tick-empty-gitdir");
+    std::fs::write(root.join(".git"), "gitdir:   \n").unwrap();
+    std::fs::write(root.join("index.lock"), "").unwrap();
+    std::fs::write(root.join("a.rs"), "").unwrap();
+    let (mut state, emitted) = state_for(&root, MS(500));
+    let t0 = Instant::now();
+    state.handle_change("a.rs", false, t0);
+    state.tick(t0 + MS(300));
+    assert_eq!(emitted.lock().unwrap().clone(), vec![ChangeSet { changed: vec!["a.rs".into()], ..ChangeSet::default() }]);
+    assert_eq!(state.flush_at, None);
+}
+
+#[test]
 fn a_lock_left_behind_holds_the_burst_at_most_a_minute() {
     let root = temp_dir("tick-stale-lock");
     std::fs::create_dir(root.join(".git")).unwrap();
