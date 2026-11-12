@@ -258,7 +258,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     (no permission, a corrupt first page, a symlinked path) are `Unreadable`;
   - it never calls the Kit's `open`, because that runs an `UPDATE` and waits for the writer's lock;
   - it reads the version with `current_schema_version_for`: a version other than `STORE_SCHEMA_VERSION` is
-    `SchemaVersion` (0: no store version could be read).
+    `SchemaVersion` (0: no store version could be read). Its message names the remedy for an older index only:
+    "run `tessera sync` to upgrade the index"; a newer index's message has no remedy, and 0's keeps its explanation
+    (`crates/store/src/database/base/store_error.rs:63-75`).
 - **The location probe** (`probe_schema`, behind `is_initialized`, `has_schemaless_db`, `has_foreign_db_file`) opens
   the same Kit connection with the same 5 s timeout: a path that is not a regular file is unknown; a file SQLite
   refuses as not a database is foreign; any other Kit error is unknown and counts as initialized; store version 0 is
