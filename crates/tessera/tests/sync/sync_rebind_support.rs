@@ -70,16 +70,28 @@ impl Rebind {
 
     /// For each `calls` edge into a node named `callee`, the file that node is in, sorted.
     pub fn call_targets(&self, callee: &str) -> Vec<String> {
-        let targets = self.store.nodes_by_name(callee).unwrap();
-        let ids: Vec<&str> = targets.iter().map(|n| n.id.as_str()).collect();
-        let mut files: Vec<String> = Vec::new();
-        for edge in self.store.edges_into(&ids, &[::shared::EdgeKind::Calls]).unwrap() {
-            let target = targets.iter().find(|n| n.id == edge.target).unwrap();
-            files.push(target.file_path.clone());
-        }
-        files.sort();
-        files
+        call_targets(&self.store, callee)
     }
+
+    /// `call_targets` of a cold build of the tree as it is now, in a store of its own: the answer a sync must reach.
+    pub fn rebuilt_call_targets(&self, name: &str, callee: &str) -> Vec<String> {
+        let store = Store::open_writer(&self.tree.root.join(format!("{name}.db"))).unwrap();
+        let built = index_repo(&self.root, &store, &options(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
+        assert!(built.success, "{built:?}");
+        call_targets(&store, callee)
+    }
+}
+
+fn call_targets(store: &Store, callee: &str) -> Vec<String> {
+    let targets = store.nodes_by_name(callee).unwrap();
+    let ids: Vec<&str> = targets.iter().map(|n| n.id.as_str()).collect();
+    let mut files: Vec<String> = Vec::new();
+    for edge in store.edges_into(&ids, &[::shared::EdgeKind::Calls]).unwrap() {
+        let target = targets.iter().find(|n| n.id == edge.target).unwrap();
+        files.push(target.file_path.clone());
+    }
+    files.sort();
+    files
 }
 
 /// Every edge in `store` as `source|target|kind`.

@@ -10,6 +10,7 @@ use super::reextract::reextract;
 use super::refresh_stats::refresh_stats;
 use super::remove_files::remove_files;
 use super::sync_framework_names::sync_framework_names;
+use super::sweep_step::sweep_step;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
 use ::store::StoreError;
@@ -19,7 +20,7 @@ use crate::finish_git_index_state;
 use crate::new_index_result;
 use crate::notify_search;
 use crate::pool_shape;
-use crate::resolve_step;
+use crate::resolve_scoped_step;
 use crate::IndexPhase;
 use crate::IndexProgress;
 use crate::ResolutionOutcome;
@@ -35,28 +36,26 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, 
 /// (`refresh_stats`) before removed files leave the index (`remove_files`). Unless cancelled, with files to
 /// extract, framework detection uses discovery's paths or the remaining stored paths plus additions
 /// (`sync_framework_names`; fork `4fdda779`, `src/extraction/index.ts`:2424,4054-4058). Added and modified files
-/// are extracted again (`reextract`), each write one transaction that deletes the old rows and
-/// writes the new ones. Edges into a removed or replaced file from another file this sync removes or extracts
-/// again are dropped, not moved or resurrected: their source nodes go in this sync (a file a cancelled sync did not
-/// reach keeps its old rows without those edges, and its unchanged record makes the next sync covering it extract
-/// it again). Unless `options.resolve` is off, resolution runs over the pending references with the cold build's
-/// call (`resolve_step`). The (file, name) pairs of the removed, added and modified files, sampled before removal
-/// and after extraction, give the names whose definitions changed (`definition_delta`); after a resolution that
-/// ran, other files' edges into nodes of those names and the parked references under them are reopened and resolved
-/// again (`rebind_step`; fork `4fdda779`, `src/index.ts`:1634-1656). Then, after every store commit, `search` gets
-/// the batch: a replace for each file written,
-/// a remove for each file removed (`notify_search`). The git state is finished only when the sync succeeded, with
-/// the failed paths as retries. Stat-only refreshes advance `Store::revision` without entering either search list;
-/// a refresh-only sync sends no search batch. The sidecar's stamp then differs, and `check_search` rebuilds it on
-/// startup, as documented by `notify_search`.
+/// are extracted again (`reextract`), each write one transaction that deletes the old rows and writes the new ones.
+/// Edges into a removed or replaced file from another file this sync removes or extracts again are dropped, not
+/// moved or resurrected: their source nodes go in this sync (a file a cancelled sync did not reach keeps its old rows
+/// without those edges, and its unchanged record makes the next sync covering it extract it again).
 ///
-/// The pending references are what this sync wrote: a re-extracted file's references (its old reference rows,
-/// pending or parked, were deleted with its other rows) and the ones resurrected from edges into removed or
-/// replaced nodes, plus any an earlier run left pending. A cold build's resolution deleted the rows it resolved and
-/// parked the rest, so those are not tried again, except the parked ones under a changed definition name (`rebind_step`). As in a cold build, the rows this run resolves are deleted and the
-/// failures parked. A sync that wrote and removed nothing does not resolve: no reference can bind differently. A
-/// store error during resolution is `ResolutionOutcome::Failed` and makes `success` false; the rows the sync wrote
-/// stand. A store error while reopening is returned.
+/// Resolution, unless `options.resolve` is off, runs in three steps (fork `4fdda779`, `src/index.ts`). The first
+/// pass resolves only the added and modified files' pending references (`resolve_scoped_step`, :1378-1396; a
+/// removal-only sync tries none). After a first pass that ran, other files' edges into nodes of the names whose
+/// definitions changed (`definition_delta`, from the removed, added and modified files' (file, name) pairs sampled
+/// before removal and after extraction) and the parked references under them are reopened (`rebind_step`,
+/// :1634-1656). Then every reference still pending, reopened or left by an earlier run, is resolved (`sweep_step`,
+/// :1733-1777). As in a cold build, resolved rows are deleted and failures parked. A sync that wrote and removed
+/// nothing does not resolve. A store error during resolution is `ResolutionOutcome::Failed` and makes `success`
+/// false; the rows the sync wrote stand. A store error while reopening is returned.
+///
+/// Then, after every store commit, `search` gets the batch: a replace for each file written, a remove for each file
+/// removed (`notify_search`). The git state is finished only when the sync succeeded, with the failed paths as
+/// retries. Stat-only refreshes advance `Store::revision` without entering either search list; a refresh-only sync
+/// sends no search batch. The sidecar's stamp then differs, and `check_search` rebuilds it on startup, as
+/// documented by `notify_search`.
 pub(super) fn run_sync(
     run: &SyncRun,
     scope: SyncScope,
@@ -105,10 +104,11 @@ pub(super) fn run_sync(
     result.extraction.resolution = if !result.cancelled && written.is_empty() && result.removed.is_empty() {
         ResolutionOutcome::NotRun { reason: NOTHING_CHANGED.into() }
     } else {
-        resolve_step(run.store, run.root, run.options, &mut result.extraction, progress)
+        resolve_scoped_step(run.store, run.root, run.options, &mut result.extraction, progress, Some(&changed))
     };
     let fresh: HashSet<String> = changed.into_iter().collect();
-    rebind_step(run, &delta, &fresh, &mut result.extraction, progress)?;
+    rebind_step(run, &delta, &fresh, &result.extraction)?;
+    sweep_step(run, &mut result.extraction, progress);
     result.success = !result.cancelled && !matches!(result.extraction.resolution, ResolutionOutcome::Failed { .. });
     result.extraction.success = result.success;
     result.failed.sort();

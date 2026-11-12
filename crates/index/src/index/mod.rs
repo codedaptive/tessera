@@ -31,6 +31,7 @@ mod pool_shape;
 mod read_error_entry;
 mod recorded_bundle;
 mod resolution_outcome;
+mod resolve_scoped_step;
 mod resolve_step;
 mod result_outcome;
 mod run_extraction_pool;
@@ -64,6 +65,7 @@ pub(crate) use flush_bundles::flush_bundles;
 pub use new_index_result::new_index_result;
 pub use now_ms::now_ms;
 pub(crate) use pool_shape::pool_shape;
+pub(crate) use resolve_scoped_step::resolve_scoped_step;
 pub(crate) use resolve_step::resolve_step;
 pub(crate) use synthesis_step::synthesis_step;
 pub(crate) use with_bundle_batch::with_bundle_batch;
@@ -89,6 +91,8 @@ mod new_index_result_tests;
 mod now_ms_tests;
 #[cfg(test)]
 mod pool_shape_tests;
+#[cfg(test)]
+mod resolve_scoped_step_tests;
 #[cfg(test)]
 mod resolve_step_tests;
 #[cfg(test)]
