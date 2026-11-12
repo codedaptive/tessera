@@ -1,10 +1,8 @@
 //! Worktree awareness, the fork's `src/sync/worktree.ts` and the listing half of its worktree-lifecycle `git.ts`:
 //! a folder's working-tree root and git common dir, a borrowed index, a nested repository, a repository's worktrees
 //! with their HEADs, and the choice of the nearest indexed sibling (SPEC item 12). Every question goes through
-//! `crate::Vcs` (`classify_nested_repository` takes a `crate::Git` and asks through `crate::GitAsVcs`); detection
-//! is best-effort, so the version-control system failing means "nothing found".
+//! `crate::Vcs`; detection is best-effort, so the version-control system failing means "nothing found".
 
-mod classify_nested_repository;
 mod classify_nested_repository_vcs;
 mod commit_distance;
 mod common_dir_answer;
@@ -25,7 +23,6 @@ mod sibling_index;
 mod worktree_index_mismatch;
 mod worktree_mismatch_notice;
 mod worktree_mismatch_warning;
-pub use classify_nested_repository::classify_nested_repository;
 pub use classify_nested_repository_vcs::classify_nested_repository_vcs;
 pub use commit_distance::CommitDistance;
 pub use detect_worktree_index_mismatch::detect_worktree_index_mismatch;
@@ -42,8 +39,6 @@ pub use sibling_index::SiblingIndex;
 pub use worktree_index_mismatch::WorktreeIndexMismatch;
 pub use worktree_mismatch_notice::worktree_mismatch_notice;
 pub use worktree_mismatch_warning::worktree_mismatch_warning;
-#[cfg(test)]
-mod classify_nested_repository_tests;
 #[cfg(test)]
 mod classify_nested_repository_vcs_tests;
 #[cfg(test)]

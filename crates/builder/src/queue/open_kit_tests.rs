@@ -2,7 +2,7 @@ use queuekit::QueueBackend;
 
 use super::builder_stream::builder_stream;
 use super::open_kit::open_kit;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn opens_queuekits_table_on_a_new_file_and_again_on_an_existing_one() {

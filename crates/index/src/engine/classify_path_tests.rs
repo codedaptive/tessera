@@ -4,7 +4,7 @@ use super::classify_path::classify_path;
 use super::engine_test_support::{put, set_mtime};
 use ::repo_state::engine::path_change::PathChange;
 use ::source_files::{hash_content, stat_of, SourceStat, MAX_SOURCE_FILE_SIZE_BYTES};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 /// The stat of `root`/`rel` as the pre-filter takes it.
 fn stat(root: &Path, rel: &str) -> SourceStat {

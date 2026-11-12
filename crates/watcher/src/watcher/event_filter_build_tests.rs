@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use super::event_filter::EventFilter;
 use ::source_files::ScanConfig;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn loads_the_settings_once_and_applies_the_root_gitignore() {

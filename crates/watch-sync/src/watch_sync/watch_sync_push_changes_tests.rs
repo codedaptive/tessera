@@ -2,7 +2,7 @@ use std::sync::mpsc;
 
 use super::watch_sync_test_support::{changed, locked, rescan, scripted, started, WAIT};
 use super::SyncRunner;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::watcher::ChangeSet;
 
 #[test]

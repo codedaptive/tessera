@@ -1,5 +1,5 @@
 use super::watch_sync_test_support::{scripted, started};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn ends_both_threads_and_is_idempotent() {

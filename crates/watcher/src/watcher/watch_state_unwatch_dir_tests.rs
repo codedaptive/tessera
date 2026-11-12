@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use super::watcher_test_support::{fake_watcher, state_for};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn closes_the_watch_and_its_pending_check() {

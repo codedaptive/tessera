@@ -1,4 +1,4 @@
-use super::fake_git::temp_dir;
+use super::temp_dir;
 
 #[test]
 fn a_project_path_keeps_its_parent_and_sibling_store_until_drop() {

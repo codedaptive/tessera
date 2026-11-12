@@ -1,5 +1,5 @@
 use super::root_key::root_key;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn every_spelling_of_a_root_has_one_key() {

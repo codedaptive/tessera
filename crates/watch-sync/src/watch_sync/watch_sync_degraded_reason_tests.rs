@@ -1,5 +1,5 @@
 use super::watch_sync_test_support::{scripted, started};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn healthy_is_none_and_the_drivers_own_reason_comes_first() {

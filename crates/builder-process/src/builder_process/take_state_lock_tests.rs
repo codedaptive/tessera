@@ -4,7 +4,7 @@ use std::process::{Child, Command};
 use super::state_lock::BUILDER_LOCK_FILE;
 use super::take_state_lock::take_state_lock;
 use ::host_lock::lockfile::process_start_time;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 /// Another live process, killed when dropped.
 struct Other(Child);

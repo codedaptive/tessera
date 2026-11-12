@@ -1,27 +1,7 @@
-//! Test support for the hook tests: git answering as a repository whose top level is `toplevel`, hooks in `hooks`.
+//! Test support for the hook tests: a `FakeVcs` whose working-copy root is `toplevel` (`repo_vcs`), and `read` for
+//! a hook file's text.
 
 use std::path::{Path, PathBuf};
-
-use ::repo_state::git::fake_git::not_a_repository;
-use ::repo_state::git::fake_git::FakeGit;
-use ::repo_state::GitAnswer;
-
-/// git for a work tree at `toplevel` whose hooks folder `--git-path hooks` reports as `hooks` (as git prints it:
-/// relative to the cwd unless absolute).
-pub(super) fn repo_git(toplevel: PathBuf, hooks: &str) -> FakeGit<impl Fn(&Path, &[&str]) -> GitAnswer> {
-    let hooks = hooks.to_string();
-    FakeGit::new(move |cwd: &Path, args: &[&str]| {
-        if !cwd.starts_with(&toplevel) {
-            return not_a_repository();
-        }
-        match args {
-            ["rev-parse", "--git-path", "hooks"] => GitAnswer::Ok(hooks.clone()),
-            ["rev-parse", "--show-toplevel"] => GitAnswer::Ok(toplevel.display().to_string()),
-            ["rev-parse", "--is-inside-work-tree"] => GitAnswer::Ok("true".into()),
-            _ => GitAnswer::Unavailable,
-        }
-    })
-}
 
 /// A fake whose working-copy root is `toplevel`.
 pub(super) fn repo_vcs(toplevel: PathBuf) -> ::repo_state::git::fake_vcs::FakeVcs {

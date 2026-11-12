@@ -1,6 +1,6 @@
 use super::builder_lease::BuilderLease;
 use super::open_kit::open_kit;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn drop_releases_the_kit_lease_and_local_key_before_returning() {

@@ -5,7 +5,7 @@ use ::source_files::hash_content;
 use ::source_files::oversize_stamp;
 use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;
 use ::source_files::MPEG_TS_SNIFF_BYTES;
-use crate::git::fake_git::temp_dir;
+use crate::git::temp_dir;
 
 #[test]
 fn discovered_text_is_compared_by_content_hash() {

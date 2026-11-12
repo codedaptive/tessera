@@ -1,6 +1,6 @@
 use super::hooks_test_support::{read, repo_vcs};
 use super::{install_sync_hook_in, remove_sync_hook_in, GitHookName, DEFAULT_SYNC_HOOKS};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::repo_state::git::fake_vcs::FakeVcs;
 
 #[test]
@@ -25,6 +25,21 @@ fn keeps_user_content_when_the_hook_is_shared() {
     let vcs = repo_vcs(root.to_path_buf());
     install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
     remove_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
+    assert_eq!(read(&hooks.join("post-commit")), "#!/bin/sh\necho mine\n");
+}
+
+#[test]
+fn remove_takes_out_an_older_block_of_its_own_tree() {
+    let root = temp_dir("remove-older-block");
+    let vcs = repo_vcs(root.to_path_buf());
+    let hooks = root.join(".git/hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    std::fs::write(
+        hooks.join("post-commit"),
+        "#!/bin/sh\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\necho mine\n",
+    ).unwrap();
+    let result = remove_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
+    assert_eq!(result.installed, vec![GitHookName::PostCommit]);
     assert_eq!(read(&hooks.join("post-commit")), "#!/bin/sh\necho mine\n");
 }
 

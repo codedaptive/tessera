@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use super::watcher_test_support::state_for;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn starts_idle_with_the_platforms_strategy() {

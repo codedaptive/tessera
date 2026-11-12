@@ -3,7 +3,7 @@ use std::time::Duration;
 use super::degrade_reasons::exhaustion_reason;
 use super::watcher_test_support::{fake_watcher, os_error, state_for};
 use super::WatchStartError;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn a_recursive_start_watches_the_root_once() {

@@ -1,5 +1,5 @@
 use super::same_directory::same_directory;
-use crate::git::fake_git::temp_dir;
+use crate::git::temp_dir;
 
 #[test]
 fn one_folder_however_it_is_spelled() {

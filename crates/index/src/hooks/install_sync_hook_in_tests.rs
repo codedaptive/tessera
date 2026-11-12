@@ -1,6 +1,6 @@
 use super::hooks_test_support::{read, repo_vcs};
 use super::{install_sync_hook_in, GitHookName, DEFAULT_SYNC_HOOKS};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::repo_state::git::fake_vcs::FakeVcs;
 use ::shared::PROGRAM_NAME;
 
@@ -25,6 +25,24 @@ fn installs_all_default_hooks_executable_invoking_the_program_sync() {
             assert_eq!(std::fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o755);
         }
     }
+}
+
+#[test]
+fn install_replaces_an_older_block_of_its_own_tree() {
+    let root = temp_dir("install-older-block");
+    let vcs = repo_vcs(root.to_path_buf());
+    let hooks = root.join(".git/hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    std::fs::write(
+        hooks.join("post-commit"),
+        "#!/bin/sh\n# >>> codegraph sync hook >>>\ncodegraph sync\n# <<< codegraph sync hook <<<\necho mine\n",
+    ).unwrap();
+    let result = install_sync_hook_in(&vcs, &root, Some(hooks.clone()), &[GitHookName::PostCommit]);
+    assert_eq!(result.installed, vec![GitHookName::PostCommit]);
+    assert_eq!(
+        read(&hooks.join("post-commit")),
+        format!("#!/bin/sh\n{}\n\necho mine\n", super::marker_block::marker_block(&super::root_key::root_key(&root))),
+    );
 }
 
 #[test]

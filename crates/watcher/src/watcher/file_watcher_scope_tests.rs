@@ -8,7 +8,7 @@ use super::shared_status::SharedStatus;
 use super::watch_state::WatchState;
 use super::watcher_test_support::state_for;
 use ::source_files::ScanConfig;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use crate::FileWatcher;
 use crate::WatchOptions;
 use crate::WatchProbe;

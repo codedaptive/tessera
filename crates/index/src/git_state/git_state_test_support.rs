@@ -1,6 +1,6 @@
 //! Fixtures for the git state tests: a store and a fake version-control system.
 
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::repo_state::git::fake_vcs::FakeVcs;
 use ::repo_state::git::test_dir::TestDir;
 use ::repo_state::{Revision, VcsError};

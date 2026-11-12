@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use super::watcher_test_support::state_for;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn a_file_below_the_root_becomes_a_change() {

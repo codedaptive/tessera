@@ -1,6 +1,6 @@
 use super::detect_framework_names::detect_framework_names;
 use super::index_test_support::write;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn detects_frameworks_in_registry_order_from_project_files() {

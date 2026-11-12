@@ -1,4 +1,4 @@
-use super::fake_git::temp_dir;
+use super::temp_dir;
 
 #[test]
 fn an_owning_folder_is_accepted_by_generic_path_apis() {

@@ -1,7 +1,7 @@
 use super::detection_context::DetectionContext;
 use ::source_files::MAX_SOURCE_FILE_SIZE_BYTES;
 use ::resolve_base::context::ResolutionContext;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn graph_queries_are_empty() {

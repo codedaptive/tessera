@@ -7,7 +7,7 @@ use super::resolve_step::resolve_step;
 use super::{index_repo, IndexOptions, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
 use ::shared::EdgeKind;
 use ::store::Store;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use crate::NoSearchSink;
 
 /// A TypeScript project whose `run` calls `helper` through an import and calls `ghost`, which nothing defines,

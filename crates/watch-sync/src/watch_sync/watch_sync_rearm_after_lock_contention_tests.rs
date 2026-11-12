@@ -6,7 +6,7 @@ use super::watch_sync_state_rearm::LOCK_REARM_COOLDOWN;
 
 use super::watch_sync_test_support::{changed, fast_options, locked, push, rescan, scripted, started, WAIT};
 use super::{WatchSync, WatchSyncError};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn rearms_with_a_full_catch_up_and_keeps_the_banner_until_it_commits() {

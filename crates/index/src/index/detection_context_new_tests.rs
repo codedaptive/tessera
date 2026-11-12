@@ -1,6 +1,6 @@
 use super::detection_context::DetectionContext;
 use ::resolve_base::context::ResolutionContext;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn file_list_and_membership_come_from_the_scan() {

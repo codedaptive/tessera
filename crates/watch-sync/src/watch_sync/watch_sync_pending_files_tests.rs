@@ -1,5 +1,5 @@
 use super::watch_sync_test_support::{changed, locked, push, scripted, started, WAIT};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::index::now_ms;
 
 #[test]

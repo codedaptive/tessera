@@ -2,7 +2,7 @@ use queuekit::{wall_now_secs, DrainLease};
 
 use super::builder_lease::BuilderLease;
 use super::open_kit::open_kit;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn aliases_of_a_held_queue_are_refused_even_when_the_kit_lease_is_stale() {

@@ -1,5 +1,5 @@
 use super::{CommitDistance, GitCommitDistance};
-use crate::git::fake_git::temp_dir;
+use crate::git::temp_dir;
 use crate::git::fake_vcs::FakeVcs;
 use crate::{Revision, VcsError};
 

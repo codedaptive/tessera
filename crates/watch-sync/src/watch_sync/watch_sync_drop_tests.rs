@@ -1,7 +1,7 @@
 use std::sync::mpsc::RecvTimeoutError;
 
 use super::watch_sync_test_support::{scripted, started, WAIT};
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn dropping_the_handle_ends_the_driver() {

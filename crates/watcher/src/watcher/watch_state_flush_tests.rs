@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use super::watcher_test_support::state_for;
 use super::ChangeSet;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn an_empty_burst_is_not_emitted() {

@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use super::{detect_worktree_index_mismatch, WorktreeIndexMismatch};
-use crate::git::fake_git::temp_dir;
+use crate::git::temp_dir;
 use crate::git::fake_vcs::FakeVcs;
 use crate::VcsError;
 

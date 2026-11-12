@@ -1,5 +1,5 @@
 use super::{list_git_worktrees, GitWorktreeEntry};
-use crate::git::fake_git::temp_dir;
+use crate::git::temp_dir;
 use crate::git::fake_vcs::FakeVcs;
 use crate::{Revision, SiblingWorkingCopy, VcsError};
 

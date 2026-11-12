@@ -5,7 +5,7 @@ use std::time::Duration;
 use super::project_scan_config;
 use ::source_files::ScanConfig;
 use ::shared::Language;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 
 #[test]
 fn an_explicit_snapshot_replaces_every_project_setting_even_when_empty() {

@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use super::builder_client_test_support::{script, LIMIT};
 use super::BuilderClient;
 use ::builder::FenceKind;
-use ::repo_state::git::fake_git::temp_dir;
+use ::repo_state::git::temp_dir;
 use ::watch_sync::WatchSyncError;
 
 /// A builder that writes the first request it reads to `$WIRE` and answers it with `answer` (`%s` is its id).
