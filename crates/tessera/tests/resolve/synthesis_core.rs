@@ -190,7 +190,7 @@ fn writing_returns_the_edge_count_and_stores_a_duplicate_once() {
     let index = project();
     let graph = index.graph();
     let edge = tagged(&id_of(&graph, "prod"), &id_of(&graph, "helper"), "w");
-    let written = write_synthesized_edges(index.store(), &[edge.clone(), edge.clone()])
+    let written = write_synthesized_edges(index.store(), &[edge.clone(), edge.clone()], &[])
         .expect("write the edges");
     assert_eq!(written, 2);
     assert_eq!(index.synthesized(), vec![edge]);
@@ -207,7 +207,7 @@ fn writing_more_than_one_chunk_stores_every_edge() {
             ..tagged(&prod, &helper, "w")
         })
         .collect();
-    let written = write_synthesized_edges(index.store(), &edges).expect("write the edges");
+    let written = write_synthesized_edges(index.store(), &edges, &[]).expect("write the edges");
     assert_eq!(written, 2001);
     assert_eq!(index.synthesized().len(), 2001);
 }

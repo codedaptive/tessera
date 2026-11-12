@@ -6,9 +6,9 @@ use crate::database::search::content_revision_key::CONTENT_REVISION_KEY;
 use crate::database::search::read_counter::read_counter;
 
 impl Store {
-    /// A counter that moves on with each committed write transaction whose work changed a node, edge or reference
-    /// row, or a file row in a column other than `size` and `modified_at` (`ChangeCountingRows` decides). A
-    /// stat-only refresh of a file, a delete that matched nothing, a rolled-back or failed commit and
+    /// A counter that moves on with each committed write transaction whose work changed a node, edge, reference or
+    /// search-count row, or a file row in a column other than `size` and `modified_at` (`ChangeCountingRows`
+    /// decides). A stat-only refresh of a file, a delete that matched nothing, a rolled-back or failed commit and
     /// `set_metadata` leave it where it was. 0 on a store no such write has committed to. A reader sees each
     /// commit's value from its next call.
     ///

@@ -5,7 +5,7 @@ use persistence_kit::ColumnType;
 use super::{store_schema, STORE_KIT_ID, STORE_SCHEMA_VERSION};
 
 #[test]
-fn is_the_stores_kit_at_its_version_with_five_tables() {
+fn bm25_schema_declares_seven_tables() {
     let schema = store_schema();
     assert_eq!(schema.kit_id, STORE_KIT_ID);
     assert_eq!(schema.version, STORE_SCHEMA_VERSION);
@@ -17,7 +17,9 @@ fn is_the_stores_kit_at_its_version_with_five_tables() {
             "edges",
             "files",
             "unresolved_refs",
-            "project_metadata"
+            "project_metadata",
+            "search_lengths",
+            "search_terms"
         ]
     );
 }
