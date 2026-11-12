@@ -10,9 +10,9 @@ use ::store::{Store, StoreError};
 /// Synthesize over the whole graph and replace the stored synthesized edges and synthesis inputs with the result,
 /// so a rerun leaves the store as a cold build would (the ported pass reads no synthesized edge); a read error is
 /// returned before any write (4fdda779, callback-synthesizer.ts:5471-5719). Ungated: the cold build's entry (fork
-/// resolution/index.ts:3225-3245; its `refreshSynthesis`, :3310-3325, is what sync reaches); sync goes through
-/// `refresh_synthesis`.
-/// There is no production caller yet; the call site belongs in `crates/index/src/index/resolve_step.rs`.
+/// resolution/index.ts:3225-3245), called by `crates/index/src/index/index_repo.rs` through
+/// `crates/index/src/index/synthesis_step.rs`. Syncs do not synthesize yet; a sync caller is to use the gated
+/// `refresh_synthesis` (the fork's sync reaches `refreshSynthesis`, resolution/index.ts:3310-3325).
 pub fn synthesize_store(store: &Store, ctx: &StoreContext<'_>) -> Result<usize, StoreError> {
     synthesize_with(store, &StoreSynthesisGraph::new(store), ctx)
 }
