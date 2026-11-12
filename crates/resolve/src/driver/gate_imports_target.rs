@@ -10,7 +10,7 @@ use ::shared::ReferenceKind;
 
 impl ReferenceResolver<'_> {
     /// An `imports` answer is dropped when its target is the file's own import statement, or a kind no language
-    /// imports (fork `gateTargetKind`, index.ts:4405-4416, with `isImportableKind`, types.ts:580-587). A module path
+    /// imports (fork `gateTargetKind`, index.ts:4406-4416, with `isImportableKind`, types.ts:580-587). A module path
     /// that names no file reaches the statement itself by its qualified name; left unresolved, the reference is
     /// retried by the sync that adds the file. A member (property, field, method, enum member, parameter) only exists
     /// inside a type, so only the type is imported. A target missing from the context keeps the answer; other

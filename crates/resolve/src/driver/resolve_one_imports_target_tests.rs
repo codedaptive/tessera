@@ -29,37 +29,37 @@ fn resolve(kind: NodeKind, target_file: &str, edge: EdgeKind) -> Option<String> 
 
 #[test]
 fn imports_refuses_method() {
-    // Fork index.ts:4414; types.ts:580-582.
+    // Fork index.ts:4415; types.ts:580-582.
     assert_eq!(resolve(NodeKind::Method, "src/other.ts", EdgeKind::Imports), None);
 }
 
 #[test]
 fn imports_refuses_property() {
-    // Fork index.ts:4414; types.ts:580-582.
+    // Fork index.ts:4415; types.ts:580-582.
     assert_eq!(resolve(NodeKind::Property, "src/other.ts", EdgeKind::Imports), None);
 }
 
 #[test]
 fn imports_refuses_field() {
-    // Fork index.ts:4414; types.ts:580-582.
+    // Fork index.ts:4415; types.ts:580-582.
     assert_eq!(resolve(NodeKind::Field, "src/other.ts", EdgeKind::Imports), None);
 }
 
 #[test]
 fn imports_refuses_enum_member() {
-    // Fork index.ts:4414; types.ts:580-582.
+    // Fork index.ts:4415; types.ts:580-582.
     assert_eq!(resolve(NodeKind::EnumMember, "src/other.ts", EdgeKind::Imports), None);
 }
 
 #[test]
 fn imports_refuses_parameter() {
-    // Fork index.ts:4414; types.ts:580-582.
+    // Fork index.ts:4415; types.ts:580-582.
     assert_eq!(resolve(NodeKind::Parameter, "src/other.ts", EdgeKind::Imports), None);
 }
 
 #[test]
 fn imports_refuses_own_file_import() {
-    // Fork index.ts:4413.
+    // Fork index.ts:4414.
     assert_eq!(resolve(NodeKind::Import, "src/main.ts", EdgeKind::Imports), None);
 }
 

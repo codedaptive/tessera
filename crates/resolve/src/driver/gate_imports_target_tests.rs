@@ -18,37 +18,37 @@ fn gate(nodes: Vec<Node>, edge: EdgeKind, answer: Option<&str>) -> Option<String
 
 #[test]
 fn imports_refuses_method() {
-    // Fork index.ts:4414; types.ts:580-582.
+    // Fork index.ts:4415; types.ts:580-582.
     assert_eq!(gate(vec![target(NodeKind::Method, "src/other.ts")], EdgeKind::Imports, Some("target")), None);
 }
 
 #[test]
 fn imports_refuses_property() {
-    // Fork index.ts:4414; types.ts:580-582.
+    // Fork index.ts:4415; types.ts:580-582.
     assert_eq!(gate(vec![target(NodeKind::Property, "src/other.ts")], EdgeKind::Imports, Some("target")), None);
 }
 
 #[test]
 fn imports_refuses_field() {
-    // Fork index.ts:4414; types.ts:580-582.
+    // Fork index.ts:4415; types.ts:580-582.
     assert_eq!(gate(vec![target(NodeKind::Field, "src/other.ts")], EdgeKind::Imports, Some("target")), None);
 }
 
 #[test]
 fn imports_refuses_enum_member() {
-    // Fork index.ts:4414; types.ts:580-582.
+    // Fork index.ts:4415; types.ts:580-582.
     assert_eq!(gate(vec![target(NodeKind::EnumMember, "src/other.ts")], EdgeKind::Imports, Some("target")), None);
 }
 
 #[test]
 fn imports_refuses_parameter() {
-    // Fork index.ts:4414; types.ts:580-582.
+    // Fork index.ts:4415; types.ts:580-582.
     assert_eq!(gate(vec![target(NodeKind::Parameter, "src/other.ts")], EdgeKind::Imports, Some("target")), None);
 }
 
 #[test]
 fn imports_refuses_own_file_import() {
-    // Fork index.ts:4413.
+    // Fork index.ts:4414.
     assert_eq!(gate(vec![target(NodeKind::Import, "src/main.ts")], EdgeKind::Imports, Some("target")), None);
 }
 
