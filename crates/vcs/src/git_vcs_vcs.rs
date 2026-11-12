@@ -6,6 +6,7 @@ use super::git_files::git_files;
 use super::git_ignore_rule_files::git_ignore_rule_files;
 use super::git_ignored_folders::git_ignored_folders;
 use super::git_is_ignored::git_is_ignored;
+use super::git_mid_rewrite::git_mid_rewrite;
 use super::git_nested_repositories::git_nested_repositories;
 use super::git_own_repository::git_own_repository;
 use super::git_revision::git_revision;
@@ -89,5 +90,10 @@ impl Vcs for GitVcs {
     /// `git_revision_distance`; call sites on `Vcs::revision_distance`.
     fn revision_distance(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<u64, VcsError> {
         git_revision_distance(self.policy, dir, a, b)
+    }
+
+    /// `git_mid_rewrite`, from the file system alone; no call site today.
+    fn mid_rewrite(&self, dir: &Path) -> Result<bool, VcsError> {
+        Ok(git_mid_rewrite(dir))
     }
 }

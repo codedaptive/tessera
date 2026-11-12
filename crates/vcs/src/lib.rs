@@ -19,6 +19,7 @@ mod git_files;
 mod git_ignore_rule_files;
 mod git_ignored_folders;
 mod git_is_ignored;
+mod git_mid_rewrite;
 mod git_nested_repositories;
 mod git_own_repository;
 mod git_output;
@@ -80,6 +81,8 @@ pub use wait_bounded::wait_bounded;
 pub use working_copy_files::WorkingCopyFiles;
 #[cfg(test)]
 mod gitdir_target_tests;
+#[cfg(test)]
+mod git_mid_rewrite_tests;
 #[cfg(test)]
 mod git_own_repository_tests;
 #[cfg(test)]
