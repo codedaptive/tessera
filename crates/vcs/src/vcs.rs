@@ -38,10 +38,10 @@ pub trait Vcs {
     /// ending in `/`; list_git_ignored_directories normalizes them and appends `/`).
     fn ignored_folders(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
 
-    /// 5. The ignore-rule files that apply to `dir`'s working copy, in reading order: first the working copy's own
-    /// exclude file kept in its store (when `dir` holds the working copy's own store entry; returned whether or not
-    /// it exists), then the file the user configured outside it, a leading `~` expanded with `HOME`; empty when
-    /// neither applies. A failure to read the configuration is an Err only when there is no exclude file to return.
+    /// 5. The ignore-rule files the fork reads for `dir`'s working copy, in reading order: first the exclude file in
+    /// the store `dir`'s own store entry names (for a linked worktree that is its per-worktree folder, which git
+    /// itself does not read; git reads the common store's; S-103), returned whether or not it exists, then the file
+    /// the user configured outside it, a leading `~` expanded with `HOME`; empty when neither applies. A failure to read the configuration is an Err only when there is no exclude file to return.
     /// Reproduces crates/source-files/src/discover/ignore/read_git_exclude_extra_patterns.rs:15-29 and its
     /// `expand_user_path` (:34-42); the caller keeps the exists check and the reading.
     fn ignore_rule_files(&self, dir: &Path) -> Result<Vec<PathBuf>, VcsError>;
