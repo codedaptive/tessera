@@ -5,9 +5,9 @@ use super::unique_nodes::unique_nodes;
 use super::write_base_tables::write_base_tables;
 use ::shared::Node;
 use ::store::location::remove_database_files;
+use ::store::node_search_tokens;
 use crate::search::corpus::base_path::base_path;
 use crate::search::corpus::build_base::build_base;
-use crate::search::corpus::node_search_tokens::node_search_tokens;
 use crate::search::corpus::read_search_meta::read_search_meta;
 use crate::search::corpus::remove_base_files::remove_base_files;
 

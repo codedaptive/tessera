@@ -10,7 +10,7 @@
 //!
 //! `SearchWriter` (`writer`) is the builder's (it implements `crate::SearchSink`); `SearchReader` (`reader`)
 //! is the server's. The reader takes vocabulary and match sets from the Kit's built index; ranking is `rank`'s.
-//! The pieces both halves use (file names, the schema, the meta row, a node's tokens, building a base) stay here.
+//! The pieces both halves use (file names, the schema, the meta row, building a base) stay here.
 
 mod base_path;
 mod base_prefix;
@@ -19,7 +19,6 @@ mod delta_path;
 mod doc_row;
 mod doc_tier;
 mod match_parameters;
-mod node_search_tokens;
 mod oldest_readable_search_schema_version;
 mod read_search_meta;
 mod reader;
@@ -48,8 +47,6 @@ mod build_base_tests;
 mod delta_path_tests;
 #[cfg(test)]
 mod doc_row_tests;
-#[cfg(test)]
-mod node_search_tokens_tests;
 #[cfg(test)]
 mod read_search_meta_tests;
 #[cfg(test)]
