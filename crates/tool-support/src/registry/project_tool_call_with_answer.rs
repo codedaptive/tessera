@@ -11,6 +11,8 @@ use ::repo_state::detect_worktree_index_mismatch;
 use ::repo_state::worktree_mismatch_notice;
 use ::repo_state::GitVcs;
 use ::repo_state::WorktreeIndexMismatch;
+use ::server_core::projects::ProjectHandle;
+use crate::checkpoint::{append_checkpoint_footer, measure_pending, read_checkpoint};
 use crate::handlers::error_result;
 use crate::handlers::focus::SESSION_FOCUS_ARG;
 use crate::project::with_indexed_project;
@@ -21,8 +23,11 @@ use serde_json::{json, Map, Value};
 impl ProjectTool {
     /// In fork order: index-root admission, path checks, sensitive-path refusal, not-indexed guidance or
     /// open, mismatch detection, trusted focus injection, answer, then the successful answer's worktree
-    /// notice. Builder presence and captured capabilities come from typed context, not client-provided
-    /// lookalike keys in the wire map.
+    /// notice and its `checkpoint` footer. The footer ends the first text item, as the fork's is the last
+    /// thing applied to a successful answer (src/mcp/tools.ts:3827); the notice is prepended, so their
+    /// order in the code does not change the text. `fresh: true` adds no wait here: the wait needs the
+    /// server's sync handle. Builder presence and captured capabilities come from typed context, not
+    /// client-provided lookalike keys in the wire map.
     pub fn call_with_answer(
         &self,
         call: &ToolCall,
@@ -68,7 +73,9 @@ impl ProjectTool {
         let mut args = call.args.clone();
         args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));
         let answered = with_indexed_project(handle.as_ref(), |project| {
-            answer(project, &args, mismatch.as_ref())
+            append_checkpoint_footer(answer(project, &args, mismatch.as_ref()), &args, || {
+                read_checkpoint(ProjectHandle::root(project), &GitVcs::default(), || measure_pending(project))
+            })
         });
         let Some(mut result) = answered else {
             return Err(format!("the project at {} is not an indexed project: the server's table was not given open_indexed_project", root.display()));
