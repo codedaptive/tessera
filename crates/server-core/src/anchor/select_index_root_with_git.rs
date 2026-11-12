@@ -1,16 +1,16 @@
-//! Shared index selection with an injected git implementation for the repository boundary check.
+//! Shared index selection with an injected version-control system for the repository boundary check.
 
 use super::git_root_by_stat::git_root_by_stat;
 use ::shared::git::canonical_with_missing_tail;
-use ::repo_state::classify_nested_repository;
+use ::repo_state::classify_nested_repository_vcs;
 use ::repo_state::NestedVerdict;
 use super::nearest_index_root;
 use std::path::{Path, PathBuf};
 
-/// Selection with the git used for the nested-repository check injected: production passes `SystemGit`;
-/// tests pass a load-tolerant `Git`.
+/// Selection with the version-control system used for the nested-repository check injected: production
+/// passes `GitVcs::default()`; tests pass `GitVcs::default()` against real repository fixtures.
 pub(crate) fn select_index_root_with_git(
-    git: &dyn ::repo_state::Git,
+    vcs: &dyn ::repo_state::Vcs,
     project_path: &Path,
     has_builder: bool,
 ) -> Option<PathBuf> {
@@ -21,7 +21,7 @@ pub(crate) fn select_index_root_with_git(
             candidate = nearest_index_root(&git_root)?;
         }
         if has_builder && git_root != candidate && git_root.starts_with(&candidate) {
-            return match classify_nested_repository(git, &real, &candidate) {
+            return match classify_nested_repository_vcs(vcs, &real, &candidate) {
                 NestedVerdict::NotNested => Some(candidate),
                 NestedVerdict::Nested(_) | NestedVerdict::Unknown { .. } => None,
             };

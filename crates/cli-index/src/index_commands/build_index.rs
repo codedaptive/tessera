@@ -7,7 +7,7 @@ use ::cli_support::ServeEnv;
 use ::index::build_project_index;
 use ::index::IndexOptions;
 use ::index::IndexResult;
-use ::repo_state::SystemGit;
+use ::repo_state::GitVcs;
 use std::io::{self, Write};
 use std::path::Path;
 use std::time::Instant;
@@ -22,8 +22,9 @@ pub(crate) fn build_index(
         let start = Instant::now();
         let mut state = (None, -1);
         let mut output_error = None;
+        let git = GitVcs::default();
         // An absent scan override makes the build load the root's config; the CLI does not load it separately.
-        let options = IndexOptions { git: Some(&SystemGit), ..IndexOptions::default() };
+        let options = IndexOptions { git: Some(&git), ..IndexOptions::default() };
         let indexed = build_project_index(root, db_path, &options, INDEX_COMMAND_BUSY_TIMEOUT, &mut |p| {
             pulse();
             if verbose && output_error.is_none() {
