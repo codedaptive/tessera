@@ -31,6 +31,7 @@ mod pair_reindexed_nodes;
 mod plan_rebind;
 mod prepare_replacement;
 mod reattach_edges;
+mod rebind_reopen;
 mod rebind_step;
 mod rebind_wanted;
 mod reconcile;
@@ -83,6 +84,8 @@ mod pair_reindexed_nodes_tests;
 mod plan_rebind_tests;
 #[cfg(test)]
 mod prepare_replacement_tests;
+#[cfg(test)]
+mod rebind_reopen_tests;
 #[cfg(test)]
 mod rebind_wanted_tests;
 #[cfg(test)]
