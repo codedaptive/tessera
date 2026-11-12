@@ -6,17 +6,22 @@ use super::edges_table::edges_table;
 use super::files_table::files_table;
 use super::nodes_table::nodes_table;
 use super::project_metadata_table::project_metadata_table;
+use super::search_counts_migration::search_counts_migration;
+use super::search_lengths_table::search_lengths_table;
+use super::search_terms_table::search_terms_table;
 use super::store_indices::store_indices;
 use super::store_kit_id::STORE_KIT_ID;
 use super::store_schema_version::STORE_SCHEMA_VERSION;
 use super::synthesis_inputs_migration::synthesis_inputs_migration;
 use super::unresolved_refs_table::unresolved_refs_table;
 
-/// The declaration the writer passes to `Storage::open`: `nodes`, `edges`, `files`, `unresolved_refs` and
-/// `project_metadata` under `STORE_KIT_ID` at `STORE_SCHEMA_VERSION`. Every column is `Int` or `Text`, so a reader
-/// that never calls `open` decodes every row exactly (PersistenceKit reads an undeclared INTEGER as `Int` and TEXT
-/// as `Text`). One migration, version 1 to 2 (`synthesis_inputs_migration`), adds `synthesis_inputs` in SQL: it is
-/// not a declared table, because it has a foreign key to `files`, which the Kit cannot declare.
+/// The declaration the writer passes to `Storage::open`: `nodes`, `edges`, `files`, `unresolved_refs`,
+/// `project_metadata`, `search_lengths` and `search_terms` under `STORE_KIT_ID` at `STORE_SCHEMA_VERSION`. Every
+/// column is `Int` or `Text`, so a reader that never calls `open` decodes every row exactly (PersistenceKit reads an
+/// undeclared INTEGER as `Int` and TEXT as `Text`). Two migrations: version 1 to 2 (`synthesis_inputs_migration`)
+/// adds `synthesis_inputs` in SQL: it is not a declared table, because it has a foreign key to `files`, which the Kit
+/// cannot declare; version 2 to 3 (`search_counts_migration`) flags an index with nodes for the writer open's count
+/// backfill (the count tables themselves are declared).
 pub fn store_schema() -> SchemaDeclaration {
     SchemaDeclaration::new(
         STORE_KIT_ID,
@@ -27,8 +32,13 @@ pub fn store_schema() -> SchemaDeclaration {
             files_table(),
             unresolved_refs_table(),
             project_metadata_table(),
+            search_lengths_table(),
+            search_terms_table(),
         ],
     )
     .with_indices(store_indices())
-    .with_migrations(vec![synthesis_inputs_migration()])
+    .with_migrations(vec![
+        synthesis_inputs_migration(),
+        search_counts_migration(),
+    ])
 }

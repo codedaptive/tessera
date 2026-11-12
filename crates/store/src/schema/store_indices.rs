@@ -53,6 +53,11 @@ pub(super) fn store_indices() -> Vec<IndexDeclaration> {
             &["file_path"],
         ),
         index(
+            "idx_unresolved_file_status_id",
+            "unresolved_refs",
+            &["file_path", "status", "id"],
+        ),
+        index(
             "idx_unresolved_status_tail",
             "unresolved_refs",
             &["status", "name_tail"],
@@ -77,5 +82,8 @@ pub(super) fn store_indices() -> Vec<IndexDeclaration> {
             "unresolved_refs",
             &["status", "module_parked", "member_tail"],
         ),
+        index("idx_search_lengths_file", "search_lengths", &["file_path"]),
+        index("idx_search_terms_term", "search_terms", &["term", "file_path"]),
+        index("idx_search_terms_file", "search_terms", &["file_path"]),
     ]
 }

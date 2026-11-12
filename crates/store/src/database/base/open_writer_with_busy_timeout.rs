@@ -11,6 +11,8 @@ use crate::database::base::kit_error::kit_error;
 use crate::database::base::kit_storage::kit_storage;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::search_counts::backfill_search_counts::backfill_search_counts;
+use crate::database::search_counts::search_counts_pending_key::SEARCH_COUNTS_PENDING_KEY;
 use crate::database::wal::storage_wal_bytes::storage_wal_bytes;
 use crate::database::wal::wal_heal_thread::WalHealThread;
 use crate::database::wal::WAL_HEAL_THRESHOLD_BYTES;
@@ -30,11 +32,16 @@ impl Store {
     /// into it. Otherwise the Kit's `open` creates the store's tables and indexes, replays any pending migrations
     /// and records the version.
     ///
-    /// After both version checks and the Kit open succeed, one Kit stats call measures the WAL on the writer's
-    /// own connection (extra PRAGMA reads and a WAL metadata lookup; an error is a missed heal). An oversized
-    /// WAL can start an off-thread heal: the Kit's `perform_maintenance`, cancelled before VACUUM after its
-    /// TRUNCATE checkpoint phase. Concurrent opens with equal paths share a heal of up to three passes; close
-    /// or drop joins the worker if one started.
+    /// After both version checks and the Kit open succeed, one primary-key read looks for `search_counts_pending`
+    /// (set by the version 3 migration on an index with nodes). Only when it is set, `backfill_search_counts` builds
+    /// every node's BM25 counts and clears the flag in one `Store::write_transaction`, which moves the revision and
+    /// the content revision; an open without the flag moves neither. A failed read or backfill fails this open and
+    /// leaves the flag, so the next open retries.
+    ///
+    /// Then one Kit stats call measures the WAL on the writer's own connection (extra PRAGMA reads and a WAL
+    /// metadata lookup; an error is a missed heal). An oversized WAL can start an off-thread heal: the Kit's
+    /// `perform_maintenance`, cancelled before VACUUM after its TRUNCATE checkpoint phase. Concurrent opens with
+    /// equal paths share a heal of up to three passes; close or drop joins the worker if one started.
     /// Contention or a maintenance refusal never fails this open. `journal_size_limit` remains unset (Kit issue 18).
     pub fn open_writer_with_busy_timeout(
         path: &Path,
@@ -64,12 +71,7 @@ impl Store {
                 expected: STORE_SCHEMA_VERSION,
             });
         }
-        let wal_heal = WalHealThread::start(
-            path,
-            *WAL_HEAL_THRESHOLD_BYTES,
-            storage_wal_bytes(&storage),
-        );
-        Ok(Store {
+        let mut store = Store {
             connection: Mutex::new(Connection {
                 rows: storage.row_store(),
                 storage,
@@ -79,7 +81,13 @@ impl Store {
             dominant_file_memo: Mutex::new(None),
             name_substring_memo: Mutex::new(None),
             busy_timeout_secs,
-            wal_heal,
-        })
+            wal_heal: WalHealThread::idle(),
+        };
+        if store.metadata(SEARCH_COUNTS_PENDING_KEY)?.is_some() {
+            store.write_transaction(backfill_search_counts)?;
+        }
+        let wal_bytes = storage_wal_bytes(&store.lock_connection().storage);
+        store.wal_heal = WalHealThread::start(path, *WAL_HEAL_THRESHOLD_BYTES, wal_bytes);
+        Ok(store)
     }
 }
