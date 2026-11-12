@@ -5,7 +5,7 @@ import { mcpArgs } from './mcp_args.mjs';
 
 const served = new Set(['status', 'files', 'search', 'callers', 'callees', 'impact', 'node', 'explore', 'grep']);
 
-// Tool -> Tessera CLI command for `-j` rows. Tessera has no status or checkpoint command, so status -j stays MCP.
+// Tool -> Tessera CLI command for `-j` rows. Tessera has no status or checkpoint command, so status -j falls through to the MCP mapping, which skips it (no MCP form: -j) without a call.
 const jsonCli = new Map([['search', 'query'], ['callers', 'callers'], ['impact', 'impact'], ['files', 'files']]);
 
 export function tesseraArgs(tool, tokens, projectPath) {
