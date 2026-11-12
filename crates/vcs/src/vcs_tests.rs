@@ -31,6 +31,12 @@ fn own_repository_variants_are_copyable_comparable_and_debuggable() {
 }
 
 #[test]
+fn mid_rewrite_defaults_to_unavailable() {
+    let answer: Result<bool, VcsError> = UnsupportedVcs.mid_rewrite(Path::new("/any"));
+    assert_eq!(answer, Err(VcsError::Unavailable));
+}
+
+#[test]
 fn own_repository_defaults_to_unavailable() {
     let answer: Result<OwnRepository, VcsError> = UnsupportedVcs.own_repository(Path::new("/any"));
     assert_eq!(answer, Err(VcsError::Unavailable));

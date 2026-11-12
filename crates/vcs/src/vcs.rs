@@ -3,7 +3,7 @@
 use super::{ChangedPath, OwnRepository, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
 use std::path::{Path, PathBuf};
 
-/// The questions of R-24.5 / S-98: eight questions plus question 9; a question may have more than one method.
+/// The questions of R-24.5 / S-98: eight questions plus questions 9 and 10; a question may have more than one method.
 /// Every method runs in `dir` as given (no walk up to the nearest existing folder) and returns paths as the
 /// version-control system prints them (not canonicalized; `shared_store`'s answer is joined onto `dir`): callers keep
 /// their own walk-up and canonical step. Each method's doc names the callers that ask its question and the fork code
@@ -97,4 +97,13 @@ pub trait Vcs {
     /// crates/repo-state/src/worktree/git_commit_distance_distance.rs:12, after its walk-up at :11, which stays with
     /// the caller; the fork's `commitDistance` (src/extensions/host/worktree-lifecycle/git.ts:257-261).
     fn revision_distance(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<u64, VcsError>;
+
+    /// 10. Whether the working copy `dir` is in the middle of an operation that rewrites it (S-110). A system that
+    /// cannot tell keeps this default, Unavailable, and callers read Unavailable as "not mid-operation". No call site
+    /// asks this today; the watcher's `git_operation_in_progress`
+    /// (crates/watcher/src/watcher/git_operation_in_progress.rs) will once sync switches. No fork counterpart: the
+    /// fork's watcher has no such check (Tessera's own, S-110).
+    fn mid_rewrite(&self, _dir: &Path) -> Result<bool, VcsError> {
+        Err(VcsError::Unavailable)
+    }
 }
