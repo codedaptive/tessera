@@ -82,3 +82,16 @@ fn git_vcs_answers_own_repository_through_trait() {
     fs::create_dir(dir.join(".git")).unwrap();
     assert_eq!(GitVcs::default().own_repository(&dir.path), Ok(OwnRepository::Embedded));
 }
+
+#[cfg(unix)]
+#[test]
+fn unreadable_pointer_is_embedded() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = TempDir::new("own-repository-unreadable");
+    let dot_git = dir.join(".git");
+    fs::write(&dot_git, "gitdir: /r/.git/worktrees/wt\n").unwrap();
+    fs::set_permissions(&dot_git, fs::Permissions::from_mode(0o000)).unwrap();
+    let answer = git_own_repository(&dir.path);
+    fs::set_permissions(&dot_git, fs::Permissions::from_mode(0o644)).unwrap();
+    assert_eq!(answer, OwnRepository::Embedded);
+}

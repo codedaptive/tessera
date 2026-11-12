@@ -45,3 +45,16 @@ fn missing_entry_is_absent() {
     let dir = TempDir::new("dot-git-missing");
     assert_eq!(read_dot_git_entry(&dir.path), DotGitEntry::Absent);
 }
+
+#[cfg(unix)]
+#[test]
+fn unreadable_file_is_absent() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = TempDir::new("dot-git-unreadable");
+    let dot_git = dir.join(".git");
+    fs::write(&dot_git, "gitdir: /r/.git/worktrees/wt\n").unwrap();
+    fs::set_permissions(&dot_git, fs::Permissions::from_mode(0o000)).unwrap();
+    let entry = read_dot_git_entry(&dir.path);
+    fs::set_permissions(&dot_git, fs::Permissions::from_mode(0o644)).unwrap();
+    assert_eq!(entry, DotGitEntry::Absent);
+}
