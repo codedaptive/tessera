@@ -3,6 +3,7 @@
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
+use super::check_synthesis::check_synthesis;
 use super::prepare_replacement::prepare_replacement;
 use super::replace_bundles::replace_bundles;
 use super::sync_run::SyncRun;
@@ -25,10 +26,12 @@ use crate::IndexProgress;
 /// `run_extraction_pool`'s threads with the detected `frameworks` rebuilt per file, then handed over in order
 /// (fork `4fdda779`, `src/extraction/index.ts`:2618-2622). For each, `prepare_replacement` adds the edges and
 /// references other files' edges into it become (sources in `rewritten`, the files this sync removes or extracts
-/// again, left out), and the bundles are written `files_per_batch` per transaction, each transaction deleting the
-/// batch's old rows and writing its new ones (`replace_bundles` through `flush_bundles`), counted into
-/// `result.extraction` and `result.nodes_removed`. A file whose extraction or read failed is added to
-/// `result.failed`. Cancellation stops after the file being handed over, as in `index_repo`.
+/// again, left out), after `check_synthesis` has marked synthesis pending (into `pending`) when the file, by its
+/// stored rows or its new text, makes synthesis due; the bundles are written `files_per_batch` per transaction,
+/// each transaction deleting the batch's old rows and writing its new ones (`replace_bundles` through
+/// `flush_bundles`), counted into `result.extraction` and `result.nodes_removed`. A file whose extraction or read
+/// failed is added to `result.failed`. Cancellation stops after the file being handed over, as in `index_repo`. A
+/// store error from the check or the writes ends the run with that error.
 ///
 /// Returns the paths whose new rows were written, in order: what the search sidecar is told to replace.
 pub(super) fn reextract(
@@ -38,6 +41,7 @@ pub(super) fn reextract(
     result: &mut SyncResult,
     progress: &mut dyn FnMut(&IndexProgress),
     frameworks: &[String],
+    pending: &mut bool,
 ) -> Result<Vec<String>, StoreError> {
     let (threads, window) = pool_shape(run.options);
     let per_batch = run.options.files_per_batch.max(1);
@@ -89,6 +93,10 @@ pub(super) fn reextract(
                 current_file,
             });
             let began = Instant::now();
+            if let Err(err) = check_synthesis(run, pending, &bundle.path, bundle.text.as_deref()) {
+                failure = Some(err);
+                return false;
+            }
             match prepare_replacement(run.store, &mut bundle, rewritten) {
                 Ok(report) => {
                     result.edges_reattached += report.edges_reattached;

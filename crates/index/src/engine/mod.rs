@@ -17,6 +17,7 @@
 //! Discovery absence counts a tracked file as removed; a file lost between discovery and reading is skipped for
 //! that count, unlike per-path reconciliation.
 
+mod check_synthesis;
 mod classify_path;
 mod definition_delta;
 mod definition_pairs;
@@ -24,6 +25,7 @@ mod heal_zero_node_rows;
 mod incoming_edge;
 mod incoming_edges;
 mod never_parsed;
+mod open_synthesis;
 mod pair_reindexed_nodes;
 mod plan_rebind;
 mod prepare_replacement;
@@ -33,6 +35,7 @@ mod rebind_wanted;
 mod reconcile;
 mod reextract;
 mod refresh_stats;
+mod refresh_step;
 mod remove_files;
 mod remove_tracked;
 mod replace_bundles;
@@ -65,6 +68,8 @@ mod incoming_edges_tests;
 #[cfg(test)]
 mod never_parsed_tests;
 #[cfg(test)]
+mod open_synthesis_tests;
+#[cfg(test)]
 mod pair_reindexed_nodes_tests;
 #[cfg(test)]
 mod plan_rebind_tests;
@@ -80,6 +85,8 @@ mod reconcile_tests;
 mod reextract_tests;
 #[cfg(test)]
 mod refresh_stats_tests;
+#[cfg(test)]
+mod refresh_step_tests;
 #[cfg(test)]
 mod remove_files_tests;
 #[cfg(test)]

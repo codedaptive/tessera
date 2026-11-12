@@ -4,15 +4,19 @@ use std::collections::HashSet;
 
 use super::definition_delta::definition_delta;
 use super::definition_pairs::definition_pairs;
+use super::open_synthesis::open_synthesis;
 use super::rebind_step::rebind_step;
 use super::reconcile::reconcile;
 use super::reextract::reextract;
 use super::refresh_stats::refresh_stats;
+use super::refresh_step::refresh_step;
 use super::remove_files::remove_files;
 use super::sync_framework_names::sync_framework_names;
 use super::sweep_step::sweep_step;
 use super::sync_run::SyncRun;
 use super::sync_scope::SyncScope;
+use ::resolve::synthesis::{refresh_synthesis, synthesis_due, SYNTHESIS_PENDING_KEY};
+use ::resolve_base::store_context::StoreContext;
 use ::store::StoreError;
 use crate::begin_git_index_state;
 use crate::elapsed_ms;
@@ -51,6 +55,12 @@ const NOTHING_CHANGED: &str = "nothing changed: no file was written or removed, 
 /// nothing does not resolve. A store error during resolution is `ResolutionOutcome::Failed` and makes `success`
 /// false; the rows the sync wrote stand. A store error while reopening is returned.
 ///
+/// Synthesis is marked pending (`SYNTHESIS_PENDING_KEY` set to `"1"`, `open_synthesis`) before the sync writes
+/// anything when `synthesis_due` (a flag left set, or references pending; :1226-1228), else before the first
+/// removed, re-extracted or reopened file that makes it due (:1240-1245). After the sweep, a sync that resolved
+/// reruns synthesis when the flag is set (`refresh_step` with `refresh_synthesis`, :1824-1834); its store error is
+/// returned and leaves the flag set, for a later sync to retry.
+///
 /// Then, after every store commit, `search` gets the batch: a replace for each file written, a remove for each file
 /// removed (`notify_search`). The git state is finished only when the sync succeeded, with the failed paths as
 /// retries. Stat-only refreshes advance `Store::revision` without entering either search list; a refresh-only sync
@@ -63,6 +73,10 @@ pub(super) fn run_sync(
     progress: &mut dyn FnMut(&IndexProgress),
 ) -> Result<SyncResult, StoreError> {
     progress(&IndexProgress { phase: IndexPhase::Scanning, current: 0, total: 0, current_file: None });
+    let mut pending = false;
+    open_synthesis(&mut pending, || synthesis_due(run.store), || {
+        run.store.set_metadata(SYNTHESIS_PENDING_KEY, "1", run.indexed_at)
+    })?;
     let git_state = match run.options.git {
         Some(git) => Some((git, begin_git_index_state(run.store, git, run.root, scope.full, run.indexed_at)?)),
         None => None,
@@ -91,12 +105,12 @@ pub(super) fn run_sync(
     let rewritten: HashSet<String> = changed.iter().chain(&plan.removed).cloned().collect();
     let sampled: Vec<String> = rewritten.iter().cloned().collect();
     let before = definition_pairs(run.store, &sampled)?;
-    remove_files(run, plan.removed, &rewritten, &mut result)?;
+    remove_files(run, plan.removed, &rewritten, &mut result, &mut pending)?;
     let frameworks = sync_framework_names(run, scope.scanned, &result.added, !changed.is_empty())?;
     let written = if run.cancelled() {
         Vec::new()
     } else {
-        reextract(run, &changed, &rewritten, &mut result, progress, &frameworks)?
+        reextract(run, &changed, &rewritten, &mut result, progress, &frameworks, &mut pending)?
     };
     let delta = definition_delta(&before, &definition_pairs(run.store, &sampled)?);
     result.cancelled = run.cancelled();
@@ -107,8 +121,11 @@ pub(super) fn run_sync(
         resolve_scoped_step(run.store, run.root, run.options, &mut result.extraction, progress, Some(&changed))
     };
     let fresh: HashSet<String> = changed.into_iter().collect();
-    rebind_step(run, &delta, &fresh, &result.extraction)?;
+    rebind_step(run, &delta, &fresh, &result.extraction, &mut pending)?;
     sweep_step(run, &mut result.extraction, progress);
+    refresh_step(result.cancelled, &result.extraction.resolution, || {
+        refresh_synthesis(run.store, &StoreContext::new(run.store, run.root), run.indexed_at)
+    })?;
     result.success = !result.cancelled && !matches!(result.extraction.resolution, ResolutionOutcome::Failed { .. });
     result.extraction.success = result.success;
     result.failed.sort();

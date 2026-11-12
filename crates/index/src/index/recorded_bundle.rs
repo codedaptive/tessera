@@ -37,5 +37,7 @@ pub(super) fn recorded_bundle(
         references,
         record: Some(record),
         errors: result.errors,
+        // `extract_one` moves its text in after this borrow of it.
+        text: None,
     }
 }
