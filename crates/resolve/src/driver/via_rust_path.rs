@@ -13,8 +13,9 @@ impl ReferenceResolver<'_> {
     /// names through the project's modules (`rust_path_target`), at 0.9 by import: the Rust step of the fork's import
     /// strategy (`resolveRustPathReference`), which the driver asks for Rust (Coord-resolve ruling (b)). It settles the
     /// common-name re-exports (`pub use self::read::read`) name matching would land on the wrong namesake of. `None`
-    /// when the path names no module the project holds (`Widget::new`: `Widget` is a struct), so associated-function
-    /// calls and variant paths fall through.
+    /// when the path names no item the project holds (`Widget::new`: no `use` binds `Widget`; `Self::new`; a type's path
+    /// outside a call), so those fall through. A call through a type the path walks to, or a `use` binds, is the type's
+    /// associated function or variant.
     pub(super) fn via_rust_path(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         if r.language != Language::Rust || !r.reference_name.contains("::") {
             return None;

@@ -476,7 +476,7 @@ fn std_s_default_default_and_string_from_link_nothing_in_the_project() {
 
 #[test]
 fn a_path_to_a_trait_s_function_reaches_the_trait_s_own_declaration_never_a_namesake_struct_s_method() {
-    // fork :539-541 at 4fdda779 (case 10): `crate::m::SomeTrait::get()` reaches the trait's own declared `get` in m.rs,
+    // fork :539-542 at 4fdda779 (case 10): `crate::m::SomeTrait::get()` reaches the trait's own declared `get` in m.rs,
     // never the inherent `get` of `shapes.rs`'s namesake struct `SomeTrait`.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -524,7 +524,7 @@ fn a_path_never_reaches_the_method_of_a_namesake_type_a_function_declares_in_its
 
 #[test]
 fn a_use_in_the_body_shadows_module_a_so_its_a_path_never_reaches_module_a_s_method() {
-    // fork :583-604 at 4fdda779 (case 14): `use crate::b as a; a::Cache::open()` in `caller` reaches module b's `open`
+    // fork :584-604 at 4fdda779 (case 14): `use crate::b as a; a::Cache::open()` in `caller` reaches module b's `open`
     // (line 13), never module a's (its `a` is crate::b); `control_a` (no `use`) reaches module a's `open` (line 4).
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at(UAK_LIB, "caller"), [format!("{UAK_LIB}@13")]);
