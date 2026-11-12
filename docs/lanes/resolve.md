@@ -22,7 +22,9 @@ the fuzzy last resort for Swift and Objective-C
 (`resolve-method-matching-visibility-fuzzy`); then Rust: scope, receivers and shared method matching
 (`resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`; "Rust resolution"); then the framework
 registry with SwiftUI, UIKit and Vapor (`resolve-frameworks-registry-swift`; "Framework resolution").
-Every other language, the other framework resolvers and the synthesizers are later features (the list is at the end).
+Every other language and the other framework resolvers are later features (the list is at the end). Callback
+synthesis (`synthesis::synthesize_store`) runs at the end of a cold build (S-65, sync's `synthesis_step`); a sync's
+refresh of it (`refresh_synthesis`) is later work (S-91).
 
 ## Boundary
 
