@@ -1904,6 +1904,7 @@ dependencies = [
  "shared",
  "tree-sitter",
  "tree-sitter-rust",
+ "vcs",
 ]
 
 [[package]]
