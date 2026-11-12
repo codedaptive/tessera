@@ -99,10 +99,9 @@ pub trait Vcs {
     fn revision_distance(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<u64, VcsError>;
 
     /// 10. Whether the working copy `dir` is in the middle of an operation that rewrites it (S-110). A system that
-    /// cannot tell keeps this default, Unavailable, and callers read Unavailable as "not mid-operation". No call site
-    /// asks this today; the watcher's `git_operation_in_progress`
-    /// (crates/watcher/src/watcher/git_operation_in_progress.rs) will once sync switches. No fork counterpart: the
-    /// fork's watcher has no such check (Tessera's own, S-110).
+    /// cannot tell keeps this default, Unavailable, and callers read Unavailable as "not mid-operation". Asked at
+    /// crates/watcher/src/watcher/watch_state_tick.rs (`WatchState::tick`, before each emission). No fork
+    /// counterpart: the fork's watcher has no such check (Tessera's own, S-110).
     fn mid_rewrite(&self, _dir: &Path) -> Result<bool, VcsError> {
         Err(VcsError::Unavailable)
     }
