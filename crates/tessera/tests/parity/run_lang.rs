@@ -13,7 +13,6 @@
 
 #[cfg(test)]
 mod entry {
-    use std::collections::BTreeMap;
     use std::fs;
     use std::path::{Path, PathBuf};
 
@@ -28,22 +27,12 @@ mod entry {
     use crate::normalise_answer_dir::normalise_answer_dir;
     use crate::read_correct_answers::read_correct_answers;
     use crate::read_known_differences::read_known_differences;
-    use crate::read_skipped::read_skipped;
     use crate::side_substitutions::side_substitutions;
+    use crate::skipped_from::skipped_from;
     use crate::split_unchecked_correct::split_unchecked_correct;
 
     fn parity_dir() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity")
-    }
-
-    /// The run's own skip list, `<out>/skipped.tsv`; an absent file is an empty list.
-    fn own_skipped(out: &str) -> Result<BTreeMap<AnswerKey, String>, String> {
-        let path = Path::new(out).join("skipped.tsv");
-        match fs::read_to_string(&path) {
-            Ok(text) => read_skipped(&text).map_err(|e| format!("{}: {e}", path.display())),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(BTreeMap::new()),
-            Err(e) => Err(format!("{}: {e}", path.display())),
-        }
     }
 
     /// Compares `out` with the reference set `left`, printing each known difference, difference (with its K-28
@@ -88,7 +77,7 @@ mod entry {
         if correct.exists() {
             let entries =
                 read_correct_answers(&fs::read_to_string(&correct).map_err(|e| e.to_string())?)?;
-            let (entries, unchecked) = split_unchecked_correct(entries, &own_skipped(out)?);
+            let (entries, unchecked) = split_unchecked_correct(entries, &skipped_from(Path::new(out))?);
             for (entry, reason) in &unchecked {
                 println!("  {lang}: correct {} NOT CHECKED: {} skipped ({reason})", entry.id, entry.answer);
             }

@@ -47,6 +47,7 @@ mod run_compare;
 mod run_lang;
 mod run_normalise;
 mod side_substitutions;
+mod skipped_from;
 mod split_known;
 mod split_unchecked_correct;
 mod status_text_facts;
@@ -105,6 +106,8 @@ mod read_known_differences_tests;
 mod read_substitutions_tests;
 #[cfg(test)]
 mod side_substitutions_tests;
+#[cfg(test)]
+mod skipped_from_tests;
 #[cfg(test)]
 mod split_known_tests;
 #[cfg(test)]
