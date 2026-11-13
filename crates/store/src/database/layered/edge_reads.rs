@@ -1,4 +1,4 @@
-//! `EdgeReads`: edge lookups by endpoint.
+//! `EdgeReads`: edge lookups by endpoint and by kind.
 
 use ::shared::{Edge, EdgeKind};
 
@@ -13,4 +13,10 @@ pub trait EdgeReads {
     fn edges_in(&self, id: &str, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError>;
     fn edges_out_of(&self, ids: &[&str], kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError>;
     fn edges_into(&self, ids: &[&str], kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError>;
+    /// The edges of any of `kinds` (every kind when empty), in row (`edges.id`) order; `Store` answers as
+    /// `Store::edges_of_kind`. The empty default is temporary: S-102's add step, kept only by test fakes that have
+    /// no edges to scan, and removed in S3 (store-layered-store).
+    fn edges_of_kind(&self, _kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+        Ok(Vec::new())
+    }
 }
