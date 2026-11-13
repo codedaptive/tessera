@@ -5,8 +5,7 @@ use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use super::build_outcome::build_outcome;
-use super::cold_build_delay::cold_build_delay;
-use super::cold_build_delay_wait::wait_cold_build_delay;
+use super::cold_build_knob_wait::cold_build_knob_wait;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use ::host_lock::writer::release_writer_lock;
@@ -36,11 +35,6 @@ const COLD_BUILD_BUSY_TIMEOUT: Duration = Duration::from_secs(30);
 /// again and its release at the end would end the lease under it.
 const FENCED: &str = "the cold build was not started: an index rebuild holds the root";
 
-/// Test knob, read here only as in the fork (4fdda779 cold-build.ts:145-157): milliseconds a cold build waits with
-/// `rebuild.pid` taken, before it builds, so gates can sample its locks or queue work behind it. Production never
-/// sets it.
-const COLD_BUILD_DELAY_ENV: &str = "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS";
-
 /// Builds the index of `root` from nothing (`build_project_index`) with `rebuild.pid` taken in mode `cold-build`, so
 /// no other process's hold opens the root while it is half written (this builder's own `ensure` answers `building`
 /// from its `building` set until the job ends). Whatever the outcome the root stops counting as building; a build
@@ -49,11 +43,8 @@ const COLD_BUILD_DELAY_ENV: &str = "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS";
 /// `rebuild.pid` is taken, the fence's own record left as it is; nothing was tried, so it is not a failed build.
 pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), WatchSyncError> {
     let path = Path::new(root);
-    let delay = cold_build_delay(std::env::var(COLD_BUILD_DELAY_ENV).ok().as_deref());
     let wait = || {
-        if let Some(delay) = delay {
-            wait_cold_build_delay(shared, delay, || {});
-        }
+        cold_build_knob_wait(shared, |name| std::env::var(name).ok(), || {});
     };
     let outcome = build(shared, path, wait, build_project_index);
     let mut state = shared.lock();
@@ -77,8 +68,8 @@ where
     build_with_wait(shared, root, || {}, compose)
 }
 
-/// Lets tests observe when the knob wait runs; the job passes a closure that runs `wait_cold_build_delay` only when
-/// the knob is set, and `build_project_index`.
+/// Lets tests observe when the knob wait runs; the job passes a closure that runs `cold_build_knob_wait` (it reads
+/// the knob then and waits only when it is set), and `build_project_index`.
 #[cfg(test)]
 pub(super) fn build_with_wait<W, F>(shared: &ServiceShared, root: &Path, wait: W, compose: F) -> Result<(), WatchSyncError>
 where
@@ -91,9 +82,10 @@ where
 
 /// Caller-owned rebuild lock around the shared store/search build composition; `None` when the service fenced the
 /// root. The fence is checked and `rebuild.pid` taken under the service lock, so a fence cannot land between them.
-/// Once `rebuild.pid` is taken and the service lock dropped, `wait` runs (the knob's delay, as the fork waits right
-/// after taking it, 4fdda779 cold-build.ts:117); a stop ends that wait and the build then runs to its end as any
-/// running job does. A fenced root or a `rebuild.pid` not taken never waits. The job logs result warnings and
+/// Once `rebuild.pid` is taken and the service lock dropped, `wait` runs (it reads the knob and waits its delay, as
+/// the fork reads and waits right after taking it, 4fdda779 cold-build.ts:117); a stop ends that wait and the build
+/// then runs to its end as any running job does. A fenced root or a `rebuild.pid` not taken never reads the knob nor
+/// waits. The job logs result warnings and
 /// failed-discard diagnostics, then classifies the engine's result; no builder reply carries those warnings.
 fn build<W, F>(shared: &ServiceShared, root: &Path, wait: W, compose: F) -> Option<Result<(), WatchSyncError>>
 where

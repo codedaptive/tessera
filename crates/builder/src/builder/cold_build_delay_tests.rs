@@ -41,6 +41,13 @@ fn positive_number_formats_are_read_as_milliseconds() {
 }
 
 #[test]
+fn javascript_prefixed_integer_formats_are_read_as_milliseconds() {
+    for (raw, expected) in [("0o17", 15), ("0O17", 15), ("0b101", 5), ("0B101", 5), ("0X1f", 31)] {
+        assert_eq!(cold_build_delay(Some(raw)), Some(Duration::from_millis(expected)), "{raw:?}");
+    }
+}
+
+#[test]
 fn positive_fractions_are_truncated_and_below_one_is_one_millisecond() {
     for (raw, expected) in [("1.5", 1), ("0.5", 1), ("1500.9", 1500)] {
         assert_eq!(cold_build_delay(Some(raw)), Some(Duration::from_millis(expected)), "{raw:?}");
