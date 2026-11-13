@@ -37,7 +37,8 @@ pub(super) fn fenced_snapshot(
     copied
 }
 
-/// Under the source's writer lock: open a writer, checkpoint, and copy. The writer closes before the lock goes.
+/// Under the source's writer lock: open a writer, checkpoint, and copy. The writer closes before the lock
+/// goes (the fork releases the lock, then closes its connection).
 fn checkpoint_and_copy(source_db: &Path, staged: &Path) -> Result<SeedMethod, SeedError> {
     let store = Store::open_writer(source_db)?;
     let _ = store.truncate_wal();

@@ -8,7 +8,7 @@ use store::Store;
 use super::{nonce_hex, random_bytes::random_bytes, SeedError, SEED_NONCE_KEY};
 
 /// Write a fresh random nonce under `SEED_NONCE_KEY` into the `project_metadata` of the database `db_file` and
-/// return it (the fork's `stampSeedNonce`, project-registry.ts:423-443). A seed stamps its staged copy before
+/// return it (the fork's `stampSeedNonce`, project-registry.ts:410-441). A seed stamps its staged copy before
 /// linking it into place, so no reader sees the database without it; a nonce copied from the source is replaced.
 /// The TRUNCATE checkpoint moves the row from the WAL into the main file, the one file a seed links into place.
 /// Refuses a missing file, which `Store::open_writer` would create as an empty database.

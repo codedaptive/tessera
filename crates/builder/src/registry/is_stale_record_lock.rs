@@ -1,4 +1,4 @@
-//! Judging a held record lock (fork 4fdda779 project-registry.ts:133-141, :180-200).
+//! Judging a held record lock (fork 4fdda779 project-registry.ts:137-144, :179-200).
 
 use std::time::Duration;
 

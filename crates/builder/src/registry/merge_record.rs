@@ -1,4 +1,4 @@
-//! The record a registration writes (fork 4fdda779 project-registry.ts:248-273), without the file or the lock.
+//! The record a registration writes (fork 4fdda779 project-registry.ts:247-270), without the file or the lock.
 
 use super::{RegisterOptions, RegisteredProject, PROJECT_FLAG_SEEDED};
 

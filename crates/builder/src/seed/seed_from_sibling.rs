@@ -78,7 +78,7 @@ pub fn seed_from_sibling(
     seeded
 }
 
-/// The seed's steps in the fork's order (seed.ts:703-746).
+/// The seed's steps in the fork's order (seed.ts:704-742).
 fn copy_and_install(
     files: &mut SeedFiles,
     source_db: &Path,

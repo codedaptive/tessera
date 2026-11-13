@@ -12,7 +12,7 @@ use super::write_target_gitignore::write_target_gitignore;
 use super::{stamp_seed_nonce, OwnFile, SeedError};
 
 /// Take the target's `writer.pid` (`TargetLocked` when another holder keeps it), install, and return the nonce
-/// (the fork's seedFromSibling, seed.ts:714-746). A failed install cleans up while still holding the lock.
+/// (the fork's seedFromSibling, seed.ts:714-742). A failed install cleans up while still holding the lock.
 pub(super) fn install_seed(files: &mut SeedFiles) -> Result<String, SeedError> {
     if !take_writer_lock(&files.target)? {
         return Err(SeedError::TargetLocked(files.target.clone()));

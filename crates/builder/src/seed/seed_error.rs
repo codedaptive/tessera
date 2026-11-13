@@ -3,7 +3,8 @@
 use std::path::PathBuf;
 
 /// The ways `seed_from_sibling` fails (the fork's `seedFromSibling` throws, seed.ts:632-770). A failed seed leaves
-/// the target as it found it, apart from files other processes put there meanwhile.
+/// the target as it found it, apart from files other processes put there meanwhile and a `.gitignore` it keeps while
+/// another process holds the target's writer lock.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SeedError {
     /// The source worktree (this path) has no index file to copy.

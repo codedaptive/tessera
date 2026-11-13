@@ -7,7 +7,7 @@ use host_lock::lockfile::is_process_alive;
 use super::is_dead_staging;
 
 /// Remove each file in `dir` that `is_dead_staging` names for this process (the fork's `removeDeadSeedStaging`,
-/// seed.ts:360-371). A directory that cannot be listed, or a file gone meanwhile, is left to the next seed.
+/// seed.ts:356-371). A directory that cannot be listed, or a file gone meanwhile, is left to the next seed.
 pub(super) fn remove_dead_staging(dir: &Path) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;

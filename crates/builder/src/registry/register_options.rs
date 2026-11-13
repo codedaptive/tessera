@@ -1,4 +1,4 @@
-//! What a registration changes (fork 4fdda779 project-registry.ts:250-253, the `opts` of `registerProject`).
+//! What a registration changes (fork 4fdda779 project-registry.ts:252-263, the `opts` of `registerProject`).
 
 /// The default registers the root without seeding it and without metadata, which leaves an existing record's
 /// bits, common dir and nonce as they are.

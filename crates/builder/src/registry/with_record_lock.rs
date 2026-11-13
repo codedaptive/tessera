@@ -1,4 +1,4 @@
-//! The lock every change to one record runs under (fork 4fdda779 project-registry.ts:133-246).
+//! The lock every change to one record runs under (fork 4fdda779 project-registry.ts:133-245).
 
 use super::{is_stale_record_lock, next_pause, now_iso::now_iso, record_path, registry_dir};
 use host_lock::lockfile::{create_lock_file, is_process_alive, remove_lock_if_unchanged, snapshot_lock};
@@ -56,7 +56,7 @@ pub fn with_record_lock<T>(
 }
 
 /// Removes `lock` when it is stale. An unreadable lock counts as held, and one whose mtime cannot be read is not
-/// judged (the next create attempt decides), as the fork does.
+/// judged (the next create attempt decides). The fork reads the mtime only for a lock with no parseable pid.
 fn clear_if_stale(lock: &Path) {
     let Ok(Some(snap)) = snapshot_lock(lock) else {
         return;

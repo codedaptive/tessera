@@ -1,4 +1,4 @@
-//! One root's record file (fork 4fdda779 project-registry.ts:95-98).
+//! One root's record file (fork 4fdda779 project-registry.ts:94-97).
 
 use super::registry_dir;
 use sha2::{Digest, Sha256};

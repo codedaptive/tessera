@@ -7,8 +7,8 @@ use host_lock::writer::{try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE
 
 use super::{retry_lock, SeedError};
 
-/// Tries, and the pause between them: the fork's `LOCK_ATTEMPTS` and `LOCK_RETRY_MS` (seed.ts:418-419). A
-/// writer holds the lock across one job; past half a second the holder is busy and the seed gives up.
+/// Tries, and the pause between them: the fork's `LOCK_ATTEMPTS` and `LOCK_RETRY_MS` (seed.ts:426-427). A
+/// writer holds the lock across one job; past four pauses the holder is busy and the seed gives up.
 const LOCK_ATTEMPTS: u32 = 5;
 const LOCK_RETRY: Duration = Duration::from_millis(100);
 

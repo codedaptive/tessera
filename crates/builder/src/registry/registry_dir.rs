@@ -1,4 +1,4 @@
-//! Where the records live (fork 4fdda779 project-registry.ts:90-93).
+//! Where the records live (fork 4fdda779 project-registry.ts:89-92).
 
 use std::path::{Path, PathBuf};
 
