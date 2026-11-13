@@ -1,5 +1,6 @@
 //! The blast radius of a diff: the seeds its changed lines hold, the dependents the walk reaches, and the report
-//! that groups them, with the store queries the walk runs.
+//! that groups them. The store queries the walk runs (`BlastStore`, `IncomingEdge`) are tool-support's
+//! `queries_shared`, re-exported here.
 
 mod area;
 mod area_signal;
@@ -7,7 +8,6 @@ mod area_tests;
 mod area_tests_as_str;
 mod blast_radius;
 mod blast_report;
-mod blast_store;
 mod blast_walk_kinds;
 mod changed_areas;
 mod coarsen;
@@ -18,7 +18,6 @@ mod group_by_module;
 mod hub_label;
 mod impact_of_many;
 mod impacted;
-mod incoming_edge;
 mod innermost;
 mod is_test_only;
 mod module;
@@ -33,15 +32,14 @@ mod span;
 mod span_bounds;
 mod walk_hit;
 pub use area::Area;
+pub use tool_support::queries_shared::{BlastStore, IncomingEdge};
 pub use area_tests::AreaTests;
 pub use blast_radius::blast_radius;
 pub use blast_report::BlastReport;
-pub use blast_store::BlastStore;
 pub use blast_walk_kinds::BLAST_WALK_KINDS;
 pub use dir_label::dir_label;
 pub use hub_label::hub_label;
 pub use impacted::Impacted;
-pub use incoming_edge::IncomingEdge;
 pub use module::Module;
 pub use outside_focus::OutsideFocus;
 pub use parent_dir::parent_dir;
