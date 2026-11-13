@@ -1,10 +1,9 @@
-//! Source-order assembly and header bias are measured from the selected cluster parts.
+//! Source-order assembly and header bias are measured from the selected cluster parts; `header_limit` caps the header's length.
 use super::{bare_section_text, ClusterPlan, ClusterRender, RenderContext};
 use ::graph::graph::reader::GraphReader;
 use crate::explore::dedup::merge_ranges;
 use crate::explore::session::ExploreLineRange;
-use crate::explore::source::bias_header_symbols;
-use crate::explore::source::file_section_header;
+use crate::explore::source::cluster_header;
 use crate::explore::source::join_parts_with_named_gaps;
 use crate::explore::source::symbols_not_in_ranges;
 use crate::explore::source::ElidedSymbolRef;
@@ -15,6 +14,7 @@ pub(crate) fn assemble_cluster_parts(
     plan: &ClusterPlan<'_>,
     selected: &[(usize, ClusterRender)],
     gap_budget: usize,
+    header_limit: Option<usize>,
 ) -> (String, String, Vec<SourcePart>, Vec<ExploreLineRange>) {
     let mut parts = Vec::new();
     let mut covered = Vec::new();
@@ -42,12 +42,13 @@ pub(crate) fn assemble_cluster_parts(
         .chain(covered.iter().copied())
         .collect::<Vec<_>>();
     let elided = symbols_not_in_ranges(&refs, &ranges);
-    let names = bias_header_symbols(&symbols, &elided, ctx.budget.max_symbols_in_file_header);
-    let mut suffix = names.shown.join(", ");
-    if names.omitted > 0 {
-        suffix.push_str(&format!(", +{} more", names.omitted));
-    }
-    let header = file_section_header(&plan.path, &suffix);
+    let header = cluster_header(
+        &plan.path,
+        &symbols,
+        &elided,
+        ctx.budget.max_symbols_in_file_header,
+        header_limit,
+    );
     let bare = bare_section_text(&parts);
     let nodes = ctx.project.graph().nodes_by_file(&plan.path);
     let index = nodes

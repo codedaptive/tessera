@@ -9,6 +9,7 @@
 //!
 //! The std-type and no-member chain controls reject project namesakes: a scoped chain must validate the factory's
 //! return type and find the method on that type or a supertype.
+//! A path chain's own path call (`util::Foo::new`) follows the pinned fork resolver at 4fdda779 (rustPathTarget).
 //! Not ported: the Go half of rust-go-call-shape (U3 does not enable Go).
 
 use crate::support::e2e::Graph;
@@ -315,7 +316,10 @@ pub fn caller() -> usize { Pool::new().len() }
 
 #[test]
 fn u3_a_path_chain_reaches_its_method_in_another_module() {
-    // fork name-matcher.ts:29786-29792: `util::Foo::new().bar()` reaches the `Foo::bar` of the module it names.
+    // fork name-matcher.ts:29786-29792: `util::Foo::new().bar()` reaches the `Foo::bar` of the module it names (line 4).
+    // fork name-matcher.ts:11172-11258 at 4fdda779 (rustPathTarget): `util::Foo::new` is a 3-segment typed call path,
+    // walked to util's `Foo`, then its member `new` (line 3). No fork test pins this list; the trace of that code is
+    // the evidence.
     let g = index_crate(&[
         ("src/util.rs", FOO),
         (
@@ -323,7 +327,10 @@ fn u3_a_path_chain_reaches_its_method_in_another_module() {
             "mod util;\nfn caller() {\n    util::Foo::new().bar();\n}\n",
         ),
     ]);
-    assert_eq!(g.calls_at("src/main.rs", "caller"), ["src/util.rs@4"]);
+    assert_eq!(
+        g.calls_at("src/main.rs", "caller"),
+        ["src/util.rs@3", "src/util.rs@4"]
+    );
 }
 
 #[test]
