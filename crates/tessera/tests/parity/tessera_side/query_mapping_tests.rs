@@ -101,3 +101,42 @@ fn files_rows_map_to_fork_mcp_arguments() {
 fn status_text_row_maps_to_project_path_only() {
     assert_maps("status", "text", json!({}));
 }
+
+const CODEX_MEMORY: &str = "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift";
+
+#[test]
+fn explore_rows_map_to_fork_mcp_arguments() {
+    assert_maps("explore", "codex-memory-file", json!({"query": CODEX_MEMORY, "maxFiles": 1}));
+    assert_maps(
+        "explore",
+        "outbox-insert",
+        json!({"query": "how does the outbox store insert entries", "maxFiles": 3}),
+    );
+    assert_maps("explore", "mcp-client", json!({"query": "McpClient DaemonHttp", "maxFiles": 2}));
+    assert_maps(
+        "explore",
+        "codex-memory-file.checkpoint",
+        json!({"query": CODEX_MEMORY, "maxFiles": 1, "checkpoint": true}),
+    );
+}
+
+#[test]
+fn grep_rows_map_to_fork_mcp_arguments() {
+    assert_maps("grep", "codex-memory-store", json!({"pattern": "CodexMemoryStore", "in": "apps/mootx01"}));
+    assert_maps("grep", "fn-dispatch-fixed", json!({"pattern": "fn dispatch(", "fixed": true}));
+    assert_maps(
+        "grep",
+        "insert-entry-icase",
+        json!({"pattern": "insertentry", "ignore_case": true, "in": "packages/kits/ConvergenceKit"}),
+    );
+    assert_maps(
+        "grep",
+        "insert-entry-strict",
+        json!({"pattern": "insertEntry", "strict": true, "in": "packages/kits"}),
+    );
+    assert_maps(
+        "grep",
+        "outbox-json",
+        json!({"pattern": "OutboxStore", "json": true, "in": "packages/kits/ConvergenceKit/Sources"}),
+    );
+}
