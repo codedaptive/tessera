@@ -187,7 +187,8 @@ to both products, it brings its guards.
     and lexically reachable.
 - `driver/` fork `index.ts` core: the pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
-  target; then the imports gate: no `imports` edge to a method, an enum member or the file's own import, fork
+  target; then the imports gate: an `imports` answer is dropped when its target is the file's own import
+  statement or a kind no language imports, a member such as a property, field, method, enum member or parameter, fork
   index.ts:4406-4416, FO-2), `function_ref` path, `resolve_all` stats, `create_edges`
   (promotions: `extends` to `implements` for an interface target, `calls` to `instantiates` for a class, Go and Pascal
   `calls` to a type to `references`) and metadata (`confidence`, `resolvedBy`, `refName`, `refKind`, `fnRef`).
