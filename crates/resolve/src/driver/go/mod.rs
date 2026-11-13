@@ -21,6 +21,7 @@ mod go_packages_modules;
 mod go_packages_nearest_module;
 mod go_packages_package_dir;
 mod is_go_type_kind;
+pub(crate) mod scope;
 
 pub(super) use find_go_module_for_import::find_go_module_for_import;
 pub(super) use go_file_imports::go_file_imports;
