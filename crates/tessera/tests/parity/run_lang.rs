@@ -4,17 +4,21 @@
 //! Ignored so the plain test run never needs a harness run's files. `PARITY_OUTCOMES` names the run's outcome
 //! file: one line per language, tab-separated `language`, `state`, `indexed_as`, `raw`, `out`, `subst`, `left`
 //! (`-` when there is none). For an answered language it normalises `raw` into `out` (with the `subst`
-//! substitutions), judges the set (judge_lang_run), checks correct/<language>.tsv when there is one, and when
-//! `left` names a reference set compares `out` with it, excusing the R-1 list (known-differences.tsv). It prints
-//! one line per language and the summary, and fails when any language failed.
+//! substitutions) and judges the set (judge_lang_run) from its status answer: `status/json`, else the MCP
+//! `status/text`. It checks correct/<language>.tsv when there is one, leaving unchecked (printed, not counted as a
+//! problem) each entry whose answer the run's own `<out>/skipped.tsv` names. When `left` names a reference set it
+//! compares the two folders with compare_answer_dirs, which reads both skipped.tsv files and excuses the R-1 list
+//! (known-differences.tsv). It prints one line per finding, one per language and the summary, and fails when any
+//! language failed.
 
 #[cfg(test)]
 mod entry {
     use std::fs;
     use std::path::{Path, PathBuf};
 
+    use crate::answer_key::AnswerKey;
     use crate::check_correct_answers::check_correct_answers;
-    use crate::compare_answer_sets::compare_answer_sets;
+    use crate::compare_answer_dirs::compare_answer_dirs;
     use crate::judge_lang_run::judge_lang_run;
     use crate::known_difference::KnownDifference;
     use crate::lang_outcome::LangOutcome;
@@ -24,10 +28,32 @@ mod entry {
     use crate::read_correct_answers::read_correct_answers;
     use crate::read_known_differences::read_known_differences;
     use crate::side_substitutions::side_substitutions;
-    use crate::split_known::split_known;
+    use crate::skipped_from::skipped_from;
+    use crate::split_unchecked_correct::split_unchecked_correct;
 
     fn parity_dir() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity")
+    }
+
+    /// Compares `out` with the reference set `left`, printing each known difference, difference (with its K-28
+    /// tag on the heading) and skip; returns the number of differences. No CLI reference fills the left set's
+    /// skipped rows: the language CLI goldens are at an older fork pin than the MCP set.
+    fn compare(lang: &str, left: &str, out: &str, known: &[KnownDifference]) -> Result<usize, String> {
+        let outcome = compare_answer_dirs(Path::new(left), Path::new(out), known, lang, None)?;
+        for (d, reason) in &outcome.known {
+            println!("  {lang}: KNOWN ({reason}) {d}");
+        }
+        for (d, tag) in &outcome.differences {
+            let text = d.to_string();
+            match (tag, text.split_once('\n')) {
+                (Some(tag), Some((heading, detail))) => println!("  {lang}: {heading} [{tag}]\n{detail}"),
+                _ => println!("  {lang}: {text}"),
+            }
+        }
+        for (key, reason) in &outcome.skipped {
+            println!("  {lang}: SKIPPED {key} ({reason})");
+        }
+        Ok(outcome.differences.len())
     }
 
     /// One answered language: normalise, judge, check the correct answers, compare. Prints each finding.
@@ -39,10 +65,10 @@ mod entry {
         normalise_answer_dir(Path::new(raw), Path::new(out), &subs)
             .map_err(|e| format!("normalise {raw}: {e}"))?;
         let set = load_answer_set(Path::new(out)).map_err(|e| format!("{out}: {e}"))?;
-        let status = set
+        let status = ["json", "text"]
             .iter()
-            .find(|(k, _)| k.tool == "status" && k.query == "json")
-            .map(|(_, t)| t.as_str());
+            .find_map(|query| set.get(&AnswerKey::new("status", query)))
+            .map(String::as_str);
         let outcome = judge_lang_run("answered", status, indexed_as);
         if outcome != LangOutcome::Passed {
             return Ok(outcome);
@@ -52,22 +78,17 @@ mod entry {
         if correct.exists() {
             let entries =
                 read_correct_answers(&fs::read_to_string(&correct).map_err(|e| e.to_string())?)?;
+            let (entries, unchecked) = split_unchecked_correct(entries, &skipped_from(Path::new(out))?);
+            for (entry, reason) in &unchecked {
+                println!("  {lang}: correct {} NOT CHECKED: {} skipped ({reason})", entry.id, entry.answer);
+            }
             for failure in check_correct_answers(&entries, &set) {
                 println!("  {lang}: {failure}");
                 problems += 1;
             }
         }
         if left != "-" {
-            let reference = load_answer_set(Path::new(left)).map_err(|e| format!("{left}: {e}"))?;
-            let (failures, excused) =
-                split_known(compare_answer_sets(&reference, &set), known, lang);
-            for (d, reason) in &excused {
-                println!("  {lang}: KNOWN ({reason}) {d}");
-            }
-            for d in &failures {
-                println!("  {lang}: {d}");
-            }
-            problems += failures.len();
+            problems += compare(lang, left, out, known)?;
         }
         Ok(if problems == 0 {
             outcome
