@@ -1,3 +1,5 @@
+//! Convert a tree-sitter point to a point whose column is in UTF-8 bytes.
+
 use super::{OffsetMap, ParseEncoding};
 use ::tree_sitter::Point;
 

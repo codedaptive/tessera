@@ -1,3 +1,5 @@
+//! Give a node's span in UTF-8 bytes of the source.
+
 use super::PositionLayer;
 use ::tree_sitter::Node;
 use std::ops::Range;

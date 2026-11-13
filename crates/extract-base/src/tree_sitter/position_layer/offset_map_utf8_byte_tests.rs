@@ -1,3 +1,5 @@
+//! Tests for `OffsetMap::utf8_byte` in both encodings.
+
 use crate::tree_sitter::{OffsetMap, ParseEncoding};
 
 #[test]

@@ -1,3 +1,5 @@
+//! Tests that `OffsetMap::new` keeps the chosen encoding.
+
 use crate::tree_sitter::{OffsetMap, ParseEncoding};
 
 #[test]

@@ -1,3 +1,5 @@
+//! The position layer: parse a source in a chosen encoding and read node positions as UTF-8 bytes of that source.
+
 mod offset_map;
 mod offset_map_utf8_byte;
 mod offset_map_utf8_point;

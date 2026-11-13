@@ -1,3 +1,5 @@
+//! Give a node's end point with its column in UTF-8 bytes.
+
 use super::PositionLayer;
 use ::tree_sitter::{Node, Point};
 

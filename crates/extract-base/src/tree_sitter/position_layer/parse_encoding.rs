@@ -1,3 +1,5 @@
+//! The `ParseEncoding` enum: the encoding a source is handed to tree-sitter in.
+
 /// The text encoding a source is handed to tree-sitter in, which decides the units of the tree's positions.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ParseEncoding {

@@ -1,3 +1,5 @@
+//! Give a node's end as a UTF-8 byte of the source.
+
 use super::PositionLayer;
 use ::tree_sitter::Node;
 

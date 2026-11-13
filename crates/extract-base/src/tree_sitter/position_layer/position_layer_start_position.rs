@@ -1,3 +1,5 @@
+//! Give a node's start point with its column in UTF-8 bytes.
+
 use super::PositionLayer;
 use ::tree_sitter::{Node, Point};
 

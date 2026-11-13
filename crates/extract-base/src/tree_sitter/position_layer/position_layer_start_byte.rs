@@ -1,3 +1,5 @@
+//! Give a node's start as a UTF-8 byte of the source.
+
 use super::PositionLayer;
 use ::tree_sitter::Node;
 

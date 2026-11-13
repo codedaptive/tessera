@@ -1,3 +1,5 @@
+//! Tests that `PositionLayer` reads the same UTF-8 positions from a UTF-8 and a UTF-16 parse.
+
 use crate::tree_sitter::{parse_source, OffsetMap, ParseEncoding, PositionLayer};
 use ::tree_sitter::{Node, Parser, Point};
 

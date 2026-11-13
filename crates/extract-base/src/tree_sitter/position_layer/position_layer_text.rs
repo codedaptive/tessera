@@ -1,3 +1,5 @@
+//! Slice a node's text from the UTF-8 source.
+
 use super::PositionLayer;
 use ::tree_sitter::Node;
 

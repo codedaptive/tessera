@@ -1,3 +1,5 @@
+//! Parse a source in a chosen encoding and return the tree with its `PositionLayer`.
+
 use super::{OffsetMap, ParseEncoding, PositionLayer};
 use ::tree_sitter::{Parser, Tree};
 

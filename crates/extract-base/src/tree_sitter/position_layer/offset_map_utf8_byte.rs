@@ -1,3 +1,5 @@
+//! Convert a tree-sitter byte offset to a UTF-8 byte of the source.
+
 use super::{OffsetMap, ParseEncoding};
 
 impl OffsetMap {

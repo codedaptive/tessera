@@ -1,3 +1,5 @@
+//! The `OffsetMap` type: tables mapping tree-sitter positions of a UTF-16 parse back to UTF-8 bytes of the source.
+
 use super::ParseEncoding;
 
 /// Maps tree-sitter positions back to UTF-8 bytes of the parsed source.
