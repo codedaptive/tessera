@@ -1,4 +1,4 @@
-//! The never-cancelled form of the grammar-driven walker.
+//! The grammar-driven walker under a cancel token no caller holds.
 
 use super::{extract_tree_sitter_with, LanguageExtractor};
 use crate::{ExtractCancel, KernelError};
@@ -7,7 +7,7 @@ use std::time::Instant;
 
 /// `extract_tree_sitter_with` under a token no caller holds, so only a language hook can set it (through
 /// `ctx.cancel`). When one does, the result is a parse error: no nodes, and one `parse_error` error naming the file
-/// with the message "Parse error: extraction cancelled". This wrapper never panics.
+/// with the message "Parse error: extraction cancelled". A cancel does not panic.
 pub fn extract_tree_sitter(
     path: &str,
     source: &str,
