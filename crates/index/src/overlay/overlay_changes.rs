@@ -16,8 +16,8 @@ use ::watcher::ChangeSet;
 ///
 /// `holds` is the caller's probe of whether the working copy holds a path. A path it holds is `changed`; one it
 /// does not hold is `removed` when the diff deleted it or it is uncommitted, and is otherwise left out: a sparse
-/// folder's absent changed path is answered by the base, with no row and no tombstone (spec rule 3, S-117 (3)). `added` is
-/// always empty and `full_rescan` false; `changed` and `removed` are sorted ascending without repeats.
+/// folder's absent changed path is answered by the base, with no row and no tombstone (spec rule 3, S-117 (3)).
+/// `added` is always empty and `full_rescan` false; `changed` and `removed` are sorted ascending without repeats.
 ///
 /// Errors from the three questions are returned unchanged; they are asked in the order revision, changed_between,
 /// dirty_paths, and the first error ends the call.
