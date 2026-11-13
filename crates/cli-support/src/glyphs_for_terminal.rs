@@ -1,13 +1,12 @@
 //! The glyph set and colours this process prints with.
 
 use super::ansi_colors_enabled;
+use super::clack_symbols_for;
 use super::supports_unicode;
 use super::Glyphs;
 use super::ANSI_COLORS;
-use super::ASCII_CLACK;
 use super::ASCII_GLYPHS;
 use super::PLAIN_COLORS;
-use super::UNICODE_CLACK;
 use super::UNICODE_GLYPHS;
 use std::io::IsTerminal;
 use std::sync::OnceLock;
@@ -16,8 +15,7 @@ use std::sync::OnceLock;
 /// argv, not the stripped dispatch args (fork `src/bin/codegraph.ts:86-88` at `4fdda779`).
 /// Piped stdout is plain unless a higher-priority flag or environment setting enables colour;
 /// `ansi_colors_enabled` specifies the precedence. The `clack` symbols are chosen apart, by
-/// `supports_unicode` with `CODEGRAPH_ASCII` and `CODEGRAPH_UNICODE` read as unset: clack decides
-/// with `is-unicode-supported` (`@clack/prompts` 1.3.0), which reads neither.
+/// `clack_symbols_for`.
 pub fn glyphs_for_terminal() -> &'static Glyphs {
     static CHOSEN: OnceLock<Glyphs> = OnceLock::new();
     CHOSEN.get_or_init(|| {
@@ -27,16 +25,8 @@ pub fn glyphs_for_terminal() -> &'static Glyphs {
         } else {
             ASCII_GLYPHS
         };
-        let clack_env = |name: &str| match name {
-            "CODEGRAPH_ASCII" | "CODEGRAPH_UNICODE" => None,
-            _ => env(name),
-        };
         Glyphs {
-            clack: if supports_unicode(&clack_env, cfg!(windows)) {
-                UNICODE_CLACK
-            } else {
-                ASCII_CLACK
-            },
+            clack: clack_symbols_for(&env, cfg!(windows)),
             colors: if ansi_colors_enabled(
                 &std::env::args().collect::<Vec<_>>(),
                 &env,

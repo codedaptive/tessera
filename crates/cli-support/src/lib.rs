@@ -10,6 +10,7 @@ mod clack_log;
 mod clack_note;
 mod clack_outro;
 mod clack_symbols;
+mod clack_symbols_for;
 mod colors;
 mod colors_paint;
 mod plain_colors;
@@ -33,6 +34,7 @@ pub use clack_log::clack_log;
 pub use clack_note::clack_note;
 pub use clack_outro::clack_outro;
 pub use clack_symbols::ClackSymbols;
+pub use clack_symbols_for::clack_symbols_for;
 pub use colors::Colors;
 pub use plain_colors::PLAIN_COLORS;
 pub use format_duration::format_duration;
@@ -85,3 +87,5 @@ mod clack_log_tests;
 mod clack_note_tests;
 #[cfg(test)]
 mod clack_outro_tests;
+#[cfg(test)]
+mod clack_symbols_for_tests;
