@@ -1,4 +1,4 @@
-//! The correct-answer checker on hand-made answer sets: pass, wrong target, missing symbol, no answer, no JSON.
+//! The correct-answer checker on hand-made answer sets: pass, wrong target, missing symbol, no answer, no JSON, and `mcp-text` rows.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
 use crate::check_correct_answers::check_correct_answers;

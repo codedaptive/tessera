@@ -307,7 +307,8 @@ Each language ends PASSED, FAILED or SKIPPED (`judge_lang_run.rs`), and the run 
 `lang-samples: <p> passed, <f> failed, <s> skipped (<n> languages)`. SKIPPED: `LANG_TEST_DIR` does not exist, or
 the sample is not at its commit; nothing was checked, so it never counts as passed. FAILED: the index build
 failed; the sample indexes to an empty graph, or its language (`indexed_as` in `lang-symbols.tsv`; cfquery is
-carried by cfml files) is not among the indexed languages; a correct answer is not shown; or (Tessera's side) a
+carried by cfml files) is not among the indexed languages; a correct answer is not shown or a correct fact is not
+checked ("correctness not checked"); or (Tessera's side) a
 difference the R-1 list does not cover, or no accepted fork MCP golden. The judge reads the status answer as JSON
 (`status/json`, the CLI set) or as MCP text (`status/text`: `**Total nodes:**` and the `**Languages:**` list). The
 run exits non-zero when any language failed.
@@ -342,15 +343,18 @@ The MCP set is recorded at the fork pin in harness.conf (`4fdda779`). Each langu
 
 Parity alone passes a bug both tools share, so for Swift, Rust and Objective-C (the languages we fix ourselves,
 R-5) `correct/<language>.tsv` lists facts checked by reading the sample's source: a call that must resolve to a
-given definition, a symbol that must exist. Each row names a JSON answer, a key, and `field=value` pairs some
+given definition, a symbol that must exist. Each row names an answer, a key, and `field=value` pairs some
 object under that key must carry (`correct_answer.rs`). `check_correct_answers.rs` checks them against any tool's
 answer set; the language run does it on every answered set, the fork's included.
 
-Every row of `correct/{swift,rust,objc}.tsv` names a `-j` answer. A row whose answer is skipped prints
-`NOT CHECKED: <tool/query> skipped (<reason>)` and is not counted. The fork's MCP set (`fork --mcp`) skips every
-`-j` answer (no MCP form), so it checks none. Tessera answers the `search` and `callers` rows through its CLI and
-checks them; the six rows naming a `callees -j` answer (two per language) stay NOT CHECKED there. The fork CLI run
-checks every row.
+Each fact has two rows sharing an id: a JSON row (a `-j` answer) and an `under = mcp-text` row naming the tool's MCP
+text answer, whose symbols `mcp_text_entries.rs` reads as `name`, `kind` (when the text shows one), `filePath` and
+`line` entries. A fact is checked once, by its first form whose answer the run did not skip
+(`split_unchecked_correct.rs`). The fork's MCP set (`fork --mcp`) skips every `-j` answer (no MCP form), so it
+checks the MCP-text rows; Tessera answers the `search` and `callers` `-j` rows through its CLI and checks those, and
+checks the `callees` facts through their MCP-text rows; the fork CLI run checks the JSON rows. A fact whose forms
+are all skipped prints `NOT CHECKED: <tool/query> skipped (<reason>)`, and the language is FAILED with "correctness
+not checked" (`answered_verdict.rs`, S-116), never PASSED.
 
 ## Tests
 
@@ -360,8 +364,9 @@ runs the normaliser and comparer tests (hand-made answer sets: identical, one di
 extra, both skip lists and keys absent on both sides), the fork MCP mapping, skip and harness tests, the compare
 script's default and explicit paths, the R-1 list (rows read, normalised rows compare equal, listed answers reported
 as known, others failing),
-the language judge and summary (skipped never passed, empty graph failing), and the correct-answer checker
-(pass, wrong target, missing symbol). Cleanup regressions also run sandboxed harness/scenario/language scripts,
+the language judge and summary (skipped never passed, empty graph failing), the correct-answer checker
+(pass, wrong target, missing symbol, MCP-text rows), the MCP text reader (`mcp_text_entries.rs`), the one-form-per-fact
+split and the verdict that fails a language with an unchecked fact. Cleanup regressions also run sandboxed harness/scenario/language scripts,
 exercise ownership refusal, partial clones, signals and unwind, and verify real local server/builder termination.
 The `ps` fixtures cover transient/persistent timeouts, identity changes, atomic reservations and direct free-path
 execution without Node startup. These tests need local git, Node and OS process tools, but neither the real fork

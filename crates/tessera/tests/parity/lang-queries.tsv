@@ -3,7 +3,9 @@
 # module or other container), {FUNC} (a function or method that is called), {FILE} (the file defining {FUNC}),
 # {DIR} (a folder of the sample). One query per line, tab-separated: <language> <tool> <id> <arg>...; language `*`
 # runs for every language, a named language adds a query for that language alone (the correct-answer queries of
-# correct/<language>.tsv). The answer is golden/lang/<language>/<tool>/<id>.txt. HEAD~2 is two commits behind the
+# correct/<language>.tsv; an id ending `.mcp` is the MCP-text form of a fact, the same query without `-j`). The answer is
+# golden/lang/<language>/<tool>/<id>.txt for the fork CLI goldens, LANG_TEST_DIR/golden-mcp/<language>/<tool>/<id>.txt
+# for the MCP sets. HEAD~2 is two commits behind the
 # sample's pin (bin/lang-fetch.sh fetches that history). Impact runs at depth 1 and grep inside {DIR}: unbounded,
 # they repeat most of a small sample (the Swift sample's unbounded impact -j is about 170 KB).
 *	explore	type-func	{TYPE} {FUNC}	--max-files	2
