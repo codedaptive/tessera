@@ -20,7 +20,7 @@ fn is_header(path: &str) -> bool {
 }
 
 /// Resolves `name/arity` only to an Erlang function of that exact arity, never a sibling arity (fork
-/// name-matcher.ts:32734-32770); every answer is an exact match. The candidates are the Erlang functions named `name`
+/// name-matcher.ts:32726-32775); every answer is an exact match. The candidates are the Erlang functions named `name`
 /// whose qualified name ends with `/arity` (`/1` never matches `/11`). The first in the call site's own file wins at
 /// 0.95 (a local call targets its own module). A function the file `-import`s comes from that module at 0.9, or
 /// nothing when that module has none. Otherwise another module's function is reachable bare only through a header, so

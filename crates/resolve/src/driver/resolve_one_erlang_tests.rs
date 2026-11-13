@@ -43,7 +43,7 @@ fn resolve_one_erlang_wrong_arity_is_refused() {
     assert_eq!(resolve("parse_body/3", "src/cow_multipart.erl"), None);
 }
 
-// Fork name-matcher.ts:15296-15300.
+// Fork name-matcher.ts:15271-15278 (the exact qualified-name hit).
 #[test]
 fn resolve_one_erlang_qualified_exact_arity_resolves() {
     assert_eq!(

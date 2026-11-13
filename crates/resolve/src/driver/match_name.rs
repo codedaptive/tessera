@@ -22,7 +22,7 @@ impl ReferenceResolver<'_> {
     /// The name match (the fork's `matchReference`). A Swift call through a type path, or a static call on a project
     /// type, is that type's member or nothing (`resolve_swift_type_path_call`, `resolve_swift_type_call`, whose
     /// overloads the call's argument labels pick). A bare Erlang `f/N` call or reference is a function of exactly that
-    /// arity or nothing (`match_erlang_arity`, fork name-matcher.ts:32718-32772). Every other reference, and a type call
+    /// arity or nothing (`match_erlang_arity`, fork name-matcher.ts:32718-32775). Every other reference, and a type call
     /// on no project type, goes to `match_reference`. The answer passes the language gate, and a Swift call's then moves
     /// to the overload its argument labels fit (`retarget_swift_overload`).
     pub(super) fn match_name(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
