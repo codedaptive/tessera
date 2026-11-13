@@ -1,4 +1,4 @@
-//! `KernelError`: why `extract_file` or `extract_markup_file` gave no `ExtractionResult`.
+//! `KernelError`: why `extract_file`, `extract_markup_file` or `extract_language_source_with` gave no `ExtractionResult`.
 //!
 //! The trait impls sit with the type, as in `src/shared`; the type has no inherent methods.
 

@@ -4,8 +4,8 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Instant;
 
-/// Stops an extraction that is running. The caller keeps a clone and calls `set` (sync sets it when its pool drops
-/// a file at 3x its budget); clones share one flag. A token with a deadline also reads as set once the deadline
+/// Stops an extraction that is running. The caller keeps a clone and calls `set` (made for sync's watched pool,
+/// which gives up on a file at 3x its budget); clones share one flag. A token with a deadline also reads as set once the deadline
 /// passes.
 #[derive(Clone, Debug, Default)]
 pub struct ExtractCancel {
