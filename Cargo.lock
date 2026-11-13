@@ -637,6 +637,7 @@ dependencies = [
  "extract-erlang",
  "extract-nix",
  "extract-preparse",
+ "extract-terraform",
  "jsonc-parser",
  "kernel",
  "regex",
@@ -696,6 +697,17 @@ dependencies = [
  "shared",
  "source-files",
  "tree-sitter",
+]
+
+[[package]]
+name = "extract-terraform"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "kernel-grammars",
+ "shared",
+ "tree-sitter",
+ "tree-sitter-language",
 ]
 
 [[package]]
