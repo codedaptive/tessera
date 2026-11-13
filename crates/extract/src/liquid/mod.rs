@@ -1,7 +1,7 @@
 //! The Liquid extractor: the fork's `LiquidExtractor`, a hand-written scan of Liquid templates (Shopify, Jekyll) for
 //! the snippets and sections they render, their schema blocks and their variables, and of Shopify JSON templates for
 //! the sections they list (read by `json/`). Offsets are the fork's UTF-16 units, scanned through `js_view`.
-//! Crate-internal: `extract_markup_file` is the caller.
+//! Crate-internal: `extract_markup_file_with` is the caller.
 
 mod add_liquid_node;
 mod add_schemas;
