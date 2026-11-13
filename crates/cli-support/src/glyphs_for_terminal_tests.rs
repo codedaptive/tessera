@@ -1,10 +1,13 @@
-use super::{glyphs_for_terminal, ANSI_COLORS, ASCII_GLYPHS, PLAIN_COLORS, UNICODE_GLYPHS};
+use super::{glyphs_for_terminal, Glyphs, ANSI_COLORS, ASCII_GLYPHS, PLAIN_COLORS, UNICODE_GLYPHS};
 
 #[test]
 fn chosen_glyphs_match_one_of_the_plain_sets() {
+    // `clack` is chosen apart from the glyph keys (CODEGRAPH_ASCII/UNICODE do not move it), so it is not compared.
     let mut chosen = *glyphs_for_terminal();
     chosen.colors = PLAIN_COLORS;
-    assert!(chosen == UNICODE_GLYPHS || chosen == ASCII_GLYPHS);
+    let unicode = Glyphs { clack: chosen.clack, ..UNICODE_GLYPHS };
+    let ascii = Glyphs { clack: chosen.clack, ..ASCII_GLYPHS };
+    assert!(chosen == unicode || chosen == ascii);
 }
 
 #[test]

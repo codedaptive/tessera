@@ -2,7 +2,14 @@
 
 mod ansi_colors;
 mod ansi_colors_enabled;
+mod ascii_clack;
 mod ascii_glyphs;
+mod clack_intro;
+mod clack_level;
+mod clack_log;
+mod clack_note;
+mod clack_outro;
+mod clack_symbols;
 mod colors;
 mod colors_paint;
 mod plain_colors;
@@ -14,10 +21,18 @@ mod serve_env;
 mod serve_env_from_process;
 mod serve_mode;
 mod supports_unicode;
+mod unicode_clack;
 mod unicode_glyphs;
 pub use ansi_colors::ANSI_COLORS;
 pub use ansi_colors_enabled::ansi_colors_enabled;
+pub use ascii_clack::ASCII_CLACK;
 pub use ascii_glyphs::ASCII_GLYPHS;
+pub use clack_intro::clack_intro;
+pub use clack_level::ClackLevel;
+pub use clack_log::clack_log;
+pub use clack_note::clack_note;
+pub use clack_outro::clack_outro;
+pub use clack_symbols::ClackSymbols;
 pub use colors::Colors;
 pub use plain_colors::PLAIN_COLORS;
 pub use format_duration::format_duration;
@@ -26,6 +41,7 @@ pub use glyphs_for_terminal::glyphs_for_terminal;
 pub use serve_env::ServeEnv;
 pub use serve_mode::ServeMode;
 pub use supports_unicode::supports_unicode;
+pub use unicode_clack::UNICODE_CLACK;
 pub use unicode_glyphs::UNICODE_GLYPHS;
 #[cfg(test)]
 mod ansi_colors_enabled_tests;
@@ -57,3 +73,15 @@ mod serve_mode_tests;
 mod supports_unicode_tests;
 #[cfg(test)]
 mod unicode_glyphs_tests;
+#[cfg(test)]
+mod unicode_clack_tests;
+#[cfg(test)]
+mod ascii_clack_tests;
+#[cfg(test)]
+mod clack_intro_tests;
+#[cfg(test)]
+mod clack_log_tests;
+#[cfg(test)]
+mod clack_note_tests;
+#[cfg(test)]
+mod clack_outro_tests;

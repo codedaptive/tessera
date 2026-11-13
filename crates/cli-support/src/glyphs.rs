@@ -1,5 +1,6 @@
 //! The glyph set of the command line's output.
 
+use super::ClackSymbols;
 use super::Colors;
 
 /// The symbols the command line prints, in one of two sets: `UNICODE_GLYPHS`, or `ASCII_GLYPHS` for a terminal
@@ -23,4 +24,7 @@ pub struct Glyphs {
     pub tree_branch: &'static str,
     pub tree_last: &'static str,
     pub tree_pipe: &'static str,
+    /// clack's symbol set for the `clack_*` printers, chosen apart from the glyphs above: clack decides with
+    /// `is-unicode-supported`, which reads neither `CODEGRAPH_ASCII` nor `CODEGRAPH_UNICODE`.
+    pub clack: ClackSymbols,
 }
