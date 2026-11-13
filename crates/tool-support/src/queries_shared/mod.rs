@@ -1,11 +1,13 @@
 //! Query helpers shared by the tools that read the graph's questionable edges; the diff source blast and orphans
 //! are to share (`changed_files`, `ref_exists`, through the `vcs` seam) with its types and the hunk parser; the
-//! blast walk's store queries (`BlastStore`, `IncomingEdge`, and `store_over` over the index's read traits);
-//! `TEST_PATH`; and `BlastNode`.
+//! blast walk's store queries (`BlastStore`, `IncomingEdge`, and `store_over`, building `BlastStoreOver` over the
+//! index's read traits); `TEST_PATH`; and `BlastNode`.
 
 mod apply_hunks;
 mod blast_node;
 mod blast_store;
+mod blast_store_over;
+mod blast_store_over_blast_store;
 mod change_status;
 mod change_status_as_str;
 mod changed_file;
@@ -22,13 +24,13 @@ mod line_range;
 mod read_hunk_line;
 mod ref_exists;
 mod store_over;
-mod store_over_blast_store;
 mod strip_prefix;
 mod test_path;
 mod unquote_c;
 pub use apply_hunks::apply_hunks;
 pub use blast_node::BlastNode;
 pub use blast_store::BlastStore;
+pub use blast_store_over::BlastStoreOver;
 pub use change_status::ChangeStatus;
 pub use changed_file::ChangedFile;
 pub use changed_files::changed_files;
@@ -41,8 +43,12 @@ pub use incoming_edge::IncomingEdge;
 pub use is_candidate_edge::is_candidate_edge;
 pub use line_range::LineRange;
 pub use ref_exists::ref_exists;
-pub use store_over::{store_over, StoreOver};
+pub use store_over::store_over;
 pub use test_path::TEST_PATH;
+#[cfg(test)]
+mod blast_store_over_blast_store_tests;
+#[cfg(test)]
+mod fake_store_reads_tests;
 #[cfg(test)]
 mod fake_vcs_tests;
 #[cfg(test)]

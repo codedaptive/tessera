@@ -1,4 +1,4 @@
-//! `BlastStore` for `StoreOver`: the fork's SQL queries (store.ts `storeOver`) answered from `NodeReads` and
+//! `BlastStore` for `BlastStoreOver`: the fork's SQL queries (store.ts `storeOver`) answered from `NodeReads` and
 //! `EdgeReads`.
 
 use std::collections::{BTreeSet, HashMap};
@@ -6,14 +6,14 @@ use std::collections::{BTreeSet, HashMap};
 use ::shared::{Edge, EdgeKind, Node, NodeKind};
 use store::{EdgeReads, NodeReads, StoreError};
 
-use super::{is_candidate_edge, BlastNode, BlastStore, IncomingEdge, StoreOver};
+use super::{is_candidate_edge, BlastNode, BlastStore, BlastStoreOver, IncomingEdge};
 
 /// Node kinds never offered as seeds (fork store.ts `NON_SEED_KINDS`). `file` is seeded separately by the walk;
 /// `import`, `export` and `parameter` nodes sit inside the symbol a reader means and would win the innermost rule
 /// over it; `route` nodes are framework-synthesized, not code a diff edits.
 const NON_SEED_KINDS: [NodeKind; 5] = [NodeKind::File, NodeKind::Import, NodeKind::Export, NodeKind::Parameter, NodeKind::Route];
 
-impl<R: NodeReads + EdgeReads + ?Sized> BlastStore for StoreOver<'_, R> {
+impl<R: NodeReads + EdgeReads + ?Sized> BlastStore for BlastStoreOver<'_, R> {
     fn file_node(&self, path: &str) -> Result<Option<BlastNode>, StoreError> {
         // File node ids are `file:<path>` (extraction).
         let node = self.reads.node_by_id(&format!("file:{path}"))?;
