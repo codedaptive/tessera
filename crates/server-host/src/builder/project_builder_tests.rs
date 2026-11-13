@@ -4,6 +4,12 @@ use std::path::Path;
 use std::sync::Arc;
 
 #[test]
+fn fresh_sync_defaults_to_none() {
+    let builder = RecordingBuilder::default();
+    assert!(builder.sync(Path::new("/fresh/root")).is_none());
+}
+
+#[test]
 fn maintenance_defaults_to_none() {
     let builder = RecordingBuilder::default();
     assert!(builder.run_maintenance().is_none());

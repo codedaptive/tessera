@@ -27,6 +27,13 @@ fn release_and_stop_before_any_ensure_start_no_builder() {
 }
 
 #[test]
+fn fresh_sync_after_stop_answers_none() {
+    let builder = on_demand();
+    builder.stop();
+    assert!(builder.sync(Path::new("/fresh/root")).is_none());
+}
+
+#[test]
 fn maintenance_after_stop_answers_none() {
     let builder = on_demand();
     builder.stop();
