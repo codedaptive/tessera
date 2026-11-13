@@ -443,6 +443,8 @@ Run through make from the lane's worktree (`rules/product.md`; `.claude/skills/z
 ```sh
 make zone-test-one DIR=crates/<crate>        # each of the six crates: lib and integration tests
 make zone-test-one DIR=crates/tessera/tests/sync
+make zone-test-one DIR=crates/watcher GROUP=validation      # live file-event tests (tests/validation)
+make zone-test-one DIR=crates/watch-sync GROUP=validation   # live watcher-to-store tests (tests/validation)
 make check
 make lines DIR=crates/<crate>
 make fmt-one DIR=crates/<crate>/src/<folder>
