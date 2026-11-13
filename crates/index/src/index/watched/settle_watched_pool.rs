@@ -11,8 +11,8 @@ use super::watched_pool::WatchedPool;
 use super::PoolEvents;
 
 /// Stops the pool (no thread takes another item; results not handed over are dropped), then waits for each item
-/// still running only until its start + `ABANDON_MULTIPLIER` x its budget on the pool's clock (asked now through `events.budget` when
-/// it was not asked yet; `None` waits as long as it takes). An item past that is left to its thread, which is not
+/// still running only until its start + `ABANDON_MULTIPLIER` x its budget on the pool's clock (asked now through
+/// `events.budget` when it was not asked yet; `None` waits as long as it takes). An item past that is left to its thread, which is not
 /// joined; no `late` or `abandoned` is given for it. Every other thread is joined, and a panic in one is raised
 /// again once all are joined.
 pub(super) fn settle_watched_pool<T>(
