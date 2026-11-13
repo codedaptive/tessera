@@ -143,6 +143,57 @@ fn a_text_answer_fails_as_not_json() {
 }
 
 #[test]
+fn mcp_text_correct_answer_passes_when_one_entry_carries_all_fields() {
+    let mut answers = set();
+    answers.insert(
+        AnswerKey::new("search", "text"),
+        "- Error (struct) - src/parse.rs:21 — via reference\n--- exit 0 ---\n".into(),
+    );
+    let entries = [entry(
+        "text", ("search", "text"), "mcp-text",
+        &[("name", "Error"), ("kind", "struct"), ("filePath", "src/parse.rs"), ("line", "21")],
+    )];
+    assert_eq!(check_correct_answers(&entries, &answers), vec![]);
+}
+
+#[test]
+fn mcp_text_wrong_line_is_no_match() {
+    let mut answers = set();
+    answers.insert(
+        AnswerKey::new("search", "text"),
+        "- Error (struct) - src/parse.rs:21\n--- exit 0 ---\n".into(),
+    );
+    let entries = [entry(
+        "text", ("search", "text"), "mcp-text",
+        &[("name", "Error"), ("filePath", "src/parse.rs"), ("line", "22")],
+    )];
+    assert_eq!(
+        check_correct_answers(&entries, &answers),
+        vec![CorrectFailure::NoMatch { id: "text".into(), answer: AnswerKey::new("search", "text") }]
+    );
+}
+
+#[test]
+fn mcp_text_missing_answer_is_no_answer() {
+    let entries = [entry("missing", ("search", "absent"), "mcp-text", &[("name", "Error")])];
+    assert_eq!(
+        check_correct_answers(&entries, &set()),
+        vec![CorrectFailure::NoAnswer { id: "missing".into(), answer: AnswerKey::new("search", "absent") }]
+    );
+}
+
+#[test]
+fn mcp_text_non_json_without_matching_entries_is_no_match_not_not_json() {
+    let mut answers = set();
+    answers.insert(AnswerKey::new("search", "text"), "No symbols found.\n--- exit 0 ---\n".into());
+    let entries = [entry("text", ("search", "text"), "mcp-text", &[("name", "Error")])];
+    assert_eq!(
+        check_correct_answers(&entries, &answers),
+        vec![CorrectFailure::NoMatch { id: "text".into(), answer: AnswerKey::new("search", "text") }]
+    );
+}
+
+#[test]
 fn star_matches_any_object_anywhere() {
     let entries = [entry(
         "any",
