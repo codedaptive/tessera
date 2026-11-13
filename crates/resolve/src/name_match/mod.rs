@@ -34,6 +34,7 @@ pub use match_by_exact_name::match_by_exact_name;
 pub use match_by_qualified_name::match_by_qualified_name;
 pub use match_class_method::match_class_method;
 pub use match_reference::match_reference;
+pub use method_call::is_std_method_name;
 pub(crate) use method_call::shares_receiver_word;
 pub use prefer_call_site_file::prefer_call_site_file;
 pub(crate) use receiver_type::infer_member_receiver_type;
