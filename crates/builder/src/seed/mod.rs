@@ -84,3 +84,31 @@ mod seed_error_from_io_tests;
 mod seed_error_from_store_tests;
 #[cfg(test)]
 mod seed_nonce_key_tests;
+#[cfg(test)]
+mod clean_up_seed_files_tests;
+#[cfg(test)]
+mod clone_or_copy_tests;
+#[cfg(test)]
+mod fenced_snapshot_tests;
+#[cfg(test)]
+mod install_seed_tests;
+#[cfg(test)]
+mod own_file_read_tests;
+#[cfg(test)]
+mod random_bytes_tests;
+#[cfg(test)]
+mod remove_dead_staging_tests;
+#[cfg(test)]
+mod remove_staged_tests;
+#[cfg(test)]
+mod seed_error_display_tests;
+#[cfg(test)]
+mod seed_from_sibling_tests;
+#[cfg(test)]
+mod sibling_indexes_tests;
+#[cfg(test)]
+mod stamp_seed_nonce_tests;
+#[cfg(test)]
+mod take_writer_lock_tests;
+#[cfg(test)]
+mod write_target_gitignore_tests;

@@ -54,3 +54,9 @@ mod now_iso_tests;
 mod register_options_tests;
 #[cfg(test)]
 mod registry_dir_tests;
+#[cfg(test)]
+mod register_project_tests;
+#[cfg(test)]
+mod registered_project_of_tests;
+#[cfg(test)]
+mod with_record_lock_tests;
