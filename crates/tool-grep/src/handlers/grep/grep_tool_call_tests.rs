@@ -91,11 +91,7 @@ fn bare_call_and_builder_session_use_their_own_index_selection() {
             None => tool.call(&call),
             Some(has_builder) => tool.call_in_session(
                 &call,
-                &SessionCall {
-                    session_state: &slot,
-                    has_builder,
-                    allowlist: &allowlist,
-                },
+                &SessionCall::new(&slot, has_builder, &allowlist),
             ),
         }
         .unwrap();
