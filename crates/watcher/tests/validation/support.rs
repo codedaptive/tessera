@@ -1,5 +1,5 @@
-//! Throwaway folders and a started watcher for the watcher's validation tests. Mirrors the same helpers in
-//! crates/tessera/tests/sync/support.rs.
+//! Throwaway folders and a started watcher for the watcher's validation tests. `temp_tree`, `write` and `watch`
+//! mirror the same helpers in crates/tessera/tests/sync/support.rs.
 
 use std::collections::HashMap;
 use std::fs;

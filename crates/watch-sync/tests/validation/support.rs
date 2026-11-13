@@ -1,5 +1,5 @@
-//! Throwaway folders for the watch-sync validation tests. Mirrors the same helpers in
-//! crates/tessera/tests/sync/support.rs.
+//! Throwaway folders for the watch-sync validation tests. `temp_tree` and `write` mirror the
+//! same helpers in crates/tessera/tests/sync/support.rs.
 
 use std::fs;
 use std::path::{Path, PathBuf};

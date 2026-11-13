@@ -1,7 +1,8 @@
 //! A `WatchSync` over a real watcher and a real store, for the watch-sync validation tests: the repository
 //! cold-built into a store outside it, the store-backed runner (`sync_with_store`) with a switch that makes it report
-//! a held writer lock, and waits on the syncs it commits (never sleeps). Mirrors the same helpers in
-//! crates/tessera/tests/sync/watch_sync_support.rs.
+//! a held writer lock, and waits on the syncs it commits (never sleeps). `has_node` mirrors the one in
+//! crates/tessera/tests/sync/watch_sync_support.rs, and `live` is that file's without the lock switch, the degrade
+//! channel and the call log.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};

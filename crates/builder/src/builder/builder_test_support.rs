@@ -92,7 +92,7 @@ pub(super) fn caught_up_or_hang(shared: &Arc<ServiceShared>, root: &str) {
 }
 
 /// Waits until every `watch-sync` job that started has ended and `root` has nothing pending, so no sync of the
-/// fixture's own events is in flight when the test's edit is made.
+/// fixture's own events is in flight when the test checks or edits.
 pub(super) fn settle(service: &BuilderService, jobs: &Recorder<String>, root: &Path) {
     let deadline = Instant::now() + HANG;
     loop {
