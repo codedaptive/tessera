@@ -72,10 +72,7 @@ grep counts appear in `matched M/T` and in the report's per-tool table, not as c
 artifacts are written even when differences fail the comparison. In the report's per-tool tallies, skipped answers
 stay outside the denominator.
 
-`bin/lang-harness.sh tessera` refuses with exit 3 before fetching or creating run directories, even with
-`TESSERA_BIN` set. Its diagnostic is:
-
-    lang-harness: tessera: the language run is not wired yet (parity-tessera-side covers the corpus run only)
+The language run's Tessera side (`bin/lang-harness.sh tessera`) is described under "Language samples".
 
 ## Resource ownership and cleanup
 
@@ -142,7 +139,7 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `samples.tsv`, `lang-symbols.tsv`, `lang-queries.tsv` | the samples, their symbols, their query set (data) |
 | `correct/<language>.tsv` | hand-checked correct answers (Swift, Rust, Objective-C) |
 | `known-differences.tsv` | the R-1 list the normaliser and comparer read |
-| `golden/lang/` | the fork's language goldens that fit; `outside.tsv` hashes the rest |
+| `golden/lang/` | the fork's CLI language goldens that fit; `outside.tsv` hashes the rest; `outside-mcp.tsv` hashes the fork's MCP language sets |
 | `tool/tool.sh` | the adapter: one command line over either tool (`fork`, `tessera`); its header lists the verbs |
 | `tool/fork.sh`, `tool/tessera.sh`, `tool/mcp-call.mjs` | fork CLI/stdio and Tessera botlink and CLI adapters |
 | `tool/mcp_args.mjs`, `tool/fork_mcp_query.mjs` | neutral query mapping and fork MCP query dispatch |
@@ -285,17 +282,36 @@ from GitHub; tsx/jsx share `pmndrs/zustand` and yaml/twig share `symfony/demo`.
     PARITY_WORK=<a folder outside the repo> crates/tessera/tests/parity/bin/lang-harness.sh --fetch
 
 fetches every sample under `LANG_TEST_DIR` (skipping one already at its commit), builds the fork if needed, runs the
-query set per language and writes the fork's goldens. Other forms:
+query set per language and writes the fork's CLI goldens. The full form is
+`bin/lang-harness.sh [fork|tessera] [--mcp] [--fetch] [language...]` (side `fork` by default). Other forms:
 
-    crates/tessera/tests/parity/bin/lang-fetch.sh [language...]              # fetch only
-    crates/tessera/tests/parity/bin/lang-harness.sh [language...]            # run without fetching
-    crates/tessera/tests/parity/bin/lang-harness.sh tessera [language...]    # refuses before creating anything, exit 3
+    crates/tessera/tests/parity/bin/lang-fetch.sh [language...]                 # fetch only
+    crates/tessera/tests/parity/bin/lang-harness.sh [language...]               # fork CLI goldens, without fetching
+    crates/tessera/tests/parity/bin/lang-harness.sh fork --mcp [language...]    # the fork's MCP language answer set
+    crates/tessera/tests/parity/bin/lang-harness.sh tessera [language...]       # Tessera against the MCP set
+
+`fork --mcp` sends each query through `tool/tool.sh fork mcp-query`, as `run-harness.sh fork --mcp` does, in the
+run folder `PARITY_WORK/runs/lang-fork-mcp`. The CLI index answer stays at `<run>/index-build.txt`, outside the
+answer set. `tessera --mcp` is a usage error (exit 2).
+
+`tessera` runs Tessera through its adapter (`TESSERA_BIN`: MCP through botlink, and Tessera's CLI for the `search`,
+`callers`, `impact` and `files` rows with `-j`) in the run folder
+`PARITY_WORK/runs/lang-tessera`, with one throwaway state dir per language and the owned stop. When `TESSERA_BIN` is
+not an executable, `tool version` fails with exit 3 (`not built`) before any run folder is created. The index step's
+answer (`init -y`) stays at `<run>/cold-build.txt`, outside the answer set. Each language is compared with its
+`golden-mcp` golden (below); a language without one is FAILED (no fork golden). The index step of a debug binary
+needs a longer readiness deadline: set `PARITY_READY_TIMEOUT_S` (for example 3600).
+
+In every mode a query the adapter skips (exit 4) leaves no answer and is a row of
+`<run>/<language>/answers/skipped.tsv` (`# tool<TAB>query<TAB>reason`). The language judge reads both sides' skip
+lists as `bin/compare.sh` does: a missing answer either list names is SKIPPED, not a difference.
 
 `LANG_TEST_DIR` (harness.conf; default `/Volumes/llm_models/lang_test`, the environment overrides it) holds one
 shallow checkout per repo, `<owner>__<repo>`, and the goldens too large for the repo. Only `lang-fetch.sh` creates
 it. The samples take about 115 MB there, the outside goldens about 11 MB. With the fork built, the whole run takes
-29 to 42 minutes on an M-series Mac (two runs; under a minute per language: 42 to 45 CLI calls, each a Node start);
-temporary clones/indexes under `PARITY_WORK/runs/lang-<side>/` (about 0.3 GB while running) are removed after
+29 to 42 minutes on an M-series Mac (two runs of the fork CLI; under a minute per language: 42 to 45 CLI calls, each
+a Node start); temporary clones/indexes under the run folder (`PARITY_WORK/runs/lang-fork`, `lang-fork-mcp` or
+`lang-tessera`; about 0.3 GB for the fork CLI run) are removed after
 proven stop. Answer artifacts remain, and a later run refuses that existing root rather than replacing it.
 
 ### Skipped is not passed
@@ -305,7 +321,9 @@ Each language ends PASSED, FAILED or SKIPPED (`judge_lang_run.rs`), and the run 
 the sample is not at its commit; nothing was checked, so it never counts as passed. FAILED: the index build
 failed; the sample indexes to an empty graph, or its language (`indexed_as` in `lang-symbols.tsv`; cfquery is
 carried by cfml files) is not among the indexed languages; a correct answer is not shown; or (Tessera's side) a
-difference the R-1 list does not cover. The run exits non-zero when any language failed.
+difference the R-1 list does not cover, or no accepted fork MCP golden. The judge reads the status answer as JSON
+(`status/json`, the CLI set) or as MCP text (`status/text`: `**Total nodes:**` and the `**Languages:**` list). The
+run exits non-zero when any language failed.
 
 ### Queries per language
 
@@ -317,15 +335,21 @@ the whole sample.
 
 ### Language goldens
 
-The recorded language goldens were not regenerated for the current fork pin.
+There are two sets: the fork's CLI set (`lang-harness.sh fork`) and its MCP set (`lang-harness.sh fork --mcp`),
+which Tessera's run is compared with. Each set's hash is one sha256 over every answer's path and bytes and its
+`skipped.tsv`.
 
-Per language, `golden/lang/<language>/` holds the set when it is at most 48 KB (`LANG_GOLDEN_MAX_KB`) and no
+The CLI set: the recorded CLI language goldens were not regenerated for the current fork pin. Per language, `golden/lang/<language>/` holds the set when it is at most 48 KB (`LANG_GOLDEN_MAX_KB`) and no
 answer is over 256 KB, which keeps the in-repo total under the 2 MB rule above for all 41 languages (41 x 48 KB).
-A larger set is written to `LANG_TEST_DIR/golden/<language>/` and its hash (one sha256 over every answer's path
-and bytes) to `golden/lang/outside.tsv`. There is no remote copy to download: the fork's run is the fetch (run
-`lang-harness.sh <language>` to rebuild one). The language judge accepts an outside golden only when its hash
-matches the recorded one; `lang-harness.sh tessera` refuses until that run is wired. Today every language's set is over 48 KB (60 to 296 KB, 6.3 MB in all; the
-JSON impact and callees answers are most of it), so all 41 live outside and `golden/lang/` holds `outside.tsv`.
+A larger set is written to `LANG_TEST_DIR/golden/<language>/` and its hash to `golden/lang/outside.tsv`. There is
+no remote copy to download: the fork's run is the fetch (run `lang-harness.sh <language>` to rebuild one). The
+language judge accepts an outside golden only when its hash matches the recorded one. Every language's CLI set is
+over 48 KB (60 to 296 KB, 6.3 MB in all; the JSON impact and callees answers are most of it), so all 41 live outside
+and `golden/lang/` holds `outside.tsv`.
+
+The MCP set is recorded at the fork pin in harness.conf (`4fdda779`). Each language's set always goes to
+`LANG_TEST_DIR/golden-mcp/<language>/`, never into the repo, with its hash in `golden/lang/outside-mcp.tsv`
+(language, sha256, KB). Tessera's run accepts a language's MCP golden only when its hash matches that row.
 
 ### Correct answers
 
@@ -334,6 +358,12 @@ R-5) `correct/<language>.tsv` lists facts checked by reading the sample's source
 given definition, a symbol that must exist. Each row names a JSON answer, a key, and `field=value` pairs some
 object under that key must carry (`correct_answer.rs`). `check_correct_answers.rs` checks them against any tool's
 answer set; the language run does it on every answered set, the fork's included.
+
+Every row of `correct/{swift,rust,objc}.tsv` names a `-j` answer. A row whose answer is skipped prints
+`NOT CHECKED: <tool/query> skipped (<reason>)` and is not counted. The fork's MCP set (`fork --mcp`) skips every
+`-j` answer (no MCP form), so it checks none. Tessera answers the `search` and `callers` rows through its CLI and
+checks them; the six rows naming a `callees -j` answer (two per language) stay NOT CHECKED there. The fork CLI run
+checks every row.
 
 ## Tests
 
