@@ -1,16 +1,21 @@
 //! Ordered error-code counts and the result's conditional detail footers.
 
 use super::format_number as number;
-use ::cli_support::Glyphs;
+use super::{log_line, LogStyle};
+use ::cli_support::{clack_note, ClackLevel, Glyphs};
 use ::shared::Severity;
 use ::index::IndexResult;
 use std::io::{self, Write};
 
-/// Prints the breakdown when files failed, or only the project detail hint when salvage warrants it.
-pub(super) fn print_index_errors(r: &IndexResult, project: bool, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+/// Prints the breakdown when files failed, or only the project detail hint when salvage warrants it. The breakdown
+/// is a titled list in `Plain` and clack's "Error breakdown" note in `Clack`; the footers are info lines in `style`.
+pub(super) fn print_index_errors(
+    r: &IndexResult, project: bool, style: LogStyle, g: &Glyphs, out: &mut dyn Write,
+) -> io::Result<()> {
+    let info =|message: &str, out: &mut dyn Write| log_line(style, ClackLevel::Info, message, g, out);
     if r.files_errored == 0 {
         if project && r.errors.iter().any(|e| e.code.as_deref() == Some("salvaged_stripped")) {
-            writeln!(out, "{} See .codegraph/errors.log for details", g.info)?;
+            info("See .codegraph/errors.log for details", out)?;
         }
         return Ok(());
     }
@@ -20,13 +25,17 @@ pub(super) fn print_index_errors(r: &IndexResult, project: bool, g: &Glyphs, out
         if let Some((_, n)) = counts.iter_mut().find(|(c, _)| *c == code) { *n += 1; }
         else { counts.push((code, 1)); }
     }
-    writeln!(out, "Error breakdown")?;
-    for (code, count) in counts {
-        writeln!(out, "{} {}", number(count), error_label(code))?;
+    let lines: Vec<String> = counts.into_iter().map(|(code, count)| format!("{} {}", number(count), error_label(code))).collect();
+    match style {
+        LogStyle::Plain => {
+            writeln!(out, "Error breakdown")?;
+            for line in &lines { writeln!(out, "{line}")?; }
+        },
+        LogStyle::Clack => clack_note("Error breakdown", &lines.join("\n"), g, out)?,
     }
-    if project { writeln!(out, "{} See .codegraph/errors.log for details", g.info)?; }
+    if project { info("See .codegraph/errors.log for details", out)?; }
     if r.files_indexed > 0 {
-        writeln!(out, "{} The index is fully usable {} only the failed files are missing.", g.info, g.dash)?;
+        info(&format!("The index is fully usable {} only the failed files are missing.", g.dash), out)?;
     }
     Ok(())
 }

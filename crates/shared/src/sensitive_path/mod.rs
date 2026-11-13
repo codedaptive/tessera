@@ -10,10 +10,12 @@ mod sensitive_home_trees;
 mod sensitive_paths;
 mod sensitive_system_paths;
 mod validate_project_path;
+mod unsafe_index_root_reason;
 mod validate_project_path_with_home;
 
 pub use sensitive_directory_refusal::sensitive_directory_refusal;
 pub use sensitive_directory_refusal_with_home::sensitive_directory_refusal_with_home;
+pub use unsafe_index_root_reason::unsafe_index_root_reason;
 pub use validate_project_path::validate_project_path;
 pub use validate_project_path_with_home::validate_project_path_with_home;
 
@@ -39,3 +41,5 @@ mod sensitive_directory_refusal_with_home_tests;
 mod validate_project_path_tests;
 #[cfg(test)]
 mod validate_project_path_with_home_tests;
+#[cfg(test)]
+mod unsafe_index_root_reason_tests;

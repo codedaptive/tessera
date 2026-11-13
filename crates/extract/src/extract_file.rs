@@ -2,6 +2,7 @@
 
 use std::time::Instant;
 
+use super::kernel_message_error::kernel_message_error;
 use ::extract_base::commonjs::commonjs_require_refs;
 use ::extract_preparse::cppmacro::append_cpp_macro_methods;
 use ::extract_base::decode::decode_tables;
@@ -22,9 +23,9 @@ use ::shared::Language;
 /// `decodeExtractBuffers`. `duration_ms` is the wall time up to the CommonJS references, as the fork's
 /// `tryKernelExtract` measures it (the macro methods come after).
 ///
-/// Errors: a language not in `KERNEL_LANGUAGES` is `Unsupported`; a kernel message containing `defer:` (parse
-/// errors, nesting deeper than the stack allows) is `Defer`; any other kernel message is `Failed`; tables that do
-/// not decode are `Decode`.
+/// Errors: a language not in `KERNEL_LANGUAGES` is `Unsupported`; a kernel message starting `cancel:` is
+/// `Cancelled`; else a kernel message containing `defer:` (parse errors, nesting deeper than the stack allows) is
+/// `Defer`; any other kernel message is `Failed` (`kernel_message_error`); tables that do not decode are `Decode`.
 pub fn extract_file(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError> {
     if !KERNEL_LANGUAGES.contains(&language) {
         return Err(KernelError::Unsupported(language));
@@ -51,13 +52,7 @@ pub fn extract_file(file_path: &str, content: &str, language: Language) -> Resul
         "dart" => ::kernel::dart::extract(file_path, content),
         _ => ::kernel::tsjs::extract(file_path, content, lang),
     })
-    .map_err(|message| {
-        if message.contains("defer:") {
-            KernelError::Defer(message)
-        } else {
-            KernelError::Failed(message)
-        }
-    })?;
+    .map_err(kernel_message_error)?;
     let mut result = decode_tables(&out, file_path, language)?;
     result.unresolved_references.extend(commonjs_require_refs(file_path, source, language));
     result.duration_ms = started.elapsed().as_secs_f64() * 1000.0;

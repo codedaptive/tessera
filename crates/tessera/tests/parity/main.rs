@@ -1,9 +1,9 @@
 //! The parity harness's Rust half (docs/MISSION "Done" 1 and 2; crates/tessera/tests/parity/README.md).
 //!
 //! The shell half (`bin/run-harness.sh`, `tool/`, `scenarios/`) runs a tool and keeps its raw answers outside the
-//! repo; this half turns raw answers into goldens with the one normaliser and compares two answer sets. The harness
-//! reaches it through three ignored tests, `harness_normalise`, `harness_compare` and `harness_lang`, which read inputs
-//! from the environment. Other tests use hand-made answers or local cleanup fixtures, not the real fork or network.
+//! repo; this half turns raw answers into goldens with the one normaliser, compares two answer sets and judges
+//! scenario transcripts. The harness reaches it through four ignored tests, `harness_normalise`, `harness_compare`,
+//! `harness_lang` and `harness_scenarios`, which read inputs from the environment. Other tests use hand-made answers or local cleanup fixtures, not the real fork or network.
 
 mod append_burndown;
 mod build_parity_outcome;
@@ -17,6 +17,8 @@ mod split_left_skipped;
 mod skipped_absent;
 mod tally_tools;
 mod tool_tally;
+mod answered_set_verdict;
+mod answered_verdict;
 mod answer_json;
 mod answer_key;
 mod answer_key_display;
@@ -39,6 +41,7 @@ mod lang_outcome;
 mod lang_outcome_display;
 mod lang_summary;
 mod load_answer_set;
+mod mcp_text_entries;
 mod normalise_answer_dir;
 mod normalise_text;
 mod read_correct_answers;
@@ -47,6 +50,7 @@ mod read_substitutions;
 mod run_compare;
 mod run_lang;
 mod run_normalise;
+mod run_scenarios;
 mod side_substitutions;
 mod skipped_from;
 mod split_known;
@@ -65,6 +69,10 @@ mod test_dir_write;
 
 #[cfg(test)]
 mod build_parity_outcome_tests;
+#[cfg(test)]
+mod answered_set_verdict_tests;
+#[cfg(test)]
+mod answered_verdict_tests;
 #[cfg(test)]
 mod answer_json_tests;
 #[cfg(test)]
@@ -97,6 +105,8 @@ mod lang_outcome_display_tests;
 mod lang_summary_tests;
 #[cfg(test)]
 mod load_answer_set_tests;
+#[cfg(test)]
+mod mcp_text_entries_tests;
 #[cfg(test)]
 mod normalise_answer_dir_tests;
 #[cfg(test)]
@@ -146,3 +156,12 @@ mod skipped_absent_tests;
 mod compare_sh_tests;
 #[cfg(test)] mod target_dir_tests;
 #[cfg(test)] mod golden_fork_rows_tests;
+mod verdict_judgement;
+mod judge_scenario;
+mod steps_not_run;
+mod transcript_body;
+#[cfg(test)] mod transcript_body_tests;
+#[cfg(test)] mod judge_scenario_tests;
+#[cfg(test)] mod steps_not_run_tests;
+#[cfg(test)] mod scenario_steps_tests;
+#[cfg(test)] mod verdict_judgement_tests;

@@ -1,4 +1,4 @@
-//! Global registry contracts: the default registry's five scoped resolvers in fork order, and a registry's append and
+//! Global registry contracts: the default registry's six scoped resolvers (fork frameworks/index.ts:59,82) in fork order, and a registry's append and
 //! replace by name.
 
 use std::sync::Arc;
@@ -17,10 +17,10 @@ fn names(registry: &FrameworkRegistry) -> Vec<String> {
 }
 
 #[test]
-fn the_default_registry_holds_the_five_scoped_resolvers_in_order() {
+fn the_default_registry_holds_the_six_scoped_resolvers_in_order() {
     assert_eq!(
         names(&FrameworkRegistry::default()),
-        ["rust", "swiftui", "uikit", "vapor", "swift-objc-bridge"]
+        ["svelte", "rust", "swiftui", "uikit", "vapor", "swift-objc-bridge"]
     );
 }
 
@@ -30,7 +30,7 @@ fn register_appends_a_new_name_after_the_defaults() {
     registry.register(Arc::new(Fake::new("custom")));
     assert_eq!(
         names(&registry),
-        ["rust", "swiftui", "uikit", "vapor", "swift-objc-bridge", "custom"]
+        ["svelte", "rust", "swiftui", "uikit", "vapor", "swift-objc-bridge", "custom"]
     );
 }
 
@@ -40,7 +40,7 @@ fn register_replaces_a_resolver_of_the_same_name_by_removing_it_then_appending()
     registry.register(Arc::new(Fake::new("swiftui").languages(&[Language::Rust])));
     assert_eq!(
         names(&registry),
-        ["rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]
+        ["svelte", "rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]
     );
     let replacement = registry.get("swiftui").expect("the replacement");
     assert_eq!(replacement.languages(), Some(&[Language::Rust][..]));

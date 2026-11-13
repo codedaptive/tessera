@@ -24,6 +24,7 @@ mod render_definitions;
 mod render_node_section;
 mod resolve_indexed_file;
 mod stale_node_section;
+mod test_file_label;
 pub use container_kinds::CONTAINER_KINDS;
 pub use container_outline::container_outline;
 pub use dependents_summary::dependents_summary;
@@ -46,6 +47,7 @@ pub use render_definitions::render_definitions;
 pub use render_node_section::render_node_section;
 pub use resolve_indexed_file::resolve_indexed_file;
 pub use stale_node_section::stale_node_section;
+pub use test_file_label::test_file_label;
 #[cfg(test)]
 mod container_outline_tests;
 #[cfg(test)]
@@ -86,3 +88,5 @@ mod render_node_section_tests;
 mod resolve_indexed_file_tests;
 #[cfg(test)]
 mod stale_node_section_tests;
+#[cfg(test)]
+mod test_file_label_tests;

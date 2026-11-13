@@ -15,6 +15,7 @@ server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }
+vcs = { path = "../vcs" }
 
 [dev-dependencies]
 persistence-kit.workspace = true
