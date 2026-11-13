@@ -30,8 +30,8 @@ use crate::finish_git_index_state;
 use crate::rebuild_search;
 use ::search::SearchSink;
 
-/// `index_repo`, extracting each file with `seams.extract`, giving it `seams.budget`, and running the extraction pool on
-/// `seams.clock`; `index_repo` passes `IndexSeams::default()`.
+/// `index_repo`, extracting each file with `seams.extract`, giving it `seams.budget`, and running the extraction pool
+/// on `seams.clock`; `index_repo` passes `IndexSeams::default()`.
 pub(crate) fn index_repo_with(
     root: &Path,
     store: &Store,
