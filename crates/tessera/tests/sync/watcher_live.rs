@@ -1,7 +1,8 @@
 //! The live watcher on real file events. Debounces are short (100 to 300 ms); positive waits are on the change set
 //! itself under the file-event hang guard, not a delivery bound. The "nothing yet" windows stay a few debounces.
 //! Which of `added` and `changed` a new file lands in is only a hint on macOS (see `ChangeSet`), so the tests check
-//! `read_again`, including every burst path in its first change set.
+//! `read_again`, including every burst path in its first change set. A create or burst test also accepts a full
+//! rescan request, which reads every file, and logs which outcome it saw.
 
 use std::fs;
 use std::time::Duration;
@@ -16,8 +17,13 @@ fn a_created_file_arrives_to_be_read() {
     let (_watcher, sets) = watch(&tree.root, QUICK);
     write(&tree.root, "a.rs", "fn a() {}");
     let set = next(&sets);
-    assert_eq!(read_again(&set), ["a.rs"], "{set:?}");
-    // An OS overflow or a late temp-root event's tree refresh can also request a full rescan.
+    // An OS overflow or a late temp-root event's tree refresh can request a full rescan instead, which reads a.rs too.
+    if set.full_rescan {
+        eprintln!("outcome: a full rescan was requested: {set:?}");
+    } else {
+        eprintln!("outcome: the created path was named: {set:?}");
+        assert_eq!(read_again(&set), ["a.rs"], "{set:?}");
+    }
     assert!(set.removed.is_empty(), "{set:?}");
 }
 
@@ -53,8 +59,15 @@ fn a_burst_is_coalesced_into_one_change_set() {
         write(&tree.root, name, "fn m() {}");
     }
     let set = next(&sets);
-    assert_eq!(read_again(&set), names, "every file of the burst in the first change set: {set:?}");
-    assert!(set.removed.is_empty());
+    // An OS overflow or a late temp-root event's tree refresh can request a full rescan instead, which reads every
+    // file of the burst too.
+    if set.full_rescan {
+        eprintln!("outcome: a full rescan was requested: {set:?}");
+    } else {
+        eprintln!("outcome: the burst paths were named: {set:?}");
+        assert_eq!(read_again(&set), names, "every file of the burst in the first change set: {set:?}");
+    }
+    assert!(set.removed.is_empty(), "{set:?}");
 }
 
 #[test]
