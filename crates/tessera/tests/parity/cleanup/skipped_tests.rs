@@ -103,7 +103,7 @@ fn skipped_lang_harness_rejects_tessera_mcp_with_exit_2_and_runs_tessera_without
         "lang-harness tessera --mcp created a run root"
     );
     // The sandbox's LANG_TEST_DIR does not exist, so rust is no-location (SKIPPED) and the Rust step's stand-in
-    // counts no failure: the run ends 0, having created its root and judged the language.
+    // (fixtures/zone_stand_in.sh) counts no failure: the run ends 0, having created its root and run rust.
     let out = run_sh(&script, &["tessera", "rust"], &env);
     assert_eq!(out.code, 0, "lang-harness tessera rust: {}{}", out.stdout, out.stderr);
     assert!(
@@ -112,9 +112,10 @@ fn skipped_lang_harness_rejects_tessera_mcp_with_exit_2_and_runs_tessera_without
         out.stdout,
         out.stderr
     );
+    // The harness's own per-language line (its loop echo), not the sandbox stand-in's judge output.
     assert!(
-        out.stdout.lines().any(|l| l == "lang rust: skipped (no-location)"),
-        "lang-harness tessera did not judge rust: {}",
+        out.stdout.lines().any(|l| l == "  rust: no-location"),
+        "lang-harness tessera did not run rust: {}",
         out.stdout
     );
 }
