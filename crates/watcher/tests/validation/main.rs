@@ -1,60 +1,65 @@
-//! The live watcher on real file events. Debounces are short (100 to 300 ms); positive waits are on the change set
+//! The watcher crate's validation tests: a live `FileWatcher` on the OS's real file events, run in release by
+//! `GROUP=validation` only. Debounces are short (100 to 300 ms); positive waits are on the change set
 //! itself under the file-event hang guard, not a delivery bound. The "nothing yet" windows stay a few debounces.
 //! Which of `added` and `changed` a new file lands in is only a hint on macOS (see `ChangeSet`), so the tests check
-//! `read_again`, including every burst path in its first change set.
+//! `read_again`, including every burst path in its first change set. The file tests write under `src/`, a folder
+//! that exists before the watch starts, so a write there names its path and asks for no tree refresh. They check
+//! the first change set that names any path, whatever its `full_rescan` flag: exactly the test's paths or, when the
+//! OS dropped the test's event and probe files were written (`first_named_with_probes`), only the test's paths and
+//! probes. A watcher that answers only with nameless rescans, or names the wrong paths, fails them.
+
+mod support;
 
 use std::fs;
 use std::time::Duration;
 
-use crate::support::{next, read_again, temp_tree, watch, write};
+use crate::support::{assert_named, first_named_with_probes, next, temp_tree, watch, write};
 
 const QUICK: Duration = Duration::from_millis(100);
 
 #[test]
 fn a_created_file_arrives_to_be_read() {
     let tree = temp_tree("live-create");
+    fs::create_dir_all(tree.root.join("src")).unwrap();
     let (_watcher, sets) = watch(&tree.root, QUICK);
-    write(&tree.root, "a.rs", "fn a() {}");
-    let set = next(&sets);
-    assert_eq!(read_again(&set), ["a.rs"], "{set:?}");
-    // An OS overflow or a late temp-root event's tree refresh can also request a full rescan.
-    assert!(set.removed.is_empty(), "{set:?}");
+    write(&tree.root, "src/a.rs", "fn a() {}");
+    let (set, probes) = first_named_with_probes(&sets, &tree.root);
+    assert_named(&set, &probes, &["src/a.rs"], &[]);
 }
 
 #[test]
 fn a_modified_file_arrives_to_be_read_again() {
     let tree = temp_tree("live-modify");
-    write(&tree.root, "a.rs", "fn a() {}");
+    write(&tree.root, "src/a.rs", "fn a() {}");
     let (_watcher, sets) = watch(&tree.root, QUICK);
-    write(&tree.root, "a.rs", "fn a() { 1 }");
-    let set = next(&sets);
+    write(&tree.root, "src/a.rs", "fn a() { 1 }");
+    let (set, probes) = first_named_with_probes(&sets, &tree.root);
     // macOS can report a write to an existing file as a create; either way it is read again, never removed.
-    assert_eq!(read_again(&set), ["a.rs"], "{set:?}");
-    assert!(set.removed.is_empty());
+    assert_named(&set, &probes, &["src/a.rs"], &[]);
 }
 
 #[test]
 fn a_deleted_file_arrives_as_removed() {
     let tree = temp_tree("live-delete");
-    write(&tree.root, "a.rs", "fn a() {}");
+    write(&tree.root, "src/a.rs", "fn a() {}");
     let (_watcher, sets) = watch(&tree.root, QUICK);
-    fs::remove_file(tree.root.join("a.rs")).unwrap();
-    let set = next(&sets);
-    assert_eq!(set.removed, ["a.rs"], "{set:?}");
-    assert!(set.added.is_empty() && set.changed.is_empty());
+    fs::remove_file(tree.root.join("src/a.rs")).unwrap();
+    let (set, probes) = first_named_with_probes(&sets, &tree.root);
+    assert_named(&set, &probes, &[], &["src/a.rs"]);
 }
 
 #[test]
 fn a_burst_is_coalesced_into_one_change_set() {
     let tree = temp_tree("live-burst");
+    fs::create_dir_all(tree.root.join("src")).unwrap();
     let (_watcher, sets) = watch(&tree.root, Duration::from_millis(300));
-    let names: Vec<String> = (0..6).map(|i| format!("m{i}.rs")).collect();
-    for name in &names {
+    let names = ["src/m0.rs", "src/m1.rs", "src/m2.rs", "src/m3.rs", "src/m4.rs", "src/m5.rs"];
+    for name in names {
         write(&tree.root, name, "fn m() {}");
     }
-    let set = next(&sets);
-    assert_eq!(read_again(&set), names, "every file of the burst in the first change set: {set:?}");
-    assert!(set.removed.is_empty());
+    let (set, probes) = first_named_with_probes(&sets, &tree.root);
+    // Every file of the burst in the first named change set.
+    assert_named(&set, &probes, &names, &[]);
 }
 
 #[test]
@@ -64,28 +69,30 @@ fn ignored_paths_produce_nothing() {
     fs::create_dir_all(tree.root.join("node_modules/pkg")).unwrap();
     fs::create_dir_all(tree.root.join("gen")).unwrap();
     fs::create_dir_all(tree.root.join(".codegraph")).unwrap();
+    fs::create_dir_all(tree.root.join("src")).unwrap();
     let (_watcher, sets) = watch(&tree.root, QUICK);
     write(&tree.root, "node_modules/pkg/index.js", "x");
     write(&tree.root, "gen/out.rs", "x");
     write(&tree.root, ".codegraph/tessera.db", "x");
     write(&tree.root, "notes.txt", "x");
-    write(&tree.root, "src.rs", "fn s() {}");
-    let set = next(&sets);
-    assert_eq!(read_again(&set), ["src.rs"], "only the source file in scope: {set:?}");
-    // An OS overflow or a late temp-root event's tree refresh can also request a full rescan.
-    assert!(set.removed.is_empty());
+    write(&tree.root, "src/s.rs", "fn s() {}");
+    let (set, probes) = first_named_with_probes(&sets, &tree.root);
+    // Only the source file in scope: notes.txt, node_modules, gen and .codegraph are never named.
+    assert_named(&set, &probes, &["src/s.rs"], &[]);
 }
 
 #[test]
 fn a_git_operation_holds_the_change_set_until_it_ends() {
     let tree = temp_tree("live-git-quiet");
     fs::create_dir_all(tree.root.join(".git")).unwrap();
+    fs::create_dir_all(tree.root.join("src")).unwrap();
     write(&tree.root, ".git/index.lock", "");
     let (_watcher, sets) = watch(&tree.root, QUICK);
-    write(&tree.root, "a.rs", "fn a() {}");
+    write(&tree.root, "src/a.rs", "fn a() {}");
     assert!(sets.recv_timeout(Duration::from_millis(500)).is_err(), "nothing while git holds its lock");
     fs::remove_file(tree.root.join(".git/index.lock")).unwrap();
-    assert_eq!(read_again(&next(&sets)), ["a.rs"]);
+    let (set, probes) = first_named_with_probes(&sets, &tree.root);
+    assert_named(&set, &probes, &["src/a.rs"], &[]);
 }
 
 #[test]

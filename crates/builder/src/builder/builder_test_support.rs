@@ -1,5 +1,6 @@
 //! Test support for the builder unit tests: temp repositories (indexed or not), a recorder with event-driven waits,
-//! a service on fast timings with its sends and job lines recorded, and a stand-in for another live process.
+//! a service on fast timings with its sends and job lines recorded, `settle` (waits until a root's watch-sync jobs
+//! have ended and nothing is pending), and a stand-in for another live process.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -34,6 +35,9 @@ pub(super) const LONG: Duration = Duration::from_secs(60);
 /// Hang guard far above load for a real job's event: the event stays the wait; the bound turns a stuck wait into
 /// a failure.
 pub(super) const HANG: Duration = Duration::from_secs(600);
+
+/// How often the settle wait rechecks the root's pending files, which change without a job line: the poll period.
+pub(super) const RECHECK: Duration = Duration::from_millis(20);
 
 /// Items a service hands out, which a test waits on.
 pub(super) struct Recorder<T> {
@@ -85,6 +89,23 @@ pub(super) fn caught_up_or_hang(shared: &Arc<ServiceShared>, root: &str) {
     let shared = Arc::clone(shared);
     let root = root.to_owned();
     finish_or_hang(HANG, &format!("caught_up for {root}"), move || super::caught_up::caught_up(&shared, &root));
+}
+
+/// Waits until every `watch-sync` job that started has ended and `root` has nothing pending, so no sync of the
+/// fixture's own events is in flight when the test checks or edits.
+pub(super) fn settle(service: &BuilderService, jobs: &Recorder<String>, root: &Path) {
+    let deadline = Instant::now() + HANG;
+    loop {
+        let lines = jobs.all();
+        let count = |what: &str| lines.iter().filter(|line| line.contains(what)).count();
+        if count(" job start watch-sync ") == count(" job end watch-sync ")
+            && service.freshness(root).unwrap().pending_files.is_empty()
+        {
+            return;
+        }
+        assert!(Instant::now() < deadline, "hang guard: the root's watch-sync jobs settle within {HANG:?}");
+        jobs.wait_for_within(RECHECK, |now| now.len() > lines.len());
+    }
 }
 
 /// Runs `work` with a hang guard, re-raising its panic or failing if it does not finish within `bound`.
