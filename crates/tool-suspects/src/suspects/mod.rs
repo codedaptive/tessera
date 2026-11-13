@@ -59,7 +59,7 @@ use module_of::module_of;
 use rust_crate::rust_crate;
 
 #[cfg(test)]
-mod test_reads;
+pub(crate) mod test_reads;
 #[cfg(test)]
 mod candidate_rows_tests;
 #[cfg(test)]
