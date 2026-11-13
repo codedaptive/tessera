@@ -76,6 +76,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
 | `project_config` | the fork's `codegraph.json` loader (`project-config.ts`, S-10): `load_scan_config(root) -> ScanConfig` (the four discovery settings from one validated, mtime-cached snapshot; missing, unreadable or malformed config is `ScanConfig::default()`), `load_include_patterns`, `load_exclude_patterns`, `load_include_ignored_patterns`, `load_deprioritize_patterns` (each `(root) -> Vec<String>`), `load_extension_overrides(root) -> HashMap<String, Language>`, `add_include_ignored_patterns(root, &[String]) -> io::Result<usize>` (the config writer behind the fork's ignored-repository offer), `clear_project_config_cache()`, `PROJECT_CONFIG_FILENAME` (`codegraph.json`) |
 | `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
+| `tree_sitter` | the generic walker: `extract_tree_sitter`, `LanguageExtractor`, `LanguageHooks`, `MetadataHooks`, `NodeExtra`, `WalkerOptions`, `ExtractorContext`, `ImportInfo`, `ImportHookOutcome`, `C_CLASS_LIKE_SPECIFIERS`; and the position layer (S-115 step a): `parse_source(parser, source, ParseEncoding) -> Option<(Tree, PositionLayer)>`, `PositionLayer`, `OffsetMap`, `ParseEncoding` |
 
 Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `mybatis`, `sfc`, `liquid`) is
 `pub(crate)` or private: reached through the extraction entries.
@@ -112,6 +113,10 @@ Top-level files:
   f2b04c92), for every bound grammar. C++ brace-scope recovery comes through cppmacro's `pub(crate)` re-exports of
   `scan_cpp_brace_scopes` and `strip_cpp_template_args`. Erlang uses it directly; `extract_language_source` also
   routes supported kernel deferrals through it.
+  Positions: new walker code reads them through `tree_sitter::PositionLayer` (`byte_range`, `start_byte`, `end_byte`,
+  `start_position`, `end_position`, `text`), built with its tree by `parse_source`, and not off `tree_sitter::Node`. The
+  tree may be parsed in UTF-16, as the fork's web-tree-sitter does (S-115), and the layer answers in UTF-8 bytes of the
+  source being sliced. The existing walker files still read `Node` directly until S-115 step (b) moves them.
 - `kernel_error.rs` `KernelError`.
 - `kernel_languages.rs`, `ts_side_languages.rs`, `file_level_languages.rs` the three language lists.
 - `extraction_version.rs` `EXTRACTION_VERSION`.
