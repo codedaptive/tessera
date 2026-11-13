@@ -51,7 +51,7 @@ fn has_fuzzy_match(language: Language) -> bool {
 }
 
 /// A call recorded by its bare name but written on something other than the caller's own object (fork
-/// `isCollapsedNonRecursion`, `name-matcher.ts:4423-4428`); the fork's JS-family field exception does not apply.
+/// `isCollapsedNonRecursion`, `name-matcher.ts:4423-4427`); the fork's JS-family `this`-chain exception does not apply.
 fn is_collapsed_non_recursion(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
     bare_call_receiver(r, ctx).is_some_and(|receiver| receiver != "self")
 }

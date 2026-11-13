@@ -64,7 +64,7 @@ fn last_forty(head: &str) -> &str {
 }
 
 /// The receiver a `calls` reference to a plain identifier is written on: `Some("self")` for `this.`, `self.`,
-/// `Self.`, `super.` or `super(…).`; the receiver's last 40 characters otherwise; `None` for a call written bare or
+/// `Self.`, `super.` or `super(…).`; the receiver's last 40 UTF-16 units otherwise; `None` for a call written bare or
 /// not found within the reference's line and the 7 after it. The fork's JS-only parts are left out: the `links`
 /// between `this` and the method, and the JS global `self` check (`isJsGlobalSelf`). `UnresolvedRef.column` is read
 /// as UTF-16 units, as the fork's string slice does, through `rust_byte_column`.
