@@ -20,7 +20,7 @@ use super::PoolEvents;
 ///
 /// The calling thread waits on one head item at a time (`wait_for_head`): a result for a later item gives
 /// `events.arrived`, and an item with a budget (from when a thread took it, as the fork's clock starts at
-/// `dispatch`, `4fdda779`, `src/extraction/parse-pool.ts`:470-495) is reported late at its budget and abandoned at
+/// `dispatch`, `4fdda779`, `src/extraction/parse-pool.ts`:470-487) is reported late at its budget and abandoned at
 /// `ABANDON_MULTIPLIER` budgets, `events.abandoned` giving the value taken in its place. A thread cannot be killed:
 /// the abandoned thread finishes its item on its own, its result is dropped, it ends, and one replacement thread
 /// keeps the pool's size (fork `onHardTimeout`, parse-pool.ts:507-520). At the end the calling thread waits for an

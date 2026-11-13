@@ -15,7 +15,7 @@ use super::PoolEvents;
 /// Waits for head item `h`'s result and returns it; `None` when the pool stopped (a panic in an item) first.
 /// While it waits, each result for a later item gives `events.arrived` once. Once a thread has taken `h`, its budget
 /// is asked once (kept in `budgets`); with `Some(b)`, `h` still without a result at its start + `b` gives
-/// `events.late` (the fork's `onTimeout`, `4fdda779`, `src/extraction/parse-pool.ts`:497-505), and at its start +
+/// `events.late` (the fork's `onTimeout`, `4fdda779`, `src/extraction/parse-pool.ts`:497-504), and at its start +
 /// `ABANDON_MULTIPLIER` x `b` the thread is abandoned, one replacement thread is started (fork `spawnOne`,
 /// parse-pool.ts:518; a refusal is no error) and `events.abandoned`'s value is returned (`onHardTimeout`,
 /// :507-520). With `None` it waits silently. When no thread is left to take `h`, it runs `work(h)` itself.

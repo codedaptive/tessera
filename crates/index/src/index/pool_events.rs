@@ -3,8 +3,8 @@
 use std::time::Duration;
 
 /// The calling thread's side of `run_watched_pool`, after the fork's parse pool (`4fdda779`,
-/// `src/extraction/parse-pool.ts`): a budget per item from the moment a thread takes it (`dispatch`, :470-495),
-/// a late mark at the budget (`onTimeout`, :497-505), and abandonment at `ABANDON_MULTIPLIER` times it
+/// `src/extraction/parse-pool.ts`): a budget per item from the moment a thread takes it (`dispatch`, :470-487),
+/// a late mark at the budget (`onTimeout`, :497-504), and abandonment at `ABANDON_MULTIPLIER` times it
 /// (`onHardTimeout`, :507-520). Every method runs on the thread that called the pool.
 pub(crate) trait PoolEvents<T> {
     /// Item `i`'s budget, asked once: the first time the pool waits on `i` as the head item after a pool thread
