@@ -1,4 +1,4 @@
-//! The Delphi type-naming convention the fork's chain encodings gate on (`/^[TI][A-Z]/`, tree-sitter.ts:9505, 9632).
+//! The Delphi type-naming convention the fork's chain encodings gate on (`/^[TI][A-Z]/`, tree-sitter.ts:9501, 9632).
 
 /// Whether `name` starts like a Delphi class (`TFoo`) or interface (`IFoo`).
 pub(crate) fn is_delphi_type_name(name: &str) -> bool {

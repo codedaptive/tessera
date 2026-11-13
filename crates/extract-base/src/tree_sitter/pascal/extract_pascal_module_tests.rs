@@ -29,7 +29,7 @@ fn fallback_name(path: &str) -> Option<String> {
     })
 }
 
-// tree-sitter.ts:8959-8961: `path.basename(filePath).replace(/\.[^.]+$/, '')`.
+// tree-sitter.ts:8962: `path.basename(filePath).replace(/\.[^.]+$/, '')`.
 #[test]
 fn with_no_module_name_the_file_name_less_its_extension_names_it() {
     assert_eq!(fallback_name("src/My.Unit.pas").as_deref(), Some("My.Unit"));
