@@ -7,9 +7,9 @@
 //! the first change set that names any path, whatever its `full_rescan` flag: exactly the test's paths or, when the
 //! OS dropped the test's event and probe files were written (`first_named_with_probes`), only the test's paths and
 //! probes. A watcher that answers only with nameless rescans, or names the wrong paths, fails them. When no change
-//! set comes for `SILENCE_WAIT`, each test applies its own step again (`next_reapplying`): the same writes, a fresh
-//! folder for the new-folder test, or for a delete the file written and removed again, so a named set still names
-//! only the test's own paths.
+//! set comes for `SILENCE_WAIT`, each file test and the new-folder test applies its own step again
+//! (`next_reapplying`): the same writes, a fresh folder for the new-folder test, or for a delete the file written and
+//! removed again, so a named set still names only the test's own paths.
 
 mod support;
 

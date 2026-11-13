@@ -71,7 +71,8 @@ pub fn read_again(set: &ChangeSet) -> Vec<String> {
 const MAX_PROBES: usize = 3;
 
 /// How long `next_reapplying` waits before it applies the test's step again: a re-apply cadence, not a delivery
-/// bound. A change set that arrives later still counts; only `FILE_EVENT_HANG_GUARD` ends the asserted wait.
+/// bound. A change set that arrives later still counts; only the hang guard, or a closed channel, ends the asserted
+/// wait.
 const SILENCE_WAIT: Duration = Duration::from_secs(5);
 
 /// The failure message when no change set arrives: the hang guard expired, or the watcher's channel closed.
