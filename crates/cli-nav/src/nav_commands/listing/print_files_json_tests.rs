@@ -1,4 +1,4 @@
-//! The fork's `files --json` (`codegraph.ts:2008-2012`): `JSON.stringify` of `{path, isTest, language, nodeCount, size,
+//! The fork's `files --json` (`codegraph.ts:2008-2023`): `JSON.stringify` of `{path, isTest, language, nodeCount, size,
 //! errors}` per file in the given order, each error `{severity, code, message, line}` with the undefined ones left
 //! out, two-space indent.
 
