@@ -10,8 +10,8 @@ use super::service_shared::ServiceShared;
 const COLD_BUILD_DELAY_ENV: &str = "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS";
 
 /// Reads the knob through `lookup` (the job passes the process environment) and waits its delay with
-/// `wait_cold_build_delay`, `parking` passed through. `None` when the knob gives no wait (unset or not a positive
-/// number); `Some(true)` when a stop ended the wait, `Some(false)` when the delay ran out.
+/// `wait_cold_build_delay`, `parking` passed through. `None` when the knob gives no wait (unset, or not a finite
+/// positive number); `Some(true)` when a stop ended the wait, `Some(false)` when the delay ran out.
 pub(super) fn cold_build_knob_wait(
     shared: &ServiceShared,
     lookup: impl FnOnce(&str) -> Option<String>,

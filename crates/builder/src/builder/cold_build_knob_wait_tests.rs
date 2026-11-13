@@ -37,3 +37,20 @@ fn an_unset_or_invalid_knob_never_waits() {
     assert_eq!(cold_build_knob_wait(&shared, |_| None, never_parks), None);
     assert_eq!(cold_build_knob_wait(&shared, |_| Some("abc".to_owned()), never_parks), None);
 }
+
+mod integration {
+    use std::time::{Duration, Instant};
+
+    use super::*;
+
+    #[test]
+    fn a_set_knob_waits_its_milliseconds() {
+        let (shared, _) = idle_shared("cold-build-knob-waits");
+        let started = Instant::now();
+        let waited = cold_build_knob_wait(&shared, |_| Some("20".into()), || {});
+        // A knob of "20" waits 20 ms and nothing stops it, so the delay runs out; a lower bound only, so load cannot
+        // fail it, and a wait shorter than the knob's value does.
+        assert_eq!(waited, Some(false));
+        assert!(started.elapsed() >= Duration::from_millis(20), "{:?}", started.elapsed());
+    }
+}
