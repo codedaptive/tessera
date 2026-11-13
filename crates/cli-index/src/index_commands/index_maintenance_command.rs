@@ -8,7 +8,7 @@ use super::run_sync;
 use super::run_uninit;
 use crate::index_support::parse_index_args;
 use crate::index_support::IndexOptions;
-use ::cli_support::Glyphs;
+use ::cli_support::{clack_log, ClackLevel, Glyphs};
 use ::cli_support::ServeEnv;
 use ::shared::git::resolve_path;
 use std::io::{self, BufRead, Write};
@@ -56,7 +56,7 @@ fn dispatch_index_command(
     }
 }
 
-/// Prints a command's failure line. init's is the fork's `clack.log.error` (codegraph.ts:835), kept plain;
+/// Prints a command's failure line. init's is the fork's `clack.log.error` (codegraph.ts:835), in clack's frame;
 /// index, uninit and sync use the fork's `error` helper, whose glyph is red (codegraph.ts:1084, 919, 1162).
 fn print_command_error(
     command: &str, quiet: bool, error: &io::Error, g: &Glyphs,
@@ -64,7 +64,7 @@ fn print_command_error(
 ) {
     let red_err = g.colors.paint(g.colors.red, g.err);
     match command {
-        "init" => { let _ = writeln!(out, "{} Failed: {error}", g.err); },
+        "init" => { let _ = clack_log(ClackLevel::Error, &format!("Failed: {error}"), g, out); },
         "index" => { let _ = writeln!(err, "{red_err} Failed to index: {error}"); },
         "uninit" => { let _ = writeln!(err, "{red_err} Failed to uninitialize: {error}"); },
         "sync" if !quiet => { let _ = writeln!(err, "{red_err} Failed to sync: {error}"); },
