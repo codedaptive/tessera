@@ -8,6 +8,7 @@
 //! - `engine`: incremental synchronization of an index with its tree.
 
 pub mod engine;
+pub mod overlay;
 mod git_state;
 mod hooks;
 mod index;
