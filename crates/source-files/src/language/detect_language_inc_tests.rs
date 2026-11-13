@@ -1,5 +1,9 @@
-// Fork: __tests__/pascal-inc-detection.test.ts at 4fdda779.
-// The codegraph.json and path-only cases are in detect_language_tests.rs.
+//! Fork: __tests__/pascal-inc-detection.test.ts at 4fdda779. Where each part of it lives:
+//! - :47-121, the detectLanguage cases: in this file, plus detect_language_tests.rs:100-101 (path-only) and
+//!   :105-111 (codegraph.json override).
+//! - :124 and :128, the grammar preload set: not applicable. Tessera links every grammar in and has no preload
+//!   step (crates/extract-pascal/src/pascal/pascal_grammar.rs:4-6).
+//! - :155, :169 and :201, index and sync: integration tests for sync, written by Nagatha (S-127).
 
 use super::detect_language;
 use ::shared::Language;
