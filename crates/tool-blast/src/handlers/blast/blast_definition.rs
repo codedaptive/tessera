@@ -2,7 +2,8 @@ use ::tool_support::handlers::read_only_annotations;
 use serde_json::{json, Value};
 
 /// Port of extension.ts `blastTool.definition`, with the read-only annotations the fork's registry sets on every
-/// extension tool.
+/// extension tool. One deliberate difference: the description says dependents are listed per module, up to 25 per
+/// module, as the renderer lists them (fork render.ts `MAX_TEXT_SYMBOLS`); the fork's says per directory area.
 pub fn blast_definition() -> Value {
     json!({
         "name": "codegraph_blast",

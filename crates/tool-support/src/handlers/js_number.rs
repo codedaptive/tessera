@@ -44,14 +44,31 @@ fn radix_of(s: &str) -> Option<u32> {
     }
 }
 
-/// The digits in `radix`, accumulated in f64 so a value past 2^53 rounds as JavaScript's does; no digits, or one
-/// outside the base, is NaN.
+/// The digits in `radix` (16, 8 or 2) as an exact integer rounded once to the nearest f64, ties to even, as
+/// JavaScript's `Number()` rounds it; no digits, or one outside the base, is NaN.
 fn radix_integer(digits: &str, radix: u32) -> f64 {
     if digits.is_empty() {
         return f64::NAN;
     }
-    digits
-        .chars()
-        .try_fold(0.0, |acc, c| c.to_digit(radix).map(|d| acc * f64::from(radix) + f64::from(d)))
-        .unwrap_or(f64::NAN)
+    // A digit in a power-of-two base is exactly `log2(radix)` bits, so the value's bits are the digits' bits in order.
+    let width = radix.trailing_zeros();
+    let mut bits = Vec::new();
+    for c in digits.chars() {
+        let Some(d) = c.to_digit(radix) else {
+            return f64::NAN;
+        };
+        bits.extend((0..width).rev().map(|i| d >> i & 1 == 1));
+    }
+    let first_one = bits.iter().position(|&b| b).unwrap_or(bits.len());
+    rounded(&bits[first_one..])
+}
+
+/// The integer whose bits, most significant first, are `bits` (no leading zero), rounded once to an f64. Past 64
+/// bits, the top 64 carry a sticky lowest bit set when any dropped bit is set, so the one rounding of the u64 cast
+/// (to nearest, ties to even) sees a tie broken by the dropped bits; scaling by a power of two is then exact, and
+/// infinite past `f64::MAX`.
+fn rounded(bits: &[bool]) -> f64 {
+    let (top, rest) = bits.split_at(bits.len().min(64));
+    let high = top.iter().fold(0u64, |acc, &b| acc << 1 | u64::from(b)) | u64::from(rest.contains(&true));
+    high as f64 * 2f64.powi(i32::try_from(rest.len()).unwrap_or(i32::MAX))
 }
