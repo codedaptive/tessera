@@ -1,11 +1,14 @@
-//! Go package and type lookup.
+//! Go package and type lookup, and what the Go target-kind gate reads from a reference's line and scope.
 
 mod find_go_module_for_import;
 mod go_dir_of;
+mod go_dot_imported_supertype;
 mod go_dot_imports;
 mod go_file_imports;
 mod go_import;
 mod go_import_package_dir;
+mod go_memo;
+mod go_memo_clear;
 mod go_mod_module_path;
 mod go_module;
 mod go_module_package_dir;
@@ -20,31 +23,61 @@ mod go_packages_lines;
 mod go_packages_modules;
 mod go_packages_nearest_module;
 mod go_packages_package_dir;
+mod go_qualification;
+mod go_ref_line;
+mod go_ref_local_decl;
+mod go_ref_qualification;
+mod go_spells_bare;
+mod go_type_position_target;
+mod go_written_qualifier;
+mod is_go_bare_name;
+mod is_go_ident;
+mod is_go_locally_bound;
 mod is_go_type_kind;
+mod is_go_unknown_qualified;
 pub(crate) mod scope;
 
 pub(super) use find_go_module_for_import::find_go_module_for_import;
+pub(super) use go_dot_imported_supertype::go_dot_imported_supertype;
 pub(super) use go_file_imports::go_file_imports;
 pub(super) use go_import::GoImport;
 pub(super) use go_import_package_dir::go_import_package_dir;
+pub(super) use go_memo::GoMemo;
 pub(super) use go_mod_module_path::go_mod_module_path;
 pub(super) use go_module::GoModule;
 pub(super) use go_module_package_dir::go_module_package_dir;
 pub(super) use go_package_dir::go_package_dir;
 pub(super) use go_package_types::go_package_types;
 pub(super) use go_packages::GoPackages;
+pub(super) use go_ref_qualification::go_ref_qualification;
+pub(super) use go_type_position_target::go_type_position_target;
+pub(super) use is_go_bare_name::is_go_bare_name;
+pub(super) use is_go_locally_bound::is_go_locally_bound;
 pub(super) use is_go_type_kind::is_go_type_kind;
+pub(super) use is_go_unknown_qualified::is_go_unknown_qualified;
 use go_dir_of::go_dir_of;
 use go_dot_imports::GoDotImports;
+use go_qualification::GoQualification;
+use go_ref_line::go_ref_line;
+use go_ref_local_decl::go_ref_local_decl;
+use go_spells_bare::go_spells_bare;
+use go_written_qualifier::go_written_qualifier;
+use is_go_ident::is_go_ident;
 
 #[cfg(test)]
 mod find_go_module_for_import_tests;
 #[cfg(test)]
 mod go_dir_of_tests;
 #[cfg(test)]
+mod go_dot_imported_supertype_tests;
+#[cfg(test)]
 mod go_file_imports_tests;
 #[cfg(test)]
 mod go_import_package_dir_tests;
+#[cfg(test)]
+mod go_memo_clear_tests;
+#[cfg(test)]
+mod go_memo_tests;
 #[cfg(test)]
 mod go_mod_module_path_tests;
 #[cfg(test)]
@@ -70,4 +103,24 @@ mod go_packages_nearest_module_tests;
 #[cfg(test)]
 mod go_packages_package_dir_tests;
 #[cfg(test)]
+mod go_ref_line_tests;
+#[cfg(test)]
+mod go_ref_local_decl_tests;
+#[cfg(test)]
+mod go_ref_qualification_tests;
+#[cfg(test)]
+mod go_spells_bare_tests;
+#[cfg(test)]
+mod go_type_position_target_tests;
+#[cfg(test)]
+mod go_written_qualifier_tests;
+#[cfg(test)]
+mod is_go_bare_name_tests;
+#[cfg(test)]
+mod is_go_ident_tests;
+#[cfg(test)]
+mod is_go_locally_bound_tests;
+#[cfg(test)]
 mod is_go_type_kind_tests;
+#[cfg(test)]
+mod is_go_unknown_qualified_tests;

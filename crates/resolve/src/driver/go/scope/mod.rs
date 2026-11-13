@@ -1,6 +1,4 @@
 //! Go local scopes: which names a Go function's parameters and statements bind, and where.
-// The resolver's Go gate reads this module; until it is wired, only the tests use it.
-#![allow(dead_code)]
 
 mod add_go_decl;
 mod blank_go_code;
