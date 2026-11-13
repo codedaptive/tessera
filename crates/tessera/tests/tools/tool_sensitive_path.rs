@@ -52,11 +52,11 @@ fn answer(repo: &IndexedRepo, tool: &str, path: &Path, mode: EntryMode) -> ToolR
             let allowlist = ToolAllowlist::default();
             tool.call_in_session(
                 &call,
-                &SessionCall {
-                    session_state: &slot,
-                    has_builder: matches!(mode, EntryMode::SessionWithBuilder),
-                    allowlist: &allowlist,
-                },
+                &SessionCall::new(
+                    &slot,
+                    matches!(mode, EntryMode::SessionWithBuilder),
+                    &allowlist,
+                ),
             )
             .unwrap()
         }

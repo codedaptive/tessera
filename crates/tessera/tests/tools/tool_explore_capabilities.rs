@@ -60,11 +60,7 @@ fn call_in_session(
         },
         projects: repo.projects.clone(),
     };
-    let session = SessionCall {
-        session_state: slot,
-        has_builder: false,
-        allowlist,
-    };
+    let session = SessionCall::new(slot, false, allowlist);
     let tool = registry
         .get("codegraph_explore")
         .expect("explore must be a real registered Tool");

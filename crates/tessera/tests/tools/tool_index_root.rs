@@ -106,11 +106,7 @@ fn answer(
         Form::Bare => tool.call(&call),
         Form::Session { has_builder } => tool.call_in_session(
             &call,
-            &SessionCall {
-                session_state: &slot,
-                has_builder,
-                allowlist: &allowlist,
-            },
+            &SessionCall::new(&slot, has_builder, &allowlist),
         ),
     };
     answered.expect("the call answers")
