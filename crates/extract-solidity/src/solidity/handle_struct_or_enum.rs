@@ -1,6 +1,6 @@
 //! Structs and enums hold their members as direct children with no `body` field, which the walker's struct and
 //! enum extraction requires, so the hook creates the node and walks every named child but the name
-//! (fork solidity.ts:199-221).
+//! (fork solidity.ts:199-220).
 
 use ::extract_base::tree_sitter::ExtractorContext;
 use ::extract_base::tree_sitter::NodeExtra;

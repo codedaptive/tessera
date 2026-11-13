@@ -1,5 +1,5 @@
 //! `import "X";`, `import {A} from "X";` and `import * as N from "X";` all name the file imported from, the module
-//! the import resolver matches on disk; imported names are not read (fork solidity.ts:265-281).
+//! the import resolver matches on disk; imported names are not read (fork solidity.ts:261-281).
 
 use super::js_trimmed;
 use ::extract_base::tree_sitter::ImportInfo;

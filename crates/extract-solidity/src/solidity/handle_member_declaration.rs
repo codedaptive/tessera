@@ -1,5 +1,5 @@
 //! Events and errors become fields named by their declaration, so `emit X` and `revert X` calls resolve to them
-//! (fork solidity.ts:231-257).
+//! (fork solidity.ts:229-254).
 
 use super::js_trimmed;
 use ::extract_base::tree_sitter::ExtractorContext;

@@ -1,4 +1,4 @@
-//! Solidity's naming, declaration and import hooks (fork solidity.ts:86-91,144-281); recursive work goes back
+//! Solidity's naming, declaration and import hooks (fork solidity.ts:87-92,144-281); recursive work goes back
 //! through the common context.
 
 use super::{
