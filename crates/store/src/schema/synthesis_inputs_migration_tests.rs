@@ -41,7 +41,7 @@ fn v2_file(label: &str, populated: bool) -> TestDir {
 }
 
 #[test]
-fn bm25_fresh_is_v3_without_pending() {
+fn bm25_fresh_is_current_without_pending() {
     let dir = TestDir::new("bm25-fresh");
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     assert_eq!(store.schema_version().unwrap(), STORE_SCHEMA_VERSION);
