@@ -1,7 +1,9 @@
 //! `written_bare`: whether code writes a name outside a tag (4fdda779 callback-synthesizer.ts:2262-2274).
 
-use super::code_scan::{byte_at, is_id_char, pos};
-use super::destructures::occurrences;
+use super::byte_at::byte_at;
+use super::is_id_char::is_id_char;
+use super::pos::pos;
+use super::occurrences::occurrences;
 
 /// Whether `src` writes `name` other than in a tag (`<Name`, `</Name`): a parent binds a name only where it
 /// writes it bare (`const Content =`, `(Widget) =>`), so the check for that runs only on these.

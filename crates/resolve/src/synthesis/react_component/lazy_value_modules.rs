@@ -5,7 +5,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::project_config::ProjectConfig;
 use ::shared::NodeKind;
 
-use super::is_identifier::is_pascal_case;
+use super::is_pascal_case::is_pascal_case;
 use super::lazy_route_component::lazy_route_component;
 use super::picked_export::picked_export;
 use super::value_loader::value_loader;

@@ -1,7 +1,11 @@
 //! `key_opens_element`: whether a property key ends at a `:` and opens its element (4fdda779
 //! callback-synthesizer.ts:2506-2516).
 
-use super::code_scan::{byte_at, enclosing_opener, is_id_char, pos, skip_space};
+use super::byte_at::byte_at;
+use super::enclosing_opener::enclosing_opener;
+use super::is_id_char::is_id_char;
+use super::pos::pos;
+use super::skip_space::skip_space;
 
 /// Whether the `:` at `colon` ends a key that opens an object element: `{ key:`, `, 'key':`, `, [key]:`.
 pub(super) fn key_opens_element(code: &str, colon: isize) -> bool {

@@ -8,8 +8,9 @@ use ::shared::{Edge, Node, NodeKind};
 
 use crate::synthesis::react_component::wrapped_component_name;
 
-use super::jsx_file::{ImportsOf, JsxFile};
-use super::jsx_languages::is_js_family;
+use super::imports_of::ImportsOf;
+use super::jsx_file::JsxFile;
+use super::is_js_family::is_js_family;
 use super::push_rendered::push_rendered;
 use super::wrapped_child::wrapped_child;
 

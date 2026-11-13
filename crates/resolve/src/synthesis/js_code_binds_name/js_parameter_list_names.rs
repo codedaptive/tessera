@@ -1,5 +1,5 @@
-//! A parameter list that names a name, never a control-flow head (4fdda779 name-matcher.ts:13777-13800, the `param`
-//! pattern of localBindingPatterns :14040-14081, with PARAM_BRACE, PARAM_PART and PARAM_MODIFIERS).
+//! A parameter list that names a name, never a control-flow head (4fdda779 name-matcher.ts:13777-13796, the `param`
+//! pattern of localBindingPatterns :14062-14068, with PARAM_BRACE, PARAM_PART and PARAM_MODIFIERS).
 //!
 //! The fork's pattern leans on look-arounds Rust's `regex` lacks, so it is read here by hand, keeping its language:
 //! from each `(` (`(?=\()`) not after `if`, `while`, `for`, `switch` or `with` (the look-behind), earlier parameters
@@ -9,9 +9,12 @@
 
 use std::collections::BTreeSet;
 
+use super::chain_ends::chain_ends;
+use super::closes_list::closes_list;
+use super::group_end::group_end;
 use super::is_js_space::is_js_space;
-use super::param_list_tail::{closes_list, list_rest_ends};
-use super::param_part::{chain_ends, group_end, param_part};
+use super::list_rest_ends::list_rest_ends;
+use super::param_part::param_part;
 use super::skip_js_space::skip_js_space as ws;
 
 /// PARAM_MODIFIERS: a TypeScript parameter property's modifiers (name-matcher.ts:14038).

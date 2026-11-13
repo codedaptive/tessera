@@ -1,21 +1,8 @@
-//! An object pattern's property, and an item's default, read as the fork's patterns read them (4fdda779
-//! frameworks/react.ts:1903-1911). Those patterns use a back-reference and look-aheads, so they are read by hand.
+//! `binding_property`: an object pattern's property, read as the fork's pattern reads it (4fdda779
+//! frameworks/react.ts:1909-1913). That pattern uses a back-reference and look-aheads, so it is read by hand.
 
-use super::is_identifier::identifier_len;
-use crate::synthesis::js_code_binds_name::{is_js_space, skip_js_space};
-
-/// Where `\s*=(?![=>])` first matches in `text` (the start of the blanks before the first `=` that is no `==` or
-/// `=>` start); `None` when no such `=` is there.
-fn default_start(text: &str) -> Option<usize> {
-    let b = text.as_bytes();
-    let eq = (0..b.len()).find(|&e| b[e] == b'=' && !matches!(b.get(e + 1), Some(b'=' | b'>')))?;
-    Some(text[..eq].trim_end_matches(is_js_space).len())
-}
-
-/// `item` without its default: the fork's `item.replace(/\s*=(?![=>])[\s\S]*$/, '')`.
-pub(super) fn without_default(item: &str) -> &str {
-    default_start(item).map_or(item, |start| &item[..start])
-}
+use super::identifier_len::identifier_len;
+use crate::synthesis::js_code_binds_name::skip_js_space;
 
 /// Whether `\s*(?:=(?![=>])[\s\S]*)?$` matches at `at`: only blanks are left, or a default follows them.
 fn ends_property(text: &str, at: usize) -> bool {

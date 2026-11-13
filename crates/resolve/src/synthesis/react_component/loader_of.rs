@@ -1,4 +1,4 @@
-//! `loader_of`: the loader function an initializer hands a lazy wrapper (4fdda779 frameworks/react.ts:758-785).
+//! `loader_of`: the loader function an initializer hands a lazy wrapper (4fdda779 frameworks/react.ts:759-786).
 
 use std::sync::LazyLock;
 

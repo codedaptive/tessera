@@ -5,7 +5,11 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::code_scan::{byte_at, is_id_char, matching_closer, skip_space, word_ending_at};
+use super::byte_at::byte_at;
+use super::is_id_char::is_id_char;
+use super::matching_closer::matching_closer;
+use super::skip_space::skip_space;
+use super::word_ending_at::word_ending_at;
 
 /// After a parameter list: a return type on its line, then `=>` or a body (the fork's sticky `PARAMETERS_END`,
 /// anchored here).

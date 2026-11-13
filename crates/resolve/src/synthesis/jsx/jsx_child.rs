@@ -6,8 +6,9 @@ use ::shared::Node;
 use crate::synthesis::is_manual_mock_hidden_from;
 
 use super::is_out_of_repo_import::is_out_of_repo_import;
-use super::jsx_file::{ImportsOf, JsxFile};
-use super::jsx_languages::is_jsx_child_kind;
+use super::imports_of::ImportsOf;
+use super::jsx_file::JsxFile;
+use super::is_jsx_child_kind::is_jsx_child_kind;
 use super::language_for_jsx_file::language_for_jsx_file;
 use super::named_child::named_child;
 use super::project_import::project_import;

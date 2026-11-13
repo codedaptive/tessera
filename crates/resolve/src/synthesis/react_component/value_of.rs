@@ -1,4 +1,4 @@
-//! `value_of`: what an expression evaluates to in a loader (4fdda779 frameworks/react.ts:1810-1874).
+//! `value_of`: what an expression evaluates to in a loader (4fdda779 frameworks/react.ts:1809-1868).
 
 use std::sync::LazyLock;
 
@@ -6,7 +6,9 @@ use regex::Regex;
 
 use super::js_regex::js_regex;
 use super::js_trim::js_trim;
-use super::loaded::{Loaded, ScopeId, Scopes};
+use super::loaded::Loaded;
+use super::scope_id::ScopeId;
+use super::scopes::Scopes;
 use super::loader_value::loader_value;
 use super::match_bracket::match_bracket;
 use super::member_of::member_of;

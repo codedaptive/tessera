@@ -1,4 +1,4 @@
-//! `lazy_route_component`: the component a lazily loaded module renders (4fdda779 frameworks/react.ts:484-490).
+//! `lazy_route_component`: the component a lazily loaded module renders (4fdda779 frameworks/react.ts:485-491).
 
 use std::collections::BTreeSet;
 

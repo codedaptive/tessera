@@ -2,7 +2,9 @@
 
 use crate::synthesis::js_code_binds_name::is_js_space;
 
-use super::code_scan::{byte_at, is_id_char, pos};
+use super::byte_at::byte_at;
+use super::is_id_char::is_id_char;
+use super::pos::pos;
 
 /// Whether the `<Name` at byte `at` opens a JSX tag. A type argument list follows its type's name directly —
 /// `useState<User>()`, `Array<Item>`, the `<Document>` of `<PaginatedList<Document>` — and a tag never does,

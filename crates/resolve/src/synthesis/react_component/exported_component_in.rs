@@ -1,5 +1,5 @@
 //! `exported_component_in`: the component a file exports under a name, through barrels (4fdda779
-//! frameworks/react.ts:519-590); the module's own export is read in `exported_local.rs`.
+//! frameworks/react.ts:524-604); the module's own export is read in `exported_local.rs`.
 
 use std::collections::BTreeSet;
 
@@ -10,12 +10,10 @@ use ::resolve_base::types::ReExport;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 
 use super::exported_local::exported_local;
+use super::max_reexport_hops::MAX_REEXPORT_HOPS;
 use super::own_export::own_export;
 use super::re_exports_of::re_exports_of;
 use super::script_language::script_language;
-
-/// A barrel can forward another barrel; a few hops settle it (frameworks/react.ts:521-522).
-pub(super) const MAX_REEXPORT_HOPS: usize = 4;
 
 /// The node id of the component `file` exports as `name`: one it declares, or one it forwards from the module that
 /// declares it (`export { default } from './page'`, `export * from './page'`, an import it exports again). A name the

@@ -3,7 +3,7 @@
 
 use crate::synthesis::js_code_binds_name::is_js_space;
 
-use super::destructures::occurrences;
+use super::occurrences::occurrences;
 
 /// Whether `src`, the lines a file or top-level value owns (#2587), declares `name` (`const Card = vi.fn()` in a
 /// test callback): the fork's `/\b(?:const|let|var)\s+NAME\b(?!\s*[,\]}])/`, read by hand because the `regex`

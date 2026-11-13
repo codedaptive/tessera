@@ -1,4 +1,4 @@
-//! `picked_export`: the component a loader picks from the module it loads (4fdda779 frameworks/react.ts:499-506).
+//! `picked_export`: the component a loader picks from the module it loads (4fdda779 frameworks/react.ts:500-507).
 
 use std::collections::BTreeSet;
 

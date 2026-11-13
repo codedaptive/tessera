@@ -1,4 +1,5 @@
-use super::top_level_patterns::{patterns_bind, top_level_patterns};
+use super::patterns_bind::patterns_bind;
+use super::top_level_patterns::top_level_patterns;
 
 const CODE: &str = "const { Title, Text } = Typography;\nfunction A() { const { Inner } = p; }\nconst [First] = x;";
 

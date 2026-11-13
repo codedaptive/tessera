@@ -2,7 +2,10 @@
 //! callback-synthesizer.ts:2433-2460).
 
 use super::binds_pattern::binds_pattern;
-use super::code_scan::{byte_at, enclosing_opener, is_id_char, skip_space};
+use super::byte_at::byte_at;
+use super::enclosing_opener::enclosing_opener;
+use super::is_id_char::is_id_char;
+use super::skip_space::skip_space;
 use super::key_opens_element::key_opens_element;
 
 /// Whether the name `length` bytes long at `at` is an element of a binding pattern — `{ Name }`, `{ ...Name }`,

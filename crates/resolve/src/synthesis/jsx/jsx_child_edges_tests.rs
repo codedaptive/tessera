@@ -177,3 +177,53 @@ fn different_code_world_does_not_produce_edge() {
     f.add("card", NodeKind::Class, "Card", "src/Card.java", Language::Java, 1, 1);
     assert_eq!(f.edges(), vec![]);
 }
+
+#[test]
+fn a_parent_binding_a_name_renders_the_component_it_declares_inside() {
+    // 4fdda779 callback-synthesizer.ts:2292-2297, 2764-2774: `const Row = …` in the table's body is that local, so
+    // `<Row/>` renders the inner `Row`, not the file's top-level namesake that comes first.
+    let mut f = Fixture::default();
+    f.file("src/main.jsx", "function Row() { return null; }\nfunction Table() {\n const Row = () => <tr />;\n return <Row/>;\n}", Language::Jsx);
+    f.add("outer", NodeKind::Function, "Row", "src/main.jsx", Language::Jsx, 1, 1);
+    f.add("table", NodeKind::Function, "Table", "src/main.jsx", Language::Jsx, 2, 5);
+    f.add("inner", NodeKind::Component, "Row", "src/main.jsx", Language::Jsx, 3, 3);
+    assert_eq!(f.edges(), vec![edge("table", "inner", "Row", 2, false)]);
+}
+
+#[test]
+fn a_name_a_function_around_the_parent_binds_renders_no_namesake() {
+    // 4fdda779 callback-synthesizer.ts:2764-2774: `Page` binds `Sidebar`, so the nested `renderSide`'s `<Sidebar/>`
+    // is that local; `<Card/>` still renders from both.
+    let mut f = Fixture::default();
+    f.file("src/main.jsx", "function Page({ Sidebar }) {\n function renderSide() {\n  return <><Sidebar/><Card/></>;\n }\n return renderSide();\n}", Language::Jsx);
+    f.add("page", NodeKind::Function, "Page", "src/main.jsx", Language::Jsx, 1, 6);
+    f.add("render", NodeKind::Function, "renderSide", "src/main.jsx", Language::Jsx, 2, 4);
+    add_default(&mut f, "Sidebar", "src/Sidebar.jsx");
+    add_default(&mut f, "Card", "src/Card.jsx");
+    assert_eq!(f.edges(), vec![edge("page", "Card", "Card", 1, false), edge("render", "Card", "Card", 2, false)]);
+}
+
+#[test]
+fn a_name_the_file_destructures_at_its_top_renders_no_namesake() {
+    // 4fdda779 callback-synthesizer.ts:2775-2779: refine's `const { Title } = Typography` took another example's
+    // `Title`.
+    let mut f = Fixture::default();
+    f.file("src/main.jsx", "const { Title } = Typography;\nfunction Page() {\n return <><Title/><Card/></>;\n}", Language::Jsx);
+    f.add("page", NodeKind::Function, "Page", "src/main.jsx", Language::Jsx, 2, 4);
+    add_default(&mut f, "Title", "src/Title.jsx");
+    add_default(&mut f, "Card", "src/Card.jsx");
+    assert_eq!(f.edges(), vec![edge("page", "Card", "Card", 2, false)]);
+}
+
+#[test]
+fn a_tag_in_a_top_level_value_renders_from_the_value() {
+    // 4fdda779 callback-synthesizer.ts:2650-2696: `const ICONS = { a: <Icon /> }` renders from the const (#2587).
+    let mut f = Fixture::default();
+    f.file("src/main.jsx", "export const ICONS = { a: <Icon /> };", Language::Jsx);
+    let mut icons = node("icons", NodeKind::Constant, "ICONS", "ICONS", "src/main.jsx", Language::Jsx, 1);
+    (icons.end_line, icons.start_column, icons.end_column) = (1, 13, 36);
+    f.ctx.add_node(icons.clone());
+    f.nodes.push(icons);
+    add_default(&mut f, "Icon", "src/Icon.jsx");
+    assert_eq!(f.edges(), vec![edge("icons", "Icon", "Icon", 1, false)]);
+}

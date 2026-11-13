@@ -1,5 +1,5 @@
 //! `re_exports_of`: a barrel's `export … from` declarations, read as the fork's context reads them (4fdda779
-//! index.ts:1259-1276).
+//! index.ts:1259-1279).
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_text::extract_re_exports;

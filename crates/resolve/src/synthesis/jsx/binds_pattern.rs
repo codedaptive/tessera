@@ -5,7 +5,12 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::code_scan::{byte_at, enclosing_opener, is_id_char, matching_closer, skip_space, word_ending_at};
+use super::byte_at::byte_at;
+use super::enclosing_opener::enclosing_opener;
+use super::is_id_char::is_id_char;
+use super::matching_closer::matching_closer;
+use super::skip_space::skip_space;
+use super::word_ending_at::word_ending_at;
 use super::key_opens_element::key_opens_element;
 use super::opens_parameters::opens_parameters;
 

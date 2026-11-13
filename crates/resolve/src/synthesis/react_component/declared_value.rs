@@ -1,4 +1,4 @@
-//! `declared_value`: the module-level value a file declares under a name (4fdda779 frameworks/react.ts:728-731).
+//! `declared_value`: the module-level value a file declares under a name (4fdda779 frameworks/react.ts:728-732).
 
 use ::resolve_base::context::ResolutionContext;
 use ::shared::{Node, NodeKind};

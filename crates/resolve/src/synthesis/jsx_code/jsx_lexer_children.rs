@@ -1,7 +1,9 @@
 //! One step among an element's children (4fdda779 jsx-code.ts:489-518).
 
-use super::jsx_chars::{is_id_start, name_end, skip_space};
+use super::is_id_start::is_id_start;
 use super::jsx_lexer::JsxLexer;
+use super::name_end::name_end;
+use super::skip_space::skip_space;
 
 impl JsxLexer {
     /// False when the file is given up.

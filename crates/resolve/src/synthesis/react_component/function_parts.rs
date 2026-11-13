@@ -1,10 +1,12 @@
-//! `function_parts`: an arrow function's or a `function`'s parameters and body (4fdda779 frameworks/react.ts:1645-1693).
+//! `function_parts`: an arrow function's or a `function`'s parameters and body (4fdda779
+//! frameworks/react.ts:1645-1694, with `arrowAt`).
 
 use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::is_identifier::identifier_len;
+use super::function_parts_type::FunctionParts;
+use super::identifier_len::identifier_len;
 use super::js_regex::js_regex;
 use super::js_trim::js_trim;
 use super::match_bracket::match_bracket;
@@ -14,13 +16,6 @@ use crate::synthesis::js_code_binds_name::is_js_space;
 static ASYNC: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| js_regex(r"^async\b\s*"));
 static FUNCTION: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| js_regex(r"^function\b\s*\*?\s*(?:[A-Za-z_$][\w$]*\s*)?"));
-
-/// A function's parameter list's inside and its body: a block's inside when `block`, else the expression.
-pub(super) struct FunctionParts<'a> {
-    pub(super) params: &'a str,
-    pub(super) body: &'a str,
-    pub(super) block: bool,
-}
 
 /// The parts of `text` when it is a function, its `async` and return type skipped; `None` for any other expression.
 pub(super) fn function_parts(text: &str) -> Option<FunctionParts<'_>> {
@@ -78,7 +73,7 @@ fn block_inside(text: &str) -> Option<&str> {
         .then(|| &text[1..text.len() - 1])
 }
 
-/// Where the first `=>` outside brackets and strings is in `text` (frameworks/react.ts:1695-1709).
+/// Where the first `=>` outside brackets and strings is in `text` (frameworks/react.ts:1681-1694).
 fn arrow_at(text: &str) -> Option<usize> {
     let b = text.as_bytes();
     let mut i = 0;

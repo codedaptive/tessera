@@ -1,4 +1,4 @@
-//! `import_mappings_of`: a file's import mappings, read as the fork's context reads them (4fdda779 index.ts:1193-1206).
+//! `import_mappings_of`: a file's import mappings, read as the fork's context reads them (4fdda779 index.ts:1193-1207).
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_text::extract_import_mappings;

@@ -11,9 +11,9 @@ use ::shared::{Edge, Node};
 use crate::synthesis::jsx_code::jsx_code;
 use crate::synthesis::SynthesisGraph;
 
-use super::file_tags::file_tags;
+use super::file_tags::FileTags;
 use super::has_markup::has_markup;
-use super::jsx_file::{jsx_file, JsxFile};
+use super::jsx_file::JsxFile;
 use super::wrapper_edges::wrapper_edges;
 use super::wraps_component::wraps_component;
 
@@ -39,7 +39,7 @@ pub fn jsx_child_edges(_graph: &dyn SynthesisGraph, ctx: &dyn ResolutionContext)
         if !has_tags && !wraps {
             continue;
         }
-        let f = jsx_file(ctx, &cfg, &file, &exports);
+        let f = JsxFile::new(ctx, &cfg, &file, &exports);
         let in_file = ctx.get_nodes_in_file(&file);
         if wraps {
             wrapper_edges(&f, &in_file, &mut edges, &mut seen);
@@ -54,7 +54,7 @@ pub fn jsx_child_edges(_graph: &dyn SynthesisGraph, ctx: &dyn ResolutionContext)
 /// Every parent's tag edges in one file: its functions, then its top-level values, then the file.
 fn tag_edges(f: &JsxFile<'_>, in_file: &[Node], content: &str, edges: &mut Vec<Edge>, seen: &mut HashSet<String>) {
     let code = jsx_code(content);
-    let Some(tags) = file_tags(f, in_file, code.as_deref(), code.as_deref().unwrap_or(content)) else {
+    let Some(tags) = FileTags::new(f, in_file, code.as_deref(), code.as_deref().unwrap_or(content)) else {
         return;
     };
     let parents: Vec<&Node> = tags

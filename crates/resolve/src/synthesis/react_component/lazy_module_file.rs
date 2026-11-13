@@ -1,4 +1,4 @@
-//! `lazy_module_file`: the file a lazily loaded module is (4fdda779 frameworks/react.ts:473-482).
+//! `lazy_module_file`: the file a lazily loaded module is (4fdda779 frameworks/react.ts:474-483).
 
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_path::resolve_import_path;

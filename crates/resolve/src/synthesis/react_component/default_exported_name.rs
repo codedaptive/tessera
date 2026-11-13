@@ -1,4 +1,4 @@
-//! `default_exported_name`: the name a module's default export carries (4fdda779 frameworks/react.ts:606-621).
+//! `default_exported_name`: the name a module's default export carries (4fdda779 frameworks/react.ts:622-636).
 
 use std::sync::LazyLock;
 

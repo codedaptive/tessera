@@ -4,7 +4,7 @@
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 
-use super::jsx_languages::is_jsx_child_kind;
+use super::is_jsx_child_kind::is_jsx_child_kind;
 
 /// A component `parent` declares in its own lines under `name` (`const Row = ({ row }) => <tr />` in a table's
 /// body): `child` when it is one, else the first such node; `None` when there is none. Any other local is no node,

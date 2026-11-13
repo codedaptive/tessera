@@ -1,11 +1,13 @@
-//! `loader_value`: what a function resolves to when called (4fdda779 frameworks/react.ts:1631-1643, with
-//! `parameterPattern` :1711-1719).
+//! `loader_value`: what a function resolves to when called (4fdda779 frameworks/react.ts:1632-1643, with
+//! `parameterPattern` :1696-1704).
 
 use super::bind_pattern::bind_pattern;
 use super::block_value::block_value;
 use super::function_parts::function_parts;
-use super::is_identifier::identifier_len;
-use super::loaded::{Loaded, ScopeId, Scopes};
+use super::identifier_len::identifier_len;
+use super::loaded::Loaded;
+use super::scope_id::ScopeId;
+use super::scopes::Scopes;
 use super::match_bracket::match_bracket;
 use super::top_level_items::top_level_items;
 use super::value_of::value_of;

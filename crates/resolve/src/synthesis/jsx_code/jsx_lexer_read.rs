@@ -1,7 +1,8 @@
-//! The lexer's loop and its way back from an element that failed to read (4fdda779 jsx-code.ts:157-204).
+//! The lexer's loop (4fdda779 jsx-code.ts:157-176).
 
 use super::blank_ranges::blank_ranges;
-use super::jsx_lexer::{JsxLexer, Mode, MAX_REREADS};
+use super::jsx_lexer::JsxLexer;
+use super::mode::Mode;
 
 impl JsxLexer {
     /// The source with comments, string, template and regex contents and JSX attribute strings blanked; `None`
@@ -35,25 +36,5 @@ impl JsxLexer {
             }
         }
         Some(blank_ranges(&self.src, &self.blanks))
-    }
-
-    /// Undo back to the innermost element still open among code and read its `<` again as an operator. False when
-    /// there is none, or too many have failed: the file is then read as it is.
-    pub(super) fn reread(&mut self) -> bool {
-        let Some(root) = self.roots.pop() else {
-            return false;
-        };
-        self.rereads += 1;
-        if self.rereads > MAX_REREADS {
-            return false;
-        }
-        self.stack.truncate(root.depth);
-        self.blanks.truncate(root.blanks);
-        self.operators.retain(|&k| k <= root.at);
-        self.operators.insert(root.at);
-        self.i = root.at;
-        self.expr_end = false;
-        self.after_dot = false;
-        true
     }
 }

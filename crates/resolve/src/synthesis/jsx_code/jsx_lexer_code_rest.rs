@@ -1,7 +1,8 @@
 //! Numbers, dots and the remaining punctuation among code (4fdda779 jsx-code.ts:346-389).
 
-use super::jsx_chars::{is_id_part, line_end};
+use super::is_id_part::is_id_part;
 use super::jsx_lexer::JsxLexer;
+use super::line_end::line_end;
 
 impl JsxLexer {
     pub(super) fn code_rest(&mut self, c: u32) -> bool {

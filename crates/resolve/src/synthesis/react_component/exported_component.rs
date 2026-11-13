@@ -1,5 +1,5 @@
 //! `exported_component`: the component a file exports under a name, through barrels (4fdda779
-//! frameworks/react.ts:524-590).
+//! frameworks/react.ts:524-604).
 
 use std::collections::BTreeSet;
 

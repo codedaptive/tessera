@@ -1,39 +1,18 @@
-//! One piece of a parameter's type or default, and the balanced groups it can hold (4fdda779
-//! name-matcher.ts:14021-14036: PARAM_PAREN, PARAM_BRACE, PARAM_BRACKET, PARAM_ANGLE, PARAM_PART).
+//! `param_part`: one piece of a parameter's type or default (4fdda779 name-matcher.ts:14027-14036: PARAM_ANGLE and
+//! PARAM_PART; the other groups are `group_end.rs`).
 //!
 //! Each of these patterns has one parse from a given start: every alternative starts with a character of its own
-//! (the fork's comment at :14027-14034 says so for PART), a group ends at its first closer, and `=` before `>` is
+//! (the fork's comment at :14028-14034 says so for PART), a group ends at its first closer, and `=` before `>` is
 //! always `=>`. So each is a scan that answers the one end, `None` where the pattern fails. Offsets are bytes; a char
 //! past ASCII is stepped over a byte at a time, which every class here treats alike.
 
+use super::group_end::group_end;
 use super::is_js_space::is_js_space;
 
 fn js_space_at(t: &str, p: usize) -> bool {
     t.get(p..)
         .and_then(|rest| rest.chars().next())
         .is_some_and(is_js_space)
-}
-
-/// `\((?:[^()]|\([^()]*\))*\)` and its `{}` and `[]` forms: the end past the group opened at `p`, two levels deep.
-pub(super) fn group_end(t: &[u8], p: usize, open: u8, close: u8) -> Option<usize> {
-    let mut k = p + 1;
-    loop {
-        match *t.get(k)? {
-            b if b == close => return Some(k + 1),
-            b if b == open => {
-                k += 1;
-                loop {
-                    match *t.get(k)? {
-                        b if b == close => break,
-                        b if b == open => return None,
-                        _ => k += 1,
-                    }
-                }
-                k += 1;
-            }
-            _ => k += 1,
-        }
-    }
 }
 
 /// `=>|=(?!>)`: an `=` at `k` is `=>` when a `>` follows.
@@ -87,28 +66,5 @@ pub(super) fn param_part(text: &str, p: usize) -> Option<usize> {
         b'[' => group_end(t, p, b'[', b']'),
         b',' | b')' | b'}' | b']' | b'>' => None,
         _ => Some(p + 1),
-    }
-}
-
-/// Every end of `step` repeated at least `min` times from `p`, in order. Each step has one end, so the repetitions
-/// form one chain; the pattern after it may follow any of them.
-pub(super) fn chain_ends(
-    text: &str,
-    p: usize,
-    min: usize,
-    step: impl Fn(&str, usize) -> Option<usize>,
-) -> Vec<usize> {
-    let mut ends = Vec::new();
-    let mut k = p;
-    let mut count = 0;
-    loop {
-        if count >= min {
-            ends.push(k);
-        }
-        match step(text, k) {
-            Some(next) if next > k => k = next,
-            _ => return ends,
-        }
-        count += 1;
     }
 }
