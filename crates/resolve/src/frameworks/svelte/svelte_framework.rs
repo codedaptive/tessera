@@ -18,7 +18,7 @@ impl FrameworkResolver for SvelteFramework {
     fn languages(&self) -> Option<&[Language]> {
         Some(&[Language::Svelte])
     }
-    // svelte.ts:49-50: SvelteKit's `+page.ts` and `.svelte.ts` modules import `$lib/` too.
+    // svelte.ts:48-50: a SvelteKit `+page.ts` or `hooks.server.ts` imports `$lib/` (and `.svelte.ts` modules carry runes).
     fn resolve_languages(&self) -> Option<&[Language]> {
         Some(&[Language::Svelte, Language::Typescript, Language::Javascript])
     }

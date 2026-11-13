@@ -1,7 +1,8 @@
 //! The framework registry and the driver's contract for framework answers (fork `src/resolution/frameworks/index.ts`
 //! and the framework pass of `src/resolution/index.ts`). The driver tests use `Fake` frameworks so each contract is read
-//! alone; the default registry contains Svelte, Rust, SwiftUI, UIKit, Vapor and the Swift–Objective-C bridge, in fork order, whose
-//! answers are tested in the Rust, Cargo, Swift, Vapor and bridge files. The six-resolver default contract is also held
+//! alone; the default registry contains Svelte, Rust, SwiftUI, UIKit, Vapor and the Swift–Objective-C bridge, in fork order.
+//! Svelte's answers are tested by the unit tests in `crates/resolve/src/frameworks/svelte`, the others' in the Rust,
+//! Cargo, Swift, Vapor and bridge files here. The six-resolver default contract is also held
 //! by `frameworks_global_registry`.
 //!
 //! Package-dependency discovery and post-extraction/cross-file processing are outside these tests. The registry API
