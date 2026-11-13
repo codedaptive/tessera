@@ -59,9 +59,16 @@ fn truncated_name_alone_uses_own_span_bound_and_fails_if_unsettled() {
 }
 
 #[test]
-fn name_too_long_to_search_is_incomplete_without_invoking_search() {
+fn name_too_long_to_search_reports_exact_incomplete_message() {
     let store = FakeStore { nodes: vec![node("a", &"q".repeat(70_000), "function", "a.ts", 1, 1, "typescript")], ..Default::default() };
     let io = FakeIo::default();
-    assert!(matches!(find_orphans(&store, &[file("a.ts", ChangeStatus::Added, &[])], &io), Err(OrphansError::MentionSearchIncomplete(_))));
+    let err = find_orphans(&store, &[file("a.ts", ChangeStatus::Added, &[])], &io).unwrap_err();
+    let OrphansError::MentionSearchIncomplete(message) = err else { panic!("expected an incomplete mention search") };
+    let expected = if cfg!(windows) {
+        "a name is too long to search for (70046 bytes of pattern, over 16384): \"qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq…\" cannot be checked for text mentions, so orphans will not call it orphaned"
+    } else {
+        "a name is too long to search for (70046 bytes of pattern, over 65536): \"qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq…\" cannot be checked for text mentions, so orphans will not call it orphaned"
+    };
+    assert_eq!(message, expected);
     assert!(io.calls.borrow().is_empty());
 }

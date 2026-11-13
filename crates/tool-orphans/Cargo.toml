@@ -8,7 +8,6 @@ publish.workspace = true
 extract-base = { path = "../extract-base" }
 regex.workspace = true
 serde_json.workspace = true
-server-core = { path = "../server-core" }
 shared = { path = "../shared" }
 source-files = { path = "../source-files" }
 store = { path = "../store" }

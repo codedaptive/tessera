@@ -1,7 +1,6 @@
 //! `OrphansError`: why `find_orphans` could not produce a report (fork orphans.ts `MentionSearchIncompleteError`,
 //! and the search failure `runOrphans` reports).
 
-use std::fmt;
 use store::StoreError;
 
 /// Why `find_orphans` stopped. Each displays as its message alone.
@@ -13,19 +12,4 @@ pub enum OrphansError {
     MentionSearchIncomplete(String),
     /// The text-mention search could not run.
     Search(String),
-}
-
-impl fmt::Display for OrphansError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Store(err) => err.fmt(f),
-            Self::MentionSearchIncomplete(message) | Self::Search(message) => f.write_str(message),
-        }
-    }
-}
-
-impl From<StoreError> for OrphansError {
-    fn from(err: StoreError) -> Self {
-        Self::Store(err)
-    }
 }

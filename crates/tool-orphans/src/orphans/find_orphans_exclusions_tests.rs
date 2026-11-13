@@ -60,6 +60,25 @@ fn runtime_entries_include_go_and_python_hooks_but_not_ordinary_dunders() {
 }
 
 #[test]
+fn nested_runtime_names_are_not_entry_points() {
+    let mut store = FakeStore { nodes: vec![
+        node("go-parent", "outer", "function", "go.go", 1, 8, "go"),
+        node("go-init", "init", "function", "go.go", 3, 3, "go"),
+        node("py-parent", "Holder", "class", "py.py", 1, 8, "python"),
+        node("py-get", "__getattr__", "function", "py.py", 3, 3, "python"),
+        node("rs-parent", "outer", "function", "rust.rs", 1, 8, "rust"),
+        node("rs-main", "main", "function", "rust.rs", 3, 3, "rust"),
+    ], ..Default::default() };
+    store.parents.insert("go-init".into(), vec!["go-parent".into()]);
+    store.parents.insert("py-get".into(), vec!["py-parent".into()]);
+    store.parents.insert("rs-main".into(), vec!["rs-parent".into()]);
+    let files = [file("go.go", ChangeStatus::Modified, &[(3, 3)]), file("py.py", ChangeStatus::Modified, &[(3, 3)]), file("rust.rs", ChangeStatus::Modified, &[(3, 3)])];
+    let report = find_orphans(&store, &files, &FakeIo::default()).unwrap();
+    assert_eq!(report.excluded.entry, 0);
+    assert_eq!(report.orphans.iter().map(|entry| entry.id.as_str()).collect::<Vec<_>>(), ["go-init", "py-get", "rs-main"]);
+}
+
+#[test]
 fn swift_main_type_and_its_main_are_entries() {
     let mut store = FakeStore { nodes: vec![node("app", "App", "struct", "app.swift", 1, 3, "swift"), node("main", "main", "method", "app.swift", 2, 2, "swift")], ..Default::default() };
     store.parents.insert("main".into(), vec!["app".into()]);

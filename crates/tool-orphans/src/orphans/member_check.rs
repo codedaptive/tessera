@@ -1,5 +1,6 @@
 //! `member_check`: the implementation rules for a method or function (fork orphans.ts `findOrphans`, the
-//! requirement rule, the indexed-conformance check and the external-conformance table).
+//! requirement rule, the indexed-conformance check and the external-conformance table). `MemberCheck` and
+//! `member_check` share this file because their snake_case names are the same file name.
 
 use super::conforming_types::conforming_types;
 use super::counted_uses::counted_uses;

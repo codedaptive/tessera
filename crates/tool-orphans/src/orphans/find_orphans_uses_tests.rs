@@ -26,14 +26,31 @@ fn same_line_sibling_is_a_real_use_not_recursion() {
 }
 
 #[test]
-fn only_guessed_uses_report_evidence_but_any_certain_use_suppresses_symbol() {
-    let mut guessed = edge("caller", "t", "b.ts", "a.ts", "calls", 4, 4);
-    guessed.metadata = json!({"resolvedBy":"exact-match", "confidence":0.9}).as_object().cloned();
-    let mut store = FakeStore { nodes: vec![node("t", "target", "function", "a.ts", 1, 2, "typescript")], uses: vec![guessed], ..Default::default() };
+fn guessed_uses_report_sorted_full_evidence_and_certain_use_suppresses() {
+    use crate::report::GuessEdge;
+    let mut later = edge("z", "t", "z.ts", "a.ts", "calls", 2, 2);
+    later.source_name = "late".into();
+    later.metadata = json!({"resolvedBy":"exact-match", "confidence":0.9}).as_object().cloned();
+    let mut later_line = edge("m", "t", "b.ts", "a.ts", "calls", 8, 8);
+    later_line.source_name = "middle".into();
+    later_line.metadata = json!({"resolvedBy":"fuzzy", "confidence":0.4}).as_object().cloned();
+    let mut tie_z = edge("z", "t", "b.ts", "a.ts", "calls", 4, 4);
+    tie_z.source_name = "zulu".into();
+    tie_z.metadata = json!({"resolvedBy":"fuzzy", "confidence":0.7}).as_object().cloned();
+    let mut tie_a = edge("a", "t", "b.ts", "a.ts", "calls", 4, 4);
+    tie_a.source_name = "alpha".into();
+    tie_a.metadata = json!({"resolvedBy":"fuzzy", "confidence":0.8}).as_object().cloned();
+    let mut store = FakeStore { nodes: vec![node("t", "target", "function", "a.ts", 1, 2, "typescript")], uses: vec![later, later_line, tie_z, tie_a], ..Default::default() };
     let files = [file("a.ts", ChangeStatus::Added, &[])];
     let report = find_orphans(&store, &files, &FakeIo::default()).unwrap();
-    assert_eq!(report.guessed.len(), 1); assert_eq!(report.guessed[0].edge_count, 1);
-    assert_eq!(report.guessed[0].edges[0].source_path, "b.ts");
+    assert_eq!(report.guessed.len(), 1);
+    assert_eq!(report.guessed[0].edge_count, 4);
+    assert_eq!(report.guessed[0].edges, vec![
+        GuessEdge { source: "a".into(), source_name: "alpha".into(), source_path: "b.ts".into(), line: 4, kind: "calls".into(), resolved_by: Some("fuzzy".into()), confidence: Some(0.8) },
+        GuessEdge { source: "z".into(), source_name: "zulu".into(), source_path: "b.ts".into(), line: 4, kind: "calls".into(), resolved_by: Some("fuzzy".into()), confidence: Some(0.7) },
+        GuessEdge { source: "m".into(), source_name: "middle".into(), source_path: "b.ts".into(), line: 8, kind: "calls".into(), resolved_by: Some("fuzzy".into()), confidence: Some(0.4) },
+        GuessEdge { source: "z".into(), source_name: "late".into(), source_path: "z.ts".into(), line: 2, kind: "calls".into(), resolved_by: Some("exact-match".into()), confidence: Some(0.9) },
+    ]);
     store.uses.push(edge("certain", "t", "c.ts", "a.ts", "references", 3, 3));
     let report = find_orphans(&store, &files, &FakeIo::default()).unwrap();
     assert!(report.guessed.is_empty()); assert!(report.orphans.is_empty());

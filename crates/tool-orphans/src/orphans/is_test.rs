@@ -1,7 +1,8 @@
 //! `is_test`: the test and nested-in-test rules (fork orphans.ts `isTest`, `isTestByMark`, `TEST_NAME`).
 
 use super::file_parse::file_parse;
-use super::has_mark::{has_mark, MarkSite};
+use super::has_mark::has_mark;
+use super::mark_site::MarkSite;
 use super::run_state::RunState;
 use super::span_lines::span_lines;
 use super::OrphanNode;

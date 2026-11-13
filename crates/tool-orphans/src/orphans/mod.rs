@@ -33,6 +33,7 @@ mod load_ancestors;
 mod load_containers;
 mod load_uses;
 mod low_confidence;
+mod mark_site;
 mod member_check;
 mod member_kinds;
 mod mention_batches;
@@ -44,12 +45,15 @@ mod names_in_line;
 mod node_detail;
 mod orphan_node;
 mod orphans_error;
+mod orphans_error_display;
+mod orphans_error_from_store_error;
 mod orphans_io;
 mod orphans_store;
 mod outside_count;
 mod ref_rank;
 mod run_orphans;
 mod run_state;
+mod run_state_new;
 mod search_hits;
 mod search_once;
 mod span;
@@ -111,6 +115,8 @@ mod find_orphans_mentions_tests;
 mod find_orphans_uses_tests;
 #[cfg(test)]
 mod has_attribute_tests;
+#[cfg(test)]
+mod has_mark_tests;
 #[cfg(test)]
 mod is_guess_tests;
 #[cfg(test)]

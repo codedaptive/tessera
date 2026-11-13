@@ -2,6 +2,16 @@ use crate::handlers::orphans::orphans_definition;
 use serde_json::json;
 
 #[test]
+fn definition_has_read_only_annotations() {
+    assert_eq!(orphans_definition()["annotations"], json!({
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+    }));
+}
+
+#[test]
 fn definition_name_description_and_schema_match_the_fork() {
     let definition = orphans_definition();
     assert_eq!(definition["name"], "codegraph_orphans");

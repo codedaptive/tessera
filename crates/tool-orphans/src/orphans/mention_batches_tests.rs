@@ -2,11 +2,10 @@ use crate::orphans::mention_batches;
 
 #[test]
 fn batches_charge_utf8_and_escaped_dollar_bytes() {
-    let names = vec!["a".to_string(), "ü".to_string(), "b$c".to_string(), "d".to_string()];
-    assert_eq!(
-        mention_batches(&names, 51),
-        vec![vec!["a", "ü"], vec!["b$c"], vec!["d"]]
-    );
+    let unicode = vec!["a".to_string(), "ü".to_string(), "b".to_string()];
+    assert_eq!(mention_batches(&unicode, 52), vec![vec!["a", "ü"], vec!["b"]]);
+    let dollar = vec!["a".to_string(), "b$c".to_string()];
+    assert_eq!(mention_batches(&dollar, 52), vec![vec!["a"], vec!["b$c"]]);
 }
 
 #[test]

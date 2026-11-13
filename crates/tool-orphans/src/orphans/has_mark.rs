@@ -4,32 +4,21 @@
 use super::file_lines::file_lines;
 use super::file_parse::file_parse;
 use super::has_attribute;
+use super::mark_site::MarkSite;
 use super::run_state::RunState;
 use regex::Regex;
 use std::sync::LazyLock;
 
 /// Rust's test attributes for the line walk: `#[test]`, any path ending in `test` (`#[tokio::test]`), `#[rstest]`.
 /// The trailing class is the fork's ASCII `\b` after a word character.
-static RUST_TEST_ATTRIBUTE: LazyLock<Regex> = LazyLock::new(|| attribute(r"#\[\s*(?:[A-Za-z_][A-Za-z0-9_]*::)*test(?:[^A-Za-z0-9_]|$)|#\[\s*rstest(?:[^A-Za-z0-9_]|$)"));
+pub(super) static RUST_TEST_ATTRIBUTE: LazyLock<Regex> = LazyLock::new(|| attribute(r"#\[\s*(?:[A-Za-z_][A-Za-z0-9_]*::)*test(?:[^A-Za-z0-9_]|$)|#\[\s*rstest(?:[^A-Za-z0-9_]|$)"));
 /// Swift Testing's `@Test`, for the line walk.
-static SWIFT_TEST_ATTRIBUTE: LazyLock<Regex> = LazyLock::new(|| attribute(r"@Test(?:[^A-Za-z0-9_]|$)"));
+pub(super) static SWIFT_TEST_ATTRIBUTE: LazyLock<Regex> = LazyLock::new(|| attribute(r"@Test(?:[^A-Za-z0-9_]|$)"));
 /// Swift's `@main`, for the line walk; the boundary keeps `@mainActor`-style names out.
-static MAIN_ATTRIBUTE: LazyLock<Regex> = LazyLock::new(|| attribute(r"@main(?:[^A-Za-z0-9_]|$)"));
+pub(super) static MAIN_ATTRIBUTE: LazyLock<Regex> = LazyLock::new(|| attribute(r"@main(?:[^A-Za-z0-9_]|$)"));
 
 fn attribute(pattern: &str) -> Regex {
     Regex::new(pattern).unwrap_or_else(|err| panic!("invalid attribute pattern: {err}"))
-}
-
-/// A declaration's position and name, as the attribute rules look it up.
-pub(super) struct MarkSite<'s> {
-    /// The declaration's name.
-    pub(super) name: &'s str,
-    /// Its file.
-    pub(super) path: &'s str,
-    /// Its first line, 1-based.
-    pub(super) start_line: u32,
-    /// Its start column, when known (`None`: any column).
-    pub(super) start_column: Option<u32>,
 }
 
 /// Whether the declaration at `site`, in a file of `language`, carries the entry attribute (`main`: Swift's `@main`)

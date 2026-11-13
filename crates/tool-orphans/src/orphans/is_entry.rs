@@ -2,7 +2,8 @@
 
 use super::cached_nodes::cached_nodes;
 use super::conforming_types::conforming_types;
-use super::has_mark::{has_mark, MarkSite};
+use super::has_mark::has_mark;
+use super::mark_site::MarkSite;
 use super::member_kinds::MEMBER_KINDS;
 use super::run_state::RunState;
 use super::type_kinds::TYPE_KINDS;

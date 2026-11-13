@@ -38,26 +38,3 @@ pub(super) struct RunState<'a> {
     /// Whether a type is declared under `@main`, by id.
     pub(super) main_types: HashMap<String, bool>,
 }
-
-impl<'a> RunState<'a> {
-    /// A run over `store` and `io` with nothing read yet.
-    pub(super) fn new(store: &'a dyn OrphansStore, io: &'a dyn OrphansIo) -> Self {
-        Self {
-            store,
-            io,
-            parsed_languages: Vec::new(),
-            nodes: HashMap::new(),
-            texts: HashMap::new(),
-            lines: HashMap::new(),
-            parses: HashMap::new(),
-            parents: HashMap::new(),
-            containing: HashMap::new(),
-            groups: HashMap::new(),
-            type_keys: HashMap::new(),
-            uses: HashMap::new(),
-            conformances: HashMap::new(),
-            members: HashMap::new(),
-            main_types: HashMap::new(),
-        }
-    }
-}
