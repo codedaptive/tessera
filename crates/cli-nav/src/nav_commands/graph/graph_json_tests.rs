@@ -73,6 +73,7 @@ fn one_definition_is_the_forks_object_key_for_key() {
     assert_eq!(keys(&definition["callers"][0]), ["id", "name", "kind", "filePath", "startLine", "relationships", "lines", "recursive"]);
     assert_eq!(keys(&out["callers"][0]), ["name", "kind", "filePath", "startLine", "relationships", "lines", "recursive"]);
     assert_eq!(definition["edges"].as_array().unwrap().len(), 4);
+    assert_eq!(keys(&definition["edges"][0]), ["source", "target", "kind", "provenance"]);
     assert_eq!((&definition["total"], number(&definition["limit"]), &definition["truncated"]), (&json!(3), Some(20.0), &json!(false)));
     // The union's entries carry no id.
     assert_eq!(
@@ -98,7 +99,7 @@ fn the_limit_slices_each_list_and_keeps_only_the_shown_nodes_edges() {
     let out = graph_json(&answer("callers", vec![callers_of_t()], callers_of_t(), 1.0));
     let definition = &out["definitions"][0];
     assert_eq!(ids(&definition["callers"]), ["a"]);
-    assert_eq!(definition["edges"], json!([{"source": "a", "target": "t", "kind": "calls"}, {"source": "a", "target": "t", "kind": "references"}]));
+    assert_eq!(definition["edges"], json!([{"source": "a", "target": "t", "kind": "calls", "provenance": null}, {"source": "a", "target": "t", "kind": "references", "provenance": null}]));
     assert_eq!((&definition["total"], &definition["truncated"]), (&json!(3), &json!(true)));
     assert_eq!((ids(&out["callers"]), &out["truncated"]), (vec!["a"], &json!(true)));
 }
@@ -155,6 +156,20 @@ fn rows_show_uncapped_own_lines_and_union_recursion_without_edges() {
     assert_eq!(out["definitions"][0]["edges"].as_array().unwrap().len(), 12);
     assert_eq!(out["callers"][0]["recursive"], false);
     assert!(out["callers"][0].get("edges").is_none());
+}
+
+#[test]
+fn callees_definition_edges_always_include_null_provenance() {
+    let local = entry(vec![node("t", "t.ts", 1)], vec![node("a", "a.ts", 2)], vec![edge("t", "a", "calls")]);
+    let out = graph_json(&answer("callees", vec![local], CollectedDefinition::default(), 20.0));
+    assert_eq!(out["definitions"][0]["edges"], json!([{"source": "t", "target": "a", "kind": "calls", "provenance": null}]));
+}
+
+#[test]
+fn impact_definition_edges_always_include_null_provenance() {
+    let local = entry(vec![node("t", "t.ts", 1)], vec![node("a", "a.ts", 2)], vec![edge("a", "t", "calls")]);
+    let out = graph_json(&answer("impact", vec![local], CollectedDefinition::default(), 1.0));
+    assert_eq!(out["definitions"][0]["edges"], json!([{"source": "a", "target": "t", "kind": "calls", "provenance": null}]));
 }
 
 #[test]
