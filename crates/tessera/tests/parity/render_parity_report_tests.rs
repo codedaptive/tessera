@@ -28,6 +28,7 @@ fn outcome() -> ParityOutcome {
             Some("K-28 (unresolved references)"),
         )],
         known: Vec::new(),
+        cli: Vec::new(),
         skipped: vec![(AnswerKey::new("node", "n"), "not served: --fresh".into())],
     }
 }
@@ -76,6 +77,31 @@ fn render_parity_report_writes_the_exact_markdown_for_a_small_case() {
         render_parity_report(&outcome(), "2026-11-04", "7e5457a", Some("c0ffee1")),
         REPORT
     );
+}
+
+#[test]
+fn render_parity_report_places_the_cli_section_after_the_table() {
+    let mut o = outcome();
+    o.cli = vec![AnswerKey::new("callers", "a"), AnswerKey::new("callers", "b")];
+    let got = render_parity_report(&o, "2026-11-04", "7e5457a", Some("c0ffee1"));
+    assert!(got.contains("| node | 0 | 0 | 0 | 0 | 1 | 0 |\n\n## CLI to CLI (2)\n\n- callers/a\n- callers/b\n\n## Differences (1)\n"), "{got}");
+}
+
+#[test]
+fn render_parity_report_marks_a_tagged_cli_difference_after_the_key() {
+    let mut o = outcome();
+    o.cli = vec![AnswerKey::new("callers", "a")];
+    let got = render_parity_report(&o, "2026-11-04", "7e5457a", None);
+    assert!(got.contains("\n### callers/a (cli) DIFFERS line 2 [K-28 (unresolved references)]\n"), "{got}");
+}
+
+#[test]
+fn render_parity_report_marks_an_untagged_cli_difference_after_the_key() {
+    let mut o = outcome();
+    o.cli = vec![AnswerKey::new("callers", "a")];
+    o.differences[0].1 = None;
+    let got = render_parity_report(&o, "2026-11-04", "7e5457a", None);
+    assert!(got.contains("\n### callers/a (cli) DIFFERS line 2\n"), "{got}");
 }
 
 #[test]

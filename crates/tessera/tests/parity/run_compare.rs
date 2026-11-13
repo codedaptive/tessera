@@ -2,6 +2,8 @@
 //!
 //! PARITY_LEFT and PARITY_RIGHT name the reference and candidate answer sets. PARITY_LANGUAGE defaults to corpus
 //! for the R-1 list. Each side's skipped.tsv can explain a missing answer; an absent skip file means an empty list.
+//! Optional PARITY_LEFT_CLI (unset or empty means none) names the fork's CLI goldens: a row the left set skips and
+//! the right set answers is compared with that set's answer instead (CLI to CLI).
 //! `compare_answer_dirs` loads the sets and skips, classifies R-1 differences, and tags eligible remaining differences with K-28.
 //! Optional PARITY_REPORT and PARITY_BURNDOWN retain evidence and tallies.
 //! Ignored in ordinary tests because it needs real answer sets; any unlisted difference still fails the step.
@@ -52,7 +54,8 @@ mod entry {
         let list = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity/known-differences.tsv");
         let known = read_known_differences(&std::fs::read_to_string(&list).expect("the R-1 list"))
             .expect("R-1 list");
-        let outcome = compare_answer_dirs(&left, &right, &known, &language)
+        let left_cli = std::env::var_os("PARITY_LEFT_CLI").filter(|dir| !dir.is_empty()).map(PathBuf::from);
+        let outcome = compare_answer_dirs(&left, &right, &known, &language, left_cli.as_deref())
             .unwrap_or_else(|e| panic!("{e}"));
         for (diff, reason) in &outcome.known {
             println!("KNOWN ({reason}) {diff}");

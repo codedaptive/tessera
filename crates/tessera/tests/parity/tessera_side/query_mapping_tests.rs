@@ -1,7 +1,5 @@
-//! Unit 1 behaviour 5 and the preflight mapping table: `query <dir> <tool> <args>` for each served queries.tsv row
-//! runs exactly `botlink call <tool> <json>` once, in <dir>, with HOME and CODEGRAPH_STATE_DIR set to PARITY_HOME and
-//! PARITY_STATE, and the JSON equals the table's arguments plus `projectPath` = <dir>. The plan names the short tool
-//! name (`botlink call status ...`), so that is asserted.
+//! Served query rows map to one botlink MCP call or, for supported `-j` rows, one raw CLI call.
+//! Both routes run in the clone with the sandbox home and state.
 use serde_json::{json, Value};
 
 use super::{
@@ -25,6 +23,47 @@ fn assert_maps(tool: &str, id: &str, mut want: Value) {
     assert_eq!(call.state, side_path(&dir.path, "state"), "{tool}/{id}: CODEGRAPH_STATE_DIR");
     want["projectPath"] = json!(repo);
     assert_eq!(botlink_json(call, tool), want, "{tool}/{id}: MCP arguments");
+}
+
+fn assert_cli_maps(tool: &str, id: &str, expected: &[&str]) {
+    let dir = side_dir("map-cli");
+    let repo = side_path(&dir.path, "repo");
+    let row = query_row(tool, id);
+    let mut args = vec!["query", repo.as_str(), tool];
+    args.extend(row.iter().map(String::as_str));
+    dir.write("fake/reply.1", "{\"content\":[{\"text\":\"unwrapped\"}]}\n");
+    dir.write("fake/code.1", "7");
+    let run = run_adapter(&dir.path, &args, &side_env(&dir.path));
+    assert_eq!(run.code, 7, "{tool}/{id}: {run:?}");
+    assert_eq!(run.stdout, "{\"content\":[{\"text\":\"unwrapped\"}]}\n");
+    assert_eq!(run.stderr, "");
+    let calls = fake_calls(&dir.path);
+    assert_eq!(calls.len(), 1, "{tool}/{id}: {calls:?}");
+    let call = &calls[0];
+    assert_eq!(call.args, expected);
+    assert_eq!(call.cwd, repo);
+    assert_eq!(call.home, side_path(&dir.path, "home"));
+    assert_eq!(call.state, side_path(&dir.path, "state"));
+}
+
+#[test]
+fn search_json_row_maps_to_raw_query_cli() {
+    assert_cli_maps("search", "memory-store-json", &["query", "MemoryStore", "-l", "5", "-j"]);
+}
+
+#[test]
+fn callers_json_row_maps_to_raw_callers_cli() {
+    assert_cli_maps("callers", "insert-entry-json", &["callers", "insertEntry", "-l", "5", "-j"]);
+}
+
+#[test]
+fn impact_json_row_maps_to_raw_impact_cli() {
+    assert_cli_maps("impact", "codex-memory-store-json", &["impact", "CodexMemoryStore", "-j"]);
+}
+
+#[test]
+fn files_json_row_maps_to_raw_files_cli() {
+    assert_cli_maps("files", "queuekit-json", &["files", "--filter", "packages/kits/QueueKit", "-j"]);
 }
 
 const MOD_RS: &str = "apps/mootx01/rust/src/commands/mod.rs";

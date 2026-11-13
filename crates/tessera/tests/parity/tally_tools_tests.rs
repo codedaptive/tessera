@@ -91,6 +91,7 @@ fn outcome() -> ParityOutcome {
             },
             "#4 kernel".to_string(),
         )],
+        cli: Vec::new(),
         skipped: vec![(key("node", "n"), "not served: --fresh".to_string())],
     }
 }
@@ -110,12 +111,25 @@ fn tally_tools_counts_each_tool_compared_equal_different_known_skipped_and_k28()
 }
 
 #[test]
+fn tally_tools_counts_cli_answers_as_ordinary_compared_answers() {
+    let mut o = outcome();
+    o.cli = vec![key("callers", "a"), key("callers", "b")];
+    assert_eq!(tally_tools(&o), vec![
+        row("callers", [3, 1, 1, 1, 0, 1]),
+        row("node", [0, 0, 0, 0, 1, 0]),
+        row("search", [3, 0, 3, 0, 0, 1]),
+        row("status", [1, 1, 0, 0, 0, 0]),
+    ]);
+}
+
+#[test]
 fn tally_tools_counts_a_skip_absent_from_both_answer_sets() {
     let outcome = ParityOutcome {
         left: AnswerSet::new(),
         right: AnswerSet::new(),
         differences: Vec::new(),
         known: Vec::new(),
+        cli: Vec::new(),
         skipped: vec![(key("checkpoint", "plain"), "no MCP tool".into())],
     };
     assert_eq!(tally_tools(&outcome), vec![row("checkpoint", [0, 0, 0, 0, 1, 0])]);
@@ -129,6 +143,7 @@ fn tally_tools_of_two_equal_sets_counts_everything_equal() {
         right: both,
         differences: Vec::new(),
         known: Vec::new(),
+        cli: Vec::new(),
         skipped: Vec::new(),
     });
     assert_eq!(got, vec![row("files", [2, 2, 0, 0, 0, 0])]);
