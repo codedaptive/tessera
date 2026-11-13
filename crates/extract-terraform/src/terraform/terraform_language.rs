@@ -1,5 +1,7 @@
 //! The vendored HCL grammar with no declaration type lists: every Terraform construct is a `block` or an
 //! `attribute`, told apart by its first identifier, so `visit_node` drives the whole extraction.
+//! Holds an `unsafe` block: `grammar()` calls the vendored C entry point `kernel_grammars::tree_sitter_terraform`
+//! through FFI (`LanguageFn::from_raw`), which Rust cannot check.
 
 use super::TerraformExtractor;
 use ::extract_base::tree_sitter::LanguageExtractor;

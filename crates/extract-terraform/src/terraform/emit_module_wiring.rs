@@ -1,6 +1,7 @@
-//! A `module "M"` block wired across the module boundary with `:`-scoped references that only the Terraform
-//! framework resolver understands; a plain qualified name would let the generic matcher bind a same-named symbol in
-//! an unrelated module, and a wrong edge is worse than none.
+//! A `module "M"` block wired across the module boundary with `:`-scoped references, the spellings the fork's
+//! Terraform framework resolver bridges. Tessera does not have that resolver yet, so here they stay unresolved. A
+//! plain qualified name would let the generic matcher bind a same-named symbol in an unrelated module, and a wrong
+//! edge is worse than none.
 
 use super::{find_string_lit, named_child_of_kind, push_ref, string_lit_value};
 use ::extract_base::tree_sitter::ExtractorContext;

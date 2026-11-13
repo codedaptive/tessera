@@ -4,9 +4,10 @@
 /// for `module.M.outputs.X`), `data.T.N`, and `T.N` for any other head (a managed resource). A head without the
 /// segments its address needs names nothing: a bare identifier is a function, iterator or template parameter.
 ///
-/// The `:`-scoped spellings are understood only by the Terraform framework resolver, which bridges them across the
-/// module boundary to the `output` node in the module's source directory, or to the remote-state component's own
-/// `output` when that target is provably unique; anything else leaves them unresolved.
+/// The `:`-scoped spellings are for the fork's Terraform framework resolver, which bridges them across the module
+/// boundary to the `output` node in the module's source directory, or to the remote-state component's own `output`
+/// when that target is provably unique. Tessera does not have that resolver yet, so here they stay unresolved; a
+/// plain qualified name instead would bind to a same-named symbol in an unrelated module.
 pub(crate) fn qualify_reference(head: &str, attrs: &[String]) -> Vec<String> {
     let (first, second) = (attrs.first(), attrs.get(1));
     match (head, first) {
