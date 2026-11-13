@@ -8,8 +8,8 @@ const STALE_WITHOUT_PID: Duration = Duration::from_secs(10);
 
 /// Whether a record lock reading `raw`, last written `age` ago, may be taken over. A parseable pid on the first
 /// line (digits only, above 0, a u32) is judged without the age: `own_pid` or a pid `alive` says is gone is stale,
-/// another live pid never is. Registry calls never nest, so this process's own pid is a leftover from a failed
-/// release. Without a parseable pid, the lock is stale once older than 10 s.
+/// another live pid never is. `with_record_lock` lets one caller per process hold or take a record lock at a time,
+/// so a lock naming this process's own pid, seen by that caller, is a leftover from a failed release. Without a parseable pid, the lock is stale once older than 10 s.
 pub fn is_stale_record_lock(raw: &str, age: Duration, own_pid: u32, alive: &dyn Fn(u32) -> bool) -> bool {
     let first = raw.split('\n').next().unwrap_or_default();
     let pid = first

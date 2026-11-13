@@ -3,7 +3,7 @@
 use std::io::ErrorKind;
 use std::path::Path;
 
-use host_lock::writer::{release_writer_lock, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
+use host_lock::writer::{release_writer_lock, WRITER_LOCK_FILE};
 use store::location::{code_graph_dir, database_path, is_initialized};
 use store::Store;
 
@@ -14,14 +14,14 @@ use super::random_bytes::random_bytes;
 use super::remove_dead_staging::remove_dead_staging;
 use super::remove_staged::remove_staged;
 use super::seed_files::SeedFiles;
-use super::take_writer_lock::SEED_LOCK_MODE;
+use super::take_writer_lock::try_writer_lock_once;
 use super::write_target_gitignore::write_target_gitignore;
 use super::{nonce_hex, staging_name, SeedError, SeedResult};
 
 /// Copy `source`'s index into `target` (both worktree roots) and say how, with the seed nonce stamped into it (the
 /// fork's `seedFromSibling`, seed.ts:632-770). `source_store` is this builder's open writer on the source when it
 /// holds the source's `writer.pid`; without it the seed takes that lock itself (`fenced_snapshot`). Only
-/// `tessera.db` is copied (S-119 Q7). The target ends with that file, an empty WAL and a `.gitignore` (one already
+/// `tessera.db` is copied, as the fork copies only its database (seed.ts:51-56). The target ends with that file, an empty WAL and a `.gitignore` (one already
 /// there, else the source's, else the standard one).
 ///
 /// The copy is staged under `staging_name`, and installed under the target's `writer.pid`, never over a database
@@ -94,12 +94,10 @@ fn copy_and_install(
 }
 
 /// A seed that failed before the install's lock takes the target's lock once for its cleanup (seed.ts:749-763):
-/// held by another process, that process may be installing an index relying on the `.gitignore`, so it stays.
+/// held by another holder (this process's own hold included, `own_lock_verdict`), that holder may be installing an
+/// index relying on the `.gitignore`, so it stays, and the seed releases no lock it did not take.
 fn clean_up_before_install(files: &mut SeedFiles) {
-    let locked = matches!(
-        try_acquire_writer_lock(&files.target, SEED_LOCK_MODE, WRITER_LOCK_FILE),
-        Ok(WriterAcquire::Acquired { .. })
-    );
+    let locked = matches!(try_writer_lock_once(&files.target), Some(Ok(())));
     clean_up_seed_files(files, locked);
     if locked {
         release_writer_lock(&files.target, WRITER_LOCK_FILE);

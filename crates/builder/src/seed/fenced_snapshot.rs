@@ -37,15 +37,17 @@ pub(super) fn fenced_snapshot(
     copied
 }
 
-/// Under the source's writer lock: open a writer, checkpoint, and copy. The writer closes before the lock
-/// goes (the fork releases the lock, then closes its connection).
+/// Under the source's writer lock: open a writer, checkpoint, and copy. The writer closes when this returns, before
+/// the lock goes; the fork releases the lock first (seed.ts:526-533). Closing under the lock means the close-time
+/// checkpoint SQLite runs still has the source to itself; the cost is only that other writers wait that much
+/// longer, and nothing in the copy depends on the order.
 fn checkpoint_and_copy(source_db: &Path, staged: &Path) -> Result<SeedMethod, SeedError> {
     let store = Store::open_writer(source_db)?;
     let _ = store.truncate_wal();
     checked_copy(source_db, staged)
 }
 
-/// Copy, accepted only when the source's WAL was empty before and after it (`wal_verdict`, S-119 Q3).
+/// Copy, accepted only when the source's WAL was empty before and after it (`wal_verdict`).
 fn checked_copy(source_db: &Path, staged: &Path) -> Result<SeedMethod, SeedError> {
     let before = wal_len(source_db);
     let method = clone_or_copy(source_db, staged)?;

@@ -11,6 +11,7 @@ mod is_seed_source;
 mod nonce_hex;
 mod own_file;
 mod own_file_read;
+mod own_lock_verdict;
 mod random_bytes;
 mod remove_dead_staging;
 mod remove_staged;
@@ -73,3 +74,13 @@ mod cleanup_plan_tests;
 mod nonce_hex_tests;
 #[cfg(test)]
 mod retry_lock_tests;
+#[cfg(test)]
+mod own_lock_verdict_tests;
+#[cfg(test)]
+mod side_file_tests;
+#[cfg(test)]
+mod seed_error_from_io_tests;
+#[cfg(test)]
+mod seed_error_from_store_tests;
+#[cfg(test)]
+mod seed_nonce_key_tests;

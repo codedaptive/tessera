@@ -7,7 +7,8 @@ mod merge_record;
 mod next_pause;
 mod now_iso;
 mod parse_record;
-mod project_flags;
+mod project_flag_pinned;
+mod project_flag_seeded;
 mod record_path;
 mod register_options;
 mod register_project;
@@ -20,7 +21,8 @@ pub use is_stale_record_lock::is_stale_record_lock;
 pub use merge_record::merge_record;
 pub use next_pause::next_pause;
 pub use parse_record::parse_record;
-pub use project_flags::{PROJECT_FLAG_PINNED, PROJECT_FLAG_SEEDED};
+pub use project_flag_pinned::PROJECT_FLAG_PINNED;
+pub use project_flag_seeded::PROJECT_FLAG_SEEDED;
 pub use record_path::record_path;
 pub use register_options::RegisterOptions;
 pub use register_project::register_project;
@@ -28,6 +30,8 @@ pub use registered_project::RegisteredProject;
 pub use registered_project_of::registered_project_of;
 pub use registry_dir::registry_dir;
 pub use with_record_lock::with_record_lock;
+#[cfg(test)]
+mod copy_in_applies_tests;
 #[cfg(test)]
 mod is_stale_record_lock_tests;
 #[cfg(test)]
@@ -37,7 +41,9 @@ mod next_pause_tests;
 #[cfg(test)]
 mod parse_record_tests;
 #[cfg(test)]
-mod project_flags_tests;
+mod project_flag_pinned_tests;
+#[cfg(test)]
+mod project_flag_seeded_tests;
 #[cfg(test)]
 mod record_path_tests;
 #[cfg(test)]

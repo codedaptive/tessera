@@ -5,10 +5,17 @@ use host_lock::lockfile::{create_lock_file, is_process_alive, remove_lock_if_unc
 use std::io;
 use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime};
 
 /// The first pause on a held lock; `next_pause` doubles it from here.
 const FIRST_PAUSE: Duration = Duration::from_millis(1);
+
+/// One caller per process between taking a record lock and releasing it. The fork runs registry calls on one
+/// thread (project-registry.ts:179-188); the builder serves each request on its own thread, and two threads of one
+/// process would each read the other's live lock as this pid's leftover and both enter. Held, a lock file naming
+/// this pid can only be a leftover, which is what `is_stale_record_lock` assumes.
+static IN_PROCESS: Mutex<()> = Mutex::new(());
 
 /// Runs `f` holding `canonical_root`'s record lock, `<record>.json.lock`, so two processes changing one root never
 /// lose each other's bit or nonce. The lock is created in one step already complete (`create_lock_file`), its body
@@ -16,13 +23,17 @@ const FIRST_PAUSE: Duration = Duration::from_millis(1);
 /// file's mtime age) is removed only while it is still that very file (`remove_lock_if_unchanged`), and a lock
 /// gone by the time it is looked at is tried again at once. Otherwise the thread sleeps with growing pauses until
 /// `wait` has passed since the first attempt, then fails naming the lock. The lock is removed afterwards only if it
-/// still holds this call's body. If `f` panics the lock stays, holding this pid, which the next call judges stale.
+/// still holds this call's body. The whole call runs under a process-wide guard (`IN_PROCESS`), so callers in one
+/// process take turns; the time spent waiting for the guard is not counted against `wait`. If `f` panics the lock
+/// file stays, holding this pid: the next call in this process judges it stale and takes it over, while another
+/// process sees a live pid, waits out `wait`, then fails. The guard itself is recovered from the panic.
 pub fn with_record_lock<T>(
     state_dir: &Path,
     canonical_root: &str,
     wait: Duration,
     f: impl FnOnce() -> io::Result<T>,
 ) -> io::Result<T> {
+    let _turn = IN_PROCESS.lock().unwrap_or_else(PoisonError::into_inner);
     std::fs::DirBuilder::new().recursive(true).mode(0o700).create(registry_dir(state_dir))?;
     let mut name = record_path(state_dir, canonical_root).into_os_string();
     name.push(".lock");

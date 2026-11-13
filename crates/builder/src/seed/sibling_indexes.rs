@@ -10,7 +10,7 @@ use super::is_seed_source;
 
 /// Each of `entries` with its HEAD and whether its index may be seeded from (`is_seed_source`: a database file,
 /// an index schema, no rebuild held by `rebuild_held`, no `rebuild.pid` file). The fork's `hasCompleteIndex`
-/// filter (seed.ts:233-245, :378), with S-119 Q2's interim rule in place of `index_state`.
+/// filter (seed.ts:233-245, :378), with `is_seed_source`'s interim rule in place of `index_state = complete`.
 pub fn sibling_indexes(
     entries: &[GitWorktreeEntry],
     rebuild_held: &dyn Fn(&Path) -> bool,
