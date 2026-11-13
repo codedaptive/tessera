@@ -72,7 +72,8 @@ The useful seams are deliberately smaller than the list of implementation files:
 3. `crates/cli-host/src/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
    directory are available. It runs the executable's `builder` command through sync's `BuilderClient`.
 4. A registered tool call first passes the path/anchor guard and allowlist check. The session asks
-   the builder to ensure the project before invoking the handler. The handler chooses the index root
+   the builder to ensure the project before invoking the handler, unless the anchor refuses the selected index
+   (then it takes no builder hold). The handler chooses the index root
    and uses the shared project table; the server does not open a default project at initialization.
 5. The engine's project-release hook delegates released roots to the builder. Direct-session and
    machine-server shutdown run `Engine::stop` (server-shutdown-freshness):
@@ -336,8 +337,9 @@ These are responsibility mappings, not claims that every fork feature is registe
   counterpart. The per-project idle close (`project_idle_timeout.rs`, 600 s, `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS`)
   stays as it is.
 - **CLI telemetry omitted:** neither `recordIndexTelemetry` nor uninit's lifecycle event is ported.
-- **CLI decoration omitted:** clack layout, colors and shimmer animation beyond script-visible text are
-  not ported. Verbose output uses sync's `IndexProgress`; fork worker-lifecycle and memory lines are omitted.
+- **CLI decoration, init only:** init prints in clack's frame with its phase lines, except 'Linking dynamic
+  dispatch...', which waits on sync's `IndexPhase::Linking`; the TTY shimmer animation is not ported. Index, sync
+  and uninit stay plain. Verbose output uses sync's `IndexProgress`; fork worker-lifecycle and memory lines are omitted.
 - **Git sync-hook removal is implemented:** the conditional omission for a product that installs no hooks
   does not apply. Init can install owner hooks, and uninit removes their owned blocks through sync's API.
 - **Unsupported-extension breakdown pending:** unsupported-only counts and the inactive guidance are
@@ -363,7 +365,8 @@ These are responsibility mappings, not claims that every fork feature is registe
   proofs are deterministic tests, not a WSL run.
 
 - **Ensure outcomes and metadata boundary:** the server-owned `ProjectBuilder` outcome propagates
-  `Ready`/`Building`/`None` to session dispatch. An already-open index held by the builder with cached
+  `Ready`/`Building`/`None` to session dispatch. No ensure is asked when the anchor refuses the selected index, so a
+  refused outer index takes no builder hold (the fork's tools.ts:3007-3012). An already-open index held by the builder with cached
   freshness skips ensure IPC when schema-aware selection finds an initialized index, no `rebuild.pid` is present,
   and no `.git` entry intervenes between the requested path and that index's root. `Building`
   returns success-shaped guidance without running the handler, except when a decoded `rebuild.pid`
