@@ -20,6 +20,29 @@ impl Vcs for UnsupportedVcs {
 }
 
 #[test]
+fn unit_a_resolve_revision_defaults_to_unavailable() {
+    assert_eq!(UnsupportedVcs.resolve_revision(Path::new("/any"), "HEAD"), Err(VcsError::Unavailable));
+}
+
+#[test]
+fn unit_a_common_ancestor_defaults_to_unavailable() {
+    assert_eq!(UnsupportedVcs.common_ancestor(Path::new("/any"), "main"), Err(VcsError::Unavailable));
+}
+
+#[test]
+fn unit_a_changes_defaults_to_unavailable() {
+    assert_eq!(
+        UnsupportedVcs.changes(Path::new("/any"), &crate::ChangesSince::LastRevision),
+        Err(VcsError::Unavailable)
+    );
+}
+
+#[test]
+fn unit_a_tracked_changes_defaults_to_unavailable() {
+    assert_eq!(UnsupportedVcs.tracked_changes(Path::new("/any")), Err(VcsError::Unavailable));
+}
+
+#[test]
 fn own_repository_variants_are_copyable_comparable_and_debuggable() {
     let embedded = OwnRepository::Embedded;
     let copied = embedded;
