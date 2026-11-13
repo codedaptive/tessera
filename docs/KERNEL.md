@@ -7,8 +7,11 @@ upstream has them; a parser fix goes upstream as a pull request.
 ## Provenance
 
 - Upstream: <https://github.com/colbymchenry/codegraph>, directory `codegraph-kernel/`.
-- Taken from upstream `main` at `2008e2f33fba48c07d3f08baad519015ba80bce1` (2026-10-30), by `git subtree split
-  --prefix=codegraph-kernel` and `git subtree add --prefix=kernel --squash`.
+- At upstream `main` `f72c9d2efb14454ff4f9fd7b8460abd82f19a287` (2026-11-01). First taken at
+  `2008e2f33fba48c07d3f08baad519015ba80bce1` (2026-10-30), by `git subtree split --prefix=codegraph-kernel` and
+  `git subtree add --prefix=kernel --squash`. Brought to `f72c9d2e` by applying upstream's `codegraph-kernel/src`
+  diff `2008e2f3..f72c9d2e` (a0174cee, c3443661: `src/ccpp/mod.rs` and `src/java.rs`). Those two files now match
+  upstream byte for byte, and nothing else under `codegraph-kernel/` changed between the two commits.
 - To take a newer upstream: split again from the new upstream commit and `git subtree pull --prefix=kernel --squash`;
   update the sha above in the same commit.
 

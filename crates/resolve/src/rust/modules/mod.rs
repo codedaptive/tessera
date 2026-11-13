@@ -39,6 +39,7 @@ mod walked;
 pub(crate) use is_rust_item_visible_from::is_rust_item_visible_from;
 pub(crate) use is_rust_module_item_kind::is_rust_module_item_kind;
 pub(crate) use rust_crate_root_module::rust_crate_root_module;
+pub(crate) use rust_enum_variants::rust_enum_variants;
 pub(crate) use rust_glob_scope::rust_glob_scope;
 pub(crate) use rust_module_at::rust_module_at;
 pub(crate) use rust_module_dir::rust_module_dir;

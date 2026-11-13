@@ -31,6 +31,14 @@ mod reservation_guarantee_tests;
 pub(crate) use owed_file_reservations::owed_file_reservations;
 #[cfg(test)]
 mod owed_file_reservations_tests;
+mod section_cost;
+pub(crate) use section_cost::section_cost;
+#[cfg(test)]
+mod section_cost_tests;
+mod overrun_header_limit;
+pub(crate) use overrun_header_limit::overrun_header_limit;
+#[cfg(test)]
+mod overrun_header_limit_tests;
 mod section_overhead;
 pub(crate) use section_overhead::section_overhead;
 #[cfg(test)]
