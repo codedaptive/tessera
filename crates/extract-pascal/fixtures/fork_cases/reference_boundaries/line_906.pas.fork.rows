@@ -1,0 +1,18 @@
+"edge"	"class:TDecoy"	"method:TDecoy::SetNextSibling"	"contains"
+"edge"	"class:TNode"	"field:TNode::LastChild"	"contains"
+"edge"	"class:TNode"	"method:TNode::SetNextSibling"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDecoy"	"contains"
+"edge"	"file:Unit1.pas"	"class:TNode"	"contains"
+"edge"	"file:Unit1.pas"	"function:Attach"	"contains"
+"edge"	"file:Unit1.pas"	"module:Tree"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:PNode"	"contains"
+"node"	"class"	"TDecoy"	"TDecoy"	9	11	2	6	-	-	-	-	-
+"node"	"class"	"TNode"	"TNode"	5	8	2	6	-	-	-	-	-
+"node"	"field"	"LastChild"	"TNode::LastChild"	6	6	4	21	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	20	0	0	-	-	-	false	-
+"node"	"function"	"Attach"	"Attach"	12	12	0	37	"(Node, Child: PNode)"	-	false	false	-
+"node"	"method"	"SetNextSibling"	"TDecoy::SetNextSibling"	10	10	4	45	"(Value: Pointer)"	-	false	-	-
+"node"	"method"	"SetNextSibling"	"TNode::SetNextSibling"	7	7	4	43	"(Value: PNode)"	-	false	-	-
+"node"	"module"	"Tree"	"Tree"	1	20	0	4	-	-	-	-	-
+"node"	"type_alias"	"PNode"	"PNode"	4	4	2	17	-	-	-	-	-
+"ref"	"function:Attach"	"{args}.:PNode.LastChild.SetNextSibling"	"references"	18	2

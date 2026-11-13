@@ -1,0 +1,8 @@
+"edge"	"file:Unit1.pas"	"constant:c"	"contains"
+"edge"	"file:Unit1.pas"	"function:First"	"contains"
+"edge"	"file:Unit1.pas"	"function:Second"	"contains"
+"node"	"constant"	"c"	"c"	26	26	3	9	"= 2"	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	29	0	0	-	-	-	false	-
+"node"	"function"	"First"	"First"	1	3	0	4	-	-	-	-	-
+"node"	"function"	"Second"	"Second"	5	7	0	15	": Integer"	-	-	-	-
+"ref"	"function:Second"	"Helper"	"calls"	10	13

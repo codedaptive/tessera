@@ -8,6 +8,7 @@ fn a_new_state_holds_the_forks_initial_values() {
     assert!(state.scopes.is_empty());
     assert!(state.text_routines.is_none());
     assert!(state.source_lines.is_none());
+    assert!(state.tree_broken.is_none());
     assert_eq!(state.with_depth, 0);
     assert!(state.data_name_sets.is_empty());
     assert!(state.reads.is_empty());

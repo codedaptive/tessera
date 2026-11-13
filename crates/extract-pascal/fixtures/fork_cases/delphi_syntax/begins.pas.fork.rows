@@ -1,0 +1,10 @@
+"edge"	"file:Unit1.pas"	"function:After"	"contains"
+"edge"	"file:Unit1.pas"	"function:Click"	"contains"
+"edge"	"file:Unit1.pas"	"module:Begins"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	33	0	0	-	-	-	false	-
+"node"	"function"	"After"	"After"	6	6	0	16	-	-	false	false	-
+"node"	"function"	"Click"	"Click"	5	5	0	16	-	-	false	false	-
+"node"	"module"	"Begins"	"Begins"	1	32	0	4	-	-	-	-	-
+"ref"	"function:After"	"Finish"	"calls"	29	2
+"ref"	"function:Click"	"Fold"	"calls"	16	2
+"ref"	"function:Click"	"Paint"	"calls"	24	2

@@ -1,0 +1,7 @@
+"edge"	"file:Unit1.pas"	"function:Emit"	"contains"
+"edge"	"file:Unit1.pas"	"function:Translate"	"contains"
+"edge"	"file:Unit1.pas"	"module:Lib"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	14	0	0	-	-	-	false	-
+"node"	"function"	"Emit"	"Emit"	6	6	0	27	"(N: Integer)"	-	false	false	-
+"node"	"function"	"Translate"	"Translate"	5	5	0	32	"(N: Integer)"	-	false	false	-
+"node"	"module"	"Lib"	"Lib"	1	13	0	4	-	-	-	-	-

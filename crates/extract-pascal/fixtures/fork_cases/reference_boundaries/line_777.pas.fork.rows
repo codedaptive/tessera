@@ -1,0 +1,22 @@
+"edge"	"class:TMongoCollection"	"method:TMongoCollection::Aggregate"	"contains"
+"edge"	"class:TMongoCollection"	"method:TMongoCollection::GetDatabase"	"contains"
+"edge"	"class:TMongoCollection"	"property:TMongoCollection::Database"	"contains"
+"edge"	"class:TMongoDatabase"	"method:TMongoDatabase::RunCommand"	"contains"
+"edge"	"class:TMongoRequest"	"method:TMongoRequest::Create"	"contains"
+"edge"	"file:Unit1.pas"	"class:TMongoCollection"	"contains"
+"edge"	"file:Unit1.pas"	"class:TMongoDatabase"	"contains"
+"edge"	"file:Unit1.pas"	"class:TMongoRequest"	"contains"
+"edge"	"file:Unit1.pas"	"module:Mongo"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:RawUtf8"	"contains"
+"node"	"class"	"TMongoCollection"	"TMongoCollection"	11	15	2	6	-	-	-	-	-
+"node"	"class"	"TMongoDatabase"	"TMongoDatabase"	5	7	2	6	-	-	-	-	-
+"node"	"class"	"TMongoRequest"	"TMongoRequest"	8	10	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	24	0	0	-	-	-	false	-
+"node"	"method"	"Aggregate"	"TMongoCollection::Aggregate"	14	14	4	24	-	-	false	-	-
+"node"	"method"	"Create"	"TMongoRequest::Create"	9	9	4	60	"(const Database, Collection: RawUtf8)"	-	false	-	-
+"node"	"method"	"GetDatabase"	"TMongoCollection::GetDatabase"	12	12	4	41	": TMongoDatabase"	-	false	-	"TMongoDatabase"
+"node"	"method"	"RunCommand"	"TMongoDatabase::RunCommand"	6	6	4	44	"(const Cmd: string)"	-	false	-	-
+"node"	"module"	"Mongo"	"Mongo"	1	24	0	4	-	-	-	-	-
+"node"	"property"	"Database"	"TMongoCollection::Database"	13	13	4	55	-	-	-	-	-
+"node"	"type_alias"	"RawUtf8"	"RawUtf8"	4	4	2	28	-	-	-	-	-
+"ref"	"method:TMongoCollection::Aggregate"	"Database.RunCommand"	"calls"	22	2

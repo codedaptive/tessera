@@ -1,0 +1,7 @@
+"edge"	"class:TLogger"	"method:TLogger::Write"	"contains"
+"edge"	"file:Unit1.pas"	"class:TLogger"	"contains"
+"edge"	"file:Unit1.pas"	"module:Logger"	"contains"
+"node"	"class"	"TLogger"	"TLogger"	3	3	5	59	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	6	0	0	-	-	-	false	-
+"node"	"method"	"Write"	"TLogger::Write"	3	3	21	54	"(const S: string)"	-	false	-	-
+"node"	"module"	"Logger"	"Logger"	1	6	0	4	-	-	-	-	-

@@ -1,0 +1,16 @@
+"edge"	"class:TItem"	"method:TItem::Delete"	"contains"
+"edge"	"class:TItems"	"method:TItems::Add"	"contains"
+"edge"	"class:TItems"	"method:TItems::Assign"	"contains"
+"edge"	"class:TItems"	"method:TItems::Delete"	"contains"
+"edge"	"file:Unit1.pas"	"class:TItem"	"contains"
+"edge"	"file:Unit1.pas"	"class:TItems"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TItem"	"TItem"	6	9	2	6	-	-	-	-	-
+"node"	"class"	"TItems"	"TItems"	11	16	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	32	0	0	-	-	-	false	-
+"node"	"method"	"Add"	"TItems::Add"	13	13	4	24	": TItem"	"public"	false	-	"TItem"
+"node"	"method"	"Assign"	"TItems::Assign"	15	15	4	38	"(Source: TObject)"	"public"	false	-	-
+"node"	"method"	"Delete"	"TItem::Delete"	8	8	4	37	"(Index: Integer)"	"public"	false	-	-
+"node"	"method"	"Delete"	"TItems::Delete"	14	14	4	37	"(Index: Integer)"	"public"	false	-	-
+"node"	"module"	"Main"	"Main"	1	31	0	4	-	-	-	-	-
+"ref"	"method:TItems::Assign"	"Delete"	"calls"	28	2

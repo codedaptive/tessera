@@ -1,0 +1,13 @@
+"edge"	"class:TApplication"	"field:TApplication::Panel"	"contains"
+"edge"	"class:TPanel"	"method:TPanel::Refresh"	"contains"
+"edge"	"file:Unit1.pas"	"class:TApplication"	"contains"
+"edge"	"file:Unit1.pas"	"class:TPanel"	"contains"
+"edge"	"file:Unit1.pas"	"module:Globals"	"contains"
+"edge"	"file:Unit1.pas"	"variable:MainForm"	"contains"
+"node"	"class"	"TApplication"	"TApplication"	5	5	1	41	-	-	-	-	-
+"node"	"class"	"TPanel"	"TPanel"	4	4	1	39	-	-	-	-	-
+"node"	"field"	"Panel"	"TApplication::Panel"	5	5	22	36	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	9	0	0	-	-	-	false	-
+"node"	"method"	"Refresh"	"TPanel::Refresh"	4	4	16	34	-	-	false	-	-
+"node"	"module"	"Globals"	"Globals"	1	9	0	4	-	-	-	-	-
+"node"	"variable"	"MainForm"	"MainForm"	6	6	4	27	-	-	-	-	-

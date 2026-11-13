@@ -1,0 +1,19 @@
+"edge"	"class:TConsumer"	"field:TConsumer::Callback"	"contains"
+"edge"	"class:TConsumer"	"field:TConsumer::FController"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::Wire"	"contains"
+"edge"	"class:TController"	"method:TController::HandleClick"	"contains"
+"edge"	"file:Unit1.pas"	"class:TConsumer"	"contains"
+"edge"	"file:Unit1.pas"	"class:TController"	"contains"
+"edge"	"file:Unit1.pas"	"import:System.Classes"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TConsumer"	"TConsumer"	6	10	1	5	-	-	-	-	-
+"node"	"class"	"TController"	"TController"	5	5	1	65	-	-	-	-	-
+"node"	"field"	"Callback"	"TConsumer::Callback"	8	8	2	25	-	-	-	-	-
+"node"	"field"	"FController"	"TConsumer::FController"	7	7	2	27	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	14	0	0	-	-	-	false	-
+"node"	"import"	"System.Classes"	"System.Classes"	3	3	5	19	"uses System.Classes;"	-	-	-	-
+"node"	"method"	"HandleClick"	"TController::HandleClick"	5	5	21	60	"(Sender: TObject)"	-	false	-	-
+"node"	"method"	"Wire"	"TConsumer::Wire"	9	9	2	17	-	-	false	-	-
+"node"	"module"	"Main"	"Main"	1	14	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"System.Classes"	"imports"	3	5
+"ref"	"method:TConsumer::Wire"	"{read=Callback@TConsumer}.FController.HandleClick"	"references"	13	44

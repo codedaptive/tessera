@@ -1,0 +1,15 @@
+"edge"	"file:Unit1.pas"	"function:Count"	"contains"
+"edge"	"file:Unit1.pas"	"function:FItems"	"contains"
+"edge"	"file:Unit1.pas"	"function:Items"	"contains"
+"edge"	"file:Unit1.pas"	"function:Limit"	"contains"
+"edge"	"file:Unit1.pas"	"function:Ready"	"contains"
+"edge"	"file:Unit1.pas"	"function:Total"	"contains"
+"edge"	"file:Unit1.pas"	"module:Decoys"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	22	0	0	-	-	-	false	-
+"node"	"function"	"Count"	"Count"	6	6	0	24	": Integer"	-	false	false	"Integer"
+"node"	"function"	"FItems"	"FItems"	10	10	0	25	": Integer"	-	false	false	"Integer"
+"node"	"function"	"Items"	"Items"	7	7	0	24	": Integer"	-	false	false	"Integer"
+"node"	"function"	"Limit"	"Limit"	8	8	0	24	": Integer"	-	false	false	"Integer"
+"node"	"function"	"Ready"	"Ready"	5	5	0	24	": Boolean"	-	false	false	"Boolean"
+"node"	"function"	"Total"	"Total"	9	9	0	24	": Integer"	-	false	false	"Integer"
+"node"	"module"	"Decoys"	"Decoys"	1	21	0	4	-	-	-	-	-

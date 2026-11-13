@@ -1,0 +1,11 @@
+"edge"	"file:Unit1.pas"	"function:Assert"	"contains"
+"edge"	"file:Unit1.pas"	"function:UpperCase"	"contains"
+"edge"	"file:Unit1.pas"	"module:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:RawUtf8"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:UnicodeString"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	24	0	0	-	-	-	false	-
+"node"	"function"	"Assert"	"Assert"	12	12	0	32	"(Expr: Boolean)"	-	false	false	-
+"node"	"function"	"UpperCase"	"UpperCase"	14	14	0	46	"(const S: RawUtf8): RawUtf8"	-	false	false	"RawUtf8"
+"node"	"module"	"Lib"	"Lib"	1	23	0	4	-	-	-	-	-
+"node"	"type_alias"	"RawUtf8"	"RawUtf8"	9	9	2	28	-	-	-	-	-
+"node"	"type_alias"	"UnicodeString"	"UnicodeString"	7	7	2	29	-	-	-	-	-

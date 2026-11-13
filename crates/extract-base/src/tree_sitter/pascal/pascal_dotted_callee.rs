@@ -1,7 +1,7 @@
 //! The name a Pascal paren'd call through an `exprDot` is recorded under (tree-sitter.ts:9476-9520).
 
 use super::super::ExtractorContext;
-use super::pascal_named_child;
+use super::{is_delphi_type_name, is_js_word, pascal_named_child};
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
@@ -15,7 +15,7 @@ impl ExtractorContext<'_> {
         let ids: Vec<Node> = dot.named_children(&mut cursor).filter(|c| c.kind() == "identifier").collect();
         let method = ids.last().map_or("", |id| &source[id.byte_range()]);
         let inner = pascal_named_child(dot, "exprCall");
-        if let Some(inner) = inner.filter(|_| !method.is_empty() && method.bytes().all(is_js_word)) {
+        if let Some(inner) = inner.filter(|_| !method.is_empty() && is_js_word(method)) {
             let inner_callee = match inner.named_child(0) {
                 Some(first) if first.kind() == "exprDot" => self.pascal_identifier_names(first),
                 Some(first) if first.kind() == "identifier" => source[first.byte_range()].to_string(),
@@ -44,15 +44,4 @@ impl ExtractorContext<'_> {
             .collect();
         names.join(".")
     }
-}
-
-/// JavaScript's `\w`: an ASCII letter, digit or `_`.
-fn is_js_word(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || b == b'_'
-}
-
-/// `/^[TI][A-Z]/`: a Delphi class (`TFoo`) or interface (`IFoo`) name.
-fn is_delphi_type_name(name: &str) -> bool {
-    let bytes = name.as_bytes();
-    bytes.len() >= 2 && matches!(bytes[0], b'T' | b'I') && bytes[1].is_ascii_uppercase()
 }

@@ -12,7 +12,10 @@ pub(crate) struct PascalWalkState {
     pub(crate) scopes: Vec<PascalScope>,
     /// The routine headers of the source text, by line, read once for a broken tree's regions.
     pub(crate) text_routines: Option<Vec<PascalTextRoutine>>,
+    /// The source split into lines as the fork's `split(/\r?\n/)` splits it, at the first use.
     pub(crate) source_lines: Option<Vec<String>>,
+    /// Whether the file's tree has errors (the fork's `this.tree.rootNode.hasError`), read at the first use.
+    pub(crate) tree_broken: Option<bool>,
     /// How many `with` bodies the walk is inside: a bare name there may be the `with` object's.
     pub(crate) with_depth: usize,
     /// Per class qualified name, the lowercased names its own data and the unit's data take.

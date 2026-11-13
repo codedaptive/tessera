@@ -1,0 +1,11 @@
+"edge"	"class:TMin"	"method:TMin::Items"	"contains"
+"edge"	"class:TMin"	"method:TMin::Run"	"contains"
+"edge"	"class:TMin"	"method:TMin::Value"	"contains"
+"edge"	"file:Unit1.pas"	"class:TMin"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"node"	"class"	"TMin"	"TMin"	6	11	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	28	0	0	-	-	-	false	-
+"node"	"method"	"Items"	"TMin::Items"	9	9	4	28	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"Run"	"TMin::Run"	10	10	4	34	"(Value: Integer)"	"public"	false	-	-
+"node"	"method"	"Value"	"TMin::Value"	8	8	4	28	": Integer"	"public"	false	-	"Integer"
+"node"	"module"	"Unit1"	"Unit1"	1	27	0	4	-	-	-	-	-

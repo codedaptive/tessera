@@ -1,0 +1,9 @@
+"edge"	"class:TBase"	"field:TBase::FReady"	"contains"
+"edge"	"class:TBase"	"property:TBase::Ready"	"contains"
+"edge"	"file:Unit1.pas"	"class:TBase"	"contains"
+"edge"	"file:Unit1.pas"	"module:Base"	"contains"
+"node"	"class"	"TBase"	"TBase"	6	11	2	6	-	-	-	-	-
+"node"	"field"	"FReady"	"TBase::FReady"	8	8	4	20	-	"protected"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	16	0	0	-	-	-	false	-
+"node"	"module"	"Base"	"Base"	1	15	0	4	-	-	-	-	-
+"node"	"property"	"Ready"	"TBase::Ready"	10	10	4	40	-	"public"	-	-	-

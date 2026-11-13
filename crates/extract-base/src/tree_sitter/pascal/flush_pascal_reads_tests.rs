@@ -2,18 +2,23 @@ use super::pascal_probe_tests_support::with_pascal;
 use super::PascalRead;
 use crate::markup::bare_ref;
 use ::shared::EdgeKind;
+use std::collections::HashSet;
 
-// The flush passes nothing on: the references are as the walk left them.
+fn read(name: &str, scope: &str) -> PascalRead {
+    let reference = bare_ref("file:Test.pas", format!("{{read}}.{name}"), EdgeKind::References, 2, 0);
+    PascalRead { reference, scope: scope.into(), name: name.to_lowercase() }
+}
+
+// tree-sitter.ts:9904-9909: a read passes on unless its class's code assigns to the name; the reads are emptied.
 #[test]
-fn the_flush_adds_no_reference() {
-    let (before, after) = with_pascal("program P;\nbegin\nend.", |ctx, _| {
-        ctx.result.unresolved_references.push(bare_ref("file:Test.pas", "Work".into(), EdgeKind::Calls, 1, 0));
-        let reference = bare_ref("file:Test.pas", "{read}.Ready".into(), EdgeKind::References, 2, 0);
-        ctx.pascal.reads.push(PascalRead { reference, scope: String::new(), name: "ready".into() });
-        let before = ctx.result.unresolved_references.clone();
+fn reads_pass_on_unless_their_class_assigns_the_name() {
+    let (names, left) = with_pascal("program P;\nbegin\nend.", |ctx, _| {
+        ctx.pascal.assigned.insert("TFoo".into(), HashSet::from(["ready".to_string()]));
+        ctx.pascal.reads = vec![read("Ready", "TFoo"), read("Ready", ""), read("Other", "TFoo")];
         ctx.flush_pascal_reads();
-        (before, ctx.result.unresolved_references.clone())
+        let names: Vec<String> = ctx.result.unresolved_references.iter().map(|r| r.reference_name.clone()).collect();
+        (names, ctx.pascal.reads.len())
     });
-    assert_eq!(after, before);
-    assert_eq!(after.len(), 1);
+    assert_eq!(names, ["{read}.Ready", "{read}.Other"]);
+    assert_eq!(left, 0);
 }

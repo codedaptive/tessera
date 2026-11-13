@@ -1,0 +1,26 @@
+"edge"	"class:TConsumer"	"field:TConsumer::FEvents"	"contains"
+"edge"	"class:TConsumer"	"field:TConsumer::FOnGet"	"contains"
+"edge"	"class:TConsumer"	"field:TConsumer::FProvider"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::Evaluate"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::Wire"	"contains"
+"edge"	"class:TConsumer"	"property:TConsumer::OnGet"	"contains"
+"edge"	"file:Unit1.pas"	"class:TConsumer"	"contains"
+"edge"	"file:Unit1.pas"	"import:Provider"	"contains"
+"edge"	"file:Unit1.pas"	"module:Consumer"	"contains"
+"node"	"class"	"TConsumer"	"TConsumer"	5	12	2	6	-	-	-	-	-
+"node"	"field"	"FEvents"	"TConsumer::FEvents"	7	7	4	21	-	-	-	-	-
+"node"	"field"	"FOnGet"	"TConsumer::FOnGet"	8	8	4	25	-	-	-	-	-
+"node"	"field"	"FProvider"	"TConsumer::FProvider"	6	6	4	25	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	29	0	0	-	-	-	false	-
+"node"	"import"	"Provider"	"Provider"	3	3	5	13	"uses Provider;"	-	-	-	-
+"node"	"method"	"Evaluate"	"TConsumer::Evaluate"	10	10	4	31	": Integer"	-	false	-	"Integer"
+"node"	"method"	"Wire"	"TConsumer::Wire"	9	9	4	19	-	-	false	-	-
+"node"	"module"	"Consumer"	"Consumer"	1	29	0	4	-	-	-	-	-
+"node"	"property"	"OnGet"	"TConsumer::OnGet"	11	11	4	58	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Provider"	"imports"	3	5
+"ref"	"method:TConsumer::Evaluate"	"{read=:Integer@TConsumer}.FProvider.Value"	"references"	26	12
+"ref"	"method:TConsumer::Evaluate"	"{read=:Integer@TConsumer}.FProvider.Value"	"references"	27	12
+"ref"	"method:TConsumer::Wire"	"{read=:TEventAlias@TConsumer}.FProvider.Value"	"references"	21	14
+"ref"	"method:TConsumer::Wire"	"{ref=FEvents.OnGet@TConsumer}.FProvider.Value"	"references"	20	19
+"ref"	"method:TConsumer::Wire"	"{ref=FOnGet@TConsumer}.FProvider.Value"	"references"	19	12
+"ref"	"method:TConsumer::Wire"	"{ref=OnGet@TConsumer}.FProvider.Value"	"references"	18	4

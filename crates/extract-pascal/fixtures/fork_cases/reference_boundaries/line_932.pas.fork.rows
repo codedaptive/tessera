@@ -1,0 +1,18 @@
+"edge"	"class:TField"	"method:TField::Value"	"contains"
+"edge"	"class:TLocal"	"method:TLocal::Value"	"contains"
+"edge"	"class:TScoped"	"field:TScoped::Receiver"	"contains"
+"edge"	"class:TScoped"	"method:TScoped::UseLocal"	"contains"
+"edge"	"file:Unit1.pas"	"class:TField"	"contains"
+"edge"	"file:Unit1.pas"	"class:TLocal"	"contains"
+"edge"	"file:Unit1.pas"	"class:TScoped"	"contains"
+"edge"	"method:TScoped::UseLocal"	"function:TScoped::UseLocal::Inner"	"contains"
+"node"	"class"	"TField"	"TField"	6	8	2	6	-	-	-	-	-
+"node"	"class"	"TLocal"	"TLocal"	9	11	2	6	-	-	-	-	-
+"node"	"class"	"TScoped"	"TScoped"	12	15	2	6	-	-	-	-	-
+"node"	"field"	"Receiver"	"TScoped::Receiver"	13	13	4	21	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	47	0	0	-	-	-	false	-
+"node"	"function"	"Inner"	"TScoped::UseLocal::Inner"	31	36	2	6	-	-	-	-	-
+"node"	"method"	"UseLocal"	"TScoped::UseLocal"	14	14	4	31	": Integer"	-	false	-	"Integer"
+"node"	"method"	"Value"	"TField::Value"	7	7	4	28	": Integer"	-	false	-	"Integer"
+"node"	"method"	"Value"	"TLocal::Value"	10	10	4	28	": Integer"	-	false	-	"Integer"
+"ref"	"method:TScoped::UseLocal"	"{read=:Integer@TScoped}.Receiver.Value"	"references"	41	7

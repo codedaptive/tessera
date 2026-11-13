@@ -1,0 +1,19 @@
+"edge"	"class:TBar"	"method:TBar::DoIt"	"contains"
+"edge"	"class:TDecoy"	"method:TDecoy::DoIt"	"contains"
+"edge"	"class:TFoo"	"method:TFoo::GetInstance"	"contains"
+"edge"	"file:Unit1.pas"	"class:TBar"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDecoy"	"contains"
+"edge"	"file:Unit1.pas"	"class:TFoo"	"contains"
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"node"	"class"	"TBar"	"TBar"	6	8	2	6	-	-	-	-	-
+"node"	"class"	"TDecoy"	"TDecoy"	9	11	2	6	-	-	-	-	-
+"node"	"class"	"TFoo"	"TFoo"	12	14	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	30	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	16	16	0	14	-	-	false	false	-
+"node"	"method"	"DoIt"	"TBar::DoIt"	7	7	4	19	-	-	false	-	-
+"node"	"method"	"DoIt"	"TDecoy::DoIt"	10	10	4	19	-	-	false	-	-
+"node"	"method"	"GetInstance"	"TFoo::GetInstance"	13	13	4	37	": TBar"	-	true	-	"TBar"
+"node"	"module"	"Unit1"	"Unit1"	1	29	0	4	-	-	-	-	-
+"ref"	"function:Run"	"TFoo.GetInstance"	"calls"	26	2
+"ref"	"function:Run"	"TFoo.GetInstance().DoIt"	"calls"	26	2

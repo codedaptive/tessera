@@ -57,10 +57,25 @@ pub(super) fn with_pascal_at<T>(
     signature_as_written: bool,
     f: impl FnOnce(&mut ExtractorContext, Node) -> T,
 ) -> T {
+    probe_at(path, source, signature_as_written, false, f)
+}
+
+/// `with_pascal` for a fixture whose tree must have errors.
+pub(super) fn with_broken_pascal<T>(source: &str, f: impl FnOnce(&mut ExtractorContext, Node) -> T) -> T {
+    probe_at("Test.pas", source, false, true, f)
+}
+
+fn probe_at<T>(
+    path: &str,
+    source: &str,
+    signature_as_written: bool,
+    broken: bool,
+    f: impl FnOnce(&mut ExtractorContext, Node) -> T,
+) -> T {
     let mut out = None;
     let probe = Probe {
         run: RefCell::new(Some(Box::new(|ctx: &mut ExtractorContext, root: Node| {
-            assert!(!root.has_error(), "fixture must parse cleanly: {}", root.to_sexp());
+            assert_eq!(root.has_error(), broken, "fixture's tree has errors: {broken}? {}", root.to_sexp());
             out = Some(f(ctx, root));
         }))),
         signature_as_written,

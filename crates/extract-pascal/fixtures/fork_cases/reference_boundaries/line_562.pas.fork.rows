@@ -1,0 +1,16 @@
+"edge"	"file:Unit1.pas"	"function:RunLog"	"contains"
+"edge"	"file:Unit1.pas"	"function:RunLog2"	"contains"
+"edge"	"file:Unit1.pas"	"import:Logger"	"contains"
+"edge"	"file:Unit1.pas"	"module:Scope"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	7	0	0	-	-	-	false	-
+"node"	"function"	"RunLog"	"RunLog"	5	5	0	17	-	-	-	-	-
+"node"	"function"	"RunLog2"	"RunLog2"	6	6	0	18	-	-	-	-	-
+"node"	"import"	"Logger"	"Logger"	3	3	5	11	"uses Logger;"	-	-	-	-
+"node"	"module"	"Scope"	"Scope"	1	7	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Logger"	"imports"	3	5
+"ref"	"function:RunLog"	"{args}.Logger.TLogger.Create.Write"	"references"	5	24
+"ref"	"function:RunLog"	"{recv}.Logger"	"references"	5	24
+"ref"	"function:RunLog"	"{recv}.Logger.TLogger.Create"	"references"	5	24
+"ref"	"function:RunLog2"	"{args}.Logger.TLogger.Create"	"references"	6	25
+"ref"	"function:RunLog2"	"{args}.Logger.TLogger.Create.Write"	"references"	6	25
+"ref"	"function:RunLog2"	"{recv}.Logger"	"references"	6	25

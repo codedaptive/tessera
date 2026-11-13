@@ -1,0 +1,37 @@
+"edge"	"class:NullableInt"	"method:NullableInt::SetNull"	"contains"
+"edge"	"class:TDecoy"	"method:TDecoy::DoIt"	"contains"
+"edge"	"class:TFoo"	"method:TFoo::DoIt"	"contains"
+"edge"	"class:TFoo"	"method:TFoo::Ready"	"contains"
+"edge"	"class:TPair"	"field:TPair::Lo"	"contains"
+"edge"	"file:Unit1.pas"	"class:NullableInt"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDecoy"	"contains"
+"edge"	"file:Unit1.pas"	"class:TFoo"	"contains"
+"edge"	"file:Unit1.pas"	"class:TPair"	"contains"
+"edge"	"file:Unit1.pas"	"function:GetObj"	"contains"
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:PPair"	"contains"
+"node"	"class"	"NullableInt"	"NullableInt"	17	19	2	6	-	-	-	-	-
+"node"	"class"	"TDecoy"	"TDecoy"	12	15	2	6	-	-	-	-	-
+"node"	"class"	"TFoo"	"TFoo"	6	10	2	6	-	-	-	-	-
+"node"	"class"	"TPair"	"TPair"	21	23	2	6	-	-	-	-	-
+"node"	"field"	"Lo"	"TPair::Lo"	22	22	4	20	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	50	0	0	-	-	-	false	-
+"node"	"function"	"GetObj"	"GetObj"	26	26	0	37	"(N: Integer): TObject"	-	false	false	"TObject"
+"node"	"function"	"Run"	"Run"	27	27	0	50	"(Sender: TObject; var V; P: Pointer)"	-	false	false	-
+"node"	"method"	"DoIt"	"TDecoy::DoIt"	14	14	4	19	-	"public"	false	-	-
+"node"	"method"	"DoIt"	"TFoo::DoIt"	8	8	4	19	-	"public"	false	-	-
+"node"	"method"	"Ready"	"TFoo::Ready"	9	9	4	28	": Boolean"	"public"	false	-	"Boolean"
+"node"	"method"	"SetNull"	"NullableInt::SetNull"	18	18	4	22	-	-	false	-	-
+"node"	"module"	"Unit1"	"Unit1"	1	49	0	4	-	-	-	-	-
+"node"	"type_alias"	"PPair"	"PPair"	24	24	2	17	-	-	-	-	-
+"ref"	"function:Run"	"GetObj"	"calls"	42	7
+"ref"	"function:Run"	"NullableInt"	"calls"	45	2
+"ref"	"function:Run"	"PPair"	"calls"	46	2
+"ref"	"function:Run"	"TFoo"	"calls"	41	2
+"ref"	"function:Run"	"TFoo"	"calls"	42	2
+"ref"	"function:Run"	"TFoo"	"calls"	43	5
+"ref"	"function:Run"	"TFoo"	"calls"	44	7
+"ref"	"function:Run"	"TFoo().DoIt"	"calls"	41	2
+"ref"	"function:Run"	"TFoo().DoIt"	"calls"	42	2
+"ref"	"function:Run"	"{call}.NullableInt.SetNull"	"references"	45	2

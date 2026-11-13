@@ -1,0 +1,16 @@
+"edge"	"class:TFoo"	"method:TFoo::Make"	"contains"
+"edge"	"class:TOther"	"method:TOther::Make"	"contains"
+"edge"	"file:Unit1.pas"	"class:TFoo"	"contains"
+"edge"	"file:Unit1.pas"	"class:TOther"	"contains"
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"module:Meta"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TFooClass"	"contains"
+"node"	"class"	"TFoo"	"TFoo"	4	6	1	5	-	-	-	-	-
+"node"	"class"	"TOther"	"TOther"	8	10	1	5	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	19	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	11	11	0	30	"(Cls: TFooClass)"	-	false	false	-
+"node"	"method"	"Make"	"TFoo::Make"	5	5	3	41	"(N: Integer): TFoo"	-	true	-	"TFoo"
+"node"	"method"	"Make"	"TOther::Make"	9	9	3	43	"(N: Integer): TOther"	-	true	-	"TOther"
+"node"	"module"	"Meta"	"Meta"	1	19	0	4	-	-	-	-	-
+"node"	"type_alias"	"TFooClass"	"TFooClass"	7	7	1	27	-	-	-	-	-
+"ref"	"function:Run"	"Cls.Make"	"calls"	17	2
