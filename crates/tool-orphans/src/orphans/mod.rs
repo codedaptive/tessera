@@ -1,0 +1,135 @@
+//! The orphan rules (fork orphans.ts and index.ts `runOrphans`): which symbols a diff added, and which of them
+//! nothing in the index uses, over two seams, the index (`OrphansStore`) and the file texts and text search
+//! (`OrphansIo`).
+
+mod added_symbols;
+mod cached_nodes;
+mod candidate_kinds;
+mod certain_name_match;
+mod classify;
+mod conforming_types;
+mod contains_word;
+mod counted_uses;
+mod escape_name;
+mod external_requirements;
+mod failed_ref;
+mod file_lines;
+mod file_parse;
+mod file_text;
+mod find_orphans;
+mod has_attribute;
+mod has_mark;
+mod hit_lines;
+mod implements_indexed;
+mod incoming_use;
+mod inside_of;
+mod is_entry;
+mod is_guess;
+mod is_ident_char;
+mod is_test;
+mod language_key;
+mod last_segment;
+mod load_ancestors;
+mod load_containers;
+mod load_uses;
+mod low_confidence;
+mod member_check;
+mod member_kinds;
+mod mention_batches;
+mod mention_check;
+mod mention_pattern;
+mod mention_pattern_bytes;
+mod mention_search_cap;
+mod names_in_line;
+mod node_detail;
+mod orphan_node;
+mod orphans_error;
+mod orphans_io;
+mod orphans_store;
+mod outside_count;
+mod ref_rank;
+mod run_orphans;
+mod run_state;
+mod search_hits;
+mod search_once;
+mod span;
+mod span_lines;
+mod suspect;
+mod swift_group;
+mod text_hit;
+mod type_kinds;
+mod unresolved_check;
+mod with_details;
+
+pub use candidate_kinds::CANDIDATE_KINDS;
+pub use certain_name_match::CERTAIN_NAME_MATCH;
+pub use contains_word::contains_word;
+pub use external_requirements::external_requirements;
+pub use failed_ref::FailedRef;
+pub use find_orphans::find_orphans;
+pub use has_attribute::has_attribute;
+pub use incoming_use::IncomingUse;
+pub use is_guess::is_guess;
+pub use language_key::language_key;
+pub use last_segment::last_segment;
+pub use low_confidence::LOW_CONFIDENCE;
+pub use mention_batches::mention_batches;
+pub use mention_pattern::mention_pattern;
+pub use mention_pattern_bytes::{mention_pattern_bytes, MENTION_PATTERN_BYTES};
+pub use mention_search_cap::MENTION_SEARCH_CAP;
+pub use node_detail::NodeDetail;
+pub use orphan_node::OrphanNode;
+pub use orphans_error::OrphansError;
+pub use orphans_io::OrphansIo;
+pub use orphans_store::OrphansStore;
+pub use ref_rank::ref_rank;
+pub use run_orphans::run_orphans;
+pub use search_hits::SearchHits;
+pub use text_hit::TextHit;
+
+#[cfg(test)]
+mod contains_word_tests;
+#[cfg(test)]
+mod external_requirements_tests;
+#[cfg(test)]
+mod fake_file_reads_tests;
+#[cfg(test)]
+mod fake_orphans_io_tests;
+#[cfg(test)]
+mod fake_orphans_store_tests;
+#[cfg(test)]
+mod fake_vcs_tests;
+#[cfg(test)]
+mod find_orphans_added_tests;
+#[cfg(test)]
+mod find_orphans_evidence_tests;
+#[cfg(test)]
+mod find_orphans_exclusions_tests;
+#[cfg(test)]
+mod find_orphans_mentions_tests;
+#[cfg(test)]
+mod find_orphans_uses_tests;
+#[cfg(test)]
+mod has_attribute_tests;
+#[cfg(test)]
+mod is_guess_tests;
+#[cfg(test)]
+mod language_key_tests;
+#[cfg(test)]
+mod last_segment_tests;
+#[cfg(test)]
+mod mention_batches_tests;
+#[cfg(test)]
+mod mention_pattern_bytes_tests;
+#[cfg(test)]
+mod mention_pattern_tests;
+#[cfg(test)]
+mod names_in_line_tests;
+#[cfg(test)]
+mod orphans_error_tests;
+#[cfg(test)]
+mod ref_rank_tests;
+#[cfg(test)]
+mod run_orphans_tests;
+#[cfg(test)]
+mod span_lines_tests;
