@@ -9,6 +9,8 @@
 # FAKE_SKIP (space-separated neutral tool names; the adapter is never told a query's id, so it skips by tool): a
 # query of a listed tool prints nothing on stdout, `fake: skipping <tool>` then `tessera: skipped: not served: <tool>`
 # on stderr (the reason is the last line, as C1 has it), and exits 4, the adapter's skipped code.
+# FAKE_BUILDER_HOLDS (any value): `open-dbs builder` names the database of the last call, as a builder that never
+# closes it; otherwise it prints nothing. Each call appends the PARITY_IDLE_MS it saw to $FAKE_DIR/idle.log.
 set -u
 verb=$2
 shift 2
@@ -42,11 +44,18 @@ case "$verb" in
       *" $2 "*) printf 'fake: skipping %s\ntessera: skipped: not served: %s\n' "$2" "$2" >&2; exit 4 ;;
     esac
     seen "$1"; echo "fake answer to $*" ;;
-  call) echo "$1" >"$FAKE_DIR/db-state"; seen "$1"; echo "{}" ;;
+  call)
+    echo "$1" >"$FAKE_DIR/db-state"; echo "$1" >"$FAKE_DIR/last-call"
+    echo "${PARITY_IDLE_MS-<unset>}" >>"$FAKE_DIR/idle.log"
+    seen "$1"; echo "{}" ;;
   jobs) cat "$FAKE_DIR/jobs" 2>/dev/null; exit 0 ;;
   open-dbs)
-    # The builder holds no database between jobs: `open-dbs builder` prints nothing and leaves the server's state.
-    [ "${1:-server}" = builder ] && exit 0
+    # The builder holds no database between jobs unless FAKE_BUILDER_HOLDS; it never touches the server's state.
+    if [ "${1:-server}" = builder ]; then
+      [ -n "${FAKE_BUILDER_HOLDS:-}" ] && [ -f "$FAKE_DIR/last-call" ] &&
+        echo "$(cd "$(cat "$FAKE_DIR/last-call")" && pwd -P)/.codegraph/codegraph.db"
+      exit 0
+    fi
     # The database of the last call reads as open once: the next read consumes it (an idle close).
     if [ -f "$FAKE_DIR/db-state" ]; then
       d=$(cat "$FAKE_DIR/db-state")

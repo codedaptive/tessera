@@ -150,6 +150,8 @@ mod guard_regressions;
 #[cfg(test)]
 mod guard_teardown_lock_tests;
 #[cfg(test)]
+mod idle_close_tests;
+#[cfg(test)]
 mod inspection_tests;
 #[cfg(test)]
 mod lang_harness_tests;
