@@ -14,8 +14,7 @@ clone_corpus "$repo" || exit 1
 step() { echo "== $1"; }
 
 step "index"
-tool index "$repo" >/dev/null 2>&1; rc=$?; echo "exit $rc"
-[ "$rc" = 0 ] || exit "$rc"
+index_or_stop "$repo"
 
 step "edit: add parityAddedSymbol to CodexMemory.swift, add parity_probe.rs, delete AgentPicker.swift"
 printf '\nfunc parityAddedSymbol() -> String {\n    return "parity-added-marker"\n}\n' \
@@ -24,24 +23,24 @@ printf 'pub fn parity_probe_fn() -> u32 {\n    7\n}\n' >"$repo/apps/mootx01/rust
 rm "$repo/apps/mootx01/Sources/MootInstallerCore/AgentPicker.swift"
 
 step "checkpoint before sync"
-tool query "$repo" checkpoint .
+answer tool query "$repo" checkpoint .
 
 step "sync"
-tool sync "$repo"; echo "exit $?"
+answer_exit tool sync "$repo"
 
 step "search parityAddedSymbol"
-tool query "$repo" search parityAddedSymbol
+answer tool query "$repo" search parityAddedSymbol
 step "search parity_probe_fn"
-tool query "$repo" search parity_probe_fn
+answer tool query "$repo" search parity_probe_fn
 step "files under MootInstallerCore matching AgentPicker (deleted)"
-tool query "$repo" files --filter apps/mootx01/Sources/MootInstallerCore --pattern '**/AgentPicker*' --format flat
+answer tool query "$repo" files --filter apps/mootx01/Sources/MootInstallerCore --pattern '**/AgentPicker*' --format flat
 step "checkpoint after sync"
-tool query "$repo" checkpoint .
+answer tool query "$repo" checkpoint .
 
 step "edit: add parityLateSymbol, no explicit sync"
 printf '\nfunc parityLateSymbol() -> Int {\n    return 42\n}\n' \
   >>"$repo/apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift"
 step "search parityLateSymbol --fresh"
-tool query "$repo" search parityLateSymbol --fresh
+answer tool query "$repo" search parityLateSymbol --fresh
 step "status"
-tool query "$repo" status .
+answer tool query "$repo" status .

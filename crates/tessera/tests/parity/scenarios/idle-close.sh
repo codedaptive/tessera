@@ -1,7 +1,10 @@
 #!/bin/sh
-# Scenario: idle close (docs/SPEC 2). With the idle timeout at 2 s (PARITY_IDLE_MS; 10 minutes in use), a call
-# opens the repo's database in the machine server; with no further call the server closes it; the next call
-# opens it again.
+# Scenario: idle close (docs/SPEC 2). With the idle timeout at 20 s (PARITY_IDLE_MS; 10 minutes in use), a call
+# opens the repo's database in the machine server; with no further call the database is closed; the next call
+# opens it again. Both products count idle from the call's start, so the timeout must outlast the slowest call
+# (about 13 s on Tessera) or the database is closed before the first probe sees it open. Closed means closed in the
+# server and in the builder (`open-dbs builder`): the builder holds the repo's writer and watcher, so a server-only
+# probe would miss a database the builder still has open.
 #
 #   scenarios/idle-close.sh <fork|tessera> <scenario-dir>     (prints the transcript)
 set -u
@@ -9,27 +12,24 @@ PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 SIDE=$1; dir=$2
 . "$PARITY_DIR/bin/lib.sh"
 side_env "$dir"; require_tool; own_run "$dir" repo; make_side_dirs || exit 1
-export PARITY_IDLE_MS=2000
+export PARITY_IDLE_MS=20000
 repo="$dir/repo"
 clone_corpus "$repo" || exit 1
 db="$(cd "$repo" && pwd -P)/.codegraph/$(tool db-name)"
 step() { echo "== $1"; }
 db_open() { tool open-dbs | grep -qx "$db"; }
-db_closed() { ! db_open; }
+db_closed() { ! db_open && ! tool open-dbs builder | grep -qx "$db"; }
 
 step "index"
-tool index "$repo" >/dev/null 2>&1; rc=$?; echo "exit $rc"
-[ "$rc" = 0 ] || exit "$rc"
+index_or_stop "$repo"
 
 step "call: search CodexMemoryStore"
-tool call "$repo" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$repo\"}" >/dev/null
-echo "exit $?"
+answer_exit -q tool call "$repo" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$repo\"}"
 echo "database open after the call: $(yes_no wait_until 10 db_open)"
 
 step "no calls"
-echo "database closed within 30 s: $(yes_no wait_until 30 db_closed)"
+echo "database closed (server and builder) within 60 s: $(yes_no wait_until 60 db_closed)"
 
 step "call again"
-tool call "$repo" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$repo\"}"
-echo "exit $?"
+answer_exit tool call "$repo" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$repo\"}"
 echo "database open again: $(yes_no wait_until 10 db_open)"
