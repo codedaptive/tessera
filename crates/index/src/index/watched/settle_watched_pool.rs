@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::abandon_multiplier::ABANDON_MULTIPLIER;
 use super::lock_pool::lock_pool;
@@ -11,7 +11,7 @@ use super::watched_pool::WatchedPool;
 use super::PoolEvents;
 
 /// Stops the pool (no thread takes another item; results not handed over are dropped), then waits for each item
-/// still running only until its start + `ABANDON_MULTIPLIER` x its budget (asked now through `events.budget` when
+/// still running only until its start + `ABANDON_MULTIPLIER` x its budget on the pool's clock (asked now through `events.budget` when
 /// it was not asked yet; `None` waits as long as it takes). An item past that is left to its thread, which is not
 /// joined; no `late` or `abandoned` is given for it. Every other thread is joined, and a panic in one is raised
 /// again once all are joined.
@@ -26,7 +26,7 @@ pub(super) fn settle_watched_pool<T>(
     s.ready.clear();
     pool.room.notify_all();
     loop {
-        let running: Vec<(usize, usize, Instant)> = s
+        let running: Vec<(usize, usize, Duration)> = s
             .slots
             .iter()
             .enumerate()
@@ -39,9 +39,9 @@ pub(super) fn settle_watched_pool<T>(
             s = lock_pool(pool);
             continue;
         }
-        let now = Instant::now();
+        let now = pool.clock.now();
         let mut waiting = false;
-        let mut next_due: Option<Instant> = None;
+        let mut next_due: Option<Duration> = None;
         for (slot, i, start) in running {
             let Some(budget) = budgets[&i] else {
                 waiting = true;

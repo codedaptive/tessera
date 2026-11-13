@@ -1,8 +1,9 @@
 //! `WatchedPool`: the state `run_watched_pool` shares with its threads.
 
-use std::sync::{Condvar, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 
 use super::watched_state::WatchedState;
+use super::PoolClock;
 
 pub(super) struct WatchedPool<T> {
     pub(super) state: Mutex<WatchedState<T>>,
@@ -14,4 +15,6 @@ pub(super) struct WatchedPool<T> {
     pub(super) count: usize,
     /// At least one.
     pub(super) window: usize,
+    /// Every time in the pool: when a thread took its item, and how long until a budget runs out.
+    pub(super) clock: Arc<dyn PoolClock>,
 }

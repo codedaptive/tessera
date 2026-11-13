@@ -8,7 +8,7 @@ use super::count_bundle::count_bundle;
 use super::elapsed_ms::elapsed_ms;
 use super::flush_bundles::flush_bundles;
 use super::timed_out_bundle::timed_out_bundle;
-use super::{parse_budget, FileBundle, IndexPhase, IndexProgress, IndexResult, PoolEvents};
+use super::{FileBundle, IndexPhase, IndexProgress, IndexResult, PoolEvents};
 use ::shared::Language;
 use ::store::{BatchReport, StoreError};
 
@@ -18,6 +18,8 @@ pub(super) struct IndexPoolEvents<'a> {
     pub(super) root: &'a Path,
     pub(super) paths: &'a [String],
     pub(super) overrides: &'a HashMap<String, Language>,
+    /// A file's budget from `root` and its path (`IndexSeams::budget`).
+    pub(super) budget: &'a dyn Fn(&Path, &str) -> Option<Duration>,
     pub(super) indexed_at: i64,
     pub(super) per_batch: usize,
     pub(super) result: &'a mut IndexResult,
@@ -34,10 +36,9 @@ pub(super) struct IndexPoolEvents<'a> {
 }
 
 impl PoolEvents<(FileBundle, Duration)> for IndexPoolEvents<'_> {
-    /// `parse_budget` of the file's size on disk, or of 0 bytes (10 s) when it cannot be read.
+    /// The `budget` function's answer for the file.
     fn budget(&mut self, i: usize) -> Option<Duration> {
-        let bytes = std::fs::metadata(self.root.join(&self.paths[i])).map_or(0, |meta| meta.len());
-        Some(parse_budget(bytes))
+        (self.budget)(self.root, &self.paths[i])
     }
 
     /// A pulse: the files handed over so far, with the file that just arrived out of order.

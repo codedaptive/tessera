@@ -10,7 +10,7 @@ use super::spawn_watched_worker::spawn_watched_worker;
 use super::wait_for_head::wait_for_head;
 use super::watched_pool::WatchedPool;
 use super::watched_state::WatchedState;
-use super::PoolEvents;
+use super::{PoolClock, PoolEvents};
 
 /// Runs `work(i)` for every `i` in `0..count` on `threads` detached threads (at least one), and hands each result to
 /// `events.take(i, result)` on the calling thread in order of `i`. As `run_extraction_pool`: a thread takes item `i`
@@ -25,12 +25,15 @@ use super::PoolEvents;
 /// the abandoned thread finishes its item on its own, its result is dropped, it ends, and one replacement thread
 /// keeps the pool's size (fork `onHardTimeout`, parse-pool.ts:507-520). At the end the calling thread waits for an
 /// item still running only until its abandonment time (`settle_watched_pool`), so it never waits on an abandoned
-/// thread. Items run on the calling thread get no budget, arrival or late report.
+/// thread. Items run on the calling thread get no budget, arrival or late report. Every start and budget is measured
+/// on `clock`, and every wait bounded by a budget is offered to it first (`wait_changed`): `SystemClock` waits for
+/// real, a test's virtual clock jumps to the time instead.
 pub(crate) fn run_watched_pool<T, W>(
     count: usize,
     threads: usize,
     window: usize,
     work: Arc<W>,
+    clock: Arc<dyn PoolClock>,
     events: &mut impl PoolEvents<T>,
 ) -> usize
 where
@@ -50,6 +53,7 @@ where
         changed: Condvar::new(),
         count,
         window: window.max(1),
+        clock,
     });
     let mut handles = Vec::new();
     for _ in 0..threads.max(1).min(count.max(1)) {

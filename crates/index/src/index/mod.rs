@@ -22,7 +22,10 @@ mod index_phase;
 mod index_pool_events;
 mod index_progress;
 mod index_repo;
+mod index_repo_with;
 mod index_result;
+mod index_seams;
+mod index_seams_default;
 mod index_timings;
 mod kernel_error_entry;
 mod kernel_error_outcome;
@@ -62,22 +65,15 @@ pub use resolution_outcome::ResolutionOutcome;
 pub use run_extraction_pool::run_extraction_pool;
 pub use unsupported_extension_count::UnsupportedExtensionCount;
 pub use write_bundles::write_bundles;
-pub(crate) use count_bundle::count_bundle;
-pub(crate) use detect_framework_names::detect_framework_names;
-pub(crate) use detection_context::DetectionContext;
-pub(crate) use frameworks_named::frameworks_named;
-pub(crate) use elapsed_ms::elapsed_ms;
-pub(crate) use flush_bundles::flush_bundles;
 pub use new_index_result::new_index_result;
 pub use now_ms::now_ms;
-pub(crate) use parse_budget::parse_budget;
-pub(crate) use parse_timeout_entry::parse_timeout_entry;
-pub(crate) use pool_shape::pool_shape;
-pub(crate) use resolve_scoped_step::resolve_scoped_step;
-pub(crate) use resolve_step::resolve_step;
-pub(crate) use watched::{run_watched_pool, PoolEvents};
-pub(crate) use synthesis_step::synthesis_step;
-pub(crate) use with_bundle_batch::with_bundle_batch;
+pub(crate) use {
+    count_bundle::count_bundle, detect_framework_names::detect_framework_names, detection_context::DetectionContext,
+    elapsed_ms::elapsed_ms, flush_bundles::flush_bundles, frameworks_named::frameworks_named, pool_shape::pool_shape,
+    index_repo_with::index_repo_with, parse_budget::parse_budget, parse_timeout_entry::parse_timeout_entry,
+    resolve_scoped_step::resolve_scoped_step, resolve_step::resolve_step, synthesis_step::synthesis_step,
+    watched::{run_watched_pool, PoolClock, PoolEvents, SystemClock}, with_bundle_batch::with_bundle_batch,
+};
 #[cfg(test)]
 mod index_test_support;
 #[cfg(test)]
@@ -92,6 +88,10 @@ mod flush_bundles_tests;
 mod index_options_tests;
 #[cfg(test)]
 mod index_repo_tests;
+#[cfg(test)]
+mod index_repo_cold_build_tests;
+#[cfg(test)]
+mod index_seams_default_tests;
 #[cfg(test)]
 mod kernel_error_entry_tests;
 #[cfg(test)]

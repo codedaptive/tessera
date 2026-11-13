@@ -2,7 +2,6 @@
 
 use std::sync::{Arc, PoisonError};
 use std::thread::JoinHandle;
-use std::time::Instant;
 
 use super::lock_pool::lock_pool;
 use super::pool_slot::PoolSlot;
@@ -57,7 +56,7 @@ fn work_items<T, W: Fn(usize) -> T>(pool: &WatchedPool<T>, work: &W, slot: usize
         }
         let i = s.next;
         s.next += 1;
-        s.slots[slot].running = Some((i, Instant::now()));
+        s.slots[slot].running = Some((i, pool.clock.now()));
         pool.changed.notify_all();
         drop(s);
         let result = work(i);

@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, MutexGuard};
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::abandon_multiplier::ABANDON_MULTIPLIER;
 use super::lock_pool::lock_pool;
@@ -58,7 +58,7 @@ where
             s = lock_pool(pool);
             continue;
         };
-        match head_step(start, budget, late) {
+        match head_step(start, pool.clock.now(), budget, late) {
             HeadStep::Wait(left) => s = wait_changed(pool, s, left),
             HeadStep::Late(budget) => {
                 late = true;
@@ -86,16 +86,16 @@ enum HeadStep {
     Abandon(Duration),
 }
 
-/// The step for a head item taken at `start` with `budget`, `late` once it was reported late: with no budget, wait
-/// as long as it takes; before start + budget (start + `ABANDON_MULTIPLIER` x budget once late), wait until then;
-/// at that time, report it late, then abandon it.
-fn head_step(start: Instant, budget: Option<Duration>, late: bool) -> HeadStep {
+/// The step at `now` for a head item taken at `start` with `budget`, both on the pool's clock, `late` once it was
+/// reported late: with no budget, wait as long as it takes; before start + budget (start + `ABANDON_MULTIPLIER` x
+/// budget once late), wait until then; at that time, report it late, then abandon it.
+fn head_step(start: Duration, now: Duration, budget: Option<Duration>, late: bool) -> HeadStep {
     let Some(budget) = budget else {
         return HeadStep::Wait(None);
     };
     let after = budget * ABANDON_MULTIPLIER;
     let due = start + if late { after } else { budget };
-    match due.checked_duration_since(Instant::now()) {
+    match due.checked_sub(now) {
         Some(left) if !left.is_zero() => HeadStep::Wait(Some(left)),
         _ if !late => HeadStep::Late(budget),
         _ => HeadStep::Abandon(after),
@@ -121,8 +121,8 @@ fn report_arrivals<'a, T>(
     }
 }
 
-/// The slot running `h` and when it took it, unless `h` is not taken yet.
-fn running_head<T>(s: &WatchedState<T>, h: usize) -> Option<(usize, Instant)> {
+/// The slot running `h` and when it took it on the pool's clock, unless `h` is not taken yet.
+fn running_head<T>(s: &WatchedState<T>, h: usize) -> Option<(usize, Duration)> {
     s.slots.iter().enumerate().find_map(|(slot, state)| match state.running {
         Some((i, start)) if i == h && !state.abandoned => Some((slot, start)),
         _ => None,

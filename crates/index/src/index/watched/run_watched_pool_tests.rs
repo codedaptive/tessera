@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Barrier, Mutex};
 use std::time::Duration;
 
-use super::{run_watched_pool, PoolEvents};
+use super::{run_watched_pool, PoolClock, PoolEvents, SystemClock, VirtualClock};
 
 #[derive(Debug, PartialEq, Eq)]
 enum Event {
@@ -84,7 +84,7 @@ fn no_item_past_the_window_starts_while_the_head_is_blocked() {
             i * 10
         }
     });
-    assert_eq!(run_watched_pool(60, 6, 3, work, &mut events), 60);
+    assert_eq!(run_watched_pool(60, 6, 3, work, Arc::new(SystemClock::new()), &mut events), 60);
     assert_eq!(takes(&events), (0..60).map(|i| (i, i * 10)).collect::<Vec<_>>());
     assert_eq!(highest_before_head.load(Ordering::SeqCst), 2);
 }
@@ -98,7 +98,7 @@ fn arrivals_pulse_while_head_is_blocked_but_never_for_the_head() {
         if i == 0 { wait.lock().unwrap().recv().unwrap(); }
         i * 10
     });
-    assert_eq!(run_watched_pool(8, 4, 4, work, &mut events), 8);
+    assert_eq!(run_watched_pool(8, 4, 4, work, Arc::new(SystemClock::new()), &mut events), 8);
     let mut head = 0;
     let mut arrivals = Vec::new();
     for event in &events.log {
@@ -116,7 +116,7 @@ fn arrivals_pulse_while_head_is_blocked_but_never_for_the_head() {
 #[test]
 fn no_budget_takes_real_results_without_late_or_abandonment() {
     let mut events = Events::default();
-    assert_eq!(run_watched_pool(5, 2, 3, Arc::new(|i| i + 10), &mut events), 5);
+    assert_eq!(run_watched_pool(5, 2, 3, Arc::new(|i| i + 10), Arc::new(SystemClock::new()), &mut events), 5);
     assert_eq!(takes(&events), vec![(0, 10), (1, 11), (2, 12), (3, 13), (4, 14)]);
     assert!(!events.log.iter().any(|e| matches!(e, Event::Late(..) | Event::Abandoned(..))));
 }
@@ -136,7 +136,7 @@ fn zero_budget_abandons_blocked_work_and_drops_its_late_result() {
         }
         i + 10
     });
-    assert_eq!(run_watched_pool(5, 2, 3, work, &mut events), 5);
+    assert_eq!(run_watched_pool(5, 2, 3, work, Arc::new(SystemClock::new()), &mut events), 5);
     done.recv().unwrap();
     assert_eq!(takes(&events), vec![(0, 999), (1, 11), (2, 12), (3, 13), (4, 14)]);
     let late = events.log.iter().position(|e| *e == Event::Late(0, Duration::ZERO)).unwrap();
@@ -177,7 +177,7 @@ fn a_panic_after_abandonment_is_not_raised_again() {
         }
         i + 10
     });
-    assert_eq!(run_watched_pool(3, 2, 2, work, &mut events), 3);
+    assert_eq!(run_watched_pool(3, 2, 2, work, Arc::new(SystemClock::new()), &mut events), 3);
     assert_eq!(takes(&events), vec![(0, 999), (1, 11), (2, 12)]);
     assert!(events.log.contains(&Event::Abandoned(0, Duration::ZERO)));
 }
@@ -185,7 +185,7 @@ fn a_panic_after_abandonment_is_not_raised_again() {
 #[test]
 fn a_result_received_without_a_deadline_is_taken_normally() {
     let mut events = Events::default();
-    assert_eq!(run_watched_pool(1, 1, 1, Arc::new(|_| 42), &mut events), 1);
+    assert_eq!(run_watched_pool(1, 1, 1, Arc::new(|_| 42), Arc::new(SystemClock::new()), &mut events), 1);
     assert_eq!(takes(&events), vec![(0, 42)]);
     assert!(!events.log.iter().any(|e| matches!(e, Event::Abandoned(..))));
 }
@@ -193,7 +193,7 @@ fn a_result_received_without_a_deadline_is_taken_normally() {
 #[test]
 fn a_false_take_stops_after_that_item() {
     let mut events = Events { stop_at: Some(9), ..Events::default() };
-    assert_eq!(run_watched_pool(100, 4, 4, Arc::new(|i| i), &mut events), 10);
+    assert_eq!(run_watched_pool(100, 4, 4, Arc::new(|i| i), Arc::new(SystemClock::new()), &mut events), 10);
     assert_eq!(takes(&events), (0..10).map(|i| (i, i)).collect::<Vec<_>>());
 }
 
@@ -208,17 +208,82 @@ fn stop_does_not_wait_for_another_item_past_its_zero_budget() {
         if i == 1 { wait.lock().unwrap().recv().unwrap(); }
         i
     });
-    assert_eq!(run_watched_pool(2, 2, 2, work, &mut events), 1);
+    assert_eq!(run_watched_pool(2, 2, 2, work, Arc::new(SystemClock::new()), &mut events), 1);
     release.send(()).unwrap();
     assert_eq!(takes(&events), vec![(0, 0)]);
     assert!(!events.log.iter().any(|e| matches!(e, Event::Late(1, _) | Event::Abandoned(1, _))));
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum TimedEvent {
+    Late(usize, Duration, Duration),
+    Abandoned(usize, Duration, Duration),
+    Take(usize, usize),
+}
+
+struct TimedEvents {
+    clock: Arc<VirtualClock>,
+    release: Option<mpsc::Sender<()>>,
+    log: Vec<TimedEvent>,
+}
+
+impl PoolEvents<usize> for TimedEvents {
+    fn budget(&mut self, i: usize) -> Option<Duration> {
+        (i == 0).then_some(Duration::from_millis(50))
+    }
+
+    fn arrived(&mut self, _: usize) {}
+
+    fn late(&mut self, i: usize, budget: Duration) {
+        self.log.push(TimedEvent::Late(i, budget, self.clock.now()));
+    }
+
+    fn abandoned(&mut self, i: usize, after: Duration) -> usize {
+        self.log.push(TimedEvent::Abandoned(i, after, self.clock.now()));
+        999
+    }
+
+    fn take(&mut self, i: usize, result: usize) -> bool {
+        self.log.push(TimedEvent::Take(i, result));
+        if i == 0 {
+            self.release.take().unwrap().send(()).unwrap();
+        }
+        true
+    }
+}
+
+#[test]
+fn positive_budget_fires_late_and_abandonment_at_one_and_three_times_budget() {
+    let clock = Arc::new(VirtualClock::new());
+    let (release, wait) = mpsc::channel();
+    let (finished, done) = mpsc::channel();
+    let wait = Mutex::new(wait);
+    let work = Arc::new(move |i| {
+        if i == 0 {
+            wait.lock().unwrap().recv().unwrap();
+            finished.send(()).unwrap();
+        }
+        i + 10
+    });
+    let mut events = TimedEvents { clock: clock.clone(), release: Some(release), log: Vec::new() };
+
+    assert_eq!(run_watched_pool(4, 2, 3, work, clock, &mut events), 4);
+    done.recv().unwrap();
+    assert_eq!(events.log, vec![
+        TimedEvent::Late(0, Duration::from_millis(50), Duration::from_millis(50)),
+        TimedEvent::Abandoned(0, Duration::from_millis(150), Duration::from_millis(150)),
+        TimedEvent::Take(0, 999),
+        TimedEvent::Take(1, 11),
+        TimedEvent::Take(2, 12),
+        TimedEvent::Take(3, 13),
+    ]);
 }
 
 #[test]
 fn a_worker_panic_is_raised_again() {
     let outcome = std::panic::catch_unwind(|| {
         let mut events = Events::default();
-        run_watched_pool(20, 3, 4, Arc::new(|i| if i == 5 { panic!("item 5") } else { i }), &mut events)
+        run_watched_pool(20, 3, 4, Arc::new(|i| if i == 5 { panic!("item 5") } else { i }), Arc::new(SystemClock::new()), &mut events)
     });
     assert!(outcome.is_err());
 }
