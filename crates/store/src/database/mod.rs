@@ -9,6 +9,7 @@
 mod base;
 mod counts;
 mod explore;
+mod keys;
 mod layered;
 mod query;
 mod reads;
@@ -25,6 +26,8 @@ pub use counts::GraphCounts;
 pub use explore::DominantFileResult;
 pub use explore::NameSubstringMatch;
 pub use explore::NameSubstringOptions;
+pub use keys::EdgeKey;
+pub use keys::ReferenceKey;
 pub use layered::CatalogReads;
 pub use layered::CountReads;
 pub use layered::EdgeReads;
