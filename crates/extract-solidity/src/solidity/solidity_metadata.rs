@@ -1,0 +1,29 @@
+//! Solidity's signature, visibility and constness (fork solidity.ts:94-142).
+
+use super::{solidity_signature, SolidityExtractor};
+use ::extract_base::tree_sitter::MetadataHooks;
+use ::shared::Visibility;
+use ::tree_sitter::Node;
+
+impl MetadataHooks for SolidityExtractor {
+    fn signature(&self, node: Node, source: &str) -> Option<String> {
+        Some(solidity_signature(node, source))
+    }
+    /// `external` is public here: callable from outside the contract.
+    fn visibility_in(&self, node: Node, source: &str) -> Option<Visibility> {
+        let mut cursor = node.walk();
+        let visibility = node
+            .named_children(&mut cursor)
+            .filter(|child| child.kind() == "visibility")
+            .find_map(|child| match source[child.byte_range()].trim() {
+                "public" | "external" => Some(Visibility::Public),
+                "private" => Some(Visibility::Private),
+                "internal" => Some(Visibility::Internal),
+                _ => None,
+            });
+        visibility
+    }
+    fn is_const(&self, node: Node) -> bool {
+        node.kind() == "constant_variable_declaration"
+    }
+}

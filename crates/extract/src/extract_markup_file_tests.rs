@@ -7,9 +7,9 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 
-/// The markup extractors and the native grammar-driven Erlang extractor reached through this entry.
-const HANDLED: [Language; 7] =
-    [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Liquid, Language::Xml, Language::Erlang];
+/// The markup extractors and the native grammar-driven Erlang and Solidity extractors reached through this entry.
+const HANDLED: [Language; 8] =
+    [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Liquid, Language::Xml, Language::Erlang, Language::Solidity];
 
 #[test]
 fn file_level_languages_give_an_empty_result() {
