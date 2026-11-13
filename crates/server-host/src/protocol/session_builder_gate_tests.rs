@@ -235,3 +235,37 @@ fn real_and_symlink_spellings_with_a_missing_tail_share_the_held_index() {
     assert_eq!(ensures(&h.builder).len(), 1);
     assert_eq!(h.count(), 3);
 }
+
+#[test]
+fn admission_gate_refused_outer_index_does_not_ensure() {
+    let tmp = TempDir::new("admission-gate-refused");
+    let outer = tmp.join("outer");
+    let workspace = outer.join("workspace");
+    std::fs::create_dir_all(workspace.join("svc")).unwrap();
+    marker(&outer);
+    let h = Harness::new(&workspace, None);
+    h.outcome(ProjectEnsureOutcome::Ready { root: outer });
+
+    assert_text(call(&h.session, &workspace.join("svc")), HANDLER_TEXT);
+    assert_eq!(h.count(), 1);
+    assert!(ensures(&h.builder).is_empty(), "refused index must not be held");
+}
+
+#[test]
+fn admission_gate_admitted_index_is_ensured() {
+    let tmp = TempDir::new("admission-gate-admitted");
+    let workspace = tmp.join("outer/workspace");
+    std::fs::create_dir_all(workspace.join("svc")).unwrap();
+    marker(&workspace);
+    let h = Harness::new(&workspace, None);
+    h.outcome(ProjectEnsureOutcome::Ready { root: workspace.clone() });
+    let workspace_root = std::fs::canonicalize(&workspace).unwrap();
+    let path = workspace_root.join("svc");
+
+    assert_text(call(&h.session, &path), HANDLER_TEXT);
+    assert_eq!(h.count(), 1);
+    assert_eq!(
+        ensures(&h.builder),
+        [format!("ensure {} {}", path.display(), workspace_root.display())]
+    );
+}
