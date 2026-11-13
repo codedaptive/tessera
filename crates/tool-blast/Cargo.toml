@@ -14,3 +14,6 @@ shared = { path = "../shared" }
 store = { path = "../store" }
 tool-support = { path = "../tool-support" }
 vcs = { path = "../vcs" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
