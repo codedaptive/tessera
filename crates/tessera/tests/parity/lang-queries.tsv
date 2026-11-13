@@ -53,8 +53,12 @@ swift	search	correct-grammar	Grammar	-l	5	-j
 swift	search	correct-tokenizer	Tokenizer	-l	5	-j
 rust	callers	correct-numeric-identifier	numeric_identifier	-l	50	-j
 rust	callees	correct-prerelease-identifier	prerelease_identifier	-l	50	-j
+rust	callees	correct-prerelease-identifier.mcp	prerelease_identifier	-l	50
 rust	callees	correct-dot	dot	-l	50	-j
+rust	callees	correct-dot.mcp	dot	-l	50
 rust	search	correct-version-req	VersionReq	-l	5	-j
 objc	callees	correct-execute-update	executeUpdate:	-l	50	-j
 objc	callees	correct-in-transaction	inTransaction:	-l	50	-j
+objc	callees	correct-in-transaction.mcp	inTransaction:	-l	50
 objc	search	correct-result-set	FMResultSet	-l	5	-j
+objc	search	correct-result-set.mcp	FMResultSet	-l	5
