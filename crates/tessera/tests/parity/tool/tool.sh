@@ -28,8 +28,8 @@
 # HOME), PARITY_FORK (fork only: the built checkout); optional PARITY_IDLE_MS (how long an unused database stays
 # open; both tools hand it to their server as CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS) and PARITY_COLD_BUILD_DELAY_MS
 # (holds each cold build open that long, so a queue can be observed; both tools hand it to their builder as
-# CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS, and the hold takes effect only where that builder reads it). Every Tessera child also runs with CODEGRAPH_BUILDER_EXIT_GRACE_MS=0, so its
-# builder exits at stop.
+# CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS, and the hold takes effect only where that builder reads it). Every Tessera
+# child also runs with CODEGRAPH_BUILDER_EXIT_GRACE_MS=0, so its builder exits at stop.
 # Tessera: TESSERA_BIN (executable regular file), optional TESSERA_COMMIT (version label; otherwise binary sha256).
 # PARITY_READY_POLL_S (default 2) and PARITY_READY_TIMEOUT_S (default 1200) bound Tessera's status readiness polling
 # and its `init -y .` run (index takes up to twice the timeout: init, then the poll);
