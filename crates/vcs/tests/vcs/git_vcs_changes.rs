@@ -5,6 +5,7 @@
 
 use std::fs;
 use std::path::Path;
+use std::process::Command;
 
 use shared::test_repo::{git, init_repo, TempDir};
 use vcs::{ChangeKind, ChangedPath, Changes, ChangesSince, GitVcs, Revision, Vcs, VcsError};
@@ -71,12 +72,12 @@ fn common_ancestor_is_where_a_branch_was_cut() {
 fn common_ancestor_is_none_without_shared_history() {
     let tmp = TempDir::new("vcs-ancestor-orphan");
     let repo = init_repo(&tmp.join("repo"));
-    let first = git_out(&repo, &["rev-parse", "--abbrev-ref", "HEAD"]);
+    let first_branch = git_out(&repo, &["rev-parse", "--abbrev-ref", "HEAD"]);
     git(&repo, &["checkout", "-q", "--orphan", "other"]);
     git(&repo, &["rm", "-rfq", "."]);
     fs::write(repo.join("other.ts"), "o\n").unwrap();
     commit_all(&repo, "other root");
-    assert_eq!(GitVcs::default().common_ancestor(&repo, &first), Ok(None));
+    assert_eq!(GitVcs::default().common_ancestor(&repo, &first_branch), Ok(None));
 }
 
 #[test]
@@ -159,6 +160,31 @@ fn changes_with_nothing_changed_are_empty_with_an_empty_patch() {
     assert_eq!(
         GitVcs::default().changes(&repo, &since(&base)),
         Ok(Some(Changes { paths: vec![], patch: Some(String::new()) }))
+    );
+}
+
+#[test]
+fn changes_keep_the_paths_with_no_patch_when_only_the_patch_pass_fails() {
+    let tmp = TempDir::new("vcs-changes-no-patch");
+    let repo = init_repo(&tmp.join("repo"));
+    let base = head(&repo);
+    // A deleted file's status line needs only the ids git already has; its patch must read the old content. With
+    // that blob gone, the patch pass alone fails. (A modified file would not do: porcelain `git diff` reads the old
+    // blob's size to drop stat-only changes, so its status pass would fail too.)
+    let blob = git_out(&repo, &["rev-parse", &format!("{}:README.md", base.0)]);
+    let object = repo.join(".git/objects").join(&blob[..2]).join(&blob[2..]);
+    let mut writable = fs::metadata(&object).unwrap().permissions();
+    writable.set_readonly(false);
+    fs::set_permissions(&object, writable).unwrap();
+    fs::remove_file(object).unwrap();
+    fs::remove_file(repo.join("README.md")).unwrap();
+    let plain_git =
+        |args: &[&str]| Command::new("git").args(args).current_dir(&repo).output().unwrap().status.success();
+    assert!(plain_git(&["diff", "--name-status", &base.0, "--"]), "the status pass still succeeds");
+    assert!(!plain_git(&["diff", &base.0, "--"]), "the patch pass fails");
+    assert_eq!(
+        GitVcs::default().changes(&repo, &since(&base)),
+        Ok(Some(Changes { paths: vec![changed("README.md", ChangeKind::Deleted)], patch: None }))
     );
 }
 

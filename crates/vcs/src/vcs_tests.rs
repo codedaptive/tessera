@@ -31,7 +31,10 @@ fn unit_a_common_ancestor_defaults_to_unavailable() {
 
 #[test]
 fn unit_a_changes_defaults_to_unavailable() {
-    assert_eq!(UnsupportedVcs.changes(Path::new("/any"), &crate::ChangesSince::LastRevision), Err(VcsError::Unavailable));
+    assert_eq!(
+        UnsupportedVcs.changes(Path::new("/any"), &crate::ChangesSince::LastRevision),
+        Err(VcsError::Unavailable)
+    );
 }
 
 #[test]
