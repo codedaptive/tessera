@@ -1,8 +1,10 @@
 //! A `WatchSync` over a real watcher and a real store, for the watch-sync validation tests: the repository
 //! cold-built into a store outside it, the store-backed runner (`sync_with_store`) with a switch that makes it report
-//! a held writer lock, and waits on the syncs it commits (never sleeps). `has_node` and `live` mirror the
-//! ones in crates/tessera/tests/sync/watch_sync_support.rs; this `live` keeps the lock switch, the degrade channel and
-//! the call log that these tests use, which the measurement's copy there does not need.
+//! a held writer lock, and waits on the syncs it commits or the degrade it reports (never sleeps). The OS can fail
+//! to deliver one file's event, so `until_rewriting` and `degrade_rewriting` re-apply a step a few times while it is
+//! not seen before the hang-guarded wait. `has_node` and `live` mirror the ones in
+//! crates/tessera/tests/sync/watch_sync_support.rs; this `live` keeps the lock switch, the degrade channel and the
+//! call log that these tests use, which the measurement's copy there does not need.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -23,6 +25,8 @@ use ::watcher::WatchProbe;
 use ::watch_sync::WatchSync;
 use ::watch_sync::WatchSyncError;
 use ::watch_sync::WatchSyncOptions;
+
+use crate::support::FILE_EVENT_HANG_GUARD;
 
 pub struct Live {
     pub sync: WatchSync,
@@ -80,6 +84,62 @@ pub fn until(live: &Live, limit: Duration, holds: impl Fn(&Store) -> bool) -> Du
         let left = limit.checked_sub(began.elapsed()).expect("the store did not follow in time");
         live.synced.recv_timeout(left).expect("the store did not follow in time");
     }
+}
+
+/// How long one write of a step is waited on before the same step is written again. A rewrite cadence, not a
+/// delivery bound under test: a step seen later still counts, and only `FILE_EVENT_HANG_GUARD` ends the asserted wait.
+const REWRITE_WAIT: Duration = Duration::from_secs(5);
+
+/// Most rewrites of a step after its first write. Mirrors `MAX_PROBES` in the watcher's validation support: each
+/// rewrite is a fresh write the OS must report, so a stream that stays silent past them is not one dropped event.
+const MAX_REWRITES: usize = 3;
+
+/// Waits until `holds` is true of a fresh reader on the store, like `until`, but FSEvents can fail to deliver one
+/// file's event in a fresh process, so while a round of `REWRITE_WAIT` passes without it, `rewrite` re-applies the
+/// same step (a fresh OS event), at most `MAX_REWRITES` times; then `until` waits under the hang guard. Returns the
+/// elapsed time of the decisive wait only: the round that saw `holds`, or the final `until`.
+pub fn until_rewriting(live: &Live, holds: impl Fn(&Store) -> bool, rewrite: impl Fn()) -> Duration {
+    for rewrites in 1..=MAX_REWRITES {
+        if let Some(took) = within(live, REWRITE_WAIT, &holds) {
+            eprintln!("outcome: the store followed after {} rewrite(s)", rewrites - 1);
+            return took;
+        }
+        rewrite();
+        eprintln!("rewrite {rewrites}: the store did not follow within {REWRITE_WAIT:?}; the step was written again");
+    }
+    let took = until(live, FILE_EVENT_HANG_GUARD, holds);
+    eprintln!("outcome: the store followed after {MAX_REWRITES} rewrites, under the hang guard");
+    took
+}
+
+/// Whether `holds` becomes true of a fresh reader within `window`, checking before each wait and after each
+/// committed sync; the elapsed time when it does.
+fn within(live: &Live, window: Duration, holds: impl Fn(&Store) -> bool) -> Option<Duration> {
+    let began = Instant::now();
+    loop {
+        if holds(&Store::open_reader(&live.db).unwrap()) {
+            return Some(began.elapsed());
+        }
+        live.synced.recv_timeout(window.checked_sub(began.elapsed())?).ok()?;
+    }
+}
+
+/// Waits for the watcher's degrade while the runner has had no call, rewriting the step with `rewrite` after each
+/// `REWRITE_WAIT` that passes with neither (at most `MAX_REWRITES` times): an edit whose event the OS never
+/// delivered never reaches the runner, so it can never degrade. Once the runner has had a call, or past the
+/// rewrites, the degrade is waited on under the hang guard.
+pub fn degrade_rewriting(live: &Live, rewrite: impl Fn()) -> String {
+    for rewrites in 1..=MAX_REWRITES {
+        if let Ok(reason) = live.degrades.recv_timeout(REWRITE_WAIT) {
+            return reason;
+        }
+        if !live.calls.lock().unwrap().is_empty() {
+            break;
+        }
+        rewrite();
+        eprintln!("rewrite {rewrites}: no runner call within {REWRITE_WAIT:?}; the step was written again");
+    }
+    live.degrades.recv_timeout(FILE_EVENT_HANG_GUARD).expect("a degrade past the retry budget")
 }
 
 /// Whether the store indexes `path`.
