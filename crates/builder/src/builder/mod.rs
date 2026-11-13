@@ -28,9 +28,13 @@ mod builder_timings;
 mod builder_timings_default;
 mod builder_to_server;
 mod builder_to_server_to_line;
+mod build_outcome;
 mod caught_up;
 mod clean_up_queue;
+mod cold_build_delay;
+mod cold_build_delay_wait;
 mod cold_build_job;
+mod cold_build_knob_delay;
 mod drain_root;
 mod ensure_outcome;
 mod ensure_root;
@@ -55,6 +59,7 @@ mod open_index_writer;
 mod open_job;
 mod poll_holds;
 mod poll_tick;
+mod process_env;
 mod queue_watch_sync;
 mod rearm_watch;
 mod rebuild_fences;
@@ -155,7 +160,15 @@ mod caught_up_tests;
 #[cfg(test)]
 mod clean_up_queue_tests;
 #[cfg(test)]
+mod build_outcome_tests;
+#[cfg(test)]
+mod cold_build_delay_tests;
+#[cfg(test)]
+mod cold_build_delay_wait_tests;
+#[cfg(test)]
 mod cold_build_job_tests;
+#[cfg(test)]
+mod cold_build_knob_delay_tests;
 #[cfg(test)]
 mod drain_root_tests;
 #[cfg(test)]
@@ -188,6 +201,8 @@ mod pending_push_tests;
 mod poll_holds_tests;
 #[cfg(test)]
 mod poll_tick_tests;
+#[cfg(test)]
+mod process_env_tests;
 #[cfg(test)]
 mod queue_watch_sync_tests;
 #[cfg(test)]
