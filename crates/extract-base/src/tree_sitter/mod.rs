@@ -41,6 +41,7 @@ mod pop_scope;
 mod position;
 mod push_scope;
 mod symbol_metadata;
+mod visit_from_hook;
 mod visit_function_body;
 mod visit_node;
 mod visit_parameter_defaults;
@@ -156,6 +157,8 @@ mod test_support;
 mod tree_sitter_extractor_tests;
 #[cfg(test)]
 mod visit_function_body_tests;
+#[cfg(test)]
+mod visit_from_hook_tests;
 #[cfg(test)]
 mod visit_node_tests;
 #[cfg(test)]
