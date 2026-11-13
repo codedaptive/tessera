@@ -6,9 +6,9 @@ use std::path::Path;
 /// The server's side of the index builder: the builder does every index write and the server is its only
 /// client (docs/SPEC-codegraph-server-2026-10-30.md item 9). An engine asks it to `ensure` when a call's index
 /// is not already open and held, or may need a seed or rebuild. A tool asks it to `sync` a root through the
-/// session's fresh-sync handle. Its table asks it to `release` roots it lets
-/// go of; the maintenance timer asks it to `run_maintenance`. Whoever made the engine `stop`s it once the
-/// engine has shut down. A builder that cannot help answers `None`.
+/// session's fresh-sync handle. The engine's table asks it to `release` roots it lets go of; the maintenance
+/// timer asks it to `run_maintenance`. Whoever made the engine `stop`s it once the engine has shut down.
+/// A builder that cannot help answers `None`.
 pub trait ProjectBuilder: Send + Sync {
     /// Have the index that answers `project_path` held, or its build queued, for a session anchored at
     /// `anchor_root`. Returns once the builder has answered (or given up), with its lifecycle outcome.
