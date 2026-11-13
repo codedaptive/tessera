@@ -1,2 +1,48 @@
 //! The project registry (the fork's `worktree-lifecycle/project-registry.ts`): one record per root the builder gave an
 //! index of its own, under `<state dir>/projects/`, so a later teardown can find it and reclaim only that index.
+
+mod copy_in_applies;
+mod is_stale_record_lock;
+mod merge_record;
+mod next_pause;
+mod now_iso;
+mod parse_record;
+mod project_flags;
+mod record_path;
+mod register_options;
+mod register_project;
+mod registered_project;
+mod registered_project_of;
+mod registry_dir;
+mod with_record_lock;
+pub use copy_in_applies::copy_in_applies;
+pub use is_stale_record_lock::is_stale_record_lock;
+pub use merge_record::merge_record;
+pub use next_pause::next_pause;
+pub use parse_record::parse_record;
+pub use project_flags::{PROJECT_FLAG_PINNED, PROJECT_FLAG_SEEDED};
+pub use record_path::record_path;
+pub use register_options::RegisterOptions;
+pub use register_project::register_project;
+pub use registered_project::RegisteredProject;
+pub use registered_project_of::registered_project_of;
+pub use registry_dir::registry_dir;
+pub use with_record_lock::with_record_lock;
+#[cfg(test)]
+mod is_stale_record_lock_tests;
+#[cfg(test)]
+mod merge_record_tests;
+#[cfg(test)]
+mod next_pause_tests;
+#[cfg(test)]
+mod parse_record_tests;
+#[cfg(test)]
+mod project_flags_tests;
+#[cfg(test)]
+mod record_path_tests;
+#[cfg(test)]
+mod registered_project_tests;
+#[cfg(test)]
+mod register_options_tests;
+#[cfg(test)]
+mod registry_dir_tests;
