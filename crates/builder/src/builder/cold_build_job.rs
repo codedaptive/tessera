@@ -5,7 +5,9 @@ use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use super::build_outcome::build_outcome;
-use super::cold_build_knob_wait::cold_build_knob_wait;
+use super::cold_build_delay_wait::wait_cold_build_delay;
+use super::cold_build_knob_delay::cold_build_knob_delay;
+use super::process_env::process_env;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
 use ::host_lock::writer::release_writer_lock;
@@ -44,7 +46,9 @@ const FENCED: &str = "the cold build was not started: an index rebuild holds the
 pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), WatchSyncError> {
     let path = Path::new(root);
     let wait = || {
-        cold_build_knob_wait(shared, |name| std::env::var(name).ok(), || {});
+        if let Some(delay) = cold_build_knob_delay(process_env) {
+            wait_cold_build_delay(shared, delay, || {});
+        }
     };
     let outcome = build(shared, path, wait, build_project_index);
     let mut state = shared.lock();
@@ -68,8 +72,9 @@ where
     build_with_wait(shared, root, || {}, compose)
 }
 
-/// Lets tests observe when the knob wait runs; the job passes a closure that runs `cold_build_knob_wait` (it reads
-/// the knob then and waits only when it is set), and `build_project_index`.
+/// Lets tests observe when the knob wait runs; the job passes a closure that reads the knob then
+/// (`cold_build_knob_delay` over `process_env`) and runs `wait_cold_build_delay` only when it is set, and
+/// `build_project_index`.
 #[cfg(test)]
 pub(super) fn build_with_wait<W, F>(shared: &ServiceShared, root: &Path, wait: W, compose: F) -> Result<(), WatchSyncError>
 where
