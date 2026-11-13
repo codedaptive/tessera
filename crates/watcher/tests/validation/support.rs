@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, Receiver};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::Once;
 use std::time::Duration;
 
@@ -64,28 +64,59 @@ pub fn read_again(set: &ChangeSet) -> Vec<String> {
     paths
 }
 
-/// How many probe files `first_named_with_probes` writes before it fails: each probe is a fresh write the OS must
+/// The cap on each of `first_named_with_probes`'s two retries, counted separately: re-applies of the test's step
+/// after `SILENCE_WAIT` with no change set, and probe files after nameless rescans. Each is a fresh write the OS must
 /// report, so a fourth nameless rescan in a row, after three probes, is a watcher that never names, not one dropped
 /// burst.
 const MAX_PROBES: usize = 3;
 
+/// How long `next_reapplying` waits before it applies the test's step again: a re-apply cadence, not a delivery
+/// bound. A change set that arrives later still counts; only `FILE_EVENT_HANG_GUARD` ends the asserted wait.
+const SILENCE_WAIT: Duration = Duration::from_secs(5);
+
+const NO_SET: &str = "a change set before the file-event hang guard expires";
+
 /// The next change set, waited on (never slept for) under `FILE_EVENT_HANG_GUARD`, not a delivery bound.
 pub fn next(sets: &Receiver<ChangeSet>) -> ChangeSet {
-    sets.recv_timeout(FILE_EVENT_HANG_GUARD).expect("a change set before the file-event hang guard expires")
+    sets.recv_timeout(FILE_EVENT_HANG_GUARD).expect(NO_SET)
+}
+
+/// The next change set. While `*reapplied` is under `MAX_PROBES`, each `SILENCE_WAIT` that delivers none calls
+/// `reapply` and adds one to `*reapplied`; past that cap it waits as `next` does, under the hang guard.
+pub fn next_reapplying(sets: &Receiver<ChangeSet>, reapplied: &mut usize, reapply: impl Fn()) -> ChangeSet {
+    while *reapplied < MAX_PROBES {
+        match sets.recv_timeout(SILENCE_WAIT) {
+            Ok(set) => return set,
+            Err(RecvTimeoutError::Timeout) => {
+                reapply();
+                *reapplied += 1;
+                eprintln!("reapply {reapplied}: no change set within {SILENCE_WAIT:?}; the step was applied again");
+            }
+            Err(RecvTimeoutError::Disconnected) => panic!("{NO_SET}"),
+        }
+    }
+    next(sets)
 }
 
 /// The first change set that names a path (in `added`, `changed` or `removed`), with the probe files written while
-/// waiting for it, each wait under `next`'s hang guard. A set that names nothing must be a full rescan: FSEvents
+/// waiting for it. Each wait is `next_reapplying`'s with one re-apply count for the whole call: silence calls
+/// `reapply`, the test's own step again, at most `MAX_PROBES` times, and re-applies are not listed as probes because
+/// they touch only the test's own paths. A set that names nothing must be a full rescan: FSEvents
 /// coalesces or drops its history under load (notify reports MustScanSubDirs as a rescan of the folder), the
 /// watcher sets `full_rescan` (crates/watcher/src/watcher/watch_state_handle_event.rs:44-48) and names nothing for a
 /// known folder (watch_state_handle_path.rs:28-32), and the dropped file's own event never comes: `ChangeSet`'s
 /// "the OS dropped events" (change_set.rs:13-15). After each such set this writes a new file `src/probe{n}.rs` under
 /// the watched subfolder and waits again, at most `MAX_PROBES` times: a watcher that answers every probe with a
-/// nameless rescan fails at that cap, and one that goes silent fails at the hang guard.
-pub fn first_named_with_probes(sets: &Receiver<ChangeSet>, root: &Path) -> (ChangeSet, Vec<String>) {
+/// nameless rescan fails at that cap, and one that stays silent past the re-applies fails at the hang guard.
+pub fn first_named_with_probes(
+    sets: &Receiver<ChangeSet>,
+    root: &Path,
+    reapply: impl Fn(),
+) -> (ChangeSet, Vec<String>) {
     let mut probes = Vec::new();
+    let mut reapplied = 0;
     loop {
-        let set = next(sets);
+        let set = next_reapplying(sets, &mut reapplied, &reapply);
         if !(set.added.is_empty() && set.changed.is_empty() && set.removed.is_empty()) {
             return (set, probes);
         }
