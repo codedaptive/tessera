@@ -25,6 +25,9 @@ mod synthesize_store;
 mod write_synthesized_edges;
 
 pub mod interface;
+pub mod jsx_code;
+pub mod js_code_binds_name;
+pub mod react_component;
 pub mod mybatis;
 
 pub use enclosing_fn::enclosing_fn;
