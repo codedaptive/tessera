@@ -19,8 +19,9 @@ pub trait Tool: Send + Sync {
     /// is a fault the tool could not express as an answer, sent as a JSON-RPC internal error with the message.
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String>;
 
-    /// Answers a call with trusted session context. Tools that need session-local state or builder
-    /// presence override this method; other tools receive the same call through `call` unchanged.
+    /// Answers a call with trusted session context. Tools that need session-local state, builder
+    /// presence or a fresh-sync handle override this method; other tools receive the same call through `call`
+    /// unchanged.
     fn call_in_session(&self, call: &ToolCall, _session: &SessionCall<'_>) -> Result<ToolResult, String> {
         self.call(call)
     }
