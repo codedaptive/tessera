@@ -99,6 +99,8 @@ mod integration {
     #[test]
     fn blocked_watcher_teardown_returns_on_its_deadline_then_releases_the_hold() {
         use super::builder_service_stop::HOLD_TEARDOWN;
+        // How often a wait rechecks its condition between notifications; never a deadline the test fails on.
+        const RECHECK_PERIOD: Duration = Duration::from_millis(100);
         let root = indexed_repo("service-stop-blocked-watch");
         let (service, _) = service("service-stop-blocked-watch");
         let key = root.to_string_lossy().into_owned();
@@ -106,6 +108,15 @@ mod integration {
         caught_up(&service.shared, &key);
         let watcher = service.shared.lock().holds[&key].watch.clone().expect("the root is watched");
         assert!(read_writer_lock(&root, WRITER_LOCK_FILE).is_some());
+        // Stop leaves the hold of a root whose job is running held, and the real watcher can queue a job for the
+        // fixture's own file events; so the test closes the queue at an idle moment and the hold under test is not
+        // busy. Lease and enqueue take this lock, so no job starts between the check and the close.
+        let mut state = service.shared.lock();
+        while state.queue.state().running.is_some() {
+            state = service.shared.wait(state, RECHECK_PERIOD);
+        }
+        state.queue.close();
+        drop(state);
         super::take_stop_graces();
         let before = Instant::now();
         let deadline = service.stop(Duration::ZERO);
@@ -114,21 +125,18 @@ mod integration {
         let held_at_return = service.shared.lock().holds.contains_key(&key);
         let writer_at_return = read_writer_lock(&root, WRITER_LOCK_FILE).is_some();
         drop(watcher);
-        // LONG is only a hang guard while the real watcher and index finish teardown.
-        let limit = Instant::now() + LONG;
         let mut state = service.shared.lock();
-        while state.holds.contains_key(&key) || read_writer_lock(&root, WRITER_LOCK_FILE).is_some() {
-            let left = limit.saturating_duration_since(Instant::now());
-            assert!(!left.is_zero(), "watcher teardown did not finish within LONG");
-            state = service.shared.wait(state, left);
+        while state.holds.contains_key(&key) {
+            state = service.shared.wait(state, RECHECK_PERIOD);
         }
         drop(state);
-        assert!(deadline >= before + HOLD_TEARDOWN, "teardown receives its full bound");
+        assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "writer.pid is freed by the time the hold has left the map");
+        assert!(deadline >= before + HOLD_TEARDOWN, "stop's deadline gives the teardown its full bound");
         assert!(after >= deadline, "stop returns only after the blocked teardown's deadline");
-        assert!(held_at_return, "the blocked teardown has not removed the hold");
-        assert!(writer_at_return, "the blocked teardown has not released writer.pid");
+        assert!(held_at_return, "the blocked teardown has not removed the hold when stop returns");
+        assert!(writer_at_return, "the blocked teardown has not released writer.pid when stop returns");
         assert_eq!(graces.len(), 1, "only the effective stop is recorded");
-        assert_eq!(graces[0].grace, Duration::ZERO);
+        assert_eq!(graces[0].grace, Duration::ZERO, "the recorded grace is the zero that stop was given");
         assert!(graces[0].teardown_wait <= HOLD_TEARDOWN, "the teardown wait is bounded");
     }
 

@@ -6,7 +6,8 @@
 //!
 //! The positive reaches private `Foo::bar` in another file through the validated factory chain. Negative controls
 //! reject unvalidated namesakes and non-call references; import and script controls preserve their own routing.
-//! The driver's outer Swift type, generic-parameter and Rust scope gates still apply to the retry's result.
+//! The driver's outer Go target-kind, Swift type, generic-parameter and Rust scope gates still apply to the retry's
+//! result.
 
 use ::resolve_base::driver::ImportStrategy;
 use super::ReferenceResolver;
