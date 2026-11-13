@@ -1,7 +1,15 @@
 //! Standard-library method names.
 
 use super::is_std_method_name::is_std_method_name;
+use crate::name_match::is_std_method_name as public_is_std_method_name;
 use ::shared::Language;
+
+#[test]
+fn is_std_method_name_public_path_dispatches_by_language() {
+    assert!(public_is_std_method_name(Language::Rust, "unwrap"));
+    assert!(public_is_std_method_name(Language::Swift, "sorted"));
+    assert!(!public_is_std_method_name(Language::Kotlin, "sorted"));
+}
 
 #[test]
 fn swifts_list_and_none_yet_for_the_others() {

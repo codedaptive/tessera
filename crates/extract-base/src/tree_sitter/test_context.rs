@@ -1,6 +1,7 @@
 //! Test-only context construction for isolated node, scope and hook behaviour.
 
 use super::{test_support::Config, ExtractorContext, LanguageExtractor};
+use crate::ExtractCancel;
 use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
@@ -14,6 +15,7 @@ pub fn with_context<T>(
     let mut parser = ::tree_sitter::Parser::new();
     parser.set_language(&config.grammar()).unwrap();
     let tree = parser.parse(source, None).unwrap();
+    let cancel = ExtractCancel::new();
     let mut ctx = ExtractorContext {
         file_path: "src/test.rs",
         source,
@@ -33,6 +35,7 @@ pub fn with_context<T>(
         walk_declared_types: false,
         cpp_brace: None,
         owns_objects: Default::default(),
+        cancel: &cancel,
     };
     let file = crate::markup::markup_node(
         "file:src/test.rs".into(),

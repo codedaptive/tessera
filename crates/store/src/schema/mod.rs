@@ -1,10 +1,19 @@
 //! The store's format: its tables, indexes and migrations as a PersistenceKit `SchemaDeclaration`, the kit id its
-//! version is recorded under, and that version.
+//! version is recorded under, that version, and the `project_metadata` keys and values that mark a store file's
+//! layer kind.
 
+mod base_content_revision_key;
+mod edge_overrides_table;
 mod edges_table;
 mod files_table;
+mod layer_kind_index;
+mod layer_kind_key;
+mod layer_kind_overlay;
 mod nodes_table;
+mod overlay_migration;
+mod path_tombstones_table;
 mod project_metadata_table;
+mod reference_overrides_table;
 mod search_counts_migration;
 mod search_lengths_table;
 mod search_terms_table;
@@ -14,9 +23,21 @@ pub mod store_schema;
 mod store_schema_version;
 mod synthesis_inputs_migration;
 mod unresolved_refs_table;
+pub use base_content_revision_key::BASE_CONTENT_REVISION_KEY;
+pub use layer_kind_index::LAYER_KIND_INDEX;
+pub use layer_kind_key::LAYER_KIND_KEY;
+pub use layer_kind_overlay::LAYER_KIND_OVERLAY;
 pub use store_kit_id::STORE_KIT_ID;
 pub use store_schema::store_schema;
 pub use store_schema_version::STORE_SCHEMA_VERSION;
+#[cfg(test)]
+mod edge_overrides_table_tests;
+#[cfg(test)]
+mod overlay_migration_tests;
+#[cfg(test)]
+mod path_tombstones_table_tests;
+#[cfg(test)]
+mod reference_overrides_table_tests;
 #[cfg(test)]
 mod search_counts_migration_tests;
 #[cfg(test)]

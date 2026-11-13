@@ -4,15 +4,19 @@ use ::extract_preparse::ccpp::{CExtractor, CppExtractor};
 use ::extract_preparse::cppmacro::append_cpp_macro_methods;
 use ::extract_preparse::preparse::pre_parse;
 use ::extract_base::swift::SwiftExtractor;
-use ::extract_base::tree_sitter::{extract_tree_sitter, LanguageExtractor};
-use ::extract_base::KernelError;
+use ::extract_base::tree_sitter::{extract_tree_sitter_with, LanguageExtractor};
+use ::extract_base::{ExtractCancel, KernelError};
 use ::shared::{ExtractionResult, Language};
 
+/// A `Defer` in `err` runs the language's walker under the stack guard, stopped by `cancel`: a set token gives
+/// `Cancelled`, and a stack overflow in the walk gives back the original `Defer`. Any other error, or a language
+/// without a walker, returns `err` unchanged.
 pub(crate) fn walker_fallback(
     file_path: &str,
     content: &str,
     language: Language,
     err: KernelError,
+    cancel: &ExtractCancel,
 ) -> Result<ExtractionResult, KernelError> {
     if !matches!(err, KernelError::Defer(_)) {
         return Err(err);
@@ -20,10 +24,11 @@ pub(crate) fn walker_fallback(
     let Some(extractor) = walker_extractor(language) else {
         return Err(err);
     };
-    let mut result = ::kernel::stack::run_guarded(|| {
-        Ok(extract_tree_sitter(file_path, content, extractor.as_ref()))
+    let walked = ::kernel::stack::run_guarded(|| {
+        Ok(extract_tree_sitter_with(file_path, content, extractor.as_ref(), cancel))
     })
     .map_err(|_| err)?;
+    let mut result = walked?;
     if language == Language::Cpp {
         append_cpp_macro_methods(
             &mut result,

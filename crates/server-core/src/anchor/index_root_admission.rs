@@ -7,7 +7,7 @@ use std::path::Path;
 /// answer with. A `projectPath` inside the anchor can still lead to an index outside it (index discovery walks
 /// up past the repository, to an `outer/.codegraph` that indexes `outer/repo`), and answering from that graph
 /// would show code the session does not cover. The same inside rule as `session_call_guard`, so a path and its
-/// index are never judged by two rules. For the tool that picks the index (the tools lane).
+/// index are never judged by two rules. For the tool that picks the index (the tools lane) and the server's builder gate.
 pub fn index_root_admission(anchor: &RepoAnchor, index_root: &Path) -> Option<String> {
     if is_inside_anchor(anchor, index_root) {
         return None;

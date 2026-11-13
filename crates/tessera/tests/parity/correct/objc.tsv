@@ -1,14 +1,20 @@
 # Hand-checked correct answers for the Objective-C sample, ccgus/fmdb at 9affbae9 (check_correct_answers.rs; README
 # "Correct answers"). Each was checked by reading the named lines of the sample's source, not a tool's answer.
-# Tab-separated: id, answer (tool/query in golden/lang/objc), under, field=value...
+# Tab-separated: id, answer, under, field=value... Rows of one fact share an id: a JSON form first (answer is
+# tool/query in golden/lang/objc), then an mcp-text form (answer is tool/query in LANG_TEST_DIR/golden-mcp/objc,
+# under is mcp-text, and name, kind, filePath and line are read from the MCP answer text).
 # -executeUpdate: (src/fmdb/FMDatabase.m:1011) sends [self executeUpdate:sql error:nil withArgumentsInArray:nil
 # orDictionary:nil orVAList:args] (line 1015), the method defined at FMDatabase.m:999.
 call-execute-update	callees/correct-execute-update	callees	name=executeUpdate:error:withArgumentsInArray:orDictionary:orVAList:	filePath=src/fmdb/FMDatabase.m	startLine=999
+call-execute-update	callees/func	mcp-text	name=executeUpdate:error:withArgumentsInArray:orDictionary:orVAList:	filePath=src/fmdb/FMDatabase.m	line=999
 # FMDatabaseQueue's -inTransaction: (src/fmdb/FMDatabaseQueue.m:245) sends [self beginTransaction:... withBlock:block]
 # (line 246), the method at FMDatabaseQueue.m:214.
 call-in-transaction	callees/correct-in-transaction	callees	name=beginTransaction:withBlock:	filePath=src/fmdb/FMDatabaseQueue.m	startLine=214
+call-in-transaction	callees/correct-in-transaction.mcp	mcp-text	name=beginTransaction:withBlock:	filePath=src/fmdb/FMDatabaseQueue.m	line=214
 # `@interface FMDatabaseQueue : NSObject` (FMDatabaseQueue.h:69, @implementation in FMDatabaseQueue.m:47): the
 # class exists. Its file is left out: header, class extension and implementation each declare it.
 symbol-database-queue	search/type-json	node	name=FMDatabaseQueue	kind=class
+symbol-database-queue	search/type	mcp-text	name=FMDatabaseQueue	kind=class
 # `@interface FMResultSet : NSObject` (FMResultSet.h:37): the class exists.
 symbol-result-set	search/correct-result-set	node	name=FMResultSet	kind=class
+symbol-result-set	search/correct-result-set.mcp	mcp-text	name=FMResultSet	kind=class

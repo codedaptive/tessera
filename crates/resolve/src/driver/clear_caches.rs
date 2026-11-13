@@ -9,6 +9,7 @@ impl ReferenceResolver<'_> {
         self.type_parameters.clear();
         self.swift.clear();
         self.rust.clear();
+        self.go.clear();
         for framework in self.frameworks.all() {
             framework.clear_caches();
         }

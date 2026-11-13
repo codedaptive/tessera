@@ -5,11 +5,12 @@
 //! file: one line per language, tab-separated `language`, `state`, `indexed_as`, `raw`, `out`, `subst`, `left`
 //! (`-` when there is none). For an answered language it normalises `raw` into `out` (with the `subst`
 //! substitutions) and judges the set (judge_lang_run) from its status answer: `status/json`, else the MCP
-//! `status/text`. It checks correct/<language>.tsv when there is one, leaving unchecked (printed, not counted as a
-//! problem) each entry whose answer the run's own `<out>/skipped.tsv` names. When `left` names a reference set it
-//! compares the two folders with compare_answer_dirs, which reads both skipped.tsv files and excuses the R-1 list
-//! (known-differences.tsv). It prints one line per finding, one per language and the summary, and fails when any
-//! language failed.
+//! `status/text`. answered_set_verdict then checks correct/<language>.tsv when there is one, one form per fact
+//! (split_unchecked_correct); a fact whose forms the run's own `<out>/skipped.tsv` all names is printed as NOT
+//! CHECKED and fails the language with "correctness not checked" (answered_verdict, S-116). When `left` names a
+//! reference set it compares the two folders with compare_answer_dirs, which reads both skipped.tsv files and
+//! excuses the R-1 list (known-differences.tsv). It prints one line per finding, one per language and the
+//! summary, and fails when any language failed.
 
 #[cfg(test)]
 mod entry {
@@ -17,7 +18,7 @@ mod entry {
     use std::path::{Path, PathBuf};
 
     use crate::answer_key::AnswerKey;
-    use crate::check_correct_answers::check_correct_answers;
+    use crate::answered_set_verdict::answered_set_verdict;
     use crate::compare_answer_dirs::compare_answer_dirs;
     use crate::judge_lang_run::judge_lang_run;
     use crate::known_difference::KnownDifference;
@@ -29,7 +30,6 @@ mod entry {
     use crate::read_known_differences::read_known_differences;
     use crate::side_substitutions::side_substitutions;
     use crate::skipped_from::skipped_from;
-    use crate::split_unchecked_correct::split_unchecked_correct;
 
     fn parity_dir() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity")
@@ -73,27 +73,21 @@ mod entry {
         if outcome != LangOutcome::Passed {
             return Ok(outcome);
         }
-        let mut problems = 0;
         let correct = parity_dir().join(format!("correct/{lang}.tsv"));
-        if correct.exists() {
-            let entries =
-                read_correct_answers(&fs::read_to_string(&correct).map_err(|e| e.to_string())?)?;
-            let (entries, unchecked) = split_unchecked_correct(entries, &skipped_from(Path::new(out))?);
-            for (entry, reason) in &unchecked {
-                println!("  {lang}: correct {} NOT CHECKED: {} skipped ({reason})", entry.id, entry.answer);
-            }
-            for failure in check_correct_answers(&entries, &set) {
-                println!("  {lang}: {failure}");
-                problems += 1;
-            }
-        }
-        if left != "-" {
-            problems += compare(lang, left, out, known)?;
-        }
-        Ok(if problems == 0 {
-            outcome
+        let correct = if correct.exists() {
+            Some((
+                read_correct_answers(&fs::read_to_string(&correct).map_err(|e| e.to_string())?)?,
+                skipped_from(Path::new(out))?,
+            ))
         } else {
-            LangOutcome::Failed(format!("{problems} problems (listed above)"))
+            None
+        };
+        answered_set_verdict(lang, correct, &set, || {
+            if left != "-" {
+                compare(lang, left, out, known)
+            } else {
+                Ok(0)
+            }
         })
     }
 

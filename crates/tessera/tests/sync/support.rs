@@ -15,10 +15,6 @@ use ::watcher::WatchOptions;
 use ::watcher::WatchProbe;
 static GIT_ENV: Once = Once::new();
 
-/// Hang guard for real file events under machine load, not a delivery or sync bound under test. A loaded
-/// FSEvents service can deliver nothing for over a minute; waits return as soon as their event arrives.
-pub const FILE_EVENT_HANG_GUARD: Duration = Duration::from_secs(600);
-
 /// A temp folder removed on drop.
 pub struct TempTree {
     pub root: PathBuf,
@@ -91,17 +87,4 @@ pub fn watch(root: &Path, debounce: Duration) -> (FileWatcher, Receiver<ChangeSe
     })
     .unwrap();
     (watcher, sets)
-}
-
-/// The paths a change set asks to read again (`added` and `changed`), sorted. macOS's create flag is only a hint
-/// (see `ChangeSet`), so live tests check this union rather than which list a path landed in.
-pub fn read_again(set: &ChangeSet) -> Vec<String> {
-    let mut paths: Vec<String> = set.added.iter().chain(&set.changed).cloned().collect();
-    paths.sort();
-    paths
-}
-
-/// The next change set, waited on (never slept for) under `FILE_EVENT_HANG_GUARD`, not a delivery bound.
-pub fn next(sets: &Receiver<ChangeSet>) -> ChangeSet {
-    sets.recv_timeout(FILE_EVENT_HANG_GUARD).expect("a change set before the file-event hang guard expires")
 }

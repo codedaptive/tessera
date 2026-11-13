@@ -1,10 +1,11 @@
 //! The glyph set of the command line's output.
 
+use super::ClackSymbols;
 use super::Colors;
 
-/// The symbols the command line prints, in one of two sets: `UNICODE_GLYPHS`, or `ASCII_GLYPHS` for a terminal
-/// not known to show UTF-8 (`supports_unicode`). The fork's `Glyphs`, every key kept so later commands print
-/// with the same set.
+/// The symbols the command line prints. The glyph keys are one of two sets: `UNICODE_GLYPHS`, or `ASCII_GLYPHS` for
+/// a terminal not known to show UTF-8 (`supports_unicode`). The fork's `Glyphs`, every key kept, plus `clack`, which
+/// is chosen apart (`clack_symbols_for`), as its field doc says.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Glyphs {
     /// Palette used by printers; `glyphs_for_terminal` chooses it once for process output.
@@ -23,4 +24,7 @@ pub struct Glyphs {
     pub tree_branch: &'static str,
     pub tree_last: &'static str,
     pub tree_pipe: &'static str,
+    /// clack's symbol set for the `clack_*` printers, chosen apart from the glyphs above: clack decides with
+    /// `is-unicode-supported`, which reads neither `CODEGRAPH_ASCII` nor `CODEGRAPH_UNICODE`.
+    pub clack: ClackSymbols,
 }
