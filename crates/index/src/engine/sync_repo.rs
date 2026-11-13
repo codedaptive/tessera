@@ -36,7 +36,7 @@ use crate::SyncResult;
 ///
 /// `options` are a cold build's: threads, window, `files_per_batch`, `indexed_at` (the clock read once when
 /// `None`), resolve, `resolve_batch`, git. `progress` is called on this thread, `cancel` stops after the file being
-/// handed over, and the files being extracted at their next check point (recorded `Failed` with `kernel_cancelled`),
+/// handed over, and the files being extracted at their next check point (one handed over after that is recorded `Failed` with `kernel_cancelled`),
 /// as in `index_repo`. Errors: a store read or write before resolution, or while reopening references
 /// or rerunning synthesis after it, that fails ends the sync with that error; a file's own failure never does; a store error during resolution is `ResolutionOutcome::Failed` in
 /// the result, with `success` false.

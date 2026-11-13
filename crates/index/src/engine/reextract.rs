@@ -31,7 +31,7 @@ use crate::IndexProgress;
 /// each transaction deleting the batch's old rows and writing its new ones (`replace_bundles` through
 /// `flush_bundles`), counted into `result.extraction` and `result.nodes_removed`. A file whose extraction or read
 /// failed is added to `result.failed`. Cancellation stops after the file being handed over, as in `index_repo`, and
-/// the files being extracted stop at their next check point (`with_cancel_mirror`), recorded `Failed` with
+/// the files being extracted stop at their next check point (`with_cancel_mirror`); one handed over after that is recorded `Failed` with
 /// `kernel_cancelled`. A store error from the check or the writes ends the run with that error.
 ///
 /// Returns the paths whose new rows were written, in order: what the search sidecar is told to replace.
