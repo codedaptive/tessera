@@ -2,35 +2,45 @@
 # The language-sample run (crates/tessera/tests/parity/README.md, "Language samples"): the query set of lang-queries.tsv against
 # each language's sample (samples.tsv), through the same adapter, normaliser and comparer as bin/run-harness.sh.
 #
-#   crates/tessera/tests/parity/bin/lang-harness.sh [fork|tessera] [--fetch] [language...]     (default: fork, every language)
+#   crates/tessera/tests/parity/bin/lang-harness.sh [fork|tessera] [--mcp] [--fetch] [language...]
+#                                                    (default: fork through its CLI, every language)
 #
 # --fetch first runs bin/lang-fetch.sh for the named languages (the one step that may create LANG_TEST_DIR).
-# fork writes each language's goldens: golden/lang/<language>/ when the set is at most LANG_GOLDEN_MAX_KB (48) KB
-# and no answer is over 256 KB, else LANG_TEST_DIR/golden/<language>/ with its hash in golden/lang/outside.tsv.
-# tessera refuses with exit 3 before creating anything: the language run is not wired yet.
-# On the fork side a missing sample, or every sample when LANG_TEST_DIR is absent, is SKIPPED, never passed.
+# Three modes, each with its run root PARITY_WORK/runs/lang-<mode>:
+#   fork        the fork's CLI (`query`). Writes each language's goldens: golden/lang/<language>/ when the set is at
+#               most LANG_GOLDEN_MAX_KB (48) KB and no answer is over 256 KB, else LANG_TEST_DIR/golden/<language>/
+#               with its hash in golden/lang/outside.tsv.
+#   fork --mcp  mode fork-mcp: the fork through MCP (`mcp-query`). Writes each language's goldens, with its
+#               skipped.tsv, to LANG_TEST_DIR/golden-mcp/<language>/ with the hash in golden/lang/outside-mcp.tsv.
+#   tessera     Tessera through its adapter (`query`: MCP, and Tessera's CLI for the `-j` rows it answers that
+#               way; tessera --mcp is a usage error, exit 2). Its left set is LANG_TEST_DIR/golden-mcp/<language> when the hash matches, else the language is
+#               no-golden. It writes no goldens.
+# A query the adapter skips (exit 4) leaves no answer and a row in the language's answers/skipped.tsv; fork-mcp and
+# tessera also list their index step there (its answer stays outside raw/).
+# A missing sample, or every sample when LANG_TEST_DIR is absent, is SKIPPED, never passed.
 # Prints one line per language and the summary
 # "lang-samples: <p> passed, <f> failed, <s> skipped"; exits non-zero when any language failed.
 #
-# Steps per language: clone the sample from LANG_TEST_DIR into PARITY_WORK/runs/lang-<side>/<lang>/repo,
+# Steps per language: clone the sample from LANG_TEST_DIR into PARITY_WORK/runs/lang-<mode>/<lang>/repo,
 # build its index, answer every query, stop the tool. Then one Rust step (harness_lang, through make, so the run
 # is recorded) normalises, judges, checks correct/<language>.tsv and compares.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
-SIDE=fork; fetch=0; langs=""
+SIDE=fork; mcp=0; fetch=0; langs=""
+usage='usage: bin/lang-harness.sh [fork|tessera] [--mcp] [--fetch] [language...]'
 for a in "$@"; do
   case "$a" in
     fork|tessera) SIDE=$a ;;
+    --mcp) mcp=1 ;;
     --fetch) fetch=1 ;;
-    -*) echo "usage: bin/lang-harness.sh [fork|tessera] [--fetch] [language...]" >&2; exit 2 ;;
+    -*) echo "$usage" >&2; exit 2 ;;
     *) langs="$langs $a" ;;
   esac
 done
-if [ "$SIDE" = tessera ]; then
-  echo 'lang-harness: tessera: the language run is not wired yet (parity-tessera-side covers the corpus run only)' >&2
-  exit 3
-fi
+if [ "$mcp" = 1 ] && [ "$SIDE" != fork ]; then echo "$usage" >&2; exit 2; fi
+mode=$SIDE
+[ "$mcp" = 0 ] || mode=fork-mcp
 . "$PARITY_DIR/bin/lib.sh"
 . "$PARITY_DIR/bin/lang-lib.sh"
 max_kb=${LANG_GOLDEN_MAX_KB:-48}
@@ -42,7 +52,7 @@ done
 [ -d "$LANG_TEST_DIR" ] || echo "lang-harness: LANG_TEST_DIR $LANG_TEST_DIR does not exist; every language is skipped"
 
 mkdir -p "$PARITY_WORK"
-root="$PARITY_WORK/runs/lang-$SIDE"
+root="$PARITY_WORK/runs/lang-$mode"
 if [ "$SIDE" = fork ]; then sh "$PARITY_DIR/bin/prepare-fork.sh" || exit 1; fi
 side_env "$root"
 tool version >/dev/null || { rc=$?; echo "lang-harness: $SIDE: not built (adapter exit $rc); nothing written" >&2; exit "$rc"; }
