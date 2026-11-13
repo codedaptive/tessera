@@ -6,6 +6,7 @@
 
 mod git_fixture;
 mod git_output;
+mod git_vcs_changes;
 mod git_vcs_content_ids;
 mod git_vcs_history;
 mod git_vcs_listing;
