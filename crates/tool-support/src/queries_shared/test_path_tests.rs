@@ -2,7 +2,14 @@ use super::test_path::TEST_PATH;
 
 #[test]
 fn recognizes_test_directories_at_root_and_nested_case_insensitively() {
-    for path in ["test/a.rs", "src/tests/a.rs", "spec/a", "src/SPECS/a", "__tests__/x", "src/__TESTS__/x"] {
+    for path in [
+        "test/a.rs",
+        "src/tests/a.rs",
+        "spec/a",
+        "src/SPECS/a",
+        "__tests__/x",
+        "src/__TESTS__/x",
+    ] {
         assert!(TEST_PATH.is_match(path), "{path}");
     }
     for path in ["testing/a", "src/mytests/a", "tests", "src/specs.txt"] {
@@ -12,10 +19,25 @@ fn recognizes_test_directories_at_root_and_nested_case_insensitively() {
 
 #[test]
 fn recognizes_js_ts_test_and_spec_suffixes_only_at_end() {
-    for path in ["a.test.js", "a.spec.ts", "a.TEST.jsx", "a.SPEC.tsx", "x.test.mjs", "x.spec.cjs", "x.test.mts", "x.spec.ctsx"] {
+    for path in [
+        "a.test.js",
+        "a.spec.ts",
+        "a.TEST.jsx",
+        "a.SPEC.tsx",
+        "x.test.mjs",
+        "x.spec.cjs",
+        "x.test.mts",
+        "x.spec.ctsx",
+    ] {
         assert!(TEST_PATH.is_match(path), "{path}");
     }
-    for path in ["a.test.js.bak", "a.testing.ts", "a.test.mjsx.more", "a.spec.css", "a.test.xjs"] {
+    for path in [
+        "a.test.js.bak",
+        "a.testing.ts",
+        "a.test.mjsx.more",
+        "a.spec.css",
+        "a.test.xjs",
+    ] {
         assert!(!TEST_PATH.is_match(path), "{path}");
     }
 }

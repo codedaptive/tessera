@@ -15,7 +15,10 @@ pub(crate) const MAX_AREAS: usize = 5;
 pub(crate) fn coarsen(groups: &mut Vec<(String, Vec<String>)>, max: usize) {
     let depth_of = |dir: &str| dir.split('/').count();
     while groups.len() > max {
-        let mut keys: Vec<(&str, usize)> = groups.iter().map(|(k, paths)| (k.as_str(), paths.len())).collect();
+        let mut keys: Vec<(&str, usize)> = groups
+            .iter()
+            .map(|(k, paths)| (k.as_str(), paths.len()))
+            .collect();
         keys.sort_by(|a, b| depth_of(b.0).cmp(&depth_of(a.0)).then(a.1.cmp(&b.1)));
         let has = |dir: &str| groups.iter().any(|(k, _)| k == dir);
         let pick = keys
@@ -25,7 +28,9 @@ pub(crate) fn coarsen(groups: &mut Vec<(String, Vec<String>)>, max: usize) {
             .map(|(k, _)| k.to_string());
         let Some(pick) = pick else { return };
         let parent = parent_dir(&pick);
-        let Some(at) = groups.iter().position(|(k, _)| *k == pick) else { return };
+        let Some(at) = groups.iter().position(|(k, _)| *k == pick) else {
+            return;
+        };
         let (_, paths) = groups.remove(at);
         match groups.iter_mut().find(|(k, _)| *k == parent) {
             Some((_, existing)) => existing.extend(paths),

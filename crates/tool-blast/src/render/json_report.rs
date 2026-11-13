@@ -17,7 +17,10 @@ pub fn json_report(r: &BlastReport) -> String {
     let mut map = Map::new();
     map.insert("basis".into(), r.basis.clone().into());
     map.insert("depth".into(), r.depth.into());
-    map.insert("changed".into(), r.changed.iter().map(changed_file_json).collect());
+    map.insert(
+        "changed".into(),
+        r.changed.iter().map(changed_file_json).collect(),
+    );
     map.insert("unindexed".into(), r.unindexed.clone().into());
     map.insert("deleted".into(), r.deleted.clone().into());
     let seeds = r.seeds.iter().map(|s| {
@@ -26,7 +29,10 @@ pub fn json_report(r: &BlastReport) -> String {
         Value::from(seed)
     });
     map.insert("seeds".into(), seeds.collect());
-    map.insert("impacted".into(), r.impacted.iter().map(impacted_json).collect());
+    map.insert(
+        "impacted".into(),
+        r.impacted.iter().map(impacted_json).collect(),
+    );
     map.insert("modules".into(), modules(&r.modules));
     map.insert("testModules".into(), modules(&r.test_modules));
     map.insert("areas".into(), r.areas.iter().map(area_json).collect());

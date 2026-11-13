@@ -54,9 +54,15 @@ pub fn blast_radius(
         };
         let selected = seeds_for_file(store, file)?;
         let mut walk_seeds = selected.symbols;
-        seeds.extend(walk_seeds.iter().map(|node| Seed { node: node.clone(), whole_file: false }));
+        seeds.extend(walk_seeds.iter().map(|node| Seed {
+            node: node.clone(),
+            whole_file: false,
+        }));
         if selected.file {
-            seeds.push(Seed { node: file_node.clone(), whole_file: true });
+            seeds.push(Seed {
+                node: file_node.clone(),
+                whole_file: true,
+            });
             walk_seeds.push(file_node);
         }
         let mut hits = impact_of_many(store, &walk_seeds, depth, walks)?.into_iter();
@@ -69,12 +75,17 @@ pub fn blast_radius(
         merge_reached(&mut merged, &mut merged_at, reached, &file.path);
     }
 
-    let origins: HashMap<String, Vec<String>> =
-        merged.iter().map(|m| (m.hit.node.id.clone(), m.from.clone())).collect();
+    let origins: HashMap<String, Vec<String>> = merged
+        .iter()
+        .map(|m| (m.hit.node.id.clone(), m.from.clone()))
+        .collect();
     // Marked after the merge, so a certain reach from any changed file clears the mark.
     let impacted: Vec<Impacted> = merged
         .into_iter()
-        .map(|m| Impacted { questionable: !strict && !certain.contains(&m.hit.node.id), ..m.hit })
+        .map(|m| Impacted {
+            questionable: !strict && !certain.contains(&m.hit.node.id),
+            ..m.hit
+        })
         .collect();
     let (modules, test_modules) = group_by_module(&impacted, &changed, &origins);
     let areas = changed_areas(store, &changed, &seed_nodes, &modules)?;
@@ -105,10 +116,18 @@ fn merge_reached(
     for h in reached {
         // A dangling endpoint has no location to group or open.
         let Some(node) = h.node else { continue };
-        let hit = Impacted { node, relation: h.relation, depth: h.depth, questionable: false };
+        let hit = Impacted {
+            node,
+            relation: h.relation,
+            depth: h.depth,
+            questionable: false,
+        };
         let Some(&at) = merged_at.get(&hit.node.id) else {
             merged_at.insert(hit.node.id.clone(), merged.len());
-            merged.push(Merged { hit, from: vec![path.to_string()] });
+            merged.push(Merged {
+                hit,
+                from: vec![path.to_string()],
+            });
             continue;
         };
         let prev = &mut merged[at];

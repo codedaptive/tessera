@@ -28,7 +28,11 @@ pub(crate) fn caveat_lines(r: &BlastReport) -> Vec<String> {
     // the module lists leave out. Never set under strict.
     let marked = r.impacted.iter().filter(|s| s.questionable).count();
     if marked > 0 {
-        let (verb, them) = if marked == 1 { ("is", "it") } else { ("are", "them") };
+        let (verb, them) = if marked == 1 {
+            ("is", "it")
+        } else {
+            ("are", "them")
+        };
         out.push(format!(
             "{} reached only through name-matched calls {verb} marked questionable; strict (`--strict`, or `strict: true` over MCP) leaves {them} out.",
             plural(marked, "dependent")

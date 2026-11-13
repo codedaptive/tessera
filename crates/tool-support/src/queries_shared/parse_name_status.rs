@@ -20,7 +20,11 @@ pub fn parse_name_status(out: &str) -> Vec<ChangedFile> {
             Some('D') => ChangeStatus::Deleted,
             _ => ChangeStatus::Modified,
         };
-        let old_path = if status == ChangeStatus::Renamed { fields.next() } else { None };
+        let old_path = if status == ChangeStatus::Renamed {
+            fields.next()
+        } else {
+            None
+        };
         let Some(path) = fields.next() else { break };
         files.push(ChangedFile {
             path: path.to_owned(),

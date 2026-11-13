@@ -8,6 +8,8 @@ use regex::Regex;
 /// Test directories (`test`, `tests`, `spec`, `specs`, `__tests__`), `.test`/`.spec` JS/TS files, and
 /// Go/Python/Ruby `_test` files, matched ASCII case-insensitively as the fork's `/i` does.
 pub static TEST_PATH: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i-u)(^|/)(tests?|specs?|__tests__)/|\.(test|spec)\.[cm]?[jt]sx?$|_test\.(go|py|rb)$")
-        .unwrap_or_else(|err| panic!("invalid test path regex: {err}"))
+    Regex::new(
+        r"(?i-u)(^|/)(tests?|specs?|__tests__)/|\.(test|spec)\.[cm]?[jt]sx?$|_test\.(go|py|rb)$",
+    )
+    .unwrap_or_else(|err| panic!("invalid test path regex: {err}"))
 });

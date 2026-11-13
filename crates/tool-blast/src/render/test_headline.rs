@@ -8,7 +8,11 @@ use crate::blast::{Area, AreaTests, BlastReport};
 /// theirs. `None` with no area, or when every area's signal is `Na`.
 pub(crate) fn test_headline(r: &BlastReport) -> Option<String> {
     let labels = |tests: AreaTests| -> Vec<&str> {
-        r.areas.iter().filter(|a: &&Area| a.tests == tests).map(|a| a.label.as_str()).collect()
+        r.areas
+            .iter()
+            .filter(|a: &&Area| a.tests == tests)
+            .map(|a| a.label.as_str())
+            .collect()
     };
     let (none, stale, changed) = (
         labels(AreaTests::Untested),
@@ -20,12 +24,22 @@ pub(crate) fn test_headline(r: &BlastReport) -> Option<String> {
         parts.push(format!("**no test reaches {}**", none.join(", ")));
     }
     if !stale.is_empty() {
-        let verb = if stale.len() == 1 { "has tests" } else { "have tests" };
-        parts.push(format!("{} {verb} the diff did not touch", stale.join(", ")));
+        let verb = if stale.len() == 1 {
+            "has tests"
+        } else {
+            "have tests"
+        };
+        parts.push(format!(
+            "{} {verb} the diff did not touch",
+            stale.join(", ")
+        ));
     }
     if !changed.is_empty() {
         let whose = if changed.len() == 1 { "its" } else { "their" };
-        parts.push(format!("{} updated {whose} tests", plural(changed.len(), "area")));
+        parts.push(format!(
+            "{} updated {whose} tests",
+            plural(changed.len(), "area")
+        ));
     }
     if parts.is_empty() {
         return None;

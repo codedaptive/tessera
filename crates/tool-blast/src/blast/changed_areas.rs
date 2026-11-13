@@ -40,7 +40,10 @@ pub(crate) fn changed_areas(
     }
     coarsen(&mut groups, MAX_AREAS);
 
-    let seeds_of: HashMap<&str, &[BlastNode]> = seed_nodes.iter().map(|(p, n)| (p.as_str(), n.as_slice())).collect();
+    let seeds_of: HashMap<&str, &[BlastNode]> = seed_nodes
+        .iter()
+        .map(|(p, n)| (p.as_str(), n.as_slice()))
+        .collect();
     let mut seen = HashSet::new();
     let seed_ids: Vec<String> = groups
         .iter()
@@ -53,7 +56,15 @@ pub(crate) fn changed_areas(
     let test_sources: HashMap<String, BTreeSet<String>> = store
         .incoming_source_paths(&seed_ids)?
         .into_iter()
-        .map(|(target, paths)| (target, paths.into_iter().filter(|p| TEST_PATH.is_match(p)).collect()))
+        .map(|(target, paths)| {
+            (
+                target,
+                paths
+                    .into_iter()
+                    .filter(|p| TEST_PATH.is_match(p))
+                    .collect(),
+            )
+        })
         .filter(|(_, tests): &(String, BTreeSet<String>)| !tests.is_empty())
         .collect();
 
@@ -62,12 +73,22 @@ pub(crate) fn changed_areas(
         .map(|(dir, paths)| {
             let files: Vec<(&str, &[BlastNode])> = paths
                 .iter()
-                .map(|p| (p.as_str(), seeds_of.get(p.as_str()).copied().unwrap_or_default()))
+                .map(|p| {
+                    (
+                        p.as_str(),
+                        seeds_of.get(p.as_str()).copied().unwrap_or_default(),
+                    )
+                })
                 .collect();
             area_signal(dir, &files, &in_degree, &test_sources, &changed_tests)
         })
         .collect();
-    let reach = |a: &Area| modules.iter().filter(|m| m.from.iter().any(|f| a.files.contains(f))).count();
+    let reach = |a: &Area| {
+        modules
+            .iter()
+            .filter(|m| m.from.iter().any(|f| a.files.contains(f)))
+            .count()
+    };
     areas.sort_by(|a, b| {
         reach(b)
             .cmp(&reach(a))

@@ -43,7 +43,10 @@ fn row(m: &Module, area_of: &HashMap<&str, &str>) -> String {
         || "—".to_string(),
         |s| {
             let marked = if s.questionable { ", questionable" } else { "" };
-            format!("`{}:{}` {} — {}, depth {}{marked}", s.node.path, s.node.span, s.node.name, s.relation, s.depth)
+            format!(
+                "`{}:{}` {} — {}, depth {}{marked}",
+                s.node.path, s.node.span, s.node.name, s.relation, s.depth
+            )
         },
     );
     let mut names: Vec<&str> = Vec::new();

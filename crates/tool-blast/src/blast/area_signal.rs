@@ -35,7 +35,10 @@ pub(crate) fn area_signal(
     let mut unreached = Vec::new();
     for node in files.iter().flat_map(|(_, nodes)| nodes.iter()) {
         seeds += 1;
-        let is_behaviour = matches!(node.kind.as_str(), "function" | "method" | "class" | "component");
+        let is_behaviour = matches!(
+            node.kind.as_str(),
+            "function" | "method" | "class" | "component"
+        );
         let from = test_sources.get(&node.id);
         test_files.extend(from.into_iter().flatten().cloned());
         candidates.push(Candidate {
@@ -59,9 +62,16 @@ pub(crate) fn area_signal(
             .then_with(|| locale_compare(a.name, b.name))
     });
     let seed_names: Vec<String> = candidates.iter().map(|c| c.name.to_string()).collect();
-    let changed_test_files: Vec<String> =
-        test_files.iter().filter(|t| changed_tests.contains(t.as_str())).cloned().collect();
-    let tests = match (behavioural, changed_test_files.is_empty(), test_files.is_empty()) {
+    let changed_test_files: Vec<String> = test_files
+        .iter()
+        .filter(|t| changed_tests.contains(t.as_str()))
+        .cloned()
+        .collect();
+    let tests = match (
+        behavioural,
+        changed_test_files.is_empty(),
+        test_files.is_empty(),
+    ) {
         (0, _, _) => AreaTests::Na,
         (_, false, _) => AreaTests::Changed,
         (_, true, false) => AreaTests::Stale,

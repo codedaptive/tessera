@@ -1,21 +1,24 @@
 //! `short_label`: a name trimmed to fit a report label.
 
-use super::is_js_space::is_js_space;
 use regex::Regex;
 use std::sync::LazyLock;
+use tool_support::queries_shared::is_js_space;
 
 /// Longest label before short_label cuts it.
 const MAX_LABEL: usize = 30;
 
 /// JavaScript's `\s`, which the fork's patterns use.
-const JS_SPACE: &str = r"[\t-\r \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]";
+const JS_SPACE: &str =
+    r"[\t-\r \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]";
 
 /// Clause breaks a long name can be cut at without an ellipsis. The words match case-insensitively, ASCII only,
 /// as the fork's `/i` does.
 static CLAUSE_BREAK: LazyLock<Regex> = LazyLock::new(|| {
     let words = "(?i-u:via|and|for|with|using|in|across|over|from|of|by|to)";
-    Regex::new(&format!(r"{JS_SPACE}(?:\(|—|-{JS_SPACE})|:{JS_SPACE}|{JS_SPACE}{words}{JS_SPACE}"))
-        .unwrap_or_else(|err| panic!("invalid clause break regex: {err}"))
+    Regex::new(&format!(
+        r"{JS_SPACE}(?:\(|—|-{JS_SPACE})|:{JS_SPACE}|{JS_SPACE}{words}{JS_SPACE}"
+    ))
+    .unwrap_or_else(|err| panic!("invalid clause break regex: {err}"))
 });
 
 /// A leading `concept:` or `concepts:` tag, any case, and the space after it.
@@ -34,7 +37,9 @@ pub fn short_label(label: &str) -> String {
     if chars.len() <= MAX_LABEL {
         return bare.to_string();
     }
-    let at = CLAUSE_BREAK.find(bare).map(|m| bare[..m.start()].chars().count());
+    let at = CLAUSE_BREAK
+        .find(bare)
+        .map(|m| bare[..m.start()].chars().count());
     // A break before character 8 would leave a stub, past MAX_LABEL would not fit.
     if let Some(at) = at.filter(|at| (8..=MAX_LABEL).contains(at)) {
         return head(&chars, at);
@@ -46,5 +51,9 @@ pub fn short_label(label: &str) -> String {
 
 /// The first `n` characters of `chars`, without trailing space.
 fn head(chars: &[char], n: usize) -> String {
-    chars[..n].iter().collect::<String>().trim_end_matches(is_js_space).to_string()
+    chars[..n]
+        .iter()
+        .collect::<String>()
+        .trim_end_matches(is_js_space)
+        .to_string()
 }

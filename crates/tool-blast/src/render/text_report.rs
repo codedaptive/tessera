@@ -23,7 +23,11 @@ pub fn text_report(r: &BlastReport) -> String {
             plural(r.areas.len(), "area"),
             plural(r.seeds.len(), "seed symbol")
         ),
-        format!("  impacted: {} in {}", plural(symbols, "symbol"), plural(r.modules.len(), "area")),
+        format!(
+            "  impacted: {} in {}",
+            plural(symbols, "symbol"),
+            plural(r.modules.len(), "area")
+        ),
         String::new(),
     ];
     for a in &r.areas {
@@ -44,7 +48,12 @@ pub fn text_report(r: &BlastReport) -> String {
     if symbols == 0 {
         lines.push(outside.map_or_else(
             || "no indexed dependents outside the changed files themselves".to_string(),
-            |o| format!("no indexed dependents inside this session's focus ({})", o.dirs),
+            |o| {
+                format!(
+                    "no indexed dependents inside this session's focus ({})",
+                    o.dirs
+                )
+            },
         ));
         lines.push(String::new());
     }
@@ -55,8 +64,15 @@ pub fn text_report(r: &BlastReport) -> String {
     }
     if !r.test_modules.is_empty() {
         let files: BTreeSet<&String> = r.test_modules.iter().flat_map(|m| &m.files).collect();
-        let verb = if files.len() == 1 { "references" } else { "reference" };
-        lines.push(format!("{} also {verb} this code (not listed)", plural(files.len(), "test suite")));
+        let verb = if files.len() == 1 {
+            "references"
+        } else {
+            "reference"
+        };
+        lines.push(format!(
+            "{} also {verb} this code (not listed)",
+            plural(files.len(), "test suite")
+        ));
         lines.push(String::new());
     }
     // Print caveats with the text-presentation sign (no emoji selector) in a terminal.

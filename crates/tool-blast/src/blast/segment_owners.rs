@@ -10,7 +10,11 @@ use tool_support::queries_shared::LineRange;
 /// edge inside it and every set-aside line of `aside`), so a symbol contains all of a segment or none of it: a
 /// range costs a segment per breakpoint, not a lookup per line. Each segment not set aside belongs to the
 /// innermost of the symbols of `spans` containing it; a segment no symbol contains makes the file a seed.
-pub(crate) fn segment_owners(mut spans: Vec<Span>, range: &LineRange, aside: &BTreeSet<u32>) -> FileSeeds {
+pub(crate) fn segment_owners(
+    mut spans: Vec<Span>,
+    range: &LineRange,
+    aside: &BTreeSet<u32>,
+) -> FileSeeds {
     spans.sort_by_key(|s| s.start);
     let mut cuts = BTreeSet::from([range.start, range.end + 1]);
     for s in &spans {

@@ -34,7 +34,10 @@ pub(crate) fn symbol_list(modules: &[Module], total: usize) -> Vec<String> {
             // off-by-one when the cap falls inside an area's list and avoids printing "…0 further symbols" when
             // exactly 60 rows are listed.
             if total > listed {
-                out.push(format!("…{} not listed.", plural(total - listed, "further symbol")));
+                out.push(format!(
+                    "…{} not listed.",
+                    plural(total - listed, "further symbol")
+                ));
                 out.push(String::new());
             }
             break;

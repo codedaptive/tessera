@@ -13,7 +13,11 @@ const MAX_TEST_FILES_LISTED: usize = 20;
 pub(crate) fn test_suite_section(test_modules: &[Module]) -> Vec<String> {
     let symbols: usize = test_modules.iter().map(|m| m.symbols.len()).sum();
     let files: BTreeSet<&String> = test_modules.iter().flat_map(|m| &m.files).collect();
-    let verb = if files.len() == 1 { "references" } else { "reference" };
+    let verb = if files.len() == 1 {
+        "references"
+    } else {
+        "reference"
+    };
     let mut out = vec![
         "<details>".to_string(),
         format!("<summary>{} also {verb} this code</summary>", plural(files.len(), "test suite")),
@@ -25,7 +29,12 @@ pub(crate) fn test_suite_section(test_modules: &[Module]) -> Vec<String> {
         ),
         String::new(),
     ];
-    out.extend(files.iter().take(MAX_TEST_FILES_LISTED).map(|f| format!("- `{f}`")));
+    out.extend(
+        files
+            .iter()
+            .take(MAX_TEST_FILES_LISTED)
+            .map(|f| format!("- `{f}`")),
+    );
     if files.len() > MAX_TEST_FILES_LISTED {
         out.push(format!("- …{} more", files.len() - MAX_TEST_FILES_LISTED));
     }

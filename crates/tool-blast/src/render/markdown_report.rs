@@ -20,7 +20,11 @@ use crate::blast::BlastReport;
 /// dependent marked questionable says so on its line, and one caveat line counts the marked dependents.
 pub fn markdown_report(r: &BlastReport) -> String {
     let symbols: usize = r.modules.iter().map(|m| m.symbols.len()).sum();
-    let mut out = vec!["### blast radius".to_string(), String::new(), headline(r, symbols)];
+    let mut out = vec![
+        "### blast radius".to_string(),
+        String::new(),
+        headline(r, symbols),
+    ];
     out.extend(test_headline(r));
     if symbols > 0 {
         out.push(String::new());

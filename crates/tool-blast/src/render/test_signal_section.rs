@@ -11,12 +11,17 @@ const MAX_UNREACHED_LISTED: usize = 8;
 /// areas per state, the note on what "reached" means, then one line per area of `areas` (and its unreached seed
 /// names, up to MAX_UNREACHED_LISTED).
 pub(crate) fn test_signal_section(areas: &[Area]) -> Vec<String> {
-    let states: Vec<String> = [AreaTests::Changed, AreaTests::Stale, AreaTests::Untested, AreaTests::Na]
-        .into_iter()
-        .map(|t| (areas.iter().filter(|a| a.tests == t).count(), test_glyph(t)))
-        .filter(|(n, _)| *n > 0)
-        .map(|(n, glyph)| format!("{n} {glyph}"))
-        .collect();
+    let states: Vec<String> = [
+        AreaTests::Changed,
+        AreaTests::Stale,
+        AreaTests::Untested,
+        AreaTests::Na,
+    ]
+    .into_iter()
+    .map(|t| (areas.iter().filter(|a| a.tests == t).count(), test_glyph(t)))
+    .filter(|(n, _)| *n > 0)
+    .map(|(n, glyph)| format!("{n} {glyph}"))
+    .collect();
     let mut out = vec![
         "<details>".to_string(),
         format!("<summary><strong>Test signal</strong> per changed area — {}</summary>", states.join(" · ")),
@@ -25,10 +30,19 @@ pub(crate) fn test_signal_section(areas: &[Area]) -> Vec<String> {
         String::new(),
     ];
     for a in areas {
-        out.push(format!("- {} **{}** — {}", test_glyph(a.tests), a.label, bits(a).join(" · ")));
+        out.push(format!(
+            "- {} **{}** — {}",
+            test_glyph(a.tests),
+            a.label,
+            bits(a).join(" · ")
+        ));
         if !a.unreached.is_empty() {
-            let names: Vec<String> =
-                a.unreached.iter().take(MAX_UNREACHED_LISTED).map(|n| format!("`{n}`")).collect();
+            let names: Vec<String> = a
+                .unreached
+                .iter()
+                .take(MAX_UNREACHED_LISTED)
+                .map(|n| format!("`{n}`"))
+                .collect();
             let more = if a.unreached.len() > MAX_UNREACHED_LISTED {
                 format!(", …{} more", a.unreached.len() - MAX_UNREACHED_LISTED)
             } else {
@@ -49,15 +63,26 @@ fn bits(a: &Area) -> Vec<String> {
         bits.push(format!("{} of {} reached", a.reached, a.behavioural));
     }
     if !a.changed_test_files.is_empty() {
-        let files: Vec<String> = a.changed_test_files.iter().map(|f| format!("`{f}`")).collect();
+        let files: Vec<String> = a
+            .changed_test_files
+            .iter()
+            .map(|f| format!("`{f}`"))
+            .collect();
         bits.push(format!(
             "{} changed here: {}",
             plural(a.changed_test_files.len(), "test file"),
             files.join(", ")
         ));
     } else if !a.test_files.is_empty() {
-        let verb = if a.test_files.len() == 1 { "reaches" } else { "reach" };
-        bits.push(format!("{} {verb} it, none changed here", plural(a.test_files.len(), "test file")));
+        let verb = if a.test_files.len() == 1 {
+            "reaches"
+        } else {
+            "reach"
+        };
+        bits.push(format!(
+            "{} {verb} it, none changed here",
+            plural(a.test_files.len(), "test file")
+        ));
     } else if a.behavioural > 0 {
         bits.push("no test file reaches it".to_string());
     } else {

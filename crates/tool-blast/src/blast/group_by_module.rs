@@ -23,7 +23,10 @@ pub(crate) fn group_by_module(
     let changed_paths: HashSet<&str> = changed.iter().map(|c| c.path.as_str()).collect();
     let mut modules: Vec<Module> = Vec::new();
     let mut by_key: HashMap<String, usize> = HashMap::new();
-    for hit in impacted.iter().filter(|h| !changed_paths.contains(h.node.path.as_str())) {
+    for hit in impacted
+        .iter()
+        .filter(|h| !changed_paths.contains(h.node.path.as_str()))
+    {
         let key = dir_label(&hit.node.path);
         let at = *by_key.entry(key.clone()).or_insert_with(|| {
             modules.push(Module {
@@ -49,13 +52,16 @@ pub(crate) fn group_by_module(
             .collect();
         module.from = from.into_iter().cloned().collect();
         module.files.sort();
-        module
-            .symbols
-            .sort_by(|a, b| a.depth.cmp(&b.depth).then_with(|| locale_compare(&a.node.path, &b.node.path)));
+        module.symbols.sort_by(|a, b| {
+            a.depth
+                .cmp(&b.depth)
+                .then_with(|| locale_compare(&a.node.path, &b.node.path))
+        });
         let names: Vec<String> = module.symbols.iter().map(|s| s.node.name.clone()).collect();
         module.label = hub_label(&names, &module.key);
     }
-    let (mut tests, mut rest): (Vec<Module>, Vec<Module>) = modules.into_iter().partition(is_test_only);
+    let (mut tests, mut rest): (Vec<Module>, Vec<Module>) =
+        modules.into_iter().partition(is_test_only);
     rest.sort_by(by_size);
     tests.sort_by(by_size);
     (rest, tests)
@@ -63,5 +69,8 @@ pub(crate) fn group_by_module(
 
 /// More symbols first, then label.
 fn by_size(a: &Module, b: &Module) -> Ordering {
-    b.symbols.len().cmp(&a.symbols.len()).then_with(|| locale_compare(&a.label, &b.label))
+    b.symbols
+        .len()
+        .cmp(&a.symbols.len())
+        .then_with(|| locale_compare(&a.label, &b.label))
 }

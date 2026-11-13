@@ -48,7 +48,10 @@ pub(crate) fn impact_of_many(
         for e in store.incoming_edges(&targets, BLAST_WALK_KINDS)? {
             by_target.entry(e.target.clone()).or_default().push(e);
         }
-        let mut levels: Vec<Vec<WalkHit>> = walks.iter_mut().map(|w| expand(w, &by_target, depth)).collect();
+        let mut levels: Vec<Vec<WalkHit>> = walks
+            .iter_mut()
+            .map(|w| expand(w, &by_target, depth))
+            .collect();
         let discovered = unique(levels.iter().flatten().map(|h| &h.id));
         if !discovered.is_empty() {
             let nodes: HashMap<String, BlastNode> = store
@@ -76,7 +79,11 @@ fn unique<'a>(ids: impl Iterator<Item = &'a String>) -> Vec<String> {
 
 /// One level of `walk`: every unvisited source of an edge into its frontier, in order, becomes a hit at `depth`
 /// and the next frontier.
-fn expand(walk: &mut Walk, by_target: &HashMap<String, Vec<IncomingEdge>>, depth: u32) -> Vec<WalkHit> {
+fn expand(
+    walk: &mut Walk,
+    by_target: &HashMap<String, Vec<IncomingEdge>>,
+    depth: u32,
+) -> Vec<WalkHit> {
     let mut level = Vec::new();
     let mut next = Vec::new();
     for current in &walk.frontier {

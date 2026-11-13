@@ -18,14 +18,21 @@ pub(crate) fn text_modules(modules: &[Module]) -> Vec<String> {
             plural(m.files.len(), "file")
         ));
         for s in m.symbols.iter().take(MAX_TEXT_SYMBOLS) {
-            let marked = if s.questionable { " [questionable]" } else { "" };
+            let marked = if s.questionable {
+                " [questionable]"
+            } else {
+                ""
+            };
             lines.push(format!(
                 "  {} ← {} ({}:{}) [depth {}]{marked}",
                 s.relation, s.node.name, s.node.path, s.node.span, s.depth
             ));
         }
         if m.symbols.len() > MAX_TEXT_SYMBOLS {
-            lines.push(format!("  …{}", plural(m.symbols.len() - MAX_TEXT_SYMBOLS, "more symbol")));
+            lines.push(format!(
+                "  …{}",
+                plural(m.symbols.len() - MAX_TEXT_SYMBOLS, "more symbol")
+            ));
         }
         lines.push(String::new());
     }

@@ -2,14 +2,13 @@
 
 use super::file_seeds::FileSeeds;
 use super::innermost::innermost;
-use super::is_js_space::is_js_space;
 use super::segment_owners::segment_owners;
 use super::set_aside_lines::set_aside_lines;
 use super::span::Span;
 use super::span_bounds::span_bounds;
 use super::BlastStore;
 use store::StoreError;
-use tool_support::queries_shared::{ChangedFile, Hunk, LineRange};
+use tool_support::queries_shared::{is_js_space, ChangedFile, Hunk, LineRange};
 
 /// The fork's `seedsForFile` (blast.ts:194-260): the symbols that own the code lines of `file`'s changed ranges,
 /// and whether the file node is a seed.
@@ -21,7 +20,10 @@ use tool_support::queries_shared::{ChangedFile, Hunk, LineRange};
 /// line is blank; such an all-blank deletion with no spanning symbol seeds nothing (a documented limit). A file
 /// with no ranges (a rename without content changes) seeds the file. A range's hunk is the hunk at its index,
 /// used only when its start and end equal the range's.
-pub(crate) fn seeds_for_file(store: &dyn BlastStore, file: &ChangedFile) -> Result<FileSeeds, StoreError> {
+pub(crate) fn seeds_for_file(
+    store: &dyn BlastStore,
+    file: &ChangedFile,
+) -> Result<FileSeeds, StoreError> {
     let mut seeds = FileSeeds {
         symbols: Vec::new(),
         file: file.ranges.is_empty(),
@@ -34,7 +36,9 @@ pub(crate) fn seeds_for_file(store: &dyn BlastStore, file: &ChangedFile) -> Resu
         let spans: Vec<Span> = store
             .symbols_overlapping(&file.path, range.start, range.end)?
             .into_iter()
-            .filter_map(|node| span_bounds(&node.span).map(|(start, end)| Span { node, start, end }))
+            .filter_map(|node| {
+                span_bounds(&node.span).map(|(start, end)| Span { node, start, end })
+            })
             .collect();
         let owned = if range.deletion {
             deletion_owners(&spans, range, hunk)

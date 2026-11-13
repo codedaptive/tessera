@@ -16,10 +16,18 @@ use tool_support::handlers::focus::in_focus;
 ///
 /// `outside_focus` is always set, even with nothing outside, so a focused session's json answer always carries
 /// it; the renderers print its section only when `count > 0`.
-pub fn split_report_by_focus(report: BlastReport, prefixes: Option<&[String]>, dirs: &str) -> BlastReport {
+pub fn split_report_by_focus(
+    report: BlastReport,
+    prefixes: Option<&[String]>,
+    dirs: &str,
+) -> BlastReport {
     let Some(prefixes) = prefixes else {
         return BlastReport {
-            outside_focus: Some(OutsideFocus { dirs: dirs.to_string(), count: 0, modules: Vec::new() }),
+            outside_focus: Some(OutsideFocus {
+                dirs: dirs.to_string(),
+                count: 0,
+                modules: Vec::new(),
+            }),
             ..report
         };
     };
@@ -27,8 +35,11 @@ pub fn split_report_by_focus(report: BlastReport, prefixes: Option<&[String]>, d
     let mut outside = Vec::new();
     let mut count = 0;
     for module in &report.modules {
-        let (keep, rest): (Vec<Impacted>, Vec<Impacted>) =
-            module.symbols.iter().cloned().partition(|s| in_focus(&s.node.path, Some(prefixes)));
+        let (keep, rest): (Vec<Impacted>, Vec<Impacted>) = module
+            .symbols
+            .iter()
+            .cloned()
+            .partition(|s| in_focus(&s.node.path, Some(prefixes)));
         count += rest.len();
         if !keep.is_empty() {
             inside.push(module_of(module, keep));
@@ -39,7 +50,11 @@ pub fn split_report_by_focus(report: BlastReport, prefixes: Option<&[String]>, d
     }
     BlastReport {
         modules: inside,
-        outside_focus: Some(OutsideFocus { dirs: dirs.to_string(), count, modules: outside }),
+        outside_focus: Some(OutsideFocus {
+            dirs: dirs.to_string(),
+            count,
+            modules: outside,
+        }),
         ..report
     }
 }

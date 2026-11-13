@@ -10,7 +10,9 @@ pub(crate) fn strip_prefix(raw: &str) -> String {
     let name = if raw.starts_with('"') {
         unquote_c(raw).unwrap_or_else(|| raw.to_owned())
     } else {
-        raw.split_once('\t').map_or(raw, |(head, _)| head).to_owned()
+        raw.split_once('\t')
+            .map_or(raw, |(head, _)| head)
+            .to_owned()
     };
     match name.strip_prefix("b/") {
         Some(rest) => rest.to_owned(),
