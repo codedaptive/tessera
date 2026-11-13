@@ -161,7 +161,8 @@ to both products, it brings its guards.
 
 - `types/` plain data and the small predicates that sort kinds (language families, supertype targets).
 - `context/` the trait, `MemoryContext` and `file_lines` (a file's lines through the trait).
-- `name_match/` fork `name-matcher.ts` core: qualified name, `match_class_method`, exact name with the 500-candidate
+- `name_match/` fork `name-matcher.ts` core: qualified name (with Erlang's `f/N` and `m::f/N` matched by arity,
+  `match_by_qualified_name/erlang/`, fork :15296-15323), `match_class_method`, exact name with the 500-candidate
   ceiling, `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
   language gate; and the shared instance-method machinery, wired for Swift only (`match_reference`'s
   `has_receiver_strategies`; every other language keeps `match_class_method` until its feature ports its guards):
@@ -177,7 +178,9 @@ to both products, it brings its guards.
     a class receiver (0.85), a receiver written as an outside type (no edge), a receiver named after a class (0.8), the
     one method of the name (0.7) or the receiver-word score's pick (0.65), with the standard-library-name, test-double,
     test-suite, dispatched-action and self-loop guards; `shares_receiver_word` and its word helpers.
-  - `visibility/` `is_lexically_reachable`: a declaration local to a function body is reached only from inside it;
+  - `visibility/` `is_lexically_reachable`: a declaration local to a function body is reached only from inside it
+    (exact-name and function-ref matching apply it in every language, FO-1, except that a C or C++ function, method,
+    type or local variable is always reachable, its nesting being an artifact);
     `is_visible_across_files`: whether another file can name a declaration at all (a minified script's, a test suite's
     from production code, an Objective-C source file's own C types and globals, a `private` one in Kotlin, Java, C#,
     Swift, Scala and PHP are not).
@@ -186,7 +189,9 @@ to both products, it brings its guards.
     and lexically reachable.
 - `driver/` fork `index.ts` core: the pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
-  target), `function_ref` path, `resolve_all` stats, `create_edges`
+  target; then the imports gate: an `imports` answer is dropped when its target is the file's own import
+  statement or a kind no language imports, a member such as a property, field, method, enum member or parameter, fork
+  index.ts:4406-4416, FO-2), `function_ref` path, `resolve_all` stats, `create_edges`
   (promotions: `extends` to `implements` for an interface target, `calls` to `instantiates` for a class, Go and Pascal
   `calls` to a type to `references`) and metadata (`confidence`, `resolvedBy`, `refName`, `refKind`, `fnRef`).
 - `paths/`, `jsonc/` project-relative path arithmetic; JSONC reading with key order kept (`OrderedJson`).
@@ -355,7 +360,7 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
 3. `resolve-python` (with `matchMemberFunctionRef`'s Python half), 4. `resolve-go` (with its Go half), 5. `resolve-jvm`,
    6. `resolve-c-cpp`, 7. `resolve-swift-objc` (done), 7a. `resolve-method-matching` (groups `swift-receivers` and
    `visibility-fuzzy` and `rust-shared` done),
-   8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang, R)
+   8. `resolve-rust` (done: `resolve-rust-scope`, `resolve-rust-receivers`, `resolve-rust-shared`), 9. `resolve-dart`, 10. `resolve-other-languages` (Pascal, VB.NET, Ruby, PHP, CFML, Lua, COBOL, Nix, Erlang (arity matching done, FO-11; the `-behaviour`/`.app` rule is not ported yet), R)
 11. `resolve-conformance-and-synthesis` (tier, callback synthesizers, deferred chains), 12. `resolve-frameworks`
    (`resolve-frameworks-registry-swift` and `resolve-frameworks-swift-objc` done; `resolve-frameworks-rust-cargo`
    next, before items 2 to 10, then `resolve-synthesis-swift-rust`, as the Done test needs; the other frameworks

@@ -7,12 +7,17 @@
 //! policy (`GitEnvPolicy`, `git_env_removes`), which `shared::git` re-exports. `shared::git`'s `git_common_dir` and
 //! `git_worktree_root`, repo-state's worktree functions, index's git state and hooks, builder's `check_kit_releases`
 //! and source-files' discovery call it.
+//! Past the charter's 150 lines because it is the bridge of a flat crate: one declaration per file and nothing else.
 
 mod change_kind;
 mod changed_path;
+mod changes;
+mod changes_since;
 mod child_activity;
 mod dot_git_entry;
 mod git_changed_between;
+mod git_changes;
+mod git_common_ancestor;
 mod git_content_ids;
 mod git_dirty_paths;
 mod git_env_policy;
@@ -26,12 +31,14 @@ mod git_nested_repositories;
 mod git_own_repository;
 mod git_output;
 mod git_reply;
+mod git_resolve_revision;
 mod git_revision;
 mod git_revision_distance;
 mod git_run;
 mod git_run_with_input;
 mod git_shared_store;
 mod git_sibling_working_copies;
+mod git_tracked_changes;
 mod git_untracked_folders;
 mod git_vcs;
 mod git_vcs_default;
@@ -42,9 +49,12 @@ mod git_working_copy_root;
 mod gitdir_target;
 mod hash_ids_reply;
 mod info_exclude_file;
+mod is_option_like;
 mod is_revision_id;
 mod listed_entries;
+mod optional_revision_reply;
 mod own_repository;
+mod parse_changes_status;
 mod parse_name_status;
 mod parse_porcelain_status;
 mod parse_revision_count;
@@ -73,6 +83,8 @@ mod wait_bounded;
 mod working_copy_files;
 pub use change_kind::ChangeKind;
 pub use changed_path::ChangedPath;
+pub use changes::Changes;
+pub use changes_since::ChangesSince;
 pub use child_activity::ChildActivity;
 pub use git_env_policy::GitEnvPolicy;
 pub use git_env_removes::git_env_removes;
@@ -147,3 +159,9 @@ mod reply_text_tests;
 mod reply_utf8_line_tests;
 #[cfg(test)]
 mod vcs_error_display_tests;
+#[cfg(test)]
+mod is_option_like_tests;
+#[cfg(test)]
+mod optional_revision_reply_tests;
+#[cfg(test)]
+mod parse_changes_status_tests;
