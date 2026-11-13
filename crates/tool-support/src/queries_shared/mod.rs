@@ -12,7 +12,6 @@ mod hunk_cursor;
 mod hunk_line;
 mod hunk_shape;
 pub mod is_candidate_edge;
-mod is_js_space;
 mod line_range;
 mod parse_name_status;
 mod read_hunk_line;
@@ -28,7 +27,6 @@ pub use hunk::Hunk;
 pub use hunk_line::HunkLine;
 pub use hunk_shape::HunkShape;
 pub use is_candidate_edge::is_candidate_edge;
-pub use is_js_space::is_js_space;
 pub use line_range::LineRange;
 pub use parse_name_status::parse_name_status;
 pub use test_path::TEST_PATH;
@@ -38,8 +36,6 @@ mod apply_hunks_tests;
 mod change_status_as_str_tests;
 #[cfg(test)]
 mod is_candidate_edge_tests;
-#[cfg(test)]
-mod is_js_space_tests;
 #[cfg(test)]
 mod parse_name_status_tests;
 #[cfg(test)]

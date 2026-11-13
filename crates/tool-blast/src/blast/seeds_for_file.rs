@@ -7,8 +7,9 @@ use super::set_aside_lines::set_aside_lines;
 use super::span::Span;
 use super::span_bounds::span_bounds;
 use super::BlastStore;
+use ::search::search::is_js_whitespace;
 use store::StoreError;
-use tool_support::queries_shared::{is_js_space, ChangedFile, Hunk, LineRange};
+use tool_support::queries_shared::{ChangedFile, Hunk, LineRange};
 
 /// The fork's `seedsForFile` (blast.ts:194-260): the symbols that own the code lines of `file`'s changed ranges,
 /// and whether the file node is a seed.
@@ -79,7 +80,7 @@ fn removed_only_blank(hunk: &Hunk) -> bool {
                 && hunk
                     .lines
                     .iter()
-                    .all(|l| l.sign == '-' && l.text.chars().all(is_js_space))
+                    .all(|l| l.sign == '-' && l.text.chars().all(is_js_whitespace))
         }
     }
 }

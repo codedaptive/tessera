@@ -1,7 +1,8 @@
 //! `set_aside_lines`: the blank separator lines seeding does not count in one changed range.
 
+use ::search::search::is_js_whitespace;
 use std::collections::BTreeSet;
-use tool_support::queries_shared::{is_js_space, Hunk, LineRange};
+use tool_support::queries_shared::{Hunk, LineRange};
 
 /// The lines of `range` that seeding sets aside (blast.ts:221-233): the blank lines added by a hunk that removes
 /// nothing, the separators git includes beside a new function or method. `hunk` is the range's hunk when its
@@ -21,7 +22,7 @@ pub(crate) fn set_aside_lines(hunk: Option<&Hunk>, range: &LineRange) -> BTreeSe
             aside.extend(
                 h.lines
                     .iter()
-                    .filter(|l| l.sign == '+' && l.text.chars().all(is_js_space))
+                    .filter(|l| l.sign == '+' && l.text.chars().all(is_js_whitespace))
                     .filter_map(|l| l.n)
                     .filter(|&n| within(n)),
             );

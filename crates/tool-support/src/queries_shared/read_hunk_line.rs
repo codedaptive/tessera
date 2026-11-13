@@ -1,7 +1,8 @@
 //! `read_hunk_line`: one line of an open hunk's body, for `apply_hunks` (fork diff.ts:356-397).
 
 use super::hunk_cursor::HunkCursor;
-use super::{is_js_space, Hunk, HunkLine};
+use super::{Hunk, HunkLine};
+use ::search::search::is_js_whitespace;
 
 /// Text kept per hunk, and per file, in `Hunk.lines`. A regenerated lockfile can be one hunk of 40,000 lines: its
 /// ranges still seed the graph, while the caps bound how much of its text is held in memory. The caps do not decide
@@ -10,13 +11,13 @@ const MAX_HUNK_LINES: usize = 24;
 const MAX_FILE_LINES: u32 = 200;
 
 /// One line inside the open hunk, counted against the header's counts; `hunk` is `None` while reading a skipped
-/// file's hunk. A line is blank when every character is JavaScript whitespace (`is_js_space`), as the fork's
+/// file's hunk. A line is blank when every character is JavaScript whitespace (`is_js_whitespace`), as the fork's
 /// `trim() === ''` reads it. Blank added lines and removed lines are counted into the shape whether or not the caps
 /// keep their text. A context line (`--unified=0` asks for none) occupies a line of both images;
 /// `\ No newline at end of file` occupies none.
 pub(crate) fn read_hunk_line(cur: &mut HunkCursor, hunk: Option<&mut Hunk>, line: &str) {
     let text = line.get(1..).unwrap_or("");
-    let blank = text.chars().all(is_js_space);
+    let blank = text.chars().all(is_js_whitespace);
     match line.as_bytes().first() {
         Some(b'+') if cur.new_left > 0 => {
             cur.new_left -= 1;

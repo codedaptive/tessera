@@ -1,8 +1,8 @@
 //! `short_label`: a name trimmed to fit a report label.
 
+use ::search::search::is_js_whitespace;
 use regex::Regex;
 use std::sync::LazyLock;
-use tool_support::queries_shared::is_js_space;
 
 /// Longest label before short_label cuts it.
 const MAX_LABEL: usize = 30;
@@ -32,7 +32,7 @@ static CONCEPT_TAG: LazyLock<Regex> = LazyLock::new(|| {
 /// (or at MAX_LABEL when that boundary falls in the first half) with `…` appended.
 pub fn short_label(label: &str) -> String {
     let bare = CONCEPT_TAG.replace(label, "");
-    let bare = bare.trim_matches(is_js_space);
+    let bare = bare.trim_matches(is_js_whitespace);
     let chars: Vec<char> = bare.chars().collect();
     if chars.len() <= MAX_LABEL {
         return bare.to_string();
@@ -54,6 +54,6 @@ fn head(chars: &[char], n: usize) -> String {
     chars[..n]
         .iter()
         .collect::<String>()
-        .trim_end_matches(is_js_space)
+        .trim_end_matches(is_js_whitespace)
         .to_string()
 }

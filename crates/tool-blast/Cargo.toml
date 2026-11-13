@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 regex.workspace = true
+search = { path = "../search" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 store = { path = "../store" }
