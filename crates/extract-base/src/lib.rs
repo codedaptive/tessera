@@ -8,6 +8,7 @@ pub mod cppmacro;
 pub mod decode;
 mod extract_cancel;
 mod extract_cancel_is_set;
+mod extract_cancel_new;
 mod extract_cancel_set;
 mod extract_cancel_with_deadline;
 mod extraction_version;
@@ -33,9 +34,9 @@ pub use ts_side_languages::TS_SIDE_LANGUAGES;
 #[cfg(test)]
 mod build_file_record_tests;
 #[cfg(test)]
-mod extract_cancel_tests;
-#[cfg(test)]
 mod extract_cancel_is_set_tests;
+#[cfg(test)]
+mod extract_cancel_new_tests;
 #[cfg(test)]
 mod extract_cancel_set_tests;
 #[cfg(test)]

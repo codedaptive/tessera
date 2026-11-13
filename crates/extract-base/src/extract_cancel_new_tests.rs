@@ -4,4 +4,3 @@ use crate::ExtractCancel;
 fn new_token_is_not_set() {
     assert!(!ExtractCancel::new().is_set());
 }
-
