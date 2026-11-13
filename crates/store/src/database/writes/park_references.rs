@@ -1,13 +1,11 @@
 //! `Store::park_references`: mark references failed, under the tail a later sync retries them by.
 
-use std::collections::BTreeMap;
-
 use persistence_kit::{Column, StoragePredicate, TypedValue};
 
 use ::shared::UnresolvedReference;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
-use crate::reference_tail::reference_name_tail;
+use crate::database::writes::parked_values::parked_values;
 
 impl Store {
     /// Mark each of `references` failed by its `row_id`, one transaction for all (the fork's
@@ -22,14 +20,7 @@ impl Store {
                 let Some(row_id) = reference.row_id else {
                     continue;
                 };
-                let kind = reference.reference_kind.as_str();
-                let tail = reference_name_tail(&reference.reference_name, Some(kind));
-                let parked = i64::from(tail.starts_with("module:"));
-                let values = BTreeMap::from([
-                    ("status".to_string(), TypedValue::Text("failed".into())),
-                    ("name_tail".to_string(), TypedValue::Text(tail)),
-                    ("module_parked".to_string(), TypedValue::Int(parked)),
-                ]);
+                let values = parked_values(&reference.reference_name, reference.reference_kind);
                 let by_id = StoragePredicate::Eq(
                     Column::new("unresolved_refs", "id"),
                     TypedValue::Int(row_id),

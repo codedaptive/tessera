@@ -139,6 +139,17 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   has the `Store` method's signature; `Store` implements them all as the single layer by delegating, and the traits
   are object-safe. Callers move from `&Store` to `&dyn IndexRead`, a generic `T: IndexRead`, or one part trait;
   inherent methods still win method lookup, so existing calls are unchanged.
+- The layered write API (R-24, store-index-write), re-exported from the crate root: `IndexWrite`, which has as
+  supertraits the five part traits `FileWrites` (`write_batch`, `replace_file_rows`, `delete_file_rows`), `EdgeWrites`
+  (`delete_edges_by_key`, `max_edge_id`), `ReferenceWrites` (`park_references_by_key`, `delete_references_by_key`,
+  `requeue_parked_references`, `requeue_parked_references_by_language`, `requeue_retryable_parked_references`,
+  `replace_edges_by_key_with_references`), `MetadataWrites` (`set_metadata`) and `SynthesisWrites`
+  (`replace_synthesized_edges`); `Store` implements each by calling its inherent method. Rows are named by key, not
+  rowid: `EdgeKey` (source, target, kind, line, col; `From<&Edge>`) and `ReferenceKey` (from_node_id,
+  reference_name, reference_kind, line, col; `From<&UnresolvedReference>`). A reference key names every identical
+  duplicate row together (the table has no unique constraint on those columns, S-120). The rowid forms
+  (`delete_edges_by_id`, `delete_references_by_row_id`, `park_references`, `replace_edges_with_references`) stay
+  inherent on `Store` only.
 - BM25 counts (S-90, S-94), `StatsReads`: `search_totals(shadowed) -> SearchTotals { documents, tokens }`,
   `term_document_counts(terms, shadowed)` and `prefix_document_counts(prefixes, shadowed)` (maps keyed by each
   distinct term or prefix; a node counts once per prefix; the empty prefix counts nodes with any token). Each counts
@@ -157,7 +168,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
   made). The call may be retried once the other writer is done. False for every other error.
-- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (3).
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (4), and the overlay's
+  `project_metadata` keys and values `LAYER_KIND_KEY`, `LAYER_KIND_INDEX`, `LAYER_KIND_OVERLAY` and
+  `BASE_CONTENT_REVISION_KEY` (nothing writes them yet).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
   `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-49):
   `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
@@ -199,7 +212,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 ## Internal map
 - `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id, the version and the migrations
   (`synthesis_inputs_migration.rs`, version 1 to 2; `search_counts_migration.rs`, 2 to 3, with the
-  `search_lengths` and `search_terms` tables).
+  `search_lengths` and `search_terms` tables; `overlay_migration.rs`, 3 to 4, with the `path_tombstones`,
+  `edge_overrides` and `reference_overrides` tables).
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -217,7 +231,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     (`replace_report.rs`), `park_references`, `requeue_parked_references`, `requeue_parked_references_by_language`,
     `requeue_retryable_parked_references` (helpers `retryable_parked_ids`, `retryable_receiver_rows`),
     `delete_references_by_row_id`,
-    `delete_edges_by_id`, `replace_edges_with_references`, `set_metadata`; helpers `write_rows` and
+    `delete_edges_by_id`, `replace_edges_with_references`, `set_metadata`; the key-named twins `delete_edges_by_key`,
+    `delete_references_by_key`, `park_references_by_key` and `replace_edges_by_key_with_references` (helpers
+    `delete_edge_rows_by_key`, `reference_key_rows`, `parked_values`); helpers `write_rows` and
     `delete_rows_of_file` (the bodies `write_batch`, `delete_file_rows` and `replace_file_rows` share),
     `delete_edge_rows`, `insert_nodes`, `insert_edges`, `node_values`, `reference_values`;
   - `reads/`: the lookups of the public surface, from `node_by_id` to `metadata`, and
@@ -235,8 +251,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `search_counts/`: the BM25 count rows, written with each node (`write_node_search_counts`, from `insert_nodes`)
     and deleted with its file (`delete_rows_of_file`) or a rewritten id; the writer open's one-time backfill
     (`backfill_search_counts`, flag `search_counts_pending`); `Store`'s three `StatsReads` reads and `SearchTotals`;
-  - `layered/`: the read API's traits (one file each) and `Store`'s single-layer impl of each (`store_*_reads.rs`,
+  - `layered/`: the read and write APIs' traits (one file each, `index_read.rs` and `index_write.rs` for the two
+    composites) and `Store`'s single-layer impl of each (`store_*_reads.rs`, `store_*_writes.rs`,
     `store_index_layer.rs`), `LayerId`;
+  - `keys/`: `EdgeKey` and `ReferenceKey`, each with its `From` conversion;
   - `synthesis/`: `replace_synthesized_edges` (`synthesis_replace_report.rs`), `was_synthesis_input`,
     `has_synthesized_edges_touching_file`; helpers `is_synthesized`, `synthesized_edges`;
   - `query/`: helpers shared by reads and writes: `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`,
@@ -276,7 +294,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   on connect (`the_kits_connection_switches_a_file_to_wal_on_connect`, kit_contract.rs:151).
 - **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
-  `delete_references_by_row_id` / `delete_edges_by_id` /
+  `delete_references_by_row_id` / `delete_edges_by_id` / `delete_edges_by_key` / `delete_references_by_key` /
+  `park_references_by_key` / `replace_edges_by_key_with_references` /
   `replace_edges_with_references` / `replace_synthesized_edges` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
 - **The revision moves with every committed write transaction, and only then.** `write_transaction` runs
   `bump_revision` after the work succeeds, inside the same transaction: one read and one upsert of the
@@ -453,7 +472,10 @@ Tried and not kept, because the numbers did not move:
   revisions. A failed backfill fails the open and keeps the flag. That open holds the write lock for the whole
   backfill, so another writer may fail as busy meanwhile. Readers
   never migrate, as in the fork; the builder's writer open does, so a reader refuses a version 2 file until a writer
-  has opened it once. Not ported: the Go `contains` retag and
+  has opened it once. Version 4 (store-overlay-schema, R-24) adds the overlay tables `path_tombstones` (path),
+  `edge_overrides` (source, target, kind, line, col) and `reference_overrides` (from_node_id, reference_name,
+  reference_kind, line, col), each keyed by those columns with no rowid; existing rows are untouched, and a reader
+  refuses a version 3 file until a writer has opened it once. Not ported: the Go `contains` retag and
   `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
   synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.

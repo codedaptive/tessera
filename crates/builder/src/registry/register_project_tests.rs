@@ -1,0 +1,100 @@
+//! Tests of `register_project`: unit cases.
+
+use super::{record_path, register_project, RegisterOptions};
+use repo_state::git::temp_dir;
+use std::path::Path;
+
+fn seeded_options() -> RegisterOptions {
+    RegisterOptions {
+        seeded: true,
+        common_dir: Some("/common/first".into()),
+        seed_nonce: Some("first-nonce".into()),
+    }
+}
+
+fn first_registration(state: &Path, root: &Path) -> super::RegisteredProject {
+    register_project(state, root, &seeded_options()).unwrap()
+}
+
+#[test]
+fn s124_first_registration_writes_the_record() {
+    let state = temp_dir("registry-first-state");
+    let root = temp_dir("registry-first-root");
+    let record = first_registration(&state, &root);
+    let stored: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(record_path(&state, root.to_str().unwrap())).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(stored["root"], root.to_str().unwrap());
+    assert_eq!(stored["flags"], 2);
+    assert_eq!(stored["commonDir"], "/common/first");
+    assert_eq!(stored["seedNonce"], "first-nonce");
+    assert_eq!(stored["registeredAt"], record.registered_at);
+    let timestamp = record.registered_at.as_bytes();
+    assert_eq!(timestamp.len(), 24);
+    for (index, byte) in timestamp.iter().enumerate() {
+        match index {
+            4 | 7 => assert_eq!(*byte, b'-'),
+            10 => assert_eq!(*byte, b'T'),
+            13 | 16 => assert_eq!(*byte, b':'),
+            19 => assert_eq!(*byte, b'.'),
+            23 => assert_eq!(*byte, b'Z'),
+            _ => assert!(byte.is_ascii_digit()),
+        }
+    }
+}
+
+#[test]
+fn s124_empty_options_preserve_existing_registration() {
+    let state = temp_dir("registry-preserve-state");
+    let root = temp_dir("registry-preserve-root");
+    let first = first_registration(&state, &root);
+    let next = register_project(&state, &root, &RegisterOptions::default()).unwrap();
+    assert_eq!(next.registered_at, first.registered_at);
+    assert_eq!(next.flags, 2);
+    assert_eq!(next.seed_nonce.as_deref(), Some("first-nonce"));
+    assert_eq!(next.common_dir.as_deref(), Some("/common/first"));
+}
+
+#[test]
+fn s124_new_nonce_and_common_dir_replace_existing_values() {
+    let state = temp_dir("registry-replace-state");
+    let root = temp_dir("registry-replace-root");
+    let first = first_registration(&state, &root);
+    let next = register_project(&state, &root, &RegisterOptions {
+        seeded: false,
+        common_dir: Some("/common/second".into()),
+        seed_nonce: Some("second-nonce".into()),
+    }).unwrap();
+    assert_eq!(next.registered_at, first.registered_at);
+    assert_eq!(next.flags, 2);
+    assert_eq!(next.common_dir.as_deref(), Some("/common/second"));
+    assert_eq!(next.seed_nonce.as_deref(), Some("second-nonce"));
+}
+
+#[test]
+fn s124_registration_leaves_no_temporary_or_lock_files() {
+    let state = temp_dir("registry-clean-state");
+    let root = temp_dir("registry-clean-root");
+    first_registration(&state, &root);
+    register_project(&state, &root, &RegisterOptions::default()).unwrap();
+    let entries: Vec<_> = std::fs::read_dir(state.join("projects"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    assert_eq!(entries, vec![record_path(&state, root.to_str().unwrap())]);
+}
+
+#[test]
+fn s124_registration_stores_canonical_root_through_symlink() {
+    let state = temp_dir("registry-symlink-state");
+    let root = temp_dir("registry-symlink-root");
+    let link = state.join("root-link");
+    std::os::unix::fs::symlink(&root, &link).unwrap();
+    let record = first_registration(&state, &link);
+    assert_eq!(record.root, root.to_str().unwrap());
+    let stored: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(record_path(&state, root.to_str().unwrap())).unwrap(),
+    ).unwrap();
+    assert_eq!(stored["root"], root.to_str().unwrap());
+}

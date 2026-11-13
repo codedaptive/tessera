@@ -17,8 +17,7 @@ step() { echo "== $1"; }
 tool_job_ok() { tool jobs | grep -qx "end $1 $2 ok"; }
 
 step "index the main checkout"
-tool index "$repo" >/dev/null 2>&1; rc=$?; echo "exit $rc"
-[ "$rc" = 0 ] || exit "$rc"
+index_or_stop "$repo"
 
 step "add worktree wt (branch parity-wt) and edit CodexMemory.swift in it"
 mkdir "$wt" || exit 1
@@ -30,19 +29,16 @@ printf '\nfunc parityWorktreeSymbol() -> String {\n    return "parity-worktree-m
 echo "wt has an index before the first call: $(yes_no test -f "$wt/.codegraph/$db_name")"
 
 step "first call in wt: search CodexMemoryStore (unchanged in wt)"
-tool call "$wt" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":3,\"projectPath\":\"$wt\"}"
-echo "exit $?"
+answer_exit tool call "$wt" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":3,\"projectPath\":\"$wt\"}"
 echo "wt has an index after the first call: $(yes_no test -f "$wt/.codegraph/$db_name")"
 echo "a copy (seed) of the sibling's index into wt ended ok: $(yes_no tool_job_ok seed "$wt")"
 echo "a cold build of wt ran: $(yes_no job_line start cold-build "$wt")"
 
 step "fresh status call in wt (waits for the catch-up)"
-tool call "$wt" codegraph_status "{\"projectPath\":\"$wt\",\"fresh\":true}" >/dev/null; echo "exit $?"
-echo "a catch-up of wt ended ok: $(yes_no wait_until 60 tool_job_ok catch-up "$wt")"
+answer_exit -q tool call "$wt" codegraph_status "{\"projectPath\":\"$wt\",\"fresh\":true}"
+verdict "a catch-up of wt ended ok" wait_until 60 tool_job_ok catch-up "$wt"
 
 step "search parityWorktreeSymbol in wt"
-tool call "$wt" codegraph_search "{\"query\":\"parityWorktreeSymbol\",\"limit\":3,\"projectPath\":\"$wt\"}"
-echo "exit $?"
+answer_exit tool call "$wt" codegraph_search "{\"query\":\"parityWorktreeSymbol\",\"limit\":3,\"projectPath\":\"$wt\"}"
 step "search parityWorktreeSymbol in the main checkout (must not see the worktree's edit)"
-tool call "$repo" codegraph_search "{\"query\":\"parityWorktreeSymbol\",\"limit\":3,\"projectPath\":\"$repo\"}"
-echo "exit $?"
+answer_exit tool call "$repo" codegraph_search "{\"query\":\"parityWorktreeSymbol\",\"limit\":3,\"projectPath\":\"$repo\"}"

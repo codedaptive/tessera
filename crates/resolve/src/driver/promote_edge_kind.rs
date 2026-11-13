@@ -8,13 +8,7 @@ use ::shared::Node;
 use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 
-/// The kinds a Go `type` declaration produces.
-fn is_go_type(kind: NodeKind) -> bool {
-    matches!(
-        kind,
-        NodeKind::Struct | NodeKind::Interface | NodeKind::TypeAlias
-    )
-}
+use super::go::is_go_type_kind;
 
 /// What a bare Pascal call can typecast to.
 fn is_pascal_cast_target(kind: NodeKind) -> bool {
@@ -48,7 +42,7 @@ pub(super) fn promote_edge_kind(m: &ResolvedRef, ctx: &dyn ResolutionContext) ->
     let language = m.original.language;
     if kind == EdgeKind::Calls
         && language == Language::Go
-        && target().is_some_and(|t| is_go_type(t.kind))
+        && target().is_some_and(|t| is_go_type_kind(t.kind))
     {
         kind = EdgeKind::References;
     }
