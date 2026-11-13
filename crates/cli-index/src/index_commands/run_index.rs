@@ -6,7 +6,7 @@ use ::cli_support::index_commands::resolve_project_path;
 use super::update_index_error_log;
 use super::with_released_index_writer;
 use crate::index_support::print_index_result;
-use crate::index_support::IndexOptions;
+use crate::index_support::{IndexOptions, LogStyle};
 use ::cli_support::Glyphs;
 use ::cli_support::ServeEnv;
 use ::server_core::anchor::unsafe_index_root_reason;
@@ -65,11 +65,11 @@ fn rebuild_selected_index(
         "Could not rebuild the index — the database file is in use ({error}). Stop any running CodeGraph MCP server/daemon for this project and retry, or remove the {} directory and run \"{PROGRAM_NAME} init\".", data_dir.display())))?;
     if let Some(warning) = discarded { writeln!(err, "{} {warning}", g.warn)?; }
     if !options.quiet { writeln!(out, "Indexing project")?; }
-    let result = build_index("index", root, db_path, options.verbose && !options.quiet, env, g, out, err)?;
+    let result = build_index("index", root, db_path, options.verbose && !options.quiet, false, env, g, out, err)?;
     if options.quiet { return Ok(i32::from(!result.success)); }
     let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64);
     update_index_error_log(&data_dir, &result, now)?;
-    print_index_result(&result, true, g, out)?;
+    print_index_result(&result, true, LogStyle::Plain, g, out)?;
     if !result.success { return Ok(1); }
     writeln!(out, "Done")?;
     Ok(0)

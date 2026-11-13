@@ -5,6 +5,7 @@ pub(super) mod cobol_files_by_stem;
 pub(super) mod edge_source_nodes;
 pub(super) mod edges_in;
 pub(super) mod edges_into;
+pub(super) mod edges_of_kind;
 pub(super) mod edges_out;
 pub(super) mod edges_out_of;
 pub(super) mod file_by_path;
@@ -45,6 +46,8 @@ mod edge_source_nodes_tests;
 mod edges_in_tests;
 #[cfg(test)]
 mod edges_into_tests;
+#[cfg(test)]
+mod edges_of_kind_tests;
 #[cfg(test)]
 mod edges_out_of_tests;
 #[cfg(test)]

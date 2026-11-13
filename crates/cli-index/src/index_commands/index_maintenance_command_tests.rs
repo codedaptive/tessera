@@ -102,3 +102,15 @@ fn the_binary_entry_routes_maintenance_arguments_to_the_same_parsers() {
     assert_eq!(::cli::run(vec!["init".into(), "-q".into()]), 1);
     assert_eq!(::cli::run(vec!["status".into()]), 1);
 }
+
+#[test]
+fn an_init_io_failure_prints_the_clack_error_line_on_the_rail() {
+    // A project root that is a regular file: creating `<root>/.codegraph` fails with ENOTDIR after the intro.
+    let tmp = TempDir::new("cli-maintenance-init-failure");
+    let home = TempDir::new("cli-maintenance-init-failure-home");
+    let root = tmp.join("not-a-folder");
+    std::fs::write(&root, "").unwrap();
+    let env = ServeEnv { home: Some(home.path.clone()), ..ServeEnv::default() };
+    assert_eq!(maintenance("init", &[root.to_str().unwrap()], &tmp.path, &env), (1,
+        "T  Initializing CodeGraph\n|\nx  Failed: Not a directory (os error 20)\n".to_string(), String::new()));
+}

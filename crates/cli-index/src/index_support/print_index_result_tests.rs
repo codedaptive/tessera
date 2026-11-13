@@ -20,8 +20,18 @@ fn error(code: &str, severity: Severity, message: &str) -> ExtractionError {
 }
 fn text(r: &IndexResult, project: bool) -> String {
     let mut out = Vec::new();
-    print_index_result(r, project, &ASCII_GLYPHS, &mut out).unwrap();
+    print_index_result(r, project, crate::index_support::LogStyle::Plain, &ASCII_GLYPHS, &mut out).unwrap();
     String::from_utf8(out).unwrap()
+}
+
+#[test]
+fn clack_success_matches_the_fork_summary() {
+    let mut r = result();
+    r.files_indexed = 2852; r.nodes_created = 71913; r.edges_created = 235726;
+    r.timings.total_ms = 1500.0;
+    let mut out = Vec::new();
+    print_index_result(&r, true, crate::index_support::LogStyle::Clack, &::cli_support::UNICODE_GLYPHS, &mut out).unwrap();
+    assert_eq!(out, "│\n◆  Indexed 2,852 files\n│\n●  71,913 nodes, 235,726 edges in 1.5s\n".as_bytes());
 }
 
 #[test]
@@ -253,12 +263,12 @@ fn recovery_renderer_every_write_failure_is_returned_to_the_caller() {
     let mut unsupported = result(); unsupported.files_unsupported = 3;
     for r in [early, all_failed, mixed(), unsupported] {
         let mut counted = Refusing { writes: 0, from: usize::MAX };
-        print_index_result(&r, true, &ASCII_GLYPHS, &mut counted).unwrap();
+        print_index_result(&r, true, crate::index_support::LogStyle::Plain, &ASCII_GLYPHS, &mut counted).unwrap();
         let total = counted.writes;
         assert!(total > 0);
         for from in 0..total {
             let mut sink = Refusing { writes: 0, from };
-            assert!(print_index_result(&r, true, &ASCII_GLYPHS, &mut sink).is_err(),
+            assert!(print_index_result(&r, true, crate::index_support::LogStyle::Plain, &ASCII_GLYPHS, &mut sink).is_err(),
                 "a refused write at {from} of {total} was swallowed");
         }
     }

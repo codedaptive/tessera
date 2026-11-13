@@ -1,14 +1,22 @@
 # Hand-checked correct answers for the Rust sample, dtolnay/semver at 280ebcb6 (check_correct_answers.rs; README
 # "Correct answers"). Each was checked by reading the named lines of the sample's source, not a tool's answer.
-# Tab-separated: id, answer (tool/query in golden/lang/rust), under, field=value...
+# Tab-separated: id, answer, under, field=value... Rows of one fact share an id: a JSON form first (answer is
+# tool/query in golden/lang/rust), then an mcp-text form (answer is tool/query in LANG_TEST_DIR/golden-mcp/rust,
+# under is mcp-text, and name, kind, filePath and line are read from the MCP answer text).
 # `impl FromStr for Version`'s from_str (src/parse.rs:28) calls numeric_identifier (lines 34, 38, 42), the free
 # function at parse.rs:156: from_str is among its callers.
 call-from-str-numeric-identifier	callers/correct-numeric-identifier	callers	name=from_str	filePath=src/parse.rs	startLine=28
+# MCP form: the callers list gives from_str's call-site lines (34, 38, 42), not its definition line 28.
+call-from-str-numeric-identifier	callers/func	mcp-text	name=from_str	filePath=src/parse.rs	line=34
 # prerelease_identifier (parse.rs:208) calls identifier(input, Position::Pre) (line 209), defined at parse.rs:220.
 call-prerelease-identifier	callees/correct-prerelease-identifier	callees	name=identifier	filePath=src/parse.rs	startLine=220
+call-prerelease-identifier	callees/correct-prerelease-identifier.mcp	mcp-text	name=identifier	filePath=src/parse.rs	line=220
 # dot (parse.rs:198) calls Error::new (lines 202, 204), the associated function at parse.rs:147 in `impl Error`.
 call-dot-error-new	callees/correct-dot	callees	name=new	filePath=src/parse.rs	startLine=147
+call-dot-error-new	callees/correct-dot.mcp	mcp-text	name=new	filePath=src/parse.rs	line=147
 # `pub struct Version` at src/lib.rs:158.
 symbol-version	search/type-json	node	name=Version	kind=struct	filePath=src/lib.rs	startLine=158
+symbol-version	search/type	mcp-text	name=Version	kind=struct	filePath=src/lib.rs	line=158
 # `pub struct VersionReq` at src/lib.rs:184.
 symbol-version-req	search/correct-version-req	node	name=VersionReq	kind=struct	filePath=src/lib.rs	startLine=184
+symbol-version-req	search/type	mcp-text	name=VersionReq	kind=struct	filePath=src/lib.rs	line=184

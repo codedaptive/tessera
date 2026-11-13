@@ -1,0 +1,38 @@
+//! Per-file language extraction, stopped by a cancel token, with a walker fallback for supported kernel deferrals.
+
+use super::extract_file;
+use super::extract_markup_file_with::extract_markup_file_with;
+use super::walker_fallback::walker_fallback;
+use ::extract_base::{ExtractCancel, KernelError, KERNEL_LANGUAGES};
+use ::shared::{ExtractionResult, Language};
+
+/// Extract the language part of the fork's `extractFromSource`: kernel languages use `extract_file`,
+/// and other languages use `extract_markup_file_with`. A kernel `Defer` tries the language's error-recovering
+/// walker when available, as in `src/extraction/tree-sitter.ts:10238-10251` at 4fdda779; other errors,
+/// and deferrals without a walker, are returned unchanged.
+///
+/// Cancel: a set `cancel` gives `Err(KernelError::Cancelled)`. It is checked before anything runs, after the kernel
+/// returns (whatever it returned, so no walker fallback runs after a cancel), and inside the grammar walker
+/// (`extract_tree_sitter_with`) for the fallback and Erlang. The kernel's own parse is not stoppable, so a
+/// kernel-language file stops at the next of these points.
+///
+/// This entry does not append framework contributions. Sync's `extract_one` owns that step;
+/// it does not yet call this entry.
+pub fn extract_language_source_with(
+    file_path: &str,
+    content: &str,
+    language: Language,
+    cancel: &ExtractCancel,
+) -> Result<ExtractionResult, KernelError> {
+    if cancel.is_set() {
+        return Err(KernelError::Cancelled);
+    }
+    if !KERNEL_LANGUAGES.contains(&language) {
+        return extract_markup_file_with(file_path, content, language, cancel);
+    }
+    let kernel = extract_file(file_path, content, language);
+    if cancel.is_set() {
+        return Err(KernelError::Cancelled);
+    }
+    kernel.or_else(|err| walker_fallback(file_path, content, language, err, cancel))
+}
