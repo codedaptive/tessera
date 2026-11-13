@@ -178,8 +178,8 @@ to both products, it brings its guards.
     one method of the name (0.7) or the receiver-word score's pick (0.65), with the standard-library-name, test-double,
     test-suite, dispatched-action and self-loop guards; `shares_receiver_word` and its word helpers.
   - `visibility/` `is_lexically_reachable`: a declaration local to a function body is reached only from inside it
-    (exact-name and function-ref matching apply it in every language, FO-1, except that a C or C++ function, method or
-    type is always reachable, its nesting being an artifact; a C or C++ local variable is still checked);
+    (exact-name and function-ref matching apply it in every language, FO-1, except that a C or C++ function, method,
+    type or local variable is always reachable, its nesting being an artifact);
     `is_visible_across_files`: whether another file can name a declaration at all (a minified script's, a test suite's
     from production code, an Objective-C source file's own C types and globals, a `private` one in Kotlin, Java, C#,
     Swift, Scala and PHP are not).
