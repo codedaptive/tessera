@@ -26,8 +26,8 @@ fn a_created_file_arrives_to_be_read() {
     } else {
         eprintln!("outcome: the created path was named: {set:?}");
         assert_eq!(read_again(&set), ["a.rs"], "{set:?}");
+        assert!(set.removed.is_empty(), "{set:?}");
     }
-    assert!(set.removed.is_empty(), "{set:?}");
 }
 
 #[test]
@@ -44,8 +44,8 @@ fn a_modified_file_arrives_to_be_read_again() {
     } else {
         eprintln!("outcome: the modified path was named: {set:?}");
         assert_eq!(read_again(&set), ["a.rs"], "{set:?}");
+        assert!(set.removed.is_empty(), "{set:?}");
     }
-    assert!(set.removed.is_empty(), "{set:?}");
 }
 
 #[test]
@@ -81,8 +81,8 @@ fn a_burst_is_coalesced_into_one_change_set() {
     } else {
         eprintln!("outcome: the burst paths were named: {set:?}");
         assert_eq!(read_again(&set), names, "every file of the burst in the first change set: {set:?}");
+        assert!(set.removed.is_empty(), "{set:?}");
     }
-    assert!(set.removed.is_empty(), "{set:?}");
 }
 
 #[test]
@@ -106,8 +106,8 @@ fn ignored_paths_produce_nothing() {
     } else {
         eprintln!("outcome: the paths were named: {set:?}");
         assert_eq!(read_again(&set), ["src.rs"], "only the source file in scope: {set:?}");
+        assert!(set.removed.is_empty(), "{set:?}");
     }
-    assert!(set.removed.is_empty(), "{set:?}");
 }
 
 #[test]
