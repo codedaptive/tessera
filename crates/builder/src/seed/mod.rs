@@ -112,3 +112,5 @@ mod stamp_seed_nonce_tests;
 mod take_writer_lock_tests;
 #[cfg(test)]
 mod write_target_gitignore_tests;
+#[cfg(test)]
+pub(crate) mod live_holder;
