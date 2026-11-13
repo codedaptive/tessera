@@ -139,6 +139,17 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   has the `Store` method's signature; `Store` implements them all as the single layer by delegating, and the traits
   are object-safe. Callers move from `&Store` to `&dyn IndexRead`, a generic `T: IndexRead`, or one part trait;
   inherent methods still win method lookup, so existing calls are unchanged.
+- The layered write API (R-24, store-index-write), re-exported from the crate root: `IndexWrite`, which has as
+  supertraits the five part traits `FileWrites` (`write_batch`, `replace_file_rows`, `delete_file_rows`), `EdgeWrites`
+  (`delete_edges_by_key`, `max_edge_id`), `ReferenceWrites` (`park_references_by_key`, `delete_references_by_key`,
+  `requeue_parked_references`, `requeue_parked_references_by_language`, `requeue_retryable_parked_references`,
+  `replace_edges_by_key_with_references`), `MetadataWrites` (`set_metadata`) and `SynthesisWrites`
+  (`replace_synthesized_edges`); `Store` implements each by calling its inherent method. Rows are named by key, not
+  rowid: `EdgeKey` (source, target, kind, line, col; `From<&Edge>`) and `ReferenceKey` (from_node_id,
+  reference_name, reference_kind, line, col; `From<&UnresolvedReference>`). A reference key names every identical
+  duplicate row together (the table has no unique constraint on those columns, S-120). The rowid forms
+  (`delete_edges_by_id`, `delete_references_by_row_id`, `park_references`, `replace_edges_with_references`) stay
+  inherent on `Store` only.
 - BM25 counts (S-90, S-94), `StatsReads`: `search_totals(shadowed) -> SearchTotals { documents, tokens }`,
   `term_document_counts(terms, shadowed)` and `prefix_document_counts(prefixes, shadowed)` (maps keyed by each
   distinct term or prefix; a node counts once per prefix; the empty prefix counts nodes with any token). Each counts
@@ -217,7 +228,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     (`replace_report.rs`), `park_references`, `requeue_parked_references`, `requeue_parked_references_by_language`,
     `requeue_retryable_parked_references` (helpers `retryable_parked_ids`, `retryable_receiver_rows`),
     `delete_references_by_row_id`,
-    `delete_edges_by_id`, `replace_edges_with_references`, `set_metadata`; helpers `write_rows` and
+    `delete_edges_by_id`, `replace_edges_with_references`, `set_metadata`; the key-named twins `delete_edges_by_key`,
+    `delete_references_by_key`, `park_references_by_key` and `replace_edges_by_key_with_references` (helpers
+    `delete_edge_rows_by_key`, `reference_key_rows`, `parked_values`); helpers `write_rows` and
     `delete_rows_of_file` (the bodies `write_batch`, `delete_file_rows` and `replace_file_rows` share),
     `delete_edge_rows`, `insert_nodes`, `insert_edges`, `node_values`, `reference_values`;
   - `reads/`: the lookups of the public surface, from `node_by_id` to `metadata`, and
@@ -235,8 +248,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `search_counts/`: the BM25 count rows, written with each node (`write_node_search_counts`, from `insert_nodes`)
     and deleted with its file (`delete_rows_of_file`) or a rewritten id; the writer open's one-time backfill
     (`backfill_search_counts`, flag `search_counts_pending`); `Store`'s three `StatsReads` reads and `SearchTotals`;
-  - `layered/`: the read API's traits (one file each) and `Store`'s single-layer impl of each (`store_*_reads.rs`,
+  - `layered/`: the read and write APIs' traits (one file each, `index_read.rs` and `index_write.rs` for the two
+    composites) and `Store`'s single-layer impl of each (`store_*_reads.rs`, `store_*_writes.rs`,
     `store_index_layer.rs`), `LayerId`;
+  - `keys/`: `EdgeKey` and `ReferenceKey`, each with its `From` conversion;
   - `synthesis/`: `replace_synthesized_edges` (`synthesis_replace_report.rs`), `was_synthesis_input`,
     `has_synthesized_edges_touching_file`; helpers `is_synthesized`, `synthesized_edges`;
   - `query/`: helpers shared by reads and writes: `query_mapped`, `text_eq`, `text_in_chunks`, `kinds_in`,
@@ -276,7 +291,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   on connect (`the_kits_connection_switches_a_file_to_wal_on_connect`, kit_contract.rs:151).
 - **One writer.** Each `write_batch` / `delete_file_rows` / `replace_file_rows` / `park_references` /
   `requeue_parked_references` / `requeue_parked_references_by_language` / `requeue_retryable_parked_references` /
-  `delete_references_by_row_id` / `delete_edges_by_id` /
+  `delete_references_by_row_id` / `delete_edges_by_id` / `delete_edges_by_key` / `delete_references_by_key` /
+  `park_references_by_key` / `replace_edges_by_key_with_references` /
   `replace_edges_with_references` / `replace_synthesized_edges` is one `BEGIN IMMEDIATE` transaction (`Store::write_transaction`).
 - **The revision moves with every committed write transaction, and only then.** `write_transaction` runs
   `bump_revision` after the work succeeds, inside the same transaction: one read and one upsert of the
