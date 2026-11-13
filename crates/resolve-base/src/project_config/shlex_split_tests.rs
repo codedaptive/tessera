@@ -1,4 +1,4 @@
-//! `shlex_split`: words, quoted words and escapes (import-resolver.ts:1792-1827).
+//! `shlex_split`: words, quoted words and escapes (import-resolver.ts:1792-1823).
 
 use super::shlex_split::shlex_split;
 

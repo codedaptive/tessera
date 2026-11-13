@@ -1,4 +1,4 @@
-//! `shlex_split`: a compile command's words (fork `shlexSplit`, import-resolver.ts:1792-1827).
+//! `shlex_split`: a compile command's words (fork `shlexSplit`, import-resolver.ts:1792-1823).
 
 /// The whitespace-separated words of `cmd`. A word that starts with `"` runs to the next unescaped `"` (a `\` there
 /// takes the next character as it is); one that starts with `'` runs to the next `'`. Quotes inside a word are kept as

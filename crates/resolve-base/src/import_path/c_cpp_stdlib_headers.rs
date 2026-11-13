@@ -1,5 +1,5 @@
 //! `C_CPP_STDLIB_HEADERS`: the C and C++ standard library header names (fork `C_CPP_STDLIB_HEADERS`,
-//! import-resolver.ts:1218-1250).
+//! import-resolver.ts:1218-1249).
 
 /// The standard headers as an `#include` names them without its `<>` or `""`: the C library's, the C++ `<cname>`
 /// wrappers and the C++ library's. `is_external_import` reads a C or C++ include of one as outside the project.

@@ -72,7 +72,7 @@ fn literal_wildcard_is_not_resolved() {
 
 #[test]
 fn extractor_wildcard_without_qualified_node_is_not_resolved() {
-    // Fork import-resolver.ts:2673-2677; plan revision R3 describes the extractor spelling.
+    // Fork import-resolver.ts:2673-2677.
     let ctx = context_of(vec![declaration("foo", "src/Foo.java", None)]);
     assert!(resolve_jvm_import(&reference("com.acme", "Use.java", Language::Java), &ctx).is_none());
 }

@@ -1,10 +1,11 @@
 //! The import resolver of the ES-module family (fork `import-resolver.ts`: `resolveViaImport`, `findExportedSymbol`,
 //! `resolveStaticMember` and the default-export helpers): links a reference to what its file imports, through re-export
 //! chains, default exports (ES and CommonJS) and namespace members. A C or C++ `#include` links to the file it
-//! includes. `JsImportResolver` implements the driver's `ImportStrategy`.
+//! includes. `JsImportResolver` implements the driver's `ImportStrategy`, which answers a Java or Kotlin import first, by
+//! its qualified name (`jvm`).
 //!
 //! Left to later features: ambient module declarations, object-literal members, imported instance members, and the
-//! imports of every other language.
+//! imports of every other language but Java, Kotlin, C and C++.
 
 mod binding_kinds;
 mod blank_js_comments;

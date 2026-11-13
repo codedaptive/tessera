@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use ::shared::Node;
 
 /// What the resolvers read from the graph and from disk. The store lane implements it over the database; tests use
-/// `MemoryContext`. Every path is project-relative and `/`-separated, with no leading `./`; the project root is `""`.
+/// `MemoryContext`. Every path but `project_root`'s is project-relative and `/`-separated, with no leading `./`; the project root is `""`.
 /// Nodes come back in the order the index holds them.
 pub trait ResolutionContext {
     /// Every node in a file.

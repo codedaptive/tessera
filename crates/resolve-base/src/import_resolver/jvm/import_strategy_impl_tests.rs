@@ -10,7 +10,7 @@ use ::shared::{Language, NodeKind};
 
 #[test]
 fn jvm_strategy_dispatch_resolves_java_fqn() {
-    // Fork import-resolver.ts:2658-2696; plan unit 2 requires trait dispatch.
+    // Fork import-resolver.ts:2658-2696.
     let mut foo = declaration("foo", "src/Foo.java", None);
     foo.language = Language::Java;
     let ctx = context_of(vec![foo]);

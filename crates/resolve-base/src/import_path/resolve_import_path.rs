@@ -14,7 +14,7 @@ use ::shared::Language;
 /// project and for a specifier no file answers. A specifier that looks like a package may still name a file through
 /// the importing app's own config (`baseUrl`, a catch-all `paths`). Relative specifiers are read from the importing
 /// file's folder; the rest through aliases, workspace packages and conventions, and for C and C++ last through the
-/// include directories (import-resolver.ts:434-490).
+/// include directories (import-resolver.ts:434-483).
 ///
 /// The ES-module family (TypeScript, JavaScript, TSX, JSX, ArkTS, Svelte, Vue, Astro), C and C++ are resolved here;
 /// every other language returns `None` until its resolver is ported. Not cached: `JsImportResolver` memoizes it.

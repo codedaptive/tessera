@@ -1,4 +1,4 @@
-//! `C_CPP_STDLIB_HEADERS`: the fork's set (import-resolver.ts:1218-1250).
+//! `C_CPP_STDLIB_HEADERS`: the fork's set (import-resolver.ts:1218-1249).
 
 use std::collections::HashSet;
 

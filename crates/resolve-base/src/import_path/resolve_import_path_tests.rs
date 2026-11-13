@@ -133,7 +133,7 @@ fn an_emitted_specifier_naming_no_source_stays_unresolved() {
 }
 
 #[test]
-fn a_language_outside_the_es_family_resolves_nothing() {
+fn a_language_outside_the_es_family_and_c_resolves_nothing() {
     let ctx = project(&["pkg/a.py", "pkg/b.ts"], &[]);
     assert_eq!(resolve("./b.js", "pkg/a.py", Language::Python, &ctx), None);
 }

@@ -17,10 +17,10 @@ const CPP_COMPILE_DB_FILES: [&str; 5] = [
     "out/compile_commands.json",
 ];
 
-/// Root directories searched by name alone, compared lowercased (import-resolver.ts:1835).
+/// Root directories searched by name alone, compared lowercased (import-resolver.ts:1831,1839).
 const CONVENTION_DIRS: [&str; 5] = ["include", "src", "lib", "api", "inc"];
 
-/// The header extensions that make a root directory an include directory (import-resolver.ts:1849).
+/// The header extensions that make a root directory an include directory (import-resolver.ts:1846).
 const HEADER_EXTENSIONS: [&str; 4] = [".h", ".hpp", ".hxx", ".hh"];
 
 /// The first compilation database's include directories (fork `loadCppIncludeDirsFromCompileDB`, import-resolver.ts:
@@ -32,7 +32,7 @@ fn compile_db_include_dirs(ctx: &dyn ResolutionContext) -> Option<Vec<String>> {
 }
 
 /// The root directories laid out as include directories (fork `loadCppIncludeDirsHeuristic`, import-resolver.ts:
-/// 1829-1859), in sorted order: a conventional name, or a header file directly inside. The fork lists each directory
+/// 1829-1858), in sorted order: a conventional name, or a header file directly inside. The fork lists each directory
 /// on disk for headers; this reads the indexed files instead, so a header the index skips does not count.
 fn layout_include_dirs(ctx: &dyn ResolutionContext) -> Vec<String> {
     let with_headers: BTreeSet<String> = ctx

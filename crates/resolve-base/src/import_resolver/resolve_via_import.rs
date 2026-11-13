@@ -18,8 +18,8 @@ use ::shared::ReferenceKind;
 const CONFIDENCE: f64 = 0.9;
 
 impl JsImportResolver {
-    /// Resolves a reference of the ES-module family through the imports of its file; `None` for another language or a
-    /// reference no import explains. A C or C++ `imports` reference (an `#include`) is answered by `resolve_c_include`
+    /// Resolves a reference of the ES-module family through the imports of its file; `None` for another language (C and
+    /// C++ only for an `imports` reference, below) or a reference no import explains. A C or C++ `imports` reference (an `#include`) is answered by `resolve_c_include`
     /// alone, as a file-to-file link (import-resolver.ts:3207-3239). Otherwise, in the fork's order:
     /// 1. A module specifier (`import './polyfills'`, `require('./app')`) names a FILE, found as the runtime finds it:
     ///    extensions, `index` files, aliases.

@@ -1,5 +1,5 @@
 //! `ProjectConfig::cpp_include_dirs`: the compilation database first, else the layout (index.ts:1281-1283,
-//! import-resolver.ts:1718-1737,1829-1859).
+//! import-resolver.ts:1718-1737,1829-1858).
 
 use std::path::PathBuf;
 

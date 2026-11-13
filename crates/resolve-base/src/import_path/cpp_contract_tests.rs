@@ -12,7 +12,7 @@ fn resolve(name: &str, language: Language, ctx: &MemoryContext) -> Option<String
     resolve_import_path(name, "app/main.c", language, ctx, &ProjectConfig::default())
 }
 
-// import-resolver.ts:434-490
+// import-resolver.ts:434-483
 #[test]
 fn relative_parent_include() {
     let ctx = project(&["app/main.c", "x.c"], &[]);
@@ -21,14 +21,14 @@ fn relative_parent_include() {
     }
 }
 
-// import-resolver.ts:77-78,434-490
+// import-resolver.ts:77-78,434-483
 #[test]
 fn c_missing_extension_finds_header() {
     let ctx = project(&["app/main.c", "app/util.h"], &[]);
     assert_eq!(resolve("./util", Language::C, &ctx).as_deref(), Some("app/util.h"));
 }
 
-// import-resolver.ts:77-78,434-490
+// import-resolver.ts:77-78,434-483
 #[test]
 fn cpp_header_extension_precedes_hpp() {
     let ctx = project(&["app/main.c", "app/util.hpp", "app/util.h"], &[]);
@@ -59,7 +59,7 @@ fn direct_header_extensions_make_a_top_level_directory_eligible() {
     }
 }
 
-// import-resolver.ts:434-443,1218-1250,1352-1359
+// import-resolver.ts:434-443,1218-1249,1352-1359
 #[test]
 fn standard_headers_do_not_resolve_to_project_headers() {
     let ctx = project(&["app/main.c", "include/string.h", "include/stdio.h", "include/vector"], &[]);
@@ -68,7 +68,7 @@ fn standard_headers_do_not_resolve_to_project_headers() {
     }
 }
 
-// FO-6 regression; import-resolver.ts:434-490.
+// import-resolver.ts:434-483.
 #[test]
 fn python_is_not_added_to_path_resolver() {
     let ctx = project(&["app/main.c", "x.py"], &[]);
@@ -87,7 +87,7 @@ fn cpp_extension_row() {
     assert_eq!(extensions_for(Language::Cpp), &[".h", ".hpp", ".hxx", ".cpp", ".cc", ".cxx"]);
 }
 
-// import-resolver.ts:1218-1250,1352-1359
+// import-resolver.ts:1218-1249,1352-1359
 #[test]
 fn c_and_cpp_standard_headers_are_external() {
     let ctx = project(&[], &[]);

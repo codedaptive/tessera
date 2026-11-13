@@ -13,8 +13,8 @@ const KMP_JVM_TARGETS: [&str; 3] = ["android", "jvm", "desktop"];
 /// Which of a declaration's same-named Kotlin Multiplatform declarations a JVM reference reaches. A file compiled for
 /// common code sees the `expect`, so commonMain and commonTest keep the nearest declaration, the `expect` on a tie.
 /// Anything built for a platform sees the `actual`: Kotlin of that target's source sets its own (an androidUnitTest the
-/// androidMain one) or that of a target it builds on (`iosArm64Main` from `iosMain`), and with neither the `expect`,
-/// as an intermediate source set does. Java, and a Kotlin module with no source sets of its own (`src/main`,
+/// androidMain one) or that of a target it builds on (`iosArm64Main` from `iosMain`), and with neither the nearest
+/// declaration, as an intermediate source set sees the `expect`. Java, and a Kotlin module with no source sets of its own (`src/main`,
 /// `src/test`), run against JVM bytecode, where no `expect` exists: there the JVM target's `actual` its path names
 /// (Android's when the path says `android`), else a JVM one that is not Android's.
 ///
