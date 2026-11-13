@@ -17,6 +17,8 @@ mod split_left_skipped;
 mod skipped_absent;
 mod tally_tools;
 mod tool_tally;
+mod answered_set_verdict;
+mod answered_verdict;
 mod answer_json;
 mod answer_key;
 mod answer_key_display;
@@ -39,6 +41,7 @@ mod lang_outcome;
 mod lang_outcome_display;
 mod lang_summary;
 mod load_answer_set;
+mod mcp_text_entries;
 mod normalise_answer_dir;
 mod normalise_text;
 mod read_correct_answers;
@@ -66,6 +69,10 @@ mod test_dir_write;
 
 #[cfg(test)]
 mod build_parity_outcome_tests;
+#[cfg(test)]
+mod answered_set_verdict_tests;
+#[cfg(test)]
+mod answered_verdict_tests;
 #[cfg(test)]
 mod answer_json_tests;
 #[cfg(test)]
@@ -98,6 +105,8 @@ mod lang_outcome_display_tests;
 mod lang_summary_tests;
 #[cfg(test)]
 mod load_answer_set_tests;
+#[cfg(test)]
+mod mcp_text_entries_tests;
 #[cfg(test)]
 mod normalise_answer_dir_tests;
 #[cfg(test)]
