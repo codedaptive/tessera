@@ -19,9 +19,9 @@ struct Candidate<'a> {
 ///
 /// Reach is measured over behaviour only (functions, methods, classes and components): nothing calls a type, so
 /// counting interfaces would report a fully tested area as partly unreached. The hub, which labels the area, is
-/// the most-depended-on seed; behaviour outranks types. The signal is `Na` with no behavioural seed, else
-/// `Changed` when a test file reaching it is in the diff, `Stale` when one reaches it but is not, `Untested` when
-/// none does.
+/// the most-depended-on behavioural seed, a type only when the area has none. The signal is `Na` with no
+/// behavioural seed, else `Changed` when a test file reaching it is in the diff, `Stale` when one reaches it but is
+/// not, `Untested` when none does.
 pub(crate) fn area_signal(
     dir: String,
     files: &[(&str, &[BlastNode])],

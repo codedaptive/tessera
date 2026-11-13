@@ -3,7 +3,7 @@
 use super::BlastArgs;
 use serde_json::{Map, Value};
 
-/// The call's inputs, each type-checked as the fork's handler (blast/index.ts `blastToolHandler`) checks it; a JSON
+/// The call's inputs, each type-checked as the fork's handler (blast/extension.ts `blastTool.handle`) checks it; a JSON
 /// null is absent. A wrong type answers its guidance text. `focus` is left `None`: it needs the project, so the
 /// handler sets it.
 pub(super) fn read_blast_args(args: &Map<String, Value>) -> Result<BlastArgs, &'static str> {

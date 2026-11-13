@@ -25,6 +25,6 @@ pub struct Area {
     pub behavioural: u32,
     /// Names of the behavioural seeds no test file reaches.
     pub unreached: Vec<String>,
-    /// Names of the area's seeds, the most-depended-on first, behaviour before types.
+    /// Names of the area's seeds, behaviour before types, then the most-depended-on first.
     pub seed_names: Vec<String>,
 }
