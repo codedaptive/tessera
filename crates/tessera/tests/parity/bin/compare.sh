@@ -5,6 +5,9 @@
 #   crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]
 #
 # LEFT defaults to the fork's MCP goldens (crates/tessera/tests/parity/golden/fork-mcp), RIGHT to PARITY_WORK/answers/tessera.
+# With the default LEFT, PARITY_LEFT_CLI names the fork's CLI goldens (golden/fork): the rows the MCP set skips as
+# CLI-only and Tessera answers are compared with those. An explicit LEFT is compared alone, so PARITY_LEFT_CLI is unset
+# even when the caller's environment sets it.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
@@ -12,6 +15,11 @@ REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
 export CORPUS_COMMIT
 # Report destinations and the binary identity must reach the recorded Rust step unchanged.
 export PARITY_REPORT PARITY_BURNDOWN TESSERA_COMMIT
+unset PARITY_LEFT_CLI
+if [ -z "${1:-}" ]; then
+  PARITY_LEFT_CLI=$PARITY_DIR/golden/fork
+  export PARITY_LEFT_CLI
+fi
 left=${1:-$PARITY_DIR/golden/fork-mcp}
 right=${2:-$PARITY_WORK/answers/tessera}
 for d in "$left" "$right"; do

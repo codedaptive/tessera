@@ -8,9 +8,9 @@
 #   version                     one line naming the tool and its build
 #   db-name                     the file name of the tool's index database in <repo>/.codegraph/ (the fork's is
 #                               codegraph.db, Tessera's tessera.db); answered even when the tool is not built
-#   index <dir>                 build the index of the repo at <dir> from nothing
+#   index <dir>                 build the index of the repo at <dir> from nothing (Tessera: init, then the status poll)
 #   sync <dir>                  bring the index of <dir> up to date with its working tree
-#   query <dir> <tool> <args..> one CLI query in <dir>; <tool> is a neutral name (explore, node, search, callers,
+#   query <dir> <tool> <args..> one query in <dir> (fork: CLI; Tessera: botlink, or its CLI for `-j` rows); <tool> is a neutral name (explore, node, search, callers,
 #                               callees, impact, files, status, grep, blast, orphans, suspects, checkpoint)
 #   mcp-query <dir> <tool> <args...> fork only: one neutral query mapped to MCP, or exit 4 without a fork call
 #   cli <dir> <args...>         the tool's own CLI, unmapped (for a step no neutral verb covers)
@@ -24,8 +24,9 @@
 # HOME), PARITY_FORK (fork only: the built checkout); optional PARITY_IDLE_MS (how long an unused database stays
 # open) and PARITY_COLD_BUILD_DELAY_MS (holds each cold build open that long, so a queue can be observed).
 # Tessera: TESSERA_BIN (executable regular file), optional TESSERA_COMMIT (version label; otherwise binary sha256).
-# PARITY_READY_POLL_S (default 2) and PARITY_READY_TIMEOUT_S (default 1200) bound Tessera's status readiness polling;
-# PARITY_CALL_TIMEOUT_S (default 120) bounds each Tessera call; PARITY_STOP_TIMEOUT_S (default 20) bounds its whole
+# PARITY_READY_POLL_S (default 2) and PARITY_READY_TIMEOUT_S (default 1200) bound Tessera's status readiness polling
+# and its `init -y .` run (index takes up to twice the timeout: init, then the poll);
+# PARITY_CALL_TIMEOUT_S (default 120) bounds each other Tessera call; PARITY_STOP_TIMEOUT_S (default 20) bounds its whole
 # stop verb, including daemon --stop. These bounds guard hangs, not fixed readiness waits.
 #
 # Exit codes: the verb's own (cli: the CLI's; call: 0 answered, 1 answered with an error, 2 no answer);

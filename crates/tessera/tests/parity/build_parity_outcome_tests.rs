@@ -14,6 +14,15 @@ fn set(entries: &[(&str, &str, &str)]) -> AnswerSet {
 }
 
 #[test]
+fn build_parity_outcome_starts_with_no_cli_keys() {
+    let left = set(&[("search", "q-json", "A")]);
+    let right = set(&[("search", "q-json", "A")]);
+    let skips = set(&[("search", "q-json", "no MCP form: -j")]);
+    let outcome = build_parity_outcome(left, right, &[], "corpus", &skips, &AnswerSet::new());
+    assert!(outcome.cli.is_empty());
+}
+
+#[test]
 fn build_parity_outcome_applies_both_skip_lists_and_reports_absent_keys_once() {
     let left = set(&[("callers", "a", "same"), ("explore", "e", "answer")]);
     let right = set(&[("callers", "a", "same")]);
