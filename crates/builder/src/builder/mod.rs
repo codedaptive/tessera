@@ -28,8 +28,11 @@ mod builder_timings;
 mod builder_timings_default;
 mod builder_to_server;
 mod builder_to_server_to_line;
+mod build_outcome;
 mod caught_up;
 mod clean_up_queue;
+mod cold_build_delay;
+mod cold_build_delay_wait;
 mod cold_build_job;
 mod drain_root;
 mod ensure_outcome;
@@ -154,6 +157,12 @@ mod builder_to_server_to_line_tests;
 mod caught_up_tests;
 #[cfg(test)]
 mod clean_up_queue_tests;
+#[cfg(test)]
+mod build_outcome_tests;
+#[cfg(test)]
+mod cold_build_delay_tests;
+#[cfg(test)]
+mod cold_build_delay_wait_tests;
 #[cfg(test)]
 mod cold_build_job_tests;
 #[cfg(test)]
