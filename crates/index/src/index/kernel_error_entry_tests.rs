@@ -4,6 +4,17 @@ use ::shared::Language;
 use ::shared::Severity;
 
 #[test]
+fn a_cancelled_extraction_is_an_error_with_the_cancelled_code() {
+    let entry = kernel_error_entry("a.rs", &KernelError::Cancelled);
+    assert_eq!(entry.code.as_deref(), Some("kernel_cancelled"));
+    assert_eq!(entry.severity, Severity::Error);
+    assert_eq!(entry.message, "extraction cancelled");
+    assert_eq!(entry.file_path.as_deref(), Some("a.rs"));
+    assert_eq!(entry.line, None);
+    assert_eq!(entry.column, None);
+}
+
+#[test]
 fn a_defer_is_an_error_with_the_kernels_message_and_the_defer_code() {
     let entry = kernel_error_entry("a.rs", &KernelError::Defer("defer: parse tree contains errors".into()));
     assert_eq!(entry.code.as_deref(), Some("kernel_defer"));
