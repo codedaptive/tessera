@@ -1,17 +1,34 @@
 //! The never-cancelled form of the grammar-driven walker.
 
 use super::{extract_tree_sitter_with, LanguageExtractor};
-use crate::ExtractCancel;
-use ::shared::ExtractionResult;
+use crate::{ExtractCancel, KernelError};
+use ::shared::{ExtractionError, ExtractionResult, Severity};
+use std::time::Instant;
 
-/// `extract_tree_sitter_with` under a token nobody else holds, so the extraction always runs to the end.
+/// `extract_tree_sitter_with` under a token no caller holds, so only a language hook can set it (through
+/// `ctx.cancel`). When one does, the result is a parse error: no nodes, and one `parse_error` error naming the file
+/// with the message "Parse error: extraction cancelled". This wrapper never panics.
 pub fn extract_tree_sitter(
     path: &str,
     source: &str,
     extractor: &dyn LanguageExtractor,
 ) -> ExtractionResult {
-    match extract_tree_sitter_with(path, source, extractor, &ExtractCancel::new()) {
-        Ok(result) => result,
-        Err(error) => unreachable!("a cancel token nobody else holds is never set: {error}"),
+    let start = Instant::now();
+    extract_tree_sitter_with(path, source, extractor, &ExtractCancel::new())
+        .unwrap_or_else(|err| cancelled(path, &err, start))
+}
+
+fn cancelled(path: &str, err: &KernelError, start: Instant) -> ExtractionResult {
+    ExtractionResult {
+        errors: vec![ExtractionError {
+            message: format!("Parse error: {err}"),
+            file_path: Some(path.to_string()),
+            line: None,
+            column: None,
+            severity: Severity::Error,
+            code: Some("parse_error".into()),
+        }],
+        duration_ms: start.elapsed().as_secs_f64() * 1000.0,
+        ..ExtractionResult::default()
     }
 }
