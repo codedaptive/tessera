@@ -58,14 +58,14 @@ fn malformed_rows_are_errors_naming_their_line() {
 }
 
 #[test]
-fn the_checked_in_list_holds_the_tables_rows_with_1_and_5_normalised() {
+fn the_checked_in_list_has_corpus_answers_and_rows_1_5_and_10_normalised() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
     ));
     let rows = read_known_differences(&text.unwrap()).unwrap();
     let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
-    assert_eq!(ids, ["1", "2", "3", "4", "5", "6", "15", "16"]);
+    assert_eq!(ids, ["1", "2", "3", "4", "5", "6", "10", "15", "16"]);
     assert_eq!(
         rows[0].normalise,
         Some(("tessera ".into(), "codegraph ".into()))
@@ -74,7 +74,20 @@ fn the_checked_in_list_holds_the_tables_rows_with_1_and_5_normalised() {
         rows[4].normalise,
         Some(("tessera.db".into(), "codegraph.db".into()))
     );
-    let listed = [&rows[1], &rows[2], &rows[3], &rows[5], &rows[6], &rows[7]];
+    assert_eq!(rows[2].normalise, None);
+    assert_eq!(
+        rows[2].answers,
+        ["files/queuekit-flat@corpus", "files/queuekit-grouped@corpus"]
+    );
+    assert_eq!(
+        rows[6].normalise,
+        Some((
+            "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".into(),
+            "**Backend:** node:sqlite (Node built-in) — full WAL + FTS5".into(),
+        ))
+    );
+    assert!(rows[6].answers.is_empty());
+    let listed = [&rows[1], &rows[3], &rows[5], &rows[7], &rows[8]];
     assert!(listed
         .iter()
         .all(|r| r.normalise.is_none() && r.answers.is_empty()));

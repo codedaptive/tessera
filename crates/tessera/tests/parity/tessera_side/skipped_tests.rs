@@ -24,8 +24,6 @@ fn assert_row_skipped(root: &Path, tool: &str, id: &str, reason: &str) {
 fn unserved_tools_skip_without_a_call() {
     let dir = side_dir("skip-tools");
     for (tool, id) in [
-        ("explore", "codex-memory-file"),
-        ("grep", "codex-memory-store"),
         ("blast", "base"),
         ("orphans", "base"),
         ("suspects", "top10"),
