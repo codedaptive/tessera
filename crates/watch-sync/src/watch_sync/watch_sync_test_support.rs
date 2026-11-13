@@ -1,5 +1,6 @@
-//! Test support for the watch-sync unit tests: a state with a 100 ms debounce, change sets, outcomes, a scripted
-//! runner, and a started `WatchSync` whose change sets a test hands to the driver itself (no OS event timing).
+//! Test support for the watch-sync unit and integration tests: a state with a 100 ms debounce, change sets,
+//! outcomes, a scripted runner, and a started `WatchSync` whose change sets a test hands to the driver itself (no OS
+//! event timing).
 
 use std::collections::{HashMap, VecDeque};
 use std::path::Path;
