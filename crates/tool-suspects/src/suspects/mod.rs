@@ -1,6 +1,7 @@
-//! Suspect call edges over candidate rows: flags, scores, ranking, and the text and JSON reports.
+//! Suspect call edges: candidate rows read from the index, flags, scores, ranking, and the text and JSON reports.
 
 mod candidate_row;
+mod candidate_rows;
 mod cargo_member;
 mod cargo_members;
 mod compare_code_units;
@@ -12,11 +13,16 @@ mod facts_cache;
 mod facts_cache_definitions;
 mod facts_cache_imports;
 mod facts_cache_new;
+mod find_suspects;
 mod format_suspects;
 mod missing_import;
 mod module_of;
 mod rank_suspects;
 mod rust_crate;
+mod store_facts;
+mod store_facts_new;
+mod store_facts_suspect_facts;
+mod store_facts_take_error;
 mod suspect;
 mod suspect_edge;
 mod suspect_facts;
@@ -28,8 +34,11 @@ mod suspect_options_default;
 mod suspects_json_text;
 mod suspects_to_json;
 pub use candidate_row::CandidateRow;
+pub use candidate_rows::candidate_rows;
+pub use find_suspects::find_suspects;
 pub use format_suspects::format_suspects;
 pub use rank_suspects::rank_suspects;
+pub use store_facts::StoreFacts;
 pub use suspect::Suspect;
 pub use suspect_edge::SuspectEdge;
 pub use suspect_facts::SuspectFacts;
@@ -49,6 +58,14 @@ use missing_import::missing_import;
 use module_of::module_of;
 use rust_crate::rust_crate;
 
+#[cfg(test)]
+mod test_reads;
+#[cfg(test)]
+mod candidate_rows_tests;
+#[cfg(test)]
+mod store_facts_suspect_facts_tests;
+#[cfg(test)]
+mod find_suspects_tests;
 #[cfg(test)]
 mod test_facts;
 #[cfg(test)]
