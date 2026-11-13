@@ -13,7 +13,9 @@
 # call cannot select a module's `integration::` tests; run those with DIR=crates/<crate> GROUP=integration).
 # DIR=crates/<crate>/tests runs the test targets in the group asked for (GROUP=validation: the validation target);
 # DIR=crates/<crate>/tests/<target> runs that target in the group asked for (unit: its `unit::` module, if any;
-# integration: the rest), and tests/validation runs in release like GROUP=validation.
+# integration: the rest), and tests/validation runs in release like GROUP=validation. Any other <target> with neither
+# tests/<target>.rs nor tests/<target>/main.rs prints "test-one: no test target <target> in crates/<crate>/tests"
+# and exits 2, in every group.
 # CARGO (default cargo) and CARGO_TEST_ARGS come from the environment. A bare CARGO_TEST_ARGS name replaces a module's
 # filter; dash arguments are appended. Arguments after a `--` in CARGO_TEST_ARGS reach libtest beside the group filter.
 set -u
@@ -106,6 +108,7 @@ case "$rest" in
     /tests/validation) run_validation ;;
     /tests/*)
         t=${rest#/tests/}; t=${t%%/*}
+        [ -f "$root/tests/$t.rs" ] || [ -f "$root/tests/$t/main.rs" ] || { echo "test-one: no test target $t in $root/tests"; exit 2; }
         case "$group" in
             unit) run_target_unit "$t" ;;
             *) $cargo test -p "$p" --test "$t" $args $sep --skip unit:: ;;
