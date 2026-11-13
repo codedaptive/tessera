@@ -2,14 +2,18 @@
 # test_one.sh DIR GROUP: the tests of one crate, source module or test target in one group (D281, three kinds of
 # test). Groups differ only in which test targets run and which name filter libtest gets, so switching groups
 # never rebuilds anything.
-#   unit         the library's tests (--lib), minus any `integration` module inside them. The default; the only
-#                group leads and the landing check run.
-#   integration  the library's `integration::` modules, then every test target in tests/ except `validation`.
+#   unit         the library's tests (--lib), minus any `integration` module inside them, plus the `unit::` module of
+#                each test target in tests/ that has one. The default; the only group leads and the landing check run.
+#   integration  the library's `integration::` modules, then every test target in tests/ except `validation`, minus
+#                its `unit::` module.
 #   validation   the crate's `validation` test target (tests/validation/main.rs), in release.
+# A test target in tests/ is the integration group (S-118): only a module named `unit` inside it is unit, and its
+# deterministic tests go there.
 # DIR=crates/<crate>/src/<a>/<b> filters library tests to a::b:: (unit only: libtest ORs its name filters, so one
 # call cannot select a module's `integration::` tests; run those with DIR=crates/<crate> GROUP=integration).
-# DIR=crates/<crate>/tests runs the integration targets (GROUP=validation: the validation target);
-# DIR=crates/<crate>/tests/<target> runs that target, and tests/validation runs in release like GROUP=validation.
+# DIR=crates/<crate>/tests runs the test targets in the group asked for (GROUP=validation: the validation target);
+# DIR=crates/<crate>/tests/<target> runs that target in the group asked for (unit: its `unit::` module, if any;
+# integration: the rest), and tests/validation runs in release like GROUP=validation.
 # CARGO (default cargo) and CARGO_TEST_ARGS come from the environment. A bare CARGO_TEST_ARGS name replaces a module's
 # filter; dash arguments are appended. Arguments after a `--` in CARGO_TEST_ARGS reach libtest beside the group filter.
 set -u
@@ -37,16 +41,39 @@ integration_targets() {
 
 has_lib() { [ -f "$root/src/lib.rs" ]; }
 
+# Whether test target $1 declares a module named `unit` (S-118): tests/<t>.rs, or any file under tests/<t>/.
+has_unit_module() {
+    if [ -d "$root/tests/$1" ]; then grep -rqsE '^[[:space:]]*(pub[^ ]* )?mod unit([^[:alnum:]_]|$)' "$root/tests/$1"
+    else grep -qsE '^[[:space:]]*(pub[^ ]* )?mod unit([^[:alnum:]_]|$)' "$root/tests/$1.rs"; fi
+}
+
+# The test targets of integration_targets that have a `unit` module, as ` --test <t>` pairs.
+unit_targets() {
+    for pair in $(integration_targets | sed 's/ --test / /g'); do
+        has_unit_module "$pair" && printf ' --test %s' "$pair"
+    done
+}
+
+# Run test target $1's `unit::` module, or say it has none.
+run_target_unit() {
+    has_unit_module "$1" || { echo "test-one: $root/tests/$1 holds integration tests; use GROUP=integration"; return 0; }
+    $cargo test -p "$p" --test "$1" $args $sep unit::
+}
+
 run_unit() {
-    has_lib || { echo "test-one: $p has no library, so no unit tests"; return 0; }
-    $cargo test -p "$p" --lib $args $sep --skip integration::
+    rc=0
+    if has_lib; then $cargo test -p "$p" --lib $args $sep --skip integration:: || rc=1
+    else echo "test-one: $p has no library, so no library unit tests"; fi
+    targets=$(unit_targets)
+    if [ -n "$targets" ]; then $cargo test -p "$p" $targets $args $sep unit:: || rc=1; fi
+    return $rc
 }
 
 run_integration() {
     rc=0
     if has_lib; then $cargo test -p "$p" --lib $args $sep integration:: || rc=1; fi
     targets=$(integration_targets)
-    if [ -n "$targets" ]; then $cargo test -p "$p" $targets $args || rc=1; fi
+    if [ -n "$targets" ]; then $cargo test -p "$p" $targets $args $sep --skip unit:: || rc=1; fi
     return $rc
 }
 
@@ -65,13 +92,23 @@ case "$rest" in
             *) $cargo test -p "$p" --lib $args $sep --skip integration:: ;;
         esac ;;
     /tests)
-        if [ "$group" = validation ]; then run_validation
-        else
-            targets=$(integration_targets)
-            [ -n "$targets" ] || { echo "test-one: $p has no integration targets"; exit 0; }
-            $cargo test -p "$p" $targets $args
-        fi ;;
+        case "$group" in
+            validation) run_validation ;;
+            unit)
+                targets=$(unit_targets)
+                [ -n "$targets" ] || { echo "test-one: $root/tests holds integration tests; use GROUP=integration"; exit 0; }
+                $cargo test -p "$p" $targets $args $sep unit:: ;;
+            *)
+                targets=$(integration_targets)
+                [ -n "$targets" ] || { echo "test-one: $p has no integration targets"; exit 0; }
+                $cargo test -p "$p" $targets $args $sep --skip unit:: ;;
+        esac ;;
     /tests/validation) run_validation ;;
-    /tests/*) $cargo test -p "$p" --test "${rest##*/}" $args ;;
+    /tests/*)
+        t=${rest#/tests/}; t=${t%%/*}
+        case "$group" in
+            unit) run_target_unit "$t" ;;
+            *) $cargo test -p "$p" --test "$t" $args $sep --skip unit:: ;;
+        esac ;;
     *) echo "test-one: DIR must name a crate, source module, or test target"; exit 2 ;;
 esac
