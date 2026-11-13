@@ -25,6 +25,11 @@ impl ProjectBuilder for BuilderOnDemand {
         Some(client(self)?.run_maintenance())
     }
 
+    /// Starts the client if needed, then asks the builder to sync `root` now.
+    fn sync(&self, root: &Path) -> Option<Result<usize, ::watch_sync::WatchSyncError>> {
+        Some(client(self)?.sync(&root.to_string_lossy()))
+    }
+
     /// Reads a running client's pushed state only: no client start and no builder round trip.
     fn freshness(&self, root: &Path) -> Option<BuilderFreshness> {
         let client = match &*slot(self) {
