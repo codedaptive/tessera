@@ -37,20 +37,35 @@ const COLD_BUILD_BUSY_TIMEOUT: Duration = Duration::from_secs(30);
 /// again and its release at the end would end the lease under it.
 const FENCED: &str = "the cold build was not started: an index rebuild holds the root";
 
-/// Builds the index of `root` from nothing (`build_project_index`) with `rebuild.pid` taken in mode `cold-build`, so
-/// no other process's hold opens the root while it is half written (this builder's own `ensure` answers `building`
-/// from its `building` set until the job ends). Whatever the outcome the root stops counting as building; a build
-/// that failed is remembered, so `ensure` answers `none` for it until this builder restarts. Another live process
-/// holding `rebuild.pid` is contention, not a failed build. A root this service fenced is refused (`FENCED`) before
-/// `rebuild.pid` is taken, the fence's own record left as it is; nothing was tried, so it is not a failed build.
+/// The cold-build job: `job` over this process's environment and the service's stop-aware wait.
 pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), WatchSyncError> {
-    let path = Path::new(root);
-    let wait = || {
-        cold_build_knob_wait(process_env, |delay| {
+    job(
+        shared,
+        root,
+        process_env,
+        |delay| {
             wait_cold_build_delay(shared, delay, || {});
-        });
-    };
-    let outcome = build(shared, path, wait, build_project_index);
+        },
+        build_project_index,
+    )
+}
+
+/// Builds the index of `root` from nothing (`compose`) with `rebuild.pid` taken in mode `cold-build`, so no other
+/// process's hold opens the root while it is half written (this builder's own `ensure` answers `building` from its
+/// `building` set until the job ends). With `rebuild.pid` taken it reads the delay knob through `lookup` and waits
+/// any delay with `sleep`. Whatever the outcome the root stops counting as building; a failed build is remembered,
+/// so `ensure` answers `none` for it until this builder restarts. Another live process holding `rebuild.pid` is
+/// contention, not a failed build. A root this service fenced is refused (`FENCED`) before `rebuild.pid` is taken,
+/// the fence's record left as it is; nothing was tried, so it is not a failed build.
+fn job<L, S, F>(shared: &ServiceShared, root: &str, lookup: L, sleep: S, compose: F) -> Result<(), WatchSyncError>
+where
+    L: FnOnce(&str) -> Option<String>,
+    S: FnOnce(Duration),
+    F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
+        -> Result<IndexResult, ProjectIndexError>,
+{
+    let path = Path::new(root);
+    let outcome = build(shared, path, || cold_build_knob_wait(lookup, sleep), compose);
     let mut state = shared.lock();
     let key = root_key(path);
     state.building.remove(&key);
@@ -62,27 +77,16 @@ pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), W
     outcome.unwrap_or_else(|| Err(WatchSyncError::Failed(FENCED.into())))
 }
 
-/// Lets tests observe what the cold build hands the shared composition, with no knob wait.
+/// Lets tests drive `job` with a fake knob lookup, sleep and build.
 #[cfg(test)]
-pub(super) fn build_with<F>(shared: &ServiceShared, root: &Path, compose: F) -> Result<(), WatchSyncError>
+pub(super) fn job_with<L, S, F>(shared: &ServiceShared, root: &str, lookup: L, sleep: S, compose: F) -> Result<(), WatchSyncError>
 where
+    L: FnOnce(&str) -> Option<String>,
+    S: FnOnce(Duration),
     F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
         -> Result<IndexResult, ProjectIndexError>,
 {
-    build_with_wait(shared, root, || {}, compose)
-}
-
-/// Lets tests observe when the knob wait runs. The job passes, as `wait`, a closure that runs `cold_build_knob_wait`
-/// over `process_env` with `wait_cold_build_delay` as its wait (it waits only when the knob gives a delay); as
-/// `compose`, `build_project_index`.
-#[cfg(test)]
-pub(super) fn build_with_wait<W, F>(shared: &ServiceShared, root: &Path, wait: W, compose: F) -> Result<(), WatchSyncError>
-where
-    W: FnOnce(),
-    F: FnOnce(&Path, &Path, &IndexOptions<'_>, Duration, &mut dyn FnMut(&IndexProgress), Option<&AtomicBool>)
-        -> Result<IndexResult, ProjectIndexError>,
-{
-    build(shared, root, wait, compose).unwrap_or_else(|| Err(WatchSyncError::Failed(FENCED.into())))
+    job(shared, root, lookup, sleep, compose)
 }
 
 /// Caller-owned rebuild lock around the shared store/search build composition; `None` when the service fenced the
