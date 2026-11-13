@@ -1,9 +1,9 @@
-//! A builder service driven over a pair of in-memory line channels, for the builder's validation tests. `JobLines`,
-//! `Wire` (here with `freshness` and `drain`, which the original does not have), `options`, `in_process`,
-//! `EVENT_HANG_GUARD` and `OPEN_WAIT` mirror the same items in crates/tessera/tests/sync/builder_service_support.rs
-//! (`in_process` there is `in_process_with` and no options edit), except that here the service's `log` lines are
-//! recorded too, in a second `JobLines`, so a failed wait can show them; `END_WAIT` mirrors `LIMIT` in
-//! crates/tessera/tests/sync/builder_process_support.rs.
+//! A builder service driven over a pair of in-memory line channels, for the builder's validation tests. `JobLines`
+//! (here with `wait_for_within`), `Wire` (here with `freshness` and `drain`), which the original does not have,
+//! `options`, `in_process`, `EVENT_HANG_GUARD` and `OPEN_WAIT` mirror the same items in
+//! crates/tessera/tests/sync/builder_service_support.rs (`in_process` there is `in_process_with` and no options edit),
+//! except that here the service's `log` lines are recorded too, in a second `JobLines`, so a failed wait can show
+//! them; `END_WAIT` mirrors `LIMIT` in crates/tessera/tests/sync/builder_process_support.rs.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -60,7 +60,12 @@ impl JobLines {
 
     /// Checks `check` at each job line under `EVENT_HANG_GUARD`, including lines already recorded.
     pub fn wait_for(&self, check: impl Fn(&[String]) -> bool) -> bool {
-        let deadline = Instant::now() + EVENT_HANG_GUARD;
+        self.wait_for_within(EVENT_HANG_GUARD, check)
+    }
+
+    /// Checks `check` at each job line for up to `bound`, including lines already recorded; returns whether it held.
+    pub fn wait_for_within(&self, bound: Duration, check: impl Fn(&[String]) -> bool) -> bool {
+        let deadline = Instant::now() + bound;
         let mut lines = self.lines.lock().unwrap();
         loop {
             if check(&lines) {
