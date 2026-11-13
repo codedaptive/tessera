@@ -53,7 +53,8 @@ old skip list. The comparer reads both sets' skip lists: a listed missing answer
 list names that neither set answers is also SKIPPED once, with the left reason taking precedence. Thus CLI-only
 rows skipped by both remain visible in the report and tally. Answers present on both sides still compare even if
 listed. With the default left set, `bin/compare.sh` also sets `PARITY_LEFT_CLI` to `golden/fork`: a row the left
-set skips, Tessera answers and that set has is compared with the fork's CLI answer (CLI to CLI). Use `--only-queries` for Tessera: scenarios are not wired by this corpus order.
+set skips, Tessera answers and that set has is compared with the fork's CLI answer (CLI to CLI).
+`--only-queries` runs no scenarios; Tessera's run takes them too, so neither side needs it.
 
 K-28 tags identify fewer non-blank result lines supported by Tessera's status evidence: unresolved references for
 callers/callees/impact, or unresolved references/no search sidecar for search. A tag labels the mismatch; it
@@ -170,17 +171,31 @@ stdout for a fork CLI run, or unwrapped MCP text for fork MCP and Tessera runs, 
 ## The scenarios
 
 Each runs on its own throwaway corpus clone with its own state dir, through the adapter only, and prints a
-transcript: the answers it asked for and yes/no verdicts on what it observed.
+transcript: the answers it asked for and yes/no verdicts on what it observed. Both sides run them:
+`bin/run-harness.sh tessera` without `--only-queries` runs them for Tessera.
 
 | Scenario | What it checks |
 |---|---|
 | `sync-after-edits` | an added symbol, a new file and a deleted file appear after `sync`; a later edit is seen by a `--fresh` query |
 | `worktree-copy` | a new worktree's first MCP call copies the sibling's index (no cold build), then catches up its own edit; the sibling does not see it |
-| `idle-close` | with a 2 s idle timeout the server closes an unused database, and reopens it on the next call |
+| `idle-close` | with a 20 s idle timeout an unused database is closed in both the server and the builder, and the server reopens it on the next call |
 | `builder-queue` | a sync sent while cold build X runs waits for X and ends before queued cold build Y starts |
 
 Verdicts, not raw job lines: when a watcher sync lands is timing, so the transcript states the order facts the
 spec fixes (SPEC 9-10) and nothing that moves between runs.
+
+A step the side's adapter cannot answer (exit 4) prints `not run: <reason>` in place of its answer, and a verdict
+that depends on that step prints `<label>: not run: <reason>`; a scenario whose index is skipped prints
+`scenario not run: <reason>` and stops. The step helpers are in `bin/scenario_steps.sh`. Known not run for
+Tessera today: `checkpoint` (no CLI command yet), and `--fresh` queries and `fresh:true` calls (S-126: the server
+lends the fresh-sync handle, no tool waits on it yet; the skip goes when the tools lane's fresh work order promotes).
+`builder-queue` runs on Tessera with the cold-build hold passed to its builder as
+`CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`; the hold takes effect only where Tessera's builder reads that variable.
+
+`bin/judge-scenarios.sh [LEFT] [RIGHT]` judges the yes/no verdicts of RIGHT's transcripts against LEFT's (defaults
+`golden/fork/scenarios` and `$PARITY_WORK/answers/tessera/scenarios`): it prints each scenario's verdict tally
+and the verdicts that are different, not run or missing, and fails on any different or missing. Answer text is reported, not judged: the fork's
+transcripts hold CLI output and Tessera's MCP text (S-60).
 
 ## What is normalised
 
