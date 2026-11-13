@@ -1,8 +1,11 @@
-//! The live watcher on real file events. Debounces are short (100 to 300 ms); positive waits are on the change set
+//! The watcher crate's validation tests: a live `FileWatcher` on the OS's real file events, run in release by
+//! `GROUP=validation` only. Debounces are short (100 to 300 ms); positive waits are on the change set
 //! itself under the file-event hang guard, not a delivery bound. The "nothing yet" windows stay a few debounces.
 //! Which of `added` and `changed` a new file lands in is only a hint on macOS (see `ChangeSet`), so the tests check
 //! `read_again`, including every burst path in its first change set. A test that checks named paths also accepts a
 //! full rescan request, which reads the whole tree, and logs which outcome it saw.
+
+mod support;
 
 use std::fs;
 use std::time::Duration;

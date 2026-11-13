@@ -1,12 +1,11 @@
-//! Integration tests for `::index` over real temp folders: the live watcher on the OS's own file events
-//! (create, modify, delete, a coalesced burst, ignored paths, the git-operation hold, a new folder), the git
+//! Integration tests for `::index` over real temp folders: the git
 //! hooks and worktree helpers against real git repositories, the cold build of a repository into a store
 //! (a multi-language repository read back, resolution of a Swift and TypeScript one in a cold build and a sync,
 //! determinism, and the measurement of `src/`, run by hand), and the
 //! incremental sync (a synced store against a cold build of the same tree, a wiped row healed by a whole-tree
 //! sync, named paths, git state, and the
-//! one-file sync measurement on `src/`, run by hand), and the watch-driven sync (the store following live edits,
-//! a held writer lock, a burst past the scoped-sync ceiling, and the edit-to-store measurement, run by hand), and
+//! one-file sync measurement on `src/`, run by hand), and the watch-driven sync's edit-to-store measurement, run by
+//! hand, and
 //! the builder queue on a real queue file (order, coalescing, recovery after a dropped builder, restart), and the
 //! builder service over JSON lines (a cold build, a watcher's edit through a queued job with its freshness pushes, and
 //! a second builder in another process that holds nothing until the first lets go), the builder's search sidecar
@@ -55,8 +54,6 @@ mod sync_rebind_sequence;
 mod sync_rebind_support;
 mod sync_synthesis;
 mod sync_synthesis_flag;
-mod watch_sync_live;
 mod watch_sync_measurement;
 mod watch_sync_support;
-mod watcher_live;
 mod worktree_real;

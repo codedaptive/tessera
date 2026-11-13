@@ -1,7 +1,11 @@
-//! `WatchSync` on a real watcher and a real store: the store follows edits, adds and deletes; a held writer lock
+//! The watch-sync crate's validation tests, run in release by `GROUP=validation` only: `WatchSync` on a real
+//! watcher, real OS file events and a real store. The store follows edits, adds and deletes; a held writer lock
 //! retries at least the previous scope, then degrades, then catches up after a re-arm. A burst can arrive in batches,
 //! but no by-name sync exceeds 500 paths. Waits are on committed syncs or degrades under a hang guard, not a
 //! delivery or sync bound, and never a sleep.
+
+mod support;
+mod watch_sync_support;
 
 use std::fs;
 use std::sync::atomic::Ordering;
