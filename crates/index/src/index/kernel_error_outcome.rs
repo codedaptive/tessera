@@ -8,5 +8,6 @@ pub(super) fn kernel_error_outcome(err: &KernelError) -> FileOutcome {
         KernelError::Defer(_) => FileOutcome::Deferred,
         KernelError::Unsupported(_) | KernelError::NotMarkup(_) => FileOutcome::Unsupported,
         KernelError::Failed(_) | KernelError::Decode(_) => FileOutcome::Failed,
+        _ => FileOutcome::Failed,
     }
 }

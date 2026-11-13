@@ -15,6 +15,8 @@ use ::shared::Severity;
 ///   yet. This is the one a cold build gives a file in such a language.
 /// - `Failed` is `parse_error`, the fork's code for an extraction that threw.
 /// - `Decode` is `kernel_decode`, an error: the kernel's tables did not match this build.
+/// - Any other kernel error (`Cancelled`, which extract is adding) is `kernel_cancelled`, an error carrying the
+///   kernel's message (its Display).
 pub fn kernel_error_entry(file_path: &str, err: &KernelError) -> ExtractionError {
     let (code, severity, message) = match err {
         KernelError::Defer(message) => ("kernel_defer", Severity::Error, message.clone()),
@@ -30,6 +32,7 @@ pub fn kernel_error_entry(file_path: &str, err: &KernelError) -> ExtractionError
         ),
         KernelError::Failed(_) => ("parse_error", Severity::Error, err.to_string()),
         KernelError::Decode(_) => ("kernel_decode", Severity::Error, err.to_string()),
+        _ => ("kernel_cancelled", Severity::Error, err.to_string()),
     };
     ExtractionError {
         message,
