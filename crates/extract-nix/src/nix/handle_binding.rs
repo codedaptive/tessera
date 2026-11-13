@@ -10,7 +10,7 @@ use ::tree_sitter::Node;
 
 /// Declines (false) a binding without an attribute path, a name or a value. A lambda value makes a function named
 /// by the path, whose final body is walked in its scope; any other value makes a variable whose signature is
-/// `= ` and the value's first 100 UTF-16 units (`...` after a cut), then module-list imports, then the value walked.
+/// `= ` and the value's first 100 UTF-16 units (`...` added when the value has 100 or more), then module-list imports, then the value walked.
 pub(crate) fn handle_binding(node: Node, ctx: &mut ExtractorContext) -> bool {
     let source = ctx.source;
     let Some(attrpath) = node

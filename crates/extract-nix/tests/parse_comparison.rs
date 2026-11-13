@@ -4,8 +4,8 @@
 //! 4acffa1c013df751193a21ce429777ca214c7d3a7e3665085b6df00dad8869f0, byte-identical to
 //! 4fdda779:src/extraction/wasm/tree-sitter-nix.wasm), loaded by web-tree-sitter 0.25.10, parsed each `.nix` fixture,
 //! and `rootNode.toString()` was written out. `extraction_case_1..6` are the Nix sources of the fork's
-//! `__tests__/extraction.test.ts:330-475`, `resolution_*` those of `__tests__/resolution.test.ts:6121-6200`, and
-//! `grammar_coverage.nix` is a hand-written input covering the rest of the grammar.
+//! `__tests__/extraction.test.ts:330-467`, `resolution_configuration` and `resolution_alpha` those of
+//! `__tests__/resolution.test.ts:6121-6149` and `6179-6232`, and `grammar_coverage.nix` is a hand-written input covering the rest of the grammar.
 
 use ::extract_base::tree_sitter::LanguageExtractor;
 use ::extract_nix::nix::NixExtractor;
