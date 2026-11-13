@@ -76,8 +76,8 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | `language` | `detect_language`, `is_source_file`, `EXTENSION_MAP`, `has_flow_pragma`, `has_mpeg_ts_extension`, `is_mpeg_transport_stream`, `MPEG_TS_SNIFF_BYTES`, `is_erlang_app_file`, `is_play_routes_file`, `is_shopify_liquid_json`, `shopify_theme_root` |
 | `project_config` | the fork's `codegraph.json` loader (`project-config.ts`, S-10): `load_scan_config(root) -> ScanConfig` (the four discovery settings from one validated, mtime-cached snapshot; missing, unreadable or malformed config is `ScanConfig::default()`), `load_include_patterns`, `load_exclude_patterns`, `load_include_ignored_patterns`, `load_deprioritize_patterns` (each `(root) -> Vec<String>`), `load_extension_overrides(root) -> HashMap<String, Language>`, `add_include_ignored_patterns(root, &[String]) -> io::Result<usize>` (the config writer behind the fork's ignored-repository offer), `clear_project_config_cache()`, `PROJECT_CONFIG_FILENAME` (`codegraph.json`) |
 | `limits` | `read_bounded_source`, `stat_of` (a `SourceStat` from `fs::Metadata` and a size, for sync's size/mtime pre-filter), `BoundedSource`, `SourceStat`, `MAX_SOURCE_FILE_SIZE_BYTES` (1 MB), `oversize_stamp`, `size_exceeded_error`, `indexed_hash_input`, `parse_within_budget`, `REQUEST_PARSE_BUDGET_MS` (3 s) |
-
 | `tree_sitter` | the generic walker: `extract_tree_sitter`, `LanguageExtractor`, `LanguageHooks`, `MetadataHooks`, `NodeExtra`, `WalkerOptions`, `ExtractorContext`, `ImportInfo`, `ImportHookOutcome`, `C_CLASS_LIKE_SPECIFIERS`; and the position layer (S-115 step a): `parse_source(parser, source, ParseEncoding) -> Option<(Tree, PositionLayer)>`, `PositionLayer`, `OffsetMap`, `ParseEncoding` |
+
 Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `mybatis`, `sfc`, `liquid`) is
 `pub(crate)` or private: reached through the extraction entries.
 
