@@ -12,8 +12,8 @@
 #               with its hash in golden/lang/outside.tsv.
 #   fork --mcp  mode fork-mcp: the fork through MCP (`mcp-query`). Writes each language's goldens, with its
 #               skipped.tsv, to LANG_TEST_DIR/golden-mcp/<language>/ with the hash in golden/lang/outside-mcp.tsv.
-#   tessera     Tessera through its adapter (`query`; always MCP, so tessera --mcp is a usage error, exit 2). Its
-#               left set is LANG_TEST_DIR/golden-mcp/<language> when the hash matches, else the language is
+#   tessera     Tessera through its adapter (`query`: MCP, and Tessera's CLI for the `-j` rows it answers that
+#               way; tessera --mcp is a usage error, exit 2). Its left set is LANG_TEST_DIR/golden-mcp/<language> when the hash matches, else the language is
 #               no-golden. It writes no goldens.
 # A query the adapter skips (exit 4) leaves no answer and a row in the language's answers/skipped.tsv; fork-mcp and
 # tessera also list their index step there (its answer stays outside raw/).

@@ -281,12 +281,13 @@ query set per language and writes the fork's CLI goldens. The full form is
 run folder `PARITY_WORK/runs/lang-fork-mcp`. The CLI index answer stays at `<run>/index-build.txt`, outside the
 answer set. `tessera --mcp` is a usage error (exit 2).
 
-`tessera` runs Tessera through its MCP adapter (`TESSERA_BIN`, botlink) in the run folder
+`tessera` runs Tessera through its adapter (`TESSERA_BIN`: MCP through botlink, and Tessera's CLI for the `search`,
+`callers`, `impact` and `files` rows with `-j`) in the run folder
 `PARITY_WORK/runs/lang-tessera`, with one throwaway state dir per language and the owned stop. When `TESSERA_BIN` is
-not an executable, `tool version` fails with exit 3 (`not built`) before any run folder is created. The cold build answer
-stays at `<run>/cold-build.txt`, outside the answer set. Each language is compared with its `golden-mcp` golden
-(below); a language without one is FAILED (no fork golden). Cold builds of debug binaries need a longer readiness
-deadline: set `PARITY_READY_TIMEOUT_S` (for example 3600).
+not an executable, `tool version` fails with exit 3 (`not built`) before any run folder is created. The index step's
+answer (`init -y`) stays at `<run>/cold-build.txt`, outside the answer set. Each language is compared with its
+`golden-mcp` golden (below); a language without one is FAILED (no fork golden). The index step of a debug binary
+needs a longer readiness deadline: set `PARITY_READY_TIMEOUT_S` (for example 3600).
 
 In every mode a query the adapter skips (exit 4) leaves no answer and is a row of
 `<run>/<language>/answers/skipped.tsv` (`# tool<TAB>query<TAB>reason`). The language judge reads both sides' skip
@@ -345,9 +346,11 @@ given definition, a symbol that must exist. Each row names a JSON answer, a key,
 object under that key must carry (`correct_answer.rs`). `check_correct_answers.rs` checks them against any tool's
 answer set; the language run does it on every answered set, the fork's included.
 
-Every row of `correct/{swift,rust,objc}.tsv` names a `-j` answer, which has no MCP form. On an MCP set (`fork --mcp`
-and `tessera`) such a row prints `NOT CHECKED: <tool/query> skipped (<reason>)` and is not counted, so MCP runs do
-not exercise the correctness check; only the fork CLI run does.
+Every row of `correct/{swift,rust,objc}.tsv` names a `-j` answer. A row whose answer is skipped prints
+`NOT CHECKED: <tool/query> skipped (<reason>)` and is not counted. The fork's MCP set (`fork --mcp`) skips every
+`-j` answer (no MCP form), so it checks none. Tessera answers the `search` and `callers` rows through its CLI and
+checks them; the six rows naming a `callees -j` answer (two per language) stay NOT CHECKED there. The fork CLI run
+checks every row.
 
 ## Tests
 

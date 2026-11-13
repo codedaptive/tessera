@@ -44,7 +44,7 @@ lang_queries() {
 # run_language <language> <run-dir> <sample> <commit>: clones the sample into <run-dir>/repo, builds its index and
 # answers every query into <run-dir>/raw through the mode's verb (fork and tessera `query`, fork-mcp `mcp-query`),
 # then writes the run's substitutions, <run-dir>/subst.tsv. fork's index answer is raw/index/build.txt; fork-mcp's
-# (a CLI index, not an MCP tool) is <run-dir>/index-build.txt and tessera's (the machine server's cold build)
+# (a CLI index, not an MCP tool) is <run-dir>/index-build.txt and tessera's (its index step, `init -y`)
 # <run-dir>/cold-build.txt, both outside raw/ with an index row in skipped.tsv. A query the adapter skips (exit 4)
 # leaves no answer file and a row in <run-dir>/answers/skipped.tsv (skip_answer). Fails (and writes no query
 # answers) when the clone or index build fails. A subshell owns cleanup even on early exit; its stop failure
@@ -62,7 +62,7 @@ run_language() (
       add_skip "$_run" index build 'CLI index, not an MCP tool' ;;
     tessera)
       capture "$_run/cold-build.txt" tool index "$_run/repo" || exit 1
-      add_skip "$_run" index build 'cold build by the machine server, not init' ;;
+      add_skip "$_run" index build 'init -y index step, not an MCP tool' ;;
   esac
   lang_queries "$1" | while IFS= read -r line; do
     old_ifs=$IFS; IFS='	'; set -f; set -- $line; set +f; IFS=$old_ifs
