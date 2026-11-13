@@ -17,8 +17,8 @@ fn the_vendored_terraform_grammar_loads_into_a_parser() {
 }
 
 /// Our native parse in the format of `fixtures/wasm_tree_dump.mjs`: pre-order over all children,
-/// `<depth> <type> <named 0|1> <startRow>:<startCol>-<endRow>:<endCol>[ MISSING]`. Columns are bytes in both; the
-/// fixtures are ASCII, so they agree with web-tree-sitter's.
+/// `<depth> <type> <named 0|1> <startRow>:<startCol>-<endRow>:<endCol>[ MISSING]`. Columns are bytes here and UTF-16
+/// units in web-tree-sitter; the fixtures are ASCII, so they agree.
 fn native_tree_dump(source: &str) -> (String, bool) {
     fn walk(node: ::tree_sitter::Node, depth: usize, out: &mut String) {
         let (s, e) = (node.start_position(), node.end_position());

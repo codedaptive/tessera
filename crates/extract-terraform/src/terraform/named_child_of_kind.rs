@@ -1,4 +1,4 @@
-//! The fork's `node.namedChildren.find((c) => c?.type === kind)`, used for every HCL child lookup.
+//! The fork's `node.namedChildren.find((c) => c?.type === kind)`, used for the HCL child lookups by kind.
 
 use ::tree_sitter::Node;
 
