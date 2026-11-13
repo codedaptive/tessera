@@ -1,7 +1,8 @@
 //! The framework registry and the driver's contract for framework answers (fork `src/resolution/frameworks/index.ts`
 //! and the framework pass of `src/resolution/index.ts`). The driver tests use `Fake` frameworks so each contract is read
-//! alone; the default registry contains Rust, SwiftUI, UIKit, Vapor and the Swift–Objective-C bridge, in fork order, whose
-//! answers are tested in the Rust, Cargo, Swift, Vapor and bridge files. The five-resolver default contract is also held
+//! alone; the default registry contains Svelte, Rust, SwiftUI, UIKit, Vapor and the Swift–Objective-C bridge, in fork order.
+//! Svelte's answers are tested by the unit tests in `crates/resolve/src/frameworks/svelte`, the others' in the Rust,
+//! Cargo, Swift, Vapor and bridge files here. The six-resolver default contract is also held
 //! by `frameworks_global_registry`.
 //!
 //! Package-dependency discovery and post-extraction/cross-file processing are outside these tests. The registry API
@@ -709,8 +710,8 @@ fn part_a_view(registry: &FrameworkRegistry, extra: &[&str]) -> Vec<String> {
 fn part_a_default_registry_holds_the_three_swift_resolvers_in_fork_order() {
     let registry = FrameworkRegistry::default();
     assert_eq!(part_a_view(&registry, &[]), ["swiftui", "uikit", "vapor"]);
-    // The whole default registry in fork order: Rust, the three Swift resolvers, then the Swift/Objective-C bridge.
-    assert_eq!(names(&registry), ["rust", "swiftui", "uikit", "vapor", "swift-objc-bridge"]);
+    // Fork frameworks/index.ts:59,82: Svelte precedes Rust, then the Swift resolvers and bridge.
+    assert_eq!(names(&registry), ["svelte", "rust", "swiftui", "uikit", "vapor", "swift-objc-bridge"]);
 }
 
 #[test]
@@ -738,7 +739,7 @@ fn part_b_register_appends_a_new_name_after_the_bridge() {
     registry.register(Arc::new(Fake::new("part-b-custom")));
     assert_eq!(
         names(&registry),
-        ["rust", "swiftui", "uikit", "vapor", "swift-objc-bridge", "part-b-custom"]
+        ["svelte", "rust", "swiftui", "uikit", "vapor", "swift-objc-bridge", "part-b-custom"]
     );
 }
 
@@ -746,7 +747,7 @@ fn part_b_register_appends_a_new_name_after_the_bridge() {
 fn part_b_register_replacement_of_a_swift_resolver_takes_the_newest_position_after_the_bridge() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("swiftui")));
-    assert_eq!(names(&registry), ["rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]);
+    assert_eq!(names(&registry), ["svelte", "rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]);
 }
 
 #[test]
