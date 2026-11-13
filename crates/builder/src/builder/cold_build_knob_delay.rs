@@ -9,7 +9,7 @@ use super::cold_build_delay::cold_build_delay;
 /// sets it.
 const COLD_BUILD_DELAY_ENV: &str = "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS";
 
-/// The knob's delay: `lookup`'s value for its name (`cold_build_knob_wait` passes the job's), read by `cold_build_delay`.
+/// The knob's delay: `lookup`'s value for its name (the job's via `cold_build_knob_wait`), read by `cold_build_delay`.
 /// `None` when the knob gives no wait (unset, or not a finite positive number).
 pub(super) fn cold_build_knob_delay(lookup: impl FnOnce(&str) -> Option<String>) -> Option<Duration> {
     cold_build_delay(lookup(COLD_BUILD_DELAY_ENV).as_deref())
