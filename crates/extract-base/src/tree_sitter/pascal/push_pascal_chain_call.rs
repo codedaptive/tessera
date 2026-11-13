@@ -10,7 +10,7 @@ use ::tree_sitter::Node;
 impl ExtractorContext<'_> {
     /// `FPanel.Series.BeginUpdate;` (`mode` `call`, a statement) or `FPanel.Series().Clear(1)`,
     /// `TLog.Create.Write('x')` (`args`, written with its arguments): a references ref at `at` named
-    /// `{mode@Class}.Head.Link.Method`, which resolution (resolution/pascal-scope) links to the method of what each
+    /// `{mode@Class}.Head.Link.Method`, which resolution (the fork's resolution/pascal-scope) links to the method of what each
     /// link is declared to be or to nothing, never to a namesake of the last name. A head the routine declares is
     /// written as its declared type (`:TPanel`), and one declared with no class or a routine type records nothing. In
     /// a `with` body only a chain from `Self` or from a name declared with its type is recorded. Nothing for a chain

@@ -3,7 +3,7 @@
 /// Intrinsics (`SizeOf`, `TypeInfo`, `High`, `Inc`, `Assigned`, `Exit`), the System and SysUtils routines everyone
 /// calls (`Move`, `FillChar`, `Copy`, `Format`, `WriteLn`) and the built-in types a typecast names (`Pointer(P)`,
 /// `Integer(X)`), lowercased. A call to one is the System unit's unless a declaration in its scope shadows
-/// it (resolution/pascal-scope).
+/// it (the fork's resolution/pascal-scope).
 pub(crate) const PASCAL_SYSTEM_NAMES: &[&str] = &[
     // Intrinsics and System routines
     "abs", "addr", "arctan", "assert", "assigned", "assignfile", "atomiccmpexchange", "atomicdecrement",
@@ -16,7 +16,7 @@ pub(crate) const PASCAL_SYSTEM_NAMES: &[&str] = &[
     "returnaddress", "rmdir", "round", "runerror", "setlength", "setstring", "sin", "sizeof", "slice", "sqr",
     "sqrt", "str", "succ", "swap", "trunc", "typehandle", "typeinfo", "typeof", "uniquestring", "upcase", "val",
     "vararrayredim", "write", "writeln",
-    // SysUtils routines the resolver has always taken for the RTL's
+    // SysUtils routines the resolver takes for the RTL's
     "abort", "date", "datetostr", "floattostr", "format", "freeandnil", "inttostr", "lowercase", "now", "pos",
     "strtodate", "strtofloat", "strtoint", "time", "trim", "uppercase",
     // Built-in types, called as typecasts

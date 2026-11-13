@@ -1,4 +1,4 @@
-//! `extract_markup_file`: markup/file-level routes and grammar-driven Erlang extraction beside the kernel.
+//! `extract_markup_file`: markup/file-level routes and grammar-driven Erlang and Pascal extraction beside the kernel.
 
 use super::liquid::extract_liquid;
 use super::mybatis::extract_mybatis;

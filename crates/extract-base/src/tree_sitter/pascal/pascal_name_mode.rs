@@ -5,7 +5,7 @@ use super::super::ExtractorContext;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
-    /// The fork's `PascalNameMode` for `name` in `parent` (see resolution/pascal-scope): `"call"` as a statement of
+    /// The fork's `PascalNameMode` for `name` in `parent` (see the fork's resolution/pascal-scope): `"call"` as a statement of
     /// its own, `"read"` for its value in an expression or an argument, `"ref"` as the method an event is given
     /// (`OnClick := ButtonClick`, `@Obj.Method`), `"recv"` as what is indexed; `None` where it can't run one (an
     /// assignment's target, a case label, a set literal, a type).

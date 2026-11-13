@@ -12,7 +12,7 @@ use ::tree_sitter::Node;
 impl ExtractorContext<'_> {
     /// `Before;`, `Result := FProvider.Value + 1`, `if Ready then`, `OnGet := Handler`, `GetList.Count`: a references
     /// ref named `{mode}.Name` or `{mode}.Receiver.Name`, a value assigned carrying its target (`{read=Target}`) and
-    /// the routine's class after an `@` (resolution/pascal-scope links only a routine the name reaches). A `None`
+    /// the routine's class after an `@` (the fork's resolution/pascal-scope links only a routine the name reaches). A `None`
     /// `parent` marks a receiver's link (`recv`). Left out: names the routine declares, `Self`, `Result` and the
     /// literals, the class's or unit's data, data-like names read for their value, and in a `with` body all but an
     /// event's bare method. A bare name not run as a statement waits in `reads` for the end-of-file flush.
