@@ -672,6 +672,17 @@ fn call_site_json_lists_uncapped_lines_recursion_and_definition_edges() {
 
 // ---- exact answers ----
 
+/// The fork always prints provenance, including null when the edge has none.
+fn fork_edges(edges: &[Edge]) -> Vec<Value> {
+    edges.iter().map(|edge| {
+        let mut value = serde_json::to_value(edge).unwrap();
+        if edge.provenance.is_none() {
+            value.as_object_mut().unwrap().insert("provenance".into(), Value::Null);
+        }
+        value
+    }).collect()
+}
+
 #[test]
 fn callers_json_is_the_forks_object_key_for_key() {
     let _slot = process_slot(false);
@@ -698,7 +709,7 @@ fn callers_json_is_the_forks_object_key_for_key() {
             "definition": definition(&beta),
             "roots": [beta.id],
             "callers": [listed],
-            "edges": edges,
+            "edges": fork_edges(&edges),
             "total": 1,
             "limit": 20,
             "truncated": false,
@@ -754,7 +765,7 @@ fn impact_json_and_text_are_the_forks() {
             "nodeCount": nodes.len(),
             "edgeCount": edges.len(),
             "affected": nodes.iter().map(with_id).collect::<Vec<_>>(),
-            "edges": edges.clone(),
+            "edges": fork_edges(&edges),
         }],
         "nodeCount": nodes.len(),
         "edgeCount": edges.len(),
