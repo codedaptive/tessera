@@ -10,7 +10,7 @@ static IMPORT: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(r"(?m)^\s*import\s+([0-9A-Za-z_.]+?)\.(?:(_|\*)|\{([^}]*)\}|([0-9A-Za-z_$]+))\s*$").ok()
 });
 
-/// What a Scala file imports (fork `scalaImportsOf`, `name-matcher.ts:7900-7921`).
+/// What a Scala file imports (fork `scalaImportsOf`, `name-matcher.ts:7900-7924`).
 #[derive(Debug, Default, PartialEq)]
 pub(crate) struct ScalaImports {
     /// The objects imported wholesale (`import a.b.Obj._`, `.*`, `{_}`), by simple name, in the order written.

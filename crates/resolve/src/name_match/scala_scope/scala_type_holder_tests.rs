@@ -1,4 +1,4 @@
-//! Fork `name-matcher.ts:7693-7697`: a nested type's outer segment, else its file's last package segment.
+//! Fork `name-matcher.ts:7691-7695`: a nested type's outer segment, else its file's last package segment.
 
 use super::scala_type_holder::scala_type_holder;
 use ::resolve_base::context::MemoryContext;

@@ -62,7 +62,7 @@ fn bare_js_and_go_calls_drop_type_members() {
     }
 }
 
-/// Fork name-matcher.ts:4545,14621-14625: a call through a receiver keeps every kind.
+/// Fork name-matcher.ts:4556-4563,14621-14625: a call through a receiver keeps every kind.
 #[test]
 fn receiver_calls_keep_type_members() {
     assert_eq!(kept(Language::Javascript, EdgeKind::Calls, "it", Some("a.it('x')"), &[]), KINDS);

@@ -1,4 +1,4 @@
-//! Fork `name-matcher.ts:7713-7727`: the enclosing types, anonymous bases and their supertypes, at most 60.
+//! Fork `name-matcher.ts:7714-7727`: the enclosing types, anonymous bases and their supertypes, at most 60.
 
 use super::scala_enclosing_types::scala_enclosing_types;
 use ::resolve_base::context::MemoryContext;

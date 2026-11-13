@@ -1,4 +1,4 @@
-//! Supertype names read from Java declarations (fork `name-matcher.ts:5020-5043`).
+//! Supertype names read from Java declarations (fork `name-matcher.ts:5021-5043`).
 
 use super::java_supertypes_of::java_supertypes_of;
 use ::resolve_base::context::MemoryContext;
@@ -25,7 +25,7 @@ fn extends_and_implements_give_last_segments_without_generics() {
     assert_eq!(java_supertypes_of("B", &ctx), ["A", "I", "J"]);
 }
 
-/// The fork's generics pattern (5037) removes two levels of nesting; a third leaves the outer argument's name behind.
+/// The fork's generics pattern (5036) removes two levels of nesting; a third leaves the outer argument's name behind.
 #[test]
 fn three_levels_of_generics_leave_the_outer_argument() {
     let ctx = project(

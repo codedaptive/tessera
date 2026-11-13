@@ -4,7 +4,7 @@ use super::scala_package_clauses::scala_package_clauses;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 
-/// The simple name of what holds the Scala type `n` (fork `name-matcher.ts:7693-7697`): the segment of its qualified
+/// The simple name of what holds the Scala type `n` (fork `name-matcher.ts:7691-7695`): the segment of its qualified
 /// name before its own, or, for a top-level type (Scala qualified names leave the package out), the last segment of
 /// the last `package` clause in its file. "" when neither is there.
 pub(crate) fn scala_type_holder(n: &Node, ctx: &dyn ResolutionContext) -> String {

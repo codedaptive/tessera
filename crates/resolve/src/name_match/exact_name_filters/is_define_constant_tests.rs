@@ -24,7 +24,7 @@ fn other_signatures_do_not_match() {
     }
 }
 
-/// Fork name-matcher.ts:14545 and index.ts:4381: only a `constant` with a signature is a define.
+/// Fork name-matcher.ts:14545 and index.ts:4382: only a `constant` with a signature is a define.
 #[test]
 fn only_constants_with_a_signature() {
     assert!(!is_define_constant(&with_signature(NodeKind::Function, Some("#define FOO(x) x"))));

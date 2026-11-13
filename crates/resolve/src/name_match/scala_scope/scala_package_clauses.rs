@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-/// A line that is one `package a.b` clause (fork `name-matcher.ts:7697, 7886`).
+/// A line that is one `package a.b` clause (fork `name-matcher.ts:7694, 7887`).
 static PACKAGE: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"(?m)^\s*package\s+([0-9A-Za-z_.]+)\s*$").ok());
 

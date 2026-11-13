@@ -81,7 +81,7 @@ fn scala_without_import_rejects_utils_bar() {
     assert_eq!(target(Language::Scala, "class B {\n  def run() = bar()\n}\n", 2, "bar", EdgeKind::Calls, vec![b, bar], &[]), None);
 }
 
-/// Fork name-matcher.ts:14559-14560, 14596, 5076-5078, 5137-5158: a top-level call has no class hierarchy.
+/// Fork name-matcher.ts:14551, 14596, 5076-5078, 5137-5158: a top-level call has no class hierarchy.
 #[test]
 fn dart_top_level_call_rejects_context_equals() {
     let equals = member("context-equals", NodeKind::Method, "equals", "Context::equals", "context.dart", Language::Dart);
@@ -128,7 +128,7 @@ fn dart_bare_call_keeps_top_level_function() {
     assert_eq!(target(Language::Dart, "void main() {\n  info(message);\n}\n", 2, "info", EdgeKind::Calls, vec![info], &[]), Some("top-info".into()));
 }
 
-/// Fork name-matcher.ts:14559-14563, 14596: the Dart and Scala filters do not change Kotlin calls.
+/// Fork name-matcher.ts:14551-14566, 14596: the Dart and Scala filters do not change Kotlin calls.
 #[test]
 fn kotlin_bare_call_still_keeps_method_namesake() {
     let method = member("context-equals", NodeKind::Method, "equals", "Context::equals", "context.kt", Language::Kotlin);

@@ -16,7 +16,7 @@ fn bare(language: Language, line: &str, name: &str) -> bool {
     bare_at(language, EdgeKind::Calls, line, name, None)
 }
 
-/// Fork name-matcher.ts:4545-4555: nothing, whitespace, an operator or an opener before the name.
+/// Fork name-matcher.ts:4551-4556: nothing, whitespace, an operator or an opener before the name.
 #[test]
 fn calls_with_nothing_but_an_operator_before_are_bare() {
     for line in ["foo(x)", "  foo(x)", "x = foo(x)", "g(a, foo(x))", "!foo()", "a && foo<T>()", "foo?.()"] {
@@ -25,7 +25,7 @@ fn calls_with_nothing_but_an_operator_before_are_bare() {
     }
 }
 
-/// Fork name-matcher.ts:4553-4554: a receiver ends in `.`, a word character, `$`, `]` or `)`.
+/// Fork name-matcher.ts:4556: a receiver ends in `.`, a word character, `$`, `]` or `)`.
 #[test]
 fn calls_on_a_receiver_are_not_bare() {
     for line in ["a.foo(x)", "a?.foo(x)", "xs[0] foo()", "$foo()", "renew foo()"] {
@@ -34,7 +34,7 @@ fn calls_on_a_receiver_are_not_bare() {
     }
 }
 
-/// Fork name-matcher.ts:4560-4562,4582-4585: a keyword before the name starts an expression.
+/// Fork name-matcher.ts:4561-4563,4582-4585: a keyword before the name starts an expression.
 #[test]
 fn calls_after_a_keyword_are_bare() {
     for line in ["return foo()", "await foo()", "new foo()", "if foo(x) {", "defer foo()", "go foo()", "for range foo() {"] {
@@ -42,7 +42,7 @@ fn calls_after_a_keyword_are_bare() {
     }
 }
 
-/// Fork name-matcher.ts:4557-4559: a `)` closes a statement header in the JS family only.
+/// Fork name-matcher.ts:4557-4560: a `)` closes a statement header in the JS family only.
 #[test]
 fn a_closing_paren_before_is_bare_only_in_js() {
     assert!(bare(Language::Typescript, "if (open) setOpen()", "setOpen"));
@@ -50,7 +50,7 @@ fn a_closing_paren_before_is_bare_only_in_js() {
     assert!(!bare(Language::Go, "if (open) setOpen()", "setOpen"));
 }
 
-/// Fork name-matcher.ts:4548-4551,4572: a wrapper's tail after the name stands for the opener in the JS family only.
+/// Fork name-matcher.ts:4549-4550,4573: a wrapper's tail after the name stands for the opener in the JS family only.
 #[test]
 fn peeled_callee_tails_count_in_js_only() {
     for line in ["fn!()", "(fn)()", "(fn as F)()", "(fn satisfies F)()"] {
@@ -61,7 +61,7 @@ fn peeled_callee_tails_count_in_js_only() {
     assert!(!bare(Language::Typescript, "fnas()", "fn"));
 }
 
-/// Fork name-matcher.ts:4546-4551: the name must be at the column and followed by a call.
+/// Fork name-matcher.ts:4545-4550: the name must be at the column and followed by a call.
 #[test]
 fn the_name_must_open_a_call_at_the_column() {
     assert!(!bare(Language::Javascript, "fooBar()", "foo"));

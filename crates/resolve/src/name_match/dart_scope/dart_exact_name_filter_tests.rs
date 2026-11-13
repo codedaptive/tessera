@@ -1,4 +1,4 @@
-//! Fork `name-matcher.ts:14559-14560, 14596-14602`: the Dart filter's member, constructor and type value branches.
+//! Fork `name-matcher.ts:14551, 14596-14602`: the Dart filter's member, constructor and type value branches.
 
 use super::dart_exact_name_filter::dart_exact_name_filter;
 use ::resolve_base::context::MemoryContext;

@@ -28,7 +28,7 @@ fn project(source: &str, nodes: Vec<Node>) -> MemoryContext {
     ctx
 }
 
-/// Fork name-matcher.ts:14558,14591,5000-5018: an unrelated class's method is not in scope.
+/// Fork name-matcher.ts:14550,14591,5000-5018: an unrelated class's method is not in scope.
 #[test]
 fn unrelated_fail_method_is_not_a_java_bare_call_target() {
     let ctx = project(
@@ -111,7 +111,7 @@ fn free_function_namesake_is_kept() {
     assert_eq!(target(&ctx, "helper", EdgeKind::Calls, Language::Java), Some("free".into()));
 }
 
-/// Fork name-matcher.ts:14558,14591: the Java filter does not apply to Kotlin calls.
+/// Fork name-matcher.ts:14550,14591: the Java filter does not apply to Kotlin calls.
 #[test]
 fn kotlin_bare_call_still_binds_a_method_namesake() {
     let candidate = node("kotlin", NodeKind::Method, "helper", "Other::helper", "Other.kt", Language::Kotlin, 1);
@@ -119,7 +119,7 @@ fn kotlin_bare_call_still_binds_a_method_namesake() {
     assert_eq!(target(&ctx, "helper", EdgeKind::Calls, Language::Kotlin), Some("kotlin".into()));
 }
 
-/// Fork name-matcher.ts:14558,14591: Java references are not bare calls.
+/// Fork name-matcher.ts:14550,14591: Java references are not bare calls.
 #[test]
 fn java_references_still_bind_a_method_namesake() {
     let ctx = project("class FooTest {\n\n\n\n helper;\n}\n", vec![class("FooTest", "FooTest.java", 1), method("Other", "helper")]);

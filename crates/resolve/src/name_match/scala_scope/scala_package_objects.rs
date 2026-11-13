@@ -17,7 +17,7 @@ static TYPE_ARGS: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\[[^\]
 static WITH: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?-u:\b)with(?-u:\b)").ok());
 
 /// Every `package object` in the project's Scala files, by name, with the simple names it extends or mixes in
-/// (fork `scalaPackageObjects`, `name-matcher.ts:7862-7878`): the graph holds no node for one, so its source is
+/// (fork `scalaPackageObjects`, `name-matcher.ts:7862-7877`): the graph holds no node for one, so its source is
 /// read. `package object client4 extends SttpApi with Other[F]` gives `client4 → [SttpApi, Other]`; a name declared
 /// in several files collects all their supertypes.
 pub(crate) fn scala_package_objects(ctx: &dyn ResolutionContext) -> HashMap<String, Vec<String>> {

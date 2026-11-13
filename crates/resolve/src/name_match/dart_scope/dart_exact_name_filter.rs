@@ -15,7 +15,7 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::ReferenceKind;
 
-/// The name test of fork `dartBare` (`name-matcher.ts:14559`): a call by a plain name, `^[A-Za-z_$][\w$]*$` with
+/// The name test of fork `dartBare` (`name-matcher.ts:14551`): a call by a plain name, `^[A-Za-z_$][\w$]*$` with
 /// ASCII `\w`. Whether it is written without a receiver is read from its line only when a candidate needs it.
 fn is_plain_call(r: &UnresolvedRef) -> bool {
     let mut chars = r.reference_name.chars();
@@ -27,7 +27,7 @@ fn is_plain_call(r: &UnresolvedRef) -> bool {
 /// The Dart member branches of the fork's `matchByExactName` filter (`name-matcher.ts:14596-14602`): `None` for a
 /// reference in another language, else a predicate that keeps a candidate when it returns true. Every Dart reference
 /// drops a named constructor (`is_dart_constructor`, 14601: Dart reaches one only through its class). A receiver-less
-/// bare call (`dartBare`, 14559-14560) also drops a type member (`is_dart_member`, 14596) and a value a type holds
+/// bare call (`dartBare`, 14551) also drops a type member (`is_dart_member`, 14596) and a value a type holds
 /// (`is_dart_type_value`, 14602) whose owner is not in the hierarchy around the call (`dart_member_depth`: outside
 /// any class, no member at all). The call's line and that hierarchy are read at most once per reference, and only
 /// when such a candidate asks.

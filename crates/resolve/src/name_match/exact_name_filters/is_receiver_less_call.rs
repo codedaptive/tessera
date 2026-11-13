@@ -20,7 +20,7 @@ fn is_word(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
 }
 
-/// Fork `JS_PEELED_CALLEE_TAIL` (`name-matcher.ts:4572`), sticky at the end of the name: a wrapper the extractor sees
+/// Fork `JS_PEELED_CALLEE_TAIL` (`name-matcher.ts:4573`), sticky at the end of the name: a wrapper the extractor sees
 /// through, `fn!()`, `(fn)()`, `(fn as F)()`, `(fn satisfies F)()`.
 fn peeled_callee_tail(rest: &str) -> bool {
     let trimmed = rest.trim_start();
@@ -36,7 +36,7 @@ fn peeled_callee_tail(rest: &str) -> bool {
 }
 
 /// Whether `r` is a `calls` reference written at its own name with no receiver (fork `isReceiverLessCall`,
-/// `name-matcher.ts:4538-4563`): `relogin(ctx)`, `return describe('x')`, not `l.relogin(ctx)`. The name must be
+/// `name-matcher.ts:4539-4564`): `relogin(ctx)`, `return describe('x')`, not `l.relogin(ctx)`. The name must be
 /// followed by a call opener (in the JS family, also by a wrapper's tail) and preceded by nothing, whitespace, an
 /// operator or an opener, or one of `BARE_CALL_KEYWORDS`; in the JS family a `)` before it closes a statement header
 /// (`if (open) setOpen()`). False for a dotted name or a line the file lacks.

@@ -3,7 +3,8 @@
 //! a method on a known type (`method_on_type`), chained calls (`call_chain`), receiver types (`receiver_type`), member
 //! calls through their receiver (`method_call`) and lexical reach (`visibility`); whether another file can name a
 //! declaration at all (`visibility`, which the driver asks of the name match it settles on, though not on the
-//! TypeScript/JavaScript/Python chain-call path); and the fuzzy last resort (`fuzzy`).
+//! TypeScript/JavaScript/Python chain-call path); the per-language exact-name candidate filters (`exact_name_filters`,
+//! with the `java_scope`, `scala_scope` and `dart_scope` folders it draws on); and the fuzzy last resort (`fuzzy`).
 
 mod ambiguous_name_ceiling;
 mod bare_call_receiver;

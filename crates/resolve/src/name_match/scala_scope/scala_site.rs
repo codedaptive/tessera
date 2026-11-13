@@ -52,7 +52,7 @@ impl<'a> ScalaSite<'a> {
         }
     }
 
-    /// Fork `name-matcher.ts:7700-7727`. A name the enclosing definition binds is that local: only a candidate
+    /// Fork `name-matcher.ts:7701-7727`. A name the enclosing definition binds is that local: only a candidate
     /// inside the binder is kept (`f(true)` is not a case class's field `f`). Otherwise a non-member, an unowned
     /// member or one in the site's file is kept, and a member of another file is kept when its owner is imported
     /// (`import Owner._`, `import Owner.{name}`), when the file imports through a value (whose type it does not say),

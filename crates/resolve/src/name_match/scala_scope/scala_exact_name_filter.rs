@@ -8,7 +8,7 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::ReferenceKind;
 
-/// Fork `scalaBare` (`name-matcher.ts:14563`): a Scala call by a plain name, `^[A-Za-z_$][\w$]*$` with ASCII `\w`.
+/// Fork `scalaBare` (`name-matcher.ts:14566`): a Scala call by a plain name, `^[A-Za-z_$][\w$]*$` with ASCII `\w`.
 fn is_scala_bare_call(r: &UnresolvedRef) -> bool {
     let mut chars = r.reference_name.chars();
     r.language == Language::Scala

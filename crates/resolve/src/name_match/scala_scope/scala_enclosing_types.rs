@@ -9,11 +9,11 @@ use super::scala_type_kinds::SCALA_TYPE_KINDS;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 
-/// How many type names the walk visits (fork `name-matcher.ts:7719`).
+/// How many type names the walk visits (fork `name-matcher.ts:7720`).
 const TYPE_CAP: usize = 60;
 
 /// The names of the types around `r`, of the anonymous classes it sits in (`scala_anonymous_bases`), and of their
-/// `extends` / `with` supertypes, transitively, breadth first: the first 60 visited (fork `name-matcher.ts:7713-7727`).
+/// `extends` / `with` supertypes, transitively, breadth first: the first 60 visited (fork `name-matcher.ts:7714-7727`).
 /// A member is in scope when its owner is one of them. `None` when no type declaration holds `r`'s line: a
 /// top-level site, where the fork keeps every member.
 pub(crate) fn scala_enclosing_types(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<HashSet<String>> {

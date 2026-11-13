@@ -20,7 +20,7 @@ use ::shared::ReferenceKind;
 #[derive(Clone, Copy)]
 enum KindRule {
     Any,
-    /// A C/C++ call named like a project `#define`: an expansion or a call, never a type (`14540-14545`, `14608`).
+    /// A C/C++ call named like a project `#define`: an expansion or a call, never a type (`14539-14545`, `14608`).
     FunctionOrMethod,
     /// A receiver-less JS-family or Go call reaches no member of a type (`14501-14502`, `14621-14625`).
     NoTypeMember,

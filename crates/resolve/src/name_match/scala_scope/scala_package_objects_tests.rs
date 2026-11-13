@@ -1,4 +1,4 @@
-//! Fork `name-matcher.ts:7862-7878`: each `package object`'s supertypes, read from the Scala sources.
+//! Fork `name-matcher.ts:7862-7877`: each `package object`'s supertypes, read from the Scala sources.
 
 use super::scala_package_objects::scala_package_objects;
 use ::resolve_base::context::MemoryContext;

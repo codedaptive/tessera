@@ -7,7 +7,7 @@ use ::shared::Language;
 use regex::Regex;
 use std::sync::LazyLock;
 
-// Fork `name-matcher.ts:5034-5036`; JavaScript's ASCII `\b` and `\w` are written as such (Rust's are Unicode).
+// Fork `name-matcher.ts:5035-5037`; JavaScript's ASCII `\b` and `\w` are written as such (Rust's are Unicode).
 static CLAUSE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?-u:\b)(?:extends|implements)(?-u:\b)([^{]*)\{")
         .unwrap_or_else(|err| panic!("invalid Java supertype clause regex: {err}"))
@@ -34,7 +34,7 @@ fn clause_names(head: &str) -> Vec<String> {
 }
 
 /// The supertype names of every Java type declaration named `type_name`, in declaration order (fork
-/// `javaSupertypesOf`, `name-matcher.ts:5020-5043`): each declaration's clause is read from the six lines starting at
+/// `javaSupertypesOf`, `name-matcher.ts:5021-5043`): each declaration's clause is read from the six lines starting at
 /// its `start_line`, joined by spaces, so a header wrapped over several lines still counts.
 pub(crate) fn java_supertypes_of(type_name: &str, ctx: &dyn ResolutionContext) -> Vec<String> {
     ctx.get_nodes_by_name(type_name)

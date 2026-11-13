@@ -1,4 +1,4 @@
-//! Static imports of fork `name-matcher.ts:5045-5064`, read for one member as at 5004.
+//! Static imports of fork `name-matcher.ts:5046-5064`, read for one member as at 5004.
 
 use super::java_static_import_owners::java_static_import_owners;
 use std::collections::HashSet;

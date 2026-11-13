@@ -1,4 +1,4 @@
-//! Fork `name-matcher.ts:7900-7921`: a Scala file's wholesale, member and value imports.
+//! Fork `name-matcher.ts:7900-7924`: a Scala file's wholesale, member and value imports.
 
 use super::scala_imports::ScalaImports;
 

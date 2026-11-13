@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 use std::collections::VecDeque;
 
-/// The fork stops its walk once it has seen this many names (`name-matcher.ts:5010`), bounding the work for deep or
+/// The fork stops its walk once it has seen this many names (`name-matcher.ts:5011`), bounding the work for deep or
 /// cyclic hierarchies; a method owned further up is out of scope.
 const MAX_NAMES: usize = 40;
 

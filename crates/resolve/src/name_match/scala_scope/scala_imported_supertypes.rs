@@ -8,7 +8,7 @@ use super::scala_package_objects::scala_package_objects;
 use super::scala_supertypes_of::scala_supertypes_of;
 use ::resolve_base::context::ResolutionContext;
 
-/// How many supertypes the walk collects before it stops (fork `name-matcher.ts:7891`).
+/// How many supertypes the walk collects before it stops (fork `name-matcher.ts:7890`).
 const SUPERTYPE_CAP: usize = 120;
 
 /// Every supertype, transitively, of the objects a Scala file imports wholesale (`owners`, `import Obj._`) and of

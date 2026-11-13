@@ -1,4 +1,4 @@
-//! The Java bare-call method scope filter on its own (fork `name-matcher.ts:14558,14591,5000-5019`).
+//! The Java bare-call method scope filter on its own (fork `name-matcher.ts:14550,14591,5000-5019`).
 
 use super::java_exact_name_filter::java_exact_name_filter;
 use ::resolve_base::context::MemoryContext;

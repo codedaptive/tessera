@@ -25,14 +25,14 @@ fn define(lang: Language) -> Node {
     n
 }
 
-/// Fork name-matcher.ts:14540-14545,14608: a macro namesake excludes a struct.
+/// Fork name-matcher.ts:14539-14545,14608: a macro namesake excludes a struct.
 #[test]
 fn c_macro_call_excludes_struct() {
     let structure = candidate("struct", NodeKind::Struct, "PREFIX", "PREFIX", "caller", Language::C);
     assert_eq!(target(Language::C, "PREFIX", Some("PREFIX(x)"), 0, vec![define(Language::C), structure]), None);
 }
 
-/// Fork name-matcher.ts:14540-14545,14608: functions survive C++ macro filtering.
+/// Fork name-matcher.ts:14539-14545,14608: functions survive C++ macro filtering.
 #[test]
 fn cpp_macro_call_keeps_function() {
     let structure = candidate("struct", NodeKind::Struct, "PREFIX", "PREFIX", "caller", Language::Cpp);
@@ -47,7 +47,7 @@ fn c_call_without_define_keeps_struct() {
     assert_eq!(target(Language::C, "PREFIX", Some("PREFIX(x)"), 0, vec![structure]).as_deref(), Some("struct"));
 }
 
-/// Fork name-matcher.ts:4447-4449,4539-4563,14621-14625: bare `it` excludes the interface property.
+/// Fork name-matcher.ts:4447-4449,4539-4564,14621-14625: bare `it` excludes the interface property.
 #[test]
 fn js_bare_it_prefers_function_over_property() {
     let property = candidate("property", NodeKind::Property, "it", "Spec::it", "caller", Language::Javascript);
@@ -55,14 +55,14 @@ fn js_bare_it_prefers_function_over_property() {
     assert_eq!(target(Language::Javascript, "it", Some("it('x', fn)"), 0, vec![property, function]).as_deref(), Some("function"));
 }
 
-/// Fork name-matcher.ts:4447-4449,4539-4563,14621-14625: a property alone cannot answer bare `it`.
+/// Fork name-matcher.ts:4447-4449,4539-4564,14621-14625: a property alone cannot answer bare `it`.
 #[test]
 fn js_bare_it_rejects_lone_property() {
     let property = candidate("property", NodeKind::Property, "it", "Spec::it", "other.js", Language::Javascript);
     assert_eq!(target(Language::Javascript, "it", Some("it('x', fn)"), 0, vec![property]), None);
 }
 
-/// Fork name-matcher.ts:4539-4563,14621-14625: `return` permits a receiver-less call.
+/// Fork name-matcher.ts:4539-4564,14621-14625: `return` permits a receiver-less call.
 #[test]
 fn js_return_describe_rejects_member() {
     let member = candidate("property", NodeKind::Property, "describe", "Spec::describe", "other.js", Language::Javascript);
@@ -76,7 +76,7 @@ fn js_after_if_header_rejects_member() {
     assert_eq!(target(Language::Javascript, "setOpen", Some("if (open) setOpen()"), 10, vec![member]), None);
 }
 
-/// Fork name-matcher.ts:4460-4462,4539-4563,14621-14625: a Go bare call cannot target a method.
+/// Fork name-matcher.ts:4460-4462,4539-4564,14621-14625: a Go bare call cannot target a method.
 #[test]
 fn go_bare_relogin_rejects_method() {
     let method = candidate("method", NodeKind::Method, "relogin", "Client::relogin", "other.go", Language::Go);

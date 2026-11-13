@@ -13,7 +13,7 @@ use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 use std::cell::OnceCell;
 
-/// Fork `javaBare` (`name-matcher.ts:14558`): a Java call by a plain name, `^[A-Za-z_$][\w$]*$` with ASCII `\w`.
+/// Fork `javaBare` (`name-matcher.ts:14550`): a Java call by a plain name, `^[A-Za-z_$][\w$]*$` with ASCII `\w`.
 fn is_java_bare_call(r: &UnresolvedRef) -> bool {
     let mut chars = r.reference_name.chars();
     r.language == Language::Java

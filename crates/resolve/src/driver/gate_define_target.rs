@@ -7,7 +7,7 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
-/// The define branch of the fork's `gateTargetKind` (`src/resolution/index.ts:4378-4383`): a `calls` answer whose
+/// The define branch of the fork's `gateTargetKind` (`src/resolution/index.ts:4378-4382`): a `calls` answer whose
 /// target is a `#define` constant (`is_define_constant`) is dropped, in every language: a macro is a value, and one
 /// defined in an unrelated file is not what `NAME(x)` expands to either. Every other answer passes unchanged.
 pub(super) fn gate_define_target(

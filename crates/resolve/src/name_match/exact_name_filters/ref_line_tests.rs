@@ -25,7 +25,7 @@ fn column_is_converted_from_utf16_units_to_bytes() {
     assert_eq!(read(Some("é😀 f(x)"), 1, 4), Some(("é😀 f(x)".to_owned(), 7)));
 }
 
-/// Fork name-matcher.ts:4541-4543: no file, line 0 or a line past the end gives nothing.
+/// Fork name-matcher.ts:4542-4544: no file, line 0 or a line past the end gives nothing.
 #[test]
 fn missing_lines_give_none() {
     assert_eq!(read(None, 1, 0), None);

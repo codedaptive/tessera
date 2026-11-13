@@ -1,4 +1,4 @@
-//! Fork `name-matcher.ts:14563, 14578`: the Scala filter applies to bare Scala calls only.
+//! Fork `name-matcher.ts:14566, 14578`: the Scala filter applies to bare Scala calls only.
 
 use super::scala_exact_name_filter::scala_exact_name_filter;
 use ::resolve_base::context::MemoryContext;
