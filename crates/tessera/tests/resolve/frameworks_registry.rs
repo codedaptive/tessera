@@ -709,8 +709,8 @@ fn part_a_view(registry: &FrameworkRegistry, extra: &[&str]) -> Vec<String> {
 fn part_a_default_registry_holds_the_three_swift_resolvers_in_fork_order() {
     let registry = FrameworkRegistry::default();
     assert_eq!(part_a_view(&registry, &[]), ["swiftui", "uikit", "vapor"]);
-    // The whole default registry in fork order: Rust, the three Swift resolvers, then the Swift/Objective-C bridge.
-    assert_eq!(names(&registry), ["rust", "swiftui", "uikit", "vapor", "swift-objc-bridge"]);
+    // Fork frameworks/index.ts:59,82: Svelte precedes Rust, then the Swift resolvers and bridge.
+    assert_eq!(names(&registry), ["svelte", "rust", "swiftui", "uikit", "vapor", "swift-objc-bridge"]);
 }
 
 #[test]
@@ -738,7 +738,7 @@ fn part_b_register_appends_a_new_name_after_the_bridge() {
     registry.register(Arc::new(Fake::new("part-b-custom")));
     assert_eq!(
         names(&registry),
-        ["rust", "swiftui", "uikit", "vapor", "swift-objc-bridge", "part-b-custom"]
+        ["svelte", "rust", "swiftui", "uikit", "vapor", "swift-objc-bridge", "part-b-custom"]
     );
 }
 
@@ -746,7 +746,7 @@ fn part_b_register_appends_a_new_name_after_the_bridge() {
 fn part_b_register_replacement_of_a_swift_resolver_takes_the_newest_position_after_the_bridge() {
     let mut registry = FrameworkRegistry::default();
     registry.register(Arc::new(Fake::new("swiftui")));
-    assert_eq!(names(&registry), ["rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]);
+    assert_eq!(names(&registry), ["svelte", "rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]);
 }
 
 #[test]
