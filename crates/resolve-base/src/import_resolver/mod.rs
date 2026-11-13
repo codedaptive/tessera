@@ -72,6 +72,8 @@ mod find_exported_symbol_tests;
 #[cfg(test)]
 mod follow_re_exports_tests;
 #[cfg(test)]
+mod import_strategy_impl_tests;
+#[cfg(test)]
 mod is_js_family_file_tests;
 #[cfg(test)]
 mod is_js_path_specifier_tests;

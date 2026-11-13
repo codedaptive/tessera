@@ -63,3 +63,51 @@ fn malformed_json_returns_none() {
 fn non_array_json_returns_none() {
     assert_eq!(read_compile_db_include_dirs("{}", Path::new("/project")), None);
 }
+
+fn read(json: &str) -> Option<Vec<String>> {
+    read_compile_db_include_dirs(json, Path::new("/project"))
+}
+
+// import-resolver.ts:1753 reads `null.directory`, which throws; the catch at 1783-1785 answers null.
+#[test]
+fn a_null_entry_returns_none() {
+    assert_eq!(read(r#"[{"arguments":["cc","-Iinc"]},null]"#), None);
+}
+
+// import-resolver.ts:1759 calls `arg.startsWith` on a number, which throws.
+#[test]
+fn a_number_among_the_arguments_returns_none() {
+    assert_eq!(read(r#"[{"arguments":["cc",7,"-Iinc"]}]"#), None);
+}
+
+// import-resolver.ts:1763-1771: a truthy non-string directory after `-I` reaches `path.isAbsolute`, which throws; a
+// falsy one is skipped.
+#[test]
+fn a_flag_directory_that_is_not_a_string_returns_none_when_truthy() {
+    assert_eq!(read(r#"[{"arguments":["cc","-I",3]}]"#), None);
+    assert_eq!(read(r#"[{"arguments":["cc","-I",null,"-Iinc"]}]"#), Some(vec!["inc".into()]));
+}
+
+// import-resolver.ts:1753,1769-1771: `entry.directory || projectRoot`; a truthy non-string one throws in
+// `path.resolve` once a relative flag is read, and is never read for an absolute one.
+#[test]
+fn a_missing_or_falsy_directory_is_the_root_and_a_non_string_one_returns_none() {
+    assert_eq!(read(r#"[{"directory":"","arguments":["cc","-Iinc"]}]"#), Some(vec!["inc".into()]));
+    assert_eq!(read(r#"[{"directory":null,"arguments":["cc","-Iinc"]}]"#), Some(vec!["inc".into()]));
+    assert_eq!(read(r#"[{"directory":5,"arguments":["cc","-Iinc"]}]"#), None);
+    assert_eq!(read(r#"[{"directory":5,"arguments":["cc","-I/project/abs"]}]"#), Some(vec!["abs".into()]));
+}
+
+// import-resolver.ts:1753-1754: an entry that is not an object, or a non-string `command`, reads as no words and does
+// not throw (`shlexSplit` of a number loops zero times).
+#[test]
+fn a_non_object_entry_or_a_non_string_command_names_nothing() {
+    assert_eq!(read(r#"[5,"cc -Ix",{"command":42},{"arguments":["cc","-Iinc"]}]"#), Some(vec!["inc".into()]));
+}
+
+// import-resolver.ts:1754: a truthy `arguments` that is not an array hides `command`; a falsy one does not.
+#[test]
+fn only_a_falsy_arguments_lets_command_be_read() {
+    assert_eq!(read(r#"[{"arguments":"x","command":"cc -Ifrom_command"}]"#), Some(vec![]));
+    assert_eq!(read(r#"[{"arguments":null,"command":"cc -Ifrom_command"}]"#), Some(vec!["from_command".into()]));
+}

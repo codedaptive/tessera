@@ -56,8 +56,9 @@ fn non_jvm_language_is_not_resolved() {
 
 #[test]
 fn missing_or_leading_dot_is_rejected() {
-    // Fork import-resolver.ts:2665-2667.
-    let ctx = context_of(vec![]);
+    // Fork import-resolver.ts:2665-2667. A node under the empty package (`::Foo`) is what an empty `pkg` would look
+    // up, so only the `lastDot <= 0` guard keeps these names unresolved.
+    let ctx = context_of(vec![node("foo", NodeKind::Class, "Foo", "::Foo", "src/Foo.java", Language::Java, 1)]);
     for name in ["Foo", ".Foo"] {
         assert!(resolve_jvm_import(&reference(name, "Use.java", Language::Java), &ctx).is_none(), "{name}");
     }

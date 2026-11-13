@@ -24,7 +24,7 @@ const CONVENTION_DIRS: [&str; 5] = ["include", "src", "lib", "api", "inc"];
 const HEADER_EXTENSIONS: [&str; 4] = [".h", ".hpp", ".hxx", ".hh"];
 
 /// The first compilation database's include directories (fork `loadCppIncludeDirsFromCompileDB`, import-resolver.ts:
-/// 1731-1737). `None` with no root on disk, no database, or one that cannot be read or parsed.
+/// 1732-1738). `None` with no root on disk, no database, or one that cannot be read or parsed.
 fn compile_db_include_dirs(ctx: &dyn ResolutionContext) -> Option<Vec<String>> {
     let root = ctx.project_root()?;
     let db = CPP_COMPILE_DB_FILES.iter().find(|file| ctx.file_exists(file))?;

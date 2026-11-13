@@ -19,5 +19,3 @@ mod kmp_source_set_tests;
 mod kmp_build_target_tests;
 #[cfg(test)]
 mod pick_jvm_declaration_tests;
-#[cfg(test)]
-mod import_strategy_impl_tests;

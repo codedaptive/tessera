@@ -1,18 +1,20 @@
 //! ImportStrategy dispatch for JVM and existing ESM callers.
 
-use super::super::js_import_resolver::JsImportResolver;
-use super::super::test_fixture::{decl, project};
-use super::test_fixture::{declaration, reference};
+use super::js_import_resolver::JsImportResolver;
+use super::test_fixture::{decl, project};
 use crate::driver::ImportStrategy;
-use crate::test_support::context_of;
-use crate::types::ResolvedBy;
-use ::shared::{Language, NodeKind};
+use crate::test_support::{context_of, node, uref};
+use crate::types::{ResolvedBy, UnresolvedRef};
+use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+
+fn reference(name: &str, path: &str, language: Language) -> UnresolvedRef {
+    uref("caller", name, ReferenceKind::Edge(EdgeKind::Imports), path, language, 1)
+}
 
 #[test]
 fn jvm_strategy_dispatch_resolves_java_fqn() {
     // Fork import-resolver.ts:2658-2696.
-    let mut foo = declaration("foo", "src/Foo.java", None);
-    foo.language = Language::Java;
+    let foo = node("foo", NodeKind::Class, "Foo", "com.acme::Foo", "src/Foo.java", Language::Java, 1);
     let ctx = context_of(vec![foo]);
     let r = reference("com.acme.Foo", "src/Use.java", Language::Java);
     let found = ImportStrategy::resolve_via_import(&JsImportResolver::new(), &r, &ctx).unwrap();

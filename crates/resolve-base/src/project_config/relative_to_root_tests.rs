@@ -1,4 +1,4 @@
-//! `relative_to_root`: Node's `path.relative` from the project root (import-resolver.ts:1767-1769).
+//! `relative_to_root`: Node's `path.relative` from the project root (import-resolver.ts:1769-1772).
 
 use std::path::Path;
 
