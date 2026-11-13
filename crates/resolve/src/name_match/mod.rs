@@ -6,6 +6,7 @@
 //! TypeScript/JavaScript/Python chain-call path); and the fuzzy last resort (`fuzzy`).
 
 mod ambiguous_name_ceiling;
+mod bare_call_receiver;
 mod call_chain;
 mod closest_copy;
 mod compute_path_proximity;
@@ -42,6 +43,8 @@ pub(crate) use shared_dir_depth::shared_dir_depth;
 pub(crate) use visibility::is_lexically_reachable;
 pub(crate) use visibility::is_visible_across_files;
 #[cfg(test)]
+mod bare_call_receiver_tests;
+#[cfg(test)]
 mod closest_copy_tests;
 #[cfg(test)]
 mod compute_path_proximity_tests;
@@ -65,6 +68,8 @@ mod match_class_method_tests;
 mod match_reference_fuzzy_tests;
 #[cfg(test)]
 mod match_reference_inheritance_tests;
+#[cfg(test)]
+mod match_reference_self_target_tests;
 #[cfg(test)]
 mod match_reference_tests;
 #[cfg(test)]

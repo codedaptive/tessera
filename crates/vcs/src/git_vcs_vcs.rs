@@ -37,7 +37,7 @@ impl Vcs for GitVcs {
         git_resolve_revision(self.policy, dir, name)
     }
 
-    /// `git_changed_between`; no call site today (R-24.5 names the question).
+    /// `git_changed_between`; asked by `overlay_changes` (crates/index/src/overlay/), R-24.5's question.
     fn changed_between(&self, dir: &Path, from: &Revision, to: &Revision) -> Result<Vec<ChangedPath>, VcsError> {
         git_changed_between(self.policy, dir, from, to)
     }
