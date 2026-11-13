@@ -1,4 +1,4 @@
-//! `cold_build_knob_wait`: the cold build's knob wait: reads the test knob through a lookup and waits its delay
+//! `cold_build_knob_wait`: the cold build's knob wait: reads the test knob through a lookup and hands its delay to a wait
 //! (4fdda779 cold-build.ts:145-157).
 
 use std::time::Duration;
