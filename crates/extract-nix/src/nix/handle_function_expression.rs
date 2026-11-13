@@ -10,6 +10,6 @@ pub(crate) fn handle_function_expression(node: Node, ctx: &mut ExtractorContext)
         .checked_sub(1)
         .and_then(|last| node.named_child(last))
     {
-        ctx.visit_child(body);
+        ctx.visit_from_hook(body);
     }
 }

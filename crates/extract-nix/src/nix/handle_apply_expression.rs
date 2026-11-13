@@ -29,6 +29,6 @@ pub(crate) fn handle_apply_expression(node: Node, ctx: &mut ExtractorContext) {
     }
     let mut cursor = node.walk();
     for child in node.named_children(&mut cursor) {
-        ctx.visit_child(child);
+        ctx.visit_from_hook(child);
     }
 }

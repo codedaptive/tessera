@@ -38,7 +38,7 @@ pub(crate) fn handle_binding(node: Node, ctx: &mut ExtractorContext) -> bool {
         if let Some(index) = ctx.create_node(NodeKind::Function, &name, node, extra) {
             ctx.push_scope(ctx.result.nodes[index].id.clone());
             if let Some(body) = body {
-                ctx.visit_child(body);
+                ctx.visit_from_hook(body);
             }
             ctx.pop_scope();
         }
@@ -51,6 +51,6 @@ pub(crate) fn handle_binding(node: Node, ctx: &mut ExtractorContext) -> bool {
     let extra = NodeExtra { signature, is_exported, ..NodeExtra::default() };
     ctx.create_node(NodeKind::Variable, &name, node, extra);
     emit_module_list_imports(ctx, &name, value);
-    ctx.visit_child(value);
+    ctx.visit_from_hook(value);
     true
 }

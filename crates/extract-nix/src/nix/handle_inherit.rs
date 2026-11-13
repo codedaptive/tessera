@@ -24,7 +24,7 @@ pub(crate) fn handle_inherit(node: Node, ctx: &mut ExtractorContext) {
     let mut cursor = node.walk();
     for child in node.named_children(&mut cursor) {
         if child.kind() != "inherited_attrs" {
-            ctx.visit_child(child);
+            ctx.visit_from_hook(child);
         }
     }
 }
