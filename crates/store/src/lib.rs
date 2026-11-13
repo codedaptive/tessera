@@ -8,7 +8,8 @@
 //! layer. `StatsReads` answers BM25 counts in `SearchTotals` and per-term maps, over the tokens
 //! `node_search_tokens` gives a node.
 //! The write API is `IndexWrite` and its parts (`FileWrites`, `EdgeWrites`, `ReferenceWrites`, `MetadataWrites`,
-//! `SynthesisWrites`): the writes a writer makes, naming rows by key, never by rowid, with `Store` as a single layer.
+//! `SynthesisWrites`): the writes a writer makes, naming rows by key, path or name, never by rowid, with `Store` as a
+//! single layer.
 
 mod database;
 pub mod location;
