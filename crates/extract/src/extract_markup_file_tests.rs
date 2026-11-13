@@ -7,9 +7,9 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 
-/// The markup extractors and the native grammar-driven Erlang extractor reached through this entry.
-const HANDLED: [Language; 7] =
-    [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Liquid, Language::Xml, Language::Erlang];
+/// The markup extractors and native grammar-driven Erlang and Nix extractors reached through this entry.
+const HANDLED: [Language; 8] =
+    [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Liquid, Language::Xml, Language::Erlang, Language::Nix];
 
 #[test]
 fn file_level_languages_give_an_empty_result() {
@@ -51,6 +51,16 @@ fn the_languages_not_handled_here_are_not_markup() {
     for language in others.chain([Language::Unknown]) {
         assert_eq!(extract_markup_file("a.x", "x", language), Err(KernelError::NotMarkup(language)));
     }
+}
+
+/// Fork __tests__/extraction.test.ts:331-361: Nix bindings produce functions and variables.
+#[test]
+fn nix_goes_through_the_generic_native_extractor() {
+    let result = extract_markup_file("default.nix", "let simpleFn = arg: arg + 1; in { exportedValue = 10; }", Language::Nix);
+    assert!(result.is_ok(), "Nix is refused instead of extracted: {result:?}");
+    let result = result.unwrap_or_default();
+    assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Function && n.name == "simpleFn"));
+    assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Variable && n.name == "exportedValue"));
 }
 
 #[test]
