@@ -6,8 +6,10 @@
 //! - `project_index`: shared store/search build, discard and sync operations; callers own lock policy.
 //! - `git_state`: the indexed commit and uncommitted paths.
 //! - `engine`: incremental synchronization of an index with its tree.
+//! - `overlay`: the changes an overlay must re-read or drop, relative to its base revision.
 
 pub mod engine;
+pub mod overlay;
 mod git_state;
 mod hooks;
 mod index;
