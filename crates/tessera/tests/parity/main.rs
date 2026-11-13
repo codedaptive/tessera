@@ -17,6 +17,7 @@ mod split_left_skipped;
 mod skipped_absent;
 mod tally_tools;
 mod tool_tally;
+mod answered_set_verdict;
 mod answered_verdict;
 mod answer_json;
 mod answer_key;
@@ -67,6 +68,8 @@ mod test_dir_write;
 
 #[cfg(test)]
 mod build_parity_outcome_tests;
+#[cfg(test)]
+mod answered_set_verdict_tests;
 #[cfg(test)]
 mod answered_verdict_tests;
 #[cfg(test)]
