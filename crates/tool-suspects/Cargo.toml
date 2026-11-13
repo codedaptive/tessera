@@ -1,0 +1,10 @@
+[package]
+name = "tool-suspects"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+resolve = { path = "../resolve" }
+serde_json.workspace = true
+shared = { path = "../shared" }
