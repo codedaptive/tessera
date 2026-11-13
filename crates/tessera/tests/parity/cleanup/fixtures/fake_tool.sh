@@ -45,6 +45,8 @@ case "$verb" in
   call) echo "$1" >"$FAKE_DIR/db-state"; seen "$1"; echo "{}" ;;
   jobs) cat "$FAKE_DIR/jobs" 2>/dev/null; exit 0 ;;
   open-dbs)
+    # The builder holds no database between jobs: `open-dbs builder` prints nothing and leaves the server's state.
+    [ "${1:-server}" = builder ] && exit 0
     # The database of the last call reads as open once: the next read consumes it (an idle close).
     if [ -f "$FAKE_DIR/db-state" ]; then
       d=$(cat "$FAKE_DIR/db-state")

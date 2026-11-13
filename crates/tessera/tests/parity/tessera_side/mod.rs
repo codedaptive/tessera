@@ -2,6 +2,7 @@
 mod adapter_run;
 mod alive;
 mod botlink_json;
+mod detached_holder;
 mod detached_sleep;
 mod fake_bin;
 mod fake_call;
@@ -18,6 +19,7 @@ mod side_path;
 pub use adapter_run::AdapterRun;
 pub use alive::alive;
 pub use botlink_json::botlink_json;
+pub use detached_holder::detached_holder;
 pub use detached_sleep::detached_sleep;
 pub use fake_calls::fake_calls;
 pub use last_line::last_line;
@@ -30,6 +32,7 @@ pub use side_env::side_env;
 pub use side_path::side_path;
 
 mod bin_validation_tests;
+mod exit_grace_tests;
 mod index_ready_tests;
 mod passthrough_tests;
 mod query_mapping_tests;

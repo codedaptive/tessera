@@ -138,6 +138,8 @@ pub use wait_until::wait_until;
 #[cfg(test)]
 mod dir_drop_tests;
 #[cfg(test)]
+mod fork_open_dbs_tests;
+#[cfg(test)]
 mod fork_stop_tests;
 #[cfg(test)]
 mod guard_reaper_tests;

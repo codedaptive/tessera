@@ -1,21 +1,16 @@
-//! The scenario verbs through tool/tool.sh: `jobs` and `open-dbs` answer from the state dir, a fresh `call` and an
-//! `index` under PARITY_COLD_BUILD_DELAY_MS are skipped, and PARITY_IDLE_MS reaches Tessera as
-//! CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS. Where no call is due, the fake's log must stay empty.
+//! The scenario verbs through tool/tool.sh: `jobs` and `open-dbs [server|builder]` answer from the state dir, a fresh
+//! `call` is skipped, an `index` under PARITY_COLD_BUILD_DELAY_MS runs with it as CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS,
+//! and PARITY_IDLE_MS reaches Tessera as CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS. Where no call is due, the fake's log must
+//! stay empty.
 use std::path::Path;
-use std::process::Command;
 
 use serde_json::json;
 
-use super::{fake_calls, last_line, run_adapter, side_dir, side_env, side_path, AdapterRun, Leftovers};
-
-/// A detached sleep holding `files` open: the parent `sh` opens them before the fork, so the sleep has them from
-/// its first instant, and the parent exits, so the sleep is never this test's zombie. `Leftovers` kills it.
-fn detached_holder(files: &[String]) -> u32 {
-    let opens: Vec<String> = files.iter().enumerate().map(|(i, f)| format!("{}<'{f}'", i + 3)).collect();
-    let script = format!("exec {}; sleep 120 >/dev/null 2>&1 </dev/null & echo $!", opens.join(" "));
-    let out = Command::new("sh").args(["-c", &script]).output().expect("sh starts a sleep");
-    String::from_utf8_lossy(&out.stdout).trim().parse().expect("sh printed the sleep's pid")
-}
+use super::{
+    detached_holder, fake_calls, last_line, mcp_result, run_adapter, side_dir, side_env, side_path, AdapterRun,
+    Leftovers,
+};
+use crate::test_dir::TestDir;
 
 /// The side env with lsof reachable (macOS keeps it in /usr/sbin) and `extra` appended.
 fn env_with(root: &Path, extra: &[(&str, &str)]) -> Vec<(String, String)> {
@@ -94,11 +89,52 @@ fn a_fresh_call_is_skipped_and_a_non_fresh_one_is_sent() {
     assert_eq!(calls[0].args, ["botlink", "call", "codegraph_status", stale.as_str()]);
 }
 
+/// `index` of the side's repo with `extra` set; init answers, then status answers ready at once.
+fn index_with(dir: &TestDir, extra: &[(&str, &str)]) -> AdapterRun {
+    dir.write("fake/reply.1", "init complete\n");
+    dir.write("fake/reply", &mcp_result("**CodeGraph Status**\n\nFiles: 3", false));
+    let mut env = env_with(&dir.path, extra);
+    env.push(("PARITY_READY_POLL_S".to_string(), "0.1".to_string()));
+    env.push(("PARITY_READY_TIMEOUT_S".to_string(), "30".to_string()));
+    run_adapter(&dir.path, &["index", &side_path(&dir.path, "repo")], &env)
+}
+
 #[test]
-fn an_index_under_a_cold_build_delay_is_skipped() {
-    let dir = side_dir("scenario-delay");
-    let repo = side_path(&dir.path, "repo");
-    let env = env_with(&dir.path, &[("PARITY_COLD_BUILD_DELAY_MS", "6000")]);
-    let run = run_adapter(&dir.path, &["index", &repo], &env);
-    assert_skipped_without_a_call(&dir.path, &run, "PARITY_COLD_BUILD_DELAY_MS (no cold-build hold)");
+fn an_index_under_a_cold_build_delay_hands_the_delay_to_tessera() {
+    for (label, extra, expected) in [
+        ("scenario-delay-set", vec![("PARITY_COLD_BUILD_DELAY_MS", "6000")], "6000"),
+        ("scenario-delay-unset", vec![], "<unset>"),
+    ] {
+        let dir = side_dir(label);
+        let run = index_with(&dir, &extra);
+        assert_eq!((run.code, run.stdout.as_str()), (0, "init complete\n"), "{label}: {run:?}");
+        let calls = fake_calls(&dir.path);
+        assert_eq!(calls[0].args, ["init", "-y", "."], "{label}: {calls:?}");
+        assert_eq!(calls[0].delay, expected, "{label}: init's CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS");
+    }
+}
+
+#[test]
+fn open_dbs_names_the_server_or_the_builder_and_refuses_anything_else() {
+    let dir = side_dir("scenario-open-dbs-roles");
+    let [served, built] = ["served", "built"].map(|repo| {
+        dir.write(&format!("{repo}/.codegraph/tessera.db"), "");
+        side_path(&dir.path, &format!("{repo}/.codegraph/tessera.db"))
+    });
+    let (server, builder) = (detached_holder(&[served.clone()]), detached_holder(&[built.clone()]));
+    let _left = Leftovers { root: dir.path.clone(), pids: vec![server, builder] };
+    dir.write("state/server.pid", &format!(r#"{{"pid": {server}}}"#));
+    dir.write("state/builder.pid", &format!(r#"{{"pid":{builder},"serverPid":{server},"startTime":1}}"#));
+    let env = env_with(&dir.path, &[]);
+    for (args, expected) in [
+        (vec!["open-dbs"], format!("{served}\n")),
+        (vec!["open-dbs", "server"], format!("{served}\n")),
+        (vec!["open-dbs", "builder"], format!("{built}\n")),
+    ] {
+        let run = run_adapter(&dir.path, &args, &env);
+        assert_eq!((run.code, run.stdout.as_str()), (0, expected.as_str()), "{args:?}: {run:?}");
+    }
+    let wrong = run_adapter(&dir.path, &["open-dbs", "client"], &env);
+    assert_eq!((wrong.code, wrong.stdout.as_str()), (2, ""), "open-dbs client: {wrong:?}");
+    assert!(fake_calls(&dir.path).is_empty(), "Tessera was called");
 }
