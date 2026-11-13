@@ -1,6 +1,12 @@
 use super::KernelError;
 use ::shared::Language;
 
+
+#[test]
+fn cancelled_display_is_extraction_cancelled() {
+    assert_eq!(KernelError::Cancelled.to_string(), "extraction cancelled");
+}
+
 #[test]
 fn display_says_which_failure_it_is() {
     let defer = KernelError::Defer("defer: parse tree contains errors".into());
