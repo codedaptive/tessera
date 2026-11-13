@@ -1,4 +1,4 @@
-//! `extract_markup_file`: markup/file-level routes and grammar-driven Erlang and Solidity extraction beside the kernel.
+//! `extract_markup_file`: markup/file-level routes and grammar-driven Erlang, Nix, Solidity and Terraform extraction beside the kernel.
 
 use super::liquid::extract_liquid;
 use super::mybatis::extract_mybatis;
@@ -18,7 +18,7 @@ use ::shared::Language;
 /// sections they render, their schema blocks and variables) and Shopify JSON templates (a `.json` path: the sections they list); XML through the
 /// MyBatis extractor (a file node, and for a mapper file its statements, includes and `contains` edges); yaml, twig
 /// and properties (`FILE_LEVEL_LANGUAGES`) as an empty result with `duration_ms` 0, as the fork's file-level branch
-/// returns. Erlang and Solidity use the native grammar-driven walker with their language hooks. This sits beside `extract_file`,
+/// returns. Erlang, Nix, Solidity and Terraform use the native grammar-driven walker with their language hooks. This sits beside `extract_file`,
 /// which keeps the kernel's languages. The fork's framework extractors that run after either route are not applied here.
 ///
 /// Errors: any other language, the kernel's included, is `KernelError::NotMarkup`.
@@ -31,7 +31,9 @@ pub fn extract_markup_file(file_path: &str, content: &str, language: Language) -
         Language::Liquid => Ok(extract_liquid(file_path, content)),
         Language::Xml => Ok(extract_mybatis(file_path, content)),
         Language::Erlang => Ok(::extract_base::tree_sitter::extract_tree_sitter(file_path, content, &::extract_erlang::erlang::ErlangExtractor::default())),
+        Language::Nix => Ok(::extract_base::tree_sitter::extract_tree_sitter(file_path, content, &::extract_nix::nix::NixExtractor::default())),
         Language::Solidity => Ok(::extract_base::tree_sitter::extract_tree_sitter(file_path, content, &::extract_solidity::solidity::SolidityExtractor::default())),
+        Language::Terraform => Ok(::extract_base::tree_sitter::extract_tree_sitter(file_path, content, &::extract_terraform::terraform::TerraformExtractor::default())),
         _ if FILE_LEVEL_LANGUAGES.contains(&language) => Ok(ExtractionResult::default()),
         _ => Err(KernelError::NotMarkup(language)),
     }

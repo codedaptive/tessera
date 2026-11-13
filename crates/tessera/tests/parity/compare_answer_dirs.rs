@@ -2,16 +2,14 @@
 //!
 //! With `left_cli`, a third directory (the fork's CLI goldens) supplies the left answers for rows the left set skips
 //! but the right set answers (`cli_reference`); the outcome lists those keys in `cli`. Without it, `cli` is empty.
-use std::collections::BTreeMap;
 use std::path::Path;
 
-use crate::answer_key::AnswerKey;
 use crate::build_parity_outcome::build_parity_outcome;
 use crate::cli_reference::cli_reference;
 use crate::known_difference::KnownDifference;
 use crate::load_answer_set::load_answer_set;
 use crate::parity_outcome::ParityOutcome;
-use crate::read_skipped::read_skipped;
+use crate::skipped_from::skipped_from;
 
 pub fn compare_answer_dirs(
     left: &Path,
@@ -34,14 +32,4 @@ pub fn compare_answer_dirs(
     let mut outcome = build_parity_outcome(left_set, right_set, known, language, &left_skips, &right_skips);
     outcome.cli = cli;
     Ok(outcome)
-}
-
-fn skipped_from(dir: &Path) -> Result<BTreeMap<AnswerKey, String>, String> {
-    let path = dir.join("skipped.tsv");
-    let text = match std::fs::read_to_string(&path) {
-        Ok(text) => text,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
-        Err(e) => return Err(format!("{}: {e}", path.display())),
-    };
-    read_skipped(&text).map_err(|e| format!("{}: {e}", path.display()))
 }

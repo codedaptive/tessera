@@ -1,9 +1,11 @@
 use std::collections::HashSet;
 
 use super::engine_test_support::{call, hand_store, node};
+use super::layered_test_reader::LayeredTestReader;
 use super::prepare_replacement::prepare_replacement;
 use super::replacement_report::ReplacementReport;
 use ::shared::Node;
+use ::store::IndexRead;
 use crate::FileBundle;
 use crate::FileOutcome;
 
@@ -44,6 +46,35 @@ fn edges_from_a_file_this_sync_rewrites_are_neither_moved_nor_resurrected() {
     let report = prepare_replacement(&store, &mut new, &rewritten).unwrap();
     assert_eq!(report, ReplacementReport { edges_reattached: 1, references_resurrected: 0 });
     assert_eq!(new.edges, [call("a1", "b1-moved", Some("keep"))], "c.rs's old node goes in this sync");
+}
+
+#[test]
+fn layered_read_prepare_replacement_reattaches_and_resurrects() {
+    let fake = LayeredTestReader {
+        nodes: vec![
+            node("a1", "a.rs", "a", 1),
+            node("b-keep", "b.rs", "keep", 1),
+            node("b-gone", "b.rs", "gone", 3),
+        ],
+        edges: vec![
+            call("a1", "b-keep", Some("keep")),
+            call("a1", "b-gone", Some("gone")),
+        ],
+    };
+    let reader: &dyn IndexRead = &fake;
+    let mut new = bundle("b.rs", vec![node("b-keep-moved", "b.rs", "keep", 7)]);
+    let report = prepare_replacement(reader, &mut new, &HashSet::new()).unwrap();
+    assert_eq!(
+        report,
+        ReplacementReport {
+            edges_reattached: 1,
+            references_resurrected: 1
+        }
+    );
+    assert_eq!(new.edges, [call("a1", "b-keep-moved", Some("keep"))]);
+    assert_eq!(new.references.len(), 1);
+    assert_eq!(new.references[0].reference_name, "gone");
+    assert_eq!(new.references[0].from_node_id, "a1");
 }
 
 #[test]

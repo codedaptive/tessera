@@ -1,11 +1,12 @@
-//! The hook context's `visitNode` (fork 4fdda779 src/extraction/tree-sitter.ts:2286): lets a language crate's
-//! `LanguageHooks::visit_node` hook walk a child through the walker's full dispatch, the hook first and then the
-//! declaration ladder.
+//! The main declaration visitor, opened to language hooks that walk a child themselves.
 
 use super::ExtractorContext;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
+    /// Visits `node` through the declaration dispatcher (the custom hook, then the declaration ladder), as the
+    /// fork's `ctx.visitNode` does: tree-sitter.ts:2286 binds it to `visitNode` (tree-sitter.ts:1539). For a hook
+    /// that handles a node and walks only some of its children.
     pub fn visit_from_hook(&mut self, node: Node) {
         self.visit_node(node)
     }

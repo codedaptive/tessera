@@ -37,6 +37,7 @@ mod tool_explore;
 mod tool_explore_budget;
 mod tool_explore_calls;
 mod tool_explore_capabilities;
+mod tool_explore_dispatch;
 mod tool_explore_errors;
 mod tool_explore_focus;
 mod tool_explore_repeat;

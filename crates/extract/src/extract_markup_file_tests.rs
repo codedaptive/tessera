@@ -7,9 +7,19 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 
-/// The markup extractors and the native grammar-driven Erlang and Solidity extractors reached through this entry.
-const HANDLED: [Language; 8] =
-    [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Liquid, Language::Xml, Language::Erlang, Language::Solidity];
+/// The markup extractors and the native grammar-driven Erlang, Nix, Solidity and Terraform extractors reached through this entry.
+const HANDLED: [Language; 10] = [
+    Language::Svelte,
+    Language::Vue,
+    Language::Astro,
+    Language::Razor,
+    Language::Liquid,
+    Language::Xml,
+    Language::Erlang,
+    Language::Nix,
+    Language::Solidity,
+    Language::Terraform,
+];
 
 #[test]
 fn file_level_languages_give_an_empty_result() {
@@ -53,6 +63,16 @@ fn the_languages_not_handled_here_are_not_markup() {
     }
 }
 
+/// Fork __tests__/extraction.test.ts:331-361: Nix bindings produce functions and variables.
+#[test]
+fn nix_goes_through_the_generic_native_extractor() {
+    let result = extract_markup_file("default.nix", "let simpleFn = arg: arg + 1; in { exportedValue = 10; }", Language::Nix);
+    assert!(result.is_ok(), "Nix is refused instead of extracted: {result:?}");
+    let result = result.unwrap_or_default();
+    assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Function && n.name == "simpleFn"));
+    assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Variable && n.name == "exportedValue"));
+}
+
 #[test]
 fn erlang_goes_through_the_generic_native_extractor() {
     // The fork's `extractFromSource` (languages/erlang.ts) gives an Erlang module a file node, its module namespace,
@@ -65,4 +85,18 @@ fn erlang_goes_through_the_generic_native_extractor() {
     assert!(kinds.contains(&NodeKind::Namespace), "{kinds:?}");
     let start = result.nodes.iter().find(|n| n.kind == NodeKind::Function && n.name == "start");
     assert_eq!(start.map(|n| n.qualified_name.as_str()), Some("my_server::start/0"));
+}
+
+#[test]
+fn terraform_goes_through_the_generic_native_extractor() {
+    // fork __tests__/extraction.test.ts:13115: Terraform is supported, so a resource block gives a file node and a
+    // class named and qualified by its address (languages/terraform.ts).
+    let source = "resource \"aws_s3_bucket\" \"b\" {\n  bucket = \"x\"\n}\n";
+    let result = extract_markup_file("main.tf", source, Language::Terraform);
+    assert!(result.is_ok(), "Terraform is refused instead of extracted: {result:?}");
+    let result = result.unwrap_or_default();
+    let kinds: Vec<NodeKind> = result.nodes.iter().map(|n| n.kind).collect();
+    assert_eq!(kinds, [NodeKind::File, NodeKind::Class]);
+    let class = &result.nodes[1];
+    assert_eq!((class.name.as_str(), class.qualified_name.as_str()), ("aws_s3_bucket.b", "aws_s3_bucket.b"));
 }

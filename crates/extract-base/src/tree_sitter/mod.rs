@@ -39,6 +39,7 @@ mod owned_object_value;
 mod parser_error_result;
 mod pop_scope;
 mod position;
+mod position_layer;
 mod push_scope;
 mod symbol_metadata;
 mod visit_from_hook;
@@ -90,6 +91,7 @@ pub use language_extractor::LanguageExtractor;
 pub use language_hooks::LanguageHooks;
 pub use metadata_hooks::MetadataHooks;
 pub use node_extra::NodeExtra;
+pub use position_layer::{parse_source, OffsetMap, ParseEncoding, PositionLayer};
 pub(crate) use parser_error_result::parser_error_result;
 pub(crate) use symbol_metadata::symbol_metadata;
 pub use walker_options::WalkerOptions;
@@ -156,9 +158,9 @@ mod test_support;
 #[cfg(test)]
 mod tree_sitter_extractor_tests;
 #[cfg(test)]
-mod visit_function_body_tests;
-#[cfg(test)]
 mod visit_from_hook_tests;
+#[cfg(test)]
+mod visit_function_body_tests;
 #[cfg(test)]
 mod visit_node_tests;
 #[cfg(test)]
