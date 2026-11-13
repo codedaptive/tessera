@@ -74,7 +74,7 @@ fn lazy_module_is_recorded_after_its_declaring_file() {
 
 #[test]
 fn readable_but_unindexed_import_is_not_an_input() {
-    // 4fdda779 callback-synthesizer.ts:2115-2133,5622-5638; preflight filters reads for the store FK.
+    // 4fdda779 callback-synthesizer.ts:2115-2133,5622-5638; `synthesis_inputs` drops reads the index lacks (store FK).
     let mut ctx = MemoryContext::default();
     ctx.add_file("src/App.jsx", "import Card from './Card';\nimport Ghost from './Ghost';\nfunction App() { return <><Card/><Ghost/></>; }");
     ctx.add_file("src/Card.jsx", "export default function Card() {}");

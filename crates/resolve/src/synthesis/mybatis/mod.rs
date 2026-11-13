@@ -1,4 +1,4 @@
-//! MyBatis mapper synthesis (4fdda779, callback-synthesizer.ts:3459-3532).
+//! MyBatis mapper synthesis (4fdda779, callback-synthesizer.ts:3458-3535).
 
 mod mybatis_java_xml_edges;
 #[cfg(test)]

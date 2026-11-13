@@ -48,7 +48,7 @@ pub fn synth_passes() -> &'static [SynthPass] {
     &PASSES
 }
 
-/// A Java or Kotlin mapper and an XML file (4fdda779 callback-synthesizer.ts:5398).
+/// A Java or Kotlin mapper and an XML file (4fdda779 callback-synthesizer.ts:5397).
 fn mybatis_gate(languages: &BTreeSet<Language>) -> bool {
     let jvm = languages.contains(&Language::Java) || languages.contains(&Language::Kotlin);
     jvm && languages.contains(&Language::Xml)
