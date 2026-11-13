@@ -1,8 +1,9 @@
 //! `IndexTimings`: where a cold build spent its time.
 
 /// Milliseconds per step of `index_repo`. `scan_ms`, `write_ms`, `resolve_ms` and `total_ms` are wall time on the
-/// calling thread; `extract_ms` is the sum of each file's read and extraction time over every worker thread, so with
-/// several threads it can exceed `total_ms`.
+/// calling thread; `extract_ms` is the sum of each file's read and extraction time over every worker thread (a file
+/// abandoned past its budget adds the time it was waited on, 3 budgets), so with several threads it can exceed
+/// `total_ms`.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct IndexTimings {
     /// Discovery.

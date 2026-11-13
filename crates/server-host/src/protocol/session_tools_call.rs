@@ -21,9 +21,10 @@ impl Session {
     /// inside the repo anchor) answers with its success-shaped text when it refuses; then a tool the session's
     /// allowlist does not let through is answered with its refusal as an error. Only then does the engine's
     /// builder gate run: a call may need ensure or lifecycle guidance; eligible cached indexes can avoid IPC
-    /// after disk, rebuild and repository-boundary checks. The tool runs only if the gate has no note, with
-    /// the guard's path, session scope and a borrowed `SessionCall` with opaque state, builder presence,
-    /// this session's allowlist and, when the engine has a builder, a fresh-sync handle that syncs through it.
+    /// after disk, rebuild and repository-boundary checks; a selected index the anchor refuses is not ensured,
+    /// and the tool answers. The tool runs only if the gate has no note, with the guard's path, session scope
+    /// and a borrowed `SessionCall` with opaque state, builder presence, this session's allowlist and, when the
+    /// engine has a builder, a fresh-sync handle that syncs through it.
     pub(super) fn tools_call(&self, params: Option<&Value>) -> Result<Value, (ErrorCode, String)> {
         let params = params.and_then(Value::as_object);
         let name = match params.and_then(|p| p.get("name")).and_then(Value::as_str) {
@@ -60,7 +61,7 @@ impl Session {
                 let anchor = anchor.clone();
                 let spelled = project_path.to_string_lossy().into_owned();
                 args.insert("projectPath".to_string(), Value::String(spelled));
-                if let Some(note) = seed_worktree_index(&self.engine, &project_path, &anchor.root) {
+                if let Some(note) = seed_worktree_index(&self.engine, &project_path, &anchor) {
                     ToolResult::text(note)
                 } else {
                     let call = ToolCall {

@@ -20,6 +20,20 @@ fn unsafe_refusal_precedes_creating_a_data_directory() {
 }
 
 #[test]
+fn home_refusal_has_the_complete_ascii_clack_frame() {
+    let tmp = TempDir::new("cli-init-home-frame");
+    let env = ServeEnv { home: Some(tmp.path.clone()), ..ServeEnv::default() };
+    let mut out = Vec::new();
+    assert_eq!(run_init(&tmp.path, &IndexOptions::default(), &env, &ASCII_GLYPHS,
+        &mut Cursor::new(""), &mut out, &mut Vec::new()).unwrap(), 1);
+    assert_eq!(String::from_utf8(out).unwrap(), format!(concat!(
+        "T  Initializing CodeGraph\n|\n",
+        "x  Refusing to initialize in {} — it looks like your home directory.\n|\n",
+        "•  Run this inside a specific project directory, or pass --force if you really mean to index everything under it.\n|\n",
+        "—  \n\n"), tmp.path.display()));
+}
+
+#[test]
 fn selected_target_init_through_a_symlinked_folder_gives_no_windows_notice() {
     // `.codegraph` links to `selected/` inside the project: that physical folder's different name is not
     // a WSL directory choice and must not trigger a Windows-drive notice.
@@ -38,4 +52,11 @@ fn selected_target_init_through_a_symlinked_folder_gives_no_windows_notice() {
     assert!(selected.join("tessera.db").is_file(), "the index was not written to the selected folder");
     let out = String::from_utf8(out).unwrap();
     assert!(!out.contains("is on a Windows drive"), "a Windows-drive notice was printed for a non-WSL symlink:\n{out}");
+    assert!(out.starts_with("T  Initializing CodeGraph\n|\n*  Initialized in "), "{out}");
+    let mut rest = out.as_str();
+    for part in ["\n|\nScanning files...\nParsing code...\n", "Resolving refs...\n|\n*  Indexed 1 files\n|\n•  "] {
+        let pos = rest.find(part).unwrap_or_else(|| panic!("missing {part:?} in {out}"));
+        rest = &rest[pos + part.len()..];
+    }
+    assert!(out.ends_with("|\n—  Done\n\n"), "{out}");
 }

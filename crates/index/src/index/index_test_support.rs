@@ -20,6 +20,18 @@ pub(super) fn write(root: &Path, rel: &str, body: &str) {
     std::fs::write(path, body).unwrap();
 }
 
+/// The error a cold build records for `path` when its parse timed out.
+pub(super) fn timeout_entry(path: &str) -> ExtractionError {
+    ExtractionError {
+        message: "Parse timed out after 30000ms".to_string(),
+        code: Some("parse_error".to_string()),
+        file_path: Some(path.to_string()),
+        line: None,
+        column: None,
+        severity: Severity::Error,
+    }
+}
+
 /// A fresh temp folder and an empty store in it.
 pub(super) fn store_in(name: &str) -> (TestDir, Store) {
     let dir = temp_dir(name);
@@ -33,7 +45,7 @@ use ::resolve::frameworks::{FrameworkExtractionResult, FrameworkResolver};
 use ::resolve::rust::RustMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::{ResolvedRef, UnresolvedRef};
-use ::shared::{EdgeKind, Language, Node, NodeKind, ReferenceKind};
+use ::shared::{EdgeKind, ExtractionError, Language, Node, NodeKind, ReferenceKind, Severity};
 
 pub(super) struct Fake {
     pub name: &'static str,

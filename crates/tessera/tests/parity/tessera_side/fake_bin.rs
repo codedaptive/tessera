@@ -1,5 +1,6 @@
-//! The fake TESSERA_BIN: a shell script under `<root>/fake` that logs each call (argv, physical cwd, HOME and
-//! CODEGRAPH_STATE_DIR) to `fake/log` and answers from files the test writes there: `reply.<n>`/`code.<n>` for the
+//! The fake TESSERA_BIN: a shell script under `<root>/fake` that logs each call (argv, physical cwd, HOME,
+//! CODEGRAPH_STATE_DIR, CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS, CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS and
+//! CODEGRAPH_BUILDER_EXIT_GRACE_MS) to `fake/log` and answers from files the test writes there: `reply.<n>`/`code.<n>` for the
 //! n-th call, else `reply`/`code`. The n-th call waits before logging while `hold.<n>` exists; after
 //! logging, when `clock` exists the call sets it to the contents of `clock.<n>` if present, else to n (a logical
 //! clock the test hands the adapter as PARITY_READY_CLOCK_FILE). `delay.<n>` delays the call that many seconds
@@ -18,6 +19,9 @@ rec="--- call
 cwd=$(pwd -P)
 home=${HOME-<unset>}
 state=${CODEGRAPH_STATE_DIR-<unset>}
+idle=${CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS-<unset>}
+delay=${CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS-<unset>}
+grace=${CODEGRAPH_BUILDER_EXIT_GRACE_MS-<unset>}
 "
 for a in "$@"; do
   rec="${rec}arg=$a

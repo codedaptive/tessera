@@ -1,5 +1,5 @@
 //! The Astro extractor: the fork's `AstroExtractor` (`src/extraction/astro-extractor.ts`). Crate-internal:
-//! `extract_markup_file` is the caller.
+//! `extract_markup_file_with` is the caller.
 
 mod astro_template_calls;
 mod extract_astro;

@@ -2,6 +2,8 @@
 # shellcheck shell=sh
 . "$PARITY_DIR/harness.conf"
 . "$PARITY_DIR/bin/own_run.sh"
+# The scenarios' step helpers (answer, answer_exit, verdict, index_or_stop).
+. "$PARITY_DIR/bin/scenario_steps.sh"
 
 # The adapter, for the side this run uses ($SIDE: fork or tessera).
 tool() { sh "$PARITY_DIR/tool/tool.sh" "$SIDE" "$@"; }

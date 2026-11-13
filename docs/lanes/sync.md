@@ -21,7 +21,8 @@ The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned 
 Citations naming `f2b04c92` lines stay true for that commit; the changes are in `workcrews/sync/ledger/reports/sync-r18-catchup.md`.
 
 Status in one line: the engine, watcher, builder, queue, hooks, policy and scan-config wiring are on main;
-worktree seed, worktree cold build, teardown, registry, the fresh check and the lifecycle CLI are not ported.
+the worktree seed and the project registry are ported (`crates/builder` `seed` and `registry`) but not yet called by
+ensure (`ensure_root.rs`); worktree cold build, teardown, the fresh check and the lifecycle CLI are not ported.
 Checked against integration 6601d02 (sync-scan-config integrated), 2026-11-03.
 
 ## Boundary
@@ -58,7 +59,8 @@ included; the bracketed number leaves test files out. These are line counts, not
 - Own transport, the CLI or the server's session and lock-record code. Those are the server lane's
   (`docs/lanes/server.md`). `tessera builder` wiring is server's (server.md:80).
 - Own schema, SQL or store policy (`docs/lanes/store.md`, "Not here"). Sync calls `Store` methods and writes no SQL.
-- Parse or extract. Extraction is `crate::extract`'s; sync runs it on a pool (`crates/index/src/index/run_extraction_pool.rs`).
+- Parse or extract. Extraction is `crate::extract`'s; sync runs it on a pool (`crates/index/src/index/watched/` for a cold build,
+  `crates/index/src/index/run_extraction_pool.rs` for sync re-extraction).
 - Write tool text, search ranking or notices (`docs/lanes/tools.md`).
 - Load `codegraph.json` itself. The only loader call is `load_scan_config`, inside `project_scan_config`
   (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:17`).
@@ -87,6 +89,8 @@ Test-only items are not listed.
   `SyncCandidate.never_parsed`); other error rows are not retried. Still open (R-11 gaps, sync follow-ups): `SyncResult.failed` omits
   error-bearing files (index.ts:4081), and a grammar-unavailable file stores a zero-node row where the fork stores
   none (index.ts:2671).
+- **overlay/:** `overlay_changes` (`overlay_changes.rs`), an overlay's change set from version control (diff since the
+  base's revision plus uncommitted paths); no caller yet (R-24 item 3).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
   `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count,
   shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
@@ -312,9 +316,9 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 | `builder/service.ts`, `holder.ts`, `protocol.ts` | `builder/` | On main: the service, held roots and the JSON-line messages (`builder/mod.rs` header). |
 | `builder/main.ts`, `client.ts` | `builder_process/` | On main (`builder_process/mod.rs` header cites both). |
 | `worktree-lifecycle/git.ts`, listing half | `worktree/list_git_worktrees.rs` | On main (`worktree/mod.rs` header). |
-| `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | none | Not ported: worktree-seed (breakdown item 7). |
+| `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); ensure does not call it yet (U3). |
 | `worktree-lifecycle/cold-build.ts`, `teardown.ts` | none | Not ported: items 8 and 9. `builder/cold_build_job.rs` is the builder's root job. |
-| `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | none | Not ported: items 6 and 10. |
+| `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed); housekeeping and the CLI are not (items 6 and 10). |
 | fresh check (`fresh/checkpoint.ts`) | none | Not ported; tools' `tools-fresh` (`docs/lanes/tools.md`, "Queue"). |
 
 ## Settled points that bind sync
@@ -392,8 +396,9 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    or environment change (`issues.md`, "Disposition").
 4. **Fork difference on the live holder.** The fork's `codegraph sync` runs beside a live server without a release.
    Tessera's sync asks for the release and fails closed (S-26).
-5. **Not ported.** `fresh`, the worktree registry, worktree-seed, worktree-cold-build, worktree-teardown and the
-   lifecycle CLI (breakdown items 5-10). `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
+5. **Not ported.** `fresh`, worktree-cold-build, worktree-teardown and the lifecycle CLI (breakdown items 5-10). The
+   worktree registry (`crates/builder/src/registry/`) and worktree-seed (`crates/builder/src/seed/`) are ported but not
+   yet wired into ensure (worktree-seed U3). `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
    the service but not called; the timer and pass are not built.
 6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1733-1777` at 4fdda779, #1187) is ported as `sweep_step`
    (`crates/index/src/engine/sweep_step.rs`), but runs only after a first pass that ran: pending-only recovery on an
@@ -428,6 +433,12 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
     over about 600 ms each; the measured debug rate is about 95 ms. The graph is the same whatever the batch size
     (`crates/tessera/tests/sync/index_resolution.rs:246`). A 5,000-reference resolution now commits 50 times instead of once; no
     timing has been recorded for that.
+    Cold-build extraction runs on `run_watched_pool` (`crates/index/src/index/watched/`, crate-internal). It reports
+    progress for each file that finishes out of order and once when the file it waits on passes the fork's parse budget
+    (10 s + 10 s per 100 KB, cap 20 s; fork parse-pool.ts:73-75, 140-143). It drops that file at 3x the budget and
+    records it as `parse_error` 'Parse timed out after Nms', errored (fork index.ts:2725-2738); the dropped parse's thread
+    runs on until it finishes. Sync re-extraction still uses `run_extraction_pool`, with no budget. Not ported yet: the
+    fork's retry pass for timed-out files (index.ts:2970-3040).
 
 ## Validation commands
 
@@ -436,6 +447,9 @@ Run through make from the lane's worktree (`rules/product.md`; `.claude/skills/z
 ```sh
 make zone-test-one DIR=crates/<crate>        # each of the six crates: lib and integration tests
 make zone-test-one DIR=crates/tessera/tests/sync
+make zone-test-one DIR=crates/watcher GROUP=validation      # live file-event tests (tests/validation)
+make zone-test-one DIR=crates/watch-sync GROUP=validation   # live watcher-to-store tests (tests/validation)
+make zone-test-one DIR=crates/builder GROUP=validation      # builder service tests on real file events (tests/validation)
 make check
 make lines DIR=crates/<crate>
 make fmt-one DIR=crates/<crate>/src/<folder>
