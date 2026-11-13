@@ -90,7 +90,7 @@ by one arm in `extract_markup_file`; its language stays on `TS_SIDE_LANGUAGES` (
 `visit_node` hook drives everything, as the fork's `terraform.ts` does; its `:`-scoped module references wait on
 resolve's Terraform framework resolver. A grammar crate's goldens come from running the fork's own source (4fdda779),
 and its parse comparison from the fork's wasm grammar (`.sexp`). Pascal: `PascalExtractor` (the fork's pascal.ts) runs on
-the generic walker after the offset-keeping `pre_parse_pascal`; the walker's Pascal-only paths (tree-sitter.ts:8949-10230)
+the generic walker with the offset-keeping `pre_parse_pascal`; the walker's Pascal-only paths (tree-sitter.ts:8949-10230)
 live in extract-base's `tree_sitter/pascal/`, reached by the guard in `dispatch_node` and flushed by
 `flush_pascal_reads`; a `.dfm`/`.fmx` path goes to `extract_dfm`.
 
@@ -232,7 +232,7 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
 | nix | extracted through the generic walker with the Nix hooks (`NixExtractor`) | `extract_markup_file.rs` (`Language::Nix` arm), `tree_sitter/`, `crates/extract-nix` |
 | terraform | extracted through the generic walker with the Terraform hooks (`TerraformExtractor`) | `extract_markup_file.rs` (`Language::Terraform` arm), `tree_sitter/`, `crates/extract-terraform` |
 | solidity | extracted through the generic walker with the Solidity hooks (`SolidityExtractor`) | `extract_markup_file.rs` (`Language::Solidity` arm), `tree_sitter/`, `crates/extract-solidity` |
-| pascal | extracted through the generic walker with the Pascal hooks (`PascalExtractor`) after `pre_parse_pascal`; a `.dfm`/`.fmx` form through `extract_dfm` | `extract_markup_file.rs` (`Language::Pascal` arm), `tree_sitter/pascal/`, `crates/extract-pascal` |
+| pascal | extracted through the generic walker with the Pascal hooks (`PascalExtractor`); a `.dfm`/`.fmx` form through `extract_dfm` | `extract_markup_file.rs` (`Language::Pascal` arm), `tree_sitter/pascal/`, `crates/extract-pascal` |
 | arkts, objc, cfml, cfscript, cfquery, cobol, vbnet | no extraction: `NotMarkup`; sync stores the file with no nodes and a `no_extractor` warning | `extract_markup_file.rs`, `crates/index/src/index/kernel_error_entry.rs` |
 
 In the fork (`src/extraction/tree-sitter.ts` `extractFromSource`), arkts, pascal, objc, solidity, nix, cobol, vbnet,
