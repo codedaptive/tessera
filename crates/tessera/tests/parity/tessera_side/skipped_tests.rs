@@ -24,12 +24,12 @@ fn assert_row_skipped(root: &Path, tool: &str, id: &str, reason: &str) {
 fn unserved_tools_skip_without_a_call() {
     let dir = side_dir("skip-tools");
     for (tool, id) in [
-        ("explore", "codex-memory-file"),
-        ("grep", "codex-memory-store"),
         ("blast", "base"),
         ("orphans", "base"),
         ("suspects", "top10"),
         ("checkpoint", "plain"),
+        ("checkpoint", "fresh"),
+        ("checkpoint", "json"),
     ] {
         assert_row_skipped(&dir.path, tool, id, &format!("not served: {tool}"));
     }
@@ -50,17 +50,17 @@ fn fresh_rows_skip_without_a_call() {
 }
 
 #[test]
-fn json_flag_rows_skip_without_a_call() {
+fn status_json_skips_without_a_call() {
     let dir = side_dir("skip-json");
-    for (tool, id) in [
-        ("search", "memory-store-json"),
-        ("callers", "insert-entry-json"),
-        ("impact", "codex-memory-store-json"),
-        ("files", "queuekit-json"),
-        ("status", "json"),
-    ] {
-        assert_row_skipped(&dir.path, tool, id, "no MCP form: -j");
-    }
+    assert_row_skipped(&dir.path, "status", "json", "no MCP form: -j");
+}
+
+#[test]
+fn fresh_and_unserved_gates_precede_json_cli_routing() {
+    let dir = side_dir("skip-json-gates");
+    let repo = side_path(&dir.path, "repo");
+    assert_skipped(&dir.path, &["query", &repo, "search", "MemoryStore", "-j", "--fresh"], "not served: --fresh");
+    assert_skipped(&dir.path, &["query", &repo, "checkpoint", "-j", "--fresh"], "not served: checkpoint");
 }
 
 /// With no builder.log and no server.pid in the state dir, `jobs` and `open-dbs` answer empty with exit 0, read

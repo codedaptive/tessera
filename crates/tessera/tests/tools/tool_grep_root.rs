@@ -93,11 +93,7 @@ fn nested_subproject_uses_nearest_index_in_bare_and_session_calls() {
             None => tool.call(&call),
             Some(has_builder) => tool.call_in_session(
                 &call,
-                &SessionCall {
-                    session_state: &slot,
-                    has_builder,
-                    allowlist: &allowlist,
-                },
+                &SessionCall::new(&slot, has_builder, &allowlist),
             ),
         }
         .unwrap();

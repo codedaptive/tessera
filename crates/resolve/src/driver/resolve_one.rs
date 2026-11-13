@@ -66,8 +66,9 @@ impl ReferenceResolver<'_> {
     }
 
     /// Resolves one reference (the fork's `resolveOneIn`): the strategies' answer, then the gates every answer obeys.
-    /// Swift type visibility, generic parameters and Rust scope gate every answer. Rust receiver chains normalize
-    /// before any strategy or gate; the returned edge retains the original reference spelling.
+    /// The imports target gate, Swift type visibility, generic parameters and Rust scope gate every answer, in that
+    /// order. Rust receiver chains normalize before any strategy or gate; the returned edge retains the original
+    /// reference spelling.
     pub fn resolve_one(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         if let Some(by_name) = crate::rust::receivers::rust_chained_call_by_name(
             r,
@@ -81,7 +82,12 @@ impl ReferenceResolver<'_> {
                 found
             });
         }
-        let found = gate_swift_type_target(self.resolve_one_inner(r), r, self.ctx, &self.swift);
+        let found = gate_swift_type_target(
+            self.gate_imports_target(self.resolve_one_inner(r), r),
+            r,
+            self.ctx,
+            &self.swift,
+        );
         let found = gate_type_parameter(found, r, self.ctx, &self.type_parameters);
         self.gate_rust_scope(found, r)
     }

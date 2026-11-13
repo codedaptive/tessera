@@ -4,6 +4,7 @@ use ::server_core::protocol::SessionCall;
 use ::server_core::protocol::Tool;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
+use ::tool_support::checkpoint::with_answer_checkpoint_properties;
 use serde_json::Value;
 
 impl Tool for ExploreTool {
@@ -12,7 +13,7 @@ impl Tool for ExploreTool {
     }
 
     fn definition(&self) -> Value {
-        (self.project.definition)()
+        with_answer_checkpoint_properties((self.project.definition)())
     }
 
     fn call(&self, call: &ToolCall) -> Result<ToolResult, String> {

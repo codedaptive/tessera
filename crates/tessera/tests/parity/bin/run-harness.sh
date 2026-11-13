@@ -5,12 +5,12 @@
 #
 # fork (the default) writes CLI goldens to crates/tessera/tests/parity/golden/fork/. fork --mcp writes queries only through
 # MCP to golden/fork-mcp/, using PARITY_WORK/runs/fork-mcp. tessera writes PARITY_WORK/answers/tessera
-# (never the goldens), using TESSERA_BIN through botlink; tessera --mcp is rejected. --out writes elsewhere.
+# (never the goldens), using TESSERA_BIN through botlink and its CLI; tessera --mcp is rejected. --out writes elsewhere.
 # --only-queries and --mcp list omitted scenarios as skipped; unsupported queries go into skipped.tsv, not answers.
 #
 # Steps: build the fork if needed; clone the pinned corpus into a fresh run folder; wait for its index; answer
 # queries.tsv; run scenarios/*.sh unless omitted; normalise answers through make so the run is recorded.
-# Tessera's cold-build status and --mcp's CLI index answer stay outside raw/. On exit, prove stop before removing
+# --mcp's CLI index answer stays outside raw/. On exit, prove stop before removing
 # repo, state and home. Raw answers stay in PARITY_WORK/runs/<side>[-mcp]/raw.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
@@ -49,10 +49,6 @@ echo "run-harness: $SIDE, run folder $run"
 clone_corpus "$run/repo" || exit 1
 skips="$run/skipped.tsv"; : >"$skips"
 index_answer="$raw/index/build.txt"
-if [ "$SIDE" = tessera ]; then
-  index_answer="$run/cold-build.txt"
-  printf 'index\tbuild\tcold build by the machine server, not init\n' >>"$skips"
-fi
 if [ "$mcp" = 1 ]; then
   index_answer="$run/index-build.txt"
   printf 'index\tbuild\tCLI index, not an MCP tool (golden/fork/index/build.txt)\n' >>"$skips"

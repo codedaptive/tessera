@@ -19,6 +19,16 @@ use serde_json::json;
 use std::sync::{Arc, Mutex};
 
 #[test]
+fn grep_definition_includes_answer_checkpoint_properties() {
+    let tool = GrepTool { project: ProjectTool { name: "codegraph_grep", definition: grep_definition, answer: handle_grep, worktree_notice: true } };
+    let mut expected = grep_definition();
+    let properties = expected["inputSchema"]["properties"].as_object_mut().unwrap();
+    properties.insert("fresh".into(), json!({"type":"boolean", "description":"Not served yet: no wait runs and no Checkpoint line is added. Pass `checkpoint: true` for the Checkpoint line."}));
+    properties.insert("checkpoint".into(), json!({"type":"boolean", "description":"End the answer with a Checkpoint line without waiting: git HEAD, whether the working tree has uncommitted changes (dirty=unknown when it has, until their hash is served), and how many files the index has not caught up with."}));
+    assert_eq!(tool.definition(), expected);
+}
+
+#[test]
 fn nearest_sensitive_root_returns_unprefixed_error() {
     let tmp = TempDir::new("grep-sensitive-nearest");
     let outer = tmp.join("outer");
@@ -81,11 +91,7 @@ fn bare_call_and_builder_session_use_their_own_index_selection() {
             None => tool.call(&call),
             Some(has_builder) => tool.call_in_session(
                 &call,
-                &SessionCall {
-                    session_state: &slot,
-                    has_builder,
-                    allowlist: &allowlist,
-                },
+                &SessionCall::new(&slot, has_builder, &allowlist),
             ),
         }
         .unwrap();

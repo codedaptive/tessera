@@ -1,4 +1,5 @@
-//! Assemble a parity outcome with R-1 classification, both skip lists and K-28 tags.
+//! Assemble a parity outcome with R-1 classification, both skip lists and K-28 tags. Its CLI key list starts empty;
+//! `compare_answer_dirs` fills it when the reference was completed from the fork's CLI goldens.
 use std::collections::BTreeMap;
 
 use crate::answer_key::AnswerKey;
@@ -29,5 +30,5 @@ pub fn build_parity_outcome(
         let tag = k28_tag(&diff, &left, &right);
         (diff, tag)
     }).collect();
-    ParityOutcome { left, right, differences, known, skipped }
+    ParityOutcome { left, right, differences, known, cli: Vec::new(), skipped }
 }

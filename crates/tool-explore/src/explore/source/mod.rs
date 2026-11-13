@@ -2,6 +2,8 @@
 
 mod bias_header_symbols;
 pub use bias_header_symbols::bias_header_symbols;
+mod cluster_header;
+pub(crate) use cluster_header::cluster_header;
 mod elided_body_note;
 pub use elided_body_note::elided_body_note;
 mod elided_symbol_ref;
@@ -71,6 +73,8 @@ pub use symbols_not_in_ranges::symbols_not_in_ranges;
 mod bias_header_symbols_tests;
 #[cfg(test)]
 mod centered_window_of_tests;
+#[cfg(test)]
+mod cluster_header_tests;
 #[cfg(test)]
 mod elided_body_note_tests;
 #[cfg(test)]
