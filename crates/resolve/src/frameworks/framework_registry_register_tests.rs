@@ -1,6 +1,7 @@
 use super::{test_support::Stub, FrameworkRegistry};
 use std::sync::Arc;
 
+// Fork src/resolution/frameworks/index.ts:59,82; replacement appends after the remaining defaults.
 #[test]
 fn replacement_removes_the_old_position_and_appends_the_new_resolver() {
     let mut registry = FrameworkRegistry::default();
@@ -14,7 +15,7 @@ fn replacement_removes_the_old_position_and_appends_the_new_resolver() {
             .iter()
             .map(|framework| framework.name())
             .collect::<Vec<_>>(),
-        ["rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]
+        ["svelte", "rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]
     );
     assert_eq!(
         registry
