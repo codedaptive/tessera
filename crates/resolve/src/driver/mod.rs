@@ -25,6 +25,7 @@ mod resolve_all;
 mod resolve_framework_or_ordinary;
 mod resolve_function_ref;
 mod resolve_one;
+mod swift_implicit_self_methods;
 mod unresolved_type_member_edges;
 mod via_rust_path;
 mod with_frameworks;
@@ -77,6 +78,8 @@ mod resolve_one_tests;
 mod resolve_one_type_parameter_tests;
 #[cfg(test)]
 mod resolve_one_visibility_tests;
+#[cfg(test)]
+mod swift_implicit_self_methods_tests;
 #[cfg(test)]
 mod unresolved_type_member_edges_tests;
 #[cfg(test)]
