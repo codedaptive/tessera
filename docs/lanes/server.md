@@ -69,7 +69,8 @@ The useful seams are deliberately smaller than the list of implementation files:
 3. `crates/cli-host/src/serve_builder.rs` supplies `BuilderOnDemand` when a builder executable and usable state
    directory are available. It runs the executable's `builder` command through sync's `BuilderClient`.
 4. A registered tool call first passes the path/anchor guard and allowlist check. The session asks
-   the builder to ensure the project before invoking the handler. The handler chooses the index root
+   the builder to ensure the project before invoking the handler, unless the anchor refuses the selected index
+   (then it takes no builder hold). The handler chooses the index root
    and uses the shared project table; the server does not open a default project at initialization.
 5. The engine's project-release hook delegates released roots to the builder. Direct-session and
    machine-server shutdown run `Engine::stop` (server-shutdown-freshness):
@@ -355,7 +356,8 @@ These are responsibility mappings, not claims that every fork feature is registe
   proofs are deterministic tests, not a WSL run.
 
 - **Ensure outcomes and metadata boundary:** the server-owned `ProjectBuilder` outcome propagates
-  `Ready`/`Building`/`None` to session dispatch. An already-open index held by the builder with cached
+  `Ready`/`Building`/`None` to session dispatch. No ensure is asked when the anchor refuses the selected index, so a
+  refused outer index takes no builder hold (the fork's tools.ts:3007-3012). An already-open index held by the builder with cached
   freshness skips ensure IPC when schema-aware selection finds an initialized index, no `rebuild.pid` is present,
   and no `.git` entry intervenes between the requested path and that index's root. `Building`
   returns success-shaped guidance without running the handler, except when a decoded `rebuild.pid`
