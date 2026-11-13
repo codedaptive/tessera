@@ -1,0 +1,65 @@
+//! `fenced_snapshot`: copy the source's database while no writer changes it.
+
+use std::path::Path;
+
+use host_lock::writer::{release_writer_lock, WRITER_LOCK_FILE};
+use store::Store;
+
+use super::clone_or_copy::clone_or_copy;
+use super::side_file::side_file;
+use super::take_writer_lock::take_writer_lock;
+use super::{wal_verdict, SeedError, SeedMethod};
+
+/// Copy `source_db` (the database of the worktree `source`) to `staged` under the fence (the fork's
+/// `fencedSnapshot`, seed.ts:492-534). Tessera's fence is the source's `writer.pid`. When this builder holds it,
+/// `source_store` is its open writer: its TRUNCATE checkpoint runs and the copy follows, the builder running one
+/// job at a time so nothing writes meanwhile. Otherwise the seed takes the lock itself (`SourceBusy` when another
+/// holder keeps it), opens a writer to checkpoint, and holds the lock until the copy ends.
+///
+/// Runs inside a seed job on the builder's job runner (`seed_from_sibling`), the only thread that takes
+/// `writer.pid`, so no other take in this process races the lock. With `source_store` Some, the caller keeps its
+/// hold on the source owned for the whole call, so its release and stop must wait for this job.
+pub(super) fn fenced_snapshot(
+    source: &Path,
+    source_db: &Path,
+    staged: &Path,
+    source_store: Option<&Store>,
+) -> Result<SeedMethod, SeedError> {
+    if let Some(store) = source_store {
+        // The outcome is not read: the WAL check around the copy decides whether the snapshot is clean.
+        let _ = store.truncate_wal();
+        return checked_copy(source_db, staged);
+    }
+    if !take_writer_lock(source)? {
+        return Err(SeedError::SourceBusy(format!(
+            "{}'s writer lock is held by another process",
+            source.display()
+        )));
+    }
+    let copied = checkpoint_and_copy(source_db, staged);
+    release_writer_lock(source, WRITER_LOCK_FILE);
+    copied
+}
+
+/// Under the source's writer lock: open a writer, checkpoint, and copy. The writer closes when this returns, before
+/// the lock goes; the fork releases the lock first (seed.ts:526-533). Closing under the lock means the close-time
+/// checkpoint SQLite runs still has the source to itself; the cost is only that other writers wait that much
+/// longer, and nothing in the copy depends on the order.
+fn checkpoint_and_copy(source_db: &Path, staged: &Path) -> Result<SeedMethod, SeedError> {
+    let store = Store::open_writer(source_db)?;
+    let _ = store.truncate_wal();
+    checked_copy(source_db, staged)
+}
+
+/// Copy, accepted only when the source's WAL was empty before and after it (`wal_verdict`).
+fn checked_copy(source_db: &Path, staged: &Path) -> Result<SeedMethod, SeedError> {
+    let before = wal_len(source_db);
+    let method = clone_or_copy(source_db, staged)?;
+    wal_verdict(before, wal_len(source_db))?;
+    Ok(method)
+}
+
+/// The size of `<db>-wal`, None when it is absent (the fork's `walSize`, seed.ts:469-475).
+fn wal_len(db: &Path) -> Option<u64> {
+    std::fs::metadata(side_file(db, "-wal")).ok().map(|metadata| metadata.len())
+}

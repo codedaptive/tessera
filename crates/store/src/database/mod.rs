@@ -2,13 +2,15 @@
 //! server); batched writes in one transaction; the lookups other crates need, as Kit predicates on plain indexes
 //! (design note `store-core-design.md`, section 5); deleting a file's rows for a sync; replacing the synthesized
 //! edges and the files synthesis read (`synthesis`); counts; the node catalog and revision a search sidecar reads;
-//! the BM25 counts kept beside the nodes (`search_counts`); the WAL heal a writer open runs (`wal`); the read traits
-//! a reader can read the index through, which `Store` implements as a single layer (`layered`). One folder per
-//! part; every `Store` method is one file in its part's folder.
+//! the BM25 counts kept beside the nodes (`search_counts`); the keys rows are named by instead of row ids (`keys`);
+//! the WAL heal a writer open runs (`wal`); the read traits a reader can read the index through and the write traits
+//! a writer can write it through, which `Store` implements as a single layer (`layered`). One folder per part;
+//! every `Store` method is one file in its part's folder.
 
 mod base;
 mod counts;
 mod explore;
+mod keys;
 mod layered;
 mod query;
 mod reads;
@@ -25,16 +27,24 @@ pub use counts::GraphCounts;
 pub use explore::DominantFileResult;
 pub use explore::NameSubstringMatch;
 pub use explore::NameSubstringOptions;
+pub use keys::EdgeKey;
+pub use keys::ReferenceKey;
 pub use layered::CatalogReads;
 pub use layered::CountReads;
 pub use layered::EdgeReads;
+pub use layered::EdgeWrites;
 pub use layered::FileReads;
+pub use layered::FileWrites;
 pub use layered::IndexLayer;
 pub use layered::IndexRead;
+pub use layered::IndexWrite;
 pub use layered::LayerId;
+pub use layered::MetadataWrites;
 pub use layered::NodeReads;
 pub use layered::ReferenceReads;
+pub use layered::ReferenceWrites;
 pub use layered::StatsReads;
+pub use layered::SynthesisWrites;
 pub use reads::ImportInto;
 pub use reads::ResolutionEdge;
 pub use search::CatalogNode;

@@ -2,7 +2,8 @@
 # Scenario: the builder queue (docs/SPEC 9-10; the fork's IB2 gate). Each cold build is held open for 6 s
 # (PARITY_COLD_BUILD_DELAY_MS). Cold build X starts; cold build Y is queued behind it; then a sync of Z (an indexed
 # corpus clone, edited) is sent while X runs. The sync must wait for X (a running job is not preempted) and end
-# before Y starts (small syncs go ahead of cold builds).
+# before Y starts (small syncs go ahead of cold builds). Both adapters hand PARITY_COLD_BUILD_DELAY_MS on to the
+# builder as CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS; the hold takes effect only where the side's builder reads it.
 #
 #   scenarios/builder-queue.sh <fork|tessera> <scenario-dir>     (prints the transcript)
 set -u
@@ -23,28 +24,26 @@ clone_corpus "$dir/z" || exit 1
 small_repo "$dir/x" packages/kits/QueueKit || exit 1
 small_repo "$dir/y" packages/kits/WorkPacketKit || exit 1
 z=$(cd "$dir/z" && pwd -P); x=$(cd "$dir/x" && pwd -P); y=$(cd "$dir/y" && pwd -P)
-call() { tool call "$1" "$2" "$3" >/dev/null; }
 
 step "index Z"
-tool index "$z" >/dev/null 2>&1; rc=$?; echo "exit $rc"
-[ "$rc" = 0 ] || exit "$rc"
+index_or_stop "$z"
 step "call Z (held from here on)"
-call "$z" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$z\"}"; echo "exit $?"
+answer_exit -q tool call "$z" codegraph_search "{\"query\":\"CodexMemoryStore\",\"limit\":1,\"projectPath\":\"$z\"}"
 
 step "call X (no index: cold build X)"
-call "$x" codegraph_explore "{\"query\":\"QueueKit\",\"projectPath\":\"$x\"}"; echo "exit $?"
+answer_exit -q tool call "$x" codegraph_explore "{\"query\":\"QueueKit\",\"projectPath\":\"$x\"}"
 echo "cold build X started: $(yes_no wait_until 90 job_line start cold-build "$x")"
 xs=$(job_line start cold-build "$x")
 
 step "call Y (no index: cold build Y, queued behind X)"
-call "$y" codegraph_explore "{\"query\":\"WorkPacket\",\"projectPath\":\"$y\"}"; echo "exit $?"
+answer_exit -q tool call "$y" codegraph_explore "{\"query\":\"WorkPacket\",\"projectPath\":\"$y\"}"
 
 step "edit Z, then a fresh status call on Z (a sync, sent while X runs)"
 printf '\nfunc parityQueueSymbol() -> Int {\n    return 1\n}\n' \
   >>"$z/apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift"
 x_running() { ! tool jobs | grep -q "^end cold-build $x "; }
 echo "X still running when the sync is sent: $(yes_no x_running)"
-call "$z" codegraph_status "{\"projectPath\":\"$z\",\"fresh\":true}"; echo "exit $?"
+answer_exit -q tool call "$z" codegraph_status "{\"projectPath\":\"$z\",\"fresh\":true}"
 
 step "wait for every job to end"
 echo "cold build Y ended: $(yes_no wait_until 120 job_line end cold-build "$y" "$xs")"
