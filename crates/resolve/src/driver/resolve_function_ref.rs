@@ -9,6 +9,8 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::NodeKind;
 
+use super::swift_implicit_self_methods::swift_implicit_self_methods;
+
 /// In these languages a bare identifier is a free function only: methods need a receiver (fork `bareFnOnly`).
 fn bare_function_only(language: Language) -> bool {
     use ::shared::language::Language::*;
@@ -62,8 +64,10 @@ fn qualified_member(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<Re
 /// `matchFunctionRef`, the language-neutral part). Only candidates lexically reachable from the reference count: a
 /// function nested in another is in scope only in there. The same file wins (0.95 alone, 0.9 among overloads, the
 /// first by position); across files only an unambiguous name resolves (0.8), and an unreachable namesake still makes
-/// the name ambiguous. `this.` members and Python/Go dotted members are
-/// per-language work and give `None`. A `A::b` member pointer resolves on that scope, unique or same-file.
+/// the name ambiguous. In Swift a bare name reaches a method only through implicit `self`: methods outside the type
+/// around the reference are dropped (all of them in top-level code), and `None` if nothing is left; a same-file pool of
+/// several methods and nothing else is an overload family and gives `None` too. `this.` members and Python/Go dotted
+/// members are per-language work and give `None`. A `A::b` member pointer resolves on that scope, unique or same-file.
 pub(super) fn resolve_function_ref(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -91,16 +95,30 @@ pub(super) fn resolve_function_ref(
         })
         .collect();
     // A function declared inside another is in scope only in there (fork `name-matcher.ts:1601-1608`).
-    let candidates: Vec<Node> = named
+    let mut candidates: Vec<Node> = named
         .iter()
         .filter(|n| crate::name_match::is_lexically_reachable(n, r, ctx))
         .cloned()
         .collect();
+    if r.language == Language::Swift && candidates.iter().any(|n| n.kind == NodeKind::Method) {
+        candidates = swift_implicit_self_methods(candidates, r, ctx);
+        if candidates.is_empty() {
+            return None;
+        }
+    }
     let same_file: Vec<Node> = candidates
         .iter()
         .filter(|n| n.file_path == r.file_path)
         .cloned()
         .collect();
+    // Several same-file Swift methods named alike are an overload family: a bare name hitting it is almost always a
+    // same-named parameter, not a method value (fork `name-matcher.ts:1657-1667`).
+    if r.language == Language::Swift
+        && same_file.len() > 1
+        && same_file.iter().all(|n| n.kind == NodeKind::Method)
+    {
+        return None;
+    }
     if let Some(target) = by_position(&same_file) {
         let confidence = if same_file.len() == 1 { 0.95 } else { 0.9 };
         return Some(ResolvedRef::new(

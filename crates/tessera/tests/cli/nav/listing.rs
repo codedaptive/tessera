@@ -296,7 +296,7 @@ fn files_json_is_every_record_pretty_printed_with_its_errors() {
         .iter()
         .map(|r| {
             format!(
-                "  {{\n    \"path\": {},\n    \"language\": {},\n    \"nodeCount\": {},\n    \"size\": {},\n    \"errors\": []\n  }}",
+                "  {{\n    \"path\": {},\n    \"isTest\": false,\n    \"language\": {},\n    \"nodeCount\": {},\n    \"size\": {},\n    \"errors\": []\n  }}",
                 json!(r.path), json!(language(r)), r.node_count, r.size
             )
         })
