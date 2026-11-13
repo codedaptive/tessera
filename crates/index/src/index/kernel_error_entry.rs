@@ -32,6 +32,9 @@ pub fn kernel_error_entry(file_path: &str, err: &KernelError) -> ExtractionError
         ),
         KernelError::Failed(_) => ("parse_error", Severity::Error, err.to_string()),
         KernelError::Decode(_) => ("kernel_decode", Severity::Error, err.to_string()),
+        // S-123, S-102 step 1: unreachable until extract's `Cancelled` promotes. Step 3 replaces this arm with an
+        // explicit `Cancelled` arm and its tests, and removes the allow.
+        #[allow(unreachable_patterns)]
         _ => ("kernel_cancelled", Severity::Error, err.to_string()),
     };
     ExtractionError {
