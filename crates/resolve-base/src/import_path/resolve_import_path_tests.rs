@@ -446,3 +446,10 @@ fn a_workspace_member_resolves_to_its_entry_then_its_directory() {
         Some("packages/ui/src/index.ts")
     );
 }
+
+// import-resolver.ts:471-480: the include directories are searched only after the aliased reading finds nothing.
+#[test]
+fn a_c_include_from_the_root_wins_over_an_include_directory() {
+    let ctx = project(&["app/main.c", "util.h", "include/util.h"], &[]);
+    assert_eq!(resolve("util.h", "app/main.c", Language::C, &ctx).as_deref(), Some("util.h"));
+}

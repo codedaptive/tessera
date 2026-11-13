@@ -1,10 +1,10 @@
 //! The import resolver of the ES-module family (fork `import-resolver.ts`: `resolveViaImport`, `findExportedSymbol`,
 //! `resolveStaticMember` and the default-export helpers): links a reference to what its file imports, through re-export
-//! chains, default exports (ES and CommonJS) and namespace members. `JsImportResolver` implements the driver's
-//! `ImportStrategy`.
+//! chains, default exports (ES and CommonJS) and namespace members. A C or C++ `#include` links to the file it
+//! includes. `JsImportResolver` implements the driver's `ImportStrategy`.
 //!
-//! Left to later features: ambient module declarations, object-literal members, imported instance members, and every
-//! other language's imports.
+//! Left to later features: ambient module declarations, object-literal members, imported instance members, and the
+//! imports of every other language.
 
 mod binding_kinds;
 mod blank_js_comments;
@@ -32,11 +32,13 @@ mod is_js_path_specifier;
 mod js_import_resolver;
 mod js_import_resolver_new;
 mod js_module_file;
+mod jvm;
 mod local_export_aliases;
 mod nodes_in_file_named;
 mod re_export_source;
 mod read_default_export;
 mod reexport_max_depth;
+mod resolve_c_include;
 mod resolve_module_import_to_file;
 mod resolve_path;
 mod resolve_static_member;
@@ -50,6 +52,8 @@ pub use is_js_path_import_ref::is_js_path_import_ref;
 pub use js_import_resolver::JsImportResolver;
 pub use local_export_aliases::local_export_aliases;
 pub use reexport_max_depth::REEXPORT_MAX_DEPTH;
+#[cfg(test)]
+mod cpp_contract_tests;
 #[cfg(test)]
 mod blank_js_comments_tests;
 #[cfg(test)]
@@ -76,6 +80,8 @@ mod local_export_aliases_tests;
 mod module_refs_tests;
 #[cfg(test)]
 mod read_default_export_tests;
+#[cfg(test)]
+mod resolve_c_include_tests;
 #[cfg(test)]
 mod resolve_static_member_tests;
 #[cfg(test)]

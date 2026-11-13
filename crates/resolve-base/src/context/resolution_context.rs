@@ -1,5 +1,7 @@
 //! `ResolutionContext`: the read interface the resolvers call (fork `ResolutionContext` in `types.ts`).
 
+use std::path::PathBuf;
+
 use ::shared::Node;
 
 /// What the resolvers read from the graph and from disk. The store lane implements it over the database; tests use
@@ -34,4 +36,10 @@ pub trait ResolutionContext {
     /// The names of the node's `extends` and `implements` references that resolved to nothing, sorted (the fork's
     /// `getUnresolvedSupertypeNames`, which only lists the names Swift's walk can map; this lists all of them).
     fn get_unresolved_supertype_names(&self, node_id: &str) -> Vec<String>;
+    /// The project root as an absolute path on disk, the one place a context answers outside its project-relative
+    /// paths: a C/C++ compilation database names its include directories absolutely, and only the root makes them
+    /// project-relative. `None` (the default) for a context with no root on disk, such as `MemoryContext`.
+    fn project_root(&self) -> Option<PathBuf> {
+        None
+    }
 }

@@ -10,7 +10,7 @@ use crate::types::ReExport;
 use ::shared::Node;
 
 /// Resolves a reference through its file's imports and re-exports (TypeScript, JavaScript, TSX, JSX, ArkTS, Svelte,
-/// Vue, Astro). It implements `ImportStrategy`, so a `ReferenceResolver` takes it with `with_imports`. It holds, for one
+/// Vue, Astro), and a C or C++ `#include` to the file it includes. It implements `ImportStrategy`, so a `ReferenceResolver` takes it with `with_imports`. It holds, for one
 /// resolver run, the project's configuration and what it has read: import specifiers resolved to files, each file's
 /// imports and re-exports, and exported-symbol lookups. Build a new one after the files change; one instance serves
 /// one `ResolutionContext`.
