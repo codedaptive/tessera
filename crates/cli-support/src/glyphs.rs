@@ -4,7 +4,7 @@ use super::ClackSymbols;
 use super::Colors;
 
 /// The symbols the command line prints, in one of two sets: `UNICODE_GLYPHS`, or `ASCII_GLYPHS` for a terminal
-/// not known to show UTF-8 (`supports_unicode`). The fork's `Glyphs`, every key kept so later commands print
+/// not known to show UTF-8 (`supports_unicode`). The fork's `Glyphs`, every key kept, plus `clack`, so later commands print
 /// with the same set.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Glyphs {

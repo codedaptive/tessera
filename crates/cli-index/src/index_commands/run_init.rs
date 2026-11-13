@@ -22,8 +22,8 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// New initialization indexes this exact project regardless of `--index`; an initialized project only gets the hook offer.
-/// Prints in clack's frame as the fork does: the intro first, each message a clack log line, the build's phase
-/// lines, and an outro: "Done" after a build, empty after each early return.
+/// Prints in clack's frame as the fork does: the intro first, each message a clack log line, the build's progress
+/// (phase lines, or timestamped lines under `--verbose`), and an outro: "Done" after a build, empty after each early return.
 /// Refusals and directory/indexing I/O errors fail the command; hook-offer errors are ignored.
 /// An unsuccessful returned index result is printed without changing the command's exit code.
 pub(crate) fn run_init(
