@@ -46,7 +46,7 @@ included; the bracketed number leaves test files out. These are line counts, not
   git helpers `canonical_path` and `nearest_existing_directory` (`crates/repo-state/src/worktree/detect_worktree_index_mismatch.rs:7`,
   `crates/repo-state/src/worktree/list_git_worktrees.rs:7`).
 - `crate::server`: 29 [13]. The writer and rebuild lock files and their checks, through `crate::server::writer`
-  and `crate::server::lockfile` (`crates/builder/src/builder/cold_build_job.rs:12-15`, `crates/builder/src/builder/open_job.rs:12`). The
+  and `crate::server::lockfile` (`crates/builder/src/builder/cold_build_job.rs:11-14`, `crates/builder/src/builder/open_job.rs:12`). The
   lock record format is the server's (`docs/lanes/server.md`, "Lazy builder client and writer ownership").
 - `crate::tools`: 21 [8]. The search sidecar `SearchWriter`, `search_sidecar_path`, `SearchReader`
   (`crates/index/src/project_index/build_project_index.rs:13`). Sync calls the writer through its `SearchSink` seam
@@ -348,7 +348,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 - **S-30** (line 223): one index target per rebuild. The caller selects the database path once through
   `store::location::database_path`; `build_project_index`, `sync_project_index` and `discard_project_index` take it
   unchanged (`build_project_index.rs:27-34`, `discard_project_index.rs:10-12`). The cold build job selects it once
-  (`crates/builder/src/builder/cold_build_job.rs:119`).
+  (`crates/builder/src/builder/cold_build_job.rs:111`).
 - **S-32** (line 237), superseded by R-10 (`docs/RULINGS.md`, 2026-11-03): a file is one objective at roughly 150
   lines of code; comments and blank lines do not count, and a wrapped statement counts once.
 
@@ -428,9 +428,9 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
     over about 600 ms each; the measured debug rate is about 95 ms. The graph is the same whatever the batch size
     (`crates/tessera/tests/sync/index_resolution.rs:246`). A 5,000-reference resolution now commits 50 times instead of once; no
     timing has been recorded for that.
-12. **Cold-build delay (test knob).** `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`, read only in `cold_build_job.rs`
-    (parsed by `cold_build_delay.rs`): a cold build waits that many ms after taking `rebuild.pid` and before creating
-    the database, read as the fork's `Number()` and `setTimeout` read it (blank, not a number or <= 0: no wait; below
+12. **Cold-build delay (test knob).** `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`, read only by `cold_build_knob_wait`
+    (`cold_build_knob_wait.rs`, parsed by `cold_build_delay.rs`): a cold build waits that many ms after taking
+    `rebuild.pid` and before creating the database, read as the fork's `Number()` and `setTimeout` read it (blank, not a number or <= 0: no wait; below
     1 ms or above 2147483647: 1 ms; otherwise truncated to whole ms). A fenced root or an untaken `rebuild.pid` never
     waits. A builder stop ends the wait, and the build then runs to its end.
 
