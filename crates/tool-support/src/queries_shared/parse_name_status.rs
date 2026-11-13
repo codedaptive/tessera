@@ -2,7 +2,7 @@
 //!
 //! vcs has its own crate-private `parse_name_status` (crates/vcs/src/parse_name_status.rs) for a pass run with
 //! `--no-renames`, where every record is two fields. This one reads the `--find-renames` pass blast and orphans
-//! run, where a rename or copy spends three fields and keeps its old path.
+//! are to run, where a rename or copy spends three fields and keeps its old path.
 
 use super::{ChangeStatus, ChangedFile};
 

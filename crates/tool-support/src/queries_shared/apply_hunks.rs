@@ -1,5 +1,5 @@
 //! `apply_hunks`: a `--unified=0` patch's hunks attached to the files of the name-status pass (fork
-//! diff.ts:277-405).
+//! diff.ts:277-397).
 
 use std::collections::HashMap;
 use std::sync::LazyLock;

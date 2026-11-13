@@ -1,5 +1,5 @@
 //! Query helpers shared by the tools that read the graph's questionable edges, the diff types blast and orphans
-//! share with the parsers that fill them from git's output, `TEST_PATH`, and `BlastNode`.
+//! are to share with the parsers that fill them from git's output, `TEST_PATH`, and `BlastNode`.
 
 mod apply_hunks;
 mod blast_node;

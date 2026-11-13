@@ -1,5 +1,5 @@
 //! `TEST_PATH`: what counts as a test file (fork shared/test-path.ts). Blast splits test dependents out of its
-//! modules with it, and orphans excludes symbols declared in a test file with it.
+//! modules with it, and orphans is to exclude symbols declared in a test file with it.
 
 use std::sync::LazyLock;
 
