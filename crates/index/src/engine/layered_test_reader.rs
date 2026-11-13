@@ -1,3 +1,6 @@
+//! A hand-made reader over a few nodes and edges, implementing every read trait of the store, so the engine helpers
+//! can be tested against a reader that is not a `Store`.
+
 use std::collections::BTreeMap;
 
 use ::shared::{
