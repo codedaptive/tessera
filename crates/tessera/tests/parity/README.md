@@ -53,7 +53,8 @@ old skip list. The comparer reads both sets' skip lists: a listed missing answer
 list names that neither set answers is also SKIPPED once, with the left reason taking precedence. Thus CLI-only
 rows skipped by both remain visible in the report and tally. Answers present on both sides still compare even if
 listed. With the default left set, `bin/compare.sh` also sets `PARITY_LEFT_CLI` to `golden/fork`: a row the left
-set skips, Tessera answers and that set has is compared with the fork's CLI answer (CLI to CLI). Use `--only-queries` for Tessera: scenarios are not wired by this corpus order.
+set skips, Tessera answers and that set has is compared with the fork's CLI answer (CLI to CLI).
+`--only-queries` runs no scenarios; Tessera's run takes them too, so neither side needs it.
 
 K-28 tags identify fewer non-blank result lines supported by Tessera's status evidence: unresolved references for
 callers/callees/impact, or unresolved references/no search sidecar for search. A tag labels the mismatch; it
@@ -170,17 +171,31 @@ stdout for a fork CLI run, or unwrapped MCP text for fork MCP and Tessera runs, 
 ## The scenarios
 
 Each runs on its own throwaway corpus clone with its own state dir, through the adapter only, and prints a
-transcript: the answers it asked for and yes/no verdicts on what it observed.
+transcript: the answers it asked for and yes/no verdicts on what it observed. Both sides run them:
+`bin/run-harness.sh tessera` without `--only-queries` runs them for Tessera.
 
 | Scenario | What it checks |
 |---|---|
 | `sync-after-edits` | an added symbol, a new file and a deleted file appear after `sync`; a later edit is seen by a `--fresh` query |
 | `worktree-copy` | a new worktree's first MCP call copies the sibling's index (no cold build), then catches up its own edit; the sibling does not see it |
-| `idle-close` | with a 2 s idle timeout the server closes an unused database, and reopens it on the next call |
+| `idle-close` | with a 20 s idle timeout an unused database is closed in both the server and the builder, and the server reopens it on the next call |
 | `builder-queue` | a sync sent while cold build X runs waits for X and ends before queued cold build Y starts |
 
 Verdicts, not raw job lines: when a watcher sync lands is timing, so the transcript states the order facts the
 spec fixes (SPEC 9-10) and nothing that moves between runs.
+
+A step the side's adapter cannot answer (exit 4) prints `not run: <reason>` in place of its answer, and a verdict
+that depends on that step prints `<label>: not run: <reason>`; a scenario whose index is skipped prints
+`scenario not run: <reason>` and stops. The step helpers are in `bin/scenario_steps.sh`. Known not run for
+Tessera today: `checkpoint` (no CLI command yet), and `--fresh` queries and `fresh:true` calls (S-126: the server
+lends the fresh-sync handle, no tool waits on it yet; the skip goes when the tools lane's fresh work order promotes).
+`builder-queue` runs on Tessera with the cold-build hold passed to its builder as
+`CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`; the hold takes effect only where Tessera's builder reads that variable.
+
+`bin/judge-scenarios.sh [LEFT] [RIGHT]` judges the yes/no verdicts of RIGHT's transcripts against LEFT's (defaults
+`golden/fork/scenarios` and `$PARITY_WORK/answers/tessera/scenarios`): it prints each scenario's verdict tally
+and the verdicts that are different, not run or missing, and fails on any different or missing. Answer text is reported, not judged: the fork's
+transcripts hold CLI output and Tessera's MCP text (S-60).
 
 ## What is normalised
 
@@ -307,7 +322,8 @@ Each language ends PASSED, FAILED or SKIPPED (`judge_lang_run.rs`), and the run 
 `lang-samples: <p> passed, <f> failed, <s> skipped (<n> languages)`. SKIPPED: `LANG_TEST_DIR` does not exist, or
 the sample is not at its commit; nothing was checked, so it never counts as passed. FAILED: the index build
 failed; the sample indexes to an empty graph, or its language (`indexed_as` in `lang-symbols.tsv`; cfquery is
-carried by cfml files) is not among the indexed languages; a correct answer is not shown; or (Tessera's side) a
+carried by cfml files) is not among the indexed languages; a correct answer is not shown or a correct fact is not
+checked ("correctness not checked"); or (Tessera's side) a
 difference the R-1 list does not cover, or no accepted fork MCP golden. The judge reads the status answer as JSON
 (`status/json`, the CLI set) or as MCP text (`status/text`: `**Total nodes:**` and the `**Languages:**` list). The
 run exits non-zero when any language failed.
@@ -342,15 +358,18 @@ The MCP set is recorded at the fork pin in harness.conf (`4fdda779`). Each langu
 
 Parity alone passes a bug both tools share, so for Swift, Rust and Objective-C (the languages we fix ourselves,
 R-5) `correct/<language>.tsv` lists facts checked by reading the sample's source: a call that must resolve to a
-given definition, a symbol that must exist. Each row names a JSON answer, a key, and `field=value` pairs some
+given definition, a symbol that must exist. Each row names an answer, a key, and `field=value` pairs some
 object under that key must carry (`correct_answer.rs`). `check_correct_answers.rs` checks them against any tool's
 answer set; the language run does it on every answered set, the fork's included.
 
-Every row of `correct/{swift,rust,objc}.tsv` names a `-j` answer. A row whose answer is skipped prints
-`NOT CHECKED: <tool/query> skipped (<reason>)` and is not counted. The fork's MCP set (`fork --mcp`) skips every
-`-j` answer (no MCP form), so it checks none. Tessera answers the `search` and `callers` rows through its CLI and
-checks them; the six rows naming a `callees -j` answer (two per language) stay NOT CHECKED there. The fork CLI run
-checks every row.
+Each fact has two rows sharing an id: a JSON row (a `-j` answer) and an `under = mcp-text` row naming the tool's MCP
+text answer, whose symbols `mcp_text_entries.rs` reads as `name`, `kind` (when the text shows one), `filePath` and
+`line` entries. A fact is checked once, by its first form whose answer the run did not skip
+(`split_unchecked_correct.rs`). The fork's MCP set (`fork --mcp`) skips every `-j` answer (no MCP form), so it
+checks the MCP-text rows; Tessera answers the `search` and `callers` `-j` rows through its CLI and checks those, and
+checks the `callees` facts through their MCP-text rows; the fork CLI run checks the JSON rows. A fact whose forms
+are all skipped prints `NOT CHECKED: <tool/query> skipped (<reason>)`, and the language is FAILED with "correctness
+not checked" (`answered_verdict.rs`, S-116), never PASSED.
 
 ## Tests
 
@@ -360,8 +379,9 @@ runs the normaliser and comparer tests (hand-made answer sets: identical, one di
 extra, both skip lists and keys absent on both sides), the fork MCP mapping, skip and harness tests, the compare
 script's default and explicit paths, the R-1 list (rows read, normalised rows compare equal, listed answers reported
 as known, others failing),
-the language judge and summary (skipped never passed, empty graph failing), and the correct-answer checker
-(pass, wrong target, missing symbol). Cleanup regressions also run sandboxed harness/scenario/language scripts,
+the language judge and summary (skipped never passed, empty graph failing), the correct-answer checker
+(pass, wrong target, missing symbol, MCP-text rows), the MCP text reader (`mcp_text_entries.rs`), the one-form-per-fact
+split and the verdict that fails a language with an unchecked fact. Cleanup regressions also run sandboxed harness/scenario/language scripts,
 exercise ownership refusal, partial clones, signals and unwind, and verify real local server/builder termination.
 The `ps` fixtures cover transient/persistent timeouts, identity changes, atomic reservations and direct free-path
 execution without Node startup. These tests need local git, Node and OS process tools, but neither the real fork

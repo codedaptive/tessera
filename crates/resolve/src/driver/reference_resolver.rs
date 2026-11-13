@@ -4,6 +4,7 @@ use ::resolve_base::driver::import_strategy::ImportStrategy;
 use ::resolve_base::context::ResolutionContext;
 use crate::frameworks::FrameworkRegistry;
 use crate::frameworks::FrameworkResolver;
+use super::go::GoMemo;
 use crate::rust::RustMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::type_parameters::TypeParameterMemo;
@@ -19,6 +20,7 @@ pub struct ReferenceResolver<'a> {
     pub(super) type_parameters: TypeParameterMemo,
     pub(super) swift: SwiftMemo,
     pub(super) rust: RustMemo,
+    pub(super) go: GoMemo,
     pub(super) frameworks: FrameworkRegistry,
     pub(super) detected_frameworks: Vec<Arc<dyn FrameworkResolver>>,
     pub(super) frameworks_by_language: RefCell<HashMap<Language, Vec<Arc<dyn FrameworkResolver>>>>,

@@ -1,6 +1,6 @@
 //! The init offer for projects whose live watcher is disabled.
 
-use ::cli_support::Glyphs;
+use ::cli_support::{clack_log, ClackLevel, Glyphs};
 use ::shared::PROGRAM_NAME;
 use ::index::install_sync_hook_in;
 use ::index::is_git_repo_vcs;
@@ -15,7 +15,8 @@ use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 
 /// Explains the disabled watcher and offers the owner's git hooks, including default hook install under
-/// `--yes`. EOF/cancellation skips the offer; hook installation is never reimplemented by the CLI.
+/// `--yes`. Each notice is a clack log line at the fork's level; the hook-choice prompt is plain lines.
+/// EOF/cancellation skips the offer; hook installation is never reimplemented by the CLI.
 /// `vcs` answers whether `root` is in a working copy; `hooks_dir` names the hooks folder for `root` (`None`: none),
 /// and is asked only once the watcher is known to be disabled, so a live watcher costs no version-control call.
 pub(crate) fn offer_watch_fallback(
@@ -23,20 +24,22 @@ pub(crate) fn offer_watch_fallback(
     input: &mut dyn BufRead, g: &Glyphs, out: &mut dyn Write,
 ) -> io::Result<()> {
     let Some(reason) = watch_disabled_reason(root, probe) else { return Ok(()); };
-    writeln!(out, "{} Live file watching is disabled here — {reason}.", g.warn)?;
-    writeln!(out, "{} Until you re-sync, the CodeGraph index stays frozen — it will not pick up edits on its own.", g.info)?;
-    let manual = |out: &mut dyn Write| writeln!(out,
-        "{} Run `{PROGRAM_NAME} sync` after changing files to refresh the index.", g.info);
+    clack_log(ClackLevel::Warn, &format!("Live file watching is disabled here — {reason}."), g, out)?;
+    clack_log(ClackLevel::Info, "Until you re-sync, the CodeGraph index stays frozen — it will not pick up edits on its own.", g, out)?;
+    let manual = |out: &mut dyn Write| clack_log(ClackLevel::Info,
+        &format!("Run `{PROGRAM_NAME} sync` after changing files to refresh the index."), g, out);
     if !is_git_repo_vcs(vcs, root) { return manual(out); }
     let hooks_dir = hooks_dir(root);
     if sync_hook_installed_in(vcs, root, hooks_dir.clone(), &DEFAULT_SYNC_HOOKS) {
-        return writeln!(out, "{} Git sync hooks are already installed — the index refreshes after commit / pull / checkout.", g.info);
+        return clack_log(ClackLevel::Info,
+            "Git sync hooks are already installed — the index refreshes after commit / pull / checkout.", g, out);
     }
     if !yes {
         match read_hook_choice(input, out)? {
             HookChoice::Install => {},
             HookChoice::Manual => return manual(out),
-            HookChoice::Skipped => return writeln!(out, "{} Skipped — run `{PROGRAM_NAME} sync` after changes to refresh the index.", g.info),
+            HookChoice::Skipped => return clack_log(ClackLevel::Info,
+                &format!("Skipped — run `{PROGRAM_NAME} sync` after changes to refresh the index."), g, out),
         }
     }
     report_hook_installation(root, install_sync_hook_in(vcs, root, hooks_dir, &DEFAULT_SYNC_HOOKS), g, out)
@@ -63,16 +66,17 @@ fn report_hook_installation(root: &Path, result: GitHookResult, g: &Glyphs, out:
     let names = |hooks: &[GitHookName]| hooks.iter().map(|h| h.as_str()).collect::<Vec<_>>().join(", ");
     if !result.installed.is_empty() {
         let plural = if result.installed.len() > 1 { "s" } else { "" };
-        writeln!(out, "{} Installed git {} hook{plural} — the index refreshes in the background after each.", g.ok, names(&result.installed))?;
-        writeln!(out, "{} Run `{PROGRAM_NAME} sync` anytime to refresh immediately.", g.info)?;
+        clack_log(ClackLevel::Success, &format!("Installed git {} hook{plural} — the index refreshes in the background after each.",
+            names(&result.installed)), g, out)?;
+        clack_log(ClackLevel::Info, &format!("Run `{PROGRAM_NAME} sync` anytime to refresh immediately."), g, out)?;
     } else {
         let reason = result.skipped.map(|s| format!(" ({s})")).unwrap_or_default();
-        writeln!(out, "{} Could not install git hooks{reason}. Run `{PROGRAM_NAME} sync` after changes instead.", g.warn)?;
+        clack_log(ClackLevel::Warn, &format!("Could not install git hooks{reason}. Run `{PROGRAM_NAME} sync` after changes instead."), g, out)?;
     }
     if !result.unsupported.is_empty() {
         let (plural, subject, target) = if result.unsupported.len() > 1 { ("s", "they are", "them") } else { ("", "it is", "it") };
-        writeln!(out, "{} Left your {} hook{plural} unchanged — {subject} not a shell script. Add `{PROGRAM_NAME} sync {}` to {target} to refresh the index there too.",
-            g.warn, names(&result.unsupported), root.display())?;
+        clack_log(ClackLevel::Warn, &format!("Left your {} hook{plural} unchanged — {subject} not a shell script. Add `{PROGRAM_NAME} sync {}` to {target} to refresh the index there too.",
+            names(&result.unsupported), root.display()), g, out)?;
     }
     Ok(())
 }

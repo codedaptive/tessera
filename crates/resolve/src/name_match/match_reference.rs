@@ -1,5 +1,6 @@
 //! `match_reference`: resolve one reference by name.
 
+use super::bare_call_receiver::bare_call_receiver;
 use super::call_chain::{match_dotted_call_chain, match_scoped_call_chain};
 use super::fuzzy::match_fuzzy;
 use super::gate_language_match::gate_language_match;
@@ -49,11 +50,19 @@ fn has_fuzzy_match(language: Language) -> bool {
     matches!(language, Language::Swift | Language::Objc | Language::Rust)
 }
 
+/// A call recorded by its bare name but written on something other than the caller's own object (fork
+/// `isCollapsedNonRecursion`, `name-matcher.ts:4423-4427`); the fork's JS-family `this`-chain exception does not apply.
+fn is_collapsed_non_recursion(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
+    bare_call_receiver(r, ctx).is_some_and(|receiver| receiver != "self")
+}
+
 /// Rust-exclusive decisions answer first, including authoritative no-targets; unread binding lines remain evidence
 /// for shared inference. Then qualified name, Rust scoped or Swift dotted chain, receiver, exact name, and (Swift,
 /// Objective-C, Rust) fuzzy. Rust never takes Swift's dotted-chain construction strategy. All shared answers cross
-/// the language gate. A self-inheritance match falls back to a unique eligible namesake, filtered by any written
-/// qualifier and preferred by same file, then by conformance kind for implements; it scores 0.8 as qualified-name.
+/// the language gate. A Swift call that matched its own caller is refused when it is written on another receiver
+/// (`BGTaskScheduler.shared.register()` inside `register()`), so bare and `self.` recursion keep the caller. A
+/// self-inheritance match falls back to a unique eligible namesake, filtered by any written qualifier and preferred
+/// by same file, then by conformance kind for implements; it scores 0.8 as qualified-name.
 /// The resolver memos retain scope and typed visibility.
 pub fn match_reference(
     r: &UnresolvedRef,
@@ -76,6 +85,14 @@ pub fn match_reference(
                 .flatten()
         });
     let found = gate_language_match(found, r, ctx)?;
+    // Fork `name-matcher.ts:32275` refuses a collapsed non-recursion self-target in every language; this check is
+    // limited to Swift, so other languages keep their self-targets.
+    if r.language == Language::Swift
+        && found.target_node_id == r.from_node_id
+        && is_collapsed_non_recursion(r, ctx)
+    {
+        return None;
+    }
     if found.target_node_id == r.from_node_id && is_inheritance_ref(r) {
         return other_supertype_named(r, ctx);
     }
