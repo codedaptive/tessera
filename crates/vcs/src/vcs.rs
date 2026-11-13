@@ -15,7 +15,7 @@ pub trait Vcs {
     fn revision(&self, dir: &Path) -> Result<Revision, VcsError>;
 
     /// 2. The paths (relative to the working copy's root) that differ between `from` and `to`, which must be
-    /// object ids (Failed otherwise, before anything runs). No call site asks this today; R-24.5 names the question.
+    /// object ids (Failed otherwise, before anything runs). Asked by the overlay's `overlay_changes` (crates/index/src/overlay/overlay_changes.rs); R-24.5 names the question.
     fn changed_between(&self, dir: &Path, from: &Revision, to: &Revision) -> Result<Vec<ChangedPath>, VcsError>;
 
     /// 3. The paths below `dir`, relative to it, that differ from the checked-out revision (modified, staged,
