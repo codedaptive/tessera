@@ -1,5 +1,5 @@
 //! The Vue extractor: the fork's `VueExtractor` (`src/extraction/vue-extractor.ts`) with its Options API reader
-//! (`options`) and its template call scan (`template`). Crate-internal: `extract_markup_file` is the caller.
+//! (`options`) and its template call scan (`template`). Crate-internal: `extract_markup_file_with` is the caller.
 
 mod add_options_members;
 mod extract_vue;

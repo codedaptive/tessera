@@ -2,8 +2,9 @@
 
 use super::Glyphs;
 use super::PLAIN_COLORS;
+use super::UNICODE_CLACK;
 
-/// The fork's `UNICODE_GLYPHS`.
+/// The fork's `UNICODE_GLYPHS`, with clack's Unicode symbols.
 pub const UNICODE_GLYPHS: Glyphs = Glyphs {
     colors: PLAIN_COLORS,
     ok: "✓",
@@ -20,4 +21,5 @@ pub const UNICODE_GLYPHS: Glyphs = Glyphs {
     tree_branch: "├── ",
     tree_last: "└── ",
     tree_pipe: "│   ",
+    clack: UNICODE_CLACK,
 };

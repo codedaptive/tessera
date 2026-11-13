@@ -1,4 +1,4 @@
-//! The correct-answer checker on hand-made answer sets: pass, wrong target, missing symbol, no answer, no JSON.
+//! The correct-answer checker on hand-made answer sets: pass, wrong target, missing symbol, no answer, no JSON, and `mcp-text` rows.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
 use crate::check_correct_answers::check_correct_answers;
@@ -139,6 +139,57 @@ fn a_text_answer_fails_as_not_json() {
             id: "t".into(),
             answer: AnswerKey::new("search", "text")
         }]
+    );
+}
+
+#[test]
+fn mcp_text_correct_answer_passes_when_one_entry_carries_all_fields() {
+    let mut answers = set();
+    answers.insert(
+        AnswerKey::new("search", "text"),
+        "- Error (struct) - src/parse.rs:21 — via reference\n--- exit 0 ---\n".into(),
+    );
+    let entries = [entry(
+        "text", ("search", "text"), "mcp-text",
+        &[("name", "Error"), ("kind", "struct"), ("filePath", "src/parse.rs"), ("line", "21")],
+    )];
+    assert_eq!(check_correct_answers(&entries, &answers), vec![]);
+}
+
+#[test]
+fn mcp_text_wrong_line_is_no_match() {
+    let mut answers = set();
+    answers.insert(
+        AnswerKey::new("search", "text"),
+        "- Error (struct) - src/parse.rs:21\n--- exit 0 ---\n".into(),
+    );
+    let entries = [entry(
+        "text", ("search", "text"), "mcp-text",
+        &[("name", "Error"), ("filePath", "src/parse.rs"), ("line", "22")],
+    )];
+    assert_eq!(
+        check_correct_answers(&entries, &answers),
+        vec![CorrectFailure::NoMatch { id: "text".into(), answer: AnswerKey::new("search", "text") }]
+    );
+}
+
+#[test]
+fn mcp_text_missing_answer_is_no_answer() {
+    let entries = [entry("missing", ("search", "absent"), "mcp-text", &[("name", "Error")])];
+    assert_eq!(
+        check_correct_answers(&entries, &set()),
+        vec![CorrectFailure::NoAnswer { id: "missing".into(), answer: AnswerKey::new("search", "absent") }]
+    );
+}
+
+#[test]
+fn mcp_text_non_json_without_matching_entries_is_no_match_not_not_json() {
+    let mut answers = set();
+    answers.insert(AnswerKey::new("search", "text"), "No symbols found.\n--- exit 0 ---\n".into());
+    let entries = [entry("text", ("search", "text"), "mcp-text", &[("name", "Error")])];
+    assert_eq!(
+        check_correct_answers(&entries, &answers),
+        vec![CorrectFailure::NoMatch { id: "text".into(), answer: AnswerKey::new("search", "text") }]
     );
 }
 

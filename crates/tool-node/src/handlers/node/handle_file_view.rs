@@ -15,6 +15,7 @@ use super::file_symbol_map::file_symbol_map;
 use ::tool_support::handlers::node::is_config_language::is_config_language;
 use super::numbered_file_text::numbered_file_text;
 use super::resolve_indexed_file::resolve_indexed_file;
+use super::test_file_label::test_file_label;
 
 /// The fork's `handleFileView`: `file_arg` resolved to one indexed file (`resolve_indexed_file`; several or none
 /// have the fork's answers; an empty index tells to run `<PROGRAM_NAME> index`, where the fork names
@@ -23,7 +24,7 @@ use super::resolve_indexed_file::resolve_indexed_file;
 /// #383); otherwise the current bytes from disk, numbered like Read (`numbered_file_text`) from `offset` (a
 /// JavaScript number), else from a line suffix on the argument, for `limit` lines, else the suffix's range. A file that cannot be read gives its
 /// symbol map. The symbol-map answers are cut to the answer limit; the source is bounded by its own budget. A
-/// store read that failed is the fork's tool failure.
+/// store read that failed is the fork's tool failure. Every header carries `test_file_label` after the path.
 pub fn handle_file_view(
     project: &IndexedProject,
     file_arg: &str,
@@ -66,6 +67,7 @@ pub fn handle_file_view(
     };
     let (offset, limit) = (offset.or(lookup.start), limit.or(lookup.count));
     let path = record.path.as_str();
+    let label = test_file_label(path);
     let mut nodes = project.graph().nodes_by_file(path);
     nodes.retain(|n| !matches!(n.kind, NodeKind::File | NodeKind::Import | NodeKind::Export));
     nodes.sort_by_key(|n| n.start_line);
@@ -85,7 +87,7 @@ pub fn handle_file_view(
     };
     if symbols_only {
         let mut out = vec![
-            format!("**{path}** — {count} symbol{plural}, {deps}"),
+            format!("**{path}**{label} — {count} symbol{plural}, {deps}"),
             String::new(),
         ];
         if nodes.is_empty() {
@@ -101,7 +103,7 @@ pub fn handle_file_view(
     }
     if is_config_language(record.language) {
         return mapped(
-            format!("**{path}** — configuration/data file, {deps}"),
+            format!("**{path}**{label} — configuration/data file, {deps}"),
             "**Keys (values withheld for safety)**",
             "> Values may be secrets, so codegraph indexes keys only. Read the file directly if you need a value.".into(),
         );
@@ -112,7 +114,7 @@ pub fn handle_file_view(
     let Some(content) = content else {
         return mapped(
             format!(
-                "**{path}** — could not read from disk (it may have moved since indexing). {deps}"
+                "**{path}**{label} — could not read from disk (it may have moved since indexing). {deps}"
             ),
             "**Symbols**",
             format!("> Read `{path}` directly for its current content."),
