@@ -2073,9 +2073,11 @@ dependencies = [
  "shared",
  "source-files",
  "store",
+ "tool-blast",
  "tool-explore",
  "tool-node",
  "tool-support",
+ "vcs",
  "watch-sync",
  "watcher",
 ]
@@ -2148,6 +2150,21 @@ dependencies = [
  "libc",
  "pin-project-lite",
  "tokio",
+]
+
+[[package]]
+name = "tool-blast"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "repo-state",
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+ "vcs",
 ]
 
 [[package]]
@@ -2244,6 +2261,7 @@ dependencies = [
  "shared",
  "source-files",
  "store",
+ "vcs",
 ]
 
 [[package]]
