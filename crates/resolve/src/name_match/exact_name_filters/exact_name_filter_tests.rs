@@ -1,0 +1,96 @@
+use super::exact_name_filter::exact_name_filter;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::{node, uref};
+use ::shared::{EdgeKind, Language, Node, NodeKind};
+
+const KINDS: [NodeKind; 8] = [
+    NodeKind::Function,
+    NodeKind::Method,
+    NodeKind::Property,
+    NodeKind::Field,
+    NodeKind::EnumMember,
+    NodeKind::Struct,
+    NodeKind::Class,
+    NodeKind::Constant,
+];
+
+/// The kinds among `KINDS` that the filter keeps for a `kind` reference to `name` written at column 0 of `line`.
+fn kept(language: Language, kind: EdgeKind, name: &str, line: Option<&str>, same_name: &[Node]) -> Vec<NodeKind> {
+    let mut ctx = MemoryContext::default();
+    if let Some(line) = line {
+        ctx.add_file("main", line);
+    }
+    let mut r = uref("caller", name, kind.into(), "main", language, 1);
+    r.column = 0;
+    let admits = exact_name_filter(&r, &ctx, same_name);
+    KINDS
+        .into_iter()
+        .filter(|&k| admits(&node("n", k, name, name, "other", language, 1)))
+        .collect()
+}
+
+fn define(signature: &str) -> Node {
+    let mut n = node("macro", NodeKind::Constant, "PREFIX", "PREFIX", "macros.h", Language::C, 1);
+    n.signature = Some(signature.into());
+    n
+}
+
+/// Fork name-matcher.ts:14544-14545,14608: a C/C++ call named like a `#define` keeps functions and methods only.
+#[test]
+fn c_macro_call_keeps_functions_and_methods() {
+    for language in [Language::C, Language::Cpp] {
+        let kinds = kept(language, EdgeKind::Calls, "PREFIX", None, &[define("#define PREFIX(x) x")]);
+        assert_eq!(kinds, [NodeKind::Function, NodeKind::Method], "{language:?}");
+    }
+}
+
+/// Fork name-matcher.ts:14544-14545: no define namesake, another reference kind, or another language: every kind.
+#[test]
+fn c_macro_rule_needs_a_define_and_a_c_call() {
+    assert_eq!(kept(Language::C, EdgeKind::Calls, "PREFIX", None, &[define("const int PREFIX = 1")]), KINDS);
+    assert_eq!(kept(Language::C, EdgeKind::References, "PREFIX", None, &[define("#define PREFIX 1")]), KINDS);
+    assert_eq!(kept(Language::Python, EdgeKind::Calls, "PREFIX", None, &[define("#define PREFIX 1")]), KINDS);
+}
+
+/// Fork name-matcher.ts:13672,14621-14625: a receiver-less JS-family or Go call drops method, property, field and
+/// enum_member.
+#[test]
+fn bare_js_and_go_calls_drop_type_members() {
+    for language in [Language::Javascript, Language::Vue, Language::Go] {
+        let kinds = kept(language, EdgeKind::Calls, "it", Some("it('x')"), &[]);
+        assert_eq!(kinds, [NodeKind::Function, NodeKind::Struct, NodeKind::Class, NodeKind::Constant], "{language:?}");
+    }
+}
+
+/// Fork name-matcher.ts:4545,14621-14625: a call through a receiver keeps every kind.
+#[test]
+fn receiver_calls_keep_type_members() {
+    assert_eq!(kept(Language::Javascript, EdgeKind::Calls, "it", Some("a.it('x')"), &[]), KINDS);
+    assert_eq!(kept(Language::Go, EdgeKind::Calls, "it", None, &[]), KINDS);
+}
+
+/// Fork name-matcher.ts:14626-14627: a bare PHP call keeps functions only.
+#[test]
+fn bare_php_call_keeps_functions() {
+    assert_eq!(kept(Language::Php, EdgeKind::Calls, "view", Some("view('x')"), &[]), [NodeKind::Function]);
+    assert_eq!(kept(Language::Php, EdgeKind::Calls, "view", Some("$this->view()"), &[]), KINDS);
+}
+
+/// Fork name-matcher.ts:14505,14628-14629: a Lua/Luau call to a plain name drops methods, without reading the line.
+#[test]
+fn bare_lua_call_drops_methods() {
+    let all_but_method: Vec<NodeKind> = KINDS.into_iter().filter(|&k| k != NodeKind::Method).collect();
+    for language in [Language::Lua, Language::Luau] {
+        assert_eq!(kept(language, EdgeKind::Calls, "tostring", None, &[]), all_but_method, "{language:?}");
+    }
+    assert_eq!(kept(Language::Lua, EdgeKind::Calls, "M.x", None, &[]), KINDS);
+    assert_eq!(kept(Language::Lua, EdgeKind::References, "tostring", None, &[]), KINDS);
+}
+
+/// Fork name-matcher.ts:14621-14629: other languages keep every kind.
+#[test]
+fn other_languages_keep_every_kind() {
+    for language in [Language::Python, Language::Ruby, Language::Arkts] {
+        assert_eq!(kept(language, EdgeKind::Calls, "it", Some("it('x')"), &[]), KINDS, "{language:?}");
+    }
+}
