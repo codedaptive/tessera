@@ -31,13 +31,16 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `protocol::{Session, serve_lines}`: one session's JSON-RPC dispatch and line transport.
 - `protocol::{Tool, ToolRegistry, ToolCall, SessionCall, ToolResult}`: tools register implementations of `Tool`;
   `ToolCall` carries guarded arguments, absolute project path, anchor, focus and shared project table.
-  `SessionCall` separately carries borrowed opaque session state, trusted builder presence and the session's
-  own `ToolAllowlist`.
+  `SessionCall` separately carries borrowed opaque session state, trusted builder presence, the session's
+  own `ToolAllowlist` and an optional fresh-sync handle.
+- `protocol::{FreshSync, FreshSyncError}`: the handle a tool uses to have a root synced on demand (`sync_now`),
+  and why it did not sync.
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
 - `projects::{OpenProjects, ProjectOpener, ProjectHandle}`: open-on-demand table and handle contract.
   `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle.
-- `builder::{ProjectBuilder, BuilderOnDemand}`: `ensure`, `release`, `stop`; these server-facing
-  methods return no outcome. The adapter starts sync's client lazily, not during MCP initialization.
+- `builder::{ProjectBuilder, BuilderOnDemand, BuilderFreshSync}`: `ensure`, `sync`, `run_maintenance`, `release`,
+  `stop`; `release` and `stop` return no outcome. `BuilderFreshSync` lends a `ProjectBuilder` to a tool as its
+  `FreshSync`. The adapter starts sync's client lazily, not during MCP initialization.
 - `anchor::{resolve_repo_anchor, session_call_guard}`: launch-root discovery and required-path guard.
 - `anchor::{nearest_index_root, select_index_root_for_call, unsafe_index_root_reason}`: shared
   schema-aware index discovery, builder-aware selection and unsafe index-root refusal. Tools retains
@@ -216,6 +219,7 @@ pub struct SessionCall<'a> {
     pub session_state: &'a std::sync::Mutex<Option<Box<dyn std::any::Any + Send + Sync>>>,
     pub has_builder: bool,
     pub allowlist: &'a ToolAllowlist,
+    pub fresh_sync: Option<&'a dyn FreshSync>,
 }
 ```
 
@@ -235,13 +239,17 @@ fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<
 ```
 
 Its default implementation returns `self.call(call)`, preserving existing tools and every `ToolCall`
-struct literal without migration. Tools needing session state, builder presence or the session's allowlist
-override this method.
+struct literal without migration. Tools needing session state, builder presence, the session's allowlist or the
+fresh-sync handle override this method.
 `has_builder` is set only from `self.engine.builder.is_some()`; it reports configuration, not readiness,
 and a wire argument named `has_builder` has no influence on it. `allowlist` borrows the session's own
 `ToolAllowlist`, the one `tools/list` and the call guard use, never a client key or the shared registry; a tool
-asks `allowlist.is_listed(name)`, the fork's `isToolServed` (S-25). The tools lane owns production consumers
-of this context; providing the seam does not itself enable explore behavior.
+asks `allowlist.is_listed(name)`, the fork's `isToolServed` (S-25). `fresh_sync` is `None` from `SessionCall::new`;
+`Session::tools_call` sets it with `with_fresh_sync` only when `self.engine.builder` is `Some`, as a
+`BuilderFreshSync` over that builder. `FreshSync::sync_now(root)` returns the changed-file count or a
+`FreshSyncError` (`LockContended`, `Failed`, `NoBuilder`). A count of 0 is not proof the root is fresh: it also
+comes back, with nothing synced here, when another writer process holds the root (that process syncs it).
+The tools lane owns production consumers of this context; providing the seam does not itself enable explore behavior.
 
 The worktree hook matches `mcp__codegraph__` tools, preserves original tool-input keys and replaces
 `projectPath` with the git root of the payload's `cwd`. Unexpected payloads or git failures give no

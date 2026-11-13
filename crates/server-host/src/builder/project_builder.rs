@@ -25,8 +25,9 @@ pub trait ProjectBuilder: Send + Sync {
         None
     }
 
-    /// Sync `root` now and return when done, with the count of files the sync added, changed or removed.
-    /// `None` means this builder cannot help.
+    /// Sync `root` now and return when done, with the count of files the sync added, changed or removed. `0` is
+    /// not proof the root is fresh: it also comes back, with nothing synced here, when another writer process
+    /// holds the root (that process syncs it). `None` means this builder cannot help.
     fn sync(&self, _root: &Path) -> Option<Result<usize, ::watch_sync::WatchSyncError>> {
         None
     }
