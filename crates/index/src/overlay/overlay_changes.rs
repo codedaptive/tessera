@@ -27,8 +27,7 @@ pub fn overlay_changes(
     base: &Revision,
     holds: &dyn Fn(&str) -> bool,
 ) -> Result<ChangeSet, VcsError> {
-    let head = vcs.revision(folder)?;
-    let diff = vcs.changed_between(folder, base, &head)?;
+    let diff = vcs.changed_between(folder, base, &vcs.revision(folder)?)?;
     let dirty = vcs.dirty_paths(folder)?;
     let gone: BTreeSet<&str> = diff
         .iter()
@@ -36,8 +35,13 @@ pub fn overlay_changes(
         .map(|c| c.path.as_str())
         .chain(dirty.iter().map(String::as_str))
         .collect();
-    let paths: BTreeSet<&str> = diff.iter().map(|c| c.path.as_str()).chain(gone.iter().copied()).collect();
-    let (changed, rest): (Vec<&str>, Vec<&str>) = paths.into_iter().partition(|p| holds(p));
+    let (changed, rest): (Vec<&str>, Vec<&str>) = diff
+        .iter()
+        .map(|c| c.path.as_str())
+        .chain(gone.iter().copied())
+        .collect::<BTreeSet<&str>>()
+        .into_iter()
+        .partition(|p| holds(p));
     Ok(ChangeSet {
         added: Vec::new(),
         changed: changed.into_iter().map(String::from).collect(),
