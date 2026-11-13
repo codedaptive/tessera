@@ -38,7 +38,7 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
 - `projects::{OpenProjects, ProjectOpener, ProjectHandle}`: open-on-demand table and handle contract.
   `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle.
-- `builder::{ProjectBuilder, BuilderOnDemand, BuilderFreshSync}`: `ensure`, `sync`, `run_maintenance`, `release`,
+- `builder::{ProjectBuilder, BuilderOnDemand, BuilderFreshSync}`: `ensure`, `freshness`, `run_maintenance`, `sync`, `release`,
   `stop`; `release` and `stop` return no outcome. `BuilderFreshSync` lends a `ProjectBuilder` to a tool as its
   `FreshSync`. The adapter starts sync's client lazily, not during MCP initialization.
 - `anchor::{resolve_repo_anchor, session_call_guard}`: launch-root discovery and required-path guard.
