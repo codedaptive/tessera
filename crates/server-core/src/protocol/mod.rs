@@ -4,6 +4,8 @@
 pub mod building_note;
 mod error_code;
 pub mod error_reply;
+mod fresh_sync;
+mod fresh_sync_error;
 pub mod insert_bounded;
 pub mod unbuilt_directory_note;
 pub mod unseeded_worktree_note;
@@ -12,6 +14,7 @@ pub mod result_reply;
 pub mod server_info;
 mod session_call;
 mod session_call_new;
+mod session_call_with_fresh_sync;
 mod tool;
 mod tool_call;
 mod tool_content;
@@ -25,6 +28,8 @@ mod tool_registry_register;
 mod tool_result;
 mod tool_result_text;
 pub use error_code::ErrorCode;
+pub use fresh_sync::FreshSync;
+pub use fresh_sync_error::FreshSyncError;
 pub use protocol_version::PROTOCOL_VERSION;
 pub use server_info::server_info;
 pub use session_call::SessionCall;
@@ -46,6 +51,10 @@ mod unseeded_worktree_note_tests;
 #[cfg(test)]
 mod error_code_tests;
 #[cfg(test)]
+mod fresh_sync_error_tests;
+#[cfg(test)]
+mod fresh_sync_tests;
+#[cfg(test)]
 mod error_reply_tests;
 #[cfg(test)]
 mod protocol_version_tests;
@@ -55,6 +64,8 @@ mod result_reply_tests;
 mod server_info_tests;
 #[cfg(test)]
 mod session_call_new_tests;
+#[cfg(test)]
+mod session_call_with_fresh_sync_tests;
 #[cfg(test)]
 mod insert_bounded_tests;
 #[cfg(test)]
