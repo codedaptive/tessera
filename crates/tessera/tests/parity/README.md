@@ -178,7 +178,7 @@ transcript: the answers it asked for and yes/no verdicts on what it observed. Bo
 |---|---|
 | `sync-after-edits` | an added symbol, a new file and a deleted file appear after `sync`; a later edit is seen by a `--fresh` query |
 | `worktree-copy` | a new worktree's first MCP call copies the sibling's index (no cold build), then catches up its own edit; the sibling does not see it |
-| `idle-close` | with a 2 s idle timeout the server closes an unused database, and reopens it on the next call |
+| `idle-close` | with a 20 s idle timeout an unused database is closed in both the server and the builder, and the server reopens it on the next call |
 | `builder-queue` | a sync sent while cold build X runs waits for X and ends before queued cold build Y starts |
 
 Verdicts, not raw job lines: when a watcher sync lands is timing, so the transcript states the order facts the
@@ -187,8 +187,9 @@ spec fixes (SPEC 9-10) and nothing that moves between runs.
 A step the side's adapter cannot answer (exit 4) prints `not run: <reason>` in place of its answer, and a verdict
 that depends on that step prints `<label>: not run: <reason>`; a scenario whose index is skipped prints
 `scenario not run: <reason>` and stops. The step helpers are in `bin/scenario_steps.sh`. Known not run for
-Tessera today: `checkpoint` (no CLI command yet), `--fresh` queries and `fresh:true` calls (S-112), and all of
-`builder-queue` (Tessera has no cold-build hold).
+Tessera today: `checkpoint` (no CLI command yet), and `--fresh` queries and `fresh:true` calls (S-112).
+`builder-queue` runs on Tessera with the cold-build hold passed to its builder as
+`CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`; the hold takes effect only where Tessera's builder reads that variable.
 
 `bin/judge-scenarios.sh [LEFT] [RIGHT]` judges the yes/no verdicts of RIGHT's transcripts against LEFT's (defaults
 `golden/fork/scenarios` and `$PARITY_WORK/answers/tessera/scenarios`): it prints each scenario's verdict tally

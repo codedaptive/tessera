@@ -2,8 +2,8 @@
 # Scenario: the builder queue (docs/SPEC 9-10; the fork's IB2 gate). Each cold build is held open for 6 s
 # (PARITY_COLD_BUILD_DELAY_MS). Cold build X starts; cold build Y is queued behind it; then a sync of Z (an indexed
 # corpus clone, edited) is sent while X runs. The sync must wait for X (a running job is not preempted) and end
-# before Y starts (small syncs go ahead of cold builds). Tessera has no cold-build hold: its adapter skips the index
-# while PARITY_COLD_BUILD_DELAY_MS is set, so its transcript is `scenario not run: <reason>`.
+# before Y starts (small syncs go ahead of cold builds). Both adapters hand PARITY_COLD_BUILD_DELAY_MS on to the
+# builder as CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS; the hold takes effect only where the side's builder reads it.
 #
 #   scenarios/builder-queue.sh <fork|tessera> <scenario-dir>     (prints the transcript)
 set -u
