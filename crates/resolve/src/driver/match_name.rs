@@ -2,6 +2,8 @@
 
 use super::ReferenceResolver;
 use crate::name_match::gate_language_match;
+use crate::name_match::match_by_qualified_name::erlang::erlang_arity_name;
+use crate::name_match::match_by_qualified_name::erlang::match_erlang_arity;
 use crate::name_match::match_reference;
 use crate::swift::labels::retarget_swift_overload;
 use crate::swift::labels::swift_call_fits_labels;
@@ -19,9 +21,10 @@ use ::shared::ReferenceKind;
 impl ReferenceResolver<'_> {
     /// The name match (the fork's `matchReference`). A Swift call through a type path, or a static call on a project
     /// type, is that type's member or nothing (`resolve_swift_type_path_call`, `resolve_swift_type_call`, whose
-    /// overloads the call's argument labels pick); every other reference, and a type call on no project type, goes to
-    /// `match_reference`. The answer passes the language gate, and a Swift call's then moves to the overload its argument
-    /// labels fit (`retarget_swift_overload`).
+    /// overloads the call's argument labels pick). A bare Erlang `f/N` call or reference is a function of exactly that
+    /// arity or nothing (`match_erlang_arity`, fork name-matcher.ts:32718-32772). Every other reference, and a type call
+    /// on no project type, goes to `match_reference`. The answer passes the language gate, and a Swift call's then moves
+    /// to the overload its argument labels fit (`retarget_swift_overload`).
     pub(super) fn match_name(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         self.match_name_inner(r)
             .map(|found| retarget_swift_overload(found, r, self.ctx))
@@ -40,6 +43,10 @@ impl ReferenceResolver<'_> {
             if let Some(typed) = resolve_swift_type_call(r, self.ctx, &self.swift, &fits) {
                 return gate_language_match(typed, r, self.ctx);
             }
+        }
+        if let Some((name, arity)) = erlang_arity_name(r) {
+            let found = match_erlang_arity(r, name, arity, self.ctx);
+            return gate_language_match(found, r, self.ctx);
         }
         match_reference(r, self.ctx, &self.swift, &self.rust)
     }

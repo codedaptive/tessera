@@ -4,6 +4,7 @@ use super::has_any_possible_match::has_any_possible_match;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
 use crate::name_match::gate_language_match;
+use crate::name_match::match_by_qualified_name::erlang::erlang_existence_name;
 use crate::rust::scope::match_rust_use_bound_name;
 use crate::rust::RustCx;
 use crate::swift::type_visibility::gate_swift_type_target;
@@ -119,7 +120,7 @@ impl ReferenceResolver<'_> {
                 .frameworks_for(r.language)
                 .iter()
                 .any(|framework| framework.claims_reference(&r.reference_name));
-        if !admitted && !has_any_possible_match(&r.reference_name, self.ctx) {
+        if !admitted && !has_any_possible_match(&erlang_existence_name(r), self.ctx) {
             return None;
         }
         if r.reference_kind == ReferenceKind::FunctionRef {
