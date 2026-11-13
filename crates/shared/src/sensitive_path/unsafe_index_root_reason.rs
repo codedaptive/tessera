@@ -1,6 +1,6 @@
 //! Refusal policy for indexes that would cover an entire home or filesystem. In shared so the builder can reach it
 //! (charter, "Centralizing"). This is S-102's add step: server-core's copy (`anchor/unsafe_index_root_reason.rs`)
-//! stands until the server lane's ordered follow-up (#8484) repoints its callers here and deletes it.
+//! stands until the server lane's ordered follow-up (#8476) repoints its callers here and deletes it.
 
 use crate::git::canonical_path;
 use std::path::Path;
