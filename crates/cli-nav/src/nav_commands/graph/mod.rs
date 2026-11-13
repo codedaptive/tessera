@@ -1,6 +1,7 @@
 //! CLI graph commands built on graph lookup and traversal APIs.
 
 mod cli_definition;
+mod cli_edge;
 mod cli_node;
 mod collect_graph_definitions;
 mod collected_definition;
@@ -20,6 +21,7 @@ mod relationships;
 pub(crate) use graph_command::graph_command;
 pub(crate) use graph_options::graph_options;
 use cli_definition::cli_definition;
+use cli_edge::cli_edge;
 use cli_node::cli_node;
 use collect_graph_definitions::collect_graph_definitions;
 use collected_definition::CollectedDefinition;
@@ -36,6 +38,8 @@ use print_impact_text::print_impact_text;
 use relationships::relationships;
 #[cfg(test)]
 mod cli_definition_tests;
+#[cfg(test)]
+mod cli_edge_tests;
 #[cfg(test)]
 mod cli_node_tests;
 #[cfg(test)]
