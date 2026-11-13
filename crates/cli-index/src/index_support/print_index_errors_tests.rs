@@ -15,10 +15,33 @@ fn result() -> IndexResult {
 }
 
 #[test]
+fn clack_error_breakdown_uses_a_note_and_info_footers() {
+    let mut r = result(); r.files_indexed = 1; r.files_errored = 15;
+    for (code, count) in [("parse_error", 3), ("read_error", 12)] {
+        for _ in 0..count {
+            r.errors.push(ExtractionError { code: Some(code.into()), severity: Severity::Error,
+                message: "failed".into(), file_path: None, line: None, column: None });
+        }
+    }
+    let mut out = Vec::new();
+    print_index_errors(&r, true, crate::index_support::LogStyle::Clack, &::cli_support::UNICODE_GLYPHS, &mut out).unwrap();
+    assert_eq!(out, concat!(
+        "│\n◇  Error breakdown ────────────╮\n",
+        "│                              │\n",
+        "│  3 files failed to parse     │\n",
+        "│  12 files could not be read  │\n",
+        "│                              │\n",
+        "├──────────────────────────────╯\n",
+        "│\n●  See .codegraph/errors.log for details\n",
+        "│\n●  The index is fully usable — only the failed files are missing.\n",
+    ).as_bytes());
+}
+
+#[test]
 fn file_error_count_controls_the_breakdown_even_without_error_entries() {
     let mut r = result(); r.files_errored = 1;
     let mut out = Vec::new();
-    print_index_errors(&r, true, &ASCII_GLYPHS, &mut out).unwrap();
+    print_index_errors(&r, true, crate::index_support::LogStyle::Plain, &ASCII_GLYPHS, &mut out).unwrap();
     assert_eq!(String::from_utf8(out).unwrap(), "Error breakdown\n[i] See .codegraph/errors.log for details\n");
 }
 
@@ -29,7 +52,7 @@ fn salvage_detail_hint_is_independent_of_indexed_count_but_requires_a_project() 
         message: "salvaged".into(), file_path: None, line: None, column: None });
     for (project, expected) in [(false, ""), (true, "[i] See .codegraph/errors.log for details\n")] {
         let mut out = Vec::new();
-        print_index_errors(&r, project, &ASCII_GLYPHS, &mut out).unwrap();
+        print_index_errors(&r, project, crate::index_support::LogStyle::Plain, &ASCII_GLYPHS, &mut out).unwrap();
         assert_eq!(String::from_utf8(out).unwrap(), expected);
     }
 }

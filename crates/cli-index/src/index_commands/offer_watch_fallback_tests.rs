@@ -32,8 +32,8 @@ fn disk_hooks_dir(root: &Path) -> Option<PathBuf> {
 
 /// The disabled-watcher notice (ASCII glyphs) that opens every offer.
 fn watch_notice() -> String {
-    "[!] Live file watching is disabled here — CODEGRAPH_NO_WATCH=1 is set.\n\
-     [i] Until you re-sync, the CodeGraph index stays frozen — it will not pick up edits on its own.\n".to_string()
+    "|\n!  Live file watching is disabled here — CODEGRAPH_NO_WATCH=1 is set.\n\
+     |\n•  Until you re-sync, the CodeGraph index stays frozen — it will not pick up edits on its own.\n".to_string()
 }
 
 fn prompt() -> String {
@@ -43,7 +43,7 @@ fn prompt() -> String {
 }
 
 fn manual_guidance() -> String {
-    format!("[i] Run `{PROGRAM_NAME} sync` after changing files to refresh the index.\n")
+    format!("|\n•  Run `{PROGRAM_NAME} sync` after changing files to refresh the index.\n")
 }
 
 /// What the offer prints for `root` with `yes` and `answer` as the only input, with the watcher disabled.
@@ -56,6 +56,19 @@ fn offer_text(root: &Path, yes: bool, answer: &str) -> String {
 fn probe(disabled: bool) -> WatchProbe {
     WatchProbe { env: Some(HashMap::from([("CODEGRAPH_NO_WATCH".into(), if disabled { "1" } else { "0" }.into())])), is_wsl: Some(false) }
 }
+#[test]
+fn disabled_watch_outside_a_working_copy_prints_framed_guidance() {
+    let vcs = FakeVcs { working_copy_root: Box::new(|_| Err(VcsError::NotAWorkingCopy)), ..FakeVcs::default() };
+    let mut out = Vec::new();
+    offer_watch_fallback(Path::new("/project"), false, &vcs, &|_| None, &probe(true),
+        &mut Cursor::new(""), &ASCII_GLYPHS, &mut out).unwrap();
+    assert_eq!(String::from_utf8(out).unwrap(), format!(concat!(
+        "|\n!  Live file watching is disabled here — CODEGRAPH_NO_WATCH=1 is set.\n",
+        "|\n•  Until you re-sync, the CodeGraph index stays frozen — it will not pick up edits on its own.\n",
+        "|\n•  Run `{} sync` after changing files to refresh the index.\n",
+    ), PROGRAM_NAME));
+}
+
 mod integration {
     use super::*;
 
@@ -99,7 +112,7 @@ mod integration {
     #[test]
     fn end_of_input_an_interrupt_and_an_escape_each_skip_the_offer() {
         let tmp = TempDir::new("cli-watch-skip"); let root = init_repo(&tmp.join("repo"));
-        let skipped = format!("[i] Skipped — run `{PROGRAM_NAME} sync` after changes to refresh the index.\n");
+        let skipped = format!("|\n•  Skipped — run `{PROGRAM_NAME} sync` after changes to refresh the index.\n");
         for answer in ["", "\u{3}\n", "\u{1b}[A\n"] {
             assert_eq!(offer_text(&root, false, answer), format!("{}{}{}", watch_notice(), prompt(), skipped), "answer {answer:?}");
             assert!(!sync_hook_installed_in(&disk_vcs(), &root, disk_hooks_dir(&root), &DEFAULT_SYNC_HOOKS));
@@ -108,7 +121,7 @@ mod integration {
     #[test]
     fn answer_one_installs_the_default_hooks_after_the_prompt() {
         let tmp = TempDir::new("cli-watch-answer-one"); let root = init_repo(&tmp.join("repo"));
-        assert_eq!(offer_text(&root, false, "1\n"), format!("{}{}[OK] Installed git post-commit, post-merge, post-checkout hooks — the index refreshes in the background after each.\n[i] Run `{PROGRAM_NAME} sync` anytime to refresh immediately.\n", watch_notice(), prompt()));
+        assert_eq!(offer_text(&root, false, "1\n"), format!("{}{}|\n*  Installed git post-commit, post-merge, post-checkout hooks — the index refreshes in the background after each.\n|\n•  Run `{PROGRAM_NAME} sync` anytime to refresh immediately.\n", watch_notice(), prompt()));
         assert!(sync_hook_installed_in(&disk_vcs(), &root, disk_hooks_dir(&root), &DEFAULT_SYNC_HOOKS));
     }
     #[test]
@@ -122,7 +135,7 @@ mod integration {
         let hooks = root.join(".git").join("hooks");
         std::fs::remove_dir_all(&hooks).unwrap();
         std::fs::write(&hooks, "not a folder").unwrap();
-        assert_eq!(offer_text(&root, true, ""), format!("{}[!] Could not install git hooks (could not access the git hooks directory). Run `{PROGRAM_NAME} sync` after changes instead.\n", watch_notice()));
+        assert_eq!(offer_text(&root, true, ""), format!("{}|\n!  Could not install git hooks (could not access the git hooks directory). Run `{PROGRAM_NAME} sync` after changes instead.\n", watch_notice()));
         assert_eq!(std::fs::read_to_string(&hooks).unwrap(), "not a folder");
     }
     #[test]
@@ -131,7 +144,7 @@ mod integration {
         let hook = root.join(".git").join("hooks").join("post-commit");
         let user = "#!/usr/bin/env python3\nprint('user')\n";
         std::fs::write(&hook, user).unwrap();
-        assert_eq!(offer_text(&root, true, ""), format!("{}[OK] Installed git post-merge, post-checkout hooks — the index refreshes in the background after each.\n[i] Run `{PROGRAM_NAME} sync` anytime to refresh immediately.\n[!] Left your post-commit hook unchanged — it is not a shell script. Add `{PROGRAM_NAME} sync {}` to it to refresh the index there too.\n", watch_notice(), root.display()));
+        assert_eq!(offer_text(&root, true, ""), format!("{}|\n*  Installed git post-merge, post-checkout hooks — the index refreshes in the background after each.\n|\n•  Run `{PROGRAM_NAME} sync` anytime to refresh immediately.\n|\n!  Left your post-commit hook unchanged — it is not a shell script. Add `{PROGRAM_NAME} sync {}` to it to refresh the index there too.\n", watch_notice(), root.display()));
         assert_eq!(std::fs::read_to_string(&hook).unwrap(), user);
     }
 }
