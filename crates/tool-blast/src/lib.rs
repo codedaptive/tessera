@@ -2,3 +2,7 @@
 //! git diff source are not in this crate yet.
 
 pub mod blast;
+pub mod focus;
+pub mod render;
+#[cfg(test)]
+mod test_support;
