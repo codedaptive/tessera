@@ -30,6 +30,10 @@ mod recording_builder_project_builder;
 #[cfg(test)]
 mod builder_fresh_sync_fresh_sync_tests;
 #[cfg(test)]
+mod builder_fresh_sync_new_tests;
+#[cfg(test)]
+mod builder_fresh_sync_tests;
+#[cfg(test)]
 mod builder_on_demand_new_tests;
 #[cfg(test)]
 mod builder_on_demand_project_builder_tests;

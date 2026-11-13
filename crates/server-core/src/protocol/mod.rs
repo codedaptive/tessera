@@ -51,6 +51,10 @@ mod unseeded_worktree_note_tests;
 #[cfg(test)]
 mod error_code_tests;
 #[cfg(test)]
+mod fresh_sync_error_tests;
+#[cfg(test)]
+mod fresh_sync_tests;
+#[cfg(test)]
 mod error_reply_tests;
 #[cfg(test)]
 mod protocol_version_tests;
