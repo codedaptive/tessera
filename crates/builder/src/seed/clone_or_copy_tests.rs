@@ -1,4 +1,17 @@
-//! Tests of `clone_or_copy`: unit cases at the top level, integration cases in `mod integration` (S-124).
+//! Tests of `clone_or_copy`: unit cases at the top level; cases that need a second live process or connection in `mod integration`.
+
+#[cfg(not(target_os = "macos"))]
+#[test]
+fn s124_copy_preserves_bytes_and_reports_copy() {
+    use repo_state::git::temp_dir;
+    use super::{clone_or_copy::clone_or_copy, SeedMethod};
+    let root = temp_dir("copy-seed");
+    let source = root.join("source");
+    let staged = root.join("staged");
+    std::fs::write(&source, b"source\0bytes\xff").unwrap();
+    assert_eq!(clone_or_copy(&source, &staged).unwrap(), SeedMethod::Copy);
+    assert_eq!(std::fs::read(staged).unwrap(), b"source\0bytes\xff");
+}
 
 #[cfg(target_os = "macos")]
 mod integration {

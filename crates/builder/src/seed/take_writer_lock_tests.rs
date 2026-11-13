@@ -1,4 +1,28 @@
-//! Tests of `take_writer_lock`: unit cases at the top level, integration cases in `mod integration` (S-124).
+//! Tests of `take_writer_lock`: unit cases at the top level; cases that need a second live process or connection in `mod integration`.
+
+use host_lock::writer::{read_writer_lock, release_writer_lock, writer_pid_path, WRITER_LOCK_FILE};
+use repo_state::git::temp_dir;
+use super::take_writer_lock::{take_writer_lock, try_writer_lock_once};
+
+#[test]
+fn s124_free_writer_lock_is_taken_and_released() {
+    let root = temp_dir("free-seed-lock");
+    assert!(take_writer_lock(&root).unwrap());
+    assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).unwrap().pid, std::process::id());
+    release_writer_lock(&root, WRITER_LOCK_FILE);
+    assert!(!writer_pid_path(&root, WRITER_LOCK_FILE).exists());
+}
+
+#[test]
+fn s124_own_writer_lock_is_not_taken_or_released_on_one_try() {
+    let root = temp_dir("own-seed-lock");
+    assert!(take_writer_lock(&root).unwrap());
+    let path = writer_pid_path(&root, WRITER_LOCK_FILE);
+    let before = std::fs::read(&path).unwrap();
+    assert!(try_writer_lock_once(&root).is_none());
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+    release_writer_lock(&root, WRITER_LOCK_FILE);
+}
 
 mod integration {
     use host_lock::writer::{writer_pid_path, WRITER_LOCK_FILE};

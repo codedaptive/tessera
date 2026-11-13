@@ -55,8 +55,6 @@ pub use still_own::still_own;
 pub use wal_verdict::wal_verdict;
 
 #[cfg(test)]
-mod seed_error_tests;
-#[cfg(test)]
 mod is_seed_source_tests;
 #[cfg(test)]
 mod staging_name_tests;

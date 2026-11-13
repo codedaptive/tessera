@@ -1,4 +1,35 @@
-//! Tests of `install_seed`: unit cases at the top level, integration cases in `mod integration` (S-124).
+//! Tests of `install_seed`: unit cases at the top level; cases that need a second live process or connection in `mod integration`.
+
+use std::collections::BTreeMap;
+use repo_state::git::temp_dir;
+use store::{location::{code_graph_dir, database_path}, Store};
+use super::{install_seed::install_seed, seed_files::SeedFiles, SeedError};
+
+#[test]
+fn s124_install_rejects_existing_index_without_changing_its_files() {
+    let root = temp_dir("install-target-taken");
+    let db = database_path(&root);
+    let store = Store::open_writer(&db).unwrap();
+    store.set_metadata("fixture", "target", 1).unwrap();
+    drop(store);
+    let dir = code_graph_dir(&root);
+    let staged = root.join("stage");
+    std::fs::write(&staged, b"staged bytes").unwrap();
+    std::fs::write(dir.join("foreign"), b"foreign bytes").unwrap();
+    let snapshot = || -> BTreeMap<_, _> {
+        std::fs::read_dir(&dir).unwrap().map(|entry| {
+            let entry = entry.unwrap();
+            (entry.file_name(), std::fs::read(entry.path()).unwrap())
+        }).collect()
+    };
+    let before = snapshot();
+    let mut files = SeedFiles {
+        target: root.to_path_buf(), source_dir: root.join("source"), dir: dir.clone(), db,
+        staged, gitignore: None, wal: None, cleaned: false,
+    };
+    assert_eq!(install_seed(&mut files), Err(SeedError::TargetTaken(root.to_path_buf())));
+    assert_eq!(snapshot(), before);
+}
 
 mod integration {
     use std::path::Path;
