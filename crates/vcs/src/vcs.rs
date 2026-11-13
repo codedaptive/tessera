@@ -17,8 +17,8 @@ pub trait Vcs {
     fn revision(&self, dir: &Path) -> Result<Revision, VcsError>;
 
     /// 1. The revision a user-given `name` refers to; None when it names none, and None without running anything
-    /// for a name beginning with `-`. A system that cannot answer keeps this default, Unavailable. No call site yet:
-    /// tools' blast and orphans will ask it (S-121). The fork's `refExists` (blast/diff.ts:142-145).
+    /// for a name beginning with `-`. A system that cannot answer keeps this default, Unavailable. Asked by tool-support's
+    /// `ref_exists` and `changed_files` (tools' blast; orphans will too, S-121). The fork's `refExists` (blast/diff.ts:142-145).
     fn resolve_revision(&self, _dir: &Path, _name: &str) -> Result<Option<Revision>, VcsError> {
         Err(VcsError::Unavailable)
     }
@@ -30,7 +30,7 @@ pub trait Vcs {
     /// 2. The paths below `dir`, relative to it, changed since `since` (a revision id, else Failed, to the working
     /// tree, staged and unstaged, untracked left out; or the last revision's own, None with no parent), renames and
     /// copies as Renamed, and their zero-context patch (None when only the patch could not be read). A system that
-    /// cannot answer keeps this default, Unavailable. No call site yet: tools' blast and orphans will ask it (S-121).
+    /// cannot answer keeps this default, Unavailable. Asked by tool-support's `changed_files` (blast; S-121).
     /// The fork's `diffFiles` and `parseNameStatus` (blast/diff.ts:215-275), its `HEAD~1...HEAD` fallback (:192).
     fn changes(&self, _dir: &Path, _since: &ChangesSince) -> Result<Option<Changes>, VcsError> {
         Err(VcsError::Unavailable)
@@ -43,8 +43,8 @@ pub trait Vcs {
     fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
 
     /// 3. Whether tracked content below `dir` differs from the checked-out revision, staged or not, untracked left
-    /// out. A system that cannot answer keeps this default, Unavailable. No call site yet: tools' blast and orphans
-    /// will ask it (S-121). The fork's `workingTreeMatchesHead` (blast/diff.ts:202-205).
+    /// out. A system that cannot answer keeps this default, Unavailable. Asked by tool-support's `changed_files`
+    /// (blast; S-121). The fork's `workingTreeMatchesHead` (blast/diff.ts:202-205).
     fn tracked_changes(&self, _dir: &Path) -> Result<bool, VcsError> {
         Err(VcsError::Unavailable)
     }
@@ -126,7 +126,7 @@ pub trait Vcs {
 
     /// 9. The nearest revision shared by `name` and the checked-out revision; None when they share none, or without
     /// running anything for a name beginning with `-`. A system that cannot answer keeps this default, Unavailable.
-    /// No call site yet: tools' blast and orphans will ask it (S-121). The fork's merge base (blast/diff.ts:181).
+    /// Asked by tool-support's `changed_files` (blast; S-121). The fork's merge base (blast/diff.ts:181).
     fn common_ancestor(&self, _dir: &Path, _name: &str) -> Result<Option<Revision>, VcsError> {
         Err(VcsError::Unavailable)
     }
