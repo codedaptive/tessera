@@ -227,7 +227,8 @@ fn across_files_only_an_unambiguous_name_resolves() {
 }
 
 #[test]
-fn a_bare_name_in_ts_is_never_a_method_but_in_swift_it_may_be() {
+fn swift_scope_contract_ts_rejects_methods_and_swift_accepts_enclosing_method() {
+    // Fork name-matcher.ts:1623-1650 permits Swift implicit self only in the enclosing type.
     let method = |lang| vec![at("m", NodeKind::Method, "tap", "T::tap", "a.x", lang, 1)];
     assert_eq!(
         pick(
@@ -236,13 +237,125 @@ fn a_bare_name_in_ts_is_never_a_method_but_in_swift_it_may_be() {
         ),
         None
     );
+    let mut swift_nodes = method(Language::Swift);
+    swift_nodes.push(at(
+        "registrar", NodeKind::Method, "wire", "T::wire", "a.x", Language::Swift, 7,
+    ));
     assert_eq!(
-        pick(
-            &fref("tap", "a.x", Language::Swift),
-            method(Language::Swift)
-        ),
+        pick(&fref("tap", "a.x", Language::Swift), swift_nodes),
         Some(("m".into(), 0.95))
     );
+}
+
+#[test]
+fn swift_scope_contract_enclosing_method_resolves() {
+    // Fork name-matcher.ts:1623-1650, :1657-1676: one enclosing method resolves.
+    let nodes = vec![
+        at("registrar", NodeKind::Method, "wire", "Panel::wire", "a.swift", Language::Swift, 7),
+        at("tap", NodeKind::Method, "handleTap", "Panel::handleTap", "a.swift", Language::Swift, 12),
+    ];
+    assert_eq!(pick(&fref("handleTap", "a.swift", Language::Swift), nodes), Some(("tap".into(), 0.95)));
+}
+
+#[test]
+fn swift_scope_contract_other_type_method_is_refused() {
+    // Fork name-matcher.ts:1623-1650: another type has no implicit self.
+    let nodes = vec![
+        at("registrar", NodeKind::Method, "wire", "Panel::wire", "a.swift", Language::Swift, 7),
+        at("tap", NodeKind::Method, "handleTap", "Other::handleTap", "a.swift", Language::Swift, 12),
+    ];
+    assert_eq!(pick(&fref("handleTap", "a.swift", Language::Swift), nodes), None);
+}
+
+#[test]
+fn swift_scope_contract_extension_method_shorter_prefix_resolves() {
+    // Fork name-matcher.ts:1640-1646: an extension prefix can be a suffix of the enclosing type.
+    let nodes = vec![
+        at("registrar", NodeKind::Method, "wire", "Module::Holder::wire", "a.swift", Language::Swift, 7),
+        at("method", NodeKind::Method, "m", "Holder::m", "a.swift", Language::Swift, 12),
+    ];
+    assert_eq!(pick(&fref("m", "a.swift", Language::Swift), nodes), Some(("method".into(), 0.95)));
+}
+
+#[test]
+fn swift_scope_contract_extension_method_longer_prefix_resolves() {
+    // Fork name-matcher.ts:1640-1646: the enclosing prefix can be a suffix of the method's type.
+    let nodes = vec![
+        at("registrar", NodeKind::Method, "wire", "Holder::wire", "a.swift", Language::Swift, 7),
+        at("method", NodeKind::Method, "m", "Module::Holder::m", "a.swift", Language::Swift, 12),
+    ];
+    assert_eq!(pick(&fref("m", "a.swift", Language::Swift), nodes), Some(("method".into(), 0.95)));
+}
+
+#[test]
+fn swift_scope_contract_top_level_cannot_reference_method() {
+    // Fork name-matcher.ts:1623-1650: top-level code has no implicit self.
+    let nodes = vec![
+        at("registrar", NodeKind::Function, "wire", "wire", "a.swift", Language::Swift, 7),
+        at("tap", NodeKind::Method, "handleTap", "Panel::handleTap", "a.swift", Language::Swift, 12),
+    ];
+    assert_eq!(pick(&fref("handleTap", "a.swift", Language::Swift), nodes), None);
+}
+
+#[test]
+fn swift_scope_contract_unknown_from_cannot_reference_method() {
+    // Fork name-matcher.ts:1630-1638: a missing from node supplies no implicit-self prefix.
+    let nodes = vec![at("tap", NodeKind::Method, "handleTap", "Panel::handleTap", "a.swift", Language::Swift, 12)];
+    assert_eq!(pick(&fref("handleTap", "a.swift", Language::Swift), nodes), None);
+}
+
+#[test]
+fn swift_scope_contract_free_function_remains_available() {
+    // Fork name-matcher.ts:1623-1636: implicit-self filtering leaves free functions alone.
+    let nodes = vec![
+        at("registrar", NodeKind::Method, "wire", "Other::wire", "a.swift", Language::Swift, 7),
+        at("tap", NodeKind::Function, "handleTap", "handleTap", "a.swift", Language::Swift, 12),
+        at("other_method", NodeKind::Method, "handleTap", "Panel::handleTap", "a.swift", Language::Swift, 3),
+    ];
+    assert_eq!(pick(&fref("handleTap", "a.swift", Language::Swift), nodes), Some(("tap".into(), 0.95)));
+}
+
+#[test]
+fn swift_scope_contract_enclosing_method_overloads_are_refused() {
+    // Fork name-matcher.ts:1657-1667: a same-file all-method overload family is ambiguous.
+    let nodes = vec![
+        at("registrar", NodeKind::Method, "wire", "Session::wire", "a.swift", Language::Swift, 7),
+        at("first", NodeKind::Method, "request", "Session::request", "a.swift", Language::Swift, 12),
+        at("second", NodeKind::Method, "request", "Session::request", "a.swift", Language::Swift, 20),
+    ];
+    assert_eq!(pick(&fref("request", "a.swift", Language::Swift), nodes), None);
+}
+
+#[test]
+fn swift_scope_contract_mixed_function_and_method_are_not_all_methods() {
+    // Fork name-matcher.ts:1657-1675: only an all-method family is refused.
+    let nodes = vec![
+        at("registrar", NodeKind::Method, "wire", "Session::wire", "a.swift", Language::Swift, 7),
+        at("method", NodeKind::Method, "request", "Session::request", "a.swift", Language::Swift, 20),
+        at("function", NodeKind::Function, "request", "request", "a.swift", Language::Swift, 12),
+    ];
+    assert_eq!(pick(&fref("request", "a.swift", Language::Swift), nodes), Some(("function".into(), 0.9)));
+}
+
+#[test]
+fn swift_scope_contract_rust_other_type_method_still_resolves() {
+    // Fork name-matcher.ts:1630-1650: implicit-self filtering applies only to Swift.
+    let nodes = vec![
+        at("registrar", NodeKind::Method, "wire", "Panel::wire", "a.rs", Language::Rust, 7),
+        at("tap", NodeKind::Method, "handleTap", "Other::handleTap", "a.rs", Language::Rust, 12),
+    ];
+    assert_eq!(pick(&fref("handleTap", "a.rs", Language::Rust), nodes), Some(("tap".into(), 0.95)));
+}
+
+#[test]
+fn swift_scope_contract_rust_method_overloads_still_pick_first_by_position() {
+    // Fork name-matcher.ts:1657-1675: the all-method refusal applies only to Swift.
+    let nodes = vec![
+        at("registrar", NodeKind::Method, "wire", "Session::wire", "a.rs", Language::Rust, 7),
+        at("late", NodeKind::Method, "request", "Session::request", "a.rs", Language::Rust, 20),
+        at("early", NodeKind::Method, "request", "Session::request", "a.rs", Language::Rust, 12),
+    ];
+    assert_eq!(pick(&fref("request", "a.rs", Language::Rust), nodes), Some(("early".into(), 0.9)));
 }
 
 #[test]
