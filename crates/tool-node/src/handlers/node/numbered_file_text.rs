@@ -14,8 +14,9 @@ const DEFAULT_LIMIT: usize = 2_000;
 /// a last empty line, numbered too), under `**<path>**<label> — <n> lines, <symbols> symbol(s) · <deps>` (the label
 /// is `test_file_label`'s, ` · test file` for a test path), numbered `<n>\t<line>` from `offset` (a JavaScript
 /// number, default 1, at least 1), at most `limit` lines (default 2,000) and within 38,000 UTF-16 units (always at
-/// least one line); a line saying the range shown follows when it is not the whole file. An offset past the end has the fork's sentence, the offset printed as JavaScript prints it
-/// (`js_number_string`: `Infinity`, `1e+300`), with the same label after the path.
+/// least one line); a line saying the range shown follows when it is not the whole file. An offset past the end has
+/// the fork's sentence, the offset printed as JavaScript prints it (`js_number_string`: `Infinity`, `1e+300`), with
+/// the same label after the path.
 pub fn numbered_file_text(
     path: &str,
     content: &str,
