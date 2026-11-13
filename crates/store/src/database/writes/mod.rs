@@ -57,6 +57,8 @@ mod node_values_tests;
 #[cfg(test)]
 mod park_references_tests;
 #[cfg(test)]
+mod parked_values_tests;
+#[cfg(test)]
 mod reference_values_tests;
 #[cfg(test)]
 mod replace_edges_with_references_tests;

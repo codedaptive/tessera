@@ -1,4 +1,4 @@
-//! `IndexWrite`: the whole write API, one bound for writers.
+//! `IndexWrite`: the write API a writer uses across layers, one bound for writers.
 
 use super::edge_writes::EdgeWrites;
 use super::file_writes::FileWrites;

@@ -3,7 +3,7 @@
 use crate::database::base::store_error::StoreError;
 use crate::database::keys::EdgeKey;
 
-/// The edge writes a writer makes, each naming an edge by its `EdgeKey`. A rowid is never used to name a row across
+/// The edge writes a writer makes: deleting edges by `EdgeKey`, and the watermark. A rowid is never used to name a row across
 /// layers (design D3), so `Store::delete_edges_by_id` stays inherent on `Store`, outside this trait. On a single
 /// layer each method answers as the `Store` method of the same name.
 pub trait EdgeWrites {
