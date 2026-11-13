@@ -35,7 +35,8 @@ mod integration {
                       path: &str,
                       overrides: &HashMap<String, Language>,
                       at: i64,
-                      frameworks: &[Arc<dyn FrameworkResolver>]| {
+                      frameworks: &[Arc<dyn FrameworkResolver>],
+                      _cancel: &::extract_base::ExtractCancel| {
                     if path != "src/slow.rs" {
                         return extract_one(root, path, overrides, at, frameworks);
                     }
