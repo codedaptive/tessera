@@ -8,10 +8,9 @@
 //! `status/text`. answered_set_verdict then checks correct/<language>.tsv when there is one, one form per fact
 //! (split_unchecked_correct); a fact whose forms the run's own `<out>/skipped.tsv` all names is printed as NOT
 //! CHECKED and fails the language with "correctness not checked" (answered_verdict, S-116). When `left` names a
-//! reference set it
-//! compares the two folders with compare_answer_dirs, which reads both skipped.tsv files and excuses the R-1 list
-//! (known-differences.tsv). It prints one line per finding, one per language and the summary, and fails when any
-//! language failed.
+//! reference set it compares the two folders with compare_answer_dirs, which reads both skipped.tsv files and
+//! excuses the R-1 list (known-differences.tsv). It prints one line per finding, one per language and the
+//! summary, and fails when any language failed.
 
 #[cfg(test)]
 mod entry {
