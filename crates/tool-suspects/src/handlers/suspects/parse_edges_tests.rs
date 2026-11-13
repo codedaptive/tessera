@@ -2,6 +2,16 @@ use super::parse_edges;
 use serde_json::json;
 
 #[test]
+fn accepts_bom_before_edge_digits() {
+    assert!(matches!(parse_edges(&json!("\u{FEFF}5")), Ok(5)));
+}
+
+#[test]
+fn refuses_nel_after_edge_digits() {
+    assert!(parse_edges(&json!("5\u{85}")).is_err());
+}
+
+#[test]
 fn accepts_nonnegative_safe_integer_numbers_and_digit_strings() {
     for (input, expected) in [
         (json!(0), 0),

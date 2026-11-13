@@ -2,6 +2,26 @@ use super::parse_limit;
 use serde_json::json;
 
 #[test]
+fn accepts_bom_before_limit_digits() {
+    assert!(matches!(parse_limit(&json!("\u{FEFF}5")), Ok(Some(5))));
+}
+
+#[test]
+fn refuses_nel_after_limit_digits() {
+    assert!(parse_limit(&json!("5\u{85}")).is_err());
+}
+
+#[test]
+fn accepts_bom_before_all() {
+    assert!(matches!(parse_limit(&json!("\u{FEFF}all")), Ok(None)));
+}
+
+#[test]
+fn refuses_nel_after_all() {
+    assert!(parse_limit(&json!("all\u{85}")).is_err());
+}
+
+#[test]
 fn accepts_positive_safe_integer_numbers_and_digit_strings() {
     for (input, expected) in [
         (json!(5), 5),

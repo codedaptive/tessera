@@ -51,6 +51,8 @@ use rust_crate::rust_crate;
 
 #[cfg(test)]
 mod test_facts;
+#[cfg(test)]
+mod test_suspect;
 
 #[cfg(test)]
 mod cargo_members_tests;
@@ -81,8 +83,14 @@ mod rank_suspects_tests;
 #[cfg(test)]
 mod rust_crate_tests;
 #[cfg(test)]
+mod suspect_flag_as_str_tests;
+#[cfg(test)]
 mod suspect_flag_tests;
 #[cfg(test)]
+mod suspect_flag_weight_tests;
+#[cfg(test)]
 mod suspect_options_default_tests;
+#[cfg(test)]
+mod suspects_json_text_tests;
 #[cfg(test)]
 mod suspects_to_json_tests;

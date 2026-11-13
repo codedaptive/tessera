@@ -8,3 +8,4 @@ publish.workspace = true
 resolve = { path = "../resolve" }
 serde_json.workspace = true
 shared = { path = "../shared" }
+tool-support = { path = "../tool-support" }
