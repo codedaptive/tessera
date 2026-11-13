@@ -48,6 +48,7 @@ pub fn extract_tree_sitter(
         walk_declared_types: extractor.language() == Language::C
             || (extractor.language() == Language::Cpp && (!has_error || cpp_brace.is_some())),
         cpp_brace,
+        pascal: Default::default(),
         owns_objects: Default::default(),
     };
     let mut file = markup_node(
@@ -71,6 +72,7 @@ pub fn extract_tree_sitter(
     ctx.visit_node(tree.root_node());
     ctx.flush_fn_refs(tree.root_node());
     ctx.flush_value_refs(tree.root_node());
+    ctx.flush_pascal_reads();
     ctx.result
         .unresolved_references
         .extend(commonjs_require_refs(path, &parsed, extractor.language()));

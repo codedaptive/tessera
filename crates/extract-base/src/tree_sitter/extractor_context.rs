@@ -35,4 +35,6 @@ pub struct ExtractorContext<'a> {
     /// Set only for a C++ tree with errors whose source braces balance: the walk then takes namespaces and
     /// enclosing classes from the braces (tree-sitter.ts:1015-1017, 1498-1556).
     pub cpp_brace: Option<CppBraceState>,
+    /// The Pascal walk's routine scopes, method index and pending name reads; empty for every other language.
+    pub(crate) pascal: super::pascal::PascalWalkState,
 }

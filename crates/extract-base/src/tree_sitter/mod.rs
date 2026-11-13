@@ -37,6 +37,7 @@ mod owned_member;
 mod owned_object;
 mod owned_object_value;
 mod parser_error_result;
+mod pascal;
 mod pop_scope;
 mod position;
 mod position_layer;

@@ -2,6 +2,7 @@
 //! (f2b04c92 tree-sitter.ts:1498-1502, 1558-1577, 2036-2044).
 
 use super::{DispatchOutcome, ExtractorContext, HookCaptureFrame};
+use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
@@ -12,7 +13,8 @@ impl ExtractorContext<'_> {
     }
 
     /// A hook that handles `node` consumed its subtree, so the subtree gets one capture-only scan that skips
-    /// the initializers the hook walked (they captured their own). A declining hook's frame is discarded.
+    /// the initializers the hook walked (they captured their own). A declining hook's frame is discarded. A Pascal
+    /// node the Pascal dispatch handles is not scanned: its walk captures its own (tree-sitter.ts:1619-1622).
     fn dispatch_node(&mut self, node: Node) {
         let extractor = self.extractor;
         self.hook_frames.push(HookCaptureFrame::default());
@@ -20,6 +22,9 @@ impl ExtractorContext<'_> {
         let frame = self.hook_frames.pop().unwrap_or_default();
         if handled {
             self.scan_fn_refs_skipping(node, 0, Some(&frame.walked));
+            return;
+        }
+        if self.extractor.language() == Language::Pascal && self.visit_pascal_node(node) {
             return;
         }
         // A hook that visits a child does not own what the child's default dispatch walks, so enclosing hook

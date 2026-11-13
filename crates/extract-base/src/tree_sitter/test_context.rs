@@ -32,6 +32,7 @@ pub fn with_context<T>(
         re_export_imports: 0,
         walk_declared_types: false,
         cpp_brace: None,
+        pascal: Default::default(),
         owns_objects: Default::default(),
     };
     let file = crate::markup::markup_node(
