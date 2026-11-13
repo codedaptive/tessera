@@ -21,7 +21,8 @@ The fork is at `/Users/bob/devlop/team-codegraph/design/codegraph-ours`, pinned 
 Citations naming `f2b04c92` lines stay true for that commit; the changes are in `workcrews/sync/ledger/reports/sync-r18-catchup.md`.
 
 Status in one line: the engine, watcher, builder, queue, hooks, policy and scan-config wiring are on main;
-worktree seed, worktree cold build, teardown, registry, the fresh check and the lifecycle CLI are not ported.
+the worktree seed and the project registry are ported (`crates/builder` `seed` and `registry`) but not yet called by
+ensure (`ensure_root.rs`); worktree cold build, teardown, the fresh check and the lifecycle CLI are not ported.
 Checked against integration 6601d02 (sync-scan-config integrated), 2026-11-03.
 
 ## Boundary
@@ -312,9 +313,9 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 | `builder/service.ts`, `holder.ts`, `protocol.ts` | `builder/` | On main: the service, held roots and the JSON-line messages (`builder/mod.rs` header). |
 | `builder/main.ts`, `client.ts` | `builder_process/` | On main (`builder_process/mod.rs` header cites both). |
 | `worktree-lifecycle/git.ts`, listing half | `worktree/list_git_worktrees.rs` | On main (`worktree/mod.rs` header). |
-| `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | none | Not ported: worktree-seed (breakdown item 7). |
+| `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); ensure does not call it yet (U3). |
 | `worktree-lifecycle/cold-build.ts`, `teardown.ts` | none | Not ported: items 8 and 9. `builder/cold_build_job.rs` is the builder's root job. |
-| `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | none | Not ported: items 6 and 10. |
+| `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed); housekeeping and the CLI are not (items 6 and 10). |
 | fresh check (`fresh/checkpoint.ts`) | none | Not ported; tools' `tools-fresh` (`docs/lanes/tools.md`, "Queue"). |
 
 ## Settled points that bind sync
@@ -392,8 +393,9 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    or environment change (`issues.md`, "Disposition").
 4. **Fork difference on the live holder.** The fork's `codegraph sync` runs beside a live server without a release.
    Tessera's sync asks for the release and fails closed (S-26).
-5. **Not ported.** `fresh`, the worktree registry, worktree-seed, worktree-cold-build, worktree-teardown and the
-   lifecycle CLI (breakdown items 5-10). `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
+5. **Not ported.** `fresh`, worktree-cold-build, worktree-teardown and the lifecycle CLI (breakdown items 5-10). The
+   worktree registry (`crates/builder/src/registry/`) and worktree-seed (`crates/builder/src/seed/`) are ported but not
+   yet wired into ensure (worktree-seed U3). `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
    the service but not called; the timer and pass are not built.
 6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1733-1777` at 4fdda779, #1187) is ported as `sweep_step`
    (`crates/index/src/engine/sweep_step.rs`), but runs only after a first pass that ran: pending-only recovery on an
