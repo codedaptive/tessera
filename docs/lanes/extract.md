@@ -1,6 +1,6 @@
 # Lane guide: extract
 
-Owner: the `extract` lane (`Coord-extract`). Walls: the crates `source-files`, `extract-base`, `extract-preparse`, `extract-erlang`, `extract-nix`, `extract-solidity`, `extract-terraform` and `extract` (`rules/product.md`, R-22). Ports the extraction half of
+Owner: the `extract` lane (`Coord-extract`). Walls: the crates `source-files`, `extract-base`, `extract-preparse`, `extract-erlang`, `extract-nix`, `extract-pascal`, `extract-solidity`, `extract-terraform` and `extract` (`rules/product.md`, R-22). Ports the extraction half of
 CodeGraph's `src/extraction` (the fork at commit `4fdda779`, codegraph-hub 1.6.2-sm.12, R-18; citations naming `f2b04c92`
 lines stay true for that commit) to Rust, around the parsing kernel mounted from `kernel/`.
 
@@ -27,7 +27,7 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
 
 ## Boundary
 
-- **Owns:** `crates/{extract,extract-base,extract-erlang,extract-nix,extract-preparse,extract-solidity,extract-terraform,source-files}/src/`, `crates/extract/tests/extract/` (fixtures under `crates/extract/tests/extract/fixtures`, goldens under
+- **Owns:** `crates/{extract,extract-base,extract-erlang,extract-nix,extract-pascal,extract-preparse,extract-solidity,extract-terraform,source-files}/src/`, `crates/extract/tests/extract/` (fixtures under `crates/extract/tests/extract/fixtures`, goldens under
   `crates/extract/tests/extract/golden`).
 - **`kernel/` (the orchestrator's):** upstream's walkers, used unchanged and reached as `crate::<module>` (the crate
   root mounts them). Extract replaces only upstream's Node layer (`kernel/src/lib.rs`, not compiled): its
@@ -82,12 +82,17 @@ Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `
 `pub(crate)` or private: reached through the extraction entries.
 
 Grammar crates: `crates/extract-erlang` (`erlang::ErlangExtractor`), `crates/extract-nix` (`nix::NixExtractor`),
+`crates/extract-pascal` (`pascal::{PascalExtractor, pascal_grammar}`, `preparse::pre_parse_pascal`,
+`dfm::{extract_dfm, is_form_path}`),
 `crates/extract-solidity` (`solidity::SolidityExtractor`) and `crates/extract-terraform` (`terraform::TerraformExtractor`). A
 grammar crate `crates/extract-<lang>` holds `<Lang>Extractor` (impl `LanguageExtractor` + `LanguageHooks`), dispatched
 by one arm in `extract_markup_file`; its language stays on `TS_SIDE_LANGUAGES` ("not the kernel's"). `TerraformExtractor` has empty type lists and its
 `visit_node` hook drives everything, as the fork's `terraform.ts` does; its `:`-scoped module references wait on
 resolve's Terraform framework resolver. A grammar crate's goldens come from running the fork's own source (4fdda779),
-and its parse comparison from the fork's wasm grammar (`.sexp`).
+and its parse comparison from the fork's wasm grammar (`.sexp`). Pascal: `PascalExtractor` (the fork's pascal.ts) runs on
+the generic walker after the offset-keeping `pre_parse_pascal`; the walker's Pascal-only paths (tree-sitter.ts:8949-10230)
+live in extract-base's `tree_sitter/pascal/`, reached by the guard in `dispatch_node` and flushed by
+`flush_pascal_reads`; a `.dfm`/`.fmx` path goes to `extract_dfm`.
 
 ### How a caller runs it (the shape of `crates/index/src/index/extract_one.rs`, simplified)
 
@@ -116,10 +121,10 @@ Top-level files:
 - `extract_file.rs` the kernel entry: `pre_parse`, the kernel walk under `crate::stack::run_guarded` with upstream's
   per-language dispatch, `decode_tables`, CommonJS `require` references, and for C++ the macro methods.
 - `extract_markup_file.rs` the entry for the hand-written extractors (Svelte, Vue, Astro, Razor, Liquid, XML), the
-  file-level languages, and Erlang, Nix, Solidity and Terraform through the generic walker (`tree_sitter/`); any other language is `NotMarkup`.
+  file-level languages, and Erlang, Nix, Pascal, Solidity and Terraform through the generic walker (`tree_sitter/`); any other language is `NotMarkup`.
 - `tree_sitter/` the generic grammar-driven walker, the fork's `TreeSitterExtractor` (`src/extraction/tree-sitter.ts` at
   f2b04c92), for every bound grammar. C++ brace-scope recovery comes through cppmacro's `pub(crate)` re-exports of
-  `scan_cpp_brace_scopes` and `strip_cpp_template_args`. Erlang, Nix, Solidity and Terraform use it directly; `extract_language_source` also
+  `scan_cpp_brace_scopes` and `strip_cpp_template_args`. Erlang, Nix, Pascal, Solidity and Terraform use it directly; `extract_language_source` also
   routes supported kernel deferrals through it.
   Positions: new walker code reads them through `tree_sitter::PositionLayer` (`byte_range`, `start_byte`, `end_byte`,
   `start_position`, `end_position`, `text`), built with its tree by `parse_source`, and not off `tree_sitter::Node`. The
@@ -227,17 +232,18 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
 | nix | extracted through the generic walker with the Nix hooks (`NixExtractor`) | `extract_markup_file.rs` (`Language::Nix` arm), `tree_sitter/`, `crates/extract-nix` |
 | terraform | extracted through the generic walker with the Terraform hooks (`TerraformExtractor`) | `extract_markup_file.rs` (`Language::Terraform` arm), `tree_sitter/`, `crates/extract-terraform` |
 | solidity | extracted through the generic walker with the Solidity hooks (`SolidityExtractor`) | `extract_markup_file.rs` (`Language::Solidity` arm), `tree_sitter/`, `crates/extract-solidity` |
-| arkts, pascal, objc, cfml, cfscript, cfquery, cobol, vbnet | no extraction: `NotMarkup`; sync stores the file with no nodes and a `no_extractor` warning | `extract_markup_file.rs`, `crates/index/src/index/kernel_error_entry.rs` |
+| pascal | extracted through the generic walker with the Pascal hooks (`PascalExtractor`) after `pre_parse_pascal`; a `.dfm`/`.fmx` form through `extract_dfm` | `extract_markup_file.rs` (`Language::Pascal` arm), `tree_sitter/pascal/`, `crates/extract-pascal` |
+| arkts, objc, cfml, cfscript, cfquery, cobol, vbnet | no extraction: `NotMarkup`; sync stores the file with no nodes and a `no_extractor` warning | `extract_markup_file.rs`, `crates/index/src/index/kernel_error_entry.rs` |
 
 In the fork (`src/extraction/tree-sitter.ts` `extractFromSource`), arkts, pascal, objc, solidity, nix, cobol, vbnet,
 erlang and terraform run through its generic `TreeSitterExtractor`. `cfml` and `cfscript` files go to the hand-written
 `CfmlExtractor`, a dialect switch that hands script and SQL to the cfscript and cfquery grammars through
 `TreeSitterExtractor`, and Pascal's `.dfm`/`.fmx` forms go to the hand-written `DfmExtractor`. Tessera ports that walker
-as `tree_sitter/` (grammar-walker, S-36): Erlang, Nix, Solidity and Terraform use it directly, and Swift, Rust, C and C++ use it on supported
+as `tree_sitter/` (grammar-walker, S-36): Erlang, Nix, Pascal, Solidity and Terraform use it directly, and Swift, Rust, C and C++ use it on supported
 kernel deferrals through `extract_language_source`. Each other language joins through its
 own grammar feature, which binds the grammar and closes its rows of the S-36 deferred-proof table red-first
 (`workcrews/extract/ledger/reports/grammar-walker-acceptance.md`). Until then, the walker branches that only
-Pascal, Objective-C, ArkTS, CFScript, VB.NET or COBOL reach are unproved. Erlang is not done until parity's R-5 sample run
+Objective-C, ArkTS, CFScript, VB.NET or COBOL reach are unproved. Erlang is not done until parity's R-5 sample run
 passes. Detection already names them (`EXTENSION_MAP`:
 `.ets`, `.pas`, `.m`, `.sol`, `.nix`, `.cfc`, `.cobol`, `.vb`, `.erl`, `.tf` and the rest); `cfquery` has no extension of
 its own (the fork reaches it through the CFML dialect switch). Ruling R-5 (`docs/RULINGS.md`) asks for all of them before
@@ -308,13 +314,13 @@ Tessera replaces the fork.
 
 | Purpose | Command |
 |---|---|
-| The whole zone | `make zone-test-one DIR=crates/<crate>` for each of `source-files`, `extract-base`, `extract-preparse`, `extract-erlang`, `extract-nix`, `extract-solidity`, `extract-terraform`, `extract` (each runs its lib and integration tests) |
+| The whole zone | `make zone-test-one DIR=crates/<crate>` for each of `source-files`, `extract-base`, `extract-preparse`, `extract-erlang`, `extract-nix`, `extract-pascal`, `extract-solidity`, `extract-terraform`, `extract` (each runs its lib and integration tests) |
 | One module's unit tests | `make zone-test-one DIR=crates/<crate>/src/<module>` (filter: `CARGO_TEST_ARGS=<name>`) |
 | Integration tests (fixtures, goldens, discovery over throwaway git repos) | `make zone-test-one DIR=crates/extract/tests` |
 | Records | `make zone-test-status` |
 | Type check (the push gate) | `make check` |
 | Format | `make fmt` |
-| File length | `find crates/{extract,extract-base,extract-erlang,extract-nix,extract-preparse,extract-solidity,extract-terraform,source-files}/src -name '*.rs' ! -name '*_tests.rs' -exec wc -l {} + \| sort -n \| tail` |
+| File length | `find crates/{extract,extract-base,extract-erlang,extract-nix,extract-pascal,extract-preparse,extract-solidity,extract-terraform,source-files}/src -name '*.rs' ! -name '*_tests.rs' -exec wc -l {} + \| sort -n \| tail` |
 
 The golden writers in `crates/extract/tests/extract` are `#[ignore]`d; they rewrite `crates/extract/tests/extract/golden` when run by name.
 

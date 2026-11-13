@@ -636,6 +636,7 @@ dependencies = [
  "extract-base",
  "extract-erlang",
  "extract-nix",
+ "extract-pascal",
  "extract-preparse",
  "extract-solidity",
  "extract-terraform",
@@ -659,6 +660,7 @@ dependencies = [
  "source-files",
  "tree-sitter",
  "tree-sitter-erlang",
+ "tree-sitter-pascal",
  "tree-sitter-rust",
  "tree-sitter-typescript",
 ]
@@ -684,6 +686,18 @@ dependencies = [
  "source-files",
  "tree-sitter",
  "tree-sitter-nix",
+]
+
+[[package]]
+name = "extract-pascal"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "kernel",
+ "shared",
+ "source-files",
+ "tree-sitter",
+ "tree-sitter-pascal",
 ]
 
 [[package]]
@@ -2388,6 +2402,16 @@ name = "tree-sitter-nix"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4952a9733f3a98f6683a0ccd1035d84ab7a52f7e84eeed58548d86765ad92de3"
+dependencies = [
+ "cc",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "tree-sitter-pascal"
+version = "0.10.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "adb51e9a57493fd237e4517566749f7f7453349261a72a427e5f11d3b34b72a8"
 dependencies = [
  "cc",
  "tree-sitter-language",
