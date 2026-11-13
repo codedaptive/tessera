@@ -59,8 +59,10 @@ fn qualified_member(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<Re
 
 /// Resolves a `function_ref` by exact name, function targets only (methods too outside `bare_function_only`
 /// languages, classes too in Python), same language family, never the registering node itself (fork
-/// `matchFunctionRef`, the language-neutral part). The same file wins (0.95 alone, 0.9 among overloads, the first by
-/// position); across files only an unambiguous name resolves (0.8). `this.` members and Python/Go dotted members are
+/// `matchFunctionRef`, the language-neutral part). Only candidates lexically reachable from the reference count: a
+/// function nested in another is in scope only in there. The same file wins (0.95 alone, 0.9 among overloads, the
+/// first by position); across files only an unambiguous name resolves (0.8), and an unreachable namesake still makes
+/// the name ambiguous. `this.` members and Python/Go dotted members are
 /// per-language work and give `None`. A `A::b` member pointer resolves on that scope, unique or same-file.
 pub(super) fn resolve_function_ref(
     r: &UnresolvedRef,
@@ -88,7 +90,13 @@ pub(super) fn resolve_function_ref(
                 && n.id != r.from_node_id
         })
         .collect();
-    let same_file: Vec<Node> = named
+    // A function declared inside another is in scope only in there (fork `name-matcher.ts:1601-1608`).
+    let candidates: Vec<Node> = named
+        .iter()
+        .filter(|n| crate::name_match::is_lexically_reachable(n, r, ctx))
+        .cloned()
+        .collect();
+    let same_file: Vec<Node> = candidates
         .iter()
         .filter(|n| n.file_path == r.file_path)
         .cloned()
@@ -102,8 +110,10 @@ pub(super) fn resolve_function_ref(
             ResolvedBy::FunctionRef,
         ));
     }
-    match named.as_slice() {
-        [only] => Some(ResolvedRef::new(r, &only.id, 0.8, ResolvedBy::FunctionRef)),
+    // An unreachable namesake still counts against a lone cross-file guess: a name several functions use for
+    // themselves is as likely a local's (fork `name-matcher.ts:1688`).
+    match (candidates.as_slice(), named.len()) {
+        ([only], 1) => Some(ResolvedRef::new(r, &only.id, 0.8, ResolvedBy::FunctionRef)),
         _ => None,
     }
 }

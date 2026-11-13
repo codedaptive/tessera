@@ -78,8 +78,9 @@ fn confidence(
 /// uniquely closest copy, 0.7 for a near directory and 0.4 otherwise. Above the ambiguity ceiling nothing is picked.
 /// A bare Rust name keeps only the candidates in scope where it is written (`is_rust_name_in_scope`, read through the
 /// resolver's `rust` memo), before the ranking: the crate's own `pub(crate) type Result` then wins over a private
-/// namesake in another module. Rust also excludes lexically unreachable candidates before ranking, so a nested
-/// function cannot capture a bare call from outside its enclosing body. Rust's located source shape filters candidates:
+/// namesake in another module. Every language (C and C++ exempt) excludes lexically unreachable candidates before
+/// ranking, so a nested function cannot capture a bare call from outside its enclosing body. Rust's located source
+/// shape filters candidates:
 /// bare calls reject methods; std-named chain methods need `self`/`Self` or a receiver sharing the owner's word.
 pub fn match_by_exact_name(
     r: &UnresolvedRef,
@@ -100,7 +101,9 @@ pub fn match_by_exact_name(
         .filter(|n| swift.admits(n, ctx))
         .filter(|n| in_scope(n))
         .filter(|n| is_rust_call_target(n, shape.as_ref(), rust_std_method_name(&n.name)))
-        .filter(|n| r.language != Language::Rust || is_lexically_reachable(n, r, ctx))
+        // Fork `name-matcher.ts:14655-14656`: nested locals are reachable only from inside their container, in every
+        // language (C and C++ exempt: `lexical_scope_of` is skipped and `local_declaration_scope` gives no scope).
+        .filter(|n| is_lexically_reachable(n, r, ctx))
         .collect();
     let nodes = swift.nearest(nodes);
     let candidates: Vec<&Node> = nodes.iter().collect();
