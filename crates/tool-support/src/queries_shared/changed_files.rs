@@ -1,5 +1,5 @@
 //! `changed_files`: the files a diff touched, read through the version-control seam (fork diff.ts `changedFiles`,
-//! :147-197).
+//! :147-195).
 
 use std::path::Path;
 
