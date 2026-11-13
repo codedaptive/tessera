@@ -50,6 +50,7 @@ pub use declared_component_type::DeclaredComponent;
 pub use exported_component::exported_component;
 pub use lazy_value_modules::lazy_value_modules;
 pub use wrapped_component_name::wrapped_component_name;
+pub(crate) use import_mappings_of::import_mappings_of;
 
 #[cfg(test)]
 mod declared_component_tests;

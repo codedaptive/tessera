@@ -1,6 +1,29 @@
 use super::has_synthesis_pattern;
 
 #[test]
+fn xml_extension_matches_even_when_empty() {
+    // 4fdda779 callback-synthesizer.ts:5312
+    assert!(has_synthesis_pattern("a.xml", ""));
+    assert!(!has_synthesis_pattern("a.xmlx", ""));
+}
+
+#[test]
+fn jsx_markup_opens_synthesis() {
+    // 4fdda779 callback-synthesizer.ts:5322
+    assert!(has_synthesis_pattern("a.jsx", "</div>"));
+    assert!(has_synthesis_pattern("a.jsx", "<Foo />"));
+}
+
+#[test]
+fn uppercase_wrapper_arguments_open_synthesis() {
+    // 4fdda779 callback-synthesizer.ts:75,5323-5324
+    for content in ["styled(Button)", "memo( Card)", "forwardRef(Render)"] {
+        assert!(has_synthesis_pattern("a.ts", content), "{content}");
+    }
+    assert!(!has_synthesis_pattern("a.ts", "styled(button)"));
+}
+
+#[test]
 fn synthesis_wiring_go_paths_match_without_content() {
     assert!(has_synthesis_pattern("a.go", ""));
     assert!(has_synthesis_pattern("nested/main.go", "fn main() {}"));

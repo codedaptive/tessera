@@ -6,8 +6,8 @@ use ::resolve_base::types::ImportMapping;
 use ::shared::Language;
 
 /// The imports of `file_path`, read as `language`; none when the file cannot be read or is empty. The fork caches
-/// these per file; reading again gives the same answer.
-pub(super) fn import_mappings_of(
+/// these per file; reading again gives the same answer. The jsx pass reads its files' imports through it too.
+pub(crate) fn import_mappings_of(
     file_path: &str,
     language: Language,
     ctx: &dyn ResolutionContext,
