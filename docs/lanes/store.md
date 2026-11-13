@@ -157,7 +157,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 - `StoreError::is_busy()`: true when another connection held SQLite's lock past the busy timeout (the Kit's
   `BackendError` carrying SQLite's `database is locked`; v1.1.0 has no kind of its own for it, and no Kit change is
   made). The call may be retried once the other writer is done. False for every other error.
-- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (3).
+- `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (4), and the overlay's
+  `project_metadata` keys and values `LAYER_KIND_KEY`, `LAYER_KIND_INDEX`, `LAYER_KIND_OVERLAY` and
+  `BASE_CONTENT_REVISION_KEY` (nothing writes them yet).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
   `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-49):
   `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
@@ -199,7 +201,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
 ## Internal map
 - `schema/`: one file per table, `store_indices.rs`, `store_schema.rs`, the kit id, the version and the migrations
   (`synthesis_inputs_migration.rs`, version 1 to 2; `search_counts_migration.rs`, 2 to 3, with the
-  `search_lengths` and `search_terms` tables).
+  `search_lengths` and `search_terms` tables; `overlay_migration.rs`, 3 to 4, with the `path_tombstones`,
+  `edge_overrides` and `reference_overrides` tables).
 - `database/`: one folder per part, one file per `Store` method or helper, each folder's `mod.rs` within roughly
   150 lines of code (charter rule 3, as R-10 measures it). Each folder's `mod.rs` `pub use`s its public types and `database/mod.rs` re-exports them,
   so paths outside stay `crate::...`. Helpers are visible to the whole of `database`
@@ -453,7 +456,10 @@ Tried and not kept, because the numbers did not move:
   revisions. A failed backfill fails the open and keeps the flag. That open holds the write lock for the whole
   backfill, so another writer may fail as busy meanwhile. Readers
   never migrate, as in the fork; the builder's writer open does, so a reader refuses a version 2 file until a writer
-  has opened it once. Not ported: the Go `contains` retag and
+  has opened it once. Version 4 (store-overlay-schema, R-24) adds the overlay tables `path_tombstones` (path),
+  `edge_overrides` (source, target, kind, line, col) and `reference_overrides` (from_node_id, reference_name,
+  reference_kind, line, col), each keyed by those columns with no rowid; existing rows are untouched, and a reader
+  refuses a version 3 file until a writer has opened it once. Not ported: the Go `contains` retag and
   `idx_edges_synthesis_site` (the Kit cannot use it), so `has_synthesized_edges_touching_file` scans every
   synthesized edge.
 - Not ported: the Python `getEdgesWithTypeFrom` that `resurrectTypeDependentEdges` reads. Sync asks when it needs it.
