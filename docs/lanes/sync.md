@@ -87,9 +87,6 @@ Test-only items are not listed.
   `SyncCandidate.never_parsed`); other error rows are not retried. Still open (R-11 gaps, sync follow-ups): `SyncResult.failed` omits
   error-bearing files (index.ts:4081), and a grammar-unavailable file stores a zero-node row where the fork stores
   none (index.ts:2671).
-- **overlay/:** `overlay_changes` (`overlay_changes.rs`), an overlay's change set from version control (the diff since
-  the base's revision plus uncommitted paths). A `pub mod`, not glob re-exported: `index::overlay::overlay_changes`.
-  No caller yet (R-24 item 3).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
   `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count,
   shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
