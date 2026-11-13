@@ -13,7 +13,7 @@ fn compare_answer_dirs_both_skips_choose_left_reason_and_report_once() {
     left.write("skipped.tsv", "# tool\tquery\treason\ncheckpoint\tplain\tleft reason\n");
     right.write("skipped.tsv", "# tool\tquery\treason\ncheckpoint\tplain\tright reason\n");
 
-    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus").unwrap();
+    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus", None).unwrap();
     assert_eq!(outcome.skipped, vec![(AnswerKey::new("checkpoint", "plain"), "left reason".into())]);
     assert!(outcome.differences.is_empty());
     let tallies = tally_tools(&outcome);
@@ -33,7 +33,7 @@ fn compare_answer_dirs_reads_each_sides_skips_for_missing_answers() {
     right.write("files/left-missing.txt", "right answer\n");
     left.write("node/right-missing.txt", "left answer\n");
 
-    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus").unwrap();
+    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus", None).unwrap();
     assert!(outcome.differences.is_empty());
     let mut skipped = outcome.skipped;
     skipped.sort();
@@ -49,7 +49,7 @@ fn compare_answer_dirs_absent_skip_files_leave_missing_right_as_difference() {
     let right = TestDir::new("compare-dirs-no-skips-right");
     left.write("node/only-left.txt", "answer\n");
 
-    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus").unwrap();
+    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus", None).unwrap();
     assert!(outcome.skipped.is_empty());
     assert_eq!(outcome.differences, vec![(Difference::MissingRight {
         key: AnswerKey::new("node", "only-left"),
@@ -65,7 +65,7 @@ fn compare_answer_dirs_unreadable_skip_file_returns_path_error_on_either_side() 
         let path = bad.path.join("skipped.tsv");
         std::fs::create_dir(&path).unwrap();
 
-        let error = compare_answer_dirs(&left.path, &right.path, &[], "corpus").err().unwrap();
+        let error = compare_answer_dirs(&left.path, &right.path, &[], "corpus", None).err().unwrap();
         assert!(error.contains(&path.to_string_lossy().into_owned()), "{error}");
     }
 }
@@ -78,7 +78,7 @@ fn compare_answer_dirs_malformed_skip_file_returns_path_error_on_either_side() {
         let bad = if bad_left { &left } else { &right };
         bad.write("skipped.tsv", "# tool\tquery\treason\nmissing-fields\n");
 
-        let error = compare_answer_dirs(&left.path, &right.path, &[], "corpus").err().unwrap();
+        let error = compare_answer_dirs(&left.path, &right.path, &[], "corpus", None).err().unwrap();
         assert!(error.contains(&bad.path.join("skipped.tsv").to_string_lossy().into_owned()), "{error}");
         assert!(error.contains("line 2"), "{error}");
     }
@@ -95,7 +95,7 @@ fn compare_answer_dirs_missing_set_returns_directory_error_on_either_side() {
         } else {
             (left.path.as_path(), missing.as_path())
         };
-        let error = compare_answer_dirs(left_path, right_path, &[], "corpus").err().unwrap();
+        let error = compare_answer_dirs(left_path, right_path, &[], "corpus", None).err().unwrap();
         assert!(error.contains(&missing.to_string_lossy().into_owned()), "{error}");
     }
 }
@@ -115,12 +115,12 @@ fn compare_answer_dirs_uses_known_differences_and_language() {
         source: "".into(),
     }];
 
-    let outcome = compare_answer_dirs(&left.path, &right.path, &known, "corpus").unwrap();
+    let outcome = compare_answer_dirs(&left.path, &right.path, &known, "corpus", None).unwrap();
     assert!(outcome.differences.is_empty());
     assert_eq!(outcome.known, vec![(Difference::MissingRight {
         key: AnswerKey::new("search", "known"),
     }, "#1 kernel".into())]);
-    let other = compare_answer_dirs(&left.path, &right.path, &known, "other").unwrap();
+    let other = compare_answer_dirs(&left.path, &right.path, &known, "other", None).unwrap();
     assert!(other.known.is_empty());
     assert_eq!(other.differences, vec![(Difference::MissingRight {
         key: AnswerKey::new("search", "known"),

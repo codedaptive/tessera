@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Dispatch the Tessera adapter's verbs. Served queries all use botlink (no CLI fallback), so MCP text and
-// failures stay visible to parity rather than being hidden by route selection or answer rewriting.
+// Dispatch the Tessera adapter's verbs. A served query runs either one botlink MCP call or, for the `-j` rows
+// tessera_args.mjs routes to the CLI, one raw CLI call whose output and exit code pass through unchanged, so
+// text and failures stay visible to parity. index runs init, then polls status until ready.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { tesseraArgs } from './tessera_args.mjs';
@@ -8,9 +9,19 @@ import { tesseraProcess } from './tessera_process.mjs';
 import { tesseraIndex } from './tessera_index.mjs';
 import { tesseraStop } from './tessera_stop.mjs';
 
+// init's output is the index answer; a cold build can outlast the per-call guard, so init gets the ready bound.
+async function index(dir) {
+  const init = await tesseraProcess(dir, ['init', '-y', '.'], Number(process.env.PARITY_READY_TIMEOUT_S ?? 1200) * 1000);
+  if (init.code !== 0) return init;
+  const poll = await tesseraIndex(dir);
+  if (poll.code === 0) return init;
+  return { code: poll.code, stdout: init.stdout, stderr: init.stderr + poll.stderr };
+}
+
 function query(dir, tool, tokens) {
   const mapped = tesseraArgs(tool, tokens, dir);
   if (mapped.skip) return { code: 4, stdout: '', stderr: `tessera: skipped: ${mapped.skip}\n` };
+  if (mapped.cli) return tesseraProcess(dir, mapped.cli);
   return tesseraProcess(dir, ['botlink', 'call', tool, JSON.stringify(mapped.arguments)]);
 }
 
@@ -24,7 +35,7 @@ async function run([verb, ...args]) {
     case 'call':
       return tesseraProcess(args[0], ['botlink', 'call', args[1], args[2]]);
     case 'index':
-      return tesseraIndex(args[0]);
+      return index(args[0]);
     case 'sync':
       return tesseraProcess(args[0], ['sync']);
     case 'cli':

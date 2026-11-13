@@ -1,7 +1,7 @@
 //! The harness's skip path from a sandbox, against the fake adapter (FAKE_SKIP, fixtures/fake_tool.sh). A query the
 //! adapter skips (exit 4) leaves no answer file, and its row (tool, id, the reason from the last stderr line) goes to
-//! `<out>/skipped.tsv` (C3) with the scenarios --only-queries left out and, for side tessera, the index step. A run
-//! with nothing skipped leaves no skipped.tsv. lang-harness.sh rejects tessera --mcp up front and runs tessera.
+//! `<out>/skipped.tsv` (C3) with the scenarios --only-queries left out. Tessera's index answer is retained.
+//! A run with nothing skipped leaves no skipped.tsv. lang-harness.sh rejects tessera --mcp up front and runs tessera.
 use std::fs;
 use std::path::Path;
 
@@ -44,7 +44,6 @@ fn skipped_a_query_the_adapter_skips_has_no_answer_and_a_skipped_tsv_row() {
     assert_eq!(
         lines,
         vec![
-            "index\tbuild\tcold build by the machine server, not init",
             "scenarios\tsync-after-edits\tnot run (--only-queries)",
             "search\tdaemon-http\tnot served: search",
         ],
@@ -53,14 +52,15 @@ fn skipped_a_query_the_adapter_skips_has_no_answer_and_a_skipped_tsv_row() {
 }
 
 #[test]
-fn skipped_a_tessera_run_keeps_the_cold_build_answer_outside_raw() {
+fn skipped_a_tessera_run_keeps_the_index_answer_under_raw_and_out() {
     let root = TestDir::new("skipped-cold");
     let env = skip_setup(&root.path);
     let out = harness(&root.path, &["tessera", "--only-queries"], &env);
     assert_eq!(out.code, 0, "run-harness failed: {}{}", out.stdout, out.stderr);
     let run = root.path.join("work/runs/tessera");
-    assert!(run.join("cold-build.txt").exists(), "no cold-build.txt in the run folder");
-    assert!(!run.join("raw/index/build.txt").exists(), "the index answer is still under raw/");
+    assert!(run.join("raw/index/build.txt").exists(), "the index answer is missing under raw/");
+    assert!(root.path.join("work/answers/tessera/index/build.txt").exists(), "the normalised index answer is missing");
+    assert!(!run.join("cold-build.txt").exists(), "the obsolete cold-build answer remains");
 }
 
 #[test]

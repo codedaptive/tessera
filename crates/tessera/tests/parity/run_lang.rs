@@ -36,9 +36,10 @@ mod entry {
     }
 
     /// Compares `out` with the reference set `left`, printing each known difference, difference (with its K-28
-    /// tag on the heading) and skip; returns the number of differences.
+    /// tag on the heading) and skip; returns the number of differences. No CLI reference fills the left set's
+    /// skipped rows: the language CLI goldens are at an older fork pin than the MCP set.
     fn compare(lang: &str, left: &str, out: &str, known: &[KnownDifference]) -> Result<usize, String> {
-        let outcome = compare_answer_dirs(Path::new(left), Path::new(out), known, lang)?;
+        let outcome = compare_answer_dirs(Path::new(left), Path::new(out), known, lang, None)?;
         for (d, reason) in &outcome.known {
             println!("  {lang}: KNOWN ({reason}) {d}");
         }
