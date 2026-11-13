@@ -1,7 +1,6 @@
 use super::KernelError;
 use ::shared::Language;
 
-
 #[test]
 fn cancelled_display_is_extraction_cancelled() {
     assert_eq!(KernelError::Cancelled.to_string(), "extraction cancelled");
