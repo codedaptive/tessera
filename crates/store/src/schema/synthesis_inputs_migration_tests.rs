@@ -1,7 +1,7 @@
 use persistence_kit::{BackendConfiguration, EstateConfiguration, RowKey, SchemaDeclaration, SqliteStorage, Storage};
 use rusqlite::Connection;
 
-use super::{store_schema, STORE_KIT_ID};
+use super::{store_schema, STORE_KIT_ID, STORE_SCHEMA_VERSION};
 use crate::database::Store;
 use crate::test_dir::TestDir;
 
@@ -44,7 +44,7 @@ fn v2_file(label: &str, populated: bool) -> TestDir {
 fn bm25_fresh_is_v3_without_pending() {
     let dir = TestDir::new("bm25-fresh");
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 3);
+    assert_eq!(store.schema_version().unwrap(), STORE_SCHEMA_VERSION);
     assert_eq!(store.metadata("search_counts_pending").unwrap(), None);
 }
 
@@ -53,7 +53,7 @@ fn bm25_populated_v2_open_backfills_and_clears_flag() {
     let dir = v2_file("bm25-v2-populated", true);
     let path = dir.join("index.db");
     let store = Store::open_writer(&path).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 3);
+    assert_eq!(store.schema_version().unwrap(), STORE_SCHEMA_VERSION);
     assert_eq!(store.metadata("search_counts_pending").unwrap(), None);
     assert!(store.content_revision().unwrap() > 0);
     let raw = Connection::open(&path).unwrap();
@@ -69,7 +69,7 @@ fn bm25_populated_v2_open_backfills_and_clears_flag() {
 fn bm25_empty_v2_open_does_not_backfill_or_move_revisions() {
     let dir = v2_file("bm25-v2-empty", false);
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 3);
+    assert_eq!(store.schema_version().unwrap(), STORE_SCHEMA_VERSION);
     assert_eq!(store.metadata("search_counts_pending").unwrap(), None);
     assert_eq!(store.revision().unwrap(), 0);
     assert_eq!(store.content_revision().unwrap(), 0);
@@ -78,7 +78,7 @@ fn bm25_empty_v2_open_does_not_backfill_or_move_revisions() {
 #[test]
 fn bm25_reader_refuses_v2() {
     let dir = v2_file("bm25-reader-v2", true);
-    assert!(matches!(Store::open_reader(&dir.join("index.db")), Err(crate::database::StoreError::SchemaVersion { found: 2, expected: 3 })));
+    assert!(matches!(Store::open_reader(&dir.join("index.db")), Err(crate::database::StoreError::SchemaVersion { found: 2, expected: STORE_SCHEMA_VERSION })));
 }
 
 #[test]
@@ -86,7 +86,7 @@ fn synthesis_inputs_fresh_schema_has_cascading_file_key_and_no_pending_flag() {
     let dir = TestDir::new("synthesis-schema-fresh");
     let path = dir.join("index.db");
     let store = Store::open_writer(&path).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 3);
+    assert_eq!(store.schema_version().unwrap(), STORE_SCHEMA_VERSION);
     assert_eq!(store.metadata("synthesis_pending").unwrap(), None);
     let raw = Connection::open(&path).unwrap();
     let mut columns = raw.prepare("PRAGMA table_info(synthesis_inputs)").unwrap();
@@ -102,7 +102,7 @@ fn synthesis_inputs_upgrade_of_populated_v1_sets_pending() {
     let dir = v1_file("synthesis-schema-populated", true);
     let path = dir.join("index.db");
     let store = Store::open_writer(&path).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 3);
+    assert_eq!(store.schema_version().unwrap(), STORE_SCHEMA_VERSION);
     assert_eq!(store.metadata("synthesis_pending").unwrap().as_deref(), Some("1"));
     let raw = Connection::open(&path).unwrap();
     let count: i64 = raw.query_row("SELECT count(*) FROM synthesis_inputs", [], |row| row.get(0)).unwrap();
@@ -113,6 +113,6 @@ fn synthesis_inputs_upgrade_of_populated_v1_sets_pending() {
 fn synthesis_inputs_upgrade_of_empty_v1_does_not_set_pending() {
     let dir = v1_file("synthesis-schema-empty", false);
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
-    assert_eq!(store.schema_version().unwrap(), 3);
+    assert_eq!(store.schema_version().unwrap(), STORE_SCHEMA_VERSION);
     assert_eq!(store.metadata("synthesis_pending").unwrap(), None);
 }

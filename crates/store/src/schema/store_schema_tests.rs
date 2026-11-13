@@ -5,7 +5,31 @@ use persistence_kit::ColumnType;
 use super::{store_schema, STORE_KIT_ID, STORE_SCHEMA_VERSION};
 
 #[test]
-fn bm25_schema_declares_seven_tables() {
+fn overlay_metadata_key_literals() {
+    assert_eq!(crate::schema::LAYER_KIND_KEY, "layer_kind");
+    assert_eq!(crate::schema::LAYER_KIND_INDEX, "index");
+    assert_eq!(crate::schema::LAYER_KIND_OVERLAY, "overlay");
+    assert_eq!(crate::schema::BASE_CONTENT_REVISION_KEY, "base_content_revision");
+}
+
+#[test]
+fn overlay_fresh_store_has_empty_tables() {
+    let dir = crate::test_dir::TestDir::new("overlay-fresh-schema");
+    let path = dir.join("index.db");
+    let _store = crate::database::Store::open_writer(&path).unwrap();
+    let raw = rusqlite::Connection::open(&path).unwrap();
+    for name in ["path_tombstones", "edge_overrides", "reference_overrides"] {
+        let count: i64 = raw.query_row(
+            "SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?1", [name], |r| r.get(0),
+        ).unwrap();
+        assert_eq!(count, 1, "missing {name}");
+        let rows: i64 = raw.query_row(&format!("SELECT count(*) FROM {name}"), [], |r| r.get(0)).unwrap();
+        assert_eq!(rows, 0, "nonempty {name}");
+    }
+}
+
+#[test]
+fn overlay_schema_declares_ten_tables() {
     let schema = store_schema();
     assert_eq!(schema.kit_id, STORE_KIT_ID);
     assert_eq!(schema.version, STORE_SCHEMA_VERSION);
@@ -19,9 +43,18 @@ fn bm25_schema_declares_seven_tables() {
             "unresolved_refs",
             "project_metadata",
             "search_lengths",
-            "search_terms"
+            "search_terms",
+            "path_tombstones",
+            "edge_overrides",
+            "reference_overrides"
         ]
     );
+}
+
+#[test]
+fn overlay_schema_version_is_four() {
+    assert_eq!(STORE_SCHEMA_VERSION, 4);
+    assert_eq!(store_schema().version, 4);
 }
 
 #[test]
