@@ -8,7 +8,7 @@ use std::collections::{BTreeSet, HashMap};
 use store::{EdgeReads, NodeReads, StoreError};
 use tool_support::queries_shared::is_candidate_edge;
 
-/// The candidate rows in the store's calls-edge order, the order the fork's query scans them. An edge whose caller or
+/// The candidate rows in the store's `edges.id` order (the fork's query sets no order). An edge whose caller or
 /// target node is missing is dropped, as the fork's inner joins drop it.
 /// The fork streams its rows; this reads every calls edge into memory once.
 /// Edges are first tested without their files (a superset of the final test), so only plausible endpoints are read.
@@ -57,7 +57,7 @@ fn row(edge: &Edge, source: &Node, target: &Node) -> CandidateRow {
 }
 
 /// `json_extract(metadata, '$.refName')` as the row carries it: a string as itself, null or absent as none, any
-/// other JSON as its compact text.
+/// other JSON as its compact text (a boolean is `true` or `false`, where the fork's `json_extract` gives 1 or 0).
 fn ref_name(value: Option<&Value>) -> Option<String> {
     match value? {
         Value::Null => None,
@@ -67,7 +67,8 @@ fn ref_name(value: Option<&Value>) -> Option<String> {
 }
 
 /// The fork's `Number(COALESCE(json_extract(metadata, '$.confidence'), 1))`: null or absent is 1, a boolean 1 or 0,
-/// a string is JavaScript's `Number` of it (blank is 0, unparsable NaN), an object or array NaN.
+/// a string is its trimmed Rust `f64` parse (blank is 0, unparsable NaN; JavaScript's
+/// `Number` accepts other spellings), an object or array NaN.
 fn confidence(value: Option<&Value>) -> f64 {
     match value {
         None | Some(Value::Null) => 1.0,

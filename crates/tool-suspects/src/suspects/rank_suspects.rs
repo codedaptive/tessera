@@ -16,7 +16,7 @@ struct Group {
 
 /// Reads the rows once, in order. Each row updates its target's edge count, score (the max edge score) and flags (the
 /// union); its edge is kept only when `max_edges_per_target` is above 0, and a target's kept list is trimmed to the
-/// best `max_edges_per_target` whenever it reaches twice that, so memory stays bounded however many rows a target has.
+/// best `max_edges_per_target` whenever it reaches twice that, so a target's kept edges stay bounded however many rows it has.
 /// The sorts are stable, so rows equal on every key keep their input order. Targets are then ranked and the limit
 /// applied.
 pub fn rank_suspects(

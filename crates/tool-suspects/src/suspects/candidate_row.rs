@@ -1,4 +1,5 @@
-//! `CandidateRow`: one name-only call edge with its caller and target (a row of the fork's `CANDIDATE_SQL`).
+//! `CandidateRow`: one name-only call edge with its caller and target (built by `candidate_rows`
+//! for each row of the fork's `CANDIDATE_SQL`).
 
 /// A candidate edge as the ranking reads it. Languages and kinds are the fork's strings (`"rust"`, `"swift"`,
 /// `"method"`); `confidence` is already a number (a missing one is 1), as the fork's `Number(row.confidence)` makes it.

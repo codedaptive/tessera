@@ -1,4 +1,5 @@
-//! Suspect call edges: candidate rows read from the index, flags, scores, ranking, and the text and JSON reports.
+//! Suspect call edges: candidate rows read from the store (`candidate_rows`, `StoreFacts`, `find_suspects`), flags, scores,
+//! ranking, and the text and JSON reports.
 
 mod candidate_row;
 mod candidate_rows;
