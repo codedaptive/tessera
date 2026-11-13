@@ -19,6 +19,7 @@ mod extract_name;
 mod extract_object_members;
 mod extract_structure;
 pub mod extract_tree_sitter;
+pub mod extract_tree_sitter_with;
 mod extract_type_annotations;
 mod extract_type_refs_from_subtree;
 mod extract_variable;
@@ -86,6 +87,7 @@ pub(crate) use execution::rust_impl_type_name;
 pub use members_types::C_CLASS_LIKE_SPECIFIERS;
 pub(crate) use extract_name::extract_name;
 pub use extract_tree_sitter::extract_tree_sitter;
+pub use extract_tree_sitter_with::extract_tree_sitter_with;
 pub use extractor_context::ExtractorContext;
 pub use import_info::ImportInfo;
 pub use language_extractor::LanguageExtractor;
@@ -124,6 +126,8 @@ mod extract_name_tests;
 mod extract_structure_tests;
 #[cfg(test)]
 mod extract_tree_sitter_tests;
+#[cfg(test)]
+mod extract_tree_sitter_with_tests;
 #[cfg(test)]
 mod extract_type_annotations_tests;
 #[cfg(test)]

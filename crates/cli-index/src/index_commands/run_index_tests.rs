@@ -57,7 +57,7 @@ fn selected_target_quiet_rebuild_of_an_initialized_root_succeeds() {
     std::fs::write(tmp.join("a.py"), "def alpha():\n    return 1\n").unwrap();
     let env = ServeEnv { home: Some(home.path.clone()), no_watchdog: Some("1".into()), ppid_poll: Some("0".into()), ..ServeEnv::default() };
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    build_index("init", &tmp.path, &database_path(&tmp.path), false, &env, &ASCII_GLYPHS, &mut out, &mut err).unwrap();
+    build_index("init", &tmp.path, &database_path(&tmp.path), false, false, &env, &ASCII_GLYPHS, &mut out, &mut err).unwrap();
     std::fs::write(tmp.join("a.py"), "def replacement():\n    return 1\n").unwrap();
     let options = IndexOptions { path: Some(tmp.path.to_string_lossy().into_owned()), quiet: true, ..IndexOptions::default() };
     // The rebuild must discard the database file it selected, not the project root.

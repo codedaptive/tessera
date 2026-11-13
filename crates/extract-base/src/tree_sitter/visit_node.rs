@@ -6,8 +6,12 @@ use ::shared::Language;
 use ::tree_sitter::Node;
 
 impl ExtractorContext<'_> {
-    /// An error-recovered C++ file with a successful brace scan is walked in brace scopes; others dispatch directly.
+    /// Nothing is visited once the context's cancel token is set. An error-recovered C++ file with a successful
+    /// brace scan is walked in brace scopes; others dispatch directly.
     pub(crate) fn visit_node(&mut self, node: Node) {
+        if self.cancel.is_set() {
+            return;
+        }
         stack_guard!();
         self.visit_in_cpp_brace_scope(node, |ctx| ctx.dispatch_node(node));
     }

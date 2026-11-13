@@ -1,5 +1,5 @@
 //! The Razor and Blazor extractor: the fork's `RazorExtractor` (`src/extraction/razor-extractor.ts`).
-//! Crate-internal: `extract_markup_file` is the caller.
+//! Crate-internal: `extract_markup_file_with` is the caller.
 
 mod blazor_builtin_components;
 mod extract_razor;

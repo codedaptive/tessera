@@ -1,6 +1,7 @@
 //! Per-extraction state shared with language hooks. No source/path memo outlives this extraction.
 
 use super::{CppBraceState, HookCaptureFrame, LanguageExtractor};
+use crate::ExtractCancel;
 use ::kernel::ids::NodeIdAllocator;
 use ::shared::ExtractionResult;
 use std::collections::HashMap;
@@ -37,4 +38,7 @@ pub struct ExtractorContext<'a> {
     pub cpp_brace: Option<CppBraceState>,
     /// The Pascal walk's routine scopes, method index and pending name reads; empty for every other language.
     pub(crate) pascal: super::pascal::PascalWalkState,
+    /// The extraction's cancel token: `visit_node` checks it before each visit and the walk checks it at its
+    /// boundaries; a hook may set it to stop the walk.
+    pub cancel: &'a ExtractCancel,
 }

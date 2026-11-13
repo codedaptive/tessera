@@ -1,4 +1,4 @@
-//! `KernelError`: why `extract_file` or `extract_markup_file` gave no `ExtractionResult`.
+//! `KernelError`: why `extract_file`, `extract_markup_file` or `extract_language_source_with` gave no `ExtractionResult`.
 //!
 //! The trait impls sit with the type, as in `src/shared`; the type has no inherent methods.
 
@@ -23,6 +23,9 @@ pub enum KernelError {
     /// The kernel's tables did not decode: another ABI version, a short table, an index or arena slice out of
     /// range, or JSON that does not parse.
     Decode(String),
+    /// The caller's `ExtractCancel` was set, or the kernel's message started `cancel:`; the file's partial result
+    /// is discarded.
+    Cancelled,
 }
 
 impl fmt::Display for KernelError {
@@ -33,6 +36,7 @@ impl fmt::Display for KernelError {
             KernelError::NotMarkup(language) => write!(f, "no markup extractor for {language}"),
             KernelError::Failed(message) => write!(f, "kernel extraction failed: {message}"),
             KernelError::Decode(message) => write!(f, "kernel tables did not decode: {message}"),
+            KernelError::Cancelled => f.write_str("extraction cancelled"),
         }
     }
 }

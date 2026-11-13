@@ -67,8 +67,12 @@ fn builds_every_file_and_counts_each_outcome() {
     assert_eq!(counts.pending_references, 0, "resolved rows are deleted, the rest parked");
     assert!(store.all_files().unwrap().iter().all(|f| f.indexed_at == 42));
     assert_eq!(reports.first().map(|p| p.phase), Some(IndexPhase::Scanning));
-    let parsed: Vec<_> = reports.iter().filter(|p| p.phase == IndexPhase::Parsing).collect();
-    let files: Vec<_> = parsed.iter().map(|p| p.current_file.clone().unwrap()).collect();
+    let mut current = 0;
+    let files: Vec<_> = reports.iter().filter_map(|p| {
+        if p.phase != IndexPhase::Parsing || p.current <= current { return None; }
+        current = p.current;
+        p.current_file.clone()
+    }).collect();
     assert_eq!(files, vec!["src/a.rs", "src/b.rs", "src/broken.rs", "src/lib.rs"], "discovery order");
     assert_eq!(
         reports
