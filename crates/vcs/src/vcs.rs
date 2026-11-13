@@ -1,6 +1,7 @@
 //! `Vcs`: the questions Tessera asks the version-control system.
 
-use super::{ChangedPath, OwnRepository, PathContent, Revision, SiblingWorkingCopy, VcsError, WorkingCopyFiles};
+use super::{ChangedPath, Changes, ChangesSince, OwnRepository, PathContent, Revision, SiblingWorkingCopy};
+use super::{VcsError, WorkingCopyFiles};
 use std::path::{Path, PathBuf};
 
 /// The questions of R-24.5 / S-98: eight questions plus questions 9 to 11; a question may have more than one method.
@@ -8,21 +9,45 @@ use std::path::{Path, PathBuf};
 /// relative to the root of `dir`'s working copy) and returns paths as the
 /// version-control system prints them (not canonicalized; `shared_store`'s answer is joined onto `dir`): callers keep
 /// their own walk-up and canonical step. Each method's doc names the callers that ask its question and the fork code
-/// it reproduces, where there is one (paths from the repository root; `fork :N` is 4fdda779 src/extraction/index.ts:N).
+/// it reproduces, where there is one (paths from the repository root; `fork :N` is 4fdda779 src/extraction/index.ts:N;
+/// `blast/diff.ts` is 4fdda779 src/extensions/queries/blast/diff.ts).
 pub trait Vcs {
     /// 1. The revision checked out in `dir`'s working copy; an empty answer is Failed.
     /// Asked at crates/index/src/git_state/begin_git_index_state.rs:25; the fork's `getGitHeadSha` (fork :1657).
     fn revision(&self, dir: &Path) -> Result<Revision, VcsError>;
 
+    /// 1. The revision a user-given `name` refers to; None when it names none, and None without running anything
+    /// for a name beginning with `-`. A system that cannot answer keeps this default, Unavailable. No call site yet:
+    /// tools' blast and orphans will ask it (S-121). The fork's `refExists` (blast/diff.ts:142-145).
+    fn resolve_revision(&self, _dir: &Path, _name: &str) -> Result<Option<Revision>, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+
     /// 2. The paths (relative to the working copy's root) that differ between `from` and `to`, which must be
-    /// object ids (Failed otherwise, before anything runs). No call site asks this today; R-24.5 names the question.
+    /// object ids (Failed otherwise, before anything runs). Asked by the overlay's `overlay_changes` (crates/index/src/overlay/overlay_changes.rs); R-24.5 names the question.
     fn changed_between(&self, dir: &Path, from: &Revision, to: &Revision) -> Result<Vec<ChangedPath>, VcsError>;
+
+    /// 2. The paths below `dir`, relative to it, changed since `since` (a revision id, else Failed, to the working
+    /// tree, staged and unstaged, untracked left out; or the last revision's own, None with no parent), renames and
+    /// copies as Renamed, and their zero-context patch (None when only the patch could not be read). A system that
+    /// cannot answer keeps this default, Unavailable. No call site yet: tools' blast and orphans will ask it (S-121).
+    /// The fork's `diffFiles` and `parseNameStatus` (blast/diff.ts:215-275), its `HEAD~1...HEAD` fallback (:192).
+    fn changes(&self, _dir: &Path, _since: &ChangesSince) -> Result<Option<Changes>, VcsError> {
+        Err(VcsError::Unavailable)
+    }
 
     /// 3. The paths below `dir`, relative to it, that differ from the checked-out revision (modified, staged,
     /// deleted, renamed from and to, unmerged, untracked), in the system's order without repeats.
     /// Asked at crates/index/src/git_state/git_changed_paths.rs:13; the fork's `gitRepoPrefix` and `collectGitStatus`
     /// (fork :1510-1523, :1718-1734).
     fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError>;
+
+    /// 3. Whether tracked content below `dir` differs from the checked-out revision, staged or not, untracked left
+    /// out. A system that cannot answer keeps this default, Unavailable. No call site yet: tools' blast and orphans
+    /// will ask it (S-121). The fork's `workingTreeMatchesHead` (blast/diff.ts:202-205).
+    fn tracked_changes(&self, _dir: &Path) -> Result<bool, VcsError> {
+        Err(VcsError::Unavailable)
+    }
 
     /// 4. The tracked files, nested repositories and untracked, not-ignored entries listed for `dir`; a skip-worktree
     /// entry whose file is missing under `dir` is left out of the tracked files.
@@ -98,6 +123,13 @@ pub trait Vcs {
     /// crates/repo-state/src/worktree/git_commit_distance_distance.rs:12, after its walk-up at :11, which stays with
     /// the caller; the fork's `commitDistance` (src/extensions/host/worktree-lifecycle/git.ts:257-261).
     fn revision_distance(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<u64, VcsError>;
+
+    /// 9. The nearest revision shared by `name` and the checked-out revision; None when they share none, or without
+    /// running anything for a name beginning with `-`. A system that cannot answer keeps this default, Unavailable.
+    /// No call site yet: tools' blast and orphans will ask it (S-121). The fork's merge base (blast/diff.ts:181).
+    fn common_ancestor(&self, _dir: &Path, _name: &str) -> Result<Option<Revision>, VcsError> {
+        Err(VcsError::Unavailable)
+    }
 
     /// 10. Whether the working copy `dir` is in the middle of an operation that rewrites it (S-110). A system that
     /// cannot tell keeps this default, Unavailable, and callers read Unavailable as "not mid-operation". Asked at

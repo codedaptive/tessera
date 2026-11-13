@@ -1,5 +1,6 @@
 //! Trusted session context supplied separately from a tool's wire arguments.
 
+use super::FreshSync;
 use crate::allowlist::ToolAllowlist;
 use std::any::Any;
 use std::sync::Mutex;
@@ -14,4 +15,6 @@ pub struct SessionCall<'a> {
     pub has_builder: bool,
     /// This session's listing and call policy, independent of wire arguments and the shared registry.
     pub allowlist: &'a ToolAllowlist,
+    /// A handle that syncs a root on demand, when this session's engine has a builder to do it; `None` otherwise.
+    pub fresh_sync: Option<&'a dyn FreshSync>,
 }

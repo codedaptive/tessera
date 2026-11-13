@@ -252,3 +252,72 @@ fn the_builder_is_asked_to_ensure_the_resolved_path_before_a_tool_runs_and_only_
     allow_call(&s, "codegraph_fail", json!({"projectPath": repo}));
     assert_eq!(builder.asked(), [ensured]);
 }
+
+struct FreshSyncBuilder {
+    roots: std::sync::Mutex<Vec<PathBuf>>,
+}
+
+impl crate::builder::ProjectBuilder for FreshSyncBuilder {
+    fn ensure(&self, path: &std::path::Path, _: &std::path::Path) -> ProjectEnsureOutcome {
+        ProjectEnsureOutcome::Ready { root: path.to_path_buf() }
+    }
+
+    fn sync(&self, root: &std::path::Path) -> Option<Result<usize, ::watch_sync::WatchSyncError>> {
+        self.roots.lock().unwrap().push(root.to_path_buf());
+        Some(Ok(5))
+    }
+
+    fn release(&self, _: &std::path::Path) {}
+    fn stop(&self) {}
+}
+
+struct FreshSyncProbe;
+
+impl ::server_core::protocol::Tool for FreshSyncProbe {
+    fn name(&self) -> &str { "codegraph_explore" }
+    fn definition(&self) -> Value { json!({"name": "codegraph_explore", "inputSchema": {"type": "object"}}) }
+    fn call(&self, _: &::server_core::protocol::ToolCall) -> Result<::server_core::protocol::ToolResult, String> {
+        Err("session context was not dispatched".into())
+    }
+    fn call_in_session(&self, _: &::server_core::protocol::ToolCall, session: &::server_core::protocol::SessionCall<'_>) -> Result<::server_core::protocol::ToolResult, String> {
+        let text = match session.fresh_sync {
+            Some(handle) => format!("{:?}", handle.sync_now(std::path::Path::new("/fresh/root/../other"))),
+            None => "no fresh sync".to_string(),
+        };
+        Ok(::server_core::protocol::ToolResult::text(text))
+    }
+}
+
+fn fresh_sync_session(root: &std::path::Path, builder: Option<Arc<FreshSyncBuilder>>) -> Session {
+    let mut registry = ToolRegistry::new();
+    registry.register(Box::new(FreshSyncProbe));
+    let engine = Engine::new(registry, OpenProjects::new(open_fake_project(), None));
+    let engine = match builder {
+        Some(builder) => engine.with_builder(builder),
+        None => engine,
+    };
+    let anchor = ::server_core::anchor::RepoAnchor {
+        launch_dir: root.to_path_buf(), root: root.to_path_buf(), common_dir: None,
+    };
+    Session::shared(Some(anchor), &[], Arc::new(engine))
+}
+
+#[test]
+fn fresh_sync_dispatched_tool_can_sync_through_the_engines_builder() {
+    let tmp = TempDir::new("fresh-sync-dispatch");
+    let root = std::fs::canonicalize(&tmp.path).unwrap();
+    let builder = Arc::new(FreshSyncBuilder { roots: std::sync::Mutex::new(Vec::new()) });
+    let session = fresh_sync_session(&root, Some(builder.clone()));
+    let reply = call(&session, json!({"name": "codegraph_explore", "arguments": {"projectPath": root}}));
+    assert_eq!(text_of(&reply), "Ok(5)");
+    assert_eq!(*builder.roots.lock().unwrap(), [PathBuf::from("/fresh/root/../other")]);
+}
+
+#[test]
+fn dispatched_tool_has_no_fresh_sync_without_a_builder() {
+    let tmp = TempDir::new("no-fresh-sync-dispatch");
+    let root = std::fs::canonicalize(&tmp.path).unwrap();
+    let session = fresh_sync_session(&root, None);
+    let reply = call(&session, json!({"name": "codegraph_explore", "arguments": {"projectPath": root}}));
+    assert_eq!(text_of(&reply), "no fresh sync");
+}
