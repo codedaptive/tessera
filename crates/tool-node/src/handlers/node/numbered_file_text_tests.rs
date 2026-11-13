@@ -3,6 +3,22 @@ use super::numbered_file_text::numbered_file_text;
 const DEPS: &str = "no other indexed file depends on it";
 
 #[test]
+fn test_path_header_has_test_file_label() {
+    assert_eq!(
+        numbered_file_text("tests/devtools.test.tsx", "a\nb", 1, DEPS, None, None),
+        "**tests/devtools.test.tsx** · test file — 2 lines, 1 symbol · no other indexed file depends on it\n\n1\ta\n2\tb"
+    );
+}
+
+#[test]
+fn test_path_past_end_header_has_test_file_label() {
+    assert_eq!(
+        numbered_file_text("tests/devtools.test.tsx", "a\nb", 1, DEPS, Some(9.0), None),
+        "**tests/devtools.test.tsx** · test file has 2 lines — offset 9 is past the end. no other indexed file depends on it"
+    );
+}
+
+#[test]
 fn the_whole_file_has_no_range_line_and_a_window_has_one() {
     assert_eq!(
         numbered_file_text("a.rs", "x\ny\n", 1, DEPS, None, None),
