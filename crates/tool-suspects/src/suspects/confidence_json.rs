@@ -2,7 +2,7 @@
 
 use serde_json::{Number, Value};
 
-/// Largest magnitude below which every integer is exact in an f64 (2^53), so it prints as an integer either way.
+/// Largest magnitude up to which every integer is exact in an f64 (2^53), so it prints as an integer either way.
 const EXACT_INTEGER_LIMIT: f64 = 9_007_199_254_740_992.0;
 
 /// A finite integral value within 2^53 as a JSON integer (`JSON.stringify` prints `1`, not `1.0`; `-0` prints `0`);

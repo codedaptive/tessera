@@ -1,6 +1,7 @@
 //! `SuspectFacts`: what the ranking asks of the index and the project, beyond the candidate rows.
 
-/// The facts behind the flags. `rank_suspects` caches each answer for the length of one call, as the fork does.
+/// The facts behind the flags. `rank_suspects` caches the crate map, definitions and imports answers for the
+/// length of one call, as the fork does.
 pub trait SuspectFacts {
     /// Whether `name` is a standard-library method name in `language` (fork `options.isStdMethod`).
     fn is_std_method(&self, language: &str, name: &str) -> bool;

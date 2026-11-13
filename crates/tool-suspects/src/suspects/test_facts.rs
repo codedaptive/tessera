@@ -1,4 +1,5 @@
-//! A fixed `SuspectFacts` for unit tests: set answers, and a log of every question asked.
+//! A fixed `SuspectFacts` for unit tests: set answers, and a log of the crate-map, definitions and imports
+//! questions asked.
 
 use super::SuspectFacts;
 use std::cell::RefCell;

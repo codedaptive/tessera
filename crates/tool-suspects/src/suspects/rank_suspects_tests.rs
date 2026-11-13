@@ -108,7 +108,7 @@ fn flags_union_score_max_and_edge_count_include_omitted_edges() {
     let facts = Facts { std_method: true, definitions: 2, imports: vec!["B".into()], ..Facts::default() };
     let mut a = row(); a.confidence = 0.7;
     let mut b = row(); b.caller_file = "Sources/C/main.swift".into(); b.confidence = 1.0;
-    // Imports apply to both files, so make the target different on the first row instead.
+    // Imports apply to both files, so make the target different on the second row instead.
     b.target_file = "Sources/D/file.swift".into();
     let result = rank_suspects([a, b], &facts, &SuspectOptions { limit: None, max_edges_per_target: 1 });
     let s = &result[0];
