@@ -2,7 +2,7 @@
 
 use super::super::support::js_slice_end;
 use super::{
-    cli_definition, cli_node, own_call_site_lines, relationships, CollectedDefinition, GraphAnswer,
+    cli_definition, cli_edge, cli_node, own_call_site_lines, relationships, CollectedDefinition, GraphAnswer,
 };
 use ::shared::Node;
 use serde_json::{json, Map, Value};
@@ -78,7 +78,7 @@ fn append_results(
             ),
         );
         if definition {
-            result.insert("edges".into(), json!(entry.edges));
+            result.insert("edges".into(), entry.edges.iter().map(cli_edge).collect());
         }
         return;
     }
@@ -107,6 +107,7 @@ fn append_results(
                     };
                     nodes.iter().any(|node| &node.id == id)
                 })
+                .map(cli_edge)
                 .collect::<Vec<_>>()),
         );
     }
