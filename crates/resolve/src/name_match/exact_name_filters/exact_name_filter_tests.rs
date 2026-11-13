@@ -69,6 +69,23 @@ fn receiver_calls_keep_type_members() {
     assert_eq!(kept(Language::Go, EdgeKind::Calls, "it", None, &[]), KINDS);
 }
 
+/// Fork name-matcher.ts:4500-4507,14502,14625: a bare R call drops a type's members, as ggplot2's `range(data$x)`
+/// must not reach a Coord's `range` method; called through its object, `obj$range(x)`, it keeps them.
+#[test]
+fn bare_r_call_drops_type_members() {
+    let method = node("coord-range", NodeKind::Method, "range", "Coord::range", "coord.R", Language::R, 1);
+    for (line, keeps) in [("range(data$x)", false), ("obj$range(x)", true)] {
+        let mut ctx = MemoryContext::default();
+        ctx.add_file("main", line);
+        let mut r = uref("caller", "range", EdgeKind::Calls.into(), "main", Language::R, 1);
+        r.column = 0;
+        assert_eq!(exact_name_filter(&r, &ctx, &[])(&method), keeps, "{line}");
+    }
+    let kinds = kept(Language::R, EdgeKind::Calls, "range", Some("range(x)"), &[]);
+    assert_eq!(kinds, [NodeKind::Function, NodeKind::Struct, NodeKind::Class, NodeKind::Constant]);
+    assert_eq!(kept(Language::R, EdgeKind::Calls, "range", Some("obj$range(x)"), &[]), KINDS);
+}
+
 /// Fork name-matcher.ts:14626-14627: a bare PHP call keeps functions only.
 #[test]
 fn bare_php_call_keeps_functions() {

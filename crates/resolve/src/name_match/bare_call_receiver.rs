@@ -2,6 +2,7 @@
 
 use regex::Regex;
 
+use super::is_plain_identifier;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
@@ -43,11 +44,6 @@ fn call_text(r: &UnresolvedRef, ctx: &dyn ResolutionContext, call: &Regex) -> Op
     Some((text.to_owned(), call_at(text, call, name)?))
 }
 
-/// The fork's `^[A-Za-z_$][\w$]*$`.
-fn is_identifier(name: &str) -> bool {
-    name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_' || c == '$') && name.chars().all(is_word)
-}
-
 /// The fork's `head.slice(-40)`: the last 40 UTF-16 units, never splitting a character.
 fn last_forty(head: &str) -> &str {
     let mut units = 0;
@@ -69,7 +65,7 @@ fn last_forty(head: &str) -> &str {
 /// between `this` and the method, and the JS global `self` check (`isJsGlobalSelf`). `UnresolvedRef.column` is read
 /// as UTF-16 units, as the fork's string slice does, through `rust_byte_column`.
 pub(crate) fn bare_call_receiver(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<String> {
-    if r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || !is_identifier(&r.reference_name) {
+    if r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || !is_plain_identifier(&r.reference_name) {
         return None;
     }
     let call = Regex::new(&format!(

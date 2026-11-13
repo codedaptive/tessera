@@ -4,6 +4,7 @@ use super::super::dart_scope::dart_exact_name_filter;
 use super::super::java_scope::java_exact_name_filter;
 use super::super::scala_scope::scala_exact_name_filter;
 use super::is_bare_php_call::is_bare_php_call;
+use super::is_bare_r_call::is_bare_r_call;
 use super::is_define_constant::is_define_constant;
 use super::is_js_family::is_js_family;
 use super::is_receiver_less_call::is_receiver_less_call;
@@ -22,7 +23,8 @@ enum KindRule {
     Any,
     /// A C/C++ call named like a project `#define`: an expansion or a call, never a type (`14539-14545`, `14608`).
     FunctionOrMethod,
-    /// A receiver-less JS-family or Go call reaches no member of a type (`14501-14502`, `14621-14625`).
+    /// A receiver-less JS-family or Go call, or a bare R call, reaches no member of a type (`14501-14502`,
+    /// `14621-14625`; R's `isBareRCall`, `4500-4507`).
     NoTypeMember,
     /// A bare PHP call is a function call (`14504`, `14626-14627`).
     Function,
@@ -40,6 +42,7 @@ impl KindRule {
             Language::C | Language::Cpp if same_name.iter().any(is_define_constant) => Self::FunctionOrMethod,
             Language::Php if is_bare_php_call(r, ctx) => Self::Function,
             Language::Lua | Language::Luau if is_lua_name(&r.reference_name) => Self::NoMethod,
+            Language::R if is_bare_r_call(r, ctx) => Self::NoTypeMember,
             language if (language == Language::Go || is_js_family(language)) && is_receiver_less_call(r, ctx) => {
                 Self::NoTypeMember
             }

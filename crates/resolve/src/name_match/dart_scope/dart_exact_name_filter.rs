@@ -8,6 +8,7 @@ use super::is_dart_constructor::is_dart_constructor;
 use super::is_dart_member::is_dart_member;
 use super::is_dart_type_value::is_dart_type_value;
 use super::is_receiver_less_dart_call::is_receiver_less_dart_call;
+use crate::name_match::is_plain_identifier;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
@@ -15,13 +16,10 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::ReferenceKind;
 
-/// The name test of fork `dartBare` (`name-matcher.ts:14551`): a call by a plain name, `^[A-Za-z_$][\w$]*$` with
-/// ASCII `\w`. Whether it is written without a receiver is read from its line only when a candidate needs it.
+/// The name test of fork `dartBare` (`name-matcher.ts:14551`): a call by a plain name (`is_plain_identifier`).
+/// Whether it is written without a receiver is read from its line only when a candidate needs it.
 fn is_plain_call(r: &UnresolvedRef) -> bool {
-    let mut chars = r.reference_name.chars();
-    r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls)
-        && chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_' || c == '$')
-        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$')
+    r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls) && is_plain_identifier(&r.reference_name)
 }
 
 /// The Dart member branches of the fork's `matchByExactName` filter (`name-matcher.ts:14596-14602`): `None` for a

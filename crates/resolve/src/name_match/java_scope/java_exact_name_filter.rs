@@ -4,6 +4,7 @@ use super::is_java_type_kind::is_java_type_kind;
 use super::java_scope_names::java_scope_names;
 use super::java_static_import_owners::java_static_import_owners;
 use super::java_supertypes_of::java_supertypes_of;
+use crate::name_match::is_plain_identifier;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
@@ -13,13 +14,11 @@ use ::shared::NodeKind;
 use ::shared::ReferenceKind;
 use std::cell::OnceCell;
 
-/// Fork `javaBare` (`name-matcher.ts:14550`): a Java call by a plain name, `^[A-Za-z_$][\w$]*$` with ASCII `\w`.
+/// Fork `javaBare` (`name-matcher.ts:14550`): a Java call by a plain name (`is_plain_identifier`).
 fn is_java_bare_call(r: &UnresolvedRef) -> bool {
-    let mut chars = r.reference_name.chars();
     r.language == Language::Java
         && r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls)
-        && chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_' || c == '$')
-        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$')
+        && is_plain_identifier(&r.reference_name)
 }
 
 /// The last segment before the final `::` of a qualified name, or `None` when it has no `::` (fork

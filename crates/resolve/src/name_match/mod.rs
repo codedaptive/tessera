@@ -19,6 +19,7 @@ mod find_best_match;
 mod fuzzy;
 mod gate_language_match;
 mod is_decisive_same_file_match;
+mod is_plain_identifier;
 mod java_scope;
 mod match_by_exact_name;
 pub mod match_by_qualified_name;
@@ -46,6 +47,8 @@ pub use prefer_call_site_file::prefer_call_site_file;
 pub(crate) use receiver_type::infer_member_receiver_type;
 pub(crate) use shared_dir_depth::shared_dir_depth;
 pub(crate) use exact_name_filters::is_define_constant;
+pub(crate) use exact_name_filters::is_receiver_less_at;
+use is_plain_identifier::is_plain_identifier;
 pub(crate) use visibility::is_lexically_reachable;
 pub(crate) use visibility::is_visible_across_files;
 #[cfg(test)]
@@ -64,6 +67,8 @@ mod find_best_match_tests;
 mod gate_language_match_tests;
 #[cfg(test)]
 mod is_decisive_same_file_match_tests;
+#[cfg(test)]
+mod is_plain_identifier_tests;
 #[cfg(test)]
 mod match_by_exact_name_bare_call_tests;
 #[cfg(test)]

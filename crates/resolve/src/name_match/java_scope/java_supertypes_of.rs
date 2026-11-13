@@ -7,25 +7,24 @@ use ::shared::Language;
 use regex::Regex;
 use std::sync::LazyLock;
 
-// Fork `name-matcher.ts:5035-5037`; JavaScript's ASCII `\b` and `\w` are written as such (Rust's are Unicode).
-static CLAUSE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?-u:\b)(?:extends|implements)(?-u:\b)([^{]*)\{")
-        .unwrap_or_else(|err| panic!("invalid Java supertype clause regex: {err}"))
-});
-static GENERICS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"<[^<>]*(?:<[^<>]*>[^<>]*)*>").unwrap_or_else(|err| panic!("invalid Java generics regex: {err}"))
-});
-static DOTTED_NAME: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*")
-        .unwrap_or_else(|err| panic!("invalid Java dotted name regex: {err}"))
-});
+// Fork `name-matcher.ts:5035-5037`; JavaScript's ASCII `\b` and `\w` are written as such (Rust's are Unicode). A
+// compile error in any of them finds no supertype.
+static CLAUSE: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"(?-u:\b)(?:extends|implements)(?-u:\b)([^{]*)\{"));
+static GENERICS: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"<[^<>]*(?:<[^<>]*>[^<>]*)*>"));
+static DOTTED_NAME: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*"));
 
 /// The names in the `extends`/`implements … {` clause of `head`: generics removed, each dotted name's last segment,
 /// the words `extends` and `implements` skipped (fork `name-matcher.ts:5034-5040`).
 fn clause_names(head: &str) -> Vec<String> {
-    let clause = CLAUSE.captures(head).and_then(|c| c.get(1)).map_or("", |m| m.as_str());
-    let flat = GENERICS.replace_all(clause, "");
-    DOTTED_NAME
+    let (Ok(clause), Ok(generics), Ok(dotted_name)) = (&*CLAUSE, &*GENERICS, &*DOTTED_NAME) else {
+        return Vec::new();
+    };
+    let clause = clause.captures(head).and_then(|c| c.get(1)).map_or("", |m| m.as_str());
+    let flat = generics.replace_all(clause, "");
+    dotted_name
         .find_iter(&flat)
         .filter_map(|m| m.as_str().rsplit('.').next())
         .filter(|simple| !matches!(*simple, "extends" | "implements"))
