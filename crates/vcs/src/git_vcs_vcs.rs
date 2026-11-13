@@ -1,6 +1,8 @@
 //! `GitVcs`'s `Vcs` impl: each question delegated to its git function under the instance's policy.
 
 use super::git_changed_between::git_changed_between;
+use super::git_changes::git_changes;
+use super::git_common_ancestor::git_common_ancestor;
 use super::git_content_ids::git_content_ids;
 use super::git_dirty_paths::git_dirty_paths;
 use super::git_files::git_files;
@@ -10,14 +12,17 @@ use super::git_is_ignored::git_is_ignored;
 use super::git_mid_rewrite::git_mid_rewrite;
 use super::git_nested_repositories::git_nested_repositories;
 use super::git_own_repository::git_own_repository;
+use super::git_resolve_revision::git_resolve_revision;
 use super::git_revision::git_revision;
 use super::git_revision_distance::git_revision_distance;
 use super::git_shared_store::git_shared_store;
 use super::git_sibling_working_copies::git_sibling_working_copies;
+use super::git_tracked_changes::git_tracked_changes;
 use super::git_untracked_folders::git_untracked_folders;
 use super::git_working_copy_root::git_working_copy_root;
 use super::{
-    ChangedPath, GitVcs, OwnRepository, PathContent, Revision, SiblingWorkingCopy, Vcs, VcsError, WorkingCopyFiles,
+    ChangedPath, Changes, ChangesSince, GitVcs, OwnRepository, PathContent, Revision, SiblingWorkingCopy, Vcs, VcsError,
+    WorkingCopyFiles,
 };
 use std::path::{Path, PathBuf};
 
@@ -27,14 +32,29 @@ impl Vcs for GitVcs {
         git_revision(self.policy, dir)
     }
 
+    /// `git_resolve_revision`; no call site yet (S-121).
+    fn resolve_revision(&self, dir: &Path, name: &str) -> Result<Option<Revision>, VcsError> {
+        git_resolve_revision(self.policy, dir, name)
+    }
+
     /// `git_changed_between`; no call site today (R-24.5 names the question).
     fn changed_between(&self, dir: &Path, from: &Revision, to: &Revision) -> Result<Vec<ChangedPath>, VcsError> {
         git_changed_between(self.policy, dir, from, to)
     }
 
+    /// `git_changes`; no call site yet (S-121).
+    fn changes(&self, dir: &Path, since: &ChangesSince) -> Result<Option<Changes>, VcsError> {
+        git_changes(self.policy, dir, since)
+    }
+
     /// `git_dirty_paths`; call sites on `Vcs::dirty_paths`.
     fn dirty_paths(&self, dir: &Path) -> Result<Vec<String>, VcsError> {
         git_dirty_paths(self.policy, dir)
+    }
+
+    /// `git_tracked_changes`; no call site yet (S-121).
+    fn tracked_changes(&self, dir: &Path) -> Result<bool, VcsError> {
+        git_tracked_changes(self.policy, dir)
     }
 
     /// `git_files`; call sites on `Vcs::files`.
@@ -93,6 +113,11 @@ impl Vcs for GitVcs {
     /// `git_revision_distance`; call sites on `Vcs::revision_distance`.
     fn revision_distance(&self, dir: &Path, a: &Revision, b: &Revision) -> Result<u64, VcsError> {
         git_revision_distance(self.policy, dir, a, b)
+    }
+
+    /// `git_common_ancestor`; no call site yet (S-121).
+    fn common_ancestor(&self, dir: &Path, name: &str) -> Result<Option<Revision>, VcsError> {
+        git_common_ancestor(self.policy, dir, name)
     }
 
     /// `git_mid_rewrite`, from the file system alone; call sites on `Vcs::mid_rewrite`.
