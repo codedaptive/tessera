@@ -3,6 +3,7 @@
 //! resolution `::resolve`'s; this module runs them in order on a bounded pool of threads. The pieces the sync
 //! engine runs a re-extraction with are shared within this crate.
 
+mod abandon_multiplier;
 mod append_frameworks;
 mod count_bundle;
 mod detect_framework_names;
@@ -19,15 +20,22 @@ mod framework_reference;
 mod frameworks_named;
 mod index_options;
 mod index_phase;
+mod index_pool_events;
 mod index_progress;
 mod index_repo;
 mod index_result;
 mod index_timings;
 mod kernel_error_entry;
 mod kernel_error_outcome;
+mod lock_pool;
 mod new_index_result;
 mod now_ms;
+mod parse_budget;
+mod parse_timeout_entry;
+mod pool_events;
 mod pool_shape;
+mod pool_slot;
+mod pool_stack_bytes;
 mod read_error_entry;
 mod recorded_bundle;
 mod resolution_outcome;
@@ -35,11 +43,18 @@ mod resolve_scoped_step;
 mod resolve_step;
 mod result_outcome;
 mod run_extraction_pool;
+mod run_watched_pool;
 mod scan_index_paths;
+mod settle_watched_pool;
+mod spawn_watched_worker;
 mod summarize_scan_skips;
 mod synthesis_step;
+mod timed_out_bundle;
 mod unrecorded_bundle;
 mod unsupported_extension_count;
+mod wait_for_head;
+mod watched_pool;
+mod watched_state;
 mod with_bundle_batch;
 mod write_bundles;
 pub use extract_one::extract_one;
@@ -64,9 +79,13 @@ pub(crate) use elapsed_ms::elapsed_ms;
 pub(crate) use flush_bundles::flush_bundles;
 pub use new_index_result::new_index_result;
 pub use now_ms::now_ms;
+pub(crate) use parse_budget::parse_budget;
+pub(crate) use parse_timeout_entry::parse_timeout_entry;
+pub(crate) use pool_events::PoolEvents;
 pub(crate) use pool_shape::pool_shape;
 pub(crate) use resolve_scoped_step::resolve_scoped_step;
 pub(crate) use resolve_step::resolve_step;
+pub(crate) use run_watched_pool::run_watched_pool;
 pub(crate) use synthesis_step::synthesis_step;
 pub(crate) use with_bundle_batch::with_bundle_batch;
 #[cfg(test)]
@@ -134,3 +153,11 @@ mod framework_reference_tests;
 mod append_frameworks_tests;
 #[cfg(test)]
 mod extract_from_source_tests;
+#[cfg(test)]
+mod run_watched_pool_tests;
+#[cfg(test)]
+mod parse_budget_tests;
+#[cfg(test)]
+mod parse_timeout_entry_tests;
+#[cfg(test)]
+mod index_pool_events_tests;

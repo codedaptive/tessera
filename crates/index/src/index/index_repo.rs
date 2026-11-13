@@ -2,11 +2,12 @@
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, Instant};
+use std::sync::Arc;
+use std::time::Instant;
 
-use super::count_bundle::count_bundle;
 use super::elapsed_ms::elapsed_ms;
 use super::flush_bundles::flush_bundles;
+use super::index_pool_events::IndexPoolEvents;
 use super::new_index_result::new_index_result;
 use super::now_ms::now_ms;
 use super::pool_shape::pool_shape;
@@ -15,9 +16,8 @@ use super::scan_index_paths::scan_index_paths;
 use super::summarize_scan_skips::summarize_scan_skips;
 use super::synthesis_step::synthesis_step;
 use super::{
-    detect_framework_names, extract_one, frameworks_named, run_extraction_pool, write_bundles, FileBundle,
-    IndexOptions, IndexPhase,
-    IndexProgress, IndexResult, ResolutionOutcome,
+    detect_framework_names, extract_one, frameworks_named, run_watched_pool, write_bundles, FileBundle,
+    IndexOptions, IndexProgress, IndexResult, ResolutionOutcome,
 };
 use ::resolve::synthesis::{synthesize_store, SYNTHESIS_PENDING_KEY};
 use ::resolve_base::store_context::StoreContext;
@@ -33,12 +33,19 @@ use ::search::SearchSink;
 /// before extraction (`4fdda779`, `src/extraction/index.ts`:2505-2515). Each worker rebuilds its resolvers from
 /// those names (`index.ts`:2618-2622), extracts with `extract_one`, and hands the bundles over through
 /// the store's writer in sorted path order, `files_per_batch` files per transaction, while later files are still
-/// being extracted; then, unless `options.resolve` is off, resolves the stored references over the store
+/// being extracted (`run_watched_pool`). Each file has the fork's parse budget from when a worker takes it,
+/// `parse_budget` of its size on disk in bytes where the fork counts the JS string length (10 s, plus 10 s per whole
+/// 100,000, at most 20 s: `src/extraction/parse-pool.ts`:73-75, 140-143), or of 0 bytes when it cannot be read; a file
+/// with no result after `ABANDON_MULTIPLIER` (3, parse-pool.ts:87) budgets is not waited for: it is recorded with its text, no nodes and a
+/// `parse_error` "Parse timed out after Nms" (`timed_out_bundle`) and counted errored, and its worker's late result
+/// is dropped (fork `onHardTimeout` and `recordParseFailure`, `src/extraction/parse-pool.ts`:507-520,
+/// `index.ts`:2725-2738). The fork's retry pass for timed-out files is not run. Then, unless `options.resolve` is off, resolves the stored references over the store
 /// (`resolve_step`) and, when resolution ran, synthesizes callback edges over the resolved graph
 /// (`synthesize_store`, `synthesis_step`), setting `SYNTHESIS_PENDING_KEY` to `"0"` when that succeeded. `store` is
 /// expected empty (a cold build deletes no row it did not write: resolution deletes only the reference rows it
 /// resolved). `progress` is called on this thread: initially and per accepted file in discovery's loop, per file
-/// extracted and per batch written, and before and after resolution. `cancel` stops after the file being handed over:
+/// handed over, per file that finished while an earlier one is still awaited, once for a file past its budget, per
+/// batch written, and before and after resolution. `cancel` stops after the file being handed over:
 /// what was written stays written, resolution does not run, and the result says `cancelled`. An absent scan uses
 /// zero-config settings here; only project entry points load `codegraph.json`.
 ///
@@ -82,48 +89,33 @@ pub fn index_repo(
             summarize_scan_skips(&stats);
     }
     let (threads, window) = pool_shape(options);
-    let per_batch = options.files_per_batch.max(1);
-    let overrides = &scan.overrides;
-    let (mut buffer, mut written, mut failure) = (Vec::with_capacity(per_batch), 0, None);
+    let paths = Arc::new(paths);
+    let work = Arc::new({
+        let (root, paths, overrides) = (root.to_path_buf(), Arc::clone(&paths), scan.overrides.clone());
+        move |i: usize| {
+            let began = Instant::now();
+            let bundle = extract_one(&root, &paths[i], &overrides, indexed_at, &frameworks_named(&frameworks));
+            (bundle, began.elapsed())
+        }
+    });
     let mut write = |bundles: &[FileBundle]| write_bundles(store, bundles);
-    let extract = |i: usize| {
-        let began = Instant::now();
-        (
-            extract_one(root, &paths[i], overrides, indexed_at, &frameworks_named(&frameworks)),
-            began.elapsed(),
-        )
+    let mut events = IndexPoolEvents {
+        root,
+        paths: &paths,
+        overrides: &scan.overrides,
+        indexed_at,
+        per_batch: options.files_per_batch.max(1),
+        result: &mut result,
+        buffer: Vec::new(),
+        written: 0,
+        failure: None,
+        write: &mut write,
+        progress: &mut *progress,
+        cancelled: &cancelled,
+        handed: 0,
     };
-    run_extraction_pool(
-        total,
-        threads,
-        window,
-        extract,
-        |i, (bundle, took): (FileBundle, Duration)| {
-            result.timings.extract_ms += elapsed_ms(took);
-            count_bundle(&mut result, &bundle);
-            let current_file = Some(bundle.path.clone());
-            progress(&IndexProgress {
-                phase: IndexPhase::Parsing,
-                current: i + 1,
-                total,
-                current_file,
-            });
-            buffer.push(bundle);
-            if buffer.len() >= per_batch {
-                if let Err(err) = flush_bundles(
-                    &mut buffer,
-                    &mut write,
-                    &mut result,
-                    &mut written,
-                    &mut *progress,
-                ) {
-                    failure = Some(err);
-                    return false;
-                }
-            }
-            !cancelled()
-        },
-    );
+    run_watched_pool(total, threads, window, work, &mut events);
+    let IndexPoolEvents { mut buffer, mut written, failure, .. } = events;
     if let Some(err) = failure {
         return Err(err);
     }
