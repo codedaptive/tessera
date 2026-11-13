@@ -161,7 +161,7 @@ to both products, it brings its guards.
 
 - `types/` plain data and the small predicates that sort kinds (language families, supertype targets).
 - `context/` the trait, `MemoryContext` and `file_lines` (a file's lines through the trait).
-- `name_match/` fork `name-matcher.ts` core: qualified name (with Erlang's `f/N` and `m:f/N` matched by arity,
+- `name_match/` fork `name-matcher.ts` core: qualified name (with Erlang's `f/N` and `m::f/N` matched by arity,
   `match_by_qualified_name/erlang/`, fork :15296-15323), `match_class_method`, exact name with the 500-candidate
   ceiling, `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
   language gate; and the shared instance-method machinery, wired for Swift only (`match_reference`'s
