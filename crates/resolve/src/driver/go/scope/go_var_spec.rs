@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::{add_go_decl, go_capture, go_window, is_go_ident_byte, GoDecl, GoDeclKind};
+use super::{add_go_decl, go_capture, go_window, is_go_ident_byte, skip_go_blanks, GoDecl, GoDeclKind};
 
 /// The type a spec writes after its names, up to an `=`, `;` or the line's end (fork line 3490).
 static TYPE: LazyLock<Option<Regex>> =
@@ -17,14 +17,14 @@ static TYPE: LazyLock<Option<Regex>> =
 /// spec. Each name takes the written type, when there is one.
 pub(super) fn go_var_spec(code: &str, at: usize, decls: &mut HashMap<String, Vec<GoDecl>>) {
     let bytes = code.as_bytes();
-    let start = skip_blanks(bytes, at);
+    let start = skip_go_blanks(bytes, at);
     let Some(mut end) = ident_end(bytes, start) else { return };
     loop {
-        let comma = skip_blanks(bytes, end);
+        let comma = skip_go_blanks(bytes, end);
         if bytes.get(comma) != Some(&b',') {
             break;
         }
-        match ident_end(bytes, skip_blanks(bytes, comma + 1)) {
+        match ident_end(bytes, skip_go_blanks(bytes, comma + 1)) {
             Some(next) => end = next,
             None => break,
         }
@@ -42,13 +42,6 @@ pub(super) fn go_var_spec(code: &str, at: usize, decls: &mut HashMap<String, Vec
     }
 }
 
-fn skip_blanks(bytes: &[u8], mut p: usize) -> usize {
-    while matches!(bytes.get(p), Some(b' ' | b'\t')) {
-        p += 1;
-    }
-    p
-}
-
 /// The end of the identifier starting at `at`, if one does (`[A-Za-z_]\w*`).
 fn ident_end(bytes: &[u8], at: usize) -> Option<usize> {
     let first = *bytes.get(at)?;
@@ -64,7 +57,7 @@ fn ident_end(bytes: &[u8], at: usize) -> Option<usize> {
 
 /// The fork's lookahead after the names: `[ \t]*(?:\n|$|=(?!=))|[ \t]+(?:[*[A-Za-z_(]|<-)`.
 fn ends_names(bytes: &[u8], end: usize) -> bool {
-    let next = skip_blanks(bytes, end);
+    let next = skip_go_blanks(bytes, end);
     match bytes.get(next) {
         None | Some(b'\n') => true,
         Some(b'=') => bytes.get(next + 1) != Some(&b'='),

@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 use ::resolve_base::context::ResolutionContext;
 
-use super::{go_package_dir, go_package_types, GoPackages};
+use super::{go_package_dir, go_package_types, is_go_ident_byte, GoPackages};
 
 // `type Name` anywhere on a line, not as a member (`x.type`); a compile error yields no names.
 static TYPE_DECLARATION: LazyLock<Result<Regex, regex::Error>> =
@@ -39,7 +39,7 @@ impl GoPackages {
 /// Whether `name` is an exported Go identifier: an ASCII capital, then word characters.
 fn is_exported(name: &str) -> bool {
     name.starts_with(|c: char| c.is_ascii_uppercase())
-        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        && name.bytes().all(is_go_ident_byte)
 }
 
 /// The names `type` declares anywhere in `lines` outside `//` comments, a function's own types included (fork

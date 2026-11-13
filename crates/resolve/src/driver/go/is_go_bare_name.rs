@@ -7,7 +7,7 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{EdgeKind, Language, ReferenceKind};
 
-use super::{go_ref_line, go_spells_bare, is_go_ident, GoMemo};
+use super::{go_ref_line, go_spells_bare, is_go_ident, is_go_ident_byte, GoMemo};
 
 /// Keywords after which a name starts an expression, so a call there has no receiver (fork `BARE_CALL_KEYWORDS`,
 /// `src/resolution/name-matcher.ts:4582-4585`).
@@ -61,7 +61,7 @@ fn is_receiver_less_call(line: &str, at: usize, name: &str) -> bool {
         return false;
     }
     let before = line[..at].trim_end();
-    let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    let is_word = |c: char| u8::try_from(c).is_ok_and(is_go_ident_byte);
     let Some(last) = before.chars().next_back() else {
         return true;
     };

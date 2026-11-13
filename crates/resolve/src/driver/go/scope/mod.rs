@@ -23,9 +23,9 @@ mod go_statement_end;
 mod go_var_decls;
 mod go_var_spec;
 mod go_window;
-mod is_go_ident_byte;
 mod is_go_type_keyword;
 mod read_go_scopes;
+mod skip_go_blanks;
 
 pub(crate) use blank_go_code::blank_go_code;
 pub(crate) use go_decl::GoDecl;
@@ -49,8 +49,9 @@ use go_statement_end::go_statement_end;
 use go_var_decls::go_var_decls;
 use go_var_spec::go_var_spec;
 use go_window::go_window;
-use is_go_ident_byte::is_go_ident_byte;
 use is_go_type_keyword::is_go_type_keyword;
+use skip_go_blanks::skip_go_blanks;
+use super::is_go_ident_byte;
 
 #[cfg(test)]
 mod add_go_decl_tests;
@@ -91,8 +92,8 @@ mod go_var_spec_tests;
 #[cfg(test)]
 mod go_window_tests;
 #[cfg(test)]
-mod is_go_ident_byte_tests;
-#[cfg(test)]
 mod is_go_type_keyword_tests;
 #[cfg(test)]
 mod read_go_scopes_tests;
+#[cfg(test)]
+mod skip_go_blanks_tests;

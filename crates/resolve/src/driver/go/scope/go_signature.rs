@@ -1,6 +1,6 @@
 //! `go_signature`: the parameter lists and body of one Go `func`.
 
-use super::{go_closing, go_window, is_go_ident_byte, is_go_type_keyword};
+use super::{go_closing, go_window, is_go_ident_byte, is_go_type_keyword, skip_go_blanks};
 
 /// The parameter lists of the `func` whose keyword ends at `at` (receiver, parameters, results) as the offsets inside
 /// their parentheses, and the offset of its body's `{` (fork `goSignature`, `src/resolution/name-matcher.ts:
@@ -9,7 +9,7 @@ use super::{go_closing, go_window, is_go_ident_byte, is_go_type_keyword};
 pub(super) fn go_signature(code: &str, at: usize) -> Option<(Vec<(usize, usize)>, usize)> {
     let bytes = code.as_bytes();
     let mut groups = Vec::new();
-    let mut p = skip_blanks(bytes, at);
+    let mut p = skip_go_blanks(bytes, at);
     // `func Name[T any](…)`, `func (r T) Name(…)`, or a literal / type `func(…)`.
     if bytes.get(p) != Some(&b'(') {
         if !name(code, &mut p) || !group(code, &mut p, &mut groups) {
@@ -27,13 +27,6 @@ pub(super) fn go_signature(code: &str, at: usize) -> Option<(Vec<(usize, usize)>
     body_at(code, p).map(|body| (groups, body))
 }
 
-fn skip_blanks(bytes: &[u8], mut p: usize) -> usize {
-    while matches!(bytes.get(p), Some(b' ' | b'\t')) {
-        p += 1;
-    }
-    p
-}
-
 /// A `( … )` at `p`: records its inside and moves past it and the blanks after.
 fn group(code: &str, p: &mut usize, groups: &mut Vec<(usize, usize)>) -> bool {
     if code.as_bytes().get(*p) != Some(&b'(') {
@@ -41,7 +34,7 @@ fn group(code: &str, p: &mut usize, groups: &mut Vec<(usize, usize)>) -> bool {
     }
     let end = go_closing(code, *p);
     groups.push((*p + 1, end));
-    *p = skip_blanks(code.as_bytes(), end + 1);
+    *p = skip_go_blanks(code.as_bytes(), end + 1);
     true
 }
 
@@ -57,11 +50,11 @@ fn name(code: &str, p: &mut usize) -> bool {
     if is_go_type_keyword(&code[*p..*p + len]) {
         return false;
     }
-    let mut q = skip_blanks(bytes, *p + len);
+    let mut q = skip_go_blanks(bytes, *p + len);
     if bytes.get(q) == Some(&b'[') {
         q = go_closing(code, q) + 1;
     }
-    q = skip_blanks(bytes, q);
+    q = skip_go_blanks(bytes, q);
     if bytes.get(q) != Some(&b'(') {
         return false;
     }

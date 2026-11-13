@@ -32,6 +32,7 @@ mod go_type_position_target;
 mod go_written_qualifier;
 mod is_go_bare_name;
 mod is_go_ident;
+mod is_go_ident_byte;
 mod is_go_locally_bound;
 mod is_go_type_kind;
 mod is_go_unknown_qualified;
@@ -63,6 +64,7 @@ use go_ref_local_decl::go_ref_local_decl;
 use go_spells_bare::go_spells_bare;
 use go_written_qualifier::go_written_qualifier;
 use is_go_ident::is_go_ident;
+use is_go_ident_byte::is_go_ident_byte;
 
 #[cfg(test)]
 mod find_go_module_for_import_tests;
@@ -118,6 +120,8 @@ mod go_written_qualifier_tests;
 mod is_go_bare_name_tests;
 #[cfg(test)]
 mod is_go_ident_tests;
+#[cfg(test)]
+mod is_go_ident_byte_tests;
 #[cfg(test)]
 mod is_go_locally_bound_tests;
 #[cfg(test)]

@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use super::{go_closing, go_keywords, go_var_spec, GoDecl};
+use super::{go_closing, go_keywords, go_var_spec, skip_go_blanks, GoDecl};
 
 /// Adds the names of each `var` / `const` declaration (fork `src/resolution/name-matcher.ts:3502-3514`): the one
 /// spec after the keyword, or in a `( … )` group the spec on each line outside the brackets of a value spanning
@@ -13,10 +13,7 @@ pub(super) fn go_var_decls(code: &str, decls: &mut HashMap<String, Vec<GoDecl>>)
     keywords.extend(go_keywords(code, "const").into_iter().map(|at| at + 5));
     keywords.sort_unstable();
     for after in keywords {
-        let mut start = after;
-        while matches!(bytes.get(start), Some(b' ' | b'\t')) {
-            start += 1;
-        }
+        let start = skip_go_blanks(bytes, after);
         if bytes.get(start) != Some(&b'(') {
             go_var_spec(code, start, decls);
             continue;
