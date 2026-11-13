@@ -4,7 +4,8 @@ use std::collections::{HashMap, HashSet};
 
 use super::incoming_edge::IncomingEdge;
 use ::shared::Node;
-use ::store::Store;
+use ::store::EdgeReads;
+use ::store::NodeReads;
 use ::store::StoreError;
 
 /// The nodes `store` holds for `path`, and every edge into them whose source is a node of another file, with that
@@ -14,8 +15,8 @@ use ::store::StoreError;
 /// edge whose source file is in `rewritten`, the files this sync removes or extracts again: their old nodes are
 /// deleted in this sync, possibly in the same transaction as `path`'s, so a moved edge would point from a node that
 /// is gone, and a resurrected reference would hang from one; a re-extracted file's own references bind it afresh.
-pub(super) fn incoming_edges(
-    store: &Store,
+pub(super) fn incoming_edges<S: NodeReads + EdgeReads + ?Sized>(
+    store: &S,
     path: &str,
     rewritten: &HashSet<String>,
 ) -> Result<(Vec<Node>, Vec<IncomingEdge>), StoreError> {

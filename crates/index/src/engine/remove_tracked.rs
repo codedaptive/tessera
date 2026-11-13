@@ -5,7 +5,8 @@ use std::collections::HashSet;
 use super::incoming_edges::incoming_edges;
 use super::reattach_edges::reattach_edges;
 use ::shared::UnresolvedReference;
-use ::store::Store;
+use ::store::EdgeReads;
+use ::store::NodeReads;
 use ::store::StoreError;
 
 /// The fork's `removeTracked`, its read half: the edges other files have into the file at `path` (except from files
@@ -13,8 +14,8 @@ use ::store::StoreError;
 /// sync does not revisit, so this is their only chance to bind to another definition, or to be parked until the
 /// symbol reappears). An edge with no reference stamp is dropped with its target. Reads only: `remove_files`
 /// deletes the file's rows and writes these references in one transaction.
-pub(super) fn remove_tracked(
-    store: &Store,
+pub(super) fn remove_tracked<S: NodeReads + EdgeReads + ?Sized>(
+    store: &S,
     path: &str,
     rewritten: &HashSet<String>,
 ) -> Result<Vec<UnresolvedReference>, StoreError> {
