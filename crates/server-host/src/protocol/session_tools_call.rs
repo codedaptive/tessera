@@ -3,6 +3,7 @@
 use super::seed_worktree_index::seed_worktree_index;
 use ::server_core::protocol::ErrorCode;
 use super::Session;
+use crate::builder::BuilderFreshSync;
 use ::server_core::protocol::SessionCall;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
@@ -21,8 +22,8 @@ impl Session {
     /// allowlist does not let through is answered with its refusal as an error. Only then does the engine's
     /// builder gate run: a call may need ensure or lifecycle guidance; eligible cached indexes can avoid IPC
     /// after disk, rebuild and repository-boundary checks. The tool runs only if the gate has no note, with
-    /// the guard's path, session scope and a borrowed `SessionCall` with opaque state, builder presence and
-    /// this session's allowlist.
+    /// the guard's path, session scope and a borrowed `SessionCall` with opaque state, builder presence,
+    /// this session's allowlist and, when the engine has a builder, a fresh-sync handle that syncs through it.
     pub(super) fn tools_call(&self, params: Option<&Value>) -> Result<Value, (ErrorCode, String)> {
         let params = params.and_then(Value::as_object);
         let name = match params.and_then(|p| p.get("name")).and_then(Value::as_str) {
@@ -69,8 +70,13 @@ impl Session {
                         anchor,
                         projects: self.engine.projects.clone(),
                     };
+                    let fresh_sync = self.engine.builder.as_deref().map(BuilderFreshSync::new);
                     let session =
                         SessionCall::new(&self.session_state, self.engine.builder.is_some(), &self.allowlist);
+                    let session = match &fresh_sync {
+                        Some(handle) => session.with_fresh_sync(handle),
+                        None => session,
+                    };
                     tool.call_in_session(&call, &session)
                         .map_err(|m| (ErrorCode::InternalError, format!("Internal error: {m}")))?
                 }
