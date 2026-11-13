@@ -21,6 +21,8 @@ fn empty_report_has_exact_text() {
     assert_eq!(format_suspects(&[]), "No suspect call edges.");
 }
 
+// The rank line and edge line are copied from the fork's output in
+// crates/tessera/tests/parity/golden/fork/suspects/top5-edges2.txt (lines 2 and 3).
 #[test]
 fn report_matches_fork_golden_rank_and_edge_lines() {
     assert_eq!(format_suspects(&[sample()]), concat!(
