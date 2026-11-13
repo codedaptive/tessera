@@ -6,7 +6,8 @@ use std::collections::HashMap;
 use store::StoreError;
 use tool_support::queries_shared::{BlastNode, ChangeStatus, ChangedFile};
 
-/// The candidates `changed` added, and how many modified or renamed files had a pre-image that could not be read.
+/// The candidates `changed` added, and how many modified or renamed files with a candidate in range had a pre-image
+/// that could not be read.
 /// A candidate is added when its file is added; or its declaration line lies inside one of the file's changed ranges
 /// (a modified or renamed file with no ranges counts as changed throughout) and its name is not a whole word of the
 /// file's pre-image. With no pre-image, the range test alone decides. Deleted files add nothing.

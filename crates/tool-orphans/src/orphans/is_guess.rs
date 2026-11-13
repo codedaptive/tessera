@@ -6,7 +6,7 @@ use serde_json::{Map, Value};
 use shared::EdgeKind;
 use tool_support::queries_shared::is_candidate_edge;
 
-/// True when an edge of `kind` carrying `metadata` is a guess. A `calls` edge is a guess exactly when resolution's
+/// True when an edge of `kind` carrying `metadata` is a guess. A `calls` edge is a guess exactly when tool-support's
 /// `is_candidate_edge` holds for it, given the caller's file `source_path` and the edge's own target's file
 /// `target_path` (a same-file exact match is certain). Any other kind, including one that does not parse, takes
 /// orphans' own confidence rule: `resolvedBy` is `fuzzy`; or `exact-match` with a numeric confidence below

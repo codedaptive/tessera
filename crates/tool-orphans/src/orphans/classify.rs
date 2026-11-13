@@ -86,8 +86,8 @@ fn used_container(st: &mut RunState<'_>, s: &OrphanNode) -> bool {
     types.iter().any(|t| !counted_uses(st, t).is_empty())
 }
 
-/// The guessed uses as reported, by source path, then line, then source id. Each edge keeps its own target's file:
-/// a type's uses come from its whole Swift group.
+/// The guessed uses as reported, by source path, then line, then source id. Each use was judged by `is_guess`
+/// against its own target's file: a type's uses come from its whole Swift group.
 fn guess_edges(uses: &[IncomingUse]) -> Vec<GuessEdge> {
     let mut edges: Vec<GuessEdge> = uses
         .iter()
