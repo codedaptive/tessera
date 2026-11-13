@@ -23,6 +23,22 @@ mod offset_map_utf8_byte_tests;
 #[cfg(test)]
 mod offset_map_utf8_point_tests;
 #[cfg(test)]
+mod parse_encoding_tests;
+#[cfg(test)]
 mod parse_source_tests;
 #[cfg(test)]
+mod position_layer_byte_range_tests;
+#[cfg(test)]
+mod position_layer_end_byte_tests;
+#[cfg(test)]
+mod position_layer_end_position_tests;
+#[cfg(test)]
+mod position_layer_start_byte_tests;
+#[cfg(test)]
+mod position_layer_start_position_tests;
+#[cfg(test)]
 mod position_layer_tests;
+#[cfg(test)]
+mod position_layer_text_tests;
+#[cfg(test)]
+mod utf16_parse_fixture;
