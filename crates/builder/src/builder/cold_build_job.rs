@@ -52,7 +52,7 @@ pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), W
     let delay = cold_build_delay(std::env::var(COLD_BUILD_DELAY_ENV).ok().as_deref());
     let wait = || {
         if let Some(delay) = delay {
-            wait_cold_build_delay(shared, delay);
+            wait_cold_build_delay(shared, delay, || {});
         }
     };
     let outcome = build(shared, path, wait, build_project_index);
