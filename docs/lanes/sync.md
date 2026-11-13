@@ -352,7 +352,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 - **S-30** (line 223): one index target per rebuild. The caller selects the database path once through
   `store::location::database_path`; `build_project_index`, `sync_project_index` and `discard_project_index` take it
   unchanged (`build_project_index.rs:27-34`, `discard_project_index.rs:10-12`). The cold build job selects it once
-  (`crates/builder/src/builder/cold_build_job.rs:116`).
+  (`crates/builder/src/builder/cold_build_job.rs:120`).
 - **S-32** (line 237), superseded by R-10 (`docs/RULINGS.md`, 2026-11-03): a file is one objective at roughly 150
   lines of code; comments and blank lines do not count, and a wrapped statement counts once.
 
@@ -440,7 +440,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
     runs on until it finishes. Sync re-extraction still uses `run_extraction_pool`, with no budget. Not ported yet: the
     fork's retry pass for timed-out files (index.ts:2970-3040).
 12. **Cold-build delay (test knob).** `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`, read by name only by `cold_build_knob_delay`
-    (`cold_build_knob_delay.rs:14`; `cold_build_job.rs:49` calls `cold_build_knob_wait(process_env, ...)`, which asks it; parsed by `cold_build_delay.rs`): a cold build waits that many ms after taking
+    (`cold_build_knob_delay.rs:14`; `cold_build_job` passes `process_env` (`cold_build_job.rs:45`) to `job`, which reads the knob through `cold_build_knob_wait` (`cold_build_job.rs:68`); parsed by `cold_build_delay.rs`): a cold build waits that many ms after taking
     `rebuild.pid` and before creating the database, read as the fork's `Number()` and `setTimeout` read it (blank, not a number or <= 0: no wait; below
     1 ms or above 2147483647: 1 ms; otherwise truncated to whole ms). A fenced root or an untaken `rebuild.pid` never
     waits. A builder stop ends the wait, and the build then runs to its end.
