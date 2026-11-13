@@ -1,9 +1,9 @@
 //! The parity harness's Rust half (docs/MISSION "Done" 1 and 2; crates/tessera/tests/parity/README.md).
 //!
 //! The shell half (`bin/run-harness.sh`, `tool/`, `scenarios/`) runs a tool and keeps its raw answers outside the
-//! repo; this half turns raw answers into goldens with the one normaliser and compares two answer sets. The harness
-//! reaches it through three ignored tests, `harness_normalise`, `harness_compare` and `harness_lang`, which read inputs
-//! from the environment. Other tests use hand-made answers or local cleanup fixtures, not the real fork or network.
+//! repo; this half turns raw answers into goldens with the one normaliser, compares two answer sets and judges
+//! scenario transcripts. The harness reaches it through four ignored tests, `harness_normalise`, `harness_compare`,
+//! `harness_lang` and `harness_scenarios`, which read inputs from the environment. Other tests use hand-made answers or local cleanup fixtures, not the real fork or network.
 
 mod append_burndown;
 mod build_parity_outcome;
@@ -47,8 +47,12 @@ mod read_substitutions;
 mod run_compare;
 mod run_lang;
 mod run_normalise;
+mod run_scenarios;
 mod side_substitutions;
+mod skipped_from;
 mod split_known;
+mod split_unchecked_correct;
+mod status_text_facts;
 #[cfg(test)]
 mod test_dir;
 #[cfg(test)]
@@ -107,7 +111,13 @@ mod read_substitutions_tests;
 #[cfg(test)]
 mod side_substitutions_tests;
 #[cfg(test)]
+mod skipped_from_tests;
+#[cfg(test)]
 mod split_known_tests;
+#[cfg(test)]
+mod split_unchecked_correct_tests;
+#[cfg(test)]
+mod status_text_facts_tests;
 #[cfg(test)]
 mod read_skipped_tests;
 #[cfg(test)]
@@ -137,3 +147,12 @@ mod skipped_absent_tests;
 mod compare_sh_tests;
 #[cfg(test)] mod target_dir_tests;
 #[cfg(test)] mod golden_fork_rows_tests;
+mod verdict_judgement;
+mod judge_scenario;
+mod steps_not_run;
+mod transcript_body;
+#[cfg(test)] mod transcript_body_tests;
+#[cfg(test)] mod judge_scenario_tests;
+#[cfg(test)] mod steps_not_run_tests;
+#[cfg(test)] mod scenario_steps_tests;
+#[cfg(test)] mod verdict_judgement_tests;

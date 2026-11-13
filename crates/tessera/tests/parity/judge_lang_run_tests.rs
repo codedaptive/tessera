@@ -71,15 +71,49 @@ fn a_graph_without_the_samples_language_fails() {
 }
 
 #[test]
-fn an_answered_run_without_a_json_status_fails() {
-    assert!(matches!(
+fn judge_lang_run_contract_missing_status_fails() {
+    assert_eq!(
         judge_lang_run("answered", None, "swift"),
-        LangOutcome::Failed(_)
-    ));
-    assert!(matches!(
+        LangOutcome::Failed("no status answer".into())
+    );
+}
+
+#[test]
+fn judge_lang_run_contract_unrecognised_status_fails() {
+    assert_eq!(
         judge_lang_run("answered", Some("Files: 3\n--- exit 0 ---\n"), "swift"),
-        LangOutcome::Failed(_)
-    ));
+        LangOutcome::Failed("no status answer".into())
+    );
+}
+
+#[test]
+fn judge_lang_run_contract_mcp_empty_graph_fails() {
+    let status = "**CodeGraph Status**\n\n**Total nodes:** 0\n\n**Languages:**\n- swift: 1\n--- exit 0 ---\n";
+    assert_eq!(
+        judge_lang_run("answered", Some(status), "swift"),
+        LangOutcome::Failed("the sample indexes to an empty graph".into())
+    );
+}
+
+#[test]
+fn judge_lang_run_contract_mcp_language_with_symbol_suffix_passes() {
+    let status = "**CodeGraph Status**\n\n**Total nodes:** 71913\n\n**Languages:**\n- c: 2 (1 with symbols)\n- rust: 869 (862 with symbols)\n- yaml: 12\n--- exit 0 ---\n";
+    assert_eq!(judge_lang_run("answered", Some(status), "rust"), LangOutcome::Passed);
+}
+
+#[test]
+fn judge_lang_run_contract_mcp_language_without_suffix_passes() {
+    let status = "**CodeGraph Status**\n\n**Total nodes:** 120\n\n**Languages:**\n- swift: 3\n- yaml: 1\n--- exit 0 ---\n";
+    assert_eq!(judge_lang_run("answered", Some(status), "swift"), LangOutcome::Passed);
+}
+
+#[test]
+fn judge_lang_run_contract_mcp_missing_language_fails() {
+    let status = "**CodeGraph Status**\n\n**Total nodes:** 120\n\n**Nodes by Kind:**\n- objc: 934\n\n**Languages:**\n- swift: 3\n- yaml: 1\n--- exit 0 ---\n";
+    assert_eq!(
+        judge_lang_run("answered", Some(status), "objc"),
+        LangOutcome::Failed("objc is not among the indexed languages".into())
+    );
 }
 
 #[test]

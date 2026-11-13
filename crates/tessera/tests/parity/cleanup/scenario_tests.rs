@@ -9,7 +9,7 @@ use super::{base_env, build_sandbox, fake_log, run_sh, set_var, ShRun};
 
 /// Runs scenario `name` in a folder under `root` for the fork side (the fake adapter answers for it). Returns the
 /// result and the scenario's folder.
-fn run_scenario(root: &Path, name: &str, env: &[(String, String)]) -> (ShRun, PathBuf) {
+pub(super) fn run_scenario(root: &Path, name: &str, env: &[(String, String)]) -> (ShRun, PathBuf) {
     let dir = root.join("scen").join(name);
     let script = root
         .join("crates/tessera/tests/parity/scenarios")
@@ -18,7 +18,7 @@ fn run_scenario(root: &Path, name: &str, env: &[(String, String)]) -> (ShRun, Pa
 }
 
 /// The sandbox's environment for scenario `name`, with the scenario's stop reporting whether its repo is still there.
-fn scenario_env(root: &Path, commit: &str, name: &str) -> Vec<(String, String)> {
+pub(super) fn scenario_env(root: &Path, commit: &str, name: &str) -> Vec<(String, String)> {
     let mut env = base_env(root, commit);
     let repo = root
         .join("scen")

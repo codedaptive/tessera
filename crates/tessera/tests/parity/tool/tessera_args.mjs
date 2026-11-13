@@ -1,4 +1,5 @@
-// Tessera serves nine MCP tools, without fresh waits. Keep those gates ahead of the routing below.
+// Tessera serves nine MCP tools; `--fresh` query rows are skipped (S-126).
+// Keep those gates ahead of the routing below.
 // A `-j` row of a tool Tessera's CLI also answers with -j goes to that CLI command, so the fork's CLI golden is
 // compared CLI to CLI; every other row maps to MCP through the shared fork mapping (grep --json stays MCP).
 import { mcpArgs } from './mcp_args.mjs';

@@ -1,17 +1,24 @@
 //! The writes: batches of rows, deleting or replacing a file's rows, parking, re-opening and deleting references,
-//! deleting edges or turning them back into references, metadata.
+//! deleting edges or turning them back into references (each by row id or by key), metadata.
 
 pub(super) mod batch_report;
 pub(super) mod delete_edge_rows;
+pub(super) mod delete_edge_rows_by_key;
 pub(super) mod delete_edges_by_id;
+pub(super) mod delete_edges_by_key;
 pub(super) mod delete_file_rows;
+pub(super) mod delete_references_by_key;
 pub(super) mod delete_references_by_row_id;
 pub(super) mod delete_rows_of_file;
 pub(super) mod insert_edges;
 pub(super) mod insert_nodes;
 pub(super) mod node_values;
 pub(super) mod park_references;
+pub(super) mod park_references_by_key;
+pub(super) mod parked_values;
+pub(super) mod reference_key_rows;
 pub(super) mod reference_values;
+pub(super) mod replace_edges_by_key_with_references;
 pub(super) mod replace_edges_with_references;
 pub(super) mod replace_file_rows;
 pub(super) mod replace_report;
@@ -28,6 +35,14 @@ pub use batch_report::BatchReport;
 pub use replace_report::ReplaceReport;
 pub use store_batch::StoreBatch;
 #[cfg(test)]
+mod delete_edges_by_key_tests;
+#[cfg(test)]
+mod delete_references_by_key_tests;
+#[cfg(test)]
+mod replace_edges_by_key_with_references_tests;
+#[cfg(test)]
+mod park_references_by_key_tests;
+#[cfg(test)]
 mod delete_edges_by_id_tests;
 #[cfg(test)]
 mod delete_file_rows_tests;
@@ -40,7 +55,13 @@ mod insert_nodes_tests;
 #[cfg(test)]
 mod node_values_tests;
 #[cfg(test)]
+mod delete_edge_rows_by_key_tests;
+#[cfg(test)]
+mod reference_key_rows_tests;
+#[cfg(test)]
 mod park_references_tests;
+#[cfg(test)]
+mod parked_values_tests;
 #[cfg(test)]
 mod reference_values_tests;
 #[cfg(test)]
