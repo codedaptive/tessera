@@ -74,7 +74,7 @@ for lang in $langs; do
   echo "  $lang: $state"
 done
 
-PARITY_OUTCOMES="$outcomes" PARITY_SIDE="$SIDE" make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity \
+PARITY_OUTCOMES="$outcomes" PARITY_SIDE="$SIDE" make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity GROUP=integration \
   ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_lang -- --ignored --nocapture" >"$root/lang.log" 2>&1
 rc=$?
 grep -E '^(lang |lang-samples:|  [a-z])' "$root/lang.log"
