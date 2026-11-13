@@ -90,8 +90,8 @@ where
 /// Once `rebuild.pid` is taken and the service lock dropped, `wait` runs (it reads the knob and waits its delay, as
 /// the fork reads and waits right after taking it, 4fdda779 cold-build.ts:117); a stop ends that wait and the build
 /// then runs to its end as any running job does. A fenced root or a `rebuild.pid` not taken never reads the knob nor
-/// waits. The job logs result warnings and
-/// failed-discard diagnostics, then classifies the engine's result; no builder reply carries those warnings.
+/// waits. The job logs result warnings and failed-discard diagnostics, then classifies the engine's result; no
+/// builder reply carries those warnings.
 fn build<W, F>(shared: &ServiceShared, root: &Path, wait: W, compose: F) -> Option<Result<(), WatchSyncError>>
 where
     W: FnOnce(),
