@@ -4,6 +4,7 @@ use super::has_any_possible_match::has_any_possible_match;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
 use crate::name_match::gate_language_match;
+use crate::name_match::match_by_qualified_name::erlang::erlang_existence_name;
 use crate::rust::scope::match_rust_use_bound_name;
 use crate::rust::RustCx;
 use crate::swift::type_visibility::gate_swift_type_target;
@@ -93,7 +94,8 @@ impl ReferenceResolver<'_> {
     }
 
     /// Authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted function value bypasses
-    /// framework resolution; other admitted references enter the framework pass before ordinary routing.
+    /// framework resolution; other admitted references enter the framework pass before ordinary routing. The pre-filter
+    /// looks up an Erlang reference without its call-site arity (`erlang_existence_name`).
     fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         // A bare Rust name a `use` renames, or a local binds where it is written, is what the scope says: the renamed
         // item, which no declaration carries by that name (the pre-filter would drop it), or the local (nothing).
@@ -119,7 +121,7 @@ impl ReferenceResolver<'_> {
                 .frameworks_for(r.language)
                 .iter()
                 .any(|framework| framework.claims_reference(&r.reference_name));
-        if !admitted && !has_any_possible_match(&r.reference_name, self.ctx) {
+        if !admitted && !has_any_possible_match(&erlang_existence_name(r), self.ctx) {
             return None;
         }
         if r.reference_kind == ReferenceKind::FunctionRef {
