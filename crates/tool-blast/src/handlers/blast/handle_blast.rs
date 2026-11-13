@@ -1,4 +1,4 @@
-use super::{focus_dirs_text, run_blast, BlastArgs, BlastFocus};
+use super::{focus_dirs_text, read_blast_args, run_blast, BlastArgs, BlastFocus};
 use ::repo_state::WorktreeIndexMismatch;
 use ::server_core::projects::ProjectHandle;
 use ::server_core::protocol::ToolResult;
@@ -18,8 +18,8 @@ pub fn handle_blast(
     args: &Map<String, Value>,
     _mismatch: Option<&WorktreeIndexMismatch>,
 ) -> ToolResult {
-    let blast_args = match blast_args_of_call(project, args) {
-        Ok(blast_args) => blast_args,
+    let blast_args = match read_blast_args(args) {
+        Ok(blast_args) => BlastArgs { focus: focus_of_call(project, args), ..blast_args },
         Err(guidance) => return ToolResult::text(guidance),
     };
     let store = store_over(project.graph().store());
@@ -27,33 +27,6 @@ pub fn handle_blast(
         Ok(text) => ToolResult::text(text),
         Err(error) => tool_failure(&error.to_string()),
     }
-}
-
-/// The call's inputs, each type-checked as the fork's handler checks it; a JSON null is absent.
-fn blast_args_of_call(project: &IndexedProject, args: &Map<String, Value>) -> Result<BlastArgs, &'static str> {
-    let present = |key: &str| args.get(key).filter(|value| !value.is_null());
-    let base = match present("base") {
-        None => None,
-        Some(Value::String(base)) => Some(base.clone()),
-        Some(_) => return Err("✗ base must be a git ref given as a string, e.g. \"origin/main\"."),
-    };
-    let depth = match present("depth") {
-        Some(depth) if !depth.is_string() && !depth.is_number() => {
-            return Err("✗ depth must be a positive number or \"all\".")
-        }
-        depth => depth.cloned(),
-    };
-    let format = match present("format") {
-        None => None,
-        Some(Value::String(format)) => Some(format.clone()),
-        Some(_) => return Err("✗ format must be text, markdown or json."),
-    };
-    let strict = match present("strict") {
-        None => false,
-        Some(Value::Bool(strict)) => *strict,
-        Some(_) => return Err("✗ strict must be true or false."),
-    };
-    Ok(BlastArgs { base, depth, format, strict, focus: focus_of_call(project, args) })
 }
 
 /// The session focus as it applies to this index, or `None` when the session has none. A session with a focus

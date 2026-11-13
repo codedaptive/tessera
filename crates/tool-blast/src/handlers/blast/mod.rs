@@ -7,6 +7,7 @@ mod blast_tool;
 mod blast_tool_call;
 mod focus_dirs_text;
 pub mod handle_blast;
+mod read_blast_args;
 mod resolve_depth;
 mod run_blast;
 use blast_args::BlastArgs;
@@ -15,12 +16,17 @@ use blast_focus::BlastFocus;
 pub use blast_tool::BlastTool;
 use focus_dirs_text::focus_dirs_text;
 pub use handle_blast::handle_blast;
+use read_blast_args::read_blast_args;
 use resolve_depth::resolve_depth;
 use run_blast::run_blast;
 #[cfg(test)]
 mod blast_definition_tests;
 #[cfg(test)]
+mod blast_tool_call_tests;
+#[cfg(test)]
 mod focus_dirs_text_tests;
+#[cfg(test)]
+mod read_blast_args_tests;
 #[cfg(test)]
 mod resolve_depth_tests;
 #[cfg(test)]

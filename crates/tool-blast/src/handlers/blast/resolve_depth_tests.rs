@@ -2,6 +2,11 @@ use super::resolve_depth;
 use serde_json::json;
 
 #[test]
+fn hexadecimal_string_reads_as_its_number() {
+    assert_eq!(resolve_depth(Some(&json!("0x10"))), Ok(Some(16)));
+}
+
+#[test]
 fn a_depth_past_u32_saturates() {
     assert_eq!(resolve_depth(Some(&json!(1e12))), Ok(Some(u32::MAX)));
 }
