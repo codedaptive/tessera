@@ -69,11 +69,15 @@ mod classify_path_tests;
 #[cfg(test)]
 mod definition_delta_tests;
 #[cfg(test)]
+mod definition_pairs_tests;
+#[cfg(test)]
 mod distinct_files_tests;
 #[cfg(test)]
 mod heal_zero_node_rows_tests;
 #[cfg(test)]
 mod incoming_edges_tests;
+#[cfg(test)]
+mod layered_test_reader;
 #[cfg(test)]
 mod never_parsed_tests;
 #[cfg(test)]
