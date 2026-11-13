@@ -58,7 +58,8 @@ included; the bracketed number leaves test files out. These are line counts, not
 - Own transport, the CLI or the server's session and lock-record code. Those are the server lane's
   (`docs/lanes/server.md`). `tessera builder` wiring is server's (server.md:80).
 - Own schema, SQL or store policy (`docs/lanes/store.md`, "Not here"). Sync calls `Store` methods and writes no SQL.
-- Parse or extract. Extraction is `crate::extract`'s; sync runs it on a pool (`crates/index/src/index/run_extraction_pool.rs`).
+- Parse or extract. Extraction is `crate::extract`'s; sync runs it on a pool (`crates/index/src/index/watched/` for a cold build,
+  `crates/index/src/index/run_extraction_pool.rs` for sync re-extraction).
 - Write tool text, search ranking or notices (`docs/lanes/tools.md`).
 - Load `codegraph.json` itself. The only loader call is `load_scan_config`, inside `project_scan_config`
   (`crates/watcher/src/project_index/scan_policy/project_scan_config.rs:17`).
@@ -428,6 +429,12 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
     over about 600 ms each; the measured debug rate is about 95 ms. The graph is the same whatever the batch size
     (`crates/tessera/tests/sync/index_resolution.rs:246`). A 5,000-reference resolution now commits 50 times instead of once; no
     timing has been recorded for that.
+    Cold-build extraction runs on `run_watched_pool` (`crates/index/src/index/watched/`, crate-internal). It reports
+    progress for each file that finishes out of order and once when the file it waits on passes the fork's parse budget
+    (10 s + 10 s per 100 KB, cap 20 s; fork parse-pool.ts:73-75, 140-143). It drops that file at 3x the budget and
+    records it as `parse_error` 'Parse timed out after Nms', errored (fork index.ts:2725-2738); the dropped parse's thread
+    runs on until it finishes. Sync re-extraction still uses `run_extraction_pool`, with no budget. Not ported yet: the
+    fork's retry pass for timed-out files (index.ts:2970-3040).
 
 ## Validation commands
 
