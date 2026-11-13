@@ -5,7 +5,7 @@ use super::GoModule;
 /// The module whose path equals `import_path` or is a `/`-bounded prefix of it, the longest such path winning as Go
 /// does; between modules declaring the same path, `own` (the importing file's module, considered even when `modules`
 /// does not list it). `None` for the standard library and third-party modules (fork
-/// `src/resolution/go-module.ts:58-71`, `findGoModuleForImport`).
+/// `src/resolution/go-module.ts:58-70`, `findGoModuleForImport`).
 pub(crate) fn find_go_module_for_import(
     import_path: &str,
     modules: &[GoModule],

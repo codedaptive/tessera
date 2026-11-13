@@ -3,7 +3,7 @@ use ::resolve_base::context::MemoryContext;
 
 #[test]
 fn maps_imports_using_longest_module_and_callers_own_ignored_module() {
-    // Fork index.ts:814-826,1241-1250; go-module.ts:58-81.
+    // Fork index.ts:814-828,1241-1250; go-module.ts:58-81.
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("go.mod", "module github.com/go-chi/chi/v5");
     ctx.add_disk_file("server/go.mod", "module github.com/go-chi/chi/v5/server");

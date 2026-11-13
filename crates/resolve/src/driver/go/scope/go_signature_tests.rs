@@ -2,7 +2,7 @@ use super::go_signature;
 
 #[test]
 fn a_named_function_with_a_body() {
-    // Fork name-matcher.ts:3545-3594.
+    // Fork name-matcher.ts:3545-3592.
     assert_eq!(go_signature("func f(a int) {}", 4), Some((vec![(7, 12)], 14)));
 }
 

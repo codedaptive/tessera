@@ -7,7 +7,7 @@ use super::{go_package_dir, go_package_types, go_ref_qualification, is_go_ident,
 use crate::name_match::prefer_call_site_file;
 
 /// What a Go embedding written bare (`*Manager`) names when its file's own package does not declare the name (fork
-/// `goDotImportedSupertype`, `src/resolution/name-matcher.ts:26800-26810`): the type of the project package the file
+/// `goDotImportedSupertype`, `src/resolution/name-matcher.ts:26800-26809`): the type of the project package the file
 /// dot-imports that does (`GoPackages::bare_type_dir`; one in `r`'s file first), kept as it is when the answer is
 /// already that package's; nothing when only a package from outside the project can give the name. A dotted or
 /// written-through name, or one the own package declares, keeps the answer.

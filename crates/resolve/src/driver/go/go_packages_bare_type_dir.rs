@@ -17,7 +17,7 @@ impl GoPackages {
     /// reads the name: the file's own package when it dot-imports nothing or declares the name; else the first
     /// dot-imported project package that declares it; else, for an exported name, `None` when the file dot-imports a
     /// package from outside the project and its text declares no type of that name (only that package can give it);
-    /// else the file's own package (fork `src/resolution/name-matcher.ts:26777-26792`, `goBareTypeDir`, whose `null`
+    /// else the file's own package (fork `src/resolution/name-matcher.ts:26777-26791`, `goBareTypeDir`, whose `null`
     /// is `None`).
     pub(crate) fn bare_type_dir(&self, ctx: &dyn ResolutionContext, name: &str, file: &str) -> Option<String> {
         let own = go_package_dir(file);
@@ -43,7 +43,7 @@ fn is_exported(name: &str) -> bool {
 }
 
 /// The names `type` declares anywhere in `lines` outside `//` comments, a function's own types included (fork
-/// `src/resolution/name-matcher.ts:26786-26790`).
+/// `src/resolution/name-matcher.ts:26784-26789`).
 fn type_names(lines: &[String]) -> HashSet<String> {
     let Ok(declaration) = TYPE_DECLARATION.as_ref() else {
         return HashSet::new();

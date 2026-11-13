@@ -3,7 +3,7 @@ use ::resolve_base::context::MemoryContext;
 
 #[test]
 fn clear_discards_memoized_module_and_file_contents() {
-    // Fork index.ts:791-826 and name-matcher.ts:26750-26770, cache reset.
+    // Fork index.ts:791-828 and name-matcher.ts:26742-26763, cache reset.
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("go.mod", "module example.com/old");
     ctx.add_disk_file("mux.go", "import \"fmt\"\n");

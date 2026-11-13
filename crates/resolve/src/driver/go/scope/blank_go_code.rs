@@ -1,7 +1,7 @@
 //! `blank_go_code`: Go source with comments and string contents blanked.
 
 /// `src` with its comments and the contents of its strings and runes turned to spaces, newlines kept (fork
-/// `blankGoCode`, `src/resolution/name-matcher.ts:3721-3760`). Each blanked character becomes as many spaces as it
+/// `blankGoCode`, `src/resolution/name-matcher.ts:3721-3762`). Each blanked character becomes as many spaces as it
 /// has UTF-8 bytes, so every byte offset and line of `src` stays where it was.
 pub(crate) fn blank_go_code(src: &str) -> String {
     let ranges = blanked_ranges(src.as_bytes());
@@ -18,7 +18,7 @@ pub(crate) fn blank_go_code(src: &str) -> String {
 }
 
 /// The byte ranges to blank, in order: a `//` comment to its line's end, a `/* */` comment whole, and the inside of
-/// a raw string, an interpreted string or a rune (fork lines 3733-3759). An unterminated one runs to the end; an
+/// a raw string, an interpreted string or a rune (fork lines 3733-3758). An unterminated one runs to the end; an
 /// interpreted string or rune also ends at its line's end.
 fn blanked_ranges(src: &[u8]) -> Vec<(usize, usize)> {
     let find = |from: usize, needle: &[u8]| {

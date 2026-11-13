@@ -6,8 +6,8 @@ use std::rc::Rc;
 
 use super::{GoDotImports, GoImport, GoModule};
 
-/// The memo behind Go package lookups (the fork keeps these on its resolver, `src/resolution/index.ts:791-826,
-/// 1241-1250`, and per context in `src/resolution/name-matcher.ts:26742-26770`). One instance serves one
+/// The memo behind Go package lookups (the fork keeps these on its resolver, `src/resolution/index.ts:791-828,
+/// 1241-1250`, and per context in `src/resolution/name-matcher.ts:26742-26763`). One instance serves one
 /// `ResolutionContext`; `clear` empties it after the files change.
 #[derive(Default)]
 pub(crate) struct GoPackages {

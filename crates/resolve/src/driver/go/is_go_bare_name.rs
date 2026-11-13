@@ -21,7 +21,7 @@ static STRING_LITERAL: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| Regex::new(r#""(?:[^"\\]|\\.)*"|`[^`]*`"#));
 
 /// Whether `r`'s name is written bare, so Go reads it from `r`'s own package (fork `isGoBareName`,
-/// `src/resolution/name-matcher.ts:4472-4495`): a type `Node` (variadic `...Node` too), a composite literal
+/// `src/resolution/name-matcher.ts:4472-4493`): a type `Node` (variadic `...Node` too), a composite literal
 /// `&Event{}`, a call with no receiver `Walk(v, n)`, a conversion `(*Block)(pb)`, or a route's handler `Index`
 /// spelled bare outside the line's strings. Not `parser.Node`, nor a name reached through a value: a call's column
 /// is its expression's, so `x.Get().Value()` sits at `x`. False for another language, a dotted name, or a line the
@@ -50,7 +50,7 @@ pub(crate) fn is_go_bare_name(r: &UnresolvedRef, ctx: &dyn ResolutionContext, me
 }
 
 /// A call at `name` itself, opened by `(` or `<`, with nothing before it but whitespace, an operator, an opener or
-/// one of `BARE_CALL_KEYWORDS` (fork `isReceiverLessCall`, `src/resolution/name-matcher.ts:4539-4560`, its Go path).
+/// one of `BARE_CALL_KEYWORDS` (fork `isReceiverLessCall`, `src/resolution/name-matcher.ts:4539-4563`, its Go path).
 fn is_receiver_less_call(line: &str, at: usize, name: &str) -> bool {
     let Some(after) = line[at..].strip_prefix(name) else {
         return false;
@@ -73,7 +73,7 @@ fn is_receiver_less_call(line: &str, at: usize, name: &str) -> bool {
 }
 
 /// A conversion's parenthesized type at the call's column: `(*Block)(pb)`, `( Block )(pb)` (fork
-/// `src/resolution/name-matcher.ts:4481-4485`).
+/// `src/resolution/name-matcher.ts:4481-4483`).
 fn is_parenthesized_conversion(rest: &str, name: &str) -> bool {
     let Some(inner) = rest.strip_prefix('(') else {
         return false;

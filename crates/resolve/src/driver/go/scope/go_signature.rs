@@ -4,7 +4,7 @@ use super::{go_closing, go_window, is_go_ident_byte, is_go_type_keyword};
 
 /// The parameter lists of the `func` whose keyword ends at `at` (receiver, parameters, results) as the offsets inside
 /// their parentheses, and the offset of its body's `{` (fork `goSignature`, `src/resolution/name-matcher.ts:
-/// 3545-3594`). `None` for a function type, which has no body: its result ends at a `,`, `)`, `}`, `=`, `;` or the
+/// 3545-3592`). `None` for a function type, which has no body: its result ends at a `,`, `)`, `}`, `=`, `;` or the
 /// line's end before any `{`.
 pub(super) fn go_signature(code: &str, at: usize) -> Option<(Vec<(usize, usize)>, usize)> {
     let bytes = code.as_bytes();

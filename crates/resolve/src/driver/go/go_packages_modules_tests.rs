@@ -3,7 +3,7 @@ use ::resolve_base::context::MemoryContext;
 
 #[test]
 fn root_and_indexed_go_modules_are_discovered_but_ignored_directories_are_not() {
-    // Fork index.ts:814-826.
+    // Fork index.ts:814-828.
     let mut ctx = MemoryContext::default();
     for (path, contents) in [("go.mod", "module example.com/root"), ("server/go.mod", "module example.com/server"), ("testdata/go.mod", "module example.com/test"), ("_examples/go.mod", "module example.com/examples"), ("hidden/.internal/go.mod", "module example.com/hidden"), ("unindexed/go.mod", "module example.com/unindexed")] {
         ctx.add_disk_file(path, contents);

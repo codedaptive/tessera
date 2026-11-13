@@ -21,7 +21,7 @@ fn every_name_of_the_list_is_a_local() {
 
 #[test]
 fn a_lone_name_takes_a_literal_or_new_type() {
-    // Fork name-matcher.ts:3472-3475.
+    // Fork name-matcher.ts:3472-3476.
     let found = decls("x := &pkg.T{}");
     assert_eq!(found["x"][0].type_.as_deref(), Some("pkg.T"));
     assert_eq!(found["x"][0].from.as_deref(), Some("pkg"));

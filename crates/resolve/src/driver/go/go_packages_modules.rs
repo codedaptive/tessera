@@ -11,7 +11,7 @@ impl GoPackages {
     /// The project's Go modules: the root's nearest `go.mod`, and the nearest `go.mod` of every directory holding an
     /// indexed `.go` file, so a tree holding no indexed file adds none. A module in a `testdata`, `_`- or `.`-prefixed
     /// directory is left out: the go tool ignores those, so it serves only its own files (fork
-    /// `src/resolution/index.ts:814-826`, `getGoModules`). Read once.
+    /// `src/resolution/index.ts:814-828`, `getGoModules`). Read once.
     pub(crate) fn modules(&self, ctx: &dyn ResolutionContext) -> Rc<Vec<GoModule>> {
         if let Some(found) = self.modules.borrow().as_ref() {
             return Rc::clone(found);

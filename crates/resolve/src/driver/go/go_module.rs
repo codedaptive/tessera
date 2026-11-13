@@ -1,6 +1,6 @@
 //! `GoModule`: a Go module of the project.
 
-/// A `go.mod` of the project (fork `src/resolution/go-module.ts:20-25`).
+/// A `go.mod` of the project (fork `src/resolution/go-module.ts:21-26`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct GoModule {
     /// The path its `module` directive declares, e.g. `github.com/go-chi/chi/v5`.

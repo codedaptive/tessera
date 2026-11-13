@@ -4,7 +4,7 @@ use std::cell::OnceCell;
 use std::collections::HashSet;
 
 /// What a Go file's dot imports (`import . "example.com/app/storage"`) give it (fork
-/// `src/resolution/name-matcher.ts:26742-26770`, `GoDotImports`).
+/// `src/resolution/name-matcher.ts:26733-26740`, `GoDotImports`).
 #[derive(Debug, Default)]
 pub(crate) struct GoDotImports {
     /// The project directories of the dot-imported packages, in import order.

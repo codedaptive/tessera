@@ -5,7 +5,7 @@ use ::shared::{EdgeKind, Language};
 
 #[test]
 fn clear_discards_package_and_scope_file_caches() {
-    // Fork index.ts:791-826; name-matcher.ts:3408-3421.
+    // Fork index.ts:791-828; name-matcher.ts:3408-3419.
     let mut ctx = MemoryContext::default();
     ctx.add_file("mux.go", "package chi\nfunc f() {\n init := func() {}\n init()\n}\n");
     let mut memo = GoMemo::default();

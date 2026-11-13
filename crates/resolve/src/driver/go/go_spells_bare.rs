@@ -1,7 +1,7 @@
 //! `go_spells_bare`: whether a line spells a Go name with no qualifier before it.
 
 /// Whether `line` holds `name` as a whole word that no word character or `.` precedes (fork
-/// `` new RegExp(`(?<![\\w.])${name}\\b`) ``, `src/resolution/name-matcher.ts:3121` and `4494`, whose `\w` is ASCII).
+/// `` new RegExp(`(?<![\\w.])${name}\\b`) ``, `src/resolution/name-matcher.ts:3123` and `4492`, whose `\w` is ASCII).
 pub(crate) fn go_spells_bare(line: &str, name: &str) -> bool {
     let bytes = line.as_bytes();
     let is_word = |b: u8| b.is_ascii_alphanumeric() || b == b'_';

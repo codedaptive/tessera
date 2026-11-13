@@ -9,7 +9,7 @@ use super::{go_dir_of, go_mod_module_path, GoModule, GoPackages};
 impl GoPackages {
     /// The module of the nearest `go.mod` at or above project-relative `dir` (`""` = the root), never above the
     /// project root; `None` when there is none. Every directory the walk passes is memoized, so each is read at most
-    /// once (fork `src/resolution/index.ts:791-806`, `nearestGoModule`).
+    /// once (fork `src/resolution/index.ts:791-805`, `nearestGoModule`).
     pub(crate) fn nearest_module(&self, ctx: &dyn ResolutionContext, dir: &str) -> Option<Rc<GoModule>> {
         let mut dir = dir.to_string();
         let mut walked = Vec::new();

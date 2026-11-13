@@ -19,7 +19,7 @@ fn a_local_binds_from_its_statement_end_to_its_block_end() {
 
 #[test]
 fn a_local_in_a_case_clause_ends_at_the_next_clause() {
-    // Fork name-matcher.ts:3703-3711.
+    // Fork name-matcher.ts:3702-3709.
     assert_eq!(ranges("switch {\ncase true:\n x := 1\n use(x)\ncase false:\n}\n", "x"), vec![(27, 35)]);
 }
 

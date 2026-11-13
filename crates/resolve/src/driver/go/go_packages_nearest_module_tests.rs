@@ -3,7 +3,7 @@ use ::resolve_base::context::MemoryContext;
 
 #[test]
 fn walks_to_nearest_module_and_stops_at_root() {
-    // Fork index.ts:791-806.
+    // Fork index.ts:791-805.
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("go.mod", "module github.com/go-chi/chi/v5\n");
     ctx.add_disk_file("server/go.mod", "module example.com/server\n");

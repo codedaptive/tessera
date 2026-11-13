@@ -2,7 +2,7 @@
 
 use super::GoDeclKind;
 
-/// A declared name (fork `GoDecl`, `src/resolution/name-matcher.ts:3319-3341`). Offsets are bytes into the blanked
+/// A declared name (fork `GoDecl`, `src/resolution/name-matcher.ts:3319-3340`). Offsets are bytes into the blanked
 /// source. The fork's `callee` and `value` fields are left out: nothing in this crate reads them.
 #[derive(Clone, Debug)]
 pub(crate) struct GoDecl {

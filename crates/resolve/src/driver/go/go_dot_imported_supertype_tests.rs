@@ -6,7 +6,7 @@ use ::shared::{EdgeKind, Language, NodeKind};
 
 #[test]
 fn dot_imported_supertype_retargets_the_answer() {
-    // Fork name-matcher.ts:26800-26810.
+    // Fork name-matcher.ts:26800-26809.
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("go.mod", "module example.com/project\n");
     ctx.add_file("mux.go", "package chi\nimport . \"example.com/project/middleware\"\ntype Mux struct { Handler }\n");
@@ -24,7 +24,7 @@ fn dot_imported_supertype_retargets_the_answer() {
 
 #[test]
 fn external_dot_import_leaves_embedding_unresolved() {
-    // Fork name-matcher.ts:26783-26792,26800-26805.
+    // Fork name-matcher.ts:26783-26790,26800-26805.
     let mut ctx = MemoryContext::default();
     ctx.add_file("mux.go", "package chi\nimport . \"outside.example/pkg\"\ntype Mux struct { Handler }\n");
     ctx.add_node(node("other", NodeKind::Struct, "Handler", "Handler", "other/handler.go", Language::Go, 1));

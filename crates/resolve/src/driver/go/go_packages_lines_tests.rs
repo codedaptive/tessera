@@ -3,7 +3,7 @@ use ::resolve_base::context::MemoryContext;
 
 #[test]
 fn splits_lines_stripping_cr_and_preserves_final_empty_line() {
-    // Fork name-matcher.ts:26756-26757.
+    // Fork name-matcher.ts:26751.
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("mux.go", "package chi\r\nfunc f() {}\n");
     let packages = GoPackages::default();

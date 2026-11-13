@@ -2,7 +2,7 @@
 
 use super::go_spells_bare;
 
-/// The qualifier a Go name on `line` is written through (fork `src/resolution/name-matcher.ts:3115-3122`): when the
+/// The qualifier a Go name on `line` is written through (fork `src/resolution/name-matcher.ts:3117-3123`): when the
 /// name starts at byte `at`, the identifier ending in the `.` right before it; else, when the line spells the name
 /// nowhere bare, the identifier before the first `X.name`. A qualifier is a whole word starting with a letter or `_`,
 /// at the line's start or after a character that is neither a word character nor `.`, or after `...` (a variadic

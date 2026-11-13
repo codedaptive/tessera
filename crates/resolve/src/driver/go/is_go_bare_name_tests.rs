@@ -5,7 +5,7 @@ use ::shared::{EdgeKind, Language};
 
 #[test]
 fn chained_call_tail_is_not_bare() {
-    // Fork name-matcher.ts:4472-4495,4539-4560.
+    // Fork name-matcher.ts:4472-4493,4539-4563.
     let mut ctx = MemoryContext::default();
     ctx.add_file("mux.go", "func run() { x.Get().Value() }\n");
     let mut r = uref("caller", "Value", EdgeKind::Calls.into(), "mux.go", Language::Go, 1);
@@ -15,7 +15,7 @@ fn chained_call_tail_is_not_bare() {
 
 #[test]
 fn call_after_return_is_bare() {
-    // Fork name-matcher.ts:4539-4560,4582-4585.
+    // Fork name-matcher.ts:4539-4563,4582-4585.
     let mut ctx = MemoryContext::default();
     ctx.add_file("mux.go", "func run() { return Value() }\n");
     let mut r = uref("caller", "Value", EdgeKind::Calls.into(), "mux.go", Language::Go, 1);
@@ -25,7 +25,7 @@ fn call_after_return_is_bare() {
 
 #[test]
 fn parenthesized_pointer_conversion_is_bare() {
-    // Fork name-matcher.ts:4481-4485.
+    // Fork name-matcher.ts:4481-4483.
     let mut ctx = MemoryContext::default();
     ctx.add_file("mux.go", "func run() { (*Value)(x) }\n");
     let mut r = uref("caller", "Value", EdgeKind::Calls.into(), "mux.go", Language::Go, 1);

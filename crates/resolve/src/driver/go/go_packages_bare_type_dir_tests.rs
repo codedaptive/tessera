@@ -21,7 +21,7 @@ fn no_dot_import_uses_own_package_even_when_another_has_the_name() {
 
 #[test]
 fn dot_imported_project_type_is_used_unless_own_package_declares_it() {
-    // Fork name-matcher.ts:26750-26770,26777-26784.
+    // Fork name-matcher.ts:26780-26782.
     let mut ctx = context("package chi\nimport . \"github.com/go-chi/chi/v5/middleware\"\n");
     assert_eq!(GoPackages::default().bare_type_dir(&ctx, "Handler", "mux.go"), Some("middleware".into()));
     ctx.add_node(node("own", NodeKind::TypeAlias, "Handler", "Handler", "mux.go", Language::Go, 2));
@@ -30,7 +30,7 @@ fn dot_imported_project_type_is_used_unless_own_package_declares_it() {
 
 #[test]
 fn external_dot_import_makes_unknown_exported_names_indeterminate() {
-    // Fork name-matcher.ts:26750-26770,26783-26792.
+    // Fork name-matcher.ts:26759,26783-26790.
     let ctx = context("package chi\nimport . \"example.com/external\"\nfunc f() { type Local int }\n// type Ghost int\n");
     let packages = GoPackages::default();
     assert_eq!(packages.bare_type_dir(&ctx, "External", "mux.go"), None);
@@ -41,7 +41,7 @@ fn external_dot_import_makes_unknown_exported_names_indeterminate() {
 
 #[test]
 fn relative_or_internal_dot_import_does_not_mark_outside() {
-    // Fork name-matcher.ts:26758-26767,26783-26785.
+    // Fork name-matcher.ts:26758-26759,26783.
     let ctx = context("package chi\nimport . \"example.com/unknown/internal/pkg\"\n");
     assert_eq!(GoPackages::default().bare_type_dir(&ctx, "Missing", "mux.go"), Some(".".into()));
 }

@@ -2,7 +2,7 @@
 
 use super::GoImport;
 
-/// What `go_ref_qualification` reads (fork `GoQualification`, `src/resolution/name-matcher.ts:3096-3146`). All
+/// What `go_ref_qualification` reads (fork `GoQualification`, `src/resolution/name-matcher.ts:3074-3087`). All
 /// `None` for a name written bare.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct GoQualification {

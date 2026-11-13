@@ -55,9 +55,9 @@ fn struct_field_external_handler_rejects_method_and_other_package_type() {
 
 #[test]
 fn struct_field_external_handler_keeps_other_package_type_alone() {
-    // Fork name-matcher.ts:3210-3211: a TYPE answer written through an import (`isType && !bare`) is kept by the
+    // Fork name-matcher.ts:3212: a TYPE answer written through an import (`isType && !bare`) is kept by the
     // type-position gate. The fork drops `http.Handler` -> another package's type in isVisibleAcrossFiles' Go
-    // branch (name-matcher.ts:4195-4200), a visibility rule that is not part of this gate.
+    // branch (name-matcher.ts:4194-4200), a visibility rule that is not part of this gate.
     let src = "package chi\nimport \"net/http\"\ntype Mux struct { handler http.Handler }\n";
     let ctx = project(src, vec![
         go_node("mux", NodeKind::Struct, "Mux", "Mux", "mux.go"),
@@ -72,7 +72,7 @@ fn struct_field_external_handler_keeps_other_package_type_alone() {
 
 #[test]
 fn bare_same_package_field_type_is_kept() {
-    // Fork name-matcher.ts:3205-3211.
+    // Fork name-matcher.ts:3205-3209, 3212.
     let src = "package chi\ntype Mux struct { tree *node }\ntype node struct {}\n";
     let ctx = project(src, vec![
         go_node("mux", NodeKind::Struct, "Mux", "Mux", "mux.go"),
@@ -83,7 +83,7 @@ fn bare_same_package_field_type_is_kept() {
 
 #[test]
 fn bare_field_type_retargets_other_package_to_own_package() {
-    // Fork name-matcher.ts:3212-3213.
+    // Fork name-matcher.ts:3212-3214.
     let src = "package chi\ntype Mux struct { tree *node }\n";
     let mut ctx = project(src, vec![
         go_node("mux", NodeKind::Struct, "Mux", "Mux", "mux.go"),

@@ -18,7 +18,7 @@ fn method_at_external_type_position_is_rejected() {
 
 #[test]
 fn bare_foreign_type_moves_to_own_package() {
-    // Fork name-matcher.ts:3210-3215.
+    // Fork name-matcher.ts:3212-3214.
     let mut ctx = MemoryContext::default();
     ctx.add_file("mux.go", "package chi\ntype Mux struct { tree *node }\n");
     ctx.add_file("tree.go", "package chi\ntype node struct {}\n");

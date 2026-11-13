@@ -14,7 +14,7 @@ fn client_go_init_function_literal_is_a_local() {
 
 #[test]
 fn parameter_is_bound_only_in_its_function_body() {
-    // Fork name-matcher.ts:3490-3498, 3688-3690.
+    // Fork name-matcher.ts:3518-3526, 3688-3691.
     let index = scopes("func f(p int) {\n use(p)\n}\nfunc g() {\n use(p)\n}\n");
     assert!(matches!(go_local_decl(&index, "p", 2, 1).unwrap().kind, GoDeclKind::Param));
     assert!(go_local_decl(&index, "p", 5, 1).is_none());
@@ -22,14 +22,14 @@ fn parameter_is_bound_only_in_its_function_body() {
 
 #[test]
 fn receiver_is_bound_in_its_method() {
-    // Fork name-matcher.ts:3518-3548, 3688-3690.
+    // Fork name-matcher.ts:3518-3526, 3570-3576, 3688-3691.
     let index = scopes("func (r *Thing) run() {\n use(r)\n}\n");
     assert!(matches!(go_local_decl(&index, "r", 2, 1).unwrap().kind, GoDeclKind::Param));
 }
 
 #[test]
 fn short_declaration_binds_both_names_after_the_statement() {
-    // Fork name-matcher.ts:3449-3465, 3698-3713.
+    // Fork name-matcher.ts:3450-3481, 3700-3713.
     let index = scopes("func f() {\n use(a, b)\n a, b := f()\n use(a, b)\n}\n");
     for name in ["a", "b"] {
         assert!(go_local_decl(&index, name, 2, 1).is_none());
@@ -40,7 +40,7 @@ fn short_declaration_binds_both_names_after_the_statement() {
 
 #[test]
 fn header_binding_covers_if_and_else_but_not_after() {
-    // Fork name-matcher.ts:3465, 3637-3660, 3695-3697.
+    // Fork name-matcher.ts:3466-3468, 3662-3681, 3696-3698.
     let index = scopes("func f() {\n if err := x(); err != nil {\n  use(err)\n } else {\n  use(err)\n }\n use(err)\n}\n");
     for line in [3, 5] {
         assert!(matches!(go_local_decl(&index, "err", line, 2).unwrap().kind, GoDeclKind::Header));
@@ -50,7 +50,7 @@ fn header_binding_covers_if_and_else_but_not_after() {
 
 #[test]
 fn case_binding_ends_at_the_next_case() {
-    // Fork name-matcher.ts:3465, 3700-3709.
+    // Fork name-matcher.ts:3468, 3700-3709.
     let index = scopes("func f() {\n select {\n case v := <-ch:\n  use(v)\n case <-done:\n  use(v)\n }\n}\n");
     assert!(matches!(go_local_decl(&index, "v", 4, 2).unwrap().kind, GoDeclKind::Case));
     assert!(go_local_decl(&index, "v", 6, 2).is_none());
@@ -58,35 +58,35 @@ fn case_binding_ends_at_the_next_case() {
 
 #[test]
 fn package_variable_is_not_local() {
-    // Fork name-matcher.ts:3692-3694.
+    // Fork name-matcher.ts:3693-3695.
     let index = scopes("var x int\nfunc f() {\n use(x)\n}\n");
     assert!(go_local_decl(&index, "x", 3, 1).is_none());
 }
 
 #[test]
 fn composite_literal_records_qualified_type() {
-    // Fork name-matcher.ts:3466-3473.
+    // Fork name-matcher.ts:3469-3475.
     let index = scopes("func f() {\n x := &pkg.T{}\n use(x)\n}\n");
     assert_eq!(go_local_decl(&index, "x", 3, 1).unwrap().type_.as_deref(), Some("pkg.T"));
 }
 
 #[test]
 fn qualified_call_records_value_package() {
-    // Fork name-matcher.ts:3473-3474.
+    // Fork name-matcher.ts:3476.
     let index = scopes("func f() {\n c := clocktesting.NewFakeClock()\n use(c)\n}\n");
     assert_eq!(go_local_decl(&index, "c", 3, 1).unwrap().from.as_deref(), Some("clocktesting"));
 }
 
 #[test]
 fn var_records_its_written_type() {
-    // Fork name-matcher.ts:3479-3487.
+    // Fork name-matcher.ts:3485-3498.
     let index = scopes("func f() {\n var o refresh.Options\n use(o)\n}\n");
     assert_eq!(go_local_decl(&index, "o", 3, 1).unwrap().type_.as_deref(), Some("refresh.Options"));
 }
 
 #[test]
 fn grouped_parameters_share_the_written_type() {
-    // Fork name-matcher.ts:3574-3603.
+    // Fork name-matcher.ts:3599-3629.
     let index = scopes("func f(a, b int, c string) {\n use(a, b, c)\n}\n");
     for name in ["a", "b"] {
         assert_eq!(go_local_decl(&index, name, 2, 1).unwrap().type_.as_deref(), Some("int"));
@@ -96,7 +96,7 @@ fn grouped_parameters_share_the_written_type() {
 
 #[test]
 fn unnamed_parameter_types_declare_no_names() {
-    // Fork name-matcher.ts:3570-3603.
+    // Fork name-matcher.ts:3599-3629.
     let index = scopes("func f(int, pkg.T) {\n use(int, pkg, T)\n}\n");
     for name in ["int", "pkg", "T"] {
         assert!(go_local_decl(&index, name, 2, 1).is_none());
@@ -105,14 +105,14 @@ fn unnamed_parameter_types_declare_no_names() {
 
 #[test]
 fn function_type_inside_slice_declares_no_parameter() {
-    // Fork name-matcher.ts:3490-3495.
+    // Fork name-matcher.ts:3518-3519.
     let index = scopes("var fs []func(x int)\nfunc f() {\n use(x)\n}\n");
     assert!(go_local_decl(&index, "x", 3, 1).is_none());
 }
 
 #[test]
 fn comment_and_string_contents_do_not_declare_names() {
-    // Fork name-matcher.ts:3721-3760, 3449-3465.
+    // Fork name-matcher.ts:3721-3761, 3450-3481.
     let index = scopes("func f() {\n // ghost := f()\n s := \"phantom := f()\"\n use(ghost, phantom, s)\n}\n");
     assert!(go_local_decl(&index, "ghost", 4, 1).is_none());
     assert!(go_local_decl(&index, "phantom", 4, 1).is_none());

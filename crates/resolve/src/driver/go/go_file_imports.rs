@@ -29,7 +29,7 @@ static IDENTIFIER: LazyLock<Result<Regex, regex::Error>> =
 /// An import spec as written: its name (`None` when unaliased, `.` for a dot import) and its path.
 type Spec = (Option<String>, String);
 
-/// The names `content`'s imports bind, in the fork's order (fork `src/resolution/import-resolver.ts:2326-2379`,
+/// The names `content`'s imports bind, in the fork's order (fork `src/resolution/import-resolver.ts:2326-2375`,
 /// `extractGoImports`): each import's alias, else its path's last element (a dot import too), dropping an unaliased
 /// import's name that another import is given explicitly; then the names goimports assumes (`assumed_imports`). Only
 /// the text before the first other top-level declaration is read, with its comments blanked.
@@ -51,7 +51,7 @@ pub(crate) fn go_file_imports(content: &str) -> Vec<GoImport> {
     mappings
 }
 
-/// The single imports, then each block's specs (fork `src/resolution/import-resolver.ts:2332-2348`).
+/// The single imports, then each block's specs (fork `src/resolution/import-resolver.ts:2333-2348`).
 fn go_import_specs(code: &str) -> Vec<Spec> {
     let capture = |c: regex::Captures| (c.get(1).map(|m| m.as_str().to_string()), c[2].to_string());
     let mut specs = Vec::new();
@@ -67,7 +67,7 @@ fn go_import_specs(code: &str) -> Vec<Spec> {
 }
 
 /// For each unaliased import, the name goimports assumes for its path, when no binding has it and no other unaliased
-/// import assumes it too, in first-assumed order (fork `src/resolution/import-resolver.ts:2365-2378`).
+/// import assumes it too, in first-assumed order (fork `src/resolution/import-resolver.ts:2363-2373`).
 fn assumed_imports(specs: &[Spec], bound: &HashSet<String>) -> Vec<GoImport> {
     let mut assumed: Vec<(String, Vec<&str>)> = Vec::new();
     for (_, source) in specs.iter().filter(|(name, _)| name.is_none()) {

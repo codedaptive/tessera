@@ -3,7 +3,7 @@ use ::resolve_base::context::MemoryContext;
 
 #[test]
 fn clear_discards_the_cached_file_index() {
-    // Fork name-matcher.ts:3410-3421; clear is this port's cache-reset contract.
+    // Fork name-matcher.ts:3408-3419; clear is this port's cache-reset contract.
     let mut ctx = MemoryContext::default();
     ctx.add_disk_file("f.go", "func f() {\n old := f()\n use(old)\n}\n");
     let mut memo = GoScopes::default();

@@ -20,7 +20,7 @@ impl GoPackages {
     /// The packages `file` dot-imports, read from its lines up to the first other top-level declaration: the project
     /// directory of each one the project holds, and whether one is from outside the project. A relative or
     /// `/internal/` path is the project's own, mapped or not, so it is neither (fork
-    /// `src/resolution/name-matcher.ts:26750-26770`, `goDotImports`).
+    /// `src/resolution/name-matcher.ts:26745-26763`, `goDotImports`).
     pub(crate) fn dot_imports(&self, ctx: &dyn ResolutionContext, file: &str) -> Rc<GoDotImports> {
         if let Some(hit) = self.dot_imports.borrow().get(file) {
             return Rc::clone(hit);

@@ -8,7 +8,7 @@ use super::GoPackages;
 
 impl GoPackages {
     /// `file`'s lines split at `\n` or `\r\n`, a final empty line kept; `None` for a file that cannot be read (fork
-    /// `src/resolution/name-matcher.ts:26756-26757`, `readFile(...).split(/\r?\n/)`).
+    /// `src/resolution/name-matcher.ts:26751`, `readFile(...).split(/\r?\n/)`).
     pub(crate) fn lines(&self, ctx: &dyn ResolutionContext, file: &str) -> Option<Rc<Vec<String>>> {
         if let Some(hit) = self.lines.borrow().get(file) {
             return hit.clone();

@@ -7,12 +7,12 @@ use regex::Regex;
 
 use super::{go_block_at, go_header_blocks, go_statement_end, GoDecl, GoDeclKind, GoScopeIndex};
 
-/// A line opening the next `case` or `default:` clause (fork line 3706).
+/// A line opening the next `case` or `default:` clause (fork line 3704).
 static CLAUSE: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r"\n[ \t]*(?:case(?:[^A-Za-z0-9_]|$)|default[ \t]*:)").ok());
 
 /// Every `(start, end, declaration)` range binding `name` in `index`, read once per name (fork `goScopesOf`,
-/// `src/resolution/name-matcher.ts:3684-3716`). A parameter binds in its function's body; a header's name in its
+/// `src/resolution/name-matcher.ts:3684-3714`). A parameter binds in its function's body; a header's name in its
 /// statement's blocks; any other name from its statement's end to its block's end, or to the next `case` clause of
 /// that block. A name declared outside every block is package-level and binds nothing here.
 pub(super) fn go_scopes_of(index: &GoScopeIndex, name: &str) -> Rc<Vec<(usize, usize, GoDecl)>> {

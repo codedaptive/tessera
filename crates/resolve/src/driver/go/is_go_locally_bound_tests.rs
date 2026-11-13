@@ -5,7 +5,7 @@ use ::shared::{EdgeKind, Language};
 
 #[test]
 fn local_declaration_is_visible_after_its_statement() {
-    // Fork name-matcher.ts:3359-3378,3404-3406.
+    // Fork name-matcher.ts:3359-3372,3404-3406.
     let mut ctx = MemoryContext::default();
     ctx.add_file("mux.go", "package chi\nfunc run() {\n init := func(t int) {}\n init(1)\n}\n");
     let mut r = uref("caller", "init", EdgeKind::Calls.into(), "mux.go", Language::Go, 4);
@@ -15,7 +15,7 @@ fn local_declaration_is_visible_after_its_statement() {
 
 #[test]
 fn local_declaration_is_not_visible_before_its_statement() {
-    // Fork name-matcher.ts:3359-3378,3404-3406.
+    // Fork name-matcher.ts:3359-3372,3404-3406.
     let mut ctx = MemoryContext::default();
     ctx.add_file("mux.go", "package chi\nfunc run() {\n init(1)\n init := func(t int) {}\n}\n");
     let mut r = uref("caller", "init", EdgeKind::Calls.into(), "mux.go", Language::Go, 3);
