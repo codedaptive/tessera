@@ -28,8 +28,24 @@ pub(crate) use system_clock::SystemClock;
 #[cfg(test)]
 pub(crate) use virtual_clock::VirtualClock;
 #[cfg(test)]
+mod watched_test_support;
+#[cfg(test)]
+mod lock_pool_tests;
+#[cfg(test)]
 mod run_watched_pool_tests;
 #[cfg(test)]
-mod system_clock_tests;
+mod settle_watched_pool_tests;
 #[cfg(test)]
-mod virtual_clock_tests;
+mod spawn_watched_worker_tests;
+#[cfg(test)]
+mod system_clock_new_tests;
+#[cfg(test)]
+mod system_clock_pool_clock_tests;
+#[cfg(test)]
+mod virtual_clock_new_tests;
+#[cfg(test)]
+mod virtual_clock_pool_clock_tests;
+#[cfg(test)]
+mod wait_changed_tests;
+#[cfg(test)]
+mod wait_for_head_tests;

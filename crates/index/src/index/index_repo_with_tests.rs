@@ -6,28 +6,16 @@ mod integration {
 
     use ::repo_state::git::temp_dir;
     use ::resolve::frameworks::FrameworkResolver;
-    use ::shared::{ExtractionError, Language, Severity};
+    use ::shared::Language;
     use ::store::Store;
 
     use super::super::index_seams::IndexSeams;
-    use super::super::index_test_support::write;
-    use super::super::timed_out_bundle::timed_out_bundle;
+    use super::super::index_test_support::{timeout_entry, write};
     use super::super::watched::VirtualClock;
-    use super::super::{extract_one, index_repo_with, FileOutcome, IndexOptions, IndexPhase, IndexProgress};
+    use super::super::{extract_one, index_repo_with, IndexOptions, IndexPhase, IndexProgress};
     use crate::NoSearchSink;
 
     const SLOW_TEXT: &str = "pub fn slow() {}\n";
-
-    fn timeout_entry(path: &str) -> ExtractionError {
-        ExtractionError {
-            message: "Parse timed out after 30000ms".to_string(),
-            code: Some("parse_error".to_string()),
-            file_path: Some(path.to_string()),
-            line: None,
-            column: None,
-            severity: Severity::Error,
-        }
-    }
 
     #[test]
     fn a_file_silent_for_three_budgets_is_recorded_timed_out_and_its_late_result_dropped() {
@@ -83,25 +71,5 @@ mod integration {
         assert!(!store.nodes_by_file("src/c.rs").unwrap().is_empty());
         assert_eq!((result.files_errored, result.files_indexed), (1, 2));
         assert!(result.errors.contains(&timeout_entry("src/slow.rs")));
-    }
-
-    #[test]
-    fn a_timed_out_file_is_recorded_with_its_text_no_nodes_and_the_timeout() {
-        let dir = temp_dir("timed-out-bundle");
-        write(&dir, "src/t.rs", "pub fn t() {}\n");
-        let bundle = timed_out_bundle(&dir, "src/t.rs", &HashMap::new(), 7, Duration::from_secs(30));
-        assert_eq!(bundle.outcome, FileOutcome::Errored);
-        assert!(bundle.record.is_some());
-        assert!(bundle.nodes.is_empty());
-        assert_eq!(bundle.errors, vec![timeout_entry("src/t.rs")]);
-        assert_eq!(bundle.text.as_deref(), Some("pub fn t() {}\n"));
-    }
-
-    #[test]
-    fn a_timed_out_file_that_is_gone_is_a_read_error_with_no_record() {
-        let dir = temp_dir("timed-out-bundle-gone");
-        let bundle = timed_out_bundle(&dir, "src/gone.rs", &HashMap::new(), 7, Duration::from_secs(30));
-        assert_eq!(bundle.outcome, FileOutcome::ReadError);
-        assert!(bundle.record.is_none());
     }
 }
