@@ -4,6 +4,14 @@ use super::SessionCall;
 use crate::allowlist::ToolAllowlist;
 
 #[test]
+fn fresh_sync_defaults_to_none() {
+    let state = Mutex::new(None);
+    let allowlist = ToolAllowlist { names: None, told: false };
+    assert!(SessionCall::new(&state, false, &allowlist).fresh_sync.is_none());
+    assert!(SessionCall::new(&state, true, &allowlist).fresh_sync.is_none());
+}
+
+#[test]
 fn preserves_the_session_state_reference() {
     let first = Mutex::new(None);
     let second = Mutex::new(None);
