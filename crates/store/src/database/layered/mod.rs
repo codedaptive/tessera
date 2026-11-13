@@ -1,36 +1,56 @@
-//! The layered read API: the traits a reader can read the index through, and `Store`'s single-layer impls.
+//! The layered read and write API: the traits a reader reads the index through and a writer writes it through, and
+//! `Store`'s single-layer impls.
 
 mod catalog_reads;
 mod count_reads;
 mod edge_reads;
+mod edge_writes;
 mod file_reads;
+mod file_writes;
 mod index_layer;
 mod index_read;
+mod index_write;
 mod layer_id;
+mod metadata_writes;
 mod node_reads;
 mod reference_reads;
+mod reference_writes;
 mod stats_reads;
 mod store_catalog_reads;
 mod store_count_reads;
 mod store_edge_reads;
+mod store_edge_writes;
 mod store_file_reads;
+mod store_file_writes;
 mod store_index_layer;
+mod store_metadata_writes;
 mod store_node_reads;
 mod store_reference_reads;
+mod store_reference_writes;
 mod store_stats_reads;
+mod store_synthesis_writes;
+mod synthesis_writes;
 pub use catalog_reads::CatalogReads;
 pub use count_reads::CountReads;
 pub use edge_reads::EdgeReads;
+pub use edge_writes::EdgeWrites;
 pub use file_reads::FileReads;
+pub use file_writes::FileWrites;
 pub use index_layer::IndexLayer;
 pub use index_read::IndexRead;
+pub use index_write::IndexWrite;
 pub use layer_id::LayerId;
+pub use metadata_writes::MetadataWrites;
 pub use node_reads::NodeReads;
 pub use reference_reads::ReferenceReads;
+pub use reference_writes::ReferenceWrites;
 pub use stats_reads::StatsReads;
+pub use synthesis_writes::SynthesisWrites;
 
 #[cfg(test)]
 mod index_read_tests;
+#[cfg(test)]
+mod index_write_tests;
 #[cfg(test)]
 mod layer_id_tests;
 #[cfg(test)]

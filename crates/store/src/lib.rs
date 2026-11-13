@@ -7,6 +7,8 @@
 //! `CountReads`, `CatalogReads`, `StatsReads`): the reads a reader can make of the index, with `Store` as a single
 //! layer. `StatsReads` answers BM25 counts in `SearchTotals` and per-term maps, over the tokens
 //! `node_search_tokens` gives a node.
+//! The write API is `IndexWrite` and its parts (`FileWrites`, `EdgeWrites`, `ReferenceWrites`, `MetadataWrites`,
+//! `SynthesisWrites`): the writes a writer makes, naming rows by key, never by rowid, with `Store` as a single layer.
 
 mod database;
 pub mod location;
@@ -24,17 +26,22 @@ pub use database::CountReads;
 pub use database::DominantFileResult;
 pub use database::EdgeKey;
 pub use database::EdgeReads;
+pub use database::EdgeWrites;
 pub use database::FileReads;
+pub use database::FileWrites;
 pub use database::GraphCounts;
 pub use database::ImportInto;
 pub use database::IndexLayer;
 pub use database::IndexRead;
+pub use database::IndexWrite;
 pub use database::LayerId;
+pub use database::MetadataWrites;
 pub use database::NameSubstringMatch;
 pub use database::NameSubstringOptions;
 pub use database::NodeReads;
 pub use database::ReferenceKey;
 pub use database::ReferenceReads;
+pub use database::ReferenceWrites;
 pub use database::ReplaceReport;
 pub use database::ResolutionEdge;
 pub use database::SearchTotals;
@@ -43,6 +50,7 @@ pub use database::StoreBatch;
 pub use database::StatsReads;
 pub use database::StoreError;
 pub use database::SynthesisReplaceReport;
+pub use database::SynthesisWrites;
 pub use database::TruncateOutcome;
 pub use database::WAL_HEAL_THRESHOLD_BYTES;
 #[cfg(test)]
