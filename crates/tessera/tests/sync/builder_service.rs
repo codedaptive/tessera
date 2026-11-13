@@ -207,7 +207,12 @@ fn a_maintenance_window_queued_before_a_sync_lets_the_sync_finish_first_and_answ
 
     let tails: Vec<String> = jobs.all().iter().map(|line| line.split_once(' ').unwrap().1.to_string()).collect();
     let released = tails.iter().position(|tail| tail.starts_with("job end maintain-kit-release ")).unwrap();
-    let starts: Vec<&String> = tails[released + 1..].iter().filter(|tail| tail.starts_with("job start ")).collect();
+    // A watch-sync of the fixture's own file events can queue at any time; the order under test is the sync's and
+    // the window's, so watch-sync jobs are left out.
+    let starts: Vec<&String> = tails[released + 1..]
+        .iter()
+        .filter(|tail| tail.starts_with("job start ") && !tail.starts_with("job start watch-sync "))
+        .collect();
     assert_eq!(starts.first().map(|tail| tail.as_str()), Some(format!("job start sync {root}").as_str()), "{tails:?}");
     assert_eq!(starts.len(), 6, "then the second window's five jobs: {tails:?}");
     service.stop(LONG);
