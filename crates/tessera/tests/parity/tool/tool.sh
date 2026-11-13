@@ -19,15 +19,17 @@
 #                               <json> has `"fresh": true`: it has no fresh wait
 #   jobs                        the index builder's jobs so far, in order: "<start|end> <kind> <root>[ <status>]",
 #                               read from the state dir's builder.log (both tools); empty when there is none
-#   open-dbs                    the index databases the machine server holds open, sorted, one per line (both
-#                               tools; empty when no server runs)
+#   open-dbs [server|builder]   the index databases the machine server (the default) or the builder holds open,
+#                               sorted, one per line (both tools; empty when that process does not run); any other
+#                               argument is a usage error
 #   stop                        stop the machine server and the builder of this state dir
 #
 # Environment: PARITY_STATE (absolute state dir; one per run, never the live ~/.codegraph), PARITY_HOME (sandbox
 # HOME), PARITY_FORK (fork only: the built checkout); optional PARITY_IDLE_MS (how long an unused database stays
 # open; both tools hand it to their server as CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS) and PARITY_COLD_BUILD_DELAY_MS
-# (fork only: holds each cold build open that long, so a queue can be observed; Tessera has no such hold and skips
-# (exit 4) an index run while it is set).
+# (holds each cold build open that long, so a queue can be observed; both tools hand it to their builder as
+# CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS). Every Tessera child also runs with CODEGRAPH_BUILDER_EXIT_GRACE_MS=0, so its
+# builder exits at stop.
 # Tessera: TESSERA_BIN (executable regular file), optional TESSERA_COMMIT (version label; otherwise binary sha256).
 # PARITY_READY_POLL_S (default 2) and PARITY_READY_TIMEOUT_S (default 1200) bound Tessera's status readiness polling
 # and its `init -y .` run (index takes up to twice the timeout: init, then the poll);
@@ -45,9 +47,10 @@ case "${1:-}" in
     shift
     # Tessera's server reads the idle timeout under this name (crates/cli-support/src/serve_env_from_process.rs).
     [ -n "${PARITY_IDLE_MS:-}" ] && export CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS="$PARITY_IDLE_MS"
+    [ -n "${PARITY_COLD_BUILD_DELAY_MS:-}" ] && export CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS="$PARITY_COLD_BUILD_DELAY_MS"
     # The scenario gate answers jobs and open-dbs and skips what Tessera does not serve; it hands the rest on.
     case "${1:-}" in
-      jobs|open-dbs|call|index) exec sh "$here/tessera_gate.sh" "$@" ;;
+      jobs|open-dbs|call) exec sh "$here/tessera_gate.sh" "$@" ;;
       *) exec sh "$here/tessera.sh" "$@" ;;
     esac ;;
   *) echo "usage: tool/tool.sh <fork|tessera> <verb> [args...]" >&2; exit 2 ;;
