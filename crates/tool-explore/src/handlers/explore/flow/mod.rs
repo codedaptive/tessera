@@ -54,6 +54,8 @@ mod longest_named_chain;
 pub(crate) use longest_named_chain::longest_named_chain;
 mod member_declaration;
 pub(crate) use member_declaration::MemberDeclaration;
+mod polymorphic_section;
+pub(crate) use polymorphic_section::polymorphic_section;
 mod polymorphic_section_due;
 pub(crate) use polymorphic_section_due::polymorphic_section_due;
 mod resolve_named_flow;
@@ -112,6 +114,8 @@ mod focus_named_flow_tests;
 mod longest_named_chain_tests;
 #[cfg(test)]
 mod polymorphic_section_due_tests;
+#[cfg(test)]
+mod polymorphic_section_tests;
 #[cfg(test)]
 mod resolve_named_flow_tests;
 #[cfg(test)]
