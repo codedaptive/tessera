@@ -2,8 +2,8 @@
 //! `../kernel/grammars`, and the grammars of languages the kernel lacks from this crate's `grammars/` (S-113).
 //!
 //! The kernel declares its five functions itself (`kernel/src/langs.rs`) and calls them; for those this crate only has
-//! to be linked, which `crates/kernel/src/lib.rs` ensures with `extern crate kernel_grammars`. The others are called by
-//! the extract crate of their language. Each returns the grammar's `TSLanguage` pointer.
+//! to be linked, which `crates/kernel/src/lib.rs` ensures with `extern crate kernel_grammars`. The others are for the
+//! extract crate of their language, which will call them when it lands (S-113); nothing calls them yet. Each returns the grammar's `TSLanguage` pointer.
 
 extern "C" {
     /// The Kotlin grammar.
