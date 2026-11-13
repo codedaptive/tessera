@@ -65,7 +65,7 @@ pub fn read_again(set: &ChangeSet) -> Vec<String> {
 }
 
 /// How many probe files `first_named_with_probes` writes before it fails: each probe is a fresh write the OS must
-/// report, so three nameless rescans in a row after three probes are a watcher that never names, not one dropped
+/// report, so a fourth nameless rescan in a row, after three probes, is a watcher that never names, not one dropped
 /// burst.
 const MAX_PROBES: usize = 3;
 
