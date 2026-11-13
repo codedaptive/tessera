@@ -8,5 +8,7 @@ pub struct ParityOutcome {
     pub right: AnswerSet,
     pub differences: Vec<(Difference, Option<&'static str>)>,
     pub known: Vec<(Difference, String)>,
+    /// Keys whose left answer came from the fork's CLI goldens (`cli_reference`), in key order.
+    pub cli: Vec<AnswerKey>,
     pub skipped: Vec<(AnswerKey, String)>,
 }
