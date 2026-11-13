@@ -77,7 +77,8 @@ where
     build_with_wait(shared, root, || {}, compose)
 }
 
-/// Lets tests observe when the knob wait runs; the job passes `wait_cold_build_delay` and `build_project_index`.
+/// Lets tests observe when the knob wait runs; the job passes a closure that runs `wait_cold_build_delay` only when
+/// the knob is set, and `build_project_index`.
 #[cfg(test)]
 pub(super) fn build_with_wait<W, F>(shared: &ServiceShared, root: &Path, wait: W, compose: F) -> Result<(), WatchSyncError>
 where
