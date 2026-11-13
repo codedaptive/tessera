@@ -32,7 +32,7 @@ type Spec = (Option<String>, String);
 /// The names `content`'s imports bind, in the fork's order (fork `src/resolution/import-resolver.ts:2326-2375`,
 /// `extractGoImports`): each import's alias, else its path's last element, dropping an unaliased import's name that
 /// another import is given explicitly; a dot import in an import block is listed under its last element, while a
-/// single-line `import . "path"` binds nothing (`import-resolver.ts:2334` takes only an identifier as the name, `:2342`
+/// single-line `import . "path"` binds nothing (`import-resolver.ts:2334` takes only an identifier as the name, `:2343`
 /// also accepts `.`); then the names goimports assumes (`assumed_imports`). Only the text before the first other
 /// top-level declaration is read, with its comments blanked.
 pub(crate) fn go_file_imports(content: &str) -> Vec<GoImport> {
