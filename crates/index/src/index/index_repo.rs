@@ -18,10 +18,10 @@ use ::store::StoreError;
 /// worker takes it, `IndexSeams::default`'s: `parse_budget` of its size on disk in bytes where the fork counts the JS
 /// string length (10 s, plus 10 s per whole 100,000, at most 20 s: `src/extraction/parse-pool.ts`:73-75, 140-143), or
 /// of 0 bytes when it cannot be read. A file with no result after `ABANDON_MULTIPLIER` (3, parse-pool.ts:87)
-/// budgets is not waited for: it is recorded with its text, no nodes and a `parse_error` "Parse timed out after Nms" (`timed_out_bundle`) and counted errored,
-/// and its worker's late result is dropped (fork `onHardTimeout` and `recordParseFailure`,
-/// `src/extraction/parse-pool.ts`:507-520, `index.ts`:2725-2738). The fork's retry pass for timed-out files is not
-/// run. Then, unless `options.resolve` is off, resolves the stored references over the store
+/// budgets is not waited for: it is recorded with its text, no nodes and a `parse_error` "Parse timed out after
+/// Nms" (`timed_out_bundle`) and counted errored, and its worker's late result is dropped (fork `onHardTimeout`
+/// and `recordParseFailure`, `src/extraction/parse-pool.ts`:507-520, `index.ts`:2725-2738). The fork's retry pass
+/// for timed-out files is not run. Then, unless `options.resolve` is off, resolves the stored references over the store
 /// (`resolve_step`) and, when resolution ran, synthesizes callback edges over the resolved graph
 /// (`synthesize_store`, `synthesis_step`), setting `SYNTHESIS_PENDING_KEY` to `"0"` when that succeeded. `store` is
 /// expected empty (a cold build deletes no row it did not write: resolution deletes only the reference rows it
