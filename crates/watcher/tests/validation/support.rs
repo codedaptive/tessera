@@ -68,3 +68,46 @@ pub fn read_again(set: &ChangeSet) -> Vec<String> {
 pub fn next(sets: &Receiver<ChangeSet>) -> ChangeSet {
     sets.recv_timeout(FILE_EVENT_HANG_GUARD).expect("a change set before the file-event hang guard expires")
 }
+
+/// The first change set that names a path (in `added`, `changed` or `removed`), with the probe files written while
+/// waiting for it, each wait under `next`'s hang guard. A set that names nothing must be a full rescan: FSEvents
+/// coalesces or drops its history under load (notify reports MustScanSubDirs as a rescan of the folder), the
+/// watcher sets `full_rescan` (crates/watcher/src/watcher/watch_state_handle_event.rs:44-48) and names nothing for a
+/// known folder (watch_state_handle_path.rs:28-32), and the dropped file's own event never comes: `ChangeSet`'s
+/// "the OS dropped events" (change_set.rs:13-15). After each such set this writes a new file `src/probe{n}.rs` under
+/// the watched subfolder and waits again, so a watcher that only ever rescans never names a probe and fails at the
+/// hang guard.
+pub fn first_named_with_probes(sets: &Receiver<ChangeSet>, root: &Path) -> (ChangeSet, Vec<String>) {
+    let mut probes = Vec::new();
+    loop {
+        let set = next(sets);
+        if !(set.added.is_empty() && set.changed.is_empty() && set.removed.is_empty()) {
+            return (set, probes);
+        }
+        assert!(set.full_rescan, "a set that names nothing must be a full rescan: {set:?}");
+        let probe = format!("src/probe{}.rs", probes.len());
+        write(root, &probe, "fn p() {}");
+        eprintln!("outcome: the OS dropped events; rescan-only set, probe {probe} written: {set:?}");
+        probes.push(probe);
+    }
+}
+
+/// Checks a set from `first_named_with_probes`. With no probes the test's own event was named, so the set reads
+/// again exactly `read` and removes exactly `removed`. With probes the OS dropped that event, so every path named
+/// must be one of the test's paths or a probe; probes are new files, read again and never removed.
+pub fn assert_named(set: &ChangeSet, probes: &[String], read: &[&str], removed: &[&str]) {
+    if probes.is_empty() {
+        eprintln!("outcome: the test's own paths were named, full_rescan {}: {set:?}", set.full_rescan);
+        assert_eq!(read_again(set), read, "{set:?}");
+        assert_eq!(set.removed, removed, "{set:?}");
+        return;
+    }
+    eprintln!("outcome: named after {} probe(s), full_rescan {}: {set:?}", probes.len(), set.full_rescan);
+    for path in read_again(set) {
+        let known = read.contains(&path.as_str()) || probes.contains(&path);
+        assert!(known, "{path} is neither the test's nor a probe: {set:?}");
+    }
+    for path in &set.removed {
+        assert!(removed.contains(&path.as_str()), "{path} is not an expected removal: {set:?}");
+    }
+}
