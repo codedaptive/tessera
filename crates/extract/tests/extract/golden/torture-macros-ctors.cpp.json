@@ -1,87 +1,4 @@
 {
-  "edges": [
-    {
-      "kind": "contains",
-      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
-      "target": "method:2ea1f4137a11a0863dc001320a6553d4"
-    },
-    {
-      "kind": "contains",
-      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
-      "target": "method:56abbc29e06f18840ab8e081a5955345"
-    },
-    {
-      "kind": "contains",
-      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
-      "target": "method:7e714128b5b3c81a4e4f571a142197ba"
-    },
-    {
-      "kind": "contains",
-      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
-      "target": "method:b217696d4c9200c72b43c9cfd0aa2b03"
-    },
-    {
-      "kind": "contains",
-      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
-      "target": "method:f73f31bd6cc45134433935ad6eaae9f9"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture-macros-ctors.cpp",
-      "target": "class:185f6260a8d5b738c53be0accb2a4e19"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture-macros-ctors.cpp",
-      "target": "constant:1663b3dde4815fdb3539bc603e4d8688"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture-macros-ctors.cpp",
-      "target": "constant:aed73ca408a5e718204187385ca24747"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture-macros-ctors.cpp",
-      "target": "function:b3507638f9afee3fde16cc943fd670cf"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture-macros-ctors.cpp",
-      "target": "function:c2971e4b1912de92c9c1e02416630c6b"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture-macros-ctors.cpp",
-      "target": "method:2ea1f4137a11a0863dc001320a6553d4"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture-macros-ctors.cpp",
-      "target": "method:7e714128b5b3c81a4e4f571a142197ba"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture-macros-ctors.cpp",
-      "target": "struct:dc1fb066a6c08cc705216a045fa93a24"
-    },
-    {
-      "kind": "contains",
-      "source": "file:torture-macros-ctors.cpp",
-      "target": "struct:dcb8897c9696246c318260fb9188d7fb"
-    },
-    {
-      "kind": "contains",
-      "source": "function:b3507638f9afee3fde16cc943fd670cf",
-      "target": "constant:f91b4dd2faf508ed32bf113beb9f745e"
-    },
-    {
-      "kind": "contains",
-      "source": "struct:dc1fb066a6c08cc705216a045fa93a24",
-      "target": "method:36b2c35b96abd233c6449d02d9c4ef2f"
-    }
-  ],
-  "errors": [],
   "nodes": [
     {
       "endColumn": 0,
@@ -277,6 +194,88 @@
       "startLine": 29
     }
   ],
+  "edges": [
+    {
+      "kind": "contains",
+      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
+      "target": "method:2ea1f4137a11a0863dc001320a6553d4"
+    },
+    {
+      "kind": "contains",
+      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
+      "target": "method:56abbc29e06f18840ab8e081a5955345"
+    },
+    {
+      "kind": "contains",
+      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
+      "target": "method:7e714128b5b3c81a4e4f571a142197ba"
+    },
+    {
+      "kind": "contains",
+      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
+      "target": "method:b217696d4c9200c72b43c9cfd0aa2b03"
+    },
+    {
+      "kind": "contains",
+      "source": "class:185f6260a8d5b738c53be0accb2a4e19",
+      "target": "method:f73f31bd6cc45134433935ad6eaae9f9"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "class:185f6260a8d5b738c53be0accb2a4e19"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "constant:1663b3dde4815fdb3539bc603e4d8688"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "constant:aed73ca408a5e718204187385ca24747"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "function:b3507638f9afee3fde16cc943fd670cf"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "function:c2971e4b1912de92c9c1e02416630c6b"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "method:2ea1f4137a11a0863dc001320a6553d4"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "method:7e714128b5b3c81a4e4f571a142197ba"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "struct:dc1fb066a6c08cc705216a045fa93a24"
+    },
+    {
+      "kind": "contains",
+      "source": "file:torture-macros-ctors.cpp",
+      "target": "struct:dcb8897c9696246c318260fb9188d7fb"
+    },
+    {
+      "kind": "contains",
+      "source": "function:b3507638f9afee3fde16cc943fd670cf",
+      "target": "constant:f91b4dd2faf508ed32bf113beb9f745e"
+    },
+    {
+      "kind": "contains",
+      "source": "struct:dc1fb066a6c08cc705216a045fa93a24",
+      "target": "method:36b2c35b96abd233c6449d02d9c4ef2f"
+    }
+  ],
   "unresolvedReferences": [
     {
       "column": 2,
@@ -438,6 +437,14 @@
       "line": 59,
       "referenceKind": "instantiates",
       "referenceName": "Widget"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "struct:dc1fb066a6c08cc705216a045fa93a24",
+      "line": 34,
+      "referenceKind": "references",
+      "referenceName": "T"
     }
-  ]
+  ],
+  "errors": []
 }

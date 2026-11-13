@@ -26,7 +26,7 @@ semver = "1"
 # crates/watcher file watcher (QueueKit already pulls notify 6 in, so this adds no new crate to the lock file).
 # Used by watcher.
 notify = "6"
-# The kernel's five vendored grammars, compiled once by their own crate (R-20). The path is codeteam's read-only
+# The vendored grammars (the kernel's five, and the non-kernel ones of S-113), compiled once by their own crate (R-20). The path is codeteam's read-only
 # kernel pin checkout of this repository, the same in every worktree, so cargo reuses the compiled grammars from its
 # warm clone. After a change to kernel-grammars/ lands on main, codeteam repins it (codeteam repin ... kernel).
 # Used by kernel.
@@ -91,6 +91,8 @@ tree-sitter-language = "0.1"
 # Tessera's own lines, not upstream's: the kernel block above stays as upstream has it.
 # Used by extract-base, extract-erlang.
 tree-sitter-erlang = "=0.19.0"
+# Pinned now; extract-nix uses it when it lands (S-113, S-5 (3)).
+tree-sitter-nix = "=0.3.0"
 
 # Used by builder-process, host-lock, kernel, server-host, source-files, store, tessera, tool-grep, vcs.
 libc = "0.2"

@@ -1134,6 +1134,13 @@
       "referenceName": "kzalloc_obj"
     },
     {
+      "column": 15,
+      "fromNodeId": "type_alias:ea7602cc1268d15f573f37f43c58d4e8",
+      "line": 33,
+      "referenceKind": "references",
+      "referenceName": "conn_pool"
+    },
+    {
       "column": 16,
       "fromNodeId": "function:70b6a2de4fa26b9f48f20000109db8a8",
       "line": 104,
@@ -1244,6 +1251,13 @@
       "line": 63,
       "referenceKind": "calls",
       "referenceName": "printf"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "struct:c178330f11d7b530d10a9a362596e95e",
+      "line": 43,
+      "referenceKind": "references",
+      "referenceName": "cb_t"
     },
     {
       "column": 32,

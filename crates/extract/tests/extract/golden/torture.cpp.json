@@ -1071,11 +1071,39 @@
       "referenceName": "GlobalConfig"
     },
     {
+      "column": 15,
+      "fromNodeId": "type_alias:1b5eb3ef72c3df6177bec86b60d9b4ab",
+      "line": 94,
+      "referenceKind": "references",
+      "referenceName": "app::Config"
+    },
+    {
       "column": 19,
       "fromNodeId": "class:a7b34ad56c9fc903425f501a0cf34383",
       "line": 59,
       "referenceKind": "extends",
       "referenceName": "Base"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "class:0939ad4dcc3f8b9686a6f2915ddc27f6",
+      "line": 55,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "class:a7b34ad56c9fc903425f501a0cf34383",
+      "line": 62,
+      "referenceKind": "references",
+      "referenceName": "T"
+    },
+    {
+      "column": 2,
+      "fromNodeId": "class:a7b34ad56c9fc903425f501a0cf34383",
+      "line": 65,
+      "referenceKind": "references",
+      "referenceName": "T"
     },
     {
       "column": 2,
