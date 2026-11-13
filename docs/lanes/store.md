@@ -91,7 +91,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `cobol_files_by_stem(member)`: COBOL `file` nodes named `<member>.<ext>`, ASCII case ignored, by file path (a
     range on `name_lower`);
   - `edges_out` / `edges_in (id, kinds)` in the fork's order; `edges_out_of` / `edges_into (ids, kinds)`, batched
-    for traversal;
+    for traversal; `edges_of_kind(kinds)`: the edges of any of the kinds across the whole graph (no kinds: every kind),
+    by edge row id;
   - `pending_references_after(after_row_id, limit, prerequisites)`;
   - `pending_references_in_files_after(files, after, limit, prerequisites)`: the same rows restricted to
     `file_path IN files`, in row id order across chunks of 500 files (the fork's `getUnresolvedReferencesByFiles`

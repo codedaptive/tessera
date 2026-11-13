@@ -11,7 +11,7 @@ use crate::row::edge_from_row;
 
 impl Store {
     /// The edges of any of `kinds` (every kind when empty), in row (`edges.id`) order: the whole-graph scan the
-    /// fork's suspects query makes.
+    /// fork's suspects query makes, which sets no order.
     pub fn edges_of_kind(&self, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
         query_mapped(
             self.rows().as_ref(),

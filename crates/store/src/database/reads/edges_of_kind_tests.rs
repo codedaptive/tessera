@@ -1,4 +1,4 @@
-//! `Store::edges_of_kind`: kind filtering and insertion order across the whole graph.
+//! `Store::edges_of_kind`: kind filtering and row order across the whole graph.
 
 use ::shared::EdgeKind;
 use crate::database::test_store::{edge, node, seeded, writer};
