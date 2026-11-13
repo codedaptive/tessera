@@ -41,8 +41,8 @@ fn positive_number_formats_are_read_as_milliseconds() {
 }
 
 #[test]
-fn positive_fractions_round_up_to_whole_milliseconds() {
-    for (raw, expected) in [("1.5", 2), ("0.5", 1), ("1500.1", 1501)] {
+fn positive_fractions_are_truncated_and_below_one_is_one_millisecond() {
+    for (raw, expected) in [("1.5", 1), ("0.5", 1), ("1500.9", 1500)] {
         assert_eq!(cold_build_delay(Some(raw)), Some(Duration::from_millis(expected)), "{raw:?}");
     }
 }

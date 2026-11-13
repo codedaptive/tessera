@@ -128,7 +128,7 @@ fn the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
     assert!(recorded.logs.all().contains(&warned), "{:?}", recorded.logs.all());
 }
 
-// Fork cold-build.ts:125-137: the delay comes after `rebuild.pid` is taken and before the database is created.
+// Fork cold-build.ts:107-117 (4fdda779): the delay comes after `rebuild.pid` is taken and before the database is created.
 #[test]
 fn the_delay_waits_after_rebuild_pid_is_taken_and_before_the_database_is_built() {
     let root = repo("cold-build-delay-order-repo");

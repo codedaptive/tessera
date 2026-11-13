@@ -1,4 +1,4 @@
-//! `wait_cold_build_delay`: the cold build's test-knob wait, ended early by a stop (4fdda779 cold-build.ts:176-187).
+//! `wait_cold_build_delay`: the cold build's test-knob wait, ended early by a stop (4fdda779 cold-build.ts:145-157).
 
 use std::time::{Duration, Instant};
 

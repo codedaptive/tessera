@@ -36,7 +36,7 @@ const COLD_BUILD_BUSY_TIMEOUT: Duration = Duration::from_secs(30);
 /// again and its release at the end would end the lease under it.
 const FENCED: &str = "the cold build was not started: an index rebuild holds the root";
 
-/// Test knob, read here only as in the fork (4fdda779 cold-build.ts:176-187): milliseconds a cold build waits with
+/// Test knob, read here only as in the fork (4fdda779 cold-build.ts:145-157): milliseconds a cold build waits with
 /// `rebuild.pid` taken, before it builds, so gates can sample its locks or queue work behind it. Production never
 /// sets it.
 const COLD_BUILD_DELAY_ENV: &str = "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS";
@@ -91,7 +91,7 @@ where
 /// Caller-owned rebuild lock around the shared store/search build composition; `None` when the service fenced the
 /// root. The fence is checked and `rebuild.pid` taken under the service lock, so a fence cannot land between them.
 /// Once `rebuild.pid` is taken and the service lock dropped, `wait` runs (the knob's delay, as the fork waits right
-/// after taking it, 4fdda779 cold-build.ts:137); a stop ends that wait and the build then runs to its end as any
+/// after taking it, 4fdda779 cold-build.ts:117); a stop ends that wait and the build then runs to its end as any
 /// running job does. A fenced root or a `rebuild.pid` not taken never waits. The job logs result warnings and
 /// failed-discard diagnostics, then classifies the engine's result; no builder reply carries those warnings.
 fn build<W, F>(shared: &ServiceShared, root: &Path, wait: W, compose: F) -> Option<Result<(), WatchSyncError>>
