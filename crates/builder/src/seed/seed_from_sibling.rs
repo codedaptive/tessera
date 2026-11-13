@@ -1,0 +1,107 @@
+//! `seed_from_sibling`: copy a sibling worktree's index into a worktree that has none.
+
+use std::io::ErrorKind;
+use std::path::Path;
+
+use host_lock::writer::{release_writer_lock, try_acquire_writer_lock, WriterAcquire, WRITER_LOCK_FILE};
+use store::location::{code_graph_dir, database_path, is_initialized};
+use store::Store;
+
+use super::clean_up_seed_files::clean_up_seed_files;
+use super::fenced_snapshot::fenced_snapshot;
+use super::install_seed::install_seed;
+use super::random_bytes::random_bytes;
+use super::remove_dead_staging::remove_dead_staging;
+use super::remove_staged::remove_staged;
+use super::seed_files::SeedFiles;
+use super::take_writer_lock::SEED_LOCK_MODE;
+use super::write_target_gitignore::write_target_gitignore;
+use super::{nonce_hex, staging_name, SeedError, SeedResult};
+
+/// Copy `source`'s index into `target` (both worktree roots) and say how, with the seed nonce stamped into it (the
+/// fork's `seedFromSibling`, seed.ts:632-770). `source_store` is this builder's open writer on the source when it
+/// holds the source's `writer.pid`; without it the seed takes that lock itself (`fenced_snapshot`). Only
+/// `tessera.db` is copied (S-119 Q7). The target ends with that file, an empty WAL and a `.gitignore` (one already
+/// there, else the source's, else the standard one).
+///
+/// The copy is staged under `staging_name`, and installed under the target's `writer.pid`, never over a database
+/// (`install_seed`). Staged copies a killed seeder left are removed first. Fails when the source has no database
+/// (`NoSourceIndex`), the target has or gains an index (`TargetTaken`), the target's lock stays held
+/// (`TargetLocked`), the source cannot be fenced (`SourceBusy`), or a file or store step fails.
+///
+/// A failed seed removes what it made and nothing else (`clean_up_seed_files`), under the target's lock: the one
+/// the install held, or, for a seed that failed before it, the lock taken once more (one try; held elsewhere, the
+/// `.gitignore` stays). Last, the data directory, if this seed created it and nothing else is left in it.
+pub fn seed_from_sibling(
+    target: &Path,
+    source: &Path,
+    source_store: Option<&Store>,
+) -> Result<SeedResult, SeedError> {
+    let source_db = database_path(source);
+    if !source_db.is_file() {
+        return Err(SeedError::NoSourceIndex(source.to_path_buf()));
+    }
+    if is_initialized(target) {
+        return Err(SeedError::TargetTaken(target.to_path_buf()));
+    }
+    let tag = nonce_hex(&random_bytes::<4>()?);
+    let dir = code_graph_dir(target);
+    // A plain (non-recursive) create fails with AlreadyExists when anyone else made it, so the answer holds even
+    // against a concurrent seed.
+    let created = match std::fs::create_dir(&dir) {
+        Ok(()) => true,
+        Err(error) if error.kind() == ErrorKind::AlreadyExists => false,
+        Err(error) => return Err(error.into()),
+    };
+    let mut files = SeedFiles {
+        target: target.to_path_buf(),
+        source_dir: code_graph_dir(source),
+        staged: dir.join(staging_name(std::process::id(), &tag)),
+        db: database_path(target),
+        dir,
+        gitignore: None,
+        wal: None,
+        cleaned: false,
+    };
+    let seeded = copy_and_install(&mut files, &source_db, source, source_store);
+    if seeded.is_ok() {
+        remove_staged(&files.staged);
+        return seeded;
+    }
+    if !files.cleaned {
+        clean_up_before_install(&mut files);
+    }
+    if created {
+        // Only an empty directory goes: anything another process put there stays.
+        let _ = std::fs::remove_dir(&files.dir);
+    }
+    seeded
+}
+
+/// The seed's steps in the fork's order (seed.ts:703-746).
+fn copy_and_install(
+    files: &mut SeedFiles,
+    source_db: &Path,
+    source: &Path,
+    source_store: Option<&Store>,
+) -> Result<SeedResult, SeedError> {
+    remove_dead_staging(&files.dir);
+    // Before the copy is staged, so the worktree's git never lists it.
+    files.gitignore = write_target_gitignore(&files.source_dir, &files.dir)?;
+    let method = fenced_snapshot(source, source_db, &files.staged, source_store)?;
+    let nonce = install_seed(files)?;
+    Ok(SeedResult { method, nonce })
+}
+
+/// A seed that failed before the install's lock takes the target's lock once for its cleanup (seed.ts:749-763):
+/// held by another process, that process may be installing an index relying on the `.gitignore`, so it stays.
+fn clean_up_before_install(files: &mut SeedFiles) {
+    let locked = matches!(
+        try_acquire_writer_lock(&files.target, SEED_LOCK_MODE, WRITER_LOCK_FILE),
+        Ok(WriterAcquire::Acquired { .. })
+    );
+    clean_up_seed_files(files, locked);
+    if locked {
+        release_writer_lock(&files.target, WRITER_LOCK_FILE);
+    }
+}
