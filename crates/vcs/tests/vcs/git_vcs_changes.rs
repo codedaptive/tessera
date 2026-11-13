@@ -169,8 +169,7 @@ fn changes_keep_the_paths_with_no_patch_when_only_the_patch_pass_fails() {
     let repo = init_repo(&tmp.join("repo"));
     let base = head(&repo);
     // A deleted file's status line needs only the ids git already has; its patch must read the old content. With
-    // that blob gone, the patch pass alone fails. (A modified file would not do: porcelain `git diff` reads the old
-    // blob's size to drop stat-only changes, so its status pass would fail too.)
+    // that blob gone, the patch pass alone fails.
     let blob = git_out(&repo, &["rev-parse", &format!("{}:README.md", base.0)]);
     let object = repo.join(".git/objects").join(&blob[..2]).join(&blob[2..]);
     let mut writable = fs::metadata(&object).unwrap().permissions();
