@@ -96,6 +96,9 @@ pub fn extract_tree_sitter_with(
         return Err(KernelError::Cancelled);
     }
     ctx.flush_value_refs(tree.root_node());
+    if cancel.is_set() {
+        return Err(KernelError::Cancelled);
+    }
     ctx.flush_pascal_reads();
     ctx.result
         .unresolved_references
