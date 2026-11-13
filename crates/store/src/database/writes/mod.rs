@@ -55,6 +55,10 @@ mod insert_nodes_tests;
 #[cfg(test)]
 mod node_values_tests;
 #[cfg(test)]
+mod delete_edge_rows_by_key_tests;
+#[cfg(test)]
+mod reference_key_rows_tests;
+#[cfg(test)]
 mod park_references_tests;
 #[cfg(test)]
 mod parked_values_tests;
