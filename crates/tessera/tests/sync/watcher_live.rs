@@ -1,8 +1,8 @@
 //! The live watcher on real file events. Debounces are short (100 to 300 ms); positive waits are on the change set
 //! itself under the file-event hang guard, not a delivery bound. The "nothing yet" windows stay a few debounces.
 //! Which of `added` and `changed` a new file lands in is only a hint on macOS (see `ChangeSet`), so the tests check
-//! `read_again`, including every burst path in its first change set. A create or burst test also accepts a full
-//! rescan request, which reads every file, and logs which outcome it saw.
+//! `read_again`, including every burst path in its first change set. A test that checks named paths also accepts a
+//! full rescan request, which reads the whole tree, and logs which outcome it saw.
 
 use std::fs;
 use std::time::Duration;
@@ -34,9 +34,15 @@ fn a_modified_file_arrives_to_be_read_again() {
     let (_watcher, sets) = watch(&tree.root, QUICK);
     write(&tree.root, "a.rs", "fn a() { 1 }");
     let set = next(&sets);
-    // macOS can report a write to an existing file as a create; either way it is read again, never removed.
-    assert_eq!(read_again(&set), ["a.rs"], "{set:?}");
-    assert!(set.removed.is_empty());
+    // macOS can report a write to an existing file as a create; either way it is read again, never removed. An OS
+    // overflow or a late temp-root event's tree refresh can request a full rescan instead, which reads a.rs too.
+    if set.full_rescan {
+        eprintln!("outcome: a full rescan was requested: {set:?}");
+    } else {
+        eprintln!("outcome: the modified path was named: {set:?}");
+        assert_eq!(read_again(&set), ["a.rs"], "{set:?}");
+    }
+    assert!(set.removed.is_empty(), "{set:?}");
 }
 
 #[test]
@@ -46,8 +52,14 @@ fn a_deleted_file_arrives_as_removed() {
     let (_watcher, sets) = watch(&tree.root, QUICK);
     fs::remove_file(tree.root.join("a.rs")).unwrap();
     let set = next(&sets);
-    assert_eq!(set.removed, ["a.rs"], "{set:?}");
-    assert!(set.added.is_empty() && set.changed.is_empty());
+    // An OS overflow or a late temp-root event's tree refresh can request a full rescan instead, which finds a.rs gone.
+    if set.full_rescan {
+        eprintln!("outcome: a full rescan was requested: {set:?}");
+    } else {
+        eprintln!("outcome: the deleted path was named: {set:?}");
+        assert_eq!(set.removed, ["a.rs"], "{set:?}");
+        assert!(set.added.is_empty() && set.changed.is_empty(), "{set:?}");
+    }
 }
 
 #[test]
@@ -84,9 +96,15 @@ fn ignored_paths_produce_nothing() {
     write(&tree.root, "notes.txt", "x");
     write(&tree.root, "src.rs", "fn s() {}");
     let set = next(&sets);
-    assert_eq!(read_again(&set), ["src.rs"], "only the source file in scope: {set:?}");
-    // An OS overflow or a late temp-root event's tree refresh can also request a full rescan.
-    assert!(set.removed.is_empty());
+    // An OS overflow or a late temp-root event's tree refresh can request a full rescan instead, which applies the
+    // same ignore rules when it reads the tree.
+    if set.full_rescan {
+        eprintln!("outcome: a full rescan was requested: {set:?}");
+    } else {
+        eprintln!("outcome: the paths were named: {set:?}");
+        assert_eq!(read_again(&set), ["src.rs"], "only the source file in scope: {set:?}");
+    }
+    assert!(set.removed.is_empty(), "{set:?}");
 }
 
 #[test]
@@ -98,7 +116,14 @@ fn a_git_operation_holds_the_change_set_until_it_ends() {
     write(&tree.root, "a.rs", "fn a() {}");
     assert!(sets.recv_timeout(Duration::from_millis(500)).is_err(), "nothing while git holds its lock");
     fs::remove_file(tree.root.join(".git/index.lock")).unwrap();
-    assert_eq!(read_again(&next(&sets)), ["a.rs"]);
+    let set = next(&sets);
+    // An OS overflow or a late temp-root event's tree refresh can request a full rescan instead, which reads a.rs too.
+    if set.full_rescan {
+        eprintln!("outcome: a full rescan was requested: {set:?}");
+    } else {
+        eprintln!("outcome: the held path was named: {set:?}");
+        assert_eq!(read_again(&set), ["a.rs"], "{set:?}");
+    }
 }
 
 #[test]
