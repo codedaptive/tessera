@@ -1,6 +1,33 @@
 use super::{test_support::*, ExtractorContext, LanguageHooks, NodeExtra};
 use ::shared::NodeKind;
 use ::tree_sitter::Node;
+use std::cell::Cell;
+use std::rc::Rc;
+
+struct CountVisits(Rc<Cell<usize>>);
+
+impl LanguageHooks for CountVisits {
+    fn visit_node(&self, _node: Node, _ctx: &mut ExtractorContext) -> bool {
+        self.0.set(self.0.get() + 1);
+        false
+    }
+}
+
+#[test]
+fn cancelled_context_does_not_visit_or_add_declarations() {
+    let calls = Rc::new(Cell::new(0));
+    let config = Config {
+        hooks: Box::new(CountVisits(Rc::clone(&calls))),
+        ..Default::default()
+    };
+    with_context("fn first() {} fn second() {}", &config, |ctx, root| {
+        ctx.cancel.set();
+        ctx.visit_node(root);
+        assert_eq!(ctx.result.nodes.len(), 1);
+        assert_eq!(ctx.result.nodes[0].kind, NodeKind::File);
+        assert_eq!(calls.get(), 0);
+    });
+}
 
 struct Consume;
 impl LanguageHooks for Consume {

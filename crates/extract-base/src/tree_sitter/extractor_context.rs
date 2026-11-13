@@ -1,6 +1,7 @@
 //! Per-extraction state shared with language hooks. No source/path memo outlives this extraction.
 
 use super::{CppBraceState, HookCaptureFrame, LanguageExtractor};
+use crate::ExtractCancel;
 use ::kernel::ids::NodeIdAllocator;
 use ::shared::ExtractionResult;
 use std::collections::HashMap;
@@ -35,4 +36,7 @@ pub struct ExtractorContext<'a> {
     /// Set only for a C++ tree with errors whose source braces balance: the walk then takes namespaces and
     /// enclosing classes from the braces (tree-sitter.ts:1015-1017, 1498-1556).
     pub cpp_brace: Option<CppBraceState>,
+    /// The extraction's cancel token: `visit_node` checks it before each visit and the walk checks it at its
+    /// boundaries; a hook may set it to stop the walk.
+    pub cancel: &'a ExtractCancel,
 }
