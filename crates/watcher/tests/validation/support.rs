@@ -64,6 +64,11 @@ pub fn read_again(set: &ChangeSet) -> Vec<String> {
     paths
 }
 
+/// How many probe files `first_named_with_probes` writes before it fails: each probe is a fresh write the OS must
+/// report, so three nameless rescans in a row after three probes are a watcher that never names, not one dropped
+/// burst.
+const MAX_PROBES: usize = 3;
+
 /// The next change set, waited on (never slept for) under `FILE_EVENT_HANG_GUARD`, not a delivery bound.
 pub fn next(sets: &Receiver<ChangeSet>) -> ChangeSet {
     sets.recv_timeout(FILE_EVENT_HANG_GUARD).expect("a change set before the file-event hang guard expires")
@@ -75,8 +80,8 @@ pub fn next(sets: &Receiver<ChangeSet>) -> ChangeSet {
 /// watcher sets `full_rescan` (crates/watcher/src/watcher/watch_state_handle_event.rs:44-48) and names nothing for a
 /// known folder (watch_state_handle_path.rs:28-32), and the dropped file's own event never comes: `ChangeSet`'s
 /// "the OS dropped events" (change_set.rs:13-15). After each such set this writes a new file `src/probe{n}.rs` under
-/// the watched subfolder and waits again, so a watcher that only ever rescans never names a probe and fails at the
-/// hang guard.
+/// the watched subfolder and waits again, at most `MAX_PROBES` times: a watcher that answers every probe with a
+/// nameless rescan fails at that cap, and one that goes silent fails at the hang guard.
 pub fn first_named_with_probes(sets: &Receiver<ChangeSet>, root: &Path) -> (ChangeSet, Vec<String>) {
     let mut probes = Vec::new();
     loop {
@@ -85,6 +90,7 @@ pub fn first_named_with_probes(sets: &Receiver<ChangeSet>, root: &Path) -> (Chan
             return (set, probes);
         }
         assert!(set.full_rescan, "a set that names nothing must be a full rescan: {set:?}");
+        assert!(probes.len() < MAX_PROBES, "no path named after {MAX_PROBES} probes, only rescans: {set:?}");
         let probe = format!("src/probe{}.rs", probes.len());
         write(root, &probe, "fn p() {}");
         eprintln!("outcome: the OS dropped events; rescan-only set, probe {probe} written: {set:?}");
