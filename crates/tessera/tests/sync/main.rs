@@ -7,8 +7,8 @@
 //! one-file sync measurement on `src/`, run by hand), and the watch-driven sync's edit-to-store measurement, run by
 //! hand, and
 //! the builder queue on a real queue file (order, coalescing, recovery after a dropped builder, restart), and the
-//! builder service over JSON lines (a cold build, a watcher's edit through a queued job with its freshness pushes, and
-//! a second builder in another process that holds nothing until the first lets go), the builder's search sidecar
+//! builder service over JSON lines (a second builder in another process that holds nothing until the first lets go,
+//! and a maintenance window queued before a sync), the builder's search sidecar
 //! (built beside the index, following a sync, a sidecar failure that stays a warning), and the builder as a process
 //! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes).
 
