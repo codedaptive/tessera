@@ -36,3 +36,13 @@ fn a_value_of_a_hundred_units_or_more_is_cut_with_an_ellipsis() {
     let expected = format!("= \"{}\"", "y".repeat(97));
     assert_eq!(named(&result, NodeKind::Variable, "v").signature.as_deref(), Some(expected.as_str()));
 }
+
+/// nix.ts `initValue.length >= 100`: a value of exactly 100 units (98 y's and the two quotes) is kept whole and still
+/// gets the ellipsis.
+#[test]
+fn a_value_of_exactly_a_hundred_units_gets_the_ellipsis() {
+    let source = format!("{{ v = \"{}\"; }}", "y".repeat(98));
+    let result = run(&source);
+    let expected = format!("= \"{}\"...", "y".repeat(98));
+    assert_eq!(named(&result, NodeKind::Variable, "v").signature.as_deref(), Some(expected.as_str()));
+}
