@@ -1,13 +1,14 @@
 //! `wait_for_head`: the calling thread's wait for the next item `run_watched_pool` hands over.
 
 use std::collections::BTreeMap;
-use std::sync::{Arc, MutexGuard, PoisonError};
+use std::sync::{Arc, MutexGuard};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use super::abandon_multiplier::ABANDON_MULTIPLIER;
 use super::lock_pool::lock_pool;
 use super::spawn_watched_worker::spawn_watched_worker;
+use super::wait_changed::wait_changed;
 use super::watched_pool::WatchedPool;
 use super::watched_state::WatchedState;
 use super::PoolEvents;
@@ -43,7 +44,7 @@ where
         }
         let Some((slot, start)) = running_head(&s, h) else {
             if s.slots.iter().any(|state| !state.abandoned) {
-                s = pool.changed.wait(s).unwrap_or_else(PoisonError::into_inner);
+                s = wait_changed(pool, s, None);
                 continue;
             }
             // No thread is left to take `h`: every item before it is handed over, so `h` is `next`.
@@ -57,29 +58,47 @@ where
             s = lock_pool(pool);
             continue;
         };
-        let Some(budget) = budget else {
-            s = pool.changed.wait(s).unwrap_or_else(PoisonError::into_inner);
-            continue;
-        };
-        let after = budget * ABANDON_MULTIPLIER;
-        let due = start + if late { after } else { budget };
-        match due.checked_duration_since(Instant::now()) {
-            Some(left) if !left.is_zero() => {
-                s = pool.changed.wait_timeout(s, left).unwrap_or_else(PoisonError::into_inner).0;
-            }
-            _ if !late => {
+        match head_step(start, budget, late) {
+            HeadStep::Wait(left) => s = wait_changed(pool, s, left),
+            HeadStep::Late(budget) => {
                 late = true;
                 drop(s);
                 events.late(h, budget);
                 s = lock_pool(pool);
             }
-            _ => {
+            HeadStep::Abandon(after) => {
                 s.slots[slot].abandoned = true;
                 drop(s);
                 spawn_watched_worker(pool, work, handles);
                 return Some(events.abandoned(h, after));
             }
         }
+    }
+}
+
+/// What the calling thread does next about a head item that a thread is running.
+enum HeadStep {
+    /// Wait for a change, at most this long when `Some`.
+    Wait(Option<Duration>),
+    /// Report the item late; its budget.
+    Late(Duration),
+    /// Abandon the item; how long it ran (`ABANDON_MULTIPLIER` x its budget).
+    Abandon(Duration),
+}
+
+/// The step for a head item taken at `start` with `budget`, `late` once it was reported late: with no budget, wait
+/// as long as it takes; before start + budget (start + `ABANDON_MULTIPLIER` x budget once late), wait until then;
+/// at that time, report it late, then abandon it.
+fn head_step(start: Instant, budget: Option<Duration>, late: bool) -> HeadStep {
+    let Some(budget) = budget else {
+        return HeadStep::Wait(None);
+    };
+    let after = budget * ABANDON_MULTIPLIER;
+    let due = start + if late { after } else { budget };
+    match due.checked_duration_since(Instant::now()) {
+        Some(left) if !left.is_zero() => HeadStep::Wait(Some(left)),
+        _ if !late => HeadStep::Late(budget),
+        _ => HeadStep::Abandon(after),
     }
 }
 

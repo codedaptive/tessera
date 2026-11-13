@@ -1,12 +1,12 @@
 //! `settle_watched_pool`: end `run_watched_pool`'s threads once the calling thread stops taking items.
 
 use std::collections::BTreeMap;
-use std::sync::PoisonError;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use super::abandon_multiplier::ABANDON_MULTIPLIER;
 use super::lock_pool::lock_pool;
+use super::wait_changed::wait_changed;
 use super::watched_pool::WatchedPool;
 use super::PoolEvents;
 
@@ -58,10 +58,7 @@ pub(super) fn settle_watched_pool<T>(
         if !waiting {
             break;
         }
-        s = match next_due {
-            Some(due) => pool.changed.wait_timeout(s, due - now).unwrap_or_else(PoisonError::into_inner).0,
-            None => pool.changed.wait(s).unwrap_or_else(PoisonError::into_inner),
-        };
+        s = wait_changed(pool, s, next_due.map(|due| due - now));
     }
     let left: Vec<bool> = s.slots.iter().map(|state| state.abandoned).collect();
     drop(s);

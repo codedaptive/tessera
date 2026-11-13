@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Barrier, Mutex};
 use std::time::Duration;
 
@@ -20,7 +20,6 @@ struct Events {
     release_arrivals: Option<(usize, mpsc::Sender<()>)>,
     release_take: Option<(usize, mpsc::Sender<()>)>,
     stop_at: Option<usize>,
-    delivered: Option<Arc<AtomicUsize>>,
 }
 
 impl PoolEvents<usize> for Events {
@@ -49,9 +48,6 @@ impl PoolEvents<usize> for Events {
 
     fn take(&mut self, i: usize, result: usize) -> bool {
         self.log.push(Event::Take(i, result));
-        if let Some(delivered) = &self.delivered {
-            delivered.store(i + 1, Ordering::SeqCst);
-        }
         if self.release_take.as_ref().is_some_and(|(item, _)| *item == i) {
             self.release_take.take().unwrap().1.send(()).unwrap();
         }
@@ -67,20 +63,30 @@ fn takes(events: &Events) -> Vec<(usize, usize)> {
 }
 
 #[test]
-fn hands_results_over_in_order_with_a_bounded_window() {
-    let delivered = Arc::new(AtomicUsize::new(0));
-    let max_ahead = Arc::new(AtomicUsize::new(0));
-    let mut events = Events { delivered: Some(delivered.clone()), ..Events::default() };
+fn no_item_past_the_window_starts_while_the_head_is_blocked() {
+    // Item 0 is held until items 1 and 2 (the rest of a window of 3) have arrived. Until work(0) returns the pool
+    // cannot hand item 0 over, so the window stays at 0..3 and no item above 2 may start; a window of 4 would let
+    // a free thread start item 3 meanwhile.
+    let (release, wait) = mpsc::channel();
+    let wait = Mutex::new(wait);
+    let head_done = AtomicBool::new(false);
+    let highest_before_head = Arc::new(AtomicUsize::new(0));
+    let mut events = Events { release_arrivals: Some((2, release)), ..Events::default() };
     let work = Arc::new({
-        let max_ahead = max_ahead.clone();
+        let highest = highest_before_head.clone();
         move |i| {
-            max_ahead.fetch_max(i + 1 - delivered.load(Ordering::SeqCst), Ordering::SeqCst);
+            if i == 0 {
+                wait.lock().unwrap().recv().unwrap();
+                head_done.store(true, Ordering::SeqCst);
+            } else if !head_done.load(Ordering::SeqCst) {
+                highest.fetch_max(i, Ordering::SeqCst);
+            }
             i * 10
         }
     });
     assert_eq!(run_watched_pool(60, 6, 3, work, &mut events), 60);
     assert_eq!(takes(&events), (0..60).map(|i| (i, i * 10)).collect::<Vec<_>>());
-    assert!(max_ahead.load(Ordering::SeqCst) <= 4);
+    assert_eq!(highest_before_head.load(Ordering::SeqCst), 2);
 }
 
 #[test]
@@ -138,6 +144,42 @@ fn zero_budget_abandons_blocked_work_and_drops_its_late_result() {
     let taken = events.log.iter().position(|e| *e == Event::Take(0, 999)).unwrap();
     assert!(late < abandoned && abandoned < taken);
     assert_eq!(events.log.iter().filter(|e| matches!(e, Event::Late(0, _) | Event::Abandoned(0, _))).count(), 2);
+    assert_eq!(events.log.iter().filter(|e| **e == Event::Budget(0)).count(), 1);
+}
+
+/// Sends once when dropped, so a test learns that a panic is unwinding through the work that holds it.
+struct SendOnDrop(mpsc::Sender<()>);
+
+impl Drop for SendOnDrop {
+    fn drop(&mut self) {
+        let _ = self.0.send(());
+    }
+}
+
+#[test]
+fn a_panic_after_abandonment_is_not_raised_again() {
+    // Item 0 is abandoned at once (zero budget), released from `take(0)`, and then panics; item 1 finishes only once
+    // that panic is unwinding, so the panic happens before the pool ends and the run must still return normally.
+    let (release, wait) = mpsc::channel();
+    let (panicking, unwinding) = mpsc::channel();
+    let (wait, unwinding) = (Mutex::new(wait), Mutex::new(unwinding));
+    let mut events = Events {
+        zero_budget: Some(0), release_take: Some((0, release)), ..Events::default()
+    };
+    let work = Arc::new(move |i| {
+        if i == 0 {
+            let _signal = SendOnDrop(panicking.clone());
+            wait.lock().unwrap().recv().unwrap();
+            panic!("item 0 after its abandonment");
+        }
+        if i == 1 {
+            unwinding.lock().unwrap().recv().unwrap();
+        }
+        i + 10
+    });
+    assert_eq!(run_watched_pool(3, 2, 2, work, &mut events), 3);
+    assert_eq!(takes(&events), vec![(0, 999), (1, 11), (2, 12)]);
+    assert!(events.log.contains(&Event::Abandoned(0, Duration::ZERO)));
 }
 
 #[test]

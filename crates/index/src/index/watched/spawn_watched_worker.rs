@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use super::lock_pool::lock_pool;
 use super::pool_slot::PoolSlot;
-use super::pool_stack_bytes::POOL_STACK_BYTES;
+use super::super::pool_stack_bytes::POOL_STACK_BYTES;
 use super::watched_pool::WatchedPool;
 
 /// Starts a detached thread that takes items in order and runs `work` on them, with a new slot, and adds its handle
