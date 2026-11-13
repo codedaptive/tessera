@@ -65,7 +65,8 @@ export function tesseraScenario([verb, ...args]) {
     case 'open-dbs':
       return openDbs(args[0]);
     case 'call':
-      // S-112: Tessera has no fresh wait yet, so a fresh call would answer from a possibly stale index.
+      // S-126: the server lends the fresh-sync handle but no tool waits on it yet, so the adapter skips fresh calls;
+      // the skip goes when the tools lane's fresh work order promotes.
       return wantsFresh(args[2]) ? skip('fresh') : null;
     default:
       return null;

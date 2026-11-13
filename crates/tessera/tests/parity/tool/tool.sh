@@ -16,7 +16,7 @@
 #   cli <dir> <args...>         the tool's own CLI, unmapped (for a step no neutral verb covers)
 #   call <dir> <name> <json>    one MCP tools/call (codegraph_explore, codegraph_status, ...) through `serve --mcp`
 #                               started in <dir>; prints the answer text. Tessera skips (exit 4) a call whose
-#                               <json> has `"fresh": true`: it has no fresh wait
+#                               <json> has `"fresh": true`: no tool waits on fresh yet (S-126)
 #   jobs                        the index builder's jobs so far, in order: "<start|end> <kind> <root>[ <status>]",
 #                               read from the state dir's builder.log (both tools); empty when there is none
 #   open-dbs [server|builder]   the index databases the machine server (the default) or the builder holds open,

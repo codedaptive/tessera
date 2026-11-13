@@ -187,7 +187,8 @@ spec fixes (SPEC 9-10) and nothing that moves between runs.
 A step the side's adapter cannot answer (exit 4) prints `not run: <reason>` in place of its answer, and a verdict
 that depends on that step prints `<label>: not run: <reason>`; a scenario whose index is skipped prints
 `scenario not run: <reason>` and stops. The step helpers are in `bin/scenario_steps.sh`. Known not run for
-Tessera today: `checkpoint` (no CLI command yet), and `--fresh` queries and `fresh:true` calls (S-112).
+Tessera today: `checkpoint` (no CLI command yet), and `--fresh` queries and `fresh:true` calls (S-126: the server
+lends the fresh-sync handle, no tool waits on it yet; the skip goes when the tools lane's fresh work order promotes).
 `builder-queue` runs on Tessera with the cold-build hold passed to its builder as
 `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`; the hold takes effect only where Tessera's builder reads that variable.
 
