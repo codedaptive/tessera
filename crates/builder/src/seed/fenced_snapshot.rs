@@ -15,6 +15,10 @@ use super::{wal_verdict, SeedError, SeedMethod};
 /// `source_store` is its open writer: its TRUNCATE checkpoint runs and the copy follows, the builder running one
 /// job at a time so nothing writes meanwhile. Otherwise the seed takes the lock itself (`SourceBusy` when another
 /// holder keeps it), opens a writer to checkpoint, and holds the lock until the copy ends.
+///
+/// Runs inside a seed job on the builder's job runner (`seed_from_sibling`), the only thread that takes
+/// `writer.pid`, so no other take in this process races the lock. With `source_store` Some, the caller keeps its
+/// hold on the source owned for the whole call, so its release and stop must wait for this job.
 pub(super) fn fenced_snapshot(
     source: &Path,
     source_db: &Path,

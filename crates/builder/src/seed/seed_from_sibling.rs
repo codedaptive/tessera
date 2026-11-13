@@ -32,6 +32,11 @@ use super::{nonce_hex, staging_name, SeedError, SeedResult};
 /// A failed seed removes what it made and nothing else (`clean_up_seed_files`), under the target's lock: the one
 /// the install held, or, for a seed that failed before it, the lock taken once more (one try; held elsewhere, the
 /// `.gitignore` stays). Last, the data directory, if this seed created it and nothing else is left in it.
+///
+/// Must run as a builder job on the job runner, with `target` as the job's root and `source` in its `also_roots`.
+/// The runner is the only thread of the builder that takes `writer.pid` (`open_job`), so the seed's read-then-try
+/// of either lock (`try_writer_lock_once`) cannot race another take in this process. With `source_store` Some, the
+/// caller keeps its hold on the source owned for the whole call, so its release and stop must wait for this job.
 pub fn seed_from_sibling(
     target: &Path,
     source: &Path,

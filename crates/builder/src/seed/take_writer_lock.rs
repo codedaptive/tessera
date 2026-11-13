@@ -26,7 +26,8 @@ pub(super) fn take_writer_lock(root: &Path) -> Result<bool, SeedError> {
 
 /// One try: Some(Ok) when the lock is this seed's own, None for a miss, Some(Err) when it could not be written.
 /// The record is read before the try, since an `Acquired` answer alone does not say whether this process held the
-/// lock already.
+/// lock already. The read and the try cannot race another take in this process: a seed runs on the builder's job
+/// runner, the only thread that takes `writer.pid` (`seed_from_sibling`).
 pub(super) fn try_writer_lock_once(root: &Path) -> Option<Result<(), SeedError>> {
     let existing_pid = read_writer_lock(root, WRITER_LOCK_FILE).map(|holder| holder.pid);
     match try_acquire_writer_lock(root, SEED_LOCK_MODE, WRITER_LOCK_FILE) {
