@@ -178,7 +178,9 @@ to both products, it brings its guards.
     a class receiver (0.85), a receiver written as an outside type (no edge), a receiver named after a class (0.8), the
     one method of the name (0.7) or the receiver-word score's pick (0.65), with the standard-library-name, test-double,
     test-suite, dispatched-action and self-loop guards; `shares_receiver_word` and its word helpers.
-  - `visibility/` `is_lexically_reachable`: a declaration local to a function body is reached only from inside it;
+  - `visibility/` `is_lexically_reachable`: a declaration local to a function body is reached only from inside it
+    (exact-name and function-ref matching apply it in every language, FO-1, except that a C or C++ function, method,
+    type or local variable is always reachable, its nesting being an artifact);
     `is_visible_across_files`: whether another file can name a declaration at all (a minified script's, a test suite's
     from production code, an Objective-C source file's own C types and globals, a `private` one in Kotlin, Java, C#,
     Swift, Scala and PHP are not).
@@ -187,7 +189,9 @@ to both products, it brings its guards.
     and lexically reachable.
 - `driver/` fork `index.ts` core: the pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
-  target), `function_ref` path, `resolve_all` stats, `create_edges`
+  target; then the imports gate: an `imports` answer is dropped when its target is the file's own import
+  statement or a kind no language imports, a member such as a property, field, method, enum member or parameter, fork
+  index.ts:4406-4416, FO-2), `function_ref` path, `resolve_all` stats, `create_edges`
   (promotions: `extends` to `implements` for an interface target, `calls` to `instantiates` for a class, Go and Pascal
   `calls` to a type to `references`) and metadata (`confidence`, `resolvedBy`, `refName`, `refKind`, `fnRef`).
 - `paths/`, `jsonc/` project-relative path arithmetic; JSONC reading with key order kept (`OrderedJson`).
