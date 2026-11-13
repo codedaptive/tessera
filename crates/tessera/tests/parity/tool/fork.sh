@@ -54,8 +54,11 @@ case "$verb" in
     log="$PARITY_STATE/builder.log"
     [ -f "$log" ] && sed -nE 's/^[^ ]+ job (start|end) /\1 /p' "$log" ;;
   open-dbs)
-    # The index databases the machine server holds open, sorted.
-    pid=$(pid_of "$PARITY_STATE/server.pid")
+    # The index databases the machine server (no argument, or `server`) or the builder holds open, sorted.
+    case "${1:-server}" in
+      server|builder) pid=$(pid_of "$PARITY_STATE/${1:-server}.pid") ;;
+      *) echo "fork: open-dbs takes server or builder" >&2; exit 2 ;;
+    esac
     [ -n "$pid" ] && lsof -p "$pid" -Fn 2>/dev/null | awk -v s="/$db_name" \
       'substr($0, 1, 1) == "n" && substr($0, length($0) - length(s) + 1) == s { print substr($0, 2) }' | sort -u ;;
   stop)

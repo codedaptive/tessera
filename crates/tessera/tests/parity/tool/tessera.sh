@@ -13,5 +13,8 @@ esac
 : "${PARITY_HOME:?set PARITY_HOME to a sandbox HOME}"
 : "${PARITY_STATE:?set PARITY_STATE to an absolute state dir}"
 here=$(cd "$(dirname "$0")" && pwd)
+# The builder reads its exit grace once at its start, from the env of the call that starts the server
+# (crates/builder-process/src/builder_process/builder_process_options_new.rs:55): 0 lets it exit at stop instead of
+# after its 30 s grace, so every child carries it.
 exec env HOME="$PARITY_HOME" CODEGRAPH_STATE_DIR="$PARITY_STATE" NO_COLOR=1 CODEGRAPH_TELEMETRY=0 \
-  DO_NOT_TRACK=1 CODEGRAPH_NO_UPDATE_CHECK=1 node "$here/tessera_run.mjs" "$@"
+  DO_NOT_TRACK=1 CODEGRAPH_NO_UPDATE_CHECK=1 CODEGRAPH_BUILDER_EXIT_GRACE_MS=0 node "$here/tessera_run.mjs" "$@"
