@@ -637,6 +637,7 @@ dependencies = [
  "extract-erlang",
  "extract-nix",
  "extract-preparse",
+ "extract-solidity",
  "extract-terraform",
  "jsonc-parser",
  "kernel",
@@ -697,6 +698,18 @@ dependencies = [
  "shared",
  "source-files",
  "tree-sitter",
+]
+
+[[package]]
+name = "extract-solidity"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "kernel-grammars",
+ "shared",
+ "source-files",
+ "tree-sitter",
+ "tree-sitter-language",
 ]
 
 [[package]]

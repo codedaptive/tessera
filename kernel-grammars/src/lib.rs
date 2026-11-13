@@ -3,8 +3,8 @@
 //!
 //! The kernel declares its five functions itself (`kernel/src/langs.rs`) and calls them; for those this crate only has
 //! to be linked, which `crates/kernel/src/lib.rs` ensures with `extern crate kernel_grammars`. The others are for the
-//! extract crate of their language (S-113): `extract-terraform` calls `tree_sitter_terraform`; `tree_sitter_solidity` is
-//! pinned now, and `extract-solidity` uses it when it lands. Each returns the grammar's `TSLanguage` pointer.
+//! extract crate of their language (S-113): `extract-terraform` calls `tree_sitter_terraform` and `extract-solidity`
+//! calls `tree_sitter_solidity`. Each returns the grammar's `TSLanguage` pointer.
 
 extern "C" {
     /// The Kotlin grammar.
