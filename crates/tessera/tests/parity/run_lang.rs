@@ -5,8 +5,9 @@
 //! file: one line per language, tab-separated `language`, `state`, `indexed_as`, `raw`, `out`, `subst`, `left`
 //! (`-` when there is none). For an answered language it normalises `raw` into `out` (with the `subst`
 //! substitutions) and judges the set (judge_lang_run) from its status answer: `status/json`, else the MCP
-//! `status/text`. It checks correct/<language>.tsv when there is one, leaving unchecked (printed, not counted as a
-//! problem) each entry whose answer the run's own `<out>/skipped.tsv` names. When `left` names a reference set it
+//! `status/text`. It checks correct/<language>.tsv when there is one, one form per fact (split_unchecked_correct);
+//! a fact whose forms the run's own `<out>/skipped.tsv` all names is printed as NOT CHECKED and fails the language
+//! with "correctness not checked" (answered_verdict, S-116). When `left` names a reference set it
 //! compares the two folders with compare_answer_dirs, which reads both skipped.tsv files and excuses the R-1 list
 //! (known-differences.tsv). It prints one line per finding, one per language and the summary, and fails when any
 //! language failed.
@@ -17,6 +18,7 @@ mod entry {
     use std::path::{Path, PathBuf};
 
     use crate::answer_key::AnswerKey;
+    use crate::answered_verdict::answered_verdict;
     use crate::check_correct_answers::check_correct_answers;
     use crate::compare_answer_dirs::compare_answer_dirs;
     use crate::judge_lang_run::judge_lang_run;
@@ -74,6 +76,7 @@ mod entry {
             return Ok(outcome);
         }
         let mut problems = 0;
+        let mut unchecked_facts = 0;
         let correct = parity_dir().join(format!("correct/{lang}.tsv"));
         if correct.exists() {
             let entries =
@@ -82,6 +85,7 @@ mod entry {
             for (entry, reason) in &unchecked {
                 println!("  {lang}: correct {} NOT CHECKED: {} skipped ({reason})", entry.id, entry.answer);
             }
+            unchecked_facts = unchecked.len();
             for failure in check_correct_answers(&entries, &set) {
                 println!("  {lang}: {failure}");
                 problems += 1;
@@ -90,11 +94,7 @@ mod entry {
         if left != "-" {
             problems += compare(lang, left, out, known)?;
         }
-        Ok(if problems == 0 {
-            outcome
-        } else {
-            LangOutcome::Failed(format!("{problems} problems (listed above)"))
-        })
+        Ok(answered_verdict(problems, unchecked_facts))
     }
 
     #[test]
