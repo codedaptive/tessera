@@ -108,11 +108,6 @@ impl Wire {
         true
     }
 
-    /// The `freshness` states pushed for `root`, in order.
-    pub fn freshness(&self, root: &str) -> Vec<Value> {
-        self.seen.iter().filter(|m| m["op"] == "freshness" && m["state"]["root"] == root).map(|m| m["state"].clone()).collect()
-    }
-
     /// Ends the requests: the side serving them stops once the ones running are answered.
     pub fn close(&mut self) {
         self.requests.lock().unwrap().take();
