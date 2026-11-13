@@ -1,4 +1,4 @@
-//! A Pascal block, `initialization` or `finalization` the dispatch reaches (tree-sitter.ts:9073-9092).
+//! A Pascal block, `initialization` or `finalization` the dispatch reaches (tree-sitter.ts:9078-9092).
 
 use super::super::ExtractorContext;
 use super::PascalScope;

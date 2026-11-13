@@ -1,4 +1,8 @@
 //! The walker's Pascal-only paths (fork tree-sitter.ts:8949-10230 at 4fdda779), reached through the dispatch guard.
+//!
+//! Past the 150-line limit by the lead's allowance (charter rule 3): this bridge holds declarations only, one line
+//! per file and two per test module, for the fork's one Pascal block of about fifty methods and helpers, each in its
+//! own file with its sibling test (rule 1, rule 5). Splitting it would scatter one fork block across folders.
 
 mod declare_pascal_inline;
 mod declare_pascal_local;
