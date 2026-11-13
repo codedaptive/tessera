@@ -7,8 +7,10 @@ mod edge_metadata;
 mod framework_candidates;
 mod frameworks_for;
 mod gate_framework_language;
+mod gate_go_target_kind;
 mod gate_imports_target;
 mod gate_rust_scope;
+mod go;
 mod has_any_possible_match;
 mod higher_confidence;
 mod initialize;
@@ -41,6 +43,8 @@ mod frameworks_for_tests;
 #[cfg(test)]
 mod gate_framework_language_tests;
 #[cfg(test)]
+mod gate_go_target_kind_tests;
+#[cfg(test)]
 mod gate_imports_target_tests;
 #[cfg(test)]
 mod gate_rust_scope_tests;
@@ -68,6 +72,8 @@ mod resolve_member_chain_tests;
 mod resolve_one_erlang_tests;
 #[cfg(test)]
 mod resolve_one_imports_target_tests;
+#[cfg(test)]
+mod resolve_one_go_gate_tests;
 #[cfg(test)]
 mod resolve_one_qualified_supertype_tests;
 #[cfg(test)]
