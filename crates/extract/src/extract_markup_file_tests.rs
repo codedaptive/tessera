@@ -7,9 +7,9 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 
-/// The markup extractors and the native grammar-driven Erlang extractor reached through this entry.
-const HANDLED: [Language; 7] =
-    [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Liquid, Language::Xml, Language::Erlang];
+/// The markup extractors and native grammar-driven Erlang and Pascal extractors reached through this entry.
+const HANDLED: [Language; 8] =
+    [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Liquid, Language::Xml, Language::Erlang, Language::Pascal];
 
 #[test]
 fn file_level_languages_give_an_empty_result() {
@@ -51,6 +51,26 @@ fn the_languages_not_handled_here_are_not_markup() {
     for language in others.chain([Language::Unknown]) {
         assert_eq!(extract_markup_file("a.x", "x", language), Err(KernelError::NotMarkup(language)));
     }
+}
+
+#[test]
+fn pascal_forms_go_through_the_dfm_extractor_case_insensitively() {
+    for path in ["Form.dfm", "Form.fmx", "Form.DFM", "Form.FmX"] {
+        let result = extract_markup_file(path, "object Form1: TForm1\n  OnCreate = FormCreate\nend", Language::Pascal);
+        assert!(result.is_ok(), "{path}: {result:?}");
+        let result = result.unwrap();
+        assert_eq!(result.nodes.iter().map(|node| node.kind).collect::<Vec<_>>(), [NodeKind::File, NodeKind::Component]);
+        assert_eq!(result.nodes[1].qualified_name, format!("{path}#Form1"));
+        assert_eq!(result.unresolved_references[0].reference_name, "FormCreate");
+    }
+}
+
+#[test]
+fn pascal_source_goes_through_the_native_walker() {
+    let result = extract_markup_file("MyUnit.pas", "unit MyUnit;\ninterface\nimplementation\nend.", Language::Pascal);
+    assert!(result.is_ok(), "Pascal is refused instead of extracted: {result:?}");
+    let result = result.unwrap();
+    assert!(result.nodes.iter().any(|node| node.kind == NodeKind::File && node.qualified_name == "MyUnit.pas"));
 }
 
 #[test]
