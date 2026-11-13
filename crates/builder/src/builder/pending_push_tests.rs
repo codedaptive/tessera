@@ -1,39 +1,17 @@
-use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
-use std::time::{Duration, Instant};
 
-use super::builder_test_support::{caught_up_or_hang, has_node, indexed_repo, service_with, write, Recorder, HANG};
+use super::builder_test_support::{caught_up_or_hang, has_node, indexed_repo, service_with, settle, write, HANG};
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
 use super::root_key::root_key;
-use super::{BuilderFreshness, BuilderPush, BuilderService, BuilderToServer};
+use super::{BuilderFreshness, BuilderPush, BuilderToServer};
 use ::watcher::ChangeSet;
-
-/// How often the settle wait rechecks the root's pending files, which change without a job line: the poll period.
-const RECHECK: Duration = Duration::from_millis(20);
 
 fn freshness(message: &BuilderToServer) -> Option<&BuilderFreshness> {
     match message {
         BuilderToServer::Push(BuilderPush::Freshness { state }) => Some(state),
         _ => None,
-    }
-}
-
-/// Waits until every `watch-sync` job that started has ended and `root` has nothing pending, so no sync of the
-/// fixture's own events is in flight when the test's edit is made.
-fn settle(service: &BuilderService, jobs: &Recorder<String>, root: &Path) {
-    let deadline = Instant::now() + HANG;
-    loop {
-        let lines = jobs.all();
-        let count = |what: &str| lines.iter().filter(|line| line.contains(what)).count();
-        if count(" job start watch-sync ") == count(" job end watch-sync ")
-            && service.freshness(root).unwrap().pending_files.is_empty()
-        {
-            return;
-        }
-        assert!(Instant::now() < deadline, "hang guard: the root's watch-sync jobs settle within {HANG:?}");
-        jobs.wait_for_within(RECHECK, |now| now.len() > lines.len());
     }
 }
 

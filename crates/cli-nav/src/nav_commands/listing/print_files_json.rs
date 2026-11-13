@@ -1,6 +1,8 @@
-//! CLI file JSON keeps the fork's field order and optional error fields.
+//! CLI file JSON keeps the fork's field order (path, isTest, language, nodeCount, size, errors) and optional
+//! error fields.
 
 use ::shared::FileRecord;
+use ::shared::is_test_path;
 use ::shared::Severity;
 use serde::Serialize;
 use std::io::{self, Write};
@@ -9,6 +11,7 @@ use std::io::{self, Write};
 #[serde(rename_all = "camelCase")]
 struct FileView<'a> {
     path: &'a str,
+    is_test: bool,
     language: &'a str,
     node_count: u32,
     size: u64,
@@ -31,6 +34,7 @@ pub(crate) fn print_files_json(files: &[&FileRecord], out: &mut dyn Write) -> io
         .iter()
         .map(|file| FileView {
             path: &file.path,
+            is_test: is_test_path(&file.path),
             language: file.language.as_str(),
             node_count: file.node_count,
             size: file.size,
