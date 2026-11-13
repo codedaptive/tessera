@@ -47,3 +47,8 @@ fn a_bare_lower_case_root_is_a_value() {
 fn an_import_with_a_trailing_comment_is_not_read() {
     assert_eq!(ScalaImports::read("import Utils._ // all\n"), ScalaImports::default());
 }
+
+#[test]
+fn a_val_declares_up_to_a_non_ascii_letter_as_the_forks_ascii_word_boundary_reads_it() {
+    assert_eq!(ScalaImports::read("val builderé = new B\nimport builder.opts._\n").values, set(&["opts"]));
+}

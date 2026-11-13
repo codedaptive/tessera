@@ -1,4 +1,4 @@
-//! Fork `name-matcher.ts:7677-7728`: which members a bare Scala name can mean at its site.
+//! Fork `name-matcher.ts:7701-7727`: which members a Scala name written without a receiver can mean at its site.
 
 use super::scala_site::ScalaSite;
 use ::resolve_base::context::MemoryContext;
@@ -23,9 +23,9 @@ fn context(source: &str, extra: &[(&str, &str)], nodes: Vec<Node>) -> MemoryCont
     ctx
 }
 
-fn admits(ctx: &MemoryContext, line: u32, n: &Node) -> bool {
+fn admits_bare(ctx: &MemoryContext, line: u32, n: &Node) -> bool {
     let r = uref("caller", &n.name, EdgeKind::Calls.into(), "main.scala", Language::Scala, line);
-    ScalaSite::new(&r, ctx).admits(n)
+    ScalaSite::new(&r, ctx).admits_bare(n)
 }
 
 fn member(kind: NodeKind, qualified: &str, file: &str) -> Node {
@@ -36,54 +36,54 @@ fn member(kind: NodeKind, qualified: &str, file: &str) -> Node {
 #[test]
 fn a_member_of_an_unrelated_type_is_dropped_inside_a_class() {
     let ctx = context("\nclass B {\n  def run() = bar()\n}\n", &[], vec![]);
-    assert!(!admits(&ctx, 3, &member(NodeKind::Method, "Utils::bar", "utils.scala")));
+    assert!(!admits_bare(&ctx, 3, &member(NodeKind::Method, "Utils::bar", "utils.scala")));
 }
 
 #[test]
 fn a_member_imported_by_name_or_through_braces_is_kept() {
     let ctx = context("import a.Utils.{bar, baz}\nclass B {\n  def run() = bar()\n}\n", &[], vec![]);
-    assert!(admits(&ctx, 3, &member(NodeKind::Method, "Utils::bar", "utils.scala")));
-    assert!(!admits(&ctx, 3, &member(NodeKind::Method, "Other::bar", "other.scala")));
+    assert!(admits_bare(&ctx, 3, &member(NodeKind::Method, "Utils::bar", "utils.scala")));
+    assert!(!admits_bare(&ctx, 3, &member(NodeKind::Method, "Other::bar", "other.scala")));
 }
 
 #[test]
 fn an_import_through_a_value_keeps_every_member() {
     let ctx = context("import builder._\nclass B {\n  def run() = bar()\n}\n", &[], vec![]);
-    assert!(admits(&ctx, 3, &member(NodeKind::Method, "Other::bar", "other.scala")));
+    assert!(admits_bare(&ctx, 3, &member(NodeKind::Method, "Other::bar", "other.scala")));
 }
 
 #[test]
 fn a_supertype_of_an_imported_object_is_in_scope() {
     let dsl = node("dsl", NodeKind::Module, "Dsl", "Dsl", "dsl.scala", Language::Scala, 1);
     let ctx = context("import x.Dsl._\nclass B {\n  def run() = bar()\n}\n", &[("dsl.scala", "object Dsl extends Api\n")], vec![dsl]);
-    assert!(admits(&ctx, 3, &member(NodeKind::Method, "Api::bar", "api.scala")));
+    assert!(admits_bare(&ctx, 3, &member(NodeKind::Method, "Api::bar", "api.scala")));
 }
 
 #[test]
 fn a_package_objects_supertype_is_in_scope_in_its_package() {
     let files = [("client4/package.scala", "package object client4 extends SttpApi\n")];
     let ctx = context("package sttp.client4\nclass B {\n  def run() = multipart()\n}\n", &files, vec![]);
-    assert!(admits(&ctx, 3, &member(NodeKind::Method, "SttpApi::multipart", "api.scala")));
+    assert!(admits_bare(&ctx, 3, &member(NodeKind::Method, "SttpApi::multipart", "api.scala")));
 }
 
 #[test]
 fn a_supertype_of_the_enclosing_class_is_in_scope() {
     let ctx = context("\nclass B extends A {\n  def run() = helper()\n}\n", &[], vec![]);
-    assert!(admits(&ctx, 3, &member(NodeKind::Method, "A::helper", "a.scala")));
+    assert!(admits_bare(&ctx, 3, &member(NodeKind::Method, "A::helper", "a.scala")));
 }
 
 #[test]
 fn at_top_level_every_member_is_kept() {
     let ctx = context("\n\n\n\n\n\n\n\n\n\n\n\n\nbar()\n", &[], vec![]);
-    assert!(admits(&ctx, 14, &member(NodeKind::Method, "Utils::bar", "utils.scala")));
+    assert!(admits_bare(&ctx, 14, &member(NodeKind::Method, "Utils::bar", "utils.scala")));
 }
 
 #[test]
 fn a_same_file_unowned_or_non_member_candidate_is_kept() {
     let ctx = context("\nclass B {\n  def run() = bar()\n}\n", &[], vec![]);
-    assert!(admits(&ctx, 3, &member(NodeKind::Method, "Utils::bar", "main.scala")));
-    assert!(admits(&ctx, 3, &member(NodeKind::Method, "bar", "utils.scala")));
-    assert!(admits(&ctx, 3, &member(NodeKind::Class, "Utils::bar", "utils.scala")));
+    assert!(admits_bare(&ctx, 3, &member(NodeKind::Method, "Utils::bar", "main.scala")));
+    assert!(admits_bare(&ctx, 3, &member(NodeKind::Method, "bar", "utils.scala")));
+    assert!(admits_bare(&ctx, 3, &member(NodeKind::Class, "Utils::bar", "utils.scala")));
 }
 
 #[test]
@@ -93,20 +93,7 @@ fn a_locally_bound_name_keeps_only_candidates_inside_its_binder() {
     let ctx = context("\nclass B {\n  def run(f: Int => Int) = {\n    f(1)\n  }\n}\n", &[], vec![run]);
     let mut inner = member(NodeKind::Variable, "B::run::f", "main.scala");
     (inner.start_line, inner.end_line) = (3, 3);
-    assert!(admits(&ctx, 4, &inner));
-    assert!(!admits(&ctx, 4, &member(NodeKind::Field, "B::f", "main.scala")));
-    assert!(!admits(&ctx, 4, &member(NodeKind::Function, "f", "f.scala")));
-}
-
-#[test]
-fn a_chain_link_keeps_what_its_receiver_names() {
-    let ctx = context("\nclass B {\n  opt[Int](\"n\").action(x)\n}\n", &[], vec![]);
-    assert!(admits(&ctx, 3, &member(NodeKind::Method, "Opt::action", "opt.scala")));
-    assert!(!admits(&ctx, 3, &member(NodeKind::Method, "Router::action", "router.scala")));
-}
-
-#[test]
-fn a_line_that_does_not_write_the_name_keeps_everything() {
-    let ctx = context("\nclass B {\n  other()\n}\n", &[], vec![]);
-    assert!(admits(&ctx, 3, &member(NodeKind::Method, "Utils::bar", "utils.scala")));
+    assert!(admits_bare(&ctx, 4, &inner));
+    assert!(!admits_bare(&ctx, 4, &member(NodeKind::Field, "B::f", "main.scala")));
+    assert!(!admits_bare(&ctx, 4, &member(NodeKind::Function, "f", "f.scala")));
 }

@@ -9,6 +9,7 @@ mod scala_enclosing_types;
 mod scala_exact_name_filter;
 mod scala_imported_supertypes;
 mod scala_imports;
+mod scala_imports_read;
 mod scala_local_binder;
 mod scala_member_kinds;
 mod scala_name_at;
@@ -16,7 +17,11 @@ mod scala_package_clauses;
 mod scala_package_objects;
 mod scala_receiver_name;
 mod scala_shape;
+mod scala_shape_read;
 mod scala_site;
+mod scala_site_admits;
+mod scala_site_admits_bare;
+mod scala_site_new;
 mod scala_supertypes_of;
 mod scala_type_holder;
 mod scala_type_kinds;
@@ -34,7 +39,7 @@ mod scala_exact_name_filter_tests;
 #[cfg(test)]
 mod scala_imported_supertypes_tests;
 #[cfg(test)]
-mod scala_imports_tests;
+mod scala_imports_read_tests;
 #[cfg(test)]
 mod scala_local_binder_tests;
 #[cfg(test)]
@@ -46,9 +51,13 @@ mod scala_package_objects_tests;
 #[cfg(test)]
 mod scala_receiver_name_tests;
 #[cfg(test)]
-mod scala_shape_tests;
+mod scala_shape_read_tests;
 #[cfg(test)]
-mod scala_site_tests;
+mod scala_site_admits_bare_tests;
+#[cfg(test)]
+mod scala_site_admits_tests;
+#[cfg(test)]
+mod scala_site_new_tests;
 #[cfg(test)]
 mod scala_supertypes_of_tests;
 #[cfg(test)]

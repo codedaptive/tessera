@@ -4,6 +4,7 @@
 
 mod dart_exact_name_filter;
 mod dart_head;
+mod dart_head_of;
 mod dart_hierarchy_at;
 mod dart_member_depth;
 mod dart_supertypes_of;
@@ -16,7 +17,7 @@ pub(crate) use dart_exact_name_filter::dart_exact_name_filter;
 #[cfg(test)]
 mod dart_exact_name_filter_tests;
 #[cfg(test)]
-mod dart_head_tests;
+mod dart_head_of_tests;
 #[cfg(test)]
 mod dart_hierarchy_at_tests;
 #[cfg(test)]

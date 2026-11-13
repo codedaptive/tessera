@@ -86,3 +86,9 @@ fn in_a_class_body_a_member_at_the_body_depth_does_not_bind() {
 fn no_scope_around_the_site_has_no_binder() {
     assert_eq!(binder("val f = 1\nf(1)\n", vec![], "f", 2), None);
 }
+
+#[test]
+fn a_val_binds_up_to_a_non_ascii_letter_as_the_forks_ascii_word_boundary_reads_it() {
+    let src = "def run() = {\n  val gé = h\n  g()\n";
+    assert_eq!(binder(src, vec![span(NodeKind::Function, "run", 1, 3)], "g", 3), Some("run".into()));
+}

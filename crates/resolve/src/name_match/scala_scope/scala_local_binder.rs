@@ -19,7 +19,7 @@ const SCALA_FUNCTION_KINDS: [NodeKind; 2] = [NodeKind::Method, NodeKind::Functio
 fn binder_pattern(name: &str) -> Option<Regex> {
     let n = regex::escape(name);
     Regex::new(&format!(
-        r"(?:[(,\[]\s*(?:implicit\s+|using\s+)?{n}\s*:)|(?:\b(?:val|var|def|lazy\s+val)\s+{n}\b)|(?:(?:^|[^0-9A-Za-z_$.]){n}\s*(?:=>|<-))|(?:\(\s*{n}\s*(?:,[^)]*)?\)\s*=>)"
+        r"(?:[(,\[]\s*(?:implicit\s+|using\s+)?{n}\s*:)|(?:(?-u:\b)(?:val|var|def|lazy\s+val)\s+{n}(?-u:\b))|(?:(?:^|[^0-9A-Za-z_$.]){n}\s*(?:=>|<-))|(?:\(\s*{n}\s*(?:,[^)]*)?\)\s*=>)"
     ))
     .ok()
 }

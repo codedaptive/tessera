@@ -33,6 +33,34 @@ fn factory_and_plain_named_constructors_are_ones() {
 }
 
 #[test]
+fn each_modifier_alone_or_in_a_run_comes_before_the_owner() {
+    assert!(constructor("class A {\n  const A.x();\n}\n", &method("x", "A::x", 2, 2)));
+    assert!(constructor("class A {\n  factory A.x() => A();\n}\n", &method("x", "A::x", 2, 2)));
+    assert!(constructor("class A {\n  external A.x();\n}\n", &method("x", "A::x", 2, 2)));
+    assert!(constructor("class A {\n  external  const\tA.x();\n}\n", &method("x", "A::x", 2, 2)));
+}
+
+#[test]
+fn a_modifier_needs_whitespace_after_it_and_no_other_word_is_one() {
+    assert!(!constructor("class A {\n  constA.x();\n}\n", &method("x", "A::x", 2, 2)));
+    assert!(!constructor("class A {\n  static A.x();\n}\n", &method("x", "A::x", 2, 2)));
+}
+
+#[test]
+fn a_dollar_underscore_or_digit_after_the_name_lengthens_it() {
+    assert!(!constructor("class A {\n  A.x$();\n}\n", &method("x", "A::x", 2, 2)));
+    assert!(!constructor("class A {\n  A.x_();\n}\n", &method("x", "A::x", 2, 2)));
+    assert!(!constructor("class A {\n  A.x2();\n}\n", &method("x", "A::x", 2, 2)));
+}
+
+#[test]
+fn the_name_may_end_the_line_or_meet_any_other_character() {
+    assert!(constructor("class A {\n  A.x\n}\n", &method("x", "A::x", 2, 2)));
+    assert!(constructor("class A {\n  A.x ();\n}\n", &method("x", "A::x", 2, 2)));
+    assert!(constructor("class A {\n  A.xé();\n}\n", &method("x", "A::x", 2, 2)));
+}
+
+#[test]
 fn a_method_returning_the_owner_is_not() {
     assert!(!constructor("class A {\n  A value() => this;\n}\n", &method("value", "A::value", 2, 2)));
 }
