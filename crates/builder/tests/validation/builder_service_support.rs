@@ -1,7 +1,8 @@
 //! A builder service driven over a pair of in-memory line channels, for the builder's validation tests. `JobLines`,
-//! `Wire` (here with `freshness`, which the original no longer has), `options`, `in_process`, `EVENT_HANG_GUARD` and
-//! `OPEN_WAIT` mirror the same items in crates/tessera/tests/sync/builder_service_support.rs (`in_process` there is
-//! `in_process_with` and no options edit); `END_WAIT` mirrors `LIMIT` in
+//! `Wire` (here with `freshness` and `drain`, which the original does not have), `options`, `in_process`,
+//! `EVENT_HANG_GUARD` and `OPEN_WAIT` mirror the same items in crates/tessera/tests/sync/builder_service_support.rs
+//! (`in_process` there is `in_process_with` and no options edit), except that here the service's `log` lines are
+//! recorded too, in a second `JobLines`, so a failed wait can show them; `END_WAIT` mirrors `LIMIT` in
 //! crates/tessera/tests/sync/builder_process_support.rs.
 
 use std::collections::HashMap;
@@ -29,7 +30,7 @@ pub const OPEN_WAIT: Duration = Duration::from_secs(60);
 /// Teardown ceiling for a test service's stop and join, allowing it time to end under load.
 pub const END_WAIT: Duration = Duration::from_secs(60);
 
-/// The `builder.log` lines a service wrote, which a test waits on.
+/// Lines a service wrote to one of its sinks: its job lines (`builder.log`), which a test waits on, or its `log`.
 #[derive(Default)]
 pub struct JobLines {
     lines: Mutex<Vec<String>>,
@@ -107,6 +108,13 @@ impl Wire {
         true
     }
 
+    /// Reads every message already pushed into `seen` without waiting, so a failure message can show them all.
+    pub fn drain(&mut self) {
+        while let Ok(line) = self.messages.try_recv() {
+            self.seen.push(serde_json::from_str(&line).unwrap());
+        }
+    }
+
     /// The `freshness` states pushed for `root`, in order.
     pub fn freshness(&self, root: &str) -> Vec<Value> {
         self.seen.iter().filter(|m| m["op"] == "freshness" && m["state"]["root"] == root).map(|m| m["state"].clone()).collect()
@@ -119,8 +127,8 @@ impl Wire {
 }
 
 /// Options with fast retry and poll periods (50 ms and 20 ms), a 60 s open bound, and a fixed watch
-/// policy (on, 200 ms debounce); messages go to `send` as lines, job lines to `jobs`.
-pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> BuilderServiceOptions {
+/// policy (on, 200 ms debounce); messages go to `send` as lines, job lines to `jobs`, `log` lines to `log`.
+pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>, log: Arc<JobLines>) -> BuilderServiceOptions {
     let send = Mutex::new(send);
     BuilderServiceOptions {
         state_dir: state_dir.to_path_buf(),
@@ -128,7 +136,7 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
             let _ = send.lock().unwrap().send(message.to_line());
         }),
         job_log: Arc::new(move |line: &str| jobs.push(line)),
-        log: Arc::new(|_: &str| {}),
+        log: Arc::new(move |line: &str| log.push(line)),
         watch_options: Arc::new(|| {
             let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };
             let watch = WatchOptions { debounce: Duration::from_millis(200), probe, ..WatchOptions::default() };
@@ -146,14 +154,16 @@ pub fn options(state_dir: &Path, send: Sender<String>, jobs: Arc<JobLines>) -> B
     }
 }
 
-/// A service in this process on `state_dir`, served on a thread; its job lines are the second value.
+/// A service in this process on `state_dir`, served on a thread; its job lines are the second value, its `log`
+/// lines the third.
 /// The serving guard closes the request pipe and joins on drop, including unwinding before an explicit join.
 /// Residual limit: missing end after 60 s fails teardown; a stuck handler or writer may then outlive its tree.
-pub fn in_process(state_dir: &Path) -> (Wire, Arc<JobLines>, TestServiceThread) {
+pub fn in_process(state_dir: &Path) -> (Wire, Arc<JobLines>, Arc<JobLines>, TestServiceThread) {
     let (to_wire, messages) = mpsc::channel();
     let (requests, inbox) = mpsc::channel();
     let jobs = Arc::new(JobLines::default());
-    let service = BuilderService::start(options(state_dir, to_wire, jobs.clone())).unwrap();
+    let log = Arc::new(JobLines::default());
+    let service = BuilderService::start(options(state_dir, to_wire, jobs.clone(), log.clone())).unwrap();
     let requests = Arc::new(Mutex::new(Some(requests)));
     let (ended, finished) = mpsc::channel();
     let serving = TestServiceThread {
@@ -170,5 +180,5 @@ pub fn in_process(state_dir: &Path) -> (Wire, Arc<JobLines>, TestServiceThread) 
         })),
         finished,
     };
-    (Wire { requests, messages, seen: Vec::new(), next_id: 0 }, jobs, serving)
+    (Wire { requests, messages, seen: Vec::new(), next_id: 0 }, jobs, log, serving)
 }

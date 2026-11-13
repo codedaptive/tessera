@@ -3,7 +3,8 @@
 //! (`building`, then `ready`), with or without the root's configured excludes, and an edit reaches the store through
 //! the watcher and a queued `watch-sync` job, with any pending file pushed as `freshness` cleared afterward and no
 //! state pushed twice in a row. Waits observe a message or a job line under a hang guard; elapsed time alone never
-//! proves work happened.
+//! proves work happened. A failed edit wait shows the job lines, the service's log lines and the root's freshness
+//! states.
 
 mod builder_service_support;
 mod support;
@@ -32,7 +33,7 @@ fn ensure_builds_a_fresh_repository_and_an_edit_reaches_the_store_through_a_queu
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn a() {}\n");
     let root = repo.to_string_lossy().into_owned();
-    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let (mut wire, jobs, log, serving) = in_process(&tree.root.join("state"));
 
     let first = wire.request("ensure", json!({ "projectPath": root }));
     assert_eq!(first["result"], json!({ "kind": "building", "root": root }), "{first}");
@@ -43,7 +44,7 @@ fn ensure_builds_a_fresh_repository_and_an_edit_reaches_the_store_through_a_queu
     assert_eq!(wire.request("caughtUp", json!({ "root": root }))["ok"], true);
 
     write(&repo, "src/a.rs", "pub fn a() {}\npub fn a2() {}\n");
-    wait_for_watch_edit(&mut wire, &jobs, &root, &repo);
+    wait_for_watch_edit(&mut wire, &jobs, &log, &root, &repo);
     assert!(jobs.ended_ok("watch-sync", &root), "the edit went through a watch-sync job: {:?}", jobs.all());
     assert!(has_node(&repo, "src/a.rs", "a2"));
 
@@ -62,7 +63,7 @@ fn scan_config_ensure_builds_without_the_root_excluded_files() {
     write(&repo, "gen/b.rs", "pub fn b() {}\n");
     write(&repo, "codegraph.json", r#"{"exclude":["gen/"]}"#);
     let root = repo.to_string_lossy().into_owned();
-    let (mut wire, jobs, serving) = in_process(&tree.root.join("state"));
+    let (mut wire, jobs, log, serving) = in_process(&tree.root.join("state"));
 
     assert_eq!(wire.request("ensure", json!({ "projectPath": root }))["result"], json!({ "kind": "building", "root": root }));
     assert!(jobs.wait_ended_ok("cold-build", &root), "the cold build ran: {:?}", jobs.all());
@@ -72,7 +73,7 @@ fn scan_config_ensure_builds_without_the_root_excluded_files() {
     assert_eq!(wire.request("caughtUp", json!({ "root": root }))["ok"], true);
     write(&repo, "gen/b.rs", "pub fn b() {}\npub fn b2() {}\n");
     write(&repo, "src/a.rs", "pub fn a() {}\npub fn a2() {}\n");
-    wait_for_watch_edit(&mut wire, &jobs, &root, &repo);
+    wait_for_watch_edit(&mut wire, &jobs, &log, &root, &repo);
     assert!(jobs.ended_ok("watch-sync", &root), "the configured watcher queued the sync: {:?}", jobs.all());
     assert!(has_node(&repo, "src/a.rs", "a2"));
     assert!(!has_node(&repo, "gen/b.rs", "b2"), "the watch-sync shares the cold build's scope");
@@ -82,18 +83,18 @@ fn scan_config_ensure_builds_without_the_root_excluded_files() {
 
 /// A dropped OS history can request a full rescan without naming `src/a.rs`, so only by-name pushes need clearing.
 /// Job lines wake the store check even when that full rescan leaves freshness unchanged.
-fn wait_for_watch_edit(wire: &mut Wire, jobs: &JobLines, root: &str, repo: &Path) {
+fn wait_for_watch_edit(wire: &mut Wire, jobs: &JobLines, log: &JobLines, root: &str, repo: &Path) {
     let end = format!(" job end watch-sync {root} ok");
     assert!(
         jobs.wait_for(|lines| lines.iter().any(|line| line.ends_with(&end)) && has_node(repo, "src/a.rs", "a2")),
-        "the edit reaches the store through a watch-sync job: {:?}", jobs.all()
+        "the edit reaches the store through a watch-sync job: {}", diagnosis(wire, jobs, log, root)
     );
     // Read pushes already sent before this reply; caughtUp does not request a sync of the edit.
     assert_eq!(wire.request("caughtUp", json!({ "root": root }))["ok"], true);
     assert!(wire.wait_for(|seen| {
         seen.iter().rev().find(|m| m["op"] == "freshness" && m["state"]["root"] == root)
             .is_some_and(|m| m["state"]["pendingFiles"] == json!([]))
-    }), "pendingFiles ends empty");
+    }), "pendingFiles ends empty: {}", diagnosis(wire, jobs, log, root));
     let states = wire.freshness(root);
     // Both live-edit tests share this conditional because OS history can request a rescan without named paths.
     // Deterministic proofs: builder's a_named_watch_change_pushes_pending_then_cleared_after_commit and
@@ -104,4 +105,10 @@ fn wait_for_watch_edit(wire: &mut Wire, jobs: &JobLines, root: &str, repo: &Path
                 "every pushed pending src/a.rs is followed by an empty pendingFiles: {states:?}");
         }
     }
+}
+
+/// Every message pushed so far is read first, so the freshness states are all the root's states up to the failure.
+fn diagnosis(wire: &mut Wire, jobs: &JobLines, log: &JobLines, root: &str) -> String {
+    wire.drain();
+    format!("job lines {:?}; log lines {:?}; freshness {:?}", jobs.all(), log.all(), wire.freshness(root))
 }
