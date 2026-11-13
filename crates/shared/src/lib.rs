@@ -64,7 +64,7 @@ pub use program_name::PROGRAM_NAME;
 pub use provenance::Provenance;
 pub use reference_kind::ReferenceKind;
 pub use sensitive_path::{
-    sensitive_directory_refusal, sensitive_directory_refusal_with_home, validate_project_path,
+    sensitive_directory_refusal, sensitive_directory_refusal_with_home, unsafe_index_root_reason, validate_project_path,
     validate_project_path_with_home,
 };
 pub use severity::Severity;
