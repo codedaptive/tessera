@@ -1,0 +1,69 @@
+use super::svelte_framework::SvelteFramework;
+use crate::frameworks::FrameworkResolver;
+use crate::rust::RustMemo;
+use ::resolve_base::context::MemoryContext;
+use ::resolve_base::test_support::{node, uref};
+use ::resolve_base::types::ResolvedBy;
+use ::shared::{EdgeKind, Language, NodeKind, ReferenceKind};
+
+// Fork src/resolution/frameworks/svelte.ts:46-51.
+#[test]
+fn framework_name_is_svelte() {
+    assert_eq!(SvelteFramework.name(), "svelte");
+}
+
+// Fork src/resolution/frameworks/svelte.ts:48.
+#[test]
+fn extraction_language_is_svelte() {
+    assert_eq!(SvelteFramework.languages(), Some(&[Language::Svelte][..]));
+}
+
+// Fork src/resolution/frameworks/svelte.ts:49-51.
+#[test]
+fn resolution_languages_include_svelte_typescript_and_javascript() {
+    assert_eq!(SvelteFramework.resolve_languages(), Some(&[Language::Svelte, Language::Typescript, Language::Javascript][..]));
+}
+
+// Fork src/resolution/frameworks/svelte.ts:46-51; this port keeps the extension defaults.
+#[test]
+fn lib_alias_is_not_claimed() {
+    assert!(!SvelteFramework.claims_reference("$lib/api"));
+}
+
+// Fork src/resolution/frameworks/svelte.ts:46-51; this port keeps the extension defaults.
+#[test]
+fn lib_alias_is_not_owned() {
+    let ctx = MemoryContext::default();
+    let reference = uref("caller", "$lib/api", ReferenceKind::Edge(EdgeKind::Imports), "src/routes/+page.server.js", Language::Javascript, 1);
+    assert!(!SvelteFramework.owns_reference(&reference, &ctx));
+}
+
+// Fork src/resolution/frameworks/svelte.ts:46-51; this port does not extract nodes or references.
+#[test]
+fn extraction_is_empty() {
+    let extracted = SvelteFramework.extract("src/App.svelte", "<script>let count = 1;</script>");
+    assert!(extracted.nodes.is_empty());
+    assert!(extracted.references.is_empty());
+    assert!(extracted.failures.is_empty());
+}
+
+// Fork src/resolution/frameworks/svelte.ts:53-61.
+#[test]
+fn detect_delegates_to_svelte_detection() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("package.json", r#"{"dependencies":{"svelte":"5"}}"#);
+    assert_eq!(SvelteFramework.detect(&ctx), Ok(true));
+}
+
+// Fork src/resolution/frameworks/svelte.ts:105-124.
+#[test]
+fn resolve_delegates_to_lib_alias_resolution() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("src/lib/api.js", "");
+    ctx.add_node(node("api-file", NodeKind::File, "api", "api", "src/lib/api.js", Language::Javascript, 1));
+    let reference = uref("caller", "$lib/api", ReferenceKind::Edge(EdgeKind::Imports), "src/routes/+page.server.js", Language::Javascript, 1);
+    let result = SvelteFramework.resolve(&reference, &ctx, &RustMemo::default()).unwrap();
+    assert_eq!(result.target_node_id, "api-file");
+    assert_eq!(result.confidence, 0.9);
+    assert_eq!(result.resolved_by, ResolvedBy::Framework);
+}
