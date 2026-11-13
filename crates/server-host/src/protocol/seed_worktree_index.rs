@@ -25,8 +25,9 @@ use std::path::Path;
 pub(super) fn seed_worktree_index(engine: &Engine, project_path: &Path, anchor: &RepoAnchor) -> Option<String> {
     let builder = engine.builder.as_deref()?;
     let selected = select_index_root_for_call(project_path, true);
-    let refused = selected.as_deref().is_some_and(|root| index_root_admission(anchor, root).is_some());
-    if !refused && needs_builder_ensure(engine, builder, project_path, selected.as_deref()) {
+    if !selected.as_deref().is_some_and(|root| index_root_admission(anchor, root).is_some())
+        && needs_builder_ensure(engine, builder, project_path, selected.as_deref())
+    {
         if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root) {
             return Some(note);
         }
