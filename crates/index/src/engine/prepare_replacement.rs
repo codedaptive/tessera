@@ -5,7 +5,8 @@ use std::collections::HashSet;
 use super::incoming_edges::incoming_edges;
 use super::reattach_edges::reattach_edges;
 use super::replacement_report::ReplacementReport;
-use ::store::Store;
+use ::store::EdgeReads;
+use ::store::NodeReads;
 use ::store::StoreError;
 use crate::FileBundle;
 
@@ -14,8 +15,8 @@ use crate::FileBundle;
 /// `bundle` the edges moved onto the new nodes and the references resurrected for the ones that could not be moved.
 /// Reads only: the file's old rows are deleted in the transaction that writes the bundle (`replace_bundles`), so a
 /// reader never sees the file absent or half-written. A file with nothing stored (a new one) adds nothing.
-pub(super) fn prepare_replacement(
-    store: &Store,
+pub(super) fn prepare_replacement<S: NodeReads + EdgeReads + ?Sized>(
+    store: &S,
     bundle: &mut FileBundle,
     rewritten: &HashSet<String>,
 ) -> Result<ReplacementReport, StoreError> {
