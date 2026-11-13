@@ -4,9 +4,12 @@ use ::server_core::protocol::building_note::building_note;
 use ::server_core::protocol::insert_bounded::insert_bounded;
 use super::needs_builder_ensure::needs_builder_ensure;
 use ::server_core::anchor::git_root_by_stat;
+use ::server_core::anchor::index_root_admission;
 use ::server_core::anchor::select_index_root_for_call;
+use ::server_core::anchor::RepoAnchor;
 use ::server_core::protocol::unbuilt_directory_note::unbuilt_directory_note;
 use ::server_core::protocol::unseeded_worktree_note::unseeded_worktree_note;
+use crate::builder::ProjectBuilder;
 use crate::builder::ProjectEnsureOutcome;
 use crate::engine::Engine;
 use ::host_lock::writer::read_writer_lock;
@@ -17,36 +20,15 @@ use std::path::Path;
 /// record at the outcome root has mode `rebuild`. That bypass preserves remembered guidance and continues
 /// disk selection, then guidance or the handler. Remembered guidance applies only if selection still finds
 /// no own index after ensure: the builder can create one during that call even while answering None.
-pub(super) fn seed_worktree_index(engine: &Engine, project_path: &Path, anchor_root: &Path) -> Option<String> {
+/// A selected index the session's anchor refuses is never held: ensure is skipped and the handler runs, so
+/// the tool's own admission answers (the fork checks this first too, in `awaitProjectGate`).
+pub(super) fn seed_worktree_index(engine: &Engine, project_path: &Path, anchor: &RepoAnchor) -> Option<String> {
     let builder = engine.builder.as_deref()?;
     let selected = select_index_root_for_call(project_path, true);
-    if needs_builder_ensure(engine, builder, project_path, selected.as_deref()) {
-        let outcome = builder.ensure(project_path, anchor_root);
-        if let ProjectEnsureOutcome::Building { root } = &outcome {
-            if !read_writer_lock(root, REBUILD_LOCK_FILE).is_some_and(|lock| lock.mode == "rebuild") {
-                return Some(building_note(root));
-            }
-            // A bypassed explicit rebuild does not update or clear either remembered map.
-        } else {
-            let (worktree, unbuilt) = match outcome {
-                ProjectEnsureOutcome::None { unbuilt: Some(unbuilt), .. } => (None, Some(unbuilt)),
-                ProjectEnsureOutcome::None { worktree, unbuilt: None } => {
-                    (worktree.or_else(|| git_root_by_stat(project_path)), None)
-                }
-                ProjectEnsureOutcome::Ready { .. } => (None, None),
-                ProjectEnsureOutcome::Building { .. } => unreachable!(),
-            };
-            let mut guidance = engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner());
-            if let Some(unbuilt) = unbuilt {
-                insert_bounded(&mut guidance.unbuilt_directories, project_path.to_path_buf(), unbuilt);
-            } else {
-                guidance.unbuilt_directories.remove(project_path);
-            }
-            if let Some(worktree) = worktree {
-                insert_bounded(&mut guidance.unseeded_worktrees, project_path.to_path_buf(), worktree);
-            } else {
-                guidance.unseeded_worktrees.remove(project_path);
-            }
+    let refused = selected.as_deref().is_some_and(|root| index_root_admission(anchor, root).is_some());
+    if !refused && needs_builder_ensure(engine, builder, project_path, selected.as_deref()) {
+        if let Some(note) = ensure_and_remember(engine, builder, project_path, &anchor.root) {
+            return Some(note);
         }
     }
     if select_index_root_for_call(project_path, true).is_some() {
@@ -57,4 +39,41 @@ pub(super) fn seed_worktree_index(engine: &Engine, project_path: &Path, anchor_r
         return Some(unbuilt_directory_note(project_path, &unbuilt.root, unbuilt.unsafe_reason.as_deref()));
     }
     guidance.unseeded_worktrees.get(project_path).map(|worktree| unseeded_worktree_note(project_path, worktree))
+}
+
+/// Ensures `project_path` and records the outcome's guidance; Some is the building note to answer with.
+fn ensure_and_remember(
+    engine: &Engine,
+    builder: &dyn ProjectBuilder,
+    project_path: &Path,
+    anchor_root: &Path,
+) -> Option<String> {
+    let outcome = builder.ensure(project_path, anchor_root);
+    if let ProjectEnsureOutcome::Building { root } = &outcome {
+        if !read_writer_lock(root, REBUILD_LOCK_FILE).is_some_and(|lock| lock.mode == "rebuild") {
+            return Some(building_note(root));
+        }
+        // A bypassed explicit rebuild does not update or clear either remembered map.
+        return None;
+    }
+    let (worktree, unbuilt) = match outcome {
+        ProjectEnsureOutcome::None { unbuilt: Some(unbuilt), .. } => (None, Some(unbuilt)),
+        ProjectEnsureOutcome::None { worktree, unbuilt: None } => {
+            (worktree.or_else(|| git_root_by_stat(project_path)), None)
+        }
+        ProjectEnsureOutcome::Ready { .. } => (None, None),
+        ProjectEnsureOutcome::Building { .. } => unreachable!(),
+    };
+    let mut guidance = engine.builder_guidance.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(unbuilt) = unbuilt {
+        insert_bounded(&mut guidance.unbuilt_directories, project_path.to_path_buf(), unbuilt);
+    } else {
+        guidance.unbuilt_directories.remove(project_path);
+    }
+    if let Some(worktree) = worktree {
+        insert_bounded(&mut guidance.unseeded_worktrees, project_path.to_path_buf(), worktree);
+    } else {
+        guidance.unseeded_worktrees.remove(project_path);
+    }
+    None
 }

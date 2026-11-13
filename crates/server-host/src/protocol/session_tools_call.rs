@@ -59,7 +59,7 @@ impl Session {
                 let anchor = anchor.clone();
                 let spelled = project_path.to_string_lossy().into_owned();
                 args.insert("projectPath".to_string(), Value::String(spelled));
-                if let Some(note) = seed_worktree_index(&self.engine, &project_path, &anchor.root) {
+                if let Some(note) = seed_worktree_index(&self.engine, &project_path, &anchor) {
                     ToolResult::text(note)
                 } else {
                     let call = ToolCall {
