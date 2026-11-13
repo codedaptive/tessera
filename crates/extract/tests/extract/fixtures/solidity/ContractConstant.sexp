@@ -1,0 +1,1 @@
+(source_file (pragma_directive (solidity_pragma_token version_constraint: (solidity_version_comparison_operator) version_constraint: (solidity_version))) (contract_declaration name: (identifier) body: (contract_body (state_variable_declaration type: (type_name (primitive_type)) name: (identifier) value: (number_literal)))))

@@ -1,5 +1,6 @@
 # Shared by bin/lang-fetch.sh and bin/lang-harness.sh (sourced, never run). Needs PARITY_DIR and harness.conf;
-# run_language and place_golden also need bin/lib.sh (tool, capture, side_env, own_run, make_side_dirs) and SIDE.
+# run_language and place_golden also need bin/lib.sh (tool, capture, side_env, own_run, make_side_dirs), SIDE and
+# mode (fork, fork-mcp or tessera); place_golden also needs max_kb.
 # shellcheck shell=sh
 
 # sample_languages: every language in samples.tsv, in file order.
@@ -41,18 +42,33 @@ lang_queries() {
 }
 
 # run_language <language> <run-dir> <sample> <commit>: clones the sample into <run-dir>/repo, builds its index and
-# answers every query into <run-dir>/raw, then writes the run's substitutions, <run-dir>/subst.tsv. Fails (and
-# writes no query answers) when the clone or index build fails. A subshell owns cleanup even on early exit;
-# its stop failure reaches the language harness independently of the answer judge.
+# answers every query into <run-dir>/raw through the mode's verb (fork and tessera `query`, fork-mcp `mcp-query`),
+# then writes the run's substitutions, <run-dir>/subst.tsv. fork's index answer is raw/index/build.txt; fork-mcp's
+# (a CLI index, not an MCP tool) is <run-dir>/index-build.txt and tessera's (its index step, `init -y`)
+# <run-dir>/cold-build.txt, both outside raw/ with an index row in skipped.tsv. A query the adapter skips (exit 4)
+# leaves no answer file and a row in <run-dir>/answers/skipped.tsv (skip_answer). Fails (and writes no query
+# answers) when the clone or index build fails. A subshell owns cleanup even on early exit; its stop failure
+# reaches the language harness independently of the answer judge.
 run_language() (
   _run=$2; side_env "$_run"; own_run "$_run" repo; make_side_dirs || exit 1
   mkdir "$_run/repo" && git clone --quiet --no-checkout "$3" "$_run/repo" &&
     git -C "$_run/repo" checkout --quiet --detach "$4" || exit 1
-  capture "$_run/raw/index/build.txt" tool index "$_run/repo" || exit 1
+  _verb=query
+  case "$mode" in
+    fork) capture "$_run/raw/index/build.txt" tool index "$_run/repo" || exit 1 ;;
+    fork-mcp)
+      _verb=mcp-query
+      capture "$_run/index-build.txt" tool index "$_run/repo" || exit 1
+      add_skip "$_run" index build 'CLI index, not an MCP tool' ;;
+    tessera)
+      capture "$_run/cold-build.txt" tool index "$_run/repo" || exit 1
+      add_skip "$_run" index build 'init -y index step, not an MCP tool' ;;
+  esac
   lang_queries "$1" | while IFS= read -r line; do
     old_ifs=$IFS; IFS='	'; set -f; set -- $line; set +f; IFS=$old_ifs
     t=$1; id=$2; shift 2
-    capture "$_run/raw/$t/$id.txt" tool query "$_run/repo" "$t" "$@"
+    capture "$_run/raw/$t/$id.txt" tool "$_verb" "$_run/repo" "$t" "$@"
+    [ $? != 4 ] || skip_answer "$_run" "$t" "$id"
   done
   : >"$_run/subst.tsv"
   for pair in "RUN:$_run" "WORK:$PARITY_WORK" "FORK:$PARITY_WORK/fork" "HOME:$HOME"; do
@@ -62,39 +78,72 @@ run_language() (
   done
 )
 
-# golden_hash <dir>: one sha256 over every answer file under <dir> (its path and its bytes), in a fixed order.
-golden_hash() {
-  (cd "$1" && find . -name '*.txt' | LC_ALL=C sort | xargs shasum -a 256) | shasum -a 256 | cut -c1-64
+# skip_answer <run-dir> <tool> <id>: turns a skipped query's answer into a skipped.tsv row. capture ends the answer
+# with the exit marker, so the line before it is the adapter's last stderr line, `<side>: skipped: <reason>`.
+skip_answer() {
+  _answer="$1/raw/$2/$3.txt"
+  _reason=$(tail -2 "$_answer" | head -1)
+  _reason=${_reason#fork: skipped: }; _reason=${_reason#tessera: skipped: }
+  rm -f "$_answer"
+  add_skip "$1" "$2" "$3" "$_reason"
 }
 
-# golden_for <language>: the folder holding the fork's goldens for the language: golden/lang/<language> when it
-# holds answers, else LANG_TEST_DIR/golden/<language> when its hash matches golden/lang/outside.tsv. Fails, saying
-# why on stderr, when neither does.
+# add_skip <run-dir> <tool> <id> <reason>: one row of <run-dir>/answers/skipped.tsv, which its first row creates
+# with the header `# tool<TAB>query<TAB>reason`; a run with no row has no skipped.tsv. It is written before the Rust
+# step, which normalises only the .txt answers into the same folder and reads the file there.
+add_skip() {
+  _skips="$1/answers/skipped.tsv"
+  [ -f "$_skips" ] || { mkdir -p "$1/answers" && printf '# tool\tquery\treason\n' >"$_skips"; }
+  printf '%s\t%s\t%s\n' "$2" "$3" "$4" >>"$_skips"
+}
+
+# golden_hash <dir>: one sha256 over every answer file under <dir> and its skipped.tsv when it has one (each path and
+# its bytes), in a fixed order. A folder without skipped.tsv lists exactly its answer files, so it hashes as the
+# answer files alone do.
+golden_hash() {
+  (cd "$1" && find . \( -name '*.txt' -o -path ./skipped.tsv \) | LC_ALL=C sort | xargs shasum -a 256) |
+    shasum -a 256 | cut -c1-64
+}
+
+# golden_for <language>: Tessera's left set for the language, the fork's MCP goldens at
+# LANG_TEST_DIR/golden-mcp/<language>, when their hash matches golden/lang/outside-mcp.tsv. The CLI goldens
+# (golden/lang/) are never Tessera's left set. Fails, saying why on stderr, otherwise.
 golden_for() {
-  _in="$PARITY_DIR/golden/lang/$1"; _out="$LANG_TEST_DIR/golden/$1"
-  if [ -n "$(find "$_in" -name '*.txt' 2>/dev/null | head -1)" ]; then echo "$_in"; return 0; fi
-  _want=$(awk -F '\t' -v l="$1" '$1 == l { print $2 }' "$PARITY_DIR/golden/lang/outside.tsv" 2>/dev/null)
-  if [ -n "$_want" ] && [ -d "$_out" ] && [ "$(golden_hash "$_out")" = "$_want" ]; then echo "$_out"; return 0; fi
-  echo "lang-harness: $1: no fork golden (in the repo, or at $_out with the hash in outside.tsv)" >&2
+  _dir="$LANG_TEST_DIR/golden-mcp/$1"
+  _want=$(awk -F '\t' -v l="$1" '$1 == l { print $2 }' "$PARITY_DIR/golden/lang/outside-mcp.tsv" 2>/dev/null)
+  if [ -n "$_want" ] && [ -d "$_dir" ] && [ "$(golden_hash "$_dir")" = "$_want" ]; then echo "$_dir"; return 0; fi
+  echo "lang-harness: $1: no fork MCP golden (at $_dir with its hash in golden/lang/outside-mcp.tsv)" >&2
   return 1
 }
 
-# place_golden <language> <answers-dir>: copies a fork run's normalised answers to where the language's golden
-# lives (lang-harness.sh's header gives the rule), removing the answer files of the other place, and keeps
-# golden/lang/outside.tsv (language, sha256, KB) in step. A run that left no answers places nothing and keeps the
-# language's old golden.
+# place_golden <language> <answers-dir>: copies a fork run's normalised answers, with its skipped.tsv when there is
+# one, to where the language's golden lives (lang-harness.sh's header gives the rule), first removing the answer
+# files and skipped.tsv of every place the mode uses, and keeps the mode's list of goldens outside the repo in step
+# (language, sha256, KB; sorted): golden/lang/outside.tsv for fork, golden/lang/outside-mcp.tsv for fork-mcp. A run
+# that left no answers places nothing and keeps the language's old golden.
 place_golden() {
-  _in="$PARITY_DIR/golden/lang/$1"; _out="$LANG_TEST_DIR/golden/$1"; _list="$PARITY_DIR/golden/lang/outside.tsv"
   [ -n "$(find "$2" -name '*.txt' 2>/dev/null | head -1)" ] || { echo "  golden $1: no answers in $2; old golden kept" >&2; return 1; }
   _bytes=$(find "$2" -name '*.txt' -exec cat {} + | wc -c | tr -d ' ')
-  _big=$(find "$2" -name '*.txt' -size +256k | head -1)
-  for d in "$_in" "$_out"; do [ -d "$d" ] && find "$d" -name '*.txt' -delete; done
+  _out="$LANG_TEST_DIR/golden/$1"; _list="$PARITY_DIR/golden/lang/outside.tsv"; _dest=$_out
+  if [ "$mode" = fork-mcp ]; then
+    _out="$LANG_TEST_DIR/golden-mcp/$1"; _list="$PARITY_DIR/golden/lang/outside-mcp.tsv"; _dest=$_out
+  else
+    _in="$PARITY_DIR/golden/lang/$1"; clear_golden "$_in"
+    [ "$_bytes" -gt $((max_kb * 1024)) ] || [ -n "$(find "$2" -name '*.txt' -size +256k | head -1)" ] || _dest=$_in
+  fi
+  clear_golden "$_out"
   touch "$_list"; awk -F '\t' -v l="$1" '$1 != l' "$_list" >"$_list.new" && mv "$_list.new" "$_list"
-  if [ "$_bytes" -le $((max_kb * 1024)) ] && [ -z "$_big" ]; then _dest=$_in; else _dest=$_out; fi
   mkdir -p "$_dest" && cp -R "$2/." "$_dest/"
   if [ "$_dest" = "$_out" ]; then
     printf '%s\t%s\t%s\n' "$1" "$(golden_hash "$_dest")" "$((_bytes / 1024))" >>"$_list"
     LC_ALL=C sort -o "$_list" "$_list"
   fi
   echo "  golden $1: $((_bytes / 1024)) KB in $_dest"
+}
+
+# clear_golden <dir>: removes a golden folder's answer files and its skipped.tsv, when the folder exists.
+clear_golden() {
+  [ -d "$1" ] || return 0
+  find "$1" -name '*.txt' -delete
+  rm -f "$1/skipped.tsv"
 }
