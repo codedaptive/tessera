@@ -74,6 +74,7 @@ const MAX_PROBES: usize = 3;
 /// bound. A change set that arrives later still counts; only `FILE_EVENT_HANG_GUARD` ends the asserted wait.
 const SILENCE_WAIT: Duration = Duration::from_secs(5);
 
+/// The failure message when no change set arrives: the hang guard expired, or the watcher's channel closed.
 const NO_SET: &str = "a change set before the file-event hang guard expires";
 
 /// The next change set, waited on (never slept for) under `FILE_EVENT_HANG_GUARD`, not a delivery bound.
