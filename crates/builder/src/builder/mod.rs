@@ -35,6 +35,7 @@ mod cold_build_delay;
 mod cold_build_delay_wait;
 mod cold_build_job;
 mod cold_build_knob_delay;
+mod cold_build_knob_wait;
 mod drain_root;
 mod ensure_outcome;
 mod ensure_root;
@@ -169,6 +170,8 @@ mod cold_build_delay_wait_tests;
 mod cold_build_job_tests;
 #[cfg(test)]
 mod cold_build_knob_delay_tests;
+#[cfg(test)]
+mod cold_build_knob_wait_tests;
 #[cfg(test)]
 mod drain_root_tests;
 #[cfg(test)]

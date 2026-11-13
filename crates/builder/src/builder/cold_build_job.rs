@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use super::build_outcome::build_outcome;
 use super::cold_build_delay_wait::wait_cold_build_delay;
-use super::cold_build_knob_delay::cold_build_knob_delay;
+use super::cold_build_knob_wait::cold_build_knob_wait;
 use super::process_env::process_env;
 use super::root_key::root_key;
 use super::service_shared::ServiceShared;
@@ -46,9 +46,9 @@ const FENCED: &str = "the cold build was not started: an index rebuild holds the
 pub(super) fn cold_build_job(shared: &ServiceShared, root: &str) -> Result<(), WatchSyncError> {
     let path = Path::new(root);
     let wait = || {
-        if let Some(delay) = cold_build_knob_delay(process_env) {
+        cold_build_knob_wait(process_env, |delay| {
             wait_cold_build_delay(shared, delay, || {});
-        }
+        });
     };
     let outcome = build(shared, path, wait, build_project_index);
     let mut state = shared.lock();
@@ -72,9 +72,9 @@ where
     build_with_wait(shared, root, || {}, compose)
 }
 
-/// Lets tests observe when the knob wait runs. The job passes, as `wait`, a closure that reads the knob then
-/// (`cold_build_knob_delay` over `process_env`) and runs `wait_cold_build_delay` only when it is set; as `compose`,
-/// `build_project_index`.
+/// Lets tests observe when the knob wait runs. The job passes, as `wait`, a closure that runs `cold_build_knob_wait`
+/// over `process_env` with `wait_cold_build_delay` as its wait (it waits only when the knob gives a delay); as
+/// `compose`, `build_project_index`.
 #[cfg(test)]
 pub(super) fn build_with_wait<W, F>(shared: &ServiceShared, root: &Path, wait: W, compose: F) -> Result<(), WatchSyncError>
 where
