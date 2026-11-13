@@ -33,6 +33,7 @@ mod bin_validation_tests;
 mod index_ready_tests;
 mod passthrough_tests;
 mod query_mapping_tests;
+mod scenario_verbs_tests;
 mod skipped_tests;
 mod stop_tests;
 mod unwrap_tests;

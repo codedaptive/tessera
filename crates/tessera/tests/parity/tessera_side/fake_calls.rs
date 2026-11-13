@@ -13,6 +13,7 @@ pub fn fake_calls(root: &Path) -> Vec<FakeCall> {
                 cwd: String::new(),
                 home: String::new(),
                 state: String::new(),
+                idle: String::new(),
                 args: vec![],
             };
             for line in record.lines() {
@@ -21,6 +22,7 @@ pub fn fake_calls(root: &Path) -> Vec<FakeCall> {
                     "cwd" => call.cwd = value.to_string(),
                     "home" => call.home = value.to_string(),
                     "state" => call.state = value.to_string(),
+                    "idle" => call.idle = value.to_string(),
                     _ => call.args.push(value.to_string()),
                 }
             }
