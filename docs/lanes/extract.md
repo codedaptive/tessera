@@ -65,7 +65,8 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 | `extract_language_source` | `extract_language_source(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError>` (kernel and markup routing, supported walker fallback; no frameworks) |
 | `extract_file` | `extract_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (kernel languages) |
 | `extract_markup_file` | `extract_markup_file(file_path, content, language) -> Result<ExtractionResult, KernelError>` (hand-written extractors, file-level languages) |
-| `kernel_error` | `KernelError` (`Defer`, `Unsupported`, `NotMarkup`, `Failed`, `Decode`; `Display`, `Error`) |
+| `kernel_error` | `KernelError` (`Defer`, `Unsupported`, `NotMarkup`, `Failed`, `Decode`, `Cancelled`; `Display`, `Error`). `Cancelled`: the caller's `ExtractCancel` was set, or a kernel message started `cancel:`; sync records the file as Failed (S-123) |
+| `extract_cancel` | `ExtractCancel` (`new`, `with_deadline`, `set`, `is_set`): the token `extract_language_source_with` (crate `extract`) checks before the kernel, after it (so no walker fallback runs after a cancel), and inside the grammar walker (after pre-parse, in tree-sitter's progress callback, at each `visit_node`, before each reference flush). `extract_language_source`, `extract_markup_file` and `extract_tree_sitter` are the never-cancelled wrappers |
 | `kernel_languages`, `ts_side_languages`, `file_level_languages` | `KERNEL_LANGUAGES` (20), `TS_SIDE_LANGUAGES` (21), `FILE_LEVEL_LANGUAGES` (3) |
 | `extraction_version` | `EXTRACTION_VERSION` (28, the fork's) |
 | `build_file_record` | `build_file_record(file_path, content, language, &SourceStat, &ExtractionResult, indexed_at) -> FileRecord` |
