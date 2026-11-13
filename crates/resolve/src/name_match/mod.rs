@@ -10,12 +10,15 @@ mod bare_call_receiver;
 mod call_chain;
 mod closest_copy;
 mod compute_path_proximity;
+mod dart_scope;
 mod dir_segments;
 mod ends_at_scope_boundary;
+mod exact_name_filters;
 mod find_best_match;
 mod fuzzy;
 mod gate_language_match;
 mod is_decisive_same_file_match;
+mod java_scope;
 mod match_by_exact_name;
 pub mod match_by_qualified_name;
 mod match_class_method;
@@ -27,6 +30,7 @@ mod owner_path_of;
 mod path_proximity_from_dirs;
 mod prefer_call_site_file;
 mod receiver_type;
+mod scala_scope;
 mod shared_dir_depth;
 mod visibility;
 pub(crate) use call_chain::match_scoped_call_chain;
@@ -58,6 +62,12 @@ mod find_best_match_tests;
 mod gate_language_match_tests;
 #[cfg(test)]
 mod is_decisive_same_file_match_tests;
+#[cfg(test)]
+mod match_by_exact_name_bare_call_tests;
+#[cfg(test)]
+mod match_by_exact_name_java_tests;
+#[cfg(test)]
+mod match_by_exact_name_scala_dart_tests;
 #[cfg(test)]
 mod match_by_exact_name_tests;
 #[cfg(test)]

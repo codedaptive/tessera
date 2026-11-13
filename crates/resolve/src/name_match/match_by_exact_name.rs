@@ -3,6 +3,9 @@
 use super::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
 use super::closest_copy::closest_copy;
 use super::compute_path_proximity::compute_path_proximity;
+use super::dart_scope::dart_exact_name_filter;
+use super::java_scope::java_exact_name_filter;
+use super::scala_scope::scala_exact_name_filter;
 use super::find_best_match::find_best_match;
 use super::is_decisive_same_file_match::is_decisive_same_file_match;
 use super::method_call::rust_std_method_name;
@@ -93,6 +96,10 @@ pub fn match_by_exact_name(
         && rust_captures(r"^[A-Za-z_][A-Za-z0-9_]*$", &r.reference_name).is_some();
     let shape = rust_call_shape(r, ctx);
     let in_scope = |n: &Node| !rust_bare || is_rust_name_in_scope(n, r, RustCx { ctx, memo: rust });
+    let by_language: Vec<_> = [java_exact_name_filter(r, ctx), scala_exact_name_filter(r, ctx), dart_exact_name_filter(r, ctx)]
+        .into_iter()
+        .flatten()
+        .collect();
     let nodes: Vec<Node> = ctx
         .get_nodes_by_name(&r.reference_name)
         .into_iter()
@@ -100,6 +107,7 @@ pub fn match_by_exact_name(
         .filter(|n| objc.admits(n))
         .filter(|n| swift.admits(n, ctx))
         .filter(|n| in_scope(n))
+        .filter(|n| by_language.iter().all(|admits| admits(n)))
         .filter(|n| is_rust_call_target(n, shape.as_ref(), rust_std_method_name(&n.name)))
         // Fork `name-matcher.ts:14655-14656`: nested locals are reachable only from inside their container, in every
         // language (C and C++ exempt: `lexical_scope_of` is skipped and `local_declaration_scope` gives no scope).

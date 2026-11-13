@@ -69,6 +69,8 @@ mod resolve_function_ref_tests;
 #[cfg(test)]
 mod resolve_member_chain_tests;
 #[cfg(test)]
+mod resolve_one_define_gate_tests;
+#[cfg(test)]
 mod resolve_one_erlang_tests;
 #[cfg(test)]
 mod resolve_one_imports_target_tests;
