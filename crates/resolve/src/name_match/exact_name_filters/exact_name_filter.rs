@@ -1,8 +1,10 @@
 //! `exact_name_filter`: the per-language candidate filters of exact-name matching, as one predicate.
 
+use super::super::csharp_scope::csharp_exact_name_filter;
 use super::super::dart_scope::dart_exact_name_filter;
 use super::super::java_scope::java_exact_name_filter;
 use super::super::scala_scope::scala_exact_name_filter;
+use super::super::ExactNameMemo;
 use super::is_bare_php_call::is_bare_php_call;
 use super::is_bare_r_call::is_bare_r_call;
 use super::is_define_constant::is_define_constant;
@@ -34,16 +36,18 @@ enum KindRule {
 
 impl KindRule {
     /// The rule for `r`, read once per reference; `same_name` is every node named like it, before any filter.
-    fn of(r: &UnresolvedRef, ctx: &dyn ResolutionContext, same_name: &[Node]) -> Self {
+    fn of(r: &UnresolvedRef, ctx: &dyn ResolutionContext, same_name: &[Node], memo: &ExactNameMemo) -> Self {
         if r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) {
             return Self::Any;
         }
         match r.language {
             Language::C | Language::Cpp if same_name.iter().any(is_define_constant) => Self::FunctionOrMethod,
-            Language::Php if is_bare_php_call(r, ctx) => Self::Function,
+            Language::Php if is_bare_php_call(r, ctx, memo) => Self::Function,
             Language::Lua | Language::Luau if is_lua_name(&r.reference_name) => Self::NoMethod,
-            Language::R if is_bare_r_call(r, ctx) => Self::NoTypeMember,
-            language if (language == Language::Go || is_js_family(language)) && is_receiver_less_call(r, ctx) => {
+            Language::R if is_bare_r_call(r, ctx, memo) => Self::NoTypeMember,
+            language
+                if (language == Language::Go || is_js_family(language)) && is_receiver_less_call(r, ctx, memo) =>
+            {
                 Self::NoTypeMember
             }
             _ => Self::Any,
@@ -71,19 +75,25 @@ fn is_lua_name(name: &str) -> bool {
 }
 
 /// The candidates `r` may keep in exact-name matching by its language's rules: the call-shape kind rules above, and
-/// the Java, Scala and Dart scope filters. Every per-reference fact (the define namesake, the source line) is read here,
-/// once; the returned predicate judges each candidate on those facts. `same_name` is `ctx.get_nodes_by_name` of `r`'s
+/// the Java, Scala, Dart and C# (with Razor's type arity) scope filters. Every per-reference fact (the define namesake,
+/// the source line) is read here, once; the returned predicate judges each candidate on those facts. Files are read
+/// through `memo`, the resolver's, so each is read once per resolver. `same_name` is `ctx.get_nodes_by_name` of `r`'s
 /// name, before any filter, as the fork's `sameName` (`name-matcher.ts:14536-14538`).
 pub(crate) fn exact_name_filter<'a>(
     r: &'a UnresolvedRef,
     ctx: &'a dyn ResolutionContext,
     same_name: &[Node],
+    memo: &'a ExactNameMemo,
 ) -> impl Fn(&Node) -> bool + 'a {
-    let kinds = KindRule::of(r, ctx, same_name);
-    let by_language: Vec<_> =
-        [java_exact_name_filter(r, ctx), scala_exact_name_filter(r, ctx), dart_exact_name_filter(r, ctx)]
-            .into_iter()
-            .flatten()
-            .collect();
+    let kinds = KindRule::of(r, ctx, same_name, memo);
+    let by_language: Vec<_> = [
+        java_exact_name_filter(r, ctx, memo),
+        scala_exact_name_filter(r, ctx, memo),
+        dart_exact_name_filter(r, ctx, memo),
+        csharp_exact_name_filter(r, ctx, memo),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
     move |n: &Node| kinds.admits(n.kind) && by_language.iter().all(|admits| admits(n))
 }

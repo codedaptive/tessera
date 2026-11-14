@@ -4,17 +4,24 @@
 //! calls through their receiver (`method_call`) and lexical reach (`visibility`); whether another file can name a
 //! declaration at all (`visibility`, which the driver asks of the name match it settles on, though not on the
 //! TypeScript/JavaScript/Python chain-call path); the per-language exact-name candidate filters (`exact_name_filters`,
-//! with the `java_scope`, `scala_scope` and `dart_scope` folders it draws on); and the fuzzy last resort (`fuzzy`).
+//! with the `java_scope`, `scala_scope`, `dart_scope` and `csharp_scope` folders it draws on, and the files they read
+//! kept per resolver in `ExactNameMemo`); and the fuzzy last resort (`fuzzy`).
 
 mod ambiguous_name_ceiling;
 mod bare_call_receiver;
 mod call_chain;
 mod closest_copy;
 mod compute_path_proximity;
+mod csharp_scope;
 mod dart_scope;
 mod dir_segments;
 mod ends_at_scope_boundary;
 mod exact_name_filters;
+mod exact_name_memo;
+mod exact_name_memo_clear;
+mod exact_name_memo_file;
+mod exact_name_memo_package_objects;
+mod file_text;
 mod find_best_match;
 mod fuzzy;
 mod gate_language_match;
@@ -36,6 +43,7 @@ mod scala_scope;
 mod shared_dir_depth;
 mod visibility;
 pub(crate) use call_chain::match_scoped_call_chain;
+pub use exact_name_memo::ExactNameMemo;
 pub use gate_language_match::gate_language_match;
 pub use match_by_exact_name::match_by_exact_name;
 pub use match_by_qualified_name::match_by_qualified_name;
@@ -61,6 +69,14 @@ mod compute_path_proximity_tests;
 mod dir_segments_tests;
 #[cfg(test)]
 mod ends_at_scope_boundary_tests;
+#[cfg(test)]
+mod exact_name_memo_clear_tests;
+#[cfg(test)]
+mod exact_name_memo_file_tests;
+#[cfg(test)]
+mod exact_name_memo_package_objects_tests;
+#[cfg(test)]
+mod exact_name_memo_tests;
 #[cfg(test)]
 mod find_best_match_tests;
 #[cfg(test)]

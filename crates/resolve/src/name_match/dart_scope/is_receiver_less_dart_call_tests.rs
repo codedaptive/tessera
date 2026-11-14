@@ -1,6 +1,7 @@
 //! Fork `name-matcher.ts:5347-5358`: a dot before the name is a receiver, a spread's `...` is not.
 
 use super::is_receiver_less_dart_call::is_receiver_less_dart_call;
+use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::uref;
 use ::shared::EdgeKind;
@@ -11,7 +12,7 @@ fn receiver_less(line: &str, name: &str, column: u32) -> bool {
     ctx.add_file("main.dart", &format!("void main() {{\n{line}\n}}\n"));
     let mut r = uref("caller", name, EdgeKind::Calls.into(), "main.dart", Language::Dart, 2);
     r.column = column;
-    is_receiver_less_dart_call(&r, &ctx)
+    is_receiver_less_dart_call(&r, &ctx, &ExactNameMemo::default())
 }
 
 #[test]
@@ -48,5 +49,5 @@ fn an_unreadable_line_or_a_missing_name_is_receiver_less() {
     assert!(receiver_less("  other();", "emit", 2));
     let ctx = MemoryContext::default();
     let r = uref("caller", "emit", EdgeKind::Calls.into(), "main.dart", Language::Dart, 2);
-    assert!(is_receiver_less_dart_call(&r, &ctx));
+    assert!(is_receiver_less_dart_call(&r, &ctx, &ExactNameMemo::default()));
 }

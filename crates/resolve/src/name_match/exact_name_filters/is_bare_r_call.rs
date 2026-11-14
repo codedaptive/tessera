@@ -1,5 +1,6 @@
 //! `is_bare_r_call`: whether an R call is a plain function call.
 
+use super::super::ExactNameMemo;
 use super::ref_line::ref_line;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
@@ -16,15 +17,16 @@ fn is_r_name_char(c: char) -> bool {
 /// R6 method reached through its object, `obj$m(x)` or `self$m(x)` (fork `isBareRCall`, `name-matcher.ts:4500-4507`).
 /// Its name is `^[A-Za-z_.][\w.]*$`; the line's first spelling of it not inside a longer name and followed by `(`
 /// (`(?<![\w.])name\s*\(`) must have nothing ending in `$`, `@` or `::` before it, whitespace aside. The fork searches
-/// the whole line, not from the reference's column. False when the file lacks the line or holds no such call.
-pub(crate) fn is_bare_r_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
+/// the whole line, not from the reference's column; the line is read through `memo`. False when the file lacks the
+/// line or holds no such call.
+pub(crate) fn is_bare_r_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> bool {
     let name = r.reference_name.as_str();
     let named = name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_' || c == '.')
         && name.chars().all(is_r_name_char);
     if r.language != Language::R || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || !named {
         return false;
     }
-    let Some((line, _)) = ref_line(r, ctx) else {
+    let Some((line, _)) = ref_line(r, ctx, memo) else {
         return false;
     };
     // Every later spelling that overlaps an earlier one is preceded by a name character, so the non-overlapping

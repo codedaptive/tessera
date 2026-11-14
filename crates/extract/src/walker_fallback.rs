@@ -3,8 +3,10 @@
 use ::extract_preparse::ccpp::{CExtractor, CppExtractor};
 use ::extract_preparse::cppmacro::append_cpp_macro_methods;
 use ::extract_preparse::preparse::pre_parse;
+use ::extract_base::javascript::JavaScriptExtractor;
 use ::extract_base::swift::SwiftExtractor;
 use ::extract_base::tree_sitter::{extract_tree_sitter_with, LanguageExtractor};
+use ::extract_base::typescript::TypeScriptExtractor;
 use ::extract_base::{ExtractCancel, KernelError};
 use ::shared::{ExtractionResult, Language};
 
@@ -46,6 +48,8 @@ fn walker_extractor(language: Language) -> Option<Box<dyn LanguageExtractor>> {
         Language::Rust => Some(Box::new(::extract_base::rust::RustExtractor)),
         Language::C => Some(Box::new(CExtractor)),
         Language::Cpp => Some(Box::new(CppExtractor)),
+        Language::Typescript | Language::Tsx => Some(Box::new(TypeScriptExtractor { language })),
+        Language::Javascript | Language::Jsx => Some(Box::new(JavaScriptExtractor { language })),
         _ => None,
     }
 }

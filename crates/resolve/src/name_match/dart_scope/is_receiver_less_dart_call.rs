@@ -1,7 +1,7 @@
 //! `is_receiver_less_dart_call`: is a bare Dart call really written without a receiver?
 
+use crate::name_match::ExactNameMemo;
 use crate::rust::rust_byte_column;
-use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 
@@ -22,15 +22,14 @@ fn name_start(line: &str, name: &str, column: u32) -> Option<usize> {
 /// Whether a bare Dart reference is receiver-less at its site (fork `isReceiverLessDartCall`,
 /// `name-matcher.ts:5347-5358`). The extractor keeps one receiver level, so the later links of a chain,
 /// `LoginState().withEmail(e).withPassword(p)`, arrive as bare names; their line still shows `.withPassword(`. A
-/// spread's `...items()` is no receiver. An unreadable line, or one without the name, counts as receiver-less.
-pub(crate) fn is_receiver_less_dart_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
-    let Some(line) = file_lines(ctx, &r.file_path)
-        .zip((r.line as usize).checked_sub(1))
-        .and_then(|(lines, index)| lines.into_iter().nth(index))
-    else {
+/// spread's `...items()` is no receiver. An unreadable line, or one without the name, counts as receiver-less. The
+/// file is read through `memo`, once per resolver.
+pub(crate) fn is_receiver_less_dart_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> bool {
+    let file = memo.file(ctx, &r.file_path);
+    let Some(line) = file.as_ref().zip((r.line as usize).checked_sub(1)).and_then(|(f, index)| f.lines.get(index)) else {
         return true;
     };
-    let Some(start) = name_start(&line, &r.reference_name, r.column) else {
+    let Some(start) = name_start(line, &r.reference_name, r.column) else {
         return true;
     };
     let before = line[..start].trim_end();

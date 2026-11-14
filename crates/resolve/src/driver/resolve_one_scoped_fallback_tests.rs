@@ -9,6 +9,7 @@
 //! The driver's outer Go target-kind, Swift type, generic-parameter and Rust scope gates still apply to the retry's
 //! result.
 
+use crate::name_match::ExactNameMemo;
 use ::resolve_base::driver::ImportStrategy;
 use super::ReferenceResolver;
 use ::resolve_base::context::MemoryContext;
@@ -238,7 +239,7 @@ fn u3_a_script_chain_keeps_the_answer_of_its_own_matcher() {
         2,
     );
     let direct = gate_language_match(
-        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default()),
+        match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default()),
         &r,
         &ctx,
     );
