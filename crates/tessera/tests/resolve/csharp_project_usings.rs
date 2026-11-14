@@ -94,7 +94,7 @@ fn a_global_using_reaches_only_its_own_project() {
     assert_eq!(widget_targets(&files, "B/Program.cs"), ["Lib/Other/Widget.cs"]);
 }
 
-/// The members `App/Program.cs`'s bare `Format()` call reaches, as `Owner.Format` by the owner's file, sorted.
+/// The files of the `Format` members that `App/Program.cs`'s bare `Format()` call reaches, sorted.
 fn format_targets(files: &[(&str, &str)]) -> Vec<String> {
     let index = store_index(files, false, 10_000);
     let node = |id: &str| index.nodes.iter().find(|n| n.id == id);
