@@ -102,7 +102,7 @@ echo "run-harness: normalising $raw into $out"
 mkdir -p "$out"
 # Do not let the recorded Rust step rebuild the whole workspace into the caller's target directory.
 PARITY_RAW="$raw" PARITY_OUT="$out" PARITY_SUBST="$subst" PARITY_SIDE="$SIDE" \
-  env -u CARGO_TARGET_DIR make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity \
+  env -u CARGO_TARGET_DIR make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity GROUP=integration \
   ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_normalise -- --ignored --nocapture" >"$run/normalise.log" 2>&1 || {
   echo "run-harness: normalise failed; see $run/normalise.log" >&2; tail -20 "$run/normalise.log" >&2; exit 1; }
 if [ -s "$skips" ]; then

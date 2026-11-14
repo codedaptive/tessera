@@ -26,5 +26,5 @@ for d in "$left" "$right"; do
   [ -d "$d" ] || { echo "compare: no answer set at $d" >&2; exit 2; }
 done
 PARITY_LEFT=$(cd "$left" && pwd) PARITY_RIGHT=$(cd "$right" && pwd) \
-  make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity \
+  make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity GROUP=integration \
   ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_compare -- --ignored --nocapture"
