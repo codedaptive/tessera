@@ -93,13 +93,19 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `cobol_files_by_stem(member)`: COBOL `file` nodes named `<member>.<ext>`, ASCII case ignored, by file path (a
     range on `name_lower`);
   - `edges_out` / `edges_in (id, kinds)` in the fork's order; `edges_out_of` / `edges_into (ids, kinds)`, batched
-    for traversal (on a `LayeredStore`, by endpoint, kind and edge id, base rows before overlay rows on ties);
+    for traversal, by (endpoint, kind, `edges.id`) (on a `LayeredStore`, base rows before overlay rows on ties);
     `edges_of_kind(kind)`: every edge of a kind, base rows then overlay rows on a `LayeredStore`, each in `edges.id`
     order;
   - `pending_references_after(after_row_id, limit, prerequisites)`;
   - `pending_references_in_files_after(files, after, limit, prerequisites)`: the same rows restricted to
     `file_path IN files`, in row id order across chunks of 500 files (the fork's `getUnresolvedReferencesByFiles`
     chunk), keyset-merged; no files read nothing, a repeated file counts once (store-pending-refs-in-files);
+  - `failed_references_named(tails)`: the failed references whose name tail is any of `tails`, each paired with its
+    stored from-node, by name tail, row id; a reference whose from-node is not stored is left out (the fork's
+    `failedRefsNamed`, an inner join; for tool-orphans); no tails read nothing;
+  - `failed_references_from_nodes(ids, kinds)`: the failed references of `kinds` held by `ids`, by node id, row id
+    (the fork's `externalConformances`, which fixes the kinds to implements and extends); no ids or no kinds read
+    nothing;
   - `references_from(node_id, kinds)` and `references_from_nodes(ids, kinds)`: references of any status from one node
     or many, ordered by (node id,) reference name, row id; no kinds read nothing;
   - `file_by_path`, `all_files`, `file_hashes`;
@@ -176,7 +182,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   the FTS5 `unicode61` tokens (from `fts-tokens`) the counts are built from; search's writer uses it too (charter
   rule 6).
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
-  `edge_kind_counts`, `file_language_counts`.
+  `edge_kind_counts`, `file_language_counts`, `parsed_file_counts() -> Vec<(Language, files, parsed)>` (a file is
+  parsed when its `node_count > 1` or it has a node whose kind is not `file`; ordered by `Language::as_str`).
 - Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly, OverlayNeedsBase { path },
   StaleLayer { pinned: Option<u64>, base: u64 }, NotAnOverlay { path }, LayerExists { path }}`, `StoreBatch`, `BatchReport`,
   `ReplaceReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge, source_file_path,
@@ -262,7 +269,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `explore/`: name-substring options/matches, the reader-only name index and native LIKE fallback;
     dominant-file result, one-pass graph ranking,
     wide low-value filter, bounded generated-flag probes and the reader-only revision memo;
-  - `counts/`: `counts` (`graph_counts.rs`), `node_kind_counts`, `edge_kind_counts`, `file_language_counts`; helper
+  - `counts/`: `counts` (`graph_counts.rs`), `node_kind_counts`, `edge_kind_counts`, `file_language_counts`, `parsed_file_counts`; helper
     `value_counts`;
   - `search/`: `node_catalog_after`, `node_catalog_of_file` (`catalog_node.rs`), `revision`, `content_revision`;
     helpers `catalog_rows`, `read_counter`, `bump_counter`, `read_revision`, `bump_revision` (both counters bumped

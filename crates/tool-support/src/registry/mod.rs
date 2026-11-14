@@ -1,6 +1,6 @@
 //! Shared support for server tool adapters, including project admission and path refusal.
-//! Project-backed tools share `ProjectTool::call_with_answer`; explore adds trusted listing text and
-//! per-session emission history after that shared project admission.
+//! Project-backed tools share `ProjectTool::call_with_answer` and `call_with_session_answer`; explore adds
+//! trusted listing text and per-session emission history after that shared project admission.
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod index_root_fixture_tests;
@@ -8,7 +8,9 @@ mod not_indexed_text;
 pub mod project_answer;
 pub mod project_tool;
 mod project_tool_call;
+mod project_tool_answer_call;
 mod project_tool_call_with_answer;
+mod project_tool_call_with_session_answer;
 mod refuse_path_argument;
 mod refuse_sensitive_path;
 pub use not_indexed_text::not_indexed_text;
