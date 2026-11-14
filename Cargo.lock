@@ -2074,9 +2074,11 @@ dependencies = [
  "shared",
  "source-files",
  "store",
+ "tool-blast",
  "tool-explore",
  "tool-node",
  "tool-support",
+ "vcs",
  "watch-sync",
  "watcher",
 ]
