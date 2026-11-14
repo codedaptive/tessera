@@ -11,7 +11,7 @@ fn rewrites_when_guards() {
 
 #[test]
 fn leaves_non_guard_if_and_branch_body_if() {
-    for source in ["else if ready -> yes", "is X -> if (ready) yes", "infix if ready -> yes"] {
+    for source in ["else if ready -> yes", "is X -> if (ready) yes", "infix if ready -> yes", "val b = x is X if y"] {
         assert_eq!(run(source), source.encode_utf16().collect::<Vec<_>>());
     }
 }
