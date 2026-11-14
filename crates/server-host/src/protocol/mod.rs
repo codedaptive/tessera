@@ -6,11 +6,13 @@ pub mod serve_lines;
 mod session;
 mod session_dispatch;
 mod session_handle_line;
+mod session_index_write;
 mod session_new;
 mod session_release_project;
 mod session_shared;
 mod session_tools_call;
 mod session_with_allowlist;
+mod sync_answer;
 pub use serve_lines::serve_lines;
 pub use session::Session;
 #[cfg(test)]
@@ -27,6 +29,10 @@ mod session_handle_line_tests;
 mod session_new_tests;
 #[cfg(test)]
 mod session_release_project_tests;
+#[cfg(test)]
+mod session_index_write_tests;
+#[cfg(test)]
+mod sync_answer_tests;
 #[cfg(test)]
 mod session_shared_tests;
 #[cfg(test)]
