@@ -1,13 +1,21 @@
 //! `synthesis_step`: callback-edge synthesis after a cold build's resolution.
 
-use super::{IndexResult, ResolutionOutcome};
+use super::{IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
+use ::resolve::synthesis::synth_passes;
 use ::store::StoreError;
 
 /// When `result.resolution` is `Ran`, calls `synthesize` once (the edges it wrote); when it succeeded, `settle` once
 /// (clearing the store's synthesis-pending flag); then `edge_count` once (the store's edge count after it) whatever
-/// `synthesize` returned. Otherwise calls none of the three and changes nothing. The count is read after a failure
-/// too because synthesis writes in chunks and can fail after some have landed: the edges past the resolution's
-/// `counts.edges` go into `edges_created` either way.
+/// `synthesize` returned. Otherwise calls none of the three, reports nothing and changes nothing. The count is read
+/// after a failure too because synthesis writes in chunks and can fail after some have landed: the edges past the
+/// resolution's `counts.edges` go into `edges_created` either way.
+///
+/// Progress: a `Linking` report with `current` 0 before `synthesize`, and, when it succeeded, one with `current`
+/// equal to `total` right after it, before `settle`; a failed synthesis gets no second report. The fork reports
+/// step 0 up front and its last step only on completion (`src/resolution/callback-synthesizer.ts`:5503-5518), and
+/// its caller swallows a throw (`src/resolution/index.ts`:3233-3244). `total` is the number of ported synthesis
+/// passes (`synth_passes`): the fork adds its 4 fixed steps (`callback-synthesizer.ts`:5458-5460), which Tessera
+/// does not run (ruling S-137).
 ///
 /// The fork synthesizes callback edges right after a cold build's resolution, best-effort, never failing the index
 /// (`4fdda779`, `src/resolution/index.ts`:3225-3245, cold path `src/index.ts`:821-840). It records the written count
@@ -22,6 +30,7 @@ use ::store::StoreError;
 /// warning and changes nothing else.
 pub(crate) fn synthesis_step(
     result: &mut IndexResult,
+    progress: &mut dyn FnMut(&IndexProgress),
     synthesize: impl FnOnce() -> Result<usize, StoreError>,
     settle: impl FnOnce() -> Result<(), StoreError>,
     edge_count: impl FnOnce() -> Result<usize, StoreError>,
@@ -29,8 +38,11 @@ pub(crate) fn synthesis_step(
     let ResolutionOutcome::Ran(run) = &mut result.resolution else {
         return;
     };
+    let total = synth_passes().len();
+    progress(&IndexProgress { phase: IndexPhase::Linking, current: 0, total, current_file: None });
     match synthesize() {
         Ok(written) => {
+            progress(&IndexProgress { phase: IndexPhase::Linking, current: total, total, current_file: None });
             run.stats.by_method.insert("callback-synthesis".to_string(), written);
             if let Err(e) = settle() {
                 result.warnings.push(format!("callback synthesis pending flag failed: {e}"));
