@@ -24,4 +24,8 @@ impl CountReads for Store {
     fn file_language_counts(&self) -> Result<Vec<(Language, usize)>, StoreError> {
         Store::file_language_counts(self)
     }
+
+    fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> {
+        Store::parsed_file_counts(self)
+    }
 }
