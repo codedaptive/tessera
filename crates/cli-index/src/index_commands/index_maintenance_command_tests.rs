@@ -100,7 +100,7 @@ fn a_failed_command_names_itself_and_a_quiet_sync_stays_silent() {
 fn the_binary_entry_routes_maintenance_arguments_to_the_same_parsers() {
     assert_eq!(::cli::run(vec!["uninit".into(), "--help".into()]), 0);
     assert_eq!(::cli::run(vec!["init".into(), "-q".into()]), 1);
-    assert_eq!(::cli::run(vec!["status".into()]), 1);
+    assert_eq!(::cli::run(vec!["bogus".into()]), 1);
 }
 
 #[test]
