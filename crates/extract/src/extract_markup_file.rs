@@ -1,4 +1,5 @@
-//! `extract_markup_file`: markup/file-level routes and grammar-driven Erlang and Nix extraction beside the kernel.
+//! `extract_markup_file`: markup/file-level routes and grammar-driven Erlang, Nix and Terraform extraction beside
+//! the kernel.
 
 use super::extract_markup_file_with::extract_markup_file_with;
 use ::extract_base::{ExtractCancel, KernelError};
@@ -7,10 +8,10 @@ use ::shared::Language;
 
 /// Extract `content` (the text of `file_path`) as `language` through the markup and file-level routes: Svelte, Vue and
 /// Astro components, Razor views and Blazor components, Liquid templates and Shopify JSON templates, and XML through
-/// the MyBatis extractor; yaml, twig and properties (`FILE_LEVEL_LANGUAGES`) as an empty result; Erlang and Nix
-/// through the native grammar-driven walker. The token is one no caller sets; `extract_language_source_with` is the
-/// entry that takes an `ExtractCancel`. A language hook in the Erlang or Nix walk can still set it (through
-/// `ctx.cancel`), which gives `Err(KernelError::Cancelled)`.
+/// the MyBatis extractor; yaml, twig and properties (`FILE_LEVEL_LANGUAGES`) as an empty result; Erlang, Nix and
+/// Terraform through the native grammar-driven walker. The token is one no caller sets; `extract_language_source_with`
+/// is the entry that takes an `ExtractCancel`. A language hook in the Erlang, Nix or Terraform walk can still set it
+/// (through `ctx.cancel`), which gives `Err(KernelError::Cancelled)`.
 ///
 /// Errors: any other language, the kernel's included, is `KernelError::NotMarkup`.
 pub fn extract_markup_file(file_path: &str, content: &str, language: Language) -> Result<ExtractionResult, KernelError> {
