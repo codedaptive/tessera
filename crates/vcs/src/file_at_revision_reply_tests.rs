@@ -39,8 +39,21 @@ fn file_at_revision_reply_reports_file_only_on_disk() {
 }
 
 #[test]
+fn file_at_revision_reply_reports_path_present_one_folder_deeper() {
+    assert_eq!(file_at_revision_reply(GitReply::Exit {
+        status: Some(128),
+        stderr: "fatal: path 'sub/sub/a.txt' exists, but not 'sub/a.txt'\n\
+                 hint: Did you mean '29f3:sub/sub/a.txt' aka '29f3:./sub/a.txt'?\n".into(),
+    }), Ok(None));
+}
+
+#[test]
 fn file_at_revision_reply_missing_messages_require_status_128() {
-    for stderr in ["path 'x' does not exist in 'abcd'", "path 'x' exists on disk, but not in 'abcd'"] {
+    for stderr in [
+        "path 'x' does not exist in 'abcd'",
+        "path 'x' exists on disk, but not in 'abcd'",
+        "path 'x' exists, but not 'y'",
+    ] {
         for status in [Some(1), None] {
             assert_eq!(file_at_revision_reply(GitReply::Exit { status, stderr: stderr.into() }), Err(VcsError::Failed(stderr.into())));
         }

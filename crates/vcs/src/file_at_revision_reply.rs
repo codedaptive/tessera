@@ -9,8 +9,9 @@ use super::VcsError;
 const MAX_FILE_BYTES: usize = 64 * 1024 * 1024;
 
 /// Exit 0 is the file's text, untrimmed, invalid UTF-8 replaced with U+FFFD as the fork's utf8 decoding does, and
-/// Failed past `MAX_FILE_BYTES`. Exit 128 saying the path "does not exist in" the revision, or "exists on disk, but
-/// not in" it, is None: the revision has no file there. Anything else is read by `reply_error`.
+/// Failed past `MAX_FILE_BYTES`. Exit 128 with any of git's three "no file at that path" messages is None: the path
+/// "does not exist in" the revision; it "exists on disk, but not in" it; or it "exists, but not" there because the
+/// revision has it one folder deeper. Anything else is read by `reply_error`.
 pub(crate) fn file_at_revision_reply(reply: GitReply) -> Result<Option<String>, VcsError> {
     match reply {
         GitReply::Ok(bytes) if bytes.len() > MAX_FILE_BYTES => {
@@ -18,7 +19,9 @@ pub(crate) fn file_at_revision_reply(reply: GitReply) -> Result<Option<String>, 
         }
         GitReply::Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
         GitReply::Exit { status: Some(128), stderr }
-            if stderr.contains("does not exist in '") || stderr.contains("exists on disk, but not in '") =>
+            if stderr.contains("does not exist in '")
+                || stderr.contains("exists on disk, but not in '")
+                || stderr.contains("exists, but not '") =>
         {
             Ok(None)
         }
