@@ -14,8 +14,8 @@ use ::index::ResolutionOutcome;
 use crate::support::temp_tree;
 
 /// Everything a build stores, in a fixed order: file records, then per file its nodes and the edges out of them
-/// (sorted, since the store returns edges in no particular order) and the reference rows left on its nodes, then
-/// the pending references in row order (none, after a resolution that completed).
+/// (sorted, so the insertion order the store breaks ties by, `edges.id`, does not count) and the reference rows
+/// left on its nodes, then the pending references in row order (none, after a resolution that completed).
 fn snapshot(store: &Store) -> Vec<String> {
     let mut rows = Vec::new();
     for file in store.all_files().unwrap() {

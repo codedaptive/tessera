@@ -75,6 +75,7 @@ fn layered_read_incoming_edges_excludes_rewritten_sources() {
             call("b2", "b1", Some("b")),
             call("ghost", "b2", Some("other")),
         ],
+        ..Default::default()
     });
     let (prior, incoming) = incoming_edges(&fake, "b.rs", &HashSet::from(["c.rs".into()])).unwrap();
     assert_eq!(

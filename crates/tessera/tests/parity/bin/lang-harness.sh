@@ -14,7 +14,8 @@
 #               skipped.tsv, to LANG_TEST_DIR/golden-mcp/<language>/ with the hash in golden/lang/outside-mcp.tsv.
 #   tessera     Tessera through its adapter (`query`: MCP, and Tessera's CLI for the `-j` rows it answers that
 #               way; tessera --mcp is a usage error, exit 2). Its left set is LANG_TEST_DIR/golden-mcp/<language> when the hash matches, else the language is
-#               no-golden. It writes no goldens.
+#               no-golden. It writes no goldens. Every Tessera language run is judged and recorded, so TESSERA_BIN
+#               must be a release build (require_release_bin, bin/lib.sh): else exit 3 before anything is made.
 # A query the adapter skips (exit 4) leaves no answer and a row in the language's answers/skipped.tsv; fork-mcp and
 # tessera also list their index step there (its answer stays outside raw/).
 # A missing sample, or every sample when LANG_TEST_DIR is absent, is SKIPPED, never passed.
@@ -42,6 +43,7 @@ if [ "$mcp" = 1 ] && [ "$SIDE" != fork ]; then echo "$usage" >&2; exit 2; fi
 mode=$SIDE
 [ "$mcp" = 0 ] || mode=fork-mcp
 . "$PARITY_DIR/bin/lib.sh"
+if [ "$SIDE" = tessera ]; then require_release_bin lang-harness || exit $?; fi
 . "$PARITY_DIR/bin/lang-lib.sh"
 max_kb=${LANG_GOLDEN_MAX_KB:-48}
 [ -n "$langs" ] || langs=$(sample_languages)

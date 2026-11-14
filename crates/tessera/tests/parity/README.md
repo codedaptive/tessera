@@ -21,6 +21,7 @@ PARITY_WORK defaults to `~/.cache/tessera-parity` (harness.conf).
 Other forms:
 
     TESSERA_BIN=/absolute/path/to/tessera crates/tessera/tests/parity/bin/run-harness.sh tessera --only-queries
+    PARITY_BURNDOWN=/path/burndown.md TESSERA_BIN=/path/to/release/tessera crates/tessera/tests/parity/bin/run-harness.sh tessera   # a counted run: release binary only
     crates/tessera/tests/parity/bin/run-harness.sh --out DIR       # write the answer set elsewhere
     crates/tessera/tests/parity/bin/run-harness.sh --only-queries  # skip the scenarios
     crates/tessera/tests/parity/bin/run-harness.sh fork --mcp     # write the fork's MCP answer set, without scenarios
@@ -32,7 +33,14 @@ For every verb except `db-name`, `TESSERA_BIN` must name an executable regular f
 non-executable binary produces `tessera: not built`, exit 3. `TESSERA_COMMIT` identifies the binary in its version line and reports; without it,
 the version uses the first 12 hex digits of its SHA-256 and reports use `unknown`.
 
-Each served query (status, files, search, callers, callees, impact, node, explore, grep) goes through
+A counted run (`PARITY_BURNDOWN` set) needs a release `TESSERA_BIN` (`cargo build --release -p tessera --bin
+tessera`): `run-harness.sh tessera` and `compare.sh` refuse any other binary with one line on stderr and exit 3,
+before any run folder or comparison. A release build is recognised by its symbols: the workspace's `[profile.release]` sets
+`strip = "symbols"`, so the check wants `nm -U` to read the binary and list no symbol with a lowercase type letter (a
+local symbol); a binary that lists one is refused as a debug build. The check holds for a copy of the binary. The driver of a
+counted run exports `PARITY_BURNDOWN` for `run-harness.sh` as well as for `compare.sh`. The fork side is never gated.
+
+Each served query (status, files, search, callers, callees, impact, node, explore, grep, blast) goes through
 `TESSERA_BIN botlink call <tool> '<json>'`, launched from the corpus clone with that clone as `projectPath`.
 The adapter unwraps MCP text, without hiding differences from the fork's MCP output. The `-j` rows of search,
 callers, impact and files instead run Tessera's CLI (`query`, `callers`, `impact`, `files`) with the row's flags;
@@ -84,17 +92,21 @@ never reclaims it automatically. Reusable `fork`, `corpus` and language-sample c
 An exit trap handles success, early failure, HUP, INT and TERM. It proves the root's device/inode identity, then asks
 the adapter to stop. Only after confirmed stop does cleanup copy the state's direct `*.log` files (including rotated
 `*.log.*` files) into the retained `<run>/tool-logs/<basename>` artifacts. This includes the fork's `builder.log` and
-`server.log`, on both success and index failure. No state, home or named clone/index is removed until every log source
-and archive has been read completely and revalidated against its identity and SHA-256 proof. Sources are copied,
-never moved early: a failure on the last archive must not consume the first source.
+`server.log`, on both success and index failure. Each named clone/index (every disposable resource but state and home:
+repo and wt, or x, y and z) that holds a `.codegraph/errors.log` has it copied to `<run>/tool-logs/<name>-errors.log`;
+both the fork and Tessera write there the files an index run could not parse. A state log with the same name as such
+a copy fails cleanup explicitly. No state, home or named clone/index is removed until every log source and archive has
+been read completely and revalidated against its identity and SHA-256 proof. Sources are copied, never moved early: a
+failure on the last archive must not consume the first source.
 
-When there are logs to archive, cleanup creates the archive folder exclusively; an existing folder, even empty, is refused.
-Linked sources, destinations or ancestors, hard-linked/nonregular logs, changed boundaries and existing artifacts
-fail cleanup explicitly. Root identity and link-free state/archive directory identities are rechecked at archive
+When there are logs to archive, from state or any resource, cleanup creates the archive folder exclusively; an existing
+folder, even empty, is refused. Linked sources, destinations or ancestors, hard-linked/nonregular logs, changed
+boundaries and existing artifacts fail cleanup explicitly. Root identity and the link-free identities of the archive
+folder and of every folder a source sits in (state, each resource and its `.codegraph`) are rechecked at archive
 boundaries. Files are opened without following links, and destination files are created exclusively, never overwritten.
 An archive failure makes the run fail and keeps all source logs, state, home and repos. New partial artifacts may remain
 for inspection; cleanup never deletes them to roll back over a possibly replaced or unowned path. A run that failed
-before any log was created has nothing to archive.
+before any tool wrote a log has nothing to archive, and no `tool-logs` folder is created.
 
 After archive proof, cleanup removes only that owner's named clones/indexes, state and sandbox home. This includes
 builder-queue's x/y/z and worktree-copy's repo/wt. Raw/normalised answers, transcripts, archived logs and substitutions
@@ -268,7 +280,8 @@ The two fresh runs used for this set had empty diffs against each other and the 
   answer; other spellings stay differences until Tessera's real output shows what the row must cover.
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
   difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Row 3 excuses
-  `files/queuekit-flat@corpus` and `files/queuekit-grouped@corpus` (kernel-only Swift enum cases, R-1). Rows 2, 4,
+  `files/queuekit-flat@corpus`, `files/queuekit-grouped@corpus` and `files/queuekit-json@corpus` (kernel-only Swift
+  enum cases, R-1). Rows 2, 4,
   6, 15 and 16 name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the
   patterns when Tessera's answers show where they land.
 
@@ -301,11 +314,12 @@ answer set. `tessera --mcp` is a usage error (exit 2).
 
 `tessera` runs Tessera through its adapter (`TESSERA_BIN`: MCP through botlink, and Tessera's CLI for the `search`,
 `callers`, `impact` and `files` rows with `-j`) in the run folder
-`PARITY_WORK/runs/lang-tessera`, with one throwaway state dir per language and the owned stop. When `TESSERA_BIN` is
-not an executable, `tool version` fails with exit 3 (`not built`) before any run folder is created. The index step's
-answer (`init -y`) stays at `<run>/cold-build.txt`, outside the answer set. Each language is compared with its
-`golden-mcp` golden (below); a language without one is FAILED (no fork golden). The index step of a debug binary
-needs a longer readiness deadline: set `PARITY_READY_TIMEOUT_S` (for example 3600).
+`PARITY_WORK/runs/lang-tessera`, with one throwaway state dir per language and the owned stop. Every Tessera
+language run is judged and recorded, so `lang-harness.sh tessera` always requires a release `TESSERA_BIN`, recognised
+as for a counted corpus run ("Tessera corpus run and reports"): an unset, missing, non-executable or debug binary is
+refused with one line on stderr and exit 3 before any run folder is created. The index step's answer (`init -y`)
+stays at `<run>/cold-build.txt`, outside the answer set. Each language is compared with its `golden-mcp` golden
+(below); a language without one is FAILED (no fork golden).
 
 In every mode a query the adapter skips (exit 4) leaves no answer and is a row of
 `<run>/<language>/answers/skipped.tsv` (`# tool<TAB>query<TAB>reason`). The language judge reads both sides' skip
