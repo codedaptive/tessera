@@ -5,14 +5,15 @@ use std::collections::HashMap;
 use ::shared::Edge;
 use ::shared::EdgeKind;
 
-use super::batch_order::in_id_order;
+use super::in_near_order::in_near_order;
 use super::store_graph::StoreGraph;
 
 /// Distinct files at the far end of the edges of `file_path`'s nodes, `contains` edges and the file itself left out:
 /// the targets' files when `outgoing` (the fork's `getDependencyFilePaths`), else the sources' (its
 /// `getDependentFilePaths`). Listed first seen over the file's nodes in `nodes_by_file` order, each node's edges in
-/// the single-id read's order, as `InMemoryGraph` lists them; an edge whose far node is not stored is skipped, as
-/// the fork's `JOIN` drops it.
+/// the store's read order (kind, then `edges.id`), which is the order the fork's plan walks them in. `InMemoryGraph`
+/// lists them the same way: each node's edges sorted by kind only, insertion order kept. An edge whose far node is
+/// not stored is skipped, as the fork's `JOIN` drops it.
 ///
 /// The fork does this in one SQL join. The store has no join, so this composes reads it has: the file's nodes, their
 /// edges in one batch (every kind but `contains`), and the far nodes in one batch.
@@ -34,7 +35,7 @@ pub(super) fn cross_file_paths(graph: &StoreGraph, file_path: &str, outgoing: bo
         store.edges_into(&near, &kinds)
     };
     let mut edges = graph.settle(read, Vec::new());
-    in_id_order(&mut edges, &near, outgoing);
+    in_near_order(&mut edges, &near, outgoing);
     let far_end = |e: &Edge| {
         if outgoing {
             e.target.clone()
