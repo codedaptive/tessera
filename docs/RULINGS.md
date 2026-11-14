@@ -228,3 +228,12 @@ its own: Tessera's R-18 is still the reference pin below.
   6. R-23 stands: a test that cannot pass on a busy machine is in the wrong group, and it is moved.
 - Reason: a change's zone unit tests prove that its own files are done. Its zone integration tests check how it works with the rest of the zone, which is where blind spots and gaps in the blast radius show up. Repo integration tests check the seams between zones. Because each level has proved itself before the work reaches the next, no kind reruns the one below it. Creator's paraphrase caused the morning's disagreements (#10207).
 - Not chosen: the 08:39 wording quoted in the question; three kinds, with a zone's own integration tests and the tests between zones as one kind (Bob: "A ZIT and a RIT are not the same thing").
+
+## R-26. The designer decides what Done is and drives the team to it; when it is met, Bob tests (Bob, 2026-11-14, in chat)
+- Question: Bob asked whether any questions were open, and was offered the after-parity list. What does he want brought to him, and when?
+- Answer: Bob, in his words: "nope I just want you to decide what done looks like and drive towards completion so we can test what you have created".
+  1. The designer defines Done and drives to it. The definition is S-148 (team/settled.md): seven checks on one counted run as shipped. Its detail is in design/Designer-Tessera/ledger/reports/done-2026-11-14.md.
+  2. When Done is met, Bob tests what the team has built. That changes R-11 in one point: the first thing that goes to Bob is Tessera to test, at Done as S-148 defines it. The rest of R-11 stands, and the after-parity list waits for that point.
+  3. Replacement is unchanged: MISSION :50 replaces the fork when all three of its measures pass. Bob's test is S-148's addition before that point, and the MISSION wording for it is on the after-parity list (S-148, Gap).
+- Reason: Bob's judgment is worth most once there is a working program to judge (R-11's own reason). He wants that program to test, and not more questions on the way to it.
+- Not chosen: bringing the after-parity list to Bob now (he declined it).
