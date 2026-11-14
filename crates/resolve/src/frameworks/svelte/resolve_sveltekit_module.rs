@@ -1,10 +1,10 @@
-//! SvelteKit's framework-provided `$app/` and `$env/` modules (fork 4fdda779 src/resolution/frameworks/svelte.ts:33-43,
+//! SvelteKit's framework-provided `$app/` and `$env/` modules (fork 4fdda779 src/resolution/frameworks/svelte.ts:34-44,
 //! 127-135): no project file backs them, so an import of one resolves to the importing node.
 
 use ::resolve_base::types::{ResolvedBy, ResolvedRef, UnresolvedRef};
 use ::shared::{EdgeKind, ReferenceKind};
 
-/// svelte.ts:33-43, in the fork's order. Matched as plain prefixes (svelte.ts:128), so `$app/formsextra` matches too.
+/// svelte.ts:34-44, in the fork's order. Matched as plain prefixes (svelte.ts:128), so `$app/formsextra` matches too.
 const MODULE_PREFIXES: [&str; 9] = [
     "$app/navigation",
     "$app/stores",

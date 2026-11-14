@@ -4,7 +4,7 @@
 use super::svelte_route_path::svelte_route_path;
 use ::shared::{Language, Node, NodeKind};
 
-/// svelte.ts:168: of the route files (svelte.ts:243-258), only a page is a URL.
+/// svelte.ts:167: of the route files (svelte.ts:243-258), only a page is a URL.
 const PAGE_FILE: &str = "+page.svelte";
 
 pub(super) fn svelte_route_node(file_path: &str) -> Option<Node> {

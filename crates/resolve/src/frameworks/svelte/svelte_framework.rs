@@ -1,5 +1,5 @@
 //! The Svelte framework resolver (fork 4fdda779 src/resolution/frameworks/svelte.ts:46-190): applies to Svelte,
-//! TypeScript and JavaScript references, resolves the `$lib/` alias (:105-124) and the `$app/` and `$env/` modules
+//! TypeScript and JavaScript references, resolves the `$lib/` alias (:108-125) and the `$app/` and `$env/` modules
 //! (:127-135), and extracts a route node for each `+page.svelte` (:154-190). Runes, stores and PascalCase components
 //! (:74-149) are not ported.
 

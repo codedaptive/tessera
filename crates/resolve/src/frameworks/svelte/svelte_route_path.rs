@@ -13,7 +13,7 @@ static PARAMETERS: LazyLock<Result<[(Regex, &'static str); 3], regex::Error>> = 
     ])
 });
 
-/// svelte.ts:286: a `(group)` directory shares a layout and never appears in the URL.
+/// svelte.ts:287: a `(group)` directory shares a layout and never appears in the URL.
 static GROUP: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| Regex::new(r"^\(.*\)$"));
 
 const ROUTES: &str = "/routes/";
@@ -34,6 +34,6 @@ pub(super) fn svelte_route_path(file_path: &str) -> Option<String> {
     if replaced.is_empty() {
         return Some("/".to_string());
     }
-    // svelte.ts:292-294: one trailing slash is trimmed.
+    // svelte.ts:293-295: one trailing slash is trimmed.
     Some(format!("/{}", replaced.strip_suffix('/').unwrap_or(&replaced)))
 }

@@ -19,7 +19,7 @@ fn known_virtual_modules_resolve_to_the_importing_file() {
     }
 }
 
-// Fork src/resolution/frameworks/svelte.ts:48-50,127-135.
+// Fork src/resolution/frameworks/svelte.ts:49-51,127-135.
 #[test]
 fn typescript_and_javascript_imports_resolve() {
     for language in [Language::Typescript, Language::Javascript] {
