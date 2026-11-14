@@ -38,9 +38,10 @@ use ::store::StoreError;
 /// `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`) with the same `indexed_at` its rows got.
 ///
 /// Errors: a store write during extraction that fails ends the build with that error; a file's own failure never
-/// does. A failed stamp write is ignored. A store error during resolution does not: the extraction's rows stand, the result's `resolution` is
+/// does. A store error during resolution does not: the extraction's rows stand, the result's `resolution` is
 /// `ResolutionOutcome::Failed` and `success` is false. A synthesis failure, or a failure to clear the pending flag
-/// after it, is a warning in the result, never an error or `success = false`.
+/// after it, is a warning in the result, never an error or `success = false`. A failed stamp write is ignored: it
+/// is neither an error nor a warning, and `success` stays as it was.
 pub fn index_repo(
     root: &Path,
     store: &Store,
