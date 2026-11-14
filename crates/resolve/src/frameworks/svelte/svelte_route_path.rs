@@ -1,10 +1,10 @@
-//! A SvelteKit file path as its URL route (fork 4fdda779 src/resolution/frameworks/svelte.ts:262-296):
+//! A SvelteKit file path as its URL route (fork 4fdda779 src/resolution/frameworks/svelte.ts:266-296):
 //! `src/routes/blog/[slug]/+page.svelte` is `/blog/:slug`.
 
 use regex::Regex;
 use std::sync::LazyLock;
 
-/// svelte.ts:288-290, applied in the fork's order: rest, optional, then plain parameters; a `=matcher` is dropped.
+/// svelte.ts:289-291, applied in the fork's order: rest, optional, then plain parameters; a `=matcher` is dropped.
 static PARAMETERS: LazyLock<Result<[(Regex, &'static str); 3], regex::Error>> = LazyLock::new(|| {
     Ok([
         (Regex::new(r"\[\.\.\.([^\]=]+)(?:=[^\]]*)?\]")?, "*${1}"),

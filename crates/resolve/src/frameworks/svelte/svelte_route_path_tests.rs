@@ -1,6 +1,6 @@
 use super::svelte_route_path::svelte_route_path;
 
-// Fork src/resolution/frameworks/svelte.ts:262-296.
+// Fork src/resolution/frameworks/svelte.ts:266-296.
 #[test]
 fn root_and_nested_static_routes() {
     for (file, expected) in [
@@ -11,7 +11,7 @@ fn root_and_nested_static_routes() {
     }
 }
 
-// Fork src/resolution/frameworks/svelte.ts:262-296.
+// Fork src/resolution/frameworks/svelte.ts:266-296.
 #[test]
 fn dynamic_and_embedded_parameters() {
     for (file, expected) in [
@@ -24,7 +24,7 @@ fn dynamic_and_embedded_parameters() {
     }
 }
 
-// Fork src/resolution/frameworks/svelte.ts:262-296.
+// Fork src/resolution/frameworks/svelte.ts:266-296.
 #[test]
 fn route_groups_are_omitted() {
     for (file, expected) in [
@@ -35,7 +35,7 @@ fn route_groups_are_omitted() {
     }
 }
 
-// Fork src/resolution/frameworks/svelte.ts:262-296.
+// Fork src/resolution/frameworks/svelte.ts:266-296.
 #[test]
 fn parameter_matchers_are_stripped() {
     for (file, expected) in [
@@ -47,13 +47,13 @@ fn parameter_matchers_are_stripped() {
     }
 }
 
-// Fork src/resolution/frameworks/svelte.ts:262-296.
+// Fork src/resolution/frameworks/svelte.ts:266-296.
 #[test]
 fn backslashes_are_normalized() {
     assert_eq!(svelte_route_path("src\\routes\\blog\\[slug]\\+page.svelte").as_deref(), Some("/blog/:slug"));
 }
 
-// Fork src/resolution/frameworks/svelte.ts:262-296.
+// Fork src/resolution/frameworks/svelte.ts:266-296.
 #[test]
 fn paths_without_a_routes_segment_are_rejected() {
     for file in ["routes/+page.svelte", "src/lib/+page.svelte"] {

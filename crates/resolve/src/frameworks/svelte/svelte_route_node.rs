@@ -18,7 +18,8 @@ pub(super) fn svelte_route_node(file_path: &str) -> Option<Node> {
         qualified_name: format!("{file_path}::route:{path}"),
         name: path,
         file_path: file_path.to_string(),
-        language: if file_path.ends_with(".svelte") { Language::Svelte } else { Language::Typescript },
+        // svelte.ts:183 picks TypeScript for a non-`.svelte` file, but only a `+page.svelte` reaches it.
+        language: Language::Svelte,
         start_line: 1,
         end_line: 1,
         start_column: 0,

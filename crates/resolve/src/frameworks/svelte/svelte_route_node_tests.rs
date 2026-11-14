@@ -27,7 +27,7 @@ fn page_node_has_the_route_identity_and_fields() {
     assert_eq!(result.return_type, None);
 }
 
-// Fork src/resolution/frameworks/svelte.ts:154-190,262-296.
+// Fork src/resolution/frameworks/svelte.ts:154-190,266-296.
 #[test]
 fn root_page_node_uses_root_route() {
     let result = svelte_route_node("src/routes/+page.svelte").unwrap();
@@ -35,7 +35,7 @@ fn root_page_node_uses_root_route() {
     assert_eq!(result.name, "/");
 }
 
-// Fork src/resolution/frameworks/svelte.ts:154-190,262-296.
+// Fork src/resolution/frameworks/svelte.ts:154-190,266-296.
 #[test]
 fn backslash_file_spelling_is_preserved_in_the_node() {
     let result = svelte_route_node("src\\routes\\blog\\+page.svelte").unwrap();
