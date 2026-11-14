@@ -315,10 +315,13 @@ dependencies = [
  "cli-support",
  "graph",
  "host-lock",
+ "index",
+ "repo-state",
  "search",
  "serde",
  "serde_json",
  "shared",
+ "source-files",
  "store",
  "tool-nav",
  "tool-node",
@@ -2314,6 +2317,20 @@ dependencies = [
  "source-files",
  "store",
  "vcs",
+]
+
+[[package]]
+name = "tool-suspects"
+version = "0.1.0"
+dependencies = [
+ "repo-state",
+ "resolve",
+ "resolve-base",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
 ]
 
 [[package]]

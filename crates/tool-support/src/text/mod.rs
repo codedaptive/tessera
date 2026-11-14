@@ -16,3 +16,7 @@ pub use truncate_output::truncate_output;
 mod megabytes_fixed_two_tests;
 #[cfg(test)]
 mod truncate_output_tests;
+pub mod trim_js_whitespace;
+pub use trim_js_whitespace::trim_js_whitespace;
+#[cfg(test)]
+mod trim_js_whitespace_tests;

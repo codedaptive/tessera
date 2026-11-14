@@ -1,0 +1,18 @@
+[package]
+name = "tool-suspects"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+repo-state = { path = "../repo-state" }
+resolve = { path = "../resolve" }
+resolve-base = { path = "../resolve-base" }
+serde_json.workspace = true
+server-core = { path = "../server-core" }
+shared = { path = "../shared" }
+store = { path = "../store" }
+tool-support = { path = "../tool-support" }
+
+[dev-dependencies]
+shared = { path = "../shared", features = ["test-support"] }
