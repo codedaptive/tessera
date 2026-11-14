@@ -6,9 +6,9 @@ use super::project_answer::ProjectAnswer;
 
 /// One tool that answers from an indexed project: its MCP name and definition, its handler, and whether a borrowed
 /// index's one-line notice goes before its answers (every tool but `codegraph_status`, which prints its own
-/// warning). `call_with_answer` shares the fork's project-admission and execution path with session-aware tool
-/// adapters without putting capabilities into arguments; it also appends the `checkpoint` footer. The `fresh` wait
-/// and the staleness banner are not served.
+/// warning). `call_with_answer` and `call_with_session_answer` share the fork's project-admission and execution path
+/// with session-aware tool adapters without putting capabilities into arguments; that path runs the `fresh` wait and
+/// appends the Checkpoint footer. The staleness banner is not served.
 pub struct ProjectTool {
     /// The MCP name.
     pub name: &'static str,

@@ -18,5 +18,5 @@ for d in "$left" "$right"; do
   [ -d "$d" ] || { echo "judge-scenarios: no scenarios folder at $d" >&2; exit 2; }
 done
 PARITY_SCENARIOS_LEFT=$(cd "$left" && pwd) PARITY_SCENARIOS_RIGHT=$(cd "$right" && pwd) \
-  make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity \
+  make -C "$REPO_ROOT" --no-print-directory zone-test-one DIR=crates/tessera/tests/parity GROUP=integration \
   ZONE_TEST_ONE_FLAGS="--timeout 900" CARGO_TEST_ARGS="harness_scenarios -- --ignored --nocapture"

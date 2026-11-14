@@ -8,6 +8,7 @@ use persistence_kit::Storage;
 use crate::database::base::connection::Connection;
 use crate::database::base::kit_storage::kit_storage;
 use crate::database::base::reader_busy_timeout_secs::READER_BUSY_TIMEOUT_SECS;
+use crate::database::base::require_layer_kind::require_layer_kind;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 use crate::database::wal::wal_heal_thread::WalHealThread;
@@ -31,7 +32,9 @@ impl Store {
     ///   store column;
     /// - the Kit reads the recorded version without DDL. A version other than `STORE_SCHEMA_VERSION` is
     ///   `StoreError::SchemaVersion`: 0 when no store version could be read (not a Tessera index, or unreadable),
-    ///   lower for one the builder has not migrated yet, higher for one a newer Tessera wrote.
+    ///   lower for one the builder has not migrated yet, higher for one a newer Tessera wrote;
+    /// - then a file whose `LAYER_KIND_KEY` is `LAYER_KIND_OVERLAY` is `StoreError::OverlayNeedsBase`: an overlay
+    ///   opens only as a `LayeredStore` over its base.
     pub fn open_reader(path: &Path) -> Result<Store, StoreError> {
         if !path.is_file() {
             return Err(StoreError::NoIndex {
@@ -57,6 +60,7 @@ impl Store {
         if found != STORE_SCHEMA_VERSION {
             return Err(refused(found));
         }
+        require_layer_kind(Some(storage.row_store().as_ref()), path, false)?;
         Ok(Store {
             connection: Mutex::new(Connection {
                 rows: storage.row_store(),

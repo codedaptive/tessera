@@ -1,3 +1,4 @@
+use crate::name_match::ExactNameMemo;
 use super::is_bare_r_call::is_bare_r_call;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::uref;
@@ -8,7 +9,7 @@ fn bare_as(language: Language, kind: EdgeKind, line: &str, name: &str) -> bool {
     let mut ctx = MemoryContext::default();
     ctx.add_file("plot.R", line);
     let r = uref("caller", name, kind.into(), "plot.R", language, 1);
-    is_bare_r_call(&r, &ctx)
+    is_bare_r_call(&r, &ctx, &ExactNameMemo::default())
 }
 
 fn bare(line: &str, name: &str) -> bool {
@@ -55,5 +56,5 @@ fn other_references_are_not_bare() {
 fn a_missing_line_is_not_bare() {
     let ctx = MemoryContext::default();
     let r = uref("caller", "range", EdgeKind::Calls.into(), "absent.R", Language::R, 1);
-    assert!(!is_bare_r_call(&r, &ctx));
+    assert!(!is_bare_r_call(&r, &ctx, &ExactNameMemo::default()));
 }

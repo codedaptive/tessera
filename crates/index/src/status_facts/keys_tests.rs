@@ -1,0 +1,19 @@
+use super::{FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
+
+#[test]
+fn index_state_key() {
+    // fork index.ts:2185
+    assert_eq!(INDEX_STATE_KEY, "index_state");
+}
+
+#[test]
+fn frameworks_since_index_key() {
+    // fork index.ts:157
+    assert_eq!(FRAMEWORKS_SINCE_INDEX_KEY, "frameworks_since_index");
+}
+
+#[test]
+fn resolver_frameworks_at_index_key() {
+    // fork index.ts:165
+    assert_eq!(RESOLVER_FRAMEWORKS_AT_INDEX_KEY, "resolver_frameworks_at_index");
+}

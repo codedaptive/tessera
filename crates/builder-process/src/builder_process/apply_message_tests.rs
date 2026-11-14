@@ -40,6 +40,63 @@ fn a_reply_answers_its_waiting_request_and_nothing_else() {
     assert!(!state.pending.contains_key(&9));
 }
 
+// S-139: a not-held wire reply becomes the distinct client error with its message intact.
+#[test]
+fn s139_not_held_reply_becomes_not_held() {
+    let mut state = state();
+    state.pending.insert(4, None);
+    apply_message(&mut state, BuilderToServer::Reply(BuilderReply {
+        id: 4,
+        ok: false,
+        result: None,
+        error: Some("/x/r is not held by the index builder".into()),
+        error_name: Some("NotHeldError".into()),
+    }));
+    assert_eq!(state.pending[&4], Some(Err(WatchSyncError::NotHeld("/x/r is not held by the index builder".into()))));
+}
+
+// S-139: the builder's JSON reply shape survives decoding into the client's not-held error.
+#[test]
+fn s139_serialized_not_held_reply_reaches_client() {
+    let line = r#"{"id":7,"ok":false,"error":"/r is not held by the index builder","errorName":"NotHeldError"}"#;
+    let outgoing = BuilderToServer::Reply(BuilderReply {
+        id: 7,
+        ok: false,
+        result: None,
+        error: Some("/r is not held by the index builder".into()),
+        error_name: Some("NotHeldError".into()),
+    });
+    assert_eq!(serde_json::to_value(outgoing).unwrap(), serde_json::from_str::<serde_json::Value>(line).unwrap());
+    let mut state = state();
+    state.pending.insert(7, None);
+    apply_message(&mut state, serde_json::from_str::<BuilderToServer>(line).unwrap());
+    assert_eq!(state.pending[&7], Some(Err(WatchSyncError::NotHeld("/r is not held by the index builder".into()))));
+}
+
+// S-139 leaves a generic wire error as Failed, even when its text resembles not-held.
+#[test]
+fn s139_generic_reply_stays_failed() {
+    let mut state = state();
+    state.pending.insert(5, None);
+    apply_message(&mut state, BuilderToServer::Reply(BuilderReply {
+        id: 5,
+        ok: false,
+        result: None,
+        error: Some("/x/r is not held by the index builder".into()),
+        error_name: Some("Error".into()),
+    }));
+    assert_eq!(state.pending[&5], Some(Err(WatchSyncError::Failed("/x/r is not held by the index builder".into()))));
+}
+
+// S-139 leaves wire lock contention as LockUnavailable.
+#[test]
+fn s139_lock_unavailable_reply_stays_lock_unavailable() {
+    let mut state = state();
+    state.pending.insert(6, None);
+    apply_message(&mut state, reply(6, false, Some("LockUnavailableError")));
+    assert_eq!(state.pending[&6], Some(Err(WatchSyncError::LockUnavailable("held elsewhere".into()))));
+}
+
 #[test]
 fn ready_marks_the_builder_up_and_asks_for_the_resend() {
     let mut state = state();

@@ -1,6 +1,6 @@
 use super::check_paths::check_paths;
 use ::shared::Language;
-use crate::grep::search::raw_hit::RawHit;
+use ::tool_support::text_search::RawHit;
 use ::tool_support::project::test_project::TestProject;
 
 #[test]

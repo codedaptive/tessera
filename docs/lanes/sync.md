@@ -80,17 +80,31 @@ Test-only items are not listed.
 - **index/:** `index_repo` (`index_repo.rs`), the cold-build engine; `IndexOptions` (`index_options.rs`);
   `IndexProgress`, `IndexPhase` (`index_progress.rs`, `index_phase.rs`); `IndexResult`, `IndexTimings`,
   `ResolutionOutcome`; `UnsupportedExtensionCount { ext, count }` (`unsupported_extension_count.rs`);
-  `FileBundle`, `FileOutcome`; `extract_one`, `run_extraction_pool`, `write_bundles`, `kernel_error_entry`.
+  `FileBundle`, `FileOutcome`; `extract_one` (the never-cancelled wrapper over `extract_one_with`), `run_extraction_pool`,
+  `write_bundles`, `kernel_error_entry`, `with_cancel_mirror`.
   `FileOutcome` follows the fork's per-file count (sync-files-errored-count, fork 4fdda779 index.ts:2702-2720): a
-  `parser_error` is `Errored`; nodes > 0 is `Indexed`; zero nodes with an error-severity entry is `Errored`
+  `parser_error` is `Errored`; a `KernelError::Cancelled` is `Failed` with code `kernel_cancelled` (S-123,
+  `kernel_error_outcome.rs`, `kernel_error_entry.rs`); nodes > 0 is `Indexed`; zero nodes with an error-severity entry is `Errored`
   (`files_errored`); zero nodes in yaml, twig or properties (tracked at file level) is `Indexed`; otherwise `Empty`
-  (recorded, counted in `files_skipped`). Sync re-extracts a `parser_error` row even when its bytes match, and the
-  stat pre-filter never skips it (K-48, fork index.ts:3972-3977; `crates/index/src/engine/never_parsed.rs`,
+  (recorded, counted in `files_skipped`). Sync re-extracts a `parser_error` or `kernel_cancelled` row even when its bytes
+  match, and the stat pre-filter never skips it (K-48, fork index.ts:3972-3977, S-123; `crates/index/src/engine/never_parsed.rs`,
   `SyncCandidate.never_parsed`); other error rows are not retried. Still open (R-11 gaps, sync follow-ups): `SyncResult.failed` omits
   error-bearing files (index.ts:4081), and a grammar-unavailable file stores a zero-node row where the fork stores
   none (index.ts:2671).
 - **overlay/:** `overlay_changes` (`overlay_changes.rs`), an overlay's change set from version control (diff since the
   base's revision plus uncommitted paths); no caller yet (R-24 item 3).
+- **status_facts/:** `read_index_status_facts` (`read_index_status_facts.rs`), the facts `status` reports about an
+  index, read from a `&Store` and the project root; it writes nothing (fork 4fdda779 index.ts:1097-1117, 2184-2215,
+  2992-3013). `IndexStatusFacts` (`index_status_facts.rs`): `state`, `built_with_version`,
+  `built_with_extraction_version`, `stale` (the fork's `isIndexStale`, behind the text hint), `frameworks_changed`,
+  `reindex_recommended` (`stale` or frameworks changed, the JSON field; codegraph.ts:1322) and `health`
+  (`shared::IndexHealth`); `IndexState` (`index_state.rs`: `Indexing`, `Complete`, `Partial`, `Failed`);
+  `FrameworkChanges { added, removed }` (`framework_changes.rs`, sorted, each name once); the metadata keys
+  `INDEX_STATE_KEY`, `FRAMEWORKS_SINCE_INDEX_KEY`, `RESOLVER_FRAMEWORKS_AT_INDEX_KEY` (the fork's names). Nothing in
+  Tessera writes those three keys yet, so `state` and `frameworks_changed` read `None` and callers omit their lines
+  (S-134). Health follows S-142 (fork index.ts:3000-3006): a `parser_error` row needs a re-index; a zero-node row with
+  a parse error, `kernel_cancelled` included, has parse errors; a zero-node row with no error needs a re-index.
+  No caller yet: tool-status and cli-index wire it (S-134).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
   `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count,
   shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
@@ -363,13 +377,18 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 
 ## Framework wiring (sync-frameworks-wiring, S-62, S-77)
 
-- **Per file.** `extract_one` calls `extract_from_source` (`crates/index/src/index/extract_from_source.rs`): extract's
-  `extract_language_source` (kernel or markup route, Swift/Rust/C/C++ walker fallback), then `append_frameworks`, which
+- **Per file.** `extract_one_with` calls `extract_from_source` (`crates/index/src/index/extract_from_source.rs`): extract's
+  `extract_language_source_with` (kernel or markup route, Swift/Rust/C/C++ walker fallback, stopped by the run's
+  `ExtractCancel`), then `append_frameworks`, which
   runs resolve's `extract_frameworks` for the detected frameworks in registry order and appends their nodes and
   references (`framework_reference`). A language error returns before any framework runs (fork `4fdda779`,
   `tree-sitter.ts:10238-10284`).
 - **Failures.** Each framework that panics becomes one warning, `Framework extractor '<name>' failed: <message>`, with
   the file path and no line, column or code (S-62 item 2); the other frameworks' output is kept.
+- **Cancel** (S-123 step 3). `index_repo_with` and `reextract` run their extraction pool under `with_cancel_mirror`,
+  which sets one `ExtractCancel` per run once the run's stop flag is set (checked before the pool, every 50 ms while
+  it runs, and after it). A file being extracted stops at its next check point and is recorded `Failed` with
+  `kernel_cancelled`; the next sync re-extracts it (`never_parsed`).
 - **Cold build.** `index_repo` detects once over the sorted discovery paths before extraction (`detect_framework_names`,
   fork `index.ts:2302-2309, 2505-2515`); workers rebuild the resolvers from those names (`frameworks_named`).
 - **Sync.** `sync_framework_names` (`crates/index/src/engine/`) detects nothing for a cancelled sync or one that extracts
@@ -385,7 +404,8 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 
 ## Known differences and open points
 
-1. **`extract_one.rs` is split** (sync-frameworks-wiring): 75 lines, with `recorded_bundle`, `unrecorded_bundle`,
+1. **The per-file extraction is split** (sync-frameworks-wiring, S-123 step 3): `extract_one_with.rs` (79 lines) holds
+   the body, `extract_one.rs` the never-cancelled wrapper, with `recorded_bundle`, `unrecorded_bundle`,
    `read_error_entry` and `kernel_error_outcome` in their own files (R-10).
 2. **`crates/builder/src/builder/builder_test_support.rs` is test support.** CHARTER rule 3 counts it as a test file. At 137
    lines of code by R-10's count it is under the ceiling. The Makefile filter leaves out only `*_tests.rs`, so it

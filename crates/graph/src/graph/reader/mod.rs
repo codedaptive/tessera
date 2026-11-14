@@ -13,3 +13,5 @@ pub use in_memory_graph::InMemoryGraph;
 mod in_memory_graph_new_tests;
 #[cfg(test)]
 mod in_memory_graph_reader_tests;
+#[cfg(test)]
+mod rows_tests;

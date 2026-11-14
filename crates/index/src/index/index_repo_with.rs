@@ -16,10 +16,12 @@ use super::resolve_step::resolve_step;
 use super::scan_index_paths::scan_index_paths;
 use super::summarize_scan_skips::summarize_scan_skips;
 use super::synthesis_step::synthesis_step;
+use super::with_cancel_mirror::with_cancel_mirror;
 use super::{
     detect_framework_names, frameworks_named, run_watched_pool, write_bundles, FileBundle,
     IndexOptions, IndexProgress, IndexResult, ResolutionOutcome,
 };
+use ::extract_base::ExtractCancel;
 use ::resolve::synthesis::{synthesize_store, SYNTHESIS_PENDING_KEY};
 use ::resolve_base::store_context::StoreContext;
 use ::source_files::ScanSkipStats;
@@ -31,7 +33,8 @@ use crate::rebuild_search;
 use ::search::SearchSink;
 
 /// `index_repo`, extracting each file with `seams.extract`, giving it `seams.budget`, and running the extraction pool
-/// on `seams.clock`; `index_repo` passes `IndexSeams::default()`.
+/// on `seams.clock`; `index_repo` passes `IndexSeams::default()`. Every file gets the run's one cancel token, set
+/// from `cancel` while the pool runs (`with_cancel_mirror`).
 pub(crate) fn index_repo_with(
     root: &Path,
     store: &Store,
@@ -66,12 +69,13 @@ pub(crate) fn index_repo_with(
     }
     let (threads, window) = pool_shape(options);
     let paths = Arc::new(paths);
+    let token = ExtractCancel::new();
     let work = Arc::new({
         let (root, paths, overrides) = (root.to_path_buf(), Arc::clone(&paths), scan.overrides.clone());
-        let extract = Arc::clone(&seams.extract);
+        let (extract, token) = (Arc::clone(&seams.extract), token.clone());
         move |i: usize| {
             let began = Instant::now();
-            let bundle = extract(&root, &paths[i], &overrides, indexed_at, &frameworks_named(&frameworks));
+            let bundle = extract(&root, &paths[i], &overrides, indexed_at, &frameworks_named(&frameworks), &token);
             (bundle, began.elapsed())
         }
     });
@@ -92,7 +96,7 @@ pub(crate) fn index_repo_with(
         cancelled: &cancelled,
         handed: 0,
     };
-    run_watched_pool(total, threads, window, work, seams.clock, &mut events);
+    with_cancel_mirror(cancel, &token, || run_watched_pool(total, threads, window, work, seams.clock, &mut events));
     let IndexPoolEvents { mut buffer, mut written, failure, .. } = events;
     if let Some(err) = failure {
         return Err(err);

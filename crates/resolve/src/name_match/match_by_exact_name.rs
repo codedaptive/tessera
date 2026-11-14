@@ -3,7 +3,9 @@
 use super::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
 use super::closest_copy::closest_copy;
 use super::compute_path_proximity::compute_path_proximity;
+use super::dart_scope::dart_rank;
 use super::exact_name_filters::exact_name_filter;
+use super::exact_name_memo::ExactNameMemo;
 use super::find_best_match::find_best_match;
 use super::is_decisive_same_file_match::is_decisive_same_file_match;
 use super::method_call::rust_std_method_name;
@@ -84,11 +86,15 @@ fn confidence(
 /// shape filters candidates:
 /// bare calls reject methods; std-named chain methods need `self`/`Self` or a receiver sharing the owner's word. The
 /// other languages' filters are `exact_name_filter`'s: C/C++ macro calls, receiver-less JS-family and Go calls, bare
-/// PHP and Lua calls, and Java, Scala and Dart scope.
+/// PHP, R and Lua calls, and Java, Scala, Dart and C# (with Razor's type arity) scope; the files they read go through
+/// the resolver's `exact` memo.
+/// After every filter, a Dart bare call or plain type name keeps its own library's declarations over imported
+/// namesakes, and a bare call its nearest members (`dart_rank`, fork `name-matcher.ts:14688-14689`).
 pub fn match_by_exact_name(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     rust: &RustMemo,
+    exact: &ExactNameMemo,
 ) -> Option<ResolvedRef> {
     let objc = ObjcSite::read(r, ctx);
     let swift = SwiftCallSite::read(r, ctx);
@@ -97,7 +103,7 @@ pub fn match_by_exact_name(
     let shape = rust_call_shape(r, ctx);
     let in_scope = |n: &Node| !rust_bare || is_rust_name_in_scope(n, r, RustCx { ctx, memo: rust });
     let same_name = ctx.get_nodes_by_name(&r.reference_name);
-    let by_language = exact_name_filter(r, ctx, &same_name);
+    let by_language = exact_name_filter(r, ctx, &same_name, exact);
     let nodes: Vec<Node> = same_name
         .into_iter()
         .filter(|n| eligible(n, r))
@@ -110,7 +116,7 @@ pub fn match_by_exact_name(
         // language (C and C++ exempt: `lexical_scope_of` is skipped and `local_declaration_scope` gives no scope).
         .filter(|n| is_lexically_reachable(n, r, ctx))
         .collect();
-    let nodes = swift.nearest(nodes);
+    let nodes = dart_rank(swift.nearest(nodes), r, ctx, exact);
     let candidates: Vec<&Node> = nodes.iter().collect();
     match candidates.as_slice() {
         [] => None,

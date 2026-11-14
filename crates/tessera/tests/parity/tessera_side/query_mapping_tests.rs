@@ -179,3 +179,15 @@ fn grep_rows_map_to_fork_mcp_arguments() {
         json!({"pattern": "OutboxStore", "json": true, "in": "packages/kits/ConvergenceKit/Sources"}),
     );
 }
+
+/// queries.tsv's six blast rows reach Tessera's MCP blast tool with the arguments the fork's MCP set records for them
+/// (fork_mcp/mapping_tests.rs; parity-counted-run-hygiene U5, 116608af).
+#[test]
+fn blast_rows_map_to_fork_mcp_arguments() {
+    assert_maps("blast", "base", json!({"base": "df3fc8295"}));
+    assert_maps("blast", "base-depth1", json!({"base": "df3fc8295", "depth": 1}));
+    assert_maps("blast", "base-strict", json!({"base": "df3fc8295", "strict": true}));
+    assert_maps("blast", "near-base-json", json!({"base": "c4374d046", "format": "json"}));
+    assert_maps("blast", "base-markdown", json!({"base": "df3fc8295", "format": "markdown"}));
+    assert_maps("blast", "last-commit", json!({}));
+}

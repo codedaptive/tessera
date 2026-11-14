@@ -1,6 +1,6 @@
 //! `ReferenceReads for Store`: the reference reads on a single layer.
 
-use ::shared::{ReferenceKind, UnresolvedReference};
+use ::shared::{Node, ReferenceKind, UnresolvedReference};
 
 use super::reference_reads::ReferenceReads;
 use crate::database::base::store::Store;
@@ -23,5 +23,20 @@ impl ReferenceReads for Store {
         prerequisites: Option<bool>,
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
         Store::pending_references_after(self, after, limit, prerequisites)
+    }
+
+    fn failed_references_named(
+        &self,
+        tails: &[&str],
+    ) -> Result<Vec<(UnresolvedReference, Node)>, StoreError> {
+        Store::failed_references_named(self, tails)
+    }
+
+    fn failed_references_from_nodes(
+        &self,
+        ids: &[&str],
+        kinds: &[ReferenceKind],
+    ) -> Result<Vec<UnresolvedReference>, StoreError> {
+        Store::failed_references_from_nodes(self, ids, kinds)
     }
 }

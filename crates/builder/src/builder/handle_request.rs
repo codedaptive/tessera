@@ -18,7 +18,8 @@ use ::watch_sync::WatchSyncError;
 /// root first (4fdda779 service.ts:121-126); `fence` then reads its kind and takes the lease under the service's
 /// lock, queueing nothing; `drain` and `unfence` wait for the root's jobs (`drain_root`, `unfence_root`).
 /// A failure is an `ok: false` reply with the message and
-/// the fork's error name (`LockUnavailableError` for contention, else `Error`). Blocks for as long as the request
+/// its error name (`LockUnavailableError` for contention, `NotHeldError` for a root the builder does not hold, else
+/// `Error`). Blocks for as long as the request
 /// takes; `BuilderService::serve` runs each request on its own thread.
 pub(super) fn handle_request(shared: &ServiceShared, request: BuilderRequest) {
     let id = request.id();
@@ -82,6 +83,7 @@ pub(super) fn reply(id: u64, result: Result<Option<serde_json::Value>, WatchSync
             let name = match error {
                 WatchSyncError::LockUnavailable(_) => "LockUnavailableError",
                 WatchSyncError::Failed(_) => "Error",
+                WatchSyncError::NotHeld(_) => "NotHeldError",
             };
             BuilderReply {
                 id,

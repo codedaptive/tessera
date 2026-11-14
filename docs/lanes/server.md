@@ -115,13 +115,15 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
 | `tessera uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
 | `tessera node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav) over the tools entries, with commander's flags; numeric flags give the fork's result for every input (S-45); `-h`/`--help` print commander's help on stdout, exit 0. |
+| `tessera status [path]` | The fork's status (4fdda779) over the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. Not shown yet: `version`, build stamps, parsed counts per language, index state, reindex hint, framework changes, index health; "Index is up to date" does not yet check health. |
+| `tessera checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint; exit 0 fresh, 3 not fresh, 1 on error. `--fresh` syncs in process under the writer lock (S-131, S-135), so while a server's builder holds that lock with files pending it retries to the bound and exits 3, until the server sync route (server-cli-fresh-route). |
 
 `init` accepts `-f`/`--force`, `-v`/`--verbose`, `-y`/`--yes` and legacy `-i`/`--index`.
 `index` accepts `-f`/`--force`, `-q`/`--quiet` and `-v`/`--verbose`; quiet wins over verbose
 but does not hide admission/release refusals. Init and index refuse a filesystem root, home or a parent
 of home unless forced. Init repairs an empty or schema-less database but leaves proven foreign bytes alone.
 Bare `index`, `sync` and `uninit` walk upward through the schema-aware shared root helper; init and
-explicit index paths never do. `status` is not a CLI command in this surface.
+explicit index paths never do; bare `status` and `checkpoint` walk upward the same way.
 `--color`/`--no-color` are stripped from any argv position for every command before dispatch (fork `codegraph.ts:176`); no
 ANSI is written and `NO_COLOR`/`FORCE_COLOR` are ignored.
 

@@ -11,6 +11,7 @@ cli = { path = "../cli" }
 builder = { path = "../builder" }
 builder-process = { path = "../builder-process" }
 cli-host = { path = "../cli-host" }
+cli-nav = { path = "../cli-nav" }
 cli-support = { path = "../cli-support" }
 extract = { path = "../extract" }
 fts-tokens = { path = "../fts-tokens" }
