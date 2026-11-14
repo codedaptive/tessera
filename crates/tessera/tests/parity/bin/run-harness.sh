@@ -6,6 +6,8 @@
 # fork (the default) writes CLI goldens to crates/tessera/tests/parity/golden/fork/. fork --mcp writes queries only through
 # MCP to golden/fork-mcp/, using PARITY_WORK/runs/fork-mcp. tessera writes PARITY_WORK/answers/tessera
 # (never the goldens), using TESSERA_BIN through botlink and its CLI; tessera --mcp is rejected. --out writes elsewhere.
+# A counted tessera run (PARITY_BURNDOWN set) refuses, exit 3 before anything is made, a TESSERA_BIN that is not a
+# release build (require_release_bin, bin/lib.sh); the fork side is never gated.
 # --only-queries and --mcp list omitted scenarios as skipped; unsupported queries go into skipped.tsv, not answers.
 #
 # Steps: build the fork if needed; clone the pinned corpus into a fresh run folder; wait for its index; answer
@@ -33,6 +35,7 @@ if [ "$mcp" = 1 ]; then
   mode=fork-mcp; scenarios=0; query_verb=mcp-query; scenario_skip='not run (--mcp: queries only)'
 fi
 . "$PARITY_DIR/bin/lib.sh"
+if [ "$SIDE" = tessera ] && [ -n "${PARITY_BURNDOWN:-}" ]; then require_release_bin run-harness || exit $?; fi
 [ -n "$out" ] || { [ "$SIDE" = fork ] && out="$PARITY_DIR/golden/$mode" || out="$PARITY_WORK/answers/$SIDE"; }
 mkdir -p "$PARITY_WORK"
 

@@ -8,10 +8,13 @@
 # With the default LEFT, PARITY_LEFT_CLI names the fork's CLI goldens (golden/fork): the rows the MCP set skips as
 # CLI-only and Tessera answers are compared with those. An explicit LEFT is compared alone, so PARITY_LEFT_CLI is unset
 # even when the caller's environment sets it.
+# With PARITY_BURNDOWN set the run is counted: its row names TESSERA_COMMIT, and TESSERA_BIN must be a release build
+# (require_release_bin, bin/lib.sh; the commit itself is not checked); otherwise compare exits 3 before the comparison.
 set -u
 PARITY_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO_ROOT=$(cd "$PARITY_DIR/../../../.." && pwd)
-. "$PARITY_DIR/harness.conf"
+. "$PARITY_DIR/bin/lib.sh"
+if [ -n "${PARITY_BURNDOWN:-}" ]; then require_release_bin compare || exit $?; fi
 export CORPUS_COMMIT
 # Report destinations and the binary identity must reach the recorded Rust step unchanged.
 export PARITY_REPORT PARITY_BURNDOWN TESSERA_COMMIT

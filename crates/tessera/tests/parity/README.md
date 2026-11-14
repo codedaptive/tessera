@@ -21,6 +21,7 @@ PARITY_WORK defaults to `~/.cache/tessera-parity` (harness.conf).
 Other forms:
 
     TESSERA_BIN=/absolute/path/to/tessera crates/tessera/tests/parity/bin/run-harness.sh tessera --only-queries
+    PARITY_BURNDOWN=/path/burndown.md TESSERA_BIN=/path/to/release/tessera crates/tessera/tests/parity/bin/run-harness.sh tessera   # a counted run: release binary only
     crates/tessera/tests/parity/bin/run-harness.sh --out DIR       # write the answer set elsewhere
     crates/tessera/tests/parity/bin/run-harness.sh --only-queries  # skip the scenarios
     crates/tessera/tests/parity/bin/run-harness.sh fork --mcp     # write the fork's MCP answer set, without scenarios
@@ -31,6 +32,13 @@ Other forms:
 For every verb except `db-name`, `TESSERA_BIN` must name an executable regular file; an unset, missing or
 non-executable binary produces `tessera: not built`, exit 3. `TESSERA_COMMIT` identifies the binary in its version line and reports; without it,
 the version uses the first 12 hex digits of its SHA-256 and reports use `unknown`.
+
+A counted run (`PARITY_BURNDOWN` set) needs a release `TESSERA_BIN` (`cargo build --release -p tessera --bin
+tessera`): `run-harness.sh tessera` and `compare.sh` refuse any other binary with one line on stderr and exit 3,
+before any run folder or comparison. A release build is recognised by its symbols: the workspace's `[profile.release]` sets
+`strip = "symbols"`, which removes every local symbol, so `nm -U` must read the binary and list no symbol with a
+lowercase type letter; a dev or test build keeps thousands. The check holds for a copy of the binary. The driver of a
+counted run exports `PARITY_BURNDOWN` for `run-harness.sh` as well as for `compare.sh`. The fork side is never gated.
 
 Each served query (status, files, search, callers, callees, impact, node, explore, grep, blast) goes through
 `TESSERA_BIN botlink call <tool> '<json>'`, launched from the corpus clone with that clone as `projectPath`.
@@ -306,11 +314,12 @@ answer set. `tessera --mcp` is a usage error (exit 2).
 
 `tessera` runs Tessera through its adapter (`TESSERA_BIN`: MCP through botlink, and Tessera's CLI for the `search`,
 `callers`, `impact` and `files` rows with `-j`) in the run folder
-`PARITY_WORK/runs/lang-tessera`, with one throwaway state dir per language and the owned stop. When `TESSERA_BIN` is
-not an executable, `tool version` fails with exit 3 (`not built`) before any run folder is created. The index step's
-answer (`init -y`) stays at `<run>/cold-build.txt`, outside the answer set. Each language is compared with its
-`golden-mcp` golden (below); a language without one is FAILED (no fork golden). The index step of a debug binary
-needs a longer readiness deadline: set `PARITY_READY_TIMEOUT_S` (for example 3600).
+`PARITY_WORK/runs/lang-tessera`, with one throwaway state dir per language and the owned stop. Every Tessera
+language run is judged and recorded, so `lang-harness.sh tessera` always requires a release `TESSERA_BIN`, recognised
+as for a counted corpus run ("Tessera corpus run and reports"): an unset, missing, non-executable or debug binary is
+refused with one line on stderr and exit 3 before any run folder is created. The index step's answer (`init -y`)
+stays at `<run>/cold-build.txt`, outside the answer set. Each language is compared with its `golden-mcp` golden
+(below); a language without one is FAILED (no fork golden).
 
 In every mode a query the adapter skips (exit 4) leaves no answer and is a row of
 `<run>/<language>/answers/skipped.tsv` (`# tool<TAB>query<TAB>reason`). The language judge reads both sides' skip
