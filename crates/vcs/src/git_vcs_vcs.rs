@@ -32,7 +32,7 @@ impl Vcs for GitVcs {
         git_revision(self.policy, dir)
     }
 
-    /// `git_resolve_revision`; no call site yet (S-121).
+    /// `git_resolve_revision`; tool-support's `changed_files` asks it (S-121).
     fn resolve_revision(&self, dir: &Path, name: &str) -> Result<Option<Revision>, VcsError> {
         git_resolve_revision(self.policy, dir, name)
     }
@@ -42,7 +42,7 @@ impl Vcs for GitVcs {
         git_changed_between(self.policy, dir, from, to)
     }
 
-    /// `git_changes`; no call site yet (S-121).
+    /// `git_changes`; tool-support's `changed_files` asks it (S-121).
     fn changes(&self, dir: &Path, since: &ChangesSince) -> Result<Option<Changes>, VcsError> {
         git_changes(self.policy, dir, since)
     }
@@ -52,7 +52,7 @@ impl Vcs for GitVcs {
         git_dirty_paths(self.policy, dir)
     }
 
-    /// `git_tracked_changes`; no call site yet (S-121).
+    /// `git_tracked_changes`; tool-support's `changed_files` asks it (S-121).
     fn tracked_changes(&self, dir: &Path) -> Result<bool, VcsError> {
         git_tracked_changes(self.policy, dir)
     }
@@ -115,7 +115,7 @@ impl Vcs for GitVcs {
         git_revision_distance(self.policy, dir, a, b)
     }
 
-    /// `git_common_ancestor`; no call site yet (S-121).
+    /// `git_common_ancestor`; tool-support's `changed_files` asks it (S-121).
     fn common_ancestor(&self, dir: &Path, name: &str) -> Result<Option<Revision>, VcsError> {
         git_common_ancestor(self.policy, dir, name)
     }
