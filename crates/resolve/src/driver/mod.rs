@@ -6,6 +6,7 @@ mod create_edges;
 mod edge_metadata;
 mod framework_candidates;
 mod frameworks_for;
+mod gate_answer;
 mod gate_dart_self_reference;
 mod gate_define_target;
 mod gate_framework_language;

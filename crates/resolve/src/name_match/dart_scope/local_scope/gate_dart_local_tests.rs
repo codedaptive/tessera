@@ -35,115 +35,115 @@ fn check(source: &str, name: &str, kind: ReferenceKind, language: Language, keep
 
 // Fork dart-local-scope.ts:151-176: a parameter binds in the function body.
 #[test]
-fn zut_parameter_hides_function_ref() {
+fn zit_parameter_hides_function_ref() {
     check("void f(String value) {\n  consume(|value);\n}", "value", ReferenceKind::FunctionRef, Language::Dart, false);
 }
 
 // Fork dart-local-scope.ts:54-56,151-176: the same parameter also hides calls.
 #[test]
-fn zut_parameter_hides_call() {
+fn zit_parameter_hides_call() {
     check("void f(void Function() value) {\n  |value();\n}", "value", EdgeKind::Calls.into(), Language::Dart, false);
 }
 
 // Fork dart-local-scope.ts:325-346: a block local starts at its declaration.
 #[test]
-fn zut_block_local_does_not_hide_before_declaration() {
+fn zit_block_local_does_not_hide_before_declaration() {
     check("void f() {\n  |value();\n  var value = make();\n}", "value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:325-346: a local hides through its enclosing block.
 #[test]
-fn zut_block_local_hides_after_declaration() {
+fn zit_block_local_hides_after_declaration() {
     check("void f() {\n  var value = make();\n  |value();\n}", "value", EdgeKind::Calls.into(), Language::Dart, false);
 }
 
 // Fork dart-local-scope.ts:335-346: a local does not outlive its block.
 #[test]
-fn zut_block_local_does_not_hide_after_block() {
+fn zit_block_local_does_not_hide_after_block() {
     check("void f() {\n  { var value = make(); }\n  |value();\n}", "value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:163-166: a for-head variable binds in its loop.
 #[test]
-fn zut_for_variable_hides_in_loop() {
+fn zit_for_variable_hides_in_loop() {
     check("void f() {\n  for (var value in items) {\n    |value();\n  }\n}", "value", EdgeKind::Calls.into(), Language::Dart, false);
 }
 
 // Fork dart-local-scope.ts:151-176: catch's parameter binds in its body.
 #[test]
-fn zut_catch_parameter_hides_in_handler() {
+fn zit_catch_parameter_hides_in_handler() {
     check("void f() {\n  try {} catch (e) {\n    consume(|e);\n  }\n}", "e", ReferenceKind::FunctionRef, Language::Dart, false);
 }
 
 // Fork dart-local-scope.ts:347-350: case patterns bind their variables.
 #[test]
-fn zut_case_pattern_variable_hides() {
+fn zit_case_pattern_variable_hides() {
     check("void f(Object obj) {\n  switch (obj) {\n    case Foo(:final value):\n      consume(|value);\n  }\n}", "value", ReferenceKind::FunctionRef, Language::Dart, false);
 }
 
 // Fork dart-local-scope.ts:325-342,380-386: a class field is not a local.
 #[test]
-fn zut_class_field_does_not_hide() {
+fn zit_class_field_does_not_hide() {
     check("class C {\n  final value = make();\n  void f() { |value(); }\n}", "value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:325-342: a top-level variable is not a local.
 #[test]
-fn zut_top_level_variable_does_not_hide() {
+fn zit_top_level_variable_does_not_hide() {
     check("final value = make();\nvoid f() { |value(); }", "value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:65-70: a receiver's dot keeps the member.
 #[test]
-fn zut_object_member_keeps_answer() {
+fn zit_object_member_keeps_answer() {
     check("void f(int value) {\n  x.|value();\n}", "value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:65-70: this.member is not the local.
 #[test]
-fn zut_this_member_keeps_answer() {
+fn zit_this_member_keeps_answer() {
     check("void f(int value) {\n  this.|value();\n}", "value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:65-70: a cascade member is not the local.
 #[test]
-fn zut_cascade_member_keeps_answer() {
+fn zit_cascade_member_keeps_answer() {
     check("void f(int value) {\n  x..|value();\n}", "value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:65-70: the receiver dot can end the previous line.
 #[test]
-fn zut_previous_line_dot_keeps_answer() {
+fn zit_previous_line_dot_keeps_answer() {
     check("void f(int value) {\n  x. // receiver\n    |value();\n}", "value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:123-127: literal contents are blanked before binding.
 #[test]
-fn zut_string_declaration_binds_nothing() {
+fn zit_string_declaration_binds_nothing() {
     check("void f() {\n  print('final value = 1;');\n  |value();\n}", "value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:123-127: comment contents are blanked before binding.
 #[test]
-fn zut_comment_declaration_binds_nothing() {
+fn zit_comment_declaration_binds_nothing() {
     check("void f() {\n  // final value = 1;\n  |value();\n}", "value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:54-56: references other than function_ref are untouched.
 #[test]
-fn zut_references_kind_keeps_answer() {
+fn zit_references_kind_keeps_answer() {
     check("void f(int value) {\n  consume(|value);\n}", "value", EdgeKind::References.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:54-55: other languages are untouched.
 #[test]
-fn zut_non_dart_keeps_answer() {
+fn zit_non_dart_keeps_answer() {
     check("void f(int value) {\n  |value();\n}", "value", EdgeKind::Calls.into(), Language::Java, true);
 }
 
 // Fork dart-local-scope.ts:54-55: a missing answer remains missing.
 #[test]
-fn zut_none_stays_none() {
+fn zit_none_stays_none() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("main.dart", "void f(int value) { value(); }");
     let mut r = uref("caller", "value", EdgeKind::Calls.into(), "main.dart", Language::Dart, 1);
@@ -153,24 +153,24 @@ fn zut_none_stays_none() {
 
 // Fork dart-local-scope.ts:72-77,177-179: the nearest local function keeps its answer.
 #[test]
-fn zut_nearest_local_function_keeps_answer() {
+fn zit_nearest_local_function_keeps_answer() {
     check("void f(int value) {\n  {\n    int value() => 2;\n    |value();\n  }\n}", "value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:57-58: qualified names are not plain names.
 #[test]
-fn zut_qualified_name_keeps_answer() {
+fn zit_qualified_name_keeps_answer() {
     check("void f(int value) {\n  |x.value();\n}", "x.value", EdgeKind::Calls.into(), Language::Dart, true);
 }
 
 // Fork dart-local-scope.ts:90-105: call columns are UTF-16 and sit just past the name.
 #[test]
-fn zut_utf16_call_column_selects_the_bare_occurrence() {
+fn zit_utf16_call_column_selects_the_bare_occurrence() {
     check("void f(int value) {\n  consume('😀', x.value(), |value());\n}", "value", EdgeKind::Calls.into(), Language::Dart, false);
 }
 
 // Fork dart-local-scope.ts:90-105: function-value columns are UTF-16 at the name.
 #[test]
-fn zut_utf16_function_ref_column_selects_the_bare_occurrence() {
+fn zit_utf16_function_ref_column_selects_the_bare_occurrence() {
     check("void f(int value) {\n  consume('😀', x.value, |value);\n}", "value", ReferenceKind::FunctionRef, Language::Dart, false);
 }
