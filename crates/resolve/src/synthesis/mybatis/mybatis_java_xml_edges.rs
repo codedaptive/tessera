@@ -13,7 +13,7 @@ use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, Provenance};
 
 pub fn mybatis_java_xml_edges(graph: &dyn SynthesisGraph, _ctx: &dyn ResolutionContext) -> Vec<Edge> {
     let methods = graph.nodes_of_kind(NodeKind::Method);
-    // XML side first: a JVM project without mapper statements reads no further (callback-synthesizer.ts:3477-3487).
+    // XML side first: with no XML mapper statements, return before indexing JVM methods or walking statements (callback-synthesizer.ts:3477-3487).
     let xml_methods: Vec<&Node> = methods.iter().filter(|m| m.language == Language::Xml).collect();
     if xml_methods.is_empty() {
         return Vec::new();
