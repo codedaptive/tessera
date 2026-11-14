@@ -8,8 +8,8 @@ use super::maintenance::StepOutcome;
 use super::RebuildFences;
 use crate::BuilderQueue;
 
-/// The queue, the rebuild fences, the held roots by canonical root, the roots whose cold build is queued or running
-/// (the fork's `BuilderSeedHost.cold`) and those whose build failed in this builder (not built again until it
+/// The queue, the rebuild fences, the held roots by canonical root, the roots whose seed or cold build is queued or
+/// running (the fork's `BuilderSeedHost.cold`) and those whose build failed in this builder (not built again until it
 /// restarts), and the finished jobs someone waits on.
 pub(super) struct ServiceState {
     pub(super) queue: BuilderQueue,
