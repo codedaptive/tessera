@@ -32,7 +32,7 @@ For every verb except `db-name`, `TESSERA_BIN` must name an executable regular f
 non-executable binary produces `tessera: not built`, exit 3. `TESSERA_COMMIT` identifies the binary in its version line and reports; without it,
 the version uses the first 12 hex digits of its SHA-256 and reports use `unknown`.
 
-Each served query (status, files, search, callers, callees, impact, node, explore, grep) goes through
+Each served query (status, files, search, callers, callees, impact, node, explore, grep, blast) goes through
 `TESSERA_BIN botlink call <tool> '<json>'`, launched from the corpus clone with that clone as `projectPath`.
 The adapter unwraps MCP text, without hiding differences from the fork's MCP output. The `-j` rows of search,
 callers, impact and files instead run Tessera's CLI (`query`, `callers`, `impact`, `files`) with the row's flags;
