@@ -1,0 +1,16 @@
+"edge"	"class:TMyHighlighter"	"method:TMyHighlighter::Count"	"contains"
+"edge"	"class:TMyHighlighter"	"method:TMyHighlighter::Next"	"contains"
+"edge"	"class:TMyHighlighter"	"method:TMyHighlighter::Reset"	"contains"
+"edge"	"file:Unit1.pas"	"class:TMyHighlighter"	"contains"
+"edge"	"file:Unit1.pas"	"import:Helpers"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TMyHighlighter"	"TMyHighlighter"	8	13	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	38	0	0	-	-	-	false	-
+"node"	"import"	"Helpers"	"Helpers"	5	5	5	12	"uses Helpers;"	-	-	-	-
+"node"	"method"	"Count"	"TMyHighlighter::Count"	12	12	4	28	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"Next"	"TMyHighlighter::Next"	10	10	4	19	-	"public"	false	-	-
+"node"	"method"	"Reset"	"TMyHighlighter::Reset"	11	11	4	20	-	"public"	false	-	-
+"node"	"module"	"Main"	"Main"	1	37	0	4	-	-	-	-	-
+"ref"	"class:TMyHighlighter"	"TSynCustomHighlighter"	"extends"	8	25
+"ref"	"file:Unit1.pas"	"Helpers"	"imports"	5	5
+"ref"	"method:TMyHighlighter::Next"	"Inc"	"calls"	21	2

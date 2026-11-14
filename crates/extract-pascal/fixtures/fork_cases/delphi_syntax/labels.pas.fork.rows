@@ -1,0 +1,9 @@
+"edge"	"file:Unit1.pas"	"function:After"	"contains"
+"edge"	"file:Unit1.pas"	"function:Find"	"contains"
+"edge"	"file:Unit1.pas"	"module:Labels"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	31	0	0	-	-	-	false	-
+"node"	"function"	"After"	"After"	6	6	0	16	-	-	false	false	-
+"node"	"function"	"Find"	"Find"	5	5	0	33	"(P: PChar): Integer"	-	false	false	"Integer"
+"node"	"module"	"Labels"	"Labels"	1	30	0	4	-	-	-	-	-
+"ref"	"function:After"	"Finish"	"calls"	27	2
+"ref"	"function:Find"	"Match"	"calls"	17	5

@@ -1,0 +1,7 @@
+"edge"	"file:Unit1.pas"	"module:Hash"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:THasher"	"contains"
+"edge"	"file:Unit1.pas"	"variable:DefaultHasher"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	14	0	0	-	-	-	false	-
+"node"	"module"	"Hash"	"Hash"	1	13	0	4	-	-	-	-	-
+"node"	"type_alias"	"THasher"	"THasher"	6	6	2	75	-	-	-	-	-
+"node"	"variable"	"DefaultHasher"	"DefaultHasher"	9	9	2	25	-	-	-	-	-

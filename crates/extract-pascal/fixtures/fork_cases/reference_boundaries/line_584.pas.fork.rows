@@ -1,0 +1,16 @@
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"import:My.Core.Utils"	"contains"
+"edge"	"file:Unit1.pas"	"module:App"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	11	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	5	5	0	14	-	-	-	-	-
+"node"	"import"	"My.Core.Utils"	"My.Core.Utils"	3	3	5	18	"uses My.Core.Utils;"	-	-	-	-
+"node"	"module"	"App"	"App"	1	11	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"My.Core.Utils"	"imports"	3	5
+"ref"	"function:Run"	"{args}.My.Core.Utils.Helper"	"references"	8	7
+"ref"	"function:Run"	"{call}.My.Core.Utils.Reset"	"references"	9	2
+"ref"	"function:Run"	"{recv}.My"	"references"	8	7
+"ref"	"function:Run"	"{recv}.My"	"references"	9	2
+"ref"	"function:Run"	"{recv}.My.Core"	"references"	8	7
+"ref"	"function:Run"	"{recv}.My.Core"	"references"	9	2
+"ref"	"function:Run"	"{recv}.My.Core.Utils"	"references"	8	7
+"ref"	"function:Run"	"{recv}.My.Core.Utils"	"references"	9	2

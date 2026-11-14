@@ -1,0 +1,24 @@
+"edge"	"class:TDocData"	"method:TDocData::Clear"	"contains"
+"edge"	"class:TItem"	"method:TItem::Clear"	"contains"
+"edge"	"class:TOther"	"method:TOther::Clear"	"contains"
+"edge"	"class:TTests"	"method:TTests::Run"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDocData"	"contains"
+"edge"	"file:Unit1.pas"	"class:TItem"	"contains"
+"edge"	"file:Unit1.pas"	"class:TOther"	"contains"
+"edge"	"file:Unit1.pas"	"class:TTests"	"contains"
+"edge"	"file:Unit1.pas"	"module:Docs"	"contains"
+"edge"	"method:TTests::Run"	"function:TTests::Run::Check"	"contains"
+"node"	"class"	"TDocData"	"TDocData"	4	4	1	39	-	-	-	-	-
+"node"	"class"	"TItem"	"TItem"	6	6	1	36	-	-	-	-	-
+"node"	"class"	"TOther"	"TOther"	5	5	1	37	-	-	-	-	-
+"node"	"class"	"TTests"	"TTests"	7	7	1	35	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	23	0	0	-	-	-	false	-
+"node"	"function"	"Check"	"TTests::Run::Check"	13	16	2	6	"(var Item: TOther)"	-	-	-	-
+"node"	"method"	"Clear"	"TDocData::Clear"	4	4	18	34	-	-	false	-	-
+"node"	"method"	"Clear"	"TItem::Clear"	6	6	15	31	-	-	false	-	-
+"node"	"method"	"Clear"	"TOther::Clear"	5	5	16	32	-	-	false	-	-
+"node"	"method"	"Run"	"TTests::Run"	7	7	16	30	-	-	false	-	-
+"node"	"module"	"Docs"	"Docs"	1	23	0	4	-	-	-	-	-
+"ref"	"function:TTests::Run::Check"	"Item.Clear"	"calls"	15	4
+"ref"	"method:TTests::Run"	"Item.Clear"	"calls"	20	2
+"ref"	"method:TTests::Run"	"Spare.Clear"	"calls"	21	2

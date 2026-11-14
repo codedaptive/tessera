@@ -1,0 +1,28 @@
+"edge"	"class:TProvider"	"method:TProvider::Value"	"contains"
+"edge"	"class:TWirer"	"field:TWirer::Callback"	"contains"
+"edge"	"class:TWirer"	"field:TWirer::FOnGet"	"contains"
+"edge"	"class:TWirer"	"field:TWirer::FProvider"	"contains"
+"edge"	"class:TWirer"	"method:TWirer::AtBareOwn"	"contains"
+"edge"	"class:TWirer"	"method:TWirer::AtCallback"	"contains"
+"edge"	"class:TWirer"	"method:TWirer::AtOnNamed"	"contains"
+"edge"	"class:TWirer"	"method:TWirer::Own"	"contains"
+"edge"	"file:Unit1.pas"	"class:TProvider"	"contains"
+"edge"	"file:Unit1.pas"	"class:TWirer"	"contains"
+"edge"	"file:Unit1.pas"	"module:Wire"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TGet"	"contains"
+"node"	"class"	"TProvider"	"TProvider"	5	5	1	48	-	-	-	-	-
+"node"	"class"	"TWirer"	"TWirer"	6	14	1	5	-	-	-	-	-
+"node"	"field"	"Callback"	"TWirer::Callback"	8	8	2	17	-	-	-	-	-
+"node"	"field"	"FOnGet"	"TWirer::FOnGet"	9	9	2	15	-	-	-	-	-
+"node"	"field"	"FProvider"	"TWirer::FProvider"	7	7	2	23	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	21	0	0	-	-	-	false	-
+"node"	"method"	"AtBareOwn"	"TWirer::AtBareOwn"	13	13	2	22	-	-	false	-	-
+"node"	"method"	"AtCallback"	"TWirer::AtCallback"	12	12	2	23	-	-	false	-	-
+"node"	"method"	"AtOnNamed"	"TWirer::AtOnNamed"	11	11	2	22	-	-	false	-	-
+"node"	"method"	"Own"	"TWirer::Own"	10	10	2	24	": Integer"	-	false	-	"Integer"
+"node"	"method"	"Value"	"TProvider::Value"	5	5	19	43	": Integer"	-	false	-	"Integer"
+"node"	"module"	"Wire"	"Wire"	1	21	0	4	-	-	-	-	-
+"node"	"type_alias"	"TGet"	"TGet"	4	4	1	36	-	-	-	-	-
+"ref"	"method:TWirer::AtBareOwn"	"Own"	"function_ref"	20	47
+"ref"	"method:TWirer::AtCallback"	"{ref@TWirer}.FProvider.Value"	"references"	19	48
+"ref"	"method:TWirer::AtOnNamed"	"{ref@TWirer}.FProvider.Value"	"references"	18	45

@@ -1,0 +1,17 @@
+"edge"	"class:TEvents"	"field:TEvents::FOnGet"	"contains"
+"edge"	"class:TEvents"	"property:TEvents::OnGet"	"contains"
+"edge"	"class:TProvider"	"method:TProvider::Value"	"contains"
+"edge"	"file:Unit1.pas"	"class:TEvents"	"contains"
+"edge"	"file:Unit1.pas"	"class:TProvider"	"contains"
+"edge"	"file:Unit1.pas"	"module:Provider"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TEventAlias"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TGetIntEvent"	"contains"
+"node"	"class"	"TEvents"	"TEvents"	9	12	2	6	-	-	-	-	-
+"node"	"class"	"TProvider"	"TProvider"	6	8	2	6	-	-	-	-	-
+"node"	"field"	"FOnGet"	"TEvents::FOnGet"	10	10	4	24	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	15	0	0	-	-	-	false	-
+"node"	"method"	"Value"	"TProvider::Value"	7	7	4	28	": Integer"	-	false	-	"Integer"
+"node"	"module"	"Provider"	"Provider"	1	15	0	4	-	-	-	-	-
+"node"	"property"	"OnGet"	"TEvents::OnGet"	11	11	4	57	-	-	-	-	-
+"node"	"type_alias"	"TEventAlias"	"TEventAlias"	5	5	2	29	-	-	-	-	-
+"node"	"type_alias"	"TGetIntEvent"	"TGetIntEvent"	4	4	2	45	-	-	-	-	-

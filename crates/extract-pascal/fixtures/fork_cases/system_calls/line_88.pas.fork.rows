@@ -1,0 +1,17 @@
+"edge"	"class:TList2"	"method:TList2::Run"	"contains"
+"edge"	"file:Unit1.pas"	"class:TList2"	"contains"
+"edge"	"file:Unit1.pas"	"import:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TList2"	"TList2"	8	11	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	28	0	0	-	-	-	false	-
+"node"	"import"	"Lib"	"Lib"	5	5	5	8	"uses Lib;"	-	-	-	-
+"node"	"method"	"Run"	"TList2::Run"	10	10	4	60	"(const S: string; var A: array of Integer)"	"public"	false	-	-
+"node"	"module"	"Main"	"Main"	1	27	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Lib"	"imports"	5	5
+"ref"	"method:TList2::Run"	"High"	"calls"	20	19
+"ref"	"method:TList2::Run"	"Move"	"calls"	23	2
+"ref"	"method:TList2::Run"	"Pointer"	"calls"	24	7
+"ref"	"method:TList2::Run"	"SIZEOF"	"calls"	20	29
+"ref"	"method:TList2::Run"	"TypeInfo"	"calls"	22	7
+"ref"	"method:TList2::Run"	"dec"	"calls"	21	2
+"ref"	"method:TList2::Run"	"length"	"calls"	20	7

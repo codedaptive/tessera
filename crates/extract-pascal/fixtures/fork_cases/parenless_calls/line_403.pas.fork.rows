@@ -1,0 +1,40 @@
+"edge"	"class:TButton"	"field:TButton::OnClick"	"contains"
+"edge"	"class:TButton"	"method:TButton::Click"	"contains"
+"edge"	"class:TForm1"	"field:TForm1::FButton"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::ButtonClick"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::Compare"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::Register"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::Setup"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::SetupWith"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::Sort"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::Title"	"contains"
+"edge"	"class:TItem"	"method:TItem::Create"	"contains"
+"edge"	"file:Unit1.pas"	"class:TButton"	"contains"
+"edge"	"file:Unit1.pas"	"class:TForm1"	"contains"
+"edge"	"file:Unit1.pas"	"class:TItem"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TNotify"	"contains"
+"node"	"class"	"TButton"	"TButton"	8	12	2	6	-	-	-	-	-
+"node"	"class"	"TForm1"	"TForm1"	19	30	2	6	-	-	-	-	-
+"node"	"class"	"TItem"	"TItem"	14	17	2	6	-	-	-	-	-
+"node"	"field"	"FButton"	"TForm1::FButton"	21	21	4	21	-	"private"	-	-	-
+"node"	"field"	"OnClick"	"TButton::OnClick"	10	10	4	21	-	"public"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	68	0	0	-	-	-	false	-
+"node"	"method"	"ButtonClick"	"TForm1::ButtonClick"	22	22	4	26	-	"private"	false	-	-
+"node"	"method"	"Click"	"TButton::Click"	11	11	4	20	-	"public"	false	-	-
+"node"	"method"	"Compare"	"TForm1::Compare"	25	25	4	45	"(A, B: Integer): Integer"	"private"	false	-	"Integer"
+"node"	"method"	"Create"	"TItem::Create"	16	16	4	40	"(AOwner: TObject)"	"public"	false	-	-
+"node"	"method"	"Register"	"TForm1::Register"	23	23	4	41	"(Handler: TNotify)"	"private"	false	-	-
+"node"	"method"	"Setup"	"TForm1::Setup"	28	28	4	20	-	"public"	false	-	-
+"node"	"method"	"SetupWith"	"TForm1::SetupWith"	29	29	4	24	-	"public"	false	-	-
+"node"	"method"	"Sort"	"TForm1::Sort"	26	26	4	33	"(Fn: TCompare)"	"private"	false	-	-
+"node"	"method"	"Title"	"TForm1::Title"	24	24	4	27	": string"	"private"	false	-	"string"
+"node"	"module"	"Unit1"	"Unit1"	1	67	0	4	-	-	-	-	-
+"node"	"type_alias"	"TNotify"	"TNotify"	6	6	2	32	-	-	-	-	-
+"ref"	"method:TForm1::Setup"	"Register"	"calls"	47	2
+"ref"	"method:TForm1::Setup"	"Sort"	"calls"	49	2
+"ref"	"method:TForm1::Setup"	"{read=:TObject@TForm1}.TItem.Create"	"references"	52	10
+"ref"	"method:TForm1::Setup"	"{read@TForm1}.ButtonClick"	"references"	47	11
+"ref"	"method:TForm1::Setup"	"{read@TForm1}.Compare"	"references"	49	7
+"ref"	"method:TForm1::Setup"	"{ref=FButton.OnClick@TForm1}.ButtonClick"	"references"	46	21
+"ref"	"method:TForm1::SetupWith"	"{ref@TForm1}.ButtonClick"	"references"	62	15

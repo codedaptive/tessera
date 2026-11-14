@@ -3,19 +3,24 @@
 //! a method on a known type (`method_on_type`), chained calls (`call_chain`), receiver types (`receiver_type`), member
 //! calls through their receiver (`method_call`) and lexical reach (`visibility`); whether another file can name a
 //! declaration at all (`visibility`, which the driver asks of the name match it settles on, though not on the
-//! TypeScript/JavaScript/Python chain-call path); and the fuzzy last resort (`fuzzy`).
+//! TypeScript/JavaScript/Python chain-call path); the per-language exact-name candidate filters (`exact_name_filters`,
+//! with the `java_scope`, `scala_scope` and `dart_scope` folders it draws on); and the fuzzy last resort (`fuzzy`).
 
 mod ambiguous_name_ceiling;
 mod bare_call_receiver;
 mod call_chain;
 mod closest_copy;
 mod compute_path_proximity;
+mod dart_scope;
 mod dir_segments;
 mod ends_at_scope_boundary;
+mod exact_name_filters;
 mod find_best_match;
 mod fuzzy;
 mod gate_language_match;
 mod is_decisive_same_file_match;
+mod is_plain_identifier;
+mod java_scope;
 mod match_by_exact_name;
 pub mod match_by_qualified_name;
 mod match_class_method;
@@ -27,6 +32,7 @@ mod owner_path_of;
 mod path_proximity_from_dirs;
 mod prefer_call_site_file;
 mod receiver_type;
+mod scala_scope;
 mod shared_dir_depth;
 mod visibility;
 pub(crate) use call_chain::match_scoped_call_chain;
@@ -40,6 +46,9 @@ pub(crate) use method_call::shares_receiver_word;
 pub use prefer_call_site_file::prefer_call_site_file;
 pub(crate) use receiver_type::infer_member_receiver_type;
 pub(crate) use shared_dir_depth::shared_dir_depth;
+pub(crate) use exact_name_filters::is_define_constant;
+pub(crate) use exact_name_filters::is_receiver_less_at;
+use is_plain_identifier::is_plain_identifier;
 pub(crate) use visibility::is_lexically_reachable;
 pub(crate) use visibility::is_visible_across_files;
 #[cfg(test)]
@@ -58,6 +67,14 @@ mod find_best_match_tests;
 mod gate_language_match_tests;
 #[cfg(test)]
 mod is_decisive_same_file_match_tests;
+#[cfg(test)]
+mod is_plain_identifier_tests;
+#[cfg(test)]
+mod match_by_exact_name_bare_call_tests;
+#[cfg(test)]
+mod match_by_exact_name_java_tests;
+#[cfg(test)]
+mod match_by_exact_name_scala_dart_tests;
 #[cfg(test)]
 mod match_by_exact_name_tests;
 #[cfg(test)]

@@ -7,9 +7,21 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 
-/// The markup extractors and the native grammar-driven Erlang extractor reached through this entry.
-const HANDLED: [Language; 7] =
-    [Language::Svelte, Language::Vue, Language::Astro, Language::Razor, Language::Liquid, Language::Xml, Language::Erlang];
+/// The markup extractors and the native grammar-driven Erlang, Nix, Pascal, Solidity and Terraform extractors reached
+/// through this entry.
+const HANDLED: [Language; 11] = [
+    Language::Svelte,
+    Language::Vue,
+    Language::Astro,
+    Language::Razor,
+    Language::Liquid,
+    Language::Xml,
+    Language::Erlang,
+    Language::Nix,
+    Language::Pascal,
+    Language::Solidity,
+    Language::Terraform,
+];
 
 #[test]
 fn file_level_languages_give_an_empty_result() {
@@ -53,6 +65,36 @@ fn the_languages_not_handled_here_are_not_markup() {
     }
 }
 
+/// Fork __tests__/extraction.test.ts:331-361: Nix bindings produce functions and variables.
+#[test]
+fn nix_goes_through_the_generic_native_extractor() {
+    let result = extract_markup_file("default.nix", "let simpleFn = arg: arg + 1; in { exportedValue = 10; }", Language::Nix);
+    assert!(result.is_ok(), "Nix is refused instead of extracted: {result:?}");
+    let result = result.unwrap_or_default();
+    assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Function && n.name == "simpleFn"));
+    assert!(result.nodes.iter().any(|n| n.kind == NodeKind::Variable && n.name == "exportedValue"));
+}
+
+#[test]
+fn pascal_forms_go_through_the_dfm_extractor_case_insensitively() {
+    for path in ["Form.dfm", "Form.fmx", "Form.DFM", "Form.FmX"] {
+        let result = extract_markup_file(path, "object Form1: TForm1\n  OnCreate = FormCreate\nend", Language::Pascal);
+        assert!(result.is_ok(), "{path}: {result:?}");
+        let result = result.unwrap();
+        assert_eq!(result.nodes.iter().map(|node| node.kind).collect::<Vec<_>>(), [NodeKind::File, NodeKind::Component]);
+        assert_eq!(result.nodes[1].qualified_name, format!("{path}#Form1"));
+        assert_eq!(result.unresolved_references[0].reference_name, "FormCreate");
+    }
+}
+
+#[test]
+fn pascal_source_goes_through_the_native_walker() {
+    let result = extract_markup_file("MyUnit.pas", "unit MyUnit;\ninterface\nimplementation\nend.", Language::Pascal);
+    assert!(result.is_ok(), "Pascal is refused instead of extracted: {result:?}");
+    let result = result.unwrap();
+    assert!(result.nodes.iter().any(|node| node.kind == NodeKind::File && node.qualified_name == "MyUnit.pas"));
+}
+
 #[test]
 fn erlang_goes_through_the_generic_native_extractor() {
     // The fork's `extractFromSource` (languages/erlang.ts) gives an Erlang module a file node, its module namespace,
@@ -65,4 +107,18 @@ fn erlang_goes_through_the_generic_native_extractor() {
     assert!(kinds.contains(&NodeKind::Namespace), "{kinds:?}");
     let start = result.nodes.iter().find(|n| n.kind == NodeKind::Function && n.name == "start");
     assert_eq!(start.map(|n| n.qualified_name.as_str()), Some("my_server::start/0"));
+}
+
+#[test]
+fn terraform_goes_through_the_generic_native_extractor() {
+    // fork __tests__/extraction.test.ts:13115: Terraform is supported, so a resource block gives a file node and a
+    // class named and qualified by its address (languages/terraform.ts).
+    let source = "resource \"aws_s3_bucket\" \"b\" {\n  bucket = \"x\"\n}\n";
+    let result = extract_markup_file("main.tf", source, Language::Terraform);
+    assert!(result.is_ok(), "Terraform is refused instead of extracted: {result:?}");
+    let result = result.unwrap_or_default();
+    let kinds: Vec<NodeKind> = result.nodes.iter().map(|n| n.kind).collect();
+    assert_eq!(kinds, [NodeKind::File, NodeKind::Class]);
+    let class = &result.nodes[1];
+    assert_eq!((class.name.as_str(), class.qualified_name.as_str()), ("aws_s3_bucket.b", "aws_s3_bucket.b"));
 }

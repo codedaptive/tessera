@@ -1,0 +1,17 @@
+"edge"	"class:TChild"	"method:TChild::Run"	"contains"
+"edge"	"file:Unit1.pas"	"class:TChild"	"contains"
+"edge"	"file:Unit1.pas"	"import:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"import:Other"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TChild"	"TChild"	8	11	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	23	0	0	-	-	-	false	-
+"node"	"import"	"Lib"	"Lib"	5	5	12	15	"uses Other, Lib;"	-	-	-	-
+"node"	"import"	"Other"	"Other"	5	5	5	10	"uses Other, Lib;"	-	-	-	-
+"node"	"method"	"Run"	"TChild::Run"	10	10	4	18	-	"public"	false	-	-
+"node"	"module"	"Main"	"Main"	1	22	0	4	-	-	-	-	-
+"ref"	"class:TChild"	"TBase"	"extends"	8	17
+"ref"	"file:Unit1.pas"	"Lib"	"imports"	5	12
+"ref"	"file:Unit1.pas"	"Other"	"imports"	5	5
+"ref"	"method:TChild::Run"	"{call@TChild}.Helper"	"references"	18	2
+"ref"	"method:TChild::Run"	"{call@TChild}.Setup"	"references"	17	2
+"ref"	"method:TChild::Run"	"{call@TChild}.Teardown"	"references"	19	2

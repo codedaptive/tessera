@@ -1,0 +1,21 @@
+"edge"	"class:TFoo"	"field:TFoo::FOnChange"	"contains"
+"edge"	"class:TFoo"	"method:TFoo::Fire"	"contains"
+"edge"	"class:TFoo"	"method:TFoo::Run"	"contains"
+"edge"	"class:TFoo"	"property:TFoo::OnChange"	"contains"
+"edge"	"file:Unit1.pas"	"class:TFoo"	"contains"
+"edge"	"file:Unit1.pas"	"import:Classes"	"contains"
+"edge"	"file:Unit1.pas"	"import:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TFoo"	"TFoo"	8	15	2	6	-	-	-	-	-
+"node"	"field"	"FOnChange"	"TFoo::FOnChange"	10	10	4	28	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	33	0	0	-	-	-	false	-
+"node"	"import"	"Classes"	"Classes"	5	5	5	12	"uses Classes, Lib;"	-	-	-	-
+"node"	"import"	"Lib"	"Lib"	5	5	14	17	"uses Classes, Lib;"	-	-	-	-
+"node"	"method"	"Fire"	"TFoo::Fire"	12	12	4	43	"(OnChange: TNotifyEvent)"	"public"	false	-	-
+"node"	"method"	"Run"	"TFoo::Run"	13	13	4	33	"(Data: Pointer)"	"public"	false	-	-
+"node"	"module"	"Main"	"Main"	1	32	0	4	-	-	-	-	-
+"node"	"property"	"OnChange"	"TFoo::OnChange"	14	14	4	51	-	"public"	-	-	-
+"ref"	"file:Unit1.pas"	"Classes"	"imports"	5	5
+"ref"	"file:Unit1.pas"	"Lib"	"imports"	5	14
+"ref"	"method:TFoo::Fire"	"OnChange"	"calls"	21	2
+"ref"	"method:TFoo::Run"	"load"	"calls"	29	2

@@ -1,0 +1,11 @@
+"edge"	"class:TClient"	"field:TClient::Items"	"contains"
+"edge"	"class:TClient"	"method:TClient::Clear"	"contains"
+"edge"	"file:Unit1.pas"	"class:TClient"	"contains"
+"edge"	"file:Unit1.pas"	"function:Insert"	"contains"
+"edge"	"file:Unit1.pas"	"function:Log"	"contains"
+"node"	"class"	"TClient"	"TClient"	6	10	2	8	-	-	-	-	-
+"node"	"field"	"Items"	"TClient::Items"	7	8	4	19	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	26	0	0	-	-	-	false	-
+"node"	"function"	"Insert"	"Insert"	11	11	4	54	"(Index: Integer; const S: string)"	-	false	false	-
+"node"	"function"	"Log"	"Log"	20	20	0	31	"(const S: string)"	-	-	-	-
+"node"	"method"	"Clear"	"TClient::Clear"	9	9	6	22	-	-	false	-	-

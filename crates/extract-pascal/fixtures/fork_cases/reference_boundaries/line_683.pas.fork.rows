@@ -1,0 +1,21 @@
+"edge"	"class:TProvider"	"method:TProvider::IsTop"	"contains"
+"edge"	"class:TProvider"	"method:TProvider::Value"	"contains"
+"edge"	"class:TWirer"	"field:TWirer::FOnCount"	"contains"
+"edge"	"class:TWirer"	"field:TWirer::FOnTop"	"contains"
+"edge"	"class:TWirer"	"field:TWirer::FProvider"	"contains"
+"edge"	"class:TWirer"	"method:TWirer::Wire"	"contains"
+"edge"	"file:Unit1.pas"	"class:TProvider"	"contains"
+"edge"	"file:Unit1.pas"	"class:TWirer"	"contains"
+"edge"	"file:Unit1.pas"	"module:Wire"	"contains"
+"node"	"class"	"TProvider"	"TProvider"	4	4	1	73	-	-	-	-	-
+"node"	"class"	"TWirer"	"TWirer"	5	10	1	5	-	-	-	-	-
+"node"	"field"	"FOnCount"	"TWirer::FOnCount"	7	7	2	20	-	-	-	-	-
+"node"	"field"	"FOnTop"	"TWirer::FOnTop"	8	8	2	18	-	-	-	-	-
+"node"	"field"	"FProvider"	"TWirer::FProvider"	6	6	2	23	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	19	0	0	-	-	-	false	-
+"node"	"method"	"IsTop"	"TProvider::IsTop"	4	4	44	68	": Boolean"	-	false	-	"Boolean"
+"node"	"method"	"Value"	"TProvider::Value"	4	4	19	43	": Integer"	-	false	-	"Integer"
+"node"	"method"	"Wire"	"TWirer::Wire"	9	9	2	17	-	-	false	-	-
+"node"	"module"	"Wire"	"Wire"	1	19	0	4	-	-	-	-	-
+"ref"	"method:TWirer::Wire"	"{ref=FOnCount@TWirer}.FProvider.Value"	"references"	16	14
+"ref"	"method:TWirer::Wire"	"{ref=FOnTop@TWirer}.FProvider.IsTop"	"references"	17	12

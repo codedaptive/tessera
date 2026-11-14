@@ -1,0 +1,16 @@
+"edge"	"class:TJob"	"method:TJob::Start"	"contains"
+"edge"	"file:Unit1.pas"	"class:TJob"	"contains"
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"function:Schedule"	"contains"
+"edge"	"file:Unit1.pas"	"function:Worker"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"node"	"class"	"TJob"	"TJob"	6	8	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	26	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	12	12	0	14	-	-	false	false	-
+"node"	"function"	"Schedule"	"Schedule"	10	10	0	37	"(Proc: TProc): TJob"	-	false	false	"TJob"
+"node"	"function"	"Worker"	"Worker"	11	11	0	17	-	-	false	false	-
+"node"	"method"	"Start"	"TJob::Start"	7	7	4	20	-	-	false	-	-
+"node"	"module"	"Unit1"	"Unit1"	1	25	0	4	-	-	-	-	-
+"ref"	"function:Run"	"Schedule"	"calls"	22	2
+"ref"	"function:Run"	"{call}.Schedule.Start"	"references"	22	2
+"ref"	"function:Run"	"{read}.Worker"	"references"	22	11

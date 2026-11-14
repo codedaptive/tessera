@@ -1,0 +1,18 @@
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	19	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	7	7	0	14	-	-	-	-	-
+"node"	"module"	"Unit1"	"Unit1"	1	18	0	4	-	-	-	-	-
+"ref"	"function:Run"	"A"	"calls"	10	7
+"ref"	"function:Run"	"A"	"calls"	9	2
+"ref"	"function:Run"	"F"	"calls"	11	5
+"ref"	"function:Run"	"Find"	"calls"	13	13
+"ref"	"function:Run"	"Free"	"calls"	12	2
+"ref"	"function:Run"	"GetHandler"	"calls"	14	2
+"ref"	"function:Run"	"GetIndex"	"calls"	12	7
+"ref"	"function:Run"	"{args}.A.B.C"	"references"	9	2
+"ref"	"function:Run"	"{args}.Obj.Prop.Method"	"references"	15	7
+"ref"	"function:Run"	"{recv}.Items"	"references"	13	7
+"ref"	"function:Run"	"{recv}.List"	"references"	12	2
+"ref"	"function:Run"	"{recv}.Obj"	"references"	15	7
+"ref"	"function:Run"	"{recv}.Obj.Prop"	"references"	15	7

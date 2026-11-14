@@ -1,0 +1,15 @@
+"edge"	"file:Unit1.pas"	"constant:MAX_DEPTH"	"contains"
+"edge"	"file:Unit1.pas"	"constant:OP_ANY"	"contains"
+"edge"	"file:Unit1.pas"	"constant:OP_EXACTLY"	"contains"
+"edge"	"file:Unit1.pas"	"function:Parse"	"contains"
+"edge"	"file:Unit1.pas"	"module:Values"	"contains"
+"edge"	"function:Parse"	"function:Parse::Unquote"	"contains"
+"edge"	"function:Parse::Unquote"	"constant:OP_ANY"	"references"
+"node"	"constant"	"MAX_DEPTH"	"MAX_DEPTH"	6	6	2	17	"= 10"	-	-	-	-
+"node"	"constant"	"OP_ANY"	"OP_ANY"	8	8	2	13	"= 4"	-	-	-	-
+"node"	"constant"	"OP_EXACTLY"	"OP_EXACTLY"	7	7	2	17	"= 3"	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	29	0	0	-	-	-	false	-
+"node"	"function"	"Parse"	"Parse"	10	10	0	36	"(N: Integer): Integer"	-	false	false	"Integer"
+"node"	"function"	"Unquote"	"Parse::Unquote"	16	19	2	6	"(C: Integer): Integer"	-	-	-	-
+"node"	"module"	"Values"	"Values"	1	28	0	4	-	-	-	-	-
+"ref"	"function:Parse"	"Unquote"	"calls"	25	14

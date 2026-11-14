@@ -1,0 +1,27 @@
+"edge"	"class:TConsumer"	"field:TConsumer::FProvider"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::UseFieldRead"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::UseNoParens"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::UseParens"	"contains"
+"edge"	"class:TProvider"	"field:TProvider::Count"	"contains"
+"edge"	"class:TProvider"	"method:TProvider::Value"	"contains"
+"edge"	"class:TProvider"	"method:TProvider::ValueParens"	"contains"
+"edge"	"class:TProvider"	"property:TProvider::Total"	"contains"
+"edge"	"file:Unit1.pas"	"class:TConsumer"	"contains"
+"edge"	"file:Unit1.pas"	"class:TProvider"	"contains"
+"edge"	"file:Unit1.pas"	"module:UnitA"	"contains"
+"node"	"class"	"TConsumer"	"TConsumer"	12	19	2	6	-	-	-	-	-
+"node"	"class"	"TProvider"	"TProvider"	4	11	2	6	-	-	-	-	-
+"node"	"field"	"Count"	"TProvider::Count"	9	9	4	19	-	"public"	-	-	-
+"node"	"field"	"FProvider"	"TConsumer::FProvider"	14	14	4	25	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	36	0	0	-	-	-	false	-
+"node"	"method"	"UseFieldRead"	"TConsumer::UseFieldRead"	18	18	4	35	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"UseNoParens"	"TConsumer::UseNoParens"	16	16	4	34	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"UseParens"	"TConsumer::UseParens"	17	17	4	32	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"Value"	"TProvider::Value"	6	6	4	28	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"ValueParens"	"TProvider::ValueParens"	7	7	4	36	"(): Integer"	"public"	false	-	"Integer"
+"node"	"module"	"UnitA"	"UnitA"	1	35	0	4	-	-	-	-	-
+"node"	"property"	"Total"	"TProvider::Total"	10	10	4	39	-	"public"	-	-	-
+"ref"	"method:TConsumer::UseFieldRead"	"{read@TConsumer}.FProvider.Count"	"references"	33	12
+"ref"	"method:TConsumer::UseFieldRead"	"{read@TConsumer}.FProvider.Total"	"references"	33	30
+"ref"	"method:TConsumer::UseNoParens"	"{read@TConsumer}.FProvider.Value"	"references"	25	12
+"ref"	"method:TConsumer::UseParens"	"FProvider.ValueParens"	"calls"	29	12
