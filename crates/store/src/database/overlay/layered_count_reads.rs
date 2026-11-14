@@ -10,7 +10,8 @@ use crate::database::layered::CountReads;
 
 /// Each count runs the pin check (`shadowed_reads`) and answers the base's count, less the base rows the overlay
 /// hides (`hidden_rows`; for nodes, every base node row `ShadowedReads` hides, replaced ones included), plus the overlay's count, less the overlay edges the base already holds (the stack shows
-/// those once). Per-value counts answer in the single `Store`'s order (`merged_value_counts`).
+/// those once). Per-value counts answer in the single `Store`'s order (`merged_value_counts`). `parsed_file_counts`
+/// delegates to `layered_parsed_file_counts`, which reads the hidden base files alone.
 impl CountReads for LayeredStore {
     fn counts(&self) -> Result<GraphCounts, StoreError> {
         let shadow = self.shadowed_reads()?;
@@ -57,5 +58,9 @@ impl CountReads for LayeredStore {
             hidden.files.iter().map(|file| file.language),
             self.overlay.file_language_counts()?,
         ))
+    }
+
+    fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> {
+        self.layered_parsed_file_counts()
     }
 }
