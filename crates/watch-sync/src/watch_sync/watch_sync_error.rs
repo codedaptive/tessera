@@ -1,6 +1,7 @@
-//! `WatchSyncError`: how a watch-driven sync run failed, as the driver tells the two apart.
+//! `WatchSyncError`: how a watch-driven sync run failed, as the driver tells the modes apart.
 
-/// The fork's two failure modes of a watcher's `syncFn`. Each carries the message to log or show.
+/// The failure modes of a watcher's `syncFn` (the fork's two, plus the builder's `NotHeld`). Each carries the message
+/// to log or show; callers match the variant, never the text.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WatchSyncError {
     /// The fork's `LockUnavailableError`: another writer holds the index, so the sync made no progress. Quiet
@@ -10,4 +11,7 @@ pub enum WatchSyncError {
     /// Any other failure (a store write, a corrupt file, an out-of-memory resolution): reported per attempt
     /// through `on_sync_error`, retried with backoff, degraded past `MAX_SYNC_FAILURE_RETRIES`.
     Failed(String),
+    /// The index builder does not hold the root: it is absent, closed, its open failed, or it was asked for while
+    /// still opening as the builder stops (S-139). The driver treats it exactly as `Failed`.
+    NotHeld(String),
 }
