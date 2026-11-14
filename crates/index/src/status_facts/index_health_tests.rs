@@ -37,6 +37,13 @@ health_test!(nodes_with_other_error, file("a", Language::Rust, 3, Some(vec![erro
 health_test!(healthy_file, file("a", Language::Rust, 3, None), vec![], vec![]);
 
 #[test]
+fn zero_nodes_kernel_cancelled_is_a_parse_error() {
+    // S-142; fork 4fdda779 src/index.ts:3000-3006: a zero-node row with an error is a parse error.
+    assert_eq!(index_health(&[file("a", Language::Rust, 0, Some(vec![error(Severity::Error, "kernel_cancelled")]))]),
+        IndexHealth { needs_reindex: vec![], parse_errors: vec!["a".into()] });
+}
+
+#[test]
 fn sorts_both_output_lists_by_path() {
     // fork index.ts:2992-3013, queries.ts:4426
     let files = [

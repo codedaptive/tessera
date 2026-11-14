@@ -42,3 +42,5 @@ mod index_health_tests;
 mod assemble_index_status_facts_tests;
 #[cfg(test)]
 mod keys_tests;
+#[cfg(test)]
+mod read_index_status_facts_tests;
