@@ -36,6 +36,7 @@ fn layered_read_remove_tracked_resurrects_stamped_references() {
     let fake = LayeredTestReader {
         nodes: vec![node("a1", "a.rs", "a", 1), node("b1", "b.rs", "helper", 1)],
         edges: vec![call("a1", "b1", Some("helper")), unstamped],
+        ..Default::default()
     };
     let reader: &dyn IndexRead = &fake;
     let references = remove_tracked(reader, "b.rs", &HashSet::new()).unwrap();

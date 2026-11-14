@@ -154,6 +154,10 @@ mod split_left_skipped_tests;
 mod skipped_absent_tests;
 #[cfg(test)]
 mod compare_sh_tests;
+mod install_group_make;
+#[cfg(test)] mod harness_group_tests;
+#[cfg(test)] mod release_bin_tests;
+#[cfg(test)] mod errors_log_tests;
 #[cfg(test)] mod target_dir_tests;
 #[cfg(test)] mod golden_fork_rows_tests;
 mod verdict_judgement;
