@@ -1,0 +1,9 @@
+"edge"	"file:Unit1.pas"	"function:Setup"	"contains"
+"edge"	"file:Unit1.pas"	"function:Teardown"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	25	0	0	-	-	-	false	-
+"node"	"function"	"Setup"	"Setup"	5	5	0	16	-	-	false	false	-
+"node"	"function"	"Teardown"	"Teardown"	6	6	0	19	-	-	false	false	-
+"node"	"module"	"Unit1"	"Unit1"	1	24	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"{call}.Setup"	"references"	19	2
+"ref"	"file:Unit1.pas"	"{call}.Teardown"	"references"	22	2

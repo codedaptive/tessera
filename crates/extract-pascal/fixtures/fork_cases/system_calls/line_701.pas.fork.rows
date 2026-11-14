@@ -1,0 +1,9 @@
+"edge"	"class:TStranger"	"field:TStranger::FOnChange"	"contains"
+"edge"	"file:Unit1.pas"	"class:TStranger"	"contains"
+"edge"	"file:Unit1.pas"	"module:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TNotifyEvent"	"contains"
+"node"	"class"	"TStranger"	"TStranger"	8	11	2	6	-	-	-	-	-
+"node"	"field"	"FOnChange"	"TStranger::FOnChange"	10	10	4	28	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	16	0	0	-	-	-	false	-
+"node"	"module"	"Lib"	"Lib"	1	15	0	4	-	-	-	-	-
+"node"	"type_alias"	"TNotifyEvent"	"TNotifyEvent"	6	6	2	54	-	-	-	-	-

@@ -1,0 +1,40 @@
+"edge"	"class:TAuthService"	"field:TAuthService::FLoginCount"	"contains"
+"edge"	"class:TAuthService"	"field:TAuthService::FToken"	"contains"
+"edge"	"class:TAuthService"	"method:TAuthService::Create"	"contains"
+"edge"	"class:TAuthService"	"method:TAuthService::Destroy"	"contains"
+"edge"	"class:TAuthService"	"method:TAuthService::GetToken"	"contains"
+"edge"	"class:TAuthService"	"method:TAuthService::IncLoginCount"	"contains"
+"edge"	"class:TAuthService"	"method:TAuthService::Login"	"contains"
+"edge"	"class:TAuthService"	"method:TAuthService::Validate"	"contains"
+"edge"	"class:TAuthService"	"property:TAuthService::LoginCount"	"contains"
+"edge"	"class:TAuthService"	"property:TAuthService::Token"	"contains"
+"edge"	"file:Unit1.pas"	"class:TAuthService"	"contains"
+"edge"	"file:Unit1.pas"	"import:System.Classes"	"contains"
+"edge"	"file:Unit1.pas"	"import:System.SysUtils"	"contains"
+"edge"	"file:Unit1.pas"	"interface:ITokenValidator"	"contains"
+"edge"	"file:Unit1.pas"	"module:UAuth"	"contains"
+"edge"	"interface:ITokenValidator"	"method:ITokenValidator::Validate"	"contains"
+"node"	"class"	"TAuthService"	"TAuthService"	15	29	2	6	-	-	-	-	-
+"node"	"field"	"FLoginCount"	"TAuthService::FLoginCount"	18	18	4	25	-	"private"	-	-	-
+"node"	"field"	"FToken"	"TAuthService::FToken"	17	17	4	19	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	73	0	0	-	-	-	false	-
+"node"	"import"	"System.Classes"	"System.Classes"	7	7	2	16	"uses\n  System.SysUtils,\n  System.Classes;"	-	-	-	-
+"node"	"import"	"System.SysUtils"	"System.SysUtils"	6	6	2	17	"uses\n  System.SysUtils,\n  System.Classes;"	-	-	-	-
+"node"	"interface"	"ITokenValidator"	"ITokenValidator"	10	13	2	6	-	-	-	-	-
+"node"	"method"	"Create"	"TAuthService::Create"	23	23	4	23	-	"public"	false	-	-
+"node"	"method"	"Destroy"	"TAuthService::Destroy"	24	24	4	33	-	"public"	false	-	-
+"node"	"method"	"GetToken"	"TAuthService::GetToken"	21	21	4	30	": string"	"protected"	false	-	"string"
+"node"	"method"	"IncLoginCount"	"TAuthService::IncLoginCount"	19	19	4	28	-	"private"	false	-	-
+"node"	"method"	"Login"	"TAuthService::Login"	26	26	4	55	"(const AUser, APass: string): string"	"public"	false	-	"string"
+"node"	"method"	"Validate"	"ITokenValidator::Validate"	12	12	4	53	"(const AToken: string): Boolean"	-	false	-	"Boolean"
+"node"	"method"	"Validate"	"TAuthService::Validate"	25	25	4	53	"(const AToken: string): Boolean"	"public"	false	-	"Boolean"
+"node"	"module"	"UAuth"	"UAuth"	1	73	0	4	-	-	-	-	-
+"node"	"property"	"LoginCount"	"TAuthService::LoginCount"	28	28	4	50	-	"public"	-	-	-
+"node"	"property"	"Token"	"TAuthService::Token"	27	27	4	41	-	"public"	-	-	-
+"ref"	"class:TAuthService"	"ITokenValidator"	"implements"	15	42
+"ref"	"class:TAuthService"	"TInterfacedObject"	"extends"	15	23
+"ref"	"file:Unit1.pas"	"System.Classes"	"imports"	7	2
+"ref"	"file:Unit1.pas"	"System.SysUtils"	"imports"	6	2
+"ref"	"method:TAuthService::IncLoginCount"	"Inc"	"calls"	48	2
+"ref"	"method:TAuthService::Login"	"Validate"	"calls"	64	5
+"ref"	"method:TAuthService::Login"	"{call@TAuthService}.IncLoginCount"	"references"	63	2

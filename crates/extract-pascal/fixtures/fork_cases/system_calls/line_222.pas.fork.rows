@@ -1,0 +1,14 @@
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"import:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"import:SysUtils"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	19	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	7	7	0	44	"(P: Pointer; const S: RawUtf8)"	-	false	false	-
+"node"	"import"	"Lib"	"Lib"	5	5	15	18	"uses SysUtils, Lib;"	-	-	-	-
+"node"	"import"	"SysUtils"	"SysUtils"	5	5	5	13	"uses SysUtils, Lib;"	-	-	-	-
+"node"	"module"	"Main"	"Main"	1	18	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Lib"	"imports"	5	15
+"ref"	"file:Unit1.pas"	"SysUtils"	"imports"	5	5
+"ref"	"function:Run"	"Assert"	"calls"	13	2
+"ref"	"function:Run"	"UnicodeString"	"calls"	14	5
+"ref"	"function:Run"	"UpperCase"	"calls"	15	4

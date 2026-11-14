@@ -1,0 +1,55 @@
+"edge"	"class:TPoint2D"	"field:TPoint2D::X"	"contains"
+"edge"	"class:TPoint2D"	"field:TPoint2D::Y"	"contains"
+"edge"	"class:TUserInfo"	"class:TUserInfo::TAddress"	"contains"
+"edge"	"class:TUserInfo"	"field:TUserInfo::FAddress"	"contains"
+"edge"	"class:TUserInfo"	"field:TUserInfo::FName"	"contains"
+"edge"	"class:TUserInfo"	"field:TUserInfo::FRole"	"contains"
+"edge"	"class:TUserInfo"	"method:TUserInfo::Create"	"contains"
+"edge"	"class:TUserInfo"	"method:TUserInfo::CreateAdmin"	"contains"
+"edge"	"class:TUserInfo"	"method:TUserInfo::GetDisplayName"	"contains"
+"edge"	"class:TUserInfo"	"property:TUserInfo::Address"	"contains"
+"edge"	"class:TUserInfo"	"property:TUserInfo::Name"	"contains"
+"edge"	"class:TUserInfo"	"property:TUserInfo::Role"	"contains"
+"edge"	"class:TUserInfo::TAddress"	"field:TUserInfo::TAddress::City"	"contains"
+"edge"	"class:TUserInfo::TAddress"	"field:TUserInfo::TAddress::Street"	"contains"
+"edge"	"class:TUserInfo::TAddress"	"field:TUserInfo::TAddress::Zip"	"contains"
+"edge"	"enum:TUserRole"	"enum_member:TUserRole::urAdmin"	"contains"
+"edge"	"enum:TUserRole"	"enum_member:TUserRole::urEditor"	"contains"
+"edge"	"enum:TUserRole"	"enum_member:TUserRole::urViewer"	"contains"
+"edge"	"file:Unit1.pas"	"class:TPoint2D"	"contains"
+"edge"	"file:Unit1.pas"	"class:TUserInfo"	"contains"
+"edge"	"file:Unit1.pas"	"constant:C_DEFAULT_NAME"	"contains"
+"edge"	"file:Unit1.pas"	"constant:C_MAX_RETRIES"	"contains"
+"edge"	"file:Unit1.pas"	"enum:TUserRole"	"contains"
+"edge"	"file:Unit1.pas"	"import:System.SysUtils"	"contains"
+"edge"	"file:Unit1.pas"	"module:UTypes"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TUserName"	"contains"
+"node"	"class"	"TAddress"	"TUserInfo::TAddress"	25	29	6	10	-	-	-	-	-
+"node"	"class"	"TPoint2D"	"TPoint2D"	15	18	2	6	-	-	-	-	-
+"node"	"class"	"TUserInfo"	"TUserInfo"	22	41	2	6	-	-	-	-	-
+"node"	"constant"	"C_DEFAULT_NAME"	"C_DEFAULT_NAME"	10	10	2	27	"= 'Guest'"	-	-	-	-
+"node"	"constant"	"C_MAX_RETRIES"	"C_MAX_RETRIES"	9	9	2	20	"= 3"	-	-	-	-
+"node"	"enum"	"TUserRole"	"TUserRole"	13	13	2	44	-	-	-	-	-
+"node"	"enum_member"	"urAdmin"	"TUserRole::urAdmin"	13	13	15	22	-	-	-	-	-
+"node"	"enum_member"	"urEditor"	"TUserRole::urEditor"	13	13	24	32	-	-	-	-	-
+"node"	"enum_member"	"urViewer"	"TUserRole::urViewer"	13	13	34	42	-	-	-	-	-
+"node"	"field"	"City"	"TUserInfo::TAddress::City"	27	27	8	21	-	"public"	-	-	-
+"node"	"field"	"FAddress"	"TUserInfo::FAddress"	33	33	4	23	-	"private"	-	-	-
+"node"	"field"	"FName"	"TUserInfo::FName"	31	31	4	21	-	"private"	-	-	-
+"node"	"field"	"FRole"	"TUserInfo::FRole"	32	32	4	21	-	"private"	-	-	-
+"node"	"field"	"Street"	"TUserInfo::TAddress::Street"	26	26	8	23	-	"public"	-	-	-
+"node"	"field"	"X"	"TPoint2D::X"	16	16	4	14	-	-	-	-	-
+"node"	"field"	"Y"	"TPoint2D::Y"	17	17	4	14	-	-	-	-	-
+"node"	"field"	"Zip"	"TUserInfo::TAddress::Zip"	28	28	8	20	-	"public"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	64	0	0	-	-	-	false	-
+"node"	"import"	"System.SysUtils"	"System.SysUtils"	6	6	2	17	"uses\n  System.SysUtils;"	-	-	-	-
+"node"	"method"	"Create"	"TUserInfo::Create"	35	35	4	65	"(const AName: TUserName; ARole: TUserRole)"	"public"	false	-	-
+"node"	"method"	"CreateAdmin"	"TUserInfo::CreateAdmin"	37	37	4	74	"(const AName: TUserName): TUserInfo"	"public"	true	-	"TUserInfo"
+"node"	"method"	"GetDisplayName"	"TUserInfo::GetDisplayName"	36	36	4	36	": string"	"public"	false	-	"string"
+"node"	"module"	"UTypes"	"UTypes"	1	64	0	4	-	-	-	-	-
+"node"	"property"	"Address"	"TUserInfo::Address"	40	40	4	60	-	"public"	-	-	-
+"node"	"property"	"Name"	"TUserInfo::Name"	38	38	4	52	-	"public"	-	-	-
+"node"	"property"	"Role"	"TUserInfo::Role"	39	39	4	40	-	"public"	-	-	-
+"node"	"type_alias"	"TUserName"	"TUserName"	20	20	2	21	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"System.SysUtils"	"imports"	6	2
+"ref"	"method:TUserInfo::CreateAdmin"	"TUserInfo.Create"	"calls"	61	12

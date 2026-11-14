@@ -1,0 +1,25 @@
+"edge"	"class:TList"	"field:TList::FItems"	"contains"
+"edge"	"class:TList"	"method:TList::GetCount"	"contains"
+"edge"	"class:TList"	"method:TList::Run"	"contains"
+"edge"	"class:TList"	"property:TList::Count"	"contains"
+"edge"	"file:Unit1.pas"	"class:TList"	"contains"
+"edge"	"file:Unit1.pas"	"constant:Limit"	"contains"
+"edge"	"file:Unit1.pas"	"import:Base"	"contains"
+"edge"	"file:Unit1.pas"	"import:Decoys"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"edge"	"file:Unit1.pas"	"variable:Items"	"contains"
+"node"	"class"	"TList"	"TList"	8	15	2	6	-	-	-	-	-
+"node"	"constant"	"Limit"	"Limit"	18	18	2	13	"= 10"	-	-	-	-
+"node"	"field"	"FItems"	"TList::FItems"	10	10	4	20	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	38	0	0	-	-	-	false	-
+"node"	"import"	"Base"	"Base"	5	5	13	17	"uses Decoys, Base;"	-	-	-	-
+"node"	"import"	"Decoys"	"Decoys"	5	5	5	11	"uses Decoys, Base;"	-	-	-	-
+"node"	"method"	"GetCount"	"TList::GetCount"	11	11	4	31	": Integer"	"private"	false	-	"Integer"
+"node"	"method"	"Run"	"TList::Run"	14	14	4	42	"(Total: Integer): Integer"	"public"	false	-	"Integer"
+"node"	"module"	"Main"	"Main"	1	37	0	4	-	-	-	-	-
+"node"	"property"	"Count"	"TList::Count"	13	13	4	42	-	"public"	-	-	-
+"node"	"variable"	"Items"	"Items"	21	21	2	17	-	-	-	-	-
+"ref"	"class:TList"	"TBase"	"extends"	8	16
+"ref"	"file:Unit1.pas"	"Base"	"imports"	5	13
+"ref"	"file:Unit1.pas"	"Decoys"	"imports"	5	5
+"ref"	"method:TList::Run"	"{read@TList}.Ready"	"references"	33	5

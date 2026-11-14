@@ -1,0 +1,5 @@
+"edge"	"file:Unit1.pas"	"module:Extra"	"contains"
+"edge"	"file:Unit1.pas"	"variable:ExtraLog"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	11	0	0	-	-	-	false	-
+"node"	"module"	"Extra"	"Extra"	1	10	0	4	-	-	-	-	-
+"node"	"variable"	"ExtraLog"	"ExtraLog"	6	6	2	39	-	-	-	-	-

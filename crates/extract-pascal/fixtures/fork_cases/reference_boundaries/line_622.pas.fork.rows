@@ -1,0 +1,22 @@
+"edge"	"class:TProvider"	"method:TProvider::Value"	"contains"
+"edge"	"class:TWirer"	"field:TWirer::FProvider"	"contains"
+"edge"	"class:TWirer"	"method:TWirer::Locals"	"contains"
+"edge"	"file:Unit1.pas"	"class:TProvider"	"contains"
+"edge"	"file:Unit1.pas"	"class:TWirer"	"contains"
+"edge"	"file:Unit1.pas"	"module:Wire"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TGet"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TGetAlias"	"contains"
+"node"	"class"	"TProvider"	"TProvider"	6	6	1	48	-	-	-	-	-
+"node"	"class"	"TWirer"	"TWirer"	7	10	1	5	-	-	-	-	-
+"node"	"field"	"FProvider"	"TWirer::FProvider"	8	8	2	23	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	27	0	0	-	-	-	false	-
+"node"	"method"	"Locals"	"TWirer::Locals"	9	9	2	19	-	-	false	-	-
+"node"	"method"	"Value"	"TProvider::Value"	6	6	19	43	": Integer"	-	false	-	"Integer"
+"node"	"module"	"Wire"	"Wire"	1	27	0	4	-	-	-	-	-
+"node"	"type_alias"	"TGet"	"TGet"	4	4	1	36	-	-	-	-	-
+"node"	"type_alias"	"TGetAlias"	"TGetAlias"	5	5	1	18	-	-	-	-	-
+"ref"	"method:TWirer::Locals"	"{read=:Integer@TWirer}.FProvider.Value"	"references"	25	12
+"ref"	"method:TWirer::Locals"	"{read=:TGet@TWirer}.FProvider.Value"	"references"	21	11
+"ref"	"method:TWirer::Locals"	"{read=:TGetAlias@TWirer}.FProvider.Value"	"references"	22	13
+"ref"	"method:TWirer::Locals"	"{ref@TWirer}.FProvider.Value"	"references"	23	13
+"ref"	"method:TWirer::Locals"	"{ref@TWirer}.FProvider.Value"	"references"	24	13

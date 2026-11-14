@@ -1,0 +1,16 @@
+"edge"	"class:TScoped"	"method:TScoped::Fire"	"contains"
+"edge"	"file:Unit1.pas"	"class:TScoped"	"contains"
+"edge"	"file:Unit1.pas"	"module:Scope"	"contains"
+"edge"	"method:TScoped::Fire"	"function:TScoped::Fire::Early"	"contains"
+"edge"	"method:TScoped::Fire"	"function:TScoped::Fire::Late"	"contains"
+"edge"	"method:TScoped::Fire"	"function:TScoped::Fire::Later"	"contains"
+"node"	"class"	"TScoped"	"TScoped"	4	4	1	37	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	20	0	0	-	-	-	false	-
+"node"	"function"	"Early"	"TScoped::Fire::Early"	10	14	2	6	-	-	-	-	-
+"node"	"function"	"Late"	"TScoped::Fire::Late"	15	15	2	28	-	-	-	-	-
+"node"	"function"	"Later"	"TScoped::Fire::Later"	16	16	2	78	"(N: Integer; M: Integer): Integer"	-	-	-	-
+"node"	"method"	"Fire"	"TScoped::Fire"	4	4	17	32	-	-	false	-	-
+"node"	"module"	"Scope"	"Scope"	1	20	0	4	-	-	-	-	-
+"ref"	"function:TScoped::Fire::Early"	"Later"	"calls"	13	4
+"ref"	"function:TScoped::Fire::Early"	"{call@TScoped}.Late"	"references"	12	4
+"ref"	"method:TScoped::Fire"	"{call@TScoped}.Early"	"references"	18	2

@@ -1,0 +1,7 @@
+"edge"	"class:TObj"	"property:TObj::Name"	"contains"
+"edge"	"file:Unit1.pas"	"class:TObj"	"contains"
+"edge"	"file:Unit1.pas"	"module:Test"	"contains"
+"node"	"class"	"TObj"	"TObj"	4	7	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	9	0	0	-	-	-	false	-
+"node"	"module"	"Test"	"Test"	1	9	0	4	-	-	-	-	-
+"node"	"property"	"Name"	"TObj::Name"	6	6	4	49	-	"public"	-	-	-

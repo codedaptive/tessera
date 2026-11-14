@@ -1,0 +1,25 @@
+"edge"	"class:TKey"	"method:TKey::IsSame"	"contains"
+"edge"	"class:TKey"	"method:TKey::Reset"	"contains"
+"edge"	"class:TMeta"	"method:TMeta::ExtendedPath"	"contains"
+"edge"	"file:Unit1.pas"	"class:TKey"	"contains"
+"edge"	"file:Unit1.pas"	"class:TMeta"	"contains"
+"edge"	"file:Unit1.pas"	"function:MD5FileSized"	"contains"
+"edge"	"file:Unit1.pas"	"function:Stmt"	"contains"
+"edge"	"file:Unit1.pas"	"function:TargetIsTheSame"	"contains"
+"edge"	"file:Unit1.pas"	"module:Chain"	"contains"
+"node"	"class"	"TKey"	"TKey"	6	9	2	6	-	-	-	-	-
+"node"	"class"	"TMeta"	"TMeta"	11	13	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	50	0	0	-	-	-	false	-
+"node"	"function"	"MD5FileSized"	"MD5FileSized"	15	15	0	49	"(const APath: string): TKey"	-	false	false	"TKey"
+"node"	"function"	"Stmt"	"Stmt"	17	17	0	36	"(const APath: string)"	-	false	false	-
+"node"	"function"	"TargetIsTheSame"	"TargetIsTheSame"	16	16	0	73	"(const APath: string; const AKey: TKey): Boolean"	-	false	false	"Boolean"
+"node"	"method"	"ExtendedPath"	"TMeta::ExtendedPath"	12	12	4	69	"(const APath: string): string"	-	true	-	"string"
+"node"	"method"	"IsSame"	"TKey::IsSame"	7	7	4	49	"(const AOther: TKey): Boolean"	-	false	-	"Boolean"
+"node"	"method"	"Reset"	"TKey::Reset"	8	8	4	20	-	-	false	-	-
+"node"	"module"	"Chain"	"Chain"	1	49	0	4	-	-	-	-	-
+"ref"	"function:Stmt"	"MD5FileSized"	"calls"	46	2
+"ref"	"function:Stmt"	"TMeta.ExtendedPath"	"calls"	46	15
+"ref"	"function:Stmt"	"{call}.MD5FileSized.Reset"	"references"	46	2
+"ref"	"function:TargetIsTheSame"	"MD5FileSized"	"calls"	41	12
+"ref"	"function:TargetIsTheSame"	"TMeta.ExtendedPath"	"calls"	41	25
+"ref"	"function:TargetIsTheSame"	"{args}.MD5FileSized.IsSame"	"references"	41	12
