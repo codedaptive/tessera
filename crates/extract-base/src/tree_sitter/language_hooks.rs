@@ -76,6 +76,10 @@ pub trait LanguageHooks {
     fn misparsed_function(&self, _name: &str, _node: Node) -> bool {
         false
     }
+    /// The walker's form: a hook that must read the node's text overrides this one.
+    fn misparsed_function_in(&self, name: &str, node: Node, _source: &str) -> bool {
+        self.misparsed_function(name, node)
+    }
     fn synthesize_members(&self, _node: Node, _ctx: &mut ExtractorContext) {}
     fn bare_call(&self, _node: Node, _source: &str) -> Option<String> {
         None
@@ -88,6 +92,15 @@ pub trait LanguageHooks {
         _parent: Option<Node<'tree>>,
     ) -> Option<(String, Node<'tree>)> {
         None
+    }
+    /// The walker's form: a hook that must read the node's text overrides this one.
+    fn member_read_in<'tree>(
+        &self,
+        node: Node<'tree>,
+        parent: Option<Node<'tree>>,
+        _source: &str,
+    ) -> Option<(String, Node<'tree>)> {
+        self.member_read(node, parent)
     }
 }
 
