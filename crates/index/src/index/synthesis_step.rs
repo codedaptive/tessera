@@ -12,10 +12,11 @@ use ::store::StoreError;
 ///
 /// Progress: a `Linking` report with `current` 0 before `synthesize`, and, when it succeeded, one with `current`
 /// equal to `total` right after it, before `settle`; a failed synthesis gets no second report. The fork reports
-/// step 0 up front and its last step only on completion (`src/resolution/callback-synthesizer.ts`:5503-5518), and
-/// its caller swallows a throw (`src/resolution/index.ts`:3233-3244). `total` is the number of ported synthesis
-/// passes (`synth_passes`): the fork adds its 4 fixed steps (`callback-synthesizer.ts`:5458-5460), which Tessera
-/// does not run (ruling S-137).
+/// step 0 up front (`src/resolution/callback-synthesizer.ts`:5503-5518) and its last step only on completion
+/// (`:5718`), and its caller swallows a throw (`src/resolution/index.ts`:3233-3244). `total` is the number of
+/// ported synthesis passes (`synth_passes`). The fork adds 4 fixed steps (`callback-synthesizer.ts`:5458-5460),
+/// which Tessera does not count (ruling S-137): it has no Go pre-passes, and its dedupe and insert happen inside
+/// `synthesize` with no report of their own.
 ///
 /// The fork synthesizes callback edges right after a cold build's resolution, best-effort, never failing the index
 /// (`4fdda779`, `src/resolution/index.ts`:3225-3245, cold path `src/index.ts`:821-840). It records the written count
