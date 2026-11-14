@@ -62,6 +62,24 @@ fn incoming_sorts_kinds_but_preserves_order_within_kind() {
 }
 
 #[test]
+fn outgoing_sorts_kind_by_text_not_declaration_order() {
+    let graph = graph(vec![
+        edge("a1", "b1", E::Imports, None),
+        edge("a1", "c1", E::Extends, None),
+    ]);
+    assert_eq!(cross_file_paths(&graph, "a.rs", true), ["c.rs", "b.rs"]);
+}
+
+#[test]
+fn incoming_sorts_kind_by_text_not_declaration_order() {
+    let graph = graph(vec![
+        edge("b1", "a1", E::Imports, None),
+        edge("c1", "a1", E::Extends, None),
+    ]);
+    assert_eq!(cross_file_paths(&graph, "a.rs", false), ["c.rs", "b.rs"]);
+}
+
+#[test]
 fn outgoing_nodes_precede_edge_insertion_and_skip_non_cross_file_edges() {
     let rs = Language::Rust;
     let graph = InMemoryGraph::new(
