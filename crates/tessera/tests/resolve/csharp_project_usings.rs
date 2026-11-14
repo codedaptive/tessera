@@ -4,6 +4,9 @@
 //! share a name in two namespaces; which one a bare name in `App` lands on is decided by the project files alone:
 //! a project `<Using Include>`, `<ImplicitUsings>`, a `global using` kept to its own project, and a project
 //! `<Using … Static="true">` for a bare static call.
+//!
+//! Each test is a `rit_` (S-151, Orc #10545): it runs two lane zones' code for real, resolve's
+//! `resolve_store_references` over the store lane's real database.
 
 use crate::support::store_index::store_index;
 
