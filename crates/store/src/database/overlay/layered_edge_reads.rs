@@ -11,8 +11,10 @@ use crate::database::layered::EdgeReads;
 use crate::row::ABSENT_COORDINATE;
 
 /// Each read asks the base and the overlay the same question and merges the answers (`merged_edges`), after the pin
-/// check (`shadowed_reads`). The merged rows are ordered as the single `Store` orders them, ties base rows first: the
-/// order a single index gives after a sync, which appends rewritten rows.
+/// check (`shadowed_reads`). `edges_out` and `edges_in` order the merged rows as the single `Store` does; the batched
+/// `edges_out_of` and `edges_into` order them by (endpoint, kind), which `Store` leaves unordered. Ties go base rows
+/// first: the order a single index gives after a sync, which appends rewritten rows. `edges_of_kind` answers the
+/// base's rows, then the overlay's.
 impl EdgeReads for LayeredStore {
     fn edges_out(&self, id: &str, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
         let shadow = self.shadowed_reads()?;

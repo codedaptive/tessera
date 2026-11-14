@@ -1,7 +1,5 @@
 //! `delete_merged_edges`: delete edges by key from the merged view of an overlay over its base.
 
-use std::collections::HashSet;
-
 use persistence_kit::RowStore;
 
 use super::hide_base_edge::hide_base_edge;
