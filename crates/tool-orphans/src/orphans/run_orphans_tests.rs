@@ -1,14 +1,59 @@
 use std::path::Path;
 use crate::handlers::orphans::OrphansArgs;
-use crate::orphans::{run_orphans, SearchHits};
+use crate::orphans::{run_orphans, OrphansIo, SearchHits};
+use std::cell::RefCell;
+use tool_support::queries_shared::ChangedFile;
+use vcs::Revision;
 use super::fake_file_reads_tests::FakeFileReads;
 use super::fake_orphans_io_tests::FakeIo;
 use super::fake_orphans_store_tests::{node, FakeStore};
 use super::fake_vcs_tests::FakeVcs;
 use vcs::{ChangedPath, ChangeKind, Changes};
 
+struct BorrowedIo<'a>(&'a FakeIo);
+
+impl OrphansIo for BorrowedIo<'_> {
+    fn pre_image(&self, file: &ChangedFile) -> Option<String> { self.0.pre_image(file) }
+    fn source(&self, path: &str) -> Option<String> { self.0.source(path) }
+    fn search(&self, pattern: &str, max_hits: usize) -> Result<SearchHits, String> { self.0.search(pattern, max_hits) }
+}
+
 fn run(vcs: &FakeVcs, store: &FakeStore, io: &FakeIo, base: Option<&str>, format: Option<&str>) -> String {
-    run_orphans(vcs, store, &FakeFileReads, io, Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: format.map(str::to_string) }).unwrap()
+    run_orphans(vcs, store, &FakeFileReads, &|_| Box::new(BorrowedIo(io)), Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: format.map(str::to_string) }).unwrap()
+}
+
+#[test]
+fn run_orphans_calls_factory_once_with_trimmed_merge_base() {
+    let revisions = RefCell::new(Vec::new());
+    let vcs = FakeVcs { ancestor: Some(" 0123456789abcdef\n".into()), ..Default::default() };
+    let io = FakeIo::default();
+    let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &|revision: &Revision| {
+        revisions.borrow_mut().push(revision.0.clone());
+        Box::new(BorrowedIo(&io))
+    }, Path::new("/fixture"), &OrphansArgs { base: Some("base".into()), format: None }).unwrap();
+    assert!(result.starts_with("orphans — base...HEAD (merge base 0123456)"));
+    assert_eq!(*revisions.borrow(), ["0123456789abcdef"]);
+}
+
+#[test]
+fn run_orphans_does_not_call_factory_on_guidance_failures() {
+    let cases = [
+        (FakeVcs::default(), None),
+        (FakeVcs { exists: false, ..Default::default() }, Some("base")),
+        (FakeVcs { ancestor: None, ..Default::default() }, Some("base")),
+        (FakeVcs { changes: None, ..Default::default() }, Some("base")),
+        (FakeVcs { changes: Some(Changes { paths: vec![ChangedPath { path: "a.ts".into(), kind: ChangeKind::Changed }], patch: None }), ..Default::default() }, Some("base")),
+    ];
+    for (vcs, base) in cases {
+        let calls = RefCell::new(Vec::new());
+        let io = FakeIo::default();
+        let result = run_orphans(&vcs, &FakeStore::default(), &FakeFileReads, &|revision: &Revision| {
+            calls.borrow_mut().push(revision.0.clone());
+            Box::new(BorrowedIo(&io))
+        }, Path::new("/fixture"), &OrphansArgs { base: base.map(str::to_string), format: None }).unwrap();
+        assert!(result.starts_with('✗'), "{result}");
+        assert!(calls.borrow().is_empty());
+    }
 }
 
 #[test]

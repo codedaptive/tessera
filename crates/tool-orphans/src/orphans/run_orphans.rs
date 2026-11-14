@@ -14,11 +14,13 @@ use vcs::{Revision, Vcs};
 /// lines of modified and renamed files, and index currency, each failure answered with its guidance text; then
 /// `find_orphans` and the report as text, or as JSON with a closing newline. A search that cannot run or a name the
 /// text-mention check cannot settle is guidance (`✗ <message>`) too. Only a failed store read is an `Err`.
-pub fn run_orphans(
+/// `io` builds the file reads and search from the merge base (the pre-image is read there): it is called once, with
+/// the trimmed merge-base id, after every check has passed, and never when one fails.
+pub fn run_orphans<'a>(
     vcs: &dyn Vcs,
     store: &dyn OrphansStore,
     files: &dyn FileReads,
-    io: &dyn OrphansIo,
+    io: &dyn Fn(&Revision) -> Box<dyn OrphansIo + 'a>,
     root: &Path,
     args: &OrphansArgs,
 ) -> Result<String, StoreError> {
@@ -53,7 +55,7 @@ pub fn run_orphans(
     if let Some(stale) = currency_failure(&check_index_currency(files, root, &diff.files)?) {
         return Ok(stale);
     }
-    let report = match find_orphans(store, &diff.files, io) {
+    let report = match find_orphans(store, &diff.files, io(&Revision(merge_base.clone())).as_ref()) {
         Ok(report) => report,
         Err(OrphansError::Store(err)) => return Err(err),
         Err(err) => return Ok(format!("✗ {err}")),
