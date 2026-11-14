@@ -198,6 +198,25 @@ fn nearer_inherited_member_beats_nearby_interface_declaration() {
     assert_eq!(target(&files, &nodes, "lib/src/cubit.dart", 2, "emit", EdgeKind::Calls, Language::Dart).as_deref(), Some("implementation"));
 }
 
+/// dart-lang/path's `lib/path.dart` head: a header comment, an unnamed `library;`, then imports and an export with
+/// `hide`; it declares the top-level `join` the package's tests call bare.
+const PATH_LIBRARY: &str = "// Copyright (c) 2012, the Dart project authors.\n\n/// A comprehensive library.\n///\n\
+    ///     import 'package:path/path.dart' as p;\nlibrary;\n\nimport 'src/context.dart';\nimport 'src/style.dart';\n\n\
+    export 'src/context.dart' hide createInternal;\nexport 'src/style.dart';\n\nString join(String a, String b) => a;\n";
+
+// Fork name-matcher.ts:14603, 5207; dart-libraries.ts:251-258 (`library;`), 517-537 (root package), 747-754:
+// dart-lang/path's test/path_map_test.dart calls the `join` lib/path.dart declares, through `package:path/path.dart`.
+#[test]
+fn dart_root_package_import_of_an_unnamed_library_keeps_its_function() {
+    let files = [("pubspec.yaml", "name: path\n"), ("lib/path.dart", PATH_LIBRARY),
+        ("lib/src/context.dart", "class Context {\n  String join(String a, String b) => a;\n}\n"),
+        ("lib/src/style.dart", "class Style {}\n"),
+        ("test/path_map_test.dart", "import 'package:path/path.dart';\nimport 'package:test/test.dart';\n\nvoid main() {\n  map[join('foo', 'bar')] = 1;\n}\n")];
+    let nodes = [node("method", NodeKind::Method, "join", "Context::join", "lib/src/context.dart", Language::Dart, 2),
+        node("function", NodeKind::Function, "join", "join", "lib/path.dart", Language::Dart, 14)];
+    assert_eq!(target(&files, &nodes, "test/path_map_test.dart", 5, "join", EdgeKind::Calls, Language::Dart).as_deref(), Some("function"));
+}
+
 // Guard: fork name-matcher.ts:14603; dart-libraries.ts:22-25, 684-688, 747-751.
 #[test]
 fn no_pubspec_leaves_unknown_library_visible() {
