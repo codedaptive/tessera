@@ -1,4 +1,4 @@
-//! `version_command`: the fork's `version` command (codegraph.ts:3455-3463 at `4fdda779`).
+//! `version_command`: the fork's `version` command (codegraph.ts:3446-3459 at `4fdda779`).
 
 use ::cli_support::Glyphs;
 use ::shared::PROGRAM_NAME;
