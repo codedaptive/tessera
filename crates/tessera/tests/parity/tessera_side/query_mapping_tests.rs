@@ -1,4 +1,5 @@
-//! Served query rows map to one botlink MCP call or, for supported `-j` rows, one raw CLI call.
+//! Served query rows map to one botlink MCP call (a `--fresh` row with `fresh: true`) or, for the `-j` rows of
+//! search, callers, impact, files and status and for every checkpoint row, one raw CLI call.
 //! Both routes run in the clone with the sandbox home and state.
 use serde_json::{json, Value};
 
@@ -190,4 +191,38 @@ fn blast_rows_map_to_fork_mcp_arguments() {
     assert_maps("blast", "near-base-json", json!({"base": "c4374d046", "format": "json"}));
     assert_maps("blast", "base-markdown", json!({"base": "df3fc8295", "format": "markdown"}));
     assert_maps("blast", "last-commit", json!({}));
+}
+
+/// Each `--fresh` row reaches MCP as its plain row's arguments with `fresh: true` (parity-route-served-2, contract 1).
+#[test]
+fn fresh_rows_map_to_mcp_with_fresh_true() {
+    assert_maps("search", "memory-store.fresh", json!({"query": "MemoryStore", "limit": 10, "fresh": true}));
+    assert_maps("node", "codex-memory-store.fresh", json!({"symbol": "CodexMemoryStore", "includeCode": true, "fresh": true}));
+    assert_maps("callers", "insert-entry.fresh", json!({"symbol": "insertEntry", "limit": 10, "fresh": true}));
+    assert_maps("callees", "dispatch.fresh", json!({"symbol": "dispatch", "file": MOD_RS, "fresh": true}));
+    assert_maps("impact", "codex-memory-store.fresh", json!({"symbol": "CodexMemoryStore", "fresh": true}));
+    assert_maps("explore", "codex-memory-file.fresh", json!({"query": CODEX_MEMORY, "maxFiles": 1, "fresh": true}));
+}
+
+/// The suspects rows reach `botlink call suspects` with the fork's MCP arguments (contract 2).
+#[test]
+fn suspects_rows_map_to_fork_mcp_arguments() {
+    assert_maps("suspects", "top10", json!({"limit": 10}));
+    assert_maps("suspects", "top5-edges2", json!({"limit": 5, "maxEdgesPerTarget": 2}));
+    assert_maps("suspects", "top5-json", json!({"limit": 5, "format": "json"}));
+}
+
+/// Every checkpoint row is one raw CLI `checkpoint` call, output and exit code passed through, no botlink (contract 3).
+#[test]
+fn checkpoint_rows_map_to_raw_checkpoint_cli() {
+    assert_cli_maps("checkpoint", "plain", &["checkpoint", "."]);
+    assert_cli_maps("checkpoint", "fresh", &["checkpoint", "--fresh", "."]);
+    assert_cli_maps("checkpoint", "json", &["checkpoint", "-j", "."]);
+}
+
+/// `status json` is the CLI's `status -j .` (S-134); `status text` stays MCP (status_text_row_maps_to_project_path_only)
+/// (contract 4).
+#[test]
+fn status_json_row_maps_to_raw_status_cli() {
+    assert_cli_maps("status", "json", &["status", "-j", "."]);
 }
