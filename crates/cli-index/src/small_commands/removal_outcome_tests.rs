@@ -1,0 +1,24 @@
+use super::lock_repair::LockRepair;
+use super::removal_outcome::removal_outcome;
+use ::host_lock::lockfile::LockRemoval;
+use std::path::Path;
+
+#[test]
+fn removed_maps_to_removed() {
+    assert_eq!(removal_outcome(Path::new("/project/.codegraph/codegraph.lock"), LockRemoval::Removed), LockRepair::Removed { lock_path: "/project/.codegraph/codegraph.lock".into() });
+}
+
+#[test]
+fn gone_maps_to_none() {
+    assert_eq!(removal_outcome(Path::new("/project/.codegraph/codegraph.lock"), LockRemoval::Gone), LockRepair::None { lock_path: "/project/.codegraph/codegraph.lock".into() });
+}
+
+#[test]
+fn changed_reports_contention_and_retry() {
+    assert_eq!(removal_outcome(Path::new("/project/.codegraph/codegraph.lock"), LockRemoval::Changed), LockRepair::Contended { lock_path: "/project/.codegraph/codegraph.lock".into(), message: "/project/.codegraph/codegraph.lock changed while it was being checked, so a process may have taken it; nothing removed. Run `tessera unlock` again.".into() });
+}
+
+#[test]
+fn busy_reports_takeover_and_retry() {
+    assert_eq!(removal_outcome(Path::new("/project/.codegraph/codegraph.lock"), LockRemoval::Busy), LockRepair::Contended { lock_path: "/project/.codegraph/codegraph.lock".into(), message: "/project/.codegraph/codegraph.lock is being taken over by another process; nothing removed. Run `tessera unlock` again.".into() });
+}
