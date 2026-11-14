@@ -23,4 +23,8 @@ impl EdgeReads for Store {
     fn edges_into(&self, ids: &[&str], kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
         Store::edges_into(self, ids, kinds)
     }
+
+    fn edges_of_kind(&self, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+        Store::edges_of_kind(self, kinds)
+    }
 }

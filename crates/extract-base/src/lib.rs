@@ -6,6 +6,11 @@ pub mod build_file_record;
 pub mod commonjs;
 pub mod cppmacro;
 pub mod decode;
+mod extract_cancel;
+mod extract_cancel_is_set;
+mod extract_cancel_new;
+mod extract_cancel_set;
+mod extract_cancel_with_deadline;
 mod extraction_version;
 mod file_level_languages;
 mod generated;
@@ -18,6 +23,7 @@ pub mod markup;
 mod ts_side_languages;
 pub mod tree_sitter;
 pub use build_file_record::build_file_record;
+pub use extract_cancel::ExtractCancel;
 pub use extraction_version::EXTRACTION_VERSION;
 pub use file_level_languages::FILE_LEVEL_LANGUAGES;
 pub use generated::*;
@@ -27,6 +33,14 @@ pub use is_js_whitespace::is_js_whitespace;
 pub use ts_side_languages::TS_SIDE_LANGUAGES;
 #[cfg(test)]
 mod build_file_record_tests;
+#[cfg(test)]
+mod extract_cancel_is_set_tests;
+#[cfg(test)]
+mod extract_cancel_new_tests;
+#[cfg(test)]
+mod extract_cancel_set_tests;
+#[cfg(test)]
+mod extract_cancel_with_deadline_tests;
 #[cfg(test)]
 mod extraction_version_tests;
 #[cfg(test)]
