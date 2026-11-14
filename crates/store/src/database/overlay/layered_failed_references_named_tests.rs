@@ -61,6 +61,34 @@ mod integration {
     use super::*;
 
     #[test]
+    fn zit_failed_named_pairs_base_reference_with_replaced_merged_node() {
+        let (dir, base) = writer("failed-named-replaced-node");
+        let oracle = Store::open_writer(&dir.join("oracle.db")).unwrap();
+        let reference = reference("same", "pkg.target", "base.ts");
+        let old = node("same", "old", "base.ts", 1);
+        let moved = node("same", "new", "other.ts", 9);
+        base.write_batch(&StoreBatch { nodes: &[old], files: &[file("base.ts", "base")], references: &[reference.clone()], ..Default::default() }).unwrap();
+        base.park_references_by_key(&[ReferenceKey::from(&reference)]).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        layer.overlay.write_batch(&StoreBatch { nodes: &[moved.clone()], ..Default::default() }).unwrap();
+        oracle.write_batch(&StoreBatch { nodes: &[moved], files: &[file("base.ts", "base")], references: &[reference.clone()], ..Default::default() }).unwrap();
+        oracle.park_references_by_key(&[ReferenceKey::from(&reference)]).unwrap();
+        let rows = ReferenceReads::failed_references_named(&layer, &["target"]).unwrap();
+        let expected_node = Node {
+            id: "same".into(), kind: shared::NodeKind::Function, name: "new".into(),
+            qualified_name: "other.ts::new".into(), file_path: "other.ts".into(),
+            language: shared::Language::Typescript, start_line: 9, end_line: 11,
+            start_column: 0, end_column: 1, docstring: None, signature: None,
+            visibility: None, is_exported: Some(false), is_async: Some(false),
+            is_static: Some(false), is_abstract: Some(false), decorators: None,
+            type_parameters: None, return_type: None, updated_at: 1,
+        };
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].1, expected_node);
+        assert_eq!(without_ids(rows), without_ids(ReferenceReads::failed_references_named(&oracle, &["target"]).unwrap()));
+    }
+
+    #[test]
     fn zit_failed_named_matches_merged_view_and_pairs_base_nodes() {
         let f = fixture("failed-named-merged");
         let tails = ["replace", "orphan", "hidden", "tomb", "pending", "new", "keep", "copied", "keep", "unknown"];

@@ -9,6 +9,30 @@ mod integration {
     use super::*;
 
     #[test]
+    fn zit_shadowed_low_node_counts_subtract_only_symbol_parsed_files() {
+        let (dir, base) = writer("parsed-counts-shadowed-symbol");
+        let oracle = Store::open_writer(&dir.join("oracle.db")).unwrap();
+        let hidden_symbol_file = file("hidden-symbol.ts", "old");
+        let hidden_file_node_file = file("hidden-file-node.ts", "old");
+        let mut retained = file("retained.ts", "base");
+        retained.node_count = 2;
+        let symbol = node("hidden-symbol", "symbol", "hidden-symbol.ts", 1);
+        let mut file_node = node("hidden-file", "file", "hidden-file-node.ts", 1);
+        file_node.kind = NodeKind::File;
+        base.write_batch(&StoreBatch {
+            files: &[hidden_symbol_file, hidden_file_node_file, retained.clone()],
+            nodes: &[symbol, file_node], ..Default::default()
+        }).unwrap();
+        let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+        let replacements = [file("hidden-symbol.ts", "new"), file("hidden-file-node.ts", "new")];
+        layer.overlay.write_batch(&StoreBatch { files: &replacements, ..Default::default() }).unwrap();
+        oracle.write_batch(&StoreBatch { files: &[retained, replacements[0].clone(), replacements[1].clone()], ..Default::default() }).unwrap();
+        let counts = CountReads::parsed_file_counts(&layer).unwrap();
+        assert_eq!(counts, [(Language::Typescript, 3, 1)]);
+        assert_eq!(counts, CountReads::parsed_file_counts(&oracle).unwrap());
+    }
+
+    #[test]
     fn zit_parsed_file_counts_merge_visible_files_and_symbols() {
         let (dir, base) = writer("parsed-counts-merged");
         let oracle = Store::open_writer(&dir.join("oracle.db")).unwrap();
