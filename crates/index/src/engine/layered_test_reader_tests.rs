@@ -38,7 +38,7 @@ fn failed_references_named_filters_sorts_and_pairs_nodes() {
     let reader = LayeredTestReader {
         nodes: vec![node("b", "b.rs", "B", 1), node("a", "a.rs", "A", 1)],
         failed_references: vec![
-            reference(8, "a", "pkg::zebra", EdgeKind::Calls),
+            reference(5, "a", "pkg::zebra", EdgeKind::Calls),
             reference(7, "b", "pkg::alpha", EdgeKind::Calls),
             reference(3, "a", "src/alpha.ts", EdgeKind::Imports),
             reference(2, "missing", "pkg::alpha", EdgeKind::Calls),
@@ -64,7 +64,7 @@ fn failed_references_named_filters_sorts_and_pairs_nodes() {
         vec![
             (Some(3), "src/alpha.ts", "a", "a", "A"),
             (Some(7), "pkg::alpha", "b", "b", "B"),
-            (Some(8), "pkg::zebra", "a", "a", "A"),
+            (Some(5), "pkg::zebra", "a", "a", "A"),
         ]
     );
 }
