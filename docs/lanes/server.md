@@ -62,6 +62,12 @@ The useful seams are deliberately smaller than the list of implementation files:
   low-level indexers or search sidecars. `writer::with_rebuild_locks` fences full index recreation by project
   root. The CLI uses the crate-internal `writer::*_at_database` and `*_at_path` forms, which tie `rebuild.pid`,
   `writer.pid` and the identity check to the one selected database file (S-30).
+- `cli_host::{grep_command, blast_command, suspects_command}(args, cwd, glyphs, out, err) -> i32`: the CLI forms of
+  the grep, blast and suspects tools (`crates/cli-host/src/tool_forms/`). Blast and suspects answer through
+  `handle_blast` and `handle_suspects` on an `IndexedProject`; grep calls `grep_index` and the grep formatters,
+  since the CLI's exit codes must tell a bad pattern, a bad scope and zero hits apart. Each opens the nearest index
+  at or above `--path` (default the working directory); blast drops a nested git repository its index does not
+  cover. Arguments are parsed commander-style; failures are one `✗` or `error:` line on stderr and exit 1.
 
 ## Current serve wiring
 
@@ -329,6 +335,7 @@ These are responsibility mappings, not claims that every fork feature is registe
 | Lazy builder client and writer ownership | `crates/server-host/src/builder/`, `crates/host-lock/src/writer/`; builder implementation in `crates/{builder,builder-process,index,repo-state,search,watch-sync,watcher}/src/` |
 | Worktree PreToolUse hook | `crates/server-host/src/hook/`, `crates/cli-host/src/worktree_hook_command.rs` |
 | Command dispatch and one-operation botLink | `crates/cli/src/run.rs`, `crates/cli-botlink/src/botlink/` |
+| CLI forms of grep, blast and suspects | `crates/cli-host/src/tool_forms/` |
 
 ## Known differences and open points
 

@@ -290,7 +290,11 @@ dependencies = [
  "server-core",
  "server-host",
  "shared",
+ "store",
+ "tool-blast",
+ "tool-grep",
  "tool-support",
+ "tool-suspects",
 ]
 
 [[package]]
