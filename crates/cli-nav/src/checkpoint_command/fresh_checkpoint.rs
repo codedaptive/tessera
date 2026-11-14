@@ -1,4 +1,4 @@
-//! `fresh_checkpoint`: the checkpoint a `--fresh` wait reports (fork 4fdda779 checkpoint.ts:340-342, checkpointOf).
+//! `fresh_checkpoint`: the checkpoint a `--fresh` wait reports (fork 4fdda779 checkpoint.ts:249-263, checkpointOf).
 
 use super::fresh_outcome::FreshOutcome;
 use ::repo_state::Vcs;

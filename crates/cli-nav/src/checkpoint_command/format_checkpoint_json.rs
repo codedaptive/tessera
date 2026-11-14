@@ -19,7 +19,7 @@ struct CheckpointJson<'a> {
 
 /// `{"head":..,"dirtyHash":..,"pending":..,"fresh":..,"waitedMs":..,"timedOut":..[,"syncError":..]}` without a
 /// newline. A missing head or pending count is `null`; a clean tree's `dirtyHash` is `null` and a dirty one's is
-/// `"unknown"` (S-131 item 4); `syncError` appears only when a sync failed.
+/// `"unknown"` (S-131 (2)); `syncError` appears only when a sync failed.
 pub fn format_checkpoint_json(cp: &AnswerCheckpoint) -> String {
     serde_json::to_string(&CheckpointJson {
         head: cp.head.as_deref(),

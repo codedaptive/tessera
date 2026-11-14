@@ -1,4 +1,4 @@
-//! `SyncRace`: one sync raced against the `--fresh` bound (fork 4fdda779 checkpoint.ts:358-365).
+//! `SyncRace`: one sync raced against the `--fresh` bound (fork 4fdda779 checkpoint.ts:357-366).
 
 use super::fresh_sync_failure::FreshSyncFailure;
 use std::sync::mpsc::Receiver;

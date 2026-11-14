@@ -1,4 +1,4 @@
-//! `FreshOutcome`: what a `--fresh` wait ended with (fork 4fdda779 checkpoint.ts:341-342, waitForFreshTracked's
+//! `FreshOutcome`: what a `--fresh` wait ended with (fork 4fdda779 checkpoint.ts:332-343, waitForFreshTracked's
 //! checkpoint fields and `settled`).
 
 use super::fresh_sync_failure::FreshSyncFailure;

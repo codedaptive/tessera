@@ -1,4 +1,4 @@
-//! `sync_in_process`: one `--fresh` sync, run in this process under the writer lock (fork 4fdda779 cli.ts:102-136,
+//! `sync_in_process`: one `--fresh` sync, run in this process under the writer lock (fork 4fdda779 cli.ts:102-132,
 //! the writable instance's `sync`).
 
 use super::fresh_sync_failure::FreshSyncFailure;
@@ -26,8 +26,10 @@ impl Drop for HeldWriterLock {
 }
 
 /// Takes the index's writer lock and syncs the whole tree with git state. A lock another writer holds is
-/// `LockContended`; a lock or sync error is `Failed` with its text. Tessera's server serves no index-write route,
-/// so there is no builder to hand the sync to.
+/// `LockContended`; a lock or sync error is `Failed` with its text. The machine server answers no sync request
+/// (server-host `Session::dispatch` serves `codegraph/releaseProject` and MCP only), so the sync is never routed to
+/// its builder, and the server is not asked to release the project first: while a builder holds the writer lock,
+/// every round is `LockContended` until the bound.
 pub(crate) fn sync_in_process(root: &Path) -> Result<(), FreshSyncFailure> {
     let db = canonical_with_missing_tail(&database_path(root));
     let acquired = try_acquire_writer_lock_at_path(root, &db.with_file_name(WRITER_LOCK_FILE), "sync", || {

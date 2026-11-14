@@ -1,5 +1,5 @@
-//! `checkpoint_command`: `checkpoint [path] [--fresh] [-j, --json]` (fork 4fdda779 cli.ts:318-354,
-//! runCheckpointCommand; cli.ts:102-136 freshBeforeAnswer; cli.ts:225-228 writeNotFreshNote).
+//! `checkpoint_command`: `checkpoint [path] [--fresh] [-j, --json]` (fork 4fdda779 cli.ts:318-352,
+//! runCheckpointCommand; cli.ts:102-132 freshBeforeAnswer; cli.ts:225-228 writeNotFreshNote).
 
 use super::{
     checkpoint_args::CheckpointArgs, checkpoint_help::checkpoint_help, count_pending::count_pending,

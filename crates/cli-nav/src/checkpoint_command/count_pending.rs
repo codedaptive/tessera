@@ -1,5 +1,5 @@
-//! `count_pending`: the files the index has not caught up with (fork 4fdda779 cli.ts:194-205, readCheckpoint's
-//! pending count; S-130).
+//! `count_pending`: the files the index has not caught up with (fork 4fdda779 checkpoint.ts:232-239, countPending;
+//! S-130).
 
 use ::repo_state::count_changes_since_index;
 use ::source_files::load_scan_config;

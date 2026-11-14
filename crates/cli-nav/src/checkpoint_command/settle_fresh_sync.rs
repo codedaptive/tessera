@@ -1,5 +1,5 @@
 //! `settle_fresh_sync`: after the answer, wait for a sync still running at the `--fresh` bound (fork 4fdda779
-//! cli.ts:165-189, finishFreshWait).
+//! cli.ts:165-187, finishFreshWait).
 
 use super::fresh_sync_failure::FreshSyncFailure;
 use std::io::Write;
@@ -7,8 +7,8 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
 
 /// Waits up to `cap_ms` for the sync's outcome; an outcome, or a sync thread that is gone, writes nothing. Past the
-/// cap the sync is left running and one line on `err` says the process exits without closing the index. Tessera
-/// routes no sync to a builder, so the line is always the fork's in-process wording.
+/// cap the sync is left running and one line on `err` says the process exits without closing the index. This
+/// command routes no sync to a builder, so the line is always the fork's in-process wording.
 pub(crate) fn settle_fresh_sync(
     settled: Receiver<Result<(), FreshSyncFailure>>,
     cap_ms: u64,
