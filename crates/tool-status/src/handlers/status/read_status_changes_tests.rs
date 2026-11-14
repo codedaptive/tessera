@@ -42,7 +42,7 @@ fn status_text(changes: Option<ChangeCounts>) -> String {
 }
 
 #[test]
-fn tools_status_changes_seam_hands_the_measurement_the_trusted_root_reader_and_defaults() {
+fn tools_status_changes_seam_hands_the_measurement_the_trusted_root_reader_and_no_config_defaults() {
     let project = TestProject::new("status-changes-seam-inputs", &[], false);
     let opened = project.open();
     let changes = read_status_changes(&opened, |root, store, options| {
