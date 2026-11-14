@@ -15,7 +15,7 @@ fn replacement_removes_the_old_position_and_appends_the_new_resolver() {
             .iter()
             .map(|framework| framework.name())
             .collect::<Vec<_>>(),
-        ["svelte", "rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]
+        ["svelte", "sveltekit-router", "rust", "uikit", "vapor", "swift-objc-bridge", "swiftui"]
     );
     assert_eq!(
         registry

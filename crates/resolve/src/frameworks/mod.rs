@@ -1,4 +1,5 @@
-//! Framework registry, scoped resolution and extraction for Svelte, Rust, Swift and the Swift–Objective-C bridge.
+//! Framework registry, scoped resolution and extraction for Svelte, SvelteKit navigation, Rust, Swift and the
+//! Swift–Objective-C bridge, with the href readers and route tables SvelteKit's synthesizers share.
 
 pub mod applicable_frameworks;
 pub mod extract_frameworks;
@@ -12,13 +13,17 @@ mod framework_registry_get;
 mod framework_registry_register;
 mod framework_resolver;
 mod framework_result;
+mod href;
 mod is_name_pick_eligible;
+mod package_deps;
 mod pick_by_name_and_kind;
 pub mod resolving_frameworks;
 mod route_node;
+mod route_table;
 mod rust;
 mod source_site;
 mod svelte;
+mod sveltekit_router;
 mod swift;
 mod swift_objc;
 pub use applicable_frameworks::applicable_frameworks;
@@ -27,7 +32,10 @@ pub(crate) use framework_attempt::FrameworkAttempt;
 pub use framework_extraction_result::FrameworkExtractionResult;
 pub use framework_registry::FrameworkRegistry;
 pub use framework_resolver::FrameworkResolver;
+pub(crate) use href::{read_string_at, to_href, HrefLiteral, HOLE};
 pub use resolving_frameworks::resolving_frameworks;
+pub(crate) use route_table::{destinations_for_href, routes_for_file, HrefDestination, RootedRouteTable, RouteTable};
+pub(crate) use sveltekit_router::sveltekit_table;
 #[cfg(test)]
 mod applicable_frameworks_tests;
 #[cfg(test)]
