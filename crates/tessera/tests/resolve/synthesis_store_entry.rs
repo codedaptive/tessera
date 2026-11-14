@@ -1,7 +1,7 @@
-//! Callback-edge synthesis, the registry step (U1): `synth_passes` (the fork's SYNTH_PASSES restricted to the one
-//! ported row, ifaceEdges, callback-synthesizer.ts:5352 and 5377-5381 at 4fdda779) and `synthesize_store` end to end on
-//! small Swift and Rust projects (`support::synth_index`): it stores exactly what `interface_override_edges` gives and
-//! returns that count (5699-5719). No fork test covers these; they rest on the fork lines cited.
+//! Callback-edge synthesis: the three ported registry rows and their language gates
+//! (4fdda779 callback-synthesizer.ts:5368,5377-5381,5396-5399), and `synthesize_store`
+//! on small Swift and Rust projects (`support::synth_index`), which stores the interface
+//! edges and returns their count (4fdda779 callback-synthesizer.ts:5699-5719).
 
 use std::collections::BTreeSet;
 
@@ -32,17 +32,17 @@ fn rows(edges: &[Edge]) -> Vec<String> {
     out
 }
 
-// callback-synthesizer.ts:5377-5381 (4fdda779): the one ported row.
+// 4fdda779 callback-synthesizer.ts:5368,5377-5381,5396-5399: merge order.
 #[test]
-fn the_registry_is_the_interface_pass_alone() {
+fn the_registry_has_three_passes_in_merge_order() {
     let names: Vec<&str> = synth_passes().iter().map(|p| p.name).collect();
-    assert_eq!(names, vec!["ifaceEdges"]);
+    assert_eq!(names, vec!["jsxEdges", "ifaceEdges", "mybatisEdges"]);
 }
 
-// callback-synthesizer.ts:5379 (4fdda779): java kotlin csharp swift scala go rust arkts and JS_FAMILY (:64).
+// 4fdda779 callback-synthesizer.ts:5379: interface language gate.
 #[test]
-fn the_interface_pass_is_gated_on_its_languages() {
-    let gate = synth_passes()[0].gate;
+fn the_named_interface_pass_keeps_its_language_gate() {
+    let gate = synth_passes().iter().find(|p| p.name == "ifaceEdges").unwrap().gate;
     assert!(gate(&BTreeSet::from([Language::Swift])));
     assert!(gate(&BTreeSet::from([Language::Rust])));
     assert!(!gate(&BTreeSet::from([Language::Python])));
@@ -80,8 +80,7 @@ const RUST: (&str, &str) = (
 pub struct FileSource { pub n: usize }\nimpl Source for FileSource {\n    fn read(&mut self) -> usize { self.n }\n}\n",
 );
 
-// callback-synthesizer.ts:5699-5719 (4fdda779): the merged edges are inserted and `merged.length` returned; with one
-// pass and no manual mocks the merge is that pass's edges.
+// 4fdda779 callback-synthesizer.ts:5699-5719: these Swift and Rust inputs enable only the interface pass.
 #[test]
 fn synthesize_store_writes_what_the_interface_pass_gives_and_returns_the_count() {
     let index = SynthIndex::new(&[SWIFT[0], SWIFT[1], RUST], false);

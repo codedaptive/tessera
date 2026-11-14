@@ -1,5 +1,6 @@
 //! Fork `name-matcher.ts:14551, 14596-14602`: the Dart filter's member, constructor and type value branches.
 
+use crate::name_match::ExactNameMemo;
 use super::dart_exact_name_filter::dart_exact_name_filter;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;
@@ -20,8 +21,7 @@ fn keeps(source: &str, name: &str, kind: EdgeKind, language: Language, n: &Node,
     }
     let mut r = uref("caller", name, kind.into(), "main.dart", language, 2);
     r.column = source.lines().nth(1).and_then(|l| l.find(name)).and_then(|c| u32::try_from(c).ok()).unwrap_or(0);
-    let filter = dart_exact_name_filter(&r, &ctx);
-    filter.map(|keep| keep(n))
+    dart_exact_name_filter(&r, &ctx, &ExactNameMemo::default()).map(|keep| keep(n))
 }
 
 fn of(kind: NodeKind, qualified: &str, file: &str, line: u32) -> Node {

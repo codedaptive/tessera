@@ -7,7 +7,8 @@ use super::reference_writes::ReferenceWrites;
 use super::synthesis_writes::SynthesisWrites;
 
 /// Every write a writer of the index makes through a trait, as one bound (`&dyn IndexWrite` or `impl IndexWrite`).
-/// Anything that implements all its parts implements it; `Store` does, as a single layer. The rowid-keyed writes
+/// Anything that implements all its parts implements it; `Store` does, as a single layer, and `LayeredStore` does,
+/// writing its overlay over a base and answering as a single layer would after the same writes. The rowid-keyed writes
 /// (`delete_edges_by_id`, `delete_references_by_row_id`, `park_references`, `replace_edges_with_references`) stay
 /// inherent on `Store`, outside it: a rowid is never used to name a row across layers (design D3).
 pub trait IndexWrite: FileWrites + EdgeWrites + ReferenceWrites + MetadataWrites + SynthesisWrites {}

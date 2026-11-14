@@ -10,6 +10,9 @@
 //! The write API is `IndexWrite` and its parts (`FileWrites`, `EdgeWrites`, `ReferenceWrites`, `MetadataWrites`,
 //! `SynthesisWrites`): the writes a writer makes, naming rows by key, path or name, never by rowid, with `Store` as a
 //! single layer.
+//! `LayeredStore` is an overlay store file stacked over a base (`OverlayBase`: a `Store` or another `LayeredStore`),
+//! pinned to the base content revision it was built over; `StoreError::StaleLayer` refuses its reads once the base
+//! moves on.
 
 mod database;
 pub mod location;
@@ -35,11 +38,13 @@ pub use database::ImportInto;
 pub use database::IndexLayer;
 pub use database::IndexRead;
 pub use database::IndexWrite;
+pub use database::LayeredStore;
 pub use database::LayerId;
 pub use database::MetadataWrites;
 pub use database::NameSubstringMatch;
 pub use database::NameSubstringOptions;
 pub use database::NodeReads;
+pub use database::OverlayBase;
 pub use database::ReferenceKey;
 pub use database::ReferenceReads;
 pub use database::ReferenceWrites;

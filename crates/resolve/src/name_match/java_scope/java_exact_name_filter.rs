@@ -4,6 +4,7 @@ use super::is_java_type_kind::is_java_type_kind;
 use super::java_scope_names::java_scope_names;
 use super::java_static_import_owners::java_static_import_owners;
 use super::java_supertypes_of::java_supertypes_of;
+use crate::name_match::ExactNameMemo;
 use crate::name_match::is_plain_identifier;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
@@ -41,10 +42,11 @@ fn enclosing_type_names(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Vec<S
 /// to `r`, else a predicate that keeps a candidate when it returns true. A bare Java call keeps a method only when the
 /// method has no owner, or its owner is imported statically by `r`'s file, or is a type around `r` or one of those
 /// types' supertypes (`isJavaMethodInScope`, 5000-5019). The imports and the hierarchy are read at most once per
-/// reference, and only when a method with an owner asks.
+/// reference, and only when a method with an owner asks; the file is read through `memo`, once per resolver.
 pub(crate) fn java_exact_name_filter<'a>(
     r: &'a UnresolvedRef,
     ctx: &'a dyn ResolutionContext,
+    memo: &'a ExactNameMemo,
 ) -> Option<Box<dyn Fn(&Node) -> bool + 'a>> {
     if !is_java_bare_call(r) {
         return None;
@@ -57,7 +59,10 @@ pub(crate) fn java_exact_name_filter<'a>(
         };
         imported
             .get_or_init(|| {
-                java_static_import_owners(&ctx.read_file(&r.file_path).unwrap_or_default(), &r.reference_name)
+                java_static_import_owners(
+                    memo.file(ctx, &r.file_path).as_deref().map_or("", |f| f.text.as_str()),
+                    &r.reference_name,
+                )
             })
             .contains(owner)
             || hierarchy
