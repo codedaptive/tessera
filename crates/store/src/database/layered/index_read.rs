@@ -10,7 +10,8 @@ use super::reference_reads::ReferenceReads;
 use super::stats_reads::StatsReads;
 
 /// Every read a reader of the index makes, as one bound (`&dyn IndexRead` or `impl IndexRead`). Anything that
-/// implements all its parts implements it; `Store` does, as a single layer. `StatsReads` is the BM25 counts (S-90).
+/// implements all its parts implements it; `Store` does, as a single layer, and `LayeredStore` does, as a stack of an
+/// overlay over its base. `StatsReads` is the BM25 counts (S-90).
 pub trait IndexRead:
     IndexLayer + NodeReads + EdgeReads + FileReads + ReferenceReads + CountReads + CatalogReads + StatsReads
 {

@@ -21,6 +21,7 @@ tool-nav = { path = "../tool-nav" }
 tool-node = { path = "../tool-node" }
 tool-status = { path = "../tool-status" }
 tool-support = { path = "../tool-support" }
+tool-suspects = { path = "../tool-suspects" }
 
 [dev-dependencies]
 persistence-kit.workspace = true

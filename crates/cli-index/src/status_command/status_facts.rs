@@ -1,0 +1,41 @@
+//! `StatusFacts`: what `status` reports about an initialized project.
+
+use ::repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
+use std::path::PathBuf;
+
+/// The facts `status` prints: `run_status` assembles them, and `read_status_facts` fills the graph statistics.
+/// Reading the store's public reads is calling the owner, not copying tool-status, whose facts are MCP-shaped, use the bounded count and have no WAL or threshold.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct StatusFacts {
+    /// The resolved project path, printed as given (not canonicalised).
+    pub project_path: PathBuf,
+    /// The project's data directory (`store::location::code_graph_dir`).
+    pub index_path: PathBuf,
+    pub files: usize,
+    pub nodes: usize,
+    pub edges: usize,
+    /// References an interrupted resolution pass left pending.
+    pub pending_refs: usize,
+    /// The database file's size on disk.
+    pub db_bytes: u64,
+    /// The WAL's size as the store reports it.
+    pub wal_bytes: u64,
+    /// The store's WAL heal threshold; a WAL over both it and the database is a killed session's leftover.
+    pub wal_heal_threshold: u64,
+    /// When the index was last written, in milliseconds since the epoch.
+    pub last_indexed_ms: Option<i64>,
+    /// Node counts by kind, in name order.
+    pub nodes_by_kind: Vec<(String, usize)>,
+    /// File counts by language, in name order.
+    pub files_by_language: Vec<(String, usize)>,
+    /// Files added, modified and removed since the index.
+    pub changes: PendingChangeCounts,
+    /// Whether a readable search sidecar is there.
+    pub search_sidecar: bool,
+    /// Whether another process is rebuilding the index.
+    pub rebuild_in_progress: bool,
+    /// The other worktree whose index this one resolved to, if any.
+    pub mismatch: Option<WorktreeIndexMismatch>,
+    /// The extraction version this build writes.
+    pub current_extraction_version: u32,
+}

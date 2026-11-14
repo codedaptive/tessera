@@ -7,7 +7,7 @@ use crate::grep::lookup::enclosing_node;
 use crate::grep::result::GrepGroup;
 use crate::grep::result::GrepHit;
 use crate::grep::result::GrepSymbolRef;
-use crate::grep::search::RawHit;
+use ::tool_support::text_search::RawHit;
 use std::collections::{hash_map::Entry, HashMap};
 
 /// Port of grep-core.ts `groupHits`: attribute fresh hits and preserve group creation order.

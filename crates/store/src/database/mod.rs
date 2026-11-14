@@ -4,7 +4,9 @@
 //! edges and the files synthesis read (`synthesis`); counts; the node catalog and revision a search sidecar reads;
 //! the BM25 counts kept beside the nodes (`search_counts`); the keys rows are named by instead of row ids (`keys`);
 //! the WAL heal a writer open runs (`wal`); the read traits a reader can read the index through and the write traits
-//! a writer can write it through, which `Store` implements as a single layer (`layered`). One folder per part;
+//! a writer can write it through, which `Store` implements as a single layer (`layered`); `LayeredStore`, an overlay
+//! store file stacked over a base it is pinned to, and `OverlayBase`, what it can be stacked over (`overlay`). One
+//! folder per part;
 //! every `Store` method is one file in its part's folder.
 
 mod base;
@@ -12,6 +14,7 @@ mod counts;
 mod explore;
 mod keys;
 mod layered;
+mod overlay;
 mod query;
 mod reads;
 mod search;
@@ -45,6 +48,8 @@ pub use layered::ReferenceReads;
 pub use layered::ReferenceWrites;
 pub use layered::StatsReads;
 pub use layered::SynthesisWrites;
+pub use overlay::LayeredStore;
+pub use overlay::OverlayBase;
 pub use reads::ImportInto;
 pub use reads::ResolutionEdge;
 pub use search::CatalogNode;

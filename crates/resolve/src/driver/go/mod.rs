@@ -1,4 +1,5 @@
-//! Go package and type lookup, and what the Go target-kind gate reads from a reference's line and scope.
+//! Go package and type lookup, what the Go target-kind gate reads from a reference's line and scope, and the Go
+//! qualifier visibility check.
 
 mod find_go_module_for_import;
 mod go_dir_of;
@@ -31,11 +32,15 @@ mod go_spells_bare;
 mod go_type_position_target;
 mod go_written_qualifier;
 mod is_go_bare_name;
+mod is_go_external_qualified;
 mod is_go_ident;
 mod is_go_ident_byte;
 mod is_go_locally_bound;
+mod is_go_outside_import;
+mod is_go_qualifier_visible;
 mod is_go_type_kind;
 mod is_go_unknown_qualified;
+mod is_in_go_qualifier_package;
 pub(crate) mod scope;
 
 pub(super) use find_go_module_for_import::find_go_module_for_import;
@@ -54,6 +59,7 @@ pub(super) use go_ref_qualification::go_ref_qualification;
 pub(super) use go_type_position_target::go_type_position_target;
 pub(super) use is_go_bare_name::is_go_bare_name;
 pub(super) use is_go_locally_bound::is_go_locally_bound;
+pub(super) use is_go_qualifier_visible::is_go_qualifier_visible;
 pub(super) use is_go_type_kind::is_go_type_kind;
 pub(super) use is_go_unknown_qualified::is_go_unknown_qualified;
 use go_dir_of::go_dir_of;
@@ -63,8 +69,11 @@ use go_ref_line::go_ref_line;
 use go_ref_local_decl::go_ref_local_decl;
 use go_spells_bare::go_spells_bare;
 use go_written_qualifier::go_written_qualifier;
+use is_go_external_qualified::is_go_external_qualified;
 use is_go_ident::is_go_ident;
 use is_go_ident_byte::is_go_ident_byte;
+use is_go_outside_import::is_go_outside_import;
+use is_in_go_qualifier_package::is_in_go_qualifier_package;
 
 #[cfg(test)]
 mod find_go_module_for_import_tests;
@@ -119,12 +128,20 @@ mod go_written_qualifier_tests;
 #[cfg(test)]
 mod is_go_bare_name_tests;
 #[cfg(test)]
+mod is_go_external_qualified_tests;
+#[cfg(test)]
 mod is_go_ident_tests;
 #[cfg(test)]
 mod is_go_ident_byte_tests;
 #[cfg(test)]
 mod is_go_locally_bound_tests;
 #[cfg(test)]
+mod is_go_outside_import_tests;
+#[cfg(test)]
+mod is_go_qualifier_visible_tests;
+#[cfg(test)]
 mod is_go_type_kind_tests;
 #[cfg(test)]
 mod is_go_unknown_qualified_tests;
+#[cfg(test)]
+mod is_in_go_qualifier_package_tests;
