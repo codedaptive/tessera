@@ -1,0 +1,22 @@
+"edge"	"class:TDecoy"	"method:TDecoy::Clear"	"contains"
+"edge"	"class:TDecoy"	"method:TDecoy::Refresh"	"contains"
+"edge"	"class:TOwner"	"field:TOwner::FPanel"	"contains"
+"edge"	"class:TOwner"	"method:TOwner::Run"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDecoy"	"contains"
+"edge"	"file:Unit1.pas"	"class:TOwner"	"contains"
+"edge"	"file:Unit1.pas"	"import:Vcl.ExtCtrls"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TDecoy"	"TDecoy"	5	5	1	68	-	-	-	-	-
+"node"	"class"	"TOwner"	"TOwner"	6	9	1	5	-	-	-	-	-
+"node"	"field"	"FPanel"	"TOwner::FPanel"	7	7	2	17	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	18	0	0	-	-	-	false	-
+"node"	"import"	"Vcl.ExtCtrls"	"Vcl.ExtCtrls"	3	3	5	17	"uses Vcl.ExtCtrls;"	-	-	-	-
+"node"	"method"	"Clear"	"TDecoy::Clear"	5	5	16	32	-	-	false	-	-
+"node"	"method"	"Refresh"	"TDecoy::Refresh"	5	5	33	63	"(N: Integer)"	-	false	-	-
+"node"	"method"	"Run"	"TOwner::Run"	8	8	2	16	-	-	false	-	-
+"node"	"module"	"Main"	"Main"	1	18	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Vcl.ExtCtrls"	"imports"	3	5
+"ref"	"method:TOwner::Run"	"{args@TOwner}.FPanel.Parent.Refresh"	"references"	16	2
+"ref"	"method:TOwner::Run"	"{call@TOwner}.FPanel.Controls.Clear"	"references"	15	2
+"ref"	"method:TOwner::Run"	"{recv@TOwner}.FPanel.Controls"	"references"	15	2
+"ref"	"method:TOwner::Run"	"{recv@TOwner}.FPanel.Parent"	"references"	16	2

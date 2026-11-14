@@ -10,6 +10,8 @@
 //! walk: the fork's #1502 and #1910 scan tests ported, the extension tally, links, exclusions, and the progress callback.
 //! Erlang tests exercise the grammar-driven route through `extract_markup_file`: fork extraction cases, ordered
 //! goldens excluding only duration/timestamps, and extraction preconditions for resolution, not resolved edges.
+//! Nix tests exercise its grammar-driven extraction, routing, and extraction preconditions for resolution.
+//! Solidity tests cover fork extraction cases and the extraction preconditions for resolution.
 //! Discovery and scan fixture lifecycle tests cover cleanup, overlapping roots and Git configuration isolation.
 //! Deferred kernel files exercise the Swift, Rust and C/C++ walker fallback against fork goldens;
 //! the Swift `try await` case also has a live test against Tessera's own answer.
@@ -42,6 +44,10 @@ mod jsonc_crate_comparison;
 mod kernel_fixtures;
 mod liquid_fixtures;
 mod markup_fixtures;
+mod nix_extraction;
+mod nix_resolution_preconditions;
+mod nix_routing;
+mod nix_support;
 mod project_config_cache;
 mod project_config_deprioritize;
 mod project_config_exclude;
@@ -58,3 +64,7 @@ mod scan_stats_support;
 mod scan_stats_support_tests;
 mod scan_stats_upstream;
 mod sfc_fixtures;
+mod solidity_extraction;
+mod solidity_golden;
+mod solidity_resolution_preconditions;
+mod solidity_support;

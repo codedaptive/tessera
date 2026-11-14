@@ -1,0 +1,16 @@
+"edge"	"class:TBuilder"	"method:TBuilder::Build"	"contains"
+"edge"	"class:TDecoy"	"method:TDecoy::Build"	"contains"
+"edge"	"file:Unit1.pas"	"class:TBuilder"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDecoy"	"contains"
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TBuilder"	"TBuilder"	4	7	1	5	-	-	-	-	-
+"node"	"class"	"TDecoy"	"TDecoy"	8	8	1	37	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	14	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	13	13	0	14	-	-	-	-	-
+"node"	"method"	"Build"	"TBuilder::Build"	6	6	2	18	-	-	false	-	-
+"node"	"method"	"Build"	"TDecoy::Build"	8	8	16	32	-	-	false	-	-
+"node"	"module"	"Main"	"Main"	1	14	0	4	-	-	-	-	-
+"ref"	"class:TBuilder"	"TObject"	"extends"	4	18
+"ref"	"function:Run"	"TBuilder.Create"	"calls"	13	21
+"ref"	"function:Run"	"TBuilder.Create().Build"	"calls"	13	21

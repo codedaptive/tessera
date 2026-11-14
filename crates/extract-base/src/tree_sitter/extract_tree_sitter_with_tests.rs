@@ -1,6 +1,6 @@
-use super::{extract_tree_sitter_with, test_support::Config, ExtractorContext, LanguageHooks};
+use super::{extract_tree_sitter_with, test_support::Config, ExtractorContext, LanguageExtractor, LanguageHooks};
 use crate::{ExtractCancel, KernelError};
-use ::shared::{EdgeKind, ExtractionError, ExtractionResult, NodeKind, ReferenceKind, Severity};
+use ::shared::{EdgeKind, ExtractionError, ExtractionResult, Language, NodeKind, ReferenceKind, Severity};
 use std::cell::Cell;
 use std::rc::Rc;
 use tree_sitter::Node;
@@ -83,6 +83,56 @@ fn never_set_token_reports_a_parse_with_no_symbols() {
             code: Some("parse_error".into()),
         }]
     );
+}
+
+struct CancelDuringValueFlush {
+    config: Config,
+    cancel: ExtractCancel,
+    after_root_visit: Cell<bool>,
+    language_calls: Cell<usize>,
+}
+
+impl LanguageExtractor for CancelDuringValueFlush {
+    fn grammar(&self) -> tree_sitter::Language {
+        self.config.grammar()
+    }
+
+    fn language(&self) -> Language {
+        if self.after_root_visit.get() {
+            let calls = self.language_calls.get() + 1;
+            self.language_calls.set(calls);
+            // Nix has no function-ref spec: call 1 is the consumed-root scan,
+            // call 2 is flush_fn_refs, and call 3 is flush_value_refs.
+            if calls == 3 {
+                self.cancel.set();
+            }
+        }
+        Language::Nix
+    }
+
+    fn hooks(&self) -> &dyn LanguageHooks {
+        self
+    }
+}
+
+impl LanguageHooks for CancelDuringValueFlush {
+    fn visit_node(&self, _node: Node, _ctx: &mut ExtractorContext) -> bool {
+        self.after_root_visit.set(true);
+        true
+    }
+}
+
+#[test]
+fn cancellation_during_value_ref_flush_returns_cancelled() {
+    let cancel = ExtractCancel::new();
+    let extractor = CancelDuringValueFlush {
+        config: Config::default(),
+        cancel: cancel.clone(),
+        after_root_visit: Cell::new(false),
+        language_calls: Cell::new(0),
+    };
+    let result = extract_tree_sitter_with("src/test.rs", "", &extractor, &cancel);
+    assert!(matches!(result, Err(KernelError::Cancelled)), "{result:?}");
 }
 
 struct CancelOnFirstVisit(Rc<Cell<usize>>);

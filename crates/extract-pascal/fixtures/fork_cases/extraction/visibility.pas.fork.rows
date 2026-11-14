@@ -1,0 +1,11 @@
+"edge"	"class:TMyClass"	"field:TMyClass::FValue"	"contains"
+"edge"	"class:TMyClass"	"method:TMyClass::Create"	"contains"
+"edge"	"class:TMyClass"	"method:TMyClass::GetValue"	"contains"
+"edge"	"file:Unit1.pas"	"class:TMyClass"	"contains"
+"edge"	"file:Unit1.pas"	"module:Test"	"contains"
+"node"	"class"	"TMyClass"	"TMyClass"	4	10	2	6	-	-	-	-	-
+"node"	"field"	"FValue"	"TMyClass::FValue"	6	6	4	20	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	12	0	0	-	-	-	false	-
+"node"	"method"	"Create"	"TMyClass::Create"	8	8	4	23	-	"public"	false	-	-
+"node"	"method"	"GetValue"	"TMyClass::GetValue"	9	9	4	31	": Integer"	"public"	false	-	"Integer"
+"node"	"module"	"Test"	"Test"	1	12	0	4	-	-	-	-	-

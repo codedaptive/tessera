@@ -256,6 +256,7 @@ dependencies = [
  "server-host",
  "shared",
  "store",
+ "tool-blast",
  "tool-explore",
  "tool-grep",
  "tool-nav",
@@ -297,13 +298,16 @@ version = "0.1.0"
 dependencies = [
  "cli",
  "cli-support",
+ "extract-base",
  "host-lock",
  "index",
  "repo-state",
+ "serde_json",
  "server-core",
  "server-host",
  "shared",
  "store",
+ "tool-support",
  "watcher",
 ]
 
@@ -314,10 +318,13 @@ dependencies = [
  "cli-support",
  "graph",
  "host-lock",
+ "index",
+ "repo-state",
  "search",
  "serde",
  "serde_json",
  "shared",
+ "source-files",
  "store",
  "tool-nav",
  "tool-node",
@@ -635,7 +642,11 @@ version = "0.1.0"
 dependencies = [
  "extract-base",
  "extract-erlang",
+ "extract-nix",
+ "extract-pascal",
  "extract-preparse",
+ "extract-solidity",
+ "extract-terraform",
  "jsonc-parser",
  "kernel",
  "regex",
@@ -656,6 +667,7 @@ dependencies = [
  "source-files",
  "tree-sitter",
  "tree-sitter-erlang",
+ "tree-sitter-pascal",
  "tree-sitter-rust",
  "tree-sitter-typescript",
 ]
@@ -673,6 +685,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "extract-nix"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "shared",
+ "source-files",
+ "tree-sitter",
+ "tree-sitter-nix",
+]
+
+[[package]]
+name = "extract-pascal"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "kernel",
+ "shared",
+ "source-files",
+ "tree-sitter",
+ "tree-sitter-pascal",
+]
+
+[[package]]
 name = "extract-preparse"
 version = "0.1.0"
 dependencies = [
@@ -684,6 +719,29 @@ dependencies = [
  "shared",
  "source-files",
  "tree-sitter",
+]
+
+[[package]]
+name = "extract-solidity"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "kernel-grammars",
+ "shared",
+ "source-files",
+ "tree-sitter",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "extract-terraform"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "kernel-grammars",
+ "shared",
+ "tree-sitter",
+ "tree-sitter-language",
 ]
 
 [[package]]
@@ -2073,9 +2131,11 @@ dependencies = [
  "shared",
  "source-files",
  "store",
+ "tool-blast",
  "tool-explore",
  "tool-node",
  "tool-support",
+ "vcs",
  "watch-sync",
  "watcher",
 ]
@@ -2263,6 +2323,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "tool-suspects"
+version = "0.1.0"
+dependencies = [
+ "repo-state",
+ "resolve",
+ "resolve-base",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
 name = "tree-sitter"
 version = "0.25.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2357,6 +2431,26 @@ name = "tree-sitter-luau"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "871abeb427d719788bb38094facd7ff082908ef2b93c1d3d6a5f6025330120f4"
+dependencies = [
+ "cc",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "tree-sitter-nix"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4952a9733f3a98f6683a0ccd1035d84ab7a52f7e84eeed58548d86765ad92de3"
+dependencies = [
+ "cc",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "tree-sitter-pascal"
+version = "0.10.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "adb51e9a57493fd237e4517566749f7f7453349261a72a427e5f11d3b34b72a8"
 dependencies = [
  "cc",
  "tree-sitter-language",

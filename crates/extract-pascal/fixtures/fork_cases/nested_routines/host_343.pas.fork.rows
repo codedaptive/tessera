@@ -1,0 +1,24 @@
+"edge"	"class:THost"	"method:THost::Count"	"contains"
+"edge"	"class:THost"	"method:THost::Fire"	"contains"
+"edge"	"class:THost"	"method:THost::Read"	"contains"
+"edge"	"class:TOther"	"method:TOther::Count"	"contains"
+"edge"	"file:Unit1.pas"	"class:THost"	"contains"
+"edge"	"file:Unit1.pas"	"class:TOther"	"contains"
+"edge"	"file:Unit1.pas"	"import:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"module:Host"	"contains"
+"edge"	"method:THost::Fire"	"function:THost::Fire::Calc"	"contains"
+"edge"	"method:THost::Fire"	"function:THost::Fire::Delete"	"contains"
+"node"	"class"	"THost"	"THost"	8	13	2	6	-	-	-	-	-
+"node"	"class"	"TOther"	"TOther"	15	18	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	43	0	0	-	-	-	false	-
+"node"	"function"	"Calc"	"THost::Fire::Calc"	28	31	2	6	": Integer"	-	-	-	-
+"node"	"function"	"Delete"	"THost::Fire::Delete"	33	35	2	6	"(Index: Integer)"	-	-	-	-
+"node"	"import"	"Lib"	"Lib"	5	5	5	8	"uses Lib;"	-	-	-	-
+"node"	"method"	"Count"	"THost::Count"	12	12	4	40	"(O: TObject): Integer"	"public"	false	-	"Integer"
+"node"	"method"	"Count"	"TOther::Count"	17	17	4	40	"(O: TObject): Integer"	"public"	false	-	"Integer"
+"node"	"method"	"Fire"	"THost::Fire"	11	11	4	19	-	"public"	false	-	-
+"node"	"method"	"Read"	"THost::Read"	10	10	4	19	-	"public"	false	-	-
+"node"	"module"	"Host"	"Host"	1	42	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Lib"	"imports"	5	5
+"ref"	"method:THost::Fire"	"Delete"	"calls"	39	4
+"ref"	"method:THost::Fire"	"{read@THost}.Calc"	"references"	38	5

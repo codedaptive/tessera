@@ -1,0 +1,12 @@
+"edge"	"file:Unit1.pas"	"function:Generate"	"contains"
+"edge"	"file:Unit1.pas"	"function:KeyUp"	"contains"
+"edge"	"file:Unit1.pas"	"function:Size"	"contains"
+"edge"	"file:Unit1.pas"	"module:Headers"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	37	0	0	-	-	-	false	-
+"node"	"function"	"Generate"	"Generate"	7	7	0	19	-	-	false	false	-
+"node"	"function"	"KeyUp"	"KeyUp"	5	5	0	16	-	-	false	false	-
+"node"	"function"	"Size"	"Size"	6	6	0	23	": Integer"	-	false	false	"Integer"
+"node"	"module"	"Headers"	"Headers"	1	36	0	4	-	-	-	-	-
+"ref"	"function:Generate"	"Emit"	"calls"	33	2
+"ref"	"function:KeyUp"	"Translate"	"calls"	17	2
+"ref"	"function:Size"	"Measure"	"calls"	22	12

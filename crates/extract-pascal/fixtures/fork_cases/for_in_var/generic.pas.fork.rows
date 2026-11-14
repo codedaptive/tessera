@@ -1,0 +1,11 @@
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"module:Forms"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	20	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	7	7	0	84	"(const D: TDictionary<string, TList<Integer>>; const L: TArray<TItem>)"	-	-	-	-
+"node"	"module"	"Forms"	"Forms"	1	19	0	4	-	-	-	-	-
+"ref"	"function:Run"	"Assigned"	"calls"	16	5
+"ref"	"function:Run"	"Q.Free"	"calls"	11	76
+"ref"	"function:Run"	"TParallel.For"	"calls"	12	2
+"ref"	"function:Run"	"X.Reset"	"calls"	14	24
+"ref"	"function:Run"	"Y.Done"	"calls"	16	40
+"ref"	"function:Run"	"{read}.Pairs"	"references"	11	67

@@ -1,0 +1,26 @@
+"edge"	"class:TButton"	"field:TButton::OnClick"	"contains"
+"edge"	"class:TForm1"	"field:TForm1::btnOK"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::Check"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::Setup"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::btnOKClick"	"contains"
+"edge"	"file:Unit1.pas"	"class:TButton"	"contains"
+"edge"	"file:Unit1.pas"	"class:TForm1"	"contains"
+"edge"	"file:Unit1.pas"	"function:ERR_get_error"	"contains"
+"edge"	"file:Unit1.pas"	"function:mach_absolute_time"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TNotify"	"contains"
+"node"	"class"	"TButton"	"TButton"	8	11	2	6	-	-	-	-	-
+"node"	"class"	"TForm1"	"TForm1"	13	20	2	6	-	-	-	-	-
+"node"	"field"	"OnClick"	"TButton::OnClick"	10	10	4	21	-	"public"	-	-	-
+"node"	"field"	"btnOK"	"TForm1::btnOK"	15	15	4	19	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	52	0	0	-	-	-	false	-
+"node"	"function"	"ERR_get_error"	"ERR_get_error"	22	22	0	40	": Cardinal"	-	false	false	"Cardinal"
+"node"	"function"	"mach_absolute_time"	"mach_absolute_time"	23	23	0	43	": UInt64"	-	false	false	"UInt64"
+"node"	"method"	"Check"	"TForm1::Check"	19	19	4	28	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"Setup"	"TForm1::Setup"	18	18	4	20	-	"public"	false	-	-
+"node"	"method"	"btnOKClick"	"TForm1::btnOKClick"	17	17	4	42	"(Sender: TObject)"	"public"	false	-	-
+"node"	"module"	"Unit1"	"Unit1"	1	51	0	4	-	-	-	-	-
+"node"	"type_alias"	"TNotify"	"TNotify"	6	6	2	49	-	-	-	-	-
+"ref"	"method:TForm1::Check"	"{read@TForm1}.ERR_get_error"	"references"	48	12
+"ref"	"method:TForm1::Check"	"{read@TForm1}.mach_absolute_time"	"references"	48	28
+"ref"	"method:TForm1::Setup"	"{ref=btnOK.OnClick@TForm1}.btnOKClick"	"references"	43	19

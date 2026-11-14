@@ -1,0 +1,5 @@
+"edge"	"file:Unit1.pas"	"function:Helper"	"contains"
+"edge"	"file:Unit1.pas"	"module:Lib"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	12	0	0	-	-	-	false	-
+"node"	"function"	"Helper"	"Helper"	5	5	0	37	"(N: Integer): Integer"	-	false	false	"Integer"
+"node"	"module"	"Lib"	"Lib"	1	11	0	4	-	-	-	-	-

@@ -1,0 +1,11 @@
+"edge"	"file:Unit1.pas"	"function:Load"	"contains"
+"edge"	"file:Unit1.pas"	"function:Parse"	"contains"
+"edge"	"file:Unit1.pas"	"module:Reraises"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	32	0	0	-	-	-	false	-
+"node"	"function"	"Load"	"Load"	5	5	0	15	-	-	false	false	-
+"node"	"function"	"Parse"	"Parse"	6	6	0	16	-	-	false	false	-
+"node"	"module"	"Reraises"	"Reraises"	1	31	0	4	-	-	-	-	-
+"ref"	"function:Load"	"Log"	"calls"	15	4
+"ref"	"function:Load"	"Read"	"calls"	13	4
+"ref"	"function:Parse"	"Recover"	"calls"	26	6
+"ref"	"function:Parse"	"Scan"	"calls"	23	4

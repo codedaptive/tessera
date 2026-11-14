@@ -69,6 +69,16 @@ fn a_workspace_member_is_local() {
 }
 
 #[test]
-fn a_language_outside_the_es_family_is_never_external_here() {
+fn a_language_outside_the_es_family_and_c_is_never_external_here() {
     assert!(!external("os", Language::Python, &[], None));
+}
+
+#[test]
+fn a_c_or_cpp_header_is_external_by_its_name_or_its_name_without_a_trailing_h() {
+    for language in [Language::C, Language::Cpp] {
+        assert!(external("iostream.h", language, &[], None));
+        assert!(external("cstdint", language, &[], None));
+        assert!(!external("vector.hpp", language, &[], None));
+        assert!(!external("sys/vector", language, &[], None));
+    }
 }

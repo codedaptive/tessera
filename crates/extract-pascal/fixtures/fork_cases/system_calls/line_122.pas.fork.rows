@@ -1,0 +1,14 @@
+"edge"	"class:TStore"	"method:TStore::GetObjectFrom"	"contains"
+"edge"	"file:Unit1.pas"	"class:TStore"	"contains"
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"import:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TStore"	"TStore"	8	11	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	28	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	13	13	0	28	"(data: TStore)"	-	false	false	-
+"node"	"import"	"Lib"	"Lib"	5	5	5	8	"uses Lib;"	-	-	-	-
+"node"	"method"	"GetObjectFrom"	"TStore::GetObjectFrom"	10	10	4	56	"(const Name: string): TObject"	"public"	false	-	"TObject"
+"node"	"module"	"Main"	"Main"	1	27	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Lib"	"imports"	5	5
+"ref"	"function:Run"	"data.GetObjectFrom"	"calls"	24	2
+"ref"	"function:Run"	"system.TypeInfo"	"calls"	23	7

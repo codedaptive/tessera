@@ -1,0 +1,15 @@
+"edge"	"class:TBase"	"method:TBase::Ready"	"contains"
+"edge"	"class:TChild"	"method:TChild::Run"	"contains"
+"edge"	"file:Unit1.pas"	"class:TBase"	"contains"
+"edge"	"file:Unit1.pas"	"class:TChild"	"contains"
+"edge"	"file:Unit1.pas"	"class:TChild"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"node"	"class"	"TBase"	"TBase"	8	11	2	6	-	-	-	-	-
+"node"	"class"	"TChild"	"TChild"	13	16	2	6	-	-	-	-	-
+"node"	"class"	"TChild"	"TChild"	6	6	2	17	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	32	0	0	-	-	-	false	-
+"node"	"method"	"Ready"	"TBase::Ready"	10	10	4	28	": Boolean"	"public"	false	-	"Boolean"
+"node"	"method"	"Run"	"TChild::Run"	15	15	4	18	-	"public"	false	-	-
+"node"	"module"	"Unit1"	"Unit1"	1	31	0	4	-	-	-	-	-
+"ref"	"class:TChild"	"TBase"	"extends"	13	17
+"ref"	"method:TChild::Run"	"{read@TChild}.Ready"	"references"	27	5

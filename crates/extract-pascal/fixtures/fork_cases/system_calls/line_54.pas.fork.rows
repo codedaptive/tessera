@@ -1,0 +1,23 @@
+"edge"	"class:TOther"	"field:TOther::FObj"	"contains"
+"edge"	"class:TOther"	"method:TOther::Move"	"contains"
+"edge"	"class:TOther"	"method:TOther::SizeOf"	"contains"
+"edge"	"class:TOther"	"method:TOther::TypeInfo"	"contains"
+"edge"	"class:TOther"	"property:TOther::Pointer"	"contains"
+"edge"	"class:TRec"	"field:TRec::high"	"contains"
+"edge"	"class:TRec"	"field:TRec::length"	"contains"
+"edge"	"file:Unit1.pas"	"class:TOther"	"contains"
+"edge"	"file:Unit1.pas"	"class:TRec"	"contains"
+"edge"	"file:Unit1.pas"	"module:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"variable:dec"	"contains"
+"node"	"class"	"TOther"	"TOther"	11	19	2	6	-	-	-	-	-
+"node"	"class"	"TRec"	"TRec"	6	9	2	6	-	-	-	-	-
+"node"	"field"	"FObj"	"TOther::FObj"	13	13	4	18	-	"private"	-	-	-
+"node"	"field"	"high"	"TRec::high"	8	8	4	18	-	-	-	-	-
+"node"	"field"	"length"	"TRec::length"	7	7	4	20	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	31	0	0	-	-	-	false	-
+"node"	"method"	"Move"	"TOther::Move"	16	16	4	34	"(A, B: Integer)"	"public"	false	-	-
+"node"	"method"	"SizeOf"	"TOther::SizeOf"	17	17	4	29	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"TypeInfo"	"TOther::TypeInfo"	15	15	4	31	": Pointer"	"public"	false	-	"Pointer"
+"node"	"module"	"Lib"	"Lib"	1	30	0	4	-	-	-	-	-
+"node"	"property"	"Pointer"	"TOther::Pointer"	18	18	4	40	-	"public"	-	-	-
+"node"	"variable"	"dec"	"dec"	22	22	2	15	-	-	-	-	-

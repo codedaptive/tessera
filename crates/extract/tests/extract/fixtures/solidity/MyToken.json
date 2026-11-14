@@ -1,0 +1,111 @@
+{
+  "nodes": [
+    {
+      "id": "file:MyToken.sol",
+      "kind": "file",
+      "name": "MyToken.sol",
+      "qualifiedName": "MyToken.sol",
+      "filePath": "MyToken.sol",
+      "language": "solidity",
+      "startLine": 1,
+      "endLine": 6,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "class:85aabc05103fd6741701a3fd0ce74d91",
+      "kind": "class",
+      "name": "MyToken",
+      "qualifiedName": "MyToken",
+      "filePath": "MyToken.sol",
+      "language": "solidity",
+      "startLine": 2,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 1
+    },
+    {
+      "id": "method:612d36ff63e5c36ac45fb942bfa4c2d5",
+      "kind": "method",
+      "name": "constructor",
+      "qualifiedName": "MyToken::constructor",
+      "filePath": "MyToken.sol",
+      "language": "solidity",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 4,
+      "endColumn": 60,
+      "signature": "(address o)"
+    },
+    {
+      "id": "method:aa6cee59432526f0c5c33a06d5997b5e",
+      "kind": "method",
+      "name": "grab",
+      "qualifiedName": "MyToken::grab",
+      "filePath": "MyToken.sol",
+      "language": "solidity",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 4,
+      "endColumn": 90,
+      "signature": "(bytes32 r) external returns (uint256)",
+      "visibility": "public"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:MyToken.sol",
+      "target": "class:85aabc05103fd6741701a3fd0ce74d91",
+      "kind": "contains"
+    },
+    {
+      "source": "class:85aabc05103fd6741701a3fd0ce74d91",
+      "target": "method:612d36ff63e5c36ac45fb942bfa4c2d5",
+      "kind": "contains"
+    },
+    {
+      "source": "class:85aabc05103fd6741701a3fd0ce74d91",
+      "target": "method:aa6cee59432526f0c5c33a06d5997b5e",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "class:85aabc05103fd6741701a3fd0ce74d91",
+      "referenceName": "ERC20",
+      "referenceKind": "extends",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "class:85aabc05103fd6741701a3fd0ce74d91",
+      "referenceName": "Ownable",
+      "referenceKind": "extends",
+      "line": 2,
+      "column": 0
+    },
+    {
+      "fromNodeId": "method:612d36ff63e5c36ac45fb942bfa4c2d5",
+      "referenceName": "ERC20",
+      "referenceKind": "calls",
+      "line": 3,
+      "column": 27
+    },
+    {
+      "fromNodeId": "method:612d36ff63e5c36ac45fb942bfa4c2d5",
+      "referenceName": "Ownable",
+      "referenceKind": "calls",
+      "line": 3,
+      "column": 47
+    },
+    {
+      "fromNodeId": "method:aa6cee59432526f0c5c33a06d5997b5e",
+      "referenceName": "onlyRole",
+      "referenceKind": "calls",
+      "line": 4,
+      "column": 38
+    }
+  ],
+  "errors": []
+}
