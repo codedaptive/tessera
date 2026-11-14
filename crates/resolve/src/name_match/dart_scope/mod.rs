@@ -14,6 +14,7 @@ mod dart_member_depth;
 mod dart_rank;
 mod dart_supertypes_of;
 mod dart_type_kinds;
+mod is_dart_chain_link;
 mod is_dart_constructor;
 mod is_dart_library_decl;
 mod is_dart_member;
@@ -29,6 +30,7 @@ mod prefer_own_dart_library;
 pub(crate) use dart_exact_name_filter::dart_exact_name_filter;
 pub(crate) use dart_memo::DartMemo;
 pub(crate) use dart_rank::dart_rank;
+pub(crate) use is_dart_chain_link::is_dart_chain_link;
 #[cfg(test)]
 mod dart_exact_name_filter_tests;
 #[cfg(test)]
@@ -47,6 +49,8 @@ mod dart_memo_clear_tests;
 mod dart_rank_tests;
 #[cfg(test)]
 mod dart_supertypes_of_tests;
+#[cfg(test)]
+mod is_dart_chain_link_tests;
 #[cfg(test)]
 mod is_dart_constructor_tests;
 #[cfg(test)]
