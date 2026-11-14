@@ -68,8 +68,9 @@ fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn Re
 /// the language gate. After the gate, a call that matched its own caller is refused when it is written on another
 /// receiver (`BGTaskScheduler.shared.register()` inside `register()`, `self.cache.lock().unwrap().clear()` inside
 /// `clear()`), in every language but the JS family, Rust-exclusive answers included; bare and `self.` recursion keep
-/// the caller. On the shared path a self-inheritance match falls back to a unique eligible namesake, filtered by any written qualifier and preferred
-/// by same file, then by conformance kind for implements; it scores 0.8 as qualified-name.
+/// the caller. On the shared path a self-inheritance match falls back to a unique eligible namesake, filtered by any
+/// written qualifier and preferred by same file, then by conformance kind for implements; it scores 0.8 as
+/// qualified-name.
 /// The resolver memos retain scope, typed visibility and the files exact-name matching reads (`exact`).
 pub fn match_reference(
     r: &UnresolvedRef,

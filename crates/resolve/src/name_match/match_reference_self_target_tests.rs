@@ -60,7 +60,8 @@ fn swift_chained_call_with_another_candidate_never_returns_the_caller() {
     assert_ne!(target(&ctx, &r).as_deref(), Some(CALLER));
 }
 
-// The requested Swift-only guard must not change other languages (:32275).
+// The JS family is exempt from the guard (its `this`-chain exception, :4425-4445, is not ported), so it keeps its
+// self-target (:32275).
 #[test]
 fn typescript_chained_call_keeps_its_existing_self_target() {
     let file = "service.ts";
