@@ -1,33 +1,15 @@
-//! Shared project admission and answer execution for ordinary tools and trusted session adapters.
-use super::{
-    not_indexed_text::not_indexed_text, project_tool::ProjectTool,
-    refuse_path_argument::refuse_path_argument, refuse_sensitive_path,
-};
-use ::server_core::anchor::index_root_admission;
-use ::server_core::anchor::select_index_root_for_call;
+//! `ProjectTool::call_with_answer`: the shared project path for a caller with no fresh-sync handle.
+use super::project_tool::ProjectTool;
+use crate::project::IndexedProject;
+use ::repo_state::WorktreeIndexMismatch;
 use ::server_core::protocol::ToolCall;
 use ::server_core::protocol::ToolResult;
-use ::repo_state::detect_worktree_index_mismatch;
-use ::repo_state::worktree_mismatch_notice;
-use ::repo_state::GitVcs;
-use ::repo_state::WorktreeIndexMismatch;
-use ::server_core::projects::ProjectHandle;
-use crate::checkpoint::{append_checkpoint_footer, measure_pending, read_checkpoint};
-use crate::handlers::error_result;
-use crate::handlers::focus::SESSION_FOCUS_ARG;
-use crate::project::with_indexed_project;
-use crate::project::IndexedProject;
-use ::shared::sensitive_path::validate_project_path;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value};
 
 impl ProjectTool {
-    /// In fork order: index-root admission, path checks, sensitive-path refusal, not-indexed guidance or
-    /// open, mismatch detection, trusted focus injection, answer, then the successful answer's worktree
-    /// notice and its `checkpoint` footer. The footer ends the first text item, as the fork's is the last
-    /// thing applied to a successful answer (src/mcp/tools.ts:3827); the notice is prepended, so their
-    /// order in the code does not change the text. `fresh: true` adds no wait here: the wait needs the
-    /// server's sync handle. Builder presence and captured capabilities come from typed context, not
-    /// client-provided lookalike keys in the wire map.
+    /// `answer_call` with no sync handle: a `fresh: true` wait only measures, as the fork's without a
+    /// builder, and reports the index read-only when files are pending. `has_builder` still selects the
+    /// index root. Session adapters with a handle use `call_with_session_answer`.
     pub fn call_with_answer(
         &self,
         call: &ToolCall,
@@ -38,53 +20,6 @@ impl ProjectTool {
             Option<&WorktreeIndexMismatch>,
         ) -> ToolResult,
     ) -> Result<ToolResult, String> {
-        let root = select_index_root_for_call(&call.project_path, has_builder);
-        if let Some(refusal) = root
-            .as_deref()
-            .and_then(|r| index_root_admission(&call.anchor, r))
-        {
-            return Ok(ToolResult::text(refusal));
-        }
-        for name in ["path", "pattern"] {
-            if let Some(refused) = refuse_path_argument(&call.args, name) {
-                return Ok(refused);
-            }
-        }
-        // Fork src/mcp/tools.ts:3695-3727 runs path checks before getCodeGraph, which selects and
-        // refuses at :2735-2736. PathRefusalError uses errorResult (:3843-3844, :10153-10157).
-        if let Some(message) = refuse_sensitive_path(
-            &call.project_path,
-            root.as_deref(),
-            validate_project_path,
-        ) {
-            return Ok(error_result(&message));
-        }
-        let Some(root) = root else {
-            return Ok(ToolResult::text(not_indexed_text(&call.project_path)));
-        };
-        let handle = match call.projects.open(&root) {
-            Ok(handle) => handle,
-            Err(message) => return Ok(error_result(&format!(
-                "{message}\nRetry the call once; if it persists, continue without codegraph for this task and pass the message above on to the user."
-            ))),
-        };
-        let mismatch = detect_worktree_index_mismatch(&GitVcs::default(), &call.project_path, &root);
-        // Even an empty trusted focus overwrites any client-provided internal key.
-        let mut args = call.args.clone();
-        args.insert(SESSION_FOCUS_ARG.into(), json!(call.focus));
-        let answered = with_indexed_project(handle.as_ref(), |project| {
-            append_checkpoint_footer(answer(project, &args, mismatch.as_ref()), &args, || {
-                read_checkpoint(ProjectHandle::root(project), &GitVcs::default(), || measure_pending(project))
-            })
-        });
-        let Some(mut result) = answered else {
-            return Err(format!("the project at {} is not an indexed project: the server's table was not given open_indexed_project", root.display()));
-        };
-        if let (true, false, Some(mismatch)) = (self.worktree_notice, result.is_error, &mismatch) {
-            if let Some(first) = result.content.first_mut() {
-                first.text = format!("{}\n\n{}", worktree_mismatch_notice(mismatch), first.text);
-            }
-        }
-        Ok(result)
+        self.answer_call(call, has_builder, None, answer)
     }
 }
