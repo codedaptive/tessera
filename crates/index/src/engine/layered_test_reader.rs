@@ -83,6 +83,14 @@ impl EdgeReads for LayeredTestReader {
             .cloned()
             .collect())
     }
+    fn edges_of_kind(&self, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+        Ok(self
+            .edges
+            .iter()
+            .filter(|e| kinds.is_empty() || kinds.contains(&e.kind))
+            .cloned()
+            .collect())
+    }
 }
 
 impl IndexLayer for LayeredTestReader {
