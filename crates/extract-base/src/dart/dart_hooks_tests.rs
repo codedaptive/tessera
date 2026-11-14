@@ -41,7 +41,7 @@ fn zut_only_unnamed_and_orphan_constructors_are_misparsed_functions() {
     let tree = parse(source);
     let verdicts: Vec<bool> = super::parse_dart::all_of_kind(tree.root_node(), "constructor_signature")
         .into_iter()
-        .map(|c| DartExtractor.misparsed_function_in("", c, source))
+        .map(|c| DartExtractor.misparsed_function("", c, source))
         .collect();
     assert_eq!(verdicts, [true, false, false]);
 }

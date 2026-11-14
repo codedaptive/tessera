@@ -46,7 +46,7 @@ impl LanguageHooks for DartExtractor {
     /// The unnamed constructor `Foo()` mints no `Foo::Foo` node: a `Foo(...)` call instantiates the class.
     /// Named constructors stay, so their chains resolve (#750). A bodiless constructor naming no enclosing type
     /// is error recovery's, and skipped.
-    fn misparsed_function_in(&self, _name: &str, node: Node, source: &str) -> bool {
+    fn misparsed_function(&self, _name: &str, node: Node, source: &str) -> bool {
         match dart_ctor_info(node, source) {
             Some((class_name, ctor_name)) => class_name == ctor_name,
             None => is_dart_bodiless_ctor(node.kind()),
@@ -75,7 +75,7 @@ impl LanguageHooks for DartExtractor {
     fn bare_call(&self, node: Node, source: &str) -> Option<String> {
         dart_bare_call(node, source)
     }
-    fn member_read_in<'tree>(
+    fn member_read<'tree>(
         &self,
         node: Node<'tree>,
         parent: Option<Node<'tree>>,

@@ -48,7 +48,7 @@ impl ExtractorContext<'_> {
             }
             return;
         }
-        if extractor.hooks().misparsed_function_in(&name, node, self.source) {
+        if extractor.hooks().misparsed_function(&name, node, self.source) {
             if let Some(body) = body {
                 self.visit_function_body(body, "");
             }

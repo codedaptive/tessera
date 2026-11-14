@@ -43,7 +43,7 @@ impl ExtractorContext<'_> {
         }
         self.extract_static_member_ref(node, parent);
         // A member read that may run code, Dart's `x.area` getter (#2338).
-        if let Some((name, syntax)) = self.extractor.hooks().member_read_in(node, parent, self.source) {
+        if let Some((name, syntax)) = self.extractor.hooks().member_read(node, parent, self.source) {
             if self.node_stack.last().is_some_and(|id| !id.is_empty()) {
                 self.add_ref(name, EdgeKind::References, syntax);
             }

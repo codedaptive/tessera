@@ -19,24 +19,15 @@ fn defer_fallback_classify_method_in_delegates_to_legacy_hook() {
     assert_eq!(LegacyMethod.classify_method_in(tree.root_node(), "class A {}"), Some(NodeKind::Function));
 }
 
-struct LegacyMisparseAndRead;
-impl LanguageHooks for LegacyMisparseAndRead {
-    fn misparsed_function(&self, name: &str, _: Node) -> bool { name == "bad" }
-    fn member_read<'t>(&self, node: Node<'t>, _: Option<Node<'t>>) -> Option<(String, Node<'t>)> {
-        Some(("read".to_string(), node))
-    }
-}
-
 #[test]
-fn zut_misparsed_function_in_and_member_read_in_delegate_to_the_sourceless_hooks() {
+fn zut_misparsed_function_and_member_read_default_to_nothing_whatever_the_source() {
+    let source = "class A { f() { a.b; } }";
     let mut parser = ::tree_sitter::Parser::new();
     parser.set_language(&tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()).unwrap();
-    let tree = parser.parse("class A {}", None).unwrap();
+    let tree = parser.parse(source, None).unwrap();
     let root = tree.root_node();
-    assert!(LegacyMisparseAndRead.misparsed_function_in("bad", root, "class A {}"));
-    assert!(!LegacyMisparseAndRead.misparsed_function_in("good", root, "class A {}"));
-    assert_eq!(LegacyMisparseAndRead.member_read_in(root, None, "class A {}").map(|(name, _)| name).as_deref(), Some("read"));
-    assert!(().member_read_in(root, None, "class A {}").is_none());
+    assert!(!().misparsed_function("f", root, source));
+    assert!(().member_read(root, None, source).is_none());
 }
 
 struct Preparse;
