@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use super::frame::Frame;
 use super::jsx_lexer::JsxLexer;
 use super::mode::Mode;
@@ -87,7 +89,7 @@ fn a_type_parameter_list_is_reread_as_an_operator() {
     let (lexer, ok) = step("<T extends X>(x) => x", 0, false);
     assert!(ok);
     assert_eq!(lexer.i, 0);
-    assert!(lexer.operators.contains(&0));
+    assert_eq!(lexer.operators, BTreeSet::from([0]));
     assert_eq!(lexer.stack.len(), 1);
 }
 

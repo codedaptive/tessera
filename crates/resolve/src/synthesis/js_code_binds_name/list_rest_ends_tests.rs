@@ -17,8 +17,9 @@ fn default_then_the_rest_of_the_list() {
 
 #[test]
 fn rest_of_the_list_holds_a_call() {
-    // "Card, f(x), y)": the `)` of the list is at 13.
-    assert!(ends("Card, f(x), y)", 4).contains(&13));
+    // "Card, f(x), y)": the name ends at 4; `,`, space and `f` end at 5, 6 and 7. The `(x)` group ends at 10,
+    // so 8 and 9 are not ends; `,`, space and `y` end at 11, 12 and 13, the list's `)`, with nothing past it.
+    assert_eq!(ends("Card, f(x), y)", 4), BTreeSet::from([4, 5, 6, 7, 10, 11, 12, 13]));
 }
 
 #[test]
