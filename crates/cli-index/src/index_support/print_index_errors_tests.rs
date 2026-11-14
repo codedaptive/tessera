@@ -38,6 +38,16 @@ fn clack_error_breakdown_uses_a_note_and_info_footers() {
 }
 
 #[test]
+fn kernel_cancelled_error_uses_human_readable_label() {
+    let mut r = result(); r.files_errored = 1;
+    r.errors.push(ExtractionError { code: Some("kernel_cancelled".into()), severity: Severity::Error,
+        message: "cancelled".into(), file_path: None, line: None, column: None });
+    let mut out = Vec::new();
+    print_index_errors(&r, false, crate::index_support::LogStyle::Plain, &ASCII_GLYPHS, &mut out).unwrap();
+    assert_eq!(String::from_utf8(out).unwrap(), "Error breakdown\n1 files cancelled mid-extraction\n");
+}
+
+#[test]
 fn file_error_count_controls_the_breakdown_even_without_error_entries() {
     let mut r = result(); r.files_errored = 1;
     let mut out = Vec::new();

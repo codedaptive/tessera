@@ -20,3 +20,5 @@ mod memory_context_record_supertype_tests;
 mod memory_context_record_unresolved_supertype_tests;
 #[cfg(test)]
 mod memory_context_resolution_tests;
+#[cfg(test)]
+mod resolution_context_tests;
