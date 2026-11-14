@@ -12,6 +12,7 @@
 //! (built beside the index, following a sync, a sidecar failure that stays a warning), and the builder as a process
 //! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes).
 
+mod build_stamp;
 mod builder_fences;
 mod builder_process;
 mod builder_process_support;
