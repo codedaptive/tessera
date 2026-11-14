@@ -165,8 +165,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   paths, then deleted at the old one, hides that node's base edges; `nodes_by_name_substring` ties of equal length put a
   re-homed node at the overlay's scan position; the requeue scan misses references whose `from_node_id` is not a node.
   Precondition (S-138): `write_batch` with a `files` row for a base path the overlay does not hold, without deleting it
-  first, hides that path's base nodes; write such a path with `replace_file_rows` (sync's stat refresh writes only
-  overlay-held paths).
+  first, hides that path's base nodes; write such a path with `replace_file_rows`. Sync does not run over an overlay
+  yet; its S4 must make the stat refresh (`refresh_stats`, which writes every stored candidate) write only overlay-held
+  paths (S-138).
 - BM25 counts (S-90, S-94), `StatsReads`: `search_totals(shadowed) -> SearchTotals { documents, tokens }`,
   `term_document_counts(terms, shadowed)` and `prefix_document_counts(prefixes, shadowed)` (maps keyed by each
   distinct term or prefix; a node counts once per prefix; the empty prefix counts nodes with any token). Each counts
