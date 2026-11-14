@@ -34,31 +34,31 @@ mod integration {
     }
 
     #[test]
-    fn fresh_is_an_unknown_option() {
+    fn zit_fresh_is_an_unknown_option() {
         assert_eq!(run(&["alpha", "--fresh"], Path::new("/")),
                    (1, String::new(), "error: unknown option '--fresh'\n".into()));
     }
 
     #[test]
-    fn checkpoint_is_an_unknown_option() {
+    fn zit_checkpoint_is_an_unknown_option() {
         assert_eq!(run(&["alpha", "--checkpoint"], Path::new("/")),
                    (1, String::new(), "error: unknown option '--checkpoint'\n".into()));
     }
 
     #[test]
-    fn missing_query_is_reported_on_stderr() {
+    fn zit_missing_query_is_reported_on_stderr() {
         assert_eq!(run(&[], Path::new("/")),
                    (1, String::new(), "error: missing required argument 'query'\n".into()));
     }
 
     #[test]
-    fn missing_max_files_value_is_reported_on_stderr() {
+    fn zit_missing_max_files_value_is_reported_on_stderr() {
         assert_eq!(run(&["alpha", "--max-files"], Path::new("/")),
                    (1, String::new(), "error: option '--max-files <number>' argument missing\n".into()));
     }
 
     #[test]
-    fn both_help_flags_print_commander_help() {
+    fn zit_both_help_flags_print_commander_help() {
         let help = format!("Usage: {PROGRAM_NAME} explore [options] <query...>\n\n\
             Explore an area: relevant symbols' source + call paths in one shot (same output\n\
             as the codegraph_explore MCP tool)\n\nOptions:\n\
@@ -75,20 +75,20 @@ mod integration {
     }
 
     #[test]
-    fn explicit_uninitialized_path_reports_guidance() {
+    fn zit_explicit_uninitialized_path_reports_guidance() {
         let dir = TempDir::new("explore-uninitialized-path");
         assert_eq!(run(&["alpha", "-p", dir.path.to_str().unwrap()], Path::new("/")),
                    (1, String::new(), not_initialized(&dir.path)));
     }
 
     #[test]
-    fn uninitialized_cwd_reports_guidance() {
+    fn zit_uninitialized_cwd_reports_guidance() {
         let dir = TempDir::new("explore-uninitialized-cwd");
         assert_eq!(run(&["alpha"], &dir.path), (1, String::new(), not_initialized(&dir.path)));
     }
 
     #[test]
-    fn indexed_project_prints_the_handler_answer_and_a_newline() {
+    fn zit_indexed_project_prints_the_handler_answer_and_a_newline() {
         let dir = indexed("explore-cli-answer");
         let project = IndexedProject::open(&dir.path).unwrap();
         let args = json!({"query": "alpha Flow", "maxFiles": 2});
@@ -100,7 +100,7 @@ mod integration {
     }
 
     #[test]
-    fn handler_error_is_printed_on_stdout_and_exits_one() {
+    fn zit_handler_error_is_printed_on_stdout_and_exits_one() {
         let dir = indexed("explore-cli-error");
         assert_eq!(run(&[""], &dir.path),
                    (1, "Error: query must be a non-empty string\n".into(), String::new()));

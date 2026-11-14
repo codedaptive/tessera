@@ -1,7 +1,7 @@
 use super::affected_filter_matcher::affected_filter_matcher;
 
 #[test]
-fn glob_patterns_match_whole_paths_with_fork_semantics() {
+fn zut_glob_patterns_match_whole_paths_with_fork_semantics() {
     let paths = ["other/tests/test_math_utils.py", "tests/test_math_utils.py", "tests/unit/deep/test_math_utils.py", "tests/unit/test_math_utils.py", "checks/math_check.py", "tests/test_math_utils.py.bak", "tests/.hidden.py", "apps/web/e2e/login.spec.ts", "e2e/login.spec.ts", "xe2e/login.spec.ts"];
     for (pattern, expected) in [
         ("tests/**/*.py", vec![0, 1, 2, 3, 6]),
@@ -23,6 +23,6 @@ fn glob_patterns_match_whole_paths_with_fork_semantics() {
 }
 
 #[test]
-fn malformed_glob_returns_error() {
+fn zut_malformed_glob_returns_error() {
     assert!(affected_filter_matcher("[").is_err());
 }

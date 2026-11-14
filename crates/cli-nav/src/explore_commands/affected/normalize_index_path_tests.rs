@@ -2,7 +2,7 @@ use super::normalize_index_path::normalize_index_path;
 use std::path::Path;
 
 #[test]
-fn normalizes_index_paths() {
+fn zut_normalizes_index_paths() {
     let root = Path::new("/project");
     for (input, expected) in [
         ("src/util.ts", "src/util.ts"),

@@ -73,7 +73,7 @@ mod integration {
     }
 
     #[test]
-    fn path_spellings_find_transitive_test() {
+    fn zit_path_spellings_find_transitive_test() {
         let dir = indexed("affected-paths", &[
             ("src/util.ts", "export function util(x: number){ return x + 1; }\n"),
             ("src/helper.ts", "import { util } from './util';\nexport function helper(){ return util(1); }\n"),
@@ -86,59 +86,59 @@ mod integration {
     }
 
     #[test]
-    fn go_test_convention() {
+    fn zit_go_test_convention() {
         let dir = conventions();
         assert_eq!(quiet(&dir.path, &["math.go"]), ["math_test.go"]);
     }
 
     #[test]
-    fn python_and_jvm_test_conventions() {
+    fn zit_python_and_jvm_test_conventions() {
         let dir = conventions();
         assert_eq!(quiet(&dir.path, &["pkg/calc.py"]), ["pkg/test_calc.py"]);
         assert_eq!(quiet(&dir.path, &["src/main/kotlin/app/Calc.kt"]), ["src/test/kotlin/app/CalcTest.kt"]);
     }
 
     #[test]
-    fn google_cpp_unittest_convention() {
+    fn zit_google_cpp_unittest_convention() {
         let dir = conventions();
         assert_eq!(quiet(&dir.path, &["src/wire_format.h", "src/wire_format.cc"]), ["src/wire_format_unittest.cc"]);
     }
 
     #[test]
-    fn llvm_unittests_directory_convention() {
+    fn zit_llvm_unittests_directory_convention() {
         let dir = conventions();
         assert_eq!(quiet(&dir.path, &["include/llvm/ADT/FoldingSet.h", "lib/Support/FoldingSet.cpp"]), ["unittests/ADT/FoldingSet.cpp"]);
     }
 
     #[test]
-    fn explicit_filter_overrides_conventions() {
+    fn zit_explicit_filter_overrides_conventions() {
         let dir = conventions();
         assert_eq!(quiet(&dir.path, &["math.go", "--filter", "*_test.go"]), ["math_test.go"]);
         assert!(quiet(&dir.path, &["math.go", "--filter", "*.spec.ts"]).is_empty());
     }
 
     #[test]
-    fn glob_starstar_matches_zero_directories() {
+    fn zit_glob_starstar_matches_zero_directories() {
         let dir = globs();
         assert_eq!(quiet(&dir.path, &["math_utils.py", "--filter", "tests/**/*.py"]), ["other/tests/test_math_utils.py", "tests/test_math_utils.py", "tests/unit/deep/test_math_utils.py", "tests/unit/test_math_utils.py"]);
         assert_eq!(quiet(&dir.path, &["tests/test_math_utils.py", "--filter", "tests/**/*.py"]), ["tests/test_math_utils.py"]);
     }
 
     #[test]
-    fn glob_does_not_match_backup_suffix() {
+    fn zit_glob_does_not_match_backup_suffix() {
         let dir = globs();
         assert!(quiet(&dir.path, &["tests/test_math_utils.py.bak", "--filter", "tests/*.py"]).is_empty());
     }
 
     #[test]
-    fn slash_globs_match_directory_boundaries_at_any_depth() {
+    fn zit_slash_globs_match_directory_boundaries_at_any_depth() {
         let dir = globs();
         assert_eq!(quiet(&dir.path, &["src/login.ts", "--filter", "e2e/*.spec.ts"]), ["apps/web/e2e/login.spec.ts", "e2e/login.spec.ts"]);
         assert_eq!(quiet(&dir.path, &["math_utils.py", "--filter", "tests/*.py"]), ["other/tests/test_math_utils.py", "tests/test_math_utils.py"]);
     }
 
     #[test]
-    fn leading_slash_and_dot_slash_anchor_globs() {
+    fn zit_leading_slash_and_dot_slash_anchor_globs() {
         let dir = globs();
         for pattern in ["/tests/*.py", "./tests/*.py"] {
             assert_eq!(quiet(&dir.path, &["math_utils.py", "--filter", pattern]), ["tests/test_math_utils.py"]);
@@ -148,13 +148,13 @@ mod integration {
     }
 
     #[test]
-    fn trailing_slash_selects_descendants() {
+    fn zit_trailing_slash_selects_descendants() {
         let dir = globs();
         assert_eq!(quiet(&dir.path, &["math_utils.py", "--filter", "tests/"]), ["other/tests/test_math_utils.py", "tests/test_math_utils.py", "tests/unit/deep/test_math_utils.py", "tests/unit/test_math_utils.py"]);
     }
 
     #[test]
-    fn filename_patterns_custom_folders_and_dotfiles() {
+    fn zit_filename_patterns_custom_folders_and_dotfiles() {
         let dir = globs();
         assert_eq!(quiet(&dir.path, &["math_utils.py", "--filter", "test_*.py"]), ["other/tests/test_math_utils.py", "tests/test_math_utils.py", "tests/unit/deep/test_math_utils.py", "tests/unit/test_math_utils.py"]);
         assert_eq!(quiet(&dir.path, &["src/login.ts", "--filter", "*.spec.ts"]), ["apps/web/e2e/login.spec.ts", "e2e/login.spec.ts", "xe2e/login.spec.ts"]);
@@ -163,20 +163,20 @@ mod integration {
     }
 
     #[test]
-    fn uninitialized_project_reports_error() {
+    fn zit_uninitialized_project_reports_error() {
         let dir = TempDir::new("affected-uninitialized");
         assert_eq!(run(&["src/a.ts"], &dir.path, ""), (1, String::new(), format!("{} CodeGraph not initialized in {}\n", ASCII_GLYPHS.err, dir.path.display())));
     }
 
     #[test]
-    fn no_files_is_informational_unless_quiet() {
+    fn zit_no_files_is_informational_unless_quiet() {
         let dir = indexed("affected-empty", &[]);
         assert_eq!(run(&[], &dir.path, ""), (0, format!("{} No files provided. Use file arguments or --stdin.\n", ASCII_GLYPHS.info), String::new()));
         assert_eq!(run(&["--quiet"], &dir.path, ""), (0, String::new(), String::new()));
     }
 
     #[test]
-    fn stdin_is_trimmed_and_appended_after_positional_files() {
+    fn zit_stdin_is_trimmed_and_appended_after_positional_files() {
         let dir = indexed("affected-stdin", &[]);
         let (status, out, err) = run(&["src/first.ts", "--stdin", "--json"], &dir.path, "  ./src/second.ts  \n\n src/third.ts \r\n");
         assert_eq!((status, err.as_str()), (0, ""));
@@ -184,7 +184,7 @@ mod integration {
     }
 
     #[test]
-    fn invalid_filter_reports_pattern_and_exits() {
+    fn zit_invalid_filter_reports_pattern_and_exits() {
         let dir = indexed("affected-invalid-filter", &[]);
         let (status, out, err) = run(&["src/a.ts", "--filter", "["], &dir.path, "");
         assert_eq!((status, out.as_str()), (1, ""));
@@ -193,7 +193,7 @@ mod integration {
     }
 
     #[test]
-    fn help_flags_render_commander_help() {
+    fn zit_help_flags_render_commander_help() {
         let help = format!("Usage: {PROGRAM_NAME} affected [options] [files...]\n\n\
             Find test files affected by changed source files\n\nOptions:\n\
             \x20 -p, --path <path>     Project path\n\

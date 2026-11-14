@@ -55,7 +55,7 @@ mod integration {
     }
 
     #[test]
-    fn json_format_has_query_nodes_and_code_blocks() {
+    fn zit_json_format_has_query_nodes_and_code_blocks() {
         let dir = indexed("context-json");
         let value = json(&["--format", "json", TASK[0], TASK[1], TASK[2]], &dir.path);
         assert_eq!(value["query"], "parseToken expiry handling");
@@ -64,14 +64,14 @@ mod integration {
     }
 
     #[test]
-    fn max_nodes_one_bounds_the_symbol_set() {
+    fn zit_max_nodes_one_bounds_the_symbol_set() {
         let dir = indexed("context-max-one");
         let value = json(&["--format", "json", "--max-nodes", "1", TASK[0], TASK[1], TASK[2]], &dir.path);
         assert!(value["nodes"].as_array().unwrap().len() <= 1);
     }
 
     #[test]
-    fn no_code_omits_blocks_but_preserves_nodes() {
+    fn zit_no_code_omits_blocks_but_preserves_nodes() {
         let dir = indexed("context-no-code");
         let value = json(&["--format", "json", "--max-nodes", "8", "--no-code", TASK[0], TASK[1], TASK[2]], &dir.path);
         assert_eq!(value["codeBlocks"], serde_json::json!([]));
@@ -79,7 +79,7 @@ mod integration {
     }
 
     #[test]
-    fn default_format_is_markdown() {
+    fn zit_default_format_is_markdown() {
         let dir = indexed("context-markdown");
         let (status, out, err) = run(TASK, &dir.path);
         assert_eq!((status, err.as_str()), (0, ""));
@@ -89,21 +89,21 @@ mod integration {
     }
 
     #[test]
-    fn uninitialized_project_has_exact_diagnostic() {
+    fn zit_uninitialized_project_has_exact_diagnostic() {
         let dir = TempDir::new("context-uninitialized");
         assert_eq!(run(&["some", "task"], &dir.path),
             (1, String::new(), format!("{} CodeGraph not initialized in {}\n", ASCII_GLYPHS.err, dir.path.display())));
     }
 
     #[test]
-    fn unknown_format_has_exact_diagnostic() {
+    fn zit_unknown_format_has_exact_diagnostic() {
         let dir = indexed("context-bad-format");
         assert_eq!(run(&["--format", "yaml", "task"], &dir.path),
             (1, String::new(), format!("{} Unknown format \"yaml\" — use \"markdown\" or \"json\".\n", ASCII_GLYPHS.err)));
     }
 
     #[test]
-    fn invalid_max_nodes_has_exact_diagnostic() {
+    fn zit_invalid_max_nodes_has_exact_diagnostic() {
         for value in ["NaN", "0", "-2"] {
             assert_eq!(run(&["--max-nodes", value, "task"], Path::new("/")),
                 (1, String::new(), format!("{} --max-nodes expects a positive integer, got \"{value}\".\n", ASCII_GLYPHS.err)), "{value}");
@@ -111,32 +111,32 @@ mod integration {
     }
 
     #[test]
-    fn format_is_validated_before_max_nodes_and_initialization() {
+    fn zit_format_is_validated_before_max_nodes_and_initialization() {
         assert_eq!(run(&["--format", "yaml", "--max-nodes", "no", "task"], Path::new("/")),
             (1, String::new(), format!("{} Unknown format \"yaml\" — use \"markdown\" or \"json\".\n", ASCII_GLYPHS.err)));
     }
 
     #[test]
-    fn max_nodes_is_validated_before_initialization() {
+    fn zit_max_nodes_is_validated_before_initialization() {
         assert_eq!(run(&["--max-nodes", "no", "task"], Path::new("/")),
             (1, String::new(), format!("{} --max-nodes expects a positive integer, got \"no\".\n", ASCII_GLYPHS.err)));
     }
 
     #[test]
-    fn max_nodes_accepts_decimal_prefix_like_parse_int() {
+    fn zit_max_nodes_accepts_decimal_prefix_like_parse_int() {
         let dir = TempDir::new("context-parse-int");
         assert_eq!(run(&["--max-nodes", "3abc", "task"], &dir.path),
             (1, String::new(), format!("{} CodeGraph not initialized in {}\n", ASCII_GLYPHS.err, dir.path.display())));
     }
 
     #[test]
-    fn missing_task_is_a_commander_error() {
+    fn zit_missing_task_is_a_commander_error() {
         assert_eq!(run(&[], Path::new("/")),
             (1, String::new(), "error: missing required argument 'task'\n".into()));
     }
 
     #[test]
-    fn help_flags_print_commander_help_without_a_task() {
+    fn zit_help_flags_print_commander_help_without_a_task() {
         let help = format!("Usage: {PROGRAM_NAME} context [options] <task...>\n\n\
             Build context for a task: relevant symbols, relationships, and code blocks\n\nOptions:\n\
             \x20 -p, --path <path>         Project path\n\
@@ -166,7 +166,7 @@ mod integration {
     }
 
     #[test]
-    fn markdown_composes_formatter_and_call_paths_with_final_newline() {
+    fn zit_markdown_composes_formatter_and_call_paths_with_final_newline() {
         let dir = indexed_source("context-composition", concat!(
             "export function parseToken(t: string){ return parseTokenExpiry(t) + t.trim().length; }\n",
             "export function parseTokenExpiry(t: string){ return parseExpiryValue(t); }\n",
@@ -180,7 +180,7 @@ mod integration {
     }
 
     #[test]
-    fn markdown_includes_low_confidence_note_when_retrieval_is_weak() {
+    fn zit_markdown_includes_low_confidence_note_when_retrieval_is_weak() {
         let dir = indexed("context-low-confidence");
         let project = IndexedProject::open(&dir.path).unwrap();
         let (expected, low, _) = expected_markdown(&project, "expiry banana");

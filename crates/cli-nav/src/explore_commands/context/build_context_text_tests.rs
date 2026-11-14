@@ -31,7 +31,7 @@ mod integration {
     }
 
     #[test]
-    fn json_carries_the_task_nodes_and_code_blocks() {
+    fn zit_json_carries_the_task_nodes_and_code_blocks() {
         let dir = indexed("context-text-json");
         let project = IndexedProject::open(&dir.path).unwrap();
         let value = json(&project, None, true);
@@ -43,7 +43,7 @@ mod integration {
     }
 
     #[test]
-    fn without_code_the_blocks_are_empty_and_the_nodes_stay() {
+    fn zit_without_code_the_blocks_are_empty_and_the_nodes_stay() {
         let dir = indexed("context-text-no-code");
         let project = IndexedProject::open(&dir.path).unwrap();
         let value = json(&project, None, false);
@@ -53,7 +53,7 @@ mod integration {
     }
 
     #[test]
-    fn max_nodes_bounds_the_nodes() {
+    fn zit_max_nodes_bounds_the_nodes() {
         let dir = indexed("context-text-max-nodes");
         let project = IndexedProject::open(&dir.path).unwrap();
         assert_eq!(json(&project, Some(1), true)["nodes"].as_array().unwrap().len(), 1);
@@ -61,7 +61,7 @@ mod integration {
     }
 
     #[test]
-    fn markdown_has_the_heading_query_and_both_symbols_without_the_note() {
+    fn zit_markdown_has_the_heading_query_and_both_symbols_without_the_note() {
         let dir = indexed("context-text-markdown");
         let project = IndexedProject::open(&dir.path).unwrap();
         let text = build_context_text(&project, "parseToken parseTokenExpiry", None, true, false).unwrap();
@@ -74,7 +74,7 @@ mod integration {
     }
 
     #[test]
-    fn markdown_ends_with_the_low_confidence_note_on_common_words() {
+    fn zit_markdown_ends_with_the_low_confidence_note_on_common_words() {
         let dir = indexed("context-text-low");
         let project = IndexedProject::open(&dir.path).unwrap();
         let text = build_context_text(&project, "expiry banana", None, true, false).unwrap();
