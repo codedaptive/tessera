@@ -1,17 +1,13 @@
 //! `affected [files...]`: the test files that depend, directly or transitively, on changed files
 //! (`codegraph.ts:3018-3146` at `4fdda779`).
 
-use super::affected_filter_matcher::affected_filter_matcher;
-use super::collect_affected_tests::collect_affected_tests;
+use super::affected_report::affected_report;
 use super::normalize_index_path::normalize_index_path;
-use super::print_affected::print_affected;
-use crate::nav_commands::support::{js_parse_int, nav_error, open_nav_project, parse_nav_args, NavArgs};
+use crate::nav_commands::support::{nav_error, parse_nav_args, NavArgs};
 use ::cli_support::index_commands::resolve_project_path;
 use ::cli_support::Glyphs;
-use ::graph::graph::queries::GraphQueryManager;
-use ::shared::{is_test_path, PROGRAM_NAME};
+use ::shared::PROGRAM_NAME;
 use ::store::location::is_initialized;
-use ::tool_support::project::IndexedProject;
 use std::io::{Read, Write};
 use std::path::Path;
 
@@ -72,34 +68,9 @@ pub fn affected_command(
         Ok(changed) => changed,
         Err(error) => return nav_error(glyphs, err, &format!("{FAILURE}: {error}")),
     };
-    let quiet = options.options.contains_key("--quiet");
-    if changed.is_empty() {
-        if quiet {
-            return 0;
-        }
-        let c = &glyphs.colors;
-        let info = c.paint(c.blue, glyphs.info);
-        return match writeln!(out, "{info} No files provided. Use file arguments or --stdin.") {
-            Ok(()) => 0,
-            Err(error) => nav_error(glyphs, err, &format!("{FAILURE}: {error}")),
-        };
-    }
-    // An empty `--filter` is no filter, as the fork's truthiness test reads it.
-    let filter = match options.options.get("--filter").filter(|p| !p.is_empty()) {
-        None => None,
-        Some(pattern) => match affected_filter_matcher(pattern) {
-            Ok(matcher) => Some(matcher),
-            Err(error) => {
-                return nav_error(glyphs, err, &format!("Invalid --filter pattern \"{pattern}\": {error}"));
-            }
-        },
-    };
-    let is_test = |path: &str| filter.as_ref().map_or_else(|| is_test_path(path), |matches| matches(path));
-    let reported = open_nav_project(&root, glyphs, err)
-        .and_then(|project| report(project, &changed, &options, &is_test, glyphs, out));
-    match reported {
+    match affected_report(&changed, &options, &root, glyphs, out, err) {
         Ok(()) => 0,
-        Err(error) => nav_error(glyphs, err, &format!("{FAILURE}: {error}")),
+        Err(message) => nav_error(glyphs, err, &message),
     }
 }
 
@@ -117,27 +88,4 @@ fn changed_files(options: &NavArgs, root: &Path, input: &mut dyn Read) -> Result
         .map(|file| normalize_index_path(file, root))
         .filter(|file| !file.is_empty())
         .collect())
-}
-
-/// Walks the dependents of `changed` to `--depth` (`parseInt` of it, `"5"` when absent or empty), fails on
-/// the first store error the reads met, prints the report and closes the project.
-fn report(
-    project: IndexedProject,
-    changed: &[String],
-    options: &NavArgs,
-    is_test: &dyn Fn(&str) -> bool,
-    glyphs: &Glyphs,
-    out: &mut dyn Write,
-) -> Result<(), String> {
-    let depth = options.options.get("--depth").filter(|d| !d.is_empty()).map_or("5", String::as_str);
-    let queries = GraphQueryManager::new(project.graph());
-    let (tests, traversed) =
-        collect_affected_tests(changed, js_parse_int(depth), is_test, &mut |file| queries.get_file_dependents(file));
-    if let Some(error) = project.graph().take_error() {
-        return Err(error.to_string());
-    }
-    let json = options.options.contains_key("--json");
-    let quiet = options.options.contains_key("--quiet");
-    print_affected(changed, &tests, traversed, json, quiet, glyphs, out).map_err(|error| error.to_string())?;
-    project.close()
 }

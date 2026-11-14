@@ -2,7 +2,8 @@
 //! (`codegraph.ts:1630-1677` at `4fdda779`).
 
 use super::build_context_text::build_context_text;
-use crate::nav_commands::support::{js_parse_int, nav_error, open_nav_project, parse_nav_args};
+use super::context_options::context_options;
+use crate::nav_commands::support::{nav_error, open_nav_project, parse_nav_args};
 use ::cli_support::index_commands::resolve_project_path;
 use ::cli_support::Glyphs;
 use ::shared::PROGRAM_NAME;
@@ -56,19 +57,9 @@ pub fn context_command(
         let _ = writeln!(err, "error: missing required argument 'task'");
         return 1;
     }
-    let format = options.options.get("--format").map_or("markdown", String::as_str);
-    if format != "markdown" && format != "json" {
-        return nav_error(glyphs, err, &format!("Unknown format \"{format}\" — use \"markdown\" or \"json\"."));
-    }
-    let max_nodes = match options.options.get("--max-nodes") {
-        None => None,
-        Some(text) => match js_parse_int(text) {
-            // NaN fails `>= 1.0` too. The cast saturates, as a huge JavaScript limit never binds.
-            parsed if parsed >= 1.0 => Some(parsed as usize),
-            _ => {
-                return nav_error(glyphs, err, &format!("--max-nodes expects a positive integer, got \"{text}\"."));
-            }
-        },
+    let (json, max_nodes) = match context_options(&options) {
+        Ok(parsed) => parsed,
+        Err(message) => return nav_error(glyphs, err, &message),
     };
     let root = resolve_project_path(options.options.get("--path").map(String::as_str), cwd);
     if !is_initialized(&root) {
@@ -80,7 +71,7 @@ pub fn context_command(
     };
     let task = options.positionals.join(" ");
     let include_code = !options.options.contains_key("--no-code");
-    let printed = build_context_text(&project, &task, max_nodes, include_code, format == "json")
+    let printed = build_context_text(&project, &task, max_nodes, include_code, json)
         .and_then(|text| writeln!(out, "{text}").map_err(|error| error.to_string()));
     match printed.and_then(|()| project.close()) {
         Ok(()) => 0,

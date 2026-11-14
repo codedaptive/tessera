@@ -1,19 +1,45 @@
+//! The affected command's CLI and graph-walk boundary.
+
+use ::cli_support::ASCII_GLYPHS;
+use ::shared::PROGRAM_NAME;
+use std::path::Path;
+use crate::explore_commands::affected_command;
+
+fn run(args: &[&str], cwd: &Path, input: &str) -> (i32, String, String) {
+    let args = args.iter().map(|s| (*s).to_string()).collect::<Vec<_>>();
+    let mut out = Vec::new();
+    let mut err = Vec::new();
+    let status = affected_command(&args, cwd, &ASCII_GLYPHS, &mut input.as_bytes(), &mut out, &mut err);
+    (status, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
+}
+
+#[test]
+fn zut_help_flags_render_commander_help() {
+    let help = format!("Usage: {PROGRAM_NAME} affected [options] [files...]\n\n\
+        Find test files affected by changed source files\n\nOptions:\n\
+        \x20 -p, --path <path>     Project path\n\
+        \x20 --stdin               Read file list from stdin (one per line)\n\
+        \x20 -d, --depth <number>  Max dependency traversal depth (default: \"5\")\n\
+        \x20 -f, --filter <glob>   Glob for the files that count as tests, matched against\n\
+        \x20                       the whole name: \"*_test.go\" matches the file name at\n\
+        \x20                       any depth, \"e2e/*.spec.ts\" that folder at any depth,\n\
+        \x20                       \"/tests/**/*.py\" from the project root only\n\
+        \x20 -j, --json            Output as JSON\n\
+        \x20 -q, --quiet           Only output file paths, no decoration\n\
+        \x20 -h, --help            display help for command\n");
+    for flag in ["-h", "--help"] {
+        assert_eq!(run(&[flag], Path::new("/"), ""), (0, help.clone(), String::new()));
+    }
+}
+
 mod integration {
+    use super::run;
     use ::cli_support::ASCII_GLYPHS;
     use ::index::{index_repo, IndexOptions};
     use ::search::search::corpus::SearchWriter;
-    use ::shared::{test_support::TempDir, PROGRAM_NAME};
+    use ::shared::test_support::TempDir;
     use ::store::{location::database_path, Store};
     use std::path::Path;
-    use crate::explore_commands::affected_command;
-
-    fn run(args: &[&str], cwd: &Path, input: &str) -> (i32, String, String) {
-        let args = args.iter().map(|s| (*s).to_string()).collect::<Vec<_>>();
-        let mut out = Vec::new();
-        let mut err = Vec::new();
-        let status = affected_command(&args, cwd, &ASCII_GLYPHS, &mut input.as_bytes(), &mut out, &mut err);
-        (status, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
-    }
 
     fn indexed(label: &str, files: &[(&str, &str)]) -> TempDir {
         let dir = TempDir::new(label);
@@ -72,17 +98,37 @@ mod integration {
         ])
     }
 
-    #[test]
-    fn zit_path_spellings_find_transitive_test() {
-        let dir = indexed("affected-paths", &[
+    /// The fork's `cli-affected-paths` fixture: src/util.ts ← src/helper.ts ← src/helper.test.ts.
+    fn fork_paths(label: &str) -> TempDir {
+        indexed(label, &[
             ("src/util.ts", "export function util(x: number){ return x + 1; }\n"),
             ("src/helper.ts", "import { util } from './util';\nexport function helper(){ return util(1); }\n"),
             ("src/helper.test.ts", "import { helper } from './helper';\ntest('t', () => helper());\n"),
-        ]);
+        ])
+    }
+
+    #[test]
+    fn zit_path_spellings_find_transitive_test() {
+        let dir = fork_paths("affected-paths");
         let absolute = dir.path.join("src/util.ts");
         for path in ["src/util.ts", "./src/util.ts", absolute.to_str().unwrap()] {
             assert_eq!(quiet(&dir.path, &[path]), ["src/helper.test.ts"]);
         }
+    }
+
+    #[test]
+    fn zit_depth_flag_bounds_the_walk() {
+        let dir = fork_paths("affected-depth");
+        assert!(quiet(&dir.path, &["src/util.ts", "--depth", "1"]).is_empty());
+        assert_eq!(quiet(&dir.path, &["src/util.ts", "--depth", "2"]), ["src/helper.test.ts"]);
+        assert_eq!(quiet(&dir.path, &["src/util.ts"]), ["src/helper.test.ts"]);
+    }
+
+    #[test]
+    fn zit_path_flag_answers_for_the_indexed_project_from_another_cwd() {
+        let dir = fork_paths("affected-path-flag");
+        let (status, out, err) = run(&["src/util.ts", "-p", dir.path.to_str().unwrap(), "--quiet"], Path::new("/"), "");
+        assert_eq!((status, out.as_str(), err.as_str()), (0, "src/helper.test.ts\n", ""));
     }
 
     #[test]
@@ -190,24 +236,5 @@ mod integration {
         assert_eq!((status, out.as_str()), (1, ""));
         assert!(err.starts_with(&format!("{} Invalid --filter pattern \"[\": ", ASCII_GLYPHS.err)), "{err}");
         assert!(err.ends_with('\n'));
-    }
-
-    #[test]
-    fn zit_help_flags_render_commander_help() {
-        let help = format!("Usage: {PROGRAM_NAME} affected [options] [files...]\n\n\
-            Find test files affected by changed source files\n\nOptions:\n\
-            \x20 -p, --path <path>     Project path\n\
-            \x20 --stdin               Read file list from stdin (one per line)\n\
-            \x20 -d, --depth <number>  Max dependency traversal depth (default: \"5\")\n\
-            \x20 -f, --filter <glob>   Glob for the files that count as tests, matched against\n\
-            \x20                       the whole name: \"*_test.go\" matches the file name at\n\
-            \x20                       any depth, \"e2e/*.spec.ts\" that folder at any depth,\n\
-            \x20                       \"/tests/**/*.py\" from the project root only\n\
-            \x20 -j, --json            Output as JSON\n\
-            \x20 -q, --quiet           Only output file paths, no decoration\n\
-            \x20 -h, --help            display help for command\n");
-        for flag in ["-h", "--help"] {
-            assert_eq!(run(&[flag], Path::new("/"), ""), (0, help.clone(), String::new()));
-        }
     }
 }

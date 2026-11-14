@@ -5,8 +5,9 @@ use serde_json::{Map, Value};
 
 /// Joins the query words with one space and adds `maxFiles` as `parseInt(value, 10)`
 /// (`codegraph.ts:1607-1608` at `4fdda779`). A NaN count is left out: the handler reads
-/// NaN as unset (`tools.ts:5254`, `NaN || default`). An infinite count is sent as the
-/// largest finite number, which the handler's clamp maps to the same bound as infinity.
+/// NaN as unset (`tools.ts:5254`, `NaN || default`). A positive infinite count goes out as
+/// the largest finite number and a negative one as the smallest; the handler's clamp maps
+/// each to its bound, as it would the infinity.
 pub(super) fn explore_handler_args(parts: &[String], max_files: Option<&str>) -> Map<String, Value> {
     let mut args = Map::new();
     args.insert("query".to_string(), Value::from(parts.join(" ")));
