@@ -107,7 +107,7 @@ impl Indexed {
 }
 
 #[test]
-fn status_is_the_forks_heading_counts_and_sections() {
+fn rit_status_is_the_forks_heading_counts_and_sections() {
     // The query of golden status/text.txt (`status .`).
     let repo = indexed("status");
     let _status = status_calls();
@@ -127,7 +127,11 @@ fn status_is_the_forks_heading_counts_and_sections() {
         lines[8],
         "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar"
     );
-    assert_eq!(lines[9], "**Journal mode:** wal (concurrent reads safe)");
+    assert_eq!(
+        lines[9],
+        format!("**Running CodeGraph:** v{} (extraction {})", env!("CARGO_PKG_VERSION"), 28)
+    );
+    assert_eq!(lines[10], "**Journal mode:** wal (concurrent reads safe)");
     let kinds = lines
         .iter()
         .position(|l| *l == "**Nodes by Kind:**")
