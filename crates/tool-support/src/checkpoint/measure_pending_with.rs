@@ -2,31 +2,22 @@
 
 use std::path::Path;
 
-use ::repo_state::ChangesSinceIndexOptions;
 use ::repo_state::PendingChangeCounts;
 use ::server_core::projects::ProjectHandle;
+use ::source_files::ScanConfig;
 use ::store::Store;
 use ::store::StoreError;
 
 use crate::project::IndexedProject;
 
 /// The fork counts `getChangedFiles` (fork 4fdda779 checkpoint.ts:232-239): added + modified + removed. `measure`
-/// gets the open project's root and store with default options, so call arguments cannot redirect it; no answer or an
+/// gets the open project's root and store with the default scan settings, so call arguments cannot redirect it; an
 /// error is `None`, printed `pending=unknown`.
 pub(super) fn measure_pending_with(
     project: &IndexedProject,
-    measure: impl FnOnce(
-        &Path,
-        &Store,
-        &ChangesSinceIndexOptions<'_>,
-    ) -> Result<Option<PendingChangeCounts>, StoreError>,
+    measure: impl FnOnce(&Path, &Store, &ScanConfig) -> Result<PendingChangeCounts, StoreError>,
 ) -> Option<usize> {
-    match measure(
-        ProjectHandle::root(project),
-        project.graph().store(),
-        &ChangesSinceIndexOptions::default(),
-    ) {
-        Ok(Some(counts)) => Some(counts.added + counts.modified + counts.removed),
-        Ok(None) | Err(_) => None,
-    }
+    measure(ProjectHandle::root(project), project.graph().store(), &ScanConfig::default())
+        .ok()
+        .map(|counts| counts.added + counts.modified + counts.removed)
 }
