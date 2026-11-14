@@ -19,6 +19,8 @@ mod framework_reference;
 mod frameworks_named;
 mod index_options;
 mod index_phase;
+mod index_phase_label;
+mod index_phase_progress_name;
 mod index_pool_events;
 mod index_progress;
 mod index_repo;
@@ -77,6 +79,10 @@ mod extract_one_tests;
 mod flush_bundles_tests;
 #[cfg(test)]
 mod index_options_tests;
+#[cfg(test)]
+mod index_phase_label_tests;
+#[cfg(test)]
+mod index_phase_progress_name_tests;
 #[cfg(test)]
 mod index_repo_tests;
 #[cfg(test)]
