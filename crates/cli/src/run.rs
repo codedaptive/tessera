@@ -25,8 +25,9 @@ use std::io::IsTerminal;
 /// JSON value. `worktree-hook` runs the hook on stdio. `builder` runs the index builder of the state dir on
 /// stdio until stdin closes (the process the server's `BuilderClient` starts). `init`, `uninit`, `index` and
 /// `sync` maintain a project's index through owner APIs. `node`, `files`, `callers`, `callees`, `impact` and `query`
-/// navigate an existing index; `status` reports an index's statistics and `checkpoint` its freshness; each accepts
-/// `-h` or `--help` for command help. Every exact `--color` or
+/// navigate an existing index; `status` reports an index's statistics, `checkpoint` its freshness and `unlock` repairs
+/// its lock file; each accepts `-h` or `--help` for command help. `version` prints the version; `-v`, `-version`, `--version`
+/// and `-V` print it whatever follows them (codegraph.ts:170-173). Every exact `--color` or
 /// `--no-color` token is removed before dispatch. No command prints usage to stderr; an unknown command or option
 /// prints an error to stderr. Both return 1.
 pub fn run(args: Vec<String>) -> i32 {
@@ -70,6 +71,9 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         "node" | "files" | "callers" | "callees" | "impact" | "query" => run_navigation(command, args),
         "status" => run_in_cwd(::cli_index::status_command, args),
         "checkpoint" => run_in_cwd(::cli_nav::checkpoint_command::checkpoint_command, args),
+        "unlock" => run_in_cwd(::cli_index::unlock_command, args),
+        "version" => run_in_cwd(::cli_index::version_command, args),
+        "-v" | "-version" | "--version" | "-V" => run_in_cwd(::cli_index::version_command, &[]),
         _ => {
             if command.starts_with('-') {
                 eprintln!("error: unknown option '{command}'");
