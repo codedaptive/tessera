@@ -1,0 +1,15 @@
+"edge"	"class:TConsumer"	"method:TConsumer::ActivePanel"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::Run"	"contains"
+"edge"	"class:TPanel"	"method:TPanel::Refresh"	"contains"
+"edge"	"file:Unit1.pas"	"class:TConsumer"	"contains"
+"edge"	"file:Unit1.pas"	"class:TPanel"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TConsumer"	"TConsumer"	5	8	1	5	-	-	-	-	-
+"node"	"class"	"TPanel"	"TPanel"	4	4	1	39	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	13	0	0	-	-	-	false	-
+"node"	"method"	"ActivePanel"	"TConsumer::ActivePanel"	6	6	2	31	": TPanel"	-	false	-	"TPanel"
+"node"	"method"	"Refresh"	"TPanel::Refresh"	4	4	16	34	-	-	false	-	-
+"node"	"method"	"Run"	"TConsumer::Run"	7	7	2	16	-	-	false	-	-
+"node"	"module"	"Main"	"Main"	1	13	0	4	-	-	-	-	-
+"ref"	"method:TConsumer::Run"	"ActivePanel.Refresh"	"calls"	12	31
+"ref"	"method:TConsumer::Run"	"{recv@TConsumer}.ActivePanel"	"references"	12	31

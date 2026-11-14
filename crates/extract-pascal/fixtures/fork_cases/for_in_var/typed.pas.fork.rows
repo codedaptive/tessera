@@ -1,0 +1,14 @@
+"edge"	"class:TDecoy"	"method:TDecoy::Close"	"contains"
+"edge"	"class:THandleBox"	"method:THandleBox::Close"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDecoy"	"contains"
+"edge"	"file:Unit1.pas"	"class:THandleBox"	"contains"
+"edge"	"file:Unit1.pas"	"function:UseTyped"	"contains"
+"edge"	"file:Unit1.pas"	"module:Recv"	"contains"
+"node"	"class"	"TDecoy"	"TDecoy"	11	14	2	6	-	-	-	-	-
+"node"	"class"	"THandleBox"	"THandleBox"	6	9	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	35	0	0	-	-	-	false	-
+"node"	"function"	"UseTyped"	"UseTyped"	16	16	0	55	"(const AHandles: TArray<THandleBox>)"	-	false	false	-
+"node"	"method"	"Close"	"TDecoy::Close"	13	13	4	20	-	"public"	false	-	-
+"node"	"method"	"Close"	"THandleBox::Close"	8	8	4	20	-	"public"	false	-	-
+"node"	"module"	"Recv"	"Recv"	1	34	0	4	-	-	-	-	-
+"ref"	"function:UseTyped"	"lHandle.Close"	"calls"	31	4

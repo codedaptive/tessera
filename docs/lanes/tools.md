@@ -14,7 +14,7 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 - `src/context/` into `crates/tool-explore/src/explore/context/`: context assembly and formatting for explore.
 - The tool handlers in `src/mcp/tools.ts` into `crates/{tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src/handlers/`, one folder per tool.
 
-Status in one line: status, files, search, node, callers, callees, impact, explore and grep are on main; blast, orphans and suspects are not ported. "Tools served" has the table.
+Status in one line: status, files, search, node, callers, callees, impact, explore, grep and blast are on main; orphans and suspects are not ported. "Tools served" has the table.
 
 ## Boundary
 
@@ -154,7 +154,7 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 | `codegraph_files` | `handlers/files/handle_files.rs` | On main. |
 | `codegraph_status` | `handlers/status/handle_status.rs` | On main. |
 | `codegraph_grep` | `handlers/grep/grep_tool.rs`, `grep/` | On main (tools-grep). Explore-only surface, listed after `codegraph_files`. |
-| `codegraph_blast` | none | Not yet ported. |
+| `codegraph_blast` | `crates/tool-blast`: `handlers/blast/handle_blast.rs`, `blast_tool.rs`; `blast/`, `focus/`, `render/` | On main (tools-blast). Registered after `codegraph_grep`, as the fork registers its blast extension after the core tools; listed only when `CODEGRAPH_MCP_TOOLS` names it. |
 | `codegraph_orphans` | none | Not yet ported. |
 | `codegraph_suspects` | none | Not yet ported. |
 
@@ -255,7 +255,8 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `src/mcp/explore-session-state.ts` | `explore/session/` | On main, wired per session ("Trusted session context"). |
 | `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | On main. |
 | `queries-shared` (the part grep uses), `grep` | `queries_shared/`, `grep/` | On main (tools-grep). |
-| `blast`, `orphans`, `suspects` | none | Not ported. |
+| `blast` (blast, diff, focus, render) | `crates/tool-blast` (`blast/`, `focus/`, `render/`); the diff in `queries_shared/changed_files.rs` over `Vcs` | On main (tools-blast). |
+| `orphans`, `suspects` | none | Not ported. |
 | `fresh` (answer and index freshness) | `checkpoint/` | The checkpoint footer is served (S-112); the fresh wait is not ported. |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
 | `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools' (`team/settled.md` S-15). |
@@ -290,7 +291,7 @@ Each item says where the difference is recorded.
 8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
    roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
    statements count each. `make lines DIR=crates/<crate>` listed nothing by that count before the split (R-22 moves no file's size).
-9. **Not ported.** `blast`, `orphans`, `suspects`, the fresh wait, the dirty hash (`dirty=unknown`, S-112), and dead-code. See "Tools served".
+9. **Not ported.** `orphans`, `suspects`, the fresh wait, the dirty hash (`dirty=unknown`, S-112), and dead-code. See "Tools served".
 10. **Did-you-mean and aggregation notes.** `handlers/symbols/find_all_symbols.rs` follows the fork's
     `findAllSymbols` by its own file comment. No golden comparison is recorded for it here.
 
@@ -351,5 +352,5 @@ tools-index-root, then tools-explore-session with tools-explore-dedup-optin, the
 tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-test-tidy.
 
 1. **tools-cli-nav-entries** (S-48): done, integrated 2026-11-05 (122f2e2b); server wires the CLI half.
-2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (on main, 2026-11-05), `tools-blast` (blast, diff,
+2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (on main, 2026-11-05), `tools-blast` (on main, 2026-11-13: blast, diff,
    focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh`: its checkpoint footer is served (S-112); the fresh wait follows the server's sync handle, and the dirty hash follows `Vcs::content_ids`.

@@ -1,0 +1,34 @@
+"edge"	"class:THost"	"method:THost::Count"	"contains"
+"edge"	"class:THost"	"method:THost::Fire"	"contains"
+"edge"	"class:THost"	"method:THost::Read"	"contains"
+"edge"	"class:TOther"	"method:TOther::Count"	"contains"
+"edge"	"file:Unit1.pas"	"class:THost"	"contains"
+"edge"	"file:Unit1.pas"	"class:TOther"	"contains"
+"edge"	"file:Unit1.pas"	"function:Tidy"	"contains"
+"edge"	"file:Unit1.pas"	"import:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"module:Host"	"contains"
+"edge"	"function:THost::Fire::Outer"	"function:THost::Fire::Outer::Hidden"	"contains"
+"edge"	"function:Tidy"	"function:Tidy::Helper"	"contains"
+"edge"	"method:THost::Fire"	"function:THost::Fire::Outer"	"contains"
+"edge"	"method:THost::Fire"	"function:THost::Fire::Peer"	"contains"
+"node"	"class"	"THost"	"THost"	8	13	2	6	-	-	-	-	-
+"node"	"class"	"TOther"	"TOther"	15	18	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	60	0	0	-	-	-	false	-
+"node"	"function"	"Helper"	"Tidy::Helper"	51	53	2	6	"(N: Integer)"	-	-	-	-
+"node"	"function"	"Hidden"	"THost::Fire::Outer::Hidden"	30	32	4	8	"(N: Integer)"	-	-	-	-
+"node"	"function"	"Outer"	"THost::Fire::Outer"	28	36	2	6	-	-	-	-	-
+"node"	"function"	"Peer"	"THost::Fire::Peer"	38	42	2	6	-	-	-	-	-
+"node"	"function"	"Tidy"	"Tidy"	49	49	0	15	-	-	-	-	-
+"node"	"import"	"Lib"	"Lib"	5	5	5	8	"uses Lib;"	-	-	-	-
+"node"	"method"	"Count"	"THost::Count"	12	12	4	40	"(O: TObject): Integer"	"public"	false	-	"Integer"
+"node"	"method"	"Count"	"TOther::Count"	17	17	4	40	"(O: TObject): Integer"	"public"	false	-	"Integer"
+"node"	"method"	"Fire"	"THost::Fire"	11	11	4	19	-	"public"	false	-	-
+"node"	"method"	"Read"	"THost::Read"	10	10	4	19	-	"public"	false	-	-
+"node"	"module"	"Host"	"Host"	1	59	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Lib"	"imports"	5	5
+"ref"	"function:THost::Fire::Outer"	"Hidden"	"calls"	35	4
+"ref"	"function:THost::Fire::Peer"	"Helper"	"calls"	41	4
+"ref"	"function:THost::Fire::Peer"	"Hidden"	"calls"	40	4
+"ref"	"function:Tidy"	"Helper"	"calls"	56	2
+"ref"	"method:THost::Fire"	"{call@THost}.Outer"	"references"	45	2
+"ref"	"method:THost::Fire"	"{call@THost}.Peer"	"references"	46	2

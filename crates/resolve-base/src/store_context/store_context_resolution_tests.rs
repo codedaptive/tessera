@@ -254,3 +254,10 @@ fn a_remembered_answer_is_the_stores_answer() {
         assert_eq!(warm.list_directories(""), cold.list_directories(""));
     }
 }
+
+#[test]
+fn project_root_is_the_root_the_context_was_given() {
+    let t = TempStore::new("store-context-root");
+    let ctx = StoreContext::new(&t.store, "/work/app");
+    assert_eq!(ctx.project_root(), Some(std::path::PathBuf::from("/work/app")));
+}

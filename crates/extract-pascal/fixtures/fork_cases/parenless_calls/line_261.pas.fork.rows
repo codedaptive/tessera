@@ -1,0 +1,9 @@
+"edge"	"class:TBase"	"method:TBase::Setup"	"contains"
+"edge"	"file:Unit1.pas"	"class:TBase"	"contains"
+"edge"	"file:Unit1.pas"	"function:Helper"	"contains"
+"edge"	"file:Unit1.pas"	"module:Lib"	"contains"
+"node"	"class"	"TBase"	"TBase"	6	9	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	19	0	0	-	-	-	false	-
+"node"	"function"	"Helper"	"Helper"	11	11	0	17	-	-	false	false	-
+"node"	"method"	"Setup"	"TBase::Setup"	8	8	4	20	-	"public"	false	-	-
+"node"	"module"	"Lib"	"Lib"	1	18	0	4	-	-	-	-	-

@@ -1,0 +1,9 @@
+"edge"	"file:Unit1.pas"	"function:Helper"	"contains"
+"edge"	"file:Unit1.pas"	"function:Inner"	"contains"
+"edge"	"file:Unit1.pas"	"function:Log"	"contains"
+"edge"	"file:Unit1.pas"	"module:Lib"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	16	0	0	-	-	-	false	-
+"node"	"function"	"Helper"	"Helper"	6	6	0	29	"(N: Integer)"	-	false	false	-
+"node"	"function"	"Inner"	"Inner"	5	5	0	28	"(N: Integer)"	-	false	false	-
+"node"	"function"	"Log"	"Log"	7	7	0	31	"(const S: string)"	-	false	false	-
+"node"	"module"	"Lib"	"Lib"	1	15	0	4	-	-	-	-	-

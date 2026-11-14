@@ -1,0 +1,16 @@
+"edge"	"class:TBox<T: class>"	"method:TBox<T: class>::Clear"	"contains"
+"edge"	"class:TBox<T: class>"	"method:TBox<T: class>::Reset"	"contains"
+"edge"	"class:TOther"	"method:TOther::Clear"	"contains"
+"edge"	"class:TOther"	"method:TOther::Reset"	"contains"
+"edge"	"file:Unit1.pas"	"class:TBox<T: class>"	"contains"
+"edge"	"file:Unit1.pas"	"class:TOther"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"node"	"class"	"TBox<T: class>"	"TBox<T: class>"	6	10	2	6	-	-	-	-	-
+"node"	"class"	"TOther"	"TOther"	12	16	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	30	0	0	-	-	-	false	-
+"node"	"method"	"Clear"	"TBox<T: class>::Clear"	8	8	4	20	-	"public"	false	-	-
+"node"	"method"	"Clear"	"TOther::Clear"	14	14	4	20	-	"public"	false	-	-
+"node"	"method"	"Reset"	"TBox<T: class>::Reset"	9	9	4	20	-	"public"	false	-	-
+"node"	"method"	"Reset"	"TOther::Reset"	15	15	4	20	-	"public"	false	-	-
+"node"	"module"	"Unit1"	"Unit1"	1	29	0	4	-	-	-	-	-
+"ref"	"method:TBox<T: class>::Reset"	"{call@TBox}.Clear"	"references"	26	2

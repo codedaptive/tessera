@@ -1,14 +1,10 @@
 //! The repo anchor and the one call guard: the launch directory fixes the repository a session answers for,
 //! and every tool call names a `projectPath` inside it (spec items 4, 6 and 8).
 
-#[cfg(test)]
-mod unsafe_index_root_reason_tests;
 pub mod nearest_index_root;
 pub use nearest_index_root::nearest_index_root;
 #[cfg(test)]
 mod nearest_index_root_tests;
-pub mod unsafe_index_root_reason;
-pub use unsafe_index_root_reason::unsafe_index_root_reason;
 pub mod git_root_by_stat;
 pub mod index_root_admission;
 pub mod select_index_root_for_call;

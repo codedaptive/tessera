@@ -1,0 +1,10 @@
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"import:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	18	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	7	7	0	29	"(var S: string)"	-	false	false	-
+"node"	"import"	"Lib"	"Lib"	5	5	5	8	"uses Lib;"	-	-	-	-
+"node"	"module"	"Main"	"Main"	1	17	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Lib"	"imports"	5	5
+"ref"	"function:Run"	"Insert"	"calls"	13	2
+"ref"	"function:Run"	"Log"	"calls"	14	2

@@ -1,0 +1,33 @@
+"edge"	"class:TBuilder"	"method:TBuilder::Build"	"contains"
+"edge"	"class:TBuilder"	"method:TBuilder::Make"	"contains"
+"edge"	"class:TDecoy"	"method:TDecoy::Build"	"contains"
+"edge"	"class:TDecoy"	"method:TDecoy::Emit"	"contains"
+"edge"	"class:TDecoy"	"method:TDecoy::Write"	"contains"
+"edge"	"class:TLogger2"	"method:TLogger2::Emit"	"contains"
+"edge"	"class:TLogger2"	"method:TLogger2::Write"	"contains"
+"edge"	"class:TWirer"	"method:TWirer::CallEmit"	"contains"
+"edge"	"file:Unit1.pas"	"class:TBuilder"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDecoy"	"contains"
+"edge"	"file:Unit1.pas"	"class:TLogger2"	"contains"
+"edge"	"file:Unit1.pas"	"class:TWirer"	"contains"
+"edge"	"file:Unit1.pas"	"module:Wire"	"contains"
+"node"	"class"	"TBuilder"	"TBuilder"	5	5	1	69	-	-	-	-	-
+"node"	"class"	"TDecoy"	"TDecoy"	6	6	1	104	-	-	-	-	-
+"node"	"class"	"TLogger2"	"TLogger2"	4	4	1	89	-	-	-	-	-
+"node"	"class"	"TWirer"	"TWirer"	7	7	1	40	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	22	0	0	-	-	-	false	-
+"node"	"method"	"Build"	"TBuilder::Build"	5	5	48	64	-	-	false	-	-
+"node"	"method"	"Build"	"TDecoy::Build"	6	6	83	99	-	-	false	-	-
+"node"	"method"	"CallEmit"	"TWirer::CallEmit"	7	7	16	35	-	-	false	-	-
+"node"	"method"	"Emit"	"TDecoy::Emit"	6	6	16	48	"(const S: string)"	-	false	-	-
+"node"	"method"	"Emit"	"TLogger2::Emit"	4	4	18	50	"(const S: string)"	-	false	-	-
+"node"	"method"	"Make"	"TBuilder::Make"	5	5	18	47	"(N: Integer)"	-	false	-	-
+"node"	"method"	"Write"	"TDecoy::Write"	6	6	49	82	"(const S: string)"	-	false	-	-
+"node"	"method"	"Write"	"TLogger2::Write"	4	4	51	84	"(const S: string)"	-	false	-	-
+"node"	"module"	"Wire"	"Wire"	1	22	0	4	-	-	-	-	-
+"ref"	"method:TWirer::CallEmit"	"TBuilder.Make"	"calls"	20	2
+"ref"	"method:TWirer::CallEmit"	"TBuilder.Make().Build"	"calls"	20	2
+"ref"	"method:TWirer::CallEmit"	"{args@TWirer}.TLogger2.Create.Emit"	"references"	18	2
+"ref"	"method:TWirer::CallEmit"	"{args@TWirer}.TLogger2.Create.Write"	"references"	19	2
+"ref"	"method:TWirer::CallEmit"	"{recv@TWirer}.TLogger2.Create"	"references"	18	2
+"ref"	"method:TWirer::CallEmit"	"{recv@TWirer}.TLogger2.Create"	"references"	19	2

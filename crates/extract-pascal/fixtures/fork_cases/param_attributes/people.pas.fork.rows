@@ -1,0 +1,24 @@
+"edge"	"class:TPeopleController"	"method:TPeopleController::CreatePerson"	"contains"
+"edge"	"class:TPeopleController"	"method:TPeopleController::Find<T>"	"contains"
+"edge"	"class:TPeopleController"	"method:TPeopleController::Last"	"contains"
+"edge"	"class:TPeopleController"	"method:TPeopleController::Search"	"contains"
+"edge"	"class:TRec"	"field:TRec::A"	"contains"
+"edge"	"class:TRec"	"method:TRec::AfterRec"	"contains"
+"edge"	"class:TRec"	"method:TRec::CopyFrom"	"contains"
+"edge"	"class:TRec"	"method:TRec::Implicit"	"contains"
+"edge"	"file:Unit1.pas"	"class:TPeopleController"	"contains"
+"edge"	"file:Unit1.pas"	"class:TRec"	"contains"
+"edge"	"file:Unit1.pas"	"module:People"	"contains"
+"node"	"class"	"TPeopleController"	"TPeopleController"	13	24	2	6	-	-	-	-	-
+"node"	"class"	"TRec"	"TRec"	6	11	2	6	-	-	-	-	-
+"node"	"field"	"A"	"TRec::A"	7	7	4	15	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	29	0	0	-	-	-	false	-
+"node"	"method"	"AfterRec"	"TRec::AfterRec"	10	10	4	23	-	-	false	-	-
+"node"	"method"	"CopyFrom"	"TRec::CopyFrom"	9	9	4	49	"([ref] const Source: TRec)"	-	false	-	-
+"node"	"method"	"CreatePerson"	"TPeopleController::CreatePerson"	15	17	4	77	"([MVCFromBody] const Person: TPerson): IMVCResponse"	"public"	false	-	"IMVCResponse"
+"node"	"method"	"Find<T>"	"TPeopleController::Find<T>"	22	22	4	47	"(const [ref] Key: TKey): T"	"public"	false	-	"T"
+"node"	"method"	"Implicit"	"TRec::Implicit"	8	8	4	60	"(const [ref] Src: TRec)"	-	true	-	-
+"node"	"method"	"Last"	"TPeopleController::Last"	23	23	4	19	-	"public"	false	-	-
+"node"	"method"	"Search"	"TPeopleController::Search"	18	21	4	46	"(const [MVCFromQueryString('q', '')] Query: string;\n      [MVCFromHeader('X-Page')] [MVCInject] Page: Integer;\n      const [MVCFromQueryString('order',\n        'name')] Order: string): IMVCResponse"	"public"	false	-	"IMVCResponse"
+"node"	"module"	"People"	"People"	1	28	0	4	-	-	-	-	-
+"ref"	"class:TPeopleController"	"TMVCController"	"extends"	13	28

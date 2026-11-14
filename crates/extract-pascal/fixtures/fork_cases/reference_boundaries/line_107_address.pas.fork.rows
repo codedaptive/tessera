@@ -1,0 +1,23 @@
+"edge"	"class:TConsumer"	"field:TConsumer::Callback"	"contains"
+"edge"	"class:TConsumer"	"field:TConsumer::FPanel"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::Wire"	"contains"
+"edge"	"class:TPanel"	"method:TPanel::Series"	"contains"
+"edge"	"class:TSeries"	"method:TSeries::GetCount"	"contains"
+"edge"	"file:Unit1.pas"	"class:TConsumer"	"contains"
+"edge"	"file:Unit1.pas"	"class:TPanel"	"contains"
+"edge"	"file:Unit1.pas"	"class:TSeries"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TGet"	"contains"
+"node"	"class"	"TConsumer"	"TConsumer"	7	11	1	5	-	-	-	-	-
+"node"	"class"	"TPanel"	"TPanel"	6	6	1	46	-	-	-	-	-
+"node"	"class"	"TSeries"	"TSeries"	5	5	1	49	-	-	-	-	-
+"node"	"field"	"Callback"	"TConsumer::Callback"	9	9	2	17	-	-	-	-	-
+"node"	"field"	"FPanel"	"TConsumer::FPanel"	8	8	2	17	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	16	0	0	-	-	-	false	-
+"node"	"method"	"GetCount"	"TSeries::GetCount"	5	5	17	44	": Integer"	-	false	-	"Integer"
+"node"	"method"	"Series"	"TPanel::Series"	6	6	16	41	": TSeries"	-	false	-	"TSeries"
+"node"	"method"	"Wire"	"TConsumer::Wire"	10	10	2	17	-	-	false	-	-
+"node"	"module"	"Main"	"Main"	1	16	0	4	-	-	-	-	-
+"node"	"type_alias"	"TGet"	"TGet"	4	4	1	36	-	-	-	-	-
+"ref"	"method:TConsumer::Wire"	"{recv@TConsumer}.FPanel.Series"	"references"	15	45
+"ref"	"method:TConsumer::Wire"	"{ref@TConsumer}.FPanel.Series.GetCount"	"references"	15	45

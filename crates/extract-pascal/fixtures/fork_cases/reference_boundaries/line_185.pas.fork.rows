@@ -1,0 +1,16 @@
+"edge"	"class:TModel"	"method:TModel::Recalc"	"contains"
+"edge"	"class:TPanel"	"field:TPanel::Model"	"contains"
+"edge"	"file:Unit1.pas"	"class:TModel"	"contains"
+"edge"	"file:Unit1.pas"	"class:TModel"	"contains"
+"edge"	"file:Unit1.pas"	"class:TPanel"	"contains"
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TModel"	"TModel"	4	4	1	16	-	-	-	-	-
+"node"	"class"	"TModel"	"TModel"	6	6	1	38	-	-	-	-	-
+"node"	"class"	"TPanel"	"TPanel"	5	5	1	35	-	-	-	-	-
+"node"	"field"	"Model"	"TPanel::Model"	5	5	16	30	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	10	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	9	9	0	29	"(Panel: TPanel)"	-	-	-	-
+"node"	"method"	"Recalc"	"TModel::Recalc"	6	6	16	33	-	-	false	-	-
+"node"	"module"	"Main"	"Main"	1	10	0	4	-	-	-	-	-
+"ref"	"function:Run"	"{call}.:TPanel.Model.Recalc"	"references"	9	36

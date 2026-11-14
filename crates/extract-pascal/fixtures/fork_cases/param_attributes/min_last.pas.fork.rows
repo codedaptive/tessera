@@ -1,0 +1,19 @@
+"edge"	"class:TMin"	"method:TMin::After"	"contains"
+"edge"	"class:TMin"	"method:TMin::Before"	"contains"
+"edge"	"class:TMin"	"method:TMin::WithRef"	"contains"
+"edge"	"class:TNext"	"method:TNext::Other"	"contains"
+"edge"	"file:Unit1.pas"	"class:TMin"	"contains"
+"edge"	"file:Unit1.pas"	"class:TNext"	"contains"
+"edge"	"file:Unit1.pas"	"constant:CAfterClass"	"contains"
+"edge"	"file:Unit1.pas"	"module:Min"	"contains"
+"node"	"class"	"TMin"	"TMin"	6	11	2	6	-	-	-	-	-
+"node"	"class"	"TNext"	"TNext"	13	16	2	6	-	-	-	-	-
+"node"	"constant"	"CAfterClass"	"CAfterClass"	19	19	2	18	"= 1"	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	42	0	0	-	-	-	false	-
+"node"	"method"	"After"	"TMin::After"	10	10	4	20	-	"public"	false	-	-
+"node"	"method"	"Before"	"TMin::Before"	8	8	4	21	-	"public"	false	-	-
+"node"	"method"	"Other"	"TNext::Other"	15	15	4	20	-	"public"	false	-	-
+"node"	"method"	"WithRef"	"TMin::WithRef"	9	9	4	51	"(const [ref] AValue: Integer)"	"public"	false	-	-
+"node"	"module"	"Min"	"Min"	1	41	0	4	-	-	-	-	-
+"ref"	"method:TMin::After"	"Self.Before"	"calls"	34	2
+"ref"	"method:TMin::WithRef"	"Self.Before"	"calls"	29	2

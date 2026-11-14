@@ -1,0 +1,6 @@
+"edge"	"file:Console.dpr"	"import:SysUtils"	"contains"
+"edge"	"file:Console.dpr"	"module:Console"	"contains"
+"node"	"file"	"Console.dpr"	"Console.dpr"	1	4	0	0	-	-	-	false	-
+"node"	"import"	"SysUtils"	"SysUtils"	2	2	5	13	"uses SysUtils;"	-	-	-	-
+"node"	"module"	"Console"	"Console"	1	4	0	4	-	-	-	-	-
+"ref"	"file:Console.dpr"	"SysUtils"	"imports"	2	5
