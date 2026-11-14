@@ -11,12 +11,15 @@ use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::types::same_language_family;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
+use ::shared::Language;
 
 /// A `receiver.method` or `Class::method` call (fork `matchMethodCall`), in the fork's order: a dotted receiver typed
 /// by its declaration (`typed_receiver_call`) decides when it can; then a receiver naming a class
 /// (`class_receiver_strategy`); a receiver written as a type the project has nothing of (`JSONDecoder.decode`) stops
-/// here with no edge; then a receiver named after a class (`capitalized_receiver_strategy`); then a guess by the
-/// method's name (`method_name_strategy`).
+/// here with no edge; a Rust `module::function` path with a lowercase first segment (`fs::remove_file`,
+/// `task::spawn`) stops here too, since it names a function in a module, never a type's method (fork :25221-25225);
+/// then a receiver named after a class (`capitalized_receiver_strategy`); then a guess by the method's name
+/// (`method_name_strategy`).
 ///
 /// Rust-exclusive self, typed-receiver and path decisions run before this strategy; an unread binding's line is
 /// retained for the shared inference. The caller enables this for Swift and Rust only; other languages' exclusive
@@ -43,6 +46,12 @@ pub(crate) fn match_method_call(
             .get_nodes_by_name(receiver)
             .iter()
             .any(|n| same_language_family(n.language, r.language))
+    {
+        return None;
+    }
+    if r.language == Language::Rust
+        && !dotted
+        && receiver.starts_with(|c: char| c.is_ascii_lowercase() || c == '_')
     {
         return None;
     }
