@@ -19,6 +19,12 @@ fn file_at_revision_reply_rejects_output_over_64_mib() {
 }
 
 #[test]
+fn file_at_revision_reply_keeps_output_of_exactly_64_mib() {
+    let answer = file_at_revision_reply(GitReply::Ok(vec![b'x'; 64 * 1024 * 1024])).unwrap().unwrap();
+    assert_eq!(answer.len(), 67_108_864);
+}
+
+#[test]
 fn file_at_revision_reply_reports_missing_path() {
     assert_eq!(file_at_revision_reply(GitReply::Exit {
         status: Some(128), stderr: "fatal: path 'nope.txt' does not exist in '587f'\n".into(),
