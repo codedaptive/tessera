@@ -15,9 +15,10 @@ use crate::row::unresolved_reference_from_row;
 
 impl Store {
     /// The `unresolved_refs` rows with status `failed` whose `from_node_id` is any of `ids` and whose kind is any of
-    /// `kinds`, each with its `row_id`, ordered by node id, then row id (the fork's `externalConformances`, whose
-    /// callers pass `[Implements, Extends]`). One query per `IN_CHUNK` distinct ids; `text_in_chunks` sorts the ids
-    /// before chunking, so concatenating the chunks keeps that order. No ids or no kinds give no rows.
+    /// `kinds`, each with its `row_id`, ordered by node id, then row id (the fork's `externalConformances` fixes the
+    /// kinds to implements and extends, store.ts:134; this method takes them as `kinds`). One query per `IN_CHUNK`
+    /// distinct ids; `text_in_chunks` sorts the ids before chunking, so concatenating the chunks keeps that order. No
+    /// ids or no kinds give no rows.
     pub fn failed_references_from_nodes(
         &self,
         ids: &[&str],
