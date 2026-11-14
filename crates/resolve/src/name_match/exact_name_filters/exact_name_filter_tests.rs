@@ -1,3 +1,4 @@
+use crate::name_match::ExactNameMemo;
 use super::exact_name_filter::exact_name_filter;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{node, uref};
@@ -22,7 +23,8 @@ fn kept(language: Language, kind: EdgeKind, name: &str, line: Option<&str>, same
     }
     let mut r = uref("caller", name, kind.into(), "main", language, 1);
     r.column = 0;
-    let admits = exact_name_filter(&r, &ctx, same_name);
+    let memo = ExactNameMemo::default();
+    let admits = exact_name_filter(&r, &ctx, same_name, &memo);
     KINDS
         .into_iter()
         .filter(|&k| admits(&node("n", k, name, name, "other", language, 1)))
@@ -79,7 +81,7 @@ fn bare_r_call_drops_type_members() {
         ctx.add_file("main", line);
         let mut r = uref("caller", "range", EdgeKind::Calls.into(), "main", Language::R, 1);
         r.column = 0;
-        assert_eq!(exact_name_filter(&r, &ctx, &[])(&method), keeps, "{line}");
+        assert_eq!(exact_name_filter(&r, &ctx, &[], &ExactNameMemo::default())(&method), keeps, "{line}");
     }
     let kinds = kept(Language::R, EdgeKind::Calls, "range", Some("range(x)"), &[]);
     assert_eq!(kinds, [NodeKind::Function, NodeKind::Struct, NodeKind::Class, NodeKind::Constant]);

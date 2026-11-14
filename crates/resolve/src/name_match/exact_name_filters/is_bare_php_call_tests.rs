@@ -1,3 +1,4 @@
+use crate::name_match::ExactNameMemo;
 use super::is_bare_php_call::is_bare_php_call;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::uref;
@@ -8,7 +9,7 @@ fn bare_php(language: Language, kind: EdgeKind, line: &str, name: &str, column: 
     ctx.add_file("main.php", line);
     let mut r = uref("caller", name, kind.into(), "main.php", language, 1);
     r.column = column;
-    is_bare_php_call(&r, &ctx)
+    is_bare_php_call(&r, &ctx, &ExactNameMemo::default())
 }
 
 fn bare(line: &str, name: &str, column: u32) -> bool {
@@ -48,5 +49,5 @@ fn other_references() {
     assert!(!bare("Foo\\view()", "Foo\\view", 0));
     let ctx = MemoryContext::default();
     let r = uref("caller", "redirect", EdgeKind::Calls.into(), "absent.php", Language::Php, 1);
-    assert!(!is_bare_php_call(&r, &ctx));
+    assert!(!is_bare_php_call(&r, &ctx, &ExactNameMemo::default()));
 }

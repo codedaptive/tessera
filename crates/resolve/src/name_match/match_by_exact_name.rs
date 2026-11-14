@@ -4,6 +4,7 @@ use super::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
 use super::closest_copy::closest_copy;
 use super::compute_path_proximity::compute_path_proximity;
 use super::exact_name_filters::exact_name_filter;
+use super::exact_name_memo::ExactNameMemo;
 use super::find_best_match::find_best_match;
 use super::is_decisive_same_file_match::is_decisive_same_file_match;
 use super::method_call::rust_std_method_name;
@@ -84,11 +85,12 @@ fn confidence(
 /// shape filters candidates:
 /// bare calls reject methods; std-named chain methods need `self`/`Self` or a receiver sharing the owner's word. The
 /// other languages' filters are `exact_name_filter`'s: C/C++ macro calls, receiver-less JS-family and Go calls, bare
-/// PHP and Lua calls, and Java, Scala and Dart scope.
+/// PHP, R and Lua calls, and Java, Scala and Dart scope; the files they read go through the resolver's `exact` memo.
 pub fn match_by_exact_name(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     rust: &RustMemo,
+    exact: &ExactNameMemo,
 ) -> Option<ResolvedRef> {
     let objc = ObjcSite::read(r, ctx);
     let swift = SwiftCallSite::read(r, ctx);
@@ -97,7 +99,7 @@ pub fn match_by_exact_name(
     let shape = rust_call_shape(r, ctx);
     let in_scope = |n: &Node| !rust_bare || is_rust_name_in_scope(n, r, RustCx { ctx, memo: rust });
     let same_name = ctx.get_nodes_by_name(&r.reference_name);
-    let by_language = exact_name_filter(r, ctx, &same_name);
+    let by_language = exact_name_filter(r, ctx, &same_name, exact);
     let nodes: Vec<Node> = same_name
         .into_iter()
         .filter(|n| eligible(n, r))
