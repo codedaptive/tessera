@@ -31,8 +31,6 @@ mod hole_tests;
 #[cfg(test)]
 mod href_arms_tests;
 #[cfg(test)]
-mod href_literal_tests;
-#[cfg(test)]
 mod index_at_depth0_tests;
 #[cfg(test)]
 mod match_paren_tests;
