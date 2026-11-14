@@ -30,3 +30,17 @@ fn a_failed_measurement_is_unknown() {
     let project = TestProject::new("pending-with-err", &[], false);
     assert_eq!(measure_pending_with(&project.open(), |_, _, _| Err(StoreError::ReadOnly)), None);
 }
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn pending_respects_project_excludes() {
+        let project = TestProject::new("pending-excluded", &[], false);
+        std::fs::write(project.root().join("codegraph.json"), r#"{"exclude": ["private_gen/**"]}"#).unwrap();
+        std::fs::create_dir_all(project.root().join("private_gen")).unwrap();
+        std::fs::write(project.root().join("private_gen/b.rs"), "fn b() {}\n").unwrap();
+
+        assert_eq!(crate::checkpoint::measure_pending(&project.open()), Some(0));
+    }
+}

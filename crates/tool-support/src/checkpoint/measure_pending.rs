@@ -6,7 +6,8 @@ use super::measure_pending_with::measure_pending_with;
 use crate::project::IndexedProject;
 
 /// The served count: `measure_pending_with` over `count_changes_since_index`, counted inline on the caller's thread
-/// and the project's open store, with no worker, deadline or slot.
+/// and the project's open store, with no worker, deadline or slot, under the scan settings of the project's
+/// `codegraph.json`, as the sync's.
 pub fn measure_pending(project: &IndexedProject) -> Option<usize> {
     measure_pending_with(project, count_changes_since_index)
 }
