@@ -9,6 +9,7 @@
 //! private.
 
 mod await_job;
+mod await_job_until;
 mod builder_freshness;
 mod builder_push;
 mod builder_reply;
@@ -134,6 +135,8 @@ mod test_service;
 mod builder_test_support_tests;
 #[cfg(test)]
 mod await_job_tests;
+#[cfg(test)]
+mod await_job_until_tests;
 #[cfg(test)]
 mod builder_request_fences_tests;
 #[cfg(test)]
