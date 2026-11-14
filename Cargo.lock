@@ -297,13 +297,16 @@ version = "0.1.0"
 dependencies = [
  "cli",
  "cli-support",
+ "extract-base",
  "host-lock",
  "index",
  "repo-state",
+ "serde_json",
  "server-core",
  "server-host",
  "shared",
  "store",
+ "tool-support",
  "watcher",
 ]
 
@@ -2151,6 +2154,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "tool-blast"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "repo-state",
+ "search",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+ "vcs",
+]
+
+[[package]]
 name = "tool-explore"
 version = "0.1.0"
 dependencies = [
@@ -2244,6 +2262,7 @@ dependencies = [
  "shared",
  "source-files",
  "store",
+ "vcs",
 ]
 
 [[package]]
