@@ -66,14 +66,12 @@ mod integration {
     #[test]
     fn tool_fresh_bare_call_reports_read_only() {
         let project = pending_project("tool-fresh-bare");
-        let sync = RecordingSync::default();
         let tool = ProjectTool { name: "sample", definition, answer, worktree_notice: false };
         let call = wire_call(project.root(), project.root(), json!({"fresh": true}), &open_table());
 
         let result = tool.call(&call).unwrap();
 
         assert!(!result.is_error);
-        assert!(sync.0.lock().unwrap().is_empty());
         assert!(result.content[0].text.ends_with("Note: the index could not be synced (this session holds the index read-only); 1 file is pending, and this answer may not reflect them."), "{}", result.content[0].text);
     }
 

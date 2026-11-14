@@ -107,12 +107,10 @@ mod integration {
     #[test]
     fn tool_fresh_route_bare_call_reports_read_only() {
         let (_tmp, _root, call, tool) = fresh_fixture();
-        let sync = RecordingSync::default();
 
         let result = tool.call(&call).unwrap();
 
         assert!(!result.is_error, "{}", result.content[0].text);
-        assert!(sync.0.lock().unwrap().is_empty());
         assert!(result.content[0].text.ends_with("Note: the index could not be synced (this session holds the index read-only); 1 file is pending, and this answer may not reflect them."), "{}", result.content[0].text);
     }
 }
