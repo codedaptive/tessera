@@ -8,6 +8,7 @@ pub(super) mod edges_into;
 pub(super) mod edges_of_kind;
 pub(super) mod edges_out;
 pub(super) mod edges_out_of;
+pub(super) mod failed_references_by_tail;
 pub(super) mod failed_references_from_nodes;
 pub(super) mod failed_references_named;
 pub(super) mod file_by_path;
@@ -54,6 +55,8 @@ mod edges_of_kind_tests;
 mod edges_out_of_tests;
 #[cfg(test)]
 mod edges_out_tests;
+#[cfg(test)]
+mod failed_references_by_tail_tests;
 #[cfg(test)]
 mod failed_references_from_nodes_tests;
 #[cfg(test)]
