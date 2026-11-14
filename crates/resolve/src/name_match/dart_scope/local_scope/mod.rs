@@ -17,9 +17,12 @@ mod enclosing_block;
 mod end_of_constructor;
 mod end_of_statement;
 mod file_scopes;
+mod first_from;
 mod for_head_names;
 mod free_words;
 mod gate_dart_local;
+mod index_at;
+mod innermost;
 mod is_call_arguments;
 mod is_constructor_head;
 mod is_declaration_type;
@@ -28,6 +31,11 @@ mod is_js_space;
 mod is_space;
 mod is_type_body;
 mod is_word_char;
+mod lexer;
+mod lexer_blank;
+mod lexer_in_code;
+mod lexer_in_string;
+mod lexer_interpolation_brace;
 mod match_brackets;
 mod name_column;
 mod parameter_names;
@@ -71,11 +79,17 @@ mod end_of_statement_tests;
 #[cfg(test)]
 mod file_scopes_tests;
 #[cfg(test)]
+mod first_from_tests;
+#[cfg(test)]
 mod for_head_names_tests;
 #[cfg(test)]
 mod free_words_tests;
 #[cfg(test)]
 mod gate_dart_local_tests;
+#[cfg(test)]
+mod index_at_tests;
+#[cfg(test)]
+mod innermost_tests;
 #[cfg(test)]
 mod is_call_arguments_tests;
 #[cfg(test)]
@@ -92,6 +106,14 @@ mod is_space_tests;
 mod is_type_body_tests;
 #[cfg(test)]
 mod is_word_char_tests;
+#[cfg(test)]
+mod lexer_blank_tests;
+#[cfg(test)]
+mod lexer_in_code_tests;
+#[cfg(test)]
+mod lexer_in_string_tests;
+#[cfg(test)]
+mod lexer_interpolation_brace_tests;
 #[cfg(test)]
 mod match_brackets_tests;
 #[cfg(test)]
