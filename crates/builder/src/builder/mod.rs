@@ -85,6 +85,8 @@ mod require_absolute_root;
 mod root_key;
 mod run_job;
 mod run_jobs;
+mod seed_job;
+mod seed_or_build;
 mod service_shared;
 mod service_state;
 mod start_hold_watch;
@@ -252,6 +254,10 @@ mod root_key_tests;
 mod run_job_tests;
 #[cfg(test)]
 mod run_jobs_tests;
+#[cfg(test)]
+mod seed_job_tests;
+#[cfg(test)]
+mod seed_or_build_tests;
 #[cfg(test)]
 mod service_shared_tests;
 #[cfg(test)]
