@@ -106,6 +106,27 @@ fn bare_lua_call_drops_methods() {
     assert_eq!(kept(Language::Lua, EdgeKind::References, "tostring", None, &[]), KINDS);
 }
 
+/// Fork name-matcher.ts:14566,14579,7940-7961: a bare C# call inside `Current` drops another class's member and keeps
+/// its own; a Kotlin call written the same way keeps both.
+#[test]
+fn csharp_bare_call_keeps_only_members_in_scope() {
+    let mut ctx = MemoryContext::default();
+    let mut current = node("current", NodeKind::Class, "Current", "Current", "main", Language::Csharp, 1);
+    current.end_line = 3;
+    ctx.add_node(current);
+    ctx.add_file("main", "class Current {\n  void Run() { Helper(); }\n}\n");
+    let member =
+        |owner: &str| node("m", NodeKind::Method, "Helper", &format!("{owner}::Helper"), "o", Language::Csharp, 1);
+    let mut r = uref("caller", "Helper", EdgeKind::Calls.into(), "main", Language::Csharp, 2);
+    r.column = 15;
+    let memo = ExactNameMemo::default();
+    let admits = exact_name_filter(&r, &ctx, &[], &memo);
+    assert_eq!((admits(&member("Other")), admits(&member("Current"))), (false, true));
+    let mut kotlin = r.clone();
+    kotlin.language = Language::Kotlin;
+    assert!(exact_name_filter(&kotlin, &ctx, &[], &memo)(&member("Other")));
+}
+
 /// Fork name-matcher.ts:14621-14629: other languages keep every kind.
 #[test]
 fn other_languages_keep_every_kind() {
