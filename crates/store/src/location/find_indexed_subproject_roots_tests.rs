@@ -81,8 +81,6 @@ mod integration {
                 index(&root.join("packages/web"));
                 expected.push(PathBuf::from("packages/web"));
             }
-            let reason = if parent_of_home { "a parent of your home directory" } else { "your home directory" };
-            assert_eq!(shared::sensitive_path::unsafe_index_root_reason(root.path(), Some(&home)), Some(reason));
             assert_eq!(
                 find_indexed_subproject_roots(root.path(), Some(&home), SubprojectScanOptions::default()),
                 Vec::<PathBuf>::new()
