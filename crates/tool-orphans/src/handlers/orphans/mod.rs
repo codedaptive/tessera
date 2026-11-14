@@ -12,6 +12,8 @@ pub use orphans_definition::orphans_definition;
 pub use orphans_tool::OrphansTool;
 pub use read_orphans_args::read_orphans_args;
 #[cfg(test)]
+mod handle_orphans_tests;
+#[cfg(test)]
 mod orphans_definition_tests;
 #[cfg(test)]
 mod orphans_tool_call_tests;

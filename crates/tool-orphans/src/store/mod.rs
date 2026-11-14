@@ -11,10 +11,14 @@ pub use orphans_store_over::orphans_store_over;
 pub use orphans_store_over_type::OrphansStoreOver;
 
 #[cfg(test)]
+mod as_strs_tests;
+#[cfg(test)]
+mod failed_refs_over_tests;
+#[cfg(test)]
 mod fake_reads_tests;
 #[cfg(test)]
-mod nodes_tests;
+mod incoming_uses_over_tests;
 #[cfg(test)]
-mod edges_tests;
+mod orphans_store_over_orphans_store_tests;
 #[cfg(test)]
-mod references_tests;
+mod orphans_store_over_tests;

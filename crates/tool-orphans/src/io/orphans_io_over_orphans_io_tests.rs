@@ -62,3 +62,45 @@ fn search_forwards_pattern_and_limit_and_returns_error() {
     assert_eq!(io.search("x+", 19), Err("search failed".into()));
     assert_eq!(*calls.borrow(), [("x+".into(), 19)]);
 }
+
+// Real files on disk: integration (rule 11).
+mod integration {
+    use super::*;
+    use ::shared::test_support::TempDir;
+    use std::os::unix::fs::symlink;
+
+    fn source_at(root: &Path, path: &str) -> Option<String> {
+        let vcs = FakeVcs { calls: RefCell::new(vec![]), answer: Ok(None) };
+        OrphansIoOver { vcs: &vcs, root, merge_base: Revision("abc123".into()), search: &|_, _| Ok(SearchHits::default()) }.source(path)
+    }
+
+    #[test]
+    fn source_reads_a_file_inside_the_root() {
+        let root = TempDir::new("orphans-source-inside");
+        std::fs::create_dir_all(root.join("src")).unwrap();
+        std::fs::write(root.join("src/a.rs"), "fn a() {}\n").unwrap();
+        assert_eq!(source_at(&root.path, "src/a.rs"), Some("fn a() {}\n".into()));
+    }
+
+    #[test]
+    fn source_refuses_a_symlink_leading_outside_the_root() {
+        let root = TempDir::new("orphans-source-root");
+        let outside = TempDir::new("orphans-source-outside");
+        std::fs::write(outside.join("secret.rs"), "fn secret() {}\n").unwrap();
+        symlink(outside.join("secret.rs"), root.join("escape.rs")).unwrap();
+        assert_eq!(source_at(&root.path, "escape.rs"), None);
+    }
+
+    #[test]
+    fn source_of_a_missing_file_is_none() {
+        let root = TempDir::new("orphans-source-missing");
+        assert_eq!(source_at(&root.path, "gone.rs"), None);
+    }
+
+    #[test]
+    fn source_reads_invalid_utf8_lossily() {
+        let root = TempDir::new("orphans-source-lossy");
+        std::fs::write(root.join("bin.rs"), b"a\xffb\n").unwrap();
+        assert_eq!(source_at(&root.path, "bin.rs"), Some("a\u{fffd}b\n".into()));
+    }
+}

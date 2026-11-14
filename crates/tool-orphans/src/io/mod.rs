@@ -14,6 +14,8 @@ mod fake_vcs_tests;
 #[cfg(test)]
 mod mention_search_options_tests;
 #[cfg(test)]
-mod orphans_io_over_tests;
+mod orphans_io_over_orphans_io_tests;
 #[cfg(test)]
 mod search_hits_tests;
+#[cfg(test)]
+mod search_project_tests;
