@@ -15,7 +15,7 @@ fn checked_in_mappings() -> Vec<(String, String)> {
 }
 
 #[test]
-fn checked_in_normalise_rows_give_four_mappings_in_order() {
+fn checked_in_normalise_rows_give_six_mappings_in_order() {
     assert_eq!(
         checked_in_mappings(),
         vec![
@@ -24,6 +24,14 @@ fn checked_in_normalise_rows_give_four_mappings_in_order() {
             (
                 "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".to_string(),
                 "**Backend:** node:sqlite (Node built-in) — full WAL + FTS5".to_string(),
+            ),
+            (
+                "Backend:   PersistenceKit (SQLite) — full WAL + search sidecar".to_string(),
+                "Backend:   node:sqlite — built-in (full WAL)".to_string(),
+            ),
+            (
+                "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\"".to_string(),
+                "\"backend\":\"node-sqlite\"".to_string(),
             ),
             (
                 "v0.1.0 (extraction ".to_string(),
@@ -48,6 +56,34 @@ fn an_answer_differing_only_in_rows_1_5_and_10_compares_equal_after_normalising(
             .collect()
     };
     assert_eq!(compare_answer_sets(&set(fork), &set(&tessera)), vec![]);
+}
+
+#[test]
+fn cli_status_text_normalises_sidecar_backend_but_not_no_sidecar() {
+    let subs = checked_in_mappings();
+    let fork = "  Backend:   node:sqlite — built-in (full WAL)\n";
+    assert_ne!(
+        normalise_text("  Backend:   PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)", &subs),
+        fork
+    );
+    assert_eq!(
+        normalise_text("  Backend:   PersistenceKit (SQLite) — full WAL + search sidecar", &subs),
+        fork
+    );
+}
+
+#[test]
+fn cli_status_json_normalises_sidecar_backend_but_not_no_sidecar() {
+    let subs = checked_in_mappings();
+    let fork = concat!(r#"{"backend":"node-sqlite","journalMode":"wal"}"#, "\n");
+    assert_ne!(
+        normalise_text(r#"{"backend":"PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)","journalMode":"wal"}"#, &subs),
+        fork
+    );
+    assert_eq!(
+        normalise_text(r#"{"backend":"PersistenceKit (SQLite) — full WAL + search sidecar","journalMode":"wal"}"#, &subs),
+        fork
+    );
 }
 
 #[test]
