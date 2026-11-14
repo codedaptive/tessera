@@ -36,3 +36,11 @@ fn file_language_counts_reports_nonzero_languages() {
     let (_empty_dir, empty) = writer("layer-language-counts-empty");
     assert!(<Store as CountReads>::file_language_counts(&empty).unwrap().is_empty());
 }
+
+#[test]
+fn parsed_file_counts_reports_languages_with_files() {
+    let (_dir, store) = seeded("layer-parsed-counts");
+    assert_eq!(<Store as CountReads>::parsed_file_counts(&store).unwrap(), [(Language::Typescript, 2, 2)]);
+    let (_empty_dir, empty) = writer("layer-parsed-counts-empty");
+    assert!(<Store as CountReads>::parsed_file_counts(&empty).unwrap().is_empty());
+}
