@@ -79,6 +79,22 @@ fn a_call_is_sent_unchanged() {
     assert_eq!(calls[0].args, ["botlink", "call", "codegraph_status", stale.as_str()]);
 }
 
+/// A `call` asking for `fresh: true` reaches botlink with its JSON unchanged and is not skipped (parity-route-served-2,
+/// contract 5).
+#[test]
+fn a_fresh_call_is_sent_unchanged() {
+    let dir = side_dir("scenario-call-fresh");
+    let repo = side_path(&dir.path, "repo");
+    dir.write("fake/reply", &mcp_result("an answer", false));
+    let fresh = json!({"projectPath": repo, "fresh": true}).to_string();
+    let run = run_adapter(&dir.path, &["call", &repo, "codegraph_status", &fresh], &env_with(&dir.path, &[]));
+    assert_eq!(run.code, 0, "{run:?}");
+    assert!(!run.stderr.contains("skipped"), "{run:?}");
+    let calls = fake_calls(&dir.path);
+    assert_eq!(calls.len(), 1, "{calls:?}");
+    assert_eq!(calls[0].args, ["botlink", "call", "codegraph_status", fresh.as_str()]);
+}
+
 /// `index` of the side's repo with `extra` set; init answers, then status answers ready at once.
 fn index_with(dir: &TestDir, extra: &[(&str, &str)]) -> AdapterRun {
     dir.write("fake/reply.1", "init complete\n");
