@@ -28,7 +28,9 @@ const POLL_MS: u64 = 250;
 /// says why (the text's `Note:` line, on `err` with `-j`). After printing, a sync still running at the bound is
 /// waited for, up to CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS. Exit 0 fresh, 3 not fresh, 1 on an argument error, an
 /// uninitialized project or a failure; help is 0. Error lines carry the error glyph uncoloured, as the fork's
-/// extension commands print them.
+/// extension commands print them. While a machine server's builder holds the index's writer lock with files
+/// pending, `--fresh` retries until the CODEGRAPH_FRESH_TIMEOUT_MS bound and exits 3 (not fresh); a server sync
+/// route follows (work order server-cli-fresh-route).
 pub fn checkpoint_command(
     args: &[String],
     cwd: &Path,
