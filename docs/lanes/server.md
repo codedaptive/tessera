@@ -65,9 +65,11 @@ The useful seams are deliberately smaller than the list of implementation files:
 - `cli_host::{grep_command, blast_command, suspects_command}(args, cwd, glyphs, out, err) -> i32`: the CLI forms of
   the grep, blast and suspects tools (`crates/cli-host/src/tool_forms/`). Blast and suspects answer through
   `handle_blast` and `handle_suspects` on an `IndexedProject`; grep calls `grep_index` and the grep formatters,
-  since the CLI's exit codes must tell a bad pattern, a bad scope and zero hits apart. Each opens the nearest index
-  at or above `--path` (default the working directory); blast drops a nested git repository its index does not
-  cover. Arguments are parsed commander-style; failures are one `✗` or `error:` line on stderr and exit 1.
+  since the CLI's exit codes must tell a bad pattern, a bad scope and zero hits apart. Blast and suspects open the
+  nearest index at or above `--path` (default the working directory); blast drops a nested git repository its index
+  does not cover. Grep with `--path` opens that root only, with no upward walk; without it, the nearest index at or
+  above the working directory. Arguments are parsed commander-style; failures are one `✗` or `error:` line on
+  stderr and exit 1, except that a grep argument error also prints grep's two usage lines after it.
 
 ## Current serve wiring
 
