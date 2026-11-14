@@ -12,13 +12,11 @@ mod bind_lets;
 mod bind_matches;
 mod bind_param;
 mod bind_pattern;
-mod blank_rust_code;
 mod block_at;
 mod brace_events;
 mod expression_end;
 mod ident_at;
 mod is_binding_name;
-mod is_ident_char;
 mod opens_closure;
 mod pair_brackets;
 mod read_fns;
@@ -47,7 +45,6 @@ mod walk_top;
 mod word_at;
 mod word_hits;
 pub(crate) use angle_close::angle_close;
-pub(crate) use blank_rust_code::blank_rust_code;
 pub(crate) use ident_at::ident_at;
 pub(crate) use read_rust_scopes::read_rust_scopes;
 pub(crate) use rust_binding::RustBinding;
@@ -77,8 +74,6 @@ mod bind_param_tests;
 #[cfg(test)]
 mod bind_pattern_tests;
 #[cfg(test)]
-mod blank_rust_code_tests;
-#[cfg(test)]
 mod block_at_tests;
 #[cfg(test)]
 mod brace_events_tests;
@@ -88,8 +83,6 @@ mod expression_end_tests;
 mod ident_at_tests;
 #[cfg(test)]
 mod is_binding_name_tests;
-#[cfg(test)]
-mod is_ident_char_tests;
 #[cfg(test)]
 mod opens_closure_tests;
 #[cfg(test)]

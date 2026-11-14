@@ -41,6 +41,7 @@ mod base_url_apps;
 mod catch_all;
 mod commonjs;
 mod cross_file_visibility;
+mod csharp_project_usings;
 mod default_imports;
 mod export_bindings;
 mod frameworks_bridge;

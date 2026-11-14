@@ -19,6 +19,9 @@ use ::tool_nav::handlers::impact::handle_impact;
 use ::tool_nav::handlers::impact::impact_definition;
 use ::tool_node::handlers::node::handle_node;
 use ::tool_node::handlers::node::node_definition;
+use ::tool_orphans::handlers::orphans::handle_orphans;
+use ::tool_orphans::handlers::orphans::orphans_definition;
+use ::tool_orphans::handlers::orphans::OrphansTool;
 use ::tool_nav::handlers::search::handle_search;
 use ::tool_nav::handlers::search::search_definition;
 use ::tool_status::handlers::status::handle_status;
@@ -31,9 +34,9 @@ use ::tool_explore::registry::explore_tool::ExploreTool;
 use ::tool_support::registry::project_answer::ProjectAnswer;
 use ::tool_support::registry::project_tool::ProjectTool;
 
-/// Tools in fork listing order, including `GREP_TOOL` after files, then blast, which the fork registers as an
-/// extension after the core tools, then suspects: the fork loads extension folders by name, so `resolution`'s
-/// suspects follows `queries`' grep and blast. Explore adds trusted capability text.
+/// Tools in fork listing order, including `GREP_TOOL` after files, then blast and orphans, which the fork registers
+/// as extensions after the core tools, then suspects: the fork loads extension folders by name, so `resolution`'s
+/// suspects follows `queries`' grep, blast and orphans. Explore adds trusted capability text.
 /// `GrepTool` selects the fork's nearest index after shared project admission; the table uses
 /// `tools::project::open_indexed_project`.
 pub fn tool_registry() -> ToolRegistry {
@@ -86,6 +89,14 @@ pub fn tool_registry() -> ToolRegistry {
             name: "codegraph_blast",
             definition: blast_definition,
             answer: handle_blast,
+            worktree_notice: true,
+        },
+    }));
+    registry.register(Box::new(OrphansTool {
+        project: ProjectTool {
+            name: "codegraph_orphans",
+            definition: orphans_definition,
+            answer: handle_orphans,
             worktree_notice: true,
         },
     }));
