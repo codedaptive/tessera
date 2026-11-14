@@ -43,6 +43,7 @@ mod resolve_step;
 mod result_outcome;
 mod run_extraction_pool;
 mod scan_index_paths;
+mod stamp_index_build;
 mod summarize_scan_skips;
 mod synthesis_step;
 mod timed_out_bundle;
@@ -62,7 +63,8 @@ pub(crate) use {
     count_bundle::count_bundle, detect_framework_names::detect_framework_names, detection_context::DetectionContext,
     elapsed_ms::elapsed_ms, flush_bundles::flush_bundles, frameworks_named::frameworks_named, pool_shape::pool_shape,
     index_repo_with::index_repo_with, parse_budget::parse_budget, parse_timeout_entry::parse_timeout_entry,
-    resolve_scoped_step::resolve_scoped_step, resolve_step::resolve_step, synthesis_step::synthesis_step,
+    resolve_scoped_step::resolve_scoped_step, resolve_step::resolve_step, stamp_index_build::stamp_index_build,
+    synthesis_step::synthesis_step,
     watched::{run_watched_pool, PoolClock, PoolEvents, SystemClock}, with_bundle_batch::with_bundle_batch,
 };
 #[cfg(test)]
@@ -95,6 +97,8 @@ mod pool_shape_tests;
 mod resolve_scoped_step_tests;
 #[cfg(test)]
 mod resolve_step_tests;
+#[cfg(test)]
+mod stamp_index_build_tests;
 #[cfg(test)]
 mod synthesis_step_tests;
 #[cfg(test)]

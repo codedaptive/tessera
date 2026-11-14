@@ -5,7 +5,7 @@ use std::sync::atomic::AtomicBool;
 
 use super::index_repo_with::index_repo_with;
 use super::index_seams::IndexSeams;
-use super::{IndexOptions, IndexProgress, IndexResult};
+use super::{now_ms, stamp_index_build, IndexOptions, IndexProgress, IndexResult};
 use ::search::SearchSink;
 use ::store::Store;
 use ::store::StoreError;
@@ -33,10 +33,12 @@ use ::store::StoreError;
 ///
 /// Around the writes: with `options.git`, the git state is begun before discovery and, when the build succeeded,
 /// finished (`begin_git_index_state`, `finish_git_index_state`, as a full write). After them, cancelled or not,
-/// `search` is rebuilt from every node the store then holds; a sidecar failure is a warning in the result.
+/// `search` is rebuilt from every node the store then holds; a sidecar failure is a warning in the result. A build
+/// that succeeded with at least one file indexed then stamps `INDEXED_WITH_VERSION_KEY` and
+/// `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`) with the same `indexed_at` its rows got.
 ///
 /// Errors: a store write during extraction that fails ends the build with that error; a file's own failure never
-/// does. A store error during resolution does not: the extraction's rows stand, the result's `resolution` is
+/// does. A failed stamp write is ignored. A store error during resolution does not: the extraction's rows stand, the result's `resolution` is
 /// `ResolutionOutcome::Failed` and `success` is false. A synthesis failure, or a failure to clear the pending flag
 /// after it, is a warning in the result, never an error or `success = false`.
 pub fn index_repo(
@@ -47,5 +49,12 @@ pub fn index_repo(
     progress: &mut dyn FnMut(&IndexProgress),
     cancel: Option<&AtomicBool>,
 ) -> Result<IndexResult, StoreError> {
-    index_repo_with(root, store, options, search, progress, cancel, IndexSeams::default())
+    let indexed_at = options.indexed_at.unwrap_or_else(now_ms);
+    let options = IndexOptions { indexed_at: Some(indexed_at), ..options.clone() };
+    let result = index_repo_with(root, store, &options, search, progress, cancel, IndexSeams::default())?;
+    // The fork treats the stamp as advisory and never fails an index over it, so a failed write is dropped.
+    stamp_index_build(&result, &mut |key, value| {
+        let _ = store.set_metadata(key, value, indexed_at);
+    });
+    Ok(result)
 }
