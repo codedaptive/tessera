@@ -119,3 +119,25 @@ fn tools_status_changes_seam_renders_the_counts_or_the_unknown_line() {
     let failed = read_status_changes(&opened, |_, _, _| Err(unreadable()));
     assert!(status_text(failed).contains(&format!("\n{UNKNOWN_LINE}\n")));
 }
+
+// Real project and real measurement: integration (rule 11).
+mod integration {
+    use super::*;
+
+    #[test]
+    fn tools_status_changes_excludes_configured_folder_from_added_count() {
+        let project = TestProject::new("status-changes-scan-config", &[], false);
+        std::fs::write(project.root().join("codegraph.json"), r#"{"exclude":["generated/"]}"#)
+            .unwrap();
+        std::fs::create_dir_all(project.root().join("generated")).unwrap();
+        std::fs::write(project.root().join("main.rs"), "fn main() {}\n").unwrap();
+        std::fs::write(project.root().join("generated/output.rs"), "fn output() {}\n").unwrap();
+
+        let opened = project.open();
+        let changes = read_status_changes(&opened, |root, store, options| {
+            ::repo_state::changes_since_index(root, store, options)
+        })
+        .expect("measurement returns counts");
+        assert_eq!(changes.added, 1);
+    }
+}
