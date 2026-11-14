@@ -40,7 +40,6 @@ pub(super) fn read_status_facts_with_measure(
             .map(|(language, n)| (language.as_str().to_string(), n))
             .collect();
         files_by_language.sort();
-        let parsed_by_language = parsed_by_language(store.parsed_file_counts()?);
         // Project only the latest timestamp: status must not scan or decode whole file records for this value.
         let last_indexed_ms = store.last_indexed_at()?;
         Ok(StatusFacts {
@@ -56,7 +55,7 @@ pub(super) fn read_status_facts_with_measure(
             files_by_language,
             running_version: env!("CARGO_PKG_VERSION").to_string(),
             running_extraction_version: ::extract_base::EXTRACTION_VERSION,
-            parsed_by_language,
+            parsed_by_language: parsed_by_language(store.parsed_file_counts()?),
         })
     };
     read().map_err(|err| err.to_string())
