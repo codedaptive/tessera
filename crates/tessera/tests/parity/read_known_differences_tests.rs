@@ -58,14 +58,17 @@ fn malformed_rows_are_errors_naming_their_line() {
 }
 
 #[test]
-fn the_checked_in_list_has_corpus_answers_and_rows_1_5_and_10_normalised() {
+fn the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/parity/known-differences.tsv"
     ));
     let rows = read_known_differences(&text.unwrap()).unwrap();
     let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
-    assert_eq!(ids, ["1", "2", "3", "4", "5", "6", "10", "15", "16"]);
+    assert_eq!(
+        ids,
+        ["1", "2", "3", "4", "5", "6", "10", "15", "16", "18"]
+    );
     assert_eq!(
         rows[0].normalise,
         Some(("tessera ".into(), "codegraph ".into()))
@@ -87,8 +90,34 @@ fn the_checked_in_list_has_corpus_answers_and_rows_1_5_and_10_normalised() {
         ))
     );
     assert!(rows[6].answers.is_empty());
+    assert_eq!(
+        rows[9].normalise,
+        Some(("v0.1.0 (extraction ".into(), "v1.6.2 (extraction ".into()))
+    );
+    assert!(rows[9].answers.is_empty());
     let listed = [&rows[1], &rows[3], &rows[5], &rows[7], &rows[8]];
     assert!(listed
         .iter()
         .all(|r| r.normalise.is_none() && r.answers.is_empty()));
+}
+
+#[test]
+fn row_18_tracks_the_workspace_version() {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/parity/known-differences.tsv"
+    ))
+    .unwrap();
+    let rows = read_known_differences(&text).unwrap();
+    let mapping = rows
+        .iter()
+        .find(|row| row.id == "18")
+        .and_then(|row| row.normalise.as_ref());
+    assert_eq!(
+        mapping,
+        Some(&(
+            format!("v{} (extraction ", env!("CARGO_PKG_VERSION")),
+            "v1.6.2 (extraction ".to_string(),
+        ))
+    );
 }
