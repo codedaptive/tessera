@@ -27,7 +27,7 @@ Status in one line: status, files, search, node, callers, callees, impact, explo
 - `crate::server`: `Tool`, `ToolCall`, `SessionCall`, `ToolRegistry` (`crates/{server-core,server-host}/src/protocol/`); `OpenProjects`
   and `ProjectHandle` (`crates/server-core/src/projects/`); `project_as_any`; `index_root_admission`; `ToolAllowlist`.
 - `crate::sync`: `detect_worktree_index_mismatch`, `worktree_mismatch_notice`, `WorktreeIndexMismatch`,
-  `GitVcs` (re-exported from `vcs`; `crates/tool-support/src/registry/project_tool_call_with_answer.rs`), `SearchSink`, and `changes_since_index`
+  `GitVcs` (re-exported from `vcs`; `crates/tool-support/src/registry/project_tool_answer_call.rs`), `SearchSink`, and `changes_since_index`
   with `ChangesSinceIndexOptions` and `PendingChangeCounts` (`handlers/status/read_status_changes.rs`). Sync owns
   the builder, every index write and the change measurement.
 - `crate::shared`: `Node`, `Edge`, `NodeKind`, `EdgeKind`, `Language`, `FileRecord`, `is_test_path`,
@@ -53,7 +53,7 @@ One line per item. Paths are under `crates/{cli,graph,search,tool-explore,tool-g
 
 - `tool_registry()`: `registry/tool_registry.rs`. The tools the CLI's `serve` hands the server.
 - `ProjectTool`: `registry/project_tool.rs`. A handler served as the server's `Tool`; shares the admission path in
-  `registry/project_tool_call_with_answer.rs`.
+  `registry/project_tool_answer_call.rs`.
 - `ProjectAnswer`: `registry/project_answer.rs`. The answer function a project tool is served by.
 - `refuse_path_argument()`, `not_indexed_text()`: `registry/`. Refusal and not-indexed answers.
 
@@ -161,12 +161,18 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 `checkpoint` is served on every tool (S-112): `ProjectTool::definition` adds the `fresh` and `checkpoint` properties
 (`checkpoint/with_answer_checkpoint_properties.rs`), and `checkpoint: true` ends the answer with the fork's footer,
 `Checkpoint: head=<sha> dirty=<..> pending=<n> fresh=<..>` (`checkpoint/`, fork checkpoint.ts:415-423). A dirty tree
-prints `dirty=unknown` until tools hashes it with `vcs::Vcs::content_ids`. `fresh` is not served yet: it waits on the
-server's sync handle on `SessionCall` (S-112 step 3).
+prints `dirty=unknown` until tools hashes it with `vcs::Vcs::content_ids`. `fresh: true` is served (tools-fresh): before
+the answer, `checkpoint/fresh_checkpoint.rs` waits until nothing is pending, bounded by `CODEGRAPH_FRESH_TIMEOUT_MS`
+(default 30000, cap 600000; `resolve_fresh_timeout_ms.rs`), syncing through the session's `SessionCall` fresh-sync
+handle and polling every 250 ms (`wait_for_fresh.rs`, fork checkpoint.ts:320-376). The bound is soft: a sync that is
+running finishes before the wait ends. A bare `call` has no handle and only measures; with files pending it reports
+"this session holds the index read-only" (`read_only_sync_error.rs`). A `fresh: true` answer ends with the
+Checkpoint footer even without `checkpoint: true` (`append_checkpoint_footer.rs`).
 
-Each registered project tool passes the same admission path (`registry/project_tool_call_with_answer.rs`):
-index root, path-argument refusal, open, worktree-mismatch detection, the trusted focus argument, the answer, and
-the worktree notice. `codegraph_status` sets its worktree notice off because it prints its own warning.
+Each registered project tool passes the same admission path (`registry/project_tool_answer_call.rs`, behind
+`call_with_answer` and `call_with_session_answer`): index root, path-argument refusal, open, worktree-mismatch
+detection, the trusted focus argument, the fresh wait when `fresh: true`, the answer, the worktree notice, and the
+Checkpoint footer. `codegraph_status` sets its worktree notice off because it prints its own warning.
 
 ## Trusted session context
 
@@ -192,7 +198,7 @@ tool-session context").
   on only when one connection holds one durable context (tools-explore-dedup-optin, 2026-11-03; Kong K-15).
 - **Builder presence.** `SessionCall.has_builder` reports the engine's configuration, not readiness. It is set
   only from the engine. Tools pass it, through `call_in_session`, to the server's
-  `select_index_root_for_call` for every project tool and explore (`registry/project_tool_call_with_answer.rs`);
+  `select_index_root_for_call` for every project tool and explore (`registry/project_tool_answer_call.rs`);
   a bare `call` uses the no-builder rules. The plain `ToolCall` carries no such flag.
 
 The server strips `__cgSessionFocus`, `__cgSessionTools` and `_cgExploreSession` from wire arguments, and a wire
@@ -255,10 +261,11 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `src/mcp/explore-session-state.ts` | `explore/session/` | On main, wired per session ("Trusted session context"). |
 | `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | On main. |
 | `queries-shared` (the part grep uses), `grep` | `queries_shared/`, `grep/` | On main (tools-grep). |
+| grep's text stage (indexed files in scope, ripgrep, hit cap, JS pattern check) | tool-support `text_search/` | On main: moved down from tool-grep for grep and orphans (S-129). |
 | `blast` (blast, diff, focus, render) | `crates/tool-blast` (`blast/`, `focus/`, `render/`); the diff in `queries_shared/changed_files.rs` over `Vcs` | On main (tools-blast). |
 | `suspects` (`findSuspectsInDb`, the suspects report) | `crates/tool-suspects` (`suspects/`, `handlers/suspects/`) | On main (tools-suspects). |
 | `orphans` | none | Not ported. |
-| `fresh` (answer and index freshness) | `checkpoint/` | The checkpoint footer is served (S-112); the fresh wait is not ported. |
+| `fresh` (answer and index freshness) | `checkpoint/` | On main: the checkpoint footer (S-112) and the bounded fresh wait (tools-fresh). The dirty hash is not ported (`dirty=unknown`). |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
 | `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools' (`team/settled.md` S-15). |
 
@@ -292,7 +299,8 @@ Each item says where the difference is recorded.
 8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
    roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
    statements count each. `make lines DIR=crates/<crate>` listed nothing by that count before the split (R-22 moves no file's size).
-9. **Not ported.** `orphans`, the fresh wait, the dirty hash (`dirty=unknown`, S-112), and dead-code. See "Tools served".
+9. **Not ported.** `orphans`, the dirty hash (`dirty=unknown`, S-112), and dead-code. The fresh wait's bound is soft
+   ("Tools served"): a running sync is not cut off at the deadline, where the fork races it. See "Tools served".
 10. **Did-you-mean and aggregation notes.** `handlers/symbols/find_all_symbols.rs` follows the fork's
     `findAllSymbols` by its own file comment. No golden comparison is recorded for it here.
 
@@ -327,7 +335,7 @@ keeps 8 s. A test that needs the timeout to answer unknown is a `src` unit test 
 unit test: the lib test binary would race sync's two 8 s default assertions.
 
 ## codegraph_grep (tools-grep)
-- **The search.** `grep_index(project, pattern, &GrepOptions) -> Result<GrepResult, GrepError>` (`crates/tool-grep/src/grep/`). It is ripgrep-backed: `CODEGRAPH_RG` first, then `rg` on the PATH.
+- **The search.** `grep_index(project, pattern, &GrepOptions) -> Result<GrepResult, GrepError>` (`crates/tool-grep/src/grep/group/grep_index.rs`). Its text stage is tool-support's `text_search/` (S-129; `GrepOptions`, `GrepError`, the hit cap and the JS pattern check live there too). It is ripgrep-backed: `CODEGRAPH_RG` first, then `rg` on the PATH.
 - **Options.** `in`, `fixed`, `ignore_case` and `strict`, a 300-hit cap, `json`, and session focus.
 - **Each hit** carries its enclosing symbol and in-degree. There is a stale-file group.
 - **Renderers.** `format::{format_grep_result, zero_hit_note, grep_result_json}`.
@@ -341,7 +349,7 @@ unit test: the lib test binary would race sync's two 8 s default assertions.
 - **Sensitive paths.** The fork's sensitive-directory refusal at grep's two checks (grep-mcp.ts:45, 50) landed with
   tools-sensitive-path (7e310da1). The checks live in `shared::sensitive_path` (S-71 step 2): `validate_project_path`,
   `validate_project_path_with_home`, `sensitive_directory_refusal` and `sensitive_directory_refusal_with_home`. Their
-  callers are the registry's `refuse_sensitive_path` (`project_tool_call_with_answer.rs`) and `grep_tool_call.rs`;
+  callers are the registry's `refuse_sensitive_path` (`project_tool_answer_call.rs`) and `grep_tool_call.rs`;
   tools repoints both and deletes `crates/tool-support/src/sensitive_path/`. The tests stay beside the code in
   `shared` (S-75: no fixture above it).
 
@@ -354,4 +362,4 @@ tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-te
 
 1. **tools-cli-nav-entries** (S-48): done, integrated 2026-11-05 (122f2e2b); server wires the CLI half.
 2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (on main, 2026-11-05), `tools-blast` (on main, 2026-11-13: blast, diff,
-   focus, render), `tools-suspects` (on main, 2026-11-14), `tools-orphans`, and `tools-fresh`: its checkpoint footer is served (S-112); the fresh wait follows the server's sync handle, and the dirty hash follows `Vcs::content_ids`.
+   focus, render), `tools-suspects` (on main, 2026-11-14), `tools-orphans`, and `tools-fresh` (on main, 2026-11-14: the checkpoint footer and the bounded fresh wait; the dirty hash follows `Vcs::content_ids`).
