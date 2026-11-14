@@ -205,7 +205,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   `remove_directory(project_root) -> io::Result<()>`; and (store-dir-name-public) `code_graph_dir_name() -> String`,
   the fork's `codeGraphDirName()`: `CODEGRAPH_DIR` read on every call and validated as `database_path` validates it,
   without the per-project WSL choice, and `DEFAULT_CODEGRAPH_DIR` (`.codegraph`).
-  And (store-subproject-roots, S-150) `find_indexed_subproject_roots(root, home, SubprojectScanOptions) -> Vec<PathBuf>`,
+  And (store-subproject-roots, ordered in S-150 item 2) `find_indexed_subproject_roots(root, home, SubprojectScanOptions) -> Vec<PathBuf>`,
   the fork's `findIndexedSubprojectRoots`: the indexed sub-project roots beneath a workspace root. It returns nothing
   when `shared::sensitive_path::unsafe_index_root_reason(root, home)` refuses the root. Otherwise it walks depth-first
   in `read_dir` order, bounded by `max_depth` (the root's children are level 1; default 4) and `max` (default 64). It
