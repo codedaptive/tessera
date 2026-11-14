@@ -10,8 +10,10 @@
 //! builder service over JSON lines (a second builder in another process that holds nothing until the first lets go,
 //! and a maintenance window queued before a sync), the builder's search sidecar
 //! (built beside the index, following a sync, a sidecar failure that stays a warning), and the builder as a process
-//! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes).
+//! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes;
+//! a cold build parked by `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait).
 
+mod builder_cold_build_delay;
 mod builder_fences;
 mod builder_process;
 mod builder_process_support;
