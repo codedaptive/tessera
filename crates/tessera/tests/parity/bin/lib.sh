@@ -61,10 +61,10 @@ side_env() {
 }
 make_side_dirs() { mkdir "$PARITY_STATE" && mkdir "$PARITY_HOME"; }
 
-# require_release_bin <who>: returns 0 when TESSERA_BIN is a release build; else prints one line on stderr and returns
-# 3, the adapter's "not built" code. A counted run is judged on the binary users get, so a debug build is refused.
-# The workspace's [profile.release] sets strip = "symbols" (Cargo.toml), which removes every local symbol; a dev or
-# test build keeps thousands, listed by `nm -U` with a lowercase type letter. The mark travels with a copied binary.
+# require_release_bin <who>: returns 0 when TESSERA_BIN is an executable file with no local symbol; else prints one
+# line on stderr and returns 3, the adapter's "not built" code. A counted run is judged on the binary users get, so a debug build is refused.
+# The workspace's [profile.release] sets strip = "symbols" (Cargo.toml); a binary whose `nm -U` lists a symbol with a
+# lowercase type letter (a local symbol) is taken for a debug build. The mark travels with a copied binary.
 # nm's per-architecture header lines (`<file> (for architecture x):`) and blank lines carry no address and are skipped.
 require_release_bin() {
   _rb_bin=${TESSERA_BIN:-}

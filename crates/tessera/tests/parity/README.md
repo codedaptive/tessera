@@ -36,8 +36,8 @@ the version uses the first 12 hex digits of its SHA-256 and reports use `unknown
 A counted run (`PARITY_BURNDOWN` set) needs a release `TESSERA_BIN` (`cargo build --release -p tessera --bin
 tessera`): `run-harness.sh tessera` and `compare.sh` refuse any other binary with one line on stderr and exit 3,
 before any run folder or comparison. A release build is recognised by its symbols: the workspace's `[profile.release]` sets
-`strip = "symbols"`, which removes every local symbol, so `nm -U` must read the binary and list no symbol with a
-lowercase type letter; a dev or test build keeps thousands. The check holds for a copy of the binary. The driver of a
+`strip = "symbols"`, so the check wants `nm -U` to read the binary and list no symbol with a lowercase type letter (a
+local symbol); a binary that lists one is refused as a debug build. The check holds for a copy of the binary. The driver of a
 counted run exports `PARITY_BURNDOWN` for `run-harness.sh` as well as for `compare.sh`. The fork side is never gated.
 
 Each served query (status, files, search, callers, callees, impact, node, explore, grep, blast) goes through
