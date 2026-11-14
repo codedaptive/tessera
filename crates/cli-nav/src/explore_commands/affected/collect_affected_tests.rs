@@ -1,5 +1,5 @@
 //! `collect_affected_tests`: the breadth-first walk from changed files to the test files that depend on them
-//! (`codegraph.ts:3086-3117` at `4fdda779`).
+//! (`codegraph.ts:3084-3116` at `4fdda779`).
 
 use std::collections::{BTreeSet, HashSet, VecDeque};
 

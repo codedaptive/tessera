@@ -1,4 +1,4 @@
-//! `print_affected`: the affected command's report on stdout (`codegraph.ts:3119-3137` at `4fdda779`).
+//! `print_affected`: the affected command's report on stdout (`codegraph.ts:3118-3139` at `4fdda779`).
 
 use ::cli_support::Glyphs;
 use serde::Serialize;

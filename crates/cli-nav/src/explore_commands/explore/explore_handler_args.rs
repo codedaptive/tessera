@@ -4,7 +4,7 @@ use crate::nav_commands::support::js_parse_int;
 use serde_json::{Map, Value};
 
 /// Joins the query words with one space and adds `maxFiles` as `parseInt(value, 10)`
-/// (`codegraph.ts:1606-1607` at `4fdda779`). A NaN count is left out: the handler reads
+/// (`codegraph.ts:1607-1608` at `4fdda779`). A NaN count is left out: the handler reads
 /// NaN as unset (`tools.ts:5254`, `NaN || default`). An infinite count is sent as the
 /// largest finite number, which the handler's clamp maps to the same bound as infinity.
 pub(super) fn explore_handler_args(parts: &[String], max_files: Option<&str>) -> Map<String, Value> {
