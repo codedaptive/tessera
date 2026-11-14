@@ -1,10 +1,11 @@
 //! `member_check`: the implementation rules for a method or function (fork orphans.ts `findOrphans`, the
-//! requirement rule, the indexed-conformance check and the external-conformance table). `MemberCheck` and
-//! `member_check` share this file because their snake_case names are the same file name.
+//! requirement rule, the indexed-conformance check and the external-conformance table). Its result type,
+//! `MemberCheck`, is in member_check_kind.rs.
 
 use super::conforming_types::conforming_types;
 use super::counted_uses::counted_uses;
 use super::implements_indexed::implements_indexed;
+use super::member_check_kind::MemberCheck;
 use super::member_kinds::MEMBER_KINDS;
 use super::run_state::RunState;
 use super::{external_requirements, last_segment, OrphanNode};
@@ -13,14 +14,6 @@ use store::StoreError;
 
 /// Container kinds whose members are requirements.
 const REQUIREMENT_CONTAINER_KINDS: [&str; 3] = ["interface", "trait", "protocol"];
-
-/// What the implementation rules found for one candidate.
-pub(super) enum MemberCheck {
-    /// An implementation (or a requirement of a used container): excluded.
-    Implementation,
-    /// Not proven an implementation; with the external types its containing types conform to, when there are any.
-    Unproven(Option<Vec<String>>),
-}
 
 /// The implementation rules for `s`, in order; only a method or function is checked. Requirement: a containing
 /// interface, trait or protocol has a counted use (a guessed one counts). Indexed conformance: `implements_indexed`

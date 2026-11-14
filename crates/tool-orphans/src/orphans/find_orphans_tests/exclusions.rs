@@ -1,6 +1,6 @@
 use crate::orphans::find_orphans;
-use super::fake_orphans_io_tests::FakeIo;
-use super::fake_orphans_store_tests::{edge, file, node, FakeStore};
+use super::super::fake_orphans_io_tests::FakeIo;
+use super::super::fake_orphans_store_tests::{edge, file, node, FakeStore};
 use tool_support::queries_shared::ChangeStatus;
 
 #[test]

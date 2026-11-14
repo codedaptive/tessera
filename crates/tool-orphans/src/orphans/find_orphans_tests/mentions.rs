@@ -1,6 +1,6 @@
 use crate::orphans::{find_orphans, OrphansError, SearchHits, TextHit};
-use super::fake_orphans_io_tests::FakeIo;
-use super::fake_orphans_store_tests::{file, node, FakeStore};
+use super::super::fake_orphans_io_tests::FakeIo;
+use super::super::fake_orphans_store_tests::{file, node, FakeStore};
 use tool_support::queries_shared::ChangeStatus;
 
 fn hit(path: &str, line: u32, text: &str) -> TextHit { TextHit { path: path.into(), line, text: text.into() } }

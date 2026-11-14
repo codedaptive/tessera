@@ -35,6 +35,7 @@ mod load_uses;
 mod low_confidence;
 mod mark_site;
 mod member_check;
+mod member_check_kind;
 mod member_kinds;
 mod mention_batches;
 mod mention_check;
@@ -92,7 +93,19 @@ pub use search_hits::SearchHits;
 pub use text_hit::TextHit;
 
 #[cfg(test)]
+mod added_symbols_tests;
+#[cfg(test)]
+mod cached_nodes_tests;
+#[cfg(test)]
+mod classify_tests;
+#[cfg(test)]
+mod conforming_types_tests;
+#[cfg(test)]
 mod contains_word_tests;
+#[cfg(test)]
+mod counted_uses_tests;
+#[cfg(test)]
+mod escape_name_tests;
 #[cfg(test)]
 mod external_requirements_tests;
 #[cfg(test)]
@@ -104,27 +117,45 @@ mod fake_orphans_store_tests;
 #[cfg(test)]
 mod fake_vcs_tests;
 #[cfg(test)]
-mod find_orphans_added_tests;
+mod file_lines_tests;
 #[cfg(test)]
-mod find_orphans_evidence_tests;
+mod file_parse_tests;
 #[cfg(test)]
-mod find_orphans_exclusions_tests;
+mod file_text_tests;
 #[cfg(test)]
-mod find_orphans_mentions_tests;
-#[cfg(test)]
-mod find_orphans_uses_tests;
+mod find_orphans_tests;
 #[cfg(test)]
 mod has_attribute_tests;
 #[cfg(test)]
 mod has_mark_tests;
 #[cfg(test)]
+mod implements_indexed_tests;
+#[cfg(test)]
+mod inside_of_tests;
+#[cfg(test)]
+mod is_entry_tests;
+#[cfg(test)]
 mod is_guess_tests;
+#[cfg(test)]
+mod is_ident_char_tests;
+#[cfg(test)]
+mod is_test_tests;
 #[cfg(test)]
 mod language_key_tests;
 #[cfg(test)]
 mod last_segment_tests;
 #[cfg(test)]
+mod load_ancestors_tests;
+#[cfg(test)]
+mod load_containers_tests;
+#[cfg(test)]
+mod load_uses_tests;
+#[cfg(test)]
+mod member_check_tests;
+#[cfg(test)]
 mod mention_batches_tests;
+#[cfg(test)]
+mod mention_check_tests;
 #[cfg(test)]
 mod mention_pattern_bytes_tests;
 #[cfg(test)]
@@ -132,10 +163,24 @@ mod mention_pattern_tests;
 #[cfg(test)]
 mod names_in_line_tests;
 #[cfg(test)]
-mod orphans_error_tests;
+mod orphans_error_display_tests;
+#[cfg(test)]
+mod orphans_error_from_store_error_tests;
+#[cfg(test)]
+mod outside_count_tests;
 #[cfg(test)]
 mod ref_rank_tests;
 #[cfg(test)]
 mod run_orphans_tests;
 #[cfg(test)]
+mod run_state_new_tests;
+#[cfg(test)]
+mod search_once_tests;
+#[cfg(test)]
 mod span_lines_tests;
+#[cfg(test)]
+mod swift_group_tests;
+#[cfg(test)]
+mod unresolved_check_tests;
+#[cfg(test)]
+mod with_details_tests;

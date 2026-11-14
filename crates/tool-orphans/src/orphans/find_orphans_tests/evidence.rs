@@ -1,6 +1,6 @@
 use crate::orphans::{find_orphans, FailedRef};
-use super::fake_orphans_io_tests::FakeIo;
-use super::fake_orphans_store_tests::{file, node, FakeStore};
+use super::super::fake_orphans_io_tests::FakeIo;
+use super::super::fake_orphans_store_tests::{file, node, FakeStore};
 use tool_support::queries_shared::ChangeStatus;
 
 fn failed(name: &str, reference: &str, language: &str, path: &str, line: u32) -> FailedRef {
