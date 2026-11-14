@@ -83,7 +83,7 @@ From `crates/extract-base/src/lib.rs` and the submodule `mod.rs` files it `pub u
 Everything else (`decode`, `preparse`, `commonjs`, `cppmacro`, `js`, `markup`, `mybatis`, `sfc`, `liquid`) is
 `pub(crate)` or private: reached through the extraction entries.
 
-### How a caller runs it (the shape of `crates/index/src/index/extract_one_with.rs`, simplified)
+### How a caller runs it (the shape of `crates/index/src/index/extract_one.rs`, simplified)
 
 ```rust
 let source = read_bounded_source(&root.join(path))?;          // bytes: None when over the limit
@@ -94,7 +94,7 @@ let extraction = if source.bytes.is_none() {
     ExtractionResult { errors: vec![size_exceeded_error(path, source.stat.size)], ..Default::default() }
 } else {
     // sync's extract_from_source: the language step (kernel or markup route, walker fallback), then frameworks
-    let mut entry = extract_language_source_with(path, &text, language, &cancel); // the run's token
+    let mut entry = extract_language_source_with(path, &text, language, &cancel); // extract_one_with: the run's token (extract_one passes one never set)
     if let Ok(result) = &mut entry {
         append_frameworks(result, path, &text, language, &frameworks); // sync's; failures become warnings (S-62)
     }
