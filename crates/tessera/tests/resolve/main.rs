@@ -32,7 +32,8 @@
 //! Rust gates in `frameworks_rust_scope`), its Cargo workspace crate map (`frameworks_cargo_patterns`,
 //! `frameworks_cargo_walk`, `frameworks_cargo_grammar`), the seven-resolver default registry
 //! (`frameworks_global_registry`) and the default detectors on the parity pin (`frameworks_detection`), using
-//! `frameworks_support` fixtures. Self-inheritance namesakes are covered by the name-match unit tests, including
+//! `frameworks_support` fixtures. `sveltekit_navigation` runs SvelteKit's router and its three synthesis rows through
+//! a store index with framework extraction (`support::synth_index`). Self-inheritance namesakes are covered by the name-match unit tests, including
 //! `other_supertype_named_tests` and `owner_path_of_tests`, and by `frameworks_bridge`.
 
 mod aliases;
@@ -112,6 +113,7 @@ mod swift_try_initialized_locals;
 mod swift_type_path_calls;
 mod swift_type_visibility;
 mod swift_wrapped_call_receivers;
+mod sveltekit_navigation;
 mod synthesis_core;
 mod synthesis_interface;
 mod synthesis_interface_cap;

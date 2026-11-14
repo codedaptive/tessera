@@ -1,19 +1,24 @@
 //! A project indexed into a real store in a temp folder, kept open for callback-edge synthesis: the store-keeping
-//! variant of `store_index`. Files are written under a root, each file's extraction is written as one batch, the
-//! pending references are resolved by `resolve_store_references` over a `StoreContext`, and the temp folder, the
+//! variant of `store_index`. Files are written under a root, each file's extraction (`extract_language_source`, the
+//! language step of a cold index: the kernel, or the markup extractor for Svelte and the other markup languages) is
+//! written as one batch, the pending references are resolved by `resolve_store_references` over a `StoreContext`, and the temp folder, the
 //! `Store` and the root stay alive so a test can run one synthesis pass (`run`, over `graph` and `ctx`) or the whole
 //! store entry (`synthesize`) and read the synthesized edges back through public `Store` reads (`synthesized`).
+//! `with_frameworks` adds the detected frameworks' extraction to each file, as a cold index does.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use ::source_files::detect_language;
-use ::extract::extract_file;
+use ::extract::extract_language_source;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::import_resolver::JsImportResolver;
 use ::resolve_base::store_context::StoreContext;
 use ::resolve::store_driver::resolve_store_references;
 use ::resolve::synthesis::{synthesize_store, StoreSynthesisGraph, SynthesisGraph};
+use ::resolve::frameworks::{extract_frameworks, FrameworkRegistry, FrameworkResolver};
+use ::resolve_base::context::MemoryContext;
+use std::sync::Arc;
 use ::shared::{Edge, EdgeKind, FileRecord, Node, NodeKind};
 use ::store::{Store, StoreBatch};
 
@@ -68,6 +73,27 @@ pub fn metadata_json(edge: &Edge) -> String {
 impl SynthIndex {
     /// Indexes `files` into a fresh store and resolves it, with a `JsImportResolver` asked first when `with_imports`.
     pub fn new(files: &[(&str, &str)], with_imports: bool) -> Self {
+        Self::build(files, &[], with_imports, &[])
+    }
+
+    /// As `new` with imports, plus framework extraction as a cold index runs it: the default registry detects over the
+    /// project's files (sync's `detect_framework_names`), and each file's batch gains what the detected frameworks
+    /// extract from it (sync's `append_frameworks`), such as SvelteKit's route nodes. `disk` files (a `package.json`)
+    /// are written under the root for detection and the resolvers' reads, and are not indexed.
+    pub fn with_frameworks(files: &[(&str, &str)], disk: &[(&str, &str)]) -> Self {
+        let mut project = MemoryContext::default();
+        for (path, content) in files.iter().chain(disk) {
+            project.add_file(path, content);
+        }
+        Self::build(files, disk, true, &FrameworkRegistry::default().detect(&project))
+    }
+
+    fn build(
+        files: &[(&str, &str)],
+        disk: &[(&str, &str)],
+        with_imports: bool,
+        frameworks: &[Arc<dyn FrameworkResolver>],
+    ) -> Self {
         let dir = temp_dir();
         let root = dir.0.join("root");
         let store =
@@ -77,7 +103,7 @@ impl SynthIndex {
             std::fs::create_dir_all(full.parent().expect("a parent")).expect("create folders");
             std::fs::write(&full, content).expect("write the file");
             let language = detect_language(path, Some(content), None, None);
-            let mut found = extract_file(path, content, language)
+            let mut found = extract_language_source(path, content, language)
                 .unwrap_or_else(|e| panic!("extracting {path}: {e:?}"));
             // As `store_index` (the fork's builder, `extraction/index.ts`): each reference is stored with its file and
             // language.
@@ -85,6 +111,9 @@ impl SynthIndex {
                 r.file_path.get_or_insert_with(|| path.to_string());
                 r.language.get_or_insert(language);
             }
+            let added = extract_frameworks(path, content, language, frameworks);
+            found.nodes.extend(added.nodes);
+            assert!(added.references.is_empty() && added.failures.is_empty(), "framework extraction of {path}");
             let files = [record(path, content, &found)];
             store
                 .write_batch(&StoreBatch {
@@ -94,6 +123,9 @@ impl SynthIndex {
                     files: &files,
                 })
                 .expect("write the file's batch");
+        }
+        for (path, content) in disk {
+            std::fs::write(root.join(path), content).expect("write the disk file");
         }
         let index = SynthIndex {
             store,
