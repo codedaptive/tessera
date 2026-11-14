@@ -1,6 +1,7 @@
 //! Integration tests for `::index` over real temp folders: the git
 //! hooks and worktree helpers against real git repositories, the cold build of a repository into a store
-//! (a multi-language repository read back, resolution of a Swift and TypeScript one in a cold build and a sync,
+//! (a multi-language repository read back, `.inc` files read as Pascal or PHP by content or `codegraph.json` through
+//! a cold build and a sync, resolution of a Swift and TypeScript one in a cold build and a sync,
 //! determinism, and the measurement of `src/`, run by hand), and the
 //! incremental sync (a synced store against a cold build of the same tree, a wiped row healed by a whole-tree
 //! sync, named paths, git state, and the
@@ -31,6 +32,7 @@ mod index_discovery_summary;
 mod index_measurement;
 mod index_pipeline;
 mod index_resolution;
+mod pascal_includes;
 mod support;
 mod support_tests;
 mod test_child;
