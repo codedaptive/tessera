@@ -61,7 +61,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `path_aliases` | `load_project_aliases`, `load_nearest_aliases`, `apply_aliases`, `alias_and_base_url_candidates`, `AliasMap`, `AliasPattern` |
 | `workspace_packages` | `load_workspace_packages`, `resolve_workspace_import`, `workspace_targets_of`, `workspace_fingerprint`, `workspace_package_dir_of`, `WorkspacePackages`, `PackageEntries`, `WorkspaceImportTargets` |
 | `project_config` | `ProjectConfig` (per-run cache of root aliases, nearest aliases, workspace packages, manifest scopes; `is_declared_package`) |
-| `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang` |
+| `strip_comments` | `strip_comments_for_regex`, `blank_string_contents`, `is_regex_start_before`, `CommentLang`; at the crate root, `blank_rust_code` and `is_ident_char` (S-149) |
 | `type_parameters` | `gate_type_parameter`, `type_parameters_in_scope`, `TypeParameterMemo` |
 | `resurrect_ref` | `resurrect_ref_from_dropped_edge` |
 | `swift::module` | `swift_module`, `swift_module_identity`, `swift_module_name`, `ModuleOf` |
@@ -248,7 +248,9 @@ to both products, it brings its guards.
 - `strip_comments/` per-language comment blanking (Python docstrings, Ruby `=begin`, nested Rust blocks, Go raw strings,
   Erlang `%`, the C family) and `blank_string_contents` with the regex-literal heuristic; output keeps its byte length
   and newlines. The fork's UTF-16 offsets become byte offsets here (a blanked multi-byte character is as many spaces as
-  it has bytes).
+  it has bytes). At the crate root, `blank_rust_code` blanks a Rust source's comments and literal contents for resolve's
+  Rust scope readers, and `is_ident_char` is the byte test for a Rust identifier. Both moved here from resolve so
+  that graph can call them too (S-149).
 - `type_parameters/` a name an enclosing declaration declares as a type parameter (read from declaration heads: after
   the name, before it, a Go receiver, a C++ `template <...>` head) is that parameter: `resolve_one` returns nothing for
   it. The memo lives on the `ReferenceResolver` (`clear_caches` drops it). The fork's Scala gates and its C++ gate for a
