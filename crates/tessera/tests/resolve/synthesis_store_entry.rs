@@ -1,5 +1,5 @@
 //! Callback-edge synthesis: the three ported registry rows and their language gates
-//! (4fdda779 callback-synthesizer.ts:5368,5378-5382,5396-5399), and `synthesize_store`
+//! (4fdda779 callback-synthesizer.ts:5368,5377-5381,5396-5399), and `synthesize_store`
 //! on small Swift and Rust projects (`support::synth_index`), which stores the interface
 //! edges and returns their count (4fdda779 callback-synthesizer.ts:5699-5719).
 
@@ -32,7 +32,7 @@ fn rows(edges: &[Edge]) -> Vec<String> {
     out
 }
 
-// 4fdda779 callback-synthesizer.ts:5368,5378-5382,5396-5399: merge order.
+// 4fdda779 callback-synthesizer.ts:5368,5377-5381,5396-5399: merge order.
 #[test]
 fn the_registry_has_three_passes_in_merge_order() {
     let names: Vec<&str> = synth_passes().iter().map(|p| p.name).collect();

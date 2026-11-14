@@ -1,4 +1,4 @@
-//! `conditional_loader`: the loader of a conditional's one loading branch (4fdda779 frameworks/react.ts:787-816).
+//! `conditional_loader`: the loader of a conditional's one loading branch (4fdda779 frameworks/react.ts:788-817).
 
 use super::loader_of::loader_of;
 use super::match_bracket::match_bracket;

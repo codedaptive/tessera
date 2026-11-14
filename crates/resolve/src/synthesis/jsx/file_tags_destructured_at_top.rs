@@ -1,7 +1,8 @@
 //! `FileTags::destructured_at_top` (4fdda779 callback-synthesizer.ts:2724-2738).
 
 use super::file_tags::FileTags;
-use super::top_level_patterns::{patterns_bind, top_level_patterns};
+use super::patterns_bind::patterns_bind;
+use super::top_level_patterns::top_level_patterns;
 
 impl FileTags<'_> {
     /// Whether the file destructures `name` at its top (`top_level_patterns`), once per name. Read only off code: a

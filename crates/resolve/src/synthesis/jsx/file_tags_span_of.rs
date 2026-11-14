@@ -5,7 +5,7 @@ use std::rc::Rc;
 use ::shared::Node;
 
 use super::file_tags::FileTags;
-use super::span_tags::{span_tags, SpanTags};
+use super::span_tags::SpanTags;
 
 impl FileTags<'_> {
     /// The tags of `func`'s lines. Functions that span the same lines share them (every function of a minified
@@ -27,7 +27,7 @@ impl FileTags<'_> {
                 if kept { text } else { "" }
             })
             .collect();
-        let names = Rc::new(span_tags(text.join("\n"), func.start_line));
+        let names = Rc::new(SpanTags::new(text.join("\n"), func.start_line));
         self.spans.borrow_mut().insert(key, Rc::clone(&names));
         names
     }

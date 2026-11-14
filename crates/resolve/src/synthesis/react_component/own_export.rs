@@ -1,4 +1,4 @@
-//! `own_export`: the local name a module's own `export` gives a name (4fdda779 frameworks/react.ts:592-604).
+//! `own_export`: the local name a module's own `export` gives a name (4fdda779 frameworks/react.ts:606-620).
 
 use ::resolve_base::local_export_aliases;
 use regex::Regex;

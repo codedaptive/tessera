@@ -3,7 +3,7 @@
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 
-use super::component_kinds::is_component_kind;
+use super::is_component_kind::is_component_kind;
 use super::handed_component::handed_component;
 
 /// The function the value holds (`const Application = observer(function Application() {…})`): an inner component,

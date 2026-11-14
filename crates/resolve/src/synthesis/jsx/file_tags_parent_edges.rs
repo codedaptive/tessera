@@ -7,8 +7,8 @@ use ::shared::{Edge, Node};
 
 use super::file_tags::FileTags;
 use super::jsx_child::jsx_child;
-use super::jsx_file::ImportsOf;
-use super::jsx_languages::MAX_JSX_CHILDREN;
+use super::imports_of::ImportsOf;
+use super::max_jsx_children::MAX_JSX_CHILDREN;
 use super::push_rendered::push_rendered;
 
 impl FileTags<'_> {

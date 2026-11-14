@@ -1,5 +1,5 @@
 //! `block_value`: what a function body hands back from its first top-level `return` (4fdda779
-//! frameworks/react.ts:1721-1761, with `declare`).
+//! frameworks/react.ts:1706-1761, with `declare`).
 
 use std::sync::LazyLock;
 
@@ -7,9 +7,11 @@ use regex::Regex;
 
 use super::bind_pattern::bind_pattern;
 use super::initializer_at::initializer_at;
-use super::is_identifier::identifier_len;
+use super::identifier_len::identifier_len;
 use super::js_regex::js_regex;
-use super::loaded::{Loaded, ScopeId, Scopes};
+use super::loaded::Loaded;
+use super::scope_id::ScopeId;
+use super::scopes::Scopes;
 use super::match_bracket::match_bracket;
 use super::skip_string::skip_string;
 use super::statement_end::statement_end;

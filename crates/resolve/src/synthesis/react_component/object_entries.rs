@@ -1,12 +1,12 @@
-//! `object_entries`: an object literal's own properties and spreads (4fdda779 frameworks/react.ts:1917-1932).
+//! `object_entries`: an object literal's own properties and spreads (4fdda779 frameworks/react.ts:1917-1931).
 
-use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use regex::Regex;
 
 use super::is_identifier::is_identifier;
 use super::js_regex::js_regex;
+use super::object_entries_type::ObjectEntries;
 use super::top_level_items::top_level_items;
 
 static SPREAD: LazyLock<Result<Regex, regex::Error>> =
@@ -19,14 +19,6 @@ static PAIR: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
 });
 static METHOD: LazyLock<Result<Regex, regex::Error>> =
     LazyLock::new(|| js_regex(r"^(async\s+)?([A-Za-z_$][\w$]*)\s*\("));
-
-/// Each property name to its value's text (shorthand `a` to `a`, a method `a() {…}` to `function () {…}`), and the
-/// spreads' texts, in order.
-#[derive(Default)]
-pub(super) struct ObjectEntries {
-    pub(super) props: HashMap<String, String>,
-    pub(super) spreads: Vec<String>,
-}
 
 /// The entries of an object literal's inside. A later property of the same name replaces an earlier one.
 pub(super) fn object_entries(text: &str) -> ObjectEntries {

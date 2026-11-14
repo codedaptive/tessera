@@ -9,7 +9,7 @@ use super::mybatis::mybatis_java_xml_edges;
 use super::SynthPass;
 use ::shared::Language;
 
-/// The ported registry rows and their fork language gates (4fdda779 callback-synthesizer.ts:5368, 5378-5382,
+/// The ported registry rows and their fork language gates (4fdda779 callback-synthesizer.ts:5368, 5377-5381,
 /// 5396-5399). The merge keeps the first edge of a pair, so jsxEdges' edge wins over ifaceEdges' for the same
 /// endpoints, as in the fork.
 pub fn synth_passes() -> &'static [SynthPass] {
@@ -48,7 +48,7 @@ pub fn synth_passes() -> &'static [SynthPass] {
     &PASSES
 }
 
-/// A Java or Kotlin mapper and an XML file (4fdda779 callback-synthesizer.ts:5398).
+/// A Java or Kotlin mapper and an XML file (4fdda779 callback-synthesizer.ts:5397).
 fn mybatis_gate(languages: &BTreeSet<Language>) -> bool {
     let jvm = languages.contains(&Language::Java) || languages.contains(&Language::Kotlin);
     jvm && languages.contains(&Language::Xml)

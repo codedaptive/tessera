@@ -3,8 +3,9 @@
 use ::shared::Node;
 
 use super::jsx_child::jsx_child;
-use super::jsx_file::{ImportsOf, JsxFile};
-use super::jsx_languages::is_jsx_child_kind;
+use super::imports_of::ImportsOf;
+use super::jsx_file::JsxFile;
+use super::is_jsx_child_kind::is_jsx_child_kind;
 use super::project_import::project_import;
 
 /// The node the name a wrapper's declaration hands it (`wrapped_component_name`) binds to, as a tag of that name

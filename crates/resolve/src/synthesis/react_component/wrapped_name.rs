@@ -1,4 +1,4 @@
-//! `wrapped_name`: the component a wrapper call hands over (4fdda779 frameworks/react.ts:623-651).
+//! `wrapped_name`: the component a wrapper call hands over (4fdda779 frameworks/react.ts:638-665).
 
 use std::sync::LazyLock;
 

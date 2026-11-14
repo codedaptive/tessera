@@ -1,6 +1,7 @@
-//! `member_of`: a property of a loader value (4fdda779 frameworks/react.ts:1881-1887).
+//! `member_of`: a property of a loader value (4fdda779 frameworks/react.ts:1875-1881).
 
-use super::loaded::{Loaded, Scopes};
+use super::loaded::Loaded;
+use super::scopes::Scopes;
 use super::object_entries::object_entries;
 use super::value_of::value_of;
 

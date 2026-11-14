@@ -1,19 +1,20 @@
-//! Ported registry order and language gates (4fdda779 callback-synthesizer.ts:5368,5378-5382,5396-5399).
+//! Ported registry order and language gates (4fdda779 callback-synthesizer.ts:5368,5377-5381,5396-5399).
 
 use std::collections::BTreeSet;
-use super::synth_passes;
-use ::shared::Language;
+use super::{synth_passes, synthesize_callback_edges, SynthPass, SynthesisGraph};
+use ::resolve_base::context::MemoryContext;
+use ::shared::{Edge, EdgeKind, Language, Node, NodeKind, Provenance};
 
 #[test]
 fn registry_has_three_passes_in_merge_order() {
-    // 4fdda779 callback-synthesizer.ts:5368,5378-5382,5396-5399
+    // 4fdda779 callback-synthesizer.ts:5368,5377-5381,5396-5399
     assert_eq!(synth_passes().iter().map(|p| p.name).collect::<Vec<_>>(), ["jsxEdges", "ifaceEdges", "mybatisEdges"]);
     assert!(std::ptr::eq(synth_passes(), synth_passes()));
 }
 
 #[test]
 fn interface_gate_keeps_all_fork_languages() {
-    // 4fdda779 callback-synthesizer.ts:5378-5382
+    // 4fdda779 callback-synthesizer.ts:5377-5381
     let gate = synth_passes().iter().find(|p| p.name == "ifaceEdges").unwrap().gate;
     for language in [Language::Java, Language::Kotlin, Language::Csharp, Language::Swift, Language::Scala,
         Language::Go, Language::Rust, Language::Arkts, Language::Typescript, Language::Javascript, Language::Tsx, Language::Jsx] {
@@ -46,4 +47,50 @@ fn mybatis_gate_requires_jvm_mapper_and_xml() {
     for languages in [vec![Language::Xml], vec![Language::Java], vec![Language::Kotlin], vec![Language::Python, Language::Xml]] {
         assert!(!gate(&languages.into_iter().collect()));
     }
+}
+
+/// A TypeScript project with no nodes or edges: every ported gate but mybatis's is open.
+struct TypescriptProject;
+
+impl SynthesisGraph for TypescriptProject {
+    fn nodes_of_kind(&self, _: NodeKind) -> Vec<Node> { vec![] }
+    fn edges_out(&self, _: &str, _: &[EdgeKind]) -> Vec<Edge> { vec![] }
+    fn edges_in(&self, _: &str, _: &[EdgeKind]) -> Vec<Edge> { vec![] }
+    fn node_by_id(&self, _: &str) -> Option<Node> { None }
+    fn nodes_by_name(&self, _: &str) -> Vec<Node> { vec![] }
+    fn file_languages(&self) -> BTreeSet<Language> { BTreeSet::from([Language::Typescript]) }
+}
+
+fn tagged(source: &str, target: &str, by: &str) -> Edge {
+    Edge {
+        source: source.into(),
+        target: target.into(),
+        kind: EdgeKind::Calls,
+        metadata: Some(serde_json::Map::from_iter([("synthesizedBy".into(), by.into())])),
+        line: None,
+        column: None,
+        provenance: Some(Provenance::Heuristic),
+    }
+}
+
+#[test]
+fn a_jsx_edge_wins_over_an_interface_edge_for_the_same_pair() {
+    // 4fdda779 callback-synthesizer.ts:5346-5348: the first-seen dedup follows SYNTH_PASSES, and jsxEdges (:5368)
+    // runs before ifaceEdges (:5377-5381). Each registry row keeps its place and gate; its producer is a stand-in.
+    let passes: Vec<SynthPass> = synth_passes()
+        .iter()
+        .map(|pass| SynthPass {
+            name: pass.name,
+            gate: pass.gate,
+            run: match pass.name {
+                "jsxEdges" => |_, _| vec![tagged("parent", "child", "jsx-render")],
+                "ifaceEdges" => |_, _| vec![tagged("parent", "child", "interface-impl"), tagged("base", "impl", "interface-impl")],
+                _ => pass.run,
+            },
+        })
+        .collect();
+    assert_eq!(
+        synthesize_callback_edges(&TypescriptProject, &MemoryContext::default(), &passes),
+        vec![tagged("parent", "child", "jsx-render"), tagged("base", "impl", "interface-impl")]
+    );
 }

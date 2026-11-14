@@ -1,7 +1,7 @@
 use super::js_parameter_list_names::js_parameter_list_names;
 
 // Expectations read off the fork's pattern, 4fdda779 name-matcher.ts:13792-13796 with localBindingPatterns' `param`
-// (:14062-14067) and PARAM_PART (:14021-14036).
+// (:14062-14067) and PARAM_PART (:14028-14036).
 
 #[test]
 fn earlier_parameter_with_generic_type_holding_a_comma() {

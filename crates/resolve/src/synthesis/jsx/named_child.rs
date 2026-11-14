@@ -3,8 +3,9 @@
 
 use ::shared::{Node, NodeKind};
 
-use super::jsx_file::{ImportsOf, JsxFile};
-use super::jsx_languages::is_jsx_child_language;
+use super::imports_of::ImportsOf;
+use super::jsx_file::JsxFile;
+use super::is_jsx_child_language::is_jsx_child_language;
 
 /// With no candidate, the file's default import of a module whose one component goes by another name
 /// (`<RNCSegmentedControlNativeComponent>`, a `requireNativeComponent` module's default export); a named import

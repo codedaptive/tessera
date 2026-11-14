@@ -1,4 +1,4 @@
-//! `value_loader`: the module a value's initializer hands a lazy loader (4fdda779 frameworks/react.ts:732-756).
+//! `value_loader`: the module a value's initializer hands a lazy loader (4fdda779 frameworks/react.ts:734-757).
 
 use std::sync::LazyLock;
 
@@ -11,8 +11,9 @@ use super::declaration_text::declaration_text;
 use super::function_parts::function_parts;
 use super::initializer_at::initializer_at;
 use super::js_regex::js_regex;
-use super::loaded::Scopes;
-use super::loaded_page::{loaded_page, LoadedPage};
+use super::scopes::Scopes;
+use super::loaded_page::loaded_page;
+use super::loaded_page_type::LoadedPage;
 use super::loader_of::loader_of;
 use super::loader_value::loader_value;
 

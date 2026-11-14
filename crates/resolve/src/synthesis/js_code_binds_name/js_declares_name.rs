@@ -1,4 +1,4 @@
-//! A plain `const`/`let`/`var` declaration of a name (4fdda779 name-matcher.ts:13735).
+//! A plain `const`/`let`/`var` declaration of a name (4fdda779 name-matcher.ts:13736).
 //!
 //! The fork's pattern is `\b(?:const|let|var)\s+NAME(?![\w$])(?!\s*[,\]}])`; Rust's `regex` has no look-around, so
 //! the word boundary before and both look-aheads are checked by hand around each match, trying every start.

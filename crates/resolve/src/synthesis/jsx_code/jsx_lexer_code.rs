@@ -1,9 +1,15 @@
 //! One step among code (4fdda779 jsx-code.ts:246-345); slashes, `<` and the punctuation after identifiers are in
 //! `jsx_lexer_code_slash.rs` and `jsx_lexer_code_rest.rs`.
 
-use super::jsx_chars::{is_id_part, is_id_start, is_space, BEFORE_EXPRESSION};
-use super::jsx_lexer::{frame, JsxLexer, Mode, Root};
-use super::literal_end::string_end;
+use super::before_expression::BEFORE_EXPRESSION;
+use super::frame::Frame;
+use super::is_id_part::is_id_part;
+use super::is_id_start::is_id_start;
+use super::is_space::is_space;
+use super::jsx_lexer::JsxLexer;
+use super::mode::Mode;
+use super::root::Root;
+use super::string_end::string_end;
 
 impl JsxLexer {
     /// One step among code. False when the file is given up.
@@ -24,7 +30,7 @@ impl JsxLexer {
                 }
             },
             96 => {
-                self.stack.push(frame(Mode::Template, (0, 0)));
+                self.stack.push(Frame::new(Mode::Template, (0, 0)));
                 self.i = i + 1;
                 true
             }

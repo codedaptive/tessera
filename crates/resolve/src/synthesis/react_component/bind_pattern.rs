@@ -1,17 +1,20 @@
-//! `bind_pattern`: bind a pattern's names to the parts of a value (4fdda779 frameworks/react.ts:1889-1915).
+//! `bind_pattern`: bind a pattern's names to the parts of a value (4fdda779 frameworks/react.ts:1883-1915).
 
 use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::binding_property::{binding_property, without_default};
+use super::binding_property::binding_property;
 use super::is_identifier::is_identifier;
 use super::js_regex::js_regex;
 use super::js_trim::js_trim;
-use super::loaded::{Loaded, ScopeId, Scopes};
+use super::loaded::Loaded;
+use super::scope_id::ScopeId;
+use super::scopes::Scopes;
 use super::match_bracket::match_bracket;
 use super::member_of::member_of;
 use super::top_level_items::top_level_items;
+use super::without_default::without_default;
 use crate::synthesis::js_code_binds_name::skip_js_space;
 
 static WORD: LazyLock<Result<Regex, regex::Error>> =

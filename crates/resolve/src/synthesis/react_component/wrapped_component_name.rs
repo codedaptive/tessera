@@ -1,5 +1,5 @@
 //! `wrapped_component_name`: the component a wrapper component's declaration hands its rendering to (4fdda779
-//! frameworks/react.ts:889-914).
+//! frameworks/react.ts:888-907).
 
 use std::sync::LazyLock;
 
@@ -10,7 +10,7 @@ use regex::Regex;
 
 use super::declaration_text::declaration_text;
 use super::initializer_at::initializer_at;
-use super::is_identifier::is_pascal_case;
+use super::is_pascal_case::is_pascal_case;
 use super::js_regex::js_regex;
 use super::js_trim::js_trim;
 use super::statement_end::statement_end;

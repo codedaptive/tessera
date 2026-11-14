@@ -3,11 +3,7 @@
 //! Offsets are bytes. Every test here is on ASCII or on "past ASCII" (`>= 128`), and a char past ASCII is bytes
 //! `>= 128` throughout, so the answers are the fork's, which reads UTF-16 units.
 
-/// Which of `js_code_binds_name`'s two patterns a mention of the name could match.
-pub(super) struct JsNameSites {
-    pub(super) declaration: bool,
-    pub(super) parameter: bool,
-}
+use super::js_name_sites_type::JsNameSites;
 
 /// ASCII blank (name-matcher.ts:13743-13744). Past ASCII is left to the patterns.
 fn is_js_blank(code: u8) -> bool {

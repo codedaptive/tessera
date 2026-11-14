@@ -1,15 +1,10 @@
-//! `loaded_page`: the page a lazy wrapper's loader resolves to (4fdda779 frameworks/react.ts:818-830).
+//! `loaded_page`: the page a lazy wrapper's loader resolves to (4fdda779 frameworks/react.ts:819-830).
 
-use super::loaded::{Loaded, Scopes};
+use super::loaded::Loaded;
+use super::loaded_page_type::LoadedPage;
 use super::object_entries::object_entries;
+use super::scopes::Scopes;
 use super::value_of::value_of;
-
-/// A page as the module that holds it and the export that is it.
-#[derive(Clone, Debug, PartialEq)]
-pub(super) struct LoadedPage {
-    pub(super) spec: String,
-    pub(super) member: String,
-}
 
 /// A module's default export, an export the loader picks, or the `default` of the object `React.lazy` wants (`{
 /// default: m.Chart }`); `None` for anything else.

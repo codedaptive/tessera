@@ -1,4 +1,4 @@
-//! `statement_end`: where a statement or declarator ends (4fdda779 frameworks/react.ts:1781-1808).
+//! `statement_end`: where a statement or declarator ends (4fdda779 frameworks/react.ts:1781-1807).
 
 use super::match_bracket::match_bracket;
 use super::skip_string::skip_string;

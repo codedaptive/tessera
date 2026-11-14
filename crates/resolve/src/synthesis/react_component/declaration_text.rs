@@ -9,10 +9,11 @@ use crate::rust::rust_byte_column;
 /// lazy(…)` in `const A = lazy(…), B = lazy(…)`. Columns count UTF-16 units, as the fork's do. Empty when the file
 /// has none of its lines.
 pub(super) fn declaration_text(node: &Node, ctx: &dyn ResolutionContext) -> String {
+    let index = |n: u32| usize::try_from(n).unwrap_or(usize::MAX);
     let all = file_lines(ctx, &node.file_path).unwrap_or_default();
-    let first = (node.start_line as usize).saturating_sub(1);
+    let first = index(node.start_line).saturating_sub(1);
     let Some(lines) = all
-        .get(first..(node.end_line as usize).min(all.len()))
+        .get(first..index(node.end_line).min(all.len()))
         .filter(|l| !l.is_empty())
     else {
         return String::new();

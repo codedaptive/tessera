@@ -1,7 +1,13 @@
 //! One step in an element's opening tag (4fdda779 jsx-code.ts:420-487).
 
-use super::jsx_chars::{find_from, is_id_start, is_space, line_end, name_end, skip_space};
-use super::jsx_lexer::{JsxLexer, Mode};
+use super::find_from::find_from;
+use super::is_id_start::is_id_start;
+use super::is_space::is_space;
+use super::jsx_lexer::JsxLexer;
+use super::line_end::line_end;
+use super::mode::Mode;
+use super::name_end::name_end;
+use super::skip_space::skip_space;
 
 impl JsxLexer {
     /// False when the file is given up.

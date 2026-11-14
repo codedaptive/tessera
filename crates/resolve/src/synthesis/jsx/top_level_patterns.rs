@@ -1,13 +1,12 @@
-//! `top_level_patterns` and `patterns_bind`: the destructuring patterns a file declares at its top, and whether
-//! one binds a name (4fdda779 callback-synthesizer.ts:2392-2431).
+//! `top_level_patterns`: the destructuring patterns a file declares at its top (4fdda779
+//! callback-synthesizer.ts:2392-2418).
 
 use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::binding_element_at::binding_element_at;
-use super::code_scan::{matching_closer, pos};
-use super::destructures::occurrences;
+use super::matching_closer::matching_closer;
+use super::pos::pos;
 
 /// Where a destructuring declaration's pattern opens: `const {`, `let [` (the fork's
 /// `DESTRUCTURING_DECLARATION`; its leading `\b` is checked by hand, as JavaScript's ASCII one).
@@ -49,17 +48,6 @@ pub(super) fn top_level_patterns(code: &str) -> Vec<(isize, isize)> {
         }
     }
     patterns
-}
-
-/// Whether one of `patterns` in `code` binds `name` (`binding_element_at`), so not in a declaration of `require(…)`
-/// or `import(…)`.
-pub(super) fn patterns_bind(code: &str, patterns: &[(isize, isize)], name: &str) -> bool {
-    patterns.iter().any(|&(open, close)| {
-        let (Ok(open), Ok(close)) = (usize::try_from(open), usize::try_from(close)) else {
-            return false;
-        };
-        occurrences(code, name, open, close).any(|at| binding_element_at(code, pos(at), pos(name.len())))
-    })
 }
 
 /// JavaScript's `\w`, which `\b` reads.

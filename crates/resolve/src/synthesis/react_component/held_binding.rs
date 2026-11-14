@@ -1,4 +1,4 @@
-//! `held_binding`: the binding a value holds and nothing more (4fdda779 frameworks/react.ts:860-870).
+//! `held_binding`: the binding a value holds and nothing more (4fdda779 frameworks/react.ts:860-871).
 
 use std::sync::LazyLock;
 

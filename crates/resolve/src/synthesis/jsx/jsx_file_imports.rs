@@ -4,7 +4,8 @@ use std::collections::HashMap;
 
 use ::resolve_base::import_path::resolve_import_path;
 
-use super::jsx_file::{ImportsOf, JsxFile};
+use super::imports_of::ImportsOf;
+use super::jsx_file::JsxFile;
 
 impl JsxFile<'_> {
     /// The file each imported name comes from, filled on the first call through `of` and read as `of.language`

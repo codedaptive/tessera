@@ -1,8 +1,10 @@
 //! A `/` among code: a comment, a division or a regex literal (4fdda779 jsx-code.ts:254-289).
 
-use super::jsx_chars::{find_from, is_id_part, line_end};
+use super::find_from::find_from;
+use super::is_id_part::is_id_part;
 use super::jsx_lexer::JsxLexer;
-use super::literal_end::regex_end;
+use super::line_end::line_end;
+use super::regex_end::regex_end;
 
 impl JsxLexer {
     pub(super) fn code_slash(&mut self) -> bool {

@@ -1,14 +1,14 @@
 //! `handed_component`: the component of its own file a wrapper call around a declaration hands over (4fdda779
-//! frameworks/react.ts:872-887).
+//! frameworks/react.ts:873-886).
 
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Node;
 use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 
-use super::component_kinds::is_component_kind;
+use super::is_component_kind::is_component_kind;
 use super::declaration_text::declaration_text;
 use super::initializer_at::initializer_at;
-use super::is_identifier::is_pascal_case;
+use super::is_pascal_case::is_pascal_case;
 use super::statement_end::statement_end;
 use super::wrapped_name::wrapped_name;
 
