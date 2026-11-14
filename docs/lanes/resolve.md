@@ -75,7 +75,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 
 ### The `ResolutionContext` trait (what the store lane implements)
 
-Every path is project-relative, `/`-separated, with no leading `./`; the root is `""`. Nodes come back in index order.
+Every path but `project_root`'s is project-relative, `/`-separated, with no leading `./`; the root is `""`. Nodes come back in index order.
 
 `get_nodes_in_file`, `get_nodes_by_name`, `get_nodes_by_qualified_name`, `get_node_by_id`, `get_all_files` (sorted),
 `is_indexed_file`, `read_file` (indexed or not), `file_exists` (a FILE, indexed or not, `node_modules` too; a directory is
@@ -408,4 +408,4 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
 
 No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-codegraph-server-2026-10-30.md` does not mention it), so
 there is nothing to drift from. When the store lane writes the `ResolutionContext` implementation, its interface
-document must follow the trait above (12 methods, project-relative paths).
+document must follow the trait above (13 methods, project-relative paths except `project_root`).
