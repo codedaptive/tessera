@@ -9,7 +9,8 @@ use super::{FrameworkChanges, IndexState};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IndexStatusFacts {
     /// How the last full index run ended. `None`: no marker is written (the index predates it, or no writer has
-    /// written it yet: nothing in Tessera writes `index_state` today); callers omit the line.
+    /// written it yet: nothing in Tessera writes `index_state` today) or its value is not one of the four state
+    /// names; callers omit the line.
     pub state: Option<IndexState>,
     /// The `indexed_with_version` stamp as stored.
     pub built_with_version: Option<String>,
