@@ -114,7 +114,6 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
 | `tessera uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
 | `tessera node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav) over the tools entries, with commander's flags; numeric flags give the fork's result for every input (S-45); `-h`/`--help` print commander's help on stdout, exit 0. |
-| `tessera checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint; exit 0 fresh, 3 not fresh, 1 on error. `--fresh` syncs in process under the writer lock (S-131, S-135), so while a server's builder holds that lock with files pending it retries to the bound and exits 3, until the server sync route (server-cli-fresh-route). |
 
 `init` accepts `-f`/`--force`, `-v`/`--verbose`, `-y`/`--yes` and legacy `-i`/`--index`.
 `index` accepts `-f`/`--force`, `-q`/`--quiet` and `-v`/`--verbose`; quiet wins over verbose
