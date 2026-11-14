@@ -1,6 +1,6 @@
 //! `OverlayBase for Store`: a full index is depth 0, and an overlay over it is depth 1.
 
-use super::overlay_base::sealed::LayerDepth;
+use super::layer_depth::LayerDepth;
 use crate::database::test_store::writer;
 use crate::LayeredStore;
 

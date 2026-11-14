@@ -1,5 +1,6 @@
 //! `LayeredStore`: an overlay store file stacked over a base (a full index or another overlay), pinned to the base
-//! content revision it was built over, and `OverlayBase`, the sealed trait of what it can be stacked over. Its
+//! content revision it was built over, and `OverlayBase`, the trait of what it can be stacked over, sealed by
+//! `LayerDepth`, a supertrait code outside the crate cannot name. Its
 //! lifecycle (create, open, pin, clear), its change stamps, the row ids it hands out, and its merged reads: the whole
 //! read API answered over the stack, base rows the overlay hides (`ShadowedReads`) left out; and its writes, the whole
 //! write API, which write only the overlay and answer what a single index answers after the same writes.
@@ -21,6 +22,7 @@ mod hide_base_edge;
 mod hide_base_reference;
 mod in_place_references;
 mod insert_or_ignore;
+pub(in crate::database) mod layer_depth;
 mod layered_catalog_reads;
 mod layered_count_reads;
 mod layered_edge_reads;

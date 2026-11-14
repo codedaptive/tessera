@@ -1,6 +1,6 @@
 //! `OverlayBase for Store`: a full index is the bottom of a stack.
 
-use super::overlay_base::sealed::LayerDepth;
+use super::layer_depth::LayerDepth;
 use super::overlay_base::OverlayBase;
 use crate::database::base::store::Store;
 
