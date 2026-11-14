@@ -320,6 +320,7 @@ dependencies = [
  "search",
  "serde",
  "serde_json",
+ "server-host",
  "shared",
  "source-files",
  "store",
