@@ -31,6 +31,7 @@ impl EdgeReads for Reads {
         self.edge_calls.set(self.edge_calls.get() + 1);
         Ok(self.edges.iter().filter(|e| ids.contains(&e.target.as_str()) && (kinds.is_empty() || kinds.contains(&e.kind))).cloned().collect())
     }
+    fn edges_of_kind(&self, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> { Ok(self.edges.iter().filter(|e| kinds.is_empty() || kinds.contains(&e.kind)).cloned().collect()) }
 }
 
 pub(super) fn node(id: &str, kind: &str, path: &str, start: u32, end: u32) -> Node {
@@ -46,3 +47,30 @@ pub(super) fn edge(source: &str, target: &str, kind: EdgeKind, resolved_by: Opti
 }
 
 pub(super) fn ids(values: &[&str]) -> Vec<String> { values.iter().map(|v| (*v).into()).collect() }
+
+#[test]
+fn edges_of_kind_filters_by_kind_in_stored_order() {
+    let reads = Reads {
+        edges: vec![
+            edge("a", "b", EdgeKind::Calls, None),
+            edge("a", "c", EdgeKind::References, None),
+            edge("d", "b", EdgeKind::Calls, None),
+        ],
+        ..Default::default()
+    };
+
+    let calls = reads.edges_of_kind(&[EdgeKind::Calls]).unwrap();
+    let all = reads.edges_of_kind(&[]).unwrap();
+    let absent = reads.edges_of_kind(&[EdgeKind::Contains]).unwrap();
+
+    assert_eq!(reads.edge_calls.get(), 0);
+    assert_eq!(
+        calls.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect::<Vec<_>>(),
+        vec![("a", "b"), ("d", "b")]
+    );
+    assert_eq!(
+        all.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect::<Vec<_>>(),
+        vec![("a", "b"), ("a", "c"), ("d", "b")]
+    );
+    assert!(absent.is_empty());
+}
