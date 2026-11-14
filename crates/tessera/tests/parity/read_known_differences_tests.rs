@@ -80,7 +80,11 @@ fn the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised() {
     assert_eq!(rows[2].normalise, None);
     assert_eq!(
         rows[2].answers,
-        ["files/queuekit-flat@corpus", "files/queuekit-grouped@corpus"]
+        [
+            "files/queuekit-flat@corpus",
+            "files/queuekit-grouped@corpus",
+            "files/queuekit-json@corpus"
+        ]
     );
     assert_eq!(
         rows[6].normalise,
