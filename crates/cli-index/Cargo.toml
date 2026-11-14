@@ -22,7 +22,6 @@ watcher = { path = "../watcher" }
 cli = { path = "../cli" }
 repo-state = { path = "../repo-state", features = ["test-support"] }
 shared = { path = "../shared", features = ["test-support"] }
-tool-support = { path = "../tool-support", features = ["test-support"] }
 
 [features]
 test-support = []

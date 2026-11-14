@@ -53,7 +53,7 @@ pub fn status_command(args: &[String], cwd: &Path, g: &Glyphs, out: &mut dyn Wri
 
 /// The fork's resolution: the index is the nearest initialized ancestor of the path, and the worktree mismatch is
 /// judged from the path as given, before that walk. Opens the index once (`open_status_project`), takes the sizes,
-/// the changes since the index (the fork's unbounded `getChangedFiles`), the sidecar, rebuild lock and versions,
+/// the changes since the index (the fork's unbounded `getChangedFiles`), the sidecar, rebuild lock and the extraction version,
 /// then has `read_status_facts` fill the graph statistics from the open store. A store error is its Display text.
 fn run_status(args: &StatusArgs, cwd: &Path, g: &Glyphs, out: &mut dyn Write) -> Result<(), String> {
     let project_path = resolve_project_path(args.path.as_deref(), cwd);
