@@ -29,8 +29,7 @@ impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for Orphan
     }
 
     fn details(&self, ids: &[String]) -> Result<HashMap<String, NodeDetail>, StoreError> {
-        Ok(self
-            .nodes(ids)?
+        Ok(nodes(self.reads, ids)?
             .into_iter()
             .map(|n| (n.id, NodeDetail { language: n.language.as_str().to_owned(), start_column: n.start_column, end_column: n.end_column }))
             .collect())
@@ -75,7 +74,7 @@ impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for Orphan
         }
         let edges = self.reads.edges_out_of(&as_strs(container_ids), &[EdgeKind::Contains])?;
         let targets: Vec<String> = edges.iter().map(|e| e.target.clone()).collect();
-        let names: HashMap<String, String> = self.nodes(&targets)?.into_iter().map(|n| (n.id, n.name)).collect();
+        let names: HashMap<String, String> = nodes(self.reads, &targets)?.into_iter().map(|n| (n.id, n.name)).collect();
         let mut out: HashMap<String, BTreeSet<String>> = HashMap::new();
         // A member whose node is not in the index is dropped, as the fork's join drops it.
         for edge in edges {
@@ -100,14 +99,12 @@ impl<R: NodeReads + EdgeReads + ReferenceReads + ?Sized> OrphansStore for Orphan
     }
 }
 
-impl<R: NodeReads + ?Sized> OrphansStoreOver<'_, R> {
-    /// The index's nodes for `ids`; none asked, none read.
-    fn nodes(&self, ids: &[String]) -> Result<Vec<Node>, StoreError> {
-        if ids.is_empty() {
-            return Ok(Vec::new());
-        }
-        self.reads.nodes_by_ids(&as_strs(ids))
+/// The index's nodes for `ids`; none asked, none read.
+fn nodes<R: NodeReads + ?Sized>(reads: &R, ids: &[String]) -> Result<Vec<Node>, StoreError> {
+    if ids.is_empty() {
+        return Ok(Vec::new());
     }
+    reads.nodes_by_ids(&as_strs(ids))
 }
 
 /// The values of `pairs` listed under their keys, in read order.

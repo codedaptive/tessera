@@ -13,9 +13,11 @@ impl OrphansIo for OrphansIoOver<'_> {
     }
 
     /// The file's current text, read only when its real location is inside the root (fork
-    /// `validatePathWithinRoot`): a path leading outside, a missing file or a failed read is `None`.
+    /// `validatePathWithinRoot`): a path leading outside, a missing file or a failed read is `None`. Invalid UTF-8
+    /// is replaced with U+FFFD, as the fork's `readFileSync(_, 'utf8')` decodes it.
     fn source(&self, path: &str) -> Option<String> {
-        std::fs::read_to_string(graph::disk::path_within_root(self.root, path)?).ok()
+        let bytes = std::fs::read(graph::disk::path_within_root(self.root, path)?).ok()?;
+        Some(String::from_utf8_lossy(&bytes).into_owned())
     }
 
     /// The `search` closure's answer for `pattern` and `max_hits`, unchanged.

@@ -9,12 +9,15 @@ fn incoming_uses_joins_nodes_filters_non_uses_and_preserves_fields() {
     let mut explicit = edge("src", "dst", EdgeKind::References);
     explicit.line = Some(16);
     explicit.metadata = Some(json!({"resolvedBy":"scope"}).as_object().unwrap().clone());
-    let reads = Reads { nodes: vec![node("src", "Caller", "function", "caller.rs"), node("dst", "Target", "class", "target.rs")], edges: vec![edge("src", "dst", EdgeKind::Calls), explicit, edge("src", "dst", EdgeKind::Contains), edge("src", "dst", EdgeKind::Exports), edge("missing", "dst", EdgeKind::Calls), edge("src", "missing", EdgeKind::Calls)], ..Default::default() };
+    // The source's span and columns differ from the target's (10-20, 2/9), so each field shows which end it came from.
+    let mut src = node("src", "Caller", "function", "caller.rs");
+    src.start_line = 30; src.end_line = 44; src.start_column = 4; src.end_column = 17;
+    let reads = Reads { nodes: vec![src, node("dst", "Target", "class", "target.rs")], edges: vec![edge("src", "dst", EdgeKind::Calls), explicit, edge("src", "dst", EdgeKind::Contains), edge("src", "dst", EdgeKind::Exports), edge("missing", "dst", EdgeKind::Calls), edge("src", "missing", EdgeKind::Calls)], ..Default::default() };
     let mut got = orphans_store_over(&reads).incoming_uses(&ids(&["dst", "missing"])).unwrap();
     got.sort_by(|a, b| a.kind.cmp(&b.kind));
     assert_eq!(got, vec![
-        IncomingUse { source:"src".into(), target:"dst".into(), target_path:"target.rs".into(), kind:"calls".into(), line:10, metadata:None, source_name:"Caller".into(), source_path:"caller.rs".into(), source_start:10, source_end:20, source_start_column:2, source_end_column:9 },
-        IncomingUse { source:"src".into(), target:"dst".into(), target_path:"target.rs".into(), kind:"references".into(), line:16, metadata:Some(json!({"resolvedBy":"scope"}).as_object().unwrap().clone()), source_name:"Caller".into(), source_path:"caller.rs".into(), source_start:10, source_end:20, source_start_column:2, source_end_column:9 },
+        IncomingUse { source:"src".into(), target:"dst".into(), target_path:"target.rs".into(), kind:"calls".into(), line:30, metadata:None, source_name:"Caller".into(), source_path:"caller.rs".into(), source_start:30, source_end:44, source_start_column:4, source_end_column:17 },
+        IncomingUse { source:"src".into(), target:"dst".into(), target_path:"target.rs".into(), kind:"references".into(), line:16, metadata:Some(json!({"resolvedBy":"scope"}).as_object().unwrap().clone()), source_name:"Caller".into(), source_path:"caller.rs".into(), source_start:30, source_end:44, source_start_column:4, source_end_column:17 },
     ]);
 }
 

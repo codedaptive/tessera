@@ -28,9 +28,9 @@ fn details_map_selected_nodes_columns_and_language() {
 }
 
 #[test]
-fn types_named_intersects_names_and_kinds() {
+fn types_named_intersects_names_and_kinds_listing_each_node_once() {
     let reads = Reads { nodes: vec![node("a", "Widget", "class", "a.rs"), node("b", "Widget", "function", "b.rs"), node("c", "Other", "class", "c.rs")], ..Default::default() };
-    let got = orphans_store_over(&reads).types_named(&ids(&["Widget"]), &["class"]).unwrap();
+    let got = orphans_store_over(&reads).types_named(&ids(&["Widget", "Widget"]), &["class"]).unwrap();
     assert_eq!(got, vec![OrphanNode { id: "a".into(), name: "Widget".into(), kind: "class".into(), path: "a.rs".into(), start_line: 10, end_line: 20, start_column: 2, end_column: 9, language: "rust".into() }]);
 }
 
