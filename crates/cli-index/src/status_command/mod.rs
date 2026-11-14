@@ -26,3 +26,7 @@ mod render_status_json_tests;
 mod render_not_initialized_tests;
 #[cfg(test)]
 mod status_command_tests;
+#[cfg(test)]
+mod read_status_facts_tests;
+#[cfg(test)]
+mod open_status_project_tests;

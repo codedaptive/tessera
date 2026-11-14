@@ -7,13 +7,18 @@ use super::render_not_initialized::render_not_initialized;
 use super::render_status_json::render_status_json;
 use super::render_status_text::render_status_text;
 use super::status_args::StatusArgs;
+use super::status_facts::StatusFacts;
 use ::cli_support::index_commands::resolve_project_path;
 use ::cli_support::Glyphs;
+use ::extract_base::EXTRACTION_VERSION;
+use ::host_lock::writer::is_rebuild_in_progress;
 use ::repo_state::{count_changes_since_index, detect_worktree_index_mismatch, GitVcs};
 use ::server_core::projects::ProjectHandle;
 use ::shared::git::resolve_path;
 use ::shared::PROGRAM_NAME;
 use ::store::location::{code_graph_dir, is_initialized};
+use ::store::{StoreError, WAL_HEAL_THRESHOLD_BYTES};
+use ::tool_support::project::stat_index;
 use ::watcher::project_scan_config;
 use std::io::Write;
 use std::path::Path;
@@ -47,7 +52,9 @@ pub fn status_command(args: &[String], cwd: &Path, g: &Glyphs, out: &mut dyn Wri
 }
 
 /// The fork's resolution: the index is the nearest initialized ancestor of the path, and the worktree mismatch is
-/// judged from the path as given, before that walk.
+/// judged from the path as given, before that walk. Opens the index once (`open_status_project`), takes the sizes,
+/// the changes since the index (the fork's unbounded `getChangedFiles`), the sidecar, rebuild lock and versions,
+/// then has `read_status_facts` fill the graph statistics from the open store. A store error is its Display text.
 fn run_status(args: &StatusArgs, cwd: &Path, g: &Glyphs, out: &mut dyn Write) -> Result<(), String> {
     let project_path = resolve_project_path(args.path.as_deref(), cwd);
     if !is_initialized(&project_path) {
@@ -57,8 +64,24 @@ fn run_status(args: &StatusArgs, cwd: &Path, g: &Glyphs, out: &mut dyn Write) ->
     let start = resolve_path(cwd, Path::new(args.path.as_deref().filter(|p| !p.is_empty()).unwrap_or(".")));
     let mismatch = detect_worktree_index_mismatch(&GitVcs::default(), &start, &project_path);
     let project = open_status_project(&project_path)?;
-    let scan = project_scan_config(project.root(), None);
-    let facts = read_status_facts(&project, &project_path, mismatch, &scan, count_changes_since_index)?;
+    let read = || -> Result<StatusFacts, StoreError> {
+        let store = project.graph().store();
+        let facts = StatusFacts {
+            index_path: code_graph_dir(&project_path),
+            db_bytes: stat_index(project.db_path()).db_bytes,
+            wal_bytes: store.wal_size_bytes(),
+            wal_heal_threshold: *WAL_HEAL_THRESHOLD_BYTES,
+            changes: count_changes_since_index(project.root(), store, &project_scan_config(project.root(), None))?,
+            search_sidecar: matches!(project.search().as_deref(), Ok(Some(_))),
+            rebuild_in_progress: is_rebuild_in_progress(&project_path),
+            mismatch,
+            current_extraction_version: EXTRACTION_VERSION,
+            project_path: project_path.clone(),
+            ..Default::default()
+        };
+        read_status_facts(store, facts)
+    };
+    let facts = read().map_err(|e| e.to_string())?;
     let written = if args.json {
         writeln!(out, "{}", render_status_json(&facts))
     } else {

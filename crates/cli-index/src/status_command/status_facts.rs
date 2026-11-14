@@ -3,9 +3,9 @@
 use ::repo_state::{PendingChangeCounts, WorktreeIndexMismatch};
 use std::path::PathBuf;
 
-/// The facts `status` prints, read by `read_status_facts`.
+/// The facts `status` prints: `run_status` assembles them, and `read_status_facts` fills the graph statistics.
 /// Reading the store's public reads is calling the owner, not copying tool-status, whose facts are MCP-shaped, use the bounded count and have no WAL or threshold.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct StatusFacts {
     /// The resolved project path, printed as given (not canonicalised).
     pub project_path: PathBuf,

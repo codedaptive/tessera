@@ -62,7 +62,7 @@ fn write_statistics(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io:
         write_wal(facts, g, out)?;
     }
     writeln!(out, "  Backend:   {}", c.paint(c.green, backend_label(facts.search_sidecar)))?;
-    // The store refuses any journal mode but WAL, so the fork's non-WAL label cannot occur.
+    // Not read: the Kit asks SQLite for WAL at open and keeps no answer, and no owner exposes the mode in effect.
     writeln!(out, "  Journal:   {}", c.paint(c.green, "wal"))?;
     writeln!(out)
 }
