@@ -1,5 +1,6 @@
 //! The Java bare-call method scope filter on its own (fork `name-matcher.ts:14550,14591,5000-5019`).
 
+use crate::name_match::ExactNameMemo;
 use super::java_exact_name_filter::java_exact_name_filter;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{context_of, node, uref};
@@ -26,7 +27,8 @@ fn call(name: &str) -> ::resolve_base::types::UnresolvedRef {
 /// Whether the filter keeps each candidate; panics when it does not apply.
 fn keeps(ctx: &MemoryContext, name: &str, candidates: &[Node]) -> Vec<bool> {
     let r = call(name);
-    let admits = java_exact_name_filter(&r, ctx).unwrap_or_else(|| panic!("no Java filter for {name}"));
+    let memo = ExactNameMemo::default();
+    let admits = java_exact_name_filter(&r, ctx, &memo).unwrap_or_else(|| panic!("no Java filter for {name}"));
     candidates.iter().map(|n| admits(n)).collect()
 }
 
@@ -34,17 +36,17 @@ fn keeps(ctx: &MemoryContext, name: &str, candidates: &[Node]) -> Vec<bool> {
 fn a_bare_java_call_gets_a_filter_and_other_references_do_not() {
     let ctx = project("", vec![]);
     for name in ["helper", "_x", "$y", "a1$"] {
-        assert!(java_exact_name_filter(&call(name), &ctx).is_some(), "{name}");
+        assert!(java_exact_name_filter(&call(name), &ctx, &ExactNameMemo::default()).is_some(), "{name}");
     }
     for name in ["a.b", "1x", "", "é"] {
-        assert!(java_exact_name_filter(&call(name), &ctx).is_none(), "{name}");
+        assert!(java_exact_name_filter(&call(name), &ctx, &ExactNameMemo::default()).is_none(), "{name}");
     }
     let reference = uref("caller", "helper", EdgeKind::References.into(), "C.java", Language::Java, 3);
-    assert!(java_exact_name_filter(&reference, &ctx).is_none());
+    assert!(java_exact_name_filter(&reference, &ctx, &ExactNameMemo::default()).is_none());
     let kotlin = uref("caller", "helper", EdgeKind::Calls.into(), "C.kt", Language::Kotlin, 3);
-    assert!(java_exact_name_filter(&kotlin, &ctx).is_none());
+    assert!(java_exact_name_filter(&kotlin, &ctx, &ExactNameMemo::default()).is_none());
     let instantiates = uref("caller", "Helper", ReferenceKind::Edge(EdgeKind::Instantiates), "C.java", Language::Java, 3);
-    assert!(java_exact_name_filter(&instantiates, &ctx).is_none());
+    assert!(java_exact_name_filter(&instantiates, &ctx, &ExactNameMemo::default()).is_none());
 }
 
 /// The owner is the segment before the last `::`, so a nested type's method is owned by the nested type.

@@ -1,6 +1,7 @@
 //! `match_reference`: resolve one reference by name.
 
 use super::bare_call_receiver::bare_call_receiver;
+use super::exact_name_memo::ExactNameMemo;
 use super::call_chain::{match_dotted_call_chain, match_scoped_call_chain};
 use super::fuzzy::match_fuzzy;
 use super::gate_language_match::gate_language_match;
@@ -63,12 +64,13 @@ fn is_collapsed_non_recursion(r: &UnresolvedRef, ctx: &dyn ResolutionContext) ->
 /// (`BGTaskScheduler.shared.register()` inside `register()`), so bare and `self.` recursion keep the caller. A
 /// self-inheritance match falls back to a unique eligible namesake, filtered by any written qualifier and preferred
 /// by same file, then by conformance kind for implements; it scores 0.8 as qualified-name.
-/// The resolver memos retain scope and typed visibility.
+/// The resolver memos retain scope, typed visibility and the files exact-name matching reads (`exact`).
 pub fn match_reference(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
     swift: &SwiftMemo,
     rust: &RustMemo,
+    exact: &ExactNameMemo,
 ) -> Option<ResolvedRef> {
     let rust_binding_line = match match_rust_call(r, RustCx { ctx, memo: rust }) {
         RustCallResult::Answer(found) => return gate_language_match(found, r, ctx),
@@ -78,7 +80,7 @@ pub fn match_reference(
     let found = match_by_qualified_name(r, ctx)
         .or_else(|| match_chain(r, ctx, swift))
         .or_else(|| match_receiver(r, ctx, swift, rust_binding_line))
-        .or_else(|| match_by_exact_name(r, ctx, rust))
+        .or_else(|| match_by_exact_name(r, ctx, rust, exact))
         .or_else(|| {
             has_fuzzy_match(r.language)
                 .then(|| match_fuzzy(r, ctx, rust))

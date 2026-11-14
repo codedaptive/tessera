@@ -3,6 +3,7 @@
 use super::ReferenceResolver;
 use ::resolve_base::context::ResolutionContext;
 use crate::frameworks::FrameworkRegistry;
+use crate::name_match::ExactNameMemo;
 use super::go::GoMemo;
 use crate::rust::RustMemo;
 use crate::swift::type_visibility::SwiftMemo;
@@ -17,6 +18,7 @@ impl<'a> ReferenceResolver<'a> {
             type_parameters: TypeParameterMemo::default(),
             swift: SwiftMemo::default(),
             rust: RustMemo::default(),
+            exact: ExactNameMemo::default(),
             go: GoMemo::default(),
             frameworks: FrameworkRegistry::default(),
             detected_frameworks: Vec::new(),
