@@ -2314,7 +2314,6 @@ dependencies = [
 name = "tool-status"
 version = "0.1.0"
 dependencies = [
- "extract-base",
  "repo-state",
  "rusqlite",
  "serde_json",
