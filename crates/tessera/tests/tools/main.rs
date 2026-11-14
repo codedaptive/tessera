@@ -13,8 +13,13 @@
 //! `tool_explore_session_*` drive explore through a real server `Session::handle_line`, with the session slot read
 //! through a test probe `Tool` (`tool_explore_session_probe`) and built over `tool_explore_session_fixture`. The dedup
 //! opt-in is read per call: `tool_explore_session_activation` runs each setting in a child process
-//! (`tool_explore_session_env`), and the existing dedup consumers run opted in the same way.
+//! (`tool_explore_session_env`), and the existing dedup consumers run opted in the same way. `codegraph_blast` answers
+//! through its `Tool` over real git history and a real index (`tool_blast`, `tool_blast_focus`, over `blast_repo`),
+//! and its diff and store seams are checked on their own (`blast_changed_files`, `blast_store_over`).
 
+mod blast_changed_files;
+mod blast_repo;
+mod blast_store_over;
 mod deprioritize_config;
 mod deprioritize_fixture;
 mod fts5_oracle_corpus;
@@ -31,6 +36,8 @@ mod search_rank_timing;
 mod search_sidecar;
 mod store_parity;
 mod store_timing;
+mod tool_blast;
+mod tool_blast_focus;
 mod tool_call_sites;
 mod tool_checkpoint;
 mod tool_explore;
