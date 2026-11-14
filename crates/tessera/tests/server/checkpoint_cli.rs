@@ -1,8 +1,9 @@
 //! `checkpoint [path] [--fresh] [-j]` over a real index (Orc #9634; server-cli-checkpoint hand-back): a synced tree
 //! counts 0 pending and is fresh, one edit counts 1, a writer lock another process holds makes `--fresh` contention
 //! that ends not fresh at its bound with nothing synced, and a store the count cannot read gives pending unknown.
-//! The lock case runs the command in a child process of this test binary, so its fresh bounds are that child's
-//! environment alone and this process (holding the lock) is the other writer.
+//! The lock case runs the command in a child process of this test binary, so its fresh bounds and its server state
+//! dir (one under the test's TempDir that holds no server, so `--fresh` finds no machine server to route to and
+//! syncs in process) are that child's environment alone, and this process (holding the lock) is the other writer.
 
 use std::path::Path;
 use std::process::Command;
@@ -93,7 +94,7 @@ fn checkpoint_child() {
 }
 
 #[test]
-fn a_writer_lock_held_by_another_process_is_contention_to_the_bound() {
+fn zit_a_writer_lock_held_by_another_process_is_contention_to_the_bound() {
     let tmp = indexed("checkpoint-held");
     let root = tmp.path.join("repo");
     std::fs::write(root.join("src/app/main.ts"), "export const x = 3;\n").unwrap();
@@ -106,6 +107,7 @@ fn a_writer_lock_held_by_another_process_is_contention_to_the_bound() {
     let child = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "checkpoint_cli::checkpoint_child", "--ignored", "--nocapture", "-q", "--test-threads=1"])
         .env(CHILD_ROOT, &root)
+        .env("CODEGRAPH_STATE_DIR", tmp.path.join("state"))
         .env("CODEGRAPH_FRESH_TIMEOUT_MS", "300")
         .env("CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS", "0")
         .output()

@@ -9,14 +9,15 @@ use std::path::Path;
 /// run or still be running, so it is a failure, never a reason to sync in process.
 const CLOSED_EARLY: &str = "the CodeGraph server closed the connection before the sync finished";
 
-/// Sends the client hello (no launch directory: this is not a session) and one `codegraph/indexWrite`
+/// Sends the fork's control-client hello (`control: 1` and no launch directory: the CLI's control connection,
+/// not a session; the fork's server accepts index writes only on it) and one `codegraph/indexWrite`
 /// `{op: "sync", root}` request with id `"sync"` on `writer`, then reads `reader` until the reply with that id,
 /// skipping notifications (`codegraph/indexWriteEvent`) and other ids. No timeout: the builder queues the sync
 /// behind its other work and answers when done. A `routed: true` result is `Synced`; `routed: false` is
 /// `NotRouted` with the server's reason; an error named `LockUnavailableError` in `data.errorName` is
 /// `LockContended`, any other error `Failed`, each with the error's message.
 pub(crate) fn sync_exchange(reader: impl BufRead, mut writer: impl Write, root: &Path) -> SyncRouteOutcome {
-    let hello = json!({"codegraph_client": 1, "pid": std::process::id(), "hostPid": null});
+    let hello = json!({"codegraph_client": 1, "control": 1, "pid": std::process::id(), "hostPid": null});
     let params = json!({"op": "sync", "root": root});
     let request = json!({"jsonrpc": "2.0", "id": "sync", "method": "codegraph/indexWrite", "params": params});
     if writeln!(writer, "{hello}\n{request}").and_then(|()| writer.flush()).is_err() {

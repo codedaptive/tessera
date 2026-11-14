@@ -9,12 +9,12 @@ fn exchange(input: &str) -> SyncRouteOutcome {
 }
 
 #[test]
-fn sends_client_hello_and_sync_request() {
+fn zut_sends_control_client_hello_and_sync_request() {
     let mut output = Vec::new();
     let answer = sync_exchange(Cursor::new(b"{\"id\":\"sync\",\"result\":{\"routed\":true}}\n"), &mut output, Path::new("/r"));
     assert_eq!(answer, SyncRouteOutcome::Synced);
     let lines: Vec<Value> = std::str::from_utf8(&output).unwrap().lines().map(|line| serde_json::from_str(line).unwrap()).collect();
-    assert_eq!(lines, vec![json!({"codegraph_client":1,"pid":std::process::id(),"hostPid":null}), json!({"jsonrpc":"2.0","id":"sync","method":"codegraph/indexWrite","params":{"op":"sync","root":"/r"}})]);
+    assert_eq!(lines, vec![json!({"codegraph_client":1,"control":1,"pid":std::process::id(),"hostPid":null}),json!({"jsonrpc":"2.0","id":"sync","method":"codegraph/indexWrite","params":{"op":"sync","root":"/r"}})]);
 }
 
 #[test]
