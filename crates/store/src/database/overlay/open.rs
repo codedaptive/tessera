@@ -33,6 +33,7 @@ impl LayeredStore {
             overlay,
             depth: base.layer_depth() + 1,
             base,
+            shadow_cache: std::sync::Mutex::new(None),
         })
     }
 }

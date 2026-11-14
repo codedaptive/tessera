@@ -1,11 +1,7 @@
 //! `IndexLayer for LayeredStore`: an overlay's identity and change stamps.
 
-use std::collections::HashSet;
-
-use persistence_kit::TypedValue;
-
 use super::layered_store::LayeredStore;
-use crate::database::base::store::Store;
+use super::shadowed_paths::shadowed_paths;
 use crate::database::base::store_error::StoreError;
 use crate::database::layered::{IndexLayer, LayerId};
 
@@ -32,8 +28,7 @@ impl IndexLayer for LayeredStore {
     fn last_indexed_at(&self) -> Result<Option<i64>, StoreError> {
         self.require_current_pin()?;
         let overlay_files = self.overlay.all_files()?;
-        let mut shadowed = tombstoned_paths(&self.overlay)?;
-        shadowed.extend(overlay_files.iter().map(|file| file.path.clone()));
+        let shadowed = shadowed_paths(&self.overlay)?;
         let base_latest = self
             .base
             .all_files()?
@@ -44,19 +39,4 @@ impl IndexLayer for LayeredStore {
         let overlay_latest = overlay_files.iter().map(|file| file.indexed_at).max();
         Ok(base_latest.max(overlay_latest))
     }
-}
-
-/// The paths the overlay's `path_tombstones` delete from its base.
-fn tombstoned_paths(overlay: &Store) -> Result<HashSet<String>, StoreError> {
-    let found = overlay
-        .rows()
-        .query_projected("path_tombstones", &["path"], None, &[], None, None)
-        .map_err(StoreError::Kit)?;
-    Ok(found
-        .into_iter()
-        .filter_map(|row| match row.get("path") {
-            Some(TypedValue::Text(path)) => Some(path.clone()),
-            _ => None,
-        })
-        .collect())
 }

@@ -1,0 +1,60 @@
+//! `FileReads for LayeredStore`: the file reads over a stack.
+
+use ::shared::{FileRecord, Node};
+
+use super::layered_store::LayeredStore;
+use super::shadowed_reads::ShadowedReads;
+use crate::database::base::store_error::StoreError;
+use crate::database::explore::DominantFileResult;
+use crate::database::layered::FileReads;
+
+/// Each read runs the pin check (`shadowed_reads`). A shadowed path answers from the overlay alone: the overlay's
+/// file replaces the base's, a tombstoned one is gone. Lists are ordered as the single `Store` orders them, ties base
+/// rows first; `dominant_file` is computed over the merged rows (`merged_dominant_file`).
+impl FileReads for LayeredStore {
+    fn all_files(&self) -> Result<Vec<FileRecord>, StoreError> {
+        let shadow = self.shadowed_reads()?;
+        merged_files(self, &shadow)
+    }
+
+    fn file_by_path(&self, path: &str) -> Result<Option<FileRecord>, StoreError> {
+        if self.shadowed_reads()?.hides_path(path) {
+            self.overlay.file_by_path(path)
+        } else {
+            self.base.file_by_path(path)
+        }
+    }
+
+    fn file_hashes(&self) -> Result<Vec<(String, String)>, StoreError> {
+        let shadow = self.shadowed_reads()?;
+        let mut hashes: Vec<_> =
+            self.base.file_hashes()?.into_iter().filter(|(path, _)| !shadow.hides_path(path)).collect();
+        hashes.extend(self.overlay.file_hashes()?);
+        hashes.sort_by(|a, b| a.0.cmp(&b.0));
+        Ok(hashes)
+    }
+
+    fn cobol_files_by_stem(&self, member: &str) -> Result<Vec<Node>, StoreError> {
+        let shadow = self.shadowed_reads()?;
+        let mut nodes: Vec<_> =
+            self.base.cobol_files_by_stem(member)?.into_iter().filter(|node| !shadow.hides_node(&node.id)).collect();
+        nodes.extend(self.overlay.cobol_files_by_stem(member)?);
+        nodes.sort_by(|a, b| a.file_path.cmp(&b.file_path));
+        Ok(nodes)
+    }
+
+    fn dominant_file(&self) -> Result<Option<DominantFileResult>, StoreError> {
+        let shadow = self.shadowed_reads()?;
+        let files = merged_files(self, &shadow)?;
+        self.merged_dominant_file(&shadow, &files)
+    }
+}
+
+/// The base's files at paths `shadow` does not hide, then the overlay's, by path.
+fn merged_files(layer: &LayeredStore, shadow: &ShadowedReads) -> Result<Vec<FileRecord>, StoreError> {
+    let mut files: Vec<_> =
+        layer.base.all_files()?.into_iter().filter(|file| !shadow.hides_path(&file.path)).collect();
+    files.extend(layer.overlay.all_files()?);
+    files.sort_by(|a, b| a.path.cmp(&b.path));
+    Ok(files)
+}
