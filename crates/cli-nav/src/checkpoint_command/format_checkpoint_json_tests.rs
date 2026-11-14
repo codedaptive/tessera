@@ -1,0 +1,29 @@
+use super::format_checkpoint_json::format_checkpoint_json;
+use tool_support::checkpoint::{AnswerCheckpoint, Dirty, format_checkpoint_text};
+
+fn clean() -> AnswerCheckpoint {
+    AnswerCheckpoint { head: Some("4e076e80da2779acfb84086b17f6173b0df5568e".into()), dirty: Dirty::None, pending: Some(0), fresh: true, waited_ms: 0, timed_out: false, sync_error: None }
+}
+
+#[test]
+fn clean_fresh_json_matches_golden() {
+    assert_eq!(format_checkpoint_json(&clean()), "{\"head\":\"4e076e80da2779acfb84086b17f6173b0df5568e\",\"dirtyHash\":null,\"pending\":0,\"fresh\":true,\"waitedMs\":0,\"timedOut\":false}");
+}
+
+#[test]
+fn clean_fresh_text_matches_golden() {
+    assert_eq!(format_checkpoint_text(&clean()), "Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes");
+}
+
+#[test]
+fn unknown_nulls_and_escaped_strings_are_serialized_in_order() {
+    let cp = AnswerCheckpoint { head: None, dirty: Dirty::Unknown, pending: None, fresh: false, waited_ms: 17, timed_out: true, sync_error: Some("say \"no\"\n".into()) };
+    assert_eq!(format_checkpoint_json(&cp), "{\"head\":null,\"dirtyHash\":\"unknown\",\"pending\":null,\"fresh\":false,\"waitedMs\":17,\"timedOut\":true,\"syncError\":\"say \\\"no\\\"\\n\"}");
+}
+
+#[test]
+fn head_is_json_escaped() {
+    let mut cp = clean();
+    cp.head = Some("a\"b\\c".into());
+    assert_eq!(format_checkpoint_json(&cp), "{\"head\":\"a\\\"b\\\\c\",\"dirtyHash\":null,\"pending\":0,\"fresh\":true,\"waitedMs\":0,\"timedOut\":false}");
+}
