@@ -1,4 +1,4 @@
-//! `checkpoint_of_wait`: the checkpoint a fresh wait ended at (fork 4fdda779 checkpoint.ts:345-346).
+//! `checkpoint_of_wait`: the checkpoint a fresh wait ended at (fork 4fdda779 checkpoint.ts:248-263, checkpointOf).
 
 use std::path::Path;
 
