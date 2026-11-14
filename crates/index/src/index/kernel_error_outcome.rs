@@ -7,10 +7,8 @@ pub(super) fn kernel_error_outcome(err: &KernelError) -> FileOutcome {
     match err {
         KernelError::Defer(_) => FileOutcome::Deferred,
         KernelError::Unsupported(_) | KernelError::NotMarkup(_) => FileOutcome::Unsupported,
-        KernelError::Failed(_) | KernelError::Decode(_) => FileOutcome::Failed,
-        // S-123, S-102 step 1: unreachable until extract's `Cancelled` promotes. Step 3 replaces this arm with an
-        // explicit `Cancelled` arm and its tests, and removes the allow.
-        #[allow(unreachable_patterns)]
-        _ => FileOutcome::Failed,
+        // S-123 (a): a cancelled extraction is a failed file, the outcome the fork's `parse_error` for a cancelled
+        // parse maps to; its error code stays `kernel_cancelled` (`kernel_error_entry`).
+        KernelError::Failed(_) | KernelError::Decode(_) | KernelError::Cancelled => FileOutcome::Failed,
     }
 }

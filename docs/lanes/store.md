@@ -25,6 +25,8 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `open_writer_with_busy_timeout(path, Duration)`: the same with a busy timeout of the caller's choosing, for a
     sync that retries with its own backoff; the connection a failed `COMMIT` reopens (`reconnect`) keeps it.
   - `open_reader(path)`: a missing file is `NoIndex`; never calls the Kit's `open`; checks the recorded version.
+  - Either open of a file whose `layer_kind` is overlay is `StoreError::OverlayNeedsBase { path }`: an overlay opens
+    only through `LayeredStore::open`.
   - `close()`, `path()`, `schema_version()`.
 - Writes (writer only, else `StoreError::ReadOnly`):
   - `write_batch(&StoreBatch { nodes, edges, references, files }) -> BatchReport`: one transaction, of one file's
@@ -91,11 +93,19 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `cobol_files_by_stem(member)`: COBOL `file` nodes named `<member>.<ext>`, ASCII case ignored, by file path (a
     range on `name_lower`);
   - `edges_out` / `edges_in (id, kinds)` in the fork's order; `edges_out_of` / `edges_into (ids, kinds)`, batched
-    for traversal;
+    for traversal, by (endpoint, kind, `edges.id`) (on a `LayeredStore`, base rows before overlay rows on ties);
+    `edges_of_kind(kind)`: every edge of a kind, base rows then overlay rows on a `LayeredStore`, each in `edges.id`
+    order;
   - `pending_references_after(after_row_id, limit, prerequisites)`;
   - `pending_references_in_files_after(files, after, limit, prerequisites)`: the same rows restricted to
     `file_path IN files`, in row id order across chunks of 500 files (the fork's `getUnresolvedReferencesByFiles`
     chunk), keyset-merged; no files read nothing, a repeated file counts once (store-pending-refs-in-files);
+  - `failed_references_named(tails)`: the failed references whose name tail is any of `tails`, each paired with its
+    stored from-node, by name tail, row id; a reference whose from-node is not stored is left out (the fork's
+    `failedRefsNamed`, an inner join; for tool-orphans); no tails read nothing;
+  - `failed_references_from_nodes(ids, kinds)`: the failed references of `kinds` held by `ids`, by node id, row id
+    (the fork's `externalConformances`, which fixes the kinds to implements and extends); no ids or no kinds read
+    nothing;
   - `references_from(node_id, kinds)` and `references_from_nodes(ids, kinds)`: references of any status from one node
     or many, ordered by (node id,) reference name, row id; no kinds read nothing;
   - `file_by_path`, `all_files`, `file_hashes`;
@@ -150,6 +160,20 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   duplicate row together (the table has no unique constraint on those columns, S-120). The rowid forms
   (`delete_edges_by_id`, `delete_references_by_row_id`, `park_references`, `replace_edges_with_references`) stay
   inherent on `Store` only.
+- The overlay (R-24 S3), re-exported from the crate root: `LayeredStore` with `create(overlay_path, Box<dyn
+  OverlayBase>)` and `open(overlay_path, Box<dyn OverlayBase>)` (the overlay opened as writer over its base),
+  `base_pin`, `pin_base` and `clear_overlay` (clears and unpins in one transaction); `OverlayBase`, sealed, implemented
+  by `Store` and `LayeredStore`. `LayeredStore` implements `IndexRead` and `IndexWrite` as a stack: reads merge the
+  layers and hide what the overlay shadows, writes go to the overlay by key. `create` pins the base's content revision
+  and refuses an existing path (`LayerExists`); a read before `pin_base` on a moved base is `StaleLayer`. Layered row ids
+  are `depth << 40 | rowid`. Where it answers differently from one full store (S-138, named limits): a reference
+  deleted by key and re-added with the same key answers at the base row's position; a synthetic node id written at two
+  paths, then deleted at the old one, hides that node's base edges; `nodes_by_name_substring` ties of equal length put a
+  re-homed node at the overlay's scan position; the requeue scan misses references whose `from_node_id` is not a node.
+  Precondition (S-138): `write_batch` with a `files` row for a base path the overlay does not hold, without deleting it
+  first, hides that path's base nodes; write such a path with `replace_file_rows`. Sync does not run over an overlay
+  yet; its S4 must make the stat refresh (`refresh_stats`, which writes every stored candidate) write only overlay-held
+  paths (S-138).
 - BM25 counts (S-90, S-94), `StatsReads`: `search_totals(shadowed) -> SearchTotals { documents, tokens }`,
   `term_document_counts(terms, shadowed)` and `prefix_document_counts(prefixes, shadowed)` (maps keyed by each
   distinct term or prefix; a node counts once per prefix; the empty prefix counts nodes with any token). Each counts
@@ -158,8 +182,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   the FTS5 `unicode61` tokens (from `fts-tokens`) the counts are built from; search's writer uses it too (charter
   rule 6).
 - Counts: `counts() -> GraphCounts { nodes, edges, files, pending_references }`; `node_kind_counts`,
-  `edge_kind_counts`, `file_language_counts`.
-- Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly}`, `StoreBatch`, `BatchReport`,
+  `edge_kind_counts`, `file_language_counts`, `parsed_file_counts() -> Vec<(Language, files, parsed)>` (a file is
+  parsed when its `node_count > 1` or it has a node whose kind is not `file`; ordered by `Language::as_str`).
+- Types: `StoreError::{Kit, Row, Wsl, NoIndex, InvalidPath, Unreadable, SchemaVersion, ReadOnly, OverlayNeedsBase { path },
+  StaleLayer { pinned: Option<u64>, base: u64 }, NotAnOverlay { path }, LayerExists { path }}`, `StoreBatch`, `BatchReport`,
   `ReplaceReport`, `GraphCounts`, `CatalogNode`, `ResolutionEdge { edge_id, edge, source_file_path,
   source_language }`, `ImportInto { file_path, language, ref_name: Option<String> }`,
   `NameSubstringOptions { kinds: Vec<NodeKind>, languages: Vec<Language>, limit: i64, exclude_prefix: bool }`,
@@ -170,7 +196,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   made). The call may be retried once the other writer is done. False for every other error.
 - `store::schema`: `store_schema()`, `STORE_KIT_ID` (`tessera.store`), `STORE_SCHEMA_VERSION` (4), and the overlay's
   `project_metadata` keys and values `LAYER_KIND_KEY`, `LAYER_KIND_INDEX`, `LAYER_KIND_OVERLAY` and
-  `BASE_CONTENT_REVISION_KEY` (nothing writes them yet).
+  `BASE_CONTENT_REVISION_KEY` (`LayeredStore::create` writes `LAYER_KIND_KEY` and `BASE_CONTENT_REVISION_KEY`).
 - `store::location`: `database_path(project_root)`, `DATABASE_FILENAME` (`tessera.db`),
   `remove_database_files(db_path)`; the fork's `directory.ts` helpers (store-is-initialized, S-17, S-49):
   `code_graph_dir(project_root) -> PathBuf`, `is_initialized(project_root) -> bool`,
@@ -226,7 +252,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
     helpers `kit_storage`, `kit_error`, `is_not_a_database`, `READER_BUSY_TIMEOUT_SECS`, `lock_connection`, `rows`,
     `require_writer`, `in_transaction`, `write_transaction`, `reconnect`; `ChangeCountingRows` (a `RowStore`
     wrapper that notes whether the work changed index content; `change_counting_rows_row_store.rs`) and its helpers
-    `is_content_table`, `is_file_stat_column`, `update_changes_content`, `upsert_changes_content`;
+    `is_content_table` (the overlay's `path_tombstones`, `edge_overrides` and `reference_overrides` count as content too), `is_file_stat_column`, `update_changes_content`, `upsert_changes_content`;
   - `writes/`: `write_batch` (`store_batch.rs`, `batch_report.rs`), `delete_file_rows`, `replace_file_rows`
     (`replace_report.rs`), `park_references`, `requeue_parked_references`, `requeue_parked_references_by_language`,
     `requeue_retryable_parked_references` (helpers `retryable_parked_ids`, `retryable_receiver_rows`),
@@ -243,7 +269,7 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `explore/`: name-substring options/matches, the reader-only name index and native LIKE fallback;
     dominant-file result, one-pass graph ranking,
     wide low-value filter, bounded generated-flag probes and the reader-only revision memo;
-  - `counts/`: `counts` (`graph_counts.rs`), `node_kind_counts`, `edge_kind_counts`, `file_language_counts`; helper
+  - `counts/`: `counts` (`graph_counts.rs`), `node_kind_counts`, `edge_kind_counts`, `file_language_counts`, `parsed_file_counts`; helper
     `value_counts`;
   - `search/`: `node_catalog_after`, `node_catalog_of_file` (`catalog_node.rs`), `revision`, `content_revision`;
     helpers `catalog_rows`, `read_counter`, `bump_counter`, `read_revision`, `bump_revision` (both counters bumped
@@ -254,6 +280,9 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   - `layered/`: the read and write APIs' traits (one file each, `index_read.rs` and `index_write.rs` for the two
     composites) and `Store`'s single-layer impl of each (`store_*_reads.rs`, `store_*_writes.rs`,
     `store_index_layer.rs`), `LayerId`;
+  - `overlay/`: `LayeredStore` (`layered_store.rs`) and its lifecycle (`create`, `open`, `base_pin`, `pin_base`,
+    `clear_overlay`), `OverlayBase`, `ShadowedReads` (what the overlay hides), the merged reads and writes
+    (`layered_*_reads.rs`, `layered_*_writes.rs`, `merged_*.rs`) and the layered row ids (`encode`, `decode`);
   - `keys/`: `EdgeKey` and `ReferenceKey`, each with its `From` conversion;
   - `synthesis/`: `replace_synthesized_edges` (`synthesis_replace_report.rs`), `was_synthesis_input`,
     `has_synthesized_edges_touching_file`; helpers `is_synthesized`, `synthesized_edges`;

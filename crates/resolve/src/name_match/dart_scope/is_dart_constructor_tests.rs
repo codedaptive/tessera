@@ -1,5 +1,6 @@
 //! Fork `name-matcher.ts:5089-5103`: `Owner.name` at the method's column, after `const` / `factory` / `external`.
 
+use crate::name_match::ExactNameMemo;
 use super::is_dart_constructor::is_dart_constructor;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;
@@ -16,7 +17,7 @@ fn method(name: &str, qualified: &str, line: u32, column: u32) -> Node {
 fn constructor(source: &str, n: &Node) -> bool {
     let mut ctx = MemoryContext::default();
     ctx.add_file("provider.dart", source);
-    is_dart_constructor(n, &ctx)
+    is_dart_constructor(n, &ctx, &ExactNameMemo::default())
 }
 
 #[test]

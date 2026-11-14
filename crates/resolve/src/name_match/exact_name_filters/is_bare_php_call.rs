@@ -1,5 +1,6 @@
 //! `is_bare_php_call`: whether a PHP call is a function call, written with no receiver.
 
+use super::super::ExactNameMemo;
 use super::opens_call::opens_call;
 use super::ref_line::ref_line;
 use ::resolve_base::context::ResolutionContext;
@@ -12,8 +13,8 @@ use ::shared::ReferenceKind;
 /// `name-matcher.ts:4522-4537`): `redirect($url)`, `\view('x')`, not `$this->redirect()` or `Foo::view()`. PHP has no
 /// implicit `$this`, so such a call can only reach a function. A PHP reference's column is its call expression's, so
 /// a call through a receiver sits at the receiver and fails the name test; the `->`/`::` test covers a column that
-/// lands on the name. False for a line the file lacks.
-pub(crate) fn is_bare_php_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
+/// lands on the name. The line is read through `memo`. False for a line the file lacks.
+pub(crate) fn is_bare_php_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> bool {
     let name = r.reference_name.as_str();
     if r.language != Language::Php
         || r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls)
@@ -22,7 +23,7 @@ pub(crate) fn is_bare_php_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -
     {
         return false;
     }
-    let Some((line, column)) = ref_line(r, ctx) else {
+    let Some((line, column)) = ref_line(r, ctx, memo) else {
         return false;
     };
     let at = if line[column..].starts_with('\\') { column + 1 } else { column };

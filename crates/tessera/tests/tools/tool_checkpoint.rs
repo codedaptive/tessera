@@ -1,6 +1,6 @@
 //! The `checkpoint` footer of `ProjectTool::call_with_answer` over a real index: `IndexedRepo` indexes a temp folder
 //! outside any git work tree, so the revision and dirty-path reads fail (`head=none dirty=none`), and the pending
-//! count is the real bounded measurement on disk, bounded by `status_calls` so load cannot make it unknown.
+//! count is the real inline measurement on disk (no deadline, so load cannot make it unknown).
 
 use serde_json::{json, Map, Value};
 use ::repo_state::WorktreeIndexMismatch;

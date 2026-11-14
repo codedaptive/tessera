@@ -2,7 +2,7 @@
 //! transaction, and the reads a sync's synthesis gate asks.
 
 mod has_synthesized_edges_touching_file;
-mod is_synthesized;
+pub(super) mod is_synthesized;
 mod replace_synthesized_edges;
 mod synthesis_replace_report;
 mod synthesized_edges;

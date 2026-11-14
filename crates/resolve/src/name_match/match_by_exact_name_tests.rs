@@ -1,5 +1,6 @@
 //! Exact-name matching: eligibility filters, the single-candidate confidences, ranking and the ceiling.
 
+use crate::name_match::ExactNameMemo;
 use super::match_by_exact_name;
 use crate::rust::RustMemo;
 use ::resolve_base::test_support::context_of;
@@ -30,7 +31,7 @@ fn func(id: &str, name: &str, file: &str, language: Language, line: u32) -> Node
 }
 
 fn target(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, f64)> {
-    match_by_exact_name(r, &context_of(nodes), &RustMemo::default()).map(|m| {
+    match_by_exact_name(r, &context_of(nodes), &RustMemo::default(), &ExactNameMemo::default()).map(|m| {
         assert_eq!(m.resolved_by, ResolvedBy::ExactMatch);
         (m.target_node_id, m.confidence)
     })
@@ -343,7 +344,7 @@ fn chained_len(expr: &str) -> (::resolve_base::context::MemoryContext, Unresolve
 
 fn chained_len_target(expr: &str) -> Option<String> {
     let (ctx, r) = chained_len(expr);
-    match_by_exact_name(&r, &ctx, &RustMemo::default()).map(|m| m.target_node_id)
+    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default()).map(|m| m.target_node_id)
 }
 
 #[test]

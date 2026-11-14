@@ -1,34 +1,55 @@
-//! The fork's SYNTH_PASSES restricted to ported rows, in merge order (4fdda779:5352-5381).
-//! The other synthesis rows belong to later requests (4fdda779, callback-synthesizer.ts:SYNTH_PASSES).
+//! The fork's SYNTH_PASSES restricted to its ported rows, in merge order (4fdda779 callback-synthesizer.ts:5352-5399):
+//! jsxEdges, ifaceEdges, mybatisEdges. The other rows belong to later requests.
+
+use std::collections::BTreeSet;
 
 use super::interface::interface_override_edges;
+use super::jsx::{is_js_family, jsx_child_edges};
+use super::mybatis::mybatis_java_xml_edges;
 use super::SynthPass;
 use ::shared::Language;
 
-/// The ported registry rows and their fork language gates (4fdda779, callback-synthesizer.ts:5377-5381).
+/// The ported registry rows and their fork language gates (4fdda779 callback-synthesizer.ts:5368, 5377-5381,
+/// 5396-5399). The merge keeps the first edge of a pair, so jsxEdges' edge wins over ifaceEdges' for the same
+/// endpoints, as in the fork.
 pub fn synth_passes() -> &'static [SynthPass] {
-    static PASSES: [SynthPass; 1] = [SynthPass {
-        name: "ifaceEdges",
-        gate: |languages| {
-            languages.iter().any(|language| {
-                matches!(
-                    language,
-                    Language::Java
-                        | Language::Kotlin
-                        | Language::Csharp
-                        | Language::Swift
-                        | Language::Scala
-                        | Language::Go
-                        | Language::Rust
-                        | Language::Arkts
-                        | Language::Typescript
-                        | Language::Javascript
-                        | Language::Tsx
-                        | Language::Jsx
-                )
-            })
+    static PASSES: [SynthPass; 3] = [
+        SynthPass {
+            name: "jsxEdges",
+            gate: |languages| languages.iter().any(|&language| is_js_family(language)),
+            run: jsx_child_edges,
         },
-        run: interface_override_edges,
-    }];
+        SynthPass {
+            name: "ifaceEdges",
+            gate: |languages| {
+                languages.iter().any(|&language| {
+                    is_js_family(language)
+                        || matches!(
+                            language,
+                            Language::Java
+                                | Language::Kotlin
+                                | Language::Csharp
+                                | Language::Swift
+                                | Language::Scala
+                                | Language::Go
+                                | Language::Rust
+                                | Language::Arkts
+                        )
+                })
+            },
+            run: interface_override_edges,
+        },
+        SynthPass {
+            name: "mybatisEdges",
+            gate: mybatis_gate,
+            run: mybatis_java_xml_edges,
+        },
+    ];
     &PASSES
+}
+
+/// A Java or Kotlin mapper and an XML file (4fdda779 callback-synthesizer.ts:5397).
+fn mybatis_gate(languages: &BTreeSet<Language>) -> bool {
+    let jvm = languages.contains(&Language::Java) || languages.contains(&Language::Kotlin);
+    jvm && languages.contains(&Language::Xml)
 }

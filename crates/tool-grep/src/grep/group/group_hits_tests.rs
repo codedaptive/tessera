@@ -4,7 +4,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::NodeKind;
 use crate::grep::fresh::PathChecks;
-use crate::grep::RawHit;
+use ::tool_support::text_search::RawHit;
 use ::tool_support::project::test_project::node;
 use ::tool_support::project::test_project::TestProject;
 use serde_json::json;

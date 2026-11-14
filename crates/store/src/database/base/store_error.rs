@@ -45,6 +45,30 @@ pub enum StoreError {
     },
     /// A write was asked of a store opened for reading.
     ReadOnly,
+    /// `Store::open_reader` or `Store::open_writer` was asked to open an overlay, which opens only as a
+    /// `LayeredStore` over its base.
+    OverlayNeedsBase {
+        /// The overlay's path.
+        path: PathBuf,
+    },
+    /// A `LayeredStore` read found its overlay unpinned, or pinned to a base content revision other than the base's
+    /// current one: the overlay was built over another base, so it answers nothing until it is rebuilt.
+    StaleLayer {
+        /// The base content revision the overlay is pinned to, or `None` when it has no pin.
+        pinned: Option<u64>,
+        /// The base's current content revision.
+        base: u64,
+    },
+    /// `LayeredStore::open` was asked to open a file that is not marked as an overlay.
+    NotAnOverlay {
+        /// The path asked for.
+        path: PathBuf,
+    },
+    /// `LayeredStore::create` was asked to create an overlay at a path where a file already exists.
+    LayerExists {
+        /// The path asked for.
+        path: PathBuf,
+    },
 }
 
 impl fmt::Display for StoreError {
@@ -74,6 +98,22 @@ impl fmt::Display for StoreError {
                 write!(f, "index format version {found}; this Tessera reads version {expected}")
             }
             StoreError::ReadOnly => write!(f, "the index was opened for reading; writes need the builder"),
+            StoreError::OverlayNeedsBase { path } => {
+                write!(f, "the index at {} is an overlay; it opens only over its base", path.display())
+            }
+            StoreError::StaleLayer { pinned: Some(pinned), base } => write!(
+                f,
+                "the overlay is pinned to base content revision {pinned}, but the base is at {base}; \
+                 rebuild the overlay"
+            ),
+            StoreError::StaleLayer { pinned: None, base } => write!(
+                f,
+                "the overlay is not pinned to a base content revision (the base is at {base}); rebuild the overlay"
+            ),
+            StoreError::NotAnOverlay { path } => write!(f, "the index at {} is not an overlay", path.display()),
+            StoreError::LayerExists { path } => {
+                write!(f, "a file already exists at {}; an overlay is created only at a new path", path.display())
+            }
         }
     }
 }

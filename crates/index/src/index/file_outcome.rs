@@ -1,6 +1,6 @@
 //! `FileOutcome`: what happened to one file in a cold build.
 
-/// How `extract_one` ended for a file, which decides the `IndexResult` count it adds to.
+/// How `extract_one_with` ended for a file, which decides the `IndexResult` count it adds to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FileOutcome {
     /// Extracted with nodes, or tracked at file level without nodes; recorded and counted indexed.
@@ -17,7 +17,7 @@ pub enum FileOutcome {
     /// The kernel declined it (`defer:`) and no walker recovered it: the language has no walker, or the guarded
     /// walk failed. Recorded with no nodes and a `kernel_defer` error (fork tree-sitter.ts:10238-10251).
     Deferred,
-    /// The kernel failed or its tables did not decode: recorded with no nodes and the error.
+    /// The kernel failed, its tables did not decode, or extraction was cancelled: recorded with no nodes and the error.
     Failed,
     /// Not text to index (a `.ts` file that is an MPEG transport stream): no record.
     Skipped,

@@ -2,7 +2,30 @@ use super::never_parsed::never_parsed;
 use ::shared::{ExtractionError, FileRecord, Language, Severity};
 
 #[test]
-fn only_a_parser_error_marks_a_record_never_parsed() {
+fn cancelled_kernel_is_never_parsed() {
+    let record = FileRecord {
+        path: "a.rs".into(),
+        content_hash: "hash".into(),
+        language: Language::Rust,
+        size: 1,
+        modified_at: 1,
+        indexed_at: 1,
+        node_count: 0,
+        errors: Some(vec![ExtractionError {
+            message: "extraction cancelled".into(),
+            file_path: None,
+            line: None,
+            column: None,
+            severity: Severity::Error,
+            code: Some("kernel_cancelled".into()),
+        }]),
+        generated: None,
+    };
+    assert!(never_parsed(&record));
+}
+
+#[test]
+fn parser_error_marks_a_record_never_parsed() {
     let mut record = FileRecord {
         path: "a.rs".into(),
         content_hash: "hash".into(),

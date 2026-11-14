@@ -1,0 +1,79 @@
+//! `Store::open_layer_writer`: the writer open, for an index or for an overlay's own file.
+
+use std::path::Path;
+use std::sync::Mutex;
+use std::time::Duration;
+
+use persistence_kit::Storage;
+
+use crate::database::base::connection::Connection;
+use crate::database::base::kit_error::kit_error;
+use crate::database::base::kit_storage::kit_storage;
+use crate::database::base::require_layer_kind::require_layer_kind;
+use crate::database::base::store::Store;
+use crate::database::base::store_error::StoreError;
+use crate::database::search_counts::backfill_search_counts::backfill_search_counts;
+use crate::database::search_counts::search_counts_pending_key::SEARCH_COUNTS_PENDING_KEY;
+use crate::database::wal::storage_wal_bytes::storage_wal_bytes;
+use crate::database::wal::wal_heal_thread::WalHealThread;
+use crate::database::wal::WAL_HEAL_THRESHOLD_BYTES;
+use crate::schema::store_schema;
+use crate::schema::STORE_KIT_ID;
+use crate::schema::STORE_SCHEMA_VERSION;
+
+impl Store {
+    /// `Store::open_writer_with_busy_timeout`'s open, which documents it, with the file's layer kind checked by
+    /// `require_layer_kind`: `overlay: false` (that open) refuses an overlay, `overlay: true` (`LayeredStore::open`)
+    /// refuses anything that is not one. The check runs after the too-new version check and before the Kit's
+    /// `open`, so a refused file is never written: no table, migration or version is recorded in it. A file with no
+    /// store version recorded has no kind yet.
+    pub(in crate::database) fn open_layer_writer(
+        path: &Path,
+        busy_timeout: Duration,
+        overlay: bool,
+    ) -> Result<Store, StoreError> {
+        let busy_timeout_secs = busy_timeout.as_secs_f64();
+        let storage = kit_storage(path, busy_timeout_secs)?;
+        let version = || {
+            storage
+                .current_schema_version_for(STORE_KIT_ID)
+                .map_err(StoreError::Kit)
+        };
+        let recorded = version()?;
+        if recorded > STORE_SCHEMA_VERSION {
+            return Err(StoreError::SchemaVersion {
+                found: recorded,
+                expected: STORE_SCHEMA_VERSION,
+            });
+        }
+        require_layer_kind((recorded > 0).then_some(storage.row_store().as_ref()), path, overlay)?;
+        storage
+            .open(&store_schema())
+            .map_err(|err| kit_error(err, path))?;
+        let found = version()?;
+        if found != STORE_SCHEMA_VERSION {
+            return Err(StoreError::SchemaVersion {
+                found,
+                expected: STORE_SCHEMA_VERSION,
+            });
+        }
+        let mut store = Store {
+            connection: Mutex::new(Connection {
+                rows: storage.row_store(),
+                storage,
+            }),
+            path: path.to_path_buf(),
+            writable: true,
+            dominant_file_memo: Mutex::new(None),
+            name_substring_memo: Mutex::new(None),
+            busy_timeout_secs,
+            wal_heal: WalHealThread::idle(),
+        };
+        if store.metadata(SEARCH_COUNTS_PENDING_KEY)?.is_some() {
+            store.write_transaction(backfill_search_counts)?;
+        }
+        let wal_bytes = storage_wal_bytes(&store.lock_connection().storage);
+        store.wal_heal = WalHealThread::start(path, *WAL_HEAL_THRESHOLD_BYTES, wal_bytes);
+        Ok(store)
+    }
+}

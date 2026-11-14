@@ -1,7 +1,7 @@
 //! `is_dart_constructor`: is a Dart method a named constructor?
 
+use crate::name_match::ExactNameMemo;
 use crate::rust::rust_byte_column;
-use ::resolve_base::context::file_lines;
 use ::resolve_base::context::ResolutionContext;
 use ::shared::Language;
 use ::shared::Node;
@@ -13,8 +13,9 @@ const MODIFIERS: [&str; 3] = ["const", "factory", "external"];
 /// Whether the Dart method `n` is a named constructor (fork `isDartConstructor`, `name-matcher.ts:5089-5103`):
 /// `Foo.named(…)`, `factory Foo.of(…)`, `const Foo.value(…)`, read from its declaration line at its column. Dart
 /// reaches one only through its class, never by a bare name: a parameter `value` passed on is not
-/// `const BlocProvider.value(…)`. `start_column` is read as UTF-16 units, as the fork's string slice does.
-pub(crate) fn is_dart_constructor(n: &Node, ctx: &dyn ResolutionContext) -> bool {
+/// `const BlocProvider.value(…)`. `start_column` is read as UTF-16 units, as the fork's string slice does. The file
+/// is read through `memo`, once per resolver.
+pub(crate) fn is_dart_constructor(n: &Node, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> bool {
     if n.language != Language::Dart || n.kind != NodeKind::Method {
         return false;
     }
@@ -26,13 +27,13 @@ pub(crate) fn is_dart_constructor(n: &Node, ctx: &dyn ResolutionContext) -> bool
     else {
         return false;
     };
-    let Some(line) = file_lines(ctx, &n.file_path)
-        .zip((n.start_line as usize).checked_sub(1))
-        .and_then(|(lines, index)| lines.into_iter().nth(index))
-    else {
+    let Some(file) = memo.file(ctx, &n.file_path) else {
         return false;
     };
-    declares(&line[rust_byte_column(&line, n.start_column)..], owner, &n.name)
+    let Some(line) = (n.start_line as usize).checked_sub(1).and_then(|index| file.lines.get(index)) else {
+        return false;
+    };
+    declares(&line[rust_byte_column(line, n.start_column)..], owner, &n.name)
 }
 
 /// The fork's `^(?:(?:const|factory|external)\s+)*<owner>\s*\.\s*<name>(?![\w$])` on `head`, matched by hand so no

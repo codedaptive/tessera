@@ -130,6 +130,23 @@ fn a_cancelled_build_stops_and_does_not_resolve() {
 }
 
 #[test]
+fn a_flag_set_before_the_build_records_the_handed_over_file_kernel_cancelled() {
+    let dir = temp_dir("index-repo-preset-cancel");
+    let root = dir.join("project");
+    write(&root, "src/lib.rs", "pub fn greet() {}\n");
+    let store = Store::open_writer(&dir.join("index.db")).unwrap();
+    let root = dir.subdir("project");
+    let cancel = AtomicBool::new(true);
+    let options = IndexOptions { threads: 1, window: 1, ..IndexOptions::default() };
+    let result = index_repo(&root, &store, &options, &mut NoSearchSink, &mut |_| {}, Some(&cancel)).unwrap();
+    assert_eq!((result.files_indexed, result.files_errored), (0, 1), "the set flag reaches the file's extraction");
+    let record = store.file_by_path("src/lib.rs").unwrap().unwrap();
+    let codes: Vec<Option<&str>> = record.errors.iter().flatten().map(|e| e.code.as_deref()).collect();
+    assert_eq!(codes, [Some("kernel_cancelled")]);
+    assert_eq!(record.node_count, 0);
+}
+
+#[test]
 fn resolution_links_the_call_across_files_and_turned_off_leaves_it_pending() {
     let (root, store) = project("index-repo-resolve");
     let result = index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();

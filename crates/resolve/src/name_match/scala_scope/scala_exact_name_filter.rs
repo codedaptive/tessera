@@ -2,6 +2,7 @@
 
 use super::scala_site::ScalaSite;
 use crate::name_match::is_plain_identifier;
+use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::EdgeKind;
@@ -19,14 +20,15 @@ fn is_scala_bare_call(r: &UnresolvedRef) -> bool {
 /// The Scala branch of the fork's `matchByExactName` filter (`name-matcher.ts:14578`): `None` when it does not apply
 /// to `r`, else a predicate that keeps a candidate when it returns true. A bare Scala call keeps only the members in
 /// scope where it is written (`ScalaSite::admits`, fork `isScalaMemberInScope`); its site is read once per
-/// reference, and only as far as a candidate needs.
+/// reference, and only as far as a candidate needs; its files are read through `memo`, once per resolver.
 pub(crate) fn scala_exact_name_filter<'a>(
     r: &'a UnresolvedRef,
     ctx: &'a dyn ResolutionContext,
+    memo: &'a ExactNameMemo,
 ) -> Option<Box<dyn Fn(&Node) -> bool + 'a>> {
     if !is_scala_bare_call(r) {
         return None;
     }
-    let site = ScalaSite::new(r, ctx);
+    let site = ScalaSite::new(r, ctx, memo);
     Some(Box::new(move |n: &Node| site.admits(n)))
 }

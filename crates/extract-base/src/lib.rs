@@ -1,4 +1,4 @@
-//! Shared extraction helpers, the tree-sitter walker and Rust and Swift extractors, language lists, and file records.
+//! Shared extraction helpers, the tree-sitter walker and its Rust, Swift, TypeScript and JavaScript extractors, language lists, and file records.
 
 #[macro_use] extern crate kernel;
 
@@ -17,8 +17,10 @@ mod generated;
 mod kernel_error;
 mod kernel_languages;
 mod is_js_whitespace;
+pub mod javascript;
 pub mod rust;
 pub mod swift;
+pub mod typescript;
 pub mod markup;
 mod ts_side_languages;
 pub mod tree_sitter;

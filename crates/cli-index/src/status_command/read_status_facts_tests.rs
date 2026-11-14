@@ -30,6 +30,10 @@ impl CountReads for FakeReader {
     fn file_language_counts(&self) -> Result<Vec<(Language, usize)>, StoreError> {
         Ok(vec![(Language::Rust, 59), (Language::Javascript, 61), (Language::Go, 67)])
     }
+
+    fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> {
+        unimplemented!()
+    }
 }
 
 impl IndexLayer for FakeReader {
