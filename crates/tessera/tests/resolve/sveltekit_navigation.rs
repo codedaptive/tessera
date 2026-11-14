@@ -1,6 +1,6 @@
-//! SvelteKit navigation through the zone for real (ZIT): a small SvelteKit project indexed into a real store with
-//! the detected frameworks' extraction (`support::synth_index::SynthIndex::with_frameworks`), resolved by the store
-//! driver with the default registry, then synthesized by `synthesize_store`. It covers detection of
+//! SvelteKit navigation. Three RITs index a small SvelteKit project into a real store with extract's extraction
+//! for the detected frameworks (`support::synth_index::SynthIndex::with_frameworks`), resolve it with the default
+//! registry, then synthesize by `synthesize_store`; one ZIT runs detection in memory. They cover detection of
 //! `@sveltejs/kit` (fork 4fdda779 frameworks/sveltekit-router.ts:130-132, package-deps.ts:122-125), `goto` and
 //! `redirect` claimed and resolved to the route nodes svelte.ts:154-190 extracts, with a conditional's other arm as
 //! an extra edge (sveltekit-router.ts:144-180, index.ts:2204-2215), and the three SvelteKit synthesis rows
@@ -109,7 +109,7 @@ fn zit_the_default_registry_detects_sveltekit_only_where_the_kit_is_declared() {
 // the reference's edge and the other rides as an extra target without the framework stamp (index.ts:2204-2215); a
 // bare local is read through its `const` (expo-router.ts:481-513).
 #[test]
-fn zit_goto_and_redirect_resolve_to_the_extracted_route_nodes() {
+fn rit_goto_and_redirect_resolve_to_the_extracted_route_nodes() {
     let index = SynthIndex::with_frameworks(&FILES, &[("package.json", KIT)]);
     let answer = "0.95 framework";
     assert_eq!(
@@ -125,7 +125,7 @@ fn zit_goto_and_redirect_resolve_to_the_extracted_route_nodes() {
 
 // sveltekit-router.ts:130-132: without `@sveltejs/kit` the router is not detected and no call navigates.
 #[test]
-fn zit_without_the_kit_no_call_navigates() {
+fn rit_without_the_kit_no_call_navigates() {
     let index = SynthIndex::with_frameworks(&FILES, &[("package.json", SVELTE_ONLY)]);
     assert_eq!(navigation_rows(&index), Vec::<String>::new());
 }
@@ -133,7 +133,7 @@ fn zit_without_the_kit_no_call_navigates() {
 // callback-synthesizer.ts:3705-3745 (sveltekit-load), sveltekit-synthesizer.ts:142-163 (sveltekit-page) and :47-118
 // (sveltekit-link), through `synthesize_store` and the store.
 #[test]
-fn zit_the_three_sveltekit_passes_run_through_synthesis() {
+fn rit_the_three_sveltekit_passes_run_through_synthesis() {
     let index = SynthIndex::with_frameworks(&FILES, &[("package.json", KIT)]);
     assert_eq!(index.synthesize(), 7);
     let mut rows: Vec<String> = index
