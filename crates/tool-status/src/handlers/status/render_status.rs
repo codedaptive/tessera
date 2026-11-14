@@ -16,8 +16,8 @@ use super::status_facts::StatusFacts;
 /// then nodes by kind and languages, each language with its files with symbols when that count differs.
 ///
 /// Where Tessera differs, on purpose: the backend line names PersistenceKit's SQLite and whether a search sidecar
-/// answers (the fork names node:sqlite and FTS5); the journal line is fixed text for WAL, since the store asks
-/// SQLite for WAL when it opens and `Store` exposes no read of the mode; there is no update notice (Tessera has no
+/// answers (the fork names node:sqlite and FTS5); the journal line is fixed text for WAL, since PersistenceKit
+/// asks SQLite for WAL when the store opens and `Store` exposes no read of the mode; there is no update notice (Tessera has no
 /// update check); the command a hint names is `PROGRAM_NAME`'s. The fork's "Index built with" and "Re-index
 /// recommended" lines are not printed until sync's light index-status read lands (S-153), and the fork's
 /// "No symbols from" section is not printed.

@@ -2,11 +2,11 @@
 //! search sidecar), opened by the server's open-project table through `open_indexed_project`, and called through
 //! the registered tools' bare `Tool::call` entry; status calls share a lock through measurement cleanup.
 //!
-//! The answers are compared with the fork's MCP form (`handleStatus`, `handleFiles` in tools.ts at f2b04c92): its
+//! The answers are compared with the fork's MCP form (`handleStatus`, `handleFiles` in tools.ts at 4fdda779): its
 //! headings, line shapes, orders and texts. The parity goldens that run the same queries,
-//! `crates/tessera/tests/parity/golden/fork/status/{text,json}.txt` and `crates/tessera/tests/parity/golden/fork/files/*.txt`, are the fork's CLI
-//! (`codegraph status`, `codegraph files`), whose text is the CLI's own; each test names the golden whose query it
-//! runs.
+//! `crates/tessera/tests/parity/golden/fork-mcp/status/text.txt` and
+//! `crates/tessera/tests/parity/golden/fork-mcp/files/*.txt`, are the fork's MCP answers; each test names the golden
+//! (under `golden/fork-mcp/`) whose query it runs.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
