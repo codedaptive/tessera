@@ -21,7 +21,8 @@ pub(super) fn skip_template(s: &str, open: usize) -> usize {
     s.len()
 }
 
-/// Byte index of the `}` closing the `${` whose `{` is at `open` (or `s.len()`), stepping over nested templates.
+/// Byte index of the `}` closing the `${` whose `{` is at `open` (or a position at or past `s.len()`), stepping over
+/// nested templates.
 fn interpolation_end(s: &str, open: usize) -> usize {
     let b = s.as_bytes();
     let mut depth = 0;

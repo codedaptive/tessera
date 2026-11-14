@@ -1,4 +1,4 @@
-//! Ported registry order and language gates (4fdda779 callback-synthesizer.ts:5368,5370,5377-5381,5396-5399).
+//! Ported registry order and language gates (4fdda779 callback-synthesizer.ts:5368,5370,5377-5381,5396-5399,5438-5439).
 
 use std::collections::BTreeSet;
 use super::{synth_passes, synthesize_callback_edges, SynthPass, SynthesisGraph};

@@ -1,6 +1,6 @@
 use super::FrameworkRegistry;
 
-// Fork src/resolution/frameworks/index.ts:59,82.
+// Fork src/resolution/frameworks/index.ts:59-61,82,86-90.
 #[test]
 fn zut_framework_registry_default_holds_svelte_then_sveltekit_then_rust_and_swift() {
     assert_eq!(

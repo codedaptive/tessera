@@ -1,5 +1,5 @@
 //! Global registry contracts: a registry's append and replace by name, starting from the default registry's seven
-//! scoped resolvers in fork order (fork frameworks/index.ts:59-61,82).
+//! scoped resolvers in fork order (fork frameworks/index.ts:59-61,82,86-90).
 
 use std::sync::Arc;
 

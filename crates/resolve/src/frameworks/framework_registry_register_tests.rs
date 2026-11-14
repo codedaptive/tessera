@@ -1,7 +1,7 @@
 use super::{test_support::Stub, FrameworkRegistry};
 use std::sync::Arc;
 
-// Fork src/resolution/frameworks/index.ts:59,82; replacement appends after the remaining defaults.
+// Fork src/resolution/frameworks/index.ts:59-61,82,86-90; replacement appends after the remaining defaults.
 #[test]
 fn replacement_removes_the_old_position_and_appends_the_new_resolver() {
     let mut registry = FrameworkRegistry::default();

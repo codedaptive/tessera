@@ -1,5 +1,5 @@
 //! Framework registry, scoped resolution and extraction for Svelte, SvelteKit navigation, Rust, Swift and the
-//! Swift–Objective-C bridge, with the href readers and route tables SvelteKit's synthesizers share.
+//! Swift–Objective-C bridge, with the href readers and route tables SvelteKit's resolver and synthesizers share.
 
 pub mod applicable_frameworks;
 pub mod extract_frameworks;

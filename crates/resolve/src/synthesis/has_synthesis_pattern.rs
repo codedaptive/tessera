@@ -15,7 +15,8 @@ fn declaration_re() -> &'static Regex {
     })
 }
 
-/// True when the file can feed one of the ported registry rows (jsxEdges, ifaceEdges, mybatisEdges): an `.xml` path
+/// True when the file can feed one of the ported registry rows jsxEdges, ifaceEdges, mybatisEdges (the SvelteKit rows
+/// have no clause here): an `.xml` path
 /// (mybatis's mapper side, fork :5312), a `.go` path (any Go file can hold the declarations the interface passes
 /// read, fork :5318-5320), a declaration word the interface passes read (fork :5317), markup (`</`, `/>`, fork
 /// :5322), or a call that wraps a component (`styled(Button)`, fork :5323-5324). The fork's clauses for unported

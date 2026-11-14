@@ -1,4 +1,4 @@
-//! Seven framework resolvers in fork discovery order (fork frameworks/index.ts:59-61,82).
+//! Seven framework resolvers in fork discovery order (fork frameworks/index.ts:59-61,82,86-90).
 
 use super::rust::RustFramework;
 use super::svelte::SvelteFramework;

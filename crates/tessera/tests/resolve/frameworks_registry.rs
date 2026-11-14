@@ -1,8 +1,8 @@
 //! The framework registry and the driver's contract for framework answers (fork `src/resolution/frameworks/index.ts`
 //! and the framework pass of `src/resolution/index.ts`). The driver tests use `Fake` frameworks so each contract is read
-//! alone; the default registry contains Svelte, Rust, SwiftUI, UIKit, Vapor and the Swift–Objective-C bridge, in fork order.
+//! alone; the default registry contains Svelte, SvelteKit navigation, Rust, SwiftUI, UIKit, Vapor and the Swift–Objective-C bridge, in fork order.
 //! Svelte's answers are tested by the unit tests in `crates/resolve/src/frameworks/svelte`, the others' in the Rust,
-//! Cargo, Swift, Vapor and bridge files here. The six-resolver default contract is also held
+//! Cargo, Swift, Vapor and bridge files here. The seven-resolver default contract is also held
 //! by `frameworks_global_registry`.
 //!
 //! Package-dependency discovery and post-extraction/cross-file processing are outside these tests. The registry API
@@ -711,7 +711,7 @@ fn part_a_view(registry: &FrameworkRegistry, extra: &[&str]) -> Vec<String> {
 fn part_a_default_registry_holds_the_three_swift_resolvers_in_fork_order() {
     let registry = FrameworkRegistry::default();
     assert_eq!(part_a_view(&registry, &[]), ["swiftui", "uikit", "vapor"]);
-    // Fork frameworks/index.ts:59,82: Svelte and SvelteKit precede Rust, then the Swift resolvers and bridge.
+    // Fork frameworks/index.ts:59-61,82,86-90: Svelte and SvelteKit precede Rust, then the Swift resolvers and bridge.
     assert_eq!(names(&registry), ["svelte", "sveltekit-router", "rust", "swiftui", "uikit", "vapor", "swift-objc-bridge"]);
 }
 
