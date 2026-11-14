@@ -1,5 +1,5 @@
+use super::GrepTruncated;
 use super::RawHit;
-use crate::grep::result::GrepTruncated;
 
 /// Port of grep-core.ts `RawSearchResult`: retained hits before freshness and symbol attribution.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -11,8 +11,10 @@ use ::tool_support::project::test_project::node;
 use ::tool_support::project::test_project::TestProject;
 
 fn rg() -> String {
-    let program =
-        crate::grep::search::rg_program(None, std::env::var("CODEGRAPH_RG").ok().as_deref());
+    let program = ::tool_support::text_search::rg_program(
+        None,
+        std::env::var("CODEGRAPH_RG").ok().as_deref(),
+    );
     assert!(
         std::process::Command::new(&program)
             .arg("--version")
