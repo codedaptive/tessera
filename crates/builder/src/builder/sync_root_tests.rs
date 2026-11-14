@@ -25,9 +25,10 @@ mod integration {
     fn a_root_not_held_is_an_error_and_one_another_process_writes_answers_zero() {
         let root = indexed_repo("sync-root-foreign-repo");
         let (service, recorded) = service("sync-root-unheld");
+        // S-139 distinguishes a root that is not held.
         assert_eq!(
             sync_root(&service.shared, "/nowhere"),
-            Err(WatchSyncError::Failed("/nowhere is not held by the index builder".into()))
+            Err(WatchSyncError::NotHeld("/nowhere is not held by the index builder".into()))
         );
         let other = OtherProcess::start();
         other.holds(&root, WRITER_LOCK_FILE);

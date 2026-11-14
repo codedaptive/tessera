@@ -8,7 +8,8 @@ use ::builder::BuilderToServer;
 use ::watch_sync::WatchSyncError;
 
 /// The fork's `onMessage`. A reply answers its waiting request (`ok` with its result; otherwise `LockUnavailable`
-/// for the error name `LockUnavailableError`, else `Failed`, the message kept); a reply nobody waits for is dropped.
+/// for the error name `LockUnavailableError`, `NotHeld` for `NotHeldError`, else `Failed`, the message kept); a reply
+/// nobody waits for is dropped.
 /// `ready` marks the builder up and returns true: the caller sends the held roots and builds again. `freshness` is
 /// kept whether or not the root is held yet (the first push arrives before the `ensure` reply that makes it held).
 /// `released` forgets the root.
@@ -44,6 +45,7 @@ fn result_of(reply: BuilderReply) -> Result<Option<serde_json::Value>, WatchSync
     let message = reply.error.unwrap_or_default();
     match reply.error_name.as_deref() {
         Some("LockUnavailableError") => Err(WatchSyncError::LockUnavailable(message)),
+        Some("NotHeldError") => Err(WatchSyncError::NotHeld(message)),
         _ => Err(WatchSyncError::Failed(message)),
     }
 }

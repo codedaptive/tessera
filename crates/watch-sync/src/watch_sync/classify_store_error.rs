@@ -9,7 +9,7 @@ use ::store::StoreError;
 /// one connection's shared cache), and "database is busy". Both name another writer, not a broken index.
 const OTHER_LOCK_TEXTS: [&str; 2] = ["database table is locked", "database is busy"];
 
-/// Maps a sync's store error to the driver's two modes. Contention is the store's busy error (`StoreError::is_busy`:
+/// Maps a sync's store error to `LockUnavailable` or `Failed`. Contention is the store's busy error (`StoreError::is_busy`:
 /// another connection held SQLite's write lock past the writer's busy timeout) or one of the other lock texts;
 /// every other error is a plain failure. The project writer lock (`writer.pid`, the server's) is not something the
 /// store checks, so another process holding it does not surface here at all.
