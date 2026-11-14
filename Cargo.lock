@@ -256,6 +256,7 @@ dependencies = [
  "server-host",
  "shared",
  "store",
+ "tool-blast",
  "tool-explore",
  "tool-grep",
  "tool-nav",
