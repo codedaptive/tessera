@@ -7,9 +7,12 @@ use crate::engine::never_parsed::never_parsed;
 
 /// The fork's `getIndexHealth` (`4fdda779`, `src/index.ts`:2992-3013) over its files with no nodes or with errors
 /// (`src/db/queries.ts`:4426); a file with nodes and no errors falls through every branch. A file stored while its
-/// grammar could not load needs a re-index. A file with no nodes, unless its language is file-level only, needs a
-/// re-index when no error is recorded, and has parse errors when one is an error or a `parse_error`. A file with
-/// nodes has parse errors when one is a `parse_error`. Both lists are sorted by path, whatever the input order.
+/// grammar could not load needs a re-index. A file with no nodes is skipped when its language is file-level only.
+/// Otherwise, by S-142 and the fork's rule (`4fdda779`, `src/index.ts`:3000-3006), it has parse errors when any
+/// error is at `Severity::Error` or has the `parse_error` code, so a `kernel_cancelled` row, stored at
+/// `Severity::Error`, counts as a parse error; only a file with no nodes and no error recorded needs a re-index.
+/// A file with nodes has parse errors when one is a `parse_error`. Both lists are sorted by path, whatever the input
+/// order.
 pub(crate) fn index_health(files: &[FileRecord]) -> IndexHealth {
     let is_parse_error = |error: &ExtractionError| error.code.as_deref() == Some("parse_error");
     let mut health = IndexHealth::default();
