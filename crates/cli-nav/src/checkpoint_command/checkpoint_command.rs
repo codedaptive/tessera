@@ -1,10 +1,10 @@
 //! `checkpoint_command`: `checkpoint [path] [--fresh] [-j, --json]` (fork 4fdda779 cli.ts:318-352,
-//! runCheckpointCommand; cli.ts:102-132 freshBeforeAnswer; cli.ts:225-228 writeNotFreshNote).
+//! runCheckpointCommand; cli.ts:102-132 freshBeforeAnswer).
 
 use super::{
-    checkpoint_args::CheckpointArgs, checkpoint_help::checkpoint_help, count_pending::count_pending,
-    format_checkpoint_json::format_checkpoint_json, fresh_checkpoint::fresh_checkpoint, fresh_outcome::FreshOutcome,
-    parse_checkpoint_args::parse_checkpoint_args, race_sync::race_sync,
+    checkpoint_help::checkpoint_help, count_pending::count_pending, fresh_checkpoint::fresh_checkpoint,
+    fresh_outcome::FreshOutcome, parse_checkpoint_args::parse_checkpoint_args, print_checkpoint::print_checkpoint,
+    race_sync::race_sync,
     resolve_fresh_settle_timeout_ms::resolve_fresh_settle_timeout_ms,
     resolve_fresh_timeout_ms::resolve_fresh_timeout_ms, settle_fresh_sync::settle_fresh_sync,
     sync_in_process::sync_in_process, wait_for_fresh::wait_for_fresh,
@@ -14,7 +14,7 @@ use ::cli_support::index_commands::resolve_project_path;
 use ::cli_support::Glyphs;
 use ::repo_state::GitVcs;
 use ::store::location::is_initialized;
-use ::tool_support::checkpoint::{format_checkpoint_text, read_checkpoint, AnswerCheckpoint};
+use ::tool_support::checkpoint::read_checkpoint;
 use std::io::Write;
 use std::path::Path;
 use std::thread;
@@ -22,8 +22,6 @@ use std::time::{Duration, Instant};
 
 /// The fork's `DEFAULT_POLL_MS` (checkpoint.ts:52): the pause between syncs that left files pending.
 const POLL_MS: u64 = 250;
-/// The fork's `EXIT_NOT_FRESH`: files still pending, or the count unknown.
-const EXIT_NOT_FRESH: i32 = 3;
 
 /// Prints the checkpoint of the index at the resolved project: text, or one JSON line with `-j`. `--fresh` first
 /// syncs in process until nothing is pending or CODEGRAPH_FRESH_TIMEOUT_MS passes; a `--fresh` that ends not fresh
@@ -92,26 +90,6 @@ fn fresh_outcome(root: &Path, measure: &mut dyn FnMut() -> Option<usize>) -> Fre
         &|| u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
         &mut |ms| thread::sleep(Duration::from_millis(ms)),
     )
-}
-
-/// Writes the checkpoint and returns the exit status it means.
-fn print_checkpoint(
-    cp: &AnswerCheckpoint,
-    args: &CheckpointArgs,
-    out: &mut dyn Write,
-    err: &mut dyn Write,
-) -> Result<i32, String> {
-    let text = format_checkpoint_text(cp);
-    let written = if args.json {
-        writeln!(out, "{}", format_checkpoint_json(cp)).and_then(|()| match text.lines().nth(1) {
-            Some(note) if args.fresh && !cp.fresh => writeln!(err, "{note}"),
-            _ => Ok(()),
-        })
-    } else {
-        writeln!(out, "{text}")
-    };
-    written.map_err(|error| error.to_string())?;
-    Ok(if cp.fresh { 0 } else { EXIT_NOT_FRESH })
 }
 
 /// `<err glyph> Checkpoint failed: <message>` on `err`; exit 1.

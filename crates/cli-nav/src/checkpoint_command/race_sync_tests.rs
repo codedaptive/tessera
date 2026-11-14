@@ -1,9 +1,12 @@
 use super::{fresh_sync_failure::FreshSyncFailure, race_sync::race_sync, sync_race::SyncRace};
 use std::{sync::mpsc, time::Duration};
 
+/// A bound no thread reaches: `recv_timeout` returns the moment the sync sends or its thread dies.
+const UNREACHED: Duration = Duration::from_secs(3600);
+
 #[test]
 fn immediate_result_is_done() {
-    assert!(matches!(race_sync(|| Ok(()), Duration::from_secs(1)), SyncRace::Done(Ok(()))));
+    assert!(matches!(race_sync(|| Ok(()), UNREACHED), SyncRace::Done(Ok(()))));
 }
 
 #[test]
@@ -17,5 +20,5 @@ fn blocked_sync_returns_receiver_and_finishes_after_release() {
 
 #[test]
 fn panic_becomes_sync_failed() {
-    assert!(matches!(race_sync(|| panic!("sync panic"), Duration::from_secs(1)), SyncRace::Done(Err(FreshSyncFailure::Failed(message))) if message == "sync failed"));
+    assert!(matches!(race_sync(|| panic!("sync panic"), UNREACHED), SyncRace::Done(Err(FreshSyncFailure::Failed(message))) if message == "sync failed"));
 }
