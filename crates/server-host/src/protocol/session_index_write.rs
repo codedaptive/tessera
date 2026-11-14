@@ -17,8 +17,8 @@ impl Session {
     /// `root` that is not absolute ("The root must be an absolute path: <root>"). A fork op other than `sync`
     /// is not routed. A `sync` goes to the engine's builder, which queues it and answers when done (the
     /// request waits with it, with no timer), and `sync_answer` gives the reply (a root the builder does not hold
-    /// is not routed); an engine with no builder is not routed. As `release_project`: a control request a CLI sends, so `root` is not checked against this
-    /// session's anchor.
+    /// is not routed); an engine with no builder is not routed. As `release_project`: a control request a CLI
+    /// sends, so `root` is not checked against this session's anchor.
     pub(super) fn index_write(
         &self,
         params: Option<&Value>,
