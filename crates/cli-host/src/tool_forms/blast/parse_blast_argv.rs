@@ -11,7 +11,7 @@ const STRICT: &str = "--strict";
 /// Reads `--base|-b`, `--depth|-d`, `--format|-f` and `--path|-p`, each also as `flag=value` (split at the first
 /// `=`), and the switch `--strict`. A repeated flag keeps its last value; unknown tokens are ignored. A flag with no
 /// value (the last token, an empty `flag=`, or followed by a known flag or switch, which is not taken) sets `error`
-/// and stops; so does `--strict=<x>`. Any other next token is the value, so `--depth -1` gives depth `-1`.
+/// and stops; so does `--strict=<x>`. Any other non-empty next token is the value, so `--depth -1` gives depth `-1`.
 pub(crate) fn parse_blast_argv(args: &[String]) -> BlastCliArgs {
     let mut parsed = BlastCliArgs::default();
     let mut index = 0;

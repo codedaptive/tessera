@@ -3,10 +3,10 @@
 use super::grep_cli_args::GrepCliArgs;
 use std::slice::Iter;
 
-/// Reads the arguments after `grep`. `--` makes every later token positional; a long flag takes its value as
-/// `--flag=value` (an empty value included) or from the next token; a switch ignores an `=value`; any other
-/// dash-led token longer than `-` is an unknown option. Exactly one positional is the pattern. The error is the
-/// bare message (`missing <pattern>`): the caller prefixes `✗` and adds the usage.
+/// Reads the arguments after `grep`. `--` makes every later token positional; `--in` and `--path` take their value
+/// as `--flag=value` (an empty value included) or from the next token, `-p` from the next token; a long switch
+/// ignores an `=value`; any other dash-led token longer than `-` is an unknown option. Exactly one positional is
+/// the pattern. The error is the bare message (`missing <pattern>`): the caller prefixes `✗` and adds the usage.
 pub(crate) fn parse_grep_args(args: &[String]) -> Result<GrepCliArgs, String> {
     let mut parsed = GrepCliArgs::default();
     let mut positional: Vec<&str> = Vec::new();
