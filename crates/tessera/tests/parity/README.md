@@ -272,7 +272,8 @@ The two fresh runs used for this set had empty diffs against each other and the 
   answer; other spellings stay differences until Tessera's real output shows what the row must cover.
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
   difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Row 3 excuses
-  `files/queuekit-flat@corpus` and `files/queuekit-grouped@corpus` (kernel-only Swift enum cases, R-1). Rows 2, 4,
+  `files/queuekit-flat@corpus`, `files/queuekit-grouped@corpus` and `files/queuekit-json@corpus` (kernel-only Swift
+  enum cases, R-1). Rows 2, 4,
   6, 15 and 16 name known causes mirrored from Orc's table and match no answer yet (`answers:-`); a lane fills the
   patterns when Tessera's answers show where they land.
 
