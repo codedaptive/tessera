@@ -1,4 +1,5 @@
-//! `DartMemo::clear` forgets the Dart library model, so libraries are worked out again from the files as they are now.
+//! `DartMemo::clear` forgets the Dart library model and each file's local scopes, so both are worked out again from
+//! the files as they are now.
 
 use std::sync::Arc;
 

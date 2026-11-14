@@ -1,4 +1,4 @@
-//! `DartMemo`: Dart's exact-name scope evidence, kept in `ExactNameMemo`.
+//! `DartMemo`: Dart's scope evidence, kept in `ExactNameMemo`.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};

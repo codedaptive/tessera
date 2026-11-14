@@ -30,7 +30,7 @@ fn zit_nested_block_comment_is_blanked() {
     assert_eq!(blanked("a /* b /* c */ d */ e"), "a                   e");
 }
 
-// Fork dart-local-scope.ts:546,573-578: newlines are kept, and a single-quoted string ends at its line's end.
+// Fork dart-local-scope.ts:546,573-578: newlines are kept, and a one-quote string ends at its line's end.
 #[test]
 fn zit_newlines_kept_and_single_quote_ends_at_line_end() {
     assert_eq!(blanked("'''a\nb''' x"), "''' \n ''' x");

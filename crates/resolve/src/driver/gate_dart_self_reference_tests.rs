@@ -15,19 +15,19 @@ fn zut_dart_reference_to_its_source_is_dropped() {
     assert_eq!(gate("node", "node", EdgeKind::References, Language::Dart), None);
 }
 
-/// Fork index.ts:1635: only a target equal to the source is dropped.
+/// Fork index.ts:1636: only a target equal to the source is dropped.
 #[test]
 fn zut_dart_reference_to_another_node_passes() {
     assert_eq!(gate("other", "node", EdgeKind::References, Language::Dart).as_deref(), Some("node"));
 }
 
-/// Fork index.ts:1634: only `references` are gated.
+/// Fork index.ts:1635: only `references` are gated.
 #[test]
 fn zut_dart_call_to_its_source_passes() {
     assert_eq!(gate("node", "node", EdgeKind::Calls, Language::Dart).as_deref(), Some("node"));
 }
 
-/// Fork index.ts:1634: the gate is Dart-only.
+/// Fork index.ts:1635: the gate is Dart-only.
 #[test]
 fn zut_java_reference_to_its_source_passes() {
     assert_eq!(gate("node", "node", EdgeKind::References, Language::Java).as_deref(), Some("node"));

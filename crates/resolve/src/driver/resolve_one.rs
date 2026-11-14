@@ -74,8 +74,8 @@ impl ReferenceResolver<'_> {
     /// Resolves one reference (the fork's `resolveOneIn`): the strategies' answer, then the gates every answer obeys.
     /// The imports target gate, the `#define` target gate, the Go target-kind gate, Swift type visibility, generic
     /// parameters, Dart parameters and locals, Rust scope and the Dart self-reference drop gate every answer, in that
-    /// order (fork `index.ts:1617-1636`). Rust receiver chains
-    /// normalize before any strategy or gate; the returned edge retains the original reference spelling.
+    /// order (fork `index.ts:1617-1636`). Rust receiver chains normalize before any strategy or gate; the returned edge
+    /// retains the original reference spelling.
     pub fn resolve_one(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         if let Some(by_name) = crate::rust::receivers::rust_chained_call_by_name(
             r,
@@ -97,12 +97,13 @@ impl ReferenceResolver<'_> {
         gate_dart_self_reference(self.gate_rust_scope(found, r), r)
     }
 
-    /// A Dart chain link, authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted function value bypasses
-    /// framework resolution; other admitted references enter the framework pass before ordinary routing. The pre-filter
-    /// looks up an Erlang reference without its call-site arity (`erlang_existence_name`).
+    /// A Dart chain link, authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted
+    /// function value bypasses framework resolution; other admitted references enter the framework pass before ordinary
+    /// routing. The pre-filter looks up an Erlang reference without its call-site arity (`erlang_existence_name`).
     fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
-        // A later Dart chain link (`a.withEmail(e).withPassword(p)`) arrives bare. The fork links only a member of the
-        // chain's typed receiver (`matchDartChainLink`, name-matcher.ts:5370-5406), not ported here: so nothing.
+        // A later Dart chain link (`a.withEmail(e).withPassword(p)`) arrives bare. The fork's typed `matchDartChainLink`
+        // (name-matcher.ts:5370-5406) is not ported: a chain link links nothing here, where the fork may link a member
+        // of its typed receiver.
         if is_dart_chain_link(r, self.ctx, &self.exact) {
             return None;
         }

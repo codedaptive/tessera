@@ -1,7 +1,9 @@
 //! Dart's exact-name candidate filter and ranking (fork `name-matcher.ts:14596-14604`, `14688-14689`): a
 //! receiver-less bare call reaches only the members and type values of the hierarchy around it, the nearest first; no
 //! reference reaches a named constructor by its name alone, nor another library's `_name`; a bare call or a plain
-//! type name reaches only the top-level declarations its library sees (`library`), its own library's first.
+//! type name reaches only the top-level declarations its library sees (`library`), its own library's first. Beside the
+//! filter: the chain-link check (`is_dart_chain_link`) and the parameter-and-local gate (`gate_dart_local`, in
+//! `local_scope`) the driver applies.
 
 mod dart_exact_name_filter;
 mod dart_head;
