@@ -173,7 +173,10 @@ to both products, it brings its guards.
 - `context/` the trait, `MemoryContext` and `file_lines` (a file's lines through the trait).
 - `name_match/` fork `name-matcher.ts` core: qualified name (with Erlang's `f/N` and `m::f/N` matched by arity,
   `match_by_qualified_name/erlang/`, fork :15296-15323), `match_class_method`, exact name with the 500-candidate
-  ceiling, `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
+  ceiling and the per-language candidate filters (`exact_name_filters/`, fork name-matcher.ts:14501-14687, FO-9: a
+  C/C++ call named like a project `#define` keeps functions and methods, a receiver-less JS-family or Go call and a
+  bare R call reach no type member, a bare PHP call a function, a bare Lua/Luau call no table method; Dart and Scala
+  scope in `dart_scope/` and `scala_scope/`; the C# and Dart library filters are NOT YET PORTED, FO-9b), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
   language gate; and the shared instance-method machinery, wired for Swift only (`match_reference`'s
   `has_receiver_strategies`; every other language keeps `match_class_method` until its feature ports its guards).
   `match_reference` refuses a Swift answer that is the caller itself when the call is written on another receiver
@@ -207,7 +210,8 @@ to both products, it brings its guards.
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
   target; then the imports gate: an `imports` answer is dropped when its target is the file's own import
   statement or a kind no language imports, a member such as a property, field, method, enum member or parameter, fork
-  index.ts:4406-4416, FO-2; then the Go target-kind gate, `gate_go_target_kind`, the Go branches of the fork's
+  index.ts:4406-4416, FO-2; then the `#define` gate, `gate_define_target`: a `calls` answer whose target is a
+  `#define` constant is dropped in every language (index.ts:4378-4382, FO-9); then the Go target-kind gate, `gate_go_target_kind`, the Go branches of the fork's
   `gateTargetKind`, index.ts:4369-4449, FO-10: a bare call or function value a parameter or local of the function
   around it binds is dropped, a type called through an expression is dropped, a type position takes a type of the
   package Go reads it from (`go_type_position_target`), an `extends`/`implements`, or a `references` from a type
