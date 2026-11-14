@@ -17,8 +17,9 @@ pub(crate) fn is_in_go_qualifier_package(
     ctx: &dyn ResolutionContext,
     memo: &GoMemo,
 ) -> bool {
-    let call_like = matches!(r.reference_kind, ReferenceKind::Edge(EdgeKind::Calls) | ReferenceKind::FunctionRef);
-    if candidate.kind == NodeKind::Method && call_like {
+    if candidate.kind == NodeKind::Method
+        && matches!(r.reference_kind, ReferenceKind::Edge(EdgeKind::Calls) | ReferenceKind::FunctionRef)
+    {
         return true;
     }
     let Some(imported) = go_ref_qualification(r, ctx, memo).imported else {

@@ -36,6 +36,8 @@ fn bare_name_is_not_external() {
 fn shadowing_variable_with_external_type_is_external() {
     let mut ctx = MemoryContext::default();
     ctx.add_file("mux.go", "package chi\nimport \"net/http\"\nfunc f(http *http.Client) { http.Do() }\n");
-    let r = uref("caller", "http.Do", EdgeKind::Calls.into(), "mux.go", Language::Go, 3);
+    let mut r = uref("caller", "http.Do", EdgeKind::Calls.into(), "mux.go", Language::Go, 3);
+    // The `http` of `http.Do()` inside the body, where the parameter shadows the import: only `type_package` is set.
+    r.column = 28;
     assert!(is_go_external_qualified(&r, &ctx, &GoMemo::default()));
 }
