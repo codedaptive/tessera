@@ -7,13 +7,13 @@ use super::check_synthesis::check_synthesis;
 use super::prepare_replacement::prepare_replacement;
 use super::replace_bundles::replace_bundles;
 use super::sync_run::SyncRun;
+use ::extract_base::ExtractCancel;
 use ::store::BatchReport;
 use ::store::StoreError;
 use crate::SyncResult;
-use crate::index::frameworks_named;
+use crate::index::{extract_one_with, frameworks_named, with_cancel_mirror};
 use crate::count_bundle;
 use crate::elapsed_ms;
-use crate::extract_one;
 use crate::flush_bundles;
 use crate::pool_shape;
 use crate::run_extraction_pool;
@@ -22,7 +22,7 @@ use crate::FileOutcome;
 use crate::IndexPhase;
 use crate::IndexProgress;
 
-/// The fork's "index changed files" loop, on the cold build's pieces: `paths` are extracted with `extract_one` on
+/// The fork's "index changed files" loop, on the cold build's pieces: `paths` are extracted with `extract_one_with` on
 /// `run_extraction_pool`'s threads with the detected `frameworks` rebuilt per file, then handed over in order
 /// (fork `4fdda779`, `src/extraction/index.ts`:2618-2622). For each, `prepare_replacement` adds the edges and
 /// references other files' edges into it become (sources in `rewritten`, the files this sync removes or extracts
@@ -30,8 +30,9 @@ use crate::IndexProgress;
 /// stored rows or its new text, makes synthesis due; the bundles are written `files_per_batch` per transaction,
 /// each transaction deleting the batch's old rows and writing its new ones (`replace_bundles` through
 /// `flush_bundles`), counted into `result.extraction` and `result.nodes_removed`. A file whose extraction or read
-/// failed is added to `result.failed`. Cancellation stops after the file being handed over, as in `index_repo`. A
-/// store error from the check or the writes ends the run with that error.
+/// failed is added to `result.failed`. Cancellation stops after the file being handed over, as in `index_repo`, and
+/// the files being extracted stop at their next check point (`with_cancel_mirror`); one handed over after that is recorded `Failed` with
+/// `kernel_cancelled`. A store error from the check or the writes ends the run with that error.
 ///
 /// Returns the paths whose new rows were written, in order: what the search sidecar is told to replace.
 pub(super) fn reextract(
@@ -63,69 +64,65 @@ pub(super) fn reextract(
         nodes_removed += report.deleted_nodes;
         Ok(report.written)
     };
+    let token = ExtractCancel::new();
     let extract = |i: usize| {
         let began = Instant::now();
         (
-            extract_one(root, &paths[i], overrides, indexed_at, &frameworks_named(frameworks)),
+            extract_one_with(root, &paths[i], overrides, indexed_at, &frameworks_named(frameworks), &token),
             began.elapsed(),
         )
     };
-    run_extraction_pool(
-        total,
-        threads,
-        window,
-        extract,
-        |i, (mut bundle, took): (FileBundle, Duration)| {
-            let extraction = &mut result.extraction;
-            extraction.timings.extract_ms += elapsed_ms(took);
-            count_bundle(extraction, &bundle);
-            if matches!(
-                bundle.outcome,
-                FileOutcome::Deferred | FileOutcome::Failed | FileOutcome::ReadError
-            ) {
-                result.failed.push(bundle.path.clone());
+    let sink = |i: usize, (mut bundle, took): (FileBundle, Duration)| {
+        let extraction = &mut result.extraction;
+        extraction.timings.extract_ms += elapsed_ms(took);
+        count_bundle(extraction, &bundle);
+        if matches!(
+            bundle.outcome,
+            FileOutcome::Deferred | FileOutcome::Failed | FileOutcome::ReadError
+        ) {
+            result.failed.push(bundle.path.clone());
+        }
+        let current_file = Some(bundle.path.clone());
+        progress(&IndexProgress {
+            phase: IndexPhase::Parsing,
+            current: i + 1,
+            total,
+            current_file,
+        });
+        let began = Instant::now();
+        if let Err(err) = check_synthesis(run, pending, &bundle.path, bundle.text.as_deref()) {
+            failure = Some(err);
+            return false;
+        }
+        match prepare_replacement(run.store, &mut bundle, rewritten) {
+            Ok(report) => {
+                result.edges_reattached += report.edges_reattached;
+                result.references_resurrected += report.references_resurrected;
             }
-            let current_file = Some(bundle.path.clone());
-            progress(&IndexProgress {
-                phase: IndexPhase::Parsing,
-                current: i + 1,
-                total,
-                current_file,
-            });
-            let began = Instant::now();
-            if let Err(err) = check_synthesis(run, pending, &bundle.path, bundle.text.as_deref()) {
+            Err(err) => {
                 failure = Some(err);
                 return false;
             }
-            match prepare_replacement(run.store, &mut bundle, rewritten) {
-                Ok(report) => {
-                    result.edges_reattached += report.edges_reattached;
-                    result.references_resurrected += report.references_resurrected;
-                }
-                Err(err) => {
-                    failure = Some(err);
-                    return false;
-                }
+        }
+        result.extraction.timings.write_ms += elapsed_ms(began.elapsed());
+        waiting.push(bundle.path.clone());
+        buffer.push(bundle);
+        if buffer.len() >= per_batch {
+            if let Err(err) = flush_bundles(
+                &mut buffer,
+                &mut replace,
+                &mut result.extraction,
+                &mut count,
+                progress,
+            ) {
+                failure = Some(err);
+                return false;
             }
-            result.extraction.timings.write_ms += elapsed_ms(began.elapsed());
-            waiting.push(bundle.path.clone());
-            buffer.push(bundle);
-            if buffer.len() >= per_batch {
-                if let Err(err) = flush_bundles(
-                    &mut buffer,
-                    &mut replace,
-                    &mut result.extraction,
-                    &mut count,
-                    progress,
-                ) {
-                    failure = Some(err);
-                    return false;
-                }
-                written.append(&mut waiting);
-            }
-            !run.cancelled()
-        },
-    );
+            written.append(&mut waiting);
+        }
+        !run.cancelled()
+    };
+    with_cancel_mirror(run.cancel, &token, || run_extraction_pool(total, threads, window, extract, sink));
     if let Some(err) = failure {
         return Err(err);
     }

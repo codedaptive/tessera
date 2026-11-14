@@ -12,6 +12,7 @@ mod detection_context_resolution_context;
 mod elapsed_ms;
 mod extract_from_source;
 mod extract_one;
+mod extract_one_with;
 mod file_bundle;
 mod file_outcome;
 mod flush_bundles;
@@ -53,6 +54,8 @@ mod unrecorded_bundle;
 mod unsupported_extension_count;
 mod watched;
 mod with_bundle_batch;
+mod with_cancel_mirror;
+mod with_cancel_mirror_waiting;
 mod write_bundles;
 pub use {
     extract_one::extract_one, file_bundle::FileBundle, file_outcome::FileOutcome, index_options::IndexOptions,
@@ -63,11 +66,12 @@ pub use {
 };
 pub(crate) use {
     count_bundle::count_bundle, detect_framework_names::detect_framework_names, detection_context::DetectionContext,
-    elapsed_ms::elapsed_ms, flush_bundles::flush_bundles, frameworks_named::frameworks_named, pool_shape::pool_shape,
+    elapsed_ms::elapsed_ms, extract_one_with::extract_one_with, flush_bundles::flush_bundles, frameworks_named::frameworks_named, pool_shape::pool_shape,
     index_repo_with::index_repo_with, parse_budget::parse_budget, parse_timeout_entry::parse_timeout_entry,
     resolve_scoped_step::resolve_scoped_step, resolve_step::resolve_step, stamp_index_build::stamp_index_build,
     synthesis_step::synthesis_step,
     watched::{run_watched_pool, PoolClock, PoolEvents, SystemClock}, with_bundle_batch::with_bundle_batch,
+    with_cancel_mirror::with_cancel_mirror, with_cancel_mirror_waiting::with_cancel_mirror_waiting,
 };
 #[cfg(test)]
 mod index_test_support;
@@ -77,6 +81,8 @@ mod count_bundle_tests;
 mod elapsed_ms_tests;
 #[cfg(test)]
 mod extract_one_tests;
+#[cfg(test)]
+mod extract_one_with_tests;
 #[cfg(test)]
 mod flush_bundles_tests;
 #[cfg(test)]
@@ -115,6 +121,10 @@ mod run_extraction_pool_tests;
 mod scan_index_paths_tests;
 #[cfg(test)]
 mod summarize_scan_skips_tests;
+#[cfg(test)]
+mod with_cancel_mirror_tests;
+#[cfg(test)]
+mod with_cancel_mirror_waiting_tests;
 #[cfg(test)]
 mod with_bundle_batch_tests;
 #[cfg(test)]

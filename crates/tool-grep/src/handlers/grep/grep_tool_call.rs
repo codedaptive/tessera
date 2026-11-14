@@ -38,7 +38,7 @@ impl Tool for GrepTool {
         session: &SessionCall<'_>,
     ) -> Result<ToolResult, String> {
         self.project
-            .call_with_answer(call, session.has_builder, |project, args, mismatch| {
+            .call_with_session_answer(call, session, |project, args, mismatch| {
                 answer_from_nearest(call, project, args, mismatch, validate_project_path)
             })
     }

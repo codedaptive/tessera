@@ -24,3 +24,20 @@ fn color_flags_are_removed_before_dispatch() {
     assert_eq!(run(vec!["--color".to_string(), "--no-color".to_string()]), 1);
     assert_eq!(run(vec!["bogus".to_string(), "--color".to_string()]), 1);
 }
+
+#[test]
+fn status_and_checkpoint_dispatch_to_their_commands() {
+    // Before the arms, both were unknown commands (1); help needs no index and answers 0.
+    assert_eq!(run(vec!["status".to_string(), "--help".to_string()]), 0);
+    assert_eq!(run(vec!["checkpoint".to_string(), "--help".to_string()]), 0);
+}
+
+#[test]
+fn status_and_checkpoint_each_reach_their_own_command() {
+    // A path with no index, under `/` so no ancestor holds one: status prints its not-initialized answer and exits 0
+    // (status_command.rs run_status), checkpoint refuses with exit 1 (checkpoint_command.rs is_initialized), so
+    // swapped arms fail here.
+    let missing = "/tessera-cli-run-tests-no-index".to_string();
+    assert_eq!(run(vec!["status".to_string(), missing.clone()]), 0);
+    assert_eq!(run(vec!["checkpoint".to_string(), missing]), 1);
+}

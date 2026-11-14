@@ -5,19 +5,21 @@ use serde_json::{Map, Value};
 
 use super::{format_checkpoint_text, AnswerCheckpoint};
 
-/// Only when `checkpoint` is exactly `true`: an error result, or one whose first item is missing or not text, is
-/// returned unchanged, and `read` runs only when the footer is appended to that first item.
+/// Only when a `fresh` wait's checkpoint is given or `checkpoint` is exactly `true`: an error result, or one whose
+/// first item is missing or not text, is returned unchanged. The footer ends that first item with `fresh`, or else
+/// with what `read` returns; `read` runs only when there is no `fresh` and the footer is appended.
 pub fn append_checkpoint_footer(
     mut result: ToolResult,
     args: &Map<String, Value>,
+    fresh: Option<AnswerCheckpoint>,
     read: impl FnOnce() -> AnswerCheckpoint,
 ) -> ToolResult {
-    if result.is_error || args.get("checkpoint") != Some(&Value::Bool(true)) {
+    if result.is_error || (fresh.is_none() && args.get("checkpoint") != Some(&Value::Bool(true))) {
         return result;
     }
     let Some(first) = result.content.first_mut().filter(|first| first.kind == "text") else {
         return result;
     };
-    first.text = format!("{}\n\n{}", first.text, format_checkpoint_text(&read()));
+    first.text = format!("{}\n\n{}", first.text, format_checkpoint_text(&fresh.unwrap_or_else(read)));
     result
 }

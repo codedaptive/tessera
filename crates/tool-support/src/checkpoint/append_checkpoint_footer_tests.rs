@@ -11,12 +11,24 @@ fn args(value: Value) -> Map<String, Value> { value.as_object().unwrap().clone()
 #[test]
 fn requested_checkpoint_appends_only_to_first_text_item() {
     let input = ToolResult { content: vec![ToolContent { kind: "text".into(), text: "old".into() }, ToolContent { kind: "text".into(), text: "second".into() }], is_error: false };
-    let result = append_checkpoint_footer(input, &args(json!({"checkpoint":true})), checkpoint);
+    let result = append_checkpoint_footer(input, &args(json!({"checkpoint":true})), None, checkpoint);
     assert_eq!(result, ToolResult { content: vec![ToolContent { kind: "text".into(), text: "old\n\nCheckpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes".into() }, ToolContent { kind: "text".into(), text: "second".into() }], is_error: false });
 }
 
+#[test]
+fn fresh_checkpoint_appends_without_checkpoint_argument_or_read() {
+    let result = append_checkpoint_footer(ToolResult::text("old"), &args(json!({})), Some(checkpoint()), || panic!("must not read"));
+    assert_eq!(result, ToolResult::text("old\n\nCheckpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes"));
+}
+
+#[test]
+fn error_result_with_fresh_checkpoint_is_unchanged() {
+    let input = ToolResult { is_error: true, ..ToolResult::text("error") };
+    assert_eq!(append_checkpoint_footer(input.clone(), &args(json!({})), Some(checkpoint()), || panic!("must not read")), input);
+}
+
 fn unchanged(input: ToolResult, arguments: Value) {
-    assert_eq!(append_checkpoint_footer(input.clone(), &args(arguments), || panic!("must not read")), input);
+    assert_eq!(append_checkpoint_footer(input.clone(), &args(arguments), None, || panic!("must not read")), input);
 }
 
 #[test]
@@ -68,7 +80,7 @@ fn parity_callers_insert_entry() {
 - insertEntry (method) - packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:328 — calls itself
 
 Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes"###;
-    let result = append_checkpoint_footer(ToolResult::text(base), &args(json!({"checkpoint":true})), checkpoint);
+    let result = append_checkpoint_footer(ToolResult::text(base), &args(json!({"checkpoint":true})), None, checkpoint);
     assert_eq!(result.content[0].text, expected);
 }
 
@@ -176,7 +188,7 @@ body:23
 
 
 Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes"###;
-    let result = append_checkpoint_footer(ToolResult::text(base), &args(json!({"checkpoint":true})), checkpoint);
+    let result = append_checkpoint_footer(ToolResult::text(base), &args(json!({"checkpoint":true})), None, checkpoint);
     assert_eq!(result.content[0].text, expected);
 }
 
@@ -212,7 +224,7 @@ fn parity_node_codex_memory_store() {
 > Structural outline only. Read `apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift` or call codegraph_node on a specific member for its body.
 
 Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes"###;
-    let result = append_checkpoint_footer(ToolResult::text(base), &args(json!({"checkpoint":true})), checkpoint);
+    let result = append_checkpoint_footer(ToolResult::text(base), &args(json!({"checkpoint":true})), None, checkpoint);
     assert_eq!(result.content[0].text, expected);
 }
 
@@ -284,6 +296,6 @@ packages/kits/NeuronKit/Tests/NeuronKitTests/CoRecallCountsTests.swift:37
 
 
 Checkpoint: head=4e076e80da2779acfb84086b17f6173b0df5568e dirty=none pending=0 fresh=yes"###;
-    let result = append_checkpoint_footer(ToolResult::text(base), &args(json!({"checkpoint":true})), checkpoint);
+    let result = append_checkpoint_footer(ToolResult::text(base), &args(json!({"checkpoint":true})), None, checkpoint);
     assert_eq!(result.content[0].text, expected);
 }
