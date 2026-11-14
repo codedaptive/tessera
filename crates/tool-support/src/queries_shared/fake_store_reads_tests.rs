@@ -52,9 +52,9 @@ pub(super) fn ids(values: &[&str]) -> Vec<String> { values.iter().map(|v| (*v).i
 fn edges_of_kind_filters_by_kind_in_stored_order() {
     let reads = Reads {
         edges: vec![
-            edge("a", "b", EdgeKind::Calls, None),
-            edge("a", "c", EdgeKind::References, None),
             edge("d", "b", EdgeKind::Calls, None),
+            edge("a", "c", EdgeKind::References, None),
+            edge("a", "b", EdgeKind::Calls, None),
         ],
         ..Default::default()
     };
@@ -66,11 +66,11 @@ fn edges_of_kind_filters_by_kind_in_stored_order() {
     assert_eq!(reads.edge_calls.get(), 0);
     assert_eq!(
         calls.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect::<Vec<_>>(),
-        vec![("a", "b"), ("d", "b")]
+        vec![("d", "b"), ("a", "b")]
     );
     assert_eq!(
         all.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect::<Vec<_>>(),
-        vec![("a", "b"), ("a", "c"), ("d", "b")]
+        vec![("d", "b"), ("a", "c"), ("a", "b")]
     );
     assert!(absent.is_empty());
 }
