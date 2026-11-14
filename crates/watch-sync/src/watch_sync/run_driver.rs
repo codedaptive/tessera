@@ -60,7 +60,9 @@ fn run_due(shared: &DriverShared, inbox: &Receiver<DriverMessage>, runner: &mut 
         let result = runner(&changes, scope.as_deref());
         match &result {
             Ok(synced) => shared.options.on_synced.iter().for_each(|f| f(synced)),
-            Err(error @ WatchSyncError::Failed(_)) => shared.options.on_sync_error.iter().for_each(|f| f(error)),
+            Err(error @ (WatchSyncError::Failed(_) | WatchSyncError::NotHeld(_))) => {
+                shared.options.on_sync_error.iter().for_each(|f| f(error))
+            }
             Err(WatchSyncError::LockUnavailable(_)) => {}
         }
         // The watcher is taken out under the state lock that records the degrade (the one place both are held,
