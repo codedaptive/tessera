@@ -2108,6 +2108,7 @@ dependencies = [
  "builder-process",
  "cli",
  "cli-host",
+ "cli-nav",
  "cli-support",
  "extract",
  "fts-tokens",
