@@ -40,11 +40,13 @@ before any run folder or comparison. A release build is recognised by its symbol
 local symbol); a binary that lists one is refused as a debug build. The check holds for a copy of the binary. The driver of a
 counted run exports `PARITY_BURNDOWN` for `run-harness.sh` as well as for `compare.sh`. The fork side is never gated.
 
-Each served query (status, files, search, callers, callees, impact, node, explore, grep, blast) goes through
-`TESSERA_BIN botlink call <tool> '<json>'`, launched from the corpus clone with that clone as `projectPath`.
-The adapter unwraps MCP text, without hiding differences from the fork's MCP output. The `-j` rows of search,
-callers, impact and files instead run Tessera's CLI (`query`, `callers`, `impact`, `files`) with the row's flags;
-its output and exit code pass through unchanged. The index step runs `init -y .`, then polls status
+Each served query (status, files, search, callers, callees, impact, node, explore, grep, blast, suspects) goes
+through `TESSERA_BIN botlink call <tool> '<json>'`, launched from the corpus clone with that clone as `projectPath`;
+a `--fresh` row is sent as `fresh: true`. The adapter unwraps MCP text, without hiding differences from the fork's
+MCP output. The `-j` rows of search, callers, impact, files and status instead run Tessera's CLI (`query`,
+`callers`, `impact`, `files`, `status`) with the row's flags, and every checkpoint row runs its `checkpoint`
+command (its `--fresh` syncs in process, S-135); grep's `--json` row and the status text row stay MCP. CLI output
+and exit code pass through unchanged. The index step runs `init -y .`, then polls status
 until its text starts `**CodeGraph Status**`; `PARITY_READY_POLL_S` defaults to 2 seconds and
 `PARITY_READY_TIMEOUT_S` to 1200 seconds, allowing a cold build rather than imposing a fixed wait; the timeout
 bounds `init` and the poll each, so the step can take up to twice it. The 2-second
@@ -54,8 +56,8 @@ index answer is `init`'s output, kept at `raw/index/build.txt` like the fork's; 
 not skipped, and differs because `init` prints no fork phase lines.
 
 A query the adapter skips (exit 4) leaves no answer file. `<out>/skipped.tsv` starts with
-`# tool<TAB>query<TAB>reason` and records unsupported tools, `--fresh`, and CLI flags without an MCP form or a
-Tessera CLI route (`status -j`, the checkpoint rows).
+`# tool<TAB>query<TAB>reason` and records unsupported tools; Tessera's run lists only the orphans rows
+(`not served: orphans`).
 `--only-queries` also lists every omitted scenario as `not run (--only-queries)`. A run with no skips removes an
 old skip list. The comparer reads both sets' skip lists: a listed missing answer is SKIPPED, and a key either
 list names that neither set answers is also SKIPPED once, with the left reason taking precedence. Thus CLI-only
@@ -155,7 +157,7 @@ Cleanup helpers require Node; they use the run's isolated state, not the host se
 | `tool/tool.sh` | the adapter: one command line over either tool (`fork`, `tessera`); its header lists the verbs |
 | `tool/fork.sh`, `tool/tessera.sh`, `tool/mcp-call.mjs` | fork CLI/stdio and Tessera botlink and CLI adapters |
 | `tool/mcp_args.mjs`, `tool/fork_mcp_query.mjs` | neutral query mapping and fork MCP query dispatch |
-| `tool/tessera_args.mjs`, `tool/tessera_run.mjs` | Tessera's mapping gates, `-j` CLI routing and bounded calls |
+| `tool/tessera_args.mjs`, `tool/tessera_run.mjs` | Tessera's mapping gates, `-j` and checkpoint CLI routing and bounded calls |
 | `tool/stop_owned.mjs`, `tool/process_identity.mjs`, `tool/process_snapshot.mjs`, `tool/stop_budget.mjs` | observed fork termination, process ownership and shared stop budget |
 | `queries.tsv` | the query set (data) |
 | `scenarios/*.sh` | the scripted-edit scenarios |
@@ -198,9 +200,8 @@ spec fixes (SPEC 9-10) and nothing that moves between runs.
 
 A step the side's adapter cannot answer (exit 4) prints `not run: <reason>` in place of its answer, and a verdict
 that depends on that step prints `<label>: not run: <reason>`; a scenario whose index is skipped prints
-`scenario not run: <reason>` and stops. The step helpers are in `bin/scenario_steps.sh`. Known not run for
-Tessera today: `checkpoint` (no CLI command yet), and `--fresh` queries and `fresh:true` calls (S-126: the server
-lends the fresh-sync handle, no tool waits on it yet; the skip goes when the tools lane's fresh work order promotes).
+`scenario not run: <reason>` and stops. The step helpers are in `bin/scenario_steps.sh`. On Tessera, `checkpoint`
+steps run its CLI `checkpoint` command, and `--fresh` queries and `fresh:true` calls go to MCP with `fresh: true`.
 `builder-queue` runs on Tessera with the cold-build hold passed to its builder as
 `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`; the hold takes effect only where Tessera's builder reads that variable.
 
@@ -237,7 +238,8 @@ the repo with a fetch script. The fork's set is 63 answers, 428 KB on disk, the 
 JSON blast query uses the near base.)
 
 The comparison uses the fork's MCP answers against Tessera's MCP answers, except the rows Tessera answers through
-its CLI (`-j` rows, `index/build`), which are compared with `golden/fork`. The separate set in
+its CLI (the `-j` rows of search, callers, impact, files and status, the checkpoint rows, `index/build`), which are
+compared with `golden/fork`. The separate set in
 `golden/fork-mcp/` contains 50 answers, 332 KB on disk, largest 25,192 bytes, within the same 2 MB / 256 KB rule.
 `golden/fork/` contains CLI and scenario answers. The explore queries pin the codex memory file path because the fork
 breaks equal-score ties by rowid. Regenerate the MCP set from the repo root with (no `CARGO_TARGET_DIR` export is
@@ -272,7 +274,10 @@ The two fresh runs used for this set had empty diffs against each other and the 
   (`PARITY_SIDE=tessera`), after the run's paths: row 1, the program name in command hints (`tessera ` to
   `codegraph `), row 5, the index file name (`tessera.db` to `codegraph.db`), and row 10, the status Backend line
   (`**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar` to the fork's
-  `**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`, docs/lanes/tools.md item 2, ruled 2026-10-31), and
+  `**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`, docs/lanes/tools.md item 2, ruled 2026-10-31; two
+  more rows with id 10 map the CLI `status` text line `Backend:   PersistenceKit (SQLite) — full WAL + search sidecar`
+  to `Backend:   node:sqlite — built-in (full WAL)` and the `status -j` value
+  `"backend":"PersistenceKit (SQLite) — full WAL + search sidecar"` to `"backend":"node-sqlite"`, S-134), and
   row 18, the version in the status `Index built with` and `Running CodeGraph` lines (`v0.1.0 (extraction ` to
   `v1.6.2 (extraction `, team/settled.md S-132; the row's `<from>` follows the workspace version, which
   `read_known_differences_tests` checks; Tessera prints these two lines only once tools-status-fork-lines lands, so
@@ -313,7 +318,7 @@ run folder `PARITY_WORK/runs/lang-fork-mcp`. The CLI index answer stays at `<run
 answer set. `tessera --mcp` is a usage error (exit 2).
 
 `tessera` runs Tessera through its adapter (`TESSERA_BIN`: MCP through botlink, and Tessera's CLI for the `search`,
-`callers`, `impact` and `files` rows with `-j`) in the run folder
+`callers`, `impact`, `files` and `status` rows with `-j` and the `checkpoint` rows) in the run folder
 `PARITY_WORK/runs/lang-tessera`, with one throwaway state dir per language and the owned stop. Every Tessera
 language run is judged and recorded, so `lang-harness.sh tessera` always requires a release `TESSERA_BIN`, recognised
 as for a counted corpus run ("Tessera corpus run and reports"): an unset, missing, non-executable or debug binary is
@@ -383,8 +388,9 @@ Each fact has two rows sharing an id: a JSON row (a `-j` answer) and an `under =
 text answer, whose symbols `mcp_text_entries.rs` reads as `name`, `kind` (when the text shows one), `filePath` and
 `line` entries. A fact is checked once, by its first form whose answer the run did not skip
 (`split_unchecked_correct.rs`). The fork's MCP set (`fork --mcp`) skips every `-j` answer (no MCP form), so it
-checks the MCP-text rows; Tessera answers the `search` and `callers` `-j` rows through its CLI and checks those, and
-checks the `callees` facts through their MCP-text rows; the fork CLI run checks the JSON rows. A fact whose forms
+checks the MCP-text rows; Tessera answers the `-j` rows of `search`, `callers`, `impact`, `files` and `status`
+through its CLI and checks the facts of those tools through their JSON rows, and checks the `callees` facts through
+their MCP-text rows; the fork CLI run checks the JSON rows. A fact whose forms
 are all skipped prints `NOT CHECKED: <tool/query> skipped (<reason>)`, and the language is FAILED with "correctness
 not checked" (`answered_verdict.rs`, S-116), never PASSED.
 
