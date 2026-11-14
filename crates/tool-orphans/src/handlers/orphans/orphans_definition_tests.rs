@@ -1,0 +1,37 @@
+use crate::handlers::orphans::orphans_definition;
+use serde_json::json;
+
+#[test]
+fn definition_has_read_only_annotations() {
+    assert_eq!(orphans_definition()["annotations"], json!({
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+    }));
+}
+
+#[test]
+fn definition_name_description_and_schema_match_the_fork() {
+    let definition = orphans_definition();
+    assert_eq!(definition["name"], "codegraph_orphans");
+    assert_eq!(definition["description"], concat!(
+        "Dead code a branch adds: the functions, methods and types added since the merge base of a base git ref ",
+        "and HEAD that nothing uses: no incoming edge in the index, no unresolved reference by that name from the same ",
+        "language, and (for an identifier name) no text match elsewhere in the indexed files (the report counts any ",
+        "the search could not read). Interface/protocol/trait implementations and the ",
+        "requirements of used ones, tests and code nested in them, program entry points (main, @main) and constructors ",
+        "of used types are excluded and counted. Symbols whose only uses are name-only or low-confidence resolver ",
+        "guesses, unresolved references by name, or text mentions (comments and strings included) are listed ",
+        "separately as \"orphaned unless the guess is right\", with that evidence. Use it before review to find ",
+        "code a change added but never wired in."
+    ));
+    assert_eq!(definition["inputSchema"], json!({
+        "type": "object",
+        "properties": {
+            "projectPath": {"type": "string", "description": "REQUIRED: the root path of the code to query (or any directory inside it); the index of the repository it is in is the one used. There is no default project."},
+            "base": {"type": "string", "description": "Git ref the branch is compared against, e.g. \"origin/main\" or a tag. Required."},
+            "format": {"type": "string", "description": "Output format. Default text.", "enum": ["text", "json"]}
+        }
+    }));
+}
