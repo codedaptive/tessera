@@ -4,7 +4,7 @@ use super::fun_interface_name::fun_interface_name;
 use super::kotlin_test_support::{all_nodes, nodes_of_kind, parse_kotlin};
 
 #[test]
-fn a_misparsed_fun_interface_yields_its_interface_name() {
+fn zut_a_misparsed_fun_interface_yields_its_interface_name() {
     let source = "fun interface Reply {\n    fun reply(x: Int): Int\n}\n";
     let tree = parse_kotlin(source);
     let names: Vec<&str> = all_nodes(tree.root_node())
@@ -16,7 +16,7 @@ fn a_misparsed_fun_interface_yields_its_interface_name() {
 }
 
 #[test]
-fn a_plain_function_falls_back_to_its_own_name_and_a_class_has_none() {
+fn zut_a_plain_function_falls_back_to_its_own_name_and_a_class_has_none() {
     let source = "fun named() {}\nclass K\n";
     let tree = parse_kotlin(source);
     let root = tree.root_node();

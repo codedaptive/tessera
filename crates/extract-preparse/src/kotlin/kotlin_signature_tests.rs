@@ -4,7 +4,7 @@ use super::kotlin_signature::kotlin_signature;
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
 
 #[test]
-fn signature_is_the_parameters_and_the_declared_return_type() {
+fn zut_signature_is_the_parameters_and_the_declared_return_type() {
     let source = "fun a(x: Int, s: String): Foo { return f }\nfun b(): Foo? = null\nfun c(cb: () -> Unit): (Int) -> Unit = {}\nfun d() {}\n";
     let tree = parse_kotlin(source);
     let got: Vec<Option<String>> = nodes_of_kind(tree.root_node(), "function_declaration")
@@ -16,7 +16,7 @@ fn signature_is_the_parameters_and_the_declared_return_type() {
 }
 
 #[test]
-fn a_node_without_parameters_has_no_signature() {
+fn zut_a_node_without_parameters_has_no_signature() {
     let source = "class K\n";
     let tree = parse_kotlin(source);
     let class = nodes_of_kind(tree.root_node(), "class_declaration")[0];

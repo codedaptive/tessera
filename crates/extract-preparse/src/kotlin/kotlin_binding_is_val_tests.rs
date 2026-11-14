@@ -4,7 +4,7 @@ use super::kotlin_binding_is_val::kotlin_binding_is_val;
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
 
 #[test]
-fn val_is_val_and_var_is_not() {
+fn zut_val_is_val_and_var_is_not() {
     let source = "val a = 1\nvar b = 2\nconst val C = 3\n";
     let tree = parse_kotlin(source);
     let got: Vec<bool> = nodes_of_kind(tree.root_node(), "property_declaration")

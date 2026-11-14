@@ -5,7 +5,7 @@ use ::extract_base::tree_sitter::LanguageExtractor;
 use ::shared::Language;
 
 #[test]
-fn kotlin_grammar_and_declaration_mappings() {
+fn zut_kotlin_grammar_and_declaration_mappings() {
     let k = KotlinExtractor;
     assert_eq!(k.grammar(), ::kernel::langs::grammar_for("kotlin").unwrap());
     assert_eq!(k.language(), Language::Kotlin);

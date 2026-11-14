@@ -6,7 +6,7 @@ use ::extract_base::tree_sitter::MetadataHooks;
 use ::shared::Visibility;
 
 #[test]
-fn flags_visibility_and_types() {
+fn zut_flags_visibility_and_types() {
     let source = "suspend fun load(id: Int): User? = null\nprivate fun plain() {}\n";
     let tree = parse_kotlin(source);
     let functions = nodes_of_kind(tree.root_node(), "function_declaration");
@@ -21,7 +21,7 @@ fn flags_visibility_and_types() {
 }
 
 #[test]
-fn only_platform_modifier_keywords_are_modifiers() {
+fn zut_only_platform_modifier_keywords_are_modifiers() {
     let source = "expect fun a(): Int\nactual fun b(): Int = 1\n@Named(\"actual\") fun c() {}\n";
     let tree = parse_kotlin(source);
     let got: Vec<Vec<String>> = nodes_of_kind(tree.root_node(), "function_declaration")

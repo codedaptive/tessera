@@ -4,7 +4,7 @@ use super::kotlin_property_name::kotlin_property_name;
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
 
 #[test]
-fn a_named_property_has_a_name_and_destructuring_has_none() {
+fn zut_a_named_property_has_a_name_and_destructuring_has_none() {
     let source = "val total: Int = 1\nval (a, b) = pair()\n";
     let tree = parse_kotlin(source);
     let properties = nodes_of_kind(tree.root_node(), "property_declaration");

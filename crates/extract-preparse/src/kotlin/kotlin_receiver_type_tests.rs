@@ -4,7 +4,7 @@ use super::kotlin_receiver_type::kotlin_receiver_type;
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
 
 #[test]
-fn the_type_before_the_dot_is_the_receiver() {
+fn zut_the_type_before_the_dot_is_the_receiver() {
     let source = "fun Foo.bar() {}\nfun List<Int>.total(): Int = 0\nfun plain(x: Foo) {}\n";
     let tree = parse_kotlin(source);
     let got: Vec<Option<String>> = nodes_of_kind(tree.root_node(), "function_declaration")

@@ -5,7 +5,7 @@ use super::kotlin_visibility::kotlin_visibility;
 use ::shared::Visibility;
 
 #[test]
-fn modifiers_text_decides_visibility_public_first() {
+fn zut_modifiers_text_decides_visibility_public_first() {
     let source = "private val a = 1\ninternal fun b() {}\nfun c() {}\n@Named(\"private\") public fun d() {}\n@Named(\"private\") fun e() {}\n";
     let tree = parse_kotlin(source);
     let root = tree.root_node();
@@ -18,7 +18,7 @@ fn modifiers_text_decides_visibility_public_first() {
 }
 
 #[test]
-fn protected_member_reads_protected() {
+fn zut_protected_member_reads_protected() {
     let source = "open class K {\n    protected fun f() {}\n}\n";
     let tree = parse_kotlin(source);
     let function = nodes_of_kind(tree.root_node(), "function_declaration")[0];

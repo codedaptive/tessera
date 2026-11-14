@@ -9,11 +9,11 @@ fn any_match(source: &str) -> bool {
 }
 
 #[test]
-fn the_fun_interface_misparse_is_recognised() {
+fn zut_the_fun_interface_misparse_is_recognised() {
     assert!(any_match("fun interface Reply {\n    fun reply(x: Int): Int\n}\n"));
 }
 
 #[test]
-fn plain_interfaces_and_functions_are_not() {
+fn zut_plain_interfaces_and_functions_are_not() {
     assert!(!any_match("interface Reply {\n    fun reply(x: Int): Int\n}\nfun other(): Int = 1\n"));
 }

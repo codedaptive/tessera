@@ -4,7 +4,7 @@ use super::extract_kotlin_return_type::extract_kotlin_return_type;
 use super::kotlin_test_support::{nodes_of_kind, parse_kotlin};
 
 #[test]
-fn return_type_is_the_class_after_the_parameters() {
+fn zut_return_type_is_the_class_after_the_parameters() {
     let source = "fun a(): Foo { return x }\nfun b(): Foo? = x\nfun Bar.c(): Baz { return y }\nfun d(): List<String> = l\nfun e(): Unit {}\nfun f(): Nothing = throw E()\nfun g() = 1\nfun h(): () -> Unit = {}\nfun i(x: Int) {}\n";
     let tree = parse_kotlin(source);
     let got: Vec<_> = nodes_of_kind(tree.root_node(), "function_declaration")
