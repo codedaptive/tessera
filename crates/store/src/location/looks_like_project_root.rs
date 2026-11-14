@@ -3,8 +3,9 @@
 
 use std::path::Path;
 
-/// Manifests that mark a directory as a project or workspace root, in the fork's order. The sub-project
-/// down-scan is gated on one of these so a non-project working directory is a cheap no-op, not a deep crawl.
+/// Manifests that mark a directory as a project or workspace root, in the fork's order. The caller gates the
+/// sub-project down-scan on one of these (`find_indexed_subproject_roots` does not), so a non-project working
+/// directory is a cheap no-op, not a deep crawl.
 const WORKSPACE_ROOT_MANIFESTS: [&str; 18] = [
     "package.json", "pnpm-workspace.yaml", "lerna.json", "nx.json", "turbo.json",
     "go.work", "go.mod", "Cargo.toml", "pom.xml", "build.gradle", "build.gradle.kts",
