@@ -1,6 +1,6 @@
 //! `ReferenceReads for LayeredStore`: the unresolved references over a stack.
 
-use ::shared::{ReferenceKind, UnresolvedReference};
+use ::shared::{Node, ReferenceKind, UnresolvedReference};
 
 use super::layered_page::layered_page;
 use super::encode::encode;
@@ -13,7 +13,8 @@ use crate::database::layered::ReferenceReads;
 /// node, or with an overridden key). Row ids are layered (`encode`): a base row's id unchanged, an overlay
 /// row's `(depth << 40) | rowid`, so ids ascend base rows first and `pending_references_after` pages across both. An
 /// overlay row that replaces an overridden base row in place (`ShadowedReads::in_place`: a park or requeue a single
-/// index makes in place) answers with that base row's id, at its position, and only there.
+/// index makes in place) answers with that base row's id, at its position, and only there. The two failed-reference
+/// reads delegate to `layered_failed_references_named` and `layered_failed_references_from_nodes`.
 impl ReferenceReads for LayeredStore {
     fn references_from(
         &self,
@@ -61,6 +62,18 @@ impl ReferenceReads for LayeredStore {
             |after, limit| self.own_pending(&shadow, after, limit, prerequisites),
             |_| false,
         )
+    }
+
+    fn failed_references_named(&self, tails: &[&str]) -> Result<Vec<(UnresolvedReference, Node)>, StoreError> {
+        self.layered_failed_references_named(tails)
+    }
+
+    fn failed_references_from_nodes(
+        &self,
+        ids: &[&str],
+        kinds: &[ReferenceKind],
+    ) -> Result<Vec<UnresolvedReference>, StoreError> {
+        self.layered_failed_references_from_nodes(ids, kinds)
     }
 }
 

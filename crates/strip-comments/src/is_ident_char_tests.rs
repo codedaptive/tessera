@@ -1,7 +1,7 @@
 use super::is_ident_char::is_ident_char;
 
 #[test]
-fn letters_digits_underscores_and_non_ascii_bytes_are_identifier_characters() {
+fn zut_letters_digits_underscores_and_non_ascii_bytes_are_identifier_characters() {
     for c in [b'a', b'Z', b'7', b'_', 0xd0] {
         assert!(is_ident_char(Some(c)), "{c}");
     }

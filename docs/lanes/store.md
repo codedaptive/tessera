@@ -169,7 +169,10 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   are `depth << 40 | rowid`. Where it answers differently from one full store (S-138, named limits): a reference
   deleted by key and re-added with the same key answers at the base row's position; a synthetic node id written at two
   paths, then deleted at the old one, hides that node's base edges; `nodes_by_name_substring` ties of equal length put a
-  re-homed node at the overlay's scan position; the requeue scan misses references whose `from_node_id` is not a node.
+  re-homed node at the overlay's scan position; the requeue scan misses references whose `from_node_id` is not a node;
+  `failed_references_named` leaves out a base failed reference whose from-node only the overlay holds; and
+  `parsed_file_counts` counts a base file as parsed through a node the overlay replaced at another path (one synthetic
+  id at two paths) (store-read-defaults-removal).
   Precondition (S-138): `write_batch` with a `files` row for a base path the overlay does not hold, without deleting it
   first, hides that path's base nodes; write such a path with `replace_file_rows`. Sync does not run over an overlay
   yet; its S4 must make the stat refresh (`refresh_stats`, which writes every stored candidate) write only overlay-held

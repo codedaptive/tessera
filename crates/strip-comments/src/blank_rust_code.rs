@@ -54,7 +54,7 @@ fn raw_hashes(b: &[u8], i: usize) -> Option<usize> {
 /// Rust source with its comments, and the contents of its strings, raw strings and character literals, blanked as
 /// spaces (the fork's `blankRustCode`): byte offsets and newlines stay, so an offset still maps to its line and column.
 /// A lifetime (`'a`) is no character literal. A blanked multi-byte character is as many spaces as it has bytes.
-pub(crate) fn blank_rust_code(src: &str) -> String {
+pub fn blank_rust_code(src: &str) -> String {
     let b = src.as_bytes();
     let n = b.len();
     let mut out = b.to_vec();

@@ -261,6 +261,7 @@ dependencies = [
  "tool-grep",
  "tool-nav",
  "tool-node",
+ "tool-orphans",
  "tool-status",
  "tool-support",
  "tool-suspects",
