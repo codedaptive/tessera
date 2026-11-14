@@ -18,7 +18,7 @@ Turn a repo into what the index stores, one file at a time:
 
 Built so far (one request each): `kernel-entry` (the kernel entry, the table decoder, the cfnptr sweep, the two
 language lists), `file-scan` (discovery, language detection, hashing, limits, generated detection, the file record),
-`preparse` (C, C++ and C# blanking, CommonJS `require`, C++ macro methods), `markup-file-level` (MyBatis XML and the
+`preparse` (C, C++ and C# blanking, Kotlin's rewrite, CommonJS `require`, C++ macro methods), `markup-file-level` (MyBatis XML and the
 file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid` (Liquid and Shopify JSON),
 `stat-of-public` and `generated-shared` (`is_generated_file` moved to `crate::shared`), `extract-project-config`
 (the fork's `codegraph.json` loader and its include-ignored writer, on `crate::shared::GitignoreRules`, S-10),
@@ -151,8 +151,8 @@ Folders:
 - `limits/` the 1 MB limit, bounded reads, the oversize stamp and error, the request-time parse budget.
 - `generated/` the `generated` flag: path convention, header banner, unnamed minified scripts.
 - `decode/` the kernel's five tables (meta, nodes, edges, refs, arena) into the shared model.
-- `preparse/` the offset-preserving `preParse` for C and C++ (`ccpp/`: `mask/`, `shared/`, `c/`, `cpp/`) and C#
-  (`csharp/`).
+- `preparse/` the offset-preserving `preParse` for C and C++ (`ccpp/`: `mask/`, `shared/`, `c/`, `cpp/`), C#
+  (`csharp/`) and Kotlin (`kotlin/`).
 - `commonjs/` CommonJS `require('…')` as an `imports` reference.
 - `cppmacro/` C++ methods a file's own function-like macros define (`methods/`: `heads/`, `lex/`, `macros/`), placed
   by the file's braces (`scopes/`); `text/` the comment and raw-string lexing both share.
@@ -181,6 +181,7 @@ Taken from each module's doc comment.
 | `src/extraction/kernel/index.ts` (`tryKernelExtract`, `preParsedSource`) and upstream `kernel/src/lib.rs` `extract_file` | `extract_file.rs`, `preparse/pre_parse.rs` |
 | `src/extraction/kernel/decode.ts` (`decodeExtractBuffers`) | `decode/` |
 | `src/extraction/languages/c-cpp.ts` (preParse), `languages/csharp.ts` (preParse) | `preparse/ccpp/`, `preparse/csharp/` |
+| `src/extraction/languages/kotlin.ts` (preParse, `preParseKotlin`) | `preparse/kotlin/` |
 | `src/extraction/commonjs-requires.ts` | `commonjs/` |
 | `languages/cpp-macro-methods.ts`, `languages/cpp-brace-scopes.ts` | `cppmacro/methods/`, `cppmacro/scopes/`, `cppmacro/text/` |
 | upstream `kernel/src/lib.rs` `cfnptr_scan_files` (Node wrapper) | `cfnptr_sweep/` |
@@ -197,7 +198,7 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
 
 - **Kernel:** the walk and the tree, for the 20 `KERNEL_LANGUAGES` only (`kernel_languages.rs`, checked against
   `crate::langs::LANGUAGES` by its test). `extract_file` refuses any other language as `Unsupported` before the call.
-- **Rust, before the kernel:** `pre_parse` blanks C, C++ and C# source on its UTF-16 units, offsets kept, so the
+- **Rust, before the kernel:** `pre_parse` rewrites C, C++, C# and Kotlin source on its UTF-16 units, offsets kept, so the
   kernel parses the fork's text. Every other language reaches the kernel as written.
 - **Rust, after the kernel:** the decode of the five tables; CommonJS `require` references (JavaScript, JSX,
   TypeScript, TSX), read from the source as written; for C++, `append_cpp_macro_methods` on the source and the
@@ -277,7 +278,7 @@ Tessera replaces the fork.
   sync still uses `extract_file`, so a file it defers has no nodes (see the defer rule). Markup extraction does not
   use the fallback for script blocks: Svelte, Vue and Astro warn and omit a deferred block; Razor drops an inline
   script block without a warning and warns for a declined C# block. The fork recovers partial results.
-- **preParse not ported** for TypeScript/TSX (`blankFlowSyntax`, `blankExportTypeStar`), Kotlin (`preParseKotlin`) and
+- **preParse not ported** for TypeScript/TSX (`blankFlowSyntax`, `blankExportTypeStar`) and
   Swift (`joinSwiftCompositionContinuations`), nor the TypeScript re-export signature restore (`pre_parse.rs`,
   `extract_file.rs`).
 - **Twelve languages not extracted** (the table above).
