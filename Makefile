@@ -2,7 +2,7 @@
 # MAKEFILES=<codeteam>/zone/zone.mk supplies zone-test, zone-test-one, zone-test-status and warm.
 # zone-test-one runs test-one below through zone-tool (record, cache, slots).
 CARGO ?= cargo
-.PHONY: test-one test-group check fmt fmt-one lines bin
+.PHONY: test-one test-group check fmt fmt-one lines bin bin-release
 
 # Three kinds of test (D281): GROUP=unit (default), integration or validation; scripts/test_one.sh says what each runs.
 # DIR=crates/<crate> runs the crate's tests in GROUP; /src/<a>/<b> runs unit tests filtered to a::b::.
@@ -24,6 +24,10 @@ check:
 # One shipped binary, built from this workspace's command crates.
 bin:
 	$(CARGO) build -p tessera --bin tessera
+
+# The same binary in the release profile (stripped, Cargo.toml [profile.release]), as parity's counted runs require.
+bin-release:
+	$(CARGO) build --release -p tessera --bin tessera
 
 # Kernel mounts carry rustfmt::skip so the upstream subtree stays unchanged.
 fmt:
