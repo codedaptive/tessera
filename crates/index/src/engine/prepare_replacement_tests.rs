@@ -60,6 +60,7 @@ fn layered_read_prepare_replacement_reattaches_and_resurrects() {
             call("a1", "b-keep", Some("keep")),
             call("a1", "b-gone", Some("gone")),
         ],
+        ..Default::default()
     };
     let reader: &dyn IndexRead = &fake;
     let mut new = bundle("b.rs", vec![node("b-keep-moved", "b.rs", "keep", 7)]);
