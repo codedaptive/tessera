@@ -5,8 +5,8 @@ use super::fresh_sync_failure::FreshSyncFailure;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-/// Sets `ran` just before `in_process` syncs `root`, and returns its outcome: a round whose sync is still
-/// running at the bound was routed to the server's builder unless `ran` is set.
+/// Sets `ran` just before `in_process` syncs `root`, and returns its outcome. An unset `ran` means only that the
+/// round has not synced in process so far.
 pub(crate) fn mark_in_process(
     ran: &AtomicBool,
     in_process: &dyn Fn(&Path) -> Result<(), FreshSyncFailure>,

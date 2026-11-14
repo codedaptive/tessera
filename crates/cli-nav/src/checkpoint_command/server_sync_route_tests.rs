@@ -4,13 +4,13 @@ use ::shared::test_support::TempDir;
 use std::{cell::Cell, path::Path, time::Duration};
 
 #[test]
-fn relative_state_dir_fails_without_requesting() {
+fn relative_state_dir_has_no_server_and_makes_no_request() {
     let calls = Cell::new(0);
     let outcome = server_sync_route_with(Path::new("/project/root"), Some("relative/state"), None, &|_, _, _| {
         calls.set(calls.get() + 1);
         SyncRouteOutcome::Synced
     });
-    assert!(matches!(outcome, SyncRouteOutcome::Failed(message) if message.contains("CODEGRAPH_STATE_DIR must be an absolute path")));
+    assert_eq!(outcome, SyncRouteOutcome::NoServer);
     assert_eq!(calls.get(), 0);
 }
 
@@ -53,12 +53,12 @@ fn existing_state_dir_requests_with_canonical_paths_root_and_hello_timeout() {
 }
 
 #[test]
-fn missing_state_dir_and_home_fails_without_requesting() {
+fn missing_state_dir_and_home_has_no_server_and_makes_no_request() {
     let calls = Cell::new(0);
     let outcome = server_sync_route_with(Path::new("/project/root"), None, None, &|_, _, _| {
         calls.set(calls.get() + 1);
         SyncRouteOutcome::Synced
     });
-    assert!(matches!(outcome, SyncRouteOutcome::Failed(message) if message.contains("home directory")));
+    assert_eq!(outcome, SyncRouteOutcome::NoServer);
     assert_eq!(calls.get(), 0);
 }

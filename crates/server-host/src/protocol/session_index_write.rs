@@ -11,35 +11,37 @@ const FORK_OPS: [&str; 6] = ["init", "index", "reindex", "sync", "seed", "releas
 
 impl Session {
     /// The `result` of `codegraph/indexWrite {op, root}`, or the error to reply with (code, message, and the
-    /// `errorName` for `data` when the error has one). Invalid params, with no name: a missing, non-string or
-    /// blank `root` ("Missing root"), a `root` that is not absolute, an `op` missing or not one of the fork's
-    /// ("Unknown op: <op>"). A fork op other than `sync` is not routed. A `sync` goes to the engine's builder,
-    /// which queues it and answers when done (the request waits with it, with no timer), and `sync_answer`
-    /// gives the reply; an engine with no builder is not routed. As `release_project`: a control request a CLI
-    /// sends, so `root` is not checked against this session's anchor.
+    /// `errorName` for `data` when the error has one). Params are checked in the fork's order, each failure
+    /// invalid params with no name: an `op` missing, not a string or not one of the fork's ("Unknown op:
+    /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a
+    /// `root` that is not absolute ("The root must be an absolute path: <root>"). A fork op other than `sync`
+    /// is not routed. A `sync` goes to the engine's builder, which queues it and answers when done (the
+    /// request waits with it, with no timer), and `sync_answer` gives the reply; an engine with no builder is
+    /// not routed. As `release_project`: a control request a CLI sends, so `root` is not checked against this
+    /// session's anchor.
     pub(super) fn index_write(
         &self,
         params: Option<&Value>,
     ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
         let invalid = |message: String| Err((ErrorCode::InvalidParams, message, None));
-        let root = match params.and_then(|p| p.get("root")).and_then(Value::as_str) {
-            Some(root) if !root.trim().is_empty() => Path::new(root),
-            _ => return invalid("Missing root".to_string()),
-        };
-        if !root.is_absolute() {
-            return invalid("root must be an absolute path".to_string());
-        }
-        match params.and_then(|p| p.get("op")) {
-            Some(Value::String(op)) if op == "sync" => {}
-            Some(Value::String(op)) if FORK_OPS.contains(&op.as_str()) => {
-                return Ok(json!({"routed": false, "reason": "this server routes only sync"}));
-            }
+        let op = match params.and_then(|p| p.get("op")) {
+            Some(Value::String(op)) if FORK_OPS.contains(&op.as_str()) => op.as_str(),
             Some(Value::String(op)) => return invalid(format!("Unknown op: {op}")),
             Some(other) => return invalid(format!("Unknown op: {other}")),
             None => return invalid("Unknown op: undefined".to_string()),
+        };
+        let root = match params.and_then(|p| p.get("root")).and_then(Value::as_str) {
+            Some(root) if !root.trim().is_empty() => root,
+            _ => return invalid("Missing root".to_string()),
+        };
+        if !Path::new(root).is_absolute() {
+            return invalid(format!("The root must be an absolute path: {root}"));
+        }
+        if op != "sync" {
+            return Ok(json!({"routed": false, "reason": "this server routes only sync"}));
         }
         match &self.engine.builder {
-            Some(builder) => sync_answer(builder.sync(root)),
+            Some(builder) => sync_answer(builder.sync(Path::new(root))),
             None => Ok(json!({"routed": false, "reason": "the server has no index builder"})),
         }
     }

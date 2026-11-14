@@ -41,20 +41,20 @@ fn reply(session: &Session, params: Value) -> Value {
 #[test]
 fn missing_blank_and_non_string_roots_are_invalid() {
     let session = session(None);
-    for params in [json!({}), json!({"root":" "}), json!({"root":5}), Value::Null] {
+    for params in [json!({"op":"sync"}), json!({"op":"sync","root":" "}), json!({"op":"sync","root":5})] {
         assert_eq!(reply(&session, params)["error"], json!({"code":-32602,"message":"Missing root"}));
     }
 }
 
 #[test]
 fn relative_root_is_invalid() {
-    assert_eq!(reply(&session(None), json!({"root":"relative","op":"sync"}))["error"], json!({"code":-32602,"message":"root must be an absolute path"}));
+    assert_eq!(reply(&session(None), json!({"root":"relative","op":"sync"}))["error"], json!({"code":-32602,"message":"The root must be an absolute path: relative"}));
 }
 
 #[test]
 fn missing_or_unknown_op_is_invalid() {
     let session = session(None);
-    for (params, message) in [(json!({"root":"/r"}), "Unknown op: undefined"), (json!({"root":"/r","op":"bogus"}), "Unknown op: bogus")] {
+    for (params, message) in [(json!({"root":"/r"}), "Unknown op: undefined"), (json!({"root":"/r","op":"bogus"}), "Unknown op: bogus"), (json!({}), "Unknown op: undefined"), (Value::Null, "Unknown op: undefined")] {
         assert_eq!(reply(&session, params)["error"], json!({"code":-32602,"message":message}));
     }
 }

@@ -21,18 +21,18 @@ pub(crate) fn server_sync_route(root: &Path) -> SyncRouteOutcome {
     server_sync_route_with(root, env.state_dir.as_deref(), effective_home(&env).as_deref(), &request_project_sync)
 }
 
-/// The route for the raw `CODEGRAPH_STATE_DIR` value `state_dir_raw` and the home `home`: a state dir that
-/// cannot be named is `Failed` with why; one that does not exist has no server (`NoServer`); otherwise `request`
-/// asks its server, allowing `HELLO_TIMEOUT` for each socket's hello.
-pub(crate) fn server_sync_route_with(
+/// The route for the raw `CODEGRAPH_STATE_DIR` value `state_dir_raw` and the home `home`. A state dir that cannot
+/// be named (a relative variable, or neither the variable nor a home) or does not exist has no server
+/// (`NoServer`), as the fork's `builderRoute` counts an invalid state dir as no server running; otherwise
+/// `request` asks its server, allowing `HELLO_TIMEOUT` for each socket's hello.
+pub(super) fn server_sync_route_with(
     root: &Path,
     state_dir_raw: Option<&str>,
     home: Option<&Path>,
     request: &dyn Fn(&ServerPaths, &Path, Duration) -> SyncRouteOutcome,
 ) -> SyncRouteOutcome {
-    match state_dir(state_dir_raw, home) {
-        Err(message) => SyncRouteOutcome::Failed(message),
-        Ok(dir) => ServerPaths::for_state_dir(&dir)
-            .map_or(SyncRouteOutcome::NoServer, |paths| request(&paths, root, HELLO_TIMEOUT)),
-    }
+    state_dir(state_dir_raw, home)
+        .ok()
+        .and_then(|dir| ServerPaths::for_state_dir(&dir))
+        .map_or(SyncRouteOutcome::NoServer, |paths| request(&paths, root, HELLO_TIMEOUT))
 }

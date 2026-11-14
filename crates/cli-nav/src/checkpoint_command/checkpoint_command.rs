@@ -78,7 +78,7 @@ pub fn checkpoint_command(
         .unwrap_or_else(|message| failed(glyphs, err, &message));
     if let Some(settled) = settled {
         let cap = resolve_fresh_settle_timeout_ms(std::env::var("CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS").ok().as_deref());
-        settle_fresh_sync(settled, cap, !ran_in_process.load(Ordering::SeqCst), err);
+        settle_fresh_sync(settled, cap, &ran_in_process, err);
     }
     code
 }
