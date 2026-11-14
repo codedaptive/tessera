@@ -1,5 +1,7 @@
 //! `ResolutionContext` for `StoreContext`: each method through its memo (`StoreContext::memoized`).
 
+use std::path::PathBuf;
+
 use super::list_subdirectories::list_subdirectories;
 use super::StoreContext;
 use crate::context::ResolutionContext;
@@ -112,5 +114,10 @@ impl ResolutionContext for StoreContext<'_> {
             names.dedup();
             Ok(names)
         })
+    }
+
+    /// The root this context reads files under, as `StoreContext::new` was given it.
+    fn project_root(&self) -> Option<PathBuf> {
+        Some(self.root.clone())
     }
 }

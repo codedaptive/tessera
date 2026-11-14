@@ -1,8 +1,9 @@
+use std::cell::Cell;
 use std::path::PathBuf;
 use std::time::Duration;
 
 use super::builder_test_support::{has_node, idle_shared, idle_shared_with, node_id, repo, search_ids, write, OtherProcess};
-use super::cold_build_job::{build_outcome, build_with, cold_build_job, COLD_BUILD_FILES_PER_BATCH};
+use super::cold_build_job::{cold_build_job, job_with, COLD_BUILD_FILES_PER_BATCH};
 use super::FenceKind;
 use ::host_lock::writer::{read_writer_lock, release_writer_lock, try_acquire_writer_lock, WriterAcquire};
 use ::host_lock::writer::REBUILD_LOCK_FILE;
@@ -10,7 +11,6 @@ use ::store::location::database_path;
 use ::store::StoreError;
 use ::index::new_index_result;
 use ::index::ProjectIndexError;
-use ::index::ResolutionOutcome;
 use ::watch_sync::WatchSyncError;
 use ::search::search::corpus::search_sidecar_path;
 
@@ -25,30 +25,6 @@ fn a_cold_build_indexes_the_root_and_lets_rebuild_pid_go() {
     assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None);
     let state = shared.lock();
     assert!(state.building.is_empty() && state.failed_builds.is_empty());
-}
-
-#[test]
-fn a_build_that_is_not_a_success_is_a_failed_build_that_says_why() {
-    let mut result = new_index_result(1, 0.0);
-    result.success = true;
-    assert_eq!(build_outcome(Ok(result.clone())), Ok(()));
-    result.success = false;
-    result.resolution = ResolutionOutcome::Failed { error: "disk I/O error".into() };
-    assert_eq!(
-        build_outcome(Ok(result.clone())),
-        Err(WatchSyncError::Failed("the cold build failed: resolution stopped: disk I/O error".into()))
-    );
-    result.resolution = ResolutionOutcome::NotRun { reason: "cancelled".into() };
-    assert_eq!(
-        build_outcome(Ok(result)),
-        Err(WatchSyncError::Failed("the cold build failed: it did not run to the end".into()))
-    );
-    assert_eq!(
-        build_outcome(Err(StoreError::ReadOnly)),
-        Err(WatchSyncError::Failed(
-            "the cold build failed: the index was opened for reading; writes need the builder".into()
-        ))
-    );
 }
 
 #[test]
@@ -116,8 +92,9 @@ fn a_cold_build_gives_the_shared_build_a_30_s_writer_timeout_not_the_short_sync_
     let (shared, _) = idle_shared_with("cold-build-busy-timeout", |options| {
         options.timing.store_busy_timeout = Duration::from_millis(250);
     });
+    let key = root.to_string_lossy().into_owned();
     let mut seen: Option<(Duration, PathBuf, usize)> = None;
-    let built = build_with(&shared, &root, |_, db_path, options, store_busy_timeout, _, _| {
+    let built = job_with(&shared, &key, |_| None, |_| {}, |_, db_path, options, store_busy_timeout, _, _| {
         seen = Some((store_busy_timeout, db_path.to_path_buf(), options.files_per_batch));
         let mut result = new_index_result(0, 0.0);
         result.success = true;
@@ -135,8 +112,10 @@ fn a_cold_build_gives_the_shared_build_a_30_s_writer_timeout_not_the_short_sync_
 fn the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
     let root = repo("cold-build-seam-failed-repo");
     let (shared, recorded) = idle_shared("cold-build-seam-failed");
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().building.insert(key.clone());
     let mut held_during = false;
-    let built = build_with(&shared, &root, |_, _, _, _, _, _| {
+    let built = job_with(&shared, &key, |_| None, |_| {}, |_, _, _, _, _, _| {
         held_during = read_writer_lock(&root, REBUILD_LOCK_FILE).is_some();
         Err(ProjectIndexError { error: StoreError::ReadOnly, warnings: vec!["discard failed".into()] })
     });
@@ -150,6 +129,97 @@ fn the_seam_leaves_rebuild_pid_released_and_classifies_a_failed_build() {
     release_writer_lock(&root, REBUILD_LOCK_FILE);
     let warned = format!("{}: discard failed", root.display());
     assert!(recorded.logs.all().contains(&warned), "{:?}", recorded.logs.all());
+    let state = shared.lock();
+    assert!(!state.building.contains(&key));
+    assert!(state.failed_builds.contains(&key));
+}
+
+// Fork cold-build.ts:107-117 (4fdda779): the delay comes after `rebuild.pid` is taken and before the database is created.
+#[test]
+fn the_delay_waits_after_rebuild_pid_is_taken_and_before_the_database_is_built() {
+    let root = repo("cold-build-delay-order-repo");
+    let (shared, _) = idle_shared("cold-build-delay-order");
+    let key = root.to_string_lossy().into_owned();
+    let composed = Cell::new(false);
+    let waits = Cell::new(0);
+    let seen_delay = Cell::new(None);
+    let seen_in_wait: Cell<Option<(bool, bool, bool)>> = Cell::new(None);
+    let built = job_with(
+        &shared,
+        &key,
+        |name| (name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string()),
+        |delay| {
+            waits.set(waits.get() + 1);
+            seen_delay.set(Some(delay));
+            seen_in_wait.set(Some((
+                read_writer_lock(&root, REBUILD_LOCK_FILE).is_some(),
+                composed.get(),
+                database_path(&root).exists(),
+            )));
+        },
+        |_, _, _, _, _, _| {
+            composed.set(true);
+            let mut result = new_index_result(0, 0.0);
+            result.success = true;
+            Ok(result)
+        },
+    );
+    assert_eq!(built, Ok(()));
+    assert_eq!(waits.get(), 1, "the wait runs once");
+    assert_eq!(seen_delay.get(), Some(Duration::from_millis(25)));
+    assert!(composed.get(), "the build runs after waiting");
+    assert_eq!(seen_in_wait.get(), Some((true, false, false)), "rebuild.pid held, nothing built yet");
+    assert_eq!(read_writer_lock(&root, REBUILD_LOCK_FILE), None, "rebuild.pid released after");
+}
+
+#[test]
+fn an_unset_knob_never_sleeps_and_the_build_still_runs() {
+    let root = repo("cold-build-delay-unset-repo");
+    let (shared, _) = idle_shared("cold-build-delay-unset");
+    let key = root.to_string_lossy().into_owned();
+    let slept = Cell::new(false);
+    let composed = Cell::new(false);
+    let built = job_with(&shared, &key, |_| None, |_| slept.set(true), |_, _, _, _, _, _| {
+        composed.set(true);
+        let mut result = new_index_result(0, 0.0);
+        result.success = true;
+        Ok(result)
+    });
+    assert_eq!(built, Ok(()));
+    assert!(!slept.get());
+    assert!(composed.get());
+}
+
+#[test]
+fn a_fenced_root_never_runs_the_delay() {
+    let root = repo("cold-build-delay-fenced-repo");
+    let (shared, _) = idle_shared("cold-build-delay-fenced");
+    let key = root.to_string_lossy().into_owned();
+    shared.lock().fences.fence(&key, FenceKind::Index, None).unwrap();
+    let looked_up = Cell::new(false);
+    let waited = Cell::new(false);
+    let composed = Cell::new(false);
+    let built = job_with(
+        &shared,
+        &key,
+        |name| {
+            looked_up.set(true);
+            (name == "CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS").then(|| "25".to_string())
+        },
+        |_| waited.set(true),
+        |_, _, _, _, _, _| {
+            composed.set(true);
+            Ok(new_index_result(0, 0.0))
+        },
+    );
+    assert_eq!(
+        built,
+        Err(WatchSyncError::Failed("the cold build was not started: an index rebuild holds the root".into()))
+    );
+    assert!(!looked_up.get(), "a fenced root never reads the knob");
+    assert!(!waited.get(), "a fenced root never waits");
+    assert!(!composed.get(), "nor builds");
+    shared.lock().fences.release_all();
 }
 
 // Fork seed-host.ts:81-83.
