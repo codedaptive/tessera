@@ -23,7 +23,7 @@ pub use index_status_facts::IndexStatusFacts;
 pub use read_index_status_facts::read_index_status_facts;
 pub use resolver_frameworks_at_index_key::RESOLVER_FRAMEWORKS_AT_INDEX_KEY;
 pub(crate) use {
-    assemble_index_status_facts::assemble_index_status_facts, framework_changes_since::framework_changes,
+    assemble_index_status_facts::assemble_index_status_facts, framework_changes_since::framework_changes_since,
     index_health::index_health, is_index_stale::is_index_stale, parse_extraction_version::parse_extraction_version,
     parse_index_state::parse_index_state, status_facts_inputs::StatusFactsInputs,
 };
@@ -35,7 +35,7 @@ mod parse_extraction_version_tests;
 #[cfg(test)]
 mod is_index_stale_tests;
 #[cfg(test)]
-mod framework_changes_tests;
+mod framework_changes_since_tests;
 #[cfg(test)]
 mod index_health_tests;
 #[cfg(test)]

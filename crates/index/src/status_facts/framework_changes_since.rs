@@ -1,5 +1,4 @@
-//! `framework_changes`: the frameworks detected or lost since the last full index, from the two framework keys. The
-//! file is named apart from the function because `framework_changes.rs` holds the `FrameworkChanges` type.
+//! `framework_changes_since`: the frameworks detected or lost since the last full index, from the two framework keys.
 
 use std::collections::BTreeSet;
 
@@ -12,7 +11,7 @@ use super::FrameworkChanges;
 /// absent, empty or not JSON adds nothing. `at_index` is the `resolver_frameworks_at_index` value, read as the
 /// fork's `parseNameList` (:168-176); only when it is a list of names is `detected_now` called, once, and its names
 /// compared with it. `None` when neither gives a change.
-pub(crate) fn framework_changes(
+pub(crate) fn framework_changes_since(
     since: Option<&str>,
     at_index: Option<&str>,
     detected_now: impl FnOnce() -> Vec<String>,
