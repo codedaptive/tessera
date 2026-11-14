@@ -1,0 +1,115 @@
+//! `render_status_text`: the fork's text report of an initialized project (codegraph.ts:1325-1488 at `4fdda779`).
+
+use super::backend_label::backend_label;
+use super::log_message::log_message;
+use super::status_facts::StatusFacts;
+use crate::index_support::format_number;
+use ::cli_support::Glyphs;
+use ::repo_state::worktree_mismatch_warning;
+use ::shared::PROGRAM_NAME;
+use ::tool_support::text::megabytes_fixed_two;
+use std::io::{self, Write};
+
+/// Writes the report: the title and project, its warnings, the index statistics, nodes by kind and files by
+/// language. During a rebuild it stops there; otherwise it ends with the pending changes or "up to date".
+pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+    let c = &g.colors;
+    writeln!(out, "\n{}\n", c.paint(c.bold, "CodeGraph Status"))?;
+    writeln!(out, "{} {}", c.paint(c.cyan, "Project:"), facts.project_path.display())?;
+    write_project_warnings(facts, g, out)?;
+    writeln!(out)?;
+    write_statistics(facts, g, out)?;
+    write_breakdown("Nodes by Kind:", &facts.nodes_by_kind, g, out)?;
+    write_breakdown("Files by Language:", &facts.files_by_language, g, out)?;
+    if facts.rebuild_in_progress {
+        return Ok(());
+    }
+    write_changes(facts, g, out)?;
+    writeln!(out)
+}
+
+fn write_project_warnings(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+    let yellow = g.colors.yellow;
+    if let Some(mismatch) = &facts.mismatch {
+        log_message(out, g, yellow, g.warn, &worktree_mismatch_warning(mismatch))?;
+    }
+    if facts.rebuild_in_progress {
+        let message = format!(
+            "An index rebuild (\"{PROGRAM_NAME} index\") is running in another process — the statistics below are a \
+             snapshot of it."
+        );
+        log_message(out, g, yellow, g.warn, &message)?;
+    } else if facts.pending_refs > 0 {
+        let message = format!(
+            "{} references from an interrupted run are awaiting resolution — some callers/impact edges are missing. \
+             Run \"{PROGRAM_NAME} sync\" to resolve them.",
+            format_number(facts.pending_refs)
+        );
+        log_message(out, g, yellow, g.warn, &message)?;
+    }
+    Ok(())
+}
+
+fn write_statistics(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+    let c = &g.colors;
+    writeln!(out, "{}", c.paint(c.bold, "Index Statistics:"))?;
+    writeln!(out, "  Files:     {}", format_number(facts.files))?;
+    writeln!(out, "  Nodes:     {}", format_number(facts.nodes))?;
+    writeln!(out, "  Edges:     {}", format_number(facts.edges))?;
+    writeln!(out, "  DB Size:   {} MB", megabytes_fixed_two(facts.db_bytes))?;
+    if facts.wal_bytes > 0 {
+        write_wal(facts, g, out)?;
+    }
+    writeln!(out, "  Backend:   {}", c.paint(c.green, backend_label(facts.search_sidecar)))?;
+    // The store refuses any journal mode but WAL, so the fork's non-WAL label cannot occur.
+    writeln!(out, "  Journal:   {}", c.paint(c.green, "wal"))?;
+    writeln!(out)
+}
+
+/// The WAL line, yellow when the WAL is larger than both the heal threshold and the database: a killed session's
+/// leftover, which a sync reclaims. A running rebuild's WAL is its own, so it gets no warning.
+fn write_wal(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+    let c = &g.colors;
+    let oversized = facts.wal_bytes > facts.wal_heal_threshold.max(facts.db_bytes);
+    let label = format!("{} MB", megabytes_fixed_two(facts.wal_bytes));
+    let shown = if oversized { c.paint(c.yellow, &label) } else { label };
+    writeln!(out, "  WAL Size:  {shown}")?;
+    if oversized && !facts.rebuild_in_progress {
+        let message = format!(
+            "The write-ahead log is larger than the database — killed sessions left it behind. The next \
+             \"{PROGRAM_NAME} sync\" reclaims it; if it persists after that, another live CodeGraph process is \
+             holding it."
+        );
+        log_message(out, g, c.yellow, g.warn, &message)?;
+    }
+    Ok(())
+}
+
+/// A titled list of the rows with a count, largest first and ties in name order, then an empty line.
+fn write_breakdown(title: &str, rows: &[(String, usize)], g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+    writeln!(out, "{}", g.colors.paint(g.colors.bold, title))?;
+    let mut shown: Vec<&(String, usize)> = rows.iter().filter(|(_, n)| *n > 0).collect();
+    shown.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    for (name, n) in shown {
+        writeln!(out, "  {name:<15} {}", format_number(*n))?;
+    }
+    writeln!(out)
+}
+
+/// The pending changes, nonzero counts unformatted as the fork prints them, and the sync advice; or "up to date".
+/// "Up to date" means only that no file changed: the index's health (files needing a re-index, files with parse
+/// errors) is not checked yet.
+fn write_changes(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
+    let c = &g.colors;
+    let changes = &facts.changes;
+    if changes.added + changes.modified + changes.removed == 0 {
+        return log_message(out, g, c.green, g.ok, "Index is up to date");
+    }
+    writeln!(out, "{}", c.paint(c.bold, "Pending Changes:"))?;
+    for (label, n) in [("Added:    ", changes.added), ("Modified: ", changes.modified), ("Removed:  ", changes.removed)] {
+        if n > 0 {
+            writeln!(out, "  {label} {n} files")?;
+        }
+    }
+    log_message(out, g, c.blue, g.info, &format!("Run \"{PROGRAM_NAME} sync\" to update the index"))
+}

@@ -1,0 +1,28 @@
+mod status_args;
+mod status_facts;
+mod parse_status_args;
+mod open_status_project;
+mod read_status_facts;
+mod render_status_text;
+mod render_status_json;
+mod render_not_initialized;
+mod status_command;
+mod log_message;
+mod backend_label;
+
+pub use status_command::status_command;
+
+#[cfg(test)]
+mod log_message_tests;
+#[cfg(test)]
+mod backend_label_tests;
+#[cfg(test)]
+mod parse_status_args_tests;
+#[cfg(test)]
+mod render_status_text_tests;
+#[cfg(test)]
+mod render_status_json_tests;
+#[cfg(test)]
+mod render_not_initialized_tests;
+#[cfg(test)]
+mod status_command_tests;
