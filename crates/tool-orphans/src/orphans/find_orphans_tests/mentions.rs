@@ -7,7 +7,7 @@ fn hit(path: &str, line: u32, text: &str) -> TextHit { TextHit { path: path.into
 fn hits(hits: Vec<TextHit>, truncated: bool, unread: usize) -> Result<SearchHits, String> { Ok(SearchHits { hits, truncated, unread }) }
 
 #[test]
-fn mentions_exclude_own_span_by_line_and_deduplicate_and_sort() {
+fn zut_mentions_exclude_own_span_by_line_and_deduplicate_and_sort() {
     let store = FakeStore { nodes: vec![node("a", "run", "function", "a.ts", 2, 4, "typescript")], ..Default::default() };
     let io = FakeIo::default();
     io.answers.borrow_mut().push_back(hits(vec![hit("z.ts", 5, "run"), hit("a.ts", 4, "run"), hit("b.ts", 1, "run run"), hit("b.ts", 1, "run"), hit("a.ts", 1, "run")], false, 2));
@@ -18,7 +18,7 @@ fn mentions_exclude_own_span_by_line_and_deduplicate_and_sort() {
 }
 
 #[test]
-fn mention_evidence_is_capped_but_full_distinct_count_is_kept() {
+fn zut_mention_evidence_is_capped_but_full_distinct_count_is_kept() {
     let store = FakeStore { nodes: vec![node("a", "run", "function", "a.ts", 1, 1, "typescript")], ..Default::default() };
     let io = FakeIo::default();
     io.answers.borrow_mut().push_back(hits((1..=25).rev().map(|line| hit("z.ts", line, "run")).collect(), false, 0));
@@ -29,7 +29,7 @@ fn mention_evidence_is_capped_but_full_distinct_count_is_kept() {
 }
 
 #[test]
-fn non_identifier_operator_is_not_searched() {
+fn zut_non_identifier_operator_is_not_searched() {
     let store = FakeStore { nodes: vec![node("a", "==", "function", "a.swift", 1, 1, "swift")], ..Default::default() };
     let io = FakeIo::default();
     let report = find_orphans(&store, &[file("a.swift", ChangeStatus::Added, &[])], &io).unwrap();
@@ -37,7 +37,7 @@ fn non_identifier_operator_is_not_searched() {
 }
 
 #[test]
-fn truncated_batch_researches_unsettled_name_and_unread_is_maximum() {
+fn zut_truncated_batch_researches_unsettled_name_and_unread_is_maximum() {
     let store = FakeStore { nodes: vec![node("a", "alpha", "function", "a.ts", 1, 2, "typescript"), node("b", "beta", "function", "b.ts", 1, 2, "typescript")], ..Default::default() };
     let io = FakeIo::default();
     io.answers.borrow_mut().push_back(hits(vec![hit("outside.ts", 1, "alpha")], true, 3));
@@ -48,7 +48,7 @@ fn truncated_batch_researches_unsettled_name_and_unread_is_maximum() {
 }
 
 #[test]
-fn truncated_name_alone_uses_own_span_bound_and_fails_if_unsettled() {
+fn zut_truncated_name_alone_uses_own_span_bound_and_fails_if_unsettled() {
     let store = FakeStore { nodes: vec![node("a", "alpha", "function", "a.ts", 1, 3, "typescript")], ..Default::default() };
     let io = FakeIo::default();
     io.answers.borrow_mut().push_back(hits(vec![hit("a.ts", 1, "alpha")], true, 1));
@@ -59,7 +59,7 @@ fn truncated_name_alone_uses_own_span_bound_and_fails_if_unsettled() {
 }
 
 #[test]
-fn name_too_long_to_search_reports_exact_incomplete_message() {
+fn zut_name_too_long_to_search_reports_exact_incomplete_message() {
     let store = FakeStore { nodes: vec![node("a", &"q".repeat(70_000), "function", "a.ts", 1, 1, "typescript")], ..Default::default() };
     let io = FakeIo::default();
     let err = find_orphans(&store, &[file("a.ts", ChangeStatus::Added, &[])], &io).unwrap_err();
