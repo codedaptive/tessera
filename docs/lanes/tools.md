@@ -348,9 +348,10 @@ unit test: the lib test binary would race sync's two 8 s default assertions.
   - The fork's win32 path branch is not ported.
 - **Sensitive paths.** The fork's sensitive-directory refusal at grep's two checks (grep-mcp.ts:45, 50) landed with
   tools-sensitive-path (7e310da1). The checks live in `shared::sensitive_path` (S-71 step 2): `validate_project_path`,
-  `validate_project_path_with_home`, `sensitive_directory_refusal` and `sensitive_directory_refusal_with_home`. Their
-  callers are the registry's `refuse_sensitive_path` (`project_tool_answer_call.rs`) and `grep_tool_call.rs`;
-  tools repoints both and deletes `crates/tool-support/src/sensitive_path/`. The tests stay beside the code in
+  `validate_project_path_with_home`, `sensitive_directory_refusal` and `sensitive_directory_refusal_with_home`. Both
+  callers pass `shared`'s `validate_project_path` to the registry's `refuse_sensitive_path`: the admission path
+  (`project_tool_answer_call.rs`) and grep's nearest-root check (`grep_tool_call.rs`); tool-support's own
+  `sensitive_path/` copy is gone. The tests stay beside the code in
   `shared` (S-75: no fixture above it).
 
 ## Queue as of 2026-11-03
