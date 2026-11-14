@@ -322,7 +322,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 | `builder/seed-host.ts`; `worktree-lifecycle/seed.ts`, `seed-check.ts` | `crates/builder/src/seed/` | Ported (worktree-seed); ensure does not call it yet (U3). |
 | `worktree-lifecycle/cold-build.ts`, `teardown.ts` | none | Not ported: items 8 and 9. `builder/cold_build_job.rs` is the builder's root job. |
 | `worktree-lifecycle/project-registry.ts`, `housekeeping.ts`, `cli.ts` | `crates/builder/src/registry/` | The registry is ported (worktree-seed); housekeeping and the CLI are not (items 6 and 10). |
-| fresh check (`fresh/checkpoint.ts`) | none | Not ported; tools' `tools-fresh` (`docs/lanes/tools.md`, "Queue"). |
+| fresh check (`fresh/checkpoint.ts`) | none in sync (tools': `crates/tool-support/src/checkpoint/`) | On main (tools-fresh, f9727d24); see `docs/lanes/tools.md`. |
 
 ## Settled points that bind sync
 
@@ -456,6 +456,15 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
     `rebuild.pid` and before creating the database, read as the fork's `Number()` and `setTimeout` read it (blank, not a number or <= 0: no wait; below
     1 ms or above 2147483647: 1 ms; otherwise truncated to whole ms). A fenced root or an untaken `rebuild.pid` never
     waits. A builder stop ends the wait, and the build then runs to its end.
+13. **Linking progress and its denominator (S-137).** A cold build reports `IndexPhase::Linking` from `synthesis_step`
+    (`crates/index/src/index/synthesis_step.rs`): `{Linking, 0, N}` before callback synthesis, and `{Linking, N, N}`
+    after it succeeds; a failed synthesis sends no second report. N is `synth_passes().len()`, the ported registry rows
+    (3: jsxEdges, ifaceEdges, mybatisEdges). The fork's total is `SYNTH_PASSES.length + FIXED_SYNTH_STEPS` (4 fixed
+    steps: goMethodContains, goImplements, dedupe-merge, insertMergedEdges; 4fdda779
+    `src/resolution/callback-synthesizer.ts:5458-5460`). It also reports each pass, and fractions within a pass, in
+    between (`:5503-5518`, last step `:5718`). Tessera counts none of the fixed steps: it has no Go pre-passes, and its
+    dedupe and insert happen inside `synthesize` with no report of their own. With no per-pass hook from resolve, it
+    sends only the two reports. A sync reports no Linking; the fork's does (`src/index.ts:1831`).
 
 ## Validation commands
 
@@ -493,7 +502,8 @@ From `workcrews/sync/ledger/status.md` and `reports/handoff.md`, in build order.
    `requeue_retryable_parked_references` and `reference_tail::module_reference_keys` (store's read "S7" in
    `reports/sync-resurrect-design.md`, not settled S-7; on main), and the S-20 sweep's pending-only case (the sweep
    itself is `sweep_step`, promoted 2339dc2e), with resolving
-   and linking progress and `SyncResult.pending_refs_processed`, `_resolved` and `_unresolved`. Design:
+   progress and `SyncResult.pending_refs_processed`, `_resolved` and `_unresolved`. A sync reports no Linking: that
+   needs a progress hook in resolve's `refresh_synthesis`. Design:
    `reports/sync-resurrect-design.md`, `reports/sync-resurrect-parked-S20.md`.
 3. **Rebind and reopen: done** (sync-rebind-reopen, f73a5648; it did not wait on group 3). The S-91 parity items:
    the first resolution pass limited to the changed files is done (promoted 2339dc2e), as is cold-build synthesis
