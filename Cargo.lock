@@ -2263,6 +2263,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "tool-suspects"
+version = "0.1.0"
+dependencies = [
+ "repo-state",
+ "resolve",
+ "resolve-base",
+ "serde_json",
+ "server-core",
+ "shared",
+ "store",
+ "tool-support",
+]
+
+[[package]]
 name = "tree-sitter"
 version = "0.25.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
