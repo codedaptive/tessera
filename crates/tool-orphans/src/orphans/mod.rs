@@ -1,6 +1,10 @@
 //! The orphan rules (fork orphans.ts and index.ts `runOrphans`): which symbols a diff added, and which of them
 //! nothing in the index uses, over two seams, the index (`OrphansStore`) and the file texts and text search
 //! (`OrphansIo`).
+//!
+//! Lead allowance (tools-orphans): a bridge allowed past 150 lines because it only declares and re-exports this
+//! folder's files and declares their test siblings (small-files rules 3 and 5): 46 test-only declarations, two lines
+//! each, are most of its length.
 
 mod added_symbols;
 mod cached_nodes;
