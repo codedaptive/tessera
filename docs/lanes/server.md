@@ -43,8 +43,8 @@ The useful seams are deliberately smaller than the list of implementation files:
   `FreshSync`. The adapter starts sync's client lazily, not during MCP initialization.
 - `anchor::{resolve_repo_anchor, session_call_guard}`: launch-root discovery and required-path guard.
 - `anchor::{nearest_index_root, select_index_root_for_call}`: shared schema-aware index discovery and
-  builder-aware selection. Tools retains its separate copy until the tools-owned migration; CLI and server
-  selection use this public server helper. The unsafe index-root refusal is `::shared::unsafe_index_root_reason`
+  builder-aware selection, the only copy: CLI and server selection, tool-grep and tool-support use this public
+  server helper. The unsafe index-root refusal is `::shared::unsafe_index_root_reason`
   (crates/shared/src/sensitive_path/), which cli-index's `run_init` and `run_index` call (#8476).
 - `focus::{normalise_focus_args, session_focus_entries}`: launch validation and stored session focus.
 - `allowlist::ToolAllowlist`: per-session listing and call policy, not tool implementation.
