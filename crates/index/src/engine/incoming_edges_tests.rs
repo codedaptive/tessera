@@ -55,6 +55,9 @@ impl EdgeReads for NodeEdgeOnly {
     fn edges_into(&self, ids: &[&str], kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
         self.0.edges_into(ids, kinds)
     }
+    fn edges_of_kind(&self, kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
+        self.0.edges_of_kind(kinds)
+    }
 }
 
 #[test]

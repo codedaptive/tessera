@@ -1,0 +1,18 @@
+"edge"	"class:TConsumer"	"field:TConsumer::Receiver"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::UseLocal"	"contains"
+"edge"	"class:TField"	"method:TField::Run"	"contains"
+"edge"	"class:TLocal"	"method:TLocal::Run"	"contains"
+"edge"	"file:Unit1.pas"	"class:TConsumer"	"contains"
+"edge"	"file:Unit1.pas"	"class:TField"	"contains"
+"edge"	"file:Unit1.pas"	"class:TLocal"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TConsumer"	"TConsumer"	6	9	1	5	-	-	-	-	-
+"node"	"class"	"TField"	"TField"	4	4	1	35	-	-	-	-	-
+"node"	"class"	"TLocal"	"TLocal"	5	5	1	35	-	-	-	-	-
+"node"	"field"	"Receiver"	"TConsumer::Receiver"	7	7	2	19	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	18	0	0	-	-	-	false	-
+"node"	"method"	"Run"	"TField::Run"	4	4	16	30	-	-	false	-	-
+"node"	"method"	"Run"	"TLocal::Run"	5	5	16	30	-	-	false	-	-
+"node"	"method"	"UseLocal"	"TConsumer::UseLocal"	8	8	2	21	-	-	false	-	-
+"node"	"module"	"Main"	"Main"	1	18	0	4	-	-	-	-	-
+"ref"	"method:TConsumer::UseLocal"	"Receiver.Run"	"calls"	16	1

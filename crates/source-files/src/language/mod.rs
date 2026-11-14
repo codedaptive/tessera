@@ -34,6 +34,8 @@ pub use shopify_theme_root::shopify_theme_root;
 #[cfg(test)]
 mod detect_language_tests;
 #[cfg(test)]
+mod detect_language_inc_tests;
+#[cfg(test)]
 mod extension_language_tests;
 #[cfg(test)]
 mod extension_map_tests;

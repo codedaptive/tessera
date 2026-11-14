@@ -1,0 +1,12 @@
+"edge"	"class:TLog"	"method:TLog::Add"	"contains"
+"edge"	"class:TLog"	"method:TLog::Add"	"contains"
+"edge"	"file:Unit1.pas"	"class:TLog"	"contains"
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TLog"	"TLog"	4	7	1	5	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	12	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	11	11	0	25	"(Log: TLog)"	-	-	-	-
+"node"	"method"	"Add"	"TLog::Add"	5	5	2	43	"(const S: string)"	-	false	-	-
+"node"	"method"	"Add"	"TLog::Add"	6	6	2	38	"(I: Integer)"	-	false	-	-
+"node"	"module"	"Main"	"Main"	1	12	0	4	-	-	-	-	-
+"ref"	"function:Run"	"Log.Add"	"calls"	11	32

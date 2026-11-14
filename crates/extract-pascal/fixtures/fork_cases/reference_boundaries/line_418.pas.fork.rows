@@ -1,0 +1,38 @@
+"edge"	"class:TConsumer"	"field:TConsumer::FProjectPanel"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::UseAssignment"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::UseCondition"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::UseExplicit"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::UseStatement"	"contains"
+"edge"	"class:TDecoy"	"method:TDecoy::BeginUpdate"	"contains"
+"edge"	"class:TDecoy"	"method:TDecoy::Visible"	"contains"
+"edge"	"class:TPanel"	"method:TPanel::ActiveModelSeries"	"contains"
+"edge"	"class:TSeries"	"field:TSeries::Visible"	"contains"
+"edge"	"class:TSeries"	"method:TSeries::BeginUpdate"	"contains"
+"edge"	"file:Unit1.pas"	"class:TConsumer"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDecoy"	"contains"
+"edge"	"file:Unit1.pas"	"class:TPanel"	"contains"
+"edge"	"file:Unit1.pas"	"class:TSeries"	"contains"
+"edge"	"file:Unit1.pas"	"module:Chain"	"contains"
+"node"	"class"	"TConsumer"	"TConsumer"	11	17	2	6	-	-	-	-	-
+"node"	"class"	"TDecoy"	"TDecoy"	18	21	2	6	-	-	-	-	-
+"node"	"class"	"TPanel"	"TPanel"	8	10	2	6	-	-	-	-	-
+"node"	"class"	"TSeries"	"TSeries"	4	7	2	6	-	-	-	-	-
+"node"	"field"	"FProjectPanel"	"TConsumer::FProjectPanel"	12	12	4	26	-	-	-	-	-
+"node"	"field"	"Visible"	"TSeries::Visible"	5	5	4	21	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	37	0	0	-	-	-	false	-
+"node"	"method"	"ActiveModelSeries"	"TPanel::ActiveModelSeries"	9	9	4	40	": TSeries"	-	false	-	"TSeries"
+"node"	"method"	"BeginUpdate"	"TDecoy::BeginUpdate"	20	20	4	26	-	-	false	-	-
+"node"	"method"	"BeginUpdate"	"TSeries::BeginUpdate"	6	6	4	26	-	-	false	-	-
+"node"	"method"	"UseAssignment"	"TConsumer::UseAssignment"	16	16	4	36	": TSeries"	-	false	-	"TSeries"
+"node"	"method"	"UseCondition"	"TConsumer::UseCondition"	15	15	4	35	": Boolean"	-	false	-	"Boolean"
+"node"	"method"	"UseExplicit"	"TConsumer::UseExplicit"	14	14	4	26	-	-	false	-	-
+"node"	"method"	"UseStatement"	"TConsumer::UseStatement"	13	13	4	27	-	-	false	-	-
+"node"	"method"	"Visible"	"TDecoy::Visible"	19	19	4	30	": Boolean"	-	false	-	"Boolean"
+"node"	"module"	"Chain"	"Chain"	1	37	0	4	-	-	-	-	-
+"ref"	"method:TConsumer::UseAssignment"	"{read=:TSeries@TConsumer}.FProjectPanel.ActiveModelSeries"	"references"	34	16
+"ref"	"method:TConsumer::UseCondition"	"{read@TConsumer}.FProjectPanel.ActiveModelSeries.Visible"	"references"	31	5
+"ref"	"method:TConsumer::UseCondition"	"{recv@TConsumer}.FProjectPanel.ActiveModelSeries"	"references"	31	5
+"ref"	"method:TConsumer::UseExplicit"	"FProjectPanel.ActiveModelSeries"	"calls"	28	6
+"ref"	"method:TConsumer::UseExplicit"	"{args@TConsumer}.FProjectPanel.ActiveModelSeries.BeginUpdate"	"references"	28	6
+"ref"	"method:TConsumer::UseStatement"	"{call@TConsumer}.FProjectPanel.ActiveModelSeries.BeginUpdate"	"references"	26	6
+"ref"	"method:TConsumer::UseStatement"	"{recv@TConsumer}.FProjectPanel.ActiveModelSeries"	"references"	26	6

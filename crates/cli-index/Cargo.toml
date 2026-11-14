@@ -6,13 +6,16 @@ publish.workspace = true
 
 [dependencies]
 cli-support = { path = "../cli-support" }
+extract-base = { path = "../extract-base" }
 host-lock = { path = "../host-lock" }
 index = { path = "../index" }
 repo-state = { path = "../repo-state" }
+serde_json.workspace = true
 server-core = { path = "../server-core" }
 server-host = { path = "../server-host" }
 shared = { path = "../shared" }
 store = { path = "../store" }
+tool-support = { path = "../tool-support" }
 watcher = { path = "../watcher" }
 
 [dev-dependencies]

@@ -14,7 +14,7 @@ publish = false
 serde = { version = "1", features = ["derive"] }
 # preserve_order: JSON objects keep the order keys were inserted, as JavaScript objects do (CodeGraph's answers and
 # `Edge.metadata` depend on it); without it serde_json sorts keys.
-# Used by builder, builder-process, cli, cli-botlink, cli-host, cli-nav, extract, extract-base, graph, host-lock, index, resolve, resolve-base, search, server-core, server-host, shared, source-files, store, tessera, tool-explore, tool-grep, tool-nav, tool-node, tool-status, tool-support.
+# Used by builder, builder-process, cli, cli-botlink, cli-host, cli-nav, extract, extract-base, extract-preparse, graph, host-lock, index, resolve, resolve-base, search, server-core, server-host, shared, source-files, store, tessera, tool-blast, tool-explore, tool-grep, tool-nav, tool-node, tool-status, tool-support, tool-suspects.
 serde_json = { version = "1", features = ["preserve_order"] }
 # crates/source-files discovery: gitignore-syntax matching (the fork uses npm `ignore` for ignore, include and exclude).
 # Used by shared, source-files.
@@ -91,9 +91,9 @@ tree-sitter-language = "0.1"
 # Tessera's own lines, not upstream's: the kernel block above stays as upstream has it.
 # Used by extract-base, extract-erlang.
 tree-sitter-erlang = "=0.19.0"
-# Pinned now; extract-nix uses it when it lands (S-113, S-5 (3)).
+# Used by extract-nix (S-113, S-5 (3)).
 tree-sitter-nix = "=0.3.0"
-# Pinned now; extract-pascal uses it when it lands (S-113, S-5 (2)).
+# Used by extract-pascal, and by extract-base's tests (S-113, S-5 (2)).
 tree-sitter-pascal = "=0.10.2"
 
 # Used by builder-process, host-lock, kernel, server-host, source-files, store, tessera, tool-grep, vcs.

@@ -1,0 +1,7 @@
+"edge"	"file:Unit1.pas"	"function:Limit"	"contains"
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"module:Helpers"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	14	0	0	-	-	-	false	-
+"node"	"function"	"Limit"	"Limit"	6	6	0	24	": Integer"	-	false	false	"Integer"
+"node"	"function"	"Run"	"Run"	5	5	0	22	": Integer"	-	false	false	"Integer"
+"node"	"module"	"Helpers"	"Helpers"	1	13	0	4	-	-	-	-	-

@@ -1,5 +1,7 @@
 //! `ReferenceResolver::resolve_one`: resolve one reference.
 
+use super::gate_define_target::gate_define_target;
+use super::go;
 use super::has_any_possible_match::has_any_possible_match;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
@@ -67,9 +69,9 @@ impl ReferenceResolver<'_> {
     }
 
     /// Resolves one reference (the fork's `resolveOneIn`): the strategies' answer, then the gates every answer obeys.
-    /// The imports target gate, the Go target-kind gate, Swift type visibility, generic parameters and Rust scope gate
-    /// every answer, in that order. Rust receiver chains normalize before any strategy or gate; the returned edge
-    /// retains the original reference spelling.
+    /// The imports target gate, the `#define` target gate, the Go target-kind gate, Swift type visibility, generic
+    /// parameters and Rust scope gate every answer, in that order. Rust receiver chains normalize before any strategy or
+    /// gate; the returned edge retains the original reference spelling.
     pub fn resolve_one(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         if let Some(by_name) = crate::rust::receivers::rust_chained_call_by_name(
             r,
@@ -83,7 +85,8 @@ impl ReferenceResolver<'_> {
                 found
             });
         }
-        let found = self.gate_go_target_kind(self.gate_imports_target(self.resolve_one_inner(r), r), r);
+        let found = gate_define_target(self.gate_imports_target(self.resolve_one_inner(r), r), r, self.ctx);
+        let found = self.gate_go_target_kind(found, r);
         let found = gate_swift_type_target(
             found,
             r,
@@ -132,12 +135,14 @@ impl ReferenceResolver<'_> {
     }
 
     /// No ordinary name runner-up after visibility rejection; a retained framework, import or scoped retry may answer.
-    /// Rust uses typed marks.
+    /// A Go name written through a package must name a project symbol of that package (`go::is_go_qualifier_visible`,
+    /// fork `src/resolution/name-matcher.ts:4194-4200`); Rust uses typed marks.
     pub(super) fn visible_name_match(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         self.match_name(r).filter(|m| {
-            self.ctx
-                .get_node_by_id(&m.target_node_id)
-                .is_none_or(|target| self.rust.is_visible_target(&target, r, self.ctx))
+            self.ctx.get_node_by_id(&m.target_node_id).is_none_or(|target| {
+                go::is_go_qualifier_visible(&target, r, self.ctx, &self.go)
+                    && self.rust.is_visible_target(&target, r, self.ctx)
+            })
         })
     }
 }

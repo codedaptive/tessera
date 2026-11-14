@@ -1,5 +1,14 @@
 use super::pre_parse;
 use ::shared::Language;
+use std::borrow::Cow;
+
+#[test]
+fn kotlin_pre_parse_rewrites_ranges_and_borrows_unchanged_source() {
+    let source = "(0..<10).map { it }";
+    assert_eq!(pre_parse("BindingTest.kt", source, Language::Kotlin), "(0.. 10).map { it }");
+    let unchanged = "fun main() {}";
+    assert!(matches!(pre_parse("Main.kt", unchanged, Language::Kotlin), Cow::Borrowed(s) if s == unchanged));
+}
 
 #[test]
 fn csharp_blanks_its_conditional_directives() {

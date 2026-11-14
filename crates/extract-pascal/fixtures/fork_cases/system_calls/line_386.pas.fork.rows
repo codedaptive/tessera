@@ -1,0 +1,7 @@
+"edge"	"file:Unit1.pas"	"module:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TLoad"	"contains"
+"edge"	"file:Unit1.pas"	"variable:load"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	14	0	0	-	-	-	false	-
+"node"	"module"	"Lib"	"Lib"	1	13	0	4	-	-	-	-	-
+"node"	"type_alias"	"TLoad"	"TLoad"	6	6	2	35	-	-	-	-	-
+"node"	"variable"	"load"	"load"	9	9	2	14	-	-	-	-	-

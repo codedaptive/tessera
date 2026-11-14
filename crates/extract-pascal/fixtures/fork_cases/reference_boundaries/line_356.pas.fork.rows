@@ -1,0 +1,19 @@
+"edge"	"class:TBase"	"method:TBase::Visible"	"contains"
+"edge"	"class:TConsumer"	"field:TConsumer::Series"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::Evaluate"	"contains"
+"edge"	"class:TSeries"	"field:TSeries::Visible"	"contains"
+"edge"	"file:Unit1.pas"	"class:TBase"	"contains"
+"edge"	"file:Unit1.pas"	"class:TConsumer"	"contains"
+"edge"	"file:Unit1.pas"	"class:TSeries"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TBase"	"TBase"	4	4	1	46	-	-	-	-	-
+"node"	"class"	"TConsumer"	"TConsumer"	6	9	1	5	-	-	-	-	-
+"node"	"class"	"TSeries"	"TSeries"	5	5	1	46	-	-	-	-	-
+"node"	"field"	"Series"	"TConsumer::Series"	7	7	2	18	-	-	-	-	-
+"node"	"field"	"Visible"	"TSeries::Visible"	5	5	24	41	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	13	0	0	-	-	-	false	-
+"node"	"method"	"Evaluate"	"TConsumer::Evaluate"	8	8	2	29	": Boolean"	-	false	-	"Boolean"
+"node"	"method"	"Visible"	"TBase::Visible"	4	4	15	41	": Boolean"	-	false	-	"Boolean"
+"node"	"module"	"Main"	"Main"	1	13	0	4	-	-	-	-	-
+"ref"	"class:TSeries"	"TBase"	"extends"	5	17
+"ref"	"method:TConsumer::Evaluate"	"{read=:Boolean@TConsumer}.Series.Visible"	"references"	12	54

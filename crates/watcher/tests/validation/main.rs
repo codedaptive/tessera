@@ -7,9 +7,10 @@
 //! the first change set that names any path, whatever its `full_rescan` flag: exactly the test's paths or, when the
 //! OS dropped the test's event and probe files were written (`first_named_with_probes`), only the test's paths and
 //! probes. A watcher that answers only with nameless rescans, or names the wrong paths, fails them. When no change
-//! set comes for `SILENCE_WAIT`, each file test and the new-folder test applies its own step again
-//! (`next_reapplying`): the same writes, a fresh folder for the new-folder test, or for a delete the file written and
-//! removed again, so a named set still names only the test's own paths.
+//! set comes for `SILENCE_WAIT`, each file test and both folder tests apply their own step again
+//! (`next_reapplying`): the same writes, a fresh folder for the new-folder test, a fresh pre-made folder removed for
+//! the removed-folder test, or for a delete the file written and removed again, so a named set still names only the
+//! test's own paths.
 
 mod support;
 
@@ -17,7 +18,7 @@ use std::cell::Cell;
 use std::fs;
 use std::time::Duration;
 
-use crate::support::{assert_named, first_named_with_probes, next, next_reapplying, temp_tree, watch, write};
+use crate::support::{assert_named, first_named_with_probes, next_reapplying, temp_tree, watch, write};
 
 const QUICK: Duration = Duration::from_millis(100);
 const A_BODY: &str = "fn a() {}";
@@ -135,12 +136,21 @@ fn a_new_folder_asks_for_a_full_rescan() {
 #[test]
 fn a_removed_folder_asks_for_a_full_rescan() {
     let tree = temp_tree("live-removed-folder");
-    write(&tree.root, "pkg/lib.rs", "fn l() {}");
+    for n in 0..4 {
+        write(&tree.root, &format!("pkg{n}/lib.rs"), "fn l() {}");
+    }
     let (_watcher, sets) = watch(&tree.root, QUICK);
-    fs::remove_dir_all(tree.root.join("pkg")).unwrap();
-    let mut set = next(&sets);
+    // A removed folder cannot be removed again: four folders cover the first removal and MAX_PROBES re-applies.
+    let folder = Cell::new(0);
+    let step = || {
+        fs::remove_dir_all(tree.root.join(format!("pkg{}", folder.get()))).unwrap();
+        folder.set(folder.get() + 1);
+    };
+    step();
+    let mut reapplied = 0;
+    let mut set = next_reapplying(&sets, &mut reapplied, &step);
     while !set.full_rescan {
-        set = next(&sets);
+        set = next_reapplying(&sets, &mut reapplied, &step);
     }
     assert!(set.full_rescan);
 }

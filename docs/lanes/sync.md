@@ -47,7 +47,7 @@ included; the bracketed number leaves test files out. These are line counts, not
   git helpers `canonical_path` and `nearest_existing_directory` (`crates/repo-state/src/worktree/detect_worktree_index_mismatch.rs:7`,
   `crates/repo-state/src/worktree/list_git_worktrees.rs:7`).
 - `crate::server`: 29 [13]. The writer and rebuild lock files and their checks, through `crate::server::writer`
-  and `crate::server::lockfile` (`crates/builder/src/builder/cold_build_job.rs:7`, `crates/builder/src/builder/open_job.rs:12`). The
+  and `crate::server::lockfile` (`crates/builder/src/builder/cold_build_job.rs:13-16`, `crates/builder/src/builder/open_job.rs:12`). The
   lock record format is the server's (`docs/lanes/server.md`, "Lazy builder client and writer ownership").
 - `crate::tools`: 21 [8]. The search sidecar `SearchWriter`, `search_sidecar_path`, `SearchReader`
   (`crates/index/src/project_index/build_project_index.rs:13`). Sync calls the writer through its `SearchSink` seam
@@ -123,7 +123,8 @@ Test-only items are not listed.
   none. Calls through `GitVcs` are bounded by vcs's `git_run`: 10 s with no
   progress, 60 s in all.
 - **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
-  `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`.
+  `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`, `INDEXED_WITH_VERSION_KEY`,
+  `INDEXED_WITH_EXTRACTION_VERSION_KEY`.
 - **hooks/:** `install_git_sync_hook_vcs`, `remove_git_sync_hook_vcs`, `is_sync_hook_installed_vcs` (over `GitVcs`),
   `is_git_repo_vcs` (over a `&dyn Vcs`); `install_sync_hook_in`, `remove_sync_hook_in`, `sync_hook_installed_in`;
   `GitHookName`, `GitHookResult`, `DEFAULT_SYNC_HOOKS`.
@@ -287,7 +288,7 @@ again when a scope file changes (`watch_options.rs:15-16`).
 | `builder_process/` | The builder as a process (`run_builder`) and the server's `BuilderClient`. |
 | `engine/` | Incremental sync: whole-tree and by-path reconcile, removal, resurrection, the bounded status count. |
 | `git/` | `Vcs` and `GitVcs` (from `::vcs`), and the test support: `FakeVcs`, `TestDir`, `temp_dir`. |
-| `git_state/` | Commit and dirty-path state kept in the store's metadata. |
+| `git_state/` | Commit and dirty-path state, and the build stamp's version keys, kept in the store's metadata. |
 | `hooks/` | Git sync hooks: install, remove, detect, marker blocks. |
 | `index/` | Cold build: `index_repo`, extraction pool, bundle writes, resolution step, synthesis step, progress and results. |
 | `policy/` | Watch policy: whether the watcher runs, WSL and Windows-drive checks, debounce override. |
@@ -352,7 +353,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 - **S-30** (line 223): one index target per rebuild. The caller selects the database path once through
   `store::location::database_path`; `build_project_index`, `sync_project_index` and `discard_project_index` take it
   unchanged (`build_project_index.rs:27-34`, `discard_project_index.rs:10-12`). The cold build job selects it once
-  (`crates/builder/src/builder/cold_build_job.rs:58`).
+  (`crates/builder/src/builder/cold_build_job.rs:120`).
 - **S-32** (line 237), superseded by R-10 (`docs/RULINGS.md`, 2026-11-03): a file is one objective at roughly 150
   lines of code; comments and blank lines do not count, and a wrapped statement counts once.
 
@@ -417,7 +418,10 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    after the sweep (`check_synthesis`, `refresh_step`), only when the sync was not cancelled and resolution ran (the
    fork gates on the flag alone, `src/index.ts:1825`); and a
    cold build with `resolve_step` then `synthesis_step` (callback synthesis; an error is a warning and never fails the
-   build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`). The
+   build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`).
+   After it, a cold build that succeeded with at least one file indexed writes `indexed_with_version` and
+   `indexed_with_extraction_version` (`stamp_index_build`, called from `index_repo`; fork `src/index.ts`:903-907); a
+   failed write is ignored, and a sync never stamps. The
    engine note of 2026-10-31 that says `NotRun` predates it.
 9. **Hook marker text.** The block markers keep the fork's `# >>> codegraph sync hook >>>` and
    `# <<< codegraph sync hook <<<` (`hooks/hook_markers.rs:4-6`), so a block either tool installed is found and
@@ -439,6 +443,11 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
     records it as `parse_error` 'Parse timed out after Nms', errored (fork index.ts:2725-2738); the dropped parse's thread
     runs on until it finishes. Sync re-extraction still uses `run_extraction_pool`, with no budget. Not ported yet: the
     fork's retry pass for timed-out files (index.ts:2970-3040).
+12. **Cold-build delay (test knob).** `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS`, read by name only by `cold_build_knob_delay`
+    (`cold_build_knob_delay.rs:14`; `cold_build_job` passes `process_env` (`cold_build_job.rs:45`) to `job`, which reads the knob through `cold_build_knob_wait` (`cold_build_job.rs:68`); parsed by `cold_build_delay.rs`): a cold build waits that many ms after taking
+    `rebuild.pid` and before creating the database, read as the fork's `Number()` and `setTimeout` read it (blank, not a number or <= 0: no wait; below
+    1 ms or above 2147483647: 1 ms; otherwise truncated to whole ms). A fenced root or an untaken `rebuild.pid` never
+    waits. A builder stop ends the wait, and the build then runs to its end.
 
 ## Validation commands
 

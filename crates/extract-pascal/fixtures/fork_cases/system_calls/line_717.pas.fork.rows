@@ -1,0 +1,41 @@
+"edge"	"class:TList2"	"field:TList2::FCount"	"contains"
+"edge"	"class:TList2"	"field:TList2::FGetter"	"contains"
+"edge"	"class:TList2"	"field:TList2::FOnChange"	"contains"
+"edge"	"class:TList2"	"field:TList2::FOnLoad"	"contains"
+"edge"	"class:TList2"	"field:TList2::FProc"	"contains"
+"edge"	"class:TList2"	"method:TList2::Other"	"contains"
+"edge"	"class:TList2"	"method:TList2::Run"	"contains"
+"edge"	"class:TList2"	"property:TList2::OnChange"	"contains"
+"edge"	"class:TOtherList"	"method:TOtherList::Fire"	"contains"
+"edge"	"file:Unit1.pas"	"class:TList2"	"contains"
+"edge"	"file:Unit1.pas"	"class:TOtherList"	"contains"
+"edge"	"file:Unit1.pas"	"import:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"edge"	"file:Unit1.pas"	"variable:GCount"	"contains"
+"edge"	"file:Unit1.pas"	"variable:GLog"	"contains"
+"node"	"class"	"TList2"	"TList2"	8	20	2	6	-	-	-	-	-
+"node"	"class"	"TOtherList"	"TOtherList"	22	25	2	6	-	-	-	-	-
+"node"	"field"	"FCount"	"TList2::FCount"	11	11	4	20	-	"private"	-	-	-
+"node"	"field"	"FGetter"	"TList2::FGetter"	13	13	4	44	-	"private"	-	-	-
+"node"	"field"	"FOnChange"	"TList2::FOnChange"	10	10	4	28	-	"private"	-	-	-
+"node"	"field"	"FOnLoad"	"TList2::FOnLoad"	14	15	4	26	-	"private"	-	-	-
+"node"	"field"	"FProc"	"TList2::FProc"	12	12	4	31	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	53	0	0	-	-	-	false	-
+"node"	"import"	"Lib"	"Lib"	5	5	5	8	"uses Lib;"	-	-	-	-
+"node"	"method"	"Fire"	"TOtherList::Fire"	24	24	4	19	-	"public"	false	-	-
+"node"	"method"	"Other"	"TList2::Other"	18	18	4	20	-	"public"	false	-	-
+"node"	"method"	"Run"	"TList2::Run"	17	17	4	18	-	"public"	false	-	-
+"node"	"module"	"Main"	"Main"	1	52	0	4	-	-	-	-	-
+"node"	"property"	"OnChange"	"TList2::OnChange"	19	19	4	67	-	"public"	-	-	-
+"node"	"variable"	"GCount"	"GCount"	29	29	2	18	-	-	-	-	-
+"node"	"variable"	"GLog"	"GLog"	28	28	2	37	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Lib"	"imports"	5	5
+"ref"	"method:TList2::Run"	"FCount"	"calls"	40	2
+"ref"	"method:TList2::Run"	"FGetter"	"calls"	38	2
+"ref"	"method:TList2::Run"	"FOnChange"	"calls"	35	2
+"ref"	"method:TList2::Run"	"FOnLoad"	"calls"	42	2
+"ref"	"method:TList2::Run"	"FProc"	"calls"	37	2
+"ref"	"method:TList2::Run"	"GCount"	"calls"	41	2
+"ref"	"method:TList2::Run"	"GLog"	"calls"	39	2
+"ref"	"method:TList2::Run"	"OnChange"	"calls"	36	2
+"ref"	"method:TOtherList::Fire"	"FOnChange"	"calls"	49	2

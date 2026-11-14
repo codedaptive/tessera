@@ -3,7 +3,7 @@ use serde_json::Value;
 use super::tool_registry::tool_registry;
 
 #[test]
-fn grep_registers_in_fork_order_with_other_project_paths_required() {
+fn grep_blast_and_suspects_register_in_fork_order_with_project_paths_required() {
     let registry = tool_registry();
     let definitions = registry.definitions();
     let names: Vec<&Value> = definitions.iter().map(|d| &d["name"]).collect();
@@ -18,7 +18,9 @@ fn grep_registers_in_fork_order_with_other_project_paths_required() {
             "codegraph_explore",
             "codegraph_status",
             "codegraph_files",
-            "codegraph_grep"
+            "codegraph_grep",
+            "codegraph_blast",
+            "codegraph_suspects"
         ]
     );
     for definition in &definitions {
@@ -29,6 +31,8 @@ fn grep_registers_in_fork_order_with_other_project_paths_required() {
         );
     }
     assert!(registry.get("codegraph_grep").is_some());
+    assert!(registry.get("codegraph_blast").is_some());
+    assert!(registry.get("codegraph_suspects").is_some());
     assert!(registry.get("codegraph_files").is_some());
     assert!(registry.get("codegraph_explore").is_some());
 }

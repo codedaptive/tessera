@@ -1,0 +1,56 @@
+{
+  "nodes": [
+    {
+      "id": "file:ContractConstant.sol",
+      "kind": "file",
+      "name": "ContractConstant.sol",
+      "qualifiedName": "ContractConstant.sol",
+      "filePath": "ContractConstant.sol",
+      "language": "solidity",
+      "startLine": 1,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "class:c8cac4141a910559d3c9804d2ca6460b",
+      "kind": "class",
+      "name": "Constants",
+      "qualifiedName": "Constants",
+      "filePath": "ContractConstant.sol",
+      "language": "solidity",
+      "startLine": 2,
+      "endLine": 4,
+      "startColumn": 0,
+      "endColumn": 1
+    },
+    {
+      "id": "field:aac67ee9c2dd17e790e86fa6ef8040ea",
+      "kind": "field",
+      "name": "INSIDE",
+      "qualifiedName": "Constants::INSIDE",
+      "filePath": "ContractConstant.sol",
+      "language": "solidity",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 4,
+      "endColumn": 33,
+      "isStatic": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:ContractConstant.sol",
+      "target": "class:c8cac4141a910559d3c9804d2ca6460b",
+      "kind": "contains"
+    },
+    {
+      "source": "class:c8cac4141a910559d3c9804d2ca6460b",
+      "target": "field:aac67ee9c2dd17e790e86fa6ef8040ea",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

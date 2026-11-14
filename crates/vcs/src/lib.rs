@@ -15,6 +15,7 @@ mod changes;
 mod changes_since;
 mod child_activity;
 mod dot_git_entry;
+mod file_at_revision_reply;
 mod git_changed_between;
 mod git_changes;
 mod git_common_ancestor;
@@ -22,6 +23,7 @@ mod git_content_ids;
 mod git_dirty_paths;
 mod git_env_policy;
 mod git_env_removes;
+mod git_file_at_revision;
 mod git_files;
 mod git_ignore_rule_files;
 mod git_ignored_folders;
@@ -165,3 +167,7 @@ mod is_option_like_tests;
 mod optional_revision_reply_tests;
 #[cfg(test)]
 mod parse_changes_status_tests;
+#[cfg(test)]
+mod file_at_revision_reply_tests;
+#[cfg(test)]
+mod git_file_at_revision_tests;

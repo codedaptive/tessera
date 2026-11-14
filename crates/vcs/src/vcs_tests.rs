@@ -20,6 +20,11 @@ impl Vcs for UnsupportedVcs {
 }
 
 #[test]
+fn file_at_revision_defaults_to_unavailable() {
+    assert_eq!(UnsupportedVcs.file_at_revision(Path::new("/any"), &Revision("abcd".into()), "file.txt"), Err(VcsError::Unavailable));
+}
+
+#[test]
 fn unit_a_resolve_revision_defaults_to_unavailable() {
     assert_eq!(UnsupportedVcs.resolve_revision(Path::new("/any"), "HEAD"), Err(VcsError::Unavailable));
 }

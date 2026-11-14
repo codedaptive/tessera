@@ -1,0 +1,32 @@
+"edge"	"class:TWriter<T: class>"	"field:TWriter<T: class>::FCount"	"contains"
+"edge"	"class:TWriter<T: class>"	"field:TWriter<T: class>::FFormatter"	"contains"
+"edge"	"class:TWriter<T: class>"	"field:TWriter<T: class>::FOnHelp"	"contains"
+"edge"	"class:TWriter<T: class>"	"field:TWriter<T: class>::FSetParams"	"contains"
+"edge"	"class:TWriter<T: class>"	"method:TWriter<T: class>::Write"	"contains"
+"edge"	"file:Unit1.pas"	"class:TWriter<T: class>"	"contains"
+"edge"	"file:Unit1.pas"	"import:SysUtils"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TCount"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TCounter"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TFormatter"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:THelperEvent"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TSetParams<T: class>"	"contains"
+"node"	"class"	"TWriter<T: class>"	"TWriter<T: class>"	15	23	2	6	-	-	-	-	-
+"node"	"field"	"FCount"	"TWriter<T: class>::FCount"	20	20	4	19	-	"private"	-	-	-
+"node"	"field"	"FFormatter"	"TWriter<T: class>::FFormatter"	19	19	4	27	-	"private"	-	-	-
+"node"	"field"	"FOnHelp"	"TWriter<T: class>::FOnHelp"	17	17	4	26	-	"private"	-	-	-
+"node"	"field"	"FSetParams"	"TWriter<T: class>::FSetParams"	18	18	4	30	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	36	0	0	-	-	-	false	-
+"node"	"import"	"SysUtils"	"SysUtils"	5	5	5	13	"uses SysUtils;"	-	-	-	-
+"node"	"method"	"Write"	"TWriter<T: class>::Write"	22	22	4	42	"(Obj: T; E: Exception)"	"public"	false	-	-
+"node"	"module"	"Main"	"Main"	1	35	0	4	-	-	-	-	-
+"node"	"type_alias"	"TCount"	"TCount"	13	13	2	20	-	-	-	-	-
+"node"	"type_alias"	"TCounter"	"TCounter"	12	12	2	21	-	-	-	-	-
+"node"	"type_alias"	"TFormatter"	"TFormatter"	11	11	2	40	-	-	-	-	-
+"node"	"type_alias"	"THelperEvent"	"THelperEvent"	8	9	2	46	-	-	-	-	-
+"node"	"type_alias"	"TSetParams<T: class>"	"TSetParams<T: class>"	10	10	2	62	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"SysUtils"	"imports"	5	5
+"ref"	"method:TWriter<T: class>::Write"	"FCount"	"calls"	32	2
+"ref"	"method:TWriter<T: class>::Write"	"FFormatter"	"calls"	31	2
+"ref"	"method:TWriter<T: class>::Write"	"FOnHelp"	"calls"	29	2
+"ref"	"method:TWriter<T: class>::Write"	"FSetParams"	"calls"	30	2

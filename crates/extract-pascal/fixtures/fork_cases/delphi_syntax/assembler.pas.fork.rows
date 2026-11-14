@@ -1,0 +1,14 @@
+"edge"	"file:Unit1.pas"	"function:After"	"contains"
+"edge"	"file:Unit1.pas"	"function:DivMod10"	"contains"
+"edge"	"file:Unit1.pas"	"function:Fill"	"contains"
+"edge"	"file:Unit1.pas"	"function:Log2Of"	"contains"
+"edge"	"file:Unit1.pas"	"module:Assembler"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	51	0	0	-	-	-	false	-
+"node"	"function"	"After"	"After"	8	8	0	16	-	-	false	false	-
+"node"	"function"	"DivMod10"	"DivMod10"	6	6	0	52	"(var Dividend: Cardinal): Cardinal"	-	false	false	"Cardinal"
+"node"	"function"	"Fill"	"Fill"	7	7	0	27	"(P: Pointer)"	-	false	false	-
+"node"	"function"	"Log2Of"	"Log2Of"	5	5	0	41	"(const V: Double): Double"	-	false	false	"Double"
+"node"	"module"	"Assembler"	"Assembler"	1	50	0	4	-	-	-	-	-
+"ref"	"function:After"	"Finish"	"calls"	47	2
+"ref"	"function:DivMod10"	"Remainder"	"calls"	35	12
+"ref"	"function:Log2Of"	"Log2"	"calls"	25	12
