@@ -12,8 +12,10 @@
 //! and a maintenance window queued before a sync), the builder's search sidecar
 //! (built beside the index, following a sync, a sidecar failure that stays a warning), and the builder as a process
 //! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes;
-//! a cold build parked by `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait).
+//! a cold build parked by `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait), and the build stamp a
+//! full index writes into a real store (and a cancelled build, an empty one and a sync do not).
 
+mod build_stamp;
 mod builder_cold_build_delay;
 mod builder_fences;
 mod builder_process;
