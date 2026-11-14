@@ -298,13 +298,16 @@ version = "0.1.0"
 dependencies = [
  "cli",
  "cli-support",
+ "extract-base",
  "host-lock",
  "index",
  "repo-state",
+ "serde_json",
  "server-core",
  "server-host",
  "shared",
  "store",
+ "tool-support",
  "watcher",
 ]
 
