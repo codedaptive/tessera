@@ -22,15 +22,15 @@ fn missing_right(tool: &str, query: &str) -> Difference {
 #[test]
 fn split_skipped_turns_a_listed_missing_right_into_a_skip_with_its_reason() {
     let (diffs, skipped) = split_skipped(
-        vec![missing_right("search", "memory-store.fresh")],
-        &listed(&[("search", "memory-store.fresh", "not served: --fresh")]),
+        vec![missing_right("orphans", "base")],
+        &listed(&[("orphans", "base", "not served: orphans")]),
     );
     assert!(diffs.is_empty(), "a listed skip stayed a difference: {diffs:?}");
     assert_eq!(
         skipped,
         vec![(
-            AnswerKey::new("search", "memory-store.fresh"),
-            "not served: --fresh".to_string()
+            AnswerKey::new("orphans", "base"),
+            "not served: orphans".to_string()
         )]
     );
 }
@@ -39,7 +39,7 @@ fn split_skipped_turns_a_listed_missing_right_into_a_skip_with_its_reason() {
 fn split_skipped_keeps_an_unlisted_missing_right_as_a_difference() {
     let (diffs, skipped) = split_skipped(
         vec![missing_right("callers", "insert-entry")],
-        &listed(&[("search", "memory-store.fresh", "not served: --fresh")]),
+        &listed(&[("orphans", "base", "not served: orphans")]),
     );
     assert_eq!(diffs, vec![missing_right("callers", "insert-entry")]);
     assert!(skipped.is_empty());
@@ -60,8 +60,8 @@ fn split_skipped_keeps_a_listed_key_both_sides_answer_compared() {
     let (diffs, skipped) = split_skipped(
         vec![differs.clone(), missing_left.clone()],
         &listed(&[
-            ("node", "mcp-client", "not served: --fresh"),
-            ("node", "equal", "not served: --fresh"),
+            ("node", "mcp-client", "no MCP form: -j"),
+            ("node", "equal", "no MCP form: -j"),
             ("files", "extra", "no MCP form: -j"),
         ]),
     );
