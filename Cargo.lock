@@ -317,6 +317,7 @@ name = "cli-nav"
 version = "0.1.0"
 dependencies = [
  "cli-support",
+ "globset",
  "graph",
  "host-lock",
  "index",
@@ -327,6 +328,7 @@ dependencies = [
  "shared",
  "source-files",
  "store",
+ "tool-explore",
  "tool-nav",
  "tool-node",
  "tool-support",
