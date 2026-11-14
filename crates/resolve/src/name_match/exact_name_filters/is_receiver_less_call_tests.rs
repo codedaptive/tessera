@@ -1,3 +1,4 @@
+use crate::name_match::ExactNameMemo;
 use super::is_receiver_less_call::is_receiver_less_call;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::uref;
@@ -9,7 +10,7 @@ fn bare_at(language: Language, kind: EdgeKind, line: &str, name: &str, column: O
     ctx.add_file("main", line);
     let mut r = uref("caller", name, kind.into(), "main", language, 1);
     r.column = column.unwrap_or_else(|| u32::try_from(line.find(name.split('.').next_back().unwrap_or(name)).unwrap_or(0)).unwrap_or(0));
-    is_receiver_less_call(&r, &ctx)
+    is_receiver_less_call(&r, &ctx, &ExactNameMemo::default())
 }
 
 fn bare(language: Language, line: &str, name: &str) -> bool {
@@ -76,5 +77,5 @@ fn other_references_are_not_bare() {
     assert!(!bare(Language::Javascript, "a.foo(x)", "a.foo"));
     let ctx = MemoryContext::default();
     let r = uref("caller", "foo", EdgeKind::Calls.into(), "absent", Language::Javascript, 1);
-    assert!(!is_receiver_less_call(&r, &ctx));
+    assert!(!is_receiver_less_call(&r, &ctx, &ExactNameMemo::default()));
 }

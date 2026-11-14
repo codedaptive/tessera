@@ -14,7 +14,7 @@ publish = false
 serde = { version = "1", features = ["derive"] }
 # preserve_order: JSON objects keep the order keys were inserted, as JavaScript objects do (CodeGraph's answers and
 # `Edge.metadata` depend on it); without it serde_json sorts keys.
-# Used by builder, builder-process, cli, cli-botlink, cli-host, cli-nav, extract, extract-base, graph, host-lock, index, resolve, resolve-base, search, server-core, server-host, shared, source-files, store, tessera, tool-explore, tool-grep, tool-nav, tool-node, tool-status, tool-support.
+# Used by builder, builder-process, cli, cli-botlink, cli-host, cli-nav, extract, extract-base, extract-preparse, graph, host-lock, index, resolve, resolve-base, search, server-core, server-host, shared, source-files, store, tessera, tool-blast, tool-explore, tool-grep, tool-nav, tool-node, tool-orphans, tool-status, tool-support, tool-suspects.
 serde_json = { version = "1", features = ["preserve_order"] }
 # crates/source-files discovery: gitignore-syntax matching (the fork uses npm `ignore` for ignore, include and exclude).
 # Used by shared, source-files.
@@ -51,11 +51,11 @@ rusqlite = "0.31"
 # own dependency lines from kernel/Cargo.toml, napi and napi-derive left out (that is the Node layer, which
 # crates/extract-base replaces). The grammar pins stay exactly as upstream has them; kernel/Cargo.toml says why each is pinned,
 # and Cargo.lock started from kernel/Cargo.lock. Bump them only by pulling a new upstream kernel.
-# Used by extract-base, extract-erlang, kernel, source-files, tool-explore.
+# Used by extract-base, extract-erlang, kernel, source-files, tool-explore, tool-orphans.
 tree-sitter = "0.25"
 # Used by builder, kernel, resolve-base, server-host, source-files.
 sha2 = "0.10"
-# Used by extract, extract-base, extract-preparse, graph, kernel, resolve, resolve-base, search, shared, source-files, store, strip-comments, tessera, tool-explore, tool-grep, tool-support.
+# Used by extract, extract-base, extract-preparse, graph, kernel, resolve, resolve-base, search, shared, source-files, store, strip-comments, tessera, tool-explore, tool-grep, tool-orphans, tool-support.
 regex = "1"
 # Used by extract-base, kernel.
 tree-sitter-typescript = "0.23"

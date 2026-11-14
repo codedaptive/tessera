@@ -1,6 +1,7 @@
 use super::synthesis_inputs;
 use ::resolve_base::context::{MemoryContext, ResolutionContext};
-use ::shared::Node;
+use ::shared::{Language, Node, NodeKind};
+use ::resolve_base::test_support::node;
 
 struct MissingFileContext {
     inner: MemoryContext,
@@ -43,6 +44,46 @@ impl ResolutionContext for MissingFileContext {
     fn get_unresolved_supertype_names(&self, id: &str) -> Vec<String> {
         self.inner.get_unresolved_supertype_names(id)
     }
+}
+
+#[test]
+fn imported_tag_module_is_recorded_after_its_rendering_file() {
+    // 4fdda779 callback-synthesizer.ts:2115-2133,5622-5638
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("src/App.jsx", "import Card from './Card';\nfunction App() { return <Card/>; }");
+    ctx.add_file("src/Card.jsx", "export default function Card() {}");
+    ctx.add_node(node("card-file", NodeKind::File, "Card.jsx", "Card.jsx", "src/Card.jsx", Language::Jsx, 1));
+    ctx.add_node(node("card", NodeKind::Function, "Card", "Card", "src/Card.jsx", Language::Jsx, 1));
+    assert_eq!(synthesis_inputs(&ctx), vec!["src/App.jsx", "src/Card.jsx"]);
+}
+
+#[test]
+fn lazy_module_is_recorded_after_its_declaring_file() {
+    // 4fdda779 callback-synthesizer.ts:5622-5638
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("src/App.jsx", "const Chart = lazy(() => import('./Chart'));\nfunction App() { return <Chart/>; }");
+    ctx.add_file("src/Chart.jsx", "export default function Chart() {}");
+    let mut binding = node("chart-binding", NodeKind::Constant, "Chart", "Chart", "src/App.jsx", Language::Jsx, 1);
+    binding.start_column = 6;
+    binding.end_line = 1;
+    ctx.add_node(binding);
+    ctx.add_node(node("chart-file", NodeKind::File, "Chart.jsx", "Chart.jsx", "src/Chart.jsx", Language::Jsx, 1));
+    ctx.add_node(node("chart", NodeKind::Function, "Chart", "Chart", "src/Chart.jsx", Language::Jsx, 1));
+    assert_eq!(synthesis_inputs(&ctx), vec!["src/App.jsx", "src/Chart.jsx"]);
+}
+
+#[test]
+fn readable_but_unindexed_import_is_not_an_input() {
+    // 4fdda779 callback-synthesizer.ts:2115-2133,5622-5638; `synthesis_inputs` drops reads the index lacks (store FK).
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("src/App.jsx", "import Card from './Card';\nimport Ghost from './Ghost';\nfunction App() { return <><Card/><Ghost/></>; }");
+    ctx.add_file("src/Card.jsx", "export default function Card() {}");
+    ctx.add_disk_file("src/Ghost.jsx", "export default function Ghost() {}");
+    ctx.add_node(node("card-file", NodeKind::File, "Card.jsx", "Card.jsx", "src/Card.jsx", Language::Jsx, 1));
+    ctx.add_node(node("card", NodeKind::Function, "Card", "Card", "src/Card.jsx", Language::Jsx, 1));
+    ctx.add_node(node("ghost-file", NodeKind::File, "Ghost.jsx", "Ghost.jsx", "src/Ghost.jsx", Language::Jsx, 1));
+    ctx.add_node(node("ghost", NodeKind::Function, "Ghost", "Ghost", "src/Ghost.jsx", Language::Jsx, 1));
+    assert_eq!(synthesis_inputs(&ctx), vec!["src/App.jsx", "src/Card.jsx"]);
 }
 
 #[test]

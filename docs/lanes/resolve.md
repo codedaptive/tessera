@@ -50,7 +50,7 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 
 | Module | What it exports |
 |---|---|
-| `context` | `trait ResolutionContext` (12 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
+| `context` | `trait ResolutionContext` (13 methods), `MemoryContext` (`add_node`, `add_file`, `add_disk_file`, `record_supertype`, `record_unresolved_supertype`) |
 | `types` | `UnresolvedRef`, `ResolvedRef` (`ResolvedRef::new`), `ResolvedBy`, `AlsoTarget`, `ResolutionStats`, `ResolutionResult`, `ImportMapping`, `ReExport`, `is_supertype_target`, `is_inheritance_ref`, `is_importable_kind`, `same_language_family`, `crosses_code_boundary` |
 | `driver` | `ReferenceResolver` (`new`, `with_imports`, `clear_caches`, `resolve_one`, `resolve_all`, `create_edges`, `unresolved_type_member_edges`), `trait ImportStrategy` (`resolve_via_import`, `admits`, `binds_namespace`) |
 | `name_match` | `match_reference` (reference, context, the resolver's `SwiftMemo` and `RustMemo`), `match_by_exact_name` (with `RustMemo`), `match_by_qualified_name`, `match_class_method`, `prefer_call_site_file`, `gate_language_match`, `is_std_method_name(Language, &str) -> bool` (a standard-library method name of Rust or Swift; every other language answers false; public so tool-suspects can call it, #8528; no caller outside resolve yet) |
@@ -68,20 +68,22 @@ refresh of it goes through the gated `refresh_synthesis`, which sync's `run_sync
 | `swift::type_visibility` | `gate_swift_type_target`, `resolve_swift_type_path_call`, `resolve_swift_type_call`, `resolve_swift_qualified_supertype`, `swift_unresolved_type_member_edges`, `is_swift_type_path_call`, `is_swift_type_call`, `declares_extension`, `swift_extended_conformances`, `SwiftMemo` |
 | `swift::call_shape` | `SwiftCallSite` (`read`, `admits`, `nearest`), `read_swift_call`, `SwiftCall`, `SwiftCallKind` |
 | `objc` | `ObjcSite` (`read`, `admits`), `objc_call_shape`, `ObjcShape` |
-| `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk) |
+| `store_context` | `StoreContext` (`new`, `take_error`; implements `ResolutionContext` over the store and the root on disk, which `project_root` returns) |
 | `store_driver` | `resolve_store_references`, `resolve_store_references_with_progress`, `resolve_store_references_in_files_with_progress`, `StoreResolution` (`stats`, `edges`, `duplicate_edges`, `dropped_edges`, `deleted`, `parked`, `counts`) |
 | `synthesis` | `synthesize_store` (the cold build's entry, ungated), `refresh_synthesis` (a sync's entry: runs only while `SYNTHESIS_PENDING_KEY` is `"1"`, then sets `"0"`; an error leaves `"1"`), `synthesis_due` and `file_opens_synthesis` (when a sync sets the key), `SYNTHESIS_PENDING_KEY`; the interface-impl pass (`interface`, `synthesize_callback_edges`, `synth_passes`, `SynthPass`, `SynthesisGraph`, `StoreSynthesisGraph`) and its helpers |
 | `jsonc`, `paths` | `strip_jsonc`, `read_jsonc_file`, `OrderedJson`; `normalize_path`, `join_path`, `dir_of`, `escapes_root` |
 
 ### The `ResolutionContext` trait (what the store lane implements)
 
-Every path is project-relative, `/`-separated, with no leading `./`; the root is `""`. Nodes come back in index order.
+Every path but `project_root`'s is project-relative, `/`-separated, with no leading `./`; the root is `""`. Nodes come back in index order.
 
 `get_nodes_in_file`, `get_nodes_by_name`, `get_nodes_by_qualified_name`, `get_node_by_id`, `get_all_files` (sorted),
 `is_indexed_file`, `read_file` (indexed or not), `file_exists` (a FILE, indexed or not, `node_modules` too; a directory is
 not a file), `is_directory`, `list_directories` (sorted), `get_supertype_nodes` (the targets of a node's resolved
 `extends`/`implements` edges, in edge order) and `get_unresolved_supertype_names` (the names of its `extends`/`implements`
-references that resolved to nothing, sorted). The last two are read while a batch resolves, so the caller resolves and
+references that resolved to nothing, sorted), and `project_root` (the root as an absolute path on disk, default `None`:
+the one answer outside project-relative paths, so a C/C++ compilation database's absolute include directories can be
+made project-relative; `MemoryContext` has none). The two supertype reads are read while a batch resolves, so the caller resolves and
 records the `extends`/`implements` references first (`resolve_all` puts them first; persisting their edges before the
 rest is the caller's).
 
@@ -171,7 +173,10 @@ to both products, it brings its guards.
 - `context/` the trait, `MemoryContext` and `file_lines` (a file's lines through the trait).
 - `name_match/` fork `name-matcher.ts` core: qualified name (with Erlang's `f/N` and `m::f/N` matched by arity,
   `match_by_qualified_name/erlang/`, fork :15296-15323), `match_class_method`, exact name with the 500-candidate
-  ceiling, `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
+  ceiling and the per-language candidate filters (`exact_name_filters/`, fork name-matcher.ts:14501-14687, FO-9: a
+  C/C++ call named like a project `#define` keeps functions and methods, a receiver-less JS-family or Go call and a
+  bare R call reach no type member, a bare PHP call a function, a bare Lua/Luau call no table method; Dart and Scala
+  scope in `dart_scope/` and `scala_scope/`; the C# and Dart library filters are NOT YET PORTED, FO-9b), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
   language gate; and the shared instance-method machinery, wired for Swift only (`match_reference`'s
   `has_receiver_strategies`; every other language keeps `match_class_method` until its feature ports its guards).
   `match_reference` refuses a Swift answer that is the caller itself when the call is written on another receiver
@@ -205,7 +210,8 @@ to both products, it brings its guards.
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
   target; then the imports gate: an `imports` answer is dropped when its target is the file's own import
   statement or a kind no language imports, a member such as a property, field, method, enum member or parameter, fork
-  index.ts:4406-4416, FO-2; then the Go target-kind gate, `gate_go_target_kind`, the Go branches of the fork's
+  index.ts:4406-4416, FO-2; then the `#define` gate, `gate_define_target`: a `calls` answer whose target is a
+  `#define` constant is dropped in every language (index.ts:4378-4382, FO-9); then the Go target-kind gate, `gate_go_target_kind`, the Go branches of the fork's
   `gateTargetKind`, index.ts:4369-4449, FO-10: a bare call or function value a parameter or local of the function
   around it binds is dropped, a type called through an expression is dropped, a type position takes a type of the
   package Go reads it from (`go_type_position_target`), an `extends`/`implements`, or a `references` from a type
@@ -265,9 +271,9 @@ to both products, it brings its guards.
 - `objc/` an Objective-C bare name's site (`ObjcSite`): `[self m]`/`[super m]` stay in the sender's class hierarchy
   (`@interface X : Y`, UIKit/AppKit table), `m()` C call syntax never names a method, and a `.m` file's own C types and
   globals are never another file's.
-- `store_context/` `StoreContext`: the 12 trait methods over the store (`nodes_by_file`, `nodes_by_name`,
+- `store_context/` `StoreContext`: the 13 trait methods over the store (`nodes_by_file`, `nodes_by_name`,
   `nodes_by_qualified_name`, `node_by_id`, `all_files`, `file_by_path`, `edges_out` for supertypes, `references_from` for
-  unresolved supertype names, sorted and deduplicated) and the project root on disk for file reads; a failed store read
+  unresolved supertype names, sorted and deduplicated) and the project root on disk for file reads, which `project_root` answers as `new` was given it; a failed store read
   answers empty and the first error is kept for `take_error`.
 - `store_driver/` `resolve_store_references`: the core of the fork's `resolveAndPersistBatched`: two keyset phases over
   the pending references (prerequisites first), and per batch resolve, one edge write (edges whose ends the store does
@@ -350,7 +356,8 @@ to both products, it brings its guards.
 
 **Bridge candidate order.** Bridge candidates are sorted by file path, then line, keeping index order on ties. The fork gives the same order (`getNodesByKind`, queries.ts:1545 `ORDER BY file_path, start_line, id`), so this is not a difference.
 
-Deliberate divergences: path handling is project-relative strings (no `path` module, no absolute root); the
+Deliberate divergences: path handling is project-relative strings (no `path` module; the one absolute path is `project_root`, read only to
+make a compilation database's include directories project-relative); the
 pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules (`isVisibleAcrossFiles`'
 Go, Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
 fuzzy matching for languages other than Swift, Objective-C and Rust (with the case-insensitive lookup PHP, Pascal, CFML, COBOL
@@ -405,4 +412,4 @@ type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_
 
 No SPEC or INTERFACE document covers resolution yet (`docs/SPEC-codegraph-server-2026-10-30.md` does not mention it), so
 there is nothing to drift from. When the store lane writes the `ResolutionContext` implementation, its interface
-document must follow the trait above (12 methods, project-relative paths).
+document must follow the trait above (13 methods, project-relative paths except `project_root`).

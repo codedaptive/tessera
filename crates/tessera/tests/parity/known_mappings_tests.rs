@@ -1,4 +1,4 @@
-//! Rows 1, 5 and 10 normalise Tessera's program name, index file name and backend line to the fork's.
+//! Rows 1, 5, 10 and 18 normalise Tessera's program name, index file name, backend and status version to the fork's.
 use crate::answer_key::AnswerKey;
 use crate::answer_set::AnswerSet;
 use crate::compare_answer_sets::compare_answer_sets;
@@ -15,7 +15,7 @@ fn checked_in_mappings() -> Vec<(String, String)> {
 }
 
 #[test]
-fn checked_in_normalise_rows_give_three_mappings_in_order() {
+fn checked_in_normalise_rows_give_six_mappings_in_order() {
     assert_eq!(
         checked_in_mappings(),
         vec![
@@ -24,6 +24,18 @@ fn checked_in_normalise_rows_give_three_mappings_in_order() {
             (
                 "**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar".to_string(),
                 "**Backend:** node:sqlite (Node built-in) — full WAL + FTS5".to_string(),
+            ),
+            (
+                "Backend:   PersistenceKit (SQLite) — full WAL + search sidecar".to_string(),
+                "Backend:   node:sqlite — built-in (full WAL)".to_string(),
+            ),
+            (
+                "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\"".to_string(),
+                "\"backend\":\"node-sqlite\"".to_string(),
+            ),
+            (
+                "v0.1.0 (extraction ".to_string(),
+                "v1.6.2 (extraction ".to_string(),
             )
         ]
     );
@@ -44,6 +56,68 @@ fn an_answer_differing_only_in_rows_1_5_and_10_compares_equal_after_normalising(
             .collect()
     };
     assert_eq!(compare_answer_sets(&set(fork), &set(&tessera)), vec![]);
+}
+
+#[test]
+fn cli_status_text_normalises_sidecar_backend_but_not_no_sidecar() {
+    let subs = checked_in_mappings();
+    let fork = "  Backend:   node:sqlite — built-in (full WAL)\n";
+    assert_ne!(
+        normalise_text("  Backend:   PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)", &subs),
+        fork
+    );
+    assert_eq!(
+        normalise_text("  Backend:   PersistenceKit (SQLite) — full WAL + search sidecar", &subs),
+        fork
+    );
+}
+
+#[test]
+fn cli_status_json_normalises_sidecar_backend_but_not_no_sidecar() {
+    let subs = checked_in_mappings();
+    let fork = concat!(r#"{"backend":"node-sqlite","journalMode":"wal"}"#, "\n");
+    assert_ne!(
+        normalise_text(r#"{"backend":"PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)","journalMode":"wal"}"#, &subs),
+        fork
+    );
+    assert_eq!(
+        normalise_text(r#"{"backend":"PersistenceKit (SQLite) — full WAL + search sidecar","journalMode":"wal"}"#, &subs),
+        fork
+    );
+}
+
+#[test]
+fn status_versions_normalise_without_hiding_extraction_or_bare_versions() {
+    let subs = checked_in_mappings();
+    let set = |text: &str| -> AnswerSet {
+        [(AnswerKey::new("status", "text"), text.to_string())]
+            .into_iter()
+            .collect()
+    };
+    assert_eq!(
+        normalise_text("serverInfo v0.1.0\n", &subs),
+        "serverInfo v0.1.0\n"
+    );
+    let fork = "**Index built with:** CodeGraph v1.6.2 (extraction 28)\n**Running CodeGraph:** v1.6.2 (extraction 28)\n";
+    let tessera = normalise_text(
+        "**Index built with:** CodeGraph v0.1.0 (extraction 28)\n**Running CodeGraph:** v0.1.0 (extraction 28)\n",
+        &subs,
+    );
+    assert_eq!(
+        tessera,
+        "**Index built with:** CodeGraph v1.6.2 (extraction 28)\n**Running CodeGraph:** v1.6.2 (extraction 28)\n"
+    );
+    assert_eq!(compare_answer_sets(&set(fork), &set(&tessera)), vec![]);
+
+    let older = normalise_text(
+        "**Index built with:** CodeGraph v0.1.0 (extraction 27)\n**Running CodeGraph:** v0.1.0 (extraction 27)\n",
+        &subs,
+    );
+    assert_eq!(
+        older,
+        "**Index built with:** CodeGraph v1.6.2 (extraction 27)\n**Running CodeGraph:** v1.6.2 (extraction 27)\n"
+    );
+    assert_ne!(compare_answer_sets(&set(fork), &set(&older)), vec![]);
 }
 
 #[test]

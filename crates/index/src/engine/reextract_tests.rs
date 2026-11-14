@@ -100,3 +100,38 @@ fn deferred_python_is_reported_as_failed_on_reextract() {
     assert_eq!(result.extraction.errors[0].code.as_deref(), Some("kernel_defer"));
     assert_eq!(store.file_by_path("broken.py").unwrap().unwrap().node_count, 0);
 }
+
+mod integration {
+    use std::sync::atomic::AtomicBool;
+    use std::time::Instant;
+
+    use super::super::engine_test_support::{built, empty_sync_result, put};
+    use super::super::reextract::reextract;
+    use super::super::sync_run::SyncRun;
+    use crate::IndexOptions;
+
+    #[test]
+    fn a_flag_set_before_the_run_records_the_handed_over_file_failed_with_kernel_cancelled() {
+        let (root, store) = built("reextract-preset-cancel", &[("a.rs", "pub fn a() {}\n")]);
+        put(&root, "a.rs", "pub fn a() {}\npub fn a2() {}\n");
+        let cancel = AtomicBool::new(true);
+        let options = IndexOptions { threads: 1, window: 1, ..IndexOptions::default() };
+        let run = SyncRun {
+            root: &root,
+            store: &store,
+            options: &options,
+            indexed_at: 5,
+            cancel: Some(&cancel),
+            started: Instant::now(),
+        };
+        let paths = ["a.rs".to_string()];
+        let rewritten = paths.iter().cloned().collect();
+        let mut result = empty_sync_result(1);
+        reextract(&run, &paths, &rewritten, &mut result, &mut |_| {}, &[], &mut false).unwrap();
+        assert_eq!(result.failed, ["a.rs"]);
+        let record = store.file_by_path("a.rs").unwrap().unwrap();
+        let codes: Vec<Option<&str>> = record.errors.iter().flatten().map(|e| e.code.as_deref()).collect();
+        assert_eq!(codes, [Some("kernel_cancelled")]);
+        assert_eq!(record.node_count, 0);
+    }
+}

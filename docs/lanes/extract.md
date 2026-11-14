@@ -18,7 +18,7 @@ Turn a repo into what the index stores, one file at a time:
 
 Built so far (one request each): `kernel-entry` (the kernel entry, the table decoder, the cfnptr sweep, the two
 language lists), `file-scan` (discovery, language detection, hashing, limits, generated detection, the file record),
-`preparse` (C, C++ and C# blanking, CommonJS `require`, C++ macro methods), `markup-file-level` (MyBatis XML and the
+`preparse` (C, C++ and C# blanking, Kotlin's rewrite, CommonJS `require`, C++ macro methods), `markup-file-level` (MyBatis XML and the
 file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid` (Liquid and Shopify JSON),
 `stat-of-public` and `generated-shared` (`is_generated_file` moved to `crate::shared`), `extract-project-config`
 (the fork's `codegraph.json` loader and its include-ignored writer, on `crate::shared::GitignoreRules`, S-10),
@@ -39,8 +39,9 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
   place only, `add_include_ignored_patterns`, which a caller runs when the user accepts the fork's ignored-repository
   offer (server's CLI); nothing in extract writes it unasked. Wiring the loaded config into builds, syncs and the
   watcher is sync's (S-23, sync-scan-config); `deprioritize` in ranking is tools' (tools-deprioritize).
-- **Sync:** calls extract per file through `extract_language_source` (`crates/index/src/index/extract_one.rs` ->
-  `extract_from_source.rs`: the kernel or markup route with the Swift/Rust/C/C++ walker fallback, then the detected
+- **Sync:** calls extract per file through `extract_language_source_with` (`crates/index/src/index/extract_one_with.rs` ->
+  `extract_from_source.rs`: the kernel or markup route with the Swift/Rust/C/C++ walker fallback, stopped by the
+  run's `ExtractCancel`, which sync sets from the run's stop flag (`with_cancel_mirror`), then the detected
   frameworks appended by sync's `append_frameworks`, fork `tree-sitter.ts:10238-10284`) and maps a `KernelError` to
   the file's error entry (`crates/index/src/index/kernel_error_entry.rs`). Discovery's `ScanConfig`, `ScopeIgnore`, `build_scope_ignore`,
   `scan_directory`, `is_source_file` and `is_codegraph_data_dir` serve its build and watcher. The per-file outcome,
@@ -95,7 +96,7 @@ the generic walker with the offset-keeping `pre_parse_pascal`; the walker's Pasc
 live in extract-base's `tree_sitter/pascal/`, reached by the guard in `dispatch_node` and flushed by
 `flush_pascal_reads`; a `.dfm`/`.fmx` path goes to `extract_dfm`.
 
-### How a caller runs it (the shape of `crates/index/src/index/extract_one.rs`, simplified)
+### How a caller runs it (the shape of `crates/index/src/index/extract_one_with.rs`, simplified)
 
 ```rust
 let source = read_bounded_source(&root.join(path))?;          // bytes: None when over the limit
@@ -106,7 +107,7 @@ let extraction = if source.bytes.is_none() {
     ExtractionResult { errors: vec![size_exceeded_error(path, source.stat.size)], ..Default::default() }
 } else {
     // sync's extract_from_source: the language step (kernel or markup route, walker fallback), then frameworks
-    let mut entry = extract_language_source(path, &text, language);
+    let mut entry = extract_language_source_with(path, &text, language, &cancel); // the run's token (`extract_one` passes one never set)
     if let Ok(result) = &mut entry {
         append_frameworks(result, path, &text, language, &frameworks); // sync's; failures become warnings (S-62)
     }
@@ -151,8 +152,8 @@ Folders:
 - `limits/` the 1 MB limit, bounded reads, the oversize stamp and error, the request-time parse budget.
 - `generated/` the `generated` flag: path convention, header banner, unnamed minified scripts.
 - `decode/` the kernel's five tables (meta, nodes, edges, refs, arena) into the shared model.
-- `preparse/` the offset-preserving `preParse` for C and C++ (`ccpp/`: `mask/`, `shared/`, `c/`, `cpp/`) and C#
-  (`csharp/`).
+- `preparse/` the offset-preserving `preParse` for C and C++ (`ccpp/`: `mask/`, `shared/`, `c/`, `cpp/`), C#
+  (`csharp/`) and Kotlin (`kotlin/`).
 - `commonjs/` CommonJS `require('…')` as an `imports` reference.
 - `cppmacro/` C++ methods a file's own function-like macros define (`methods/`: `heads/`, `lex/`, `macros/`), placed
   by the file's braces (`scopes/`); `text/` the comment and raw-string lexing both share.
@@ -181,6 +182,7 @@ Taken from each module's doc comment.
 | `src/extraction/kernel/index.ts` (`tryKernelExtract`, `preParsedSource`) and upstream `kernel/src/lib.rs` `extract_file` | `extract_file.rs`, `preparse/pre_parse.rs` |
 | `src/extraction/kernel/decode.ts` (`decodeExtractBuffers`) | `decode/` |
 | `src/extraction/languages/c-cpp.ts` (preParse), `languages/csharp.ts` (preParse) | `preparse/ccpp/`, `preparse/csharp/` |
+| `src/extraction/languages/kotlin.ts` (preParse, `preParseKotlin`) | `preparse/kotlin/` |
 | `src/extraction/commonjs-requires.ts` | `commonjs/` |
 | `languages/cpp-macro-methods.ts`, `languages/cpp-brace-scopes.ts` | `cppmacro/methods/`, `cppmacro/scopes/`, `cppmacro/text/` |
 | upstream `kernel/src/lib.rs` `cfnptr_scan_files` (Node wrapper) | `cfnptr_sweep/` |
@@ -197,7 +199,7 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
 
 - **Kernel:** the walk and the tree, for the 20 `KERNEL_LANGUAGES` only (`kernel_languages.rs`, checked against
   `crate::langs::LANGUAGES` by its test). `extract_file` refuses any other language as `Unsupported` before the call.
-- **Rust, before the kernel:** `pre_parse` blanks C, C++ and C# source on its UTF-16 units, offsets kept, so the
+- **Rust, before the kernel:** `pre_parse` rewrites C, C++, C# and Kotlin source on its UTF-16 units, offsets kept, so the
   kernel parses the fork's text. Every other language reaches the kernel as written.
 - **Rust, after the kernel:** the decode of the five tables; CommonJS `require` references (JavaScript, JSX,
   TypeScript, TSX), read from the source as written; for C++, `append_cpp_macro_methods` on the source and the
@@ -208,8 +210,8 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   `defer:` to `KernelError::Defer` and returns no result: the CommonJS and macro-method passes do not run. The fork
   takes its wasm `TreeSitterExtractor` path for such a file. `extract_language_source` tries the Rust walker for
   Swift, Rust, C and C++ deferrals; other deferrals remain errors (`walker_fallback.rs`). It adds no frameworks
-  (S-77). Sync does not call this entry yet: it records a deferred file with no nodes and a `kernel_defer` error
-  (`crates/index/src/index/kernel_error_entry.rs`).
+  (S-77). Sync reaches it through `extract_language_source_with`, and records a deferral the walker fallback does not
+  take as a file with no nodes and a `kernel_defer` error (`crates/index/src/index/kernel_error_entry.rs`).
 - **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
   refusal into a warning (no code) naming the language and the kernel's message, and the block gives no nodes. Razor
   calls `extract_file` itself (`sfc/razor/razor_block_refs.rs`): a declined C# block gives no references and a warning
@@ -277,7 +279,7 @@ Tessera replaces the fork.
   sync still uses `extract_file`, so a file it defers has no nodes (see the defer rule). Markup extraction does not
   use the fallback for script blocks: Svelte, Vue and Astro warn and omit a deferred block; Razor drops an inline
   script block without a warning and warns for a declined C# block. The fork recovers partial results.
-- **preParse not ported** for TypeScript/TSX (`blankFlowSyntax`, `blankExportTypeStar`), Kotlin (`preParseKotlin`) and
+- **preParse not ported** for TypeScript/TSX (`blankFlowSyntax`, `blankExportTypeStar`) and
   Swift (`joinSwiftCompositionContinuations`), nor the TypeScript re-export signature restore (`pre_parse.rs`,
   `extract_file.rs`).
 - **Twelve languages not extracted** (the table above).
@@ -331,7 +333,8 @@ The golden writers in `crates/extract/tests/extract` are `#[ignore]`d; they rewr
 nothing drifts from those. `docs/KERNEL.md` agrees with the code. Between the lane's notes (`ledger/`) and the code,
 the code wins:
 
-- **`extract_markup_file` has a caller:** sync's `extract_one` (the markup-file-level, markup-sfc and markup-liquid
+- **The markup route has a caller:** sync's `extract_one_with`, through `extract_language_source_with` ->
+  `extract_markup_file_with`; `extract_markup_file` itself is the never-cancelled wrapper only tests call (the markup-file-level, markup-sfc and markup-liquid
   notes say none).
 - **`extract_markup_file`'s refusal** is `KernelError::NotMarkup` ("no markup extractor for <lang>"); the
   markup-file-level note's "the kernel does not extract <lang>" wording is now `Unsupported`'s alone.

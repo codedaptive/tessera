@@ -6,14 +6,18 @@ use ::shared::Edge;
 use ::shared::EdgeKind;
 use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
+use crate::database::query::ascending::ascending;
 use crate::database::query::kinds_in::kinds_in;
 use crate::database::query::query_mapped::query_mapped;
 use crate::database::query::text_in_chunks::text_in_chunks;
 use crate::row::edge_from_row;
 
 impl Store {
-    /// The edges whose `source` is any of `ids`, of any of `kinds` (every kind when empty), in no particular order
-    /// (the fork's `getOutgoingEdgesFrom`). One query per `IN_CHUNK` ids: the batched step a traversal takes per level.
+    /// The edges whose `source` is any of `ids`, of any of `kinds` (every kind when empty), ordered by source id,
+    /// then kind, then `edges.id` (insertion order), text compared byte-wise (the fork's `getOutgoingEdgesFrom`).
+    /// The fork's query has no `ORDER BY`; this is the order its plan walks through `idx_edges_source_kind`, made
+    /// explicit. One query per `IN_CHUNK` ids: the batched step a traversal takes per level; `text_in_chunks`
+    /// sorts and dedups the ids byte-wise before chunking, so the chunks' results concatenated keep the order.
     pub fn edges_out_of(&self, ids: &[&str], kinds: &[EdgeKind]) -> Result<Vec<Edge>, StoreError> {
         let mut edges = Vec::new();
         for endpoints in text_in_chunks("edges", "source", ids) {
@@ -27,7 +31,7 @@ impl Store {
                 rows,
                 "edges",
                 Some(&predicate),
-                &[],
+                &ascending("edges", &["source", "kind", "id"]),
                 None,
                 edge_from_row,
             )?);

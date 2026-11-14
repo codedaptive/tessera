@@ -27,7 +27,7 @@ impl Tool for ExploreTool {
     ) -> Result<ToolResult, String> {
         let node_listed = session.allowlist.is_listed("codegraph_node");
         self.project
-            .call_with_answer(call, session.has_builder, |project, args, mismatch| {
+            .call_with_session_answer(call, session, |project, args, mismatch| {
                 handle_explore_in_session(project, args, mismatch, session, node_listed)
             })
     }

@@ -14,10 +14,10 @@ use ::shared::Language;
 
 /// Extract `content` (the text of `file_path`) as `language` with the kernel's walker for that language, then
 /// decode its tables, with some of the fork's TypeScript-side steps around the kernel call: the offset-preserving
-/// `preParse` first (`pre_parse`: C, C++ and C# blanking), so for those languages the kernel parses the bytes it
-/// parses in the fork, and after the decode what is read from the source as written: a CommonJS `require`
-/// reference, and for C++ the methods the file's own macros define (`append_cpp_macro_methods`, which the fork runs
-/// after `tryKernelExtract` returns). Not applied: the fork's `preParse` hooks for TypeScript/TSX, Kotlin and Swift,
+/// `preParse` first (`pre_parse`: C, C++ and C# blanking, Kotlin's rewrites), so for those languages the kernel
+/// parses the bytes it parses in the fork, and after the decode what is read from the source as written: a CommonJS
+/// `require` reference, and for C++ the methods the file's own macros define (`append_cpp_macro_methods`, which the
+/// fork runs after `tryKernelExtract` returns). Not applied: the fork's `preParse` hooks for TypeScript/TSX and Swift,
 /// and its restore of TypeScript re-export signatures from the source as written. The walk runs under the kernel's
 /// stack guard and dispatches exactly as upstream's `extract_file` (`kernel/src/lib.rs`); the decode is the fork's
 /// `decodeExtractBuffers`. `duration_ms` is the wall time up to the CommonJS references, as the fork's

@@ -5,7 +5,8 @@ use serde_json::{json, Value};
 
 /// Appends `fresh` then `checkpoint` to `inputSchema.properties`, creating the object when missing; `required` and
 /// everything else are untouched. The properties carry the fork's names and types (fork 4fdda779
-/// src/mcp/tools.ts:2067-2094); their descriptions say what Tessera serves, not the fork's wording.
+/// src/mcp/tools.ts:2067-2094). `fresh` has the fork's description (tools.ts:2074); `checkpoint`'s says what
+/// Tessera serves (dirty=unknown in place of the fork's hash of uncommitted changes).
 pub fn with_answer_checkpoint_properties(mut definition: Value) -> Value {
     let Some(schema) = definition.get_mut("inputSchema").and_then(Value::as_object_mut) else {
         return definition;
@@ -14,7 +15,7 @@ pub fn with_answer_checkpoint_properties(mut definition: Value) -> Value {
     if let Some(properties) = properties.as_object_mut() {
         properties.insert("fresh".into(), json!({
             "type": "boolean",
-            "description": "Not served yet: no wait runs and no Checkpoint line is added. Pass `checkpoint: true` for the Checkpoint line.",
+            "description": "Wait (bounded) until the index matches the working tree, then answer; ends a successful answer with a Checkpoint line.",
         }));
         properties.insert("checkpoint".into(), json!({
             "type": "boolean",

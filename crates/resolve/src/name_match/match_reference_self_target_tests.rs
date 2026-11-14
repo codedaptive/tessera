@@ -1,5 +1,6 @@
 //! Self-target calls: fork `name-matcher.ts:4325-4356,4423-4427,32270-32275`.
 
+use crate::name_match::ExactNameMemo;
 use super::match_reference;
 use crate::rust::RustMemo;
 use crate::swift::type_visibility::SwiftMemo;
@@ -27,7 +28,8 @@ fn fixture(call: &str, other: bool) -> (MemoryContext, UnresolvedRef) {
 }
 
 fn target(ctx: &MemoryContext, r: &UnresolvedRef) -> Option<String> {
-    match_reference(r, ctx, &SwiftMemo::default(), &RustMemo::default()).map(|m| m.target_node_id)
+    match_reference(r, ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
+        .map(|m| m.target_node_id)
 }
 
 // Fork :32275 refuses a self-target when :4423-4427 sees a non-self receiver.

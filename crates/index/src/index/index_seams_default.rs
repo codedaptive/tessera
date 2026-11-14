@@ -5,13 +5,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use super::index_seams::IndexSeams;
-use super::{extract_one, parse_budget, SystemClock};
+use super::{extract_one_with, parse_budget, SystemClock};
 
 impl Default for IndexSeams {
-    /// `extract_one`, `parse_budget` of the file's size on disk (of 0 bytes, 10 s, when the stat fails), and
+    /// `extract_one_with`, `parse_budget` of the file's size on disk (of 0 bytes, 10 s, when the stat fails), and
     /// `SystemClock`.
     fn default() -> Self {
-        Self { extract: Arc::new(extract_one), budget: Arc::new(size_budget), clock: Arc::new(SystemClock::new()) }
+        Self { extract: Arc::new(extract_one_with), budget: Arc::new(size_budget), clock: Arc::new(SystemClock::new()) }
     }
 }
 

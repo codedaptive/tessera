@@ -1,9 +1,10 @@
 //! `resolve_one` drops a name match whose target the reference's file cannot name (fork index.ts:1940,
-//! `isVisibleAcrossFiles` on the name-matching pipeline's answer); the import strategy's answer is not checked.
+//! `isVisibleAcrossFiles` on the name-matching pipeline's answer), including a Go name written through a package
+//! that does not hold the target (fork name-matcher.ts:4194-4200); the import strategy's answer is not checked.
 
 use ::resolve_base::driver::ImportStrategy;
 use super::ReferenceResolver;
-use ::resolve_base::context::ResolutionContext;
+use ::resolve_base::context::{MemoryContext, ResolutionContext};
 use ::resolve_base::test_support::context_of;
 use ::resolve_base::test_support::node;
 use ::resolve_base::test_support::uref;
@@ -51,6 +52,33 @@ fn pick(r: &UnresolvedRef, nodes: Vec<Node>, imports: Option<&Weak>) -> Option<S
         None => resolver,
     };
     resolver.resolve_one(r).map(|m| m.target_node_id)
+}
+
+/// Fork 4fdda779, src/resolution/name-matcher.ts:3224-3228,3235-3237,4194-4200.
+#[test]
+fn resolve_one_visibility_go_external_handler_alias_is_not_a_target() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_disk_file("go.mod", "module github.com/go-chi/chi/v5\n");
+    ctx.add_file("mux.go", "package chi\nimport \"net/http\"\ntype Mux struct { handler http.Handler }\n");
+    ctx.add_file("example/main.go", "package main\ntype Handler func() error\n");
+    ctx.add_node(node("mux", NodeKind::Struct, "Mux", "Mux", "mux.go", Language::Go, 3));
+    ctx.add_node(node("alias", NodeKind::TypeAlias, "Handler", "Handler", "example/main.go", Language::Go, 2));
+    let mut r = uref("mux", "Handler", EdgeKind::References.into(), "mux.go", Language::Go, 3);
+    r.column = 31;
+    assert_eq!(ReferenceResolver::new(&ctx).resolve_one(&r).map(|m| m.target_node_id), None);
+}
+
+/// Fork 4fdda779, src/resolution/name-matcher.ts:3288-3296,4199-4202.
+#[test]
+fn resolve_one_visibility_go_bare_handler_alias_in_same_package_resolves() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("mux.go", "package chi\ntype Mux struct { handler Handler }\n");
+    ctx.add_file("handler.go", "package chi\ntype Handler func() error\n");
+    ctx.add_node(node("mux", NodeKind::Struct, "Mux", "Mux", "mux.go", Language::Go, 2));
+    ctx.add_node(node("alias", NodeKind::TypeAlias, "Handler", "Handler", "handler.go", Language::Go, 2));
+    let mut r = uref("mux", "Handler", EdgeKind::References.into(), "mux.go", Language::Go, 2);
+    r.column = 26;
+    assert_eq!(ReferenceResolver::new(&ctx).resolve_one(&r).map(|m| m.target_node_id).as_deref(), Some("alias"));
 }
 
 #[test]
