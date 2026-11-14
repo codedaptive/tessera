@@ -8,8 +8,8 @@ use crate::database::base::store::Store;
 use crate::database::base::store_error::StoreError;
 
 /// `nodes_by_name_prefix` over the stack: at most `limit` nodes, by name, ties base rows first. The base is asked
-/// for `limit` plus every hidden node, so after its hidden nodes are dropped it still holds the first `limit` it
-/// can show; the overlay for `limit`. Never fewer rows than one index holding the merged rows would answer.
+/// for `limit` plus every base node row the overlay hides, so after those are dropped it still holds the first
+/// `limit` it can show; the overlay for `limit`. Never fewer rows than one index holding the merged rows would answer.
 pub(in crate::database) fn merged_prefix_matches(
     shadow: &ShadowedReads,
     base: &dyn OverlayBase,
@@ -17,11 +17,11 @@ pub(in crate::database) fn merged_prefix_matches(
     prefix: &str,
     limit: usize,
 ) -> Result<Vec<Node>, StoreError> {
-    let wanted = limit.saturating_add(shadow.nodes().len());
+    let wanted = limit.saturating_add(shadow.nodes().len() + shadow.replaced().len());
     let mut nodes: Vec<Node> = base
         .nodes_by_name_prefix(prefix, wanted)?
         .into_iter()
-        .filter(|node| !shadow.hides_node(&node.id))
+        .filter(|node| !shadow.hides_node_row(&node.id))
         .collect();
     nodes.extend(overlay.nodes_by_name_prefix(prefix, limit)?);
     nodes.sort_by(|a, b| a.name.cmp(&b.name));

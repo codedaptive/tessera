@@ -7,8 +7,8 @@ use crate::database::base::store_error::StoreError;
 use crate::database::explore::{NameSubstringMatch, NameSubstringOptions};
 
 /// `nodes_by_name_substring` over the stack: shorter names first, equal lengths base rows first, each layer's rows in
-/// its own order, cut to `options.limit` (negative: no limit). The base is asked for the limit plus every hidden
-/// node, so it still holds the first rows it can show.
+/// its own order, cut to `options.limit` (negative: no limit). The base is asked for the limit plus every base node
+/// row the overlay hides, so it still holds the first rows it can show.
 pub(in crate::database) fn merged_substring_matches(
     shadow: &ShadowedReads,
     base: &dyn OverlayBase,
@@ -16,7 +16,7 @@ pub(in crate::database) fn merged_substring_matches(
     substring: &str,
     options: &NameSubstringOptions,
 ) -> Result<Vec<NameSubstringMatch>, StoreError> {
-    let hidden = i64::try_from(shadow.nodes().len()).unwrap_or(i64::MAX);
+    let hidden = i64::try_from(shadow.nodes().len() + shadow.replaced().len()).unwrap_or(i64::MAX);
     let base_options = NameSubstringOptions {
         limit: if options.limit < 0 { options.limit } else { options.limit.saturating_add(hidden) },
         ..options.clone()
@@ -24,7 +24,7 @@ pub(in crate::database) fn merged_substring_matches(
     let mut matches: Vec<NameSubstringMatch> = base
         .nodes_by_name_substring(substring, &base_options)?
         .into_iter()
-        .filter(|hit| !shadow.hides_node(&hit.node.id))
+        .filter(|hit| !shadow.hides_node_row(&hit.node.id))
         .collect();
     matches.extend(overlay.nodes_by_name_substring(substring, options)?);
     matches.sort_by_key(|hit| sqlite_length(&hit.node.name));

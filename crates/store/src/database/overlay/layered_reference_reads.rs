@@ -3,14 +3,14 @@
 use ::shared::{ReferenceKind, UnresolvedReference};
 
 use super::layered_page::layered_page;
-use super::layered_row_id::encode;
+use super::encode::encode;
 use super::layered_store::LayeredStore;
 use super::shadowed_reads::ShadowedReads;
 use crate::database::base::store_error::StoreError;
 use crate::database::layered::ReferenceReads;
 
 /// Each read runs the pin check (`shadowed_reads`) and drops the base references the overlay hides (from a hidden
-/// node, or with an overridden key). Row ids are layered (`layered_row_id`): a base row's id unchanged, an overlay
+/// node, or with an overridden key). Row ids are layered (`encode`): a base row's id unchanged, an overlay
 /// row's `(depth << 40) | rowid`, so ids ascend base rows first and `pending_references_after` pages across both. An
 /// overlay row that replaces an overridden base row in place (`ShadowedReads::in_place`: a park or requeue a single
 /// index makes in place) answers with that base row's id, at its position, and only there.

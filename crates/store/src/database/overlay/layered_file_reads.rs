@@ -37,7 +37,7 @@ impl FileReads for LayeredStore {
     fn cobol_files_by_stem(&self, member: &str) -> Result<Vec<Node>, StoreError> {
         let shadow = self.shadowed_reads()?;
         let mut nodes: Vec<_> =
-            self.base.cobol_files_by_stem(member)?.into_iter().filter(|node| !shadow.hides_node(&node.id)).collect();
+            self.base.cobol_files_by_stem(member)?.into_iter().filter(|node| !shadow.hides_node_row(&node.id)).collect();
         nodes.extend(self.overlay.cobol_files_by_stem(member)?);
         nodes.sort_by(|a, b| a.file_path.cmp(&b.file_path));
         Ok(nodes)

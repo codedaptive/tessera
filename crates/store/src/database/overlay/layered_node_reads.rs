@@ -10,16 +10,16 @@ use crate::database::base::store_error::StoreError;
 use crate::database::explore::{NameSubstringMatch, NameSubstringOptions};
 use crate::database::layered::NodeReads;
 
-/// Each read runs the pin check (`shadowed_reads`), asks the base and the overlay, drops the base's hidden nodes and
-/// orders the rest as the single `Store` method does, ties base rows first. A node id both layers hold answers as
-/// the overlay's in `node_by_id`, as a single index's upsert keeps the later row.
+/// Each read runs the pin check (`shadowed_reads`), asks the base and the overlay, drops the base's hidden node rows
+/// (`ShadowedReads::hides_node_row`: a shadowed path's nodes, and the base rows of ids the overlay holds, which a
+/// single index's node write replaces) and orders the rest as the single `Store` method does, ties base rows first.
 impl NodeReads for LayeredStore {
     fn node_by_id(&self, id: &str) -> Result<Option<Node>, StoreError> {
         let shadow = self.shadowed_reads()?;
         if let Some(node) = self.overlay.node_by_id(id)? {
             return Ok(Some(node));
         }
-        if shadow.hides_node(id) {
+        if shadow.hides_node_row(id) {
             return Ok(None);
         }
         self.base.node_by_id(id)
@@ -75,9 +75,9 @@ impl NodeReads for LayeredStore {
     }
 }
 
-/// The base's `base` nodes `shadow` does not hide, then the overlay's `overlay` nodes.
+/// The base's `base` nodes whose row `shadow` does not hide, then the overlay's `overlay` nodes.
 fn visible(shadow: &ShadowedReads, base: Vec<Node>, overlay: Vec<Node>) -> Vec<Node> {
-    let mut nodes: Vec<Node> = base.into_iter().filter(|node| !shadow.hides_node(&node.id)).collect();
+    let mut nodes: Vec<Node> = base.into_iter().filter(|node| !shadow.hides_node_row(&node.id)).collect();
     nodes.extend(overlay);
     nodes
 }

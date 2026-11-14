@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 use persistence_kit::TypedValue;
-use shared::EdgeKind;
+use shared::{EdgeKind, ReferenceKind};
 use crate::database::test_store::{edge, file, node, reference, writer};
 use crate::{CatalogReads, EdgeReads, FileReads, LayeredStore, NodeReads, ReferenceReads, Store, StoreBatch, StoreError};
 
@@ -38,7 +38,7 @@ fn top_layer_hides_middle_rows_and_pages_with_depth_two_ids() {
     assert_eq!(top.nodes_by_file("gone.ts").unwrap(), oracle.nodes_by_file("gone.ts").unwrap());
     assert!(top.node_by_id("gone").unwrap().is_none());
     assert_eq!(top.edges_of_kind(&[]).unwrap(), oracle.edges_of_kind(&[]).unwrap());
-    assert!(top.references_from("gone", &[]).unwrap().is_empty());
+    assert!(top.references_from("gone", &[ReferenceKind::Edge(EdgeKind::Calls)]).unwrap().is_empty());
     let mut after = 0;
     let mut catalog = Vec::new();
     loop {

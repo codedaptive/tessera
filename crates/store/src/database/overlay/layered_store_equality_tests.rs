@@ -1,7 +1,7 @@
-use shared::{Edge, EdgeKind, Language, Node, NodeKind, UnresolvedReference};
+use shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 use crate::database::test_store::{edge, file, node, reference, writer};
 use crate::test_dir::TestDir;
-use crate::{EdgeKey, EdgeWrites, FileWrites, IndexRead, LayeredStore, NameSubstringOptions, ReferenceKey, ReferenceWrites, Store, StoreBatch, SynthesisWrites};
+use crate::{CountReads, EdgeKey, EdgeReads, EdgeWrites, FileWrites, IndexRead, LayeredStore, NameSubstringOptions, NodeReads, ReferenceKey, ReferenceWrites, Store, StoreBatch, SynthesisWrites};
 
 struct Pair {
     _dir: TestDir,
@@ -33,12 +33,13 @@ fn refs_without_ids(mut rows: Vec<UnresolvedReference>) -> Vec<UnresolvedReferen
 }
 
 fn compare_reads(full: &dyn IndexRead, layer: &dyn IndexRead) {
-    let ids = ["a", "b", "c", "d", "new", "missing"];
+    let ids = ["a", "b", "c", "d", "new", "x", "missing"];
     for id in ids {
         assert_eq!(layer.node_by_id(id).unwrap(), full.node_by_id(id).unwrap());
         assert_eq!(layer.edges_out(id, &[]).unwrap(), full.edges_out(id, &[]).unwrap());
         assert_eq!(layer.edges_in(id, &[]).unwrap(), full.edges_in(id, &[]).unwrap());
-        assert_eq!(refs_without_ids(layer.references_from(id, &[]).unwrap()), refs_without_ids(full.references_from(id, &[]).unwrap()));
+        let kinds = [ReferenceKind::Edge(EdgeKind::Calls)];
+        assert_eq!(refs_without_ids(layer.references_from(id, &kinds).unwrap()), refs_without_ids(full.references_from(id, &kinds).unwrap()));
     }
     let by_id = |mut nodes: Vec<Node>| { nodes.sort_by(|x, y| x.id.cmp(&y.id)); nodes };
     assert_eq!(by_id(layer.nodes_by_ids(&ids).unwrap()), by_id(full.nodes_by_ids(&ids).unwrap()));
@@ -156,6 +157,29 @@ fn adding_duplicate_name_matches_full_store() {
     let batch = StoreBatch { nodes: &nodes, files: &files, ..Default::default() };
     assert_eq!(FileWrites::write_batch(&p.layer, &batch).unwrap(), FileWrites::write_batch(&p.full, &batch).unwrap());
     compare_reads(&p.full, &p.layer);
+}
+
+#[test]
+fn upserting_base_node_id_at_unshadowed_path_matches_full_store() {
+    let (dir, base) = writer("equality-upsert-base-id");
+    let full = Store::open_writer(&dir.join("full.db")).unwrap();
+    let nodes = [node("a", "alpha", "a.ts", 1), node("x", "beta", "b.ts", 1)];
+    let files = [file("a.ts", "a"), file("b.ts", "b")];
+    let edges = [edge("a", "x", EdgeKind::Calls, Some(1)), edge("x", "a", EdgeKind::Calls, Some(2))];
+    let before = StoreBatch { nodes: &nodes, files: &files, edges: &edges, ..Default::default() };
+    assert_eq!(FileWrites::write_batch(&base, &before).unwrap(), FileWrites::write_batch(&full, &before).unwrap());
+    let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+    let nodes = [node("x", "renamed", "c.ts", 5)];
+    let files = [file("c.ts", "c")];
+    let after = StoreBatch { nodes: &nodes, files: &files, ..Default::default() };
+    assert_eq!(FileWrites::write_batch(&layer, &after).unwrap(), FileWrites::write_batch(&full, &after).unwrap());
+    assert!(layer.nodes_by_file("b.ts").unwrap().iter().all(|row| row.id != "x"));
+    assert_eq!(layer.nodes_by_ids(&["x"]).unwrap(), nodes);
+    assert_eq!(layer.counts().unwrap().nodes, 2);
+    assert_eq!(layer.counts().unwrap().nodes, full.counts().unwrap().nodes);
+    assert_eq!(layer.edges_in("x", &[]).unwrap(), [edges[0].clone()]);
+    assert_eq!(layer.edges_out("x", &[]).unwrap(), [edges[1].clone()]);
+    compare_reads(&full, &layer);
 }
 
 #[test]
