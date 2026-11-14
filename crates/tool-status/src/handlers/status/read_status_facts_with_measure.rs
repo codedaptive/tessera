@@ -13,8 +13,8 @@ use super::read_status_changes::read_status_changes;
 use super::status_facts::StatusFacts;
 
 /// Read counts, named groups, database size, latest indexing time and sidecar availability from `project`.
-/// The measurement receives the open project's root, reader and default discovery/bounds through
-/// `read_status_changes`; its errors mean unknown changes, while other store errors keep their text.
+/// The measurement receives the open project's root, reader, the project's codegraph.json scan and the default bound
+/// and clock through `read_status_changes`; its errors mean unknown changes, while other store errors keep their text.
 pub(super) fn read_status_facts_with_measure(
     project: &IndexedProject,
     measure: impl FnOnce(
