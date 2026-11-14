@@ -10,30 +10,30 @@ fn run(args: &[&str], glyphs: &Glyphs) -> (i32, String, String) {
 }
 
 #[test]
-fn version_prints_workspace_version_without_colour_in_either_palette() {
+fn zut_version_prints_workspace_version_without_colour_in_either_palette() {
     for glyphs in [ASCII_GLYPHS, Glyphs { colors: ANSI_COLORS, ..ASCII_GLYPHS }] {
         assert_eq!(run(&[], &glyphs), (0, format!("{}\n", env!("CARGO_PKG_VERSION")), String::new()));
     }
 }
 
 #[test]
-fn help_anywhere_before_marker_takes_precedence() {
+fn zut_help_anywhere_before_marker_takes_precedence() {
     for args in [&["-h"][..], &["-x", "--help"][..]] {
         assert_eq!(run(args, &ASCII_GLYPHS), (0, "Usage: tessera version [options]\n\nPrint the installed CodeGraph version (also: -v, --version)\n\nOptions:\n  -h, --help  display help for command\n".into(), String::new()));
     }
 }
 
 #[test]
-fn first_unknown_option_is_reported() {
+fn zut_first_unknown_option_is_reported() {
     assert_eq!(run(&["-x", "--bad"], &ASCII_GLYPHS), (1, String::new(), "error: unknown option '-x'\n".into()));
 }
 
 #[test]
-fn positionals_include_dash_and_everything_after_marker() {
+fn zut_positionals_include_dash_and_everything_after_marker() {
     assert_eq!(run(&["-", "--", "--help"], &ASCII_GLYPHS), (1, String::new(), "error: too many arguments for 'version'. Expected 0 arguments but got 2.\n".into()));
 }
 
 #[test]
-fn marker_alone_prints_version() {
+fn zut_marker_alone_prints_version() {
     assert_eq!(run(&["--"], &ASCII_GLYPHS), (0, format!("{}\n", env!("CARGO_PKG_VERSION")), String::new()));
 }

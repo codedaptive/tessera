@@ -19,7 +19,7 @@ mod integration {
     }
 
     #[test]
-    fn stale_lock_is_removed_and_index_can_run() {
+    fn zit_stale_lock_is_removed_and_index_can_run() {
         let tmp = TempDir::new("unlock-index");
         let home = TempDir::new("unlock-index-home");
         let env = ServeEnv { home: Some(home.path.clone()), no_watchdog: Some("1".into()), ppid_poll: Some("0".into()), ..ServeEnv::default() };
@@ -34,7 +34,7 @@ mod integration {
     }
 
     #[test]
-    fn unrelated_server_writer_and_rebuild_files_are_untouched() {
+    fn zit_unrelated_server_writer_and_rebuild_files_are_untouched() {
         let tmp = TempDir::new("unlock-preserve");
         let home = TempDir::new("unlock-preserve-home");
         let env = ServeEnv { home: Some(home.path.clone()), no_watchdog: Some("1".into()), ppid_poll: Some("0".into()), ..ServeEnv::default() };
@@ -51,7 +51,7 @@ mod integration {
     }
 
     #[test]
-    fn missing_lock_reports_nothing_to_do() {
+    fn zit_missing_lock_reports_nothing_to_do() {
         let tmp = TempDir::new("unlock-none");
         let home = TempDir::new("unlock-none-home");
         let env = ServeEnv { home: Some(home.path.clone()), no_watchdog: Some("1".into()), ppid_poll: Some("0".into()), ..ServeEnv::default() };

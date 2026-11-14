@@ -4,13 +4,13 @@ mod integration {
     use ::shared::test_support::TempDir;
 
     #[test]
-    fn absent_lock_returns_none() {
+    fn zit_absent_lock_returns_none() {
         let tmp = TempDir::new("repair-absent");
         assert_eq!(repair_lock(&tmp.path).unwrap(), LockRepair::None { lock_path: tmp.join(".codegraph/codegraph.lock") });
     }
 
     #[test]
-    fn stale_lock_is_removed() {
+    fn zit_stale_lock_is_removed() {
         let tmp = TempDir::new("repair-stale");
         std::fs::create_dir_all(tmp.join(".codegraph")).unwrap();
         let lock = tmp.join(".codegraph/codegraph.lock");
@@ -20,7 +20,7 @@ mod integration {
     }
 
     #[test]
-    fn live_process_holds_lock() {
+    fn zit_live_process_holds_lock() {
         let tmp = TempDir::new("repair-live");
         std::fs::create_dir_all(tmp.join(".codegraph")).unwrap();
         let lock = tmp.join(".codegraph/codegraph.lock");
@@ -32,7 +32,7 @@ mod integration {
     }
 
     #[test]
-    fn foreign_mode_less_record_of_a_fork_index_is_removed() {
+    fn zit_foreign_mode_less_record_of_a_fork_index_is_removed() {
         // The fork's FileLock stamps the fork's `codegraph.db`, the identity the copied-index rule reads; a
         // one-link file there is that index. Its record names another root and other ids: a copied lock.
         let tmp = TempDir::new("repair-foreign");
@@ -46,7 +46,7 @@ mod integration {
     }
 
     #[test]
-    fn unstamped_mode_less_record_defers_to_live_pid() {
+    fn zit_unstamped_mode_less_record_defers_to_live_pid() {
         let tmp = TempDir::new("repair-unstamped");
         std::fs::create_dir_all(tmp.join(".codegraph")).unwrap();
         let lock = tmp.join(".codegraph/codegraph.lock");
@@ -58,7 +58,7 @@ mod integration {
     }
 
     #[test]
-    fn directory_in_place_of_lock_returns_error() {
+    fn zit_directory_in_place_of_lock_returns_error() {
         let tmp = TempDir::new("repair-directory");
         std::fs::create_dir_all(tmp.join(".codegraph/codegraph.lock")).unwrap();
         assert!(repair_lock(&tmp.path).is_err());
