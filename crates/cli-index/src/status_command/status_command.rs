@@ -1,4 +1,4 @@
-//! `status_command`: the fork's `status [path]` command (codegraph.ts:1198-1488 at `4fdda779`).
+//! `status_command`: the fork's `status [path]` command (codegraph.ts:1198-1487 at `4fdda779`), without its `--strict`.
 
 use super::open_status_project::open_status_project;
 use super::parse_status_args::parse_status_args;
@@ -20,7 +20,7 @@ use std::path::Path;
 
 /// Runs `status` from `cwd`: help (`-h`/`--help` before `--`) on `out`; a parse error on `err` with exit 1; for the
 /// project the path resolves to (the nearest initialized ancestor), the not-initialized answer or the statistics,
-/// as text or with `-j` one JSON line, exit 0. A failure to read the index is the fork's red
+/// as text or with `-j` one JSON line, exit 0. A failure to open or read the index, or to write the report, is the fork's red
 /// `Failed to get status: <message>` on `err`, exit 1.
 pub fn status_command(args: &[String], cwd: &Path, g: &Glyphs, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     if args.iter().take_while(|a| a.as_str() != "--").any(|a| a == "--help" || a == "-h") {

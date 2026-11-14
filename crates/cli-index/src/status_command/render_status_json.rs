@@ -5,9 +5,10 @@ use super::status_facts::StatusFacts;
 use ::serde_json::{json, Map, Value};
 use ::shared::iso_utc;
 
-/// The JSON line, keys in the fork's order and without a trailing newline. `nodesByKind` and `languages` hold the
-/// names with a count, `filesByLanguage` every language read (as the fork's). The fork's facts this index does not
-/// record (version, the build's versions, the index state, health and language coverage) are left out.
+/// The JSON line, keys in the fork's order and without a trailing newline. `nodesByKind` and `languages` hold only
+/// the names with a count above zero, `filesByLanguage` every language read (as the fork's). The fork's facts this
+/// command does not report (version, the build's versions, re-index advice, framework changes, the index state,
+/// health and language coverage) are left out.
 pub(crate) fn render_status_json(facts: &StatusFacts) -> String {
     let languages: Vec<&str> =
         facts.files_by_language.iter().filter(|(_, n)| *n > 0).map(|(name, _)| name.as_str()).collect();

@@ -1,4 +1,4 @@
-//! `render_status_text`: the fork's text report of an initialized project (codegraph.ts:1325-1488 at `4fdda779`).
+//! `render_status_text`: the fork's text report of an initialized project (codegraph.ts:1345-1487 at `4fdda779`).
 
 use super::backend_label::backend_label;
 use super::log_message::log_message;
@@ -11,7 +11,8 @@ use ::tool_support::text::megabytes_fixed_two;
 use std::io::{self, Write};
 
 /// Writes the report: the title and project, its warnings, the index statistics, nodes by kind and files by
-/// language. During a rebuild it stops there; otherwise it ends with the pending changes or "up to date".
+/// language. During a rebuild it stops there; otherwise it ends with the pending changes or "up to date". The fork's
+/// index-state, re-index and framework warnings, language coverage and missing-symbols lines are left out.
 pub(crate) fn render_status_text(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
     writeln!(out, "\n{}\n", c.paint(c.bold, "CodeGraph Status"))?;
@@ -67,7 +68,7 @@ fn write_statistics(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io:
 }
 
 /// The WAL line, yellow when the WAL is larger than both the heal threshold and the database: a killed session's
-/// leftover, which a sync reclaims. A running rebuild's WAL is its own, so it gets no warning.
+/// leftover, which a sync reclaims. A running rebuild's WAL is its own, so it gets no warning message.
 fn write_wal(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
     let oversized = facts.wal_bytes > facts.wal_heal_threshold.max(facts.db_bytes);
@@ -97,8 +98,8 @@ fn write_breakdown(title: &str, rows: &[(String, usize)], g: &Glyphs, out: &mut 
 }
 
 /// The pending changes, nonzero counts unformatted as the fork prints them, and the sync advice; or "up to date".
-/// "Up to date" means only that no file changed: the index's health (files needing a re-index, files with parse
-/// errors) is not checked yet.
+/// "Up to date" means only that no file changed: the index's health (`filesNeedingReindex`, `filesWithParseErrors`;
+/// sync's `index-status-facts`) is not checked yet.
 fn write_changes(facts: &StatusFacts, g: &Glyphs, out: &mut dyn Write) -> io::Result<()> {
     let c = &g.colors;
     let changes = &facts.changes;

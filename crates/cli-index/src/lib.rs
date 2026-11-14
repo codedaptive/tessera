@@ -1,4 +1,4 @@
-//! Command-line index maintenance and its supporting operations.
+//! Command-line index maintenance, the `status` command and their supporting operations.
 
 mod index_support;
 mod index_commands;
