@@ -1,6 +1,6 @@
 use super::render_status_text::render_status_text;
 use super::status_facts::StatusFacts;
-use cli_support::{Glyphs, PLAIN_COLORS, UNICODE_GLYPHS};
+use cli_support::{Glyphs, ANSI_COLORS, PLAIN_COLORS, UNICODE_GLYPHS};
 use repo_state::PendingChangeCounts;
 
 pub(super) fn facts() -> StatusFacts {
@@ -69,6 +69,26 @@ fn oversized_wal_requires_exceeding_both_database_and_threshold() {
         let out = render(&f);
         assert!(out.contains("  WAL Size:  "), "{out}");
         assert_eq!(out.contains("⚠ The write-ahead log is larger than the database — killed sessions left it behind. The next \"tessera sync\" reclaims it; if it persists after that, another live CodeGraph process is holding it.\n"), warns, "{out}");
+    }
+}
+
+#[test]
+fn server_cli_status_ansi_colours_titles_project_backend_journal_and_wal() {
+    let g = Glyphs { colors: ANSI_COLORS, ..UNICODE_GLYPHS };
+    for (wal_bytes, wal_line) in [
+        (1_048_576, "  WAL Size:  1.00 MB\n"),
+        (3_145_728, "  WAL Size:  \x1b[33m3.00 MB\x1b[0m\n"),
+    ] {
+        let mut f = facts();
+        f.wal_bytes = wal_bytes;
+        let mut out = Vec::new();
+        render_status_text(&f, &g, &mut out).unwrap();
+        let out = String::from_utf8(out).unwrap();
+        assert!(out.contains("\n\x1b[1mCodeGraph Status\x1b[0m\n\n\x1b[36mProject:\x1b[0m /repo\n"), "{out:?}");
+        assert!(out.contains("\x1b[1mIndex Statistics:\x1b[0m\n"), "{out:?}");
+        assert!(out.contains(wal_line), "{out:?}");
+        assert!(out.contains("  Backend:   \x1b[32mPersistenceKit (SQLite) — full WAL + search sidecar\x1b[0m\n"), "{out:?}");
+        assert!(out.contains("  Journal:   \x1b[32mwal\x1b[0m\n"), "{out:?}");
     }
 }
 

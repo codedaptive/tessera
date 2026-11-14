@@ -18,6 +18,12 @@ fn help_prints_to_stdout_and_succeeds() {
 }
 
 #[test]
+fn server_cli_status_short_help_prints_to_stdout_and_succeeds() {
+    assert_eq!(run(&["-h"], Path::new("/unused")), (0,
+        "Usage: tessera status [options] [path]\n\nShow index status and statistics\n\nOptions:\n  -j, --json  Output as JSON\n  -h, --help  display help for command\n".into(), String::new()));
+}
+
+#[test]
 fn parse_error_prints_to_stderr_and_fails() {
     assert_eq!(run(&["--strict"], Path::new("/unused")),
         (1, String::new(), "error: unknown option '--strict'\n".into()));
