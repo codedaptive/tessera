@@ -10,7 +10,9 @@ mod integration {
         let result = extract_tree_sitter("a.dart", "const limit = Limit(3);\n", &DartExtractor);
         let constant = result.nodes.iter().find(|n| n.name == "limit").unwrap();
         assert_eq!(constant.kind.as_str(), "constant");
-        assert_eq!(constant.signature.as_deref(), Some("= Limit(3)"));
+        // The grammar puts a call's arguments in a sibling `selector`, so the initializer node is the callee alone:
+        // the fork's dart-lang/path DB has `posix` as `= Context` for `Context(style: Style.posix)`.
+        assert_eq!(constant.signature.as_deref(), Some("= Limit"));
     }
 
     #[test]
