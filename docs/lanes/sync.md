@@ -123,7 +123,8 @@ Test-only items are not listed.
   none. Calls through `GitVcs` are bounded by vcs's `git_run`: 10 s with no
   progress, 60 s in all.
 - **git_state/:** `begin_git_index_state`, `finish_git_index_state`, `git_changed_paths`, `GitIndexSnapshot`,
-  `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`.
+  `indexed_dirty_paths`, `INDEXED_AT_COMMIT_KEY`, `INDEXED_DIRTY_PATHS_KEY`, `INDEXED_WITH_VERSION_KEY`,
+  `INDEXED_WITH_EXTRACTION_VERSION_KEY`.
 - **hooks/:** `install_git_sync_hook_vcs`, `remove_git_sync_hook_vcs`, `is_sync_hook_installed_vcs` (over `GitVcs`),
   `is_git_repo_vcs` (over a `&dyn Vcs`); `install_sync_hook_in`, `remove_sync_hook_in`, `sync_hook_installed_in`;
   `GitHookName`, `GitHookResult`, `DEFAULT_SYNC_HOOKS`.
@@ -287,7 +288,7 @@ again when a scope file changes (`watch_options.rs:15-16`).
 | `builder_process/` | The builder as a process (`run_builder`) and the server's `BuilderClient`. |
 | `engine/` | Incremental sync: whole-tree and by-path reconcile, removal, resurrection, the bounded status count. |
 | `git/` | `Vcs` and `GitVcs` (from `::vcs`), and the test support: `FakeVcs`, `TestDir`, `temp_dir`. |
-| `git_state/` | Commit and dirty-path state kept in the store's metadata. |
+| `git_state/` | Commit and dirty-path state, and the build stamp's version keys, kept in the store's metadata. |
 | `hooks/` | Git sync hooks: install, remove, detect, marker blocks. |
 | `index/` | Cold build: `index_repo`, extraction pool, bundle writes, resolution step, synthesis step, progress and results. |
 | `policy/` | Watch policy: whether the watcher runs, WSL and Windows-drive checks, debounce override. |
@@ -417,7 +418,10 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    after the sweep (`check_synthesis`, `refresh_step`), only when the sync was not cancelled and resolution ran (the
    fork gates on the flag alone, `src/index.ts:1825`); and a
    cold build with `resolve_step` then `synthesis_step` (callback synthesis; an error is a warning and never fails the
-   build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`). The
+   build, S-65, S-93), the store resolver over a `StoreContext`; `IndexOptions.resolve` defaults to `true` (`index_options.rs:45`).
+   After it, a cold build that succeeded with at least one file indexed writes `indexed_with_version` and
+   `indexed_with_extraction_version` (`stamp_index_build`, called from `index_repo`; fork `src/index.ts`:903-907); a
+   failed write is ignored, and a sync never stamps. The
    engine note of 2026-10-31 that says `NotRun` predates it.
 9. **Hook marker text.** The block markers keep the fork's `# >>> codegraph sync hook >>>` and
    `# <<< codegraph sync hook <<<` (`hooks/hook_markers.rs:4-6`), so a block either tool installed is found and
