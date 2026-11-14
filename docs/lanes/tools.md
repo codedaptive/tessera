@@ -272,8 +272,9 @@ Each item says where the difference is recorded.
    reads `wal`. There is no update notice. The command hints name `tessera`. The database-open error is ours. These
    are kept on purpose: the orchestrator ruled on 2026-10-31 (tools channel, ANSWER to the tools-project report,
    item 3) and listed them as parity known differences. "Changes since index" is measured by
-   `crate::sync::changes_since_index` against the open project's own root and reader, with sync's default options
-   (tools-status-changes). Zero counts print as counts; only a measurement that is unavailable or fails prints the
+   `::repo_state::changes_since_index` against the open project's own root and reader (tools-status-changes), with the
+   project's codegraph.json scan (`load_scan_config(root)`, read for each measurement; S-130) and that function's
+   default bound and clock (tools-status-scan-config). Zero counts print as counts; only a measurement that is unavailable or fails prints the
    fork's unknown text. Auto-sync and Pending sync come with `tools-fresh`.
 3. **Latest index time.** Closed by tools-index-root: status reads `Store::last_indexed_at`
    (`handlers/status/read_status_facts.rs`), the fork's aggregate.
