@@ -1,5 +1,5 @@
-//! `extract_markup_file_with`: markup/file-level routes and grammar-driven Erlang extraction beside the kernel,
-//! stopped by a cancel token.
+//! `extract_markup_file_with`: markup/file-level routes and grammar-driven Erlang and Nix extraction beside the
+//! kernel, stopped by a cancel token.
 
 use super::liquid::extract_liquid;
 use super::mybatis::extract_mybatis;
@@ -7,6 +7,7 @@ use super::sfc::{extract_astro, extract_razor, extract_svelte, extract_vue};
 use ::extract_base::tree_sitter::extract_tree_sitter_with;
 use ::extract_base::{ExtractCancel, KernelError, FILE_LEVEL_LANGUAGES};
 use ::extract_erlang::erlang::ErlangExtractor;
+use ::extract_nix::nix::NixExtractor;
 use ::shared::{ExtractionResult, Language};
 
 /// Extract `content` (the text of `file_path`) as `language` the way the fork's `extractFromSource`
@@ -19,10 +20,12 @@ use ::shared::{ExtractionResult, Language};
 /// sections they render, their schema blocks and variables) and Shopify JSON templates (a `.json` path: the sections they list); XML through the
 /// MyBatis extractor (a file node, and for a mapper file its statements, includes and `contains` edges); yaml, twig
 /// and properties (`FILE_LEVEL_LANGUAGES`) as an empty result with `duration_ms` 0, as the fork's file-level branch
-/// returns. Erlang uses the native grammar-driven walker with its language hooks. This sits beside `extract_file`,
-/// which keeps the kernel's languages. The fork's framework extractors that run after either route are not applied here.
+/// returns. Erlang and Nix use the native grammar-driven walker with their language hooks. This sits beside
+/// `extract_file`, which keeps the kernel's languages. The fork's framework extractors that run after either route are
+/// not applied here.
 ///
-/// Only the grammar-walker arm (Erlang) honours `cancel`: once it is set that walk returns `KernelError::Cancelled`.
+/// Only the grammar-walker arms (Erlang and Nix) honour `cancel`: once it is set that walk returns
+/// `KernelError::Cancelled`.
 ///
 /// Errors: any other language, the kernel's included, is `KernelError::NotMarkup`.
 pub(crate) fn extract_markup_file_with(
@@ -39,6 +42,7 @@ pub(crate) fn extract_markup_file_with(
         Language::Liquid => Ok(extract_liquid(file_path, content)),
         Language::Xml => Ok(extract_mybatis(file_path, content)),
         Language::Erlang => extract_tree_sitter_with(file_path, content, &ErlangExtractor::default(), cancel),
+        Language::Nix => extract_tree_sitter_with(file_path, content, &NixExtractor::default(), cancel),
         _ if FILE_LEVEL_LANGUAGES.contains(&language) => Ok(ExtractionResult::default()),
         _ => Err(KernelError::NotMarkup(language)),
     }
