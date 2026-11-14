@@ -1,0 +1,19 @@
+//! `LayeredStore`: an overlay index file stacked over a base.
+
+use super::overlay_base::OverlayBase;
+use crate::database::base::store::Store;
+
+/// An overlay over a base (design D1-D4). The overlay is its own store file, marked `LAYER_KIND_OVERLAY` and opened
+/// as its writer; it holds the rows written over the base, the paths it deletes from the base (`path_tombstones`)
+/// and the base edges and references it hides (`edge_overrides`, `reference_overrides`). It is pinned to the base
+/// content revision it was built over (`BASE_CONTENT_REVISION_KEY`): its change stamps answer only while that pin
+/// equals the base's current content revision (`StoreError::StaleLayer` otherwise). Made by `LayeredStore::create`
+/// or `LayeredStore::open`.
+pub struct LayeredStore {
+    /// The overlay's own store file, opened as its writer.
+    pub(in crate::database) overlay: Store,
+    /// The layer below: a full index or another overlay.
+    pub(in crate::database) base: Box<dyn OverlayBase>,
+    /// This layer's depth in its stack: one more than the base's.
+    pub(in crate::database) depth: u32,
+}

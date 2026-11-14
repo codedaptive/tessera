@@ -9,6 +9,32 @@ use shared::PROGRAM_NAME;
 use crate::database::StoreError;
 
 #[test]
+fn overlay_needs_base_display_names_the_path() {
+    let error = StoreError::OverlayNeedsBase { path: PathBuf::from("/p/overlay.db") };
+    assert!(error.to_string().contains("/p/overlay.db"));
+}
+
+#[test]
+fn not_an_overlay_display_names_the_path() {
+    let error = StoreError::NotAnOverlay { path: PathBuf::from("/p/index.db") };
+    assert!(error.to_string().contains("/p/index.db"));
+}
+
+#[test]
+fn layer_exists_display_names_the_path() {
+    let error = StoreError::LayerExists { path: PathBuf::from("/p/existing.db") };
+    assert!(error.to_string().contains("/p/existing.db"));
+}
+
+#[test]
+fn stale_layer_display_names_both_revisions() {
+    let error = StoreError::StaleLayer { pinned: Some(73), base: 91 };
+    let message = error.to_string();
+    assert!(message.contains("73"));
+    assert!(message.contains("91"));
+}
+
+#[test]
 fn messages_say_what_failed() {
     let none = StoreError::NoIndex {
         path: PathBuf::from("/p/tessera.db"),
