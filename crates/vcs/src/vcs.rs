@@ -4,13 +4,13 @@ use super::{ChangedPath, Changes, ChangesSince, OwnRepository, PathContent, Revi
 use super::{VcsError, WorkingCopyFiles};
 use std::path::{Path, PathBuf};
 
-/// The questions of R-24.5 / S-98: eight questions plus questions 9 to 11; a question may have more than one method.
+/// The questions of R-24.5 / S-98: eight questions plus questions 9 to 12; a question may have more than one method.
 /// Every method runs in `dir` as given (no walk up to the nearest existing folder; `content_ids` takes its paths
 /// relative to the root of `dir`'s working copy) and returns paths as the
 /// version-control system prints them (not canonicalized; `shared_store`'s answer is joined onto `dir`): callers keep
 /// their own walk-up and canonical step. Each method's doc names the callers that ask its question and the fork code
 /// it reproduces, where there is one (paths from the repository root; `fork :N` is 4fdda779 src/extraction/index.ts:N;
-/// `blast/diff.ts` is 4fdda779 src/extensions/queries/blast/diff.ts).
+/// `blast/diff.ts`, `orphans/index.ts` and `shared/git.ts` are under 4fdda779 src/extensions/queries/).
 pub trait Vcs {
     /// 1. The revision checked out in `dir`'s working copy; an empty answer is Failed.
     /// Asked at crates/index/src/git_state/begin_git_index_state.rs:25; the fork's `getGitHeadSha` (fork :1657).
@@ -145,6 +145,17 @@ pub trait Vcs {
     /// fork's `computeUncommittedHash` (src/extensions/host/fresh/checkpoint.ts:196-230), which sorts its entries for
     /// the hash itself, so the order the hash needs is the caller's to set.
     fn content_ids(&self, _dir: &Path, _paths: &[String]) -> Result<Vec<PathContent>, VcsError> {
+        Err(VcsError::Unavailable)
+    }
+
+    /// 12. The text of `path`, relative to `dir` (unlike `content_ids`' paths, relative to the root), at `revision`,
+    /// which must be an object id (Failed otherwise, before anything runs); None when the revision has no file there,
+    /// and None without running anything for a path beginning with `-`. Text, not bytes: the caller searches it for
+    /// whole words, and the fork decodes it as UTF-8 with invalid bytes replaced, so a binary or non-UTF-8 file is
+    /// answered with U+FFFD in their place. A system that cannot answer keeps this default, Unavailable. No call site
+    /// yet: tools' orphans will ask it (S-121). The fork's pre-image read (orphans/index.ts:103, with its runner
+    /// shared/git.ts).
+    fn file_at_revision(&self, _dir: &Path, _revision: &Revision, _path: &str) -> Result<Option<String>, VcsError> {
         Err(VcsError::Unavailable)
     }
 }
