@@ -25,7 +25,7 @@ mod distinct_files;
 mod heal_zero_node_rows;
 mod incoming_edge;
 mod incoming_edges;
-mod never_parsed;
+pub(crate) mod never_parsed;
 mod open_synthesis;
 mod pair_reindexed_nodes;
 mod plan_rebind;
