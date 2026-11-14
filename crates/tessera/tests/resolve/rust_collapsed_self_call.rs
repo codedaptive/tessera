@@ -86,6 +86,32 @@ impl Walker {
     assert_eq!(g.call_targets("src/lib.rs", "walk"), ["Walker::walk"]);
 }
 
+const NODE_CALLS: &str = r#"struct Node { x: u8 }
+impl Node {
+    fn len(&self) -> usize {
+        Node { x: 1 }.len()
+    }
+    fn size(&self) -> usize {
+        self.len()
+    }
+}
+"#;
+
+// Fork name-matcher.ts:32831-32834 types the written receiver; :32275 and :4423-4427 refuse the self-target.
+#[test]
+fn zit_typed_literal_receiver_does_not_target_the_caller() {
+    let g = Graph::index(&[("Cargo.toml", MANIFEST), ("src/lib.rs", NODE_CALLS)]);
+    assert_eq!(g.named("len"), ["method Node::len"]);
+    assert_eq!(g.call_targets("src/lib.rs", "len"), Vec::<String>::new());
+}
+
+// Fork name-matcher.ts:32275 and :4423-4427 retain an ordinary self call to another method.
+#[test]
+fn zit_self_call_from_another_method_keeps_its_target() {
+    let g = Graph::index(&[("Cargo.toml", MANIFEST), ("src/lib.rs", NODE_CALLS)]);
+    assert_eq!(g.call_targets("src/lib.rs", "size"), ["Node::len"]);
+}
+
 #[test]
 fn zit_free_function_recursion_keeps_its_target() {
     // Fork name-matcher.ts:32275, :4423-4427, :4325-4351, :32831-32834.
