@@ -34,6 +34,8 @@ mod mcp_default_limit_tests;
 #[cfg(test)]
 mod default_max_edges_tests;
 #[cfg(test)]
+mod handle_suspects_tests;
+#[cfg(test)]
 mod parse_limit_tests;
 #[cfg(test)]
 mod parse_edges_tests;

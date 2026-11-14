@@ -64,7 +64,11 @@ pub(crate) mod test_reads;
 #[cfg(test)]
 mod candidate_rows_tests;
 #[cfg(test)]
+mod store_facts_new_tests;
+#[cfg(test)]
 mod store_facts_suspect_facts_tests;
+#[cfg(test)]
+mod store_facts_take_error_tests;
 #[cfg(test)]
 mod find_suspects_tests;
 #[cfg(test)]

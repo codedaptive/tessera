@@ -1,7 +1,6 @@
 use super::{StoreFacts, SuspectFacts};
 use super::test_reads::{node, FakeReads};
 use resolve_base::context::MemoryContext;
-use store::StoreError;
 
 #[test]
 fn unit_a_std_names_are_language_scoped() {
@@ -63,15 +62,10 @@ fn unit_a_imports_keep_only_import_nodes_in_read_order() {
 }
 
 #[test]
-fn unit_a_failures_return_neutral_and_take_first_error_once() {
+fn unit_a_failures_return_neutral() {
     let reads = FakeReads { fail_name: true, fail_file: true, ..Default::default() };
     let context = MemoryContext::default();
     let facts = StoreFacts::new(&reads, &context);
     assert_eq!(facts.definitions("f", "rust"), 0);
     assert!(facts.imports("a.rs").is_empty());
-    assert!(matches!(facts.take_error(), Some(StoreError::NoIndex { path }) if path == std::path::Path::new("name-error")));
-    assert!(facts.take_error().is_none());
-    assert!(facts.imports("a.rs").is_empty());
-    assert!(matches!(facts.take_error(), Some(StoreError::InvalidPath { path }) if path == std::path::Path::new("file-error")));
-    assert!(facts.take_error().is_none());
 }
