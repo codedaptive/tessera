@@ -74,15 +74,19 @@ fn a_file_level_language_is_recorded_without_nodes_or_errors() {
 
 #[test]
 fn a_language_no_extractor_serves_is_recorded_with_a_warning() {
-    let root = temp_dir("extract-one-solidity");
-    write(&root, "Token.sol", b"contract Token { function mint() public {} }\n");
-    let bundle = one(&root, "Token.sol");
+    let root = temp_dir("extract-one-cobol");
+    write(
+        &root,
+        "PAYROLL.cbl",
+        b"       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PAYROLL.\n       PROCEDURE DIVISION.\n           STOP RUN.\n",
+    );
+    let bundle = one(&root, "PAYROLL.cbl");
     assert_eq!(bundle.outcome, FileOutcome::Unsupported);
     assert!(bundle.nodes.is_empty());
     assert_eq!(bundle.errors.len(), 1);
     assert_eq!(bundle.errors[0].severity, Severity::Warning);
     let record = bundle.record.unwrap();
-    assert_eq!((record.language, record.node_count), (Language::Solidity, 0));
+    assert_eq!((record.language, record.node_count), (Language::Cobol, 0));
     assert_eq!(record.errors.unwrap()[0].code.as_deref(), Some("no_extractor"));
 }
 
