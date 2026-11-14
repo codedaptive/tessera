@@ -5,7 +5,7 @@ fn spaces(n: usize) -> String {
 }
 
 #[test]
-fn comments_are_blanked_with_their_newlines_kept() {
+fn zut_comments_are_blanked_with_their_newlines_kept() {
     let src = "a // use x;\nb /* c /* d */ e */ f";
     let out = blank_rust_code(src);
     assert_eq!(out.len(), src.len());
@@ -13,7 +13,7 @@ fn comments_are_blanked_with_their_newlines_kept() {
 }
 
 #[test]
-fn string_and_raw_string_contents_are_blanked_but_their_quotes_stay() {
+fn zut_string_and_raw_string_contents_are_blanked_but_their_quotes_stay() {
     assert_eq!(blank_rust_code(r#"x("a\"b{")"#), r#"x("     ")"#);
     assert_eq!(
         blank_rust_code("r##\"use \"# x;\"## y"),
@@ -23,14 +23,14 @@ fn string_and_raw_string_contents_are_blanked_but_their_quotes_stay() {
 }
 
 #[test]
-fn character_literals_are_blanked_and_lifetimes_kept() {
+fn zut_character_literals_are_blanked_and_lifetimes_kept() {
     assert_eq!(blank_rust_code("f('{', '\\'', 'a)"), "f(' ', '  ', 'a)");
     assert_eq!(blank_rust_code("fn f<'a>(x: &'a u8) {}"), "fn f<'a>(x: &'a u8) {}");
     assert_eq!(blank_rust_code("'é' x"), "'  ' x");
 }
 
 #[test]
-fn a_multibyte_string_keeps_its_byte_length() {
+fn zut_a_multibyte_string_keeps_its_byte_length() {
     let src = "let s = \"🦀Я\"; f();";
     let out = blank_rust_code(src);
     assert_eq!(out.len(), src.len());
