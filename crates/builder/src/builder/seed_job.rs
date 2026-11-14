@@ -23,9 +23,11 @@ use ::watch_sync::WatchSyncError;
 /// release of that hold waits for this job (`release_root`), so the store stays open for the whole copy
 /// (seed_from_sibling.rs:36-39). Otherwise the seed fences the source on its own.
 ///
-/// Refuses before copying when the job names no source, or the source or the target is fenced for removal. A seed
-/// that fails is logged; it is not remembered as a failed build. Whatever the outcome, the target stops counting
-/// as building.
+/// Refuses before copying when the job names no source, or the source or the target is fenced for removal. Every
+/// failure (a refusal, the seed's error, the registration's) is logged once, as "Could not seed {target} from
+/// {source}: {message}" (with no source, the target and the message only), except a target that already has an
+/// index (`SeedError::TargetTaken`), as the fork's caller does (seed.ts:1156-1158); the job's waiter logs nothing.
+/// A failed seed is not remembered as a failed build. Whatever the outcome, the target stops counting as building.
 pub(super) fn seed_job(shared: &ServiceShared, job: &QueuedJob) -> Result<(), WatchSyncError> {
     run(
         shared,
@@ -79,24 +81,23 @@ where
     R: FnOnce(&Path, &RegisterOptions) -> std::io::Result<()>,
     C: FnOnce(&Path) -> Option<PathBuf>,
 {
-    let source = job
-        .also_roots
-        .first()
-        .ok_or_else(|| WatchSyncError::Failed("a seed job names no source".into()))?;
-    let store = source_store(shared, source, &job.root)?;
+    let Some(source) = job.also_roots.first() else {
+        return Err(failed(shared, &job.root, "a seed job names no source".into()));
+    };
     let target = Path::new(&job.root);
-    let seeded = seed(Path::new(source), target, store.as_deref()).map_err(|e| {
-        shared.log(&format!("Could not seed {} from {source}: {e}", job.root));
-        WatchSyncError::Failed(e.to_string())
+    let failed_from = |message: String| failed(shared, &format!("{} from {source}", job.root), message);
+    let store = source_store(shared, source, &job.root).map_err(failed_from)?;
+    let seeded = seed(Path::new(source), target, store.as_deref()).map_err(|e| match e {
+        SeedError::TargetTaken(_) => WatchSyncError::Failed(e.to_string()),
+        e => failed_from(e.to_string()),
     })?;
     let options = RegisterOptions {
         seeded: true,
         common_dir: common_dir(target).map(|dir| dir.to_string_lossy().into_owned()),
         seed_nonce: Some(seeded.nonce),
     };
-    register(target, &options).map_err(|e| {
-        WatchSyncError::Failed(format!("registering the seeded index of {}: {e}", job.root))
-    })?;
+    register(target, &options)
+        .map_err(|e| failed_from(format!("registering the seeded index of {}: {e}", job.root)))?;
     let method = match seeded.method {
         SeedMethod::Clone => "clone",
         SeedMethod::Copy => "copy",
@@ -105,12 +106,18 @@ where
     Ok(())
 }
 
+/// Logs "Could not seed {what}: {message}" and gives the job's `Failed`.
+fn failed(shared: &ServiceShared, what: &str, message: String) -> WatchSyncError {
+    shared.log(&format!("Could not seed {what}: {message}"));
+    WatchSyncError::Failed(message)
+}
+
 /// Under the service lock: refuses a source or target fenced for removal, else the source's store when this
 /// builder owns an open hold of it.
-fn source_store(shared: &ServiceShared, source: &str, target: &str) -> Result<Option<Arc<Store>>, WatchSyncError> {
+fn source_store(shared: &ServiceShared, source: &str, target: &str) -> Result<Option<Arc<Store>>, String> {
     let state = shared.lock();
-    state.fences.refuse_if_removing(source).map_err(WatchSyncError::Failed)?;
-    state.fences.refuse_if_removing(target).map_err(WatchSyncError::Failed)?;
+    state.fences.refuse_if_removing(source)?;
+    state.fences.refuse_if_removing(target)?;
     Ok(state
         .holds
         .get(&root_key(Path::new(source)))

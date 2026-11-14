@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use super::await_job::await_job;
+use super::await_job_until::await_job_until;
 use super::hold_result::HoldResult;
 use super::hold_root::hold_root;
 use super::process_env::process_env;
@@ -19,12 +19,13 @@ use ::store::location::is_initialized;
 
 /// Seeds the git worktree `path` is in from its nearest indexed sibling worktree, as a `Seed` job, and answers for
 /// it; `None` when seeding does not apply (switched off, no sibling to copy, the copy-in path refused), so the
-/// caller goes on to the cold build. A seed that finishes within the open wait answers `ready` once the worktree is
-/// held (Q1: there is no `seeded` kind; the fork's server reads `seeded` as `ready`, client.ts:568), or `building`
-/// when a rebuild holds it; one still queued or running answers `building`, as does a worktree whose seed or cold
-/// build is already under way. A seed that failed answers `none`, naming the worktree unless another process gave
-/// it an index meanwhile (seed.ts:1156): with a sibling to copy, a cold build is never queued (seed.ts:1167), and
-/// no failed build is recorded, so the next call tries the copy again.
+/// caller goes on to the cold build. The seed is waited for at most the open wait. One that finishes within it
+/// answers `ready` once the worktree is held (there is no `seeded` kind: the fork's server reads `seeded` as `ready`,
+/// client.ts:568), or `building` when a rebuild holds it; one still queued or running when the wait ends answers
+/// `building`, as does a worktree whose seed or cold build is already under way. A seed that failed answers `none`,
+/// naming the worktree unless another process gave it an index meanwhile (seed.ts:1156); the seed job logs the
+/// failure, not this wait. With a sibling to copy, a cold build is never queued (seed.ts:1167), and no failed build
+/// is recorded, so the next call tries the copy again.
 pub(super) fn seed_or_build(shared: &ServiceShared, path: &Path) -> Option<EnsureOutcome> {
     seed_or_build_from(shared, path, &process_env, &|path| nearest_source(shared, path))
 }
@@ -70,8 +71,8 @@ fn nearest_source(shared: &ServiceShared, path: &Path) -> Option<(PathBuf, PathB
     Some((worktree, source))
 }
 
-/// Queues `worktree`'s seed from `source` (also a job of `source`, so its removal waits for the copy) and waits at
-/// most the open wait for it: the fork's `runSeed` (builder/seed-host.ts:114-148).
+/// Queues `worktree`'s seed from `source` (also a job of `source`, so its removal waits for the copy) and waits for
+/// it until the open wait, counted from the queueing, has passed: the fork's `runSeed` (builder/seed-host.ts:114-148).
 fn run_seed(shared: &ServiceShared, worktree: &Path, source: &Path) -> EnsureOutcome {
     let key = root_key(worktree);
     let mut state = shared.lock();
@@ -90,10 +91,8 @@ fn run_seed(shared: &ServiceShared, worktree: &Path, source: &Path) -> EnsureOut
     state.building.insert(key.clone());
     shared.notify();
     let deadline = Instant::now() + shared.options.timing.open_wait;
-    let (state, outcome) = await_job(shared, state, &id, &|_| {
-        (Instant::now() >= deadline).then(|| "the seed outlasted the open wait".to_string())
-    });
-    // An abandoned wait is a `Failed` too: a job still in the queue is one that has not finished.
+    let (state, outcome) = await_job_until(shared, state, &id, Some(deadline), &|_| None);
+    // A wait that ended at the deadline or a stop is a `Failed` too: a job still in the queue has not finished.
     let queue = state.queue.state();
     if queue.running.iter().chain(&queue.waiting).any(|job| job.id == id) {
         return EnsureOutcome::Building { root: key };
@@ -104,8 +103,7 @@ fn run_seed(shared: &ServiceShared, worktree: &Path, source: &Path) -> EnsureOut
             HoldResult::Rebuilding => EnsureOutcome::Building { root: key },
             HoldResult::Held | HoldResult::Opening | HoldResult::Failed(_) => EnsureOutcome::Ready { root: key },
         },
-        Err(e) => {
-            shared.log(&format!("Could not seed {key} from {}: {}", source.display(), e.message()));
+        Err(_) => {
             let worktree = (!is_initialized(worktree)).then_some(key);
             EnsureOutcome::NoIndex { worktree, unbuilt: None }
         }

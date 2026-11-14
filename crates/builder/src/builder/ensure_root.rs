@@ -23,8 +23,8 @@ use crate::JobKind;
 /// ran, or is queued behind a running job, or another process writes the root (the server opens read-only what is
 /// on disk). A watcher parked by lock contention is re-armed first.
 ///
-/// The worktree-seed feature brings the rest of the fork's root choice: the session anchor, refusing an unsafe
-/// root, a git repository nested in an indexed one, an abandoned index.
+/// The rest of the fork's root choice is not here yet: the session anchor, refusing an unsafe root, a git repository
+/// nested in an indexed one, an abandoned index.
 pub(super) fn ensure_root(shared: &ServiceShared, project_path: &str) -> EnsureOutcome {
     let path = canonical_path(Path::new(project_path));
     if !path.is_dir() {

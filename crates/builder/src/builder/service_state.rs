@@ -6,7 +6,7 @@ use super::hold::Hold;
 use super::job_outcome::JobOutcome;
 use super::maintenance::StepOutcome;
 use super::RebuildFences;
-use crate::BuilderQueue;
+use crate::{BuilderQueue, JobKind};
 
 /// The queue, the rebuild fences, the held roots by canonical root, the roots whose seed or cold build is queued or
 /// running (the fork's `BuilderSeedHost.cold`) and those whose build failed in this builder (not built again until it
@@ -37,14 +37,14 @@ pub(super) struct ServiceState {
 }
 
 impl ServiceState {
-    /// A state over `queue`, with every cold build a previous builder left queued counted as building.
+    /// A state over `queue`, with every seed and cold build a previous builder left queued counted as building.
     pub(super) fn new(queue: BuilderQueue) -> ServiceState {
         let left = queue.state();
         let building = left
             .running
             .iter()
             .chain(&left.waiting)
-            .filter(|job| job.kind.is_cold())
+            .filter(|job| job.kind.is_cold() || job.kind == JobKind::Seed)
             .map(|job| job.root.clone())
             .collect();
         ServiceState {

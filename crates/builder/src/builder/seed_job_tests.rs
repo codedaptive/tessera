@@ -61,7 +61,7 @@ fn clone_is_named_in_the_success_log() {
 }
 
 #[test]
-fn seed_error_is_logged_without_registering_or_remembering_a_failed_build() {
+fn seed_error_is_logged_once_without_registering_or_remembering_a_failed_build() {
     let (shared, recorded) = idle_shared("seed-job-failed");
     shared.lock().building.insert("/t".into());
     let registered = Cell::new(false);
@@ -78,7 +78,7 @@ fn seed_error_is_logged_without_registering_or_remembering_a_failed_build() {
 fn source_fenced_for_removal_refuses_before_seed_and_clears_building() {
     let source = temp_dir("seed-job-fenced-source");
     let source = std::fs::canonicalize(&*source).unwrap().to_string_lossy().into_owned();
-    let (shared, _) = idle_shared("seed-job-fenced-source");
+    let (shared, recorded) = idle_shared("seed-job-fenced-source");
     {
         let mut state = shared.lock();
         state.building.insert("/t".into());
@@ -88,6 +88,8 @@ fn source_fenced_for_removal_refuses_before_seed_and_clears_building() {
         |_, _| panic!("register called"), |_| panic!("common_dir called"));
     shared.lock().fences.release_all();
     assert_eq!(result, Err(WatchSyncError::Failed(format!("the index of {source} is being removed"))));
+    let logged = format!("Could not seed /t from {source}: the index of {source} is being removed");
+    assert_eq!(recorded.logs.all(), vec![logged]);
     cleared(&shared, "/t");
 }
 
@@ -95,7 +97,7 @@ fn source_fenced_for_removal_refuses_before_seed_and_clears_building() {
 fn target_fenced_for_removal_refuses_before_seed_and_clears_building() {
     let target = temp_dir("seed-job-fenced-target");
     let target = std::fs::canonicalize(&*target).unwrap().to_string_lossy().into_owned();
-    let (shared, _) = idle_shared("seed-job-fenced-target");
+    let (shared, recorded) = idle_shared("seed-job-fenced-target");
     {
         let mut state = shared.lock();
         state.building.insert(target.clone());
@@ -105,27 +107,46 @@ fn target_fenced_for_removal_refuses_before_seed_and_clears_building() {
         |_, _| panic!("register called"), |_| panic!("common_dir called"));
     shared.lock().fences.release_all();
     assert_eq!(result, Err(WatchSyncError::Failed(format!("the index of {target} is being removed"))));
+    let logged = format!("Could not seed {target} from /s: the index of {target} is being removed");
+    assert_eq!(recorded.logs.all(), vec![logged]);
     cleared(&shared, &target);
 }
 
 #[test]
-fn registration_error_is_reported_and_building_is_cleared() {
-    let (shared, _) = idle_shared("seed-job-registration-error");
+fn registration_error_is_logged_once_and_building_is_cleared() {
+    let (shared, recorded) = idle_shared("seed-job-registration-error");
     shared.lock().building.insert("/t".into());
     let result = seed_job_with(&shared, &job(Some("/s"), "/t"), |_, _, _| {
         Ok(SeedResult { method: SeedMethod::Copy, nonce: "n1".into() })
     }, |_, _| Err(std::io::Error::other("registry unavailable")), |_| None);
-    assert!(matches!(result, Err(WatchSyncError::Failed(message)) if message.contains("registry unavailable")));
+    assert_eq!(result, Err(WatchSyncError::Failed("registering the seeded index of /t: registry unavailable".into())));
+    assert_eq!(
+        recorded.logs.all(),
+        vec!["Could not seed /t from /s: registering the seeded index of /t: registry unavailable"]
+    );
     cleared(&shared, "/t");
 }
 
 #[test]
 fn missing_source_refuses_before_seed_and_clears_building() {
-    let (shared, _) = idle_shared("seed-job-no-source");
+    let (shared, recorded) = idle_shared("seed-job-no-source");
     shared.lock().building.insert("/t".into());
     let result = seed_job_with(&shared, &job(None, "/t"), |_, _, _| panic!("seed called"),
         |_, _| panic!("register called"), |_| panic!("common_dir called"));
     assert_eq!(result, Err(WatchSyncError::Failed("a seed job names no source".into())));
+    assert_eq!(recorded.logs.all(), vec!["Could not seed /t: a seed job names no source"]);
+    cleared(&shared, "/t");
+}
+
+#[test]
+fn a_target_that_already_has_an_index_fails_without_a_log() {
+    let (shared, recorded) = idle_shared("seed-job-target-taken");
+    shared.lock().building.insert("/t".into());
+    let result = seed_job_with(&shared, &job(Some("/s"), "/t"), |_, _, _| {
+        Err(SeedError::TargetTaken(PathBuf::from("/t")))
+    }, |_, _| panic!("register called"), |_| None);
+    assert_eq!(result, Err(WatchSyncError::Failed("/t already has an index".into())));
+    assert!(recorded.logs.all().is_empty(), "logged: {:?}", recorded.logs.all());
     cleared(&shared, "/t");
 }
 

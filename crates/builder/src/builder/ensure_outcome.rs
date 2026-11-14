@@ -7,7 +7,7 @@ use super::UnbuiltDirectory;
 /// `ready`: the root has its own index, which the builder holds (its writable open was waited for at most the open
 /// wait, so it may still be queued, or another live process writes the root); `building`: its cold build is queued
 /// or running, here or in another process; `none`: nothing to serve, with optional notes for the caller. `ready` also
-/// answers a worktree just seeded from a sibling worktree and now held: there is no `seeded` kind (Q1; the fork's
+/// answers a worktree just seeded from a sibling worktree and now held: there is no `seeded` kind (the fork's
 /// server reads `seeded` as `ready`, client.ts:568). `building` also answers a seed still queued or running.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]

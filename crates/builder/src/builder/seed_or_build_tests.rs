@@ -37,71 +37,6 @@ fn finish_seed(shared: Arc<ServiceShared>, outcome: JobOutcome) -> JoinHandle<Qu
 }
 
 #[test]
-fn successful_seed_answers_ready_and_queues_only_one_seed_for_the_source() {
-    let wt = temp_dir("seed-decision-ready-wt");
-    let source = temp_dir("seed-decision-ready-source");
-    let shared = shared("seed-decision-ready", Duration::from_secs(1));
-    let runner = finish_seed(Arc::clone(&shared), Ok(None));
-    let outcome = seed_or_build_with(&shared, &wt, &|_| None, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
-    let seed = runner.join().unwrap();
-    let key = root_key(&wt);
-    assert_eq!(outcome, Some(EnsureOutcome::Ready { root: key.clone() }));
-    assert_eq!(seed.kind, JobKind::Seed);
-    assert_eq!(seed.root, key);
-    assert_eq!(seed.also_roots, vec![root_key(&source)]);
-    assert!(seed.paths.is_empty());
-    let queue = shared.lock().queue.state();
-    assert_eq!(queue.waiting.iter().filter(|job| job.kind == JobKind::Seed).count(), 0);
-    assert!(queue.running.is_none());
-    assert!(queue.waiting.iter().all(|job| job.kind != JobKind::ColdBuild));
-    assert_eq!(queue.waiting.iter().filter(|job| job.kind == JobKind::Open).count(), 1);
-}
-
-#[test]
-fn another_call_while_seed_is_queued_answers_building_without_a_duplicate() {
-    let wt = temp_dir("seed-decision-repeat-wt");
-    let source = temp_dir("seed-decision-repeat-source");
-    let shared = shared("seed-decision-repeat", Duration::from_millis(20));
-    let find = |_: &Path| Some((wt.to_path_buf(), source.to_path_buf()));
-    let expected = Some(EnsureOutcome::Building { root: root_key(&wt) });
-    assert_eq!(seed_or_build_with(&shared, &wt, &|_| None, &find), expected);
-    assert_eq!(seed_or_build_with(&shared, &wt, &|_| None, &find), expected);
-    let queue = shared.lock().queue.state();
-    assert!(queue.running.is_none());
-    assert_eq!(queue.waiting.len(), 1);
-    assert_eq!(queue.waiting[0].kind, JobKind::Seed);
-}
-
-#[test]
-fn failed_seed_without_an_index_answers_no_index_without_recording_a_failed_build() {
-    let wt = temp_dir("seed-decision-failed-wt");
-    let source = temp_dir("seed-decision-failed-source");
-    let shared = shared("seed-decision-failed", Duration::from_secs(1));
-    let runner = finish_seed(Arc::clone(&shared), Err(WatchSyncError::Failed("x".into())));
-    let outcome = seed_or_build_with(&shared, &wt, &|_| None, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
-    assert_eq!(runner.join().unwrap().kind, JobKind::Seed);
-    assert_eq!(outcome, Some(EnsureOutcome::NoIndex { worktree: Some(root_key(&wt)), unbuilt: None }));
-    let state = shared.lock();
-    assert!(state.failed_builds.is_empty());
-    let queue = state.queue.state();
-    assert!(queue.running.iter().chain(&queue.waiting).all(|job| job.kind != JobKind::ColdBuild));
-}
-
-#[test]
-fn unfinished_seed_answers_building_and_remains_waiting() {
-    let wt = temp_dir("seed-decision-wait-wt");
-    let source = temp_dir("seed-decision-wait-source");
-    let shared = shared("seed-decision-wait", Duration::from_millis(20));
-    let outcome = seed_or_build_with(&shared, &wt, &|_| None, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
-    assert_eq!(outcome, Some(EnsureOutcome::Building { root: root_key(&wt) }));
-    let queue = shared.lock().queue.state();
-    assert!(queue.running.is_none());
-    assert_eq!(queue.waiting.len(), 1);
-    assert_eq!(queue.waiting[0].kind, JobKind::Seed);
-    assert_eq!(queue.waiting[0].root, root_key(&wt));
-}
-
-#[test]
 fn disabling_auto_seed_skips_source_lookup_and_queues_nothing() {
     let wt = temp_dir("seed-decision-disabled-wt");
     let shared = shared("seed-decision-disabled", Duration::from_millis(20));
@@ -118,20 +53,6 @@ fn disabling_auto_seed_skips_source_lookup_and_queues_nothing() {
 }
 
 #[test]
-fn zero_auto_seed_knob_still_queues_a_seed() {
-    let wt = temp_dir("seed-decision-zero-wt");
-    let source = temp_dir("seed-decision-zero-source");
-    let shared = shared("seed-decision-zero", Duration::from_millis(20));
-    let outcome = seed_or_build_with(&shared, &wt, &|name| {
-        (name == "CODEGRAPH_NO_AUTO_SEED").then(|| "0".to_string())
-    }, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
-    assert_eq!(outcome, Some(EnsureOutcome::Building { root: root_key(&wt) }));
-    let queue = shared.lock().queue.state();
-    assert_eq!(queue.waiting.len(), 1);
-    assert_eq!(queue.waiting[0].kind, JobKind::Seed);
-}
-
-#[test]
 fn no_source_answers_none_and_queues_nothing() {
     let wt = temp_dir("seed-decision-no-source-wt");
     let shared = shared("seed-decision-no-source", Duration::from_millis(20));
@@ -144,4 +65,87 @@ fn no_source_answers_none_and_queues_nothing() {
     assert_eq!(outcome, None);
     assert!(called.get());
     assert_eq!(shared.lock().queue.state().waiting.len(), 0);
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn successful_seed_answers_ready_and_queues_only_one_seed_for_the_source() {
+        let wt = temp_dir("seed-decision-ready-wt");
+        let source = temp_dir("seed-decision-ready-source");
+        let shared = shared("seed-decision-ready", Duration::from_secs(1));
+        let runner = finish_seed(Arc::clone(&shared), Ok(None));
+        let outcome = seed_or_build_with(&shared, &wt, &|_| None, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
+        let seed = runner.join().unwrap();
+        let key = root_key(&wt);
+        assert_eq!(outcome, Some(EnsureOutcome::Ready { root: key.clone() }));
+        assert_eq!(seed.kind, JobKind::Seed);
+        assert_eq!(seed.root, key);
+        assert_eq!(seed.also_roots, vec![root_key(&source)]);
+        assert!(seed.paths.is_empty());
+        let queue = shared.lock().queue.state();
+        assert_eq!(queue.waiting.iter().filter(|job| job.kind == JobKind::Seed).count(), 0);
+        assert!(queue.running.is_none());
+        assert!(queue.waiting.iter().all(|job| job.kind != JobKind::ColdBuild));
+        assert_eq!(queue.waiting.iter().filter(|job| job.kind == JobKind::Open).count(), 1);
+    }
+
+    #[test]
+    fn another_call_while_seed_is_queued_answers_building_without_a_duplicate() {
+        let wt = temp_dir("seed-decision-repeat-wt");
+        let source = temp_dir("seed-decision-repeat-source");
+        let shared = shared("seed-decision-repeat", Duration::from_millis(20));
+        let find = |_: &Path| Some((wt.to_path_buf(), source.to_path_buf()));
+        let expected = Some(EnsureOutcome::Building { root: root_key(&wt) });
+        assert_eq!(seed_or_build_with(&shared, &wt, &|_| None, &find), expected);
+        assert_eq!(seed_or_build_with(&shared, &wt, &|_| None, &find), expected);
+        let queue = shared.lock().queue.state();
+        assert!(queue.running.is_none());
+        assert_eq!(queue.waiting.len(), 1);
+        assert_eq!(queue.waiting[0].kind, JobKind::Seed);
+    }
+
+    #[test]
+    fn failed_seed_without_an_index_answers_no_index_without_recording_a_failed_build() {
+        let wt = temp_dir("seed-decision-failed-wt");
+        let source = temp_dir("seed-decision-failed-source");
+        let shared = shared("seed-decision-failed", Duration::from_secs(1));
+        let runner = finish_seed(Arc::clone(&shared), Err(WatchSyncError::Failed("x".into())));
+        let outcome = seed_or_build_with(&shared, &wt, &|_| None, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
+        assert_eq!(runner.join().unwrap().kind, JobKind::Seed);
+        assert_eq!(outcome, Some(EnsureOutcome::NoIndex { worktree: Some(root_key(&wt)), unbuilt: None }));
+        let state = shared.lock();
+        assert!(state.failed_builds.is_empty());
+        let queue = state.queue.state();
+        assert!(queue.running.iter().chain(&queue.waiting).all(|job| job.kind != JobKind::ColdBuild));
+    }
+
+    #[test]
+    fn unfinished_seed_answers_building_and_remains_waiting() {
+        let wt = temp_dir("seed-decision-wait-wt");
+        let source = temp_dir("seed-decision-wait-source");
+        let shared = shared("seed-decision-wait", Duration::from_millis(20));
+        let outcome = seed_or_build_with(&shared, &wt, &|_| None, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
+        assert_eq!(outcome, Some(EnsureOutcome::Building { root: root_key(&wt) }));
+        let queue = shared.lock().queue.state();
+        assert!(queue.running.is_none());
+        assert_eq!(queue.waiting.len(), 1);
+        assert_eq!(queue.waiting[0].kind, JobKind::Seed);
+        assert_eq!(queue.waiting[0].root, root_key(&wt));
+    }
+
+    #[test]
+    fn zero_auto_seed_knob_still_queues_a_seed() {
+        let wt = temp_dir("seed-decision-zero-wt");
+        let source = temp_dir("seed-decision-zero-source");
+        let shared = shared("seed-decision-zero", Duration::from_millis(20));
+        let outcome = seed_or_build_with(&shared, &wt, &|name| {
+            (name == "CODEGRAPH_NO_AUTO_SEED").then(|| "0".to_string())
+        }, &|_| Some((wt.to_path_buf(), source.to_path_buf())));
+        assert_eq!(outcome, Some(EnsureOutcome::Building { root: root_key(&wt) }));
+        let queue = shared.lock().queue.state();
+        assert_eq!(queue.waiting.len(), 1);
+        assert_eq!(queue.waiting[0].kind, JobKind::Seed);
+    }
 }
