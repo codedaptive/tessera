@@ -1,13 +1,13 @@
-//! The scenario verbs through tool/tool.sh: `jobs` and `open-dbs [server|builder]` answer from the state dir, a fresh
-//! `call` is skipped, an `index` under PARITY_COLD_BUILD_DELAY_MS runs with it as CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS,
-//! and PARITY_IDLE_MS reaches Tessera as CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS. Where no call is due, the fake's log must
-//! stay empty.
+//! The scenario verbs through tool/tool.sh: `jobs` and `open-dbs [server|builder]` answer from the state dir, a
+//! `call` reaches Tessera's botlink unchanged, an `index` under PARITY_COLD_BUILD_DELAY_MS runs with it as
+//! CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS, and PARITY_IDLE_MS reaches Tessera as CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS.
+//! Where no call is due, the fake's log must stay empty.
 use std::path::Path;
 
 use serde_json::json;
 
 use super::{
-    detached_holder, fake_calls, last_line, mcp_result, run_adapter, side_dir, side_env, side_path, AdapterRun,
+    detached_holder, fake_calls, mcp_result, run_adapter, side_dir, side_env, side_path, AdapterRun,
     Leftovers,
 };
 use crate::test_dir::TestDir;
@@ -19,12 +19,6 @@ fn env_with(root: &Path, extra: &[(&str, &str)]) -> Vec<(String, String)> {
     env.push(("PATH".to_string(), path));
     env.extend(extra.iter().map(|(k, v)| (k.to_string(), v.to_string())));
     env
-}
-
-fn assert_skipped_without_a_call(root: &Path, run: &AdapterRun, reason: &str) {
-    assert_eq!((run.code, run.stdout.as_str()), (4, ""), "{run:?}");
-    assert_eq!(last_line(&run.stderr), format!("tessera: skipped: not served: {reason}"));
-    assert!(fake_calls(root).is_empty(), "Tessera was called");
 }
 
 #[test]
@@ -75,18 +69,30 @@ fn idle_ms_reaches_tessera_only_when_set() {
 }
 
 #[test]
-fn a_fresh_call_is_skipped_and_a_non_fresh_one_is_sent() {
-    let dir = side_dir("scenario-fresh");
+fn a_call_is_sent_unchanged() {
+    let dir = side_dir("scenario-call");
     let repo = side_path(&dir.path, "repo");
-    let fresh = json!({"projectPath": repo, "fresh": true}).to_string();
-    let run = run_adapter(&dir.path, &["call", &repo, "codegraph_status", &fresh], &env_with(&dir.path, &[]));
-    assert_skipped_without_a_call(&dir.path, &run, "fresh");
-
     let stale = json!({"projectPath": repo, "fresh": false}).to_string();
     run_adapter(&dir.path, &["call", &repo, "codegraph_status", &stale], &env_with(&dir.path, &[]));
     let calls = fake_calls(&dir.path);
     assert_eq!(calls.len(), 1, "{calls:?}");
     assert_eq!(calls[0].args, ["botlink", "call", "codegraph_status", stale.as_str()]);
+}
+
+/// A `call` asking for `fresh: true` reaches botlink with its JSON unchanged and is not skipped (parity-route-served-2,
+/// contract 5).
+#[test]
+fn a_fresh_call_is_sent_unchanged() {
+    let dir = side_dir("scenario-call-fresh");
+    let repo = side_path(&dir.path, "repo");
+    dir.write("fake/reply", &mcp_result("an answer", false));
+    let fresh = json!({"projectPath": repo, "fresh": true}).to_string();
+    let run = run_adapter(&dir.path, &["call", &repo, "codegraph_status", &fresh], &env_with(&dir.path, &[]));
+    assert_eq!(run.code, 0, "{run:?}");
+    assert!(!run.stderr.contains("skipped"), "{run:?}");
+    let calls = fake_calls(&dir.path);
+    assert_eq!(calls.len(), 1, "{calls:?}");
+    assert_eq!(calls[0].args, ["botlink", "call", "codegraph_status", fresh.as_str()]);
 }
 
 /// `index` of the side's repo with `extra` set; init answers, then status answers ready at once.

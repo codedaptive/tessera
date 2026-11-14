@@ -67,7 +67,7 @@ fn the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised() {
     let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
     assert_eq!(
         ids,
-        ["1", "2", "3", "4", "5", "6", "10", "15", "16", "18"]
+        ["1", "2", "3", "4", "5", "6", "10", "10", "10", "15", "16", "18"]
     );
     assert_eq!(
         rows[0].normalise,
@@ -95,11 +95,27 @@ fn the_checked_in_list_has_corpus_answers_and_rows_1_5_10_and_18_normalised() {
     );
     assert!(rows[6].answers.is_empty());
     assert_eq!(
-        rows[9].normalise,
+        rows[7].normalise,
+        Some((
+            "Backend:   PersistenceKit (SQLite) — full WAL + search sidecar".into(),
+            "Backend:   node:sqlite — built-in (full WAL)".into(),
+        ))
+    );
+    assert!(rows[7].answers.is_empty());
+    assert_eq!(
+        rows[8].normalise,
+        Some((
+            "\"backend\":\"PersistenceKit (SQLite) — full WAL + search sidecar\"".into(),
+            "\"backend\":\"node-sqlite\"".into(),
+        ))
+    );
+    assert!(rows[8].answers.is_empty());
+    assert_eq!(
+        rows[11].normalise,
         Some(("v0.1.0 (extraction ".into(), "v1.6.2 (extraction ".into()))
     );
-    assert!(rows[9].answers.is_empty());
-    let listed = [&rows[1], &rows[3], &rows[5], &rows[7], &rows[8]];
+    assert!(rows[11].answers.is_empty());
+    let listed = [&rows[1], &rows[3], &rows[5], &rows[9], &rows[10]];
     assert!(listed
         .iter()
         .all(|r| r.normalise.is_none() && r.answers.is_empty()));
