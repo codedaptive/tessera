@@ -1,5 +1,6 @@
 //! `is_receiver_less_call`: whether a call is written with no receiver.
 
+use super::super::ExactNameMemo;
 use super::is_receiver_less_at::is_receiver_less_at;
 use super::ref_line::ref_line;
 use ::resolve_base::context::ResolutionContext;
@@ -8,12 +9,12 @@ use ::shared::EdgeKind;
 use ::shared::ReferenceKind;
 
 /// Whether `r` is a `calls` reference written at its own name with no receiver (fork `isReceiverLessCall`,
-/// `name-matcher.ts:4539-4564`): its line read, then judged at `r`'s column by `is_receiver_less_at`. False for
-/// another reference kind, a dotted name, or a line the file lacks.
-pub(crate) fn is_receiver_less_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
+/// `name-matcher.ts:4539-4564`): its line read through `memo`, then judged at `r`'s column by `is_receiver_less_at`.
+/// False for another reference kind, a dotted name, or a line the file lacks.
+pub(crate) fn is_receiver_less_call(r: &UnresolvedRef, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> bool {
     let name = r.reference_name.as_str();
     if r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || name.contains('.') {
         return false;
     }
-    ref_line(r, ctx).is_some_and(|(line, at)| is_receiver_less_at(&line, at, name, r.language))
+    ref_line(r, ctx, memo).is_some_and(|(line, at)| is_receiver_less_at(&line, at, name, r.language))
 }

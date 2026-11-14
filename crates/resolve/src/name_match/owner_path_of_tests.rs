@@ -2,6 +2,7 @@
 //! `f2b04c92:src/resolution/name-matcher.ts` 29368–29396). Package clauses and qualified owners form the path,
 //! with repeated package owners dropped; exactly one matching candidate answers at 0.8, `qualified-name`.
 
+use crate::name_match::ExactNameMemo;
 use super::match_reference;
 use ::resolve_base::context::MemoryContext;
 use crate::rust::RustMemo;
@@ -63,7 +64,7 @@ fn ask(r: &UnresolvedRef, files: &[(&str, &str)], nodes: Vec<Node>) -> Option<Re
     for n in nodes {
         ctx.add_node(n);
     }
-    match_reference(r, &ctx, &SwiftMemo::default(), &RustMemo::default())
+    match_reference(r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
 }
 
 #[test]

@@ -2,6 +2,7 @@
 //! name gets the other type of that name the fork's `otherSupertypeNamed` picks (name-matcher.ts 29354). Driven through
 //! the public `match_reference` only.
 
+use crate::name_match::ExactNameMemo;
 use super::match_reference;
 use ::resolve_base::context::MemoryContext;
 use crate::rust::RustMemo;
@@ -41,7 +42,7 @@ fn answer(r: &UnresolvedRef, files: &[(&str, &str)], nodes: Vec<Node>) -> Option
     for n in nodes {
         ctx.add_node(n);
     }
-    match_reference(r, &ctx, &SwiftMemo::default(), &RustMemo::default())
+    match_reference(r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
 }
 
 #[test]

@@ -1,6 +1,7 @@
 //! `match_reference` enables the fuzzy last resort for Swift, Objective-C and Rust (fork `matchReferenceInner`
 //! step 4); Rust scope and call-shape guards reject ineligible namesakes.
 
+use crate::name_match::ExactNameMemo;
 use super::match_reference;
 use crate::rust::RustMemo;
 use crate::swift::type_visibility::SwiftMemo;
@@ -40,6 +41,7 @@ fn answer(r: &UnresolvedRef, nodes: Vec<Node>) -> Option<(String, ResolvedBy, f6
         &context_of(nodes),
         &SwiftMemo::default(),
         &RustMemo::default(),
+        &ExactNameMemo::default(),
     )
     .map(|m| (m.target_node_id, m.resolved_by, m.confidence))
 }
@@ -90,7 +92,7 @@ fn rust_call(
         caller_file,
         EdgeKind::Calls.into(),
     );
-    match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default())
+    match_reference(&r, &ctx, &SwiftMemo::default(), &RustMemo::default(), &ExactNameMemo::default())
         .and_then(|m| ctx.get_node_by_id(&m.target_node_id))
         .map(|n| (n.file_path, n.start_line))
 }

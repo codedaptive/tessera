@@ -30,8 +30,9 @@ impl ScalaSite<'_> {
             return true;
         };
         let owner = path.rsplit("::").next().unwrap_or(path);
-        let source = || ctx.read_file(&r.file_path).unwrap_or_default();
-        let imports = self.imports.get_or_init(|| ScalaImports::read(&source()));
+        let file = self.memo.file(ctx, &r.file_path);
+        let source = file.as_deref().map_or("", |f| f.text.as_str());
+        let imports = self.imports.get_or_init(|| ScalaImports::read(source));
         if imports.owners.iter().any(|o| o == owner)
             || imports.members.contains(&format!("{owner}.{}", r.reference_name))
             || !imports.values.is_empty()
@@ -40,7 +41,7 @@ impl ScalaSite<'_> {
         }
         if self
             .imported_supertypes
-            .get_or_init(|| scala_imported_supertypes(&source(), &imports.owners, ctx))
+            .get_or_init(|| scala_imported_supertypes(source, &imports.owners, ctx, self.memo))
             .contains(owner)
         {
             return true;

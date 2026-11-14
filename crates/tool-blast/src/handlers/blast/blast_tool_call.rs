@@ -19,6 +19,6 @@ impl Tool for BlastTool {
     }
 
     fn call_in_session(&self, call: &ToolCall, session: &SessionCall<'_>) -> Result<ToolResult, String> {
-        self.project.call_with_answer(call, session.has_builder, handle_blast)
+        self.project.call_with_session_answer(call, session, handle_blast)
     }
 }
