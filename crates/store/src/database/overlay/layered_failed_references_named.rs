@@ -16,6 +16,8 @@ impl LayeredStore {
     /// layer is written into the overlay), with layered row ids as `references_from` maps them. Every reference is
     /// paired with its from-node as the merged view answers it (one `nodes_by_ids` on the stack), so a base node the
     /// overlay replaced answers as the overlay's row; a reference whose from-node the merged view lacks is left out.
+    /// Known limit: the base's part comes from the base's own `failed_references_named`, which pairs on the base's
+    /// nodes, so a base failed reference whose from-node only the overlay holds is left out (a single index returns it).
     /// Ordered as `Store::failed_references_named`: by the name tail `park_references` stored, then row id.
     pub(super) fn layered_failed_references_named(
         &self,

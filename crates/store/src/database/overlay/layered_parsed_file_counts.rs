@@ -12,7 +12,8 @@ impl LayeredStore {
     /// `Store::parsed_file_counts` is. A hidden base file was parsed when its `node_count > 1` or a base node other
     /// than its file node lies in it (`ShadowedReads::nodes`), the rule `Store::parsed_file_counts` counts by.
     /// Known limit: a base node the overlay replaces at another path (`ShadowedReads::replaced`: one id at two paths,
-    /// which only a synthetic id can be) still counts toward its base file's parsed status.
+    /// which only a synthetic id can be) leaves its base file, which the overlay does not shadow, counted as parsed
+    /// through that node, where a single index has moved the node away.
     pub(super) fn layered_parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> {
         let shadow = self.shadowed_reads()?;
         let mut counts = self.base.parsed_file_counts()?;
