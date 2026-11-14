@@ -354,9 +354,6 @@ to both products, it brings its guards.
 
 **Bridge candidate order.** Bridge candidates are sorted by file path, then line, keeping index order on ties. The fork gives the same order (`getNodesByKind`, queries.ts:1545 `ORDER BY file_path, start_line, id`), so this is not a difference.
 
-Not yet ported in exact-name matching: the C# and Dart library candidate filters (FO-9b); the other per-language
-filters are (`exact_name_filters/`, FO-9).
-
 Deliberate divergences: path handling is project-relative strings (no `path` module, no absolute root); the
 pre-filter asks `get_nodes_by_name` instead of holding a name set; the per-language scope rules (`isVisibleAcrossFiles`'
 Go, Rust, Dart, C/C++, Lua, R, PHP and Java type-name, C#, Scala, Kotlin private-type, Svelte/Vue and ES-module clauses),
