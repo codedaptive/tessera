@@ -13,6 +13,7 @@ use ::cli_host::serve_direct;
 use ::cli_support::ServeEnv;
 
 use crate::blast_repo::BlastRepo;
+use crate::tool_status_changes::status_calls::status_calls;
 
 /// A committed repository holding `src/a.rs`, indexed.
 fn indexed_git_repo(label: &str) -> BlastRepo {
@@ -38,6 +39,9 @@ fn call_text(to_server: &mut std::io::PipeWriter, from_server: &mut impl BufRead
 #[test]
 fn tools_fresh_through_the_real_builder_syncs_an_edit_before_the_answer() {
     let repo = indexed_git_repo("fresh-served");
+    // The session runs in this process, and its shutdown (`serve_direct`'s `Engine::stop`) ends every status
+    // measurement in it; holding the status lock keeps that shutdown from cutting a status test's count short.
+    let _status = status_calls();
     let state: PathBuf = repo.root.parent().unwrap().join("state");
     let env = ServeEnv {
         state_dir: Some(state.display().to_string()),
