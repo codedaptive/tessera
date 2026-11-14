@@ -263,6 +263,7 @@ dependencies = [
  "tool-node",
  "tool-status",
  "tool-support",
+ "tool-suspects",
 ]
 
 [[package]]
