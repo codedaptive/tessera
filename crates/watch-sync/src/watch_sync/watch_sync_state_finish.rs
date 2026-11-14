@@ -24,9 +24,9 @@ impl WatchSyncState {
     /// re-arm, with no new full sync owed, ends the recovery and clears the degrade reason.
     ///
     /// Failed: nothing it covered leaves the banner set, its paths go back on the queue (a full sync is owed again),
-    /// and the streak of its mode grows (`NotHeld` counts as a plain failure; a plain failure also resets the contention streak, as the fork's does: it
-    /// is not contention). Past its budget the driver degrades and the reason is returned; otherwise the next try
-    /// waits `retry_delay` of the larger streak.
+    /// and the streak of its mode grows (`NotHeld` counts as a plain failure; a plain failure also resets the
+    /// contention streak, as the fork's does: it is not contention). Past its budget the driver degrades and the
+    /// reason is returned; otherwise the next try waits `retry_delay` of the larger streak.
     pub(super) fn finish(&mut self, error: Option<&WatchSyncError>, now: Instant) -> Option<String> {
         let flight = self.in_flight.take()?;
         let Some(error) = error else {
