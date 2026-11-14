@@ -1,7 +1,9 @@
 //! Graph-level queries: the fork's queries.ts (`GraphQueryManager`), one method per file, over the traversals.
 
+mod file_import_pairs;
 mod find_by_qualified_name;
 mod find_circular_dependencies;
+mod find_file_cycles;
 mod get_context;
 mod get_exported_symbols;
 mod get_file_dependencies;
@@ -14,13 +16,18 @@ mod graph_query_manager_new;
 mod graph_query_manager_traverser;
 mod node_context;
 mod node_metrics;
+pub use find_file_cycles::find_file_cycles;
 pub use graph_query_manager::GraphQueryManager;
 pub use node_context::NodeContext;
 pub use node_metrics::NodeMetrics;
 #[cfg(test)]
+mod file_import_pairs_tests;
+#[cfg(test)]
 mod find_by_qualified_name_tests;
 #[cfg(test)]
 mod find_circular_dependencies_tests;
+#[cfg(test)]
+mod find_file_cycles_tests;
 #[cfg(test)]
 mod get_context_tests;
 #[cfg(test)]
