@@ -11,29 +11,55 @@ function directoryIdentity(directory) {
 }
 
 function logNames(state) {
-  // Preserve every direct tool log, including rotated logs, not just the two known fork roles.
+  // Preserve every direct state log, including rotated logs, not just the two known fork roles.
   return fs.readdirSync(state).filter(name => /\.log(?:\..+)?$/.test(name)).sort();
 }
 
+// The state's direct logs keep their names. A clone or index resource's `.codegraph/errors.log`, where an
+// index run names the files it could not parse, becomes `<resource>-errors.log`. Every folder a source sits
+// in is listed with its identity, so the boundaries can prove none was replaced.
+function findSources(root, names) {
+  const sources = [];
+  const directories = [];
+  const watch = directory => directories.push({ directory, identity: directoryIdentity(directory) });
+  const state = path.join(root, 'state');
+  if (safe_path(state, true)) {
+    watch(state);
+    for (const name of logNames(state)) sources.push({ file: path.join(state, name), target: name });
+  }
+  for (const name of names.filter(name => name !== 'state' && name !== 'home')) {
+    const index = path.join(root, name, '.codegraph');
+    if (!safe_path(path.join(index, 'errors.log'), true)) continue;
+    watch(path.join(root, name));
+    watch(index);
+    sources.push({ file: path.join(index, 'errors.log'), target: `${name}-errors.log` });
+  }
+  const targets = sources.map(source => source.target);
+  const twice = targets.find((target, i) => targets.indexOf(target) !== i);
+  if (twice) throw new Error(`two tool logs would archive to one name: ${twice}`);
+  return { sources, directories };
+}
+
+const targetList = sources => JSON.stringify(sources.map(source => source.target));
+
 // Called only after confirmed stop. No disposable resource can be removed until every source
 // and exclusive copy has been re-read and checked against its complete pre-copy proof.
-export function archive_tool_logs(root, checkOwner) {
+export function archive_tool_logs(root, names, checkOwner) {
   try {
     checkOwner();
-    const state = path.join(root, 'state');
-    if (!safe_path(state, true)) return;
-    const stateIdentity = directoryIdentity(state);
+    const found = findSources(root, names);
     const sourceBoundary = () => {
       checkOwner();
-      if (directoryIdentity(state) !== stateIdentity) throw new Error(`state replaced: ${state}`);
+      for (const { directory, identity } of found.directories) {
+        if (directoryIdentity(directory) !== identity) throw new Error(`log folder replaced: ${directory}`);
+      }
     };
-    const names = logNames(state);
-    const sources = names.map(name => {
+    const sources = found.sources.map(source => {
       sourceBoundary();
-      return { name, proof: archive_read_log(path.join(state, name)) };
+      return { ...source, proof: archive_read_log(source.file) };
     });
     sourceBoundary();
-    if (names.length === 0) return; // A clone can fail before any tool has written a log.
+    if (sources.length === 0) return; // A clone can fail before any tool has written a log.
     const destination = path.join(root, 'tool-logs');
     if (safe_path(destination, true)) throw new Error(`unowned tool log archive exists: ${destination}`);
     // No recursive mkdir and no on-disk ownership marker: an existing empty folder is unowned too.
@@ -45,16 +71,16 @@ export function archive_tool_logs(root, checkOwner) {
         throw new Error(`tool log archive replaced: ${destination}`);
       }
     };
-    const copies = sources.map(({ name, proof }) => archive_copy_log(
-      path.join(state, name), path.join(destination, name), proof, boundary));
+    const copies = sources.map(({ file, target, proof }) => archive_copy_log(
+      file, path.join(destination, target), proof, boundary));
     boundary();
     for (let i = 0; i < sources.length; i++) {
       boundary();
-      archive_read_log(path.join(state, sources[i].name), sources[i].proof);
-      archive_read_log(path.join(destination, sources[i].name), copies[i]);
+      archive_read_log(sources[i].file, sources[i].proof);
+      archive_read_log(path.join(destination, sources[i].target), copies[i]);
     }
     boundary();
-    if (JSON.stringify(logNames(state)) !== JSON.stringify(names)) throw new Error('tool log set changed');
+    if (targetList(findSources(root, names).sources) !== targetList(sources)) throw new Error('tool log set changed');
     boundary();
   } catch (error) {
     throw new Error(`tool log archive failed; retaining sources and resources: ${error.message}`);

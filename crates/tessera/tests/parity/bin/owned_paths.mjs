@@ -28,7 +28,7 @@ function owned_paths([action, root, identity, ...names]) {
   checkOwnership(root, identity, names);
   if (action === 'check') return;
   if (action !== 'clean') throw new Error(`unknown resource operation: ${action}`);
-  archive_tool_logs(root, () => checkOwnership(root, identity, names));
+  archive_tool_logs(root, names, () =>checkOwnership(root, identity, names));
   checkOwnership(root, identity, names);
   for (const name of names) fs.rmSync(path.join(root, name), { recursive: true, force: true });
 }

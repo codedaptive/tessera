@@ -84,17 +84,21 @@ never reclaims it automatically. Reusable `fork`, `corpus` and language-sample c
 An exit trap handles success, early failure, HUP, INT and TERM. It proves the root's device/inode identity, then asks
 the adapter to stop. Only after confirmed stop does cleanup copy the state's direct `*.log` files (including rotated
 `*.log.*` files) into the retained `<run>/tool-logs/<basename>` artifacts. This includes the fork's `builder.log` and
-`server.log`, on both success and index failure. No state, home or named clone/index is removed until every log source
-and archive has been read completely and revalidated against its identity and SHA-256 proof. Sources are copied,
-never moved early: a failure on the last archive must not consume the first source.
+`server.log`, on both success and index failure. Each named clone/index (every disposable resource but state and home:
+repo and wt, or x, y and z) that holds a `.codegraph/errors.log` has it copied to `<run>/tool-logs/<name>-errors.log`;
+both the fork and Tessera write there the files an index run could not parse. A state log with the same name as such
+a copy fails cleanup explicitly. No state, home or named clone/index is removed until every log source and archive has
+been read completely and revalidated against its identity and SHA-256 proof. Sources are copied, never moved early: a
+failure on the last archive must not consume the first source.
 
-When there are logs to archive, cleanup creates the archive folder exclusively; an existing folder, even empty, is refused.
-Linked sources, destinations or ancestors, hard-linked/nonregular logs, changed boundaries and existing artifacts
-fail cleanup explicitly. Root identity and link-free state/archive directory identities are rechecked at archive
+When there are logs to archive, from state or any resource, cleanup creates the archive folder exclusively; an existing
+folder, even empty, is refused. Linked sources, destinations or ancestors, hard-linked/nonregular logs, changed
+boundaries and existing artifacts fail cleanup explicitly. Root identity and the link-free identities of the archive
+folder and of every folder a source sits in (state, each resource and its `.codegraph`) are rechecked at archive
 boundaries. Files are opened without following links, and destination files are created exclusively, never overwritten.
 An archive failure makes the run fail and keeps all source logs, state, home and repos. New partial artifacts may remain
 for inspection; cleanup never deletes them to roll back over a possibly replaced or unowned path. A run that failed
-before any log was created has nothing to archive.
+before any tool wrote a log has nothing to archive, and no `tool-logs` folder is created.
 
 After archive proof, cleanup removes only that owner's named clones/indexes, state and sandbox home. This includes
 builder-queue's x/y/z and worktree-copy's repo/wt. Raw/normalised answers, transcripts, archived logs and substitutions
