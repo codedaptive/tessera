@@ -52,6 +52,7 @@ mod unsupported_extension_count;
 mod watched;
 mod with_bundle_batch;
 mod with_cancel_mirror;
+mod with_cancel_mirror_waiting;
 mod write_bundles;
 pub use {
     extract_one::extract_one, file_bundle::FileBundle, file_outcome::FileOutcome, index_options::IndexOptions,
@@ -66,7 +67,7 @@ pub(crate) use {
     index_repo_with::index_repo_with, parse_budget::parse_budget, parse_timeout_entry::parse_timeout_entry,
     resolve_scoped_step::resolve_scoped_step, resolve_step::resolve_step, synthesis_step::synthesis_step,
     watched::{run_watched_pool, PoolClock, PoolEvents, SystemClock}, with_bundle_batch::with_bundle_batch,
-    with_cancel_mirror::with_cancel_mirror,
+    with_cancel_mirror::with_cancel_mirror, with_cancel_mirror_waiting::with_cancel_mirror_waiting,
 };
 #[cfg(test)]
 mod index_test_support;
@@ -112,6 +113,8 @@ mod scan_index_paths_tests;
 mod summarize_scan_skips_tests;
 #[cfg(test)]
 mod with_cancel_mirror_tests;
+#[cfg(test)]
+mod with_cancel_mirror_waiting_tests;
 #[cfg(test)]
 mod with_bundle_batch_tests;
 #[cfg(test)]
