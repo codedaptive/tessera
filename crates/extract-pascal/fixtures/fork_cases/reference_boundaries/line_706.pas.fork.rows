@@ -1,0 +1,21 @@
+"edge"	"class:TField"	"method:TField::Run"	"contains"
+"edge"	"class:TLocal"	"method:TLocal::Run"	"contains"
+"edge"	"class:TScoped"	"field:TScoped::Receiver"	"contains"
+"edge"	"class:TScoped"	"method:TScoped::UseLocalNested"	"contains"
+"edge"	"file:Unit1.pas"	"class:TField"	"contains"
+"edge"	"file:Unit1.pas"	"class:TLocal"	"contains"
+"edge"	"file:Unit1.pas"	"class:TScoped"	"contains"
+"edge"	"file:Unit1.pas"	"module:Scope"	"contains"
+"edge"	"method:TScoped::UseLocalNested"	"function:TScoped::UseLocalNested::Inner"	"contains"
+"node"	"class"	"TField"	"TField"	4	4	1	35	-	-	-	-	-
+"node"	"class"	"TLocal"	"TLocal"	5	5	1	35	-	-	-	-	-
+"node"	"class"	"TScoped"	"TScoped"	6	6	1	65	-	-	-	-	-
+"node"	"field"	"Receiver"	"TScoped::Receiver"	6	6	17	34	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	15	0	0	-	-	-	false	-
+"node"	"function"	"Inner"	"TScoped::UseLocalNested::Inner"	11	13	1	25	-	-	-	-	-
+"node"	"method"	"Run"	"TField::Run"	4	4	16	30	-	-	false	-	-
+"node"	"method"	"Run"	"TLocal::Run"	5	5	16	30	-	-	false	-	-
+"node"	"method"	"UseLocalNested"	"TScoped::UseLocalNested"	6	6	35	60	-	-	false	-	-
+"node"	"module"	"Scope"	"Scope"	1	15	0	4	-	-	-	-	-
+"ref"	"function:TScoped::UseLocalNested::Inner"	"Receiver.Run"	"calls"	13	7
+"ref"	"method:TScoped::UseLocalNested"	"Receiver.Run"	"calls"	14	6

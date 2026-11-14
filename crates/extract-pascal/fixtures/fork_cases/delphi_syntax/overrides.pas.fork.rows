@@ -1,0 +1,20 @@
+"edge"	"class:TEditor"	"method:TEditor::Paint"	"contains"
+"edge"	"class:TEditor"	"property:TEditor::Lines"	"contains"
+"edge"	"class:TMarkList"	"method:TMarkList::Create"	"contains"
+"edge"	"class:TMarkList"	"method:TMarkList::GetItem"	"contains"
+"edge"	"class:TMarkList"	"property:TMarkList::Items"	"contains"
+"edge"	"file:Unit1.pas"	"class:TEditor"	"contains"
+"edge"	"file:Unit1.pas"	"class:TMarkList"	"contains"
+"edge"	"file:Unit1.pas"	"module:Marks"	"contains"
+"node"	"class"	"TEditor"	"TEditor"	15	22	2	6	-	-	-	-	-
+"node"	"class"	"TMarkList"	"TMarkList"	6	13	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	32	0	0	-	-	-	false	-
+"node"	"method"	"Create"	"TMarkList::Create"	11	11	4	23	-	"public"	false	-	-
+"node"	"method"	"GetItem"	"TMarkList::GetItem"	8	8	4	46	"(Index: Integer): TObject"	"protected"	false	-	"TObject"
+"node"	"method"	"Paint"	"TEditor::Paint"	21	21	4	20	-	"public"	false	-	-
+"node"	"module"	"Marks"	"Marks"	1	31	0	4	-	-	-	-	-
+"node"	"property"	"Items"	"TMarkList::Items"	12	12	4	66	-	"public"	-	-	-
+"node"	"property"	"Lines"	"TEditor::Lines"	20	20	4	41	-	"public"	-	-	-
+"ref"	"class:TEditor"	"TCustomControl"	"extends"	15	18
+"ref"	"class:TMarkList"	"TObjectList"	"extends"	6	20
+"ref"	"method:TEditor::Paint"	"Refresh"	"calls"	28	2

@@ -1,0 +1,10 @@
+"edge"	"file:Os.windows.inc"	"function:Entropy"	"contains"
+"edge"	"file:Os.windows.inc"	"import:Extra"	"contains"
+"edge"	"file:Os.windows.inc"	"variable:OsLog"	"contains"
+"node"	"file"	"Os.windows.inc"	"Os.windows.inc"	1	14	0	0	-	-	-	false	-
+"node"	"function"	"Entropy"	"Entropy"	7	7	0	18	-	-	-	-	-
+"node"	"import"	"Extra"	"Extra"	2	2	2	7	"uses\n  Extra;"	-	-	-	-
+"node"	"variable"	"OsLog"	"OsLog"	5	5	2	36	-	-	-	-	-
+"ref"	"file:Os.windows.inc"	"Extra"	"imports"	2	2
+"ref"	"function:Entropy"	"DefaultHasher"	"calls"	11	10
+"ref"	"function:Entropy"	"ExtraLog"	"calls"	12	2

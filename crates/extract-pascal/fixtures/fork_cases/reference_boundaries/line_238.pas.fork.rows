@@ -1,0 +1,7 @@
+"edge"	"class:TBuilder"	"method:TBuilder::Build"	"contains"
+"edge"	"file:Unit1.pas"	"class:TBuilder"	"contains"
+"edge"	"file:Unit1.pas"	"module:Builders"	"contains"
+"node"	"class"	"TBuilder"	"TBuilder"	3	3	5	43	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	6	0	0	-	-	-	false	-
+"node"	"method"	"Build"	"TBuilder::Build"	3	3	22	38	-	-	false	-	-
+"node"	"module"	"Builders"	"Builders"	1	6	0	4	-	-	-	-	-

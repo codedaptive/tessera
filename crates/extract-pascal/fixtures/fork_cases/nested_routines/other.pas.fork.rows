@@ -1,0 +1,12 @@
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"import:Host"	"contains"
+"edge"	"file:Unit1.pas"	"import:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"module:Other"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	17	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	7	7	0	14	-	-	false	false	-
+"node"	"import"	"Host"	"Host"	5	5	10	14	"uses Lib, Host;"	-	-	-	-
+"node"	"import"	"Lib"	"Lib"	5	5	5	8	"uses Lib, Host;"	-	-	-	-
+"node"	"module"	"Other"	"Other"	1	16	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Host"	"imports"	5	10
+"ref"	"file:Unit1.pas"	"Lib"	"imports"	5	5
+"ref"	"function:Run"	"Inner"	"calls"	13	2

@@ -1,0 +1,13 @@
+"edge"	"class:TDecoy"	"method:TDecoy::Clear"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDecoy"	"contains"
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"import:System.Classes"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TDecoy"	"TDecoy"	4	4	5	41	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	8	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	7	7	0	33	"(List: TStringList)"	-	-	-	-
+"node"	"import"	"System.Classes"	"System.Classes"	3	3	5	19	"uses System.Classes;"	-	-	-	-
+"node"	"method"	"Clear"	"TDecoy::Clear"	4	4	20	36	-	-	false	-	-
+"node"	"module"	"Main"	"Main"	1	8	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"System.Classes"	"imports"	3	5
+"ref"	"function:Run"	"List.Clear"	"calls"	7	40

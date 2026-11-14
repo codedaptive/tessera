@@ -1,0 +1,18 @@
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	15	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	7	7	0	14	-	-	-	-	-
+"node"	"module"	"Unit1"	"Unit1"	1	14	0	4	-	-	-	-	-
+"ref"	"function:Run"	"Builder.WithName"	"calls"	11	2
+"ref"	"function:Run"	"RESTClient.HandleRedirects"	"calls"	10	2
+"ref"	"function:Run"	"{args}.Client.New.BaseURL"	"references"	9	2
+"ref"	"function:Run"	"{args}.Client.New.BaseURL.Accept"	"references"	9	2
+"ref"	"function:Run"	"{args}.Client.New.BaseURL.Accept.Get"	"references"	9	2
+"ref"	"function:Run"	"{args}.RESTClient.HandleRedirects.Accept"	"references"	10	2
+"ref"	"function:Run"	"{args}.RESTClient.HandleRedirects.Accept.Get"	"references"	10	2
+"ref"	"function:Run"	"{call}.Builder.WithName.Build"	"references"	11	2
+"ref"	"function:Run"	"{read}.Name"	"references"	11	19
+"ref"	"function:Run"	"{recv}.Builder"	"references"	11	2
+"ref"	"function:Run"	"{recv}.Client"	"references"	9	2
+"ref"	"function:Run"	"{recv}.Client.New"	"references"	9	2
+"ref"	"function:Run"	"{recv}.RESTClient"	"references"	10	2

@@ -1,0 +1,10 @@
+"edge"	"class:TPanel"	"method:TPanel::Refresh"	"contains"
+"edge"	"file:Unit1.pas"	"class:TPanel"	"contains"
+"edge"	"file:Unit1.pas"	"function:Run"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"node"	"class"	"TPanel"	"TPanel"	3	3	5	43	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	7	0	0	-	-	-	false	-
+"node"	"function"	"Run"	"Run"	6	6	0	31	"(Sender: TObject)"	-	-	-	-
+"node"	"method"	"Refresh"	"TPanel::Refresh"	3	3	20	38	-	-	false	-	-
+"node"	"module"	"Main"	"Main"	1	7	0	4	-	-	-	-	-
+"ref"	"function:Run"	"Refresh"	"calls"	6	38

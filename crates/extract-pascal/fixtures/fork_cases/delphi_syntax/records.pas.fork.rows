@@ -1,0 +1,28 @@
+"edge"	"class:TClient"	"field:TClient::fCount"	"contains"
+"edge"	"class:TClient"	"field:TClient::fIn"	"contains"
+"edge"	"class:TClient"	"field:TClient::fRows"	"contains"
+"edge"	"class:TClient"	"method:TClient::Send"	"contains"
+"edge"	"class:TState"	"field:TState::Data"	"contains"
+"edge"	"class:TState"	"field:TState::Seed"	"contains"
+"edge"	"file:Unit1.pas"	"class:TClient"	"contains"
+"edge"	"file:Unit1.pas"	"class:TState"	"contains"
+"edge"	"file:Unit1.pas"	"constant:Origin"	"contains"
+"edge"	"file:Unit1.pas"	"module:Records"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TCaches"	"contains"
+"edge"	"file:Unit1.pas"	"variable:PosixInject"	"contains"
+"edge"	"file:Unit1.pas"	"variable:Ready"	"contains"
+"node"	"class"	"TClient"	"TClient"	6	18	2	6	-	-	-	-	-
+"node"	"class"	"TState"	"TState"	24	30	2	6	-	-	-	-	-
+"node"	"constant"	"Origin"	"Origin"	40	40	2	51	"= (X: 0; Y: 0)"	-	-	-	-
+"node"	"field"	"Data"	"TState::Data"	26	29	4	5	-	-	-	-	-
+"node"	"field"	"Seed"	"TState::Seed"	25	25	4	18	-	-	-	-	-
+"node"	"field"	"fCount"	"TClient::fCount"	15	15	4	20	-	"private"	-	-	-
+"node"	"field"	"fIn"	"TClient::fIn"	8	11	4	8	-	"private"	-	-	-
+"node"	"field"	"fRows"	"TClient::fRows"	12	14	4	8	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	50	0	0	-	-	-	false	-
+"node"	"method"	"Send"	"TClient::Send"	17	17	4	19	-	"public"	false	-	-
+"node"	"module"	"Records"	"Records"	1	49	0	4	-	-	-	-	-
+"node"	"type_alias"	"TCaches"	"TCaches"	20	22	2	6	-	-	-	-	-
+"node"	"variable"	"PosixInject"	"PosixInject"	33	36	2	6	-	-	-	-	-
+"node"	"variable"	"Ready"	"Ready"	37	37	2	17	-	-	-	-	-
+"ref"	"method:TClient::Send"	"Post"	"calls"	46	2

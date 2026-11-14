@@ -1,0 +1,20 @@
+"edge"	"class:TMin"	"method:TMin::After"	"contains"
+"edge"	"class:TMin"	"method:TMin::Before"	"contains"
+"edge"	"class:TMin"	"method:TMin::UseValue"	"contains"
+"edge"	"class:TMin"	"method:TMin::Value"	"contains"
+"edge"	"file:Unit1.pas"	"class:TMin"	"contains"
+"edge"	"file:Unit1.pas"	"function:FreeProc"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"node"	"class"	"TMin"	"TMin"	6	12	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	47	0	0	-	-	-	false	-
+"node"	"function"	"FreeProc"	"FreeProc"	14	14	0	19	-	-	false	false	-
+"node"	"method"	"After"	"TMin::After"	9	9	4	20	-	"public"	false	-	-
+"node"	"method"	"Before"	"TMin::Before"	8	8	4	21	-	"public"	false	-	-
+"node"	"method"	"UseValue"	"TMin::UseValue"	11	11	4	23	-	"public"	false	-	-
+"node"	"method"	"Value"	"TMin::Value"	10	10	4	28	": Integer"	"public"	false	-	"Integer"
+"node"	"module"	"Unit1"	"Unit1"	1	46	0	4	-	-	-	-	-
+"ref"	"method:TMin::After"	"{call@TMin}.Before"	"references"	28	2
+"ref"	"method:TMin::After"	"{call@TMin}.freeproc"	"references"	29	2
+"ref"	"method:TMin::UseValue"	"{call@TMin}.Before"	"references"	43	4
+"ref"	"method:TMin::UseValue"	"{read=:Integer@TMin}.Value"	"references"	41	7
+"ref"	"method:TMin::UseValue"	"{read@TMin}.Value"	"references"	42	5

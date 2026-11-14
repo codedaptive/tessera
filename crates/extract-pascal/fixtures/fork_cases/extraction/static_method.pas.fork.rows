@@ -1,0 +1,7 @@
+"edge"	"class:THelper"	"method:THelper::Create"	"contains"
+"edge"	"file:Unit1.pas"	"class:THelper"	"contains"
+"edge"	"file:Unit1.pas"	"module:Test"	"contains"
+"node"	"class"	"THelper"	"THelper"	4	7	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	9	0	0	-	-	-	false	-
+"node"	"method"	"Create"	"THelper::Create"	6	6	4	43	": THelper"	"public"	true	-	"THelper"
+"node"	"module"	"Test"	"Test"	1	9	0	4	-	-	-	-	-

@@ -1,0 +1,28 @@
+"edge"	"class:TCanvas2"	"method:TCanvas2::Stroke"	"contains"
+"edge"	"class:TDecoy"	"method:TDecoy::Stroke"	"contains"
+"edge"	"class:TEnum"	"field:TEnum::Canvas"	"contains"
+"edge"	"class:THost"	"field:THost::FEnum"	"contains"
+"edge"	"class:THost"	"method:THost::Run"	"contains"
+"edge"	"class:TRec"	"field:TRec::X"	"contains"
+"edge"	"file:Unit1.pas"	"class:TCanvas2"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDecoy"	"contains"
+"edge"	"file:Unit1.pas"	"class:TEnum"	"contains"
+"edge"	"file:Unit1.pas"	"class:THost"	"contains"
+"edge"	"file:Unit1.pas"	"class:TRec"	"contains"
+"edge"	"file:Unit1.pas"	"module:Emf"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:PRec"	"contains"
+"node"	"class"	"TCanvas2"	"TCanvas2"	4	4	2	41	-	-	-	-	-
+"node"	"class"	"TDecoy"	"TDecoy"	6	6	2	39	-	-	-	-	-
+"node"	"class"	"TEnum"	"TEnum"	5	5	2	38	-	-	-	-	-
+"node"	"class"	"THost"	"THost"	9	12	2	6	-	-	-	-	-
+"node"	"class"	"TRec"	"TRec"	7	7	2	32	-	-	-	-	-
+"node"	"field"	"Canvas"	"TEnum::Canvas"	5	5	16	33	-	-	-	-	-
+"node"	"field"	"FEnum"	"THost::FEnum"	10	10	4	17	-	-	-	-	-
+"node"	"field"	"X"	"TRec::X"	7	7	16	27	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	24	0	0	-	-	-	false	-
+"node"	"method"	"Run"	"THost::Run"	11	11	4	37	"(R: PRec; E: TEnum)"	-	false	-	-
+"node"	"method"	"Stroke"	"TCanvas2::Stroke"	4	4	19	36	-	-	false	-	-
+"node"	"method"	"Stroke"	"TDecoy::Stroke"	6	6	17	34	-	-	false	-	-
+"node"	"module"	"Emf"	"Emf"	1	24	0	4	-	-	-	-	-
+"node"	"type_alias"	"PRec"	"PRec"	8	8	2	15	-	-	-	-	-
+"ref"	"method:THost::Run"	"{call@THost}.:TEnum.Canvas.Stroke"	"references"	20	4

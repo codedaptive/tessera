@@ -1,0 +1,30 @@
+"edge"	"class:TConsumer"	"field:TConsumer::FOnGet"	"contains"
+"edge"	"class:TConsumer"	"field:TConsumer::FProvider"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::UseEvent"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::UseNoParens"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::UseParens"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::Wire"	"contains"
+"edge"	"class:TConsumer"	"property:TConsumer::OnGet"	"contains"
+"edge"	"class:TProvider"	"method:TProvider::Value"	"contains"
+"edge"	"class:TProvider"	"method:TProvider::ValueParens"	"contains"
+"edge"	"file:Unit1.pas"	"class:TConsumer"	"contains"
+"edge"	"file:Unit1.pas"	"class:TProvider"	"contains"
+"edge"	"file:Unit1.pas"	"module:UnitA"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TGetIntEvent"	"contains"
+"node"	"class"	"TConsumer"	"TConsumer"	14	24	2	6	-	-	-	-	-
+"node"	"class"	"TProvider"	"TProvider"	8	12	2	6	-	-	-	-	-
+"node"	"field"	"FOnGet"	"TConsumer::FOnGet"	17	17	4	25	-	"private"	-	-	-
+"node"	"field"	"FProvider"	"TConsumer::FProvider"	16	16	4	25	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	59	0	0	-	-	-	false	-
+"node"	"method"	"UseEvent"	"TConsumer::UseEvent"	21	21	4	31	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"UseNoParens"	"TConsumer::UseNoParens"	19	19	4	34	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"UseParens"	"TConsumer::UseParens"	20	20	4	32	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"Value"	"TProvider::Value"	10	10	4	28	": Integer"	"public"	false	-	"Integer"
+"node"	"method"	"ValueParens"	"TProvider::ValueParens"	11	11	4	36	"(): Integer"	"public"	false	-	"Integer"
+"node"	"method"	"Wire"	"TConsumer::Wire"	22	22	4	19	-	"public"	false	-	-
+"node"	"module"	"UnitA"	"UnitA"	1	58	0	4	-	-	-	-	-
+"node"	"property"	"OnGet"	"TConsumer::OnGet"	23	23	4	58	-	"public"	-	-	-
+"node"	"type_alias"	"TGetIntEvent"	"TGetIntEvent"	6	6	2	45	-	-	-	-	-
+"ref"	"method:TConsumer::UseNoParens"	"{read@TConsumer}.FProvider.Value"	"references"	40	12
+"ref"	"method:TConsumer::UseParens"	"FProvider.ValueParens"	"calls"	45	12
+"ref"	"method:TConsumer::Wire"	"{ref=OnGet@TConsumer}.FProvider.Value"	"references"	50	11
