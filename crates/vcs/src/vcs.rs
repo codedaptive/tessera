@@ -1,5 +1,4 @@
 //! `Vcs`: the questions Tessera asks the version-control system.
-//! Past the charter's 150 lines because it is one trait with one doc per question: it cannot split.
 
 use super::{ChangedPath, Changes, ChangesSince, OwnRepository, PathContent, Revision, SiblingWorkingCopy};
 use super::{VcsError, WorkingCopyFiles};
