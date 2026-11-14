@@ -39,8 +39,9 @@ file-level languages), `markup-sfc` (Svelte, Vue, Astro, Razor), `markup-liquid`
   place only, `add_include_ignored_patterns`, which a caller runs when the user accepts the fork's ignored-repository
   offer (server's CLI); nothing in extract writes it unasked. Wiring the loaded config into builds, syncs and the
   watcher is sync's (S-23, sync-scan-config); `deprioritize` in ranking is tools' (tools-deprioritize).
-- **Sync:** calls extract per file through `extract_language_source` (`crates/index/src/index/extract_one.rs` ->
-  `extract_from_source.rs`: the kernel or markup route with the Swift/Rust/C/C++ walker fallback, then the detected
+- **Sync:** calls extract per file through `extract_language_source_with` (`crates/index/src/index/extract_one_with.rs` ->
+  `extract_from_source.rs`: the kernel or markup route with the Swift/Rust/C/C++ walker fallback, stopped by the
+  run's `ExtractCancel`, which sync sets from the run's stop flag (`with_cancel_mirror`), then the detected
   frameworks appended by sync's `append_frameworks`, fork `tree-sitter.ts:10238-10284`) and maps a `KernelError` to
   the file's error entry (`crates/index/src/index/kernel_error_entry.rs`). Discovery's `ScanConfig`, `ScopeIgnore`, `build_scope_ignore`,
   `scan_directory`, `is_source_file` and `is_codegraph_data_dir` serve its build and watcher. The per-file outcome,
@@ -95,7 +96,7 @@ the generic walker with the offset-keeping `pre_parse_pascal`; the walker's Pasc
 live in extract-base's `tree_sitter/pascal/`, reached by the guard in `dispatch_node` and flushed by
 `flush_pascal_reads`; a `.dfm`/`.fmx` path goes to `extract_dfm`.
 
-### How a caller runs it (the shape of `crates/index/src/index/extract_one.rs`, simplified)
+### How a caller runs it (the shape of `crates/index/src/index/extract_one_with.rs`, simplified)
 
 ```rust
 let source = read_bounded_source(&root.join(path))?;          // bytes: None when over the limit
@@ -106,7 +107,7 @@ let extraction = if source.bytes.is_none() {
     ExtractionResult { errors: vec![size_exceeded_error(path, source.stat.size)], ..Default::default() }
 } else {
     // sync's extract_from_source: the language step (kernel or markup route, walker fallback), then frameworks
-    let mut entry = extract_language_source(path, &text, language);
+    let mut entry = extract_language_source_with(path, &text, language, &cancel); // the run's token (`extract_one` passes one never set)
     if let Ok(result) = &mut entry {
         append_frameworks(result, path, &text, language, &frameworks); // sync's; failures become warnings (S-62)
     }
@@ -208,8 +209,8 @@ What the code hands to the kernel and what it does itself (`crates/extract/src/e
   `defer:` to `KernelError::Defer` and returns no result: the CommonJS and macro-method passes do not run. The fork
   takes its wasm `TreeSitterExtractor` path for such a file. `extract_language_source` tries the Rust walker for
   Swift, Rust, C and C++ deferrals; other deferrals remain errors (`walker_fallback.rs`). It adds no frameworks
-  (S-77). Sync does not call this entry yet: it records a deferred file with no nodes and a `kernel_defer` error
-  (`crates/index/src/index/kernel_error_entry.rs`).
+  (S-77). Sync reaches it through `extract_language_source_with`, and records a deferral the walker fallback does not
+  take as a file with no nodes and a `kernel_defer` error (`crates/index/src/index/kernel_error_entry.rs`).
 - **A script block deferred inside a component:** for Svelte, Vue and Astro, `sfc/extract_script_block.rs` turns the
   refusal into a warning (no code) naming the language and the kernel's message, and the block gives no nodes. Razor
   calls `extract_file` itself (`sfc/razor/razor_block_refs.rs`): a declined C# block gives no references and a warning
@@ -331,7 +332,8 @@ The golden writers in `crates/extract/tests/extract` are `#[ignore]`d; they rewr
 nothing drifts from those. `docs/KERNEL.md` agrees with the code. Between the lane's notes (`ledger/`) and the code,
 the code wins:
 
-- **`extract_markup_file` has a caller:** sync's `extract_one` (the markup-file-level, markup-sfc and markup-liquid
+- **The markup route has a caller:** sync's `extract_one_with`, through `extract_language_source_with` ->
+  `extract_markup_file_with`; `extract_markup_file` itself is the never-cancelled wrapper only tests call (the markup-file-level, markup-sfc and markup-liquid
   notes say none).
 - **`extract_markup_file`'s refusal** is `KernelError::NotMarkup` ("no markup extractor for <lang>"); the
   markup-file-level note's "the kernel does not extract <lang>" wording is now `Unsupported`'s alone.
