@@ -5,7 +5,7 @@ use crate::index_support::print_index_result;
 use crate::index_support::{IndexOptions, LogStyle};
 use ::cli_support::{clack_intro, clack_log, clack_outro, ClackLevel, Glyphs};
 use ::cli_support::ServeEnv;
-use ::server_core::anchor::unsafe_index_root_reason;
+use ::shared::unsafe_index_root_reason;
 use ::shared::git::canonical_with_missing_tail;
 use ::shared::PROGRAM_NAME;
 use ::store::location::code_graph_dir_name;
