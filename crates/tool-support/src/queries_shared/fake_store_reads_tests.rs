@@ -55,6 +55,7 @@ fn edges_of_kind_filters_by_kind_in_stored_order() {
             edge("d", "b", EdgeKind::Calls, None),
             edge("a", "c", EdgeKind::References, None),
             edge("a", "b", EdgeKind::Calls, None),
+            edge("b", "b", EdgeKind::Calls, None),
         ],
         ..Default::default()
     };
@@ -66,11 +67,11 @@ fn edges_of_kind_filters_by_kind_in_stored_order() {
     assert_eq!(reads.edge_calls.get(), 0);
     assert_eq!(
         calls.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect::<Vec<_>>(),
-        vec![("d", "b"), ("a", "b")]
+        vec![("d", "b"), ("a", "b"), ("b", "b")]
     );
     assert_eq!(
         all.iter().map(|e| (e.source.as_str(), e.target.as_str())).collect::<Vec<_>>(),
-        vec![("d", "b"), ("a", "c"), ("a", "b")]
+        vec![("d", "b"), ("a", "c"), ("a", "b"), ("b", "b")]
     );
     assert!(absent.is_empty());
 }
