@@ -7,8 +7,9 @@ use crate::database::base::store_error::StoreError;
 /// The reference reads the resolver makes today: resolve-base's `StoreContext`
 /// (crates/resolve-base/src/store_context/store_context_resolution.rs) and resolve's store driver
 /// (crates/resolve/src/store_driver/resolve_store_references_with_progress.rs). The two failed-reference reads are
-/// for tool-orphans, which does not call them yet. On a single layer each method answers as the `Store` method of
-/// the same name; on a `LayeredStore` it answers the merged view in the same order.
+/// tool-orphans' (`OrphansStoreOver`, crates/tool-orphans/src/store). On a single layer each method answers as the
+/// `Store` method of the same name; on a `LayeredStore` it answers the merged view in the same order, save the limit
+/// `LayeredStore::layered_failed_references_named` names.
 pub trait ReferenceReads {
     fn references_from(
         &self,
