@@ -13,6 +13,6 @@ fn hides_the_given_nodes_and_replaces_nothing() {
     );
     assert!(shadow.hides_node("a1") && shadow.hides_node("a2"));
     assert!(!shadow.hides_node("b1"));
-    assert!(shadow.replaced().is_empty());
-    assert!(shadow.in_place().is_empty());
+    assert!(shadow.replaced.is_empty());
+    assert!(shadow.in_place.is_empty());
 }

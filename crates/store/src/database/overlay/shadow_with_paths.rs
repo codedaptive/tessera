@@ -13,13 +13,13 @@ pub(in crate::database) fn shadow_with_paths(
     shadow: &ShadowedReads,
     paths: &[&str],
 ) -> Result<ShadowedReads, StoreError> {
-    let mut shadowed = shadow.paths().clone();
-    let mut nodes = shadow.nodes().to_vec();
+    let mut shadowed = shadow.paths.clone();
+    let mut nodes = shadow.nodes.clone();
     for path in paths {
         if shadowed.insert((*path).to_string()) {
             nodes.extend(base.nodes_by_file(path)?);
         }
     }
-    let wider = ShadowedReads::new(shadowed, nodes, shadow.edge_overrides().clone(), shadow.reference_overrides().clone());
-    Ok(wider.with_replaced(shadow.replaced().to_vec()).with_in_place(shadow.in_place().clone()))
+    let wider = ShadowedReads::new(shadowed, nodes, shadow.edge_overrides.clone(), shadow.reference_overrides.clone());
+    Ok(wider.with_replaced(shadow.replaced.clone()).with_in_place(shadow.in_place.clone()))
 }

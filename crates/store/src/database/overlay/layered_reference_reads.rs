@@ -30,7 +30,7 @@ impl ReferenceReads for LayeredStore {
         references.extend(self.overlay.references_from(node_id, kinds)?.into_iter().map(|mut reference| {
             reference.row_id = reference
                 .row_id
-                .map(|id| shadow.in_place().get(&id).copied().unwrap_or_else(|| encode(self.depth, id)));
+                .map(|id| shadow.in_place.get(&id).copied().unwrap_or_else(|| encode(self.depth, id)));
             reference
         }));
         // `Store::references_from` orders by (reference_name, id).
@@ -105,7 +105,7 @@ impl LayeredStore {
             let Some(last) = page.last().and_then(|reference| reference.row_id) else { break };
             cursor = last;
             let exhausted = page.len() < limit;
-            own.extend(page.into_iter().filter(|r| !r.row_id.is_some_and(|id| shadow.in_place().contains_key(&id))));
+            own.extend(page.into_iter().filter(|r| !r.row_id.is_some_and(|id| shadow.in_place.contains_key(&id))));
             if exhausted {
                 break;
             }

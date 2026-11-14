@@ -62,10 +62,10 @@ impl Below {
     /// The `Below` of `layer` under `shadowed`. Runs the pin check.
     fn of(layer: &LayeredStore, shadowed: &[&str]) -> Result<Below, StoreError> {
         let shadow = layer.shadowed_reads()?;
-        let mut paths = shadow.paths().clone();
+        let mut paths = shadow.paths.clone();
         paths.extend(shadowed.iter().map(|path| path.to_string()));
         let replaced = shadow
-            .replaced()
+            .replaced
             .iter()
             .filter(|node| !shadowed.contains(&node.file_path.as_str()))
             .map(node_search_tokens)

@@ -28,7 +28,7 @@ fn overlay_rows_of_an_overridden_key_pair_with_its_base_rows_in_order() {
     let shadow = layer.shadowed_reads().unwrap();
     // The overlay's two copies are its rows 1 and 2; the base's twins are its rows 1 and 3.
     assert_eq!(base_ids, [1, 3]);
-    assert_eq!(shadow.in_place(), &HashMap::from([(1, 1), (2, 3)]));
+    assert_eq!(shadow.in_place, HashMap::from([(1, 1), (2, 3)]));
 }
 
 #[test]
@@ -39,5 +39,5 @@ fn a_plain_hidden_key_answers_nothing_in_place() {
     base.write_batch(&StoreBatch { nodes: &nodes, references: &[value.clone()], ..Default::default() }).unwrap();
     let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
     ReferenceWrites::delete_references_by_key(&layer, &[ReferenceKey::from(&value)]).unwrap();
-    assert!(layer.shadowed_reads().unwrap().in_place().is_empty());
+    assert!(layer.shadowed_reads().unwrap().in_place.is_empty());
 }

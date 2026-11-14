@@ -13,7 +13,10 @@ use crate::database::keys::{EdgeKey, ReferenceKey};
 /// a path the overlay does not shadow hides that base node row alone. Its parts:
 /// - `paths`: the overlay's files and tombstones (`shadowed_paths`);
 /// - `nodes`: the base's nodes at those paths, as the base answers them;
-/// - `replaced`: the base's nodes elsewhere whose id the overlay holds, as the base answers them;
+/// - `replaced`: the base's nodes elsewhere whose id the overlay holds, as the base answers them. `nodes` is taken
+///   from the overlay's paths alone, so once such a node's base path is tombstoned too, the node lands in `nodes`
+///   and its base edges and references are hidden, where a single index keeps them. That needs one node id written
+///   at two paths, which a synthetic id can be and an extracted id (it hashes its file path) is not;
 /// - `edge_overrides`: the base edge keys the overlay's `edge_overrides` hide;
 /// - `reference_overrides`: the base reference keys the overlay's `reference_overrides` hide;
 /// - `in_place`: the overlay rows that replace overridden base rows in place (`in_place_references`).

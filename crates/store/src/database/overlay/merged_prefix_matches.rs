@@ -17,7 +17,7 @@ pub(in crate::database) fn merged_prefix_matches(
     prefix: &str,
     limit: usize,
 ) -> Result<Vec<Node>, StoreError> {
-    let wanted = limit.saturating_add(shadow.nodes().len() + shadow.replaced().len());
+    let wanted = limit.saturating_add(shadow.nodes.len() + shadow.replaced.len());
     let mut nodes: Vec<Node> = base
         .nodes_by_name_prefix(prefix, wanted)?
         .into_iter()

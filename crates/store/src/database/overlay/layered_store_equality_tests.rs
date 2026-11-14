@@ -1,7 +1,7 @@
 use shared::{Edge, EdgeKind, Language, Node, NodeKind, ReferenceKind, UnresolvedReference};
 use crate::database::test_store::{edge, file, node, reference, writer};
 use crate::test_dir::TestDir;
-use crate::{CountReads, EdgeKey, EdgeReads, EdgeWrites, FileWrites, IndexRead, LayeredStore, NameSubstringOptions, NodeReads, ReferenceKey, ReferenceWrites, Store, StoreBatch, SynthesisWrites};
+use crate::{CountReads, EdgeKey, EdgeReads, EdgeWrites, FileWrites, IndexRead, LayeredStore, NameSubstringOptions, NodeReads, ReferenceKey, ReferenceReads, ReferenceWrites, Store, StoreBatch, SynthesisWrites};
 
 struct Pair {
     _dir: TestDir,
@@ -180,6 +180,35 @@ fn upserting_base_node_id_at_unshadowed_path_matches_full_store() {
     assert_eq!(layer.edges_in("x", &[]).unwrap(), [edges[0].clone()]);
     assert_eq!(layer.edges_out("x", &[]).unwrap(), [edges[1].clone()]);
     compare_reads(&full, &layer);
+}
+
+#[test]
+fn deleting_old_path_of_replaced_node_matches_full_store() {
+    let (dir, base) = writer("equality-delete-old-path");
+    let full = Store::open_writer(&dir.join("full.db")).unwrap();
+    let nodes = [node("a", "alpha", "a.ts", 1), node("x", "beta", "b.ts", 1)];
+    let files = [file("a.ts", "a"), file("b.ts", "b")];
+    let edges = [edge("a", "x", EdgeKind::Calls, Some(1)), edge("x", "a", EdgeKind::Calls, Some(2))];
+    let before = StoreBatch { nodes: &nodes, files: &files, edges: &edges, ..Default::default() };
+    assert_eq!(FileWrites::write_batch(&base, &before).unwrap(), FileWrites::write_batch(&full, &before).unwrap());
+    let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
+    let nodes = [node("x", "renamed", "c.ts", 5)];
+    let files = [file("c.ts", "c")];
+    let own_edges = [edge("x", "a", EdgeKind::References, Some(7))];
+    let own_refs = [reference("x", "missing.gamma", "c.ts")];
+    let after = StoreBatch { nodes: &nodes, files: &files, edges: &own_edges, references: &own_refs };
+    assert_eq!(FileWrites::write_batch(&layer, &after).unwrap(), FileWrites::write_batch(&full, &after).unwrap());
+    let full_deleted = FileWrites::delete_file_rows(&full, "b.ts").unwrap();
+    assert_eq!(full_deleted, 0);
+    assert_eq!(FileWrites::delete_file_rows(&layer, "b.ts").unwrap(), full_deleted);
+    assert_eq!(layer.node_by_id("x").unwrap(), Some(nodes[0].clone()));
+    assert_eq!(full.node_by_id("x").unwrap(), Some(nodes[0].clone()));
+    assert_eq!(layer.nodes_by_file("c.ts").unwrap(), full.nodes_by_file("c.ts").unwrap());
+    assert!(layer.edges_out("x", &[]).unwrap().contains(&own_edges[0]));
+    assert!(layer.edges_in("a", &[]).unwrap().contains(&own_edges[0]));
+    let kinds = [ReferenceKind::Edge(EdgeKind::Calls)];
+    let refs = refs_without_ids(layer.references_from("x", &kinds).unwrap());
+    assert_eq!(refs, own_refs);
 }
 
 #[test]

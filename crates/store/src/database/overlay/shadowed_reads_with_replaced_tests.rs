@@ -7,5 +7,5 @@ fn a_node_already_hidden_by_its_path_is_not_also_replaced() {
     assert!(!shadow.replaces_node("gone"));
     assert!(shadow.hides_node("gone"));
     assert!(shadow.replaces_node("other"));
-    assert_eq!(shadow.replaced().iter().map(|n| n.id.as_str()).collect::<Vec<_>>(), ["other"]);
+    assert_eq!(shadow.replaced.iter().map(|n| n.id.as_str()).collect::<Vec<_>>(), ["other"]);
 }

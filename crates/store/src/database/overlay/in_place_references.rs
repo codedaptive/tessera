@@ -26,7 +26,7 @@ pub(in crate::database) fn in_place_references(
 ) -> Result<HashMap<i64, i64>, StoreError> {
     let order = ascending("unresolved_refs", &["id"]);
     let mut in_place = HashMap::new();
-    for key in shadow.reference_overrides() {
+    for key in &shadow.reference_overrides {
         let rows = overlay.rows();
         let own =
             query_mapped(rows.as_ref(), "unresolved_refs", Some(&reference_key_rows(key)), &order, None, unresolved_reference_from_row)?;

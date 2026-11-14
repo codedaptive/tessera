@@ -11,9 +11,11 @@ use crate::database::writes::delete_rows_of_file::delete_rows_of_file;
 
 /// On `rows` (the caller's overlay transaction), what a single index's `delete_rows_of_file` does to `path`, over a
 /// base of which `shadow` hides what the overlay hides so far. The overlay's own rows of the path go
-/// (`delete_rows_of_file`). The base's visible nodes there are hidden by the path's shadow, and with them their
-/// edges and references in the base; the overlay's edges from or to those nodes and its references from them are
-/// deleted, as the single index's delete removes them. Unless `held` (the batch written next holds the path's
+/// (`delete_rows_of_file`). The base's nodes there whose row the merged view still shows are hidden by the path's
+/// shadow, and with them their edges and references in the base; the overlay's edges from or to those nodes and its
+/// references from them are deleted, as the single index's delete removes them. A base node there whose row an
+/// overlay node of the same id replaced is left alone: the merged view has that node at the overlay's path, as a
+/// single index has it at the path it was last written at. Unless `held` (the batch written next holds the path's
 /// `files` row, which shadows it), a path the base has rows at, or one already shadowed (whose overlay `files` row
 /// is gone now), is tombstoned. Returns the nodes the merged view had at the path, as the single index's count.
 pub(in crate::database) fn drop_merged_file(
@@ -27,7 +29,7 @@ pub(in crate::database) fn drop_merged_file(
     let base_ids: Vec<String> = if shadowed {
         Vec::new()
     } else {
-        base.nodes_by_file(path)?.into_iter().map(|node| node.id).filter(|id| !shadow.hides_node(id)).collect()
+        base.nodes_by_file(path)?.into_iter().map(|node| node.id).filter(|id| !shadow.hides_node_row(id)).collect()
     };
     let ids: Vec<&str> = base_ids.iter().map(String::as_str).collect();
     for (table, column) in [("edges", "source"), ("edges", "target"), ("unresolved_refs", "from_node_id")] {

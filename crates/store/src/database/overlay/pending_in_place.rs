@@ -22,7 +22,7 @@ impl LayeredStore {
         shadow: &ShadowedReads,
         prerequisites: Option<bool>,
     ) -> Result<Vec<UnresolvedReference>, StoreError> {
-        let ids: Vec<TypedValue> = shadow.in_place().keys().map(|id| TypedValue::Int(*id)).collect();
+        let ids: Vec<TypedValue> = shadow.in_place.keys().map(|id| TypedValue::Int(*id)).collect();
         let rows = self.overlay.rows();
         let mut found = Vec::new();
         for chunk in ids.chunks(IN_CHUNK) {
@@ -42,7 +42,7 @@ impl LayeredStore {
             )?);
         }
         for reference in &mut found {
-            reference.row_id = reference.row_id.and_then(|id| shadow.in_place().get(&id).copied());
+            reference.row_id = reference.row_id.and_then(|id| shadow.in_place.get(&id).copied());
         }
         Ok(found)
     }

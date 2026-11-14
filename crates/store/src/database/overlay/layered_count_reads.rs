@@ -18,7 +18,7 @@ impl CountReads for LayeredStore {
         let base = self.base.counts()?;
         let overlay = self.overlay.counts()?;
         Ok(GraphCounts {
-            nodes: base.nodes.saturating_sub(shadow.nodes().len() + shadow.replaced().len()) + overlay.nodes,
+            nodes: base.nodes.saturating_sub(shadow.nodes.len() + shadow.replaced.len()) + overlay.nodes,
             edges: (base.edges.saturating_sub(hidden.edges.len()) + overlay.edges)
                 .saturating_sub(hidden.duplicate_edges.len()),
             files: base.files.saturating_sub(hidden.files.len()) + overlay.files,
@@ -32,7 +32,7 @@ impl CountReads for LayeredStore {
         Ok(merged_value_counts(
             NodeKind::ALL,
             self.base.node_kind_counts()?,
-            shadow.nodes().iter().chain(shadow.replaced()).map(|node| node.kind),
+            shadow.nodes.iter().chain(&shadow.replaced).map(|node| node.kind),
             self.overlay.node_kind_counts()?,
         ))
     }

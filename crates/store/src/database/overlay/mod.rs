@@ -57,18 +57,12 @@ mod require_current_pin;
 mod shadow_with_paths;
 mod shadowed_paths;
 mod shadowed_reads;
-mod shadowed_reads_edge_overrides;
 mod shadowed_reads_hides_edge;
 mod shadowed_reads_hides_node;
 mod shadowed_reads_hides_node_row;
 mod shadowed_reads_hides_path;
 mod shadowed_reads_hides_reference;
-mod shadowed_reads_in_place;
 mod shadowed_reads_new;
-mod shadowed_reads_nodes;
-mod shadowed_reads_paths;
-mod shadowed_reads_reference_overrides;
-mod shadowed_reads_replaced;
 mod shadowed_reads_replaces_node;
 mod shadowed_reads_with_in_place;
 mod shadowed_reads_with_replaced;
@@ -199,6 +193,8 @@ mod shadowed_reads_hides_reference_tests;
 mod shadowed_reads_new_tests;
 #[cfg(test)]
 mod shadowed_reads_replaces_node_tests;
+#[cfg(test)]
+mod shadowed_reads_with_in_place_tests;
 #[cfg(test)]
 mod shadowed_reads_with_replaced_tests;
 #[cfg(test)]

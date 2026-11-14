@@ -16,18 +16,18 @@ impl LayeredStore {
     /// The `HiddenRows` of `shadow` over this layer's base and overlay.
     pub(in crate::database) fn hidden_rows(&self, shadow: &ShadowedReads) -> Result<HiddenRows, StoreError> {
         let base = &*self.base;
-        let ids: Vec<&str> = shadow.nodes().iter().map(|node| node.id.as_str()).collect();
+        let ids: Vec<&str> = shadow.nodes.iter().map(|node| node.id.as_str()).collect();
         let mut edges: HashMap<EdgeKey, Edge> = HashMap::new();
         for edge in base.edges_out_of(&ids, &[])?.into_iter().chain(base.edges_into(&ids, &[])?) {
             edges.entry(EdgeKey::from(&edge)).or_insert(edge);
         }
-        for key in shadow.edge_overrides() {
+        for key in &shadow.edge_overrides {
             if let Some(edge) = base.edges_out(&key.source, &[key.kind])?.into_iter().find(|e| EdgeKey::from(e) == *key) {
                 edges.entry(key.clone()).or_insert(edge);
             }
         }
         let mut files = Vec::new();
-        for path in shadow.paths() {
+        for path in &shadow.paths {
             files.extend(base.file_by_path(path)?);
         }
         Ok(HiddenRows {
@@ -59,10 +59,10 @@ impl LayeredStore {
 fn hidden_references(base: &dyn OverlayBase, shadow: &ShadowedReads) -> Result<Vec<UnresolvedReference>, StoreError> {
     let every_kind = every_reference_kind();
     let mut found: HashMap<Option<i64>, UnresolvedReference> = HashMap::new();
-    for node in shadow.nodes() {
+    for node in &shadow.nodes {
         found.extend(base.references_from(&node.id, &every_kind)?.into_iter().map(|r| (r.row_id, r)));
     }
-    for key in shadow.reference_overrides() {
+    for key in &shadow.reference_overrides {
         let rows = base.references_from(&key.from_node_id, &[key.reference_kind])?;
         found.extend(rows.into_iter().filter(|r| ReferenceKey::from(r) == *key).map(|r| (r.row_id, r)));
     }

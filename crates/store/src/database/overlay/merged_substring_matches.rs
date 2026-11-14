@@ -16,7 +16,7 @@ pub(in crate::database) fn merged_substring_matches(
     substring: &str,
     options: &NameSubstringOptions,
 ) -> Result<Vec<NameSubstringMatch>, StoreError> {
-    let hidden = i64::try_from(shadow.nodes().len() + shadow.replaced().len()).unwrap_or(i64::MAX);
+    let hidden = i64::try_from(shadow.nodes.len() + shadow.replaced.len()).unwrap_or(i64::MAX);
     let base_options = NameSubstringOptions {
         limit: if options.limit < 0 { options.limit } else { options.limit.saturating_add(hidden) },
         ..options.clone()
