@@ -6,7 +6,7 @@ use std::path::PathBuf;
 /// `Removed` (a stale lock was taken out), `Held` (a live process `pid` holds it) or `Contended` (another process
 /// changed or is taking over the lock meanwhile). `message` is the text `unlock` prints for a refusal (exit 1).
 /// `unlock` prints only `message`; `lock_path` and `pid` are kept, as the fork's type keeps them, so the outcome
-/// says which lock was judged and who holds it without parsing the message (the tests read them).
+/// says which lock was judged and who holds it without parsing the message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum LockRepair {
     None { lock_path: PathBuf },
