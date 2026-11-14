@@ -260,8 +260,10 @@ The two fresh runs used for this set had empty diffs against each other and the 
   (`PARITY_SIDE=tessera`), after the run's paths: row 1, the program name in command hints (`tessera ` to
   `codegraph `), row 5, the index file name (`tessera.db` to `codegraph.db`), and row 10, the status Backend line
   (`**Backend:** PersistenceKit (SQLite) — full WAL + search sidecar` to the fork's
-  `**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`, docs/lanes/tools.md item 2, ruled 2026-10-31). An
-  answer that differs only there compares equal. Row 1 maps only `tessera` followed by a space (every command hint's form), anywhere in the
+  `**Backend:** node:sqlite (Node built-in) — full WAL + FTS5`, docs/lanes/tools.md item 2, ruled 2026-10-31), and
+  row 18, the version in the status `Index built with` and `Running CodeGraph` lines (`v0.1.0 (extraction ` to
+  `v1.6.2 (extraction `, team/settled.md S-132; the row's `<from>` follows the workspace version, which
+  `read_known_differences_tests` checks). An answer that differs only there compares equal. Row 1 maps only `tessera` followed by a space (every command hint's form), anywhere in the
   answer; other spellings stay differences until Tessera's real output shows what the row must cover.
 - `answers:<tool/query@language>,...`: the comparer (`bin/compare.sh`, and the language judge) reports a
   difference in a matching answer as `KNOWN (#<row> <reason>)`, not as a failure. Row 3 excuses
