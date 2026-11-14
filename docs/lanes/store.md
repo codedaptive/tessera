@@ -160,7 +160,13 @@ Design and Kit evidence: `workcrews/store/ledger/reports/store-core-design.md` (
   by `Store` and `LayeredStore`. `LayeredStore` implements `IndexRead` and `IndexWrite` as a stack: reads merge the
   layers and hide what the overlay shadows, writes go to the overlay by key. `create` pins the base's content revision
   and refuses an existing path (`LayerExists`); a read before `pin_base` on a moved base is `StaleLayer`. Layered row ids
-  are `depth << 40 | rowid`. Known gaps against D3 are listed in the overlay code's `Known gaps` section.
+  are `depth << 40 | rowid`. Where it answers differently from one full store (S-138, named limits): a reference
+  deleted by key and re-added with the same key answers at the base row's position; a synthetic node id written at two
+  paths, then deleted at the old one, hides that node's base edges; `nodes_by_name_substring` ties of equal length put a
+  re-homed node at the overlay's scan position; the requeue scan misses references whose `from_node_id` is not a node.
+  Precondition (S-138): `write_batch` with a `files` row for a base path the overlay does not hold, without deleting it
+  first, hides that path's base nodes; write such a path with `replace_file_rows` (sync's stat refresh writes only
+  overlay-held paths).
 - BM25 counts (S-90, S-94), `StatsReads`: `search_totals(shadowed) -> SearchTotals { documents, tokens }`,
   `term_document_counts(terms, shadowed)` and `prefix_document_counts(prefixes, shadowed)` (maps keyed by each
   distinct term or prefix; a node counts once per prefix; the empty prefix counts nodes with any token). Each counts
