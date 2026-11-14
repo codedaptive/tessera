@@ -234,6 +234,6 @@ its own: Tessera's R-18 is still the reference pin below.
 - Answer: Bob, in his words: "nope I just want you to decide what done looks like and drive towards completion so we can test what you have created".
   1. The designer defines Done and drives to it. The definition is S-148 (team/settled.md): seven checks on one counted run as shipped. Its detail is in design/Designer-Tessera/ledger/reports/done-2026-11-14.md.
   2. When Done is met, Bob tests what the team has built. That changes R-11 in one point: the first thing that goes to Bob is Tessera to test, at Done as S-148 defines it. The rest of R-11 stands, and the after-parity list waits for that point.
-  3. Tessera replaces the fork when Bob says so after testing (MISSION :50).
+  3. Replacement is unchanged: MISSION :50 replaces the fork when all three of its measures pass. Bob's test is S-148's addition before that point, and the MISSION wording for it is on the after-parity list (S-148, Gap).
 - Reason: Bob's judgment is worth most once there is a working program to judge (R-11's own reason). He wants that program to test, and not more questions on the way to it.
 - Not chosen: bringing the after-parity list to Bob now (he declined it).
