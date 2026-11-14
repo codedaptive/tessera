@@ -1,4 +1,4 @@
-//! The search stage: the indexed files in scope, ripgrep over them, and the hit cap.
+//! tool-support's text search: the indexed files in scope, ripgrep over them, the hit cap, and the JS pattern check.
 
 mod batch_paths;
 mod capped_hits;
@@ -12,10 +12,12 @@ mod grep_error;
 mod grep_error_fmt;
 mod grep_options;
 mod grep_options_default;
+mod grep_truncated;
 mod hit_text;
 mod is_canonical_indexed_path;
 mod match_column;
 mod normalize_grep_prefix;
+mod pattern;
 mod rank_paths;
 pub(crate) mod raw_hit;
 mod raw_search_result;
@@ -31,6 +33,7 @@ pub use capped_hits::CappedHits;
 pub use default_max_hits::DEFAULT_MAX_HITS;
 pub use grep_error::GrepError;
 pub use grep_options::GrepOptions;
+pub use grep_truncated::GrepTruncated;
 pub(crate) use hit_text::hit_text;
 pub use is_canonical_indexed_path::is_canonical_indexed_path;
 pub(crate) use match_column::match_column;
@@ -38,10 +41,10 @@ pub use normalize_grep_prefix::normalize_grep_prefix;
 pub(crate) use rank_paths::rank_paths;
 pub use raw_hit::RawHit;
 pub use raw_search_result::RawSearchResult;
-pub(crate) use rg_program::rg_program;
+pub use rg_program::rg_program;
 pub(crate) use run_rg_batch::run_rg_batch;
 pub use search_index_text::search_index_text;
-pub(crate) use search_stage::search_stage;
+pub use search_stage::search_stage;
 pub(crate) use searchable_paths::searchable_paths;
 #[cfg(test)]
 mod batch_paths_tests;

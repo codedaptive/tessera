@@ -1,11 +1,11 @@
 use super::rg_bytes::rg_bytes;
 use super::{hit_text, match_column, GrepError, RawHit};
+use crate::text::trim_js_whitespace;
 use serde_json::Value;
 use std::collections::HashSet;
 use std::io::{BufRead, BufReader, Read};
 use std::path::Path;
 use std::process::{ChildStdout, Command, Stdio};
-use tool_support::text::trim_js_whitespace;
 
 /// Port of grep-core.ts `runRgBatch`: stream matches, drain stderr concurrently, and count unreadable paths.
 pub(crate) fn run_rg_batch(

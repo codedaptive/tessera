@@ -1,4 +1,5 @@
-use super::{GrepGroup, GrepSaved, GrepTruncated};
+use super::{GrepGroup, GrepSaved};
+use ::tool_support::text_search::GrepTruncated;
 
 /// Port of grep-core.ts `GrepResult`: one grep call's groups and counts. Plain data; its JSON is written by
 /// `grep_result_json`.

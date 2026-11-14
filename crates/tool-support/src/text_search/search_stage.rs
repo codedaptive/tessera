@@ -1,17 +1,17 @@
+use super::pattern::js_pattern_error;
+use super::GrepTruncated;
 use super::{
     batch_paths, normalize_grep_prefix, rank_paths, rg_program, run_rg_batch, searchable_paths,
     CappedHits, GrepError, GrepOptions, RawSearchResult,
 };
+use crate::handlers::focus::in_focus;
+use crate::project::IndexedProject;
 use ::server_core::projects::ProjectHandle;
-use crate::grep::lookup::js_pattern_error;
-use crate::grep::result::GrepTruncated;
-use ::tool_support::handlers::focus::in_focus;
-use ::tool_support::project::IndexedProject;
 use std::collections::HashMap;
 
 /// Port of grep-core.ts `searchStage` with `withIndexDb`'s pattern check on an already-open project.
 /// Batches run sequentially rather than concurrently; the cap retains hits by their ranked order.
-pub(crate) fn search_stage(
+pub fn search_stage(
     project: &IndexedProject,
     pattern: &str,
     opts: &GrepOptions,

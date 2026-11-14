@@ -1,8 +1,8 @@
 use super::{
     grep_error::GrepError, grep_options::GrepOptions, search_index_text::search_index_text,
 };
+use crate::project::test_project::TestProject;
 use ::shared::Language;
-use ::tool_support::project::test_project::TestProject;
 use std::os::unix::fs::symlink;
 
 fn rg() -> String {
