@@ -10,6 +10,7 @@ extract-erlang = { path = "../extract-erlang" }
 extract-nix = { path = "../extract-nix" }
 extract-terraform = { path = "../extract-terraform" }
 extract-preparse = { path = "../extract-preparse" }
+extract-solidity = { path = "../extract-solidity" }
 kernel = { path = "../kernel" }
 regex.workspace = true
 shared = { path = "../shared" }

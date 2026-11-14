@@ -7,8 +7,8 @@ use ::shared::ExtractionResult;
 use ::shared::Language;
 use ::shared::NodeKind;
 
-/// The markup extractors and the native grammar-driven Erlang, Nix and Terraform extractors reached through this entry.
-const HANDLED: [Language; 9] = [
+/// The markup extractors and the native grammar-driven Erlang, Nix, Solidity and Terraform extractors reached through this entry.
+const HANDLED: [Language; 10] = [
     Language::Svelte,
     Language::Vue,
     Language::Astro,
@@ -17,6 +17,7 @@ const HANDLED: [Language; 9] = [
     Language::Xml,
     Language::Erlang,
     Language::Nix,
+    Language::Solidity,
     Language::Terraform,
 ];
 

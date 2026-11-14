@@ -1,0 +1,491 @@
+{
+  "nodes": [
+    {
+      "id": "file:Vault.sol",
+      "kind": "file",
+      "name": "Vault.sol",
+      "qualifiedName": "Vault.sol",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 1,
+      "endLine": 54,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "import:80fd00d7676f41ff434c687a923e3e2b",
+      "kind": "import",
+      "name": "@openzeppelin/contracts/token/ERC20/IERC20.sol",
+      "qualifiedName": "@openzeppelin/contracts/token/ERC20/IERC20.sol",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 4,
+      "endLine": 4,
+      "startColumn": 0,
+      "endColumn": 70,
+      "signature": "import {IERC20} from \"@openzeppelin/contracts/token/ERC20/IERC20.sol\";"
+    },
+    {
+      "id": "interface:6e3c8ad9aff56ce8e767252b2d871ff7",
+      "kind": "interface",
+      "name": "IVault",
+      "qualifiedName": "IVault",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 6,
+      "endLine": 9,
+      "startColumn": 0,
+      "endColumn": 1
+    },
+    {
+      "id": "method:ac17d22efa42989fff7c2d27d1ed829b",
+      "kind": "method",
+      "name": "deposit",
+      "qualifiedName": "IVault::deposit",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 7,
+      "endLine": 7,
+      "startColumn": 4,
+      "endColumn": 61,
+      "signature": "(uint256 amount) external returns (bool)",
+      "visibility": "public"
+    },
+    {
+      "id": "field:22d7caa001a886ce5a9de7b772fce3d5",
+      "kind": "field",
+      "name": "Deposited",
+      "qualifiedName": "IVault::Deposited",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 8,
+      "endLine": 8,
+      "startColumn": 4,
+      "endColumn": 58,
+      "signature": "event Deposited(address indexed user, uint256 amount);"
+    },
+    {
+      "id": "class:d6e0e22e1e572cbe5481ec423c4d5628",
+      "kind": "class",
+      "name": "SafeMath",
+      "qualifiedName": "SafeMath",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 11,
+      "endLine": 15,
+      "startColumn": 0,
+      "endColumn": 1
+    },
+    {
+      "id": "method:5c9a4afd5c94fab0544b5570fe46c507",
+      "kind": "method",
+      "name": "add",
+      "qualifiedName": "SafeMath::add",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 12,
+      "endLine": 14,
+      "startColumn": 4,
+      "endColumn": 5,
+      "signature": "(uint256 a, uint256 b) internal pure returns (uint256)",
+      "visibility": "internal"
+    },
+    {
+      "id": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "kind": "class",
+      "name": "Vault",
+      "qualifiedName": "Vault",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 17,
+      "endLine": 53,
+      "startColumn": 0,
+      "endColumn": 1
+    },
+    {
+      "id": "enum:a4f0a74233fc72b79a023d186bf2248e",
+      "kind": "enum",
+      "name": "Status",
+      "qualifiedName": "Vault::Status",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 20,
+      "endLine": 20,
+      "startColumn": 4,
+      "endColumn": 42
+    },
+    {
+      "id": "enum_member:5375be157e462069266c32bcba1d8761",
+      "kind": "enum_member",
+      "name": "Active",
+      "qualifiedName": "Vault::Status::Active",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 20,
+      "endLine": 20,
+      "startColumn": 18,
+      "endColumn": 24
+    },
+    {
+      "id": "enum_member:1abad896fbc89a5cb34e7d3a7dce8c5a",
+      "kind": "enum_member",
+      "name": "Frozen",
+      "qualifiedName": "Vault::Status::Frozen",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 20,
+      "endLine": 20,
+      "startColumn": 26,
+      "endColumn": 32
+    },
+    {
+      "id": "enum_member:53d69f6c33ab115de5cdbd13746d84c5",
+      "kind": "enum_member",
+      "name": "Closed",
+      "qualifiedName": "Vault::Status::Closed",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 20,
+      "endLine": 20,
+      "startColumn": 34,
+      "endColumn": 40
+    },
+    {
+      "id": "struct:fb9c699b84b009703ffd022de7d12465",
+      "kind": "struct",
+      "name": "UserInfo",
+      "qualifiedName": "Vault::UserInfo",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 22,
+      "endLine": 25,
+      "startColumn": 4,
+      "endColumn": 5
+    },
+    {
+      "id": "field:51c93346c5c2574ebcd560a9b1af4eee",
+      "kind": "field",
+      "name": "balance",
+      "qualifiedName": "Vault::UserInfo::balance",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 23,
+      "endLine": 23,
+      "startColumn": 8,
+      "endColumn": 24,
+      "isStatic": false
+    },
+    {
+      "id": "field:ac70256898fb9f7cfee105d0985dee23",
+      "kind": "field",
+      "name": "lastDeposit",
+      "qualifiedName": "Vault::UserInfo::lastDeposit",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 24,
+      "endLine": 24,
+      "startColumn": 8,
+      "endColumn": 28,
+      "isStatic": false
+    },
+    {
+      "id": "field:4c6fcf02bec34d024ae0442a96d67b93",
+      "kind": "field",
+      "name": "token",
+      "qualifiedName": "Vault::token",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 27,
+      "endLine": 27,
+      "startColumn": 4,
+      "endColumn": 34,
+      "visibility": "public",
+      "isStatic": false
+    },
+    {
+      "id": "field:dfeaa65712b09652e5466afb6b14d84a",
+      "kind": "field",
+      "name": "users",
+      "qualifiedName": "Vault::users",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 28,
+      "endLine": 28,
+      "startColumn": 4,
+      "endColumn": 46,
+      "visibility": "public",
+      "isStatic": false
+    },
+    {
+      "id": "field:4976b8bc304d64897467a6dc5e8a210e",
+      "kind": "field",
+      "name": "owner",
+      "qualifiedName": "Vault::owner",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 29,
+      "endLine": 29,
+      "startColumn": 4,
+      "endColumn": 25,
+      "visibility": "public",
+      "isStatic": false
+    },
+    {
+      "id": "field:6df067dd8e59beaf03643b2235e34c51",
+      "kind": "field",
+      "name": "Withdrawn",
+      "qualifiedName": "Vault::Withdrawn",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 31,
+      "endLine": 31,
+      "startColumn": 4,
+      "endColumn": 58,
+      "signature": "event Withdrawn(address indexed user, uint256 amount);"
+    },
+    {
+      "id": "field:39e3e206d671bebc21129ed63128a7dc",
+      "kind": "field",
+      "name": "NotOwner",
+      "qualifiedName": "Vault::NotOwner",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 32,
+      "endLine": 32,
+      "startColumn": 4,
+      "endColumn": 21,
+      "signature": "error NotOwner();"
+    },
+    {
+      "id": "method:9d8354d1db1a22e34ab610c0aff8e4e1",
+      "kind": "method",
+      "name": "onlyOwner",
+      "qualifiedName": "Vault::onlyOwner",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 34,
+      "endLine": 37,
+      "startColumn": 4,
+      "endColumn": 5,
+      "signature": "()"
+    },
+    {
+      "id": "method:c042a469217247d363c8f4d1e14b2187",
+      "kind": "method",
+      "name": "constructor",
+      "qualifiedName": "Vault::constructor",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 39,
+      "endLine": 42,
+      "startColumn": 4,
+      "endColumn": 5,
+      "signature": "(address _token)"
+    },
+    {
+      "id": "method:0f62ecee4a4ef72a1ede45b6bbf50b98",
+      "kind": "method",
+      "name": "deposit",
+      "qualifiedName": "Vault::deposit",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 44,
+      "endLine": 48,
+      "startColumn": 4,
+      "endColumn": 5,
+      "signature": "(uint256 amount) external returns (bool)",
+      "visibility": "public"
+    },
+    {
+      "id": "method:fcd126b1b343a43ddb1eaf02efb773ea",
+      "kind": "method",
+      "name": "withdraw",
+      "qualifiedName": "Vault::withdraw",
+      "filePath": "Vault.sol",
+      "language": "solidity",
+      "startLine": 50,
+      "endLine": 52,
+      "startColumn": 4,
+      "endColumn": 5,
+      "signature": "(uint256 amount) external",
+      "visibility": "public"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:Vault.sol",
+      "target": "import:80fd00d7676f41ff434c687a923e3e2b",
+      "kind": "contains"
+    },
+    {
+      "source": "file:Vault.sol",
+      "target": "interface:6e3c8ad9aff56ce8e767252b2d871ff7",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:6e3c8ad9aff56ce8e767252b2d871ff7",
+      "target": "method:ac17d22efa42989fff7c2d27d1ed829b",
+      "kind": "contains"
+    },
+    {
+      "source": "interface:6e3c8ad9aff56ce8e767252b2d871ff7",
+      "target": "field:22d7caa001a886ce5a9de7b772fce3d5",
+      "kind": "contains"
+    },
+    {
+      "source": "file:Vault.sol",
+      "target": "class:d6e0e22e1e572cbe5481ec423c4d5628",
+      "kind": "contains"
+    },
+    {
+      "source": "class:d6e0e22e1e572cbe5481ec423c4d5628",
+      "target": "method:5c9a4afd5c94fab0544b5570fe46c507",
+      "kind": "contains"
+    },
+    {
+      "source": "file:Vault.sol",
+      "target": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "target": "enum:a4f0a74233fc72b79a023d186bf2248e",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:a4f0a74233fc72b79a023d186bf2248e",
+      "target": "enum_member:5375be157e462069266c32bcba1d8761",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:a4f0a74233fc72b79a023d186bf2248e",
+      "target": "enum_member:1abad896fbc89a5cb34e7d3a7dce8c5a",
+      "kind": "contains"
+    },
+    {
+      "source": "enum:a4f0a74233fc72b79a023d186bf2248e",
+      "target": "enum_member:53d69f6c33ab115de5cdbd13746d84c5",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "target": "struct:fb9c699b84b009703ffd022de7d12465",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:fb9c699b84b009703ffd022de7d12465",
+      "target": "field:51c93346c5c2574ebcd560a9b1af4eee",
+      "kind": "contains"
+    },
+    {
+      "source": "struct:fb9c699b84b009703ffd022de7d12465",
+      "target": "field:ac70256898fb9f7cfee105d0985dee23",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "target": "field:4c6fcf02bec34d024ae0442a96d67b93",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "target": "field:dfeaa65712b09652e5466afb6b14d84a",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "target": "field:4976b8bc304d64897467a6dc5e8a210e",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "target": "field:6df067dd8e59beaf03643b2235e34c51",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "target": "field:39e3e206d671bebc21129ed63128a7dc",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "target": "method:9d8354d1db1a22e34ab610c0aff8e4e1",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "target": "method:c042a469217247d363c8f4d1e14b2187",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "target": "method:0f62ecee4a4ef72a1ede45b6bbf50b98",
+      "kind": "contains"
+    },
+    {
+      "source": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "target": "method:fcd126b1b343a43ddb1eaf02efb773ea",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [
+    {
+      "fromNodeId": "file:Vault.sol",
+      "referenceName": "@openzeppelin/contracts/token/ERC20/IERC20.sol",
+      "referenceKind": "imports",
+      "line": 4,
+      "column": 0
+    },
+    {
+      "fromNodeId": "class:f353f9f8a2d8303a2e9276aae0c90c59",
+      "referenceName": "IVault",
+      "referenceKind": "extends",
+      "line": 17,
+      "column": 0
+    },
+    {
+      "fromNodeId": "method:9d8354d1db1a22e34ab610c0aff8e4e1",
+      "referenceName": "NotOwner",
+      "referenceKind": "calls",
+      "line": 35,
+      "column": 33
+    },
+    {
+      "fromNodeId": "method:c042a469217247d363c8f4d1e14b2187",
+      "referenceName": "IERC20",
+      "referenceKind": "calls",
+      "line": 40,
+      "column": 16
+    },
+    {
+      "fromNodeId": "method:0f62ecee4a4ef72a1ede45b6bbf50b98",
+      "referenceName": "add",
+      "referenceKind": "calls",
+      "line": 45,
+      "column": 36
+    },
+    {
+      "fromNodeId": "method:0f62ecee4a4ef72a1ede45b6bbf50b98",
+      "referenceName": "Deposited",
+      "referenceKind": "calls",
+      "line": 46,
+      "column": 8
+    },
+    {
+      "fromNodeId": "method:fcd126b1b343a43ddb1eaf02efb773ea",
+      "referenceName": "onlyOwner",
+      "referenceKind": "calls",
+      "line": 50,
+      "column": 47
+    },
+    {
+      "fromNodeId": "method:fcd126b1b343a43ddb1eaf02efb773ea",
+      "referenceName": "Withdrawn",
+      "referenceKind": "calls",
+      "line": 51,
+      "column": 8
+    }
+  ],
+  "errors": []
+}
