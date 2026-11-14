@@ -8,7 +8,7 @@ use super::{go_package_dir, go_ref_qualification, GoMemo};
 
 /// Whether `candidate` is in the project directory the import qualifying `r` maps to: `store.Manager` names only the
 /// `Manager` of the package `store` imports, never a same-named symbol elsewhere (fork `isInGoQualifierPackage`,
-/// `src/resolution/name-matcher.ts:3288-3298`, with `goRefQualifier` at `:3156-3158`). True for a name written
+/// `src/resolution/name-matcher.ts:3288-3297`, with `goRefQualifier` at `:3156-3158`). True for a name written
 /// without an import qualifier, for an import no project module maps, and for a method reached by a call or a
 /// method value: a package holds no methods, so that qualifier is a variable shadowing the import.
 pub(crate) fn is_in_go_qualifier_package(
