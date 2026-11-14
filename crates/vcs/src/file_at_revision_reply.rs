@@ -4,8 +4,8 @@ use super::git_reply::GitReply;
 use super::reply_error::reply_error;
 use super::VcsError;
 
-/// The fork runner's `maxBuffer` (src/extensions/queries/shared/git.ts): past it the fork's read gets null, so a
-/// longer answer is Failed rather than text.
+/// The fork runner's `maxBuffer` (4fdda779 src/extensions/queries/shared/git.ts): past it the fork's read gets null, so
+/// a longer answer is Failed rather than text.
 const MAX_FILE_BYTES: usize = 64 * 1024 * 1024;
 
 /// Exit 0 is the file's text, untrimmed, invalid UTF-8 replaced with U+FFFD as the fork's utf8 decoding does, and

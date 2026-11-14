@@ -11,7 +11,7 @@ use std::path::Path;
 /// `path` relative to `dir`. The revision must be an object id (`is_revision_id`), checked before git runs, as
 /// `git_changed_between` does; a path `is_option_like` is then None without running git. The fork's pre-image read
 /// (4fdda779 src/extensions/queries/orphans/index.ts:103), with `core.quotePath=false` as the fork's runner
-/// (src/extensions/queries/shared/git.ts) sets it.
+/// (4fdda779 src/extensions/queries/shared/git.ts) sets it.
 pub(crate) fn git_file_at_revision(
     policy: GitEnvPolicy,
     dir: &Path,
