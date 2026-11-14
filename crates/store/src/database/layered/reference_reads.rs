@@ -4,10 +4,11 @@ use ::shared::{Node, ReferenceKind, UnresolvedReference};
 
 use crate::database::base::store_error::StoreError;
 
-/// The reference reads readers make today: the resolver's, by resolve-base's `StoreContext`
+/// The reference reads the resolver makes today: resolve-base's `StoreContext`
 /// (crates/resolve-base/src/store_context/store_context_resolution.rs) and resolve's store driver
-/// (crates/resolve/src/store_driver/resolve_store_references_with_progress.rs), and tool-orphans' two reads of
-/// failed references. On a single layer each method answers as the `Store` method of the same name.
+/// (crates/resolve/src/store_driver/resolve_store_references_with_progress.rs). The two failed-reference reads are
+/// for tool-orphans, which does not call them yet. On a single layer each method answers as the `Store` method of
+/// the same name.
 pub trait ReferenceReads {
     fn references_from(
         &self,
