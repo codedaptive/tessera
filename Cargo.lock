@@ -2293,6 +2293,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "tool-orphans"
+version = "0.1.0"
+dependencies = [
+ "extract-base",
+ "graph",
+ "regex",
+ "repo-state",
+ "serde_json",
+ "server-core",
+ "shared",
+ "source-files",
+ "store",
+ "tool-support",
+ "tree-sitter",
+ "vcs",
+]
+
+[[package]]
 name = "tool-status"
 version = "0.1.0"
 dependencies = [
