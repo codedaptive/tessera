@@ -14,11 +14,11 @@ The lane ports these fork areas (`workcrews/tools/ledger/reports/tools-breakdown
 - `src/context/` into `crates/tool-explore/src/explore/context/`: context assembly and formatting for explore.
 - The tool handlers in `src/mcp/tools.ts` into `crates/{tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src/handlers/`, one folder per tool.
 
-Status in one line: status, files, search, node, callers, callees, impact, explore, grep and blast are on main; orphans and suspects are not ported. "Tools served" has the table.
+Status in one line: status, files, search, node, callers, callees, impact, explore, grep, blast and suspects are on main; orphans is not ported. "Tools served" has the table.
 
 ## Boundary
 
-**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-nav`, `tool-status`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
+**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-nav`, `tool-status`, `tool-blast`, `tool-suspects`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
 
 **Consumes, by import (counted with grep over `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-status,tool-support}/src`, not every use reviewed):**
 
@@ -156,7 +156,7 @@ tools. Tool names keep the `codegraph_*` form (`team/settled.md` S-6).
 | `codegraph_grep` | `handlers/grep/grep_tool.rs`, `grep/` | On main (tools-grep). Explore-only surface, listed after `codegraph_files`. |
 | `codegraph_blast` | `crates/tool-blast`: `handlers/blast/handle_blast.rs`, `blast_tool.rs`; `blast/`, `focus/`, `render/` | On main (tools-blast). Registered after `codegraph_grep`, as the fork registers its blast extension after the core tools; listed only when `CODEGRAPH_MCP_TOOLS` names it. |
 | `codegraph_orphans` | none | Not yet ported. |
-| `codegraph_suspects` | none | Not yet ported. |
+| `codegraph_suspects` | `crates/tool-suspects`: `handlers/suspects/handle_suspects.rs`, `suspects_tool.rs`; `suspects/` | On main (tools-suspects). Registered after `codegraph_blast`: the fork loads its extension folders in name order, and suspects is the `resolution` extension's, after `queries`' grep and blast. |
 
 `checkpoint` is served on every tool (S-112): `ProjectTool::definition` adds the `fresh` and `checkpoint` properties
 (`checkpoint/with_answer_checkpoint_properties.rs`), and `checkpoint: true` ends the answer with the fork's footer,
@@ -256,7 +256,8 @@ Fork paths are from `team/settled.md` and the lane's breakdown (`workcrews/tools
 | `explore-dedup`, `explore-diagnostics`, `dynamic-boundaries` | `explore/dedup/`, `explore/diagnostics/`, `explore/dynamic/` | On main. |
 | `queries-shared` (the part grep uses), `grep` | `queries_shared/`, `grep/` | On main (tools-grep). |
 | `blast` (blast, diff, focus, render) | `crates/tool-blast` (`blast/`, `focus/`, `render/`); the diff in `queries_shared/changed_files.rs` over `Vcs` | On main (tools-blast). |
-| `orphans`, `suspects` | none | Not ported. |
+| `suspects` (`findSuspectsInDb`, the suspects report) | `crates/tool-suspects` (`suspects/`, `handlers/suspects/`) | On main (tools-suspects). |
+| `orphans` | none | Not ported. |
 | `fresh` (answer and index freshness) | `checkpoint/` | The checkpoint footer is served (S-112); the fresh wait is not ported. |
 | `project-config.ts` (deprioritize) | `extract/project_config/` (extract's loader) | Wired (tools-deprioritize): `IndexedProject::deprioritized_paths` reads it on every call. |
 | `db/queries.ts` (dominant file, name substring) | store lane | Store's, not tools' (`team/settled.md` S-15). |
@@ -291,7 +292,7 @@ Each item says where the difference is recorded.
 8. **Line limit.** Bob ruled R-10 (`docs/RULINGS.md`, 2026-11-03, superseding S-32). A file is one objective at
    roughly 150 lines of code: comments and blank lines do not count, a wrapped statement counts once, and packed
    statements count each. `make lines DIR=crates/<crate>` listed nothing by that count before the split (R-22 moves no file's size).
-9. **Not ported.** `orphans`, `suspects`, the fresh wait, the dirty hash (`dirty=unknown`, S-112), and dead-code. See "Tools served".
+9. **Not ported.** `orphans`, the fresh wait, the dirty hash (`dirty=unknown`, S-112), and dead-code. See "Tools served".
 10. **Did-you-mean and aggregation notes.** `handlers/symbols/find_all_symbols.rs` follows the fork's
     `findAllSymbols` by its own file comment. No golden comparison is recorded for it here.
 
@@ -331,7 +332,7 @@ unit test: the lib test binary would race sync's two 8 s default assertions.
 - **Each hit** carries its enclosing symbol and in-degree. There is a stale-file group.
 - **Renderers.** `format::{format_grep_result, zero_hit_note, grep_result_json}`.
 - **Search root.** grep searches `nearest_index_root(projectPath)`, as the fork's handler does.
-- **Shared predicate.** `queries_shared::is_candidate_edge` and `DECLARED_INSTANCE_CONFIDENCE`; tools-suspects reuses them.
+- **Shared predicate.** `queries_shared::is_candidate_edge` and `DECLARED_INSTANCE_CONFIDENCE`; tool-suspects' `candidate_rows` calls `is_candidate_edge` (`crates/tool-suspects/src/suspects/candidate_rows.rs:19`, `:32`).
 - **Known differences.**
   - Non-ASCII path order (S-35, known difference 12).
   - The 160-unit cut on an astral character gives U+FFFD in MCP text (S-69, known difference 15).
@@ -353,4 +354,4 @@ tools-search-js-limit, tools-kit-recheck, tools-deprioritize and tools-status-te
 
 1. **tools-cli-nav-entries** (S-48): done, integrated 2026-11-05 (122f2e2b); server wires the CLI half.
 2. **The remaining handlers** (`tools-handlers.md`, items 4 and 5): `tools-grep` (on main, 2026-11-05), `tools-blast` (on main, 2026-11-13: blast, diff,
-   focus, render), `tools-orphans`, `tools-suspects`, and `tools-fresh`: its checkpoint footer is served (S-112); the fresh wait follows the server's sync handle, and the dirty hash follows `Vcs::content_ids`.
+   focus, render), `tools-suspects` (on main, 2026-11-14), `tools-orphans`, and `tools-fresh`: its checkpoint footer is served (S-112); the fresh wait follows the server's sync handle, and the dirty hash follows `Vcs::content_ids`.

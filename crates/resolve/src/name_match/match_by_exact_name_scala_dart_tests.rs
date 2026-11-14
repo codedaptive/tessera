@@ -1,5 +1,6 @@
 //! Exact-name matching: the Scala bare-call member scope filter and the Dart member filters.
 
+use crate::name_match::ExactNameMemo;
 use super::match_by_exact_name;
 use crate::rust::RustMemo;
 use ::resolve_base::context::MemoryContext;
@@ -28,7 +29,7 @@ fn target(
     }
     let mut r = uref("caller", name, kind.into(), file, language, line);
     r.column = u32::try_from(source.lines().nth((line - 1) as usize).unwrap().find(name).unwrap()).unwrap();
-    match_by_exact_name(&r, &ctx, &RustMemo::default()).map(|m| m.target_node_id)
+    match_by_exact_name(&r, &ctx, &RustMemo::default(), &ExactNameMemo::default()).map(|m| m.target_node_id)
 }
 
 fn member(id: &str, kind: NodeKind, name: &str, qualified: &str, file: &str, lang: Language) -> Node {
