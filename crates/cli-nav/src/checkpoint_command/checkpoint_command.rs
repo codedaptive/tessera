@@ -6,7 +6,8 @@ use super::{
     fresh_outcome::FreshOutcome, parse_checkpoint_args::parse_checkpoint_args, print_checkpoint::print_checkpoint,
     race_sync::race_sync,
     resolve_fresh_settle_timeout_ms::resolve_fresh_settle_timeout_ms,
-    resolve_fresh_timeout_ms::resolve_fresh_timeout_ms, settle_fresh_sync::settle_fresh_sync,
+    resolve_fresh_timeout_ms::resolve_fresh_timeout_ms, route_sync::route_sync,
+    server_sync_route::server_sync_route, settle_fresh_sync::settle_fresh_sync,
     sync_in_process::sync_in_process, wait_for_fresh::wait_for_fresh,
 };
 use crate::nav_commands::support::open_nav_project;
@@ -24,13 +25,13 @@ use std::time::{Duration, Instant};
 const POLL_MS: u64 = 250;
 
 /// Prints the checkpoint of the index at the resolved project: text, or one JSON line with `-j`. `--fresh` first
-/// syncs in process until nothing is pending or CODEGRAPH_FRESH_TIMEOUT_MS passes; a `--fresh` that ends not fresh
-/// says why (the text's `Note:` line, on `err` with `-j`). After printing, a sync still running at the bound is
-/// waited for, up to CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS. Exit 0 fresh, 3 not fresh, 1 on an argument error, an
+/// syncs until nothing is pending or CODEGRAPH_FRESH_TIMEOUT_MS passes; a `--fresh` that ends not fresh says why
+/// (the text's `Note:` line, on `err` with `-j`). After printing, a sync still running at the bound is waited
+/// for, up to CODEGRAPH_FRESH_SETTLE_TIMEOUT_MS. Exit 0 fresh, 3 not fresh, 1 on an argument error, an
 /// uninitialized project or a failure; help is 0. Error lines carry the error glyph uncoloured, as the fork's
-/// extension commands print them. While a machine server's builder holds the index's writer lock with files
-/// pending, `--fresh` retries until the CODEGRAPH_FRESH_TIMEOUT_MS bound and exits 3 (not fresh); a server sync
-/// route follows (work order server-cli-fresh-route).
+/// extension commands print them. `--fresh` routes each sync to a running machine server's builder, and syncs in
+/// process when no server answers or it does not route the sync; while another writer holds the index's writer
+/// lock, it retries until the CODEGRAPH_FRESH_TIMEOUT_MS bound and exits 3 (not fresh).
 pub fn checkpoint_command(
     args: &[String],
     cwd: &Path,
@@ -78,14 +79,14 @@ pub fn checkpoint_command(
     code
 }
 
-/// The `--fresh` wait on the real clock: each round syncs in process on its own thread.
+/// The `--fresh` wait on the real clock: each round routes one sync (`route_sync`) on its own thread.
 fn fresh_outcome(root: &Path, measure: &mut dyn FnMut() -> Option<usize>) -> FreshOutcome {
     let started = Instant::now();
     wait_for_fresh(
         measure,
         &mut |remaining| {
             let root = root.to_path_buf();
-            race_sync(move || sync_in_process(&root), remaining)
+            race_sync(move || route_sync(&root, &server_sync_route, &sync_in_process), remaining)
         },
         resolve_fresh_timeout_ms(std::env::var("CODEGRAPH_FRESH_TIMEOUT_MS").ok().as_deref()),
         POLL_MS,
