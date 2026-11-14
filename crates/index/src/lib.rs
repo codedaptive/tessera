@@ -7,6 +7,7 @@
 //! - `git_state`: the indexed commit and uncommitted paths.
 //! - `engine`: incremental synchronization of an index with its tree.
 //! - `overlay`: the changes an overlay must re-read or drop, relative to its base revision.
+//! - `status_facts`: what status reports about the index (run state, build stamps, re-index advice, health).
 
 pub mod engine;
 pub mod overlay;
@@ -15,9 +16,11 @@ mod hooks;
 mod index;
 pub mod project_index;
 mod search;
+mod status_facts;
 pub use engine::*;
 pub use git_state::*;
 pub use hooks::*;
 pub use index::*;
 pub use project_index::*;
 pub use search::*;
+pub use status_facts::*;

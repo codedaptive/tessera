@@ -69,7 +69,7 @@ where
     let mut state = shared.lock();
     let key = root_key(path);
     state.building.remove(&key);
-    if matches!(outcome, Some(Err(WatchSyncError::Failed(_)))) {
+    if matches!(outcome, Some(Err(WatchSyncError::Failed(_) | WatchSyncError::NotHeld(_)))) {
         state.failed_builds.insert(key);
     }
     drop(state);

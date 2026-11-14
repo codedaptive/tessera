@@ -1,6 +1,8 @@
 //! The `checkpoint` footer of `ProjectTool::call_with_answer` over a real index: `IndexedRepo` indexes a temp folder
 //! outside any git work tree, so the revision and dirty-path reads fail (`head=none dirty=none`), and the pending
-//! count is the real inline measurement on disk (no deadline, so load cannot make it unknown).
+//! count is the real inline measurement on disk (no deadline, so load cannot make it unknown). The footer's count takes
+//! no measurement timeout (S-130), so these tests share no lock with the status tests, and a default timeout of 0
+//! still gives a count.
 
 use serde_json::{json, Map, Value};
 use ::repo_state::WorktreeIndexMismatch;
@@ -54,7 +56,6 @@ fn answered_text(repo: &IndexedRepo, args: Value, answer: ToolResult) -> String 
 #[test]
 fn tools_checkpoint_an_unchanged_repo_ends_the_answer_with_a_fresh_checkpoint() {
     let repo = one_file_repo("checkpoint-unchanged");
-    let _status = status_calls();
     let text = answered_text(&repo, json!({"checkpoint": true}), ToolResult::text("old"));
     assert_eq!(text, "old\n\nCheckpoint: head=none dirty=none pending=0 fresh=yes");
 }
@@ -63,7 +64,6 @@ fn tools_checkpoint_an_unchanged_repo_ends_the_answer_with_a_fresh_checkpoint() 
 fn tools_checkpoint_a_deleted_indexed_file_is_one_pending_and_not_fresh() {
     let repo = one_file_repo("checkpoint-deleted");
     std::fs::remove_file(repo.root().join("src/a.rs")).unwrap();
-    let _status = status_calls();
     let text = answered_text(&repo, json!({"checkpoint": true}), ToolResult::text("old"));
     assert_eq!(text, "old\n\nCheckpoint: head=none dirty=none pending=1 fresh=no");
 }
@@ -71,7 +71,6 @@ fn tools_checkpoint_a_deleted_indexed_file_is_one_pending_and_not_fresh() {
 #[test]
 fn tools_checkpoint_without_checkpoint_the_answer_is_unchanged() {
     let repo = one_file_repo("checkpoint-absent");
-    let _status = status_calls();
     let text = answered_text(&repo, json!({}), ToolResult::text("old"));
     assert_eq!(text, "old");
 }
@@ -79,7 +78,6 @@ fn tools_checkpoint_without_checkpoint_the_answer_is_unchanged() {
 #[test]
 fn tools_checkpoint_an_error_answer_gets_no_checkpoint_line() {
     let repo = one_file_repo("checkpoint-error");
-    let _status = status_calls();
     let text = answered_text(&repo, json!({"checkpoint": true}), ToolResult { is_error: true, ..ToolResult::text("bad") });
     assert_eq!(text, "bad");
 }
@@ -89,10 +87,21 @@ fn tools_checkpoint_the_served_files_tool_ends_with_the_measured_checkpoint() {
     // A deletion makes the expected count 1, which neither an unmeasured (unknown) nor a constant fresh footer gives.
     let repo = one_file_repo("checkpoint-served");
     std::fs::remove_file(repo.root().join("src/a.rs")).unwrap();
-    let _status = status_calls();
     let call = tool_call(&repo, json!({"checkpoint": true}));
     let result = tool_registry().get("codegraph_files").unwrap().call(&call).unwrap();
     let text = &result.content[0].text;
     assert!(!result.is_error, "{text}");
     assert!(text.ends_with("\n\nCheckpoint: head=none dirty=none pending=1 fresh=no"), "{text}");
+}
+
+#[test]
+fn tools_checkpoint_a_zero_measurement_timeout_still_counts_the_pending_file() {
+    // S-130: the footer counts inline with no deadline. The status tests' lock is held while the process-wide default
+    // measurement timeout is 0 (each status test sets its own bound when it takes the lock).
+    let repo = one_file_repo("checkpoint-zero-timeout");
+    std::fs::remove_file(repo.root().join("src/a.rs")).unwrap();
+    let _status = status_calls();
+    ::repo_state::set_default_measurement_timeout(std::time::Duration::ZERO);
+    let text = answered_text(&repo, json!({"checkpoint": true}), ToolResult::text("old"));
+    assert_eq!(text, "old\n\nCheckpoint: head=none dirty=none pending=1 fresh=no");
 }
