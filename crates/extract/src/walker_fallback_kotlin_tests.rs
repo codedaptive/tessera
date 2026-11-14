@@ -68,8 +68,8 @@ mod integration {
     }
 
     // Fork __tests__/kotlin-split-constructor-std-chain.test.ts:64: preParse joins the split constructor onto its
-    // class header, so `hex` belongs to ByteString; the trailing-comma `when` (Application.kt:111) makes the
-    // kernel defer.
+    // class header, so `hex` belongs to ByteString; the trailing-comma `when` (ByteString.kt:10, the fork's
+    // Application.kt:111) makes the kernel defer.
     #[test]
     fn zit_walker_fallback_kotlin_pre_parse_reaches_the_walker() {
         let r = walk("src/commonMain/kotlin/okio/ByteString.kt", BYTE_STRING);

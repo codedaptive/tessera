@@ -3,7 +3,7 @@
 use ::shared::Visibility;
 use ::tree_sitter::Node;
 
-/// The first `modifiers` child decides, testing `public` before the others as the fork does; public by default.
+/// The first `modifiers` child whose text names a visibility decides, testing `public` before the others as the fork does; public by default.
 pub(super) fn kotlin_visibility(node: Node, source: &str) -> Visibility {
     for child in node.children(&mut node.walk()) {
         if child.kind() != "modifiers" {
