@@ -1,6 +1,4 @@
 mod unit {
-    use std::time::Instant;
-
     use super::super::hold::Hold;
     use super::super::hold_phase::HoldPhase;
     use super::super::sync_hold::SyncHold;
@@ -57,6 +55,15 @@ mod unit {
         hold.phase = HoldPhase::Held;
         assert_eq!(SyncHold::of(Some(&hold), true), SyncHold::Sync { generation: 17 });
     }
+}
+
+// `HoldPhase::Foreign` carries a `std::time::Instant`, which only the clock can make, so this case is not a unit test.
+mod integration {
+    use std::time::Instant;
+
+    use super::super::hold::Hold;
+    use super::super::hold_phase::HoldPhase;
+    use super::super::sync_hold::SyncHold;
 
     // S-139: a foreign hold remains foreign even during stop.
     #[test]
