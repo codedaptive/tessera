@@ -3,6 +3,7 @@
 use super::ambiguous_name_ceiling::AMBIGUOUS_NAME_CEILING;
 use super::closest_copy::closest_copy;
 use super::compute_path_proximity::compute_path_proximity;
+use super::dart_scope::dart_rank;
 use super::exact_name_filters::exact_name_filter;
 use super::exact_name_memo::ExactNameMemo;
 use super::find_best_match::find_best_match;
@@ -86,6 +87,8 @@ fn confidence(
 /// bare calls reject methods; std-named chain methods need `self`/`Self` or a receiver sharing the owner's word. The
 /// other languages' filters are `exact_name_filter`'s: C/C++ macro calls, receiver-less JS-family and Go calls, bare
 /// PHP, R and Lua calls, and Java, Scala and Dart scope; the files they read go through the resolver's `exact` memo.
+/// After every filter, a Dart bare call or plain type name keeps its own library's declarations over imported
+/// namesakes, and a bare call its nearest members (`dart_rank`, fork `name-matcher.ts:14688-14689`).
 pub fn match_by_exact_name(
     r: &UnresolvedRef,
     ctx: &dyn ResolutionContext,
@@ -112,7 +115,7 @@ pub fn match_by_exact_name(
         // language (C and C++ exempt: `lexical_scope_of` is skipped and `local_declaration_scope` gives no scope).
         .filter(|n| is_lexically_reachable(n, r, ctx))
         .collect();
-    let nodes = swift.nearest(nodes);
+    let nodes = dart_rank(swift.nearest(nodes), r, ctx, exact);
     let candidates: Vec<&Node> = nodes.iter().collect();
     match candidates.as_slice() {
         [] => None,

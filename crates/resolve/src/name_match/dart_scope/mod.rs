@@ -1,37 +1,69 @@
-//! Dart's exact-name candidate filter: which members a Dart reference can reach (fork `name-matcher.ts:14596-14602`):
-//! a receiver-less bare call reaches only the members and type values of the hierarchy around it, and no reference
-//! reaches a named constructor by its name alone.
+//! Dart's exact-name candidate filter and ranking (fork `name-matcher.ts:14596-14604`, `14688-14689`): a
+//! receiver-less bare call reaches only the members and type values of the hierarchy around it, the nearest first; no
+//! reference reaches a named constructor by its name alone, nor another library's `_name`; a bare call or a plain
+//! type name reaches only the top-level declarations its library sees (`library`), its own library's first.
 
 mod dart_exact_name_filter;
 mod dart_head;
 mod dart_head_of;
 mod dart_hierarchy_at;
+mod dart_import_prefix_of;
 mod dart_memo;
 mod dart_memo_clear;
 mod dart_member_depth;
+mod dart_rank;
 mod dart_supertypes_of;
 mod dart_type_kinds;
 mod is_dart_constructor;
+mod is_dart_library_decl;
 mod is_dart_member;
+mod is_dart_private_of_another_library;
+mod is_dart_top_level_visible;
+mod is_dart_type_ref;
 mod is_dart_type_value;
+mod is_plain_dart_call;
 mod is_receiver_less_dart_call;
+mod library;
+mod nearest_dart_members;
+mod prefer_own_dart_library;
 pub(crate) use dart_exact_name_filter::dart_exact_name_filter;
 pub(crate) use dart_memo::DartMemo;
+pub(crate) use dart_rank::dart_rank;
 #[cfg(test)]
 mod dart_exact_name_filter_tests;
+#[cfg(test)]
+mod dart_library_exact_name_tests;
 #[cfg(test)]
 mod dart_head_of_tests;
 #[cfg(test)]
 mod dart_hierarchy_at_tests;
 #[cfg(test)]
+mod dart_import_prefix_of_tests;
+#[cfg(test)]
 mod dart_member_depth_tests;
+#[cfg(test)]
+mod dart_rank_tests;
 #[cfg(test)]
 mod dart_supertypes_of_tests;
 #[cfg(test)]
 mod is_dart_constructor_tests;
 #[cfg(test)]
+mod is_dart_library_decl_tests;
+#[cfg(test)]
 mod is_dart_member_tests;
+#[cfg(test)]
+mod is_dart_private_of_another_library_tests;
+#[cfg(test)]
+mod is_dart_top_level_visible_tests;
+#[cfg(test)]
+mod is_dart_type_ref_tests;
 #[cfg(test)]
 mod is_dart_type_value_tests;
 #[cfg(test)]
+mod is_plain_dart_call_tests;
+#[cfg(test)]
 mod is_receiver_less_dart_call_tests;
+#[cfg(test)]
+mod nearest_dart_members_tests;
+#[cfg(test)]
+mod prefer_own_dart_library_tests;
