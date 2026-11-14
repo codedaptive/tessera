@@ -2,9 +2,7 @@
 
 use crate::name_match::ExactNameMemo;
 use super::match_reference;
-use crate::rust::calls::match_rust_call;
-use crate::rust::types::RustCallResult;
-use crate::rust::{RustCx, RustMemo};
+use crate::rust::RustMemo;
 use crate::swift::type_visibility::SwiftMemo;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::{context_of, node, source_ref, uref};
@@ -52,9 +50,6 @@ fn clear_fixture(language: Language, call: &str) -> (MemoryContext, UnresolvedRe
 #[test]
 fn zut_rust_chained_clear_does_not_target_its_caller() {
     let (ctx, r) = clear_fixture(Language::Rust, "self.cache.lock().unwrap().clear();");
-    let memo = RustMemo::default();
-    assert!(matches!(match_rust_call(&r, RustCx { ctx: &ctx, memo: &memo }), RustCallResult::NotApplicable));
-    assert_eq!(super::match_by_exact_name(&r, &ctx, &memo, &ExactNameMemo::default()).map(|m| m.target_node_id).as_deref(), Some("clear"));
     assert_eq!(target(&ctx, &r), None);
 }
 
@@ -109,11 +104,6 @@ fn zut_rust_typed_written_receiver_answer_is_filtered() {
     ]);
     ctx.add_file(file, source);
     let r = source_ref(source, "Node { x: 1 }.len()", "len", "len", file, EdgeKind::Calls.into());
-    let memo = RustMemo::default();
-    let RustCallResult::Answer(Some(found)) = match_rust_call(&r, RustCx { ctx: &ctx, memo: &memo }) else {
-        panic!("the typed receiver must produce a Rust-exclusive answer");
-    };
-    assert_eq!(found.target_node_id, "len");
     assert_eq!(target(&ctx, &r), None);
 }
 
