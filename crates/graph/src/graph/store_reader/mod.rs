@@ -5,6 +5,7 @@
 
 mod batch_order;
 mod cross_file_paths;
+mod in_near_order;
 mod store_graph;
 mod store_graph_close;
 mod store_graph_generated_file_predicate;
@@ -26,6 +27,8 @@ pub use store_lookup_host::StoreLookupHost;
 mod batch_order_tests;
 #[cfg(test)]
 mod cross_file_paths_tests;
+#[cfg(test)]
+mod in_near_order_tests;
 #[cfg(test)]
 mod store_graph_close_tests;
 #[cfg(test)]
