@@ -32,6 +32,8 @@ fn csharp_declared_arity_reads_past_attributes_and_the_first_declaration() {
 fn csharp_declared_arity_of_a_razor_component_counts_typeparam_lines() {
     let source = "@typeparam TItem\n  @typeparam TKey where TKey : notnull\n<p>@typeparams</p>\n<div></div>";
     assert_eq!(arity(source, NodeKind::Component, "Grid", Language::Razor), 2);
+    // A first line after a byte-order mark counts, as JavaScript's `\s` matches the mark.
+    assert_eq!(arity("\u{feff}@typeparam TItem\n<ul></ul>", NodeKind::Component, "Grid", Language::Razor), 1);
 }
 
 #[test]

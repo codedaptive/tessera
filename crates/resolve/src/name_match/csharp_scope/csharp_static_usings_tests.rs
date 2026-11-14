@@ -33,3 +33,12 @@ fn csharp_static_usings_need_the_static_keyword_and_a_semicolon() {
     ctx.add_file("Main.cs", "using A.Tools;\nusing static B.Open\n");
     assert_eq!(owners(&ctx, "Main.cs"), set(&[]));
 }
+
+/// JavaScript's `\s` matches a byte-order mark, so a first line after one counts (8001, 8018).
+#[test]
+fn csharp_static_usings_on_a_first_line_after_a_byte_order_mark() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("Main.cs", "\u{feff}using static A.Tools;\n");
+    ctx.add_file("Globals.cs", "\u{feff}global using static B.Assert;\n");
+    assert_eq!(owners(&ctx, "Main.cs"), set(&["Tools", "Assert"]));
+}

@@ -11,11 +11,12 @@ use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use regex::Regex;
 
-// Fork `name-matcher.ts:8001`, `8018`, JavaScript's ASCII `\w` written out. A compile error finds no owner.
+// Fork `name-matcher.ts:8001`, `8018`, JavaScript's ASCII `\w` written out, and its `\s` at a line start with U+FEFF
+// added (JavaScript's `\s` matches a byte-order mark, Rust's does not). A compile error finds no owner.
 static FILE_USING: LazyLock<Result<Regex, regex::Error>> =
-    LazyLock::new(|| Regex::new(r"(?m)^\s*(?:global\s+)?using\s+static\s+([A-Za-z0-9_.]+)\s*;"));
+    LazyLock::new(|| Regex::new(r"(?m)^[\s\x{FEFF}]*(?:global\s+)?using\s+static\s+([A-Za-z0-9_.]+)\s*;"));
 static GLOBAL_USING: LazyLock<Result<Regex, regex::Error>> =
-    LazyLock::new(|| Regex::new(r"(?m)^\s*global\s+using\s+static\s+([A-Za-z0-9_.]+)\s*;"));
+    LazyLock::new(|| Regex::new(r"(?m)^[\s\x{FEFF}]*global\s+using\s+static\s+([A-Za-z0-9_.]+)\s*;"));
 
 fn last_segment(dotted: &str) -> String {
     dotted.rsplit('.').next().unwrap_or_default().to_owned()

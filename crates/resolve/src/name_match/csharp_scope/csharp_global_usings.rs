@@ -9,10 +9,11 @@ use crate::name_match::ExactNameMemo;
 use ::resolve_base::context::ResolutionContext;
 use regex::Regex;
 
-// Fork `name-matcher.ts:8130` without its `(?!static\b)` (`is_static_word`); JavaScript's ASCII `\w` written out. A
-// compile error finds no using.
+// Fork `name-matcher.ts:8130` without its `(?!static\b)` (`is_static_word`); JavaScript's ASCII `\w` written out, and
+// its `\s` at a line start with U+FEFF added (JavaScript's `\s` matches a byte-order mark, Rust's does not). A compile
+// error finds no using.
 static GLOBAL_USING: LazyLock<Result<Regex, regex::Error>> =
-    LazyLock::new(|| Regex::new(r"(?m)^\s*global\s+using\s+([A-Za-z0-9_.]+)\s*;"));
+    LazyLock::new(|| Regex::new(r"(?m)^[\s\x{FEFF}]*global\s+using\s+([A-Za-z0-9_.]+)\s*;"));
 
 /// Fork `csharpGlobalUsings` (`name-matcher.ts:8121-8134`): the namespaces of the `global using X;` (not `static`) of
 /// the indexed `.cs` files under `dir` (`None`: the whole repository). Files are read through `memo`; the answer is

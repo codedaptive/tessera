@@ -11,11 +11,12 @@ static PIECE: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
 });
 
 /// Fork `CSHARP_TRIVIA` (`name-matcher.ts:8162`), sticky at `at`: past space, `//` and `#` lines and closed `/* */`
-/// comments, which may stand between attribute lists.
+/// comments, which may stand between attribute lists. Space includes U+FEFF, a byte-order mark, as JavaScript's `\s`
+/// does.
 fn past_trivia(text: &str, mut at: usize) -> usize {
     loop {
         let rest = &text[at..];
-        if let Some(space) = rest.chars().next().filter(|c| c.is_whitespace()) {
+        if let Some(space) = rest.chars().next().filter(|&c| c.is_whitespace() || c == '\u{feff}') {
             at += space.len_utf8();
         } else if rest.starts_with("//") || rest.starts_with('#') {
             at += rest.find('\n').unwrap_or(rest.len());

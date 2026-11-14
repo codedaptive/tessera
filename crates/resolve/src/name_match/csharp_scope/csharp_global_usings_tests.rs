@@ -25,6 +25,13 @@ fn csharp_global_usings_of_the_whole_repository() {
 }
 
 #[test]
+fn csharp_global_using_on_a_first_line_after_a_byte_order_mark() {
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("Usings.cs", "\u{feff}global using Lib.Support;\n");
+    assert_eq!(*csharp_global_usings(None, &ctx, &ExactNameMemo::default()), set(&["Lib.Support"]));
+}
+
+#[test]
 fn csharp_global_usings_of_one_directory() {
     let usings = csharp_global_usings(Some("Tests"), &project(), &ExactNameMemo::default());
     assert_eq!(*usings, set(&["Tests.Support"]));

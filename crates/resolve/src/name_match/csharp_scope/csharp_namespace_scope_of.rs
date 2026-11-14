@@ -14,11 +14,12 @@ use ::strip_comments::strip_comments::{strip_comments_for_regex, CommentLang};
 use regex::Regex;
 
 // Fork `name-matcher.ts:8058`, and `8065` without its `(?!static\b)` (`is_static_word`); JavaScript's ASCII `\w`
-// written out. A compile error finds nothing.
+// written out, and its `\s` at a line start with U+FEFF added: JavaScript's `\s` matches a file's byte-order mark and
+// Rust's does not, so a first line `\u{feff}using X;` counts. A compile error finds nothing.
 static NAMESPACE: LazyLock<Result<Regex, regex::Error>> =
-    LazyLock::new(|| Regex::new(r"(?m)^\s*namespace\s+([A-Za-z0-9_.]+)"));
+    LazyLock::new(|| Regex::new(r"(?m)^[\s\x{FEFF}]*namespace\s+([A-Za-z0-9_.]+)"));
 static USING: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| {
-    Regex::new(r"(?m)^\s*(?:global\s+)?using\s+(?:([A-Za-z_][A-Za-z0-9_]*)\s*=\s*)?([A-Za-z0-9_.]+)\s*;")
+    Regex::new(r"(?m)^[\s\x{FEFF}]*(?:global\s+)?using\s+(?:([A-Za-z_][A-Za-z0-9_]*)\s*=\s*)?([A-Za-z0-9_.]+)\s*;")
 });
 
 /// Fork `csharpNamespaceScope` (`name-matcher.ts:8052-8072`): `file`'s `namespace` declarations; the namespaces it

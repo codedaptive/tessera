@@ -70,6 +70,32 @@ fn razor_name_is_judged_by_arity_only() {
     assert_eq!(keeps(Language::Razor, EdgeKind::References, "Box", 41, &far), Some(true));
 }
 
+/// ardalis/GuardClauses: both files open with a UTF-8 byte-order mark, which JavaScript's `\s` matches, so the fork's
+/// `^\s*using` / `^\s*namespace` (8058, 8065) read the first line. `Guard.Against…` in the test file binds the class
+/// `Ardalis.GuardClauses::Guard`, seen through `using Ardalis.GuardClauses;` (8148-8158); its constructor is a member
+/// of `Guard`, not of a type around the reference, so the bare-name rule drops it (7940-7960).
+#[test]
+fn csharp_using_on_a_line_after_a_byte_order_mark_makes_the_type_visible() {
+    let guard = class("guard", "Ardalis.GuardClauses::Guard", "src/Guard.cs", Language::Csharp, 3, 5);
+    let ctor_name = "Ardalis.GuardClauses::Guard::Guard";
+    let ctor = node("ctor", NodeKind::Method, "Guard", ctor_name, "src/Guard.cs", Language::Csharp, 4);
+    let test = class("test", "GuardClauses.UnitTests::GuardTests", "test/GuardTests.cs", Language::Csharp, 7, 18);
+    let mut ctx = context_of(vec![guard.clone(), ctor.clone(), test]);
+    let declaration = "\u{feff}namespace Ardalis.GuardClauses;\n\npublic class Guard : IGuardClause\n{\n}\n";
+    ctx.add_file("src/Guard.cs", declaration);
+    ctx.add_file(
+        "test/GuardTests.cs",
+        "\u{feff}using Ardalis.GuardClauses;\nusing System;\nusing Xunit;\n\nnamespace GuardClauses.UnitTests\n{\n\
+         \x20   public class GuardTests\n    {\n        public void Run(int input)\n        {\n\
+         \x20           Guard.Against.NullOrOutOfRange(input, \"index\", 1, 3);\n        }\n    }\n}\n",
+    );
+    let mut r = uref("caller", "Guard", EdgeKind::References.into(), "test/GuardTests.cs", Language::Csharp, 11);
+    r.column = 12;
+    let memo = ExactNameMemo::default();
+    let admits = csharp_exact_name_filter(&r, &ctx, &memo).unwrap();
+    assert_eq!((admits(&guard), admits(&ctor)), (true, false));
+}
+
 /// A `MemoryContext` that counts `read_file` per path.
 struct CountingContext {
     memory: MemoryContext,

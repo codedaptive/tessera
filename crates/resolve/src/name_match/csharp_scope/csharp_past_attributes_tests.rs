@@ -27,3 +27,8 @@ fn csharp_no_attribute_stops_past_leading_space() {
 fn csharp_attribute_list_that_never_closes_stops_where_it_opens() {
     assert_eq!(rest("[A] [B(1)\nclass X {}"), "[B(1)\nclass X {}");
 }
+
+#[test]
+fn csharp_byte_order_mark_is_trivia_before_an_attribute() {
+    assert_eq!(rest("\u{feff}[Serializable]\nclass X {}"), "class X {}");
+}

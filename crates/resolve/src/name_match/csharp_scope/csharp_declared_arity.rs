@@ -10,8 +10,10 @@ use ::shared::Node;
 use ::shared::NodeKind;
 use regex::Regex;
 
-// Fork `name-matcher.ts:8207`: a Razor component's `@typeparam` line. A compile error counts none.
-static TYPEPARAM: LazyLock<Result<Regex, regex::Error>> = LazyLock::new(|| Regex::new(r"^\s*@typeparam(?-u:\b)"));
+// Fork `name-matcher.ts:8207`: a Razor component's `@typeparam` line, U+FEFF counted as space as JavaScript's `\s`
+// counts a byte-order mark. A compile error counts none.
+static TYPEPARAM: LazyLock<Result<Regex, regex::Error>> =
+    LazyLock::new(|| Regex::new(r"^[\s\x{FEFF}]*@typeparam(?-u:\b)"));
 
 /// The type parameters the first `class|struct|interface|record|enum Name<…>` in `source` lists (fork
 /// `name-matcher.ts:8211-8213`): a later one is in a comment or a string.
