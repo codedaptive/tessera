@@ -1,0 +1,19 @@
+"edge"	"class:TDynHasher"	"field:TDynHasher::FHasher"	"contains"
+"edge"	"class:TDynHasher"	"property:TDynHasher::Direct"	"contains"
+"edge"	"class:TDynHasher"	"property:TDynHasher::Hasher"	"contains"
+"edge"	"class:TOciLib"	"field:TOciLib::HandleAlloc"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDynHasher"	"contains"
+"edge"	"file:Unit1.pas"	"class:TOciLib"	"contains"
+"edge"	"file:Unit1.pas"	"module:Lib"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:THandleAlloc"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:THasher"	"contains"
+"node"	"class"	"TDynHasher"	"TDynHasher"	14	20	2	6	-	-	-	-	-
+"node"	"class"	"TOciLib"	"TOciLib"	9	12	2	6	-	-	-	-	-
+"node"	"field"	"FHasher"	"TDynHasher::FHasher"	16	16	4	21	-	"private"	-	-	-
+"node"	"field"	"HandleAlloc"	"TOciLib::HandleAlloc"	11	11	4	30	-	"public"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	25	0	0	-	-	-	false	-
+"node"	"module"	"Lib"	"Lib"	1	24	0	4	-	-	-	-	-
+"node"	"property"	"Direct"	"TDynHasher::Direct"	19	19	4	42	-	"public"	-	-	-
+"node"	"property"	"Hasher"	"TDynHasher::Hasher"	18	18	4	42	-	"public"	-	-	-
+"node"	"type_alias"	"THandleAlloc"	"THandleAlloc"	6	6	2	73	-	-	-	-	-
+"node"	"type_alias"	"THasher"	"THasher"	7	7	2	75	-	-	-	-	-

@@ -1,0 +1,13 @@
+"edge"	"class:TBaseTree"	"field:TBaseTree::FOnSearch"	"contains"
+"edge"	"class:TBaseTree"	"method:TBaseTree::Ready"	"contains"
+"edge"	"class:TBaseTree"	"property:TBaseTree::OnSearch"	"contains"
+"edge"	"file:Unit1.pas"	"class:TBaseTree"	"contains"
+"edge"	"file:Unit1.pas"	"module:Base"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TSearchEvent"	"contains"
+"node"	"class"	"TBaseTree"	"TBaseTree"	8	14	2	6	-	-	-	-	-
+"node"	"field"	"FOnSearch"	"TBaseTree::FOnSearch"	10	10	4	28	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	21	0	0	-	-	-	false	-
+"node"	"method"	"Ready"	"TBaseTree::Ready"	12	12	4	28	": Boolean"	"public"	false	-	"Boolean"
+"node"	"module"	"Base"	"Base"	1	20	0	4	-	-	-	-	-
+"node"	"property"	"OnSearch"	"TBaseTree::OnSearch"	13	13	4	67	-	"public"	-	-	-
+"node"	"type_alias"	"TSearchEvent"	"TSearchEvent"	6	6	2	74	-	-	-	-	-

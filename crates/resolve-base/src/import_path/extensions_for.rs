@@ -3,7 +3,8 @@
 use ::shared::Language;
 
 /// The suffixes a specifier written in `language` may be missing, in the order they are tried: file extensions, then
-/// `/index.*` files. Empty for a language this resolver does not read (its own feature).
+/// `/index.*` files; for C and C++, header then source extensions. Empty for a language this resolver does not read
+/// (its own feature).
 pub fn extensions_for(language: Language) -> &'static [&'static str] {
     match language {
         // `/index.jsx` last, as tsc probes a directory.
@@ -95,6 +96,8 @@ pub fn extensions_for(language: Language) -> &'static [&'static str] {
             "/index.js",
             "/index.astro",
         ],
+        Language::C => &[".h", ".c"],
+        Language::Cpp => &[".h", ".hpp", ".hxx", ".cpp", ".cc", ".cxx"],
         _ => &[],
     }
 }

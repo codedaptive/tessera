@@ -1,0 +1,24 @@
+"edge"	"class:TConsumer"	"field:TConsumer::Callback"	"contains"
+"edge"	"class:TConsumer"	"field:TConsumer::FProvider"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::Evaluate"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::Other"	"contains"
+"edge"	"class:TDecoy"	"method:TDecoy::Value"	"contains"
+"edge"	"class:TProvider"	"method:TProvider::Value"	"contains"
+"edge"	"file:Unit1.pas"	"class:TConsumer"	"contains"
+"edge"	"file:Unit1.pas"	"class:TDecoy"	"contains"
+"edge"	"file:Unit1.pas"	"class:TProvider"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TGet"	"contains"
+"node"	"class"	"TConsumer"	"TConsumer"	7	12	1	5	-	-	-	-	-
+"node"	"class"	"TDecoy"	"TDecoy"	6	6	1	45	-	-	-	-	-
+"node"	"class"	"TProvider"	"TProvider"	5	5	1	48	-	-	-	-	-
+"node"	"field"	"Callback"	"TConsumer::Callback"	10	10	2	20	-	-	-	-	-
+"node"	"field"	"FProvider"	"TConsumer::FProvider"	9	9	2	23	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	18	0	0	-	-	-	false	-
+"node"	"method"	"Evaluate"	"TConsumer::Evaluate"	11	11	2	21	-	-	false	-	-
+"node"	"method"	"Other"	"TConsumer::Other"	8	8	2	53	"(FProvider: TDecoy; Callback: TGet)"	-	false	-	-
+"node"	"method"	"Value"	"TDecoy::Value"	6	6	16	40	": Integer"	-	false	-	"Integer"
+"node"	"method"	"Value"	"TProvider::Value"	5	5	19	43	": Integer"	-	false	-	"Integer"
+"node"	"module"	"Main"	"Main"	1	18	0	4	-	-	-	-	-
+"node"	"type_alias"	"TGet"	"TGet"	4	4	1	36	-	-	-	-	-
+"ref"	"method:TConsumer::Evaluate"	"{read=Callback@TConsumer}.FProvider.Value"	"references"	17	48

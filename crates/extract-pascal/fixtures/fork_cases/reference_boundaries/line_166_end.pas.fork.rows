@@ -1,0 +1,20 @@
+"edge"	"class:TConsumer"	"field:TConsumer::Callback"	"contains"
+"edge"	"class:TConsumer"	"field:TConsumer::FProvider"	"contains"
+"edge"	"class:TConsumer"	"field:TConsumer::Ready"	"contains"
+"edge"	"class:TConsumer"	"method:TConsumer::Wire"	"contains"
+"edge"	"class:TProvider"	"method:TProvider::Value"	"contains"
+"edge"	"file:Unit1.pas"	"class:TConsumer"	"contains"
+"edge"	"file:Unit1.pas"	"class:TProvider"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TGet"	"contains"
+"node"	"class"	"TConsumer"	"TConsumer"	6	11	1	5	-	-	-	-	-
+"node"	"class"	"TProvider"	"TProvider"	5	5	1	48	-	-	-	-	-
+"node"	"field"	"Callback"	"TConsumer::Callback"	8	8	2	17	-	-	-	-	-
+"node"	"field"	"FProvider"	"TConsumer::FProvider"	7	7	2	23	-	-	-	-	-
+"node"	"field"	"Ready"	"TConsumer::Ready"	9	9	2	17	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	15	0	0	-	-	-	false	-
+"node"	"method"	"Value"	"TProvider::Value"	5	5	19	43	": Integer"	-	false	-	"Integer"
+"node"	"method"	"Wire"	"TConsumer::Wire"	10	10	2	17	-	-	false	-	-
+"node"	"module"	"Main"	"Main"	1	15	0	4	-	-	-	-	-
+"node"	"type_alias"	"TGet"	"TGet"	4	4	1	36	-	-	-	-	-
+"ref"	"method:TConsumer::Wire"	"{read=Callback@TConsumer}.FProvider.Value"	"references"	14	44

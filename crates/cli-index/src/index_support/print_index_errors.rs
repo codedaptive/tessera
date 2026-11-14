@@ -45,6 +45,6 @@ fn error_label(code: &str) -> &str {
         "parse_error" => "files failed to parse", "read_error" => "files could not be read",
         "size_exceeded" => "files exceeded size limit", "path_traversal" => "blocked paths",
         "unsupported_language" => "unsupported language", "parser_error" => "parser initialization failures",
-        _ => code,
+        "kernel_cancelled" => "files cancelled mid-extraction", _ => code,
     }
 }

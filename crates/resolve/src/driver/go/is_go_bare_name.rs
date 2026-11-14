@@ -7,14 +7,8 @@ use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 use ::shared::{EdgeKind, Language, ReferenceKind};
 
-use super::{go_ref_line, go_spells_bare, is_go_ident, is_go_ident_byte, GoMemo};
-
-/// Keywords after which a name starts an expression, so a call there has no receiver (fork `BARE_CALL_KEYWORDS`,
-/// `src/resolution/name-matcher.ts:4582-4585`).
-const BARE_CALL_KEYWORDS: [&str; 19] = [
-    "return", "await", "yield", "typeof", "void", "new", "else", "case", "throw", "in", "of", "instanceof", "go",
-    "defer", "if", "switch", "for", "range", "do",
-];
+use super::{go_ref_line, go_spells_bare, is_go_ident, GoMemo};
+use crate::name_match::is_receiver_less_at;
 
 // A double-quoted string with its escapes, or a raw string; a compile error blanks nothing.
 static STRING_LITERAL: LazyLock<Result<Regex, regex::Error>> =
@@ -36,7 +30,7 @@ pub(crate) fn is_go_bare_name(r: &UnresolvedRef, ctx: &dyn ResolutionContext, me
     };
     let rest = &line[at..];
     if r.reference_kind == ReferenceKind::Edge(EdgeKind::Calls) {
-        return is_receiver_less_call(&line, at, name) || is_parenthesized_conversion(rest, name);
+        return is_receiver_less_at(&line, at, name, Language::Go) || is_parenthesized_conversion(rest, name);
     }
     if rest.starts_with(name) {
         let before = line[..at].trim_end();
@@ -47,29 +41,6 @@ pub(crate) fn is_go_bare_name(r: &UnresolvedRef, ctx: &dyn ResolutionContext, me
         |strings| strings.replace_all(&line, |c: &regex::Captures| " ".repeat(c[0].len())).into_owned(),
     );
     go_spells_bare(&code, name)
-}
-
-/// A call at `name` itself, opened by `(` or `<`, with nothing before it but whitespace, an operator, an opener or
-/// one of `BARE_CALL_KEYWORDS` (fork `isReceiverLessCall`, `src/resolution/name-matcher.ts:4539-4563`, its Go path).
-fn is_receiver_less_call(line: &str, at: usize, name: &str) -> bool {
-    let Some(after) = line[at..].strip_prefix(name) else {
-        return false;
-    };
-    let after = after.trim_start();
-    let after = after.strip_prefix("?.").map_or(after, str::trim_start);
-    if !after.starts_with(['(', '<']) {
-        return false;
-    }
-    let before = line[..at].trim_end();
-    let is_word = |c: char| u8::try_from(c).is_ok_and(is_go_ident_byte);
-    let Some(last) = before.chars().next_back() else {
-        return true;
-    };
-    if !(is_word(last) || matches!(last, '.' | '$' | ']' | ')')) {
-        return true;
-    }
-    let word = &before[before.trim_end_matches(is_word).len()..];
-    BARE_CALL_KEYWORDS.contains(&word)
 }
 
 /// A conversion's parenthesized type at the call's column: `(*Block)(pb)`, `( Block )(pb)` (fork

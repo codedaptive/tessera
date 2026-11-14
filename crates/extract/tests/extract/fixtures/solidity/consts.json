@@ -1,0 +1,39 @@
+{
+  "nodes": [
+    {
+      "id": "file:consts.sol",
+      "kind": "file",
+      "name": "consts.sol",
+      "qualifiedName": "consts.sol",
+      "filePath": "consts.sol",
+      "language": "solidity",
+      "startLine": 1,
+      "endLine": 4,
+      "startColumn": 0,
+      "endColumn": 0,
+      "isExported": false
+    },
+    {
+      "id": "constant:73d6308f82df82a87fa6065955b2e48f",
+      "kind": "constant",
+      "name": "FILE_CONST",
+      "qualifiedName": "FILE_CONST",
+      "filePath": "consts.sol",
+      "language": "solidity",
+      "startLine": 3,
+      "endLine": 3,
+      "startColumn": 17,
+      "endColumn": 27,
+      "isExported": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:consts.sol",
+      "target": "constant:73d6308f82df82a87fa6065955b2e48f",
+      "kind": "contains"
+    }
+  ],
+  "unresolvedReferences": [],
+  "errors": []
+}

@@ -1,0 +1,7 @@
+"edge"	"file:Unit1.pas"	"function:Helper"	"contains"
+"edge"	"file:Unit1.pas"	"function:Reset"	"contains"
+"edge"	"file:Unit1.pas"	"module:My.Core.Utils"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	8	0	0	-	-	-	false	-
+"node"	"function"	"Helper"	"Helper"	3	3	0	37	"(N: Integer): Integer"	-	false	false	"Integer"
+"node"	"function"	"Reset"	"Reset"	4	4	0	16	-	-	false	false	-
+"node"	"module"	"My.Core.Utils"	"My.Core.Utils"	1	8	0	4	-	-	-	-	-

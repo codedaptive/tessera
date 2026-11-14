@@ -1,0 +1,12 @@
+"edge"	"file:Unit1.pas"	"function:Pick"	"contains"
+"edge"	"file:Unit1.pas"	"function:Repeated"	"contains"
+"edge"	"file:Unit1.pas"	"module:Alternatives"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	41	0	0	-	-	-	false	-
+"node"	"function"	"Pick"	"Pick"	6	6	0	40	"(Lookup: Pointer): Integer"	-	false	false	"Integer"
+"node"	"function"	"Repeated"	"Repeated"	5	5	0	40	"(Op: Integer): Integer"	-	false	false	"Integer"
+"node"	"module"	"Alternatives"	"Alternatives"	1	40	0	4	-	-	-	-	-
+"ref"	"function:Pick"	"PosAsm"	"calls"	32	14
+"ref"	"function:Pick"	"PosLookup"	"calls"	37	14
+"ref"	"function:Pick"	"PosPas"	"calls"	34	14
+"ref"	"function:Repeated"	"CountAnsi"	"calls"	21	8
+"ref"	"function:Repeated"	"CountWide"	"calls"	17	8

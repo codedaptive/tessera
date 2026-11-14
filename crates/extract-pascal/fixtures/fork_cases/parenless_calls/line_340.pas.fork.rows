@@ -1,0 +1,30 @@
+"edge"	"class:TForm1"	"field:TForm1::FPanel"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::CurrentPanel"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::Run"	"contains"
+"edge"	"class:TForm1"	"method:TForm1::RunWith"	"contains"
+"edge"	"class:TPanel"	"method:TPanel::ActiveSeries"	"contains"
+"edge"	"class:TSeries"	"method:TSeries::BeginUpdate"	"contains"
+"edge"	"class:TSeries"	"method:TSeries::Visible"	"contains"
+"edge"	"file:Unit1.pas"	"class:TForm1"	"contains"
+"edge"	"file:Unit1.pas"	"class:TPanel"	"contains"
+"edge"	"file:Unit1.pas"	"class:TSeries"	"contains"
+"edge"	"file:Unit1.pas"	"module:Unit1"	"contains"
+"node"	"class"	"TForm1"	"TForm1"	17	24	2	6	-	-	-	-	-
+"node"	"class"	"TPanel"	"TPanel"	12	15	2	6	-	-	-	-	-
+"node"	"class"	"TSeries"	"TSeries"	6	10	2	6	-	-	-	-	-
+"node"	"field"	"FPanel"	"TForm1::FPanel"	19	19	4	19	-	"private"	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	50	0	0	-	-	-	false	-
+"node"	"method"	"ActiveSeries"	"TPanel::ActiveSeries"	14	14	4	35	": TSeries"	"public"	false	-	"TSeries"
+"node"	"method"	"BeginUpdate"	"TSeries::BeginUpdate"	8	8	4	26	-	"public"	false	-	-
+"node"	"method"	"CurrentPanel"	"TForm1::CurrentPanel"	20	20	4	34	": TPanel"	"private"	false	-	"TPanel"
+"node"	"method"	"Run"	"TForm1::Run"	22	22	4	18	-	"public"	false	-	-
+"node"	"method"	"RunWith"	"TForm1::RunWith"	23	23	4	38	"(APanel: TPanel)"	"public"	false	-	-
+"node"	"method"	"Visible"	"TSeries::Visible"	9	9	4	30	": Boolean"	"public"	false	-	"Boolean"
+"node"	"module"	"Unit1"	"Unit1"	1	49	0	4	-	-	-	-	-
+"ref"	"method:TForm1::Run"	"{call@TForm1}.FPanel.ActiveSeries.BeginUpdate"	"references"	35	2
+"ref"	"method:TForm1::Run"	"{read@TForm1}.CurrentPanel.ActiveSeries.Visible"	"references"	36	5
+"ref"	"method:TForm1::Run"	"{recv@TForm1}.CurrentPanel"	"references"	36	5
+"ref"	"method:TForm1::Run"	"{recv@TForm1}.CurrentPanel.ActiveSeries"	"references"	36	5
+"ref"	"method:TForm1::Run"	"{recv@TForm1}.FPanel.ActiveSeries"	"references"	35	2
+"ref"	"method:TForm1::RunWith"	"{read=:TSeries@TForm1}.:TPanel.ActiveSeries"	"references"	44	7
+"ref"	"method:TForm1::RunWith"	"{read@TForm1}.:TSeries.Visible"	"references"	45	5

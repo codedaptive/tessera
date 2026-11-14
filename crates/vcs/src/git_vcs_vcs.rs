@@ -5,6 +5,7 @@ use super::git_changes::git_changes;
 use super::git_common_ancestor::git_common_ancestor;
 use super::git_content_ids::git_content_ids;
 use super::git_dirty_paths::git_dirty_paths;
+use super::git_file_at_revision::git_file_at_revision;
 use super::git_files::git_files;
 use super::git_ignore_rule_files::git_ignore_rule_files;
 use super::git_ignored_folders::git_ignored_folders;
@@ -128,5 +129,10 @@ impl Vcs for GitVcs {
     /// `git_content_ids`; no call site yet (S-112).
     fn content_ids(&self, dir: &Path, paths: &[String]) -> Result<Vec<PathContent>, VcsError> {
         git_content_ids(self.policy, dir, paths)
+    }
+
+    /// `git_file_at_revision`; no call site yet (S-121).
+    fn file_at_revision(&self, dir: &Path, revision: &Revision, path: &str) -> Result<Option<String>, VcsError> {
+        git_file_at_revision(self.policy, dir, revision, path)
     }
 }

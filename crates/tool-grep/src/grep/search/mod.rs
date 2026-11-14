@@ -26,7 +26,6 @@ mod search_index_text;
 mod search_stage;
 mod searchable_paths;
 mod searchable_paths_result;
-mod trim_js_whitespace;
 pub use batch_paths::batch_paths;
 pub use capped_hits::CappedHits;
 pub use default_max_hits::DEFAULT_MAX_HITS;
@@ -82,5 +81,3 @@ mod search_index_text_tests;
 mod search_stage_tests;
 #[cfg(test)]
 mod searchable_paths_tests;
-#[cfg(test)]
-mod trim_js_whitespace_tests;

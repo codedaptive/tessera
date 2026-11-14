@@ -1,0 +1,15 @@
+"edge"	"class:TStringTree"	"method:TStringTree::Search"	"contains"
+"edge"	"file:Unit1.pas"	"class:TStringTree"	"contains"
+"edge"	"file:Unit1.pas"	"import:Base"	"contains"
+"edge"	"file:Unit1.pas"	"module:Main"	"contains"
+"edge"	"file:Unit1.pas"	"type_alias:TAncestor"	"contains"
+"node"	"class"	"TStringTree"	"TStringTree"	10	13	2	6	-	-	-	-	-
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	24	0	0	-	-	-	false	-
+"node"	"import"	"Base"	"Base"	5	5	5	9	"uses Base;"	-	-	-	-
+"node"	"method"	"Search"	"TStringTree::Search"	12	12	4	41	"(const Text: string)"	"public"	false	-	-
+"node"	"module"	"Main"	"Main"	1	23	0	4	-	-	-	-	-
+"node"	"type_alias"	"TAncestor"	"TAncestor"	8	8	2	24	-	-	-	-	-
+"ref"	"class:TStringTree"	"TAncestor"	"extends"	10	22
+"ref"	"file:Unit1.pas"	"Base"	"imports"	5	5
+"ref"	"method:TStringTree::Search"	"OnSearch"	"calls"	20	4
+"ref"	"method:TStringTree::Search"	"{read@TStringTree}.Ready"	"references"	19	5

@@ -1,0 +1,11 @@
+"edge"	"file:Unit1.pas"	"function:Entropy"	"contains"
+"edge"	"file:Unit1.pas"	"function:Init"	"contains"
+"edge"	"file:Unit1.pas"	"import:Hash"	"contains"
+"edge"	"file:Unit1.pas"	"module:Os"	"contains"
+"node"	"file"	"Unit1.pas"	"Unit1.pas"	1	20	0	0	-	-	-	false	-
+"node"	"function"	"Entropy"	"Entropy"	7	7	0	18	-	-	false	false	-
+"node"	"function"	"Init"	"Init"	8	8	0	15	-	-	false	false	-
+"node"	"import"	"Hash"	"Hash"	5	5	5	9	"uses Hash;"	-	-	-	-
+"node"	"module"	"Os"	"Os"	1	19	0	4	-	-	-	-	-
+"ref"	"file:Unit1.pas"	"Hash"	"imports"	5	5
+"ref"	"function:Init"	"OsLog"	"calls"	16	2

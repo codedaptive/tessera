@@ -42,55 +42,60 @@ fn blast_definition_includes_answer_checkpoint_properties() {
     assert_eq!(tool.definition(), expected);
 }
 
-#[test]
-fn blast_bare_call_and_builder_session_use_their_own_index_selection() {
-    let tmp = TempDir::new("blast-builder-selection");
-    let outer = init_repo(&tmp.join("outer"));
-    Store::open_writer(&database_path(&outer))
-        .unwrap()
-        .close()
-        .unwrap();
-    let inner = init_repo(&outer.join("inner"));
-    let path = inner.join("src/missing");
-    let tool = BlastTool {
-        project: ProjectTool {
-            name: "codegraph_blast",
-            definition: blast_definition,
-            answer: handle_blast,
-            worktree_notice: true,
-        },
-    };
-    for builder in [None, Some(false), Some(true)] {
-        let opener: ProjectOpener = Arc::new(open_indexed_project);
-        let projects = Arc::new(OpenProjects::new(opener, None));
-        let call = ToolCall {
-            project_path: path.clone(),
-            focus: vec![],
-            args: json!({}).as_object().unwrap().clone(),
-            anchor: RepoAnchor {
-                launch_dir: outer.clone(),
-                root: outer.clone(),
-                common_dir: None,
+// Real git repositories and a real store: integration (rule 11).
+mod integration {
+    use super::*;
+
+    #[test]
+    fn blast_bare_call_and_builder_session_use_their_own_index_selection() {
+        let tmp = TempDir::new("blast-builder-selection");
+        let outer = init_repo(&tmp.join("outer"));
+        Store::open_writer(&database_path(&outer))
+            .unwrap()
+            .close()
+            .unwrap();
+        let inner = init_repo(&outer.join("inner"));
+        let path = inner.join("src/missing");
+        let tool = BlastTool {
+            project: ProjectTool {
+                name: "codegraph_blast",
+                definition: blast_definition,
+                answer: handle_blast,
+                worktree_notice: true,
             },
-            projects: projects.clone(),
         };
-        let slot = Mutex::new(None);
-        let allowlist = ToolAllowlist::default();
-        let result = match builder {
-            None => tool.call(&call),
-            Some(has_builder) => tool.call_in_session(
-                &call,
-                &SessionCall::new(&slot, has_builder, &allowlist),
-            ),
-        }
-        .unwrap();
-        if builder == Some(true) {
-            assert!(result.content[0]
-                .text
-                .starts_with(&format!("The project at {} isn't indexed", path.display())));
-            assert!(projects.roots().is_empty());
-        } else {
-            assert_eq!(projects.roots(), [outer.clone()]);
+        for builder in [None, Some(false), Some(true)] {
+            let opener: ProjectOpener = Arc::new(open_indexed_project);
+            let projects = Arc::new(OpenProjects::new(opener, None));
+            let call = ToolCall {
+                project_path: path.clone(),
+                focus: vec![],
+                args: json!({}).as_object().unwrap().clone(),
+                anchor: RepoAnchor {
+                    launch_dir: outer.clone(),
+                    root: outer.clone(),
+                    common_dir: None,
+                },
+                projects: projects.clone(),
+            };
+            let slot = Mutex::new(None);
+            let allowlist = ToolAllowlist::default();
+            let result = match builder {
+                None => tool.call(&call),
+                Some(has_builder) => tool.call_in_session(
+                    &call,
+                    &SessionCall::new(&slot, has_builder, &allowlist),
+                ),
+            }
+            .unwrap();
+            if builder == Some(true) {
+                assert!(result.content[0]
+                    .text
+                    .starts_with(&format!("The project at {} isn't indexed", path.display())));
+                assert!(projects.roots().is_empty());
+            } else {
+                assert_eq!(projects.roots(), [outer.clone()]);
+            }
         }
     }
 }
