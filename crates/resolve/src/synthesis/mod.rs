@@ -25,6 +25,7 @@ mod synthesize_store;
 mod write_synthesized_edges;
 
 pub mod interface;
+pub mod mybatis;
 
 pub use enclosing_fn::enclosing_fn;
 pub use file_opens_synthesis::file_opens_synthesis;
