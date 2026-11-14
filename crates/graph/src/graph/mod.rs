@@ -13,6 +13,7 @@ pub mod reader;
 pub mod store_reader;
 pub mod symbol_lookup;
 pub mod synthesized_hop;
+pub mod test_code;
 pub mod traversal;
 pub mod type_hierarchy;
 #[cfg(test)]
