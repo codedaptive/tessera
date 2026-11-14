@@ -30,20 +30,20 @@ pub(super) fn fixture(label: &str) -> Fixture {
         edges: &base_edges, references: &base_refs,
         files: &[file("a.ts", "old"), file("d.ts", "deleted"), file("b.ts", "base")],
     }).unwrap();
+    let mut replacement = reference("b1", "replace", "b.ts");
+    replacement.candidates = Some(vec!["replacement".into()]);
     oracle.write_batch(&StoreBatch {
-        nodes: &base_nodes, edges: &[base_edges[3].clone()], references: &[base_refs[2].clone()],
+        nodes: &base_nodes, edges: &[base_edges[3].clone()], references: &[replacement.clone(), base_refs[2].clone()],
         files: &[file("b.ts", "base")],
     }).unwrap();
     let layer = LayeredStore::create(&dir.join("overlay.db"), Box::new(base)).unwrap();
     let overlay_nodes = [node("new-a", "match-e", "a.ts", 1)];
     let overlay_edges = [base_edges[3].clone(), edge("new-a", "b1", EdgeKind::Calls, Some(5))];
-    let mut replacement = reference("b1", "replace", "b.ts");
-    replacement.candidates = Some(vec!["replacement".into()]);
     let overlay_refs = [replacement, reference("new-a", "new", "a.ts")];
     let overlay_files = [file("a.ts", "new")];
     let batch = StoreBatch { nodes: &overlay_nodes, edges: &overlay_edges, references: &overlay_refs, files: &overlay_files };
     layer.overlay.write_batch(&batch).unwrap();
-    oracle.write_batch(&batch).unwrap();
+    oracle.write_batch(&StoreBatch { references: &overlay_refs[1..], ..batch }).unwrap();
     layer.overlay.write_transaction(|rows| {
         let text = |s: &str| TypedValue::Text(s.to_owned());
         rows.insert("path_tombstones", BTreeMap::from([("path".into(), text("d.ts"))])).map_err(StoreError::Kit)?;

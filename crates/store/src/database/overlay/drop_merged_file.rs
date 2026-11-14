@@ -1,0 +1,43 @@
+//! `drop_merged_file`: delete one path's rows from the merged view of an overlay over its base.
+
+use persistence_kit::RowStore;
+
+use super::overlay_base::OverlayBase;
+use super::shadowed_reads::ShadowedReads;
+use super::tombstone_path::tombstone_path;
+use crate::database::base::store_error::StoreError;
+use crate::database::query::text_in_chunks::text_in_chunks;
+use crate::database::writes::delete_rows_of_file::delete_rows_of_file;
+
+/// On `rows` (the caller's overlay transaction), what a single index's `delete_rows_of_file` does to `path`, over a
+/// base of which `shadow` hides what the overlay hides so far. The overlay's own rows of the path go
+/// (`delete_rows_of_file`). The base's visible nodes there are hidden by the path's shadow, and with them their
+/// edges and references in the base; the overlay's edges from or to those nodes and its references from them are
+/// deleted, as the single index's delete removes them. Unless `held` (the batch written next holds the path's
+/// `files` row, which shadows it), a path the base has rows at, or one already shadowed (whose overlay `files` row
+/// is gone now), is tombstoned. Returns the nodes the merged view had at the path, as the single index's count.
+pub(in crate::database) fn drop_merged_file(
+    rows: &dyn RowStore,
+    base: &dyn OverlayBase,
+    shadow: &ShadowedReads,
+    path: &str,
+    held: bool,
+) -> Result<usize, StoreError> {
+    let shadowed = shadow.hides_path(path);
+    let base_ids: Vec<String> = if shadowed {
+        Vec::new()
+    } else {
+        base.nodes_by_file(path)?.into_iter().map(|node| node.id).filter(|id| !shadow.hides_node(id)).collect()
+    };
+    let ids: Vec<&str> = base_ids.iter().map(String::as_str).collect();
+    for (table, column) in [("edges", "source"), ("edges", "target"), ("unresolved_refs", "from_node_id")] {
+        for predicate in text_in_chunks(table, column, &ids) {
+            rows.delete(table, &predicate).map_err(StoreError::Kit)?;
+        }
+    }
+    let deleted = delete_rows_of_file(rows, path)? + ids.len();
+    if !held && (shadowed || !ids.is_empty() || base.file_by_path(path)?.is_some()) {
+        tombstone_path(rows, path)?;
+    }
+    Ok(deleted)
+}

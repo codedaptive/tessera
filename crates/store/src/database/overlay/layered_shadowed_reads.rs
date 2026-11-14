@@ -3,6 +3,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
+use super::in_place_references::in_place_references;
 use super::layered_store::LayeredStore;
 use super::shadowed_paths::shadowed_paths;
 use super::shadowed_reads::ShadowedReads;
@@ -27,14 +28,23 @@ impl LayeredStore {
                 return Ok(Arc::clone(shadow));
             }
         }
+        let shadow = Arc::new(self.unpinned_shadow()?);
+        *cache = Some((key, Arc::clone(&shadow)));
+        Ok(shadow)
+    }
+
+    /// The `ShadowedReads` of the overlay as it is now, with the overlay references that answer in place of base rows
+    /// (`in_place_references`), built afresh with no pin check and no cache: what a write on
+    /// a layer whose pin is stale reads, since writes never check the pin (`LayeredStore::write_shadow`).
+    pub(in crate::database) fn unpinned_shadow(&self) -> Result<ShadowedReads, StoreError> {
         let paths = shadowed_paths(&self.overlay)?;
         let mut nodes = Vec::new();
         for path in &paths {
             nodes.extend(self.base.nodes_by_file(path)?);
         }
-        let shadow = Arc::new(ShadowedReads::new(paths, nodes, self.edge_overrides()?, self.reference_overrides()?));
-        *cache = Some((key, Arc::clone(&shadow)));
-        Ok(shadow)
+        let shadow = ShadowedReads::new(paths, nodes, self.edge_overrides()?, self.reference_overrides()?);
+        let in_place = in_place_references(&self.overlay, &*self.base, &shadow)?;
+        Ok(shadow.with_in_place(in_place))
     }
 
     /// The keys of the overlay's `edge_overrides`. Its columns are the `edges` key columns, so a row reads as an

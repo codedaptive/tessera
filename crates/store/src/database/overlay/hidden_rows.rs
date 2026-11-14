@@ -2,8 +2,9 @@
 
 use std::collections::{HashMap, HashSet};
 
-use ::shared::{Edge, EdgeKind, FileRecord, ReferenceKind, UnresolvedReference};
+use ::shared::{Edge, FileRecord, UnresolvedReference};
 
+use super::every_reference_kind::every_reference_kind;
 use super::layered_store::LayeredStore;
 use super::shadowed_reads::ShadowedReads;
 use crate::database::base::store_error::StoreError;
@@ -68,8 +69,7 @@ impl LayeredStore {
 
 /// Every base reference `shadow` hides, once each (by row id).
 fn hidden_references(base: &dyn OverlayBase, shadow: &ShadowedReads) -> Result<Vec<UnresolvedReference>, StoreError> {
-    let every_kind: Vec<ReferenceKind> =
-        EdgeKind::ALL.iter().map(|kind| ReferenceKind::Edge(*kind)).chain([ReferenceKind::FunctionRef]).collect();
+    let every_kind = every_reference_kind();
     let mut found: HashMap<Option<i64>, UnresolvedReference> = HashMap::new();
     for node in shadow.nodes() {
         found.extend(base.references_from(&node.id, &every_kind)?.into_iter().map(|r| (r.row_id, r)));

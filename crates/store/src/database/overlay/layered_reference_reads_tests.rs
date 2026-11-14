@@ -36,9 +36,11 @@ fn pending_reference_pages_preserve_base_ids_and_encode_overlay_ids() {
         after = id;
         all.extend(page);
     }
-    assert_eq!(all.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["keep", "replace", "new"]);
-    assert_eq!(all[0].row_id, Some(base_keep));
-    assert!(all[1..].iter().all(|r| r.row_id.unwrap() >= (1_i64 << 40)));
+    assert_eq!(all.iter().map(|r| r.reference_name.as_str()).collect::<Vec<_>>(), ["replace", "keep", "new"]);
+    let base_replace = base.iter().find(|r| r.reference_name == "replace").unwrap().row_id.unwrap();
+    assert_eq!(all[0].row_id, Some(base_replace), "an overridden key's replacement answers at the base row's position");
+    assert_eq!(all[1].row_id, Some(base_keep));
+    assert!(all[2].row_id.unwrap() >= (1_i64 << 40));
     assert_eq!(without_ids(all), without_ids(f.oracle.pending_references_after(0, 100, None).unwrap()));
 }
 
