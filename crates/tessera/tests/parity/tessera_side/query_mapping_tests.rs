@@ -1,4 +1,5 @@
-//! Served query rows map to one botlink MCP call or, for supported `-j` rows, one raw CLI call.
+//! Served query rows map to one botlink MCP call (a `--fresh` row with `fresh: true`) or, for the `-j` rows of
+//! search, callers, impact, files and status and for every checkpoint row, one raw CLI call.
 //! Both routes run in the clone with the sandbox home and state.
 use serde_json::{json, Value};
 
