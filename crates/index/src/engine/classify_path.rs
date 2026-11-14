@@ -8,12 +8,12 @@ use ::source_files::{hash_content, indexed_text, read_bounded_source, stat_of, S
 
 /// The fork's per-path reconcile in `sync` for `root`/`path`: `tracked_hash` is the stored content hash (`None` when
 /// not indexed), `tracked_stat` its optional size and whole-ms mtime, `never_parsed` whether its grammar failed
-/// to load, and `in_scope` whether discovery would index it. Out-of-scope or missing paths are `Removed` when
+/// to load or its extraction was cancelled, and `in_scope` whether discovery would index it. Out-of-scope or missing paths are `Removed` when
 /// tracked, else `Absent`, before any stat pre-filter.
 ///
 /// A regular file whose stat matches a recorded nonzero mtime is `Unchanged` without reading or hashing
-/// (`4fdda779`, `src/extraction/index.ts`:3976-3991), unless `never_parsed`: a grammar-load failure holds no parse
-/// of these bytes, so it skips the pre-filter and matching content is still `Modified` (:3970-3982, :4022).
+/// (`4fdda779`, `src/extraction/index.ts`:3976-3991), unless `never_parsed`: a grammar-load failure or a cancelled extraction holds
+/// no parse of these bytes, so it skips the pre-filter and matching content is still `Modified` (:3970-3982, :4022).
 /// Rows with a real parse error are deterministic and are not retried. An edit preserving both size and whole-ms
 /// mtime is otherwise missed: the fork's accepted blind spot. Metadata failures and non-files fall through to reading.
 /// Otherwise read as extraction does (`read_bounded_source`, `indexed_text`: an oversize file hashes as its size
