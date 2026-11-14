@@ -9,7 +9,7 @@ mod integration {
         let (service, recorded) = service("run-jobs");
         {
             let mut state = service.shared.lock();
-            state.queue.enqueue(JobKind::Seed, "/r", &[]).unwrap();
+            state.queue.enqueue(JobKind::Recover, "/r", &[]).unwrap();
             state.queue.enqueue(JobKind::Open, "/r", &[]).unwrap();
         }
         service.shared.notify();
@@ -19,8 +19,8 @@ mod integration {
         assert_eq!(
             tails,
             [
-                "job start seed /r",
-                "job end seed /r failed: seed jobs are not available yet",
+                "job start recover /r",
+                "job end recover /r failed: recover jobs are not available yet",
                 "job start open /r",
                 "job end open /r ok",
             ]

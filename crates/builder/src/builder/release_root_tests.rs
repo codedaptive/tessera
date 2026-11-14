@@ -15,6 +15,41 @@ use ::host_lock::writer::WRITER_LOCK_FILE;
 use ::store::location::database_path;
 use ::store::Store;
 use crate::JobKind;
+use ::repo_state::git::temp_dir;
+
+#[test]
+fn a_release_of_a_seed_source_waits_out_the_seed_job_running_on_another_root() {
+    let source = temp_dir("release-root-seed-source");
+    let source = std::fs::canonicalize(&*source).unwrap().to_string_lossy().into_owned();
+    let (shared, _) = idle_shared("release-root-seed-source");
+    let mut hold = Hold::opening(1);
+    hold.phase = HoldPhase::Held;
+    // No writer.pid exists under the temp dir, so the release's free of it is a no-op; `owner` staying true
+    // shows the release has not yet taken the hold's resources.
+    hold.owner = true;
+    let job = {
+        let mut state = shared.lock();
+        state.holds.insert(source.clone(), hold);
+        state.queue.enqueue_with_also_roots(JobKind::Seed, "/seed-target", &[], &[source.clone()]).unwrap();
+        state.queue.lease().unwrap()
+    };
+    let releasing = {
+        let (shared, source) = (shared.clone(), source.clone());
+        std::thread::spawn(move || release_root(&shared, &source))
+    };
+    let mut state = shared.lock();
+    while !state.holds[&source].closed {
+        state = shared.wait(state, LIMIT);
+    }
+    // Closed, and waiting for the seed that reads the source: it cannot return while that job runs.
+    assert!(!releasing.is_finished());
+    assert!(state.holds[&source].owner, "the hold keeps what it holds until the seed ends");
+    let _ = finish_job(&mut state, &job, Ok(None));
+    drop(state);
+    shared.notify();
+    releasing.join().unwrap();
+    assert!(shared.lock().holds.is_empty());
+}
 
 mod integration {
     use super::*;

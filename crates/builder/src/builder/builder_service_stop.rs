@@ -18,12 +18,13 @@ impl BuilderService {
     ///
     /// Watchers stop, non-busy holds release, and threads join off-thread under one two-second bound. A teardown
     /// that times out continues in the background, as the fork's Promise.race does (4fdda779 service.ts:197-206).
-    /// A busy hold is left held, retaining any writer.pid it owns; a cold build releases its own rebuild.pid when
-    /// it ends. After the teardown wait, whether or not the teardown finished in it, every rebuild fence is released
-    /// (`writer.pid` where a lease took it, then `rebuild.pid`), so a bounded stop never leaves a root fenced
-    /// (4fdda779 service.ts:203-206). The runner is not joined unless done. Returns the teardown deadline so the
-    /// process can drain replies within that same window. Idempotent: a second stop, including Drop's stop after
-    /// explicit stop, returns at once without logging or starting teardown.
+    /// The busy holds are the running job's root and the roots in its `also_roots` (a seed's source, whose index it
+    /// reads): each is left held, retaining any writer.pid it owns, and logged; a cold build releases its own
+    /// rebuild.pid when it ends. After the teardown wait, whether or not the teardown finished in it, every rebuild
+    /// fence is released (`writer.pid` where a lease took it, then `rebuild.pid`), so a bounded stop never leaves a
+    /// root fenced (4fdda779 service.ts:203-206). The runner is not joined unless done. Returns the teardown
+    /// deadline so the process can drain replies within that same window. Idempotent: a second stop, including
+    /// Drop's stop after explicit stop, returns at once without logging or starting teardown.
     ///
     /// The teardown thread's handle is kept in the service before stop returns; nothing waits on it here. A test
     /// waits for the teardown's end with `await_teardown`, which joins that handle. In tests the effective stop also
@@ -43,9 +44,10 @@ impl BuilderService {
             state = self.shared.wait(state, deadline.saturating_duration_since(Instant::now()));
         }
         let teardown_deadline = Instant::now() + HOLD_TEARDOWN;
-        let busy = state.queue.state().running.map(|job| job.root);
-        let roots: Vec<String> = state.holds.keys().filter(|key| Some(*key) != busy.as_ref()).cloned().collect();
-        // Take the busy root's watcher too, so the surviving job cannot keep a watch alive after stop.
+        let busy: Vec<String> =
+            state.queue.state().running.map(|job| [vec![job.root], job.also_roots].concat()).unwrap_or_default();
+        let roots: Vec<String> = state.holds.keys().filter(|key| !busy.contains(key)).cloned().collect();
+        // Take the busy roots' watchers too, so the surviving job cannot keep a watch alive after stop.
         let watches: Vec<_> = state.holds.values_mut().filter_map(|hold| hold.watch.take()).collect();
         let runner_done = state.runner_done;
         drop(state);
@@ -53,7 +55,7 @@ impl BuilderService {
         let shared = self.shared.clone();
         let (finished, done) = mpsc::channel();
         let teardown = std::thread::spawn(move || {
-            if let Some(root) = busy {
+            for root in busy {
                 shared.log(&format!("{root} is left held: its job is still running"));
             }
             for watch in watches {
