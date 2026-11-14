@@ -2,7 +2,8 @@
 
 use std::sync::OnceLock;
 
-use super::blank_rust_code::blank_rust_code;
+use ::strip_comments::blank_rust_code;
+
 use super::brace_events::brace_events;
 use super::pair_brackets::pair_brackets;
 use super::read_fns::read_fns;

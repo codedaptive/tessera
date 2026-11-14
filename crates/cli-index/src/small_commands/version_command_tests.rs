@@ -1,0 +1,39 @@
+use super::version_command::version_command;
+use ::cli_support::{Glyphs, ANSI_COLORS, ASCII_GLYPHS};
+use std::path::Path;
+
+fn run(args: &[&str], glyphs: &Glyphs) -> (i32, String, String) {
+    let args = args.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let code = version_command(&args, Path::new("/project"), glyphs, &mut out, &mut err);
+    (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
+}
+
+#[test]
+fn zut_version_prints_workspace_version_without_colour_in_either_palette() {
+    for glyphs in [ASCII_GLYPHS, Glyphs { colors: ANSI_COLORS, ..ASCII_GLYPHS }] {
+        assert_eq!(run(&[], &glyphs), (0, format!("{}\n", env!("CARGO_PKG_VERSION")), String::new()));
+    }
+}
+
+#[test]
+fn zut_help_anywhere_before_marker_takes_precedence() {
+    for args in [&["-h"][..], &["-x", "--help"][..]] {
+        assert_eq!(run(args, &ASCII_GLYPHS), (0, "Usage: tessera version [options]\n\nPrint the installed CodeGraph version (also: -v, --version)\n\nOptions:\n  -h, --help  display help for command\n".into(), String::new()));
+    }
+}
+
+#[test]
+fn zut_first_unknown_option_is_reported() {
+    assert_eq!(run(&["-x", "--bad"], &ASCII_GLYPHS), (1, String::new(), "error: unknown option '-x'\n".into()));
+}
+
+#[test]
+fn zut_positionals_include_dash_and_everything_after_marker() {
+    assert_eq!(run(&["-", "--", "--help"], &ASCII_GLYPHS), (1, String::new(), "error: too many arguments for 'version'. Expected 0 arguments but got 2.\n".into()));
+}
+
+#[test]
+fn zut_marker_alone_prints_version() {
+    assert_eq!(run(&["--"], &ASCII_GLYPHS), (0, format!("{}\n", env!("CARGO_PKG_VERSION")), String::new()));
+}
