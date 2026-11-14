@@ -42,6 +42,8 @@ mod dart_import_prefix_of_tests;
 #[cfg(test)]
 mod dart_member_depth_tests;
 #[cfg(test)]
+mod dart_memo_clear_tests;
+#[cfg(test)]
 mod dart_rank_tests;
 #[cfg(test)]
 mod dart_supertypes_of_tests;
