@@ -15,10 +15,12 @@ pub(crate) fn file_import_pairs(reader: &dyn GraphReader) -> Vec<(String, String
         .flat_map(|kind| reader.nodes_by_kind(*kind))
         .map(|node| (node.id, node.file_path))
         .collect();
-    let ids: Vec<String> = file_of.keys().cloned().collect();
     let mut seen = HashSet::new();
     reader
-        .outgoing_edges_from(&ids, &[EdgeKind::Imports])
+        .outgoing_edges_from(
+            &file_of.keys().cloned().collect::<Vec<String>>(),
+            &[EdgeKind::Imports],
+        )
         .into_iter()
         .filter_map(|edge| Some((file_of.get(&edge.source)?, file_of.get(&edge.target)?)))
         .filter(|(source, target)| source != target)
