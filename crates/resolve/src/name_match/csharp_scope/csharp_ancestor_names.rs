@@ -48,7 +48,7 @@ fn declared_bases(decl: &Node, ctx: &dyn ResolutionContext, memo: &ExactNameMemo
         .collect()
 }
 
-/// Fork `csharpAncestorNames` (`name-matcher.ts:8281-8320`): the simple names of the C# types `qn` derives from,
+/// Fork `csharpAncestorNames` (`name-matcher.ts:8281-8318`): the simple names of the C# types `qn` derives from,
 /// through every partial part (every declaration of each qualified name) and every base found by name, level by level
 /// until no unseen type is left. Files are read through `memo`; the answer is kept there per qualified name.
 pub(super) fn csharp_ancestor_names(

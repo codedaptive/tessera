@@ -13,7 +13,7 @@ use ::shared::Language;
 use ::shared::Node;
 use ::shared::ReferenceKind;
 
-/// The fork's `^[A-Za-z_]\w*$` (`name-matcher.ts:14566`, `14678`), JavaScript's `\w` being ASCII.
+/// The fork's `^[A-Za-z_]\w*$` (`name-matcher.ts:14565`, `14678`), JavaScript's `\w` being ASCII.
 fn is_plain_name(name: &str) -> bool {
     name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
         && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
@@ -21,7 +21,7 @@ fn is_plain_name(name: &str) -> bool {
 
 /// The C# and Razor branches of the fork's `matchByExactName` filter: `None` for a reference of another language,
 /// else a predicate that keeps a candidate when it returns true.
-/// - A C# call or reference by a plain name (`csharpBare`, `name-matcher.ts:14566`) keeps a member only when it is in
+/// - A C# call or reference by a plain name (`csharpBare`, `name-matcher.ts:14565`) keeps a member only when it is in
 ///   scope there (`is_csharp_member_in_scope`, `14579`).
 /// - A C# plain name keeps a C# type only when it can reach it as a nested type, and, from another file, sees its
 ///   namespace (`is_csharp_nested_type_in_scope`, `is_csharp_type_visible`, `14678-14679`).

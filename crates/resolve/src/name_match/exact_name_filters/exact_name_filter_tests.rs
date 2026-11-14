@@ -106,7 +106,7 @@ fn bare_lua_call_drops_methods() {
     assert_eq!(kept(Language::Lua, EdgeKind::References, "tostring", None, &[]), KINDS);
 }
 
-/// Fork name-matcher.ts:14566,14579,7940-7961: a bare C# call inside `Current` drops another class's member and keeps
+/// Fork name-matcher.ts:14565,14579,7940-7961: a bare C# call inside `Current` drops another class's member and keeps
 /// its own; a Kotlin call written the same way keeps both.
 #[test]
 fn csharp_bare_call_keeps_only_members_in_scope() {

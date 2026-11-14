@@ -1,4 +1,4 @@
-//! The C# and Razor branches of the fork's exact-name filter on their own (`name-matcher.ts:14566`, `14579`,
+//! The C# and Razor branches of the fork's exact-name filter on their own (`name-matcher.ts:14565`, `14579`,
 //! `14678-14680`).
 
 use std::cell::RefCell;
@@ -47,7 +47,7 @@ fn csharp_filter_applies_to_csharp_and_razor_only() {
 fn csharp_bare_name_drops_an_unrelated_member_but_keeps_its_own() {
     assert_eq!(keeps(Language::Csharp, EdgeKind::Calls, "Helper", 15, &helper("Other")), Some(false));
     assert_eq!(keeps(Language::Csharp, EdgeKind::Calls, "Helper", 15, &helper("Current")), Some(true));
-    // An instantiation is not `csharpBare` (14566).
+    // An instantiation is not `csharpBare` (14565).
     assert_eq!(keeps(Language::Csharp, EdgeKind::Instantiates, "Helper", 15, &helper("Other")), Some(true));
 }
 

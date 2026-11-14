@@ -5,7 +5,7 @@ use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
 
-/// Fork `csharpWrittenArity` (`name-matcher.ts:8223-8242`): how many type arguments the type `r` names is written
+/// Fork `csharpWrittenArity` (`name-matcher.ts:8223-8241`): how many type arguments the type `r` names is written
 /// with on its line, from its column on: 2 for `Cache<string, List<int>>`, 0 for none (or when the name is not on the
 /// line), `None` when the list does not close on the line. The file is read through `memo`.
 pub(super) fn csharp_written_arity(

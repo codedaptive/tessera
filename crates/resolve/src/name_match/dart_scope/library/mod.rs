@@ -7,8 +7,9 @@
 //! import brings in every alternative; `dart:` libraries and packages outside the project export nothing of it.
 //! `package:<name>/<path>` is `<root>/lib/<path>` of the package whose pubspec.yaml says `name: <name>`. Directives
 //! are read from each file's head, through the resolver's file memo. Where the library cannot be established (a
-//! `part of` naming nothing found, an unreadable file, a file in no package) every file counts as visible, so the
-//! rules only narrow where the library is known. Paths are project-relative.
+//! `part of` naming nothing found, an unreadable file, a file in no package) every file counts as visible to the
+//! top-level rules, so they only narrow where the library is known; another file's `_name` is then not visible
+//! (`dart_private_visible`). Paths are project-relative.
 
 mod add_directive;
 mod add_filter;

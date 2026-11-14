@@ -1,4 +1,4 @@
-//! Fork `csharpDeclaredArity` (`name-matcher.ts:8200-8217`).
+//! Fork `csharpDeclaredArity` (`name-matcher.ts:8200-8216`).
 
 use super::csharp_declared_arity::csharp_declared_arity;
 use crate::name_match::ExactNameMemo;

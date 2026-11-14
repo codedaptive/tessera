@@ -7,7 +7,7 @@ use super::directives_of::directives_of;
 use super::library_cx::LibraryCx;
 use super::resolve_dart_uri::resolve_dart_uri;
 
-/// The walk stops taking files once it holds this many (fork `dart-libraries.ts:610`).
+/// The walk stops reading files' parts once it holds this many (fork `dart-libraries.ts:610`).
 const MEMBER_CAP: usize = 1000;
 
 /// A library's files: the library, then its parts and theirs, breadth first (fork `membersOf`,

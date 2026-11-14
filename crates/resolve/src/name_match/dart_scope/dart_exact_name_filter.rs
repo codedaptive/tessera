@@ -25,8 +25,8 @@ use ::shared::Node;
 /// `_name` (`is_dart_private_of_another_library`, 14604). A receiver-less bare call (`dartBare`, 14551) also drops a
 /// type member (`is_dart_member`, 14596) and a value a type holds (`is_dart_type_value`, 14602) whose owner is not in
 /// the hierarchy around the call (`dart_member_depth`: outside any class, no member at all). A bare call and a plain
-/// type name (`is_dart_type_ref`, 14552) drop a library's top-level declaration its library cannot see, through the
-/// type name's import prefix when it has one (`is_dart_top_level_visible`, `dart_import_prefix_of`; 14553, 14603).
+/// type name (`is_dart_type_ref`, 14553) drop a library's top-level declaration its library cannot see, through the
+/// type name's import prefix when it has one (`is_dart_top_level_visible`, `dart_import_prefix_of`; 14554, 14603).
 /// The call's receiver, the type name's prefix and the hierarchy are read at most once per reference, and only when
 /// a candidate asks; files are read through `memo`, once per resolver.
 pub(crate) fn dart_exact_name_filter<'a>(

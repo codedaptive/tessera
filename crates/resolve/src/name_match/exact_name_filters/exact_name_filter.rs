@@ -75,10 +75,10 @@ fn is_lua_name(name: &str) -> bool {
 }
 
 /// The candidates `r` may keep in exact-name matching by its language's rules: the call-shape kind rules above, and
-/// the Java, Scala, Dart and C# (with Razor's type arity) scope filters. Every per-reference fact (the define namesake, the source line) is read here,
-/// once; the returned predicate judges each candidate on those facts. Files are read through `memo`, the resolver's,
-/// so each is read once per resolver. `same_name` is `ctx.get_nodes_by_name` of `r`'s name, before any filter, as the
-/// fork's `sameName` (`name-matcher.ts:14536-14538`).
+/// the Java, Scala, Dart and C# (with Razor's type arity) scope filters. Every per-reference fact (the define namesake,
+/// the source line) is read here, once; the returned predicate judges each candidate on those facts. Files are read
+/// through `memo`, the resolver's, so each is read once per resolver. `same_name` is `ctx.get_nodes_by_name` of `r`'s
+/// name, before any filter, as the fork's `sameName` (`name-matcher.ts:14536-14538`).
 pub(crate) fn exact_name_filter<'a>(
     r: &'a UnresolvedRef,
     ctx: &'a dyn ResolutionContext,

@@ -7,7 +7,7 @@ use ::shared::EdgeKind;
 use ::shared::Language;
 use ::shared::ReferenceKind;
 
-/// The fork's `dartTypeRef` (`name-matcher.ts:14552`): a Dart `references` or inheritance reference by a plain name —
+/// The fork's `dartTypeRef` (`name-matcher.ts:14553`): a Dart `references` or inheritance reference by a plain name —
 /// a declared type, a supertype, the `Color` of `Color.red` — which is in scope as a bare call is, or through its
 /// import prefix.
 pub(crate) fn is_dart_type_ref(r: &UnresolvedRef) -> bool {

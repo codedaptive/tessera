@@ -43,7 +43,7 @@ fn base_names(flat: &str, type_name: &str) -> Vec<String> {
         .collect()
 }
 
-/// Fork `csharpSupertypesOf` (`name-matcher.ts:7964-7990`): the base names of every C# type declaration named
+/// Fork `csharpSupertypesOf` (`name-matcher.ts:7964-7987`): the base names of every C# type declaration named
 /// `type_name` (every `partial` part), each read from the nine lines from its start, joined by spaces. Files are read
 /// through `memo`; the answer is kept there per name.
 pub(super) fn csharp_supertypes_of(

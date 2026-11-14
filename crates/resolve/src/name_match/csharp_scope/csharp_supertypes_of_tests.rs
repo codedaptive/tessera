@@ -1,4 +1,4 @@
-//! Fork `csharpSupertypesOf` (`name-matcher.ts:7964-7990`).
+//! Fork `csharpSupertypesOf` (`name-matcher.ts:7964-7987`).
 
 use super::csharp_supertypes_of::csharp_supertypes_of;
 use crate::name_match::ExactNameMemo;

@@ -27,7 +27,7 @@ fn listed_arity(source: &str, name: &str) -> usize {
     params.map_or(0, |params| params.as_str().split(',').count())
 }
 
-/// Fork `csharpDeclaredArity` (`name-matcher.ts:8200-8217`): how many type parameters `ty` declares, `class Cache<K,
+/// Fork `csharpDeclaredArity` (`name-matcher.ts:8200-8216`): how many type parameters `ty` declares, `class Cache<K,
 /// V>` 2, `class List` 0; for a Razor component, its file's `@typeparam` lines. Files are read through `memo`; the
 /// answer is kept there per node id.
 pub(super) fn csharp_declared_arity(ty: &Node, ctx: &dyn ResolutionContext, memo: &ExactNameMemo) -> usize {
