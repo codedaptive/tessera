@@ -8,6 +8,36 @@ use ::store::location::database_path;
 use std::io::Cursor;
 
 #[test]
+fn the_resolving_tail_accepts_an_optional_linking_line() {
+    assert_eq!(
+        after_resolving_tail("Resolving refs...\n|\n*  Indexed 1 files\n|\n•  Done"),
+        Some("Done")
+    );
+    assert_eq!(
+        after_resolving_tail("Resolving refs...\nLinking dynamic dispatch...\n|\n*  Indexed 1 files\n|\n•  Done"),
+        Some("Done")
+    );
+    assert_eq!(
+        after_resolving_tail("Parsing code...\nResolving refs...\n|\n*  Indexed 1 files\n|\n•  "),
+        Some("")
+    );
+    assert_eq!(
+        after_resolving_tail("Resolving refs...\nStoring...\n|\n*  Indexed 1 files\n|\n•  "),
+        None
+    );
+    assert_eq!(
+        after_resolving_tail("Resolving refs...\nLinking dynamic dispatch...\nLinking dynamic dispatch...\n|\n*  Indexed 1 files\n|\n•  "),
+        None
+    );
+    assert_eq!(after_resolving_tail("|\n*  Indexed 1 files\n|\n•  Done"), None);
+    assert_eq!(after_resolving_tail("Resolving refs...\nLinking dynamic dispatch...\n"), None);
+    assert_eq!(
+        after_resolving_tail("Resolving refs...\nStoring...\nResolving refs...\n|\n*  Indexed 1 files\n|\n•  Done"),
+        None
+    );
+}
+
+#[test]
 fn unsafe_refusal_precedes_creating_a_data_directory() {
     let tmp = TempDir::new("cli-init-home");
     let env = ServeEnv { home: Some(tmp.path.clone()), ..ServeEnv::default() };
@@ -54,9 +84,16 @@ fn selected_target_init_through_a_symlinked_folder_gives_no_windows_notice() {
     assert!(!out.contains("is on a Windows drive"), "a Windows-drive notice was printed for a non-WSL symlink:\n{out}");
     assert!(out.starts_with("T  Initializing CodeGraph\n|\n*  Initialized in "), "{out}");
     let mut rest = out.as_str();
-    for part in ["\n|\nScanning files...\nParsing code...\n", "Resolving refs...\n|\n*  Indexed 1 files\n|\n•  "] {
-        let pos = rest.find(part).unwrap_or_else(|| panic!("missing {part:?} in {out}"));
-        rest = &rest[pos + part.len()..];
-    }
+    let part = "\n|\nScanning files...\nParsing code...\n";
+    let pos = rest.find(part).unwrap_or_else(|| panic!("missing {part:?} in {out}"));
+    rest = &rest[pos + part.len()..];
+    after_resolving_tail(rest).unwrap_or_else(|| panic!("missing the resolving tail in {out}"));
     assert!(out.ends_with("|\n—  Done\n\n"), "{out}");
+}
+
+fn after_resolving_tail(rest: &str) -> Option<&str> {
+    let rest = &rest[rest.find("Resolving refs...\n")? + "Resolving refs...\n".len()..];
+    // Optional: sync's coming IndexPhase::Linking prints this line; today's output does not.
+    let rest = rest.strip_prefix("Linking dynamic dispatch...\n").unwrap_or(rest);
+    rest.strip_prefix("|\n*  Indexed 1 files\n|\n•  ")
 }

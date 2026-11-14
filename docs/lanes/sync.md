@@ -93,6 +93,18 @@ Test-only items are not listed.
   none (index.ts:2671).
 - **overlay/:** `overlay_changes` (`overlay_changes.rs`), an overlay's change set from version control (diff since the
   base's revision plus uncommitted paths); no caller yet (R-24 item 3).
+- **status_facts/:** `read_index_status_facts` (`read_index_status_facts.rs`), the facts `status` reports about an
+  index, read from a `&Store` and the project root; it writes nothing (fork 4fdda779 index.ts:1097-1117, 2184-2215,
+  2992-3013). `IndexStatusFacts` (`index_status_facts.rs`): `state`, `built_with_version`,
+  `built_with_extraction_version`, `stale` (the fork's `isIndexStale`, behind the text hint), `frameworks_changed`,
+  `reindex_recommended` (`stale` or frameworks changed, the JSON field; codegraph.ts:1322) and `health`
+  (`shared::IndexHealth`); `IndexState` (`index_state.rs`: `Indexing`, `Complete`, `Partial`, `Failed`);
+  `FrameworkChanges { added, removed }` (`framework_changes.rs`, sorted, each name once); the metadata keys
+  `INDEX_STATE_KEY`, `FRAMEWORKS_SINCE_INDEX_KEY`, `RESOLVER_FRAMEWORKS_AT_INDEX_KEY` (the fork's names). Nothing in
+  Tessera writes those three keys yet, so `state` and `frameworks_changed` read `None` and callers omit their lines
+  (S-134). Health follows S-142 (fork index.ts:3000-3006): a `parser_error` row needs a re-index; a zero-node row with
+  a parse error, `kernel_cancelled` included, has parse errors; a zero-node row with no error needs a re-index.
+  No caller yet: tool-status and cli-index wire it (S-134).
 - **engine/:** `sync_repo` (`sync_repo.rs`, whole-tree reconcile); `sync_paths` (`sync_paths.rs`, named paths);
   `SyncResult` (`sync_result.rs`); `changes_since_index` (`changes_since_index.rs`, read-only bounded count,
   shared per root); `count_changes_since_index` (`count_changes_since_index.rs`, the same count inline, unbounded);
