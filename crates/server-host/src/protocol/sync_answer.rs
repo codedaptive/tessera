@@ -12,10 +12,9 @@ use serde_json::{json, Value};
 ///   writer process holds (that process syncs it); it passes through as routed:true, so the CLI does not sync.
 /// - `LockUnavailable(m)`: internal error `m` named `LockUnavailableError`; the CLI treats it as contention.
 /// - `Failed(m)`: internal error `m` named `Error`.
-///
-/// A root the builder does not hold is to answer routed:false (ruling S-139), so the CLI syncs it in process.
-/// That needs sync's typed not-held error, matched here and never by message text, once that error reaches
-/// integration; until then such a root's failure arrives as `Failed` and answers as a named `Error` failure.
+/// - `NotHeld(_)` (the builder holds no handle on the root): `{"routed": false, "reason": "the index builder
+///   does not hold the root"}`, so the CLI syncs the root in process. This function is where that decision is
+///   made (ruling S-139); it matches the variant, never the message text.
 pub(super) fn sync_answer(
     outcome: Option<Result<usize, WatchSyncError>>,
 ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
@@ -26,5 +25,8 @@ pub(super) fn sync_answer(
             Err((ErrorCode::InternalError, message, Some("LockUnavailableError")))
         }
         Some(Err(WatchSyncError::Failed(message))) => Err((ErrorCode::InternalError, message, Some("Error"))),
+        Some(Err(WatchSyncError::NotHeld(_))) => {
+            Ok(json!({"routed": false, "reason": "the index builder does not hold the root"}))
+        }
     }
 }

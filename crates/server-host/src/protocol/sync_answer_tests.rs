@@ -4,6 +4,16 @@ use ::watch_sync::WatchSyncError;
 use serde_json::json;
 
 #[test]
+fn not_held_is_not_routed_regardless_of_message() {
+    for message in ["root is absent", "held by another writer"] {
+        assert_eq!(
+            sync_answer(Some(Err(WatchSyncError::NotHeld(message.into())))),
+            Ok(json!({"routed": false, "reason": "the index builder does not hold the root"}))
+        );
+    }
+}
+
+#[test]
 fn unavailable_builder_is_not_routed() {
     assert_eq!(sync_answer(None), Ok(json!({"routed":false,"reason":"the index builder is not running"})));
 }
