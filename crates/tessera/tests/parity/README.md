@@ -389,8 +389,8 @@ text answer, whose symbols `mcp_text_entries.rs` reads as `name`, `kind` (when t
 `line` entries. A fact is checked once, by its first form whose answer the run did not skip
 (`split_unchecked_correct.rs`). The fork's MCP set (`fork --mcp`) skips every `-j` answer (no MCP form), so it
 checks the MCP-text rows; Tessera answers the `-j` rows of `search`, `callers`, `impact`, `files` and `status`
-through its CLI and checks the facts of those tools through their JSON rows, and checks the `callees` facts through
-their MCP-text rows; the fork CLI run checks the JSON rows. A fact whose forms
+through its CLI and checks the `search` and `callers` facts through their JSON rows (the other three have no JSON
+rows), and checks the `callees` facts through their MCP-text rows; the fork CLI run checks the JSON rows. A fact whose forms
 are all skipped prints `NOT CHECKED: <tool/query> skipped (<reason>)`, and the language is FAILED with "correctness
 not checked" (`answered_verdict.rs`, S-116), never PASSED.
 
