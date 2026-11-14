@@ -35,6 +35,10 @@ mod app_root_for_tests;
 #[cfg(test)]
 mod destinations_for_href_tests;
 #[cfg(test)]
+mod href_destination_tests;
+#[cfg(test)]
+mod insertion_map_tests;
+#[cfg(test)]
 mod insertion_map_default_tests;
 #[cfg(test)]
 mod insertion_map_get_or_default_tests;
@@ -50,6 +54,12 @@ mod insertion_map_iter_tests;
 mod insertion_map_values_tests;
 #[cfg(test)]
 mod match_route_tests;
+#[cfg(test)]
+mod rooted_route_table_tests;
+#[cfg(test)]
+mod route_entry_tests;
+#[cfg(test)]
+mod route_table_tests;
 #[cfg(test)]
 mod routes_for_file_tests;
 #[cfg(test)]

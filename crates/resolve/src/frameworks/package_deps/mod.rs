@@ -13,3 +13,5 @@ mod declared_dependencies_tests;
 mod deep_script_directories_tests;
 #[cfg(test)]
 mod depends_on_tests;
+#[cfg(test)]
+mod max_manifests_tests;

@@ -27,11 +27,17 @@ pub(crate) use to_href::to_href;
 #[cfg(test)]
 mod balanced_tests;
 #[cfg(test)]
+mod hole_tests;
+#[cfg(test)]
 mod href_arms_tests;
+#[cfg(test)]
+mod href_literal_tests;
 #[cfg(test)]
 mod index_at_depth0_tests;
 #[cfg(test)]
 mod match_paren_tests;
+#[cfg(test)]
+mod max_call_lines_tests;
 #[cfg(test)]
 mod nth_argument_text_tests;
 #[cfg(test)]

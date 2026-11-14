@@ -16,6 +16,8 @@ pub(crate) use sveltekit_table::sveltekit_table;
 #[cfg(test)]
 mod cached_sveltekit_table_tests;
 #[cfg(test)]
+mod nav_languages_tests;
+#[cfg(test)]
 mod resolve_sveltekit_navigation_tests;
 #[cfg(test)]
 mod sveltekit_href_argument_tests;
