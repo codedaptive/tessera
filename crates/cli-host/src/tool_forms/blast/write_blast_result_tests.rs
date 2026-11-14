@@ -10,31 +10,31 @@ fn write(text: &str, is_error: bool) -> (i32, String, String) {
 }
 
 #[test]
-fn tool_error_goes_to_stderr_with_newline() {
+fn zut_tool_error_goes_to_stderr_with_newline() {
     assert_eq!(write("failure", true), (1, "".into(), "failure\n".into()));
 }
 
 #[test]
-fn tool_error_with_newline_is_not_doubled() {
+fn zut_tool_error_with_newline_is_not_doubled() {
     assert_eq!(write("failure\n", true), (1, "".into(), "failure\n".into()));
 }
 
 #[test]
-fn cross_prefixed_text_is_failure() {
+fn zut_cross_prefixed_text_is_failure() {
     assert_eq!(write("✗ bad", false), (1, "".into(), "✗ bad\n".into()));
 }
 
 #[test]
-fn cross_prefixed_text_with_newline_is_not_doubled() {
+fn zut_cross_prefixed_text_with_newline_is_not_doubled() {
     assert_eq!(write("✗ bad\n", false), (1, "".into(), "✗ bad\n".into()));
 }
 
 #[test]
-fn success_goes_to_stdout_unchanged() {
+fn zut_success_goes_to_stdout_unchanged() {
     assert_eq!(write("report\n", false), (0, "report\n".into(), "".into()));
 }
 
 #[test]
-fn success_without_newline_is_not_modified() {
+fn zut_success_without_newline_is_not_modified() {
     assert_eq!(write("report", false), (0, "report".into(), "".into()));
 }

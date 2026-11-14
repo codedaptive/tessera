@@ -9,21 +9,21 @@ fn record(path: &str) -> FileRecord {
 }
 
 #[test]
-fn indexed_descendant_covers_directory() {
+fn zut_indexed_descendant_covers_directory() {
     assert!(has_files_under(&[record("vendor/child/src/app.ts")], "vendor/child"));
 }
 
 #[test]
-fn similarly_named_sibling_does_not_cover_directory() {
+fn zut_similarly_named_sibling_does_not_cover_directory() {
     assert!(!has_files_under(&[record("vendor/childish/app.ts")], "vendor/child"));
 }
 
 #[test]
-fn directory_name_alone_is_not_a_descendant() {
+fn zut_directory_name_alone_is_not_a_descendant() {
     assert!(!has_files_under(&[record("vendor/child")], "vendor/child"));
 }
 
 #[test]
-fn empty_index_does_not_cover_directory() {
+fn zut_empty_index_does_not_cover_directory() {
     assert!(!has_files_under(&[], "vendor/child"));
 }
