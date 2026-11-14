@@ -1,6 +1,6 @@
 use super::format_grep_result_tests::result;
 use super::zero_hit_note::zero_hit_note;
-use crate::grep::result::GrepTruncated;
+use ::tool_support::text_search::GrepTruncated;
 
 #[test]
 fn zero_hit_explains_search_and_unreadable_files() {

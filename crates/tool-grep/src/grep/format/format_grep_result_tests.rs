@@ -3,7 +3,7 @@ use crate::grep::result::GrepGroup;
 use crate::grep::result::GrepHit;
 use crate::grep::result::GrepResult;
 use crate::grep::result::GrepSymbolRef;
-use crate::grep::result::GrepTruncated;
+use ::tool_support::text_search::GrepTruncated;
 
 pub(super) fn result(
     pattern: &str,

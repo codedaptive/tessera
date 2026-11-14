@@ -38,13 +38,51 @@ fn lib_alias_is_not_owned() {
     assert!(!SvelteFramework.owns_reference(&reference, &ctx));
 }
 
-// Fork src/resolution/frameworks/svelte.ts:46-51; this port does not extract nodes or references.
+// Fork src/resolution/frameworks/svelte.ts:154-190.
 #[test]
-fn extraction_is_empty() {
+fn a_non_route_file_extracts_nothing() {
     let extracted = SvelteFramework.extract("src/App.svelte", "<script>let count = 1;</script>");
     assert!(extracted.nodes.is_empty());
     assert!(extracted.references.is_empty());
     assert!(extracted.failures.is_empty());
+}
+
+// Fork src/resolution/frameworks/svelte.ts:154-190.
+#[test]
+fn page_extracts_one_route_without_references_or_failures() {
+    let extracted = SvelteFramework.extract("src/routes/login/+page.svelte", "");
+    assert_eq!(extracted.nodes.len(), 1);
+    assert_eq!(extracted.nodes[0].id, "route:src/routes/login/+page.svelte:/login:1");
+    assert!(extracted.references.is_empty());
+    assert!(extracted.failures.is_empty());
+}
+
+// Fork src/resolution/frameworks/svelte.ts:154-190,243-258.
+#[test]
+fn layout_extracts_nothing() {
+    let extracted = SvelteFramework.extract("src/routes/+layout.svelte", "");
+    assert!(extracted.nodes.is_empty());
+    assert!(extracted.references.is_empty());
+    assert!(extracted.failures.is_empty());
+}
+
+// Fork src/resolution/frameworks/svelte.ts:127-135.
+#[test]
+fn app_stores_import_resolves_to_the_source_file() {
+    let reference = uref("file:src/routes/+page.svelte", "$app/stores", ReferenceKind::Edge(EdgeKind::Imports), "src/routes/+page.svelte", Language::Svelte, 1);
+    let result = SvelteFramework.resolve(&reference, &MemoryContext::default(), &RustMemo::default());
+    assert!(result.is_some(), "the $app/stores import should resolve");
+    let result = result.unwrap();
+    assert_eq!(result.target_node_id, "file:src/routes/+page.svelte");
+    assert_eq!(result.confidence, 1.0);
+    assert_eq!(result.resolved_by, ResolvedBy::Framework);
+}
+
+// Fork src/resolution/frameworks/svelte.ts:74-84; rune resolution is not ported.
+#[test]
+fn rune_calls_are_not_resolved() {
+    let reference = uref("file:src/routes/+page.svelte", "$derived.by", ReferenceKind::Edge(EdgeKind::Calls), "src/routes/+page.svelte", Language::Svelte, 1);
+    assert!(SvelteFramework.resolve(&reference, &MemoryContext::default(), &RustMemo::default()).is_none());
 }
 
 // Fork src/resolution/frameworks/svelte.ts:53-61.

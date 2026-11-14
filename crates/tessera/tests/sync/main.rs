@@ -1,6 +1,7 @@
 //! Integration tests for `::index` over real temp folders: the git
 //! hooks and worktree helpers against real git repositories, the cold build of a repository into a store
-//! (a multi-language repository read back, resolution of a Swift and TypeScript one in a cold build and a sync,
+//! (a multi-language repository read back, `.inc` files read as Pascal or PHP by content or `codegraph.json` through
+//! a cold build and a sync, resolution of a Swift and TypeScript one in a cold build and a sync,
 //! determinism, and the measurement of `src/`, run by hand), and the
 //! incremental sync (a synced store against a cold build of the same tree, a wiped row healed by a whole-tree
 //! sync, named paths, git state, and the
@@ -10,8 +11,10 @@
 //! builder service over JSON lines (a second builder in another process that holds nothing until the first lets go,
 //! and a maintenance window queued before a sync), the builder's search sidecar
 //! (built beside the index, following a sync, a sidecar failure that stays a warning), and the builder as a process
-//! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes).
+//! through its client (spawned, restarted after a kill with its roots held again, and its exit once the pipe closes;
+//! a cold build parked by `CODEGRAPH_BUILDER_COLD_BUILD_DELAY_MS` until a stop ends the wait).
 
+mod builder_cold_build_delay;
 mod builder_fences;
 mod builder_process;
 mod builder_process_support;
@@ -29,6 +32,7 @@ mod index_discovery_summary;
 mod index_measurement;
 mod index_pipeline;
 mod index_resolution;
+mod pascal_includes;
 mod support;
 mod support_tests;
 mod test_child;

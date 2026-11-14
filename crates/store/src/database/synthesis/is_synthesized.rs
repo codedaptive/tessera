@@ -6,7 +6,7 @@ use serde_json::Value;
 /// the fork's `SYNTHESIZED_EDGE` test (fork 4fdda779, `src/db/synthesis-stage.ts`): `CASE WHEN json_valid(metadata)
 /// THEN json_extract(metadata, '$.synthesizedBy') END IS NOT NULL`, where any non-null value counts, `false` and `0`
 /// included, and text that is not JSON never does.
-pub(super) fn is_synthesized(metadata: &str) -> bool {
+pub(in crate::database) fn is_synthesized(metadata: &str) -> bool {
     serde_json::from_str::<Value>(metadata)
         .ok()
         .and_then(|value| value.get("synthesizedBy").map(|by| !by.is_null()))

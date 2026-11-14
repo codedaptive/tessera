@@ -13,12 +13,14 @@ pub(super) mod is_not_a_database;
 pub(super) mod kit_error;
 pub(super) mod kit_storage;
 pub(super) mod lock_connection;
+pub(super) mod open_layer_writer;
 pub(super) mod open_reader;
 pub(super) mod open_writer;
 pub(super) mod open_writer_with_busy_timeout;
 pub(super) mod path;
 pub(super) mod reader_busy_timeout_secs;
 pub(super) mod reconnect;
+pub(super) mod require_layer_kind;
 pub(super) mod require_writer;
 pub(super) mod rows;
 pub(super) mod schema_version;
@@ -48,6 +50,8 @@ mod kit_error_tests;
 #[cfg(test)]
 mod kit_storage_tests;
 #[cfg(test)]
+mod open_layer_writer_tests;
+#[cfg(test)]
 mod open_reader_tests;
 #[cfg(test)]
 mod open_writer_tests;
@@ -55,6 +59,8 @@ mod open_writer_tests;
 mod open_writer_with_busy_timeout_tests;
 #[cfg(test)]
 mod reader_busy_timeout_secs_tests;
+#[cfg(test)]
+mod require_layer_kind_tests;
 #[cfg(test)]
 mod schema_version_tests;
 #[cfg(test)]
