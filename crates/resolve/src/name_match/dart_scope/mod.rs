@@ -25,12 +25,14 @@ mod is_dart_type_value;
 mod is_plain_dart_call;
 mod is_receiver_less_dart_call;
 mod library;
+mod local_scope;
 mod nearest_dart_members;
 mod prefer_own_dart_library;
 pub(crate) use dart_exact_name_filter::dart_exact_name_filter;
 pub(crate) use dart_memo::DartMemo;
 pub(crate) use dart_rank::dart_rank;
 pub(crate) use is_dart_chain_link::is_dart_chain_link;
+pub(crate) use local_scope::gate_dart_local;
 #[cfg(test)]
 mod dart_exact_name_filter_tests;
 #[cfg(test)]
