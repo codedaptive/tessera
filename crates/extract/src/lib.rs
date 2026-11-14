@@ -28,3 +28,7 @@ mod extract_markup_file_with_tests;
 mod kernel_message_error_tests;
 #[cfg(test)]
 mod walker_fallback_tests;
+#[cfg(test)]
+mod walker_fallback_ts_tests;
+#[cfg(test)]
+mod walker_fallback_js_tests;

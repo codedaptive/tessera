@@ -4,7 +4,7 @@ exit 0
 exit 0
 database open after the call: yes
 == no calls
-database closed within 30 s: yes
+database closed (server and builder) within 60 s: yes
 == call again
 **Search Results (1 found)**
 

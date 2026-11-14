@@ -1,5 +1,6 @@
 //! Fork `name-matcher.ts:7701-7727`: which members a Scala name written without a receiver can mean at its site.
 
+use crate::name_match::ExactNameMemo;
 use super::scala_site::ScalaSite;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::node;
@@ -25,7 +26,7 @@ fn context(source: &str, extra: &[(&str, &str)], nodes: Vec<Node>) -> MemoryCont
 
 fn admits_bare(ctx: &MemoryContext, line: u32, n: &Node) -> bool {
     let r = uref("caller", &n.name, EdgeKind::Calls.into(), "main.scala", Language::Scala, line);
-    ScalaSite::new(&r, ctx).admits_bare(n)
+    ScalaSite::new(&r, ctx, &ExactNameMemo::default()).admits_bare(n)
 }
 
 fn member(kind: NodeKind, qualified: &str, file: &str) -> Node {

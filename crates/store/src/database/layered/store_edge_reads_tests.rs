@@ -62,7 +62,7 @@ fn edges_of_kind_trait_selects_and_orders_like_the_inherent_read() {
     assert_eq!(via_trait, store.edges_of_kind(&kinds).unwrap());
 }
 
-// Pin the S-102 temporary default until S3 removes it.
+// Pin the S-102 temporary default until store-read-defaults-removal removes it.
 #[test]
 fn edges_of_kind_default_is_empty_for_a_reader_without_it() {
     struct Fake;

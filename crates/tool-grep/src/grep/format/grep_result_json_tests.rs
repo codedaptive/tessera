@@ -3,7 +3,7 @@ use super::grep_result_json::grep_result_json;
 use crate::grep::result::GrepGroup;
 use crate::grep::result::GrepHit;
 use crate::grep::result::GrepSaved;
-use crate::grep::result::GrepTruncated;
+use ::tool_support::text_search::GrepTruncated;
 
 // Goldens below were generated with Node's JSON.stringify(o, null, 2).
 const EMPTY_RESULT: &str = r#"{

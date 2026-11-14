@@ -1,3 +1,4 @@
+use crate::name_match::ExactNameMemo;
 use super::ref_line::ref_line;
 use ::resolve_base::context::MemoryContext;
 use ::resolve_base::test_support::uref;
@@ -10,7 +11,7 @@ fn read(source: Option<&str>, line: u32, column: u32) -> Option<(String, usize)>
     }
     let mut r = uref("caller", "f", EdgeKind::Calls.into(), "a.js", Language::Javascript, line);
     r.column = column;
-    ref_line(&r, &ctx)
+    ref_line(&r, &ctx, &ExactNameMemo::default())
 }
 
 /// The reference's 1-based line, without the `\r` of a CRLF ending.

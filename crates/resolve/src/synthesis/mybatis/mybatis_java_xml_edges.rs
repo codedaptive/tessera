@@ -1,4 +1,4 @@
-//! MyBatis Java/Kotlin mapper method to XML statement edges (4fdda779 callback-synthesizer.ts:3459-3532).
+//! MyBatis Java/Kotlin mapper method to XML statement edges (4fdda779 callback-synthesizer.ts:3458-3535).
 //!
 //! The XML extractor qualifies each mapper statement as `<namespace>::<id>`, the namespace being the
 //! mapper interface's FQN; a JVM method's qualified name ends in `<Class>::<method>`. A statement links

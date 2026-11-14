@@ -8,7 +8,7 @@ mod dominant_file_candidates;
 mod dominant_file_result;
 mod generated_paths_among;
 mod indexed_name_substring;
-mod is_low_value_file;
+pub(in crate::database) mod is_low_value_file;
 pub(in crate::database) mod name_substring_index;
 mod name_substring_kinds;
 mod name_substring_match;
