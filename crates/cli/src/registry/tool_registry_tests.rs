@@ -3,7 +3,7 @@ use serde_json::Value;
 use super::tool_registry::tool_registry;
 
 #[test]
-fn grep_blast_orphans_and_suspects_register_in_fork_order_with_project_paths_required() {
+fn zit_grep_blast_orphans_and_suspects_register_in_fork_order_with_project_paths_required() {
     let registry = tool_registry();
     let definitions = registry.definitions();
     let names: Vec<&Value> = definitions.iter().map(|d| &d["name"]).collect();
