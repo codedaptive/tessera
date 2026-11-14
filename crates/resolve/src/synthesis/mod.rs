@@ -1,5 +1,6 @@
 //! Callback-edge synthesis over the resolved graph (fork 4fdda779, callback-synthesizer.ts:1740-1921).
-//! Only interface-impl is ported; the other synthesis passes belong to later requests.
+//! Ported registry rows: jsx-render (`jsx`), interface-impl (`interface`) and mybatis-java-xml (`mybatis`); the other
+//! synthesis passes belong to later requests.
 
 mod enclosing_fn;
 mod file_opens_synthesis;
@@ -25,6 +26,11 @@ mod synthesize_store;
 mod write_synthesized_edges;
 
 pub mod interface;
+pub mod jsx;
+pub mod jsx_code;
+pub mod js_code_binds_name;
+pub mod react_component;
+pub mod mybatis;
 
 pub use enclosing_fn::enclosing_fn;
 pub use file_opens_synthesis::file_opens_synthesis;
