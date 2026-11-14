@@ -50,8 +50,8 @@ group landing ran. Records are `.test-record-<id>.json` at the tree root.
 | `DIR=crates/tool-orphans` (unit) | queued 110 s, ran 36 s | 26.72 s | 0.01 s | 198 passed | 3d3a37ddf0b5 |
 | `DIR=crates/tool-orphans GROUP=integration` | queued 77 s, ran 9 s | 0.75 s | 0.69 s | 17 passed | 9d6a5bb73467 |
 
-On this tree's first build, compiling takes longer than the tests do. tests/tools is the exception, at 35 s of build
-against 13 s of tests.
+On this tree's first build, compiling takes longer than the tests do. tests/tools has the most test time, 13 s of
+tests against 35 s of build.
 
 ### Per-test timing
 
@@ -83,7 +83,7 @@ tool-orphans' unit run), so only the test times from those runs count. Records: 
      time to every step after it.
    - The jobs' own run time stayed small: 5.7 min, then 11.6, 8.8 and 8.0 min across all steps. The three dirs'
      own jobs went from 5–20 s to 6–22 s.
-   - Cold compiles: none of these jobs ran long enough to hold one. A cold build of the tools dirs takes 27–36 s
+   - Cold compiles: none of these jobs ran long enough to hold one. A cold build of the tools dirs takes 12–36 s
      here (table above), and the landing jobs' entire run, build included, was 5–22 s.
    - Tests that grow with load: not seen. The tests/tools job ran 20.0, 18.9, 22.4 and 19.6 s across the four
      runs. No test in the four dirs calls `thread::sleep`. No test compares a measured time with a target. Each one
@@ -100,7 +100,7 @@ tool-orphans' unit run), so only the test times from those runs count. Records: 
 "Kind" uses R-25 (`docs/RULINGS.md`; rule 11; S-147 amended): ZUT = the changed file only; ZIT = the rest of the
 same zone, for real; RIT = across zones.
 
-### crates/tessera/tests/tools (integration target `tools`; 198 tests summing 60.8 s on one thread, 24 under 0.1 s)
+### crates/tessera/tests/tools (integration target `tools`; 197 timed tests summing 60.8 s on one thread, 24 under 0.1 s)
 
 | # | Test | s | What costs | Kind as written | Verdict |
 |---|---|---|---|---|---|
