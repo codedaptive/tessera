@@ -1,7 +1,7 @@
 #!/bin/sh
 # The Tessera adapter's scenario gate (tool/tool.sh routes jobs, open-dbs and call here). jobs and open-dbs are
-# answered from the state dir, an open-dbs role other than server or builder is refused, and a fresh call is
-# skipped, by tessera_scenario_main.mjs without starting Tessera; any other call goes on to tool/tessera.sh unchanged.
+# answered from the state dir, and an open-dbs role other than server or builder is refused, by
+# tessera_scenario_main.mjs without starting Tessera; every call goes on to tool/tessera.sh unchanged.
 set -u
 if [ -z "${TESSERA_BIN:-}" ] || [ ! -f "$TESSERA_BIN" ] || [ ! -x "$TESSERA_BIN" ]; then
   echo "tessera: not built" >&2

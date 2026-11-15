@@ -10,13 +10,14 @@
 #                               codegraph.db, Tessera's tessera.db); answered even when the tool is not built
 #   index <dir>                 build the index of the repo at <dir> from nothing (Tessera: init, then the status poll)
 #   sync <dir>                  bring the index of <dir> up to date with its working tree
-#   query <dir> <tool> <args..> one query in <dir> (fork: CLI; Tessera: botlink, or its CLI for `-j` rows); <tool> is a neutral name (explore, node, search, callers,
-#                               callees, impact, files, status, grep, blast, orphans, suspects, checkpoint)
+#   query <dir> <tool> <args..> one query in <dir> (fork: CLI; Tessera: botlink MCP, or its CLI for the `-j` rows of
+#                               search, callers, impact, files and status and for every checkpoint row); <tool> is a
+#                               neutral name (explore, node, search, callers, callees, impact, files, status, grep,
+#                               blast, orphans, suspects, checkpoint)
 #   mcp-query <dir> <tool> <args...> fork only: one neutral query mapped to MCP, or exit 4 without a fork call
 #   cli <dir> <args...>         the tool's own CLI, unmapped (for a step no neutral verb covers)
 #   call <dir> <name> <json>    one MCP tools/call (codegraph_explore, codegraph_status, ...) through `serve --mcp`
-#                               started in <dir>; prints the answer text. Tessera skips (exit 4) a call whose
-#                               <json> has `"fresh": true`: no tool waits on fresh yet (S-126)
+#                               started in <dir>; prints the answer text (Tessera: botlink, <json> unchanged)
 #   jobs                        the index builder's jobs so far, in order: "<start|end> <kind> <root>[ <status>]",
 #                               read from the state dir's builder.log (both tools); empty when there is none
 #   open-dbs [server|builder]   the index databases the machine server (the default) or the builder holds open,

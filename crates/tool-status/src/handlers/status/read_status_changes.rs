@@ -3,6 +3,7 @@
 use std::path::Path;
 
 use ::server_core::projects::ProjectHandle;
+use ::source_files::load_scan_config;
 use ::store::Store;
 use ::store::StoreError;
 use ::repo_state::ChangesSinceIndexOptions;
@@ -11,9 +12,9 @@ use ::tool_support::project::IndexedProject;
 
 use super::change_counts::ChangeCounts;
 
-/// Use the open project's root and reader so call arguments cannot redirect the measurement. Defaults leave
-/// discovery and bounds to `::repo_state::changes_since_index`; no answer or an error means unknown changes,
-/// not a failed status.
+/// Use the open project's root and reader so call arguments cannot redirect the measurement. The scan is the
+/// project's codegraph.json, read for each measurement; the bound and clock stay
+/// `::repo_state::changes_since_index`'s defaults. No answer or an error means unknown changes, not a failed status.
 pub(super) fn read_status_changes(
     project: &IndexedProject,
     measure: impl FnOnce(
@@ -22,10 +23,14 @@ pub(super) fn read_status_changes(
         &ChangesSinceIndexOptions<'_>,
     ) -> Result<Option<PendingChangeCounts>, StoreError>,
 ) -> Option<ChangeCounts> {
+    let root = ProjectHandle::root(project);
     match measure(
-        ProjectHandle::root(project),
+        root,
         project.graph().store(),
-        &ChangesSinceIndexOptions::default(),
+        &ChangesSinceIndexOptions {
+            scan: load_scan_config(root),
+            ..ChangesSinceIndexOptions::default()
+        },
     ) {
         Ok(Some(counts)) => Some(ChangeCounts {
             added: counts.added,

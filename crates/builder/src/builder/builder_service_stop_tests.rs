@@ -30,7 +30,8 @@ mod integration {
         assert_eq!(service.await_teardown(LONG), Some(2), "the runner and the poller were joined");
         assert!(service.shared.lock().holds.is_empty(), "teardown released every hold");
         assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE), None, "teardown freed writer.pid");
-        assert_eq!(sync_root(&service.shared, &key), Err(WatchSyncError::Failed(format!("{key} is not held by the index builder"))));
+        // S-139: after stop releases the root, sync reports it as not held.
+        assert_eq!(sync_root(&service.shared, &key), Err(WatchSyncError::NotHeld(format!("{key} is not held by the index builder"))));
         service.stop(Duration::ZERO);
     }
 

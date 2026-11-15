@@ -92,6 +92,8 @@ mod service_shared;
 mod service_state;
 mod start_hold_watch;
 mod stop_watch;
+mod sync_hold;
+mod sync_hold_of;
 mod sync_job;
 mod sync_root;
 mod unbuilt_directory;
@@ -275,6 +277,8 @@ mod stop_grace_record_tests;
 mod stop_watch_tests;
 #[cfg(test)]
 mod sync_job_tests;
+#[cfg(test)]
+mod sync_hold_of_tests;
 #[cfg(test)]
 mod sync_root_tests;
 #[cfg(test)]

@@ -82,6 +82,31 @@ fn fence_drain_and_unfence_answer_on_the_request_thread() {
     assert!(!shared.lock().fences.is_fenced(&root));
 }
 
+// S-139 assigns not-held its own wire error name, preserving the message.
+#[test]
+fn s139_not_held_reply_names_and_preserves_error() {
+    let answer = reply(7, Err(WatchSyncError::NotHeld("/nowhere is not held by the index builder".into())));
+    assert_eq!((answer.id, answer.ok, answer.result), (7, false, None));
+    assert_eq!(answer.error.as_deref(), Some("/nowhere is not held by the index builder"));
+    assert_eq!(answer.error_name.as_deref(), Some("NotHeldError"));
+}
+
+// S-139 leaves ordinary failures named Error.
+#[test]
+fn s139_failed_reply_keeps_error_name() {
+    let answer = reply(8, Err(WatchSyncError::Failed("sync failed".into())));
+    assert_eq!((answer.id, answer.ok, answer.result), (8, false, None));
+    assert_eq!((answer.error.as_deref(), answer.error_name.as_deref()), (Some("sync failed"), Some("Error")));
+}
+
+// S-139 leaves lock contention named LockUnavailableError.
+#[test]
+fn s139_lock_unavailable_reply_keeps_error_name() {
+    let answer = reply(9, Err(WatchSyncError::LockUnavailable("held".into())));
+    assert_eq!((answer.id, answer.ok, answer.result), (9, false, None));
+    assert_eq!((answer.error.as_deref(), answer.error_name.as_deref()), (Some("held"), Some("LockUnavailableError")));
+}
+
 mod integration {
     use super::*;
 
@@ -107,7 +132,8 @@ mod integration {
         let (service, recorded) = service("handle-request-failed");
         handle_request(&service.shared, BuilderRequest::Sync { id: 7, root: "/nowhere".into() });
         let failed = last_reply(&recorded.sent.all());
-        assert_eq!((failed.id, failed.ok, failed.error_name.as_deref()), (7, false, Some("Error")));
+        // S-139 distinguishes a sync of an unheld root on the wire.
+        assert_eq!((failed.id, failed.ok, failed.error_name.as_deref()), (7, false, Some("NotHeldError")));
         assert_eq!(failed.error.as_deref(), Some("/nowhere is not held by the index builder"));
         let busy = reply(8, Err(WatchSyncError::LockUnavailable("held".into())));
         assert_eq!((busy.error.as_deref(), busy.error_name.as_deref()), (Some("held"), Some("LockUnavailableError")));

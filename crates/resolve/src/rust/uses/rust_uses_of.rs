@@ -3,6 +3,8 @@
 use std::collections::BTreeSet;
 use std::sync::{Arc, OnceLock};
 
+use ::strip_comments::blank_rust_code;
+
 use super::is_pub_use::is_pub_use;
 use super::path_mods::path_mods;
 use super::record_use::record_use;
@@ -12,7 +14,6 @@ use super::rust_use_scopes::rust_use_scopes;
 use super::rust_uses::RustUses;
 use super::use_statements::use_statements;
 use crate::rust::cargo::rust_dependency_crates;
-use crate::rust::scopes::blank_rust_code;
 use crate::rust::RustCx;
 
 /// Whether the `use` at `kw` may be in a block: indented, or after a brace on its line.
