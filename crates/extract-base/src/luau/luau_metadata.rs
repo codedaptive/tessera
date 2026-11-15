@@ -1,4 +1,4 @@
-//! Luau's symbol metadata, fork 4fdda779 languages/luau.ts:22-35.
+//! Luau's symbol metadata, fork 4fdda779 languages/luau.ts:23 (isExported) and 26-35 (getSignature).
 
 use super::luau_is_exported::luau_is_exported;
 use super::luau_signature::luau_signature;

@@ -1,4 +1,4 @@
-//! getReceiverType, fork 4fdda779 languages/lua.ts:92-103.
+//! getReceiverType, fork 4fdda779 languages/lua.ts:95-102.
 
 use ::tree_sitter::Node;
 

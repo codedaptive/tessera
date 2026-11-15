@@ -1,4 +1,4 @@
-//! Lua grammar mappings, fork 4fdda779 languages/lua.ts:62-85. Lua has no classes, interfaces, enums or import
+//! Lua grammar mappings, fork 4fdda779 languages/lua.ts:69-84. Lua has no classes, interfaces, enums or import
 //! statements: tables stand for all of them, and `require` is a call (lua_visit_node.rs).
 
 use super::LuaExtractor;

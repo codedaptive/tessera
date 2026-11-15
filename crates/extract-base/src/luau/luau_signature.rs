@@ -1,4 +1,4 @@
-//! getSignature, fork 4fdda779 languages/luau.ts:27-35.
+//! getSignature, fork 4fdda779 languages/luau.ts:26-35.
 
 use ::tree_sitter::Node;
 

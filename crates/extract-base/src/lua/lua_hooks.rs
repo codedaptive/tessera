@@ -1,4 +1,4 @@
-//! Lua's walker hooks, fork 4fdda779 languages/lua.ts:92-154.
+//! Lua's walker hooks, fork 4fdda779 languages/lua.ts:95-102 (getReceiverType) and 108-154 (visitNode).
 
 use super::lua_receiver_type::lua_receiver_type;
 use super::lua_visit_node::lua_visit_node;

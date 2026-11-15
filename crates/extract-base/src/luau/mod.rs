@@ -13,6 +13,8 @@ pub use luau_extractor::LuauExtractor;
 #[cfg(test)]
 mod parse_luau_tests;
 #[cfg(test)]
+mod luau_extractor_tests;
+#[cfg(test)]
 mod luau_hooks_tests;
 #[cfg(test)]
 mod luau_is_exported_tests;

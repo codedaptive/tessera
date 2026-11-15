@@ -1,4 +1,4 @@
-//! Luau's walker hooks: Lua's unchanged (fork 4fdda779 languages/luau.ts:16, `...luaExtractor`).
+//! Luau's walker hooks: Lua's unchanged (fork 4fdda779 languages/luau.ts:17, `...luaExtractor`).
 
 use super::LuauExtractor;
 use crate::lua::{lua_receiver_type, lua_visit_node};

@@ -17,6 +17,8 @@ pub(crate) use lua_visit_node::lua_visit_node;
 #[cfg(test)]
 mod parse_lua_tests;
 #[cfg(test)]
+mod lua_extractor_tests;
+#[cfg(test)]
 mod lua_hooks_tests;
 #[cfg(test)]
 mod lua_language_tests;

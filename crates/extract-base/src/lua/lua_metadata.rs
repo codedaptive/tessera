@@ -1,4 +1,4 @@
-//! Lua's symbol metadata, fork 4fdda779 languages/lua.ts:87-90.
+//! Lua's symbol metadata, fork 4fdda779 languages/lua.ts:86-89.
 
 use super::lua_signature::lua_signature;
 use super::LuaExtractor;

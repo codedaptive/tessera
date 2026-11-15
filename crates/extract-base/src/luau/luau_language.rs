@@ -1,7 +1,8 @@
-//! Luau grammar mappings, fork 4fdda779 languages/luau.ts:15-21: Lua's (languages/lua.ts:62-85) plus
+//! Luau grammar mappings, fork 4fdda779 languages/luau.ts:17-20: Lua's (languages/lua.ts:69-84) plus
 //! `type X = ...` and `export type X = ...` as type aliases.
 
 use super::LuauExtractor;
+use crate::lua::LuaExtractor;
 use crate::tree_sitter::{LanguageExtractor, LanguageHooks, MetadataHooks};
 use ::shared::Language;
 
@@ -13,13 +14,13 @@ impl LanguageExtractor for LuauExtractor {
         Language::Luau
     }
     fn function_types(&self) -> &'static [&'static str] {
-        &["function_declaration"]
+        LuaExtractor.function_types()
     }
     fn call_types(&self) -> &'static [&'static str] {
-        &["function_call"]
+        LuaExtractor.call_types()
     }
     fn variable_types(&self) -> &'static [&'static str] {
-        &["variable_declaration", "assignment_statement"]
+        LuaExtractor.variable_types()
     }
     fn type_alias_types(&self) -> &'static [&'static str] {
         &["type_definition"]

@@ -1,4 +1,4 @@
-//! visitNode, fork 4fdda779 languages/lua.ts:105-154: `require` calls become imports. Luau shares it unchanged.
+//! visitNode, fork 4fdda779 languages/lua.ts:108-154: `require` calls become imports. Luau shares it unchanged.
 
 use super::lua_require_module::lua_require_module;
 use crate::is_js_whitespace;

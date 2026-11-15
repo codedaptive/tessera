@@ -1,4 +1,4 @@
-// Fork 4fdda779 languages/luau.ts:22-35: typed signatures and the `export type` flag.
+// Fork 4fdda779 languages/luau.ts:23 and 26-35: typed signatures and the `export type` flag.
 use super::parse_luau_tests::{first_of_kind, parse};
 use super::LuauExtractor;
 use crate::tree_sitter::MetadataHooks;

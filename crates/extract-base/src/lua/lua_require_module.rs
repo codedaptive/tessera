@@ -1,4 +1,4 @@
-//! requireModule and findDescendant, fork 4fdda779 languages/lua.ts:8-60.
+//! requireModule and findDescendant, fork 4fdda779 languages/lua.ts:9-17 and 28-60.
 
 use crate::is_js_whitespace;
 use ::tree_sitter::Node;
