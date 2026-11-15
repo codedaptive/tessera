@@ -3,7 +3,7 @@
 use crate::split_identifier_segments;
 
 #[test]
-fn splits_camel_and_pascal_case_at_humps() {
+fn zut_splits_camel_and_pascal_case_at_humps() {
     assert_eq!(
         split_identifier_segments("OrderStateMachine"),
         vec!["order", "state", "machine"]
@@ -12,7 +12,7 @@ fn splits_camel_and_pascal_case_at_humps() {
 }
 
 #[test]
-fn handles_acronym_runs() {
+fn zut_handles_acronym_runs() {
     assert_eq!(
         split_identifier_segments("parseHTMLDocument"),
         vec!["parse", "html", "document"]
@@ -24,7 +24,7 @@ fn handles_acronym_runs() {
 }
 
 #[test]
-fn keeps_digits_glued_to_their_word() {
+fn zut_keeps_digits_glued_to_their_word() {
     assert_eq!(
         split_identifier_segments("base64Encode"),
         vec!["base64", "encode"]
@@ -36,7 +36,7 @@ fn keeps_digits_glued_to_their_word() {
 }
 
 #[test]
-fn splits_snake_kebab_and_dotted_names() {
+fn zut_splits_snake_kebab_and_dotted_names() {
     assert_eq!(
         split_identifier_segments("snake_case_name"),
         vec!["snake", "case", "name"]
@@ -56,7 +56,7 @@ fn splits_snake_kebab_and_dotted_names() {
 }
 
 #[test]
-fn drops_sub_minimum_and_digit_only_fragments_and_dedupes() {
+fn zut_drops_sub_minimum_and_digit_only_fragments_and_dedupes() {
     assert!(split_identifier_segments("x").is_empty());
     assert!(split_identifier_segments("42").is_empty());
     assert!(split_identifier_segments("").is_empty());
@@ -67,7 +67,7 @@ fn drops_sub_minimum_and_digit_only_fragments_and_dedupes() {
 }
 
 #[test]
-fn caps_segments_per_name_and_length() {
+fn zut_caps_segments_per_name_and_length() {
     let many = (b'a'..=b'o')
         .map(|c| format!("{}x", (c as char).to_ascii_uppercase()))
         .collect::<String>();
@@ -78,7 +78,7 @@ fn caps_segments_per_name_and_length() {
 }
 
 #[test]
-fn splits_non_ascii_letters_by_unicode_case() {
+fn zut_splits_non_ascii_letters_by_unicode_case() {
     assert_eq!(
         split_identifier_segments("größeÄnderung"),
         vec!["größe", "änderung"]
