@@ -1276,6 +1276,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "name-segments"
+version = "0.1.0"
+dependencies = [
+ "regex",
+]
+
+[[package]]
 name = "native-tls"
 version = "0.2.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -55,7 +55,7 @@ rusqlite = "0.31"
 tree-sitter = "0.25"
 # Used by builder, kernel, resolve-base, server-host, source-files.
 sha2 = "0.10"
-# Used by extract, extract-base, extract-preparse, graph, kernel, resolve, resolve-base, search, shared, source-files, store, strip-comments, tessera, tool-explore, tool-grep, tool-orphans, tool-support.
+# Used by extract, extract-base, extract-preparse, graph, kernel, name-segments, resolve, resolve-base, search, shared, source-files, store, strip-comments, tessera, tool-explore, tool-grep, tool-orphans, tool-support.
 regex = "1"
 # Used by extract-base, kernel.
 tree-sitter-typescript = "0.23"
