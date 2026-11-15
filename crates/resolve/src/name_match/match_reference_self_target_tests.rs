@@ -135,10 +135,10 @@ fn swift_chained_call_with_another_candidate_never_returns_the_caller() {
     assert_ne!(target(&ctx, &r).as_deref(), Some(CALLER));
 }
 
-// The JS family is exempt from the guard (its `this`-chain exception, :4425-4445, is not ported), so it keeps its
-// self-target (:32275).
+// The fork refuses this case (name-matcher.ts:4425-4445, gate :4426; `isJsGlobalSelf` :4352). Tessera exempts the
+// JS family until the port in work order resolve-js-self-target, so this test pins today's behaviour.
 #[test]
-fn typescript_chained_call_keeps_its_existing_self_target() {
+fn zut_typescript_chained_call_self_target_not_yet_ported_resolve_js_self_target() {
     let file = "service.ts";
     let src = "class Service {\n    register() {\n        scheduler.shared.register();\n    }\n}\n";
     let mut ctx = context_of(vec![node(CALLER, NodeKind::Method, "register", "Service::register", file, Language::Typescript, 2)]);

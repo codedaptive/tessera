@@ -30,7 +30,7 @@ impl ParentChainCache {
 "#;
 
 #[test]
-fn zit_mutex_hash_map_clear_is_not_recursive() {
+fn rit_mutex_hash_map_clear_is_not_recursive() {
     // Fork name-matcher.ts:32275, :4423-4427, :4325-4351, :32831-32834.
     let g = Graph::index(&[("Cargo.toml", MANIFEST), ("src/lib.rs", PARENT_CHAIN_CACHE)]);
     assert_eq!(g.named("clear"), ["method ParentChainCache::clear"]);
@@ -38,7 +38,7 @@ fn zit_mutex_hash_map_clear_is_not_recursive() {
 }
 
 #[test]
-fn zit_mutex_hash_map_get_is_not_recursive() {
+fn rit_mutex_hash_map_get_is_not_recursive() {
     // Fork name-matcher.ts:32275, :4423-4427, :4325-4351, :32831-32834.
     let g = Graph::index(&[("Cargo.toml", MANIFEST), ("src/lib.rs", PARENT_CHAIN_CACHE)]);
     assert_eq!(g.named("get"), ["method ParentChainCache::get"]);
@@ -46,7 +46,7 @@ fn zit_mutex_hash_map_get_is_not_recursive() {
 }
 
 #[test]
-fn zit_resident_host_manager_start_is_not_recursive() {
+fn rit_resident_host_manager_start_is_not_recursive() {
     // Fork name-matcher.ts:32275, :4423-4427, :4325-4351, :32831-32834.
     // resident_host.rs:24,27,160-166,248-258: the manager lives in another module.
     let g = Graph::index(&[
@@ -73,7 +73,7 @@ impl ResidentHost {
 }
 
 #[test]
-fn zit_self_method_recursion_keeps_its_target() {
+fn rit_self_method_recursion_keeps_its_target() {
     // Fork name-matcher.ts:32275, :4423-4427, :4325-4351, :32831-32834.
     let g = Graph::index(&[
         ("Cargo.toml", MANIFEST),
@@ -99,7 +99,7 @@ impl Node {
 
 // Fork name-matcher.ts:32831-32834 types the written receiver; :32275 and :4423-4427 refuse the self-target.
 #[test]
-fn zit_typed_literal_receiver_does_not_target_the_caller() {
+fn rit_typed_literal_receiver_does_not_target_the_caller() {
     let g = Graph::index(&[("Cargo.toml", MANIFEST), ("src/lib.rs", NODE_CALLS)]);
     assert_eq!(g.named("len"), ["method Node::len"]);
     assert_eq!(g.call_targets("src/lib.rs", "len"), Vec::<String>::new());
@@ -107,13 +107,13 @@ fn zit_typed_literal_receiver_does_not_target_the_caller() {
 
 // Fork name-matcher.ts:32275 and :4423-4427 retain an ordinary self call to another method.
 #[test]
-fn zit_self_call_from_another_method_keeps_its_target() {
+fn rit_self_call_from_another_method_keeps_its_target() {
     let g = Graph::index(&[("Cargo.toml", MANIFEST), ("src/lib.rs", NODE_CALLS)]);
     assert_eq!(g.call_targets("src/lib.rs", "size"), ["Node::len"]);
 }
 
 #[test]
-fn zit_free_function_recursion_keeps_its_target() {
+fn rit_free_function_recursion_keeps_its_target() {
     // Fork name-matcher.ts:32275, :4423-4427, :4325-4351, :32831-32834.
     let g = Graph::index(&[
         ("Cargo.toml", MANIFEST),

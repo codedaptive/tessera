@@ -7,7 +7,7 @@ const APP: &str = "[package]\nname = \"app\"\nversion = \"0.1.0\"\n";
 const CORPUS: &str = "[package]\nname = \"corpus\"\nversion = \"0.1.0\"\n";
 
 #[test]
-fn zit_std_fs_remove_file_does_not_bind_to_another_crates_associated_function() {
+fn rit_std_fs_remove_file_does_not_bind_to_another_crates_associated_function() {
     // Fork name-matcher.ts:24408, :25221-25225; corpus harness_memory.rs:27,1305-1307.
     let g = Graph::index(&[
         ("Cargo.toml", WORKSPACE),
@@ -39,7 +39,7 @@ impl IngestPostingsShard {
 }
 
 #[test]
-fn zit_capitalized_type_path_keeps_associated_function() {
+fn rit_capitalized_type_path_keeps_associated_function() {
     // Fork name-matcher.ts:24408, :25107-25175, :25221-25225.
     let g = Graph::index(&[
         ("Cargo.toml", APP),
@@ -54,7 +54,7 @@ fn disable(p: &str) { Shard::remove_file(p); }
 }
 
 #[test]
-fn zit_lowercase_project_module_path_keeps_free_function() {
+fn rit_lowercase_project_module_path_keeps_free_function() {
     // Fork name-matcher.ts:24408, :25221-25225 (the method guess only).
     let g = Graph::index(&[
         ("Cargo.toml", APP),

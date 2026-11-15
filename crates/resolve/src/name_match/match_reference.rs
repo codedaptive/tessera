@@ -53,9 +53,10 @@ fn has_fuzzy_match(language: Language) -> bool {
 }
 
 /// A match on the caller itself for a call recorded by its bare name but written on something other than the
-/// caller's own object (fork `isCollapsedNonRecursion`, `name-matcher.ts:4423-4427`, applied at :32275). The JS
-/// family is exempt as a whole: its `this`-chain exception (`isCollapsedSelfRecursion`, :4425-4445) is not ported,
-/// so JS-family self-targets are kept rather than refused without it.
+/// caller's own object (fork `isCollapsedNonRecursion`, `name-matcher.ts:4423-4427`, applied at :32275). The fork
+/// refuses JS-family self-targets too, except a `this`-chain field typed as the caller's class
+/// (`isCollapsedSelfRecursion` :4425-4445, gate :4426; `isJsGlobalSelf` :4352). Neither is ported yet, so the JS
+/// family is exempt as a whole; the port is work order resolve-js-self-target.
 fn is_collapsed_self_target(found: &ResolvedRef, r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> bool {
     found.target_node_id == r.from_node_id
         && !is_js_family(r.language)
