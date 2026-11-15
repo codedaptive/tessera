@@ -23,6 +23,7 @@ pub use daemon_command::daemon_command;
 pub use install_liveness_watchdog::install_liveness_watchdog;
 pub use install_ppid_watchdog::install_ppid_watchdog;
 pub use parse_serve_args::parse_serve_args;
+pub use prompt_hook_command::prompt_hook_command;
 pub use run_server_process::run_server_process;
 pub use serve_command::serve_command;
 pub use serve_direct::serve_direct;

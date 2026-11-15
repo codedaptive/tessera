@@ -1,11 +1,9 @@
 //! The prompt text tests the hook gates on (fork `directory.ts` at `4fdda779`).
 //! `isStructuralPrompt` is not ported because the hook does not call it.
 
-// Nothing calls these helpers until the prompt-hook command itself is wired to them; drop both lines then.
-#![allow(unused_imports)]
-#![cfg_attr(not(test), allow(dead_code))]
-
 mod cap_prompt_hook_injection;
+// Only the tests read the host limit: it is why PROMPT_HOOK_INJECTION_MAX is what it is.
+#[cfg(test)]
 mod claude_code_inline_hook_output_limit;
 mod extract_code_tokens;
 mod has_structural_keyword;
@@ -19,7 +17,6 @@ mod structural_unsegmented;
 mod structural_words;
 
 pub(crate) use cap_prompt_hook_injection::cap_prompt_hook_injection;
-pub(crate) use claude_code_inline_hook_output_limit::CLAUDE_CODE_INLINE_HOOK_OUTPUT_LIMIT;
 pub(crate) use extract_code_tokens::extract_code_tokens;
 pub(crate) use has_structural_keyword::has_structural_keyword;
 pub(crate) use is_agent_message::is_agent_message;
