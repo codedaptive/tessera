@@ -49,9 +49,8 @@ fn run(dir: &TempDir, args: &[&str]) -> Output {
 /// Asserts `args` printed exactly the package version and a newline to stdout, nothing to stderr, and exited 0.
 fn assert_prints_version(dir: &TempDir, args: &[&str]) {
     let out = run(dir, args);
-    let (stdout, stderr) = (String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
-    assert_eq!(stdout, format!("{}\n", env!("CARGO_PKG_VERSION")), "{args:?}: stdout");
-    assert_eq!(stderr, "", "{args:?}: stderr");
+    assert_eq!(String::from_utf8_lossy(&out.stdout), format!("{}\n", env!("CARGO_PKG_VERSION")), "{args:?}: stdout");
+    assert_eq!(String::from_utf8_lossy(&out.stderr), "", "{args:?}: stderr");
     assert_eq!(out.status.code(), Some(0), "{args:?}: exit code");
 }
 
