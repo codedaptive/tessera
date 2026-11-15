@@ -13,7 +13,7 @@ fn snapshot(dir: &Path) -> BTreeMap<std::ffi::OsString, Vec<u8>> {
 }
 
 #[test]
-fn s124_seed_rejects_indexed_target_without_changing_any_target_files() {
+fn rit_s124_seed_rejects_indexed_target_without_changing_any_target_files() {
     let root = temp_dir("seed-target-taken");
     let source = root.join("source");
     let target = root.join("target");
