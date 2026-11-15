@@ -1,6 +1,7 @@
 use super::{FreshSync, FreshSyncError};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 struct RecordingSync {
     roots: Mutex<Vec<PathBuf>>,
@@ -11,6 +12,14 @@ impl FreshSync for RecordingSync {
         self.roots.lock().unwrap().push(root.to_path_buf());
         Ok(7)
     }
+}
+
+#[test]
+fn zut_sync_within_defaults_to_sync_now_once_with_the_given_root() {
+    let recording = RecordingSync { roots: Mutex::new(Vec::new()) };
+
+    assert_eq!(recording.sync_within(Path::new("/project/root"), Duration::from_millis(20)), Ok(7));
+    assert_eq!(*recording.roots.lock().unwrap(), [PathBuf::from("/project/root")]);
 }
 
 #[test]

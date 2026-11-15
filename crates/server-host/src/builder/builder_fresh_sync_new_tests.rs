@@ -1,5 +1,6 @@
 use super::{BuilderFreshSync, ProjectBuilder, ProjectEnsureOutcome};
 use std::path::Path;
+use std::sync::Arc;
 
 struct FakeBuilder(u8);
 
@@ -18,10 +19,10 @@ impl ProjectBuilder for FakeBuilder {
 
 #[test]
 fn new_retains_the_given_builder_not_another_builder() {
-    let first = FakeBuilder(1);
-    let second = FakeBuilder(2);
-    let handle = BuilderFreshSync::new(&first);
+    let first: Arc<dyn ProjectBuilder> = Arc::new(FakeBuilder(1));
+    let second: Arc<dyn ProjectBuilder> = Arc::new(FakeBuilder(2));
+    let handle = BuilderFreshSync::new(first.clone());
 
-    assert!(std::ptr::addr_eq(handle.builder, &first));
-    assert!(!std::ptr::addr_eq(handle.builder, &second));
+    assert!(Arc::ptr_eq(&handle.builder, &first));
+    assert!(!Arc::ptr_eq(&handle.builder, &second));
 }
