@@ -1,7 +1,7 @@
 //! `rust_field_chain_at`: a field chain or struct literal written at an offset (fork rustFieldChainAt,
 //! name-matcher.ts:29708-29768).
 
-use super::rust_receiver_text::args_end;
+use super::args_end;
 use crate::rust::scopes::angle_close;
 use crate::rust::scopes::ident_at;
 use crate::rust::scopes::skip_space;

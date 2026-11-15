@@ -1,7 +1,9 @@
 //! Rust receiver decisions, including source-written and extractor-retained chains.
 
+mod args_end;
 mod rust_field_declaration;
 mod rust_lent_call;
+pub(crate) use args_end::args_end;
 pub(crate) use rust_field_declaration::rust_field_declaration;
 pub(crate) use rust_lent_call::rust_lent_call;
 mod match_rust_as_mut_chain_call;
@@ -11,6 +13,8 @@ mod match_rust_typed_receiver_call;
 mod match_rust_written_receiver_call;
 mod rust_chained_call_by_name;
 mod rust_field_chain_at;
+#[cfg(test)]
+mod args_end_tests;
 #[cfg(test)]
 mod rust_field_declaration_tests;
 #[cfg(test)]

@@ -116,8 +116,28 @@ fn unit_path_value(value: &str) -> Option<String> {
     let ctx = ::resolve_base::context::MemoryContext::default();
     let memo = RustMemo::default();
     let cx = RustCx { ctx: &ctx, memo: &memo };
-    let scopes = crate::rust::scopes::read_rust_scopes("here");
-    let r = source_ref("here", "here", "here", "f", "src/lib.rs", ReferenceKind::Edge(EdgeKind::References));
+    let scopes = crate::rust::scopes::RustScopes {
+        code: String::new(),
+        line_starts: vec![],
+        fns: vec![],
+        impls: vec![],
+        close: Default::default(),
+        events: vec![],
+        open_after: vec![],
+        bindings: Default::default(),
+    };
+    let r = UnresolvedRef {
+        from_node_id: "f".into(),
+        reference_name: "here".into(),
+        reference_kind: ReferenceKind::Edge(EdgeKind::References),
+        line: 1,
+        column: 0,
+        file_path: "src/lib.rs".into(),
+        language: ::shared::Language::Rust,
+        candidates: None,
+        row_id: None,
+        name_tail: None,
+    };
     rust_value_type(value, 0, &scopes, &r, cx, 0).map(|w| w.text)
 }
 
