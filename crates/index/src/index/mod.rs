@@ -17,7 +17,6 @@ mod file_bundle;
 mod file_outcome;
 mod flush_bundles;
 mod framework_reference;
-mod frameworks_at_index_key;
 mod frameworks_named;
 mod index_options;
 mod index_phase;
@@ -71,7 +70,7 @@ pub use {
 pub(crate) use {
     count_bundle::count_bundle, detect_framework_names::detect_framework_names, detection_context::DetectionContext,
     elapsed_ms::elapsed_ms, extract_one_with::extract_one_with, flush_bundles::flush_bundles,
-    frameworks_at_index_key::FRAMEWORKS_AT_INDEX_KEY, frameworks_named::frameworks_named, pool_shape::pool_shape,
+    frameworks_named::frameworks_named, pool_shape::pool_shape,
     index_repo_with::index_repo_with, index_state_value::index_state_value, parse_budget::parse_budget, parse_timeout_entry::parse_timeout_entry,
     resolve_scoped_step::resolve_scoped_step, resolve_step::resolve_step, stamp_index_build::stamp_index_build,
     stamp_index_state::stamp_index_state, stamp_indexed_frameworks::stamp_indexed_frameworks,

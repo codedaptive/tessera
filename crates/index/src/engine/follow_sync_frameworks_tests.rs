@@ -3,7 +3,7 @@
 mod integration {
     use super::super::engine_test_support::hand_store;
     use super::super::follow_sync_frameworks::follow_sync_frameworks;
-    use crate::index::FRAMEWORKS_AT_INDEX_KEY;
+    use crate::status_facts::FRAMEWORKS_AT_INDEX_KEY;
     use crate::status_facts::FRAMEWORKS_SINCE_INDEX_KEY;
 
     #[test]

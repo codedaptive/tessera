@@ -5,14 +5,14 @@ use std::sync::atomic::AtomicBool;
 
 use ::index::{
     index_repo, read_index_status_facts, sync_paths, sync_repo, IndexOptions, IndexPhase, IndexState,
-    NoSearchSink, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY,
+    NoSearchSink, FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, INDEX_STATE_KEY,
+    RESOLVER_FRAMEWORKS_AT_INDEX_KEY,
 };
 use ::store::Store;
 use ::watcher::ChangeSet;
 
 use crate::support::{temp_tree, write};
 
-const FRAMEWORKS_AT_INDEX: &str = "frameworks_at_index";
 const FILE: &str = "Sources/App/main.swift";
 
 fn options() -> IndexOptions<'static> {
@@ -74,7 +74,7 @@ fn rit_cancelled_build_stores_failed_without_framework_stamps() {
     let result = index_repo(&root, &store, &options(), &mut NoSearchSink, &mut |_| {}, Some(&cancelled)).unwrap();
     assert!(!result.success && result.cancelled, "{result:?}");
     assert_eq!(row(&db, INDEX_STATE_KEY), Some(("failed".into(), 1_000)));
-    for key in [FRAMEWORKS_AT_INDEX, FRAMEWORKS_SINCE_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY] {
+    for key in [FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY] {
         assert_eq!(row(&db, key), None, "{key}");
     }
 }
@@ -86,7 +86,7 @@ fn rit_build_stamps_all_framework_keys() {
     let (root, db) = (tree.root.join("repo"), tree.root.join("index.db"));
     write(&root, FILE, "import Vapor\nfunc main() {}\n");
     let _store = build(&root, &db);
-    assert_eq!(row(&db, FRAMEWORKS_AT_INDEX), Some(("[\"vapor\"]".into(), 1_000)));
+    assert_eq!(row(&db, FRAMEWORKS_AT_INDEX_KEY), Some(("[\"vapor\"]".into(), 1_000)));
     assert_eq!(row(&db, RESOLVER_FRAMEWORKS_AT_INDEX_KEY), Some(("[\"vapor\"]".into(), 1_000)));
     assert_eq!(row(&db, FRAMEWORKS_SINCE_INDEX_KEY), Some(("".into(), 1_000)));
 }

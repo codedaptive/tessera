@@ -2,8 +2,7 @@
 
 use super::follow_detected_frameworks::follow_detected_frameworks;
 use ::store::Store;
-use crate::index::FRAMEWORKS_AT_INDEX_KEY;
-use crate::status_facts::FRAMEWORKS_SINCE_INDEX_KEY;
+use crate::status_facts::{FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY};
 
 /// The metadata half of the fork's `followDetectedFrameworks` (`4fdda779`, `src/index.ts`:1065-1078); its resolver
 /// re-initialization (:1067-1068) has no counterpart, as each Tessera resolution step starts from a fresh

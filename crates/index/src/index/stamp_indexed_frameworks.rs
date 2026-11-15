@@ -1,7 +1,6 @@
 //! `stamp_indexed_frameworks`: the frameworks a full index ran with, as it leaves them in the store's metadata.
 
-use super::FRAMEWORKS_AT_INDEX_KEY;
-use crate::{FRAMEWORKS_SINCE_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
+use crate::{FRAMEWORKS_AT_INDEX_KEY, FRAMEWORKS_SINCE_INDEX_KEY, RESOLVER_FRAMEWORKS_AT_INDEX_KEY};
 
 /// The fork's `stampIndexedFrameworks` (`4fdda779`, `src/index.ts`:1043-1051): three writes through `write`, in
 /// order: `FRAMEWORKS_AT_INDEX_KEY` = `extracted` as a sorted JSON array, `FRAMEWORKS_SINCE_INDEX_KEY` = "" (none has
