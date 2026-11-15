@@ -5,6 +5,7 @@ pub mod daemon_command;
 mod install_liveness_watchdog;
 mod install_ppid_watchdog;
 mod parse_serve_args;
+pub mod prompt_hook_command;
 mod run_server_process;
 pub mod serve_command;
 pub mod serve_direct;
