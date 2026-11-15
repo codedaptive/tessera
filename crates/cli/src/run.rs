@@ -7,6 +7,7 @@ use ::cli_nav::nav_commands::nav_command;
 use ::cli_nav::nav_commands::support::strip_color_flags;
 use ::cli_host::builder_command;
 use ::cli_host::daemon_command;
+use ::cli_host::prompt_hook_command;
 use ::cli_support::glyphs_for_terminal;
 use ::cli_host::serve_command;
 use ::cli_host::worktree_hook_command;
@@ -28,7 +29,8 @@ use std::io::IsTerminal;
 /// `sync` maintain a project's index through owner APIs. `node`, `files`, `callers`, `callees`, `impact` and `query`
 /// navigate an existing index; `status` reports an index's statistics, `checkpoint` its freshness and `unlock` repairs
 /// its lock file; each accepts `-h` or `--help` for command help. `grep`, `blast` and `suspects` are the CLI forms of
-/// those tools. `version` prints the version; `-v` and `-version`
+/// those tools; `implementations` and `cycles` navigate an existing index. The hidden `prompt-hook` is Claude Code's
+/// `UserPromptSubmit` hook, reading its payload from stdin. `version` prints the version; `-v` and `-version`
 /// print it whatever follows them (the fork's intercept, codegraph.ts:170-173), and so do `--version` and `-V`
 /// (commander's `.version()`, codegraph.ts:163-168, :225). Every exact `--color` or
 /// `--no-color` token is removed before dispatch. No command prints usage to stderr; an unknown command or option
@@ -74,6 +76,7 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         },
         "init" | "uninit" | "index" | "sync" => run_maintenance(command, args, env),
         "serve" => run_serve(args, env),
+        "prompt-hook" => run_prompt_hook(args),
         "node" | "files" | "callers" | "callees" | "impact" | "query" => run_navigation(command, args),
         _ => {
             if command.starts_with('-') {
@@ -111,6 +114,22 @@ fn run_in_cwd(command: CwdCommand, args: &[String]) -> i32 {
         }
     };
     command(args, &cwd, &glyphs_for_terminal(), &mut std::io::stdout(), &mut std::io::stderr())
+}
+
+/// Runs the hidden `prompt-hook` on stdin, or on nothing when stdin is a terminal (the fork's `isTTY` check,
+/// codegraph.ts:1701), from the working directory; one it cannot read is the error line and exit 1.
+fn run_prompt_hook(args: &[String]) -> i32 {
+    let cwd = match std::env::current_dir() {
+        Ok(cwd) => cwd,
+        Err(error) => {
+            eprintln!("{} cannot read the working directory: {error}", glyphs_for_terminal().err);
+            return 1;
+        }
+    };
+    let stdin = std::io::stdin();
+    let mut input: Box<dyn std::io::Read> =
+        if stdin.is_terminal() { Box::new(std::io::empty()) } else { Box::new(stdin.lock()) };
+    prompt_hook_command(args, &cwd, &mut *input, &glyphs_for_terminal(), &mut std::io::stdout(), &mut std::io::stderr())
 }
 
 fn run_maintenance(command: &str, args: &[String], env: &ServeEnv) -> i32 {
