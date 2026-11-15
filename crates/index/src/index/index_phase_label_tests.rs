@@ -21,6 +21,6 @@ fn resolving_label_is_resolving_refs() {
 }
 
 #[test]
-fn linking_label_is_linking_dynamic_dispatch() {
+fn zut_linking_label_is_linking_dynamic_dispatch() {
     assert_eq!(IndexPhase::Linking.label(), Some("Linking dynamic dispatch..."));
 }

@@ -27,7 +27,7 @@ fn resolved_result() -> IndexResult {
 }
 
 #[test]
-fn linking_progress_surrounds_successful_synthesis_before_settle() {
+fn zut_linking_progress_surrounds_successful_synthesis_before_settle() {
     let mut result = resolved_result();
     let events = RefCell::new(Vec::new());
     let total = synth_passes().len();
@@ -49,7 +49,7 @@ fn linking_progress_surrounds_successful_synthesis_before_settle() {
 }
 
 #[test]
-fn linking_total_is_the_ported_synthesis_pass_count() {
+fn zut_linking_total_is_the_ported_synthesis_pass_count() {
     let mut result = resolved_result();
     let mut reports = Vec::new();
     synthesis_step(
@@ -66,7 +66,7 @@ fn linking_total_is_the_ported_synthesis_pass_count() {
 }
 
 #[test]
-fn linking_progress_stops_after_synthesis_error() {
+fn zut_linking_progress_stops_after_synthesis_error() {
     let mut result = resolved_result();
     let events = RefCell::new(Vec::new());
     synthesis_step(

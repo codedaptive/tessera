@@ -21,6 +21,6 @@ fn resolving_progress_name_is_resolving() {
 }
 
 #[test]
-fn linking_progress_name_is_linking() {
+fn zut_linking_progress_name_is_linking() {
     assert_eq!(IndexPhase::Linking.progress_name(), "linking");
 }
