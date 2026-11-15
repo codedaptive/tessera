@@ -19,3 +19,8 @@ fn storing_progress_name_is_storing() {
 fn resolving_progress_name_is_resolving() {
     assert_eq!(IndexPhase::Resolving.progress_name(), "resolving");
 }
+
+#[test]
+fn zut_linking_progress_name_is_linking() {
+    assert_eq!(IndexPhase::Linking.progress_name(), "linking");
+}
