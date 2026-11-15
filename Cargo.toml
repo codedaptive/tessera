@@ -19,6 +19,8 @@ serde_json = { version = "1", features = ["preserve_order"] }
 # crates/source-files discovery: gitignore-syntax matching (the fork uses npm `ignore` for ignore, include and exclude).
 # Used by shared, source-files.
 ignore = "0.4"
+# `tessera affected --filter`: glob matching with picomatch's rewriting. Used by cli-nav.
+globset = "0.4"
 # crates/builder Kit release check (R-19, K-41): SemVer 2.0 parsing and precedence of published v<semver> tags, prerelease
 # and build metadata included. Already in the lock file through the build, so it adds no new crate.
 # Used by builder.
