@@ -1,16 +1,13 @@
 //! Dart typedef references exclude the alias name, annotations and lexically declared type parameters.
 
 use super::super::{execution::is_dart_type_name, ExtractorContext};
+use super::dart_type_alias_name::dart_type_alias_name;
 use ::tree_sitter::Node;
 use std::collections::HashSet;
 
 impl ExtractorContext<'_> {
     pub(crate) fn extract_dart_alias_refs(&mut self, node: Node, owner: &str) {
-        let mut name = None;
-        for child in node.children(&mut node.walk()) {
-            if matches!(child.kind(), "=" | "type_parameters" | "formal_parameter_list") { break; }
-            if child.kind() == "type_identifier" { name = Some(child); }
-        }
+        let name = dart_type_alias_name(node);
         let scope = parameter_scope(node, &HashSet::new(), self.source);
         for child in node.named_children(&mut node.walk()) {
             if child.kind() == "annotation" || Some(child) == name { continue; }

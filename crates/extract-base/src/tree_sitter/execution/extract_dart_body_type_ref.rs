@@ -11,7 +11,7 @@ impl ExtractorContext<'_> {
     pub(crate) fn extract_dart_body_type_ref(&mut self, node: Node) {
         let type_node = match node.kind() {
             "type_identifier" => Some(node),
-            "relational_operator" => dart_misparsed_generic_call(node, self.source),
+            "relational_operator" => dart_misparsed_generic_call(node, self.source).map(|(_, type_name)| type_name),
             _ => None,
         };
         let Some(type_node) = type_node.filter(|t| is_dart_type_name(*t, self.source)) else {

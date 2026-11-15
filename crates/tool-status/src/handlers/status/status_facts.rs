@@ -26,4 +26,10 @@ pub struct StatusFacts {
     pub nodes_by_kind: Vec<(String, usize)>,
     /// Files per language, the languages that have any, by language name.
     pub files_by_language: Vec<(String, usize)>,
+    /// The running binary's package version.
+    pub running_version: String,
+    /// The extraction version the running binary indexes with.
+    pub running_extraction_version: u32,
+    /// Files with symbols per language, by language name, for the languages expected to yield symbols.
+    pub parsed_by_language: Vec<(String, usize)>,
 }

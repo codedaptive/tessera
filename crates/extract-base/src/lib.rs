@@ -1,10 +1,11 @@
-//! Shared extraction helpers, the tree-sitter walker and its Rust, Swift, TypeScript and JavaScript extractors, language lists, and file records.
+//! Shared extraction helpers, the tree-sitter walker and its Rust, Swift, TypeScript, JavaScript and Dart extractors, language lists, and file records.
 
 #[macro_use] extern crate kernel;
 
 pub mod build_file_record;
 pub mod commonjs;
 pub mod cppmacro;
+pub mod dart;
 pub mod decode;
 mod extract_cancel;
 mod extract_cancel_is_set;

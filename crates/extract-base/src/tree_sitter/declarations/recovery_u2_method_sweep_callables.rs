@@ -22,7 +22,7 @@ impl MetadataHooks for Exported {
 
 struct MisparsedM;
 impl LanguageHooks for MisparsedM {
-    fn misparsed_function(&self, name: &str, _node: Node) -> bool {
+    fn misparsed_function(&self, name: &str, _node: Node, _source: &str) -> bool {
         name == "m"
     }
 }
