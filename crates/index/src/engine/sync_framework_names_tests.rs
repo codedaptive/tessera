@@ -21,7 +21,7 @@ fn names(
     scanned: Option<Vec<String>>,
     added: &[String],
     extracting: bool,
-) -> Vec<String> {
+) -> Option<Vec<String>> {
     let options = IndexOptions::default();
     let run = SyncRun { root, store, options: &options, indexed_at: 2, cancel, started: Instant::now() };
     sync_framework_names(&run, scanned, added, extracting).unwrap()
@@ -30,39 +30,41 @@ fn names(
 #[test]
 fn a_named_sync_detects_from_a_stored_file() {
     let (root, store) = built("sync-frameworks-stored", &[("Sources/App.swift", VAPOR)]);
-    assert_eq!(names(&root, &store, None, None, &[], true), ["vapor"]);
+    assert_eq!(names(&root, &store, None, None, &[], true), Some(vec!["vapor".to_string()]));
 }
 
 #[test]
 fn a_named_sync_detects_from_an_added_file() {
     let (root, store) = built("sync-frameworks-added", &[("Sources/Old.swift", PLAIN)]);
     put(&root, "Sources/New.swift", VAPOR);
-    assert_eq!(names(&root, &store, None, None, &["Sources/New.swift".into()], true), ["vapor"]);
+    let added = ["Sources/New.swift".to_string()];
+    assert_eq!(names(&root, &store, None, None, &added, true), Some(vec!["vapor".to_string()]));
 }
 
 #[test]
 fn a_whole_tree_sync_detects_from_the_scanned_paths() {
     let (root, store) = built("sync-frameworks-scanned", &[("Sources/Old.swift", PLAIN)]);
     put(&root, "Sources/Other.swift", VAPOR);
-    assert_eq!(names(&root, &store, None, Some(vec!["Sources/Other.swift".into()]), &[], true), ["vapor"]);
+    let scanned = Some(vec!["Sources/Other.swift".to_string()]);
+    assert_eq!(names(&root, &store, None, scanned, &[], true), Some(vec!["vapor".to_string()]));
 }
 
 #[test]
 fn a_file_in_no_list_is_not_read() {
     let (root, store) = built("sync-frameworks-unlisted", &[("Sources/Old.swift", PLAIN)]);
     put(&root, "Sources/Stray.swift", VAPOR);
-    assert!(names(&root, &store, None, None, &[], true).is_empty());
+    assert_eq!(names(&root, &store, None, None, &[], true), Some(Vec::new()));
 }
 
 #[test]
 fn a_cancelled_sync_detects_nothing() {
     let (root, store) = built("sync-frameworks-cancelled", &[("Sources/App.swift", VAPOR)]);
     let cancel = AtomicBool::new(true);
-    assert!(names(&root, &store, Some(&cancel), None, &[], true).is_empty());
+    assert_eq!(names(&root, &store, Some(&cancel), None, &[], true), None);
 }
 
 #[test]
 fn a_sync_extracting_nothing_detects_nothing() {
     let (root, store) = built("sync-frameworks-idle", &[("Sources/App.swift", VAPOR)]);
-    assert!(names(&root, &store, None, None, &[], false).is_empty());
+    assert_eq!(names(&root, &store, None, None, &[], false), None);
 }

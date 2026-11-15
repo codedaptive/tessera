@@ -18,10 +18,13 @@
 //! that count, unlike per-path reconciliation.
 
 mod check_synthesis;
+mod close_index_state;
 mod classify_path;
 mod definition_delta;
 mod definition_pairs;
 mod distinct_files;
+mod follow_detected_frameworks;
+mod follow_sync_frameworks;
 mod heal_zero_node_rows;
 mod incoming_edge;
 mod incoming_edges;
@@ -72,6 +75,8 @@ mod definition_delta_tests;
 mod definition_pairs_tests;
 #[cfg(test)]
 mod distinct_files_tests;
+#[cfg(test)]
+mod follow_detected_frameworks_tests;
 #[cfg(test)]
 mod heal_zero_node_rows_tests;
 #[cfg(test)]
