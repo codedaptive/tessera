@@ -23,7 +23,7 @@ fn releases_of(root: &str) -> Vec<String> {
 // Fork fences.ts:173-182, 194-210: every lease ends without waiting for its jobs; writer.pid goes before
 // rebuild.pid where the lease took it.
 #[test]
-fn fence_release_all_ends_every_lease_writer_first_without_waiting() {
+fn rit_fence_release_all_ends_every_lease_writer_first_without_waiting() {
     let first = repo("fence-release-all-first");
     let second = repo("fence-release-all-second");
     let (first_name, second_name) = (first.to_string_lossy().into_owned(), second.to_string_lossy().into_owned());

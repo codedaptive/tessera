@@ -55,7 +55,7 @@ fn failed(id: u64, message: &str) -> BuilderToServer {
 // Fork service.ts:121-126; fences.ts:45-50, 128-145: fence, drain and unfence answer at once, a relative root
 // is refused before the kind, and a second fence of the root is refused.
 #[test]
-fn fence_drain_and_unfence_answer_on_the_request_thread() {
+fn rit_fence_drain_and_unfence_answer_on_the_request_thread() {
     let root = super::builder_test_support::repo("handle-request-fence-repo");
     let name = root.to_string_lossy().into_owned();
     let (shared, recorded) = idle_shared("handle-request-fence");
@@ -111,7 +111,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn each_request_gets_one_reply_with_its_id() {
+    fn rit_each_request_gets_one_reply_with_its_id() {
         let root = indexed_repo("handle-request-repo");
         let (service, recorded) = service("handle-request");
         let key = root.to_string_lossy().into_owned();

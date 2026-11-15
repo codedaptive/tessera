@@ -25,7 +25,7 @@ fn a_state_is_pushed_once_until_it_changes_and_an_opening_hold_not_at_all() {
 
 // Fork holder.ts:395-409.
 #[test]
-fn fenced_foreign_retry_is_postponed_without_an_open_job() {
+fn rit_fenced_foreign_retry_is_postponed_without_an_open_job() {
     let root = repo("fenced-poll-repo");
     let (shared, _) = idle_shared("fenced-poll");
     let key = root.to_string_lossy().into_owned();
@@ -51,7 +51,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn a_foreign_hold_is_retried_after_own_retry_and_reopened_once_its_owner_is_gone() {
+    fn rit_a_foreign_hold_is_retried_after_own_retry_and_reopened_once_its_owner_is_gone() {
         let root = repo("poll-tick-foreign-repo");
         let (shared, _) = idle_shared("poll-tick-foreign");
         let key = root.to_string_lossy().into_owned();

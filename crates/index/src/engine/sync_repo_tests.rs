@@ -45,7 +45,7 @@ fn sync(root: &std::path::Path, store: &Store) -> SyncResult {
 }
 
 #[test]
-fn an_edit_an_add_and_a_delete_leave_the_store_a_cold_build_would_and_one_sidecar_batch() {
+fn rit_an_edit_an_add_and_a_delete_leave_the_store_a_cold_build_would_and_one_sidecar_batch() {
     let (root, store) = built("sync-repo", &FILES);
     put(&root, "b.rs", "// moved\n\npub fn helper() {}\n");
     put(&root, "c.rs", "");
@@ -81,7 +81,7 @@ fn an_edit_an_add_and_a_delete_leave_the_store_a_cold_build_would_and_one_sideca
 }
 
 #[test]
-fn edges_follow_a_moved_target_and_rebind_from_a_deleted_one_then_rebind_by_the_moved_name() {
+fn rit_edges_follow_a_moved_target_and_rebind_from_a_deleted_one_then_rebind_by_the_moved_name() {
     let (root, store) = built("sync-repo-resolve", &FILES);
     assert_eq!(store.edges_out_of(&[&a_id(&store)], &[EdgeKind::Calls]).unwrap().len(), 2, "both calls resolved");
     assert_eq!(store.counts().unwrap().pending_references, 0);
@@ -107,7 +107,7 @@ fn edges_follow_a_moved_target_and_rebind_from_a_deleted_one_then_rebind_by_the_
 }
 
 #[test]
-fn a_re_extracted_caller_has_its_references_pending_again_and_resolved_again() {
+fn rit_a_re_extracted_caller_has_its_references_pending_again_and_resolved_again() {
     let (root, store) = built("sync-repo-caller", &FILES);
     put(&root, "a.rs", &format!("// edited\n{A}"));
     let result = sync(&root, &store);
@@ -123,7 +123,7 @@ fn a_re_extracted_caller_has_its_references_pending_again_and_resolved_again() {
 }
 
 #[test]
-fn with_resolution_off_the_synced_references_stay_pending() {
+fn rit_with_resolution_off_the_synced_references_stay_pending() {
     let (root, store) = built("sync-repo-off", &FILES);
     put(&root, "a.rs", &format!("// edited\n{A}"));
     let options = IndexOptions { indexed_at: Some(1), resolve: false, ..IndexOptions::default() };
@@ -153,7 +153,7 @@ pub(super) fn mark_extraction_error(store: &Store, code: &str) -> FileRecord {
 }
 
 #[test]
-fn never_parsed_sync_repo_retries_a_matching_parser_error() {
+fn rit_never_parsed_sync_repo_retries_a_matching_parser_error() {
     let (root, store) = built("sync-repo-never-parsed", &[("a.rs", "pub fn a() {}\n")]);
     let before = mark_extraction_error(&store, "parser_error");
     let result = sync(&root, &store);
@@ -166,7 +166,7 @@ fn never_parsed_sync_repo_retries_a_matching_parser_error() {
 }
 
 #[test]
-fn never_parsed_sync_repo_does_not_retry_other_errors() {
+fn rit_never_parsed_sync_repo_does_not_retry_other_errors() {
     let (root, store) = built("sync-repo-other-error", &[("a.rs", "pub fn a() {}\n")]);
     let before = mark_extraction_error(&store, "syntax_error");
     let result = sync(&root, &store);
@@ -177,7 +177,7 @@ fn never_parsed_sync_repo_does_not_retry_other_errors() {
 }
 
 #[test]
-fn an_unchanged_tree_does_no_work() {
+fn rit_an_unchanged_tree_does_no_work() {
     let (root, store) = built("sync-repo-unchanged", &[("a.rs", "pub fn a() {}\n")]);
     let mut sink = RecordingSearchSink::default();
     let options = IndexOptions { indexed_at: Some(9), ..IndexOptions::default() };
@@ -188,7 +188,7 @@ fn an_unchanged_tree_does_no_work() {
 }
 
 #[test]
-fn an_unchanged_tree_does_not_resolve_again() {
+fn rit_an_unchanged_tree_does_not_resolve_again() {
     let (root, store) = built("sync-repo-unchanged-resolve", &FILES);
     let before = snapshot(&store);
     let mut reports = Vec::new();
@@ -203,7 +203,7 @@ fn an_unchanged_tree_does_not_resolve_again() {
 }
 
 #[test]
-fn scan_config_low_level_sync_repo_default_reads_no_codegraph_json() {
+fn rit_scan_config_low_level_sync_repo_default_reads_no_codegraph_json() {
     let (root, store) = built("sync-repo-scan-config", &FILES);
     std::fs::write(root.join("codegraph.json"), r#"{"exclude":["b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#).unwrap();
     put(&root, "page.tmpl", "export function page(): void {}\n");
@@ -218,7 +218,7 @@ fn scan_config_low_level_sync_repo_default_reads_no_codegraph_json() {
 }
 
 #[test]
-fn a_wiped_row_whose_hash_still_matches_is_healed_and_extracted_again() {
+fn rit_a_wiped_row_whose_hash_still_matches_is_healed_and_extracted_again() {
     let (root, store) = built("sync-repo-heal", &[("adapter.py", ADAPTER)]);
     let before = wipe(&store, "adapter.py");
     assert!(before.node_count > 0, "{before:?}");
@@ -231,7 +231,7 @@ fn a_wiped_row_whose_hash_still_matches_is_healed_and_extracted_again() {
 }
 
 #[test]
-fn a_sync_cancelled_before_it_starts_still_heals_a_wiped_row() {
+fn rit_a_sync_cancelled_before_it_starts_still_heals_a_wiped_row() {
     let (root, store) = built("sync-repo-heal-cancelled", &[("adapter.py", ADAPTER)]);
     wipe(&store, "adapter.py");
     let cancel = AtomicBool::new(true);
@@ -242,7 +242,7 @@ fn a_sync_cancelled_before_it_starts_still_heals_a_wiped_row() {
 }
 
 #[test]
-fn a_tracked_file_whose_size_and_mtime_match_its_record_is_not_read() {
+fn rit_a_tracked_file_whose_size_and_mtime_match_its_record_is_not_read() {
     let (root, store) = built("sync-repo-prefilter", &[("a.rs", "pub fn a() {}\n")]);
     with_hash(&store, "a.rs", "not-the-content-hash");
     let result = sync(&root, &store);
@@ -253,7 +253,7 @@ fn a_tracked_file_whose_size_and_mtime_match_its_record_is_not_read() {
 }
 
 #[test]
-fn same_bytes_under_a_new_mtime_refresh_only_the_stat_and_the_next_sync_skips_the_file() {
+fn rit_same_bytes_under_a_new_mtime_refresh_only_the_stat_and_the_next_sync_skips_the_file() {
     let (root, store) = built("sync-repo-restat", &[("a.rs", "pub fn a() {}\n")]);
     let old = store.file_by_path("a.rs").unwrap().unwrap();
     let moved = old.modified_at + 3_600_123;
@@ -275,7 +275,7 @@ fn same_bytes_under_a_new_mtime_refresh_only_the_stat_and_the_next_sync_skips_th
 }
 
 #[test]
-fn a_sync_cancelled_before_it_starts_does_not_refresh_a_stat() {
+fn rit_a_sync_cancelled_before_it_starts_does_not_refresh_a_stat() {
     let (root, store) = built("sync-repo-restat-cancelled", &[("a.rs", "pub fn a() {}\n")]);
     let old = store.file_by_path("a.rs").unwrap().unwrap();
     set_mtime(&root, "a.rs", old.modified_at + 3_600_000);
@@ -287,7 +287,7 @@ fn a_sync_cancelled_before_it_starts_does_not_refresh_a_stat() {
 }
 
 #[test]
-fn a_stat_only_refresh_sends_search_nothing_and_leaves_its_stamp() {
+fn rit_a_stat_only_refresh_sends_search_nothing_and_leaves_its_stamp() {
     let (root, store) = built("sync-repo-restat-search", &[("a.rs", "pub fn a() {}\n")]);
     let old = store.file_by_path("a.rs").unwrap().unwrap();
     set_mtime(&root, "a.rs", old.modified_at + 3_600_000);
@@ -303,7 +303,7 @@ fn a_stat_only_refresh_sends_search_nothing_and_leaves_its_stamp() {
 }
 
 #[test]
-fn a_refresh_with_a_changed_file_stamps_the_final_revision() {
+fn rit_a_refresh_with_a_changed_file_stamps_the_final_revision() {
     let (root, store) =
         built("sync-repo-restat-and-edit", &[("a.rs", "pub fn a() {}\n"), ("b.rs", "pub fn b() {}\n")]);
     let old = store.file_by_path("a.rs").unwrap().unwrap();

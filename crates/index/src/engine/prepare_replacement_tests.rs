@@ -23,7 +23,7 @@ fn bundle(path: &str, nodes: Vec<Node>) -> FileBundle {
 }
 
 #[test]
-fn other_files_edges_follow_their_target_or_become_references_and_the_store_is_untouched() {
+fn rit_other_files_edges_follow_their_target_or_become_references_and_the_store_is_untouched() {
     let nodes = [node("a1", "a.rs", "a", 1), node("b-keep", "b.rs", "keep", 1), node("b-gone", "b.rs", "gone", 3)];
     let edges = [call("a1", "b-keep", Some("keep")), call("a1", "b-gone", Some("gone"))];
     let (_dir, store) = hand_store("prepare-replacement", &nodes, &edges);
@@ -37,7 +37,7 @@ fn other_files_edges_follow_their_target_or_become_references_and_the_store_is_u
 }
 
 #[test]
-fn edges_from_a_file_this_sync_rewrites_are_neither_moved_nor_resurrected() {
+fn rit_edges_from_a_file_this_sync_rewrites_are_neither_moved_nor_resurrected() {
     let nodes = [node("a1", "a.rs", "a", 1), node("c1", "c.rs", "c", 1), node("b1", "b.rs", "keep", 1)];
     let edges = [call("a1", "b1", Some("keep")), call("c1", "b1", Some("keep"))];
     let (_dir, store) = hand_store("prepare-replacement-rewritten", &nodes, &edges);
@@ -79,7 +79,7 @@ fn layered_read_prepare_replacement_reattaches_and_resurrects() {
 }
 
 #[test]
-fn a_new_file_adds_nothing() {
+fn rit_a_new_file_adds_nothing() {
     let (_dir, store) = hand_store("prepare-replacement-new", &[node("a1", "a.rs", "a", 1)], &[]);
     let mut new = bundle("new.rs", vec![node("n1", "new.rs", "n", 1)]);
     assert_eq!(prepare_replacement(&store, &mut new, &HashSet::new()).unwrap(), ReplacementReport::default());

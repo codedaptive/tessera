@@ -30,7 +30,7 @@ fn rewrite_config(root: &Path, body: &str) {
 }
 
 #[test]
-fn a_started_watcher_hands_out_the_scope_it_filters_by() {
+fn rit_a_started_watcher_hands_out_the_scope_it_filters_by() {
     let root = temp_dir("watcher-scope");
     std::fs::write(root.join(".gitignore"), "gen/\n").unwrap();
     let probe = WatchProbe { env: Some(HashMap::new()), is_wsl: Some(false) };
@@ -41,7 +41,7 @@ fn a_started_watcher_hands_out_the_scope_it_filters_by() {
 }
 
 #[test]
-fn scan_config_default_watch_scope_follows_the_root_config() {
+fn rit_scan_config_default_watch_scope_follows_the_root_config() {
     let root = temp_dir("scan-config-watch-scope");
     fs::write(root.join("codegraph.json"), r#"{"exclude":["gen/"]}"#).unwrap();
     let watcher = FileWatcher::start(&root, default_watch(), |_| {}).unwrap();
@@ -51,7 +51,7 @@ fn scan_config_default_watch_scope_follows_the_root_config() {
 }
 
 #[test]
-fn scan_config_default_watch_reloads_the_root_config_when_it_changes() {
+fn rit_scan_config_default_watch_reloads_the_root_config_when_it_changes() {
     let root = temp_dir("scan-config-watch-reload");
     fs::write(root.join("codegraph.json"), r#"{"exclude":["old/"]}"#).unwrap();
     let (mut state, _) = state_for(&root, Duration::from_millis(500));
@@ -63,7 +63,7 @@ fn scan_config_default_watch_reloads_the_root_config_when_it_changes() {
 }
 
 #[test]
-fn scan_config_injected_source_is_authoritative_over_the_root_config() {
+fn rit_scan_config_injected_source_is_authoritative_over_the_root_config() {
     let root = temp_dir("scan-config-injected");
     fs::write(root.join("codegraph.json"), r#"{"exclude":["old/"]}"#).unwrap();
     let options = WatchOptions {
@@ -80,7 +80,7 @@ fn scan_config_injected_source_is_authoritative_over_the_root_config() {
 }
 
 #[test]
-fn scan_config_injected_empty_source_is_authoritative_over_the_root_config() {
+fn rit_scan_config_injected_empty_source_is_authoritative_over_the_root_config() {
     let root = temp_dir("scan-config-injected-empty");
     fs::write(root.join("codegraph.json"), r#"{"exclude":["gen/"]}"#).unwrap();
     let options = WatchOptions {
@@ -92,7 +92,7 @@ fn scan_config_injected_empty_source_is_authoritative_over_the_root_config() {
 }
 
 #[test]
-fn scan_config_injected_source_is_read_again_at_each_rebuild() {
+fn rit_scan_config_injected_source_is_read_again_at_each_rebuild() {
     let root = temp_dir("scan-config-injected-live");
     let excludes = Arc::new(Mutex::new(Vec::<String>::new()));
     let current = excludes.clone();

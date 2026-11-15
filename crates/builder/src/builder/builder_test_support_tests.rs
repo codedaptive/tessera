@@ -35,7 +35,7 @@ fn fast_watch_options_share_the_supplied_rearm_clock() {
 }
 
 #[test]
-fn repository_helpers_return_owning_guards() {
+fn rit_repository_helpers_return_owning_guards() {
     for root in [repo("cleanup-repo-owner"), indexed_repo("cleanup-indexed-owner")] {
         let path = root.to_path_buf();
         let _cleanup = ::shared::test_support::TempDir { path: path.clone() };
@@ -103,7 +103,7 @@ mod integration {
     }
 
     #[test]
-    fn caught_up_or_hang_returns_once_the_held_root_caught_up() {
+    fn rit_caught_up_or_hang_returns_once_the_held_root_caught_up() {
         let root = indexed_repo("caught-up-or-hang-repo");
         let (service, _recorded) = service_with("caught-up-or-hang", |o| o.timing.open_wait = Duration::ZERO);
         assert_eq!(hold_root(&service.shared, &root), HoldResult::Opening);

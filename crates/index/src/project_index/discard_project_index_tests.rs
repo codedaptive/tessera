@@ -12,7 +12,7 @@ use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
 #[test]
-fn discards_database_wal_and_every_search_tier_before_a_fresh_build() {
+fn rit_discards_database_wal_and_every_search_tier_before_a_fresh_build() {
     let root = TempDir::new("sync-entry-discard");
     let db = database_path(&root.path);
     let source = root.join("a.rs");
@@ -33,7 +33,7 @@ fn discards_database_wal_and_every_search_tier_before_a_fresh_build() {
 }
 
 #[test]
-fn a_database_removal_error_does_not_touch_the_sidecar() {
+fn rit_a_database_removal_error_does_not_touch_the_sidecar() {
     let root = TempDir::new("sync-entry-discard-store-error");
     let db = database_path(&root.path);
     std::fs::create_dir_all(&db).unwrap();
@@ -47,7 +47,7 @@ fn a_database_removal_error_does_not_touch_the_sidecar() {
 }
 
 #[test]
-fn an_unopenable_sidecar_warns_after_the_database_is_removed() {
+fn rit_an_unopenable_sidecar_warns_after_the_database_is_removed() {
     let root = TempDir::new("sync-entry-discard-warning");
     let db = database_path(&root.path);
     std::fs::create_dir_all(search_sidecar_path(&db)).unwrap();
@@ -62,7 +62,7 @@ fn an_unopenable_sidecar_warns_after_the_database_is_removed() {
 }
 
 #[test]
-fn a_missing_index_needs_no_directory_or_lock_files() {
+fn rit_a_missing_index_needs_no_directory_or_lock_files() {
     let root = TempDir::new("sync-entry-discard-missing");
     let db = database_path(&root.path);
     assert_eq!(discard_project_index(&db).unwrap(), None);
@@ -70,7 +70,7 @@ fn a_missing_index_needs_no_directory_or_lock_files() {
 }
 
 #[test]
-fn pinned_target_discard_removes_the_database_it_was_given() {
+fn rit_pinned_target_discard_removes_the_database_it_was_given() {
     let home = TempDir::new("sync-pinned-discard");
     let db = home.join(DATABASE_FILENAME);
     Store::open_writer_with_busy_timeout(&db, Duration::ZERO)
@@ -88,7 +88,7 @@ fn pinned_target_discard_removes_the_database_it_was_given() {
 }
 
 #[test]
-fn pinned_target_discard_then_build_stays_at_the_same_database() {
+fn rit_pinned_target_discard_then_build_stays_at_the_same_database() {
     let root = TempDir::new("sync-pinned-rebuild");
     let home = TempDir::new("sync-pinned-rebuild-home");
     let db = home.join(DATABASE_FILENAME);

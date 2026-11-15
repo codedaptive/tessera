@@ -17,7 +17,7 @@ fn first_registration(state: &Path, root: &Path) -> super::RegisteredProject {
 }
 
 #[test]
-fn s124_first_registration_writes_the_record() {
+fn rit_s124_first_registration_writes_the_record() {
     let state = temp_dir("registry-first-state");
     let root = temp_dir("registry-first-root");
     let record = first_registration(&state, &root);
@@ -45,7 +45,7 @@ fn s124_first_registration_writes_the_record() {
 }
 
 #[test]
-fn s124_empty_options_preserve_existing_registration() {
+fn rit_s124_empty_options_preserve_existing_registration() {
     let state = temp_dir("registry-preserve-state");
     let root = temp_dir("registry-preserve-root");
     let first = first_registration(&state, &root);
@@ -57,7 +57,7 @@ fn s124_empty_options_preserve_existing_registration() {
 }
 
 #[test]
-fn s124_new_nonce_and_common_dir_replace_existing_values() {
+fn rit_s124_new_nonce_and_common_dir_replace_existing_values() {
     let state = temp_dir("registry-replace-state");
     let root = temp_dir("registry-replace-root");
     let first = first_registration(&state, &root);
@@ -73,7 +73,7 @@ fn s124_new_nonce_and_common_dir_replace_existing_values() {
 }
 
 #[test]
-fn s124_registration_leaves_no_temporary_or_lock_files() {
+fn rit_s124_registration_leaves_no_temporary_or_lock_files() {
     let state = temp_dir("registry-clean-state");
     let root = temp_dir("registry-clean-root");
     first_registration(&state, &root);
@@ -86,7 +86,7 @@ fn s124_registration_leaves_no_temporary_or_lock_files() {
 }
 
 #[test]
-fn s124_registration_stores_canonical_root_through_symlink() {
+fn rit_s124_registration_stores_canonical_root_through_symlink() {
     let state = temp_dir("registry-symlink-state");
     let root = temp_dir("registry-symlink-root");
     let link = state.join("root-link");

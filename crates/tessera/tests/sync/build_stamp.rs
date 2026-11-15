@@ -56,7 +56,7 @@ fn index_at(root: &Path, db: &Path, indexed_at: i64, cancel: Option<&AtomicBool>
 }
 
 #[test]
-fn index_repo_writes_both_keys_stamped_with_its_indexed_at() {
+fn rit_index_repo_writes_both_keys_stamped_with_its_indexed_at() {
     let tree = temp_tree("stamp-index-repo");
     let (root, db) = (tree.root.join("repo"), tree.root.join("index.db"));
     one_file(&root);
@@ -68,7 +68,7 @@ fn index_repo_writes_both_keys_stamped_with_its_indexed_at() {
 }
 
 #[test]
-fn a_cancelled_build_and_a_build_of_no_files_write_neither_key() {
+fn rit_a_cancelled_build_and_a_build_of_no_files_write_neither_key() {
     let tree = temp_tree("stamp-none");
     let (root, db) = (tree.root.join("repo"), tree.root.join("cancelled.db"));
     one_file(&root);
@@ -84,7 +84,7 @@ fn a_cancelled_build_and_a_build_of_no_files_write_neither_key() {
 }
 
 #[test]
-fn build_project_index_writes_both_keys() {
+fn rit_build_project_index_writes_both_keys() {
     let tree = temp_tree("stamp-project");
     let root = tree.root.join("repo");
     one_file(&root);
@@ -97,7 +97,7 @@ fn build_project_index_writes_both_keys() {
 }
 
 #[test]
-fn the_builders_cold_build_writes_both_keys() {
+fn rit_the_builders_cold_build_writes_both_keys() {
     let tree = temp_tree("stamp-builder");
     let root = tree.root.join("repo");
     one_file(&root);
@@ -111,7 +111,7 @@ fn the_builders_cold_build_writes_both_keys() {
 }
 
 #[test]
-fn a_sync_after_a_build_leaves_seeded_stamp_values_as_they_were() {
+fn rit_a_sync_after_a_build_leaves_seeded_stamp_values_as_they_were() {
     let tree = temp_tree("stamp-sync");
     let (root, db) = (tree.root.join("repo"), tree.root.join("index.db"));
     one_file(&root);

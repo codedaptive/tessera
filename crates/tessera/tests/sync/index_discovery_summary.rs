@@ -67,7 +67,7 @@ fn cancelled_at(name: &str, trigger: fn(&IndexProgress) -> bool) -> (IndexResult
 
 #[test]
 // slow: the real shared build initializes the Rust grammar and search sidecar.
-fn unsupported_summary_reports_accepted_scanning_files_before_parsing() {
+fn rit_unsupported_summary_reports_accepted_scanning_files_before_parsing() {
     let tree = temp_tree("unsupported-summary-progress");
     let root = tree.root.join("repo");
     mixed_tree(&root);
@@ -122,7 +122,7 @@ fn unsupported_summary_reports_accepted_scanning_files_before_parsing() {
 }
 
 #[test]
-fn unsupported_summary_ranks_the_top_five_and_sums_every_extension() {
+fn rit_unsupported_summary_ranks_the_top_five_and_sums_every_extension() {
     let tree = temp_tree("unsupported-summary-rank");
     let root = tree.root.join("repo");
     write(&root, "src/lib.rs", "pub fn lib() {}\n");
@@ -150,7 +150,7 @@ fn unsupported_summary_ranks_the_top_five_and_sums_every_extension() {
 }
 
 #[test]
-fn unsupported_summary_leaves_out_excluded_and_ignored_files_and_lowercases_suffixes() {
+fn rit_unsupported_summary_leaves_out_excluded_and_ignored_files_and_lowercases_suffixes() {
     let tree = temp_tree("unsupported-summary-config");
     let root = tree.root.join("repo");
     write(&root, ".gitignore", "ignored/\n*.tmp\n");
@@ -171,7 +171,7 @@ fn unsupported_summary_leaves_out_excluded_and_ignored_files_and_lowercases_suff
 }
 
 #[test]
-fn unsupported_summary_is_absent_when_discovery_skipped_nothing() {
+fn rit_unsupported_summary_is_absent_when_discovery_skipped_nothing() {
     let tree = temp_tree("unsupported-summary-none");
     let root = tree.root.join("repo");
     write(&root, "src/a.rs", "pub fn a() {}\n");
@@ -183,7 +183,7 @@ fn unsupported_summary_is_absent_when_discovery_skipped_nothing() {
 }
 
 #[test]
-fn unsupported_summary_reports_a_tree_with_only_unsupported_files() {
+fn rit_unsupported_summary_reports_a_tree_with_only_unsupported_files() {
     let tree = temp_tree("unsupported-summary-only");
     let root = tree.root.join("repo");
     write(&root, "README.md", "# notes\n");
@@ -196,7 +196,7 @@ fn unsupported_summary_reports_a_tree_with_only_unsupported_files() {
 }
 
 #[test]
-fn unsupported_summary_walk_include_adds_a_file_without_a_scanning_report() {
+fn rit_unsupported_summary_walk_include_adds_a_file_without_a_scanning_report() {
     let tree = temp_tree("unsupported-summary-include");
     let root = tree.root.join("repo");
     write(&root, ".gitignore", "gen/\n");
@@ -229,7 +229,7 @@ fn unsupported_summary_walk_include_adds_a_file_without_a_scanning_report() {
 }
 
 #[test]
-fn unsupported_summary_is_omitted_when_cancelled_before_the_first_file_is_found() {
+fn rit_unsupported_summary_is_omitted_when_cancelled_before_the_first_file_is_found() {
     let trigger = |p: &IndexProgress| p.phase == IndexPhase::Scanning && p.current == 0;
     let (result, files) = cancelled_at("unsupported-summary-cancel-initial", trigger);
     assert!(result.cancelled && !result.success, "{result:?}");
@@ -240,7 +240,7 @@ fn unsupported_summary_is_omitted_when_cancelled_before_the_first_file_is_found(
 }
 
 #[test]
-fn unsupported_summary_is_omitted_when_cancelled_while_scanning() {
+fn rit_unsupported_summary_is_omitted_when_cancelled_while_scanning() {
     let trigger = |p: &IndexProgress| p.phase == IndexPhase::Scanning && p.current == 1;
     let (result, files) = cancelled_at("unsupported-summary-cancel-scan", trigger);
     assert!(result.cancelled && !result.success, "{result:?}");
@@ -251,7 +251,7 @@ fn unsupported_summary_is_omitted_when_cancelled_while_scanning() {
 }
 
 #[test]
-fn unsupported_summary_is_kept_when_cancelled_while_parsing() {
+fn rit_unsupported_summary_is_kept_when_cancelled_while_parsing() {
     let trigger = |p: &IndexProgress| p.phase == IndexPhase::Parsing;
     let (result, files) = cancelled_at("unsupported-summary-cancel-parse", trigger);
     assert!(result.cancelled && !result.success, "{result:?}");
@@ -263,7 +263,7 @@ fn unsupported_summary_is_kept_when_cancelled_while_parsing() {
 }
 
 #[test]
-fn unsupported_summary_sync_reextraction_reports_no_summary() {
+fn rit_unsupported_summary_sync_reextraction_reports_no_summary() {
     let tree = temp_tree("unsupported-summary-sync");
     let root = tree.root.join("repo");
     mixed_tree(&root);

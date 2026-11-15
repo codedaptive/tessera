@@ -203,7 +203,7 @@ fn shutdown_in_background(held: &[&HeldCall]) -> Shutdown {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn ending_with_no_live_measurement_returns_and_a_later_measurement_counts() {
+fn rit_ending_with_no_live_measurement_returns_and_a_later_measurement_counts() {
     let _probe = probe();
     let (project, _writer) = built("shutdown-idle", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -229,7 +229,7 @@ fn ending_with_no_live_measurement_returns_and_a_later_measurement_counts() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn ending_waits_for_a_held_phase_and_a_stopped_worker_runs_no_later_phase() {
+fn rit_ending_waits_for_a_held_phase_and_a_stopped_worker_runs_no_later_phase() {
     let _probe = probe();
     let (project, _writer) = built("shutdown-held", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -270,7 +270,7 @@ fn ending_waits_for_a_held_phase_and_a_stopped_worker_runs_no_later_phase() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn ending_settles_an_active_waiter_while_its_worker_is_still_held() {
+fn rit_ending_settles_an_active_waiter_while_its_worker_is_still_held() {
     let _probe = probe();
     let (project, _writer) = built("shutdown-waiter", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -296,7 +296,7 @@ fn ending_settles_an_active_waiter_while_its_worker_is_still_held() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn ending_stops_an_abandoned_worker_and_frees_both_slots_for_later_work() {
+fn rit_ending_stops_an_abandoned_worker_and_frees_both_slots_for_later_work() {
     let _probe = probe();
     let (project, _writer) = built("shutdown-slots", &FILES);
     let (other, _other_writer) = built("shutdown-slots-other", &FILES);
@@ -375,7 +375,7 @@ fn ending_stops_an_abandoned_worker_and_frees_both_slots_for_later_work() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
+fn rit_an_unblocked_worker_stops_between_candidates_before_finishing_them() {
     struct WorkerExit {
         entering: Sender<()>,
         released: Receiver<()>,
@@ -519,7 +519,7 @@ fn an_unblocked_worker_stops_between_candidates_before_finishing_them() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn a_measurement_after_ending_counts_the_disk_and_joins_nothing_stale() {
+fn rit_a_measurement_after_ending_counts_the_disk_and_joins_nothing_stale() {
     let _probe = probe();
     let (project, _writer) = built("shutdown-stale", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;

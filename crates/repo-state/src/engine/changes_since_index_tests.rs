@@ -60,7 +60,7 @@ fn is_shared_failure(error: &StoreError, database: &Path, original: &str) -> boo
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn an_edit_an_add_and_a_delete_are_counted_against_the_index() {
+fn rit_an_edit_an_add_and_a_delete_are_counted_against_the_index() {
     let _probe = probe();
     let (root, _writer) = built("changes-since-index", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -85,7 +85,7 @@ fn an_edit_an_add_and_a_delete_are_counted_against_the_index() {
 
 #[cfg(unix)]
 #[test]
-fn discovery_settings_decide_what_is_removed_and_an_unreadable_file_is_not_counted() {
+fn rit_discovery_settings_decide_what_is_removed_and_an_unreadable_file_is_not_counted() {
     use std::os::unix::fs::PermissionsExt;
 
     struct RestoreRead(std::path::PathBuf, std::fs::Permissions);
@@ -134,7 +134,7 @@ fn discovery_settings_decide_what_is_removed_and_an_unreadable_file_is_not_count
 }
 
 #[test]
-fn a_tracked_file_replaced_by_a_directory_is_removed_by_discovery() {
+fn rit_a_tracked_file_replaced_by_a_directory_is_removed_by_discovery() {
     let _probe = probe();
     let (root, _writer) = built("changes-since-index-directory", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -183,7 +183,7 @@ fn a_zero_bound_answers_unknown() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn a_bound_passed_mid_count_answers_unknown_and_one_not_reached_answers_the_counts() {
+fn rit_a_bound_passed_mid_count_answers_unknown_and_one_not_reached_answers_the_counts() {
     let _probe = probe();
     let (root, _writer) = built("changes-since-index-clock", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -229,7 +229,7 @@ fn a_bound_passed_mid_count_answers_unknown_and_one_not_reached_answers_the_coun
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn a_discovered_file_gone_before_its_read_is_skipped_and_the_next_count_removes_it() {
+fn rit_a_discovered_file_gone_before_its_read_is_skipped_and_the_next_count_removes_it() {
     let _probe = probe();
     let (root, _writer) = built("changes-since-index-race", &RACE_FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -278,7 +278,7 @@ fn a_discovered_file_gone_before_its_read_is_skipped_and_the_next_count_removes_
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn counting_leaves_the_store_untouched() {
+fn rit_counting_leaves_the_store_untouched() {
     let _probe = probe();
     let (root, writer) = built("changes-since-index-read-only", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -314,7 +314,7 @@ fn counting_leaves_the_store_untouched() {
 // the measurement uses the owner's budget, and thread joins wait for exit.
 
 #[test]
-fn shared_measurement_zero_bound_joins_root_in_flight() {
+fn rit_shared_measurement_zero_bound_joins_root_in_flight() {
     let _probe = probe();
     let (project, _writer) = built("shared-measurement-join", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -359,7 +359,7 @@ fn shared_measurement_zero_bound_joins_root_in_flight() {
 }
 
 #[test]
-fn shared_measurement_spelling_joins_root_in_flight() {
+fn rit_shared_measurement_spelling_joins_root_in_flight() {
     let _probe = probe();
     let (project, _writer) = built("shared-measurement-spelling", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -405,7 +405,7 @@ fn shared_measurement_spelling_joins_root_in_flight() {
 }
 
 #[test]
-fn shared_measurement_joins_root_in_flight_with_both_slots_held() {
+fn rit_shared_measurement_joins_root_in_flight_with_both_slots_held() {
     let _probe = probe();
     let (project, _writer) = built("shared-measurement-slots", &FILES);
     put(&project, "e.rs", "pub fn e() {}\n");
@@ -479,7 +479,7 @@ fn shared_measurement_joins_root_in_flight_with_both_slots_held() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn shared_measurement_other_root_uses_the_spare_slot() {
+fn rit_shared_measurement_other_root_uses_the_spare_slot() {
     let _probe = probe();
     let (project, _writer) = built("shared-measurement-spare", &FILES);
     put(&project, "e.rs", "pub fn e() {}\n");
@@ -523,7 +523,7 @@ fn shared_measurement_other_root_uses_the_spare_slot() {
 }
 
 #[test]
-fn shared_measurement_store_error_reaches_every_caller() {
+fn rit_shared_measurement_store_error_reaches_every_caller() {
     let _probe = probe();
     let (project, _writer) = built("shared-measurement-error", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -575,7 +575,7 @@ fn shared_measurement_store_error_reaches_every_caller() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn shared_measurement_unknown_settles_every_caller() {
+fn rit_shared_measurement_unknown_settles_every_caller() {
     let _probe = probe();
     let (project, _writer) = built("shared-measurement-unknown", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;

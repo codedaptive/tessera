@@ -12,7 +12,7 @@ fn bundle(root: &Path, rel: &str, body: &str) -> FileBundle {
 }
 
 #[test]
-fn one_bundle_writes_its_rows_and_its_record() {
+fn rit_one_bundle_writes_its_rows_and_its_record() {
     let dir = temp_dir("write-bundles-one");
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     let one = bundle(&dir, "a.rs", "fn a() { b(); }\n");
@@ -25,7 +25,7 @@ fn one_bundle_writes_its_rows_and_its_record() {
 }
 
 #[test]
-fn several_bundles_go_in_one_batch_and_a_bundle_without_a_record_adds_no_file() {
+fn rit_several_bundles_go_in_one_batch_and_a_bundle_without_a_record_adds_no_file() {
     let dir = temp_dir("write-bundles-many");
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     let a = bundle(&dir, "a.rs", "fn a() {}\n");
@@ -40,7 +40,7 @@ fn several_bundles_go_in_one_batch_and_a_bundle_without_a_record_adds_no_file() 
 }
 
 #[test]
-fn nothing_to_write_is_an_empty_report() {
+fn rit_nothing_to_write_is_an_empty_report() {
     let dir = temp_dir("write-bundles-none");
     let store = Store::open_writer(&dir.join("index.db")).unwrap();
     let report = write_bundles(&store, &[]).unwrap();

@@ -18,7 +18,7 @@ mod integration {
     const SLOW_TEXT: &str = "pub fn slow() {}\n";
 
     #[test]
-    fn a_file_silent_for_three_budgets_is_recorded_timed_out_and_its_late_result_dropped() {
+    fn rit_a_file_silent_for_three_budgets_is_recorded_timed_out_and_its_late_result_dropped() {
         let dir = temp_dir("index-repo-cold-build-timeout");
         let root = dir.join("project");
         write(&root, "src/a.rs", "pub fn a() {}\n");

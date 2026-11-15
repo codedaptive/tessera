@@ -13,7 +13,7 @@ use ::search::search::corpus::search_sidecar_path;
 use ::search::search::corpus::SearchWriter;
 
 #[test]
-fn builds_with_the_callers_batch_progress_and_resolution_settings() {
+fn rit_builds_with_the_callers_batch_progress_and_resolution_settings() {
     let root = TempDir::new("sync-entry-build");
     let db = database_path(&root.path);
     for name in ["a", "b", "c"] {
@@ -60,7 +60,7 @@ fn builds_with_the_callers_batch_progress_and_resolution_settings() {
 }
 
 #[test]
-fn scan_config_build_uses_one_snapshot_then_loads_again_for_the_next_build() {
+fn rit_scan_config_build_uses_one_snapshot_then_loads_again_for_the_next_build() {
     use std::fs::{self, FileTimes};
 
     let root = TempDir::new("scan-config-build-snapshot");
@@ -95,7 +95,7 @@ fn scan_config_build_uses_one_snapshot_then_loads_again_for_the_next_build() {
 }
 
 #[test]
-fn forwards_cancellation_without_taking_or_releasing_caller_locks() {
+fn rit_forwards_cancellation_without_taking_or_releasing_caller_locks() {
     let root = TempDir::new("sync-entry-build-cancel");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
     let db = database_path(&root.path);
@@ -121,7 +121,7 @@ fn forwards_cancellation_without_taking_or_releasing_caller_locks() {
 }
 
 #[test]
-fn a_sidecar_open_failure_is_a_warning_not_a_failed_build() {
+fn rit_a_sidecar_open_failure_is_a_warning_not_a_failed_build() {
     let root = TempDir::new("sync-entry-build-warning");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
     let db = database_path(&root.path);
@@ -146,7 +146,7 @@ fn a_sidecar_open_failure_is_a_warning_not_a_failed_build() {
 }
 
 #[test]
-fn a_store_open_failure_does_not_open_a_search_writer() {
+fn rit_a_store_open_failure_does_not_open_a_search_writer() {
     let root = TempDir::new("sync-entry-build-store-error");
     let db = database_path(&root.path);
     std::fs::create_dir_all(&db).unwrap();
@@ -164,7 +164,7 @@ fn a_store_open_failure_does_not_open_a_search_writer() {
 }
 
 #[test]
-fn pinned_target_build_scans_the_project_root_into_the_supplied_database() {
+fn rit_pinned_target_build_scans_the_project_root_into_the_supplied_database() {
     let root = TempDir::new("sync-pinned-build");
     let home = TempDir::new("sync-pinned-build-home");
     let db = home.join(DATABASE_FILENAME);

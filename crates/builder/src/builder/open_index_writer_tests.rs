@@ -5,7 +5,7 @@ use super::open_index_writer::{open_index_writer, take_opened_with};
 use ::store::location::database_path;
 
 #[test]
-fn open_index_writer_records_the_supplied_timeout_and_opens_a_working_store() {
+fn rit_open_index_writer_records_the_supplied_timeout_and_opens_a_working_store() {
     let root = indexed_repo("open-index-writer-repo");
     let _ = take_opened_with();
     let timeout = Duration::from_millis(123);

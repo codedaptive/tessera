@@ -85,7 +85,7 @@ fn drop_conformance(store: &Store) {
 
 /// (4) A cold build whose synthesis ran and wrote an edge leaves the key at "0" (`synthesis_step`'s settle).
 #[test]
-fn a_cold_build_that_synthesized_leaves_the_key_at_0() {
+fn rit_a_cold_build_that_synthesized_leaves_the_key_at_0() {
     let fixture = settled("sync-flag-cold", &files());
     assert_eq!(flag(&fixture.store).as_deref(), Some("0"));
 }
@@ -93,7 +93,7 @@ fn a_cold_build_that_synthesized_leaves_the_key_at_0() {
 /// (1) Before it writes anything, a sync over a store with references still pending marks synthesis pending; with
 /// resolution off nothing reruns it, so the "1" stays. The edit is to util.swift, which opens nothing itself.
 #[test]
-fn a_sync_with_resolve_off_over_pending_references_leaves_the_key_at_1() {
+fn rit_a_sync_with_resolve_off_over_pending_references_leaves_the_key_at_1() {
     let tree = crate::support::temp_tree("sync-flag-pending");
     let root = tree.root.join("repo");
     for (path, body) in files() {
@@ -114,7 +114,7 @@ fn a_sync_with_resolve_off_over_pending_references_leaves_the_key_at_1() {
 /// (2) Removing a file a synthesized edge touches (Circle.swift), or one synthesis read (Helper.swift), marks
 /// synthesis pending; util.swift, neither, does not.
 #[test]
-fn removing_a_file_synthesis_touched_or_read_sets_the_key_to_1() {
+fn rit_removing_a_file_synthesis_touched_or_read_sets_the_key_to_1() {
     for (removed, opens) in [("Circle.swift", true), ("Helper.swift", true), ("util.swift", false)] {
         let fixture = settled(&format!("sync-flag-remove-{removed}"), &files());
         fixture.remove(removed);
@@ -130,7 +130,7 @@ fn removing_a_file_synthesis_touched_or_read_sets_the_key_to_1() {
 /// A new file that defines another name reopens nothing, and the stale edge stays. Neither more.swift opens synthesis
 /// itself (no declaration word, never read by synthesis).
 #[test]
-fn a_rebind_that_reopens_an_edge_from_a_file_synthesis_read_sets_the_key_to_1() {
+fn rit_a_rebind_that_reopens_an_edge_from_a_file_synthesis_read_sets_the_key_to_1() {
     let calling = "class Circle: Drawable {\n    func draw() {\n        util()\n    }\n}\n";
     let mut project = files();
     project[1] = ("Circle.swift", calling);

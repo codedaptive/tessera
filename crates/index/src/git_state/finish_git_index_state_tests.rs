@@ -9,7 +9,7 @@ fn snapshot(dirty: Option<&[&str]>) -> GitIndexSnapshot {
 }
 
 #[test]
-fn a_full_write_stamps_head_and_stores_the_sorted_union() {
+fn rit_a_full_write_stamps_head_and_stores_the_sorted_union() {
     let (_dir, store) = store("finish-full");
     let git = git("head2", Some(&["z.rs", "b.rs"]));
     let retries = ["failed.rs".to_string()];
@@ -23,7 +23,7 @@ fn a_full_write_stamps_head_and_stores_the_sorted_union() {
 }
 
 #[test]
-fn a_partial_write_keeps_the_stamp_it_started_with() {
+fn rit_a_partial_write_keeps_the_stamp_it_started_with() {
     let (_dir, store) = store("finish-partial");
     store.set_metadata(INDEXED_AT_COMMIT_KEY, "old", 1).unwrap();
     finish_git_index_state(&store, &git("h", Some(&[])), Path::new("/r"), &snapshot(Some(&["a.rs"])), false, &[], 3)

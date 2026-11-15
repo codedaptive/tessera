@@ -51,7 +51,7 @@ fn wait_until_ending(shared: &ServiceShared, root: &str) {
 
 // Fork fences.ts:194-205: a lease that took writer.pid releases it before rebuild.pid.
 #[test]
-fn fence_unfence_releases_writer_before_rebuild() {
+fn rit_fence_unfence_releases_writer_before_rebuild() {
     let root = repo("fence-unfence-order");
     let key = root.to_string_lossy().into_owned();
     let (shared, _) = idle_shared("fence-unfence-order");
@@ -74,7 +74,7 @@ mod integration {
 
     // Fork fences.ts:155-171, 184-192: unfence marks the lease ending at once and waits for its tracked job.
     #[test]
-    fn fence_unfence_waits_for_the_tracked_job_then_releases() {
+    fn rit_fence_unfence_waits_for_the_tracked_job_then_releases() {
         let root = repo("fence-unfence-waits");
         let key = root.to_string_lossy().into_owned();
         let (shared, _) = idle_shared("fence-unfence-waits");
@@ -116,7 +116,7 @@ mod integration {
 
     // Fork fences.ts:195-196, 208: an older unfence never releases a newer lease of the same root.
     #[test]
-    fn fence_older_unfence_leaves_a_newer_lease() {
+    fn rit_fence_older_unfence_leaves_a_newer_lease() {
         let root = repo("fence-unfence-newer");
         let key = root.to_string_lossy().into_owned();
         let (shared, _) = idle_shared("fence-unfence-newer");

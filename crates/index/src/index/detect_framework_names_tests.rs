@@ -3,7 +3,7 @@ use super::index_test_support::write;
 use ::repo_state::git::temp_dir;
 
 #[test]
-fn detects_frameworks_in_registry_order_from_project_files() {
+fn rit_detects_frameworks_in_registry_order_from_project_files() {
     let root = temp_dir("detect-frameworks");
     write(&root, "Cargo.toml", "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n");
     write(&root, "Package.swift", "// vapor\n");

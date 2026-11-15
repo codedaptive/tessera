@@ -28,27 +28,27 @@ fn names(
 }
 
 #[test]
-fn a_named_sync_detects_from_a_stored_file() {
+fn rit_a_named_sync_detects_from_a_stored_file() {
     let (root, store) = built("sync-frameworks-stored", &[("Sources/App.swift", VAPOR)]);
     assert_eq!(names(&root, &store, None, None, &[], true), ["vapor"]);
 }
 
 #[test]
-fn a_named_sync_detects_from_an_added_file() {
+fn rit_a_named_sync_detects_from_an_added_file() {
     let (root, store) = built("sync-frameworks-added", &[("Sources/Old.swift", PLAIN)]);
     put(&root, "Sources/New.swift", VAPOR);
     assert_eq!(names(&root, &store, None, None, &["Sources/New.swift".into()], true), ["vapor"]);
 }
 
 #[test]
-fn a_whole_tree_sync_detects_from_the_scanned_paths() {
+fn rit_a_whole_tree_sync_detects_from_the_scanned_paths() {
     let (root, store) = built("sync-frameworks-scanned", &[("Sources/Old.swift", PLAIN)]);
     put(&root, "Sources/Other.swift", VAPOR);
     assert_eq!(names(&root, &store, None, Some(vec!["Sources/Other.swift".into()]), &[], true), ["vapor"]);
 }
 
 #[test]
-fn a_file_in_no_list_is_not_read() {
+fn rit_a_file_in_no_list_is_not_read() {
     let (root, store) = built("sync-frameworks-unlisted", &[("Sources/Old.swift", PLAIN)]);
     put(&root, "Sources/Stray.swift", VAPOR);
     assert!(names(&root, &store, None, None, &[], true).is_empty());

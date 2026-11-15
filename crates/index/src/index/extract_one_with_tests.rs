@@ -12,7 +12,7 @@ fn write(root: &Path, rel: &str, body: &[u8]) {
 }
 
 #[test]
-fn a_set_token_records_the_file_failed_with_kernel_cancelled() {
+fn rit_a_set_token_records_the_file_failed_with_kernel_cancelled() {
     let root = temp_dir("extract-one-with-cancelled");
     write(&root, "src/lib.rs", b"pub fn greet() {}\n");
     let cancel = ExtractCancel::new();
@@ -27,7 +27,7 @@ fn a_set_token_records_the_file_failed_with_kernel_cancelled() {
 }
 
 #[test]
-fn an_unset_token_indexes_the_file() {
+fn rit_an_unset_token_indexes_the_file() {
     let root = temp_dir("extract-one-with-unset");
     write(&root, "src/lib.rs", b"pub fn greet() {}\n");
     let bundle = extract_one_with(&root, "src/lib.rs", &HashMap::new(), 1_700_000_000_000, &[], &ExtractCancel::new());

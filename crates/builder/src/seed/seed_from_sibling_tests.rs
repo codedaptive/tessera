@@ -31,7 +31,7 @@ fn s124_seed_rejects_indexed_target_without_changing_any_target_files() {
 }
 
 #[test]
-fn s124_seed_failure_keeps_preexisting_target_files() {
+fn rit_s124_seed_failure_keeps_preexisting_target_files() {
     let root = temp_dir("seed-failure-existing");
     let source = root.join("source");
     let target = root.join("target");
@@ -50,7 +50,7 @@ fn s124_seed_failure_keeps_preexisting_target_files() {
 }
 
 #[test]
-fn s124_seed_failure_removes_new_empty_data_directory() {
+fn rit_s124_seed_failure_removes_new_empty_data_directory() {
     let root = temp_dir("seed-failure-new");
     let source = root.join("source");
     let target = root.join("target");

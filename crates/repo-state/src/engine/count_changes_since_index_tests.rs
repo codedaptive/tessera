@@ -61,7 +61,7 @@ fn held_bounded(root: PathBuf, hold: MeasurementPhase) -> HeldCaller<Answer> {
 }
 
 #[test]
-fn zero_when_the_index_matches_the_disk() {
+fn rit_zero_when_the_index_matches_the_disk() {
     let _probe = probe();
     let (project, _writer) = built("count-zero", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -73,7 +73,7 @@ fn zero_when_the_index_matches_the_disk() {
 }
 
 #[test]
-fn an_added_file_is_counted_as_added() {
+fn rit_an_added_file_is_counted_as_added() {
     let _probe = probe();
     let (project, _writer) = built("count-added", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -86,7 +86,7 @@ fn an_added_file_is_counted_as_added() {
 }
 
 #[test]
-fn a_changed_file_is_counted_as_modified() {
+fn rit_a_changed_file_is_counted_as_modified() {
     let _probe = probe();
     let (project, _writer) = built("count-modified", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -99,7 +99,7 @@ fn a_changed_file_is_counted_as_modified() {
 }
 
 #[test]
-fn a_removed_file_is_counted_as_removed() {
+fn rit_a_removed_file_is_counted_as_removed() {
     let _probe = probe();
     let (project, _writer) = built("count-removed", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -112,7 +112,7 @@ fn a_removed_file_is_counted_as_removed() {
 }
 
 #[test]
-fn a_same_size_edit_with_its_old_modification_time_is_still_modified() {
+fn rit_a_same_size_edit_with_its_old_modification_time_is_still_modified() {
     let _probe = probe();
     let (project, _writer) = built("count-same-size", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -135,7 +135,7 @@ fn a_same_size_edit_with_its_old_modification_time_is_still_modified() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn inline_count_matches_the_bounded_count_on_the_same_tree() {
+fn rit_inline_count_matches_the_bounded_count_on_the_same_tree() {
     let _probe = probe();
     let (project, _writer) = built("count-matches-bounded", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -161,7 +161,7 @@ fn inline_count_matches_the_bounded_count_on_the_same_tree() {
 }
 
 #[test]
-fn a_store_error_comes_back_as_the_callers_own_error() {
+fn rit_a_store_error_comes_back_as_the_callers_own_error() {
     let _probe = probe();
     let (project, _writer) = built("count-store-error", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -190,7 +190,7 @@ fn a_store_error_comes_back_as_the_callers_own_error() {
 }
 
 #[test]
-fn reads_through_the_callers_connection_after_the_database_path_is_removed() {
+fn rit_reads_through_the_callers_connection_after_the_database_path_is_removed() {
     let _probe = probe();
     let (project, _writer) = built("count-removed-database", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -208,7 +208,7 @@ fn reads_through_the_callers_connection_after_the_database_path_is_removed() {
 }
 
 #[test]
-fn every_phase_runs_on_the_callers_thread() {
+fn rit_every_phase_runs_on_the_callers_thread() {
     let _probe = probe();
     let (project, _writer) = built("count-caller-thread", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -236,7 +236,7 @@ fn every_phase_runs_on_the_callers_thread() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn answers_while_both_measurement_slots_are_held() {
+fn rit_answers_while_both_measurement_slots_are_held() {
     let _probe = probe();
     let (first, _first_writer) = built("count-slots-first", &FILES);
     let (second, _second_writer) = built("count-slots-second", &FILES);
@@ -279,7 +279,7 @@ fn answers_while_both_measurement_slots_are_held() {
 
 // slow: real index setup, discovery and hashing may exceed five seconds under shared-machine load.
 #[test]
-fn a_held_inline_count_answers_exactly_once_released() {
+fn rit_a_held_inline_count_answers_exactly_once_released() {
     let _probe = probe();
     let (project, _writer) = built("count-held", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -303,7 +303,7 @@ fn a_held_inline_count_answers_exactly_once_released() {
 }
 
 #[test]
-fn a_tracked_file_the_discovery_settings_exclude_is_counted_as_removed() {
+fn rit_a_tracked_file_the_discovery_settings_exclude_is_counted_as_removed() {
     let _probe = probe();
     let (project, _writer) = built("count-excluded", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -317,7 +317,7 @@ fn a_tracked_file_the_discovery_settings_exclude_is_counted_as_removed() {
 }
 
 #[test]
-fn a_file_lost_after_discovery_is_skipped_then_removed_once_gone() {
+fn rit_a_file_lost_after_discovery_is_skipped_then_removed_once_gone() {
     let _probe = probe();
     let (project, _writer) = built("count-disappear", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;
@@ -345,7 +345,7 @@ fn a_file_lost_after_discovery_is_skipped_then_removed_once_gone() {
 }
 
 #[test]
-fn counting_leaves_the_store_unchanged() {
+fn rit_counting_leaves_the_store_unchanged() {
     let _probe = probe();
     let (project, writer) = built("count-read-only", &FILES);
     let _end = super::measurement_test_support::EndMeasurements;

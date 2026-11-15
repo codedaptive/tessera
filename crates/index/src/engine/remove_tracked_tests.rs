@@ -6,7 +6,7 @@ use super::remove_tracked::remove_tracked;
 use ::store::IndexRead;
 
 #[test]
-fn stamped_edges_into_a_removed_file_come_back_as_references_and_the_store_is_untouched() {
+fn rit_stamped_edges_into_a_removed_file_come_back_as_references_and_the_store_is_untouched() {
     let nodes = [node("a1", "a.rs", "a", 1), node("b1", "b.rs", "helper", 1)];
     let mut unstamped = call("a1", "b1", None);
     unstamped.line = Some(2);
@@ -22,7 +22,7 @@ fn stamped_edges_into_a_removed_file_come_back_as_references_and_the_store_is_un
 }
 
 #[test]
-fn an_edge_from_a_file_this_sync_rewrites_gives_nothing_back() {
+fn rit_an_edge_from_a_file_this_sync_rewrites_gives_nothing_back() {
     let nodes = [node("a1", "a.rs", "a", 1), node("b1", "b.rs", "helper", 1)];
     let (_dir, store) = hand_store("remove-tracked-rewritten", &nodes, &[call("a1", "b1", Some("helper"))]);
     let rewritten: HashSet<String> = ["a.rs".to_string(), "b.rs".to_string()].into();
@@ -48,7 +48,7 @@ fn layered_read_remove_tracked_resurrects_stamped_references() {
 }
 
 #[test]
-fn a_path_with_nothing_stored_gives_nothing_back() {
+fn rit_a_path_with_nothing_stored_gives_nothing_back() {
     let (_dir, store) = hand_store("remove-tracked-none", &[node("a1", "a.rs", "a", 1)], &[]);
     assert!(remove_tracked(&store, "gone.rs", &HashSet::new()).unwrap().is_empty());
     assert_eq!(store.counts().unwrap().nodes, 1);

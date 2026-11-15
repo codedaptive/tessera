@@ -7,7 +7,7 @@ use ::watcher::WatchProbe;
 use ::watcher::WatchStartError;
 
 #[test]
-fn starts_watching_with_nothing_pending_and_no_sync() {
+fn rit_starts_watching_with_nothing_pending_and_no_sync() {
     let root = temp_dir("watch-sync-start");
     let (runner, calls, _) = scripted(vec![], None);
     let (options, _) = fast_options();

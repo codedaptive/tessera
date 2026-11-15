@@ -9,7 +9,7 @@ use ::index::IndexOptions;
 use ::index::NoSearchSink;
 
 #[test]
-fn syncs_the_named_paths_with_the_given_scope_and_a_rescan_whole() {
+fn rit_syncs_the_named_paths_with_the_given_scope_and_a_rescan_whole() {
     let root = temp_dir("sync-with-store");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
     let store = Store::open_writer(&root.join("index.db")).unwrap();
@@ -25,7 +25,7 @@ fn syncs_the_named_paths_with_the_given_scope_and_a_rescan_whole() {
 }
 
 #[test]
-fn a_store_error_comes_back_classified() {
+fn rit_a_store_error_comes_back_classified() {
     let root = temp_dir("sync-with-store-error");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
     let path = root.join("index.db");

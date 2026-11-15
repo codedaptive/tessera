@@ -9,7 +9,7 @@ fn candidate(path: &str, tracked_hash: Option<&str>, in_scope: bool) -> SyncCand
 }
 
 #[test]
-fn discovered_files_are_in_scope_and_tracked_files_discovery_drops_are_not() {
+fn rit_discovered_files_are_in_scope_and_tracked_files_discovery_drops_are_not() {
     let root = temp_dir("whole-tree-candidates");
     put(&root, "b.rs", "fn b() {}\n");
     put(&root, "a.rs", "fn a() {}\n");

@@ -13,7 +13,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn rearms_with_a_full_catch_up_and_keeps_the_banner_until_it_commits() {
+    fn rit_rearms_with_a_full_catch_up_and_keeps_the_banner_until_it_commits() {
         let root = temp_dir("rearm-catch-up");
         let (runner, calls, fallback) = scripted(vec![], Some(locked()));
         let (synced_tx, synced) = mpsc::channel();
@@ -42,7 +42,7 @@ mod integration {
     }
 
     #[test]
-    fn a_failed_rearm_is_throttled() {
+    fn rit_a_failed_rearm_is_throttled() {
         let root = temp_dir("rearm-throttled");
         let (runner, _, _) = scripted(vec![], Some(locked()));
         let (sync, degrades) = started(&root, runner);
@@ -54,7 +54,7 @@ mod integration {
     }
 
     #[test]
-    fn rearm_clock_controls_the_lock_contention_cooldown() {
+    fn rit_rearm_clock_controls_the_lock_contention_cooldown() {
         let root = temp_dir("rearm-clock");
         let (runner, _, _) = scripted(vec![], Some(locked()));
         let (mut options, degrades) = fast_options();

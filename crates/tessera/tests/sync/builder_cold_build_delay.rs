@@ -17,7 +17,7 @@ use crate::test_client::TestClient;
 const HOUR_MS: &str = "3600000";
 
 #[test]
-fn the_knob_parks_a_cold_build_holding_rebuild_pid_until_the_stop_ends_the_wait() {
+fn rit_the_knob_parks_a_cold_build_holding_rebuild_pid_until_the_stop_ends_the_wait() {
     let tree = temp_tree("builder-cold-build-delay");
     let (repo, state) = (tree.root.join("repo"), tree.root.join("state"));
     write(&repo, "src/a.rs", "pub fn a() {}\n");

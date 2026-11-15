@@ -17,7 +17,7 @@ fn cold_build_of(root: &str) -> QueuedJob {
 
 // Fork fences.ts:134-136: a second fence of the same root, under another spelling, is refused.
 #[test]
-fn fence_refuses_a_root_already_fenced() {
+fn rit_fence_refuses_a_root_already_fenced() {
     let root = repo("fence-twice");
     let (shared, _) = idle_shared("fence-twice");
     let name = root.to_string_lossy().into_owned();
@@ -34,7 +34,7 @@ fn fence_refuses_a_root_already_fenced() {
 
 // Fork fences.ts:138-142: this pid's rebuild.pid under a running cold build of the root is in use, not a leftover.
 #[test]
-fn fence_refuses_this_process_running_cold_build_of_the_root() {
+fn rit_fence_refuses_this_process_running_cold_build_of_the_root() {
     let root = repo("fence-cold");
     let (shared, _) = idle_shared("fence-cold");
     let name = root.to_string_lossy().into_owned();
@@ -54,7 +54,7 @@ fn fence_refuses_this_process_running_cold_build_of_the_root() {
 
 // Fork fences.ts:131-132, 140-144: with nothing running, this pid's rebuild.pid is a leftover and is adopted.
 #[test]
-fn fence_adopts_this_process_leftover_rebuild_lock() {
+fn rit_fence_adopts_this_process_leftover_rebuild_lock() {
     let root = repo("fence-leftover");
     let (shared, _) = idle_shared("fence-leftover");
     assert!(matches!(
@@ -70,7 +70,7 @@ fn fence_adopts_this_process_leftover_rebuild_lock() {
 
 // Fork fences.ts:143-144: a fence takes rebuild.pid under this pid.
 #[test]
-fn fence_takes_the_rebuild_lock() {
+fn rit_fence_takes_the_rebuild_lock() {
     let root = repo("fence-takes");
     let (shared, _) = idle_shared("fence-takes");
     let mut state = shared.lock();

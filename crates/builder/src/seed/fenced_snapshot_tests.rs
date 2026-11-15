@@ -21,7 +21,7 @@ mod integration {
     }
 
     #[test]
-    fn a_live_other_holder_of_the_source_writer_lock_makes_the_source_busy_and_keeps_its_lock() {
+    fn rit_a_live_other_holder_of_the_source_writer_lock_makes_the_source_busy_and_keeps_its_lock() {
         let dir = temp_dir("fenced-live-holder");
         let source = dir.join("source");
         let db = indexed_source(&source);
@@ -38,7 +38,7 @@ mod integration {
     }
 
     #[test]
-    fn a_read_transaction_on_a_second_connection_keeps_the_wal_and_makes_the_source_busy() {
+    fn rit_a_read_transaction_on_a_second_connection_keeps_the_wal_and_makes_the_source_busy() {
         let dir = temp_dir("fenced-wal-reader");
         let source = dir.join("source");
         let db = indexed_source(&source);
