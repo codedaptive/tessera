@@ -25,7 +25,7 @@ fn discovered_text_is_compared_by_content_hash() {
 }
 
 #[test]
-fn rit_discovery_absence_removes_tracked_and_leaves_untracked_absent() {
+fn zut_discovery_absence_removes_tracked_and_leaves_untracked_absent() {
     let root = temp_dir("classify-discovery-absent");
     put(&root, "excluded.rs", "fn excluded() {}\n");
     std::fs::create_dir_all(root.join("directory.rs")).unwrap();
