@@ -73,7 +73,8 @@ pub trait LanguageHooks {
     fn class_scope(&self, _node: Node, _source: &str) -> Option<String> {
         None
     }
-    fn misparsed_function(&self, _name: &str, _node: Node) -> bool {
+    /// `source` is the text the walk parses, for a hook that compares the node's names.
+    fn misparsed_function(&self, _name: &str, _node: Node, _source: &str) -> bool {
         false
     }
     fn synthesize_members(&self, _node: Node, _ctx: &mut ExtractorContext) {}
@@ -81,11 +82,13 @@ pub trait LanguageHooks {
         None
     }
     /// `parent` is the body visitor's traversal parent: `None` for the body root it was handed, so a read is
-    /// never judged against a parent the walk did not come from (tree-sitter.ts:7464-7466).
+    /// never judged against a parent the walk did not come from (tree-sitter.ts:7464-7466). `source` is the text the
+    /// walk parses, which the read's name is spelled from.
     fn member_read<'tree>(
         &self,
         _node: Node<'tree>,
         _parent: Option<Node<'tree>>,
+        _source: &str,
     ) -> Option<(String, Node<'tree>)> {
         None
     }

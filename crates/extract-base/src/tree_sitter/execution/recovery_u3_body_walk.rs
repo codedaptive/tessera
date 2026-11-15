@@ -158,24 +158,20 @@ fn guard_recovery_u3_body_bare_call_hook_calls_are_owned_and_placed_at_the_node(
 const DART_MEMBER_READ_SOURCE: &str = "void f(s) {\n  var a = s.area;\n}\n";
 
 /// A simplified pinned dartMemberRead (languages/dart.ts 288-305): `receiver.member` read through a plain-name
-/// receiver, placed on the member's name. The hook is given no source, so it reads the fixture's fixed text.
+/// receiver, placed on the member's name.
 struct DartMemberRead;
 impl LanguageHooks for DartMemberRead {
     fn resolve_body<'a>(&self, node: Node<'a>, _field: &str) -> Option<Node<'a>> {
         dart_function_body(node)
     }
-    fn member_read<'a>(&self, node: Node<'a>, _parent: Option<Node<'a>>) -> Option<(String, Node<'a>)> {
+    fn member_read<'a>(&self, node: Node<'a>, _parent: Option<Node<'a>>, source: &str) -> Option<(String, Node<'a>)> {
         if node.kind() != "selector" {
             return None;
         }
         let accessor = node.named_child(0).filter(|c| c.kind() == "unconditional_assignable_selector")?;
         let member = accessor.named_child(0).filter(|c| c.kind() == "identifier")?;
         let receiver = node.prev_named_sibling().filter(|c| c.kind() == "identifier")?;
-        let name = format!(
-            "{}.{}",
-            text(receiver, DART_MEMBER_READ_SOURCE),
-            text(member, DART_MEMBER_READ_SOURCE)
-        );
+        let name = format!("{}.{}", text(receiver, source), text(member, source));
         Some((name, member))
     }
 }

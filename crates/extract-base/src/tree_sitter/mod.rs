@@ -84,6 +84,8 @@ pub(crate) use declarations::react_component_hoc;
 pub(crate) use declarations::swift_property_info;
 pub(crate) use docstring_for::docstring_for;
 pub(crate) use execution::rust_impl_type_name;
+pub(crate) use execution::{dart_misparsed_generic_call, dart_prev_named, dart_receiver_of, is_dart_type_name};
+pub(crate) use members_types::dart_type_alias_name;
 pub use members_types::C_CLASS_LIKE_SPECIFIERS;
 pub(crate) use extract_name::extract_name;
 pub use extract_tree_sitter::extract_tree_sitter;

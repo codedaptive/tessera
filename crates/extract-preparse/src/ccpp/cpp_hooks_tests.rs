@@ -38,9 +38,9 @@ fn cpp_hooks_classify_pure_virtuals_and_reject_misparsed_names() {
     assert_eq!(CppExtractor.classify_method_in(body.named_child(1).unwrap(), source), None);
     assert_eq!(CppExtractor.classify_method_in(root.named_child(1).unwrap(), source), Some(NodeKind::Method));
     for name in ["namespace detail", "switch", "if", "for", "while", "do", "case", "return"] {
-        assert!(CppExtractor.misparsed_function(name, root.named_child(1).unwrap()));
+        assert!(CppExtractor.misparsed_function(name, root.named_child(1).unwrap(), source));
     }
-    assert!(!CppExtractor.misparsed_function("good", root.named_child(1).unwrap()));
+    assert!(!CppExtractor.misparsed_function("good", root.named_child(1).unwrap(), source));
 }
 
 #[test]

@@ -113,7 +113,7 @@ impl LanguageHooks for BodyFromHook {
 
 struct MisparsedF;
 impl LanguageHooks for MisparsedF {
-    fn misparsed_function(&self, name: &str, _node: Node) -> bool {
+    fn misparsed_function(&self, name: &str, _node: Node, _source: &str) -> bool {
         name == "f"
     }
 }

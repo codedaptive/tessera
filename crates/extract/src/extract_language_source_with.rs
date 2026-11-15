@@ -16,8 +16,8 @@ use ::shared::{ExtractionResult, Language};
 /// (`extract_tree_sitter_with`) for the fallback, Erlang, Nix, Pascal source, Solidity and Terraform.
 /// The kernel's own parse is not stoppable, so a kernel-language file stops at the next of these points.
 ///
-/// This entry does not append framework contributions. Sync's `extract_one` owns that step;
-/// it does not yet call this entry.
+/// This entry does not append framework contributions. Sync's `extract_from_source` owns that step;
+/// `extract_one` reaches it through that function, which calls this entry with the run's token.
 pub fn extract_language_source_with(
     file_path: &str,
     content: &str,
