@@ -18,11 +18,14 @@ fn facts() -> StatusFacts {
         pending_references: 0,
         nodes_by_kind: vec![("file".into(), 3), ("function".into(), 9)],
         files_by_language: vec![("python".into(), 1), ("rust".into(), 2)],
+        running_version: "0.1.0".into(),
+        running_extraction_version: 28,
+        parsed_by_language: vec![("python".into(), 1), ("rust".into(), 1)],
     }
 }
 
 #[test]
-fn prints_the_forks_lines_in_its_order() {
+fn zut_prints_the_forks_lines_in_its_order() {
     let expected = "**CodeGraph Status**\n\
         \n\
         **Files indexed:** 3\n\
@@ -32,6 +35,7 @@ fn prints_the_forks_lines_in_its_order() {
         **Latest file indexed:** 2025-10-31T12:14:56.789Z\n\
         **Changes since index:** unknown (measurement timed out or failed; do not assume the index is current)\n\
         **Backend:** PersistenceKit (SQLite) — full WAL + search sidecar\n\
+        **Running CodeGraph:** v0.1.0 (extraction 28)\n\
         **Journal mode:** wal (concurrent reads safe)\n\
         \n\
         **Nodes by Kind:**\n\
@@ -40,7 +44,7 @@ fn prints_the_forks_lines_in_its_order() {
         \n\
         **Languages:**\n\
         - python: 1\n\
-        - rust: 2";
+        - rust: 2 (1 with symbols)";
     assert_eq!(render_status(&facts(), None), expected);
 }
 

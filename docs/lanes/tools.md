@@ -282,7 +282,12 @@ Each item says where the difference is recorded.
    `::repo_state::changes_since_index` against the open project's own root and reader (tools-status-changes), with the
    project's codegraph.json scan (`load_scan_config(root)`, read for each measurement; S-130) and that function's
    default bound and clock (tools-status-scan-config). Zero counts print as counts; only a measurement that is unavailable or fails prints the
-   fork's unknown text. Auto-sync and Pending sync come with `tools-fresh`.
+   fork's unknown text. Auto-sync and Pending sync come with `tools-fresh`. Status prints the fork's `Running CodeGraph` line
+   with Tessera's own workspace version (`v<CARGO_PKG_VERSION> (extraction N)`, S-132; parity maps the version,
+   known-differences row 18, and compares the extraction number as is), and each language line carries the fork's
+   `(N with symbols)` when its files with symbols differ from its files. The fork's `Index built with` and `Re-index
+   recommended` lines are not printed until sync's light index-status read (index-status-light) promotes (S-153),
+   nor is its `No symbols from` section.
 3. **Latest index time.** Closed by tools-index-root: status reads `Store::last_indexed_at`
    (`handlers/status/read_status_facts.rs`), the fork's aggregate.
 4. **Index root.** Closed by tools-index-root: each tool call selects its index root with the server's
