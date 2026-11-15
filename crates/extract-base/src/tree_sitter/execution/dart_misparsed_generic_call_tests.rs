@@ -22,7 +22,7 @@ fn type_arguments(source: &str) -> Vec<Option<String>> {
         operators(root, &mut found);
         names = found
             .into_iter()
-            .map(|op| dart_misparsed_generic_call(op, source).map(|t| source[t.byte_range()].to_string()))
+            .map(|op| dart_misparsed_generic_call(op, source).map(|(_, t)| source[t.byte_range()].to_string()))
             .collect();
     });
     names
@@ -48,4 +48,27 @@ fn plain_comparison_names_no_type() {
 fn spaced_comparisons_are_no_generic_call() {
     let names = type_arguments("void f(ref, p) {\n  var b = ref.read < Repo > (p);\n}\n");
     assert!(!names.is_empty() && names.iter().all(Option::is_none), "{names:?}");
+}
+
+/// The text of each misparsed call's callee in `source`, in source order.
+fn callees(source: &str) -> Vec<String> {
+    let mut names = Vec::new();
+    with_syntax("dart", source, |root| {
+        let mut found = Vec::new();
+        operators(root, &mut found);
+        names = found
+            .into_iter()
+            .filter_map(|op| dart_misparsed_generic_call(op, source))
+            .map(|(callee, _)| source[callee.byte_range()].to_string())
+            .collect();
+    });
+    names
+}
+
+// Pinned (languages/dart.ts:188-189, 245-252): the callee is the node against the `<`, the `.read` selector a parsed
+// call's argument part would follow; under `await` it is the awaited expression's last node.
+#[test]
+fn zut_the_callee_is_the_node_the_call_follows_past_a_prefix() {
+    assert_eq!(callees("void f(ref, p) {\n  ref.read<Repo>(p);\n}\n"), [".read"]);
+    assert_eq!(callees("void f(repo, id) async {\n  await repo.load<User>(id);\n}\n"), [".load"]);
 }

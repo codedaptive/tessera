@@ -2,13 +2,14 @@
 
 use ::tree_sitter::Node;
 
-/// From the `<` of `(ref.read < Repo) > (repoProvider)`: the identifier naming the type argument (`Repo` in `<Repo>`
-/// and `<p.Repo>`), when the code is laid out as a call — `<` against the callee, `(` against the `>` — and the type
+/// From the `<` of `(ref.read < Repo) > (repoProvider)`: `(callee, type name)`, the node the callee ends with (what a
+/// parsed call's argument part follows) and the identifier naming the type argument (`Repo` in `<Repo>` and
+/// `<p.Repo>`), when the code is laid out as a call — `<` against the callee, `(` against the `>` — and the type
 /// argument has a type-like name. A simple comparison such as `a < b` gives None.
 pub(crate) fn dart_misparsed_generic_call<'tree>(
     lt: Node<'tree>,
     source: &str,
-) -> Option<Node<'tree>> {
+) -> Option<(Node<'tree>, Node<'tree>)> {
     if lt.kind() != "relational_operator" || lt.child(0)?.kind() != "<" {
         return None;
     }
@@ -79,5 +80,5 @@ pub(crate) fn dart_misparsed_generic_call<'tree>(
     while matches!(callee.kind(), "unary_expression" | "await_expression") {
         callee = callee.named_child(callee.named_child_count().checked_sub(1)?)?;
     }
-    Some(type_name)
+    Some((callee, type_name))
 }

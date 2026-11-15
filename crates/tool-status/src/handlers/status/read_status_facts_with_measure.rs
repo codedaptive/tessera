@@ -9,10 +9,12 @@ use ::repo_state::PendingChangeCounts;
 use ::tool_support::project::stat_index;
 use ::tool_support::project::IndexedProject;
 
+use super::parsed_by_language::parsed_by_language;
 use super::read_status_changes::read_status_changes;
 use super::status_facts::StatusFacts;
 
-/// Read counts, named groups, database size, latest indexing time and sidecar availability from `project`.
+/// Read counts, named groups, files with symbols per language, database size, latest indexing time and sidecar
+/// availability from `project`, with the running binary's package version and extraction version.
 /// The measurement receives the open project's root, reader, the project's codegraph.json scan and the default bound
 /// and clock through `read_status_changes`; its errors mean unknown changes, while other store errors keep their text.
 pub(super) fn read_status_facts_with_measure(
@@ -51,6 +53,9 @@ pub(super) fn read_status_facts_with_measure(
             pending_references: counts.pending_references,
             nodes_by_kind,
             files_by_language,
+            running_version: env!("CARGO_PKG_VERSION").to_string(),
+            running_extraction_version: ::extract_base::EXTRACTION_VERSION,
+            parsed_by_language: parsed_by_language(store.parsed_file_counts()?),
         })
     };
     read().map_err(|err| err.to_string())

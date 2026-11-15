@@ -291,7 +291,11 @@ dependencies = [
  "server-core",
  "server-host",
  "shared",
+ "store",
+ "tool-blast",
+ "tool-grep",
  "tool-support",
+ "tool-suspects",
 ]
 
 [[package]]
@@ -926,6 +930,7 @@ dependencies = [
  "serde_json",
  "shared",
  "store",
+ "strip-comments",
 ]
 
 [[package]]
@@ -2315,6 +2320,7 @@ dependencies = [
 name = "tool-status"
 version = "0.1.0"
 dependencies = [
+ "extract-base",
  "repo-state",
  "rusqlite",
  "serde_json",

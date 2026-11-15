@@ -6,15 +6,21 @@ use ::repo_state::worktree_mismatch_warning;
 use ::repo_state::WorktreeIndexMismatch;
 use ::tool_support::text::megabytes_fixed_two;
 
+use super::language_line::language_line;
+use super::running_version_label::running_version_label;
 use super::status_facts::StatusFacts;
 
 /// The fork's `handleStatus` text for `facts`, line for line: the heading, the worktree warning when the index
-/// belongs to another working tree, the counts, size, latest indexing and changes, the backend and journal mode,
-/// the pending-resolution warning when references are pending, then nodes by kind and languages.
+/// belongs to another working tree, the counts, size, latest indexing and changes, the backend, the running
+/// version and extraction version, the journal mode, the pending-resolution warning when references are pending,
+/// then nodes by kind and languages, each language with its files with symbols when that count differs.
 ///
 /// Where Tessera differs, on purpose: the backend line names PersistenceKit's SQLite and whether a search sidecar
-/// answers (the fork names node:sqlite and FTS5); the journal mode is always WAL, since the store refuses any other
-/// file; there is no update notice (Tessera has no update check); the command a hint names is `PROGRAM_NAME`'s.
+/// answers (the fork names node:sqlite and FTS5); the journal line is fixed text for WAL, since PersistenceKit
+/// asks SQLite for WAL when the store opens and `Store` exposes no read of the mode; there is no update notice (Tessera has no
+/// update check); the command a hint names is `PROGRAM_NAME`'s. The fork's "Index built with" and "Re-index
+/// recommended" lines are not printed until sync's light index-status read lands (S-153), and the fork's
+/// "No symbols from" section is not printed.
 /// When the changes measurement is unavailable or fails (`facts.changes` is `None`), the changes line is the fork's
 /// own text for an unknown measurement, kept word for word.
 /// This renderer does not emit the fork's watcher-based auto-sync and pending-sync sections.
@@ -48,6 +54,10 @@ pub fn render_status(facts: &StatusFacts, mismatch: Option<&WorktreeIndexMismatc
     } else {
         "**Backend:** PersistenceKit (SQLite) — full WAL, no search sidecar (LIKE and fuzzy search only)".into()
     });
+    lines.push(format!(
+        "**Running CodeGraph:** {}",
+        running_version_label(&facts.running_version, facts.running_extraction_version)
+    ));
     lines.push("**Journal mode:** wal (concurrent reads safe)".into());
     if facts.pending_references > 0 {
         lines.push(format!(
@@ -64,7 +74,8 @@ pub fn render_status(facts: &StatusFacts, mismatch: Option<&WorktreeIndexMismatc
     lines.push(String::new());
     lines.push("**Languages:**".into());
     for (language, n) in facts.files_by_language.iter().filter(|(_, n)| *n > 0) {
-        lines.push(format!("- {language}: {n}"));
+        let parsed = facts.parsed_by_language.iter().find(|(name, _)| name == language).map(|(_, p)| *p);
+        lines.push(language_line(language, *n, parsed));
     }
     lines.join("\n")
 }

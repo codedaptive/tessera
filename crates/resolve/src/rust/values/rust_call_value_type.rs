@@ -1,6 +1,8 @@
-//! `rust_call_value_type`: value types from method signatures, receiver-preserving clone and written constructors.
+//! `rust_call_value_type`: value types from method signatures, a bare local's clone and written constructors.
 
-use super::{rust_method_return, rust_path_return, rust_unwrapped, rust_value_type};
+use super::{
+    rust_local_type, rust_method_return, rust_path_return, rust_unwrapped, rust_value_type,
+};
 use crate::rust::scopes::RustScopes;
 use crate::rust::types::rust_captures;
 use crate::rust::types::RustWrittenType;
@@ -22,11 +24,13 @@ pub(crate) fn rust_call_value_type(
         r"^([\s\S]+?)\s*\.\s*([a-z_]\w*)\s*(?:::\s*<([^()]*)>)?$",
         callee,
     ) {
-        if m[2] == "clone" && args.trim().is_empty() {
-            return rust_unwrapped(
-                rust_value_type(&m[1], at, scopes, r, cx, depth + 1)?,
-                unwraps,
-            );
+        // `x.clone()` is a value of `x`'s type, for a bare local only; any other receiver
+        // reaches `clone` as a method (fork 4fdda779 name-matcher.ts:12517-12521).
+        if m[2] == "clone"
+            && args.trim().is_empty()
+            && rust_captures(r"^[a-z_]\w*$", &m[1]).is_some()
+        {
+            return rust_unwrapped(rust_local_type(&m[1], at, scopes, r, cx, depth)?, unwraps);
         }
         return rust_method_return(
             &m[1],
@@ -62,19 +66,42 @@ pub(crate) fn rust_call_value_type(
         .next()?
         .starts_with(char::is_uppercase)
     {
-        let mut parts: Vec<_> = normalized.split("::").collect();
-        if parts.len() > 1 && parts[parts.len() - 2].starts_with(char::is_uppercase) {
-            parts.pop();
-        }
-        return rust_unwrapped(
-            RustWrittenType {
-                text: parts.join("::"),
-                file: r.file_path.clone(),
-                at,
-                ..Default::default()
-            },
-            unwraps,
-        );
+        return rust_constructor_type(&normalized, at, unwraps, r);
     }
     rust_path_return(&normalized, at, unwraps, r, cx)
+}
+
+/// A tuple struct (`Wrapper(x)`) or a variant (`Message::Text(s)`, `Some(x)`): the type it
+/// builds (fork 4fdda779 name-matcher.ts:12503-12507). `Some`, `Ok` and `Err` alone are the
+/// prelude's variants; a SCREAMING_CASE last segment names a constant, not a type.
+fn rust_constructor_type(
+    callee: &str,
+    at: usize,
+    unwraps: usize,
+    r: &UnresolvedRef,
+) -> Option<RustWrittenType> {
+    let mut parts: Vec<_> = callee.split("::").collect();
+    let last = *parts.last()?;
+    let text = match (parts.len(), last) {
+        (1, "Some") => "Option<_>".to_string(),
+        (1, "Ok" | "Err") => "Result<_, _>".to_string(),
+        _ if last.len() > 1 && rust_captures(r"^[A-Z][A-Z0-9_]*$", last).is_some() => {
+            return None
+        }
+        _ => {
+            if parts.len() > 1 && parts[parts.len() - 2].starts_with(char::is_uppercase) {
+                parts.pop();
+            }
+            parts.join("::")
+        }
+    };
+    rust_unwrapped(
+        RustWrittenType {
+            text,
+            file: r.file_path.clone(),
+            at,
+            ..Default::default()
+        },
+        unwraps,
+    )
 }
