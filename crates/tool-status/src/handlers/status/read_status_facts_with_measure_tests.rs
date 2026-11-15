@@ -37,7 +37,7 @@ fn unreadable() -> StoreError {
 }
 
 #[test]
-fn tools_status_facts_carry_the_measured_two_one_three_counts() {
+fn rit_tools_status_facts_carry_the_measured_two_one_three_counts() {
     let project = TestProject::new(
         "status-facts-213",
         &[("src/a.rs", Language::Rust, 1)],
@@ -57,7 +57,7 @@ fn tools_status_facts_carry_the_measured_two_one_three_counts() {
 }
 
 #[test]
-fn tools_status_facts_carry_a_measured_zero_as_counts_not_unknown() {
+fn rit_tools_status_facts_carry_a_measured_zero_as_counts_not_unknown() {
     let project = TestProject::new(
         "status-facts-zero",
         &[("src/a.rs", Language::Rust, 1)],
@@ -69,7 +69,7 @@ fn tools_status_facts_carry_a_measured_zero_as_counts_not_unknown() {
 }
 
 #[test]
-fn tools_status_facts_leave_the_count_unknown_when_nothing_is_answered() {
+fn rit_tools_status_facts_leave_the_count_unknown_when_nothing_is_answered() {
     let project = TestProject::new(
         "status-facts-none",
         &[("src/a.rs", Language::Rust, 1)],
@@ -80,7 +80,7 @@ fn tools_status_facts_leave_the_count_unknown_when_nothing_is_answered() {
 }
 
 #[test]
-fn tools_status_facts_leave_the_count_unknown_when_the_measure_fails() {
+fn rit_tools_status_facts_leave_the_count_unknown_when_the_measure_fails() {
     let project = TestProject::new(
         "status-facts-err",
         &[("src/a.rs", Language::Rust, 1)],
@@ -92,7 +92,7 @@ fn tools_status_facts_leave_the_count_unknown_when_the_measure_fails() {
 }
 
 #[test]
-fn tools_status_facts_hand_the_measure_the_trusted_root_reader_and_no_config_defaults_once() {
+fn rit_tools_status_facts_hand_the_measure_the_trusted_root_reader_and_no_config_defaults_once() {
     let project = TestProject::new("status-facts-seam-inputs", &[], false);
     let opened = project.open();
     let open = &opened;
@@ -127,7 +127,7 @@ fn tools_status_facts_hand_the_measure_the_trusted_root_reader_and_no_config_def
 }
 
 #[test]
-fn tools_status_facts_skip_the_measure_when_the_latest_time_read_fails() {
+fn rit_tools_status_facts_skip_the_measure_when_the_latest_time_read_fails() {
     let record = FileRecord {
         indexed_at: 9_000,
         ..file_record("src/a.rs", Language::Rust, 1)

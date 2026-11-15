@@ -1,0 +1,45 @@
+
+Circular imports: 7 groups, 44 files
+
+1. 2 files
+   packages/kits/AriaMcpKit/rust/src/dispatch.rs
+   packages/kits/AriaMcpKit/rust/src/vault_tools.rs
+
+2. 2 files
+   packages/kits/CognitionKit/rust/src/capability.rs
+   packages/kits/CognitionKit/rust/src/error.rs
+
+3. 2 files
+   packages/kits/CorpusKit/rust/src/corpus.rs
+   packages/kits/CorpusKit/rust/src/corpus_ingest_queue.rs
+
+4. 2 files
+   packages/kits/LocusKit/rust/src/tunnel.rs
+   packages/kits/LocusKit/rust/src/tunnel_operational.rs
+
+5. 3 files
+   packages/kits/GeniusLocusKit/rust/src/coordinator.rs
+   packages/kits/GeniusLocusKit/rust/src/handle.rs
+   packages/kits/GeniusLocusKit/rust/src/intake.rs
+
+6. 3 files
+   packages/kits/LocusKit/rust/src/drawer.rs
+   packages/kits/LocusKit/rust/src/drawer_operational.rs
+   packages/kits/LocusKit/rust/src/provenance.rs
+
+7. 30 files
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/anomaly.rs
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/association_rule_mining.rs
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/audit_log_fold.rs
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/bit_field_masked_equals.rs
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/bitwise.rs
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/bradley_terry.rs
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/eigenvalue_centrality.rs
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/fft.rs
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/field_presence_matrix_f.rs
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/fingerprint.rs
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/fnv.rs
+   docs/validation/substrate_math_performance/test-harness/rust/src/primitives/formal_concept_analysis.rs
+   ... and 18 more (--json lists them all)
+
+--- exit 1 ---

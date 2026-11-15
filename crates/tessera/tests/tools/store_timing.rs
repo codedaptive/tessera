@@ -20,7 +20,7 @@ const PER_FILE: usize = 100;
 const FAN: usize = 10;
 
 #[test]
-fn three_level_callers_over_three_thousand_nodes() {
+fn rit_three_level_callers_over_three_thousand_nodes() {
     let path_of = |i: usize| format!("src/f{}.rs", i / PER_FILE);
     let nodes: Vec<_> = (0..NODES)
         .map(|i| {

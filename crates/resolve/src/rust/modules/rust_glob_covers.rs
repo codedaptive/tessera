@@ -7,8 +7,8 @@ use ::resolve_base::types::UnresolvedRef;
 use ::shared::Node;
 
 /// Whether one of the file's globs brings in `candidate`'s module by its name (the fork's `rustGlobCovers`): a glob
-/// over the module the candidate's file is, or `use super::*` in a child module, which reaches the parent's file or
-/// a sibling in the parent's directory.
+/// over the module the candidate's file is, or `use super::*` in a child module, which reaches any file in the call
+/// file's directory or its parent's.
 pub(crate) fn rust_glob_covers(uses: &RustUses, candidate: &Node, r: &UnresolvedRef) -> bool {
     if uses.globs.contains(rust_module_name(&candidate.file_path)) {
         return true;

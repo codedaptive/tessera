@@ -30,7 +30,7 @@ fn parse_error_prints_to_stderr_and_fails() {
 }
 
 #[test]
-fn empty_directory_reports_not_initialized_and_succeeds() {
+fn rit_empty_directory_reports_not_initialized_and_succeeds() {
     let tmp = TempDir::new("cli-status-missing");
     assert_eq!(run(&[], &tmp.path), (0,
         format!("\nCodeGraph Status\n\nℹ Project: {}\n⚠ Not initialized\nℹ Run \"tessera init\" to initialize\n", tmp.path.display()),

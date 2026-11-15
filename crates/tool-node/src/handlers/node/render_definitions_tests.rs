@@ -32,7 +32,7 @@ fn without_code_every_definition_is_listed_by_place() {
 }
 
 #[test]
-fn with_code_up_to_sixteen_bodies_come_whole_and_the_rest_are_listed() {
+fn rit_with_code_up_to_sixteen_bodies_come_whole_and_the_rest_are_listed() {
     let nodes = polls(18);
     let sources: Vec<(String, &str)> = nodes
         .iter()

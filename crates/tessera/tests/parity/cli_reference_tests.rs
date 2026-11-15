@@ -53,11 +53,48 @@ fn cli_reference_does_not_add_a_key_missing_from_cli() {
 }
 
 #[test]
-fn cli_reference_does_not_add_a_key_absent_from_left_skips() {
+fn zut_cli_reference_fills_unskipped_missing_answers_in_key_order() {
+    let mut left = set(&[("existing", "left")]);
+    let skips = set(&[("skipped", "unavailable")]);
+    let a = AnswerKey::new("context", "a");
+    let z = AnswerKey::new("cycles", "z");
+    let right = [(z.clone(), "right z".into()), (a.clone(), "right a".into())].into_iter().collect();
+    let cli = [(z.clone(), "cli z".into()), (a.clone(), "cli a".into())].into_iter().collect();
+
+    assert_eq!(cli_reference(&mut left, &skips, &right, &cli), vec![a.clone(), z.clone()]);
+    assert_eq!(left.get(&a).map(String::as_str), Some("cli a"));
+    assert_eq!(left.get(&z).map(String::as_str), Some("cli z"));
+    assert_eq!(left.get(&key("existing")).map(String::as_str), Some("left"));
+}
+
+#[test]
+fn zut_cli_reference_does_not_fill_a_tool_absent_from_the_left_and_not_cli_only() {
     let mut left = AnswerSet::new();
-    let right = set(&[("q", "right")]);
-    let cli = set(&[("q", "cli")]);
+    let graph = AnswerKey::new("graph", "q");
+    let right = [(graph.clone(), "right".into())].into_iter().collect();
+    let cli = [(graph, "cli".into())].into_iter().collect();
 
     assert!(cli_reference(&mut left, &AnswerSet::new(), &right, &cli).is_empty());
+    assert!(left.is_empty());
+}
+
+#[test]
+fn zut_cli_reference_does_not_fill_a_missing_key_of_a_tool_the_left_answers() {
+    let mut left = set(&[("a", "same")]);
+    let right = set(&[("a", "same"), ("b", "right b")]);
+    let cli = set(&[("b", "cli b")]);
+
+    assert!(cli_reference(&mut left, &AnswerSet::new(), &right, &cli).is_empty());
+    assert_eq!(left, set(&[("a", "same")]));
+}
+
+#[test]
+fn zut_cli_reference_does_not_fill_a_missing_key_of_a_tool_the_left_skips_elsewhere() {
+    let mut left = AnswerSet::new();
+    let skips = set(&[("x", "unavailable")]);
+    let right = set(&[("y", "right y")]);
+    let cli = set(&[("y", "cli y")]);
+
+    assert!(cli_reference(&mut left, &skips, &right, &cli).is_empty());
     assert!(left.is_empty());
 }

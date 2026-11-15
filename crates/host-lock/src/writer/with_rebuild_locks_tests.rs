@@ -5,7 +5,7 @@ use ::shared::PROGRAM_NAME;
 use std::cell::Cell;
 
 #[test]
-fn fences_before_release_and_holds_writer_through_recreation_then_cleans_up() {
+fn rit_fences_before_release_and_holds_writer_through_recreation_then_cleans_up() {
     let (_tmp, root) = project("rebuild-order", "repo");
     let released = Cell::new(false);
     let result = with_rebuild_locks(&root, |real| {
@@ -25,7 +25,7 @@ fn fences_before_release_and_holds_writer_through_recreation_then_cleans_up() {
 }
 
 #[test]
-fn failed_release_refuses_before_writer_or_work_and_releases_the_fence() {
+fn rit_failed_release_refuses_before_writer_or_work_and_releases_the_fence() {
     let (_tmp, root) = project("rebuild-failed-release", "repo");
     let result = with_rebuild_locks(&root, |_| ReleaseOutcome::Failed,
         || -> Result<(), String> { panic!("must not rebuild"); }).unwrap_err();
@@ -37,7 +37,7 @@ fn failed_release_refuses_before_writer_or_work_and_releases_the_fence() {
 }
 
 #[test]
-fn a_live_fence_or_writer_is_never_deleted_or_rebuilt() {
+fn rit_a_live_fence_or_writer_is_never_deleted_or_rebuilt() {
     for file in [REBUILD_LOCK_FILE, WRITER_LOCK_FILE] {
         let (_tmp, root) = project("rebuild-held", "repo");
         let pid_path = super::writer_pid_path(&root, file);
@@ -55,7 +55,7 @@ fn a_live_fence_or_writer_is_never_deleted_or_rebuilt() {
 }
 
 #[test]
-fn no_server_continues_and_a_build_error_still_releases_both_locks() {
+fn rit_no_server_continues_and_a_build_error_still_releases_both_locks() {
     let (_tmp, root) = project("rebuild-error", "repo");
     let result = with_rebuild_locks(&root, |_| ReleaseOutcome::NoServer,
         || -> Result<(), String> { Err("build failed".into()) });
@@ -65,7 +65,7 @@ fn no_server_continues_and_a_build_error_still_releases_both_locks() {
 }
 
 #[test]
-fn cleanup_follows_the_locks_taken_at_the_root_when_the_root_is_retargeted() {
+fn rit_cleanup_follows_the_locks_taken_at_the_root_when_the_root_is_retargeted() {
     // Deterministic drift: the root symlink is retargeted inside the work, after both locks are taken.
     let (tmp, a_root) = project("rebuild-retarget-a", "repo");
     let (_tmp_b, b_root) = project("rebuild-retarget-b", "repo");

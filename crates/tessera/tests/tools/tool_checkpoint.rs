@@ -54,14 +54,14 @@ fn answered_text(repo: &IndexedRepo, args: Value, answer: ToolResult) -> String 
 }
 
 #[test]
-fn tools_checkpoint_an_unchanged_repo_ends_the_answer_with_a_fresh_checkpoint() {
+fn rit_tools_checkpoint_an_unchanged_repo_ends_the_answer_with_a_fresh_checkpoint() {
     let repo = one_file_repo("checkpoint-unchanged");
     let text = answered_text(&repo, json!({"checkpoint": true}), ToolResult::text("old"));
     assert_eq!(text, "old\n\nCheckpoint: head=none dirty=none pending=0 fresh=yes");
 }
 
 #[test]
-fn tools_checkpoint_a_deleted_indexed_file_is_one_pending_and_not_fresh() {
+fn rit_tools_checkpoint_a_deleted_indexed_file_is_one_pending_and_not_fresh() {
     let repo = one_file_repo("checkpoint-deleted");
     std::fs::remove_file(repo.root().join("src/a.rs")).unwrap();
     let text = answered_text(&repo, json!({"checkpoint": true}), ToolResult::text("old"));
@@ -69,21 +69,21 @@ fn tools_checkpoint_a_deleted_indexed_file_is_one_pending_and_not_fresh() {
 }
 
 #[test]
-fn tools_checkpoint_without_checkpoint_the_answer_is_unchanged() {
+fn rit_tools_checkpoint_without_checkpoint_the_answer_is_unchanged() {
     let repo = one_file_repo("checkpoint-absent");
     let text = answered_text(&repo, json!({}), ToolResult::text("old"));
     assert_eq!(text, "old");
 }
 
 #[test]
-fn tools_checkpoint_an_error_answer_gets_no_checkpoint_line() {
+fn rit_tools_checkpoint_an_error_answer_gets_no_checkpoint_line() {
     let repo = one_file_repo("checkpoint-error");
     let text = answered_text(&repo, json!({"checkpoint": true}), ToolResult { is_error: true, ..ToolResult::text("bad") });
     assert_eq!(text, "bad");
 }
 
 #[test]
-fn tools_checkpoint_the_served_files_tool_ends_with_the_measured_checkpoint() {
+fn rit_tools_checkpoint_the_served_files_tool_ends_with_the_measured_checkpoint() {
     // A deletion makes the expected count 1, which neither an unmeasured (unknown) nor a constant fresh footer gives.
     let repo = one_file_repo("checkpoint-served");
     std::fs::remove_file(repo.root().join("src/a.rs")).unwrap();
@@ -95,7 +95,7 @@ fn tools_checkpoint_the_served_files_tool_ends_with_the_measured_checkpoint() {
 }
 
 #[test]
-fn tools_checkpoint_a_zero_measurement_timeout_still_counts_the_pending_file() {
+fn rit_tools_checkpoint_a_zero_measurement_timeout_still_counts_the_pending_file() {
     // S-130: the footer counts inline with no deadline. The status tests' lock is held while the process-wide default
     // measurement timeout is 0 (each status test sets its own bound when it takes the lock).
     let repo = one_file_repo("checkpoint-zero-timeout");

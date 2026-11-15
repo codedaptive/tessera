@@ -26,7 +26,7 @@ fn ranks_first(repo: &IndexedRepo, project: &IndexedProject, first: &str, second
 }
 
 #[test]
-fn deprioritize_config_search_ranks_the_product_function_above_the_helper() {
+fn rit_deprioritize_config_search_ranks_the_product_function_above_the_helper() {
     let repo = repo("deprioritize-search");
     let before = search_text(&repo);
     assert!(appears_before(&before, HELPER, PRODUCT), "control:\n{before}");
@@ -36,7 +36,7 @@ fn deprioritize_config_search_ranks_the_product_function_above_the_helper() {
 }
 
 #[test]
-fn deprioritize_config_explore_context_ranks_the_product_root_above_the_helper() {
+fn rit_deprioritize_config_explore_context_ranks_the_product_root_above_the_helper() {
     let repo = repo("deprioritize-explore");
     let before = explore_root_files(&repo);
     assert!(rank(&before, HELPER) < rank(&before, PRODUCT), "control: {before:?}");
@@ -46,7 +46,7 @@ fn deprioritize_config_explore_context_ranks_the_product_root_above_the_helper()
 }
 
 #[test]
-fn deprioritize_config_keeps_the_helper_findable_in_search_and_explore() {
+fn rit_deprioritize_config_keeps_the_helper_findable_in_search_and_explore() {
     let repo = repo("deprioritize-findable");
     write_config(&repo, r#"{"deprioritize": ["optional-skills/"]}"#, 1_900_000_003);
     assert!(search_text(&repo).contains(HELPER));
@@ -61,7 +61,7 @@ fn deprioritize_config_keeps_the_helper_findable_in_search_and_explore() {
 }
 
 #[test]
-fn deprioritize_config_trims_patterns_and_keeps_the_valid_ones_beside_invalid_entries() {
+fn rit_deprioritize_config_trims_patterns_and_keeps_the_valid_ones_beside_invalid_entries() {
     let repo = repo("deprioritize-trim");
     write_config(
         &repo,
@@ -72,7 +72,7 @@ fn deprioritize_config_trims_patterns_and_keeps_the_valid_ones_beside_invalid_en
 }
 
 #[test]
-fn deprioritize_config_a_parent_ignored_by_a_pattern_keeps_its_file_ignored_under_a_negation() {
+fn rit_deprioritize_config_a_parent_ignored_by_a_pattern_keeps_its_file_ignored_under_a_negation() {
     let repo = repo("deprioritize-parent");
     write_config(
         &repo,
@@ -83,7 +83,7 @@ fn deprioritize_config_a_parent_ignored_by_a_pattern_keeps_its_file_ignored_unde
 }
 
 #[test]
-fn deprioritize_config_a_negation_re_includes_a_file_whose_parent_is_not_ignored() {
+fn rit_deprioritize_config_a_negation_re_includes_a_file_whose_parent_is_not_ignored() {
     let repo = repo_with(
         "deprioritize-negation",
         &[(OTHER_HELPER, "export function usageMeter(): number {\n  return 1;\n}\n")],
@@ -99,7 +99,7 @@ fn deprioritize_config_a_negation_re_includes_a_file_whose_parent_is_not_ignored
 }
 
 #[test]
-fn deprioritize_config_long_lived_project_reloads_added_changed_emptied_cleared_and_malformed_config() {
+fn rit_deprioritize_config_long_lived_project_reloads_added_changed_emptied_cleared_and_malformed_config() {
     let repo = repo("deprioritize-reload");
     let project = repo.project();
     ranks_first(&repo, &project, HELPER, PRODUCT, "no config");
@@ -116,14 +116,14 @@ fn deprioritize_config_long_lived_project_reloads_added_changed_emptied_cleared_
 }
 
 #[test]
-fn deprioritize_config_a_non_array_value_leaves_the_baseline_order() {
+fn rit_deprioritize_config_a_non_array_value_leaves_the_baseline_order() {
     let repo = repo("deprioritize-non-array");
     write_config(&repo, r#"{"deprioritize": "optional-skills/"}"#, 1_900_000_020);
     assert!(appears_before(&search_text(&repo), HELPER, PRODUCT));
 }
 
 #[test]
-fn deprioritize_config_an_empty_pattern_list_leaves_the_search_text_unchanged() {
+fn rit_deprioritize_config_an_empty_pattern_list_leaves_the_search_text_unchanged() {
     let repo = repo("deprioritize-empty");
     let without = search_text(&repo);
     write_config(&repo, r#"{"deprioritize": []}"#, 1_900_000_021);

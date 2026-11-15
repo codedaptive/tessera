@@ -55,7 +55,7 @@ fn inside_a_batch_the_stamp_is_written_by_commit_and_dropped_by_a_rollback() {
 }
 
 #[test]
-fn a_rebuild_clears_the_stamp() {
+fn rit_a_rebuild_clears_the_stamp() {
     let (_dir, mut writer) = rebuilt("stamp-rebuild");
     writer.stamp(5).unwrap();
     writer.rebuild(&[node("n2", "other", "b.ts")]).unwrap();

@@ -18,7 +18,7 @@ fn decimal_digits_up_to_the_first_non_digit() {
 }
 
 #[test]
-fn leading_javascript_whitespace_is_skipped_and_nothing_else() {
+fn rit_leading_javascript_whitespace_is_skipped_and_nothing_else() {
     assert_eq!(js_parse_int("  42"), 42.0);
     assert_eq!(js_parse_int("\n\t\u{0B}\u{0C}\r-3"), -3.0);
     assert_eq!(js_parse_int("\u{FEFF}\u{A0}\u{2028}\u{3000}7"), 7.0);

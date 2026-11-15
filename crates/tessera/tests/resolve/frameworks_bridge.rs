@@ -755,7 +755,7 @@ fn b3_a_modelled_header_selects_its_declaring_protocol_through_the_driver() {
 }
 
 #[test]
-fn b3_the_store_driver_selects_the_same_declaring_protocol_and_persists_its_edge() {
+fn rit_b3_the_store_driver_selects_the_same_declaring_protocol_and_persists_its_edge() {
     let protocol = hand_node(NodeKind::Protocol, "SDDiskCache", "SDDiskCache", "Sources/SDDiskCache.h", Language::Objc, 1);
     let caller = hand_node(NodeKind::Class, "SDDiskCache", "SDDiskCache", "Sources/SDDiskCache.h", Language::Objc, 3);
     let extension = hand_node(NodeKind::Class, "SDDiskCache", "SDDiskCache", "Sources/SDDiskCache.h", Language::Objc, 5);
@@ -856,7 +856,7 @@ fn b4_an_objc_selector_bridges_to_the_swift_method_by_exact_ids_and_metadata_thr
 }
 
 #[test]
-fn b4_the_store_persists_the_swift_to_objc_bridge_edge_and_reads_it_back_by_exact_ids() {
+fn rit_b4_the_store_persists_the_swift_to_objc_bridge_edge_and_reads_it_back_by_exact_ids() {
     let cache_m = objc_method("fetchEntryForKey:", "Sources/Cache.m", 2);
     let stored = store_run(
         &[("Sources/Caller.swift", SWIFT_CALLER)],
@@ -888,7 +888,7 @@ fn b4_the_store_persists_the_swift_to_objc_bridge_edge_and_reads_it_back_by_exac
 }
 
 #[test]
-fn b4_the_store_persists_the_objc_to_swift_bridge_edge_and_reads_it_back_by_exact_ids() {
+fn rit_b4_the_store_persists_the_objc_to_swift_bridge_edge_and_reads_it_back_by_exact_ids() {
     let caller = objc_method("drawChart", "Sources/Caller.m", 3);
     let modelled_call = reference(&caller.id, ANIMATE_SELECTOR, ReferenceKind::Edge(EdgeKind::Calls), Language::Objc, "Sources/Caller.m", 4);
     let stored = store_run_with_refs(
@@ -918,7 +918,7 @@ fn b4_the_store_persists_the_objc_to_swift_bridge_edge_and_reads_it_back_by_exac
 }
 
 #[test]
-fn b4_beside_a_bridged_call_a_store_call_to_an_unrelated_rust_function_stays_unbridged() {
+fn rit_b4_beside_a_bridged_call_a_store_call_to_an_unrelated_rust_function_stays_unbridged() {
     let cache_m = objc_method("fetchEntryForKey:", "Sources/Cache.m", 2);
     let stored = store_run(
         &[
@@ -941,7 +941,7 @@ fn b4_beside_a_bridged_call_a_store_call_to_an_unrelated_rust_function_stays_unb
 }
 
 #[test]
-fn a_store_written_swift_to_objc_edge_keeps_its_framework_and_confidence() {
+fn rit_a_store_written_swift_to_objc_edge_keeps_its_framework_and_confidence() {
     let cache_m = objc_method("fetchEntryForKey:", "Sources/Cache.m", 2);
     let target = cache_m.id.clone();
     let edges: Vec<Edge> = store_edges(
@@ -962,7 +962,7 @@ fn a_store_written_swift_to_objc_edge_keeps_its_framework_and_confidence() {
 }
 
 #[test]
-fn a_store_written_swift_call_to_an_unrelated_rust_function_makes_no_call_edge() {
+fn rit_a_store_written_swift_call_to_an_unrelated_rust_function_makes_no_call_edge() {
     // `play` exists only in Rust: the ordinary name match may not cross into another code family, and the bridge
     // answers only Objective-C selectors and their Swift bases.
     let edges = store_edges(

@@ -72,7 +72,7 @@ fn a_cut_list_counts_shown_of_total_and_ends_with_the_hint() {
 }
 
 #[test]
-fn callers_show_capped_own_sites_and_recursion_before_relationships() {
+fn rit_callers_show_capped_own_sites_and_recursion_before_relationships() {
     let target = node("t", "function", "t.ts", 1);
     let mut edges: Vec<Edge> = (1..=12).map(|line| serde_json::from_value(json!({"source":"t", "target":"t", "kind":"calls", "line":line})).unwrap()).collect();
     edges.push(edge("t", "t", "references"));

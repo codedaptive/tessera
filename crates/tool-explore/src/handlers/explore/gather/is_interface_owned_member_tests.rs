@@ -4,7 +4,7 @@ use ::shared::EdgeKind;
 use ::shared::NodeKind;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn only_an_indexed_interface_owner_marks_a_member_as_a_signature() {
+fn rit_only_an_indexed_interface_owner_marks_a_member_as_a_signature() {
     let mut i = sym("Shape", 1, 8);
     i.kind = NodeKind::Interface;
     let mut m = sym("run", 2, 2);

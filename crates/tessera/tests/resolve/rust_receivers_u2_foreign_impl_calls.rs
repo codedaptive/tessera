@@ -114,7 +114,7 @@ fn calls_named_in(g: &Graph, file: &str, name: &str) -> Vec<String> {
 }
 
 #[test]
-fn a_call_into_a_project_impl_on_a_std_type_is_no_std_trait_impl_unless_the_argument_is_its_type() {
+fn rit_a_call_into_a_project_impl_on_a_std_type_is_no_std_trait_impl_unless_the_argument_is_its_type() {
     // fork :127-129: `String::from("dx")` and `OsString::from("--release")` in cli.rs take a `&str`, not an `Idi` or `Str`.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -124,7 +124,7 @@ fn a_call_into_a_project_impl_on_a_std_type_is_no_std_trait_impl_unless_the_argu
 }
 
 #[test]
-fn a_call_into_a_project_impl_on_a_std_type_reaches_it_when_the_argument_is_that_type() {
+fn rit_a_call_into_a_project_impl_on_a_std_type_reaches_it_when_the_argument_is_that_type() {
     // fork :131-134: `String::from(Idi::Install)` (windows.rs:6) and `OsString::from(name)` with `name: Str` (names.rs:6).
     let g = Graph::index(FILES);
     assert_eq!(
@@ -138,7 +138,7 @@ fn a_call_into_a_project_impl_on_a_std_type_reaches_it_when_the_argument_is_that
 }
 
 #[test]
-fn a_call_reaches_a_project_traits_impl_only_where_the_trait_is_in_scope() {
+fn rit_a_call_reaches_a_project_traits_impl_only_where_the_trait_is_in_scope() {
     // fork :136-139: `slots.iter()` with `Storage` imported (store.rs:8), and `files.iter()` in tests/files.rs with no
     // `Storage` in scope (nothing: a Vec's own `iter`).
     let g = Graph::index(FILES);

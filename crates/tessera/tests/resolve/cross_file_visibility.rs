@@ -18,7 +18,7 @@ fn into_file(edges: &[String], base: &str) -> Vec<String> {
 }
 
 #[test]
-fn a_call_never_resolves_by_name_into_another_files_minified_script() {
+fn rit_a_call_never_resolves_by_name_into_another_files_minified_script() {
     let functions: Vec<String> = (0..120)
         .map(|i| format!("function f{i}(e,t){{return e+t+{i}}}"))
         .collect();
@@ -73,20 +73,20 @@ fn suite_project() -> Graph {
 }
 
 #[test]
-fn production_code_never_names_a_test_suites_symbol() {
+fn rit_production_code_never_names_a_test_suites_symbol() {
     let edges = suite_project().edges();
     assert!(into_file(&edges, "Record.ts").is_empty(), "{edges:?}");
 }
 
 #[test]
-fn shipped_test_support_stays_in_reach_and_tests_reach_each_other() {
+fn rit_shipped_test_support_stays_in_reach_and_tests_reach_each_other() {
     let edges = suite_project().edges();
     assert_eq!(into_file(&edges, "stub.ts").len(), 1, "{edges:?}");
     assert_eq!(into_file(&edges, "helpers.ts").len(), 1, "{edges:?}");
 }
 
 #[test]
-fn another_files_private_swift_function_is_never_the_call() {
+fn rit_another_files_private_swift_function_is_never_the_call() {
     let graph = Graph::index(&[
         (
             "App/Prefs.swift",

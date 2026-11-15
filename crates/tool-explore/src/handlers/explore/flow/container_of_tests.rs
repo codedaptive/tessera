@@ -4,7 +4,7 @@ use ::shared::EdgeKind;
 use ::shared::NodeKind;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn lexical_owner_comes_from_contains_not_a_call_edge() {
+fn rit_lexical_owner_comes_from_contains_not_a_call_edge() {
     let mut class = sym("Owner", 1, 10);
     class.kind = NodeKind::Class;
     let child = sym("run", 2, 3);

@@ -17,7 +17,7 @@ fn two_files(label: &str) -> IndexedRepo {
 }
 
 #[test]
-fn a_poisoned_slot_leaves_explore_answering_untracked_and_stays_poisoned() {
+fn rit_a_poisoned_slot_leaves_explore_answering_untracked_and_stays_poisoned() {
     let repo = two_files("explore-session-poison");
     let root = repo.root();
     let s = session(&engine(), root);
@@ -34,7 +34,7 @@ fn a_poisoned_slot_leaves_explore_answering_untracked_and_stays_poisoned() {
 }
 
 #[test]
-fn an_unknown_value_in_the_slot_is_kept_and_explore_answers_untracked() {
+fn rit_an_unknown_value_in_the_slot_is_kept_and_explore_answers_untracked() {
     let repo = two_files("explore-session-unknown");
     let root = repo.root();
     let s = session(&engine(), root);
@@ -51,7 +51,7 @@ fn an_unknown_value_in_the_slot_is_kept_and_explore_answers_untracked() {
 }
 
 #[test]
-fn an_unknown_value_is_never_dropped_by_explore() {
+fn rit_an_unknown_value_is_never_dropped_by_explore() {
     let repo = two_files("explore-session-drop");
     let root = repo.root();
     let drops = Arc::new(AtomicUsize::new(0));
@@ -65,8 +65,8 @@ fn an_unknown_value_is_never_dropped_by_explore() {
 }
 
 #[test]
-fn a_bare_call_stays_untracked_beside_a_session_with_history() {
-    if opted_in("tool_explore_session_slot::a_bare_call_stays_untracked_beside_a_session_with_history") {
+fn rit_a_bare_call_stays_untracked_beside_a_session_with_history() {
+    if opted_in("tool_explore_session_slot::rit_a_bare_call_stays_untracked_beside_a_session_with_history") {
         return;
     }
     let repo = two_files("explore-session-bare");
@@ -81,7 +81,7 @@ fn a_bare_call_stays_untracked_beside_a_session_with_history() {
 }
 
 #[test]
-fn explore_writes_nothing_to_the_wire_but_its_text() {
+fn rit_explore_writes_nothing_to_the_wire_but_its_text() {
     let repo = two_files("explore-session-wire");
     let root = repo.root();
     let s = session(&engine(), root);

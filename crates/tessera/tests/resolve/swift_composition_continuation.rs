@@ -34,7 +34,7 @@ const STORE: &str = "extension StatusEditor {
 
 #[test]
 #[ignore = "kernel: the `&` continuation lines are a parse error the kernel defers to the wasm extractor (which joins them first), and this crate has no wasm extractor"]
-fn a_type_with_a_composition_typealias_resolves_its_calls_and_composed_protocols() {
+fn rit_a_type_with_a_composition_typealias_resolves_its_calls_and_composed_protocols() {
     let g = Graph::index(&[
         ("Sources/Editor/Services.swift", SERVICES),
         ("Sources/Editor/EditorStore.swift", STORE),

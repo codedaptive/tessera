@@ -12,7 +12,7 @@ use super::cross_file_paths::cross_file_paths;
 use super::test_index::TestIndex;
 
 #[test]
-fn far_files_first_seen_without_contains_or_the_file_itself() {
+fn rit_far_files_first_seen_without_contains_or_the_file_itself() {
     let rs = Language::Rust;
     let nodes = [
         node("a1", K::Function, "a1", "a1", "a.rs", rs, 1),

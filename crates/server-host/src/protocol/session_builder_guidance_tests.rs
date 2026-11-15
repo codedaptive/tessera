@@ -25,7 +25,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 #[test]
-fn building_names_the_outcome_root_and_is_exact_success_text_without_running_the_tool() {
+fn rit_building_names_the_outcome_root_and_is_exact_success_text_without_running_the_tool() {
     let tmp = TempDir::new("ensure-building-note");
     let root = tmp.join("plain");
     let inside = root.join("src");
@@ -41,7 +41,7 @@ fn building_names_the_outcome_root_and_is_exact_success_text_without_running_the
 }
 
 #[test]
-fn only_a_decoded_rebuild_mode_record_at_the_outcome_root_bypasses_the_building_note() {
+fn rit_only_a_decoded_rebuild_mode_record_at_the_outcome_root_bypasses_the_building_note() {
     let tmp = TempDir::new("ensure-building-rebuild-mode");
     let root = tmp.join("plain");
     let inside = root.join("src");
@@ -79,7 +79,7 @@ fn only_a_decoded_rebuild_mode_record_at_the_outcome_root_bypasses_the_building_
 }
 
 #[test]
-fn an_explicit_none_worktree_gets_exact_guidance_for_the_requested_interior_path() {
+fn rit_an_explicit_none_worktree_gets_exact_guidance_for_the_requested_interior_path() {
     let tmp = TempDir::new("ensure-explicit-worktree-note");
     let worktree = tmp.join("named-worktree");
     let inside = tmp.join("src");
@@ -97,7 +97,7 @@ fn an_explicit_none_worktree_gets_exact_guidance_for_the_requested_interior_path
 }
 
 #[test]
-fn fieldless_none_finds_the_nearest_git_root_for_main_and_linked_worktree_interiors() {
+fn rit_fieldless_none_finds_the_nearest_git_root_for_main_and_linked_worktree_interiors() {
     let tmp = TempDir::new("ensure-none-git-stat");
     let root = init_repo(&tmp.join("main"));
     let linked = tmp.join("linked");
@@ -114,7 +114,7 @@ fn fieldless_none_finds_the_nearest_git_root_for_main_and_linked_worktree_interi
 }
 
 #[test]
-fn fieldless_none_does_not_name_an_outer_repository_when_an_inner_git_entry_is_nearer() {
+fn rit_fieldless_none_does_not_name_an_outer_repository_when_an_inner_git_entry_is_nearer() {
     let tmp = TempDir::new("ensure-none-nearest-git");
     let outer = init_repo(&tmp.join("outer"));
     let nested = init_repo(&outer.join("nested"));
@@ -126,7 +126,7 @@ fn fieldless_none_does_not_name_an_outer_repository_when_an_inner_git_entry_is_n
 
 #[cfg(unix)]
 #[test]
-fn fieldless_none_finds_the_real_git_root_through_a_symlink_with_a_missing_tail() {
+fn rit_fieldless_none_finds_the_real_git_root_through_a_symlink_with_a_missing_tail() {
     use std::os::unix::fs::symlink;
 
     let tmp = TempDir::new("ensure-none-symlink-tail");
@@ -141,7 +141,7 @@ fn fieldless_none_finds_the_real_git_root_through_a_symlink_with_a_missing_tail(
 }
 
 #[test]
-fn unbuilt_unsafe_and_failed_notes_are_exact_success_text_and_take_priority_over_worktree() {
+fn rit_unbuilt_unsafe_and_failed_notes_are_exact_success_text_and_take_priority_over_worktree() {
     let tmp = TempDir::new("ensure-unbuilt-notes");
     let root = tmp.join("plain");
     let inside = root.join("src");
@@ -165,7 +165,7 @@ fn unbuilt_unsafe_and_failed_notes_are_exact_success_text_and_take_priority_over
 }
 
 #[test]
-fn later_ready_or_fieldless_none_clears_both_kinds_of_remembered_guidance() {
+fn rit_later_ready_or_fieldless_none_clears_both_kinds_of_remembered_guidance() {
     let tmp = TempDir::new("ensure-clears-guidance");
     let inside = tmp.join("plain/src");
     std::fs::create_dir_all(&inside).unwrap();
@@ -208,7 +208,7 @@ fn later_ready_or_fieldless_none_clears_both_kinds_of_remembered_guidance() {
 }
 
 #[test]
-fn changing_none_metadata_replaces_the_other_guidance_kind_in_the_shared_engine() {
+fn rit_changing_none_metadata_replaces_the_other_guidance_kind_in_the_shared_engine() {
     let tmp = TempDir::new("ensure-replaces-guidance");
     let inside = tmp.join("plain/src");
     std::fs::create_dir_all(&inside).unwrap();
@@ -245,7 +245,7 @@ fn changing_none_metadata_replaces_the_other_guidance_kind_in_the_shared_engine(
 }
 
 #[test]
-fn an_own_index_that_appears_after_guidance_wins_over_either_remembered_note() {
+fn rit_an_own_index_that_appears_after_guidance_wins_over_either_remembered_note() {
     for unbuilt in [false, true] {
         let tmp = TempDir::new("ensure-index-appears-after");
         let root = init_repo(&tmp.join("repo"));
@@ -304,7 +304,7 @@ impl ProjectBuilder for MaterializingBuilder {
 }
 
 #[test]
-fn an_own_index_created_during_ensure_is_selected_before_remembered_none_guidance() {
+fn rit_an_own_index_created_during_ensure_is_selected_before_remembered_none_guidance() {
     let tmp = TempDir::new("ensure-index-appears-during");
     let root = init_repo(&tmp.join("repo"));
     let recording = Arc::new(RecordingBuilder::default());

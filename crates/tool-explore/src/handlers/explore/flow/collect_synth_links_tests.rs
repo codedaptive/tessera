@@ -4,7 +4,7 @@ use ::shared::EdgeKind;
 use ::shared::Provenance;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn two_node_synthesized_links_survive_without_a_three_node_flow() {
+fn rit_two_node_synthesized_links_survive_without_a_three_node_flow() {
     let a = sym("alpha", 1, 2);
     let b = sym("beta", 3, 4);
     let mut e = edge("alpha", "beta", EdgeKind::Calls);

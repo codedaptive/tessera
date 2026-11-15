@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 #[test]
-fn opens_projects_from_their_index_and_without_a_builder_has_none() {
+fn rit_opens_projects_from_their_index_and_without_a_builder_has_none() {
     let tmp = TempDir::new("serve-engine-plain");
     let engine = serve_engine(ToolRegistry::new(), Some(Duration::from_secs(7)), None);
     assert!(engine.builder.is_none());

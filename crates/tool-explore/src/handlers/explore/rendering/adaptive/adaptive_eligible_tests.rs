@@ -6,7 +6,7 @@ use crate::handlers::explore::flow::ExploreFlow;
 use crate::handlers::explore::flow::FlowStep;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn explicit_anchors_and_disabled_adaptation_bypass_even_an_oversize_spine_file() {
+fn rit_explicit_anchors_and_disabled_adaptation_bypass_even_an_oversize_spine_file() {
     let fixture = TestProject::with_rows("adaptive-admission", &[], &[], &[], false);
     let project = fixture.open();
     let mut g = gather();

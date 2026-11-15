@@ -20,7 +20,7 @@ fn run(env: &ServeEnv) -> (i32, SharedOut, String) {
 }
 
 #[test]
-fn a_closed_stdin_after_ready_exits_zero() {
+fn rit_a_closed_stdin_after_ready_exits_zero() {
     let tmp = TempDir::new("builder-cmd-ready");
     let (code, out, err) = run(&env_for(&tmp.join("state")));
     assert_eq!(code, 0, "{err}");
@@ -36,7 +36,7 @@ fn a_closed_stdin_after_ready_exits_zero() {
 }
 
 #[test]
-fn a_state_dir_that_cannot_be_made_exits_two() {
+fn rit_a_state_dir_that_cannot_be_made_exits_two() {
     let tmp = TempDir::new("builder-cmd-file");
     let file = tmp.join("file");
     std::fs::write(&file, "not a folder").unwrap();

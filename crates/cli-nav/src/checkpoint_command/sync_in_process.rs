@@ -26,10 +26,9 @@ impl Drop for HeldWriterLock {
 }
 
 /// Takes the index's writer lock and syncs the whole tree with git state. A lock another writer holds is
-/// `LockContended`; a lock or sync error is `Failed` with its text. The machine server answers no sync request
-/// (server-host `Session::dispatch` serves `codegraph/releaseProject` and MCP only), so the sync is never routed to
-/// its builder, and the server is not asked to release the project first: while a builder holds the writer lock,
-/// every round is `LockContended` until the bound.
+/// `LockContended`; a lock or sync error is `Failed` with its text. This is the in-process path `route_sync`
+/// takes when no machine server answers or it does not route the sync; the server is not asked to release the
+/// project first, so while a builder holds the writer lock the round is `LockContended`.
 pub(crate) fn sync_in_process(root: &Path) -> Result<(), FreshSyncFailure> {
     let db = canonical_with_missing_tail(&database_path(root));
     let acquired = try_acquire_writer_lock_at_path(root, &db.with_file_name(WRITER_LOCK_FILE), "sync", || {

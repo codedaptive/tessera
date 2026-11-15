@@ -1,6 +1,7 @@
 //! The fork's default-indexing init flow.
 
-use super::{build_index, effective_home, init_data_dir_notice, offer_watch_fallback, update_index_error_log, with_index_writer};
+use ::cli_support::effective_home;
+use super::{build_index, init_data_dir_notice, offer_watch_fallback, update_index_error_log, with_index_writer};
 use crate::index_support::print_index_result;
 use crate::index_support::{IndexOptions, LogStyle};
 use ::cli_support::{clack_intro, clack_log, clack_outro, ClackLevel, Glyphs};

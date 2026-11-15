@@ -9,7 +9,6 @@ use ::watch_sync::WatchSyncError;
 fn the_kinds_of_later_features_are_not_available_yet() {
     let (shared, _) = idle_shared("run-job-later");
     for (kind, name) in [
-        (JobKind::Seed, "seed"),
         (JobKind::Recover, "recover"),
         (JobKind::Teardown, "teardown"),
         (JobKind::Housekeeping, "housekeeping"),
@@ -51,4 +50,15 @@ fn the_maintenance_kinds_run_as_maintenance_jobs_and_record_their_step_by_id() {
         assert!(shared.lock().maintenance.contains_key(id), "{kind:?} recorded its step");
     }
     assert_eq!(shared.lock().maintenance["m1"], StepOutcome::Done("removed 0 finished rows".into()));
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_seed_job_without_source_fails_with_the_missing_source_error() {
+        let (shared, _) = idle_shared("run-job-seed-no-source");
+        let job = QueuedJob { id: "x".into(), kind: JobKind::Seed, root: "/r".into(), paths: vec![], also_roots: vec![], attempt: 0, not_before_ms: 0 };
+        assert_eq!(run_job(&shared, &job), Err(WatchSyncError::Failed("a seed job names no source".into())));
+    }
 }

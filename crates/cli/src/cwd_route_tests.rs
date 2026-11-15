@@ -51,6 +51,19 @@ mod integration {
     }
 
     #[test]
+    fn rit_grep_blast_and_suspects_reach_their_tool_forms() {
+        let (code, out, err) = routed("grep", &[]);
+        assert_eq!((code, out.as_str()), (1, ""));
+        assert!(err.contains("usage: tessera grep <pattern>"), "{err}");
+        let (code, out, err) = routed("blast", &["foo"]);
+        assert_eq!((code, out.as_str()), (1, ""));
+        assert_eq!(err, "error: too many arguments for 'blast'. Expected 0 arguments but got 1.\n");
+        let (code, out, err) = routed("suspects", &[]);
+        assert_eq!((code, out.as_str()), (1, ""));
+        assert!(err.starts_with("✗ No CodeGraph index at or above /tessera-cli-route-tests-no-index."), "{err}");
+    }
+
+    #[test]
     fn rit_status_and_checkpoint_keep_their_own_commands() {
         let (_, status_help, _) = routed("status", &["--help"]);
         let (_, checkpoint_help, _) = routed("checkpoint", &["--help"]);

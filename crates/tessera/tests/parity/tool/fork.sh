@@ -41,9 +41,13 @@ case "$verb" in
   sync)
     cd "$1" && fork_env node "$bin" sync . ;;
   query)
-    # The neutral tool names are the MCP tools' (codegraph_<name>); only search has another CLI name.
+    # The neutral tool names are the MCP tools' (codegraph_<name>) or the CLI command's own; two have another CLI
+    # name: search is `query`, and cli-explore is `explore` (named apart from the MCP explore rows' answers).
     dir=$1; name=$2; shift 2
-    [ "$name" = search ] && name=query
+    case "$name" in
+      search) name=query ;;
+      cli-explore) name=explore ;;
+    esac
     cd "$dir" && fork_env node "$bin" "$name" "$@" ;;
   mcp-query)
     fork_env node "$here/fork_mcp_query.mjs" "$@" ;;

@@ -197,7 +197,7 @@ fn texts(out: &AdaptiveSource) -> Vec<&str> {
 }
 
 #[test]
-fn each_signature_is_the_name_bearing_line_within_four_lines_numbered_and_trimmed() {
+fn rit_each_signature_is_the_name_bearing_line_within_four_lines_numbered_and_trimmed() {
     let store = family_store("adaptive-numbered");
     let out = adaptive_source(
         &store,
@@ -220,7 +220,7 @@ fn each_signature_is_the_name_bearing_line_within_four_lines_numbered_and_trimme
 }
 
 #[test]
-fn unnumbered_signatures_are_trimmed_with_no_line_number() {
+fn rit_unnumbered_signatures_are_trimmed_with_no_line_number() {
     let store = family_store("adaptive-unnumbered");
     let out = adaptive_source(
         &store,
@@ -243,7 +243,7 @@ fn unnumbered_signatures_are_trimmed_with_no_line_number() {
 }
 
 #[test]
-fn a_symbol_whose_name_is_absent_from_four_lines_is_signed_by_its_start_line() {
+fn rit_a_symbol_whose_name_is_absent_from_four_lines_is_signed_by_its_start_line() {
     let store = family_store("adaptive-fallback");
     let out = adaptive_source(
         &store,
@@ -262,7 +262,7 @@ fn a_symbol_whose_name_is_absent_from_four_lines_is_signed_by_its_start_line() {
 }
 
 #[test]
-fn a_blank_signature_is_not_emitted() {
+fn rit_a_blank_signature_is_not_emitted() {
     let store = family_store("adaptive-blank");
     let out = adaptive_source(
         &store,
@@ -277,7 +277,7 @@ fn a_blank_signature_is_not_emitted() {
 }
 
 #[test]
-fn signatures_past_the_cap_are_dropped_and_counted() {
+fn rit_signatures_past_the_cap_are_dropped_and_counted() {
     let mut text = vec!["export class Child extends Base {".to_string()];
     let mut nodes = vec![sym("child:Child", "Child", NodeKind::Class, CHILD, 1, 14)];
     for i in 0..13u32 {
@@ -301,7 +301,7 @@ fn signatures_past_the_cap_are_dropped_and_counted() {
 }
 
 #[test]
-fn only_the_verbatim_unindented_signature_proves_its_span() {
+fn rit_only_the_verbatim_unindented_signature_proves_its_span() {
     let store = family_store("adaptive-proof");
     let out = adaptive_source(
         &store,
@@ -333,7 +333,7 @@ fn with_adaptive_off_the_file_takes_no_adaptive_path() {
 }
 
 #[test]
-fn a_file_holding_the_flow_spine_is_not_adaptive() {
+fn rit_a_file_holding_the_flow_spine_is_not_adaptive() {
     let store = family_store("adaptive-spine");
     let run = child_nodes().remove(1);
     let out = adaptive_source(&store, child_nodes(), CHILD_TEXT, vec![run], true, true);
@@ -341,7 +341,7 @@ fn a_file_holding_the_flow_spine_is_not_adaptive() {
 }
 
 #[test]
-fn a_file_without_a_sibling_relation_is_not_adaptive() {
+fn rit_a_file_without_a_sibling_relation_is_not_adaptive() {
     let store = TestProject::with_rows("adaptive-no-sibling", &child_nodes(), &[], &[], false);
     let out = adaptive_source(
         &store,

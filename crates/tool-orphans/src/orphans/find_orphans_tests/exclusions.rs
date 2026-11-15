@@ -17,7 +17,7 @@ fn test_path_and_name_take_precedence_over_entry_and_count_once() {
 }
 
 #[test]
-fn parser_excludes_rust_and_swift_test_attributes_not_comments() {
+fn rit_parser_excludes_rust_and_swift_test_attributes_not_comments() {
     let store = FakeStore { nodes: vec![
         node("a", "smoke", "function", "a.rs", 2, 2, "rust"),
         node("b", "live", "function", "a.rs", 4, 4, "rust"),
@@ -33,7 +33,7 @@ fn parser_excludes_rust_and_swift_test_attributes_not_comments() {
 }
 
 #[test]
-fn nested_test_and_cfg_test_module_are_excluded() {
+fn rit_nested_test_and_cfg_test_module_are_excluded() {
     let store = FakeStore { nodes: vec![
         node("t", "testOuter", "function", "a.rs", 1, 5, "rust"),
         node("h", "helper", "function", "a.rs", 3, 3, "rust"),
@@ -79,7 +79,7 @@ fn nested_runtime_names_are_not_entry_points() {
 }
 
 #[test]
-fn swift_main_type_and_its_main_are_entries() {
+fn rit_swift_main_type_and_its_main_are_entries() {
     let mut store = FakeStore { nodes: vec![node("app", "App", "struct", "app.swift", 1, 3, "swift"), node("main", "main", "method", "app.swift", 2, 2, "swift")], ..Default::default() };
     store.parents.insert("main".into(), vec!["app".into()]);
     let mut io = FakeIo::default(); io.sources.insert("app.swift".into(), "@main struct App {\n static func main() {}\n}\n".into());
@@ -130,7 +130,7 @@ fn external_requirements_exclude_listed_members_and_preserve_unlisted_bases() {
 }
 
 #[test]
-fn swift_protocol_requirement_is_taken_from_parsed_body() {
+fn rit_swift_protocol_requirement_is_taken_from_parsed_body() {
     let mut store = FakeStore { nodes: vec![node("type", "Server", "struct", "a.swift", 1, 4, "swift"), node("method", "serve", "method", "a.swift", 2, 2, "swift"), node("protocol", "Serving", "interface", "p.swift", 1, 3, "swift")], ..Default::default() };
     store.parents.insert("method".into(), vec!["type".into()]); store.conformances.insert("type".into(), vec!["protocol".into()]);
     let mut io = FakeIo::default(); io.sources.insert("a.swift".into(), "struct Server {\n func serve() {}\n}\n".into()); io.sources.insert("p.swift".into(), "protocol Serving {\n func serve()\n}\n".into());

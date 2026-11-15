@@ -57,7 +57,7 @@ fn text(repo: &IndexedRepo, focus: &[&str], args: Value) -> String {
 }
 
 #[test]
-fn text_groups_hits_under_symbols() {
+fn rit_text_groups_hits_under_symbols() {
     require_rg();
     let repo = repo();
     let answer = text(&repo, &[], json!({"pattern":"Needle"}));
@@ -68,7 +68,7 @@ fn text_groups_hits_under_symbols() {
 }
 
 #[test]
-fn json_has_fork_key_order_and_strict_flag() {
+fn rit_json_has_fork_key_order_and_strict_flag() {
     require_rg();
     let repo = repo();
     let answer = text(
@@ -96,7 +96,7 @@ fn json_has_fork_key_order_and_strict_flag() {
 }
 
 #[test]
-fn cross_file_exact_match_is_questionable_and_strict_drops_it() {
+fn rit_cross_file_exact_match_is_questionable_and_strict_drops_it() {
     require_rg();
     let repo = IndexedRepo::new(
         "grep-questionable",
@@ -138,7 +138,7 @@ fn cross_file_exact_match_is_questionable_and_strict_drops_it() {
 }
 
 #[test]
-fn json_answer_matches_the_complete_fork_text() {
+fn rit_json_answer_matches_the_complete_fork_text() {
     require_rg();
     let repo = IndexedRepo::new("grep-json-golden", &[("a.ts", "// needle\n")]);
     let answer = text(&repo, &[], json!({"pattern":"needle", "json":true}));
@@ -174,7 +174,7 @@ fn json_answer_matches_the_complete_fork_text() {
 }
 
 #[test]
-fn ignore_case_and_fixed_are_forwarded() {
+fn rit_ignore_case_and_fixed_are_forwarded() {
     require_rg();
     let repo = repo();
     let answer = text(
@@ -188,7 +188,7 @@ fn ignore_case_and_fixed_are_forwarded() {
 }
 
 #[test]
-fn in_scope_and_unknown_prefix_guidance() {
+fn rit_in_scope_and_unknown_prefix_guidance() {
     require_rg();
     let repo = repo();
     let answer = text(
@@ -209,7 +209,7 @@ fn in_scope_and_unknown_prefix_guidance() {
 }
 
 #[test]
-fn focus_reports_outside_hits_and_repo_scope_lifts_it() {
+fn rit_focus_reports_outside_hits_and_repo_scope_lifts_it() {
     require_rg();
     let repo = repo();
     let answer = text(&repo, &["src/inside"], json!({"pattern":"needleXfoo"}));
@@ -227,7 +227,7 @@ fn focus_reports_outside_hits_and_repo_scope_lifts_it() {
 }
 
 #[test]
-fn zero_hits_explain_the_index_was_searched() {
+fn rit_zero_hits_explain_the_index_was_searched() {
     require_rg();
     let repo = repo();
     let answer = text(&repo, &[], json!({"pattern":"neverfound"}));
@@ -239,7 +239,7 @@ fn zero_hits_explain_the_index_was_searched() {
 }
 
 #[test]
-fn invalid_inputs_are_success_shaped_guidance() {
+fn rit_invalid_inputs_are_success_shaped_guidance() {
     let repo = repo();
     assert_eq!(
         text(&repo, &[], json!({"pattern":null})),
@@ -253,7 +253,7 @@ fn invalid_inputs_are_success_shaped_guidance() {
 }
 
 #[test]
-fn edited_indexed_file_is_a_stale_unattributed_group() {
+fn rit_edited_indexed_file_is_a_stale_unattributed_group() {
     require_rg();
     let repo = repo();
     std::fs::write(

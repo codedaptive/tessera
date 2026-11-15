@@ -36,3 +36,18 @@ fn a_hold_is_live_only_for_its_own_generation_while_open_and_owned() {
     state.hold_mut("/r", 3).unwrap().closed = true;
     assert!(!state.is_live("/r", 3));
 }
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_a_seed_a_previous_builder_left_waiting_counts_as_building() {
+        let dir = temp_dir("service-state-left-seed");
+        {
+            let mut queue = BuilderQueue::open(&dir, Arc::new(SystemClock)).unwrap();
+            queue.enqueue_with_also_roots(JobKind::Seed, "/seeded", &[], &["/source".to_string()]).unwrap();
+        }
+        let state = ServiceState::new(BuilderQueue::open(&dir, Arc::new(SystemClock)).unwrap());
+        assert_eq!(state.building.iter().collect::<Vec<_>>(), ["/seeded"]);
+    }
+}

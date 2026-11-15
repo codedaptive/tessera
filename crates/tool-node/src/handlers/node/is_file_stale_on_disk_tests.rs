@@ -30,13 +30,13 @@ fn project(label: &str, size: u64, modified_at: i64, now: &str) -> TestProject {
 }
 
 #[test]
-fn the_same_size_and_mtime_is_fresh_without_reading() {
+fn rit_the_same_size_and_mtime_is_fresh_without_reading() {
     let project = project("stale-stat", 10, 5_000, "fn z() {}\n");
     assert!(!is_file_stale_on_disk(&project.open(), "src/a.rs"));
 }
 
 #[test]
-fn a_new_stat_is_stale_only_when_the_content_changed() {
+fn rit_a_new_stat_is_stale_only_when_the_content_changed() {
     let changed = project("stale-changed", 1, 1, "fn b() {}\nfn c() {}\n");
     assert!(is_file_stale_on_disk(&changed.open(), "src/a.rs"));
     let rewritten = project("stale-rewritten", 1, 1, INDEXED);
@@ -44,7 +44,7 @@ fn a_new_stat_is_stale_only_when_the_content_changed() {
 }
 
 #[test]
-fn no_record_or_no_file_is_not_stale() {
+fn rit_no_record_or_no_file_is_not_stale() {
     let project = project("stale-none", 1, 1, "fn b() {}\n");
     assert!(!is_file_stale_on_disk(&project.open(), "src/b.rs"));
     std::fs::remove_file(project.root().join("src/a.rs")).unwrap();

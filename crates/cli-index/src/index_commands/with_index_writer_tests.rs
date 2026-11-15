@@ -6,7 +6,7 @@ use ::host_lock::writer::read_writer_lock;
 use ::host_lock::writer::WRITER_LOCK_FILE;
 
 #[test]
-fn command_owns_the_writer_for_work_and_releases_it_on_error() {
+fn zit_command_owns_the_writer_for_work_and_releases_it_on_error() {
     let tmp = TempDir::new("cli-writer");
     let db_path = canonical_with_missing_tail(&database_path(&tmp.path));
     let error = with_index_writer(&tmp.path, &db_path, "sync", || -> std::io::Result<()> {
@@ -18,7 +18,7 @@ fn command_owns_the_writer_for_work_and_releases_it_on_error() {
 }
 
 #[test]
-fn selected_target_writer_is_released_where_taken_after_retarget() {
+fn zit_selected_target_writer_is_released_where_taken_after_retarget() {
     // `.codegraph` is a symlink to the selected folder; the work relinks it to another folder before failing, and
     // the release must still remove the writer lock from the folder it was taken in.
     let tmp = TempDir::new("cli-writer-retarget");

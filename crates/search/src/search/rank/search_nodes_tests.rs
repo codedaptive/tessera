@@ -34,7 +34,7 @@ fn limit(limit: usize) -> SearchOptions {
 }
 
 #[test]
-fn without_a_sidecar_like_finds_camel_case_parts_and_fuzzy_finds_typos() {
+fn rit_without_a_sidecar_like_finds_camel_case_parts_and_fuzzy_finds_typos() {
     let nodes = [
         node("1", "signInWithGoogle", "a.rs"),
         node("2", "getUser", "b.rs"),
@@ -54,7 +54,7 @@ fn without_a_sidecar_like_finds_camel_case_parts_and_fuzzy_finds_typos() {
 }
 
 #[test]
-fn an_exact_name_cut_off_by_the_fts_fetch_is_supplemented_and_ranked_first() {
+fn rit_an_exact_name_cut_off_by_the_fts_fetch_is_supplemented_and_ranked_first() {
     // 100 nodes `getBeanX<i>` tie with `getBean` on bm25 and come first in row order, so the FTS fetch of
     // max(1 * 5, 100) rows stops before `getBean`; the supplement brings it back and the name bonus puts it on top.
     let mut nodes: Vec<Node> = (0..100)
@@ -73,7 +73,7 @@ fn an_exact_name_cut_off_by_the_fts_fetch_is_supplemented_and_ranked_first() {
 }
 
 #[test]
-fn an_empty_query_keeps_the_filter_only_order_and_length() {
+fn rit_an_empty_query_keeps_the_filter_only_order_and_length() {
     let nodes: Vec<Node> = (0..7)
         .map(|i| node(&format!("n{i}"), &format!("name{}", 6 - i), "a.rs"))
         .collect();
@@ -85,7 +85,7 @@ fn an_empty_query_keeps_the_filter_only_order_and_length() {
 }
 
 #[test]
-fn a_filter_only_query_is_rescored_with_the_raw_query_and_cut() {
+fn rit_a_filter_only_query_is_rescored_with_the_raw_query_and_cut() {
     let nodes = [
         of_kind(NodeKind::Class, node("c1", "Zeta", "a.rs")),
         node("f", "alpha", "a.rs"),
@@ -100,7 +100,7 @@ fn a_filter_only_query_is_rescored_with_the_raw_query_and_cut() {
 }
 
 #[test]
-fn a_deprioritized_path_loses_to_the_same_name_elsewhere() {
+fn rit_a_deprioritized_path_loses_to_the_same_name_elsewhere() {
     let nodes = [
         node("v", "render", "vendor/lib.rs"),
         node("s", "render", "src/app.rs"),
@@ -115,7 +115,7 @@ fn a_deprioritized_path_loses_to_the_same_name_elsewhere() {
 }
 
 #[test]
-fn a_discarded_sidecar_is_dropped_and_the_search_falls_back() {
+fn rit_a_discarded_sidecar_is_dropped_and_the_search_falls_back() {
     let nodes = [node("1", "signInWithGoogle", "a.rs")];
     let mut index = RankIndex::new("search-discarded", &nodes, true);
     let db = index.dir.join("tessera.db");

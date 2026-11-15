@@ -5,7 +5,7 @@ use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
 
 #[test]
-fn globs_bring_only_what_the_walked_module_passes_on() {
+fn rit_globs_bring_only_what_the_walked_module_passes_on() {
     let g = Graph::index(&[
         ("Cargo.toml", "[workspace]\nmembers = [\"app\", \"core\", \"dioxus\", \"hooks\", \"rsx\"]\n"),
         ("dioxus/Cargo.toml", "[package]\nname = \"dioxus\"\n[dependencies]\ndioxus-core = { path = \"../core\" }\ndioxus-hooks = { path = \"../hooks\" }\n"),

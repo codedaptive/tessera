@@ -10,7 +10,7 @@
 use crate::support::e2e::Graph;
 
 #[test]
-fn a_builtin_method_call_never_lands_on_another_files_closure_of_its_name() {
+fn rit_a_builtin_method_call_never_lands_on_another_files_closure_of_its_name() {
     let graph = Graph::index(&[
         (
             "seed.ts",
@@ -32,7 +32,7 @@ fn a_builtin_method_call_never_lands_on_another_files_closure_of_its_name() {
 }
 
 #[test]
-fn java_an_annotation_or_a_type_is_not_a_method_whose_name_differs_only_in_case() {
+fn rit_java_an_annotation_or_a_type_is_not_a_method_whose_name_differs_only_in_case() {
     let graph = Graph::index(&[
         (
             "src/main/java/app/CharPredicate.java",

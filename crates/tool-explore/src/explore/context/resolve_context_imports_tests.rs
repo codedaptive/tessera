@@ -7,7 +7,7 @@ use ::tool_support::project::test_project::node;
 use ::tool_support::project::test_project::TestProject;
 use ::search::search::rank::SearchResult;
 #[test]
-fn import_nodes_are_replaced_with_their_actual_definitions() {
+fn rit_import_nodes_are_replaced_with_their_actual_definitions() {
     let import = node("Alias", NodeKind::Import, "src/a.rs", Language::Rust);
     let def = node("Actual", NodeKind::Function, "src/b.rs", Language::Rust);
     let edge = Edge {

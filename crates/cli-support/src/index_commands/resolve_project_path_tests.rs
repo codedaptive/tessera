@@ -4,7 +4,7 @@ use ::store::location::database_path;
 use ::store::Store;
 
 #[test]
-fn finds_the_schema_bearing_parent_or_returns_the_original_absolute_path() {
+fn rit_finds_the_schema_bearing_parent_or_returns_the_original_absolute_path() {
     let tmp = TempDir::new("cli-project-path");
     let root = tmp.join("repo"); let child = root.join("child");
     std::fs::create_dir_all(&child).unwrap();
