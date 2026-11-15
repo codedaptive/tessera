@@ -193,6 +193,13 @@ fn blast_rows_map_to_fork_mcp_arguments() {
     assert_maps("blast", "last-commit", json!({}));
 }
 
+#[test]
+fn zit_orphans_rows_map_to_fork_mcp_arguments() {
+    assert_maps("orphans", "base", json!({"base": "df3fc8295"}));
+    assert_maps("orphans", "base-json", json!({"base": "df3fc8295", "format": "json"}));
+    assert_maps("orphans", "older-base", json!({"base": "327bdf570"}));
+}
+
 /// Each `--fresh` row reaches MCP as its plain row's arguments with `fresh: true` (parity-route-served-2, contract 1).
 #[test]
 fn fresh_rows_map_to_mcp_with_fresh_true() {

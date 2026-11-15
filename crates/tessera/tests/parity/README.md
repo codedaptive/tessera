@@ -40,7 +40,8 @@ before any run folder or comparison. A release build is recognised by its symbol
 local symbol); a binary that lists one is refused as a debug build. The check holds for a copy of the binary. The driver of a
 counted run exports `PARITY_BURNDOWN` for `run-harness.sh` as well as for `compare.sh`. The fork side is never gated.
 
-Each served query (status, files, search, callers, callees, impact, node, explore, grep, blast, suspects) goes
+Each served query (status, files, search, callers, callees, impact, node, explore, grep, blast, orphans,
+suspects) goes
 through `TESSERA_BIN botlink call <tool> '<json>'`, launched from the corpus clone with that clone as `projectPath`;
 a `--fresh` row is sent as `fresh: true`. The adapter unwraps MCP text, without hiding differences from the fork's
 MCP output. The `-j` rows of search, callers, impact, files and status instead run Tessera's CLI (`query`,
@@ -59,8 +60,8 @@ index answer is `init`'s output, kept at `raw/index/build.txt` like the fork's; 
 not skipped, and differs because `init` prints no fork phase lines.
 
 A query the adapter skips (exit 4) leaves no answer file. `<out>/skipped.tsv` starts with
-`# tool<TAB>query<TAB>reason` and records unsupported tools; Tessera's run lists the five CLI-only rows and the
-orphans rows (`not served: <tool>`).
+`# tool<TAB>query<TAB>reason` and records unsupported tools; Tessera's run lists the five CLI-only rows
+(`not served: <tool>`).
 `--only-queries` also lists every omitted scenario as `not run (--only-queries)`. A run with no skips removes an
 old skip list. The comparer reads both sets' skip lists: a listed missing answer is SKIPPED, and a key either
 list names that neither set answers is also SKIPPED once, with the left reason taking precedence. Thus CLI-only
@@ -362,7 +363,7 @@ run exits non-zero when any language failed.
 ### Queries per language
 
 `lang-queries.tsv` is the query set of `queries.tsv` (same tools, same `--fresh`/`--checkpoint` variants; the five
-CLI-only rows run on the corpus only) with the
+CLI-only rows run on the corpus only; its orphans row reaches Tessera too, over botlink like the corpus's) with the
 corpus's symbols replaced by `{TYPE}`, `{FUNC}`, `{FILE}` and `{DIR}`; `lang-symbols.tsv` fills them per language with
 symbols chosen from the sample (indexed with the fork, then read in the source). Rows naming one language add its
 correct-answer queries. Impact runs at depth 1 and grep inside `{DIR}`, so a small sample's answers do not repeat

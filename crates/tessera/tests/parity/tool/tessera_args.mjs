@@ -1,4 +1,4 @@
-// Tessera serves eleven MCP tools plus checkpoint; an unserved tool's row is skipped before any routing.
+// Tessera serves twelve MCP tools plus checkpoint; an unserved tool's row is skipped before any routing.
 // Every checkpoint row goes to Tessera's CLI `checkpoint` command (its --fresh syncs in process, S-135).
 // The CLI-only rows (cli-explore, context, affected, implementations, cycles) have no MCP tool: each goes to the
 // Tessera CLI command in cliOnly, compared CLI to CLI. None is in `served` yet, so each skips `not served: <tool>`;
@@ -9,7 +9,8 @@
 import { mcpArgs } from './mcp_args.mjs';
 
 const served = new Set([
-  'status', 'files', 'search', 'callers', 'callees', 'impact', 'node', 'explore', 'grep', 'blast', 'suspects', 'checkpoint',
+  'status', 'files', 'search', 'callers', 'callees', 'impact', 'node', 'explore', 'grep', 'blast', 'orphans', 'suspects',
+  'checkpoint',
 ]);
 
 // CLI-only tool -> Tessera CLI command; cli-explore is named apart from the MCP explore rows.
