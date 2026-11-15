@@ -87,7 +87,9 @@ mod root_key;
 mod run_job;
 mod run_jobs;
 mod seed_job;
+mod seed_job_with;
 mod seed_or_build;
+mod seed_or_build_with;
 mod service_shared;
 mod service_state;
 mod start_hold_watch;
@@ -262,7 +264,11 @@ mod run_jobs_tests;
 #[cfg(test)]
 mod seed_job_tests;
 #[cfg(test)]
+mod seed_job_with_tests;
+#[cfg(test)]
 mod seed_or_build_tests;
+#[cfg(test)]
+mod seed_or_build_with_tests;
 #[cfg(test)]
 mod service_shared_tests;
 #[cfg(test)]

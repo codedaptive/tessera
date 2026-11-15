@@ -1,16 +1,12 @@
-//! `seed_job`: the body of a `seed` job (4fdda779 seed-host.ts:96-125 `runSeed`; seed.ts:1073 for the
-//! registration that follows the copy).
+//! `seed_job`: a `seed` job with the real seed, registration and common-dir lookup (4fdda779 seed-host.ts:96-125
+//! `runSeed`).
 
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
-
-use super::root_key::root_key;
+use super::seed_job_with::seed_job_with;
 use super::service_shared::ServiceShared;
-use crate::registry::{register_project, RegisterOptions};
-use crate::seed::{seed_from_sibling, SeedError, SeedMethod, SeedResult};
+use crate::registry::register_project;
+use crate::seed::seed_from_sibling;
 use crate::QueuedJob;
 use ::repo_state::{git_common_dir, GitVcs};
-use ::store::Store;
 use ::watch_sync::WatchSyncError;
 
 /// Seeds the job's root (the target) from the first of its `also_roots` (the source) with `seed_from_sibling`,
@@ -31,98 +27,11 @@ use ::watch_sync::WatchSyncError;
 /// waiter logs nothing.
 /// A failed seed is not remembered as a failed build. Whatever the outcome, the target stops counting as building.
 pub(super) fn seed_job(shared: &ServiceShared, job: &QueuedJob) -> Result<(), WatchSyncError> {
-    run(
+    seed_job_with(
         shared,
         job,
         |source, target, store| seed_from_sibling(target, source, store),
         |target, options| register_project(&shared.options.state_dir, target, options).map(|_| ()),
         |target| git_common_dir(&GitVcs::default(), target),
     )
-}
-
-/// Lets tests drive the job with a fake seed (given source, target and the source store), registration and
-/// common-dir lookup.
-#[cfg(test)]
-pub(super) fn seed_job_with<S, R, C>(
-    shared: &ServiceShared,
-    job: &QueuedJob,
-    seed: S,
-    register: R,
-    common_dir: C,
-) -> Result<(), WatchSyncError>
-where
-    S: FnOnce(&Path, &Path, Option<&Store>) -> Result<SeedResult, SeedError>,
-    R: FnOnce(&Path, &RegisterOptions) -> std::io::Result<()>,
-    C: FnOnce(&Path) -> Option<PathBuf>,
-{
-    run(shared, job, seed, register, common_dir)
-}
-
-/// The job's outcome, then the target leaves `building` and the change is announced.
-fn run<S, R, C>(shared: &ServiceShared, job: &QueuedJob, seed: S, register: R, common_dir: C) -> Result<(), WatchSyncError>
-where
-    S: FnOnce(&Path, &Path, Option<&Store>) -> Result<SeedResult, SeedError>,
-    R: FnOnce(&Path, &RegisterOptions) -> std::io::Result<()>,
-    C: FnOnce(&Path) -> Option<PathBuf>,
-{
-    let outcome = seed_and_register(shared, job, seed, register, common_dir);
-    shared.lock().building.remove(&root_key(Path::new(&job.root)));
-    shared.notify();
-    outcome
-}
-
-fn seed_and_register<S, R, C>(
-    shared: &ServiceShared,
-    job: &QueuedJob,
-    seed: S,
-    register: R,
-    common_dir: C,
-) -> Result<(), WatchSyncError>
-where
-    S: FnOnce(&Path, &Path, Option<&Store>) -> Result<SeedResult, SeedError>,
-    R: FnOnce(&Path, &RegisterOptions) -> std::io::Result<()>,
-    C: FnOnce(&Path) -> Option<PathBuf>,
-{
-    let Some(source) = job.also_roots.first() else {
-        return Err(failed(shared, &job.root, "a seed job names no source".into()));
-    };
-    let target = Path::new(&job.root);
-    let failed_from = |message: String| failed(shared, &format!("{} from {source}", job.root), message);
-    let store = source_store(shared, source, &job.root).map_err(failed_from)?;
-    let seeded = seed(Path::new(source), target, store.as_deref()).map_err(|e| match e {
-        SeedError::TargetTaken(_) => WatchSyncError::Failed(e.to_string()),
-        e => failed_from(e.to_string()),
-    })?;
-    let options = RegisterOptions {
-        seeded: true,
-        common_dir: common_dir(target).map(|dir| dir.to_string_lossy().into_owned()),
-        seed_nonce: Some(seeded.nonce),
-    };
-    register(target, &options)
-        .map_err(|e| failed_from(format!("registering the seeded index of {}: {e}", job.root)))?;
-    let method = match seeded.method {
-        SeedMethod::Clone => "clone",
-        SeedMethod::Copy => "copy",
-    };
-    shared.log(&format!("Seeded the index of {} from {source} ({method}).", job.root));
-    Ok(())
-}
-
-/// Logs "Could not seed {what}: {message}" and gives the job's `Failed`.
-fn failed(shared: &ServiceShared, what: &str, message: String) -> WatchSyncError {
-    shared.log(&format!("Could not seed {what}: {message}"));
-    WatchSyncError::Failed(message)
-}
-
-/// Under the service lock: refuses a source or target fenced for removal, else the source's store when this
-/// builder owns an open hold of it.
-fn source_store(shared: &ServiceShared, source: &str, target: &str) -> Result<Option<Arc<Store>>, String> {
-    let state = shared.lock();
-    state.fences.refuse_if_removing(source)?;
-    state.fences.refuse_if_removing(target)?;
-    Ok(state
-        .holds
-        .get(&root_key(Path::new(source)))
-        .filter(|hold| hold.owner && !hold.closed)
-        .and_then(|hold| hold.store.clone()))
 }
