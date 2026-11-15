@@ -1,13 +1,13 @@
 # Vendored grammars, compiled once as C and shared by every worktree (Bob's ruling, 2026-11-04): the kernel's five
-# (kotlin, lua, scala, swift, dart) from ../kernel/grammars, and terraform, solidity (S-113), objc, cfml, cfscript and
-# cfquery (S-163) from grammars/. Owned by the orchestrator. The kernel never changes, so tessera depends on this
-# crate at codeteam's read-only kernel pin checkout, where cargo reuses the compiled grammars.
+# (kotlin, lua, scala, swift, dart) from ../kernel/grammars, and terraform, solidity (S-113), objc, cfml, cfscript,
+# cfquery, cobol and vbnet (S-163) from grammars/. Owned by the orchestrator. The kernel never changes, so tessera
+# depends on this crate at codeteam's read-only kernel pin checkout, where cargo reuses the compiled grammars.
 [package]
 name = "kernel-grammars"
 version = "0.1.0"
 edition = "2021"
 publish = false
-description = "Vendored tree-sitter grammars: the kernel's five from ../kernel/grammars, terraform, solidity, objc, cfml, cfscript and cfquery from grammars/"
+description = "Vendored tree-sitter grammars: the kernel's five from ../kernel/grammars, terraform, solidity, objc, cfml, cfscript, cfquery, cobol and vbnet from grammars/"
 build = "build.rs"
 
 [lib]
