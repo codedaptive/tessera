@@ -56,8 +56,8 @@ The useful seams are deliberately smaller than the list of implementation files:
   restored, another such signal during shutdown terminates the process.
 - `hook::run_worktree_hook` and `cli::worktree_hook_command`: hook decision transport and command wrapper.
 - `cli_host::prompt_hook_command(args, cwd, input: &mut dyn Read, glyphs, out, err) -> i32`: the hidden Claude Code
-  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). The dispatcher passes stdin, or an empty reader when
-  stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
+  `UserPromptSubmit` hook (fork `codegraph.ts` :1694 at 4fdda779). Not yet dispatched: Orc wires it into `cli::run`,
+  passing stdin, or an empty reader when stdin is a terminal (the fork's `isTTY` check, :1701). Context comes only through store's location API, tools'
   `handle_explore`, graph's `SymbolLookupHost` and search's `extract_prose_candidates`.
 - `cli::{run, parse_serve_args, serve_command, ServeOptions, ServeEnv, ServeMode}`: executable dispatch,
   launch options and injectable process environment. `ServeEnv::from_process` reads the real mode policy.
@@ -114,7 +114,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera builder` | Runs the sync lane's builder process over stdio until stdin closes. |
 | `tessera botlink ping\|list\|call\|rpc` | One local MCP operation per process; JSON output, no banner. |
 | `tessera worktree-hook` | Reads a hook payload and emits one JSON line or nothing; exit 0. |
-| `tessera prompt-hook` (hidden) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), else nothing; exit 0 on every failure. `-h`/`--help` print commander's help; an unknown option or an argument exits 1. |
+| `tessera prompt-hook` (hidden; not yet dispatched, Orc wires it) | Reads the `{prompt, cwd}` payload; for a structural prompt with an index in reach prints a `<codegraph_context>` block (explore answer, capped at 9,000 UTF-16 units, or a sub-project `projectPath` nudge), else nothing; exit 0 on every failure. `-h`/`--help` print commander's help; an unknown option or an argument exits 1. |
 | `tessera init [path]` | Creates and indexes that exact project by default; `--index` is an accepted no-op. |
 | `tessera index [path]` | Recreates the full index; an explicit uninitialized path is refused, never redirected to its parent. |
 | `tessera sync [path]` | Reconciles the selected project incrementally; `--quiet` suppresses ordinary output and errors. |
