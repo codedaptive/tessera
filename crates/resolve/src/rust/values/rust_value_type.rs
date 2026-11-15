@@ -64,7 +64,10 @@ pub(crate) fn rust_value_type(
     path_value(v, unwraps, at, scopes, r, cx, depth)
 }
 
-/// A bare or path value: a lowercase name is a local binding's type, any other path the type it constructs.
+/// A bare or `::` path value (fork 4fdda779 name-matcher.ts:12537-12546). One segment starting `[a-z_]` is a
+/// local binding's type. A last segment that is not uppercase-initial, or is a SCREAMING_CASE constant longer
+/// than one character, has no type. Bare `None` is `Option<_>`; a unit variant `A::B` is its enum `A`; both are
+/// taken as written, without `?`/`.unwrap()` peeling, as the fork does. Any other path is the type it names.
 fn path_value(
     v: &str,
     unwraps: usize,
@@ -75,18 +78,29 @@ fn path_value(
     depth: usize,
 ) -> Option<RustWrittenType> {
     rust_captures(r"^[A-Za-z_]\w*(?:\s*::\s*[A-Za-z_]\w*)*$", v)?;
-    if v.starts_with(char::is_lowercase) && !v.contains("::") {
-        return rust_unwrapped(rust_local_type(v, at, scopes, r, cx, depth)?, unwraps);
+    let segments: Vec<_> = v.split("::").map(str::trim).collect();
+    let last = *segments.last()?;
+    if segments.len() == 1 && last.starts_with(|c: char| c.is_ascii_lowercase() || c == '_') {
+        return rust_unwrapped(rust_local_type(last, at, scopes, r, cx, depth)?, unwraps);
     }
-    rust_unwrapped(
-        RustWrittenType {
-            text: constructed_type(v),
-            file: r.file_path.clone(),
-            at,
-            ..Default::default()
-        },
-        unwraps,
-    )
+    let screaming = last.len() > 1 && rust_captures(r"^[A-Z][A-Z0-9_]*$", last).is_some();
+    if !last.starts_with(|c: char| c.is_ascii_uppercase()) || screaming {
+        return None;
+    }
+    let local = |text: String| RustWrittenType {
+        text,
+        file: r.file_path.clone(),
+        at,
+        ..Default::default()
+    };
+    if segments.len() == 1 && last == "None" {
+        return Some(local("Option<_>".into()));
+    }
+    let parent = segments.len().checked_sub(2).map(|i| segments[i]);
+    if parent.is_some_and(|p| p.starts_with(|c: char| c.is_ascii_uppercase())) {
+        return Some(local(segments[..segments.len() - 1].join("::")));
+    }
+    rust_unwrapped(local(segments.join("::")), unwraps)
 }
 
 fn constructed_type(path: &str) -> String {
