@@ -16,8 +16,9 @@ impl Session {
     /// session has no default project), so `rootUri` and the like are ignored; the probes some clients send on
     /// connect (`resources/list`, `resources/templates/list`, `prompts/list`) get empty lists rather than a
     /// method-not-found error their logs would show as a failure. `codegraph/releaseProject` (`release_project`)
-    /// and `codegraph/indexWrite` (`index_write`, a CLI's sync routed to the builder, answered only on the CLI's control
-    /// connection) are the server's own control requests, not tool calls; an `index_write` error that has a name carries it in `data.errorName`.
+    /// and `codegraph/indexWrite` (`index_write`, a CLI's sync routed to the builder, answered only on the CLI's
+    /// control connection) are the server's own control requests, not tool calls; an `index_write` error that has
+    /// a name carries it in `data.errorName`.
     pub(super) fn dispatch(
         &self,
         method: &str,
