@@ -27,7 +27,7 @@ fn a_hold_released_while_its_open_waited_opens_nothing() {
 
 // Fork holder.ts:364-373.
 #[test]
-fn fenced_queued_open_serves_nothing_and_does_not_take_writer_pid() {
+fn rit_fenced_queued_open_serves_nothing_and_does_not_take_writer_pid() {
     let root = indexed_repo("fenced-open-repo");
     let (shared, _) = idle_shared("fenced-open");
     let key = root.to_string_lossy().into_owned();
@@ -56,7 +56,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn the_open_takes_the_writer_slot_opens_the_index_watches_and_queues_the_catch_up() {
+    fn rit_the_open_takes_the_writer_slot_opens_the_index_watches_and_queues_the_catch_up() {
         let root = indexed_repo("open-job-repo");
         let (shared, recorded) = idle_shared("open-job");
         let key = root.to_string_lossy().into_owned();
@@ -78,7 +78,7 @@ mod integration {
     }
 
     #[test]
-    fn a_root_another_live_process_writes_is_held_without_writes() {
+    fn rit_a_root_another_live_process_writes_is_held_without_writes() {
         let root = indexed_repo("open-job-foreign-repo");
         let other = OtherProcess::start();
         let (shared, _) = idle_shared("open-job-foreign");
@@ -95,7 +95,7 @@ mod integration {
     }
 
     #[test]
-    fn an_open_that_ends_after_a_stop_began_keeps_no_watcher_and_queues_no_catch_up() {
+    fn rit_an_open_that_ends_after_a_stop_began_keeps_no_watcher_and_queues_no_catch_up() {
         let root = indexed_repo("open-job-stopping-repo");
         let (shared, _) = idle_shared("open-job-stopping");
         let key = root.to_string_lossy().into_owned();
@@ -112,7 +112,7 @@ mod integration {
     }
 
     #[test]
-    fn an_index_another_connection_is_writing_fails_the_open_with_the_services_busy_timeout() {
+    fn rit_an_index_another_connection_is_writing_fails_the_open_with_the_services_busy_timeout() {
         let root = indexed_repo("open-job-busy-repo");
         let (shared, _) = idle_shared_with("open-job-busy", |o| o.timing.store_busy_timeout = Duration::from_millis(200));
         let key = root.to_string_lossy().into_owned();

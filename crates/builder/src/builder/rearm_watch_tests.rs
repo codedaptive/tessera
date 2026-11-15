@@ -75,7 +75,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn an_ensure_rearms_a_parked_watcher_and_one_parked_again_within_the_cooldown_is_not_rearmed() {
+    fn rit_an_ensure_rearms_a_parked_watcher_and_one_parked_again_within_the_cooldown_is_not_rearmed() {
         // slow: contention retries and catch-up commits run through the real builder queue.
         let clock = Arc::new(Mutex::new(Instant::now()));
         let held_clock = clock.clone();
@@ -103,7 +103,7 @@ mod integration {
     }
 
     #[test]
-    fn a_caught_up_rearms_a_parked_watcher() {
+    fn rit_a_caught_up_rearms_a_parked_watcher() {
         // slow: real contention retries park the watcher before catch-up re-arms it.
         let (root, service, recorded) = parked("rearm-caught-up", fast_watch);
         caught_up(&service.shared, &root.to_string_lossy());

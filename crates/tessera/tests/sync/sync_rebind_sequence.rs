@@ -8,7 +8,7 @@ use crate::sync_rebind_support::indexed;
 // `push` and every edge stays on its old target; `tug`, under the ceiling in the same sync, rebinds. Knowingly not
 // a cold build's answer for `push`.
 #[test]
-fn a_name_over_the_ceiling_is_declined_while_a_rare_name_rebinds() {
+fn rit_a_name_over_the_ceiling_is_declined_while_a_rare_name_rebinds() {
     const OVER_CEILING: usize = 501;
     let hot: String =
         (0..OVER_CEILING).map(|i| format!("export function hot{i}(): number {{\n  return push({i});\n}}\n")).collect();
@@ -30,7 +30,7 @@ fn a_name_over_the_ceiling_is_declined_while_a_rare_name_rebinds() {
 // edit, a move, a definition for a reference that never resolved, a delete of the winner, and a new winner last,
 // so the final state is one only re-resolution reaches.
 #[test]
-fn a_sequence_of_adds_edits_moves_and_deletes_stays_converged() {
+fn rit_a_sequence_of_adds_edits_moves_and_deletes_stays_converged() {
     let defn = |name: &str, body: &str| format!("export function {name}(n: number): number {{\n  return {body};\n}}\n");
     let caller = "export function run(): number {\n  return pct(1) + fmt(2) + collect(3);\n}\n";
     let fixture = indexed("rebind-sequence", &[
@@ -65,7 +65,7 @@ fn a_sequence_of_adds_edits_moves_and_deletes_stays_converged() {
 // match_by_exact_name.rs:122). With 501 `pct`s the unchanged caller is parked; deleting alpha.ts leaves 500, which a
 // cold build binds into zzz_defs.ts, so only a reopen of the parked call reaches it.
 #[test]
-fn a_removed_duplicate_reopens_a_parked_call() {
+fn rit_a_removed_duplicate_reopens_a_parked_call() {
     const AT_CEILING: usize = 500;
     let pct = "export function pct(n: number): number {\n  return n;\n}\n";
     let fixture = indexed("rebind-parked", &[
@@ -90,7 +90,7 @@ fn a_removed_duplicate_reopens_a_parked_call() {
 // does; resolving pinned.ts (unchanged) in pass 1 makes it 502, over the ceiling, and hot.ts stays on ppp.ts.
 // 498 calls tip even the correct sync over the ceiling: 497 is the exact boundary.
 #[test]
-fn an_unchanged_files_pending_references_do_not_count_against_the_ceiling() {
+fn rit_an_unchanged_files_pending_references_do_not_count_against_the_ceiling() {
     const CALLS: usize = 497;
     let hot: String =
         (0..CALLS).map(|i| format!("export function hot{i}(): number {{\n  return push({i});\n}}\n")).collect();

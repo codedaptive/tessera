@@ -13,7 +13,7 @@ use crate::SinkCall;
 use crate::INDEXED_AT_COMMIT_KEY;
 
 #[test]
-fn a_store_write_that_fails_ends_the_build_with_its_error() {
+fn rit_a_store_write_that_fails_ends_the_build_with_its_error() {
     let (root, writer) = project("index-repo-write-fails");
     let path = writer.path().to_path_buf();
     drop(writer);
@@ -36,7 +36,7 @@ fn project(name: &str) -> (::repo_state::git::test_dir::TestDir, Store) {
 }
 
 #[test]
-fn builds_every_file_and_counts_each_outcome() {
+fn rit_builds_every_file_and_counts_each_outcome() {
     let (root, store) = project("index-repo-build");
     let options = IndexOptions {
         threads: 2,
@@ -85,7 +85,7 @@ fn builds_every_file_and_counts_each_outcome() {
 }
 
 #[test]
-fn several_files_per_transaction_store_the_same_rows() {
+fn rit_several_files_per_transaction_store_the_same_rows() {
     let (root, one_by_one) = project("index-repo-one");
     let (_batched_root, batched) = project("index-repo-batched");
     let single = IndexOptions {
@@ -107,7 +107,7 @@ fn several_files_per_transaction_store_the_same_rows() {
 }
 
 #[test]
-fn a_cancelled_build_stops_and_does_not_resolve() {
+fn rit_a_cancelled_build_stops_and_does_not_resolve() {
     let (root, store) = project("index-repo-cancel");
     let cancel = AtomicBool::new(true);
     let options = IndexOptions {
@@ -130,7 +130,7 @@ fn a_cancelled_build_stops_and_does_not_resolve() {
 }
 
 #[test]
-fn resolution_links_the_call_across_files_and_turned_off_leaves_it_pending() {
+fn rit_resolution_links_the_call_across_files_and_turned_off_leaves_it_pending() {
     let (root, store) = project("index-repo-resolve");
     let result = index_repo(&root, &store, &IndexOptions::default(), &mut NoSearchSink, &mut |_| {}, None).unwrap();
     assert!(matches!(result.resolution, ResolutionOutcome::Ran(_)), "{:?}", result.resolution);
@@ -147,7 +147,7 @@ fn resolution_links_the_call_across_files_and_turned_off_leaves_it_pending() {
 }
 
 #[test]
-fn the_search_sidecar_is_rebuilt_once_from_every_stored_node() {
+fn rit_the_search_sidecar_is_rebuilt_once_from_every_stored_node() {
     let (root, store) = project("index-repo-search");
     let mut sink = RecordingSearchSink::default();
     let result = index_repo(&root, &store, &IndexOptions::default(), &mut sink, &mut |_| {}, None).unwrap();
@@ -165,7 +165,7 @@ fn the_search_sidecar_is_rebuilt_once_from_every_stored_node() {
 }
 
 #[test]
-fn a_failing_sidecar_is_a_warning_and_the_build_still_succeeds() {
+fn rit_a_failing_sidecar_is_a_warning_and_the_build_still_succeeds() {
     let (root, store) = project("index-repo-search-fails");
     let mut sink = RecordingSearchSink { failing: true, ..RecordingSearchSink::default() };
     let result = index_repo(&root, &store, &IndexOptions::default(), &mut sink, &mut |_| {}, None).unwrap();
@@ -174,7 +174,7 @@ fn a_failing_sidecar_is_a_warning_and_the_build_still_succeeds() {
 }
 
 #[test]
-fn with_git_a_finished_build_stamps_head_and_a_cancelled_one_leaves_the_stamp_cleared() {
+fn rit_with_git_a_finished_build_stamps_head_and_a_cancelled_one_leaves_the_stamp_cleared() {
     let git = FakeVcs {
         revision: Box::new(|_| Ok(Revision("head1".into()))),
         dirty_paths: Box::new(|_| Ok(vec![])),
@@ -193,7 +193,7 @@ fn with_git_a_finished_build_stamps_head_and_a_cancelled_one_leaves_the_stamp_cl
 }
 
 #[test]
-fn scan_config_low_level_index_repo_default_reads_no_codegraph_json() {
+fn rit_scan_config_low_level_index_repo_default_reads_no_codegraph_json() {
     let (root, writer) = project("index-repo-scan-config");
     write(&root, "codegraph.json", r#"{"exclude":["src/b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#);
     write(&root, "page.tmpl", "export function page(): void {}\n");
@@ -213,7 +213,7 @@ mod integration {
     use crate::NoSearchSink;
 
     #[test]
-    fn a_flag_set_before_the_build_records_the_handed_over_file_kernel_cancelled() {
+    fn rit_a_flag_set_before_the_build_records_the_handed_over_file_kernel_cancelled() {
         let dir = temp_dir("index-repo-preset-cancel");
         let root = dir.join("project");
         write(&root, "src/lib.rs", "pub fn greet() {}\n");

@@ -20,7 +20,7 @@ fn one(root: &Path, rel: &str) -> super::FileBundle {
 }
 
 #[test]
-fn a_kernel_file_gives_its_nodes_and_a_record_stamped_with_the_clock() {
+fn rit_a_kernel_file_gives_its_nodes_and_a_record_stamped_with_the_clock() {
     let root = temp_dir("extract-one-rust");
     let body = "pub fn greet() { helper(); }\nfn helper() {}\n";
     write(&root, "src/lib.rs", body.as_bytes());
@@ -44,7 +44,7 @@ fn a_kernel_file_gives_its_nodes_and_a_record_stamped_with_the_clock() {
 }
 
 #[test]
-fn a_mybatis_mapper_goes_through_the_markup_entry() {
+fn rit_a_mybatis_mapper_goes_through_the_markup_entry() {
     let root = temp_dir("extract-one-mybatis");
     let xml = "<?xml version=\"1.0\"?>\n<mapper namespace=\"com.acme.UserMapper\">\n  <select id=\"findUser\">select 1</select>\n</mapper>\n";
     write(&root, "res/UserMapper.xml", xml.as_bytes());
@@ -59,7 +59,7 @@ fn a_mybatis_mapper_goes_through_the_markup_entry() {
 }
 
 #[test]
-fn a_file_level_language_is_recorded_without_nodes_or_errors() {
+fn rit_a_file_level_language_is_recorded_without_nodes_or_errors() {
     let root = temp_dir("extract-one-yaml");
     write(&root, "config.yaml", b"key: value\n");
     let bundle = one(&root, "config.yaml");
@@ -73,7 +73,7 @@ fn a_file_level_language_is_recorded_without_nodes_or_errors() {
 }
 
 #[test]
-fn a_language_no_extractor_serves_is_recorded_with_a_warning() {
+fn rit_a_language_no_extractor_serves_is_recorded_with_a_warning() {
     let root = temp_dir("extract-one-cobol");
     write(
         &root,
@@ -91,7 +91,7 @@ fn a_language_no_extractor_serves_is_recorded_with_a_warning() {
 }
 
 #[test]
-fn a_component_language_goes_through_the_markup_entry() {
+fn rit_a_component_language_goes_through_the_markup_entry() {
     let root = temp_dir("extract-one-vue");
     write(&root, "App.vue", b"<template><div/></template>\n<script>\nexport default { name: 'App' }\n</script>\n");
     let bundle = one(&root, "App.vue");
@@ -101,7 +101,7 @@ fn a_component_language_goes_through_the_markup_entry() {
 }
 
 #[test]
-fn rust_kernel_defer_uses_the_recovering_walker() {
+fn rit_rust_kernel_defer_uses_the_recovering_walker() {
     let root = temp_dir("extract-one-rust-defer");
     write(&root, "broken.rs", b"fn broken( {\n");
     let bundle = one(&root, "broken.rs");
@@ -112,7 +112,7 @@ fn rust_kernel_defer_uses_the_recovering_walker() {
 }
 
 #[test]
-fn a_language_without_a_walker_retains_the_defer_error() {
+fn rit_a_language_without_a_walker_retains_the_defer_error() {
     let root = temp_dir("extract-one-defer");
     write(&root, "broken.py", b"def broken( :\n");
     let bundle = one(&root, "broken.py");
@@ -126,7 +126,7 @@ fn a_language_without_a_walker_retains_the_defer_error() {
 }
 
 #[test]
-fn an_oversize_file_is_recorded_under_its_stamp_with_the_size_warning() {
+fn rit_an_oversize_file_is_recorded_under_its_stamp_with_the_size_warning() {
     let root = temp_dir("extract-one-oversize");
     let size = MAX_SOURCE_FILE_SIZE_BYTES as usize + 1;
     write(&root, "big.rs", &vec![b' '; size]);
@@ -138,7 +138,7 @@ fn an_oversize_file_is_recorded_under_its_stamp_with_the_size_warning() {
 }
 
 #[test]
-fn a_missing_file_is_a_read_error_without_a_record() {
+fn rit_a_missing_file_is_a_read_error_without_a_record() {
     let root = temp_dir("extract-one-missing");
     let bundle = one(&root, "gone.rs");
     assert_eq!(bundle.outcome, FileOutcome::ReadError);
@@ -148,7 +148,7 @@ fn a_missing_file_is_a_read_error_without_a_record() {
 }
 
 #[test]
-fn a_ts_file_that_is_a_video_stream_is_skipped_without_a_record() {
+fn rit_a_ts_file_that_is_a_video_stream_is_skipped_without_a_record() {
     let root = temp_dir("extract-one-mpeg");
     let mut packets = Vec::new();
     // `indexed_text`'s sniff wants a sync byte at the start of 16 consecutive 188-byte packets and control bytes.
@@ -164,7 +164,7 @@ fn a_ts_file_that_is_a_video_stream_is_skipped_without_a_record() {
 }
 
 #[test]
-fn every_reference_carries_its_file_path_and_language() {
+fn rit_every_reference_carries_its_file_path_and_language() {
     // The fork's `filePath: ref.filePath ?? filePath, language: ref.language ?? language`: without them the store
     // writes `''` and `'unknown'`, and resolution treats the reference as cross-language.
     let root = temp_dir("extract-one-references");
@@ -180,7 +180,7 @@ fn every_reference_carries_its_file_path_and_language() {
 }
 
 #[test]
-fn frameworks_run_after_successful_language_extraction() {
+fn rit_frameworks_run_after_successful_language_extraction() {
     use std::sync::Arc;
     use super::index_test_support::Fake;
     use ::resolve::frameworks::FrameworkResolver;
@@ -197,7 +197,7 @@ fn frameworks_run_after_successful_language_extraction() {
 }
 
 #[test]
-fn frameworks_do_not_run_for_oversize_or_language_errors() {
+fn rit_frameworks_do_not_run_for_oversize_or_language_errors() {
     use std::sync::Arc;
     use super::index_test_support::Fake;
     use ::resolve::frameworks::FrameworkResolver;

@@ -15,7 +15,7 @@ mod integration {
     }
 
     #[test]
-    fn a_held_root_answers_once_its_catch_up_ran() {
+    fn rit_a_held_root_answers_once_its_catch_up_ran() {
         let root = indexed_repo("caught-up-repo");
         let (service, recorded) = service_with("caught-up", |o| o.timing.open_wait = Duration::ZERO);
         assert_eq!(hold_root(&service.shared, &root), HoldResult::Opening);

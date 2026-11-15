@@ -31,7 +31,7 @@ fn held(name: &str) -> (::repo_state::git::test_dir::TestDir, Arc<super::service
 }
 
 #[test]
-fn a_watch_sync_syncs_the_paths_it_names_and_a_sync_the_whole_tree() {
+fn rit_a_watch_sync_syncs_the_paths_it_names_and_a_sync_the_whole_tree() {
     let (root, shared, key) = held("sync-job");
     write(&root, "src/a.rs", "pub fn a() {}\npub fn a2() {}\n");
     write(&root, "src/b.rs", "pub fn b() {}\n");
@@ -43,7 +43,7 @@ fn a_watch_sync_syncs_the_paths_it_names_and_a_sync_the_whole_tree() {
 }
 
 #[test]
-fn a_hold_opens_its_sidecar_on_its_first_sync_keeps_it_and_tells_it_each_batch() {
+fn rit_a_hold_opens_its_sidecar_on_its_first_sync_keeps_it_and_tells_it_each_batch() {
     let (root, shared, key) = held("sync-job-search");
     assert_eq!(search_ids(&root, "a"), None, "the index was built with no sidecar");
     write(&root, "src/b.rs", "pub fn bravo() {}\n");
@@ -62,7 +62,7 @@ fn a_hold_opens_its_sidecar_on_its_first_sync_keeps_it_and_tells_it_each_batch()
 }
 
 #[test]
-fn a_sync_that_fails_discards_the_sidecar_so_the_next_open_rebuilds_it() {
+fn rit_a_sync_that_fails_discards_the_sidecar_so_the_next_open_rebuilds_it() {
     let (root, shared, key) = held("sync-job-search-failed");
     // The hold's index opened for reading: the sidecar opens and is rebuilt from it, then the sync's first write fails.
     shared.lock().holds.get_mut(&key).unwrap().store = Some(Arc::new(Store::open_reader(&database_path(&root)).unwrap()));
@@ -73,7 +73,7 @@ fn a_sync_that_fails_discards_the_sidecar_so_the_next_open_rebuilds_it() {
 }
 
 #[test]
-fn a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
+fn rit_a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
     let (root, shared, key) = held("sync-job-search-blocked");
     // A folder where the sidecar file should be: SQLite cannot open it.
     std::fs::create_dir_all(search_sidecar_path(&database_path(&root))).unwrap();
@@ -87,7 +87,7 @@ fn a_sidecar_that_cannot_open_leaves_the_sync_done_with_a_warning() {
 }
 
 #[test]
-fn scan_config_catch_up_sync_skips_what_the_root_config_excludes() {
+fn rit_scan_config_catch_up_sync_skips_what_the_root_config_excludes() {
     let (root, shared, key) = held("scan-config-catch-up");
     write(&root, "codegraph.json", r#"{"exclude":["src/skip.rs"]}"#);
     write(&root, "src/skip.rs", "pub fn skip() {}\n");
@@ -96,7 +96,7 @@ fn scan_config_catch_up_sync_skips_what_the_root_config_excludes() {
 }
 
 #[test]
-fn a_sync_whose_delta_passes_its_bound_compacts_the_sidecar() {
+fn rit_a_sync_whose_delta_passes_its_bound_compacts_the_sidecar() {
     let (root, shared, key) = held("sync-job-compact");
     // More functions than the writer's floor for a compaction (1000 rows outside the base), in one new file.
     let body: String = (0..1_001).map(|i| format!("pub fn many{i}() {{}}\n")).collect();
@@ -114,7 +114,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn a_released_hold_refuses_and_a_rebuild_in_progress_is_contention() {
+    fn rit_a_released_hold_refuses_and_a_rebuild_in_progress_is_contention() {
         let (root, shared, key) = held("sync-job-refused");
         let other = OtherProcess::start();
         other.holds(&root, REBUILD_LOCK_FILE);
@@ -128,7 +128,7 @@ mod integration {
     }
 
     #[test]
-    fn scan_config_sync_and_partial_watch_sync_agree_with_the_default_builder_watcher() {
+    fn rit_scan_config_sync_and_partial_watch_sync_agree_with_the_default_builder_watcher() {
         for kind in [JobKind::Sync, JobKind::WatchSync] {
             let (root, shared, key) = held("scan-config-sync-kinds");
             write(&root, "codegraph.json", r#"{"exclude":["src/a.rs","gen/"]}"#);

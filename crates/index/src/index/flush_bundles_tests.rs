@@ -22,7 +22,7 @@ fn an_empty_buffer_writes_and_reports_nothing() {
 }
 
 #[test]
-fn a_buffer_is_written_counted_emptied_and_reported() {
+fn rit_a_buffer_is_written_counted_emptied_and_reported() {
     let (dir, store) = store_in("flush-two");
     write(&dir, "a.rs", "fn a() { b(); }\n");
     write(&dir, "b.rs", "fn b() {}\n");

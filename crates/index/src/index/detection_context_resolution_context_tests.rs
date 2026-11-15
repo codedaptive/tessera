@@ -16,7 +16,7 @@ fn graph_queries_are_empty() {
 }
 
 #[test]
-fn reads_bounded_files_lossily_and_rejects_unreadable_and_escaping_paths() {
+fn rit_reads_bounded_files_lossily_and_rejects_unreadable_and_escaping_paths() {
     let root = temp_dir("detect-context-read");
     std::fs::write(root.join("text"), b"a\xffb").unwrap();
     std::fs::write(root.join("large"), vec![b'x'; MAX_SOURCE_FILE_SIZE_BYTES as usize + 1]).unwrap();

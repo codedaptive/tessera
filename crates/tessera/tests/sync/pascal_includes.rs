@@ -62,7 +62,7 @@ fn symbols_in(store: &Store, rel: &str) -> Vec<String> {
 }
 
 #[test]
-fn a_tree_of_pascal_includes_with_no_pas_file_is_indexed_as_pascal() {
+fn rit_a_tree_of_pascal_includes_with_no_pas_file_is_indexed_as_pascal() {
     let tree = temp_tree("pascal-inc-only");
     let root = tree.root.join("repo");
     write(&root, "inc/defs.inc", DIRECTIVES);
@@ -75,7 +75,7 @@ fn a_tree_of_pascal_includes_with_no_pas_file_is_indexed_as_pascal() {
 }
 
 #[test]
-fn each_include_is_classified_by_content_and_a_sync_keeps_the_language() {
+fn rit_each_include_is_classified_by_content_and_a_sync_keeps_the_language() {
     let tree = temp_tree("pascal-inc-sync");
     let root = tree.root.join("repo");
     write(
@@ -111,7 +111,7 @@ fn each_include_is_classified_by_content_and_a_sync_keeps_the_language() {
 }
 
 #[test]
-fn a_codegraph_json_inc_mapping_wins_through_index_and_sync() {
+fn rit_a_codegraph_json_inc_mapping_wins_through_index_and_sync() {
     let tree = temp_tree("pascal-inc-mapping");
     let root = tree.root.join("repo");
     write(&root, "codegraph.json", r#"{"extensions":{".inc":"php"}}"#);

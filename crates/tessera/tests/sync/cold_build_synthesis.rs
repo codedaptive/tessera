@@ -54,7 +54,7 @@ fn assert_synthesized(store: &Store, result: &IndexResult, base: &Node, concrete
 }
 
 #[test]
-fn a_typescript_cold_build_synthesizes_the_interface_to_implementation_edge() {
+fn rit_a_typescript_cold_build_synthesizes_the_interface_to_implementation_edge() {
     let source = "export interface Source {\n  read(): number;\n}\n\nexport class File implements Source {\n  read(): number {\n    return 1;\n  }\n}\n\nexport function run(s: Source): number {\n  return s.read();\n}\n";
     let (_tree, store, result) = cold_build("synthesis-ts", &[("src/lib.ts", source)]);
     let base = method(&store, "src/lib.ts", "Source", "read");
@@ -63,7 +63,7 @@ fn a_typescript_cold_build_synthesizes_the_interface_to_implementation_edge() {
 }
 
 #[test]
-fn a_rust_cold_build_synthesizes_the_trait_to_implementation_edge() {
+fn rit_a_rust_cold_build_synthesizes_the_trait_to_implementation_edge() {
     let source = "pub trait Source {\n    fn read(&self) -> u32;\n}\n\npub struct File;\n\nimpl Source for File {\n    fn read(&self) -> u32 {\n        1\n    }\n}\n\npub fn run(s: &dyn Source) -> u32 {\n    s.read()\n}\n";
     let (_tree, store, result) = cold_build("synthesis-rs", &[("src/lib.rs", source)]);
     let base = method(&store, "src/lib.rs", "Source", "read");

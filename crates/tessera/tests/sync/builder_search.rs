@@ -44,7 +44,7 @@ fn service(state: &Path) -> (Wire, Arc<JobLines>, Arc<Mutex<Vec<String>>>, TestS
 }
 
 #[test]
-fn a_built_repository_is_searchable_and_a_sync_of_an_edit_and_a_delete_reaches_the_sidecar() {
+fn rit_a_built_repository_is_searchable_and_a_sync_of_an_edit_and_a_delete_reaches_the_sidecar() {
     let tree = temp_tree("builder-search");
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn apple() {}\n");
@@ -73,7 +73,7 @@ fn a_built_repository_is_searchable_and_a_sync_of_an_edit_and_a_delete_reaches_t
 }
 
 #[test]
-fn a_sidecar_that_cannot_be_opened_leaves_the_build_and_the_sync_done_with_the_warning_logged() {
+fn rit_a_sidecar_that_cannot_be_opened_leaves_the_build_and_the_sync_done_with_the_warning_logged() {
     let tree = temp_tree("builder-search-blocked");
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn apple() {}\n");
@@ -114,7 +114,7 @@ fn no_sidecar_warning(logs: &Mutex<Vec<String>>) -> bool {
 }
 
 #[test]
-fn a_sync_whose_delta_passes_the_writers_bound_compacts_the_sidecar() {
+fn rit_a_sync_whose_delta_passes_the_writers_bound_compacts_the_sidecar() {
     let tree = temp_tree("builder-search-compact");
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn apple() {}\n");
@@ -152,7 +152,7 @@ fn synced_without_sidecar(repo: &Path, rel: &str, name: &str) {
 }
 
 #[test]
-fn a_sidecar_whose_stamp_fell_behind_the_index_is_rebuilt_on_the_holds_first_sync() {
+fn rit_a_sidecar_whose_stamp_fell_behind_the_index_is_rebuilt_on_the_holds_first_sync() {
     let tree = temp_tree("builder-search-stale");
     let repo = tree.root.join("repo");
     write(&repo, "src/a.rs", "pub fn apple() {}\n");

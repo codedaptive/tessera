@@ -3,7 +3,7 @@ use super::stamp_search::stamp_search;
 use super::{RecordingSearchSink, SinkCall};
 
 #[test]
-fn the_stores_revision_after_its_commits_is_stamped() {
+fn rit_the_stores_revision_after_its_commits_is_stamped() {
     let (_dir, store) = store_with("stamp-search", &[("a.rs", "pub fn a() {}\n")]);
     let revision = store.revision().unwrap();
     assert_ne!(revision, 0, "the store has committed");
@@ -13,7 +13,7 @@ fn the_stores_revision_after_its_commits_is_stamped() {
 }
 
 #[test]
-fn a_refused_stamp_is_a_warning() {
+fn rit_a_refused_stamp_is_a_warning() {
     let (_dir, store) = store_with("stamp-search-refused", &[]);
     let mut sink = RecordingSearchSink { failing: true, ..RecordingSearchSink::default() };
     let warning = stamp_search(&store, &mut sink).unwrap();

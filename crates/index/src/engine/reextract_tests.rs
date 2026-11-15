@@ -10,7 +10,7 @@ use crate::IndexPhase;
 use crate::IndexProgress;
 
 #[test]
-fn files_are_replaced_in_order_and_rust_defer_is_recovered() {
+fn rit_files_are_replaced_in_order_and_rust_defer_is_recovered() {
     let (root, store) = built("reextract", &[("a.rs", "pub fn a() {}\n"), ("b.rs", "pub fn b() {}\n")]);
     put(&root, "b.rs", "pub fn b() {}\npub fn b2() {}\n");
     put(&root, "broken.rs", "fn broken( {\n");
@@ -38,7 +38,7 @@ fn files_are_replaced_in_order_and_rust_defer_is_recovered() {
 }
 
 #[test]
-fn a_batch_of_files_calling_each_other_is_never_seen_absent_and_keeps_no_edge_from_a_gone_node() {
+fn rit_a_batch_of_files_calling_each_other_is_never_seen_absent_and_keeps_no_edge_from_a_gone_node() {
     let (a, b) = ("pub fn a() {\n    b();\n}\n", "pub fn b() {\n    a();\n}\n");
     let (root, store) = built("reextract-pair", &[("a.rs", a), ("b.rs", b)]);
     assert!(store.counts().unwrap().edges > 0, "the cold build stored edges");
@@ -69,7 +69,7 @@ fn a_batch_of_files_calling_each_other_is_never_seen_absent_and_keeps_no_edge_fr
 }
 
 #[test]
-fn scan_config_low_level_reextract_default_reads_no_codegraph_json() {
+fn rit_scan_config_low_level_reextract_default_reads_no_codegraph_json() {
     let (root, store) = built("reextract-scan-config", &[("a.rs", "pub fn a() {}\n"), ("b.rs", "pub fn b() {}\n")]);
     std::fs::write(root.join("codegraph.json"), r#"{"exclude":["b.rs"],"extensions":{".rs":"python"}}"#).unwrap();
     put(&root, "b.rs", "pub fn b() {}\npub fn b2() {}\n");
@@ -86,7 +86,7 @@ fn scan_config_low_level_reextract_default_reads_no_codegraph_json() {
 }
 
 #[test]
-fn deferred_python_is_reported_as_failed_on_reextract() {
+fn rit_deferred_python_is_reported_as_failed_on_reextract() {
     let (root, store) = built("reextract-python-defer", &[("a.rs", "pub fn a() {}\n")]);
     put(&root, "broken.py", "def broken( :\n");
     let options = IndexOptions::default();
@@ -111,7 +111,7 @@ mod integration {
     use crate::IndexOptions;
 
     #[test]
-    fn a_flag_set_before_the_run_records_the_handed_over_file_failed_with_kernel_cancelled() {
+    fn rit_a_flag_set_before_the_run_records_the_handed_over_file_failed_with_kernel_cancelled() {
         let (root, store) = built("reextract-preset-cancel", &[("a.rs", "pub fn a() {}\n")]);
         put(&root, "a.rs", "pub fn a() {}\npub fn a2() {}\n");
         let cancel = AtomicBool::new(true);

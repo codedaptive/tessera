@@ -20,7 +20,7 @@ fn cancelled_source_returns_cancelled_without_running_frameworks() {
 }
 
 #[test]
-fn language_output_precedes_framework_output() {
+fn rit_language_output_precedes_framework_output() {
     let fake = Fake::new("framework", false);
     let frameworks: Vec<Arc<dyn FrameworkResolver>> = vec![fake.clone()];
     let file = "App.swift";
@@ -37,7 +37,7 @@ fn language_output_precedes_framework_output() {
 }
 
 #[test]
-fn language_error_is_returned_unchanged_without_running_frameworks() {
+fn rit_language_error_is_returned_unchanged_without_running_frameworks() {
     let fake = Fake::new("framework", false);
     let frameworks: Vec<Arc<dyn FrameworkResolver>> = vec![fake.clone()];
     let expected = ::extract::extract_language_source("broken.py", "def broken( :\n", Language::Python);
@@ -47,7 +47,7 @@ fn language_error_is_returned_unchanged_without_running_frameworks() {
 }
 
 #[test]
-fn empty_framework_list_keeps_language_results() {
+fn rit_empty_framework_list_keeps_language_results() {
     let source = "func app() {}\n";
     let expected = ::extract::extract_language_source("App.swift", source, Language::Swift).unwrap();
     let actual = extract_from_source("App.swift", source, Language::Swift, &[], &ExtractCancel::new()).unwrap();

@@ -179,7 +179,7 @@ pub fn in_process_with(
     (Wire { requests, messages, seen: Vec::new(), next_id: 0 }, jobs, serving)
 }
 
-/// The same service in a second process: this test binary run again on `builder_service::second_process`, which
+/// The same service in a second process: this test binary run again on `builder_service::rit_second_process`, which
 /// serves its stdin and writes its messages to stdout. Killed when dropped.
 pub struct OtherBuilder {
     pub wire: Wire,
@@ -189,7 +189,7 @@ pub struct OtherBuilder {
 impl OtherBuilder {
     pub fn start(state_dir: &Path) -> OtherBuilder {
         let mut child = TestChild(Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", "builder_service::second_process", "--ignored", "--nocapture", "--test-threads=1"])
+            .args(["--exact", "builder_service::rit_second_process", "--ignored", "--nocapture", "--test-threads=1"])
             .env(CHILD_STATE_DIR, state_dir)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

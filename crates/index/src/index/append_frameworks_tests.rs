@@ -6,7 +6,7 @@ use ::resolve::frameworks::FrameworkResolver;
 use ::shared::{Edge, EdgeKind, ExtractionError, ExtractionResult, Language, Severity};
 
 #[test]
-fn a_panicking_framework_preserves_other_results_and_appends_one_warning() {
+fn rit_a_panicking_framework_preserves_other_results_and_appends_one_warning() {
     let file = "Sources/App.swift";
     let source = "func app() {}";
     let a = Fake::new("A", false);

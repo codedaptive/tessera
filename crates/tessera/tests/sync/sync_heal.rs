@@ -62,7 +62,7 @@ fn snapshot(store: &Store) -> Vec<String> {
 }
 
 #[test]
-fn a_wiped_row_and_an_edit_sync_to_what_a_cold_build_of_the_final_tree_stores() {
+fn rit_a_wiped_row_and_an_edit_sync_to_what_a_cold_build_of_the_final_tree_stores() {
     let tree = temp_tree("sync-heal");
     let root = tree.root.join("repo");
     project(&root);

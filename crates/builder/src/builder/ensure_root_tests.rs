@@ -13,7 +13,7 @@ fn key(root: &std::path::Path) -> String {
 
 // Fork worktree-lifecycle/seed.ts:1033, 1103.
 #[test]
-fn fenced_unindexed_ensure_answers_building_without_queuing_cold_build() {
+fn rit_fenced_unindexed_ensure_answers_building_without_queuing_cold_build() {
     let root = repo("fenced-ensure-repo");
     let (shared, _) = idle_shared("fenced-ensure");
     let path = key(&root);
@@ -29,7 +29,7 @@ mod integration {
     use super::*;
 
     #[test]
-    fn a_fresh_repository_is_built_once_and_then_held_ready() {
+    fn rit_a_fresh_repository_is_built_once_and_then_held_ready() {
         let root = repo("ensure-fresh-repo");
         let (service, recorded) = service("ensure-fresh");
         let path = key(&root);
@@ -74,7 +74,7 @@ mod integration {
     }
 
     #[test]
-    fn a_rebuild_by_another_process_answers_building_and_queues_nothing() {
+    fn rit_a_rebuild_by_another_process_answers_building_and_queues_nothing() {
         let fresh = repo("ensure-rebuild-fresh");
         let indexed = indexed_repo("ensure-rebuild-indexed");
         let other = OtherProcess::start();

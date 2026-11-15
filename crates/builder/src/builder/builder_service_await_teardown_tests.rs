@@ -30,7 +30,7 @@ mod integration {
     }
 
     #[test]
-    fn zero_grace_with_busy_runner_joins_only_the_poller() {
+    fn rit_zero_grace_with_busy_runner_joins_only_the_poller() {
         let root = indexed_repo("await-busy-root");
         let mut recorded = recorded("await-busy", LONG);
         let original = recorded.options.watch_options.clone();

@@ -7,7 +7,7 @@ fn rebuilt(sink: &RecordingSearchSink) -> bool {
 }
 
 #[test]
-fn a_stamp_that_matches_the_stores_revision_leaves_the_sidecar_as_it_is() {
+fn rit_a_stamp_that_matches_the_stores_revision_leaves_the_sidecar_as_it_is() {
     let (_dir, store) = store_with("check-search-match", &[("a.rs", "pub fn a() {}\n")]);
     let mut sink = RecordingSearchSink { stamp: Some(store.revision().unwrap()), ..RecordingSearchSink::default() };
     assert_eq!(check_search(&store, &mut sink, false), None);
@@ -15,7 +15,7 @@ fn a_stamp_that_matches_the_stores_revision_leaves_the_sidecar_as_it_is() {
 }
 
 #[test]
-fn a_stamp_that_differs_from_the_stores_revision_rebuilds_and_stamps_it() {
+fn rit_a_stamp_that_differs_from_the_stores_revision_rebuilds_and_stamps_it() {
     let (_dir, store) = store_with("check-search-mismatch", &[("a.rs", "pub fn a() {}\n")]);
     let revision = store.revision().unwrap();
     let mut sink = RecordingSearchSink { stamp: Some(revision.wrapping_sub(1)), ..RecordingSearchSink::default() };
@@ -25,7 +25,7 @@ fn a_stamp_that_differs_from_the_stores_revision_rebuilds_and_stamps_it() {
 }
 
 #[test]
-fn a_new_sidecar_is_rebuilt_whatever_it_answers() {
+fn rit_a_new_sidecar_is_rebuilt_whatever_it_answers() {
     let (_dir, store) = store_with("check-search-new", &[("a.rs", "pub fn a() {}\n")]);
     let mut sink = RecordingSearchSink::default();
     assert_eq!(check_search(&store, &mut sink, true), None);
@@ -33,7 +33,7 @@ fn a_new_sidecar_is_rebuilt_whatever_it_answers() {
 }
 
 #[test]
-fn a_sidecar_that_keeps_no_stamp_is_left_as_it_is() {
+fn rit_a_sidecar_that_keeps_no_stamp_is_left_as_it_is() {
     let (_dir, store) = store_with("check-search-no-stamp", &[("a.rs", "pub fn a() {}\n")]);
     let mut sink = RecordingSearchSink::default();
     assert_eq!(check_search(&store, &mut sink, false), None);

@@ -12,7 +12,7 @@ use crate::IndexOptions;
 use ::search::search::corpus::search_sidecar_path;
 
 #[test]
-fn a_partial_sync_keeps_the_writer_and_the_unmentioned_files_for_a_full_sync() {
+fn rit_a_partial_sync_keeps_the_writer_and_the_unmentioned_files_for_a_full_sync() {
     let root = TempDir::new("sync-entry-held");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
     let options = IndexOptions::default();
@@ -89,7 +89,7 @@ fn a_partial_sync_keeps_the_writer_and_the_unmentioned_files_for_a_full_sync() {
 }
 
 #[test]
-fn scan_config_borrowed_sync_reloads_each_operation_and_preserves_explicit_authority() {
+fn rit_scan_config_borrowed_sync_reloads_each_operation_and_preserves_explicit_authority() {
     use std::fs::{self, FileTimes};
 
     let root = TempDir::new("scan-config-borrowed");
@@ -136,7 +136,7 @@ fn scan_config_borrowed_sync_reloads_each_operation_and_preserves_explicit_autho
 }
 
 #[test]
-fn a_store_error_discards_the_writer_and_preserves_the_typed_cause() {
+fn rit_a_store_error_discards_the_writer_and_preserves_the_typed_cause() {
     let root = TempDir::new("sync-entry-held-error");
     std::fs::write(root.join("a.rs"), "pub fn a() {}\n").unwrap();
     let options = IndexOptions::default();
@@ -167,7 +167,7 @@ fn a_store_error_discards_the_writer_and_preserves_the_typed_cause() {
 }
 
 #[test]
-fn pinned_target_partial_sync_with_a_retained_writer_stays_on_the_store_pin() {
+fn rit_pinned_target_partial_sync_with_a_retained_writer_stays_on_the_store_pin() {
     let root = TempDir::new("sync-pinned-retained");
     let home = TempDir::new("sync-pinned-retained-home");
     let db = home.join(DATABASE_FILENAME);
@@ -203,7 +203,7 @@ fn pinned_target_partial_sync_with_a_retained_writer_stays_on_the_store_pin() {
 }
 
 #[test]
-fn pinned_target_full_sync_on_a_borrowed_store_keeps_the_sidecar_beside_that_store() {
+fn rit_pinned_target_full_sync_on_a_borrowed_store_keeps_the_sidecar_beside_that_store() {
     let root = TempDir::new("sync-pinned-held");
     let home = TempDir::new("sync-pinned-held-home");
     let db = home.join(DATABASE_FILENAME);
@@ -238,7 +238,7 @@ fn pinned_target_full_sync_on_a_borrowed_store_keeps_the_sidecar_beside_that_sto
 }
 
 #[test]
-fn pinned_target_retained_writer_error_discards_the_sidecar_beside_its_store() {
+fn rit_pinned_target_retained_writer_error_discards_the_sidecar_beside_its_store() {
     let root = TempDir::new("sync-pinned-held-error");
     let home = TempDir::new("sync-pinned-held-error-home");
     let db = home.join(DATABASE_FILENAME);

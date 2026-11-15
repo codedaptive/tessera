@@ -13,7 +13,7 @@ fn stat(root: &Path, rel: &str) -> SourceStat {
 }
 
 #[test]
-fn each_verdict_from_disk_and_the_record() {
+fn rit_each_verdict_from_disk_and_the_record() {
     let root = temp_dir("classify-path");
     put(&root, "same.rs", "fn same() {}\n");
     put(&root, "edited.rs", "fn edited() {}\n");
@@ -33,7 +33,7 @@ fn each_verdict_from_disk_and_the_record() {
 }
 
 #[test]
-fn a_tracked_file_whose_size_and_mtime_match_is_unchanged_without_reading() {
+fn rit_a_tracked_file_whose_size_and_mtime_match_is_unchanged_without_reading() {
     let root = temp_dir("classify-path-prefilter");
     put(&root, "a.rs", "fn a() {}\n");
     let recorded = stat(&root, "a.rs");
@@ -42,7 +42,7 @@ fn a_tracked_file_whose_size_and_mtime_match_is_unchanged_without_reading() {
 }
 
 #[test]
-fn a_stat_that_differs_is_read_and_hashed() {
+fn rit_a_stat_that_differs_is_read_and_hashed() {
     let root = temp_dir("classify-path-stat-differs");
     put(&root, "a.rs", "fn a() {}\n");
     let on_disk = stat(&root, "a.rs");
@@ -53,7 +53,7 @@ fn a_stat_that_differs_is_read_and_hashed() {
 }
 
 #[test]
-fn same_bytes_under_another_stat_is_a_restat_carrying_the_stat_read() {
+fn rit_same_bytes_under_another_stat_is_a_restat_carrying_the_stat_read() {
     let root = temp_dir("classify-path-restat");
     put(&root, "a.rs", "fn a() {}\n");
     let hash = hash_content("fn a() {}\n");
@@ -63,7 +63,7 @@ fn same_bytes_under_another_stat_is_a_restat_carrying_the_stat_read() {
 }
 
 #[test]
-fn an_oversize_file_whose_stat_matches_is_skipped() {
+fn rit_an_oversize_file_whose_stat_matches_is_skipped() {
     let root = temp_dir("classify-path-oversize");
     let file = std::fs::File::create(root.join("big.rs")).unwrap();
     file.set_len(MAX_SOURCE_FILE_SIZE_BYTES + 1).unwrap();
@@ -73,7 +73,7 @@ fn an_oversize_file_whose_stat_matches_is_skipped() {
 }
 
 #[test]
-fn a_recorded_mtime_of_zero_is_never_trusted() {
+fn rit_a_recorded_mtime_of_zero_is_never_trusted() {
     let root = temp_dir("classify-path-zero-mtime");
     put(&root, "a.rs", "fn a() {}\n");
     set_mtime(&root, "a.rs", 0);
@@ -84,7 +84,7 @@ fn a_recorded_mtime_of_zero_is_never_trusted() {
 }
 
 #[test]
-fn out_of_scope_missing_and_folder_paths_keep_their_verdicts_with_a_matching_stat() {
+fn rit_out_of_scope_missing_and_folder_paths_keep_their_verdicts_with_a_matching_stat() {
     let root = temp_dir("classify-path-stat-gates");
     put(&root, "a.rs", "fn a() {}\n");
     std::fs::create_dir_all(root.join("folder.rs")).unwrap();

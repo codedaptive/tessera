@@ -4,7 +4,7 @@ use ::host_lock::writer::{read_writer_lock, REBUILD_LOCK_FILE};
 
 // Fork fences.ts:194-210: a lease's locks go once, and never those of a later lease of the same root.
 #[test]
-fn fence_drop_locks_releases_its_own_lease_once() {
+fn rit_fence_drop_locks_releases_its_own_lease_once() {
     let root = repo("fence-drop-locks");
     let name = root.to_string_lossy().into_owned();
     let (shared, _) = idle_shared("fence-drop-locks");

@@ -11,7 +11,7 @@ fn files() -> [(&'static str, &'static str); 2] {
 }
 
 #[test]
-fn never_parsed_sync_paths_retries_a_matching_parser_error() {
+fn rit_never_parsed_sync_paths_retries_a_matching_parser_error() {
     let (root, store) = built("sync-paths-never-parsed", &[("a.rs", "pub fn a() {}\n")]);
     let before = mark_extraction_error(&store, "parser_error");
     let changes = ChangeSet { changed: vec!["a.rs".into()], ..ChangeSet::default() };
@@ -25,7 +25,7 @@ fn never_parsed_sync_paths_retries_a_matching_parser_error() {
 }
 
 #[test]
-fn only_the_named_files_that_changed_are_extracted_again() {
+fn rit_only_the_named_files_that_changed_are_extracted_again() {
     let (root, store) = built("sync-paths", &files());
     put(&root, "b.rs", "pub fn b() {}\npub fn b2() {}\n");
     put(&root, "c.rs", "pub fn c() {}\n");
@@ -43,7 +43,7 @@ fn only_the_named_files_that_changed_are_extracted_again() {
 }
 
 #[test]
-fn a_named_file_the_project_now_excludes_leaves_the_index() {
+fn rit_a_named_file_the_project_now_excludes_leaves_the_index() {
     let (root, store) = built("sync-paths-excluded", &files());
     let options = IndexOptions {
         scan: Some(::source_files::ScanConfig {
@@ -61,7 +61,7 @@ fn a_named_file_the_project_now_excludes_leaves_the_index() {
 }
 
 #[test]
-fn a_named_removal_and_a_path_never_indexed_are_settled_from_disk() {
+fn rit_a_named_removal_and_a_path_never_indexed_are_settled_from_disk() {
     let (root, store) = built("sync-paths-removed", &files());
     put(&root, "a.rs", "");
     let changes = ChangeSet { removed: vec!["a.rs".into(), "never.rs".into()], ..ChangeSet::default() };
@@ -73,7 +73,7 @@ fn a_named_removal_and_a_path_never_indexed_are_settled_from_disk() {
 }
 
 #[test]
-fn a_change_set_that_asks_for_a_rescan_reconciles_the_whole_tree() {
+fn rit_a_change_set_that_asks_for_a_rescan_reconciles_the_whole_tree() {
     let (root, store) = built("sync-paths-rescan", &files());
     put(&root, "c.rs", "pub fn c() {}\n");
     let changes = ChangeSet { full_rescan: true, ..ChangeSet::default() };
@@ -85,7 +85,7 @@ fn a_change_set_that_asks_for_a_rescan_reconciles_the_whole_tree() {
 }
 
 #[test]
-fn a_given_scope_is_the_one_the_named_paths_are_judged_by() {
+fn rit_a_given_scope_is_the_one_the_named_paths_are_judged_by() {
     let (root, store) = built("sync-paths-given-scope", &files());
     let mut excluding = ::source_files::ScanConfig::default();
     excluding.exclude = vec!["b.rs".into()];
@@ -98,7 +98,7 @@ fn a_given_scope_is_the_one_the_named_paths_are_judged_by() {
 }
 
 #[test]
-fn scan_config_low_level_sync_paths_default_reads_no_codegraph_json() {
+fn rit_scan_config_low_level_sync_paths_default_reads_no_codegraph_json() {
     let (root, store) = built("sync-paths-scan-config", &files());
     std::fs::write(root.join("codegraph.json"), r#"{"exclude":["b.rs"],"extensions":{".tmpl":"typescript",".rs":"python"}}"#).unwrap();
     put(&root, "b.rs", "pub fn b() {}\npub fn b2() {}\n");
@@ -117,7 +117,7 @@ fn scan_config_low_level_sync_paths_default_reads_no_codegraph_json() {
 }
 
 #[test]
-fn a_named_sync_leaves_a_wiped_row_alone() {
+fn rit_a_named_sync_leaves_a_wiped_row_alone() {
     let (root, store) = built("sync-paths-no-heal", &files());
     wipe(&store, "a.rs");
     let changes = ChangeSet { changed: vec!["a.rs".into()], ..ChangeSet::default() };
@@ -130,7 +130,7 @@ fn a_named_sync_leaves_a_wiped_row_alone() {
 }
 
 #[test]
-fn a_change_set_that_asks_for_a_rescan_heals_a_wiped_row() {
+fn rit_a_change_set_that_asks_for_a_rescan_heals_a_wiped_row() {
     let (root, store) = built("sync-paths-rescan-heal", &files());
     let before = wipe(&store, "a.rs");
     let changes = ChangeSet { full_rescan: true, ..ChangeSet::default() };
@@ -143,7 +143,7 @@ fn a_change_set_that_asks_for_a_rescan_heals_a_wiped_row() {
 }
 
 #[test]
-fn a_named_file_whose_size_and_mtime_match_its_record_is_not_read() {
+fn rit_a_named_file_whose_size_and_mtime_match_its_record_is_not_read() {
     let (root, store) = built("sync-paths-prefilter", &files());
     with_hash(&store, "a.rs", "not-the-content-hash");
     let changes = ChangeSet { changed: vec!["a.rs".into()], ..ChangeSet::default() };

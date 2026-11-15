@@ -2,7 +2,7 @@ use super::{discard_index, RecordingSearchSink, SinkCall};
 use ::repo_state::git::temp_dir;
 
 #[test]
-fn the_index_and_its_sidecars_go_then_the_search_sidecar_is_told() {
+fn rit_the_index_and_its_sidecars_go_then_the_search_sidecar_is_told() {
     let dir = temp_dir("discard-index");
     let db = dir.join("tessera.db");
     for name in ["tessera.db", "tessera.db-wal", "tessera.db-shm"] {
@@ -15,7 +15,7 @@ fn the_index_and_its_sidecars_go_then_the_search_sidecar_is_told() {
 }
 
 #[test]
-fn a_refused_discard_is_a_warning_and_the_index_is_still_gone() {
+fn rit_a_refused_discard_is_a_warning_and_the_index_is_still_gone() {
     let dir = temp_dir("discard-index-refused");
     let db = dir.join("tessera.db");
     std::fs::write(&db, "x").unwrap();
@@ -26,7 +26,7 @@ fn a_refused_discard_is_a_warning_and_the_index_is_still_gone() {
 }
 
 #[test]
-fn an_index_that_cannot_be_removed_is_an_error_and_the_sidecar_is_not_told() {
+fn rit_an_index_that_cannot_be_removed_is_an_error_and_the_sidecar_is_not_told() {
     let dir = temp_dir("discard-index-error");
     let db = dir.join("tessera.db");
     std::fs::create_dir_all(db.join("inside")).unwrap();

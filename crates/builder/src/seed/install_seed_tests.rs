@@ -6,7 +6,7 @@ use store::{location::{code_graph_dir, database_path}, Store};
 use super::{install_seed::install_seed, seed_files::SeedFiles, SeedError};
 
 #[test]
-fn s124_install_rejects_existing_index_without_changing_its_files() {
+fn rit_s124_install_rejects_existing_index_without_changing_its_files() {
     let root = temp_dir("install-target-taken");
     let db = database_path(&root);
     let store = Store::open_writer(&db).unwrap();
@@ -65,7 +65,7 @@ mod integration {
     }
 
     #[test]
-    fn a_target_lock_a_live_other_process_holds_is_target_locked_and_installs_nothing() {
+    fn rit_a_target_lock_a_live_other_process_holds_is_target_locked_and_installs_nothing() {
         let dir = temp_dir("install-live-other");
         let target = dir.join("target");
         let mut files = seed_files(&dir, &target);
@@ -77,7 +77,7 @@ mod integration {
     }
 
     #[test]
-    fn a_successful_install_puts_the_stamped_copy_in_place_and_releases_the_target_lock() {
+    fn rit_a_successful_install_puts_the_stamped_copy_in_place_and_releases_the_target_lock() {
         let dir = temp_dir("install-success");
         let target = dir.join("target");
         let mut files = seed_files(&dir, &target);

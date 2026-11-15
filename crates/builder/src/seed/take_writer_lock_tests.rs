@@ -5,7 +5,7 @@ use repo_state::git::temp_dir;
 use super::take_writer_lock::{take_writer_lock, try_writer_lock_once};
 
 #[test]
-fn s124_free_writer_lock_is_taken_and_released() {
+fn rit_s124_free_writer_lock_is_taken_and_released() {
     let root = temp_dir("free-seed-lock");
     assert!(take_writer_lock(&root).unwrap());
     assert_eq!(read_writer_lock(&root, WRITER_LOCK_FILE).unwrap().pid, std::process::id());
@@ -14,7 +14,7 @@ fn s124_free_writer_lock_is_taken_and_released() {
 }
 
 #[test]
-fn s124_own_writer_lock_is_not_taken_or_released_on_one_try() {
+fn rit_s124_own_writer_lock_is_not_taken_or_released_on_one_try() {
     let root = temp_dir("own-seed-lock");
     assert!(take_writer_lock(&root).unwrap());
     let path = writer_pid_path(&root, WRITER_LOCK_FILE);
@@ -32,7 +32,7 @@ mod integration {
     use super::super::take_writer_lock::take_writer_lock;
 
     #[test]
-    fn a_lock_a_live_other_process_holds_is_a_miss_and_stays_its_own() {
+    fn rit_a_lock_a_live_other_process_holds_is_a_miss_and_stays_its_own() {
         let dir = temp_dir("take-lock-live-other");
         let root = dir.join("worktree");
         let holder = LiveHolder::start();

@@ -20,7 +20,7 @@ mod integration {
 
     // slow: opens a persistent queue and index, then observes the real poll and sync threads.
     #[test]
-    fn a_named_watch_change_pushes_pending_then_cleared_after_commit() {
+    fn rit_a_named_watch_change_pushes_pending_then_cleared_after_commit() {
         let root = indexed_repo("pending-push-repo");
         let key = root_key(&root);
         let gate = Arc::new(Mutex::new(None::<mpsc::Receiver<()>>));
