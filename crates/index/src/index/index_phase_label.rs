@@ -12,6 +12,7 @@ impl IndexPhase {
             IndexPhase::Parsing => Some("Parsing code..."),
             IndexPhase::Storing => None,
             IndexPhase::Resolving => Some("Resolving refs..."),
+            IndexPhase::Linking => Some("Linking dynamic dispatch..."),
         }
     }
 }
