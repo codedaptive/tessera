@@ -48,8 +48,9 @@ The useful seams are deliberately smaller than the list of implementation files:
   (crates/shared/src/sensitive_path/), which cli-index's `run_init` and `run_index` call (#8476).
 - `focus::{normalise_focus_args, session_focus_entries}`: launch validation and stored session focus.
 - `allowlist::ToolAllowlist`: per-session listing and call policy, not tool implementation.
-- `daemon::{Daemon, ServerPaths, ClientHello}` and `control::request_project_release`: local shared
-  server lifecycle, session handshake and external project-release request.
+- `daemon::{Daemon, ServerPaths, ClientHello}`, `control::request_project_release` and
+  `control::request_project_sync`: local shared server lifecycle, session handshake, and the external
+  project-release and sync requests (a CLI's `codegraph/indexWrite`).
 - `daemon::{InstallStamp, install_changed_reason, install_changed_line, install_check_interval, wait_for_stop_signal}`:
   the install check (see "Install check"); `wait_for_stop_signal(requested)` also returns when `requested` gives a
   stop reason. Its signal handler and every normal return restore `SIG_DFL` for SIGTERM and SIGINT; once
@@ -116,7 +117,7 @@ These are the commands dispatched by `cli::run`, not every command the fork or m
 | `tessera uninit [path]` | Confirms, then removes the selected data directory and its owned git sync-hook blocks; `--force` skips confirmation. |
 | `tessera node\|files\|callers\|callees\|impact` | The fork's navigation commands (server-cli-nav) over the tools entries, with commander's flags; numeric flags give the fork's result for every input (S-45); `-h`/`--help` print commander's help on stdout, exit 0. |
 | `tessera status [path]` | The fork's status (4fdda779) over the store's counts, WAL size and heal threshold, and the unbounded inline change count (`count_changes_since_index`); `-j`/`--json` prints one JSON line; the Backend line and `backend` value use the MCP status's Tessera wording (known-differences row 10); the Journal line and `journalMode` print `wal` without reading the mode in effect; `--strict` is not accepted. Not shown yet: `version`, build stamps, parsed counts per language, index state, reindex hint, framework changes, index health; "Index is up to date" does not yet check health. |
-| `tessera checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint; exit 0 fresh, 3 not fresh, 1 on error. `--fresh` syncs in process under the writer lock (S-131, S-135), so while a server's builder holds that lock with files pending it retries to the bound and exits 3, until the server sync route (server-cli-fresh-route). |
+| `tessera checkpoint [path] [--fresh] [-j, --json]` | The fork's `checkpoint` (server-cli-checkpoint, fork 4fdda779 `src/extensions/host/fresh/cli.ts` `runCheckpointCommand`) over tools' checkpoint; exit 0 fresh, 3 not fresh, 1 on error. `--fresh` routes each sync to a running server's builder (`codegraph/indexWrite`), and syncs in process under the writer lock (S-131, S-135) when none answers or it does not route the sync, including a root the builder does not hold (S-139); while another writer holds that lock it retries to the bound and exits 3. |
 
 `init` accepts `-f`/`--force`, `-v`/`--verbose`, `-y`/`--yes` and legacy `-i`/`--index`.
 `index` accepts `-f`/`--force`, `-q`/`--quiet` and `-v`/`--verbose`; quiet wins over verbose
@@ -191,7 +192,12 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 
 - `initialize` resolves no project and opens no database; client `rootUri` does not select a default.
   The protocol handles `tools/list`, `tools/call`, `ping`, empty resource/prompt probes and the
-  separate `codegraph/releaseProject` control method. Notifications receive no reply.
+  separate `codegraph/releaseProject` and `codegraph/indexWrite` control methods. Notifications receive no reply.
+  `codegraph/indexWrite` is a control request, CLI hello only: it is answered only on the codegraph CLI's control
+  connection (a hello with `control: 1` and no `launchDir`); any other session gets InvalidRequest
+  "codegraph/indexWrite is only for the codegraph CLI". `codegraph/indexWrite {op, root}` routes only `op:"sync"` to the engine's builder and answers
+  `{routed:true, result:{filesChanged}}`; `{routed:false, reason}` (no builder, builder not running, the builder
+  does not hold the root, or another op); or an error whose `data.errorName` is `LockUnavailableError` for a held lock and `Error` for any other sync failure; invalid params and the control refusal carry no `data`.
 - Every tool call requires nonblank string `projectPath`. Missing/invalid paths and outside-anchor
   paths produce guidance as tool text rather than throwing an access-control exception.
   Unknown tool names are rejected before this guard, so the rule does not invent missing handlers.
@@ -213,6 +219,7 @@ reads terminal inputs separately through `crates/cli-support/src/supports_unicod
 - `OpenProjects::release` removes the table entry, waits for existing users of that handle, then
   invokes its release hook, even if the root was not in the table. Another call may open a new handle.
   `codegraph/releaseProject` replies after release returns and is not checked against a session anchor.
+  `codegraph/indexWrite`, on the CLI's control connection, replies when the sync is done and its root is not checked against an anchor either.
 
 ### Trusted tool-session context
 
