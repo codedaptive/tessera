@@ -1,4 +1,4 @@
-//! The `cycles` text report (fork 4fdda779 src/bin/codegraph.ts:3177-3189).
+//! The `cycles` text report (fork 4fdda779 src/bin/codegraph.ts:3177-3190).
 
 use ::cli_support::Glyphs;
 use std::io::{self, Write};

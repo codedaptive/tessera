@@ -1,4 +1,4 @@
-//! `cycles [path]`: circular imports between files (fork 4fdda779 src/bin/codegraph.ts:3160-3199).
+//! `cycles [path]`: circular imports between files (fork 4fdda779 src/bin/codegraph.ts:3160-3200).
 
 use super::super::support::{nav_error, open_nav_project, parse_nav_args};
 use super::{answer_cycles, cycles_help, CYCLES_OPTIONS};
@@ -46,7 +46,7 @@ pub fn cycles_command(
     };
     let answered = answer_cycles(&project, &options, glyphs, out);
     // The fork closes the index in `finally` (3193-3195), so it closes on either path; a failed close reaches the
-    // same `catch` (3196-3198), and like a throw from `finally` it replaces the answer's own error.
+    // same `catch` (3196-3199), and like a throw from `finally` it replaces the answer's own error.
     let closed = project.close();
     match closed.and_then(|()| answered) {
         Ok(status) => status,
