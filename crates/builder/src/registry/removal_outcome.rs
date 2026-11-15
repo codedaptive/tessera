@@ -1,4 +1,4 @@
-//! What removing a record file reports (fork 4fdda779 project-registry.ts:353-360).
+//! What removing a record file reports (fork 4fdda779 project-registry.ts:342-351).
 
 use std::io;
 
