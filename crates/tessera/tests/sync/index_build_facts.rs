@@ -8,7 +8,7 @@ use ::store::{Store, StoreBatch};
 use crate::support::temp_tree;
 
 #[test]
-fn zit_build_facts_are_read_when_a_file_record_is_undecodable() {
+fn rit_build_facts_are_read_when_a_file_record_is_undecodable() {
     let tree = temp_tree("build-facts-undecodable");
     let db = database_path(&tree.root);
     std::fs::create_dir_all(db.parent().unwrap()).unwrap();
