@@ -8,7 +8,7 @@ use ::shared::test_repo::init_repo;
 use ::shared::test_repo::TempDir;
 
 #[test]
-fn zit_only_a_selected_open_held_unfenced_index_can_skip_ensure() {
+fn rit_only_a_selected_open_held_unfenced_index_can_skip_ensure() {
     let tmp = TempDir::new("needs-ensure-states");
     let root = init_repo(&tmp.join("repo"));
     let h = Harness::new(&root, None);
@@ -36,7 +36,7 @@ fn zit_only_a_selected_open_held_unfenced_index_can_skip_ensure() {
 }
 
 #[test]
-fn zit_a_linked_worktrees_git_entry_requires_ensure_even_when_the_borrowed_index_is_held() {
+fn rit_a_linked_worktrees_git_entry_requires_ensure_even_when_the_borrowed_index_is_held() {
     let tmp = TempDir::new("needs-ensure-borrowed");
     let root = init_repo(&tmp.join("main"));
     let linked = root.join("linked");
