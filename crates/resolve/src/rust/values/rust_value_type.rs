@@ -83,8 +83,9 @@ fn path_value(
     if segments.len() == 1 && last.starts_with(|c: char| c.is_ascii_lowercase() || c == '_') {
         return rust_unwrapped(rust_local_type(last, at, scopes, r, cx, depth)?, unwraps);
     }
-    let screaming = last.len() > 1 && rust_captures(r"^[A-Z][A-Z0-9_]*$", last).is_some();
-    if !last.starts_with(|c: char| c.is_ascii_uppercase()) || screaming {
+    if !last.starts_with(|c: char| c.is_ascii_uppercase())
+        || (last.len() > 1 && rust_captures(r"^[A-Z][A-Z0-9_]*$", last).is_some())
+    {
         return None;
     }
     let local = |text: String| RustWrittenType {
@@ -96,8 +97,9 @@ fn path_value(
     if segments.len() == 1 && last == "None" {
         return Some(local("Option<_>".into()));
     }
-    let parent = segments.len().checked_sub(2).map(|i| segments[i]);
-    if parent.is_some_and(|p| p.starts_with(|c: char| c.is_ascii_uppercase())) {
+    if segments.len() >= 2
+        && segments[segments.len() - 2].starts_with(|c: char| c.is_ascii_uppercase())
+    {
         return Some(local(segments[..segments.len() - 1].join("::")));
     }
     rust_unwrapped(local(segments.join("::")), unwraps)

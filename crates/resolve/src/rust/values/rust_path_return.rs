@@ -71,7 +71,6 @@ fn owned_functions(
     let read = rust_read_type(written, r, cx);
     let (name, path) = match read.kind {
         RustTypeKind::Named { name, path, .. } => (name, path),
-        RustTypeKind::Outside(_) => return outside(),
         _ => return Err(None),
     };
     let lookup = rust_type_lookup(&name, &path, &read.written.file, read.written.at, r, cx);
