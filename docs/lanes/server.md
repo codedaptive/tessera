@@ -375,9 +375,9 @@ These are responsibility mappings, not claims that every fork feature is registe
   `name_segment_vocab` and tools' segment matches land; its fork tests are ignored with that reason. A prose-only
   prompt at a workspace root with several indexed sub-projects still gets the fork's nudge. `isStructuralPrompt` is
   not ported (the hook never calls it). A panic the hook catches still prints Rust's panic message on stderr.
-- **CLI decoration, init only:** init prints in clack's frame with its phase lines, except 'Linking dynamic
-  dispatch...', which waits on sync's `IndexPhase::Linking`; the TTY shimmer animation is not ported. Index, sync
-  and uninit stay plain. Verbose output uses sync's `IndexProgress`; fork worker-lifecycle and memory lines are omitted.
+- **CLI decoration, init only:** init prints in clack's frame with its phase lines, 'Linking dynamic dispatch...'
+  (sync's `IndexPhase::Linking`) included; the TTY shimmer animation is not ported. Index, sync and uninit stay
+  plain. Verbose output uses sync's `IndexProgress`; fork worker-lifecycle and memory lines are omitted.
 - **Git sync-hook removal is implemented:** the conditional omission for a product that installs no hooks
   does not apply. Init can install owner hooks, and uninit removes their owned blocks through sync's API.
 - **Unsupported-extension breakdown pending:** unsupported-only counts and the inactive guidance are
