@@ -1,10 +1,12 @@
 //! Vendored tree-sitter grammars, compiled once by this crate's build script: the kernel's five from
-//! `../kernel/grammars`, and the grammars of languages the kernel lacks from this crate's `grammars/` (S-113).
+//! `../kernel/grammars`, and those of languages the kernel lacks from this crate's `grammars/` (S-113 and S-163).
 //!
 //! The kernel declares its five functions itself (`kernel/src/langs.rs`) and calls them; for those this crate only has
 //! to be linked, which `crates/kernel/src/lib.rs` ensures with `extern crate kernel_grammars`. The others are for the
 //! extract crate of their language (S-113): `extract-terraform` calls `tree_sitter_terraform` and `extract-solidity`
-//! calls `tree_sitter_solidity`. Each returns the grammar's `TSLanguage` pointer.
+//! calls `tree_sitter_solidity`; `tree_sitter_objc` is for `extract-objc`, and `tree_sitter_cfml`,
+//! `tree_sitter_cfscript` and `tree_sitter_cfquery` are for `extract-cfml` (S-163). Each returns the grammar's
+//! `TSLanguage` pointer.
 
 extern "C" {
     /// The Kotlin grammar.
@@ -21,4 +23,12 @@ extern "C" {
     pub fn tree_sitter_terraform() -> *const ();
     /// The Solidity grammar (tree-sitter-solidity b239a95, ABI 14; S-113).
     pub fn tree_sitter_solidity() -> *const ();
+    /// The Objective-C grammar (tree-sitter-objc v2.1.0, ABI 14; S-163).
+    pub fn tree_sitter_objc() -> *const ();
+    /// The CFML tag grammar (tree-sitter-cfml v0.26.29, ABI 15; S-163).
+    pub fn tree_sitter_cfml() -> *const ();
+    /// The CFScript grammar (tree-sitter-cfml v0.26.29, ABI 15; S-163).
+    pub fn tree_sitter_cfscript() -> *const ();
+    /// The CFQuery grammar (tree-sitter-cfml v0.26.29, ABI 15; S-163).
+    pub fn tree_sitter_cfquery() -> *const ();
 }
