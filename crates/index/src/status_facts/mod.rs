@@ -1,10 +1,13 @@
 //! The facts `status` reports about the index: how the last run ended, which build made it, whether a re-index is
-//! recommended, and which files are missing their symbols.
+//! recommended, and which files are missing their symbols. `read_index_build_facts` is the light read of the first
+//! three from metadata alone; `read_index_status_facts` adds framework changes and file health.
 
+mod assemble_index_build_facts;
 mod assemble_index_status_facts;
 mod framework_changes;
 mod framework_changes_since;
 mod frameworks_since_index_key;
+mod index_build_facts;
 mod index_health;
 mod index_state;
 mod index_state_key;
@@ -12,17 +15,21 @@ mod index_status_facts;
 mod is_index_stale;
 mod parse_extraction_version;
 mod parse_index_state;
+mod read_index_build_facts;
 mod read_index_status_facts;
 mod resolver_frameworks_at_index_key;
 mod status_facts_inputs;
 pub use framework_changes::FrameworkChanges;
 pub use frameworks_since_index_key::FRAMEWORKS_SINCE_INDEX_KEY;
+pub use index_build_facts::IndexBuildFacts;
 pub use index_state::IndexState;
 pub use index_state_key::INDEX_STATE_KEY;
 pub use index_status_facts::IndexStatusFacts;
+pub use read_index_build_facts::read_index_build_facts;
 pub use read_index_status_facts::read_index_status_facts;
 pub use resolver_frameworks_at_index_key::RESOLVER_FRAMEWORKS_AT_INDEX_KEY;
 pub(crate) use {
+    assemble_index_build_facts::assemble_index_build_facts,
     assemble_index_status_facts::assemble_index_status_facts, framework_changes_since::framework_changes_since,
     index_health::index_health, is_index_stale::is_index_stale, parse_extraction_version::parse_extraction_version,
     parse_index_state::parse_index_state, status_facts_inputs::StatusFactsInputs,
@@ -38,6 +45,8 @@ mod is_index_stale_tests;
 mod framework_changes_since_tests;
 #[cfg(test)]
 mod index_health_tests;
+#[cfg(test)]
+mod assemble_index_build_facts_tests;
 #[cfg(test)]
 mod assemble_index_status_facts_tests;
 #[cfg(test)]
