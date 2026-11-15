@@ -70,12 +70,12 @@ fn a_path_the_project_does_not_declare_has_no_value() {
 // Fork name-matcher.ts:12570-12597 (4fdda779): outside owners only survive constructors;
 // non-self return text from methods in different files is ambiguous.
 #[test]
-fn zut_assoc_outside_nonconstructing_function_has_no_value() {
+fn zit_assoc_outside_nonconstructing_function_has_no_value() {
     assert_eq!(value_of("Arc::clone", 0), None);
 }
 
 #[test]
-fn zut_assoc_outside_constructor_names_return_the_owner() {
+fn zit_assoc_outside_constructor_names_return_the_owner() {
     for (callee, expected) in [
         ("Arc::new", "Arc"),
         ("File::open", "File"),
@@ -95,12 +95,12 @@ fn zut_assoc_outside_constructor_names_return_the_owner() {
 }
 
 #[test]
-fn zut_assoc_outside_nonconstructor_prefix_is_not_a_constructor() {
+fn zit_assoc_outside_nonconstructor_prefix_is_not_a_constructor() {
     assert_eq!(value_of("Arc::newly", 0), None);
 }
 
 #[test]
-fn zut_assoc_methods_in_different_files_have_no_shared_return_location() {
+fn zit_assoc_methods_in_different_files_have_no_shared_return_location() {
     let site = "pub struct Thing;\nfn caller() { let _last = 0; }\n";
     let ctx = rust_project(&[
         ("src/lib.rs", site),
@@ -117,6 +117,6 @@ fn zut_assoc_methods_in_different_files_have_no_shared_return_location() {
 /// Correct Rust typing, deliberately contrary to fork name-matcher.ts:12576-12580 (4fdda779).
 #[test]
 #[ignore = "fork bug, fix after parity: outside Arc::clone typing"]
-fn zut_assoc_arc_clone_should_return_arc_after_parity() {
+fn zit_assoc_arc_clone_should_return_arc_after_parity() {
     assert_eq!(value_of("Arc::clone", 0).as_deref(), Some("Arc"));
 }
