@@ -193,7 +193,7 @@ to both products, it brings its guards.
   S-157):
   - `bare_call_receiver` what a `calls` reference to a plain identifier is written on: `"self"` for `this.`, `self.`,
     `Self.`, `super.` or `super(…).`, the receiver's last 40 UTF-16 units otherwise, nothing for a bare call, read from
-    the reference's line and the 7 after it (fork name-matcher.ts:4325-4351).
+    the reference's line and the 7 after it (fork name-matcher.ts:4325-4357).
   - `method_on_type/` `resolve_method_on_type`: methods whose qualified name ends `Type::method`, else the walk through
     the type's supertypes by name, four levels (`supertype_names`: the supertype edges of every type node of the name,
     plus Swift's extended conformances, as the fork's context `getSupertypes`); call-site file first.
@@ -358,7 +358,7 @@ to both products, it brings its guards.
 | `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType`, `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, and the Rust lowercase `module::fn` refusal (:25221-25223) | `name_match/method_call/` |
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C and `PRIVATE_IS_FILE_LOCAL` clauses), `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
-| `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4351, :4423-4427; every language but the JS family, whose `isCollapsedSelfRecursion` exception is not ported yet) | `name_match/bare_call_receiver`, `name_match/match_reference` |
+| `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language but the JS family, whose `isCollapsedSelfRecursion` exception is not ported yet) | `name_match/bare_call_receiver`, `name_match/match_reference` |
 | `name-matcher.ts`: `matchFunctionRef`'s Swift implicit-`self` and overload-family rules (:1623-1667) | `driver/resolve_function_ref`, `driver/swift_implicit_self_methods` |
 | `index.ts` `gateTargetKind` (Go branches, :4369-4449); `name-matcher.ts` `goRefQualification`, `isGoUnknownQualified`, `isGoLocallyBound`, `goTypePositionTarget`, `goBareTypeDir`, `goDotImportedSupertype`, `blankGoCode` | `driver/gate_go_target_kind`, `driver/go/` |
 | `index.ts` `getSupertypeNodes`/`getUnresolvedSupertypeNames` context reads, `resolveAndPersistBatched` (core) | `store_context/`, `store_driver/` |
