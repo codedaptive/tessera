@@ -88,7 +88,7 @@ fn ids(nodes: Vec<Node>) -> Vec<String> {
 }
 
 #[test]
-fn graph_reads_come_from_the_store() {
+fn rit_graph_reads_come_from_the_store() {
     let t = project();
     let ctx = StoreContext::new(&t.store, t.root());
     assert_eq!(ids(ctx.get_nodes_in_file("src/b.ts")), ["helper", "child"]);
@@ -110,7 +110,7 @@ fn graph_reads_come_from_the_store() {
 }
 
 #[test]
-fn supertype_nodes_are_the_targets_of_extends_and_implements_edges() {
+fn rit_supertype_nodes_are_the_targets_of_extends_and_implements_edges() {
     let t = project();
     let ctx = StoreContext::new(&t.store, t.root());
     assert_eq!(ids(ctx.get_supertype_nodes("child")), ["base", "iface"]);
@@ -132,7 +132,7 @@ fn stored_reference(from: &str, name: &str, kind: EdgeKind) -> UnresolvedReferen
 }
 
 #[test]
-fn unresolved_supertype_names_are_the_nodes_stored_supertype_references() {
+fn rit_unresolved_supertype_names_are_the_nodes_stored_supertype_references() {
     let t = project();
     let references = [
         stored_reference("child", "Zeta", EdgeKind::Implements),
@@ -208,7 +208,7 @@ const READS: [(&str, u64); 12] = [
 ];
 
 #[test]
-fn a_second_call_is_a_memo_hit_and_reads_nothing() {
+fn rit_a_second_call_is_a_memo_hit_and_reads_nothing() {
     let t = project();
     let ctx = StoreContext::new(&t.store, t.root());
     ask_everything(&ctx);
@@ -229,7 +229,7 @@ fn a_second_call_is_a_memo_hit_and_reads_nothing() {
 }
 
 #[test]
-fn with_the_memos_off_every_call_reads() {
+fn rit_with_the_memos_off_every_call_reads() {
     let t = project();
     let ctx = StoreContext::with_memo_bounds(&t.store, t.root(), MemoBounds::none());
     ask_everything(&ctx);
@@ -242,7 +242,7 @@ fn with_the_memos_off_every_call_reads() {
 }
 
 #[test]
-fn a_remembered_answer_is_the_stores_answer() {
+fn rit_a_remembered_answer_is_the_stores_answer() {
     let t = project();
     let warm = StoreContext::new(&t.store, t.root());
     let cold = StoreContext::with_memo_bounds(&t.store, t.root(), MemoBounds::none());

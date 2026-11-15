@@ -1,6 +1,6 @@
 //! Exclusive command work after the machine server releases the selected project.
 
-use super::effective_home;
+use ::cli_support::effective_home;
 use ::cli_support::ServeEnv;
 use ::server_host::control::request_project_release;
 use ::host_lock::control::ReleaseOutcome;

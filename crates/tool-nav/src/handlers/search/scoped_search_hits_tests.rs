@@ -4,7 +4,7 @@ use ::tool_support::handlers::test_graph::graph_project;
 use ::tool_support::handlers::test_graph::symbol;
 
 #[test]
-fn overfetches_before_filtering_then_cuts_before_generated_reordering() {
+fn rit_overfetches_before_filtering_then_cuts_before_generated_reordering() {
     let nodes = [
         symbol("best", NodeKind::Function, "leaf", "outside/best.rs", 1),
         symbol("in", NodeKind::Function, "leaf_extra", "src/a.rs", 2),
@@ -27,7 +27,7 @@ fn overfetches_before_filtering_then_cuts_before_generated_reordering() {
 }
 
 #[test]
-fn generated_files_are_reordered_only_after_focus_cut() {
+fn rit_generated_files_are_reordered_only_after_focus_cut() {
     let nodes = [
         symbol("generated", NodeKind::Function, "leaf", "src/rpc.pb.go", 1),
         symbol("keeper", NodeKind::Function, "leaf_extra", "src/main.rs", 2),
@@ -42,7 +42,7 @@ fn generated_files_are_reordered_only_after_focus_cut() {
 }
 
 #[test]
-fn overfetch_is_fivefold_and_never_exceeds_five_hundred_candidates() {
+fn rit_overfetch_is_fivefold_and_never_exceeds_five_hundred_candidates() {
     for (outside, limit, expected) in [(4, 1.0, 1), (5, 1.0, 0), (5, 1.5, 1), (500, 100.0, 0)] {
         let mut nodes: Vec<_> = (0..outside)
             .map(|i| {

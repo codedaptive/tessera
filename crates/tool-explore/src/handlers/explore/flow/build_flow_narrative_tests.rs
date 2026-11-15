@@ -11,7 +11,7 @@ fn single_token_and_empty_narrative_exits_still_propagate_pending_errors() {
     assert!(resolve_named_flow(&project, "alpha", None).is_err());
 }
 #[test]
-fn the_narrative_forwards_the_trusted_capability_to_runtime_boundaries() {
+fn rit_the_narrative_forwards_the_trusted_capability_to_runtime_boundaries() {
     let node = super::super::rendering::explore_render_fixture_tests::sym("alpha", 1, 3);
     let fixture = TestProject::with_rows("narrative-capability", &[node.clone()], &[], &[], false);
     std::fs::write(

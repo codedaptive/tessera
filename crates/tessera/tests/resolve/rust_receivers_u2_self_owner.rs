@@ -27,7 +27,7 @@ fn run_targets(g: &Graph, file: &str) -> Vec<String> {
 }
 
 #[test]
-fn does_not_borrow_a_missing_method_from_a_same_named_type_in_another_module() {
+fn rit_does_not_borrow_a_missing_method_from_a_same_named_type_in_another_module() {
     // fork :26-33 (#1861): `caller.rs`'s `Target` has no `reset`; `decoy.rs`'s `Target` has one, and is not it.
     let g = Graph::index(&[
         (
@@ -48,7 +48,7 @@ fn does_not_borrow_a_missing_method_from_a_same_named_type_in_another_module() {
 }
 
 #[test]
-fn keeps_a_proven_local_owner_despite_a_same_named_type_and_method_in_another_module() {
+fn rit_keeps_a_proven_local_owner_despite_a_same_named_type_and_method_in_another_module() {
     // fork :35-41, cold half (#1861): `caller.rs`'s own `reset` is the one `self.reset()` links to.
     // The fork's sync rewrites (42-47) are the sync lane's.
     let g = Graph::index(&[
@@ -67,7 +67,7 @@ fn keeps_a_proven_local_owner_despite_a_same_named_type_and_method_in_another_mo
 }
 
 #[test]
-fn keeps_a_unique_owner_whose_impl_is_split_across_files() {
+fn rit_keeps_a_unique_owner_whose_impl_is_split_across_files() {
     // fork :50-56 (#1861): `Target` is declared in lib.rs; caller.rs's impl of it links to lib.rs's `reset`.
     let g = Graph::index(&[
         (
@@ -90,7 +90,7 @@ fn keeps_a_unique_owner_whose_impl_is_split_across_files() {
 }
 
 #[test]
-fn declines_indistinguishable_inline_module_owners_instead_of_claiming_one() {
+fn rit_declines_indistinguishable_inline_module_owners_instead_of_claiming_one() {
     // fork :58-68 (#1861): `mod a`'s `Target` has `reset`; `mod b`'s `Target` has `run`, which must not claim `a`'s.
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname=\"owners\"\nversion=\"0.1.0\"\nedition=\"2021\"\n"),

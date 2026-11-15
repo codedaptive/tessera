@@ -10,9 +10,9 @@ use serde::{Deserialize, Deserializer, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum BuilderRequest {
-    /// Make the index that answers `project_path` ready: hold it, or queue its cold build. `anchor_root` is the
-    /// session anchor's root when the call came with one; it is data from the other side, so anything but a string
-    /// reads as no anchor. The builder does not use it yet (the worktree-seed feature does).
+    /// Make the index that answers `project_path` ready: hold it, or queue its seed or cold build.
+    /// `anchor_root` is the session anchor's root when the call came with one; it is data from the other side, so
+    /// anything but a string reads as no anchor. The builder does not use it yet (the worktree-seed feature does).
     Ensure {
         id: u64,
         project_path: String,

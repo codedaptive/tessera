@@ -5,7 +5,7 @@ use ::shared::NodeKind;
 use crate::explore::source::SourceView;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn a_file_envelope_cannot_swallow_an_exact_body_or_explicit_anchor() {
+fn rit_a_file_envelope_cannot_swallow_an_exact_body_or_explicit_anchor() {
     let mut envelope = sym("Class", 1, 100);
     envelope.kind = NodeKind::Class;
     let exact = sym("alpha", 30, 40);

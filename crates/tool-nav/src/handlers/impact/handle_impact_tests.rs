@@ -40,7 +40,7 @@ fn chain(label: &str) -> TestProject {
 }
 
 #[test]
-fn the_depth_bounds_the_radius() {
+fn rit_the_depth_bounds_the_radius() {
     // The query of golden impact/dispatch-depth1.txt (`impact dispatch -d 1`), in the MCP form.
     let project = chain("impact-depth");
     assert_eq!(
@@ -58,7 +58,7 @@ fn the_depth_bounds_the_radius() {
 }
 
 #[test]
-fn several_definitions_get_a_radius_each() {
+fn rit_several_definitions_get_a_radius_each() {
     let nodes = [
         Node {
             qualified_name: "Outbox::insert".into(),
@@ -84,7 +84,7 @@ fn several_definitions_get_a_radius_each() {
 }
 
 #[test]
-fn a_missing_symbol_is_not_found() {
+fn rit_a_missing_symbol_is_not_found() {
     let project = chain("impact-missing");
     assert_eq!(
         answer(&project, json!({"symbol": "zzzqqq"})),

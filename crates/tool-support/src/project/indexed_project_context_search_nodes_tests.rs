@@ -25,7 +25,7 @@ fn fixture(label: &str, sidecar: bool) -> TestProject {
 }
 
 #[test]
-fn healthy_and_absent_sidecars_keep_the_existing_search_order_scores_and_filters() {
+fn rit_healthy_and_absent_sidecars_keep_the_existing_search_order_scores_and_filters() {
     for sidecar in [false, true] {
         let dir = fixture("context-search-order", sidecar);
         let project = dir.open();
@@ -42,7 +42,7 @@ fn healthy_and_absent_sidecars_keep_the_existing_search_order_scores_and_filters
 }
 
 #[test]
-fn unreadable_sidecar_open_errors_are_returned_without_like_fallback() {
+fn rit_unreadable_sidecar_open_errors_are_returned_without_like_fallback() {
     let dir = fixture("context-search-open-error", false);
     let project = dir.open();
     std::fs::write(
@@ -55,7 +55,7 @@ fn unreadable_sidecar_open_errors_are_returned_without_like_fallback() {
 }
 
 #[test]
-fn a_failed_reader_is_reported_and_released_without_changing_legacy_fallback() {
+fn rit_a_failed_reader_is_reported_and_released_without_changing_legacy_fallback() {
     let dir = fixture("context-search-refresh-error", true);
     let strict = dir.open();
     let legacy = dir.open();
@@ -70,7 +70,7 @@ fn a_failed_reader_is_reported_and_released_without_changing_legacy_fallback() {
 }
 
 #[test]
-fn a_sidecar_read_failure_cannot_be_hidden_by_a_successful_like_match() {
+fn rit_a_sidecar_read_failure_cannot_be_hidden_by_a_successful_like_match() {
     let dir = fixture("context-search-sidecar-read-error", true);
     let project = dir.open();
     let connection = rusqlite::Connection::open(
@@ -127,7 +127,7 @@ fn score_of(hits: &[SearchResult], id: &str) -> f64 {
 }
 
 #[test]
-fn deprioritize_config_context_search_nodes_damps_the_same_as_search_nodes() {
+fn rit_deprioritize_config_context_search_nodes_damps_the_same_as_search_nodes() {
     let project = usage_project("context-search-deprioritize");
     let open = project.open();
     let before = open.context_search_nodes("usage", &[], 10).unwrap();
@@ -144,7 +144,7 @@ fn deprioritize_config_context_search_nodes_damps_the_same_as_search_nodes() {
 }
 
 #[test]
-fn deprioritize_config_context_search_nodes_keeps_the_full_text_error_with_the_config() {
+fn rit_deprioritize_config_context_search_nodes_keeps_the_full_text_error_with_the_config() {
     let dir = fixture("context-search-deprioritize-error", true);
     write_config(dir.root(), r#"{"deprioritize": ["src/"]}"#, 1_900_000_201);
     let strict = dir.open();

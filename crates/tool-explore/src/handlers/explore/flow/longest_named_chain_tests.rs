@@ -3,7 +3,7 @@ use super::*;
 use ::shared::EdgeKind;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn at_most_one_unnamed_bridge_connects_the_co_named_definitions() {
+fn rit_at_most_one_unnamed_bridge_connects_the_co_named_definitions() {
     let a = sym("alpha", 1, 2);
     let b = sym("beta", 5, 6);
     let x = sym("bridge", 3, 4);

@@ -14,7 +14,7 @@ fn expect_case_call(call: Call) {
 }
 
 #[test]
-fn a_call_on_a_project_enums_case() {
+fn rit_a_call_on_a_project_enums_case() {
     let g = Graph::index(&[
         ("Sources/App/E.swift", "enum E: Error {\n    case bad(Int)\n    case failed(status: Int, body: String)\n    case none\n}\n"),
         ("Sources/App/Use.swift", "func f() throws { throw E.bad(1) }\nfunc makeFailed() {\n    let x = E.failed(status: 3, body: \"\")\n    _ = x\n}\n"),
@@ -30,7 +30,7 @@ fn a_call_on_a_project_enums_case() {
 }
 
 #[test]
-fn a_case_call_on_an_enum_several_modules_declare() {
+fn rit_a_case_call_on_an_enum_several_modules_declare() {
     let decl = "public enum Err: Error { case bad(Int) }\n";
     let g = Graph::index(&[
         ("Sources/A/Err.swift", decl),
@@ -44,7 +44,7 @@ fn a_case_call_on_an_enum_several_modules_declare() {
 }
 
 #[test]
-fn a_case_call_the_receiver_does_not_declare() {
+fn rit_a_case_call_the_receiver_does_not_declare() {
     let g = Graph::index(&[
         ("Sources/App/Other.swift", "enum Other { case failure(Int) }\nenum MyErr: Error { case x(Int) }\nfunc h() -> Result<Int, Error> { Result.failure(MyErr.x(1)) }\n"),
         ("Sources/App/Base.swift", "enum Base { case a(Int) }\nstruct Leaf: Base {}\nfunc k() { _ = Leaf.a(1) }\n"),

@@ -3,7 +3,7 @@ use super::*;
 use ::store::StoreError;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn conventional_names_are_candidates_not_invented_graph_edges() {
+fn rit_conventional_names_are_candidates_not_invented_graph_edges() {
     let fixture = TestProject::with_rows(
         "shortlist",
         &[sym("onPayment", 1, 3), sym("handlePayment", 5, 7)],

@@ -15,7 +15,7 @@ fn function(id: &str, name: &str, path: &str) -> Node {
 }
 
 #[test]
-fn names_search_and_generated_files_come_from_the_index() {
+fn rit_names_search_and_generated_files_come_from_the_index() {
     let nodes = [
         function("a", "Send", "api/rpc.pb.go"),
         function("b", "Send", "src/send.go"),

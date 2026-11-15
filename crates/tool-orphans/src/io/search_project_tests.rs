@@ -34,7 +34,7 @@ mod integration {
     }
 
     #[test]
-    fn hits_over_the_indexed_files_with_the_unread_count() {
+    fn rit_hits_over_the_indexed_files_with_the_unread_count() {
         require_rg();
         let (_dir, project) = project("orphans-search-hits");
         let mut got = search_project(&project, "needle", 10).unwrap();
@@ -51,7 +51,7 @@ mod integration {
     }
 
     #[test]
-    fn hits_past_the_cap_mark_the_search_truncated() {
+    fn rit_hits_past_the_cap_mark_the_search_truncated() {
         require_rg();
         let (_dir, project) = project("orphans-search-cap");
         let got = search_project(&project, "needle", 2).unwrap();

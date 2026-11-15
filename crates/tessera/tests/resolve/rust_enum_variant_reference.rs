@@ -25,7 +25,7 @@ fn referencers(g: &Graph, file: &str, name: &str) -> Vec<String> {
 }
 
 #[test]
-fn expressions_patterns_values_and_self_paths_reference_the_enum_they_name() {
+fn rit_expressions_patterns_values_and_self_paths_reference_the_enum_they_name() {
     let own = format!(
         "{MODE}impl Mode {{ pub fn flip(&self) {{ match self {{ Self::A => (), _ => () }} }} }}\n"
     );
@@ -60,7 +60,7 @@ fn expressions_patterns_values_and_self_paths_reference_the_enum_they_name() {
 }
 
 #[test]
-fn variant_constructions_still_link_the_variant_and_bare_variant_values_do_not_reference_the_enum()
+fn rit_variant_constructions_still_link_the_variant_and_bare_variant_values_do_not_reference_the_enum()
 {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"repro\"\n"),
@@ -86,7 +86,7 @@ fn variant_constructions_still_link_the_variant_and_bare_variant_values_do_not_r
 }
 
 #[test]
-fn only_an_enum_declaring_the_variant_can_be_a_reference_target() {
+fn rit_only_an_enum_declaring_the_variant_can_be_a_reference_target() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"repro\"\n"),
         ("src/lib.rs", "pub mod matching; pub mod other; pub mod user;\n"),
@@ -104,7 +104,7 @@ fn only_an_enum_declaring_the_variant_can_be_a_reference_target() {
 }
 
 #[test]
-fn std_and_associated_items_are_not_project_enum_variant_references() {
+fn rit_std_and_associated_items_are_not_project_enum_variant_references() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"repro\"\n"),
         ("src/lib.rs", "pub mod shapes; pub mod user; pub mod mode; pub mod limits; pub mod other; pub mod util;\n"),

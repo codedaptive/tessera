@@ -6,7 +6,7 @@ use super::{
     rendering::ExploreAllocation,
 };
 #[test]
-fn final_sections_and_the_delivery_proof_agree() {
+fn rit_final_sections_and_the_delivery_proof_agree() {
     let fixture = project();
     let project = fixture.open();
     let g = gather();
@@ -36,7 +36,7 @@ fn final_sections_and_the_delivery_proof_agree() {
     assert!(answer.text.ends_with("```\n"));
 }
 #[test]
-fn a_prefix_that_exhausts_the_cap_drops_source_and_its_history_together() {
+fn rit_a_prefix_that_exhausts_the_cap_drops_source_and_its_history_together() {
     let fixture = project();
     let project = fixture.open();
     let g = gather();
@@ -68,7 +68,7 @@ fn a_prefix_that_exhausts_the_cap_drops_source_and_its_history_together() {
     assert!(!answer.text.contains("```"));
 }
 #[test]
-fn prepended_flow_is_budgeted_and_its_summary_is_filled_at_the_carried_slot() {
+fn rit_prepended_flow_is_budgeted_and_its_summary_is_filled_at_the_carried_slot() {
     let fixture = project();
     let project = fixture.open();
     let g = gather();

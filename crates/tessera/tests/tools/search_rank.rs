@@ -87,7 +87,7 @@ fn field_filter_nodes() -> Vec<Node> {
 }
 
 #[test]
-fn field_filters_find_what_they_ask_for_at_every_limit_from_every_source() {
+fn rit_field_filters_find_what_they_ask_for_at_every_limit_from_every_source() {
     let mut index = SearchIndex::new("rank-filters-limits", &field_filter_nodes(), true);
     for limit in [1, 2, 10] {
         // Full-text search.
@@ -115,7 +115,7 @@ fn field_filters_find_what_they_ask_for_at_every_limit_from_every_source() {
 }
 
 #[test]
-fn field_filters_page_with_an_offset_through_what_they_let_through() {
+fn rit_field_filters_page_with_an_offset_through_what_they_let_through() {
     let mut index = SearchIndex::new("rank-filters-paging", &field_filter_nodes(), true);
     let mut all = index.names("kind:function path:product/", 10, 0);
     all.sort();
@@ -144,7 +144,7 @@ fn field_filters_page_with_an_offset_through_what_they_let_through() {
 }
 
 #[test]
-fn field_filters_fold_non_ascii_case_and_take_percent_and_underscore_literally() {
+fn rit_field_filters_fold_non_ascii_case_and_take_percent_and_underscore_literally() {
     let mut index = SearchIndex::new("rank-filters-literal", &field_filter_nodes(), true);
     assert_eq!(
         index.names("kind:function path:ünicode/ name:öffnen", 10, 0),
@@ -169,7 +169,7 @@ fn field_filters_fold_non_ascii_case_and_take_percent_and_underscore_literally()
 }
 
 #[test]
-fn field_filters_or_within_a_family_and_and_across() {
+fn rit_field_filters_or_within_a_family_and_and_across() {
     let mut index = SearchIndex::new("rank-filters-or-and", &field_filter_nodes(), true);
     let mut both = index.names(
         "kind:function path:product/ path:ünicode/ name:zzzrare name:öffnen",
@@ -184,7 +184,7 @@ fn field_filters_or_within_a_family_and_and_across() {
 }
 
 #[test]
-fn field_filters_nothing_passes_gives_nothing_and_no_filters_leave_the_search_alone() {
+fn rit_field_filters_nothing_passes_gives_nothing_and_no_filters_leave_the_search_alone() {
     let mut index = SearchIndex::new("rank-filters-empty", &field_filter_nodes(), true);
     for query in [
         "authenticate path:absent/",
@@ -278,7 +278,7 @@ fn is_helper(node: &Node) -> bool {
 }
 
 #[test]
-fn deprioritized_paths_rank_below_product_code_but_stay_findable_982() {
+fn rit_deprioritized_paths_rank_below_product_code_but_stay_findable_982() {
     let mut index = SearchIndex::new("rank-982", &repro_982(), true);
     let plain = SearchOptions {
         limit: 20,
@@ -321,7 +321,7 @@ fn deprioritized_paths_rank_below_product_code_but_stay_findable_982() {
 }
 
 #[test]
-fn exact_names_fold_ascii_case_only() {
+fn rit_exact_names_fold_ascii_case_only() {
     let mut nodes: Vec<Node> = (0..300)
         .map(|i| {
             sym(
@@ -379,7 +379,7 @@ fn exact_names_fold_ascii_case_only() {
 }
 
 #[test]
-fn without_a_sidecar_the_search_is_like_then_fuzzy() {
+fn rit_without_a_sidecar_the_search_is_like_then_fuzzy() {
     let nodes = file_with("src/auth.ts", &strings(&["signInWithGoogle", "getUser"]));
     let mut index = SearchIndex::new("rank-no-fts", &nodes, false);
     assert!(index.reader.is_none());
@@ -389,7 +389,7 @@ fn without_a_sidecar_the_search_is_like_then_fuzzy() {
 }
 
 #[test]
-fn a_synced_file_is_seen_and_its_old_hits_are_gone() {
+fn rit_a_synced_file_is_seen_and_its_old_hits_are_gone() {
     let mut nodes = file_with("src/a.ts", &strings(&["alphaOld"]));
     nodes.extend(file_with("src/b.ts", &strings(&["alphaKept"])));
     let mut index = SearchIndex::new("rank-sync", &nodes, true);
@@ -402,7 +402,7 @@ fn a_synced_file_is_seen_and_its_old_hits_are_gone() {
 }
 
 #[test]
-fn equal_scores_keep_row_order() {
+fn rit_equal_scores_keep_row_order() {
     let files = ["z.ts", "m.ts", "a.ts"];
     let nodes: Vec<Node> = files
         .iter()

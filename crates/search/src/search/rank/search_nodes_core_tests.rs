@@ -32,7 +32,7 @@ fn today(index: &mut RankIndex, query: &str, options: &SearchOptions) -> Vec<Sea
 }
 
 #[test]
-fn a_count_answers_as_search_nodes_on_every_source() {
+fn rit_a_count_answers_as_search_nodes_on_every_source() {
     for sidecar in [true, false] {
         let mut index = fixture(&format!("core-count-{sidecar}"), sidecar);
         // FTS or LIKE, fuzzy (`xeta`), filter-only with and without fields, the raw empty query.
@@ -50,7 +50,7 @@ fn a_count_answers_as_search_nodes_on_every_source() {
 }
 
 #[test]
-fn a_js_limit_reads_the_fork_number_not_the_options_limit() {
+fn rit_a_js_limit_reads_the_fork_number_not_the_options_limit() {
     let mut index = fixture("core-js", false);
     let options = SearchOptions::default();
     // LIKE binds NaN: SQLite's datatype mismatch.

@@ -6,7 +6,7 @@
 use crate::support::e2e::Graph;
 
 #[test]
-fn non_ascii_text_on_the_line_before_a_typed_local_keeps_the_receivers_target() {
+fn rit_non_ascii_text_on_the_line_before_a_typed_local_keeps_the_receivers_target() {
     // `label` holds multi-byte text before the typed `c: Cache` and the `c.open()` call on the same line.
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"utf\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"),

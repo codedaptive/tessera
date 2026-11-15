@@ -99,7 +99,7 @@ fn one_file(body: &str) -> Graph {
 }
 
 #[test]
-fn control_a_top_level_impl_crate_m_deep_for_top_implements_deep() {
+fn rit_control_a_top_level_impl_crate_m_deep_for_top_implements_deep() {
     // fork :100-108.
     // `pub struct Top;` is top.rs line 1 (the fork's `implemented(cg, 'Top')`).
     let g = Graph::index(FILES);
@@ -108,7 +108,7 @@ fn control_a_top_level_impl_crate_m_deep_for_top_implements_deep() {
 
 #[test]
 #[ignore = "kernel: known difference 11, upstream lacks fork 68449718; re-enable at the kernel subtree pull"]
-fn impl_plain_for_by_name_in_a_fn_body_implements_plain() {
+fn rit_impl_plain_for_by_name_in_a_fn_body_implements_plain() {
     // fork :110-118: `impl Plain for ByName` (child.rs:5) implements Plain; `Plain::plain` (lib.rs:6) reaches it (6).
     let g = Graph::index(FILES);
     assert_eq!(implemented(&g, "ByName", 4), ["Plain"]);
@@ -121,7 +121,7 @@ fn impl_plain_for_by_name_in_a_fn_body_implements_plain() {
 
 #[test]
 #[ignore = "kernel: known difference 11, upstream lacks fork 68449718; re-enable at the kernel subtree pull"]
-fn impl_crate_m_deep_for_by_crate_path_in_a_fn_body_implements_deep() {
+fn rit_impl_crate_m_deep_for_by_crate_path_in_a_fn_body_implements_deep() {
     // fork :120-128: `impl crate::m::Deep for ByCratePath` (child.rs:10) implements Deep; `Deep::deep` (m.rs:2) reaches
     // it (child.rs:11) and `Top`'s impl (top.rs:4).
     let g = Graph::index(FILES);
@@ -134,7 +134,7 @@ fn impl_crate_m_deep_for_by_crate_path_in_a_fn_body_implements_deep() {
 
 #[test]
 #[ignore = "kernel: known difference 11, upstream lacks fork 68449718; re-enable at the kernel subtree pull"]
-fn impl_super_sup_for_by_super_in_a_fn_body_implements_sup() {
+fn rit_impl_super_sup_for_by_super_in_a_fn_body_implements_sup() {
     // fork :130-138: `impl super::Sup for BySuper` (child.rs:15) implements Sup; `Sup::sup` (inner/mod.rs:4) reaches it (16).
     let g = Graph::index(FILES);
     assert_eq!(implemented(&g, "BySuper", 14), ["Sup"]);
@@ -147,7 +147,7 @@ fn impl_super_sup_for_by_super_in_a_fn_body_implements_sup() {
 
 #[test]
 #[ignore = "kernel: known difference 11, upstream lacks fork 68449718; re-enable at the kernel subtree pull"]
-fn a_fn_local_type_shadows_a_module_level_namesake_for_its_impl() {
+fn rit_a_fn_local_type_shadows_a_module_level_namesake_for_its_impl() {
     // fork :156-171: `impl T for Local` inside `host` takes host's `struct Local` (line 8), not the module's (5).
     let g = one_file(
         "pub struct Local;\n\npub fn host() {\n    struct Local;\n    impl T for Local {\n        fn run(&self) {}\n    }\n}\n",
@@ -158,7 +158,7 @@ fn a_fn_local_type_shadows_a_module_level_namesake_for_its_impl() {
 
 #[test]
 #[ignore = "kernel: known difference 11, upstream lacks fork 68449718; re-enable at the kernel subtree pull"]
-fn an_earlier_fns_local_type_does_not_take_a_top_level_impl() {
+fn rit_an_earlier_fns_local_type_does_not_take_a_top_level_impl() {
     // fork :177-197: `early`'s local `Other` (line 6) is not the `Other` the top-level impl (line 11) names (line 9).
     let g = one_file(
         "pub fn early() {\n    struct Other;\n}\n\npub struct Other;\n\nimpl T for Other {\n    fn run(&self) {}\n}\n",
@@ -169,7 +169,7 @@ fn an_earlier_fns_local_type_does_not_take_a_top_level_impl() {
 
 #[test]
 #[ignore = "kernel: known difference 11, upstream lacks fork 68449718; re-enable at the kernel subtree pull"]
-fn an_impl_inside_a_fn_for_a_module_level_type_implements_the_trait() {
+fn rit_an_impl_inside_a_fn_for_a_module_level_type_implements_the_trait() {
     // fork :199-216: `impl T for Top` inside `wire` (line 8) implements the module's `Top` (line 5).
     let g = one_file(
         "pub struct Top;\n\npub fn wire() {\n    impl T for Top {\n        fn run(&self) {}\n    }\n}\n",
@@ -179,7 +179,7 @@ fn an_impl_inside_a_fn_for_a_module_level_type_implements_the_trait() {
 
 #[test]
 #[ignore = "kernel: known difference 11, upstream lacks fork 68449718; re-enable at the kernel subtree pull"]
-fn a_path_qualified_implementing_type_names_the_module_level_type_never_a_fn_local_namesake() {
+fn rit_a_path_qualified_implementing_type_names_the_module_level_type_never_a_fn_local_namesake() {
     // fork :218-237: `impl T for crate::Local` inside `host` takes the module's `Local` (line 5), not host's (line 8).
     let g = one_file(
         "pub struct Local;\n\npub fn host() {\n    struct Local;\n    impl T for crate::Local {\n        fn run(&self) {}\n    }\n}\n",

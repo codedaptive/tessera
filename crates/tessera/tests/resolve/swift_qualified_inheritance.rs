@@ -39,18 +39,18 @@ fn supers(name: &str) -> Vec<String> {
 }
 
 #[test]
-fn e_an_unqualified_superclass_is_kept() {
+fn rit_e_an_unqualified_superclass_is_kept() {
     assert_eq!(supers("A"), ["B (Uses.swift:4)"]);
 }
 
 #[test]
-fn f_a_module_qualified_external_type_with_no_project_declaration_gets_no_edge() {
+fn rit_f_a_module_qualified_external_type_with_no_project_declaration_gets_no_edge() {
     assert!(supers("X").is_empty());
 }
 
 #[test]
 #[ignore = "kernel: a qualified entry is extracted as its first segment (`Kit`), so QC, QG and QD extend enum Kit; the fork extracts the dotted path"]
-fn a_to_d_a_qualified_entry_lands_on_the_nested_type_on_its_path() {
+fn rit_a_to_d_a_qualified_entry_lands_on_the_nested_type_on_its_path() {
     assert_eq!(supers("QC"), ["Kit::Runner (Kit.swift:2)"]);
     assert_eq!(supers("QG"), ["Kit::Runner (Kit.swift:2)"]);
     assert_eq!(supers("QD"), ["Kit::Inner::Deep (Kit.swift:4)"]);
@@ -58,7 +58,7 @@ fn a_to_d_a_qualified_entry_lands_on_the_nested_type_on_its_path() {
 
 #[test]
 #[ignore = "kernel: a qualified entry is extracted as its first segment (`Swift`, `Foundation`), so the module qualifier is lost; the fork extracts the dotted path"]
-fn g_h_a_module_qualified_entry_never_lands_on_a_project_namesake() {
+fn rit_g_h_a_module_qualified_entry_never_lands_on_a_project_namesake() {
     assert!(supers("Y").is_empty());
     assert!(supers("Z").is_empty());
 }
@@ -66,7 +66,7 @@ fn g_h_a_module_qualified_entry_never_lands_on_a_project_namesake() {
 /// Fork wrong (its `it.fails`, a known limit): `struct HV: SwiftUI.View2` with only a project `extension View2` gives
 /// HV none of the extension's members. This pins the fork's answer.
 #[test]
-fn i_a_module_qualified_conformance_to_an_extended_only_name_fork_answer() {
+fn rit_i_a_module_qualified_conformance_to_an_extended_only_name_fork_answer() {
     assert!(project()
         .edges_of_kinds("c3", "y", &[EdgeKind::Calls])
         .is_empty());
@@ -74,7 +74,7 @@ fn i_a_module_qualified_conformance_to_an_extended_only_name_fork_answer() {
 
 #[test]
 #[ignore = "fork wrong: `SwiftUI.View2` names the type the project extends, so HV gets `extension View2`'s members and `HV.y()` calls View2::y"]
-fn i_a_module_qualified_conformance_to_an_extended_only_name_correct_answer() {
+fn rit_i_a_module_qualified_conformance_to_an_extended_only_name_correct_answer() {
     assert_eq!(
         project().edges_of_kinds("c3", "y", &[EdgeKind::Calls]),
         ["calls -> Sources/App/View2.swift"]

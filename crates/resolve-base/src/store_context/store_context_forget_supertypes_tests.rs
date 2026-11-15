@@ -48,7 +48,7 @@ fn ids(nodes: Vec<Node>) -> Vec<String> {
 }
 
 #[test]
-fn a_supertype_answer_is_read_again_once_forgotten() {
+fn rit_a_supertype_answer_is_read_again_once_forgotten() {
     let t = TempStore::new("forget-supertypes");
     let nodes = [class("A"), class("B"), class("C")];
     let batch = StoreBatch { nodes: &nodes, ..StoreBatch::default() };

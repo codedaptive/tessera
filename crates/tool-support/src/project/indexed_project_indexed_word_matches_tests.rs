@@ -50,7 +50,7 @@ fn a_blank_text_or_a_zero_limit_asks_for_nothing() {
 }
 
 #[test]
-fn a_prefix_matches_name_and_docstring_columns_and_name_only_keeps_the_name() {
+fn rit_a_prefix_matches_name_and_docstring_columns_and_name_only_keeps_the_name() {
     let dir = TestProject::with_rows(
         "probe-columns",
         &[
@@ -68,7 +68,7 @@ fn a_prefix_matches_name_and_docstring_columns_and_name_only_keeps_the_name() {
 }
 
 #[test]
-fn an_id_alone_is_not_evidence_of_a_word() {
+fn rit_an_id_alone_is_not_evidence_of_a_word() {
     let id_only = Node {
         qualified_name: "pkg::alpha".into(),
         ..with_text("zqxid", "alpha", "", NodeKind::Function)
@@ -80,7 +80,7 @@ fn an_id_alone_is_not_evidence_of_a_word() {
 }
 
 #[test]
-fn qualified_name_signature_and_docstring_words_are_general_evidence_never_name_evidence() {
+fn rit_qualified_name_signature_and_docstring_words_are_general_evidence_never_name_evidence() {
     let qualified = Node {
         qualified_name: "pkg::zqxqual".into(),
         ..with_text("q1", "alpha", "", NodeKind::Function)
@@ -107,7 +107,7 @@ fn qualified_name_signature_and_docstring_words_are_general_evidence_never_name_
 }
 
 #[test]
-fn file_and_import_names_are_not_name_evidence() {
+fn rit_file_and_import_names_are_not_name_evidence() {
     let dir = TestProject::with_rows(
         "probe-file-kind",
         &[with_text("f1", "parse_config.rs", "", NodeKind::File)],
@@ -121,7 +121,7 @@ fn file_and_import_names_are_not_name_evidence() {
 }
 
 #[test]
-fn the_limit_caps_the_hits() {
+fn rit_the_limit_caps_the_hits() {
     let dir = TestProject::with_rows(
         "probe-limit",
         &[
@@ -137,7 +137,7 @@ fn the_limit_caps_the_hits() {
 }
 
 #[test]
-fn a_row_deleted_from_the_store_after_the_sidecar_was_built_is_not_offered() {
+fn rit_a_row_deleted_from_the_store_after_the_sidecar_was_built_is_not_offered() {
     let dir = TestProject::with_rows(
         "probe-deleted",
         &[with_text("f1", "parse_config", "", NodeKind::Function)],

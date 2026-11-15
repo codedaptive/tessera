@@ -11,7 +11,7 @@ const LOWARGS: &str = "pub enum EncodingMode {\n    Auto,\n    Some(u8),\n    Di
 const DECOMPRESS: &str = "pub fn find(cmd: u8) -> Option<u8> {\n    if cmd > 0 { return Some(cmd); }\n    let r: std::result::Result<u8, ()> = Ok(cmd);\n    None\n}\n";
 
 #[test]
-fn the_prelude_a_used_variant_a_same_file_item() {
+fn rit_the_prelude_a_used_variant_a_same_file_item() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"app\"\nversion = \"0.1.0\"\n"),
         ("src/lowargs.rs", LOWARGS),

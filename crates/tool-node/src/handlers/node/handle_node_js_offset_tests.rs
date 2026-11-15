@@ -16,7 +16,7 @@ fn call(project: &TestProject, args: Value, offset: Option<f64>) -> String {
 }
 
 #[test]
-fn infinity_is_reported_without_saturation() {
+fn rit_infinity_is_reported_without_saturation() {
     let project = project("node-js-infinity");
     assert_eq!(call(&project, json!({"file": "src/a.rs"}), Some(f64::INFINITY)),
         "**src/a.rs** has 4 lines — offset Infinity is past the end. no other indexed file depends on it");
@@ -34,13 +34,13 @@ macro_rules! no_offset_test {
     };
 }
 
-no_offset_test!(nan_means_no_offset, Some(f64::NAN));
-no_offset_test!(zero_means_no_offset, Some(0.0));
-no_offset_test!(negative_means_no_offset, Some(-3.0));
-no_offset_test!(none_means_no_offset, None);
+no_offset_test!(rit_nan_means_no_offset, Some(f64::NAN));
+no_offset_test!(rit_zero_means_no_offset, Some(0.0));
+no_offset_test!(rit_negative_means_no_offset, Some(-3.0));
+no_offset_test!(rit_none_means_no_offset, None);
 
 #[test]
-fn fractional_offset_reads_from_floor() {
+fn rit_fractional_offset_reads_from_floor() {
     let project = project("node-js-fraction");
     let result = call(&project, json!({"file": "src/a.rs"}), Some(2.7));
     assert!(result.contains("\n\n2\ttwo\n3\tthree"), "{result}");
@@ -48,14 +48,14 @@ fn fractional_offset_reads_from_floor() {
 }
 
 #[test]
-fn explicit_offset_overrides_map_offset() {
+fn rit_explicit_offset_overrides_map_offset() {
     let project = project("node-js-precedence");
     let result = call(&project, json!({"file": "src/a.rs", "offset": 99}), Some(2.0));
     assert!(result.contains("\n\n2\ttwo\n3\tthree"), "{result}");
 }
 
 #[test]
-fn absent_explicit_offset_overrides_map_offset() {
+fn rit_absent_explicit_offset_overrides_map_offset() {
     let project = project("node-js-none-precedence");
     assert_eq!(call(&project, json!({"file": "src/a.rs", "offset": 99}), None),
         call(&project, json!({"file": "src/a.rs"}), None));

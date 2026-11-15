@@ -20,14 +20,14 @@ fn ranked(answer: Result<Vec<SearchResult>, String>) -> Answer {
 }
 
 #[test]
-fn unknown_kind_returns_no_rows_for_existing_text() {
+fn rit_unknown_kind_returns_no_rows_for_existing_text() {
     let repo = fixture("raw-kind-unknown");
     let open = repo.project();
     assert_eq!(ranked(open.search_nodes_js_limit_raw_kind("alpha", Some("bogus"), 11.0)), Ok(vec![]));
 }
 
 #[test]
-fn unknown_kind_nan_filter_only_reports_datatype_mismatch() {
+fn rit_unknown_kind_nan_filter_only_reports_datatype_mismatch() {
     let repo = fixture("raw-kind-filter-nan");
     let open = repo.project();
     let actual = ranked(open.search_nodes_js_limit_raw_kind("", Some("bogus"), f64::NAN));
@@ -36,7 +36,7 @@ fn unknown_kind_nan_filter_only_reports_datatype_mismatch() {
 }
 
 #[test]
-fn unknown_kind_unions_with_text_kind_filter() {
+fn rit_unknown_kind_unions_with_text_kind_filter() {
     let repo = fixture("raw-kind-union");
     let open = repo.project();
     let expected = ranked(open.search_nodes_js_limit("kind:function alpha", &[], 11.0));
@@ -45,7 +45,7 @@ fn unknown_kind_unions_with_text_kind_filter() {
 }
 
 #[test]
-fn known_kind_matches_typed_kind() {
+fn rit_known_kind_matches_typed_kind() {
     let repo = fixture("raw-kind-known");
     let open = repo.project();
     for query in ["", "alpha", "lang:rust"] {
@@ -60,7 +60,7 @@ fn known_kind_matches_typed_kind() {
 }
 
 #[test]
-fn absent_and_empty_kind_match_unfiltered_search() {
+fn rit_absent_and_empty_kind_match_unfiltered_search() {
     let repo = fixture("raw-kind-none");
     let open = repo.project();
     for query in ["", "alpha", "lang:rust"] {

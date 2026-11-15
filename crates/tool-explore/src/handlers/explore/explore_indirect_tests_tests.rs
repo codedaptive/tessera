@@ -39,7 +39,7 @@ fn coverage(
 }
 
 #[test]
-fn a_test_caller_two_hops_out_is_named_as_the_coverage() {
+fn rit_a_test_caller_two_hops_out_is_named_as_the_coverage() {
     let nodes = [
         func("d", "src/core.ts"),
         func("m", "src/mid.ts"),
@@ -51,7 +51,7 @@ fn a_test_caller_two_hops_out_is_named_as_the_coverage() {
 }
 
 #[test]
-fn a_test_caller_four_hops_out_is_not_searched_for() {
+fn rit_a_test_caller_four_hops_out_is_not_searched_for() {
     let nodes = [
         func("d", "src/core.ts"),
         func("m", "src/mid.ts"),
@@ -70,7 +70,7 @@ fn a_test_caller_four_hops_out_is_not_searched_for() {
 }
 
 #[test]
-fn a_fan_in_past_the_sixty_four_lookup_budget_says_the_search_was_cut() {
+fn rit_a_fan_in_past_the_sixty_four_lookup_budget_says_the_search_was_cut() {
     let mut nodes = vec![func("d", "src/core.ts")];
     let mut edges = Vec::new();
     for i in 0..70 {
@@ -84,7 +84,7 @@ fn a_fan_in_past_the_sixty_four_lookup_budget_says_the_search_was_cut() {
 }
 
 #[test]
-fn inside_a_focus_only_in_focus_callers_are_searched() {
+fn rit_inside_a_focus_only_in_focus_callers_are_searched() {
     let nodes = [
         func("d", "src/core.ts"),
         func("m", "src/mid.ts"),

@@ -6,7 +6,7 @@ use ::shared::Node;
 use ::store::Store;
 
 #[test]
-fn loads_every_page_in_row_order_and_reloads_only_after_a_commit() {
+fn rit_loads_every_page_in_row_order_and_reloads_only_after_a_commit() {
     // More than one page (5,000 rows) so the keyset paging is exercised.
     let nodes: Vec<Node> = (0..5_003)
         .map(|i| {
@@ -35,7 +35,7 @@ fn loads_every_page_in_row_order_and_reloads_only_after_a_commit() {
 }
 
 #[test]
-fn live_segments_follow_each_committed_add_and_delete() {
+fn rit_live_segments_follow_each_committed_add_and_delete() {
     let index = RankIndex::new(
         "catalog-live-segments",
         &[node("p", "ParseConfig", "a.rs")],

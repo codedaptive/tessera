@@ -153,7 +153,7 @@ fn rit_status_is_the_forks_heading_counts_and_sections() {
 }
 
 #[test]
-fn files_flat_under_a_directory_lists_its_files_with_metadata() {
+fn rit_files_flat_under_a_directory_lists_its_files_with_metadata() {
     // The query of golden files/queuekit-flat.txt (`files --filter <dir> --format flat`).
     let repo = indexed("flat");
     let text = repo.text("codegraph_files", json!({"path": "src", "format": "flat"}));
@@ -168,7 +168,7 @@ fn files_flat_under_a_directory_lists_its_files_with_metadata() {
 }
 
 #[test]
-fn files_grouped_puts_the_largest_language_first() {
+fn rit_files_grouped_puts_the_largest_language_first() {
     // The query of golden files/queuekit-grouped.txt (`files --filter <dir> --format grouped`).
     let repo = indexed("grouped");
     let text = repo.text("codegraph_files", json!({"format": "grouped"}));
@@ -183,7 +183,7 @@ fn files_grouped_puts_the_largest_language_first() {
 }
 
 #[test]
-fn files_tree_under_a_directory_draws_it_from_the_root() {
+fn rit_files_tree_under_a_directory_draws_it_from_the_root() {
     // The query of golden files/rust-cli-tree.txt (`files --filter <dir> --format tree`).
     let repo = indexed("tree");
     let text = repo.text("codegraph_files", json!({"path": "./src/"}));
@@ -203,7 +203,7 @@ fn files_tree_under_a_directory_draws_it_from_the_root() {
 }
 
 #[test]
-fn files_pattern_keeps_the_matching_paths() {
+fn rit_files_pattern_keeps_the_matching_paths() {
     // The query of golden files/command-pattern.txt (`files --filter <dir> --pattern **/*Command.rs --format flat`).
     let repo = indexed("pattern");
     let text = repo.text(
@@ -220,7 +220,7 @@ fn files_pattern_keeps_the_matching_paths() {
 }
 
 #[test]
-fn one_table_holds_one_project_for_both_tools() {
+fn rit_one_table_holds_one_project_for_both_tools() {
     let repo = indexed("shared");
     let _status = status_calls();
     repo.call("codegraph_status", json!({}));

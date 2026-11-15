@@ -8,7 +8,7 @@ use super::tool_explore_calls::explore;
 const ALPHA: &str = "export function alphaFlow() { return 1; }\n";
 
 #[test]
-fn repeated_direct_calls_re_serve_the_same_source_every_time() {
+fn rit_repeated_direct_calls_re_serve_the_same_source_every_time() {
     let repo = IndexedRepo::new("explore-repeat", &[("src/a.ts", ALPHA)]);
     let first = explore(&repo, json!({"query":"alphaFlow"}));
     let second = explore(&repo, json!({"query":"alphaFlow"}));
@@ -21,7 +21,7 @@ fn repeated_direct_calls_re_serve_the_same_source_every_time() {
 }
 
 #[test]
-fn an_edit_between_calls_re_serves_the_new_bytes_from_disk() {
+fn rit_an_edit_between_calls_re_serves_the_new_bytes_from_disk() {
     let repo = IndexedRepo::new("explore-edit", &[("src/a.ts", ALPHA)]);
     let before = explore(&repo, json!({"query":"alphaFlow"}));
     assert!(

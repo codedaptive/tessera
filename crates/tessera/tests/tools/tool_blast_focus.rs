@@ -24,7 +24,7 @@ fn edited(label: &str) -> BlastRepo {
 }
 
 #[test]
-fn a_focus_lists_its_own_dependents_first_and_the_rest_outside_it() {
+fn rit_a_focus_lists_its_own_dependents_first_and_the_rest_outside_it() {
     let repo = edited("focus");
     let text = repo.blast_text(json!({}), &["src/app"]);
     let inside = text.find("  calls ← caller_a (src/app/mod.rs:L1-L3) [depth 1]").expect(&text);
@@ -35,7 +35,7 @@ fn a_focus_lists_its_own_dependents_first_and_the_rest_outside_it() {
 }
 
 #[test]
-fn a_focus_with_no_dependents_inside_says_so() {
+fn rit_a_focus_with_no_dependents_inside_says_so() {
     let repo = edited("focus-empty");
     repo.write("docs/notes.md", "notes\n");
     let text = repo.blast_text(json!({}), &["docs"]);
@@ -44,7 +44,7 @@ fn a_focus_with_no_dependents_inside_says_so() {
 }
 
 #[test]
-fn the_json_report_names_the_diff_the_seed_and_the_callers() {
+fn rit_the_json_report_names_the_diff_the_seed_and_the_callers() {
     let repo = edited("json");
     let text = repo.blast_text(json!({"format": "json"}), &[]);
     let report: Value = serde_json::from_str(&text).unwrap();
@@ -63,7 +63,7 @@ fn the_json_report_names_the_diff_the_seed_and_the_callers() {
 }
 
 #[test]
-fn the_json_report_under_a_focus_counts_what_is_outside_it() {
+fn rit_the_json_report_under_a_focus_counts_what_is_outside_it() {
     let repo = edited("json-focus");
     let text = repo.blast_text(json!({"format": "json"}), &["src/app"]);
     let report: Value = serde_json::from_str(&text).unwrap();

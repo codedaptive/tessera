@@ -6,7 +6,7 @@ use crate::graph::reader::GraphReader;
 use super::test_index::TestIndex;
 
 #[test]
-fn clean_reads_leave_no_error() {
+fn rit_clean_reads_leave_no_error() {
     let index = TestIndex::new("take-clean", &[], &[], &[]);
     assert!(index.graph.node_by_id("A").is_none());
     assert!(index.graph.all_files().is_empty());

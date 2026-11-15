@@ -19,7 +19,7 @@ fn rg() -> String {
 }
 
 #[test]
-fn scope_is_segment_aware_and_scope_check_precedes_focus() {
+fn rit_scope_is_segment_aware_and_scope_check_precedes_focus() {
     let p = TestProject::new(
         "grep-scope",
         &[
@@ -50,7 +50,7 @@ fn scope_is_segment_aware_and_scope_check_precedes_focus() {
 }
 
 #[test]
-fn invalid_pattern_is_v8_error_before_rg_and_fixed_is_literal() {
+fn rit_invalid_pattern_is_v8_error_before_rg_and_fixed_is_literal() {
     let rg = rg();
     let p = TestProject::new("grep-pattern", &[("a", Language::Typescript, 0)], false);
     std::fs::write(p.root().join("a"), "(\n").unwrap();
@@ -80,7 +80,7 @@ fn invalid_pattern_is_v8_error_before_rg_and_fixed_is_literal() {
 }
 
 #[test]
-fn focus_cap_case_and_utf16_column_apply_to_real_search() {
+fn rit_focus_cap_case_and_utf16_column_apply_to_real_search() {
     let rg = rg();
     let p = TestProject::new(
         "grep-hits",
@@ -125,7 +125,7 @@ fn focus_cap_case_and_utf16_column_apply_to_real_search() {
 }
 
 #[test]
-fn scoped_directory_excludes_a_matching_sibling_with_the_same_prefix() {
+fn rit_scoped_directory_excludes_a_matching_sibling_with_the_same_prefix() {
     let rg = rg();
     let p = TestProject::new(
         "grep-scope-segments",
@@ -151,7 +151,7 @@ fn scoped_directory_excludes_a_matching_sibling_with_the_same_prefix() {
 }
 
 #[test]
-fn scoped_prefix_also_matches_an_indexed_file_at_the_exact_path() {
+fn rit_scoped_prefix_also_matches_an_indexed_file_at_the_exact_path() {
     let rg = rg();
     let p = TestProject::new(
         "grep-scope-exact",
@@ -176,7 +176,7 @@ fn scoped_prefix_also_matches_an_indexed_file_at_the_exact_path() {
 }
 
 #[test]
-fn unreadable_indexed_file_counts_as_truncated() {
+fn rit_unreadable_indexed_file_counts_as_truncated() {
     use std::os::unix::fs::PermissionsExt;
 
     let rg = rg();
@@ -215,7 +215,7 @@ fn unreadable_indexed_file_counts_as_truncated() {
 }
 
 #[test]
-fn missing_and_external_symlinks_count_as_truncated_files() {
+fn rit_missing_and_external_symlinks_count_as_truncated_files() {
     let rg = rg();
     let p = TestProject::new(
         "grep-skipped",

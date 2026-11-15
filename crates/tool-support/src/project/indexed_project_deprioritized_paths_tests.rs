@@ -45,7 +45,7 @@ fn write_config(root: &Path, body: &str, secs: u64) {
 }
 
 #[test]
-fn deprioritize_config_predicate_matches_absolute_and_relative_paths_under_the_root() {
+fn rit_deprioritize_config_predicate_matches_absolute_and_relative_paths_under_the_root() {
     let project = project_with_config(
         "deprioritized-paths-match",
         r#"{"deprioritize": ["optional-skills/"]}"#,
@@ -62,7 +62,7 @@ fn deprioritize_config_predicate_matches_absolute_and_relative_paths_under_the_r
 }
 
 #[test]
-fn deprioritize_config_predicate_matches_normalized_paths_under_the_root() {
+fn rit_deprioritize_config_predicate_matches_normalized_paths_under_the_root() {
     let project = project_with_config(
         "deprioritized-paths-normalized",
         r#"{"deprioritize": ["optional-skills/"]}"#,
@@ -76,7 +76,7 @@ fn deprioritize_config_predicate_matches_normalized_paths_under_the_root() {
 }
 
 #[test]
-fn deprioritize_config_predicate_rejects_the_empty_path_the_root_and_paths_outside_it() {
+fn rit_deprioritize_config_predicate_rejects_the_empty_path_the_root_and_paths_outside_it() {
     let project = project_with_config(
         "deprioritized-paths-reject",
         r#"{"deprioritize": ["optional-skills/"]}"#,
@@ -90,7 +90,7 @@ fn deprioritize_config_predicate_rejects_the_empty_path_the_root_and_paths_outsi
 }
 
 #[test]
-fn deprioritize_config_predicate_never_matches_a_path_that_leaves_the_root_under_a_wildcard() {
+fn rit_deprioritize_config_predicate_never_matches_a_path_that_leaves_the_root_under_a_wildcard() {
     let project = project_with_config(
         "deprioritized-paths-escape",
         r#"{"deprioritize": ["**/*.ts"]}"#,
@@ -105,7 +105,7 @@ fn deprioritize_config_predicate_never_matches_a_path_that_leaves_the_root_under
 }
 
 #[test]
-fn deprioritize_config_predicate_is_read_once_per_call_and_a_later_config_reaches_the_next_call() {
+fn rit_deprioritize_config_predicate_is_read_once_per_call_and_a_later_config_reaches_the_next_call() {
     let project = project_with_config(
         "deprioritized-paths-snapshot",
         r#"{"deprioritize": ["optional-skills/"]}"#,
@@ -121,7 +121,7 @@ fn deprioritize_config_predicate_is_read_once_per_call_and_a_later_config_reache
 }
 
 #[test]
-fn deprioritize_config_predicate_is_absent_without_a_pattern() {
+fn rit_deprioritize_config_predicate_is_absent_without_a_pattern() {
     let project = TestProject::with_rows(
         "deprioritized-paths-none",
         &[node("a", NodeKind::Function, "src/a.rs", Language::Rust)],

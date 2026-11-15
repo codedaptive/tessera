@@ -9,7 +9,7 @@ use super::tool_explore_session_fixture::{ask, engine, explore, index_at, sessio
 use super::tool_explore_session_read::{call_count, project_of};
 
 #[test]
-fn a_call_without_a_query_is_an_error_and_records_nothing() {
+fn rit_a_call_without_a_query_is_an_error_and_records_nothing() {
     let repo = IndexedRepo::new("explore-session-no-query", &[("src/alpha.ts", ALPHA)]);
     let root = repo.root();
     let s = session(&engine(), root);
@@ -19,7 +19,7 @@ fn a_call_without_a_query_is_an_error_and_records_nothing() {
 }
 
 #[test]
-fn an_empty_or_non_text_query_is_an_error_and_records_nothing() {
+fn rit_an_empty_or_non_text_query_is_an_error_and_records_nothing() {
     let repo = IndexedRepo::new("explore-session-bad-query", &[("src/alpha.ts", ALPHA)]);
     let root = repo.root();
     let s = session(&engine(), root);
@@ -31,7 +31,7 @@ fn an_empty_or_non_text_query_is_an_error_and_records_nothing() {
 }
 
 #[test]
-fn a_build_that_cannot_read_its_source_is_an_error_and_the_next_completed_call_is_the_first() {
+fn rit_a_build_that_cannot_read_its_source_is_an_error_and_the_next_completed_call_is_the_first() {
     let repo = IndexedRepo::new("explore-session-unreadable", &[("src/alpha.ts", ALPHA), ("src/beta.ts", BETA)]);
     let root = repo.root();
     let s = session(&engine(), root);
@@ -49,7 +49,7 @@ fn a_build_that_cannot_read_its_source_is_an_error_and_the_next_completed_call_i
 }
 
 #[test]
-fn an_answer_refused_by_index_admission_records_nothing_and_leaves_the_slot_empty() {
+fn rit_an_answer_refused_by_index_admission_records_nothing_and_leaves_the_slot_empty() {
     let base = TempDir::new("explore-session-admission");
     index_at(&base.path, &[("src/alpha.ts", ALPHA)]);
     let sub = base.path.join("sub");
@@ -67,7 +67,7 @@ fn an_answer_refused_by_index_admission_records_nothing_and_leaves_the_slot_empt
 }
 
 #[test]
-fn a_completed_empty_answer_counts_as_a_call_with_no_files() {
+fn rit_a_completed_empty_answer_counts_as_a_call_with_no_files() {
     let repo = IndexedRepo::new("explore-session-empty", &[("src/alpha.ts", ALPHA)]);
     let root = repo.root();
     let s = session(&engine(), root);

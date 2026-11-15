@@ -20,7 +20,7 @@ fn set_alpha_kind(repo: &IndexedRepo, kind: &str) {
 }
 
 #[test]
-fn a_graph_read_that_fails_is_a_tool_failure_not_an_answer() {
+fn rit_a_graph_read_that_fails_is_a_tool_failure_not_an_answer() {
     let repo = IndexedRepo::new("explore-graph-read", &[("src/a.ts", ALPHA)]);
     set_alpha_kind(&repo, "invalid_kind");
     let result = focused_call(&repo, &[], json!({"query":"alphaFlow"}));
@@ -33,7 +33,7 @@ fn a_graph_read_that_fails_is_a_tool_failure_not_an_answer() {
 }
 
 #[test]
-fn a_graph_failure_during_a_miss_is_an_error_not_no_relevant_code() {
+fn rit_a_graph_failure_during_a_miss_is_an_error_not_no_relevant_code() {
     let repo = IndexedRepo::new("explore-graph-miss", &[("src/a.ts", ALPHA)]);
     set_alpha_kind(&repo, "invalid_kind");
     let result = focused_call(&repo, &[], json!({"query":"zzzzqqqq"}));
@@ -46,7 +46,7 @@ fn a_graph_failure_during_a_miss_is_an_error_not_no_relevant_code() {
 }
 
 #[test]
-fn a_source_file_gone_from_disk_after_indexing_is_an_error() {
+fn rit_a_source_file_gone_from_disk_after_indexing_is_an_error() {
     let repo = IndexedRepo::new("explore-gone", &[("src/a.ts", ALPHA)]);
     std::fs::remove_file(repo.root().join("src/a.ts")).unwrap();
     let result = focused_call(&repo, &[], json!({"query":"alphaFlow"}));

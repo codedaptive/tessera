@@ -5,7 +5,7 @@ use ::shared::NodeKind;
 use ::tool_support::project::test_project::node;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn text_channel_honors_copybook_term_exclusion() {
+fn rit_text_channel_honors_copybook_term_exclusion() {
     let d = context_retrieval_fixture("ctx-text-channel");
     let p = d.open();
     let hits = context_text_matches(
@@ -19,7 +19,7 @@ fn text_channel_honors_copybook_term_exclusion() {
 }
 
 #[test]
-fn text_search_reports_a_reader_failure_even_when_like_would_match() {
+fn rit_text_search_reports_a_reader_failure_even_when_like_would_match() {
     use ::shared::Language;
     use ::shared::NodeKind;
     use ::store::location::database_path;
@@ -104,7 +104,7 @@ fn text_options(node_kinds: Option<Vec<NodeKind>>) -> FindRelevantContextOptions
 }
 
 #[test]
-fn explicit_empty_kinds_keep_the_definition_and_drop_import_and_parameter_noise() {
+fn rit_explicit_empty_kinds_keep_the_definition_and_drop_import_and_parameter_noise() {
     let d = noisy_project("ctx-text-empty-kinds");
     let p = d.open();
     let hits = context_text_matches(
@@ -127,7 +127,7 @@ fn explicit_empty_kinds_keep_the_definition_and_drop_import_and_parameter_noise(
 }
 
 #[test]
-fn explicit_empty_kinds_admit_the_fallback_only_file_kind() {
+fn rit_explicit_empty_kinds_admit_the_fallback_only_file_kind() {
     let d = file_only_project("ctx-text-empty-file");
     let p = d.open();
     let hits = context_text_matches(
@@ -145,7 +145,7 @@ fn explicit_empty_kinds_admit_the_fallback_only_file_kind() {
 }
 
 #[test]
-fn unset_kinds_keep_the_definition_and_drop_import_and_parameter_noise() {
+fn rit_unset_kinds_keep_the_definition_and_drop_import_and_parameter_noise() {
     let d = noisy_project("ctx-text-unset-kinds");
     let p = d.open();
     let hits =
@@ -163,7 +163,7 @@ fn unset_kinds_keep_the_definition_and_drop_import_and_parameter_noise() {
 }
 
 #[test]
-fn unset_kinds_leave_the_fallback_only_file_kind_out() {
+fn rit_unset_kinds_leave_the_fallback_only_file_kind_out() {
     let d = file_only_project("ctx-text-unset-file");
     let p = d.open();
     let hits =
@@ -173,7 +173,7 @@ fn unset_kinds_leave_the_fallback_only_file_kind_out() {
 }
 
 #[test]
-fn explicit_import_kind_admits_imports_and_drops_the_definition() {
+fn rit_explicit_import_kind_admits_imports_and_drops_the_definition() {
     let d = noisy_project("ctx-text-import-kind");
     let p = d.open();
     let hits = context_text_matches(

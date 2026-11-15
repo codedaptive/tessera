@@ -29,7 +29,7 @@ fn grep_definition_includes_answer_checkpoint_properties() {
 }
 
 #[test]
-fn nearest_sensitive_root_returns_unprefixed_error() {
+fn rit_nearest_sensitive_root_returns_unprefixed_error() {
     let tmp = TempDir::new("grep-sensitive-nearest");
     let outer = tmp.join("outer");
     let nearest = outer.join("nested");
@@ -89,7 +89,7 @@ mod integration {
     }
 
     #[test]
-    fn tool_fresh_route_session_syncs_index_root() {
+    fn rit_tool_fresh_route_session_syncs_index_root() {
         let (_tmp, root, call, tool) = fresh_fixture();
         let sync = RecordingSync::default();
         let slot = Mutex::new(None);
@@ -105,7 +105,7 @@ mod integration {
     }
 
     #[test]
-    fn tool_fresh_route_bare_call_reports_read_only() {
+    fn rit_tool_fresh_route_bare_call_reports_read_only() {
         let (_tmp, _root, call, tool) = fresh_fixture();
 
         let result = tool.call(&call).unwrap();
@@ -116,7 +116,7 @@ mod integration {
 }
 
 #[test]
-fn bare_call_and_builder_session_use_their_own_index_selection() {
+fn rit_bare_call_and_builder_session_use_their_own_index_selection() {
     let tmp = TempDir::new("grep-builder-selection");
     let outer = init_repo(&tmp.join("outer"));
     Store::open_writer(&database_path(&outer))

@@ -6,7 +6,7 @@
 //! 2 free function and path call reach what they name (100-106): ported.
 //! 3 call on self or a field of self (108-110): ported.
 //! 4 chain through a turbofish path reaches what it returns (112-115, `Pool::<u8>::new().len()` at line 70):
-//!   ported as U3 (`u3_a_chain_through_a_turbofish_path_keeps_each_len_edge`, below): the chain is the fork's
+//!   ported as U3 (`rit_u3_a_chain_through_a_turbofish_path_keeps_each_len_edge`, below): the chain is the fork's
 //!   matchScopedCallChain (name-matcher.ts:29786-29792), which U3 enables for Rust.
 //! 5 keeps no type arguments in a call reference (117-124): ported in part. The `refName` metadata is the extractor's
 //!   and the resolver copies it onto the edge; the resolver-side assertion (the `calls` edges exist) and the
@@ -80,7 +80,7 @@ fn main() {}
 ];
 
 #[test]
-fn a_method_call_on_a_typed_local_reaches_its_types_method() {
+fn rit_a_method_call_on_a_typed_local_reaches_its_types_method() {
     // fork :95-98: `s.get::<u32>()` on `s: &Store` is `Store::get`, not the `Other::get` distractor.
     let g = Graph::index(FILES);
     let targets = g.call_targets("src/main.rs", "calls");
@@ -89,7 +89,7 @@ fn a_method_call_on_a_typed_local_reaches_its_types_method() {
 }
 
 #[test]
-fn a_free_function_and_a_path_call_reach_what_they_name_type_arguments_and_all() {
+fn rit_a_free_function_and_a_path_call_reach_what_they_name_type_arguments_and_all() {
     // fork :100-106: `helper::<Vec<u8>>()`, `run::<fn() -> u8>(helper::<u8>)`, `Pool::<u8>::new()`, `Pool::<u8>::create::<u16>()`.
     let g = Graph::index(FILES);
     let targets = g.call_targets("src/main.rs", "calls");
@@ -99,7 +99,7 @@ fn a_free_function_and_a_path_call_reach_what_they_name_type_arguments_and_all()
 }
 
 #[test]
-fn a_call_on_self_or_on_a_field_of_self_reaches_the_method() {
+fn rit_a_call_on_self_or_on_a_field_of_self_reaches_the_method() {
     // fork :108-110: `self.get::<u16>()` is `Store::get`; `self.cache.load::<u8>()` is `Cache::load`.
     let g = Graph::index(FILES);
     assert_eq!(
@@ -109,7 +109,7 @@ fn a_call_on_self_or_on_a_field_of_self_reaches_the_method() {
 }
 
 #[test]
-fn keeps_no_type_arguments_in_a_call_reference() {
+fn rit_keeps_no_type_arguments_in_a_call_reference() {
     // fork :117-124 (case 5, in part): the `calls` edges out of `calls` exist, and none of their `refName` metadata
     // keeps a `::<` type argument. Extraction writes `refName`; the resolver keeps it on the edge it creates.
     let g = Graph::index(FILES);
@@ -128,7 +128,7 @@ fn keeps_no_type_arguments_in_a_call_reference() {
 }
 
 #[test]
-fn u3_a_chain_through_a_turbofish_path_keeps_each_len_edge() {
+fn rit_u3_a_chain_through_a_turbofish_path_keeps_each_len_edge() {
     // fork :112-115: `Pool::<u8>::new().len() + Pool::<u8>::create::<u16>().len()` makes two `.len()` edges, and both
     // are kept (a call per edge, not one per target).
     let g = Graph::index(FILES);

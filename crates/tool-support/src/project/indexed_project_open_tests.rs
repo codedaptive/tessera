@@ -7,7 +7,7 @@ use super::indexed_project::IndexedProject;
 use super::test_project::TestProject;
 
 #[test]
-fn opens_the_index_under_the_canonical_root_with_its_sidecar() {
+fn rit_opens_the_index_under_the_canonical_root_with_its_sidecar() {
     let project = TestProject::new("open", &[("src/a.rs", Language::Rust, 3)], true);
     let spelled = project.root().join("src").join("..");
     let opened = IndexedProject::open(&spelled).unwrap();
@@ -19,14 +19,14 @@ fn opens_the_index_under_the_canonical_root_with_its_sidecar() {
 }
 
 #[test]
-fn no_sidecar_opens_without_one() {
+fn rit_no_sidecar_opens_without_one() {
     let project = TestProject::new("open-no-sidecar", &[("a.rs", Language::Rust, 1)], false);
     let opened = project.open();
     assert!(opened.search.lock().unwrap().is_none());
 }
 
 #[test]
-fn no_index_is_the_database_open_failure_and_creates_nothing() {
+fn rit_no_index_is_the_database_open_failure_and_creates_nothing() {
     let dir = TempDir::new("open-none");
     let Err(err) = IndexedProject::open(&dir.path) else {
         panic!("opened a project with no index");

@@ -8,7 +8,7 @@ use ::tool_support::project::test_project::TestProject;
 use serde_json::json;
 
 #[test]
-fn nav_rework_a_nix_prefix_read_failure_is_not_a_successful_partial_match() {
+fn rit_nav_rework_a_nix_prefix_read_failure_is_not_a_successful_partial_match() {
     let nodes = [
         Node {
             name: "options.services.web".into(),

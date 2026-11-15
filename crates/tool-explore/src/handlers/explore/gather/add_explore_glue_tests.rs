@@ -25,7 +25,7 @@ fn calls(source: &str, target: &str) -> Edge {
 }
 
 #[test]
-fn same_file_callers_then_callees_of_a_root_join_but_their_neighbours_and_other_files_do_not() {
+fn rit_same_file_callers_then_callees_of_a_root_join_but_their_neighbours_and_other_files_do_not() {
     let nodes = [
         func("r", "src/a.ts"),
         func("c1", "src/a.ts"),
@@ -52,7 +52,7 @@ fn same_file_callers_then_callees_of_a_root_join_but_their_neighbours_and_other_
 }
 
 #[test]
-fn glue_stops_at_sixty_nodes_even_when_more_same_file_neighbours_exist() {
+fn rit_glue_stops_at_sixty_nodes_even_when_more_same_file_neighbours_exist() {
     let mut nodes = vec![func("r", "src/a.ts")];
     let mut edges = Vec::new();
     for i in 0..62 {

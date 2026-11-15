@@ -1,6 +1,7 @@
 //! `Session::dispatch`: the reply to one JSON-RPC message by its method.
 
 use ::server_core::protocol::error_reply;
+use ::server_core::protocol::error_reply_named;
 use ::server_core::protocol::result_reply;
 use ::server_core::protocol::server_info;
 use ::server_core::protocol::ErrorCode;
@@ -14,8 +15,10 @@ impl Session {
     /// session: `initialize` resolves no root and opens nothing (clients time out a slow handshake, and the
     /// session has no default project), so `rootUri` and the like are ignored; the probes some clients send on
     /// connect (`resources/list`, `resources/templates/list`, `prompts/list`) get empty lists rather than a
-    /// method-not-found error their logs would show as a failure. `codegraph/releaseProject` is the server's own
-    /// control request (`release_project`), not a tool call.
+    /// method-not-found error their logs would show as a failure. `codegraph/releaseProject` (`release_project`)
+    /// and `codegraph/indexWrite` (`index_write`, a CLI's sync routed to the builder, answered only on the CLI's
+    /// control connection) are the server's own control requests, not tool calls; an `index_write` error that has
+    /// a name carries it in `data.errorName`.
     pub(super) fn dispatch(
         &self,
         method: &str,
@@ -45,6 +48,13 @@ impl Session {
             "codegraph/releaseProject" => match self.release_project(params) {
                 Ok(result) => result,
                 Err((code, message)) => return Some(error_reply(id, code, &message)),
+            },
+            "codegraph/indexWrite" => match self.index_write(params) {
+                Ok(result) => result,
+                Err((code, message, Some(name))) => {
+                    return Some(error_reply_named(id, code, &message, name))
+                }
+                Err((code, message, None)) => return Some(error_reply(id, code, &message)),
             },
             other => {
                 let message = format!("Method not found: {other}");

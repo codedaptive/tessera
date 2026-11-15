@@ -4,7 +4,7 @@ use ::shared::EdgeKind;
 use ::shared::NodeKind;
 use ::tool_support::project::test_project::TestProject;
 #[test]
-fn opaque_protocol_is_unknown_not_a_proven_missing_member() {
+fn rit_opaque_protocol_is_unknown_not_a_proven_missing_member() {
     let mut protocol = sym("Protocol", 1, 2);
     protocol.kind = NodeKind::Protocol;
     let fixture = TestProject::with_rows("opaque", &[protocol], &[], &[], false);
@@ -14,7 +14,7 @@ fn opaque_protocol_is_unknown_not_a_proven_missing_member() {
     );
 }
 #[test]
-fn a_real_declared_member_is_recognized() {
+fn rit_a_real_declared_member_is_recognized() {
     let mut protocol = sym("Protocol", 1, 5);
     protocol.kind = NodeKind::Interface;
     let mut method = sym("run", 2, 2);

@@ -44,7 +44,7 @@ fn big_file(index: usize) -> String {
 }
 
 #[test]
-fn max_files_bounds_the_source_sections_and_zero_or_large_values_fall_back_or_clamp() {
+fn rit_max_files_bounds_the_source_sections_and_zero_or_large_values_fall_back_or_clamp() {
     let repo = IndexedRepo::new(
         "explore-max-files",
         &[
@@ -70,7 +70,7 @@ fn max_files_bounds_the_source_sections_and_zero_or_large_values_fall_back_or_cl
 }
 
 #[test]
-fn a_capped_answer_stays_under_the_inline_cap_and_says_what_it_cut() {
+fn rit_a_capped_answer_stays_under_the_inline_cap_and_says_what_it_cut() {
     let bodies: Vec<(String, String)> = (0..6)
         .map(|index| (format!("src/big{index}.ts"), big_file(index)))
         .collect();
@@ -103,7 +103,7 @@ fn a_capped_answer_stays_under_the_inline_cap_and_says_what_it_cut() {
 }
 
 #[test]
-fn actual_source_trimming_carries_the_safe_explore_only_trim_note() {
+fn rit_actual_source_trimming_carries_the_safe_explore_only_trim_note() {
     // Pinned tools.ts:6945-7085 skeletonizes off-spine implementers, guaranteeing actual body elision here.
     // A lone 300-line callable can fit its reservation and is not evidence that trimming engaged.
     let repo = super::tool_explore_skeleton::skeleton_repo("explore-trim-text");
@@ -118,7 +118,7 @@ fn actual_source_trimming_carries_the_safe_explore_only_trim_note() {
 // Pinned f2b04c92 tools.ts:858 cuts the admitted files with slice(0, maxFiles), which truncates 2.5 to 2: a fraction
 // admits its floor, and the same files as the whole number below it.
 #[test]
-fn a_fractional_max_files_admits_its_floor_and_the_same_files_as_that_whole_number() {
+fn rit_a_fractional_max_files_admits_its_floor_and_the_same_files_as_that_whole_number() {
     let repo = three_files("explore-fraction-two-and-a-half");
     let three = explore(&repo, json!({"query": THREE_QUERY, "maxFiles": 3}));
     assert_eq!(source_paths(&three).len(), 3, "{three}");
@@ -131,7 +131,7 @@ fn a_fractional_max_files_admits_its_floor_and_the_same_files_as_that_whole_numb
 
 // The same slice: a fraction under two admits one file, the one a maxFiles of 1 admits.
 #[test]
-fn a_fractional_max_files_below_two_admits_one_file() {
+fn rit_a_fractional_max_files_below_two_admits_one_file() {
     let repo = three_files("explore-fraction-one-and-a-half");
     let one = explore(&repo, json!({"query": THREE_QUERY, "maxFiles": 1}));
     assert_eq!(source_paths(&one).len(), 1, "{one}");
@@ -143,7 +143,7 @@ fn a_fractional_max_files_below_two_admits_one_file() {
 // Pins are a separate cap: f2b04c92 src/search/query-paths.ts:398 stops at `pinned.length >= maxPins`, so 2.5 pins three named
 // files, and the allocator's slice then shows two. The withheld pinned file is named under "Not shown above".
 #[test]
-fn pinned_paths_under_a_fractional_max_files_all_pin_and_only_the_floor_is_shown() {
+fn rit_pinned_paths_under_a_fractional_max_files_all_pin_and_only_the_floor_is_shown() {
     let repo = three_files("explore-fraction-pins");
     let query = "alphaFlow betaFlow gammaFlow src/alpha.ts src/beta.ts src/gamma.ts";
     let fractional = explore(&repo, json!({"query": query, "maxFiles": 2.5}));

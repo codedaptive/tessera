@@ -66,7 +66,7 @@ fn reached(caller: &str) -> Vec<String> {
 }
 
 #[test]
-fn a_prefix_operator_keeps_the_calls_name_and_type_receiver() {
+fn rit_a_prefix_operator_keeps_the_calls_name_and_type_receiver() {
     // `!isReady()` was a call of `!isReady`.
     assert_eq!(reached("one"), ["Screen::isReady"]);
     assert_eq!(reached("three"), ["Config::check"]);
@@ -77,7 +77,7 @@ fn a_prefix_operator_keeps_the_calls_name_and_type_receiver() {
 }
 
 #[test]
-fn a_wrapped_call_on_a_typed_receiver_or_a_chain_reaches_that_types_member() {
+fn rit_a_wrapped_call_on_a_typed_receiver_or_a_chain_reaches_that_types_member() {
     assert_eq!(reached("two"), ["Store::contains"]);
     assert_eq!(reached("six"), ["Parser::make", "Parser::parse"]);
     assert_eq!(reached("seven"), ["Reader", "Reader::read"]);

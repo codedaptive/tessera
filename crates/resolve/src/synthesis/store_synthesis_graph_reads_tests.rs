@@ -34,7 +34,7 @@ fn edge(source: &str, target: &str, kind: EdgeKind, line: Option<u32>) -> Edge {
 }
 
 #[test]
-fn store_reads_preserve_node_and_edge_orders_and_kind_filters() {
+fn rit_store_reads_preserve_node_and_edge_orders_and_kind_filters() {
     let temp = TempStore::new("synthesis-store-order");
     let nodes = [
         node(
@@ -140,7 +140,7 @@ fn store_reads_preserve_node_and_edge_orders_and_kind_filters() {
 }
 
 #[test]
-fn languages_come_from_files_even_when_there_are_no_nodes() {
+fn rit_languages_come_from_files_even_when_there_are_no_nodes() {
     let temp = TempStore::new("synthesis-store-languages");
     temp.store
         .write_batch(&StoreBatch {

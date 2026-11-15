@@ -110,7 +110,7 @@ enum Entry {
 ";
 
 #[test]
-fn references_the_project_type_keeps_the_call_unresolved_and_leaves_declared_members_alone() {
+fn rit_references_the_project_type_keeps_the_call_unresolved_and_leaves_declared_members_alone() {
     let g = Graph::index(&[
         (
             "Sources/Tool/MyTool.swift",
@@ -192,7 +192,7 @@ fn references_the_project_type_keeps_the_call_unresolved_and_leaves_declared_mem
 
 #[test]
 #[ignore = "kernel: Receiver.swift has a parse error (the call split over two lines in `if try await`), and the kernel defers such a file to the wasm extractor, which this crate does not have"]
-fn a_member_the_grammar_indexes_under_a_method_is_declared() {
+fn rit_a_member_the_grammar_indexes_under_a_method_is_declared() {
     let g = Graph::index(&[
         ("Sources/Kit/Receiver.swift", RECEIVER),
         ("Sources/Tool/Entry.swift", "import Kit\nenum Entry {\n    static func received() throws -> Int { try Receiver.receivedFacts(1) }\n}\n"),
@@ -201,7 +201,7 @@ fn a_member_the_grammar_indexes_under_a_method_is_declared() {
 }
 
 #[test]
-fn a_backticked_case_is_declared_and_the_receiver_must_be_visible() {
+fn rit_a_backticked_case_is_declared_and_the_receiver_must_be_visible() {
     let g = Graph::index(&[
         ("Sources/Kit/Predicate.swift", "public enum StoragePredicate {\n    case isNull(Int)\n    case `in`(Int, [Int])\n}\n"),
         ("Tests/KitTests/Aliases.swift", "private typealias W = CoreAINuExtractWorkerProtocol\nprivate struct M { static func x() {} }\n"),
@@ -241,7 +241,7 @@ fn shadowed() -> Graph {
 
 /// Fork wrong (its `it.fails`): Swift locals are not indexed, so a local shadowing a project type reads as the type.
 #[test]
-fn a_local_that_shadows_a_project_type_fork_answer() {
+fn rit_a_local_that_shadows_a_project_type_fork_answer() {
     assert_eq!(
         shadowed().edges_from("Use::run", "Config", R),
         ["references -> struct Config"]
@@ -250,12 +250,12 @@ fn a_local_that_shadows_a_project_type_fork_answer() {
 
 #[test]
 #[ignore = "fork wrong: `let Config = [1, 2]` shadows the type, so `Config.withUnsafeBufferPointer` references no project type"]
-fn a_local_that_shadows_a_project_type_correct_answer() {
+fn rit_a_local_that_shadows_a_project_type_correct_answer() {
     assert!(shadowed().edges_from("Use::run", "Config", R).is_empty());
 }
 
 #[test]
-fn the_reference_needs_the_types_module_in_view() {
+fn rit_the_reference_needs_the_types_module_in_view() {
     let g = Graph::index(&[
         ("Sources/A/SHA256.swift", "import Foundation\npublic enum SHA256 { public static func hash(data: Data) -> Int { 0 } }\n"),
         ("Sources/B/UseCrypto.swift", "import CryptoKit\nenum UseCrypto {\n    static func go() { _ = SHA256.other() }\n}\n"),
@@ -297,14 +297,14 @@ fn life_state(g: &Graph) -> (Vec<String>, Vec<String>) {
 }
 
 #[test]
-fn a_cold_index_references_the_type_while_no_extension_declares_the_member() {
+fn rit_a_cold_index_references_the_type_while_no_extension_declares_the_member() {
     let (edges, rows) = life_state(&Graph::index(&[LIFE_TOOL, LIFE_CALLER]));
     assert_eq!(edges, ["references -> struct LifeTool"]);
     assert_eq!(rows, ["calls failed"]);
 }
 
 #[test]
-fn a_cold_index_calls_the_member_an_extension_declares() {
+fn rit_a_cold_index_calls_the_member_an_extension_declares() {
     let (edges, rows) = life_state(&Graph::index(&[LIFE_TOOL, LIFE_CALLER, LIFE_EXT]));
     assert_eq!(edges, ["calls -> method LifeTool::external"]);
     assert!(rows.is_empty());
@@ -321,7 +321,7 @@ fn gaps() -> Graph {
 }
 
 #[test]
-fn the_first_case_of_a_comma_separated_list_is_declared() {
+fn rit_the_first_case_of_a_comma_separated_list_is_declared() {
     let g = Graph::index(&[COMPLETE_JSON]);
     assert_eq!(
         g.named("object"),
@@ -332,7 +332,7 @@ fn the_first_case_of_a_comma_separated_list_is_declared() {
 
 #[test]
 #[ignore = "kernel: swift.rs indexes only the first case of a comma-separated `case a, b` list, so `Value.boolean` reads as an external member; the fork indexes every case"]
-fn every_case_of_a_comma_separated_list_is_declared() {
+fn rit_every_case_of_a_comma_separated_list_is_declared() {
     let g = Graph::index(&[COMPLETE_JSON]);
     for name in ["object", "array", "boolean", "null"] {
         assert_eq!(
@@ -347,6 +347,6 @@ fn every_case_of_a_comma_separated_list_is_declared() {
 /// external). Not run here for another extraction gap of its own.
 #[test]
 #[ignore = "kernel: FactOperational.swift has a parse error and the kernel defers such a file to the wasm extractor, which this crate does not have"]
-fn a_member_of_an_extension_with_a_continued_line_is_declared() {
+fn rit_a_member_of_an_extension_with_a_continued_line_is_declared() {
     assert!(gaps().edges_from("Uses::floor", "KGFact", R).is_empty());
 }

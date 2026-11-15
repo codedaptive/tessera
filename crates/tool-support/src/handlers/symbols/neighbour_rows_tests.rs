@@ -15,7 +15,7 @@ fn empty_rows_have_no_annotations() {
 }
 
 #[test]
-fn overloads_merge_caller_sites_but_keep_first_row_labels_and_recursion() {
+fn rit_overloads_merge_caller_sites_but_keep_first_row_labels_and_recursion() {
     let nodes = [
         symbol("a", NodeKind::Function, "target", "src/a.rs", 1),
         symbol("b", NodeKind::Function, "target", "src/a.rs", 4),
@@ -46,7 +46,7 @@ fn overloads_merge_caller_sites_but_keep_first_row_labels_and_recursion() {
 }
 
 #[test]
-fn callees_keep_first_row_annotations_and_declaration_locations() {
+fn rit_callees_keep_first_row_annotations_and_declaration_locations() {
     let nodes = [
         symbol("a", NodeKind::Function, "target", "src/a.rs", 1),
         symbol("b", NodeKind::Function, "target", "src/a.rs", 4),

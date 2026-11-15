@@ -16,7 +16,7 @@ fn named(id: &str, kind: NodeKind, name: &str) -> Node {
 }
 
 #[test]
-fn a_like_answered_query_with_the_largest_limit_returns_every_like_hit() {
+fn rit_a_like_answered_query_with_the_largest_limit_returns_every_like_hit() {
     let rows = [
         named("a", NodeKind::Function, "signInWithGoogle"),
         named("b", NodeKind::Method, "signIn"),

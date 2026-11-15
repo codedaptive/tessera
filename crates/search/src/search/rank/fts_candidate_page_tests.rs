@@ -35,7 +35,7 @@ fn nodes() -> [Node; 4] {
 }
 
 #[test]
-fn no_page_size_gives_no_candidates_and_keeps_the_reader_usable() {
+fn rit_no_page_size_gives_no_candidates_and_keeps_the_reader_usable() {
     let mut index = RankIndex::new("fts-page-none", &nodes(), true);
     assert_eq!(page_of(&mut index, || None, 0), Ok(vec![]));
     assert!(index.reader.is_some());
@@ -43,7 +43,7 @@ fn no_page_size_gives_no_candidates_and_keeps_the_reader_usable() {
 }
 
 #[test]
-fn take_and_offset_page_the_hits_as_given() {
+fn rit_take_and_offset_page_the_hits_as_given() {
     let mut index = RankIndex::new("fts-page", &nodes(), true);
     assert_eq!(ids(&page(&mut index, usize::MAX, 0), |c| &c.id), ["1", "2", "3"]);
     // No over-fetch of its own: `take` is the page.
