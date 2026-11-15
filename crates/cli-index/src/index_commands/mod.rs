@@ -8,8 +8,6 @@ mod build_index;
 use build_index::build_index;
 mod with_index_writer;
 use with_index_writer::with_index_writer;
-mod effective_home;
-use effective_home::effective_home;
 mod with_released_index_writer;
 use with_released_index_writer::with_released_index_writer;
 mod init_data_dir_notice;
@@ -24,8 +22,6 @@ mod print_sync_result;
 use print_sync_result::print_sync_result;
 mod run_uninit;
 use run_uninit::run_uninit;
-#[cfg(test)]
-mod effective_home_tests;
 #[cfg(test)]
 mod with_released_index_writer_tests;
 #[cfg(test)]

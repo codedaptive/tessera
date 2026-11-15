@@ -17,7 +17,7 @@ fn a_line_without_the_marker_or_a_pid_is_not_a_hello() {
 }
 
 #[test]
-fn keeps_well_shaped_fields_and_drops_the_rest() {
+fn zut_keeps_well_shaped_fields_and_drops_the_rest() {
     let line = json!({"codegraph_client": 1, "pid": 5, "hostPid": "x", "launchDir": "rel", "focus": ["a", 3], "tools": 7});
     assert_eq!(
         parse_client_hello_line(&line.to_string()),
@@ -26,7 +26,8 @@ fn keeps_well_shaped_fields_and_drops_the_rest() {
             host_pid: None,
             launch_dir: None,
             focus: None,
-            tools: None
+            tools: None,
+            control: false,
         })
     );
     let many: Vec<String> = (0..65).map(|i| format!("d{i}")).collect();
@@ -44,8 +45,34 @@ fn keeps_well_shaped_fields_and_drops_the_rest() {
             launch_dir: Some("/r".into()),
             focus: Some(vec!["src".into()]),
             tools: Some("node".into()),
+            control: false,
         })
     );
+}
+
+#[test]
+fn zut_control_one_without_launch_dir_is_control() {
+    let line = json!({"codegraph_client": 1, "pid": 5, "control": 1});
+    assert!(parse_client_hello_line(&line.to_string()).unwrap().control);
+}
+
+#[test]
+fn zut_control_one_with_any_launch_dir_key_is_not_control() {
+    for launch_dir in ["/abs", "rel"] {
+        let line = json!({"codegraph_client": 1, "pid": 5, "control": 1, "launchDir": launch_dir});
+        assert!(!parse_client_hello_line(&line.to_string()).unwrap().control, "{line}");
+    }
+}
+
+#[test]
+fn zut_control_absent_or_not_number_one_is_not_control() {
+    for line in [
+        json!({"codegraph_client": 1, "pid": 5, "control": 0}),
+        json!({"codegraph_client": 1, "pid": 5, "control": "1"}),
+        json!({"codegraph_client": 1, "pid": 5}),
+    ] {
+        assert!(!parse_client_hello_line(&line.to_string()).unwrap().control, "{line}");
+    }
 }
 
 #[test]
