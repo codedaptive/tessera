@@ -3,24 +3,36 @@
 
 mod copy_in_applies;
 mod is_stale_record_lock;
+mod list_registered_projects;
 mod merge_record;
 mod next_pause;
 mod now_iso;
 mod parse_record;
+mod pin_project;
+mod pinned_record;
 mod project_flag_pinned;
 mod project_flag_seeded;
+mod record_lock_wait;
 mod record_path;
 mod register_options;
 mod register_project;
 mod registered_project;
 mod registered_project_of;
 mod registry_dir;
+mod removal_outcome;
+mod unpin_project;
+mod unpinned_record;
+mod unregister_project;
+mod valid_records_by_root;
 mod with_record_lock;
+mod write_record;
 pub use copy_in_applies::copy_in_applies;
 pub use is_stale_record_lock::is_stale_record_lock;
+pub use list_registered_projects::list_registered_projects;
 pub use merge_record::merge_record;
 pub use next_pause::next_pause;
 pub use parse_record::parse_record;
+pub use pin_project::pin_project;
 pub use project_flag_pinned::PROJECT_FLAG_PINNED;
 pub use project_flag_seeded::PROJECT_FLAG_SEEDED;
 pub use record_path::record_path;
@@ -29,34 +41,60 @@ pub use register_project::register_project;
 pub use registered_project::RegisteredProject;
 pub use registered_project_of::registered_project_of;
 pub use registry_dir::registry_dir;
+pub use unpin_project::unpin_project;
+pub use unregister_project::unregister_project;
 pub use with_record_lock::with_record_lock;
 #[cfg(test)]
 mod copy_in_applies_tests;
 #[cfg(test)]
 mod is_stale_record_lock_tests;
 #[cfg(test)]
+mod list_registered_projects_tests;
+#[cfg(test)]
 mod merge_record_tests;
 #[cfg(test)]
 mod next_pause_tests;
 #[cfg(test)]
+mod now_iso_tests;
+#[cfg(test)]
 mod parse_record_tests;
+#[cfg(test)]
+mod pin_project_tests;
+#[cfg(test)]
+mod pinned_record_tests;
 #[cfg(test)]
 mod project_flag_pinned_tests;
 #[cfg(test)]
 mod project_flag_seeded_tests;
 #[cfg(test)]
+mod record_lock_wait_tests;
+#[cfg(test)]
 mod record_path_tests;
 #[cfg(test)]
-mod registered_project_tests;
-#[cfg(test)]
-mod now_iso_tests;
-#[cfg(test)]
 mod register_options_tests;
-#[cfg(test)]
-mod registry_dir_tests;
 #[cfg(test)]
 mod register_project_tests;
 #[cfg(test)]
 mod registered_project_of_tests;
 #[cfg(test)]
+mod registered_project_tests;
+#[cfg(test)]
+mod registry_dir_tests;
+#[cfg(test)]
+mod removal_outcome_tests;
+#[cfg(test)]
+mod root_string;
+#[cfg(test)]
+mod unpin_project_tests;
+#[cfg(test)]
+mod unpinned_record_tests;
+#[cfg(test)]
+mod unregister_project_tests;
+#[cfg(test)]
+mod valid_records_by_root_tests;
+#[cfg(test)]
 mod with_record_lock_tests;
+#[cfg(test)]
+mod write_hand_record;
+#[cfg(test)]
+mod write_record_tests;
