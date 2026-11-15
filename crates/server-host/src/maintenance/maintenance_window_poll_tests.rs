@@ -130,7 +130,7 @@ fn repeated_calls_cannot_defer_the_forty_eight_hour_cap() {
 }
 
 #[test]
-fn report_steps_are_recorded_and_restart_waits_a_day_from_finish() {
+fn rit_report_steps_are_recorded_and_restart_waits_a_day_from_finish() {
     let dir = TempDir::new("maintenance-restart");
     let now = Arc::new(AtomicU64::new(DAY));
     let fake = builder(Answer::Report(report()));

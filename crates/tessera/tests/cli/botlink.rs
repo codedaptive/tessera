@@ -63,7 +63,7 @@ fn tessera() -> PathBuf {
 }
 
 #[test]
-fn ping_list_call_and_rpc_reach_the_machine_server() {
+fn rit_ping_list_call_and_rpc_reach_the_machine_server() {
     let _slot = process_slot(true);
     let r = super::Repo::new("botlink-ops");
     let state = r.dir.join("state");
@@ -122,7 +122,7 @@ fn ping_list_call_and_rpc_reach_the_machine_server() {
 }
 
 #[test]
-fn a_non_local_address_is_refused_with_64_and_nothing_starts() {
+fn rit_a_non_local_address_is_refused_with_64_and_nothing_starts() {
     let _slot = process_slot(true);
     let r = super::Repo::new("botlink-refused");
     let state = r.dir.join("state");
@@ -144,7 +144,7 @@ fn a_non_local_address_is_refused_with_64_and_nothing_starts() {
 
 // slow: waiting for the detached server to exit during teardown can exceed 5 s under machine load.
 #[test]
-fn invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_runs() {
+fn rit_invoked_as_tessera_botlink_it_starts_the_machine_server_when_none_runs() {
     let _slot = process_slot(true);
     let r = super::Repo::new("botlink-argv0");
     let state = r.dir.join("state");

@@ -12,7 +12,7 @@ mod integration {
     use super::super::swift_group::swift_group;
 
     #[test]
-    fn zit_groups_only_proven_equal_swift_type_paths() {
+    fn rit_groups_only_proven_equal_swift_type_paths() {
         let a = node("a", "Widget", "struct", "a.swift", 1, 1, "swift");
         let b = node("b", "Widget", "class", "b.swift", 1, 1, "swift");
         let c = node("c", "Widget", "struct", "c.swift", 2, 2, "swift");

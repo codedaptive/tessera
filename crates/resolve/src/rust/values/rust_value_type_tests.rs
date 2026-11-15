@@ -2,7 +2,8 @@
 //! constructor call, a binding in scope, a reference, a `Box::new` (which records its wrapper), and an unwrap of a
 //! `Result` or `Option` value. A path value is a binding (one segment), `None`, a unit variant's enum or the path itself; a
 //! lowercase last segment or a SCREAMING_CASE constant has no type. A name nothing declares, and a value past the depth
-//! bound, have no type.
+//! bound, have no type. A literal, an array, a `vec!` or `format!` is typed only when it spans the whole
+//! value (a closure only has to start it), and a parenthesized value only when its first `(` closes at the end: `(f)(a, b)` has no type.
 
 use super::rust_value_type::rust_value_type;
 use crate::rust::scope::rust_scopes_of;
@@ -115,8 +116,28 @@ fn unit_path_value(value: &str) -> Option<String> {
     let ctx = ::resolve_base::context::MemoryContext::default();
     let memo = RustMemo::default();
     let cx = RustCx { ctx: &ctx, memo: &memo };
-    let scopes = crate::rust::scopes::read_rust_scopes("here");
-    let r = source_ref("here", "here", "here", "f", "src/lib.rs", ReferenceKind::Edge(EdgeKind::References));
+    let scopes = crate::rust::scopes::RustScopes {
+        code: String::new(),
+        line_starts: vec![],
+        fns: vec![],
+        impls: vec![],
+        close: Default::default(),
+        events: vec![],
+        open_after: vec![],
+        bindings: Default::default(),
+    };
+    let r = UnresolvedRef {
+        from_node_id: "f".into(),
+        reference_name: "here".into(),
+        reference_kind: ReferenceKind::Edge(EdgeKind::References),
+        line: 1,
+        column: 0,
+        file_path: "src/lib.rs".into(),
+        language: ::shared::Language::Rust,
+        candidates: None,
+        row_id: None,
+        name_tail: None,
+    };
     rust_value_type(value, 0, &scopes, &r, cx, 0).map(|w| w.text)
 }
 
@@ -135,8 +156,152 @@ fn zut_path_bare_none_is_option() {
     assert_eq!(unit_path_value("None").as_deref(), Some("Option<_>"));
 }
 
+// Fork 4fdda779 name-matcher.ts:12070-12080, 12480-12489.
+#[test]
+fn zut_literal_residual_range_is_not_a_number() {
+    assert_eq!(unit_path_value("1..=12"), None);
+}
+
+#[test]
+fn zut_literal_residual_string_method_is_not_a_string_literal() {
+    assert_ne!(unit_path_value("\"a\".to_string()").as_deref(), Some("()"));
+}
+
+#[test]
+fn zut_string_literal_must_be_whole() {
+    for value in ["\"a\"", "r#\"a\"#", "br\"a\""] {
+        assert_eq!(unit_path_value(value).as_deref(), Some("()"), "{value}");
+    }
+    assert_ne!(unit_path_value("\"a\".to_string()").as_deref(), Some("()"));
+}
+
+#[test]
+fn zut_char_and_byte_literals_must_be_whole() {
+    for value in ["'a'", "b'a'"] {
+        assert_eq!(unit_path_value(value).as_deref(), Some("()"), "{value}");
+    }
+    assert_ne!(unit_path_value("'a'.to_string()").as_deref(), Some("()"));
+}
+
+#[test]
+fn zut_number_must_match_the_whole_literal() {
+    assert_eq!(unit_path_value("-1").as_deref(), Some("()"));
+    assert_eq!(unit_path_value("123_u32").as_deref(), Some("()"));
+    assert_eq!(unit_path_value("1..=12"), None);
+}
+
+#[test]
+fn zut_boolean_and_closure_values() {
+    for value in ["true", "false", "|x| x", "move |x| x", "move   |x| x"] {
+        assert_eq!(unit_path_value(value).as_deref(), Some("()"), "{value}");
+    }
+}
+
+#[test]
+fn zut_array_group_must_be_whole() {
+    assert_eq!(unit_path_value("[1, 2]").as_deref(), Some("()"));
+    assert_eq!(unit_path_value("[[1], [2]]").as_deref(), Some("()"));
+    assert_ne!(unit_path_value("[1, 2].len()").as_deref(), Some("()"));
+}
+
+#[test]
+fn zut_vec_and_format_macro_groups_must_be_whole() {
+    for (value, expected) in [("vec![1]", "Vec<_>"), ("vec ! (1)", "Vec<_>"), ("format ! {\"x\"}", "String")] {
+        assert_eq!(unit_path_value(value).as_deref(), Some(expected), "{value}");
+    }
+    assert_ne!(unit_path_value("vec![1].len()").as_deref(), Some("Vec<_>"));
+    assert_ne!(unit_path_value("format!(\"x\").len()").as_deref(), Some("String"));
+}
+
+#[test]
+fn zut_parentheses_must_enclose_the_entire_value() {
+    assert_eq!(unit_path_value("(a, b)").as_deref(), Some("()"));
+    assert_eq!(unit_path_value("(1,)").as_deref(), Some("()"));
+    assert_eq!(unit_path_value("(1)").as_deref(), Some("()"));
+    assert_eq!(unit_path_value("(f)(a, b)"), None);
+}
+
 mod integration {
     use super::*;
+    use ::resolve_base::context::ResolutionContext;
+    use ::resolve_base::types::ResolvedBy;
+
+    const HASH_PROVIDER: &str = r#"
+struct ContentHash;
+impl ContentHash {
+    fn bytes(&self) {}
+}
+struct Other;
+impl Other {
+    fn bytes(&self) {}
+}
+struct Store { hash_provider: fn(u8, u8) -> ContentHash }
+impl Store {
+    fn run(&self, x: u8) {
+        let content_hash = (self.hash_provider)(x, x);
+        content_hash.bytes();
+    }
+}
+"#;
+
+    const STRING_BYTES: &str = r#"
+struct ContentHash;
+impl ContentHash {
+    fn as_bytes(&self) {}
+}
+struct Other;
+impl Other {
+    fn as_bytes(&self) {}
+}
+fn consume(_: &[u8]) {}
+fn run() {
+    let mut content = "x".to_string();
+    consume(content.as_bytes());
+}
+"#;
+
+    fn literal_receiver_match(source: &str, call: &str, name: &str) -> Option<(String, f64, ResolvedBy, bool)> {
+        let ctx = rust_project(&[("Cargo.toml", "[package]\nname = \"app\"\n"), ("src/lib.rs", source)]);
+        let caller = ctx.get_nodes_by_name("run").into_iter().next().expect("caller is extracted");
+        let r = source_ref(source, call, name, &caller.id, "src/lib.rs", ReferenceKind::Edge(EdgeKind::Calls));
+        let matched = crate::name_match::match_reference(
+            &r,
+            &ctx,
+            &crate::swift::type_visibility::SwiftMemo::default(),
+            &RustMemo::default(),
+            &crate::name_match::ExactNameMemo::default(),
+        )?;
+        let target = ctx.get_node_by_id(&matched.target_node_id)?;
+        Some((target.qualified_name, matched.confidence, matched.resolved_by, matched.by_name))
+    }
+
+    // Fork 4fdda779 name-matcher.ts:12481-12485; unread values reach the receiver-word strategy.
+    #[test]
+    fn zit_literal_receiver_hash_provider_reaches_receiver_word_pick() {
+        assert_eq!(
+            literal_receiver_match(HASH_PROVIDER, "content_hash.bytes()", "content_hash.bytes"),
+            Some(("ContentHash::bytes".into(), 0.65, ResolvedBy::InstanceMethod, true)),
+        );
+    }
+
+    #[test]
+    fn zit_literal_receiver_string_method_reaches_receiver_word_pick() {
+        assert_eq!(
+            literal_receiver_match(STRING_BYTES, "content.as_bytes()", "content.as_bytes"),
+            Some(("ContentHash::as_bytes".into(), 0.65, ResolvedBy::InstanceMethod, true)),
+        );
+    }
+
+    #[test]
+    #[ignore = "fork bug, fix after parity: a String's as_bytes is not a project method"]
+    fn zit_literal_receiver_string_as_bytes_has_no_project_edge() {
+        assert_eq!(literal_receiver_match(STRING_BYTES, "content.as_bytes()", "content.as_bytes"), None);
+    }
+
+    #[test]
+    fn zit_single_parenthesized_value_keeps_its_type() {
+        assert_eq!(type_of("(Thing { x: 0 })", 0).as_deref(), Some("Thing"));
+    }
 
     // Fork 4fdda779 name-matcher.ts:12533-12542: path values distinguish bindings, constants, None and variants.
     #[test]

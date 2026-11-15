@@ -48,7 +48,7 @@ fn json_line(out: &str) -> Value {
 }
 
 #[test]
-fn a_synced_tree_counts_no_file_pending_and_is_fresh() {
+fn rit_a_synced_tree_counts_no_file_pending_and_is_fresh() {
     let tmp = indexed("checkpoint-synced");
     let root = tmp.path.join("repo");
     let (code, out, err) = checkpoint(&["-j"], &root);
@@ -58,7 +58,7 @@ fn a_synced_tree_counts_no_file_pending_and_is_fresh() {
 }
 
 #[test]
-fn one_edited_file_counts_one_pending_and_is_not_fresh() {
+fn rit_one_edited_file_counts_one_pending_and_is_not_fresh() {
     let tmp = indexed("checkpoint-edit");
     let root = tmp.path.join("repo");
     std::fs::write(root.join("src/app/main.ts"), "export const x = 2;\n").unwrap();
@@ -69,7 +69,7 @@ fn one_edited_file_counts_one_pending_and_is_not_fresh() {
 }
 
 #[test]
-fn a_store_the_count_cannot_read_gives_pending_unknown() {
+fn rit_a_store_the_count_cannot_read_gives_pending_unknown() {
     let tmp = indexed("checkpoint-unreadable");
     let root = tmp.path.join("repo");
     let connection = rusqlite::Connection::open(database_path(&root)).unwrap();

@@ -59,7 +59,7 @@ fn flat_bare(paths: &[&str]) -> String {
 // ---- node ----
 
 #[test]
-fn node_file_mode_by_option_reads_the_file_with_line_numbers() {
+fn rit_node_file_mode_by_option_reads_the_file_with_line_numbers() {
     let _slot = process_slot(false);
     let out = node_matches(&["-f", "src/util.ts"], json!({"file": "src/util.ts"}));
     assert!(out.contains("src/util.ts") && out.contains("export function util"), "{out}");
@@ -67,7 +67,7 @@ fn node_file_mode_by_option_reads_the_file_with_line_numbers() {
 }
 
 #[test]
-fn node_a_path_like_name_is_file_mode_with_backslashes_made_forward() {
+fn rit_node_a_path_like_name_is_file_mode_with_backslashes_made_forward() {
     let _slot = process_slot(false);
     node_matches(&["src/util.ts"], json!({"file": "src/util.ts"}));
     node_matches(&["src\\util.ts"], json!({"file": "src/util.ts"}));
@@ -76,7 +76,7 @@ fn node_a_path_like_name_is_file_mode_with_backslashes_made_forward() {
 }
 
 #[test]
-fn node_a_path_with_a_line_suffix_reads_the_file_and_a_missing_one_is_a_miss() {
+fn rit_node_a_path_with_a_line_suffix_reads_the_file_and_a_missing_one_is_a_miss() {
     let _slot = process_slot(false);
     for suffixed in ["src/util.ts:1", "src/util.ts:1-1", "src/util.ts#L1", "src/util.ts#L1-L1"] {
         let out = node_matches(&[suffixed], json!({"file": suffixed}));
@@ -88,7 +88,7 @@ fn node_a_path_with_a_line_suffix_reads_the_file_and_a_missing_one_is_a_miss() {
 }
 
 #[test]
-fn node_a_bare_name_is_symbol_mode_with_the_body() {
+fn rit_node_a_bare_name_is_symbol_mode_with_the_body() {
     let _slot = process_slot(false);
     let out = node_matches(&["util"], json!({"symbol": "util", "includeCode": true}));
     assert!(out.contains("Location:"), "{out}");
@@ -96,7 +96,7 @@ fn node_a_bare_name_is_symbol_mode_with_the_body() {
 }
 
 #[test]
-fn node_a_symbol_pinned_to_a_file_prints_that_definition_with_its_body() {
+fn rit_node_a_symbol_pinned_to_a_file_prints_that_definition_with_its_body() {
     let _slot = process_slot(false);
     let out = node_matches(
         &["setState", "-f", "a/state.ts"],
@@ -112,13 +112,13 @@ fn node_a_symbol_pinned_to_a_file_prints_that_definition_with_its_body() {
 }
 
 #[test]
-fn node_symbols_only_reaches_the_file_view() {
+fn rit_node_symbols_only_reaches_the_file_view() {
     let _slot = process_slot(false);
     node_matches(&["-f", "src/util.ts", "--symbols-only"], json!({"file": "src/util.ts", "symbolsOnly": true}));
 }
 
 #[test]
-fn node_an_error_answer_is_printed_on_stdout_and_exits_1() {
+fn rit_node_an_error_answer_is_printed_on_stdout_and_exits_1() {
     let _slot = process_slot(false);
     // The handler refuses a symbol over its 10,000-character input bound.
     let long = "x".repeat(10_001);
@@ -130,7 +130,7 @@ fn node_an_error_answer_is_printed_on_stdout_and_exits_1() {
 }
 
 #[test]
-fn node_offset_and_limit_parse_as_parse_int_and_drop_what_the_handler_would() {
+fn rit_node_offset_and_limit_parse_as_parse_int_and_drop_what_the_handler_would() {
     let _slot = process_slot(false);
     let file = "src/util.ts";
     let out = node_matches(&["-f", file, "--offset", "2", "--limit", "1"], json!({"file": file, "offset": 2, "limit": 1}));
@@ -145,7 +145,7 @@ fn node_offset_and_limit_parse_as_parse_int_and_drop_what_the_handler_would() {
 }
 
 #[test]
-fn node_an_infinite_offset_prints_the_forks_number() {
+fn rit_node_an_infinite_offset_prints_the_forks_number() {
     let _slot = process_slot(false);
     let p = fixture();
     let huge = format!("1{}", "0".repeat(400));
@@ -154,7 +154,7 @@ fn node_an_infinite_offset_prints_the_forks_number() {
 }
 
 #[test]
-fn node_with_neither_name_nor_file_asks_for_one_even_without_an_index() {
+fn rit_node_with_neither_name_nor_file_asks_for_one_even_without_an_index() {
     let _slot = process_slot(false);
     let text = format!(
         "{} Pass a symbol name (e.g. '{PROGRAM_NAME} node parseToken') or a file (e.g. '{PROGRAM_NAME} node -f src/auth.ts', or '{PROGRAM_NAME} node src/auth.ts').\n",
@@ -169,7 +169,7 @@ fn node_with_neither_name_nor_file_asks_for_one_even_without_an_index() {
 }
 
 #[test]
-fn node_and_files_without_an_index_say_so() {
+fn rit_node_and_files_without_an_index_say_so() {
     let _slot = process_slot(false);
     let bare = TempDir::new("cli-nav-uninit");
     let path = bare.path.to_str().unwrap();
@@ -186,7 +186,7 @@ fn node_and_files_without_an_index_say_so() {
 }
 
 #[test]
-fn flag_errors_are_commanders_through_the_binary() {
+fn rit_flag_errors_are_commanders_through_the_binary() {
     let _slot = process_slot(false);
     let p = fixture();
     let refused = |text: &str| Outcome { code: 1, out: String::new(), err: format!("{text}\n") };
@@ -199,7 +199,7 @@ fn flag_errors_are_commanders_through_the_binary() {
 // ---- files ----
 
 #[test]
-fn files_prints_the_tree_by_default_directories_first_in_locale_order() {
+fn rit_files_prints_the_tree_by_default_directories_first_in_locale_order() {
     let _slot = process_slot(false);
     assert_eq!(fixture().run(&["files"]), ok(full_tree(&UNICODE_GLYPHS)));
     assert_eq!(fixture().run(&["files", "--format", "bogus"]), ok(full_tree(&UNICODE_GLYPHS)));
@@ -208,7 +208,7 @@ fn files_prints_the_tree_by_default_directories_first_in_locale_order() {
 }
 
 #[test]
-fn files_resolves_the_project_from_a_subfolder_or_a_relative_path() {
+fn rit_files_resolves_the_project_from_a_subfolder_or_a_relative_path() {
     let _slot = process_slot(false);
     let p = fixture();
     let deep = p.repo().join("src/deep");
@@ -218,7 +218,7 @@ fn files_resolves_the_project_from_a_subfolder_or_a_relative_path() {
 }
 
 #[test]
-fn files_flat_lists_every_path_in_locale_order_with_metadata() {
+fn rit_files_flat_lists_every_path_in_locale_order_with_metadata() {
     let _slot = process_slot(false);
     let lines: String = FLAT_ORDER.iter().map(|p| format!("  {p}{}\n", meta(p))).collect();
     assert_eq!(fixture().run(&["files", "--format", "flat"]), ok(format!("\nFiles (6):\n\n{lines}\n")));
@@ -226,7 +226,7 @@ fn files_flat_lists_every_path_in_locale_order_with_metadata() {
 }
 
 #[test]
-fn files_grouped_lists_languages_by_count_then_paths_in_locale_order() {
+fn rit_files_grouped_lists_languages_by_count_then_paths_in_locale_order() {
     let _slot = process_slot(false);
     let ts = ["a/state.ts", "b/state.ts", "src/deep/inner.ts", "src/util.ts", "Zeta.ts"];
     let ts_lines: String = ts.iter().map(|p| format!("  {p} ({} symbols)\n", count(p))).collect();
@@ -241,7 +241,7 @@ fn files_grouped_lists_languages_by_count_then_paths_in_locale_order() {
 }
 
 #[test]
-fn files_filter_is_a_plain_path_prefix() {
+fn rit_files_filter_is_a_plain_path_prefix() {
     let _slot = process_slot(false);
     let p = fixture();
     let args = |filter: &'static str| ["files", "--filter", filter, "--format", "flat", "--no-metadata"];
@@ -252,7 +252,7 @@ fn files_filter_is_a_plain_path_prefix() {
 }
 
 #[test]
-fn files_pattern_is_the_forks_unanchored_glob() {
+fn rit_files_pattern_is_the_forks_unanchored_glob() {
     let _slot = process_slot(false);
     let p = fixture();
     let args = |pattern: &'static str| ["files", "--pattern", pattern, "--format", "flat", "--no-metadata"];
@@ -264,7 +264,7 @@ fn files_pattern_is_the_forks_unanchored_glob() {
 }
 
 #[test]
-fn files_with_nothing_left_after_the_filters_says_so_and_succeeds() {
+fn rit_files_with_nothing_left_after_the_filters_says_so_and_succeeds() {
     let _slot = process_slot(false);
     let expected = ok(format!("{} No files found matching the criteria.\n", UNICODE_GLYPHS.info));
     assert_eq!(fixture().run(&["files", "--pattern", "nomatch"]), expected);
@@ -272,7 +272,7 @@ fn files_with_nothing_left_after_the_filters_says_so_and_succeeds() {
 }
 
 #[test]
-fn files_max_depth_skips_deeper_entries_as_the_fork_compares_numbers() {
+fn rit_files_max_depth_skips_deeper_entries_as_the_fork_compares_numbers() {
     let _slot = process_slot(false);
     let p = fixture();
     let (b, l) = (UNICODE_GLYPHS.tree_branch, UNICODE_GLYPHS.tree_last);
@@ -287,7 +287,7 @@ fn files_max_depth_skips_deeper_entries_as_the_fork_compares_numbers() {
 }
 
 #[test]
-fn files_json_is_every_record_pretty_printed_with_its_errors() {
+fn rit_files_json_is_every_record_pretty_printed_with_its_errors() {
     let _slot = process_slot(false);
     let p = fixture();
     let records = p.records();
@@ -307,7 +307,7 @@ fn files_json_is_every_record_pretty_printed_with_its_errors() {
 }
 
 #[test]
-fn files_on_an_empty_index_and_a_running_rebuild_say_so() {
+fn rit_files_on_an_empty_index_and_a_running_rebuild_say_so() {
     let _slot = process_slot(false);
     // Its own empty project, so the rebuild lock it writes never touches the shared fixture.
     let p = Project::indexed("cli-nav-empty", &[]);
@@ -328,7 +328,7 @@ fn files_on_an_empty_index_and_a_running_rebuild_say_so() {
 // ---- colour ----
 
 #[test]
-fn color_listing_flags_and_environment_follow_the_fork() {
+fn rit_color_listing_flags_and_environment_follow_the_fork() {
     let _slot = process_slot(false);
     let p = fixture();
     let plain = p.run(&["files", "--format", "flat", "--no-metadata"]);
@@ -355,7 +355,7 @@ fn color_listing_flags_and_environment_follow_the_fork() {
 }
 
 #[test]
-fn a_lone_color_flag_is_no_command_and_other_commands_are_unchanged() {
+fn rit_a_lone_color_flag_is_no_command_and_other_commands_are_unchanged() {
     let _slot = process_slot(false);
     let p = fixture();
     let usage = p.run(&[]);
@@ -375,7 +375,7 @@ fn without_index(args: &[&str]) -> Outcome {
 }
 
 #[test]
-fn files_help_is_commanders_on_stdout_with_status_zero() {
+fn rit_files_help_is_commanders_on_stdout_with_status_zero() {
     let _slot = process_slot(false);
     // commander 14 documented behaviour (inferred, not in the fork): the layout, stdout, status 0, no index needed,
     // and help winning over an unknown option.
@@ -396,7 +396,7 @@ fn files_help_is_commanders_on_stdout_with_status_zero() {
 }
 
 #[test]
-fn node_help_is_commanders_on_stdout_with_status_zero() {
+fn rit_node_help_is_commanders_on_stdout_with_status_zero() {
     let _slot = process_slot(false);
     // commander 14 documented behaviour (inferred, not in the fork): the description wrapped at 80 columns.
     let help = format!(

@@ -5,7 +5,7 @@ use ::cli_support::ServeEnv;
 use ::shared::test_support::TempDir;
 
 #[test]
-fn ansi_uninitialized_sync_colors_error_glyph() {
+fn rit_ansi_uninitialized_sync_colors_error_glyph() {
     let tmp = TempDir::new("cli-sync-ansi");
     let g = ::cli_support::Glyphs { colors: ::cli_support::ANSI_COLORS, ..::cli_support::UNICODE_GLYPHS };
     let mut err = Vec::new();
@@ -14,7 +14,7 @@ fn ansi_uninitialized_sync_colors_error_glyph() {
 }
 
 #[test]
-fn quiet_uninitialized_sync_fails_silently_and_normal_sync_names_the_project() {
+fn rit_quiet_uninitialized_sync_fails_silently_and_normal_sync_names_the_project() {
     let tmp = TempDir::new("cli-sync-missing");
     for quiet in [false, true] {
         let (mut out, mut err) = (Vec::new(), Vec::new());

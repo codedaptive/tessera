@@ -1,0 +1,183 @@
+## Code Context
+
+**Query:** how does the outbox store insert entries
+
+### Entry Points
+
+- **OutboxEntry** (struct) - packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxEntry.swift:30
+- **OutboxStore** (enum) - packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:38
+- **FedOutboxStore** (enum) - packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:129
+
+### Related Symbols
+
+- packages/kits/ConvergenceKit/Sources/ConvergenceKit/SyncRecord.swift: SyncEventKind:125
+- packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/ColumnHLCCoalescingTests.swift: makeEntry:50
+- packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/PushResultsTests.swift: makeEntry:42
+- packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/OutboxStoreTests.swift: makeEntry:47
+- packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift: insertEntry:444, drainLeftovers:366, confirm:221, insertEntry:460
+- packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift: confirm:270, append:167
+
+### Code
+
+#### OutboxEntry (packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxEntry.swift:30)
+
+```swift
+public struct OutboxEntry: Sendable {
+    /// Stable row identity used for per-record confirmation. Generated at
+    /// append time; never reused even if the same (table, rowKey) is
+    /// coalesced into a newer entry.
+    public let id: UUID
+
+    /// Name of the application table this change belongs to.
+    public let tableName: String
+
+    /// UUID of the changed application row, stored as a String because
+    /// PersistenceKit's TEXT column type is the canonical storage form.
+    public let rowKey: String
+
+    /// Change kind, stored as its raw string value ("insert", "update",
+    /// "delete") to satisfy the schema invariant: no Bool stored
+    /// properties on side tables.
+    public let event: SyncEventKind
+
+    /// JSON-encoded SyncValueMap for insert and update events; nil for
+    /// delete events (there are no values to send for a deletion).
+    public let valuesData: Data?
+
+    /// JSON-encoded ColumnHLCMap for `fieldLevelLWW` outbox entries; nil for
+    /// non-fieldLevelLWW tables or delete events.
+    ///
+    /// Populated by `CloudKitStateActor.recordOutbound` when the synced table
+    /// uses `conflictPolicy == .fieldLevelLWW`. The push path (PushCycle)
+    /// decodes this and passes it to `CKRecordMapping.record(...)` so the
+    /// `moot_sync_column_hlcs` field is present in the CKRecord on the wire.
+    ///
+    /// WHY pre-encoded (not a live ColumnHLCMap):
+    /// Mirrors `valuesData` — the outbox stores opaque JSON blobs so the push
+    /// path ca
+... (truncated) ...
+```
+
+#### OutboxStore (packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift:38)
+
+```swift
+public enum OutboxStore {
+
+    private static let table = CKSideSchema.outboxTable
+
+    // MARK: - Append with coalescing
+
+    /// Append `entry` to the durable outbox, coalescing with any existing entry
+    /// for the same `(tableName, rowKey)`.
+    ///
+    /// **Coalescing rule (newest-wins by HLC):** if the outbox already holds an
+    /// entry for `(entry.tableName, entry.rowKey)` and that entry's HLC
+    /// (decoded from `hlcWireBytes`, gap 6) is strictly less than `entry`'s,
+    /// the existing entry is deleted and `entry` is inserted in its place. If
+    /// the existing entry's HLC is greater-or-equal (stale write — should not
+    /// happen under normal operation, but guards against clock skew), the
+    /// append is a no-op and the newer existing entry is preserved.
+    ///
+    /// The coalescing key is `(table_name, row_key)`, not the entry's UUID —
+    /// each surviving entry carries a fresh UUID minted at its own append time.
+    public static func append(entry: OutboxEntry, to storage: any Storage) async throws {
+        try await append(entry: entry, to: storage.rowStore)
+    }
+
+    /// Transactional variant of `append(entry:to:)`.
+    ///
+    /// Gap 3 fix: `recordOutbound`'s local-write path calls this overload from
+    /// inside an open `storage.transaction { txn in ... }` block so the durable
+    /// outbox append commits atomically with the local column-HLC bookkeeping
+    /// write (`ColumnHLCStore.writeAll`) that now runs alongside it — closing
+
+... (truncated) ...
+```
+
+#### FedOutboxStore (packages/kits/ConvergenceKit/Sources/ConvergenceKitFederation/FedOutboxStore.swift:129)
+
+```swift
+public enum FedOutboxStore {
+
+    // MARK: - Append with coalescing
+
+    /// Append `entry` to the durable outbox table, coalescing with any
+    /// existing entry for the same `(tableName, rowKey)`.
+    ///
+    /// **Coalescing rule (newest-wins by HLC):** if an entry already
+    /// exists for `(entry.tableName, entry.rowKey)` and its decoded HLC
+    /// (`hlc_wire`, gap 6) is strictly less than `entry`'s, the existing
+    /// entry is deleted and `entry` is inserted in its place. If the
+    /// existing entry's HLC is greater-or-equal, the append is a no-op
+    /// (stale write, preserves newer existing entry).
+    ///
+    /// WHY no column HLC merge (unlike CloudKit OutboxStore.append):
+    /// The payload IS the complete SyncRecord, which already embeds the
+    /// column HLC map for fieldLevelLWW tables. A newer SyncRecord payload
+    /// subsumes the older one in full; there is no partial per-column merge
+    /// to perform.
+    public static func append(
+        entry: FedOutboxEntry,
+        to storage: any Storage,
+        table: String
+    ) async throws {
+        try await append(entry: entry, to: storage.rowStore, table: table)
+    }
+
+    /// Transactional variant of `append(entry:to:table:)`.
+    ///
+    /// Gap 3 fix: `FederationStateActor.recordOutbound`'s local-write path
+    /// calls this overload from inside an open `storage.transaction { txn in
+    /// ... }` block so the durable outbox append commits atomically with the
+    /// local column-HLC bookkeepi
+... (truncated) ...
+```
+
+#### makeEntry (packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/ColumnHLCCoalescingTests.swift:50)
+
+```swift
+private func makeEntry(
+    rowKey: String = UUID().uuidString,
+    packedHLC: Int64,
+    columnHLCsData: Data? = nil,
+    event: SyncEventKind = .update,
+    valuesData: Data? = nil
+) -> OutboxEntry {
+    // Gap 6: `packedHLC` here is a plain logical ordinal (test convenience,
+    // pre-existing param name kept so every call site below is unchanged) —
+    // wrapped into a full-width HLC.wireBytes via HLC.zero-node convenience.
+    let hlc = HLC(physicalTime: packedHLC, logicalCount: 0, nodeID: 1)
+    return OutboxEntry(
+        id: UUID(),
+        tableName: "items",
+        rowKey: rowKey,
+        event: event,
+        valuesData: valuesData,
+        hlcWireBytes: Data(hlc.wireBytes),
+        enqueuedAt: ISO8601DateFormatter().string(from: Date()),
+        columnHLCsData: columnHLCsData
+    )
+}
+```
+
+#### makeEntry (packages/kits/ConvergenceKit/Tests/ConvergenceKitCloudKitTests/PushResultsTests.swift:42)
+
+```swift
+private func makeEntry(packedHLC: Int64 = 1_000) -> OutboxEntry {
+    // Gap 6: `packedHLC` is a plain logical ordinal (test convenience, param
+    // name kept so every call site below is unchanged) — wrapped into a
+    // full-width HLC.wireBytes.
+    let hlc = HLC(physicalTime: packedHLC, logicalCount: 0, nodeID: 1)
+    return OutboxEntry(
+        id: UUID(),
+        tableName: "items",
+        rowKey: UUID().uuidString,
+        event: .insert,
+        valuesData: nil,
+        hlcWireBytes: Data(hlc.wireBytes),
+        enqueuedAt: ISO8601DateFormatter().string(from: Date())
+    )
+}
+```
+
+--- exit 0 ---

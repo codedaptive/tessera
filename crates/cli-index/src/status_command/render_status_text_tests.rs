@@ -24,7 +24,7 @@ fn render(f: &StatusFacts) -> String {
 }
 
 #[test]
-fn golden_statistics_have_literal_fork_lines() {
+fn rit_golden_statistics_have_literal_fork_lines() {
     let mut f = facts();
     f.project_path = "<RUN>/repo".into();
     f.files = 2853; f.nodes = 71913; f.edges = 235726;
@@ -73,7 +73,7 @@ fn oversized_wal_requires_exceeding_both_database_and_threshold() {
 }
 
 #[test]
-fn server_cli_status_ansi_colours_titles_project_backend_journal_and_wal() {
+fn rit_server_cli_status_ansi_colours_titles_project_backend_journal_and_wal() {
     let g = Glyphs { colors: ANSI_COLORS, ..UNICODE_GLYPHS };
     for (wal_bytes, wal_line) in [
         (1_048_576, "  WAL Size:  1.00 MB\n"),
@@ -98,7 +98,7 @@ fn zero_wal_has_no_wal_line() {
 }
 
 #[test]
-fn rebuild_suppresses_wal_and_pending_reference_warnings_and_stops_after_languages() {
+fn rit_rebuild_suppresses_wal_and_pending_reference_warnings_and_stops_after_languages() {
     let mut f = facts();
     f.rebuild_in_progress = true; f.pending_refs = 12; f.wal_bytes = 3_145_728;
     f.changes.added = 3;
@@ -144,7 +144,7 @@ fn ties_follow_name_order_and_zero_rows_are_hidden() {
 }
 
 #[test]
-fn mismatch_warns_which_worktree_owns_the_index() {
+fn rit_mismatch_warns_which_worktree_owns_the_index() {
     let mut f = facts();
     f.mismatch = Some(repo_state::WorktreeIndexMismatch { worktree_root: "/work".into(), index_root: "/repo".into() });
     assert!(render(&f).contains(concat!(

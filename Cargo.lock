@@ -285,14 +285,19 @@ version = "0.1.0"
 dependencies = [
  "builder-process",
  "cli-support",
+ "graph",
  "host-lock",
+ "index",
+ "regex",
  "repo-state",
+ "search",
  "serde_json",
  "server-core",
  "server-host",
  "shared",
  "store",
  "tool-blast",
+ "tool-explore",
  "tool-grep",
  "tool-support",
  "tool-suspects",
@@ -322,6 +327,7 @@ name = "cli-nav"
 version = "0.1.0"
 dependencies = [
  "cli-support",
+ "globset",
  "graph",
  "host-lock",
  "index",
@@ -333,6 +339,7 @@ dependencies = [
  "shared",
  "source-files",
  "store",
+ "tool-explore",
  "tool-nav",
  "tool-node",
  "tool-support",
@@ -1268,6 +1275,13 @@ version = "0.1.0"
 source = "git+https://github.com/codedaptive/moot-core?tag=v1.1.0#773238535d42674f8374ee48300fabd0b94b2ba5"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "name-segments"
+version = "0.1.0"
+dependencies = [
+ "regex",
 ]
 
 [[package]]

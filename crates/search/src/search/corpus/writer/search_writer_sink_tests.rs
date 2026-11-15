@@ -14,7 +14,7 @@ fn ids(reader: &mut SearchReader, token: &str) -> Vec<String> {
 }
 
 #[test]
-fn the_six_sink_calls_drive_the_sidecar_a_reader_sees() {
+fn rit_the_six_sink_calls_drive_the_sidecar_a_reader_sees() {
     let dir = TempDir::new("writer-sink");
     let db = dir.join("tessera.db");
     let mut writer = SearchWriter::open(&db).unwrap();

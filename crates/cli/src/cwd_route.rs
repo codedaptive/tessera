@@ -9,7 +9,7 @@ use ::cli_support::Glyphs;
 pub(crate) type CwdCommand = fn(&[String], &Path, &Glyphs, &mut dyn Write, &mut dyn Write) -> i32;
 
 /// The command `command` names and the arguments it gets, or `None` for a word that is not one of them: `status`,
-/// `checkpoint`, `unlock` and `version` get `args`; the fork's version spellings `-v`, `-version`, `--version` and
+/// `checkpoint`, `unlock`, `version`, `grep`, `blast` and `suspects` get `args`; the fork's version spellings `-v`, `-version`, `--version` and
 /// `-V` run `version` with no arguments, whatever follows them (codegraph.ts:170-173, commander's `.version`).
 pub(crate) fn cwd_route(command: &str, args: &[String]) -> Option<(CwdCommand, Vec<String>)> {
     let named: CwdCommand = match command {
@@ -17,6 +17,9 @@ pub(crate) fn cwd_route(command: &str, args: &[String]) -> Option<(CwdCommand, V
         "checkpoint" => ::cli_nav::checkpoint_command::checkpoint_command,
         "unlock" => ::cli_index::unlock_command,
         "version" => ::cli_index::version_command,
+        "grep" => ::cli_host::grep_command,
+        "blast" => ::cli_host::blast_command,
+        "suspects" => ::cli_host::suspects_command,
         "-v" | "-version" | "--version" | "-V" => return Some((::cli_index::version_command, Vec::new())),
         _ => return None,
     };

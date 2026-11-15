@@ -3,7 +3,7 @@ use super::{is_rebuild_in_progress, try_acquire_writer_lock, REBUILD_LOCK_FILE};
 use ::shared::test_pids::dead_pid;
 
 #[test]
-fn only_another_live_process_rebuilding_counts() {
+fn rit_only_another_live_process_rebuilding_counts() {
     let (_tmp, root) = project("rebuild", "p");
     let lock = root.join(".codegraph/rebuild.pid");
     assert!(!is_rebuild_in_progress(&root));

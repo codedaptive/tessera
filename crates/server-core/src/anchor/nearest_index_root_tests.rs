@@ -10,7 +10,7 @@ fn index(root: &Path) {
     Store::open_writer(&db).unwrap().close().unwrap();
 }
 #[test]
-fn walks_up_to_the_nearest_schema_bearing_index_including_the_start() {
+fn rit_walks_up_to_the_nearest_schema_bearing_index_including_the_start() {
     let tmp = TempDir::new("anchor-nearest");
     let root = tmp.join("repo"); let child = root.join("child");
     std::fs::create_dir_all(&child).unwrap(); index(&root);
@@ -20,7 +20,7 @@ fn walks_up_to_the_nearest_schema_bearing_index_including_the_start() {
     assert_eq!(nearest_index_root(&child.join("src")), Some(child));
 }
 #[test]
-fn directories_empty_or_foreign_databases_do_not_capture_the_walk() {
+fn rit_directories_empty_or_foreign_databases_do_not_capture_the_walk() {
     let tmp = TempDir::new("anchor-nearest-schema");
     let root = tmp.join("repo"); let child = root.join("child");
     std::fs::create_dir_all(&child).unwrap(); index(&root);
@@ -33,7 +33,7 @@ fn directories_empty_or_foreign_databases_do_not_capture_the_walk() {
     assert_eq!(nearest_index_root(&tmp.join("unindexed")), None);
 }
 #[test]
-fn a_data_folder_without_a_database_is_no_index_and_recovery_lexical_alias_keeps_its_spelling() {
+fn rit_a_data_folder_without_a_database_is_no_index_and_recovery_lexical_alias_keeps_its_spelling() {
     let tmp = TempDir::new("anchor-nearest-alias");
     let root = tmp.join("repo"); std::fs::create_dir_all(root.join(".codegraph")).unwrap();
     assert_eq!(nearest_index_root(&root.join("src")), None);
@@ -42,7 +42,7 @@ fn a_data_folder_without_a_database_is_no_index_and_recovery_lexical_alias_keeps
     assert_eq!(nearest_index_root(&link.join("missing/tail")), Some(link));
 }
 #[test]
-fn recovery_lexical_parent_index_wins_over_the_index_above_a_symlink_target() {
+fn rit_recovery_lexical_parent_index_wins_over_the_index_above_a_symlink_target() {
     let tmp = TempDir::new("anchor-nearest-lexical-parent");
     let target = tmp.join("target"); let project = target.join("project");
     std::fs::create_dir_all(project.join("src")).unwrap(); index(&target);

@@ -36,7 +36,7 @@ fn sidecar_with(tag: &str, nodes: &[Node]) -> (TempDir, SearchWriter, SearchRead
 }
 
 #[test]
-fn a_rebuild_answers_phrases_prefixes_and_totals() {
+fn rit_a_rebuild_answers_phrases_prefixes_and_totals() {
     let nodes = [
         func("n1", "parseQuery", "src/query.rs"),
         func("n2", "parse_query", "src/query.rs"),
@@ -116,7 +116,7 @@ fn a_reader_answers_while_a_write_batch_holds_the_lock_and_never_blocks_it() {
 }
 
 #[test]
-fn a_rebuild_replaces_the_base_a_reader_has_open() {
+fn rit_a_rebuild_replaces_the_base_a_reader_has_open() {
     let dir_nodes = [func("n1", "first", "a.rs")];
     let (dir, mut writer, mut reader) = sidecar_with("sidecar-replace", &dir_nodes);
     assert_eq!(ids(&mut reader, "first"), ["n1"]);
@@ -147,7 +147,7 @@ fn a_term_in_every_node_is_found_in_both_tiers() {
 }
 
 #[test]
-fn the_sink_calls_reach_the_sidecar() {
+fn rit_the_sink_calls_reach_the_sidecar() {
     let dir = TempDir::new("sidecar-sink");
     let db = dir.join("tessera.db");
     let mut writer = SearchWriter::open(&db).unwrap();
