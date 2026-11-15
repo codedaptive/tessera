@@ -203,9 +203,12 @@ to both products, it brings its guards.
     the fork's Swift patterns), or a field or property of the class around the call and its supertypes
     (`infer_member_receiver_type`, with type arguments carried down), and type-parameter bounds.
   - `method_call/` `match_method_call`: a typed receiver (0.9, or no edge for a built-in, unbounded or undeclared type),
-    a class receiver (0.85), a receiver written as an outside type (no edge), a receiver named after a class (0.8), the
-    one method of the name (0.7) or the receiver-word score's pick (0.65), with the standard-library-name, test-double,
-    test-suite, dispatched-action and self-loop guards; `shares_receiver_word` and its word helpers.
+    a class receiver (0.85), a receiver written as an outside type (no edge, unless a same-family node of that name
+    keeps the call open: any node, or in Rust, C# and Java only a class, struct, union, interface, enum, namespace,
+    module, trait or type alias, `keeps_type_receiver_open`; C# and Java calls reach `match_class_method` instead,
+    which has no such gate yet), a receiver named after a class (0.8), the one method of
+    the name (0.7) or the receiver-word score's pick (0.65), with the standard-library-name, test-double, test-suite,
+    dispatched-action and self-loop guards; `shares_receiver_word` and its word helpers.
   - `visibility/` `is_lexically_reachable`: a declaration local to a function body is reached only from inside it
     (exact-name and function-ref matching apply it in every language, FO-1, except that a C or C++ function, method,
     type or local variable is always reachable, its nesting being an artifact);
@@ -355,7 +358,7 @@ to both products, it brings its guards.
 | `name-matcher.ts` shared instance-method machinery (Swift parts): `resolveMethodOnType` (+ the context's `getSupertypes`) | `name_match/method_on_type/` |
 | `name-matcher.ts`: `matchDottedCallChain`, `lookupCalleeReturnType`, `CONSTRUCTS_VIA_BARE_CALL` | `name_match/call_chain/` |
 | `name-matcher.ts`: `inferLocalReceiverType` (Swift patterns), `normalizeInferredTypeName`, `enclosingScopeStartLine`, `inferMemberReceiverType`, `memberTypeThroughHierarchy`, `classMemberType`, `classMemberLines`, `bindsNameItself`, `classHeadSupertypes`, `headTypeArguments`, `declaredTypeParameters`, `angleArguments`, `typeParameterBound(In)` | `name_match/receiver_type/` |
-| `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType`, `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, and the Rust lowercase `module::fn` refusal (:25221-25223) | `name_match/method_call/` |
+| `name-matcher.ts`: `matchMethodCall` (dot/colon split, inference block, strategies 1-3), `classStrategyMethod`, `findOwnMethod`, `inheritedClassMethod`, `declaredSupertypes`, `isMethodOwnerKind`, `isUndeclaredTypeName`, `namesExternalType` and its `typesOnly` gate (:25214-25220, `keeps_type_receiver_open`), `isStdMethodName`, `receiverLink`, `receiverNamesOwner`, `sharesReceiverWord`, `namesOwnerType`, `splitCamelCase`, `flatWord`, `isUnnamedTestDouble`, `isForeignReceiverSelfLoop`, and the Rust lowercase `module::fn` refusal (:25221-25225) | `name_match/method_call/` |
 | `name-matcher.ts`: `isLexicallyReachable`, `localDeclarationScope`, `lexicalScopeOf`, `isVisibleAcrossFiles` (all-language, Objective-C and `PRIVATE_IS_FILE_LOCAL` clauses), `isTestSuitePath`, `isMinifiedScript`; `index.ts:1940` (the driver's check) | `name_match/visibility/`, `driver/resolve_one` |
 | `name-matcher.ts`: `matchFuzzy` (language-neutral part, Swift and Objective-C filters) | `name_match/fuzzy/` |
 | `name-matcher.ts`: `isCollapsedNonRecursion` and the receiver read behind it (:4325-4357, :4423-4427; every language but the JS family, whose `isCollapsedSelfRecursion` exception is not ported yet) | `name_match/bare_call_receiver`, `name_match/match_reference` |
@@ -394,7 +397,7 @@ Objective-C, Go, Dart and Pascal branches are not ported; Dart's typed chain rea
 needed (the trait's `get_unresolved_supertype_names` lists every name). The fork refuses a call written on another
 receiver that matched its own caller in every language (name-matcher.ts:32275); here only Swift does, and
 `bare_call_receiver` leaves out the fork's JS-only parts (the `this` links, `isJsGlobalSelf`). Known fork-wrong pin: a receiver typed as a project
-type that lacks the method falls to the guesses by name (`fork_a_typed_receiver_whose_type_lacks_the_method_falls_to_the_guesses`).
+type that lacks the method falls to the guesses by name (`zit_fork_a_typed_receiver_whose_type_lacks_the_method_falls_to_the_guesses`).
 
 ## Validation commands
 
