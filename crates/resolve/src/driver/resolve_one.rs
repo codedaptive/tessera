@@ -1,17 +1,15 @@
 //! `ReferenceResolver::resolve_one`: resolve one reference.
 
-use super::gate_define_target::gate_define_target;
 use super::go;
 use super::has_any_possible_match::has_any_possible_match;
 use super::resolve_function_ref::resolve_function_ref;
 use super::ReferenceResolver;
 use crate::name_match::gate_language_match;
+use crate::name_match::is_dart_chain_link;
 use crate::name_match::match_by_qualified_name::erlang::erlang_existence_name;
 use crate::rust::scope::match_rust_use_bound_name;
 use crate::rust::RustCx;
-use crate::swift::type_visibility::gate_swift_type_target;
 use crate::swift::type_visibility::resolve_swift_qualified_supertype;
-use ::resolve_base::type_parameters::gate_type_parameter;
 use ::resolve_base::types::is_inheritance_ref;
 use ::resolve_base::types::ResolvedRef;
 use ::resolve_base::types::UnresolvedRef;
@@ -69,9 +67,8 @@ impl ReferenceResolver<'_> {
     }
 
     /// Resolves one reference (the fork's `resolveOneIn`): the strategies' answer, then the gates every answer obeys.
-    /// The imports target gate, the `#define` target gate, the Go target-kind gate, Swift type visibility, generic
-    /// parameters and Rust scope gate every answer, in that order. Rust receiver chains normalize before any strategy or
-    /// gate; the returned edge retains the original reference spelling.
+    /// Every answer passes the gates of `gate_answer`. Rust receiver chains normalize before any strategy or gate; the
+    /// returned edge retains the original reference spelling.
     pub fn resolve_one(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
         if let Some(by_name) = crate::rust::receivers::rust_chained_call_by_name(
             r,
@@ -85,22 +82,19 @@ impl ReferenceResolver<'_> {
                 found
             });
         }
-        let found = gate_define_target(self.gate_imports_target(self.resolve_one_inner(r), r), r, self.ctx);
-        let found = self.gate_go_target_kind(found, r);
-        let found = gate_swift_type_target(
-            found,
-            r,
-            self.ctx,
-            &self.swift,
-        );
-        let found = gate_type_parameter(found, r, self.ctx, &self.type_parameters);
-        self.gate_rust_scope(found, r)
+        self.gate_answer(self.resolve_one_inner(r), r)
     }
 
-    /// Authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted function value bypasses
-    /// framework resolution; other admitted references enter the framework pass before ordinary routing. The pre-filter
-    /// looks up an Erlang reference without its call-site arity (`erlang_existence_name`).
+    /// A Dart chain link, authoritative Rust bindings and qualified Swift inheritance precede admission. An admitted
+    /// function value bypasses framework resolution; other admitted references enter the framework pass before ordinary
+    /// routing. The pre-filter looks up an Erlang reference without its call-site arity (`erlang_existence_name`).
     fn resolve_one_inner(&self, r: &UnresolvedRef) -> Option<ResolvedRef> {
+        // A later Dart chain link (`a.withEmail(e).withPassword(p)`) arrives bare. The fork's typed `matchDartChainLink`
+        // (name-matcher.ts:5370-5406) is not ported: a chain link links nothing here, where the fork may link a member
+        // of its typed receiver.
+        if is_dart_chain_link(r, self.ctx, &self.exact) {
+            return None;
+        }
         // A bare Rust name a `use` renames, or a local binds where it is written, is what the scope says: the renamed
         // item, which no declaration carries by that name (the pre-filter would drop it), or the local (nothing).
         if let Some(bound) = match_rust_use_bound_name(

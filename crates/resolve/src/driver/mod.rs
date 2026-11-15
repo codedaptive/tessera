@@ -6,6 +6,8 @@ mod create_edges;
 mod edge_metadata;
 mod framework_candidates;
 mod frameworks_for;
+mod gate_answer;
+mod gate_dart_self_reference;
 mod gate_define_target;
 mod gate_framework_language;
 mod gate_go_target_kind;
@@ -42,6 +44,8 @@ mod framework_candidates_tests;
 #[cfg(test)]
 mod frameworks_for_tests;
 #[cfg(test)]
+mod gate_dart_self_reference_tests;
+#[cfg(test)]
 mod gate_define_target_tests;
 #[cfg(test)]
 mod gate_framework_language_tests;
@@ -71,6 +75,8 @@ mod resolve_framework_or_ordinary_tests;
 mod resolve_function_ref_tests;
 #[cfg(test)]
 mod resolve_member_chain_tests;
+#[cfg(test)]
+mod resolve_one_dart_tests;
 #[cfg(test)]
 mod resolve_one_define_gate_tests;
 #[cfg(test)]
