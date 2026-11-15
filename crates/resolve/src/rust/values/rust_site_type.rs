@@ -7,7 +7,9 @@ use crate::rust::scopes::split_rust_top_level;
 use crate::rust::scopes::RustPatternSite;
 use crate::rust::scopes::RustScopes;
 use crate::rust::types::rust_path_head;
+use crate::rust::types::rust_read_type;
 use crate::rust::types::rust_type_lookup;
+use crate::rust::types::RustTypeKind;
 use crate::rust::types::RustWrittenType;
 use crate::rust::RustCx;
 use ::resolve_base::types::UnresolvedRef;
@@ -71,6 +73,8 @@ pub(crate) fn rust_site_type(
     })
 }
 
+/// The owner and declaration a variant or struct pattern's path names (fork `rustPatternDeclaration`,
+/// name-matcher.ts:12998-13018). A variant reads its owner path as a type, so `Self` is the enclosing impl's enum.
 fn pattern_declaration(
     path: &[String],
     at: usize,
@@ -78,29 +82,30 @@ fn pattern_declaration(
     cx: RustCx,
 ) -> Option<(::shared::Node, ::shared::Node)> {
     let last = path.last()?;
-    let types = if path.len() > 1 {
-        rust_type_lookup(
-            &path[path.len() - 2],
-            &path[..path.len() - 2],
-            &r.file_path,
-            at,
-            r,
-            cx,
-        )
-        .0
-    } else {
-        rust_type_lookup(last, &[], &r.file_path, at, r, cx).0
-    };
-    if types.len() != 1 {
-        return None;
-    }
-    let owner = &types[0];
     if path.len() == 1 {
-        return Some((owner.clone(), owner.clone()));
+        let structs = only_kind(
+            rust_type_lookup(last, &[], &r.file_path, at, r, cx).0,
+            NodeKind::Struct,
+        )?;
+        return Some((structs.clone(), structs));
     }
-    if owner.kind != NodeKind::Enum {
+    let read = rust_read_type(
+        &RustWrittenType {
+            text: path[..path.len() - 1].join("::"),
+            file: r.file_path.clone(),
+            at,
+            ..Default::default()
+        },
+        r,
+        cx,
+    );
+    let RustTypeKind::Named { name, path: owner_path, .. } = &read.kind else {
         return None;
-    }
+    };
+    let owner = only_kind(
+        rust_type_lookup(name, owner_path, &read.written.file, read.written.at, r, cx).0,
+        NodeKind::Enum,
+    )?;
     let decl = cx
         .ctx
         .get_nodes_in_file(&owner.file_path)
@@ -109,5 +114,12 @@ fn pattern_declaration(
             n.kind == NodeKind::EnumMember
                 && n.qualified_name == format!("{}::{last}", owner.qualified_name)
         })?;
-    Some((owner.clone(), decl))
+    Some((owner, decl))
+}
+
+/// The one node of `kind` among `nodes`; none or several of that kind is no declaration.
+fn only_kind(nodes: Vec<::shared::Node>, kind: NodeKind) -> Option<::shared::Node> {
+    let mut of_kind = nodes.into_iter().filter(|n| n.kind == kind);
+    let one = of_kind.next()?;
+    of_kind.next().is_none().then_some(one)
 }

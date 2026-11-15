@@ -103,3 +103,156 @@ fn a_field_the_struct_does_not_declare_has_no_type() {
 fn a_tuple_position_with_no_scrutinee_has_no_type() {
     assert_eq!(declared_by(&site("", Some(1), None), None), None);
 }
+
+// Fork rustPatternDeclaration, name-matcher.ts:12998-13018.
+const PATTERN_SOURCE: &str = "pub enum E {\n    Pair(Box<E>, Box<E>),\n    Leaf,\n}\nimpl E {\n    pub fn ev(&self) -> u8 {\n        match self { Self::Pair(l, r) => l.ev() + r.ev(), Self::Leaf => 0 }\n    }\n}\n";
+
+fn pattern_node(name: &str, qualified_name: &str, kind: ::shared::NodeKind, line: u32) -> ::shared::Node {
+    ::shared::Node {
+        id: qualified_name.into(),
+        kind,
+        name: name.into(),
+        qualified_name: qualified_name.into(),
+        file_path: "src/lib.rs".into(),
+        language: ::shared::Language::Rust,
+        start_line: line,
+        end_line: line,
+        start_column: 0,
+        end_column: 0,
+        docstring: None,
+        signature: None,
+        visibility: None,
+        is_exported: None,
+        is_async: None,
+        is_static: None,
+        is_abstract: None,
+        decorators: None,
+        type_parameters: None,
+        return_type: None,
+        updated_at: 0,
+    }
+}
+
+fn pattern_written_type(path: &str, struct_namesake: bool) -> Option<String> {
+    let mut ctx = ::resolve_base::context::MemoryContext::default();
+    ctx.add_file("src/lib.rs", PATTERN_SOURCE);
+    ctx.add_node(pattern_node("E", "E", ::shared::NodeKind::Enum, 1));
+    ctx.add_node(pattern_node("Pair", "E::Pair", ::shared::NodeKind::EnumMember, 2));
+    if struct_namesake {
+        ctx.add_node(pattern_node("E", "other::E", ::shared::NodeKind::Struct, 1));
+    }
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &ctx, memo: &memo };
+    let scopes = crate::rust::scopes::RustScopes {
+        code: String::new(),
+        line_starts: vec![],
+        fns: vec![],
+        impls: vec![],
+        close: Default::default(),
+        events: vec![],
+        open_after: vec![],
+        bindings: Default::default(),
+    };
+    let r = UnresolvedRef {
+        from_node_id: "ev".into(),
+        reference_name: "ev".into(),
+        reference_kind: ReferenceKind::Edge(EdgeKind::Calls),
+        line: 7,
+        column: 0,
+        file_path: "src/lib.rs".into(),
+        language: ::shared::Language::Rust,
+        candidates: None,
+        row_id: None,
+        name_tail: None,
+    };
+    let at = PATTERN_SOURCE.find("Self::Pair").unwrap();
+    rust_site_type(&site(path, Some(0), None), None, at, &scopes, &r, cx, 0)
+        .map(|written| written.text)
+}
+
+#[test]
+fn zut_pattern_self_variant_first_field_has_its_declared_type() {
+    assert_eq!(pattern_written_type("Self::Pair", false).as_deref(), Some("Box<E>"));
+}
+
+#[test]
+fn zut_pattern_named_enum_variant_keeps_its_declared_type() {
+    assert_eq!(pattern_written_type("E::Pair", false).as_deref(), Some("Box<E>"));
+}
+
+#[test]
+fn zut_pattern_variant_ignores_a_struct_namesake_before_uniqueness() {
+    assert_eq!(pattern_written_type("E::Pair", true).as_deref(), Some("Box<E>"));
+}
+
+#[test]
+fn zut_pattern_one_segment_enum_has_no_pattern_field_type() {
+    assert_eq!(pattern_written_type("E", false), None);
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_pattern_self_variant_bindings_resolve_both_method_calls() {
+        use crate::rust::receivers::match_rust_typed_receiver_call;
+        use crate::rust::types::RustCallResult;
+        use ::resolve_base::test_support::declared;
+        use ::resolve_base::types::ResolvedBy;
+
+        let ctx = rust_project(&[("src/lib.rs", PATTERN_SOURCE)]);
+        let memo = RustMemo::default();
+        let cx = RustCx { ctx: &ctx, memo: &memo };
+        let method = declared(&ctx, "src/lib.rs", "ev");
+        assert_eq!(method.qualified_name, "E::ev");
+        let answers: Vec<_> = [("l", "l.ev()"), ("r", "r.ev()")]
+            .into_iter()
+            .map(|(receiver, text)| {
+                let r = source_ref(
+                    PATTERN_SOURCE,
+                    text,
+                    "ev",
+                    &method.id,
+                    "src/lib.rs",
+                    ReferenceKind::Edge(EdgeKind::Calls),
+                );
+                match match_rust_typed_receiver_call(receiver, "ev", &r, cx) {
+                    RustCallResult::Answer(Some(found)) => {
+                        Some((found.target_node_id, found.confidence, found.resolved_by))
+                    }
+                    _ => None,
+                }
+            })
+            .collect();
+        assert_eq!(
+            answers,
+            vec![
+                Some((method.id.clone(), 0.9, ResolvedBy::InstanceMethod)),
+                Some((method.id, 0.9, ResolvedBy::InstanceMethod)),
+            ]
+        );
+    }
+
+    #[test]
+    fn zit_pattern_self_variant_uses_enclosing_impl_enum() {
+        let ctx = rust_project(&[("src/lib.rs", PATTERN_SOURCE)]);
+        let memo = RustMemo::default();
+        let cx = RustCx { ctx: &ctx, memo: &memo };
+        let scopes = rust_scopes_of("src/lib.rs", cx).unwrap();
+        let r = source_ref(
+            PATTERN_SOURCE,
+            "Self::Pair",
+            "ev",
+            "from",
+            "src/lib.rs",
+            ReferenceKind::Edge(EdgeKind::Calls),
+        );
+        let at = PATTERN_SOURCE.find("Self::Pair").unwrap();
+        assert_eq!(
+            rust_site_type(&site("Self::Pair", Some(0), None), None, at, &scopes, &r, cx, 0)
+                .map(|written| written.text)
+                .as_deref(),
+            Some("Box<E>")
+        );
+    }
+}
