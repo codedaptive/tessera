@@ -3,7 +3,7 @@ use ::server_host::control::SyncRouteOutcome;
 use std::{cell::Cell, path::Path};
 
 #[test]
-fn synced_returns_ok_without_running_in_process() {
+fn zut_synced_returns_ok_without_running_in_process() {
     let root = Path::new("/project/root");
     let routes = Cell::new(0);
     let calls = Cell::new(0);
@@ -20,7 +20,7 @@ fn synced_returns_ok_without_running_in_process() {
 }
 
 #[test]
-fn no_server_runs_in_process_and_returns_ok() {
+fn zut_no_server_runs_in_process_and_returns_ok() {
     let root = Path::new("/project/root");
     let routes = Cell::new(0);
     let calls = Cell::new(0);
@@ -38,7 +38,7 @@ fn no_server_runs_in_process_and_returns_ok() {
 }
 
 #[test]
-fn no_server_returns_in_process_failure() {
+fn zut_no_server_returns_in_process_failure() {
     let root = Path::new("/project/root");
     let routes = Cell::new(0);
     let calls = Cell::new(0);
@@ -56,7 +56,7 @@ fn no_server_returns_in_process_failure() {
 }
 
 #[test]
-fn not_routed_runs_in_process() {
+fn zut_not_routed_runs_in_process() {
     let root = Path::new("/project/root");
     let routes = Cell::new(0);
     let calls = Cell::new(0);
@@ -74,7 +74,7 @@ fn not_routed_runs_in_process() {
 }
 
 #[test]
-fn lock_contention_does_not_run_in_process() {
+fn zut_lock_contention_does_not_run_in_process() {
     let root = Path::new("/project/root");
     let routes = Cell::new(0);
     let calls = Cell::new(0);
@@ -91,7 +91,7 @@ fn lock_contention_does_not_run_in_process() {
 }
 
 #[test]
-fn routed_failure_does_not_run_in_process() {
+fn zut_routed_failure_does_not_run_in_process() {
     let root = Path::new("/project/root");
     let routes = Cell::new(0);
     let calls = Cell::new(0);

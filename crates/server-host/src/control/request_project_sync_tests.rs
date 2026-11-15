@@ -5,7 +5,7 @@ use std::path::Path;
 use std::time::Duration;
 
 #[test]
-fn nonexistent_candidates_mean_no_server() {
+fn zit_nonexistent_candidates_mean_no_server() {
     let temp = TempDir::new("sync-no-server");
     let paths = ServerPaths {
         state_dir: temp.path.clone(),

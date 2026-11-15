@@ -18,47 +18,47 @@ fn zut_sends_control_client_hello_and_sync_request() {
 }
 
 #[test]
-fn routed_reply_is_synced() {
+fn zut_routed_reply_is_synced() {
     assert_eq!(exchange("{\"id\":\"sync\",\"result\":{\"routed\":true}}\n"), SyncRouteOutcome::Synced);
 }
 
 #[test]
-fn not_routed_preserves_reason() {
+fn zut_not_routed_preserves_reason() {
     assert_eq!(exchange("{\"id\":\"sync\",\"result\":{\"routed\":false,\"reason\":\"stopped\"}}\n"), SyncRouteOutcome::NotRouted("stopped".into()));
 }
 
 #[test]
-fn not_routed_without_reason_has_default() {
+fn zut_not_routed_without_reason_has_default() {
     assert_eq!(exchange("{\"id\":\"sync\",\"result\":{\"routed\":false}}\n"), SyncRouteOutcome::NotRouted("the server did not route the sync".into()));
 }
 
 #[test]
-fn skips_notifications_and_other_ids() {
+fn zut_skips_notifications_and_other_ids() {
     assert_eq!(exchange("{\"method\":\"codegraph/indexWriteEvent\"}\n{\"id\":\"other\",\"result\":{\"routed\":false}}\n{\"id\":\"sync\",\"result\":{\"routed\":true}}\n"), SyncRouteOutcome::Synced);
 }
 
 #[test]
-fn lock_unavailable_error_is_contention() {
+fn zut_lock_unavailable_error_is_contention() {
     assert_eq!(exchange("{\"id\":\"sync\",\"error\":{\"message\":\"held\",\"data\":{\"errorName\":\"LockUnavailableError\"}}}\n"), SyncRouteOutcome::LockContended("held".into()));
 }
 
 #[test]
-fn other_error_names_are_failures() {
+fn zut_other_error_names_are_failures() {
     assert_eq!(exchange("{\"id\":\"sync\",\"error\":{\"message\":\"boom\",\"data\":{\"errorName\":\"Error\"}}}\n"), SyncRouteOutcome::Failed("boom".into()));
 }
 
 #[test]
-fn error_without_data_is_failure() {
+fn zut_error_without_data_is_failure() {
     assert_eq!(exchange("{\"id\":\"sync\",\"error\":{\"message\":\"boom\"}}\n"), SyncRouteOutcome::Failed("boom".into()));
 }
 
 #[test]
-fn eof_before_reply_is_failure() {
+fn zut_eof_before_reply_is_failure() {
     assert_eq!(exchange(""), SyncRouteOutcome::Failed("the CodeGraph server closed the connection before the sync finished".into()));
 }
 
 #[test]
-fn malformed_line_is_failure() {
+fn zut_malformed_line_is_failure() {
     assert_eq!(exchange("not json\n"), SyncRouteOutcome::Failed("the CodeGraph server closed the connection before the sync finished".into()));
 }
 
@@ -69,6 +69,6 @@ impl Write for FailingWriter {
 }
 
 #[test]
-fn write_failure_is_failure() {
+fn zut_write_failure_is_failure() {
     assert_eq!(sync_exchange(Cursor::new(b""), FailingWriter, Path::new("/r")), SyncRouteOutcome::Failed("the CodeGraph server closed the connection before the sync finished".into()));
 }

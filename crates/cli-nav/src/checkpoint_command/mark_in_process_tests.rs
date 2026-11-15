@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 #[test]
-fn the_flag_is_set_before_the_in_process_sync_runs() {
+fn zut_the_flag_is_set_before_the_in_process_sync_runs() {
     let ran = AtomicBool::new(false);
     let seen = Cell::new(None);
     let root = Path::new("/project/root");
@@ -18,7 +18,7 @@ fn the_flag_is_set_before_the_in_process_sync_runs() {
 }
 
 #[test]
-fn a_failed_in_process_sync_still_leaves_the_flag_set() {
+fn zut_a_failed_in_process_sync_still_leaves_the_flag_set() {
     let ran = AtomicBool::new(false);
     let result = mark_in_process(&ran, &|_| Err(FreshSyncFailure::LockContended), Path::new("/project/root"));
     assert_eq!(result, Err(FreshSyncFailure::LockContended));

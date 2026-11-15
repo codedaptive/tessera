@@ -4,7 +4,7 @@ use ::shared::test_support::TempDir;
 use std::{cell::Cell, path::Path, time::Duration};
 
 #[test]
-fn relative_state_dir_has_no_server_and_makes_no_request() {
+fn zut_relative_state_dir_has_no_server_and_makes_no_request() {
     let calls = Cell::new(0);
     let outcome = server_sync_route_with(Path::new("/project/root"), Some("relative/state"), None, &|_, _, _| {
         calls.set(calls.get() + 1);
@@ -15,7 +15,7 @@ fn relative_state_dir_has_no_server_and_makes_no_request() {
 }
 
 #[test]
-fn nonexistent_state_dir_has_no_server_and_makes_no_request() {
+fn zit_nonexistent_state_dir_has_no_server_and_makes_no_request() {
     let dir = TempDir::new("fresh-route-missing");
     let missing = dir.join("missing");
     let calls = Cell::new(0);
@@ -28,7 +28,7 @@ fn nonexistent_state_dir_has_no_server_and_makes_no_request() {
 }
 
 #[test]
-fn existing_state_dir_requests_with_canonical_paths_root_and_hello_timeout() {
+fn zit_existing_state_dir_requests_with_canonical_paths_root_and_hello_timeout() {
     let dir = TempDir::new("fresh-route-existing");
     let raw = dir.path.join(".");
     let root = Path::new("/project/root");
@@ -53,7 +53,7 @@ fn existing_state_dir_requests_with_canonical_paths_root_and_hello_timeout() {
 }
 
 #[test]
-fn missing_state_dir_and_home_has_no_server_and_makes_no_request() {
+fn zut_missing_state_dir_and_home_has_no_server_and_makes_no_request() {
     let calls = Cell::new(0);
     let outcome = server_sync_route_with(Path::new("/project/root"), None, None, &|_, _, _| {
         calls.set(calls.get() + 1);

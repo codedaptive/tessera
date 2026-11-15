@@ -1,7 +1,7 @@
 use super::SyncRouteOutcome;
 
 #[test]
-fn variants_are_distinct_and_clone_by_value() {
+fn zut_variants_are_distinct_and_clone_by_value() {
     let outcomes = [SyncRouteOutcome::Synced, SyncRouteOutcome::NotRouted("x".into()), SyncRouteOutcome::NoServer, SyncRouteOutcome::LockContended("x".into()), SyncRouteOutcome::Failed("x".into())];
     fn requires_eq<T: Eq>() {}
     requires_eq::<SyncRouteOutcome>();
