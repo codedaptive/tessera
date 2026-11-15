@@ -7,13 +7,13 @@ use ::cli_nav::nav_commands::nav_command;
 use ::cli_nav::nav_commands::support::strip_color_flags;
 use ::cli_host::builder_command;
 use ::cli_host::daemon_command;
-use ::cli_host::prompt_hook_command;
 use ::cli_support::glyphs_for_terminal;
 use ::cli_host::serve_command;
 use ::cli_host::worktree_hook_command;
 use ::server_host::proxy::current_parent_pid;
 use ::shared::PROGRAM_NAME;
 use crate::cwd_route::{cwd_route, CwdCommand};
+use crate::prompt_hook_in::prompt_hook_in;
 use crate::registry::tool_registry;
 use std::io::IsTerminal;
 
@@ -117,16 +117,13 @@ fn run_in_cwd(command: CwdCommand, args: &[String]) -> i32 {
 }
 
 /// Runs the hidden `prompt-hook` on stdin, or on nothing when stdin is a terminal (the fork's `isTTY` check,
-/// codegraph.ts:1701), from the working directory. A working directory it cannot read ends it with no output and
-/// exit 0: the fork's hook exits 0 on every failure (codegraph.ts:1682-1692, :1694-1749).
+/// codegraph.ts:1701), from the working directory as `prompt_hook_in` handles it.
 fn run_prompt_hook(args: &[String]) -> i32 {
-    let Ok(cwd) = std::env::current_dir() else {
-        return 0;
-    };
     let stdin = std::io::stdin();
     let mut input: Box<dyn std::io::Read> =
         if stdin.is_terminal() { Box::new(std::io::empty()) } else { Box::new(stdin.lock()) };
-    prompt_hook_command(args, &cwd, &mut *input, &glyphs_for_terminal(), &mut std::io::stdout(), &mut std::io::stderr())
+    let (glyphs, cwd) = (glyphs_for_terminal(), std::env::current_dir());
+    prompt_hook_in(args, cwd, &mut *input, &glyphs, &mut std::io::stdout(), &mut std::io::stderr())
 }
 
 fn run_maintenance(command: &str, args: &[String], env: &ServeEnv) -> i32 {
