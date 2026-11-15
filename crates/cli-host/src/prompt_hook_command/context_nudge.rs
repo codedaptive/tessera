@@ -1,4 +1,4 @@
-//! `context_nudge`: the hook's "pass projectPath" lines (fork `nudge`, `codegraph.ts` :1766).
+//! `context_nudge`: the hook's "pass projectPath" lines (fork `nudge`, `codegraph.ts` :1760).
 
 use std::path::PathBuf;
 

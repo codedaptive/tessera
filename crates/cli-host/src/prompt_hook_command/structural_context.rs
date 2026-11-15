@@ -1,4 +1,4 @@
-//! `structural_context`: the block the hook injects around an explore answer (fork `codegraph.ts` :1791-1803).
+//! `structural_context`: the block the hook injects around an explore answer (fork `codegraph.ts` :1774-1776 and :1794-1801).
 
 use std::path::Path;
 
