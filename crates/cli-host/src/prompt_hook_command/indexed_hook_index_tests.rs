@@ -11,7 +11,7 @@ mod integration {
     use store::location::database_path;
     use tool_support::project::IndexedProject;
 
-    /// The fork's hook fixture (`frontload-hook.test.ts` :418): `submitOrder` reaches `transition`.
+    /// The fork's hook fixture (`frontload-hook.test.ts` :421): `submitOrder` reaches `transition`.
     const ORDERS: &str = "\nexport class OrderStateMachine {\n  submitOrder() { return this.transition('submitted'); }\n  transition(state: string) { return state.length > 0; }\n}\n";
 
     fn opened(root: &Path) -> IndexedHookIndex {
