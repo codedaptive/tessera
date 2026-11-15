@@ -2,8 +2,8 @@
 
 use super::IndexState;
 
-/// The index facts the fork's MCP `status` reports (`4fdda779`, `src/mcp/tools.ts`:9531-9536), read from the
-/// store's metadata and its last-indexed time only (`src/index.ts`:2184-2215).
+/// The index build facts (`4fdda779`, `src/index.ts`:2184-2215; the fork's MCP `status` reports the stamps and
+/// `isIndexStale`, `src/mcp/tools.ts`:9531-9536), read from the store's metadata and its last-indexed time only.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IndexBuildFacts {
     /// How the last full index run ended. `None`: no marker is written (the index predates it, or no writer has

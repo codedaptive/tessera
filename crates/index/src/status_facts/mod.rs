@@ -1,6 +1,7 @@
 //! The facts `status` reports about the index: how the last run ended, which build made it, whether a re-index is
 //! recommended, and which files are missing their symbols. `read_index_build_facts` is the light read of the first
-//! three from metadata alone; `read_index_status_facts` adds framework changes and file health.
+//! two and of `stale` (the part of the third that is not a framework change) from metadata alone;
+//! `read_index_status_facts` adds framework changes and file health.
 
 mod assemble_index_build_facts;
 mod assemble_index_status_facts;
