@@ -9,6 +9,7 @@
 //! private.
 
 mod await_job;
+mod await_job_until;
 mod builder_freshness;
 mod builder_push;
 mod builder_reply;
@@ -85,6 +86,10 @@ mod require_absolute_root;
 mod root_key;
 mod run_job;
 mod run_jobs;
+mod seed_job;
+mod seed_job_with;
+mod seed_or_build;
+mod seed_or_build_with;
 mod service_shared;
 mod service_state;
 mod start_hold_watch;
@@ -134,6 +139,8 @@ mod test_service;
 mod builder_test_support_tests;
 #[cfg(test)]
 mod await_job_tests;
+#[cfg(test)]
+mod await_job_until_tests;
 #[cfg(test)]
 mod builder_request_fences_tests;
 #[cfg(test)]
@@ -254,6 +261,14 @@ mod root_key_tests;
 mod run_job_tests;
 #[cfg(test)]
 mod run_jobs_tests;
+#[cfg(test)]
+mod seed_job_tests;
+#[cfg(test)]
+mod seed_job_with_tests;
+#[cfg(test)]
+mod seed_or_build_tests;
+#[cfg(test)]
+mod seed_or_build_with_tests;
 #[cfg(test)]
 mod service_shared_tests;
 #[cfg(test)]
