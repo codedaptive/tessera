@@ -71,7 +71,7 @@ impl Session {
                         anchor,
                         projects: self.engine.projects.clone(),
                     };
-                    let fresh_sync = self.engine.builder.as_deref().map(BuilderFreshSync::new);
+                    let fresh_sync = self.engine.builder.clone().map(BuilderFreshSync::new);
                     let session =
                         SessionCall::new(&self.session_state, self.engine.builder.is_some(), &self.allowlist);
                     let session = match &fresh_sync {
