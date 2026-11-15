@@ -6,7 +6,7 @@ publish.workspace = true
 
 [dependencies]
 cli-support = { path = "../cli-support" }
-globset = "0.4"
+globset.workspace = true
 graph = { path = "../graph" }
 host-lock = { path = "../host-lock" }
 index = { path = "../index" }
