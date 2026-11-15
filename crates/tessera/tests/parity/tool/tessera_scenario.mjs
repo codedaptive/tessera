@@ -1,12 +1,11 @@
-// The Tessera adapter's scenario verbs: answers read from the state dir (jobs, open-dbs [server|builder]), the
-// refusal of any other open-dbs role, and the skip of a fresh call. None of them starts a Tessera process. Returns
-// null for anything else, which tool/tessera_gate.sh (through tessera_scenario_main.mjs) then hands to
-// tool/tessera.sh unchanged.
+// The Tessera adapter's scenario verbs: answers read from the state dir (jobs, open-dbs [server|builder]) and the
+// refusal of any other open-dbs role. None of them starts a Tessera process. Returns null for anything else (a
+// `call` included), which tool/tessera_gate.sh (through tessera_scenario_main.mjs) then hands to tool/tessera.sh
+// unchanged.
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 const done = (stdout) => ({ code: 0, stdout, stderr: '' });
-const skip = (reason) => ({ code: 4, stdout: '', stderr: `tessera: skipped: not served: ${reason}\n` });
 
 function read(path) {
   try {
@@ -50,24 +49,12 @@ function openDbs(role = 'server') {
   return done([...new Set(paths.map((line) => line.slice(1)))].sort().map((path) => `${path}\n`).join(''));
 }
 
-function wantsFresh(json) {
-  try {
-    return JSON.parse(json)?.fresh === true;
-  } catch {
-    return false;
-  }
-}
-
 export function tesseraScenario([verb, ...args]) {
   switch (verb) {
     case 'jobs':
       return jobs();
     case 'open-dbs':
       return openDbs(args[0]);
-    case 'call':
-      // S-126: the server lends the fresh-sync handle but no tool waits on it yet, so the adapter skips fresh calls;
-      // the skip goes when the tools lane's fresh work order promotes.
-      return wantsFresh(args[2]) ? skip('fresh') : null;
     default:
       return null;
   }

@@ -27,6 +27,7 @@ pub mod locale_compare;
 mod node;
 pub mod node_kind;
 pub mod posix_basename;
+pub mod posix_normalize;
 mod program_name;
 mod provenance;
 mod reference_kind;
@@ -60,6 +61,7 @@ pub use locale_compare::locale_compare;
 pub use node::Node;
 pub use node_kind::NodeKind;
 pub use posix_basename::posix_basename;
+pub use posix_normalize::posix_normalize;
 pub use program_name::PROGRAM_NAME;
 pub use provenance::Provenance;
 pub use reference_kind::ReferenceKind;
@@ -114,6 +116,8 @@ mod node_kind_tests;
 mod node_tests;
 #[cfg(test)]
 mod posix_basename_tests;
+#[cfg(test)]
+mod posix_normalize_tests;
 #[cfg(test)]
 mod program_name_tests;
 #[cfg(test)]

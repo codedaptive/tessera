@@ -32,3 +32,7 @@ mod walker_fallback_tests;
 mod walker_fallback_ts_tests;
 #[cfg(test)]
 mod walker_fallback_js_tests;
+#[cfg(test)]
+mod walker_fallback_kotlin_tests;
+#[cfg(test)]
+mod walker_fallback_dart_tests;
