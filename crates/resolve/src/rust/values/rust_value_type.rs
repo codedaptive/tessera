@@ -64,7 +64,7 @@ pub(crate) fn rust_value_type(
     path_value(v, unwraps, at, scopes, r, cx, depth)
 }
 
-/// A bare or `::` path value (fork 4fdda779 name-matcher.ts:12537-12546). One segment starting `[a-z_]` is a
+/// A bare or `::` path value (fork 4fdda779 name-matcher.ts:12533-12542). One segment starting `[a-z_]` is a
 /// local binding's type. A last segment that is not uppercase-initial, or is a SCREAMING_CASE constant longer
 /// than one character, has no type. Bare `None` is `Option<_>`; a unit variant `A::B` is its enum `A`; both are
 /// taken as written, without `?`/`.unwrap()` peeling, as the fork does. Any other path is the type it names.

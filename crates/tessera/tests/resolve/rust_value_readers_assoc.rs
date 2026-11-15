@@ -1,4 +1,4 @@
-//! Fork name-matcher.ts:12574-12601 (4fdda779): outside associated calls name their
+//! Fork name-matcher.ts:12570-12597 (4fdda779): outside associated calls name their
 //! owner only for constructors, leaving other receiver calls to the name path.
 
 use crate::support::e2e::Graph;

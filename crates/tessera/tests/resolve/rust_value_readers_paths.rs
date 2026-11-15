@@ -1,4 +1,4 @@
-//! FO-5c path values: fork `rustValueType`, name-matcher.ts:12537-12545; unread receivers fall back to name matching.
+//! FO-5c path values: fork `rustValueType`, name-matcher.ts:12533-12542; unread receivers fall back to name matching.
 
 use crate::support::e2e::Graph;
 use ::shared::EdgeKind;

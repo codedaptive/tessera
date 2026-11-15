@@ -1,6 +1,8 @@
 //! Sibling unit tests of `rust_path_return`: a path call's value is the return type its function signature writes: a free
 //! function in the file, or an associated function of a type (a constructor returns its type). A `?` on a constructor
-//! that returns no `Option` or `Result` has no value, and a path the project does not declare has none.
+//! that returns no `Option` or `Result` has no value, and a path the project does not declare has none. An outside type's
+//! function names the owner only when it reads as a constructor; methods in different files writing the same other
+//! return text have no value.
 
 use super::rust_path_return::rust_path_return;
 use crate::rust::RustCx;
@@ -65,7 +67,7 @@ fn a_path_the_project_does_not_declare_has_no_value() {
     assert_eq!(value_of("nothing", 0), None);
 }
 
-// Fork name-matcher.ts:12574-12601 (4fdda779): outside owners only survive constructors;
+// Fork name-matcher.ts:12570-12597 (4fdda779): outside owners only survive constructors;
 // non-self return text from methods in different files is ambiguous.
 #[test]
 fn zut_assoc_outside_nonconstructing_function_has_no_value() {

@@ -1,6 +1,8 @@
 //! Sibling unit tests of `rust_value_type`: only written evidence types a value: a literal macro, a struct literal, a
 //! constructor call, a binding in scope, a reference, a `Box::new` (which records its wrapper), and an unwrap of a
-//! `Result` or `Option` value. A name nothing declares, and a value past the depth bound, have no type.
+//! `Result` or `Option` value. A path value is a binding (one segment), `None`, a unit variant's enum or the path itself; a
+//! lowercase last segment or a SCREAMING_CASE constant has no type. A name nothing declares, and a value past the depth
+//! bound, have no type.
 
 use super::rust_value_type::rust_value_type;
 use crate::rust::scope::rust_scopes_of;
@@ -109,7 +111,7 @@ fn a_value_past_the_depth_bound_has_no_type() {
     assert_eq!(type_of("x", 4), None);
 }
 
-// Fork name-matcher.ts:12537-12545: path values distinguish bindings, constants, None and variants.
+// Fork 4fdda779 name-matcher.ts:12533-12542: path values distinguish bindings, constants, None and variants.
 #[test]
 fn zut_path_local_binding_including_underscore_uses_declared_type() {
     assert_eq!(type_of("x", 0).as_deref(), Some("Inner"));

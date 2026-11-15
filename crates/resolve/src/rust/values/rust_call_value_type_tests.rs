@@ -31,7 +31,7 @@ fn a_pointer_constructor_keeps_its_held_type_and_does_not_accept_a_try() {
     assert!(rust_call_value_type(("Box::new", "Item"), (1, 0), at, &s, &r, cx, 0).is_none());
 }
 
-// Fork name-matcher.ts:12506-12512, 12519-12525.
+// Fork 4fdda779 name-matcher.ts:12502-12508, 12516-12521.
 const CALL_SRC: &str = "pub struct Item;\npub struct Holder { inner: Item }\nimpl Holder { fn f(&self, x: Item, a: Holder) { here(); } }\nfn foo() -> Item { Item }\n";
 
 fn call_text(callee: &str, args: &str, unwraps: usize) -> Option<String> {

@@ -50,7 +50,7 @@ pub(crate) fn rust_path_return(
         return Some(written);
     }
     // Any other text means what it does where it is written, which methods in several files
-    // may read differently (fork name-matcher.ts:12597-12601, 4fdda779).
+    // may read differently (fork name-matcher.ts:12594-12597, 4fdda779).
     functions
         .windows(2)
         .all(|w| w[0].file_path == w[1].file_path)
@@ -66,7 +66,7 @@ fn owned_functions(
     cx: RustCx,
 ) -> Result<Vec<Node>, Option<RustWrittenType>> {
     // An outside type's function the index can't read: one that constructs makes the type
-    // (`File::open(p)?`); another may hand out anything (fork name-matcher.ts:12577-12584, 4fdda779).
+    // (`File::open(p)?`); another may hand out anything (fork name-matcher.ts:12573-12580, 4fdda779).
     let outside = || Err(constructs(method).then(|| written.clone()));
     let read = rust_read_type(written, r, cx);
     let (name, path) = match read.kind {
@@ -87,7 +87,7 @@ fn owned_functions(
 }
 
 /// Whether `method` reads as a constructor: the fork's
-/// `^(?:new|default|from|open|create|connect|bind|empty|(?:new|with|from)_\w+)$` (name-matcher.ts:12580, 4fdda779).
+/// `^(?:new|default|from|open|create|connect|bind|empty|(?:new|with|from)_\w+)$` (name-matcher.ts:12576, 4fdda779).
 fn constructs(method: &str) -> bool {
     if matches!(
         method,

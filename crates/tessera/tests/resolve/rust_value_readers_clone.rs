@@ -1,6 +1,6 @@
 //! Fork name-matcher.ts:12517-12521 (4fdda779): only a bare local keeps its type through `clone()`;
 //! a field clone falls through to method lookup, and the unread local goes to the capitalized-receiver
-//! strategy (`decoy` names `Decoy`, fork :25246-25289, confidence 0.8).
+//! strategy (`decoy` names `Decoy`, fork :25242-25285, confidence 0.8).
 
 use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
