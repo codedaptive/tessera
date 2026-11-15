@@ -1,4 +1,4 @@
-//! isExported, fork 4fdda779 languages/luau.ts:24-25.
+//! isExported, fork 4fdda779 languages/luau.ts:22-23.
 
 use ::tree_sitter::Node;
 
