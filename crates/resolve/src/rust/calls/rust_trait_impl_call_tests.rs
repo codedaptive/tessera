@@ -44,12 +44,17 @@ fn zut_outside_impl_beats_unimported_project_impl() {
     ctx.add_file("src/caller.rs", caller);
     ctx.add_file("src/traits.rs", "pub trait Project { fn m(&self); }\n");
     ctx.add_node(node("project", NodeKind::Trait, "Project", "Project", "src/traits.rs", Language::Rust, 1));
-    ctx.add_node(node("external-m", NodeKind::Method, "m", "S::m", "src/owner.rs", Language::Rust, 3));
-    ctx.add_node(node("project-m", NodeKind::Method, "m", "S::m", "src/owner.rs", Language::Rust, 6));
+    let own = vec![
+        node("external-m", NodeKind::Method, "m", "S::m", "src/owner.rs", Language::Rust, 3),
+        node("project-m", NodeKind::Method, "m", "S::m", "src/owner.rs", Language::Rust, 6),
+    ];
+    for m in &own {
+        ctx.add_node(m.clone());
+    }
     let r = source_ref(caller, "s.m()", "m", "f", "src/caller.rs", ReferenceKind::Edge(EdgeKind::Calls));
     let memo = RustMemo::default();
     let cx = RustCx { ctx: &ctx, memo: &memo };
-    let result = rust_trait_impl_call(rust_methods_named("S", "m", cx), "", &["src/owner.rs".into()], &r, cx)
+    let result = rust_trait_impl_call(own, "", &["src/owner.rs".into()], &r, cx)
         .expect("outside trait method is callable");
     assert_eq!(result.target_node_id, "external-m");
     assert_eq!(result.confidence, 0.9);
