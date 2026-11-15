@@ -17,6 +17,7 @@ pub(crate) use rust_self_param_bounds::rust_self_param_bounds;
 mod rust_binding_type;
 mod rust_declared_fields;
 mod rust_field_value;
+mod rust_group_is_whole;
 mod rust_fields;
 mod rust_future_output;
 mod rust_iterated_element;
@@ -35,6 +36,7 @@ mod rust_value_type;
 pub(crate) use rust_binding_type::rust_binding_type;
 pub(crate) use rust_declared_fields::rust_declared_fields;
 pub(crate) use rust_field_value::rust_field_value;
+pub(crate) use rust_group_is_whole::rust_group_is_whole;
 pub(crate) use rust_fields::RustFields;
 pub(crate) use rust_future_output::rust_future_output;
 pub(crate) use rust_iterated_element::rust_iterated_element;
@@ -56,6 +58,8 @@ mod rust_declared_fields_tests;
 mod rust_field_value_tests;
 #[cfg(test)]
 mod rust_future_output_tests;
+#[cfg(test)]
+mod rust_group_is_whole_tests;
 #[cfg(test)]
 mod rust_iterated_element_tests;
 #[cfg(test)]
