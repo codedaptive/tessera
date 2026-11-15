@@ -12,6 +12,7 @@ mod session_release_project;
 mod session_shared;
 mod session_tools_call;
 mod session_with_allowlist;
+mod session_with_control_client;
 mod sync_answer;
 pub use serve_lines::serve_lines;
 pub use session::Session;
@@ -51,3 +52,5 @@ mod session_builder_guidance_tests;
 pub mod session_builder_support_tests;
 #[cfg(test)]
 mod session_with_allowlist_tests;
+#[cfg(test)]
+mod session_with_control_client_tests;

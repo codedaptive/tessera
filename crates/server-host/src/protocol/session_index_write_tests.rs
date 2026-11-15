@@ -26,7 +26,7 @@ impl ProjectBuilder for FakeBuilder {
 fn session(builder: Option<Arc<FakeBuilder>>) -> Session {
     let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None));
     let engine = match builder { Some(builder) => engine.with_builder(builder), None => engine };
-    Session::shared(None, &[], Arc::new(engine))
+    Session::shared(None, &[], Arc::new(engine)).with_control_client(true)
 }
 
 fn builder(answer: Option<Result<usize, WatchSyncError>>) -> Arc<FakeBuilder> {
@@ -39,7 +39,20 @@ fn reply(session: &Session, params: Value) -> Value {
 }
 
 #[test]
-fn missing_blank_and_non_string_roots_are_invalid() {
+fn zit_a_connection_without_the_control_hello_is_refused_and_the_builder_is_not_asked() {
+    let builder = builder(Some(Ok(2)));
+    let engine = Engine::new(ToolRegistry::new(), OpenProjects::new(open_fake_project(), None))
+        .with_builder(builder.clone());
+    let session = Session::shared(None, &[], Arc::new(engine));
+    assert_eq!(
+        reply(&session, json!({"root":"/r", "op":"sync"}))["error"],
+        json!({"code":-32600,"message":"codegraph/indexWrite is only for the codegraph CLI"})
+    );
+    assert!(builder.roots.lock().unwrap().is_empty());
+}
+
+#[test]
+fn zit_missing_blank_and_non_string_roots_are_invalid() {
     let session = session(None);
     for params in [json!({"op":"sync"}), json!({"op":"sync","root":" "}), json!({"op":"sync","root":5})] {
         assert_eq!(reply(&session, params)["error"], json!({"code":-32602,"message":"Missing root"}));
@@ -47,12 +60,12 @@ fn missing_blank_and_non_string_roots_are_invalid() {
 }
 
 #[test]
-fn relative_root_is_invalid() {
+fn zit_relative_root_is_invalid() {
     assert_eq!(reply(&session(None), json!({"root":"relative","op":"sync"}))["error"], json!({"code":-32602,"message":"The root must be an absolute path: relative"}));
 }
 
 #[test]
-fn missing_or_unknown_op_is_invalid() {
+fn zit_missing_or_unknown_op_is_invalid() {
     let session = session(None);
     for (params, message) in [(json!({"root":"/r"}), "Unknown op: undefined"), (json!({"root":"/r","op":"bogus"}), "Unknown op: bogus"), (json!({}), "Unknown op: undefined"), (Value::Null, "Unknown op: undefined")] {
         assert_eq!(reply(&session, params)["error"], json!({"code":-32602,"message":message}));
@@ -60,37 +73,37 @@ fn missing_or_unknown_op_is_invalid() {
 }
 
 #[test]
-fn non_sync_op_does_not_ask_builder() {
+fn zit_non_sync_op_does_not_ask_builder() {
     let builder = builder(Some(Ok(2)));
     assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"index"}))["result"], json!({"routed":false,"reason":"this server routes only sync"}));
     assert!(builder.roots.lock().unwrap().is_empty());
 }
 
 #[test]
-fn no_builder_is_not_routed() {
+fn zit_no_builder_is_not_routed() {
     assert_eq!(reply(&session(None), json!({"root":"/r","op":"sync"}))["result"], json!({"routed":false,"reason":"the server has no index builder"}));
 }
 
 #[test]
-fn sync_uses_requested_root_without_session_anchor() {
+fn zit_sync_uses_requested_root_without_session_anchor() {
     let builder = builder(Some(Ok(2)));
     assert_eq!(reply(&session(Some(builder.clone())), json!({"root":"/r","op":"sync"}))["result"], json!({"routed":true,"result":{"filesChanged":2}}));
     assert_eq!(*builder.roots.lock().unwrap(), vec![PathBuf::from("/r")]);
 }
 
 #[test]
-fn contention_is_a_named_error() {
+fn zit_contention_is_a_named_error() {
     let builder = builder(Some(Err(WatchSyncError::LockUnavailable("held".into()))));
     assert_eq!(reply(&session(Some(builder)), json!({"root":"/r","op":"sync"}))["error"], json!({"code":-32603,"message":"held","data":{"errorName":"LockUnavailableError"}}));
 }
 
 #[test]
-fn failure_is_a_named_error() {
+fn zit_failure_is_a_named_error() {
     let builder = builder(Some(Err(WatchSyncError::Failed("x".into()))));
     assert_eq!(reply(&session(Some(builder)), json!({"root":"/r","op":"sync"}))["error"], json!({"code":-32603,"message":"x","data":{"errorName":"Error"}}));
 }
 
 #[test]
-fn stopped_builder_is_not_routed() {
+fn zit_stopped_builder_is_not_routed() {
     assert_eq!(reply(&session(Some(builder(None))), json!({"root":"/r","op":"sync"}))["result"], json!({"routed":false,"reason":"the index builder is not running"}));
 }

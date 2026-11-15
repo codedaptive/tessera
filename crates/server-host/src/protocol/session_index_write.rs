@@ -11,18 +11,24 @@ const FORK_OPS: [&str; 6] = ["init", "index", "reindex", "sync", "seed", "releas
 
 impl Session {
     /// The `result` of `codegraph/indexWrite {op, root}`, or the error to reply with (code, message, and the
-    /// `errorName` for `data` when the error has one). Params are checked in the fork's order, each failure
+    /// `errorName` for `data` when the error has one). As the fork's `handleIndexWrite`, a session that is not the
+    /// codegraph CLI's control connection is refused first, invalid request ("codegraph/indexWrite is only for
+    /// the codegraph CLI"), before any param is read. Params are then checked in the fork's order, each failure
     /// invalid params with no name: an `op` missing, not a string or not one of the fork's ("Unknown op:
     /// <op>", `undefined` when missing); then a missing, non-string or blank `root` ("Missing root"); then a
     /// `root` that is not absolute ("The root must be an absolute path: <root>"). A fork op other than `sync`
     /// is not routed. A `sync` goes to the engine's builder, which queues it and answers when done (the
     /// request waits with it, with no timer), and `sync_answer` gives the reply (a root the builder does not hold
-    /// is not routed); an engine with no builder is not routed. As `release_project`: a control request a CLI
-    /// sends, so `root` is not checked against this session's anchor.
+    /// is not routed); an engine with no builder is not routed. It is answered only on the codegraph CLI's control
+    /// connection, and its `root` is still not checked against an anchor.
     pub(super) fn index_write(
         &self,
         params: Option<&Value>,
     ) -> Result<Value, (ErrorCode, String, Option<&'static str>)> {
+        if !self.control_client {
+            let message = "codegraph/indexWrite is only for the codegraph CLI".to_string();
+            return Err((ErrorCode::InvalidRequest, message, None));
+        }
         let invalid = |message: String| Err((ErrorCode::InvalidParams, message, None));
         let op = match params.and_then(|p| p.get("op")) {
             Some(Value::String(op)) if FORK_OPS.contains(&op.as_str()) => op.as_str(),

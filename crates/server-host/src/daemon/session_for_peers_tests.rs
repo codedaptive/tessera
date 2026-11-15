@@ -44,7 +44,29 @@ fn call(session: &crate::protocol::Session, path: &std::path::Path) -> Value {
 }
 
 #[test]
-fn the_hello_gives_the_anchor_the_focus_and_the_told_allowlist() {
+fn zit_only_control_peers_can_issue_index_write() {
+    let peers = ClientPeers {
+        pid: 5,
+        host_pid: None,
+        launch_dir: None,
+        focus: None,
+        tools: None,
+        control: true,
+    };
+    let line = json!({"jsonrpc":"2.0", "id":1, "method":"codegraph/indexWrite", "params":{"op":"bogus", "root":"/r"}}).to_string();
+    for (peers, expected) in [
+        (Some(&peers), json!({"code":-32602, "message":"Unknown op: bogus"})),
+        (Some(&ClientPeers { control: false, ..peers.clone() }), json!({"code":-32600, "message":"codegraph/indexWrite is only for the codegraph CLI"})),
+        (None, json!({"code":-32600, "message":"codegraph/indexWrite is only for the codegraph CLI"})),
+    ] {
+        let session = session_for_peers(peers, engine(), None);
+        let reply: Value = serde_json::from_str(&session.handle_line(&line).unwrap()).unwrap();
+        assert_eq!(reply["error"], expected);
+    }
+}
+
+#[test]
+fn zit_the_hello_gives_the_anchor_the_focus_and_the_told_allowlist() {
     let tmp = TempDir::new("peers-session");
     let repo = init_repo(&tmp.join("repo"));
     let peers = ClientPeers {
@@ -53,6 +75,7 @@ fn the_hello_gives_the_anchor_the_focus_and_the_told_allowlist() {
         launch_dir: Some(repo.join("src")),
         focus: Some(vec!["src/".into()]),
         tools: Some("explore".into()),
+        control: false,
     };
     let session = session_for_peers(Some(&peers), engine(), Some("node"));
     let answer: Value = serde_json::from_str(
@@ -79,7 +102,7 @@ fn the_hello_gives_the_anchor_the_focus_and_the_told_allowlist() {
 }
 
 #[test]
-fn without_a_hello_there_is_no_anchor_and_the_process_allowlist_applies() {
+fn zit_without_a_hello_there_is_no_anchor_and_the_process_allowlist_applies() {
     let session = session_for_peers(None, engine(), Some("node"));
     let text = call(&session, std::path::Path::new("/x"))["content"][0]["text"].clone();
     assert!(
@@ -96,6 +119,7 @@ fn without_a_hello_there_is_no_anchor_and_the_process_allowlist_applies() {
         launch_dir: Some(repo.clone()),
         focus: None,
         tools: None,
+        control: false,
     };
     let untold = session_for_peers(Some(&peers), engine(), Some("node"));
     assert_eq!(

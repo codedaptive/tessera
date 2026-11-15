@@ -10,7 +10,7 @@ use std::path::Path;
 const CLOSED_EARLY: &str = "the CodeGraph server closed the connection before the sync finished";
 
 /// Sends the fork's control-client hello (`control: 1` and no launch directory: the CLI's control connection,
-/// not a session; the fork's server accepts index writes only on it) and one `codegraph/indexWrite`
+/// not a session; both the fork's server and this one accept index writes only on it) and one `codegraph/indexWrite`
 /// `{op: "sync", root}` request with id `"sync"` on `writer`, then reads `reader` until the reply with that id,
 /// skipping notifications (`codegraph/indexWriteEvent`) and other ids. No timeout: the builder queues the sync
 /// behind its other work and answers when done. A `routed: true` result is `Synced`; `routed: false` is
