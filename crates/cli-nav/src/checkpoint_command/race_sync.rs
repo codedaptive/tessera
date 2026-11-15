@@ -1,4 +1,4 @@
-//! `race_sync`: run one sync against the time left in the `--fresh` bound (fork 4fdda779 checkpoint.ts:355-365).
+//! `race_sync`: run one sync against the time left in the `--fresh` bound (fork 4fdda779 checkpoint.ts:355-366).
 
 use super::{fresh_sync_failure::FreshSyncFailure, sync_race::SyncRace};
 use std::sync::mpsc::{self, RecvTimeoutError};

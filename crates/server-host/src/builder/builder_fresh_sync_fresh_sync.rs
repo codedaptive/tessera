@@ -17,7 +17,7 @@ impl FreshSync for BuilderFreshSync {
     /// `sync_now`'s sync on its own thread, raced against `within`, as the fork races its sync against the
     /// time left (fork 4fdda779 src/extensions/host/fresh/checkpoint.ts:355-366). A sync that has not answered
     /// by then is `Failed` and left running: the builder runs the job to its end, and the server does not wait
-    /// for it (checkpoint.ts:312-318). A sync thread that ends without an answer (the builder panicked) is
+    /// for it (checkpoint.ts:312-319). A sync thread that ends without an answer (the builder panicked) is
     /// `Failed("sync failed")`, the fork's text for a failure with no message (checkpoint.ts:369).
     fn sync_within(&self, root: &Path, within: Duration) -> Result<usize, FreshSyncError> {
         let (answer, answered) = mpsc::channel();
