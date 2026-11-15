@@ -1,5 +1,7 @@
 //! Where a project's index is on disk, and how it is discarded (the fork's `DATABASE_FILENAME`, `getDatabasePath`
-//! and `removeDatabaseFiles` in `src/db/index.ts`, with the data-directory naming of `src/directory.ts` they use).
+//! and `removeDatabaseFiles` in `src/db/index.ts`, with the data-directory naming of `src/directory.ts` they use),
+//! and how indexed sub-projects beneath a workspace root are found (the fork's `findIndexedSubprojectRoots` and
+//! `looksLikeProjectRoot` in `src/directory.ts`).
 
 pub mod code_graph_dir;
 pub mod code_graph_dir_name;
@@ -11,15 +13,19 @@ mod database_filename;
 pub mod database_path;
 mod default_codegraph_dir;
 mod ensure_gitignore;
+pub mod find_indexed_subproject_roots;
 mod has_code_graph_schema;
 pub mod has_foreign_db_file;
 pub mod has_schemaless_db;
 pub mod is_initialized;
+pub mod looks_like_project_root;
 mod probe_schema;
 pub mod remove_database_files;
 pub mod remove_directory;
 mod schema_probe_result;
 mod sidecar_path;
+pub mod subproject_scan_options;
+mod subproject_scan_options_default;
 pub use code_graph_dir::code_graph_dir;
 pub use code_graph_dir_name::code_graph_dir_name;
 pub use create_directory::create_directory;
@@ -27,11 +33,14 @@ pub(crate) use data_dir_names::WSL_CODEGRAPH_DIR;
 pub use database_filename::DATABASE_FILENAME;
 pub use database_path::database_path;
 pub use default_codegraph_dir::DEFAULT_CODEGRAPH_DIR;
+pub use find_indexed_subproject_roots::find_indexed_subproject_roots;
 pub use has_foreign_db_file::has_foreign_db_file;
 pub use has_schemaless_db::has_schemaless_db;
 pub use is_initialized::is_initialized;
+pub use looks_like_project_root::looks_like_project_root;
 pub use remove_database_files::remove_database_files;
 pub use remove_directory::remove_directory;
+pub use subproject_scan_options::SubprojectScanOptions;
 #[cfg(test)]
 mod code_graph_dir_name_for_tests;
 #[cfg(test)]
@@ -49,6 +58,8 @@ mod default_codegraph_dir_tests;
 #[cfg(test)]
 mod ensure_gitignore_tests;
 #[cfg(test)]
+mod find_indexed_subproject_roots_tests;
+#[cfg(test)]
 mod has_code_graph_schema_tests;
 #[cfg(test)]
 mod has_foreign_db_file_tests;
@@ -56,6 +67,8 @@ mod has_foreign_db_file_tests;
 mod has_schemaless_db_tests;
 #[cfg(test)]
 mod is_initialized_tests;
+#[cfg(test)]
+mod looks_like_project_root_tests;
 #[cfg(test)]
 mod probe_schema_tests;
 #[cfg(test)]
@@ -66,3 +79,5 @@ mod remove_directory_tests;
 mod schema_probe_result_tests;
 #[cfg(test)]
 mod sidecar_path_tests;
+#[cfg(test)]
+mod subproject_scan_options_default_tests;
