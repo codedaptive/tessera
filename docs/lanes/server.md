@@ -350,9 +350,9 @@ These are responsibility mappings, not claims that every fork feature is registe
   counterpart. The per-project idle close (`project_idle_timeout.rs`, 600 s, `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS`)
   stays as it is.
 - **CLI telemetry omitted:** neither `recordIndexTelemetry` nor uninit's lifecycle event is ported.
-- **CLI decoration, init only:** init prints in clack's frame with its phase lines, except 'Linking dynamic
-  dispatch...', which waits on sync's `IndexPhase::Linking`; the TTY shimmer animation is not ported. Index, sync
-  and uninit stay plain. Verbose output uses sync's `IndexProgress`; fork worker-lifecycle and memory lines are omitted.
+- **CLI decoration, init only:** init prints in clack's frame with its phase lines, 'Linking dynamic dispatch...'
+  (sync's `IndexPhase::Linking`) included; the TTY shimmer animation is not ported. Index, sync and uninit stay
+  plain. Verbose output uses sync's `IndexProgress`; fork worker-lifecycle and memory lines are omitted.
 - **Git sync-hook removal is implemented:** the conditional omission for a product that installs no hooks
   does not apply. Init can install owner hooks, and uninit removes their owned blocks through sync's API.
 - **Unsupported-extension breakdown pending:** unsupported-only counts and the inactive guidance are
