@@ -54,10 +54,36 @@ fn cli_reference_does_not_add_a_key_missing_from_cli() {
 
 #[test]
 fn zut_cli_reference_fills_unskipped_missing_answers_in_key_order() {
-    let mut left = AnswerSet::new();
-    let right = set(&[("z", "right z"), ("a", "right a")]);
-    let cli = set(&[("z", "cli z"), ("a", "cli a")]);
+    let mut left = set(&[("existing", "left")]);
+    let skips = set(&[("skipped", "unavailable")]);
+    let a = AnswerKey::new("context", "a");
+    let z = AnswerKey::new("context", "z");
+    let right = [(z.clone(), "right z".into()), (a.clone(), "right a".into())].into_iter().collect();
+    let cli = [(z.clone(), "cli z".into()), (a.clone(), "cli a".into())].into_iter().collect();
 
-    assert_eq!(cli_reference(&mut left, &AnswerSet::new(), &right, &cli), vec![key("a"), key("z")]);
-    assert_eq!(left, set(&[("a", "cli a"), ("z", "cli z")]));
+    assert_eq!(cli_reference(&mut left, &skips, &right, &cli), vec![a.clone(), z.clone()]);
+    assert_eq!(left.get(&a).map(String::as_str), Some("cli a"));
+    assert_eq!(left.get(&z).map(String::as_str), Some("cli z"));
+    assert_eq!(left.get(&key("existing")).map(String::as_str), Some("left"));
+}
+
+#[test]
+fn zut_cli_reference_does_not_fill_a_missing_key_of_a_tool_the_left_answers() {
+    let mut left = set(&[("a", "same")]);
+    let right = set(&[("a", "same"), ("b", "right b")]);
+    let cli = set(&[("b", "cli b")]);
+
+    assert!(cli_reference(&mut left, &AnswerSet::new(), &right, &cli).is_empty());
+    assert_eq!(left, set(&[("a", "same")]));
+}
+
+#[test]
+fn zut_cli_reference_does_not_fill_a_missing_key_of_a_tool_the_left_skips_elsewhere() {
+    let mut left = AnswerSet::new();
+    let skips = set(&[("x", "unavailable")]);
+    let right = set(&[("y", "right y")]);
+    let cli = set(&[("y", "cli y")]);
+
+    assert!(cli_reference(&mut left, &skips, &right, &cli).is_empty());
+    assert!(left.is_empty());
 }

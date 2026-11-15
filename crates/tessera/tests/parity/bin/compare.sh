@@ -5,8 +5,9 @@
 #   crates/tessera/tests/parity/bin/compare.sh [LEFT] [RIGHT]
 #
 # LEFT defaults to the fork's MCP goldens (crates/tessera/tests/parity/golden/fork-mcp), RIGHT to PARITY_WORK/answers/tessera.
-# With the default LEFT, PARITY_LEFT_CLI names the fork's CLI goldens (golden/fork): the rows the MCP set does not
-# answer (skipped as CLI-only or not listed at all) and Tessera answers are compared with those. An explicit LEFT is compared alone, so PARITY_LEFT_CLI is unset
+# With the default LEFT, PARITY_LEFT_CLI names the fork's CLI goldens (golden/fork): a row Tessera answers and the
+# MCP set does not, that is a row the MCP set skips or any row of a tool it neither answers nor skips (a CLI-only
+# tool), is compared with those. An explicit LEFT is compared alone, so PARITY_LEFT_CLI is unset
 # even when the caller's environment sets it.
 # With PARITY_BURNDOWN set the run is counted: its row names TESSERA_COMMIT, and TESSERA_BIN must be a release build
 # (require_release_bin, bin/lib.sh; the commit itself is not checked); otherwise compare exits 3 before the comparison.

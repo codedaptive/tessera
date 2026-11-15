@@ -66,9 +66,10 @@ A query the adapter skips (exit 4) leaves no answer file. `<out>/skipped.tsv` st
 old skip list. The comparer reads both sets' skip lists: a listed missing answer is SKIPPED, and a key either
 list names that neither set answers is also SKIPPED once, with the left reason taking precedence. Thus CLI-only
 rows skipped by both remain visible in the report and tally. Answers present on both sides still compare even if
-listed. With the default left set, `bin/compare.sh` also sets `PARITY_LEFT_CLI` to `golden/fork`: a row the left
-set does not answer, whether or not its skip list names it, that Tessera answers and that set has is compared with
-the fork's CLI answer (CLI to CLI).
+listed. With the default left set, `bin/compare.sh` also sets `PARITY_LEFT_CLI` to `golden/fork`: a row Tessera
+answers and the left set does not, that `golden/fork` has, is compared with the fork's CLI answer (CLI to CLI) when
+it is a row the left set skips, or any row of a tool the left set neither answers nor skips (a CLI-only tool). Any
+other missing left answer stays a difference.
 `--only-queries` runs no scenarios; Tessera's run takes them too, so neither side needs it.
 
 K-28 tags identify fewer non-blank result lines supported by Tessera's status evidence: unresolved references for
@@ -247,8 +248,8 @@ JSON blast query uses the near base.)
 
 The comparison uses the fork's MCP answers against Tessera's MCP answers, except the rows Tessera answers through
 its CLI (the `-j` rows of search, callers, impact, files and status, the checkpoint rows, `index/build`, and the
-five CLI-only rows once served), which are compared with `golden/fork`, including keys the MCP set neither answers
-nor skips. The separate set in
+five CLI-only rows once served), which are compared with `golden/fork` when the MCP set skips the row or neither
+answers nor skips any row of its tool (a CLI-only tool). The separate set in
 `golden/fork-mcp/` contains 50 answers, 332 KB on disk, largest 25,192 bytes, within the same 2 MB / 256 KB rule.
 `golden/fork/` contains CLI and scenario answers. The explore queries pin the codex memory file path because the fork
 breaks equal-score ties by rowid. Regenerate the MCP set from the repo root with (no `CARGO_TARGET_DIR` export is

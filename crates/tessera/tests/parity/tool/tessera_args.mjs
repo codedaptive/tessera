@@ -22,10 +22,17 @@ const cliOnly = new Map([
 // Tool -> Tessera CLI command for `-j` rows; status -j goes to `status -j` (S-134), status text stays MCP.
 const jsonCli = new Map([['search', 'query'], ['callers', 'callers'], ['impact', 'impact'], ['files', 'files'], ['status', 'status']]);
 
+// The Tessera CLI call for a CLI-only row; undefined for any other tool.
+export function cliOnlyRoute(tool, tokens) {
+  if (!cliOnly.has(tool)) return undefined;
+  return { cli: [cliOnly.get(tool), ...tokens] };
+}
+
 export function tesseraArgs(tool, tokens, projectPath) {
   if (!served.has(tool)) return { skip: `not served: ${tool}` };
   if (tool === 'checkpoint') return { cli: ['checkpoint', ...tokens] };
-  if (cliOnly.has(tool)) return { cli: [cliOnly.get(tool), ...tokens] };
+  const route = cliOnlyRoute(tool, tokens);
+  if (route) return route;
   if (tokens.includes('-j') && jsonCli.has(tool)) return { cli: [jsonCli.get(tool), ...tokens] };
   return mcpArgs(tool, tokens, projectPath);
 }

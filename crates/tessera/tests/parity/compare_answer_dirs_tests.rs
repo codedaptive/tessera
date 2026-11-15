@@ -21,6 +21,23 @@ fn zit_compare_answer_dirs_uses_cli_for_unskipped_missing_left_answer() {
 }
 
 #[test]
+fn zit_compare_answer_dirs_leaves_missing_answer_for_tool_left_answers_as_difference() {
+    let left = TestDir::new("compare-cli-known-tool-left");
+    let right = TestDir::new("compare-cli-known-tool-right");
+    let cli = TestDir::new("compare-cli-known-tool-cli");
+    left.write("search/a.txt", "same answer\n");
+    right.write("search/a.txt", "same answer\n");
+    right.write("search/b.txt", "right answer\n");
+    cli.write("search/b.txt", "cli answer\n");
+
+    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus", Some(&cli.path)).unwrap();
+    assert!(outcome.cli.is_empty());
+    assert_eq!(outcome.differences, vec![(Difference::MissingLeft {
+        key: AnswerKey::new("search", "b"),
+    }, None)]);
+}
+
+#[test]
 fn compare_answer_dirs_both_skips_choose_left_reason_and_report_once() {
     let left = TestDir::new("compare-dirs-both-left");
     let right = TestDir::new("compare-dirs-both-right");

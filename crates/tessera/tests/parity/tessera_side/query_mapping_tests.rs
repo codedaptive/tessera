@@ -48,6 +48,37 @@ fn assert_cli_maps(tool: &str, id: &str, expected: &[&str]) {
 }
 
 #[test]
+fn zit_cli_only_route_maps_query_rows_and_rejects_other_tools() {
+    let module = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/parity/tool/tessera_args.mjs");
+    let rows = json!([
+        ["cli-explore", query_row("cli-explore", "codex-memory-file")],
+        ["context", query_row("context", "outbox-insert")],
+        ["affected", query_row("affected", "outbox-store-depth1")],
+        ["implementations", query_row("implementations", "embedding-provider")],
+        ["cycles", query_row("cycles", "repo")],
+        ["search", query_row("search", "memory-store")],
+    ]);
+    let script = format!(
+        "import {{ cliOnlyRoute }} from {}; console.log(JSON.stringify(JSON.parse(process.argv[1]).map(([tool, tokens]) => cliOnlyRoute(tool, tokens))));",
+        serde_json::to_string(module.to_str().unwrap()).unwrap(),
+    );
+    let output = std::process::Command::new("node")
+        .args(["--input-type=module", "-e", &script, &rows.to_string()])
+        .output().unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let actual: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(actual, json!([
+        {"cli": ["explore", "apps/mootx01/Sources/MootInstallerCore/CodexMemory.swift", "--max-files", "1"]},
+        {"cli": ["context", "how does the outbox store insert entries"]},
+        {"cli": ["affected", "packages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift", "-d", "1"]},
+        {"cli": ["implementations", "EmbeddingProvider"]},
+        {"cli": ["cycles"]},
+        null,
+    ]));
+}
+
+#[test]
 fn search_json_row_maps_to_raw_query_cli() {
     assert_cli_maps("search", "memory-store-json", &["query", "MemoryStore", "-l", "5", "-j"]);
 }
