@@ -110,6 +110,6 @@ fn zut_super_glob_does_not_cover_an_unrelated_directory() {
 /// name-matcher.ts:10819 and :11567-11578.
 #[test]
 #[ignore = "fork bug, fix after parity: use-super glob"]
-fn zut_super_glob_does_not_import_an_unrelated_sibling_module() {
+fn zut_super_glob_leaves_an_unimported_sibling_files_trait_out_of_scope() {
     assert!(!super_glob_sees("src/a/y.rs"));
 }
