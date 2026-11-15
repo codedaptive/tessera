@@ -121,7 +121,7 @@ mod integration {
     fn rit_max_nodes_one_bounds_the_symbol_set() {
         let dir = indexed("context-max-one");
         let value = json(&["--format", "json", "--max-nodes", "1", TASK[0], TASK[1], TASK[2]], &dir.path);
-        assert!(value["nodes"].as_array().unwrap().len() <= 1);
+        assert_eq!(value["nodes"].as_array().unwrap().len(), 1);
     }
 
     #[test]
