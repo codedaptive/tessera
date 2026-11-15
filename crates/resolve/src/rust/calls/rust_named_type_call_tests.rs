@@ -103,7 +103,7 @@ fn review_u2_of_two_owners_only_the_one_with_the_method_answers() {
 }
 
 #[test]
-fn zut_ambiguous_impls_block_a_reachable_default_method() {
+fn zut_ambiguous_impls_give_no_target() {
     use ::resolve_base::test_support::node;
     use ::shared::{Language, NodeKind};
 
@@ -152,6 +152,14 @@ mod integration {
         let from = declared(&ctx, "src/caller.rs", "f");
         let r = source_ref(caller, "s.m()", "m", &from.id, "src/caller.rs", ReferenceKind::Edge(EdgeKind::Calls));
         let read = rust_read_type(&RustWrittenType { text: "S".into(), file: "src/caller.rs".into(), ..Default::default() }, &r, cx);
+        // The premise: trait A's default `m` is reachable for `S`, so a fallback would have a target to bind.
+        use ::resolve_base::context::ResolutionContext;
+        let default = crate::rust::calls::rust_provided_method(Some("S"), &["src/owner.rs".into()], &[], "m", &r, cx)
+            .flatten()
+            .expect("the fixture has a reachable default method");
+        let target = ctx.get_nodes_by_name("m").into_iter().find(|n| n.id == default.target_node_id).expect("a node");
+        assert_eq!(target.file_path, "src/traits.rs");
+        assert!(target.qualified_name.ends_with("A::m"), "{}", target.qualified_name);
         assert!(matches!(rust_named_type_call(&read, "m", &r, cx, 0), Some(None)), "ambiguous impls are an authoritative absence");
     }
 }
