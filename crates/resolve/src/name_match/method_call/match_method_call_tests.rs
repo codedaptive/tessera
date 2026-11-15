@@ -5,7 +5,8 @@ use ::resolve_base::context::MemoryContext;
 use ::resolve_base::context::ResolutionContext;
 use crate::swift::type_visibility::SwiftMemo;
 use crate::test_support::swift_project;
-use ::resolve_base::test_support::uref;
+use ::resolve_base::test_support::{context_of, node, uref};
+use ::shared::NodeKind;
 use ::shared::EdgeKind;
 use ::shared::Language;
 
@@ -81,6 +82,40 @@ fn fork_a_typed_receiver_whose_type_lacks_the_method_falls_to_the_guesses() {
 #[ignore = "fork wrong: a receiver typed as a project type that lacks the method is that type's call, never another type's method by name"]
 fn correct_a_typed_receiver_whose_type_lacks_the_method_reaches_nothing() {
     assert_eq!(reached("s.shake", 7), None);
+}
+
+fn shard_target(language: Language, name: &str) -> Option<String> {
+    let file = "src/test";
+    let ctx = context_of(vec![
+        node("shard", NodeKind::Struct, "Shard", "Shard", file, language, 1),
+        node("remove", NodeKind::Method, "remove_file", "Shard::remove_file", file, language, 2),
+    ]);
+    let r = uref("caller", name, EdgeKind::Calls.into(), file, language, 4);
+    match_method_call(&r, &ctx, &SwiftMemo::default(), None).map(|m| m.target_node_id)
+}
+
+// Fork name-matcher.ts:25221-25225 refuses a lowercase Rust module path before name guessing.
+#[test]
+fn zut_rust_lowercase_module_path_is_not_a_method() {
+    assert_eq!(shard_target(Language::Rust, "fs::remove_file"), None);
+}
+
+// Fork name-matcher.ts:25221-25225 also refuses an underscore-prefixed Rust module path.
+#[test]
+fn zut_rust_underscore_module_path_is_not_a_method() {
+    assert_eq!(shard_target(Language::Rust, "_x::remove_file"), None);
+}
+
+// Fork name-matcher.ts:25221-25225 retains a Rust type-qualified method.
+#[test]
+fn zut_rust_type_path_keeps_its_method() {
+    assert_eq!(shard_target(Language::Rust, "Shard::remove_file").as_deref(), Some("remove"));
+}
+
+// Fork name-matcher.ts:25221-25225 limits the module-path refusal to Rust.
+#[test]
+fn zut_non_rust_lowercase_path_can_guess_the_method() {
+    assert_eq!(shard_target(Language::Swift, "fs::remove_file").as_deref(), Some("remove"));
 }
 
 #[test]

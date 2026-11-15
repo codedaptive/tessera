@@ -11,6 +11,7 @@ mod opens_call;
 mod ref_line;
 pub(crate) use exact_name_filter::exact_name_filter;
 pub(crate) use is_define_constant::is_define_constant;
+pub(crate) use is_js_family::is_js_family;
 pub(crate) use is_receiver_less_at::is_receiver_less_at;
 #[cfg(test)]
 mod exact_name_filter_tests;

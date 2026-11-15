@@ -64,6 +64,8 @@ mod objc_messages;
 mod path_spelling;
 mod re_export_chains;
 mod rust_associated_item_scope;
+mod rust_collapsed_self_call;
+mod rust_lowercase_module_path;
 mod rust_crate_path_calls;
 mod rust_crate_roots;
 mod rust_enum_variant_reference;
