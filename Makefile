@@ -20,11 +20,13 @@ test-group:
 
 # The type-check zone-tool runs before a test (DIR comes through the environment, zone/docs/INTERFACE.md:359-371).
 # No DIR, or DIR=.: the whole workspace. DIR=crates/<crate>[/...]: that crate with its targets, so a lead can check
-# its own crates while another zone's caller still uses an old signature (Orc-Codeteam #11325).
+# its own crates while another zone's caller still uses an old signature (Orc-Codeteam #11325). A crate folder a
+# lane owns but has not made yet is clean with nothing to check, as zone-tool treats owned paths that match nothing.
 check:
 	@d="$(DIR)"; case "$$d" in \
 	  ""|.|./) $(CARGO) check --workspace --all-targets ;; \
 	  crates/?*) c=$${d#crates/}; c=$${c%%/*}; \
+	    test -e "crates/$$c" || { echo "check: crates/$$c does not exist yet; nothing to check"; exit 0; }; \
 	    test -f "crates/$$c/Cargo.toml" || { echo "check: no crate at crates/$$c"; exit 2; }; \
 	    $(CARGO) check -p "$$c" --all-targets ;; \
 	  *) echo "check: DIR must be . or a path under crates/"; exit 2 ;; \
