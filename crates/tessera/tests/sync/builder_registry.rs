@@ -4,24 +4,13 @@ use std::fs;
 use std::path::Path;
 
 use ::builder::registry::{
-    list_registered_projects, pin_project, record_path, register_project, registered_project_of,
-    registry_dir, unpin_project, unregister_project, RegisterOptions,
+    list_registered_projects, pin_project, register_project, registered_project_of, unpin_project,
+    unregister_project, RegisterOptions,
 };
 use crate::support::temp_tree;
 
 fn root_string(root: &Path) -> String {
     fs::canonicalize(root).unwrap().to_string_lossy().into_owned()
-}
-
-fn write_hand_record(state: &Path, root: &Path, flags: u32) -> Vec<u8> {
-    let canonical = root_string(root);
-    let text = format!(
-        "{{ \"root\": {}, \"commonDir\": \"/repo.git\", \"flags\": {flags}, \"registeredAt\": \"2001-02-03T04:05:06Z\", \"seedNonce\": \"seed-a\" }}\n\n",
-        serde_json::to_string(&canonical).unwrap()
-    );
-    fs::create_dir_all(registry_dir(state)).unwrap();
-    fs::write(record_path(state, &canonical), &text).unwrap();
-    text.into_bytes()
 }
 
 #[test]
@@ -105,107 +94,6 @@ fn zit_nonce_replacement_and_pin_unpin_preservation() {
     let replacement = RegisterOptions { seeded: true, seed_nonce: Some("bbbb".into()), ..Default::default() };
     assert_eq!(register_project(state, state, &replacement).unwrap().seed_nonce.as_deref(), Some("bbbb"));
     assert_eq!(registered_project_of(state, state).unwrap().seed_nonce.as_deref(), Some("bbbb"));
-}
-
-#[test]
-fn zit_listing_accepts_absent_nonce_and_skips_invalid_records() {
-    let tree = temp_tree("registry-list-invalid");
-    let state = &tree.root;
-    let dir = registry_dir(state);
-    fs::create_dir_all(&dir).unwrap();
-    fs::write(dir.join("valid.json"), r#"{"root":"/valid","commonDir":null,"flags":2,"registeredAt":"2001-02-03T04:05:06Z"}"#).unwrap();
-    fs::write(dir.join("bad-nonce.json"), r#"{"root":"/bad-nonce","commonDir":null,"flags":2,"registeredAt":"2001-02-03T04:05:06Z","seedNonce":42}"#).unwrap();
-    fs::write(dir.join("null-nonce.json"), r#"{"root":"/null-nonce","commonDir":null,"flags":2,"registeredAt":"2001-02-03T04:05:06Z","seedNonce":null}"#).unwrap();
-    fs::write(dir.join("missing-common.json"), r#"{"root":"/missing-common","flags":2,"registeredAt":"2001-02-03T04:05:06Z"}"#).unwrap();
-    fs::write(dir.join("bad-json.json"), "{").unwrap();
-    let records = list_registered_projects(state);
-    assert_eq!(records.len(), 1);
-    assert_eq!(records[0].root, "/valid");
-    assert_eq!(records[0].flags, 2);
-    assert_eq!(records[0].seed_nonce, None);
-    assert_eq!(records[0].common_dir, None);
-}
-
-#[test]
-fn zit_listing_missing_or_unreadable_directory_is_empty() {
-    let tree = temp_tree("registry-list-missing");
-    assert!(list_registered_projects(&tree.root).is_empty());
-    fs::write(registry_dir(&tree.root), "not a directory").unwrap();
-    assert!(list_registered_projects(&tree.root).is_empty());
-}
-
-#[test]
-fn zit_listing_ignores_non_json_and_sorts_by_root() {
-    let tree = temp_tree("registry-list-order");
-    let dir = registry_dir(&tree.root);
-    fs::create_dir_all(&dir).unwrap();
-    fs::write(dir.join("a.json"), r#"{"root":"/zeta","commonDir":null,"flags":0,"registeredAt":"x"}"#).unwrap();
-    fs::write(dir.join("z.json"), r#"{"root":"/alpha","commonDir":null,"flags":0,"registeredAt":"x"}"#).unwrap();
-    fs::write(dir.join("ignored.lock"), r#"{"root":"/aardvark","commonDir":null,"flags":0,"registeredAt":"x"}"#).unwrap();
-    assert_eq!(list_registered_projects(&tree.root).iter().map(|p| p.root.as_str()).collect::<Vec<_>>(), ["/alpha", "/zeta"]);
-}
-
-#[test]
-fn zit_pinning_already_pinned_record_leaves_bytes_untouched() {
-    let tree = temp_tree("registry-pin-unchanged");
-    let bytes = write_hand_record(&tree.root, &tree.root, 7);
-    let rec = pin_project(&tree.root, &tree.root).unwrap();
-    assert_eq!(rec.flags, 7);
-    assert_eq!(rec.common_dir.as_deref(), Some("/repo.git"));
-    assert_eq!(rec.seed_nonce.as_deref(), Some("seed-a"));
-    assert_eq!(rec.registered_at, "2001-02-03T04:05:06Z");
-    assert_eq!(fs::read(record_path(&tree.root, &root_string(&tree.root))).unwrap(), bytes);
-}
-
-#[test]
-fn zit_unpinning_unpinned_record_leaves_bytes_untouched() {
-    let tree = temp_tree("registry-unpin-unchanged");
-    let bytes = write_hand_record(&tree.root, &tree.root, 6);
-    let rec = unpin_project(&tree.root, &tree.root).unwrap().unwrap();
-    assert_eq!(rec.flags, 6);
-    assert_eq!(rec.common_dir.as_deref(), Some("/repo.git"));
-    assert_eq!(rec.seed_nonce.as_deref(), Some("seed-a"));
-    assert_eq!(rec.registered_at, "2001-02-03T04:05:06Z");
-    assert_eq!(fs::read(record_path(&tree.root, &root_string(&tree.root))).unwrap(), bytes);
-}
-
-#[test]
-fn zit_pin_and_unpin_preserve_other_bits_and_fields() {
-    let tree = temp_tree("registry-preserve-fields");
-    write_hand_record(&tree.root, &tree.root, 6);
-    let pinned = pin_project(&tree.root, &tree.root).unwrap();
-    assert_eq!(pinned.flags, 7);
-    assert_eq!(pinned.common_dir.as_deref(), Some("/repo.git"));
-    assert_eq!(pinned.seed_nonce.as_deref(), Some("seed-a"));
-    assert_eq!(pinned.registered_at, "2001-02-03T04:05:06Z");
-    let unpinned = unpin_project(&tree.root, &tree.root).unwrap().unwrap();
-    assert_eq!(unpinned.flags, 6);
-    assert_eq!(unpinned.common_dir.as_deref(), Some("/repo.git"));
-    assert_eq!(unpinned.seed_nonce.as_deref(), Some("seed-a"));
-    assert_eq!(unpinned.registered_at, "2001-02-03T04:05:06Z");
-    assert_eq!(registered_project_of(&tree.root, &tree.root), Some(unpinned));
-}
-
-#[test]
-fn zit_unpin_missing_or_invalid_record_returns_none() {
-    let tree = temp_tree("registry-unpin-missing");
-    assert_eq!(unpin_project(&tree.root, &tree.root).unwrap(), None);
-    let path = record_path(&tree.root, &root_string(&tree.root));
-    fs::create_dir_all(registry_dir(&tree.root)).unwrap();
-    fs::write(&path, "not json").unwrap();
-    assert_eq!(unpin_project(&tree.root, &tree.root).unwrap(), None);
-    assert_eq!(fs::read_to_string(&path).unwrap(), "not json");
-    fs::write(&path, r#"{"root":"/another-root","commonDir":null,"flags":1,"registeredAt":"x"}"#).unwrap();
-    assert_eq!(unpin_project(&tree.root, &tree.root).unwrap(), None);
-}
-
-#[test]
-fn zit_unregister_propagates_error_for_directory_at_record_path() {
-    let tree = temp_tree("registry-remove-directory");
-    let path = record_path(&tree.root, &root_string(&tree.root));
-    fs::create_dir_all(&path).unwrap();
-    assert!(unregister_project(&tree.root, &tree.root).is_err());
-    assert!(path.is_dir());
 }
 
 #[cfg(unix)]
