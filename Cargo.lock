@@ -261,6 +261,7 @@ dependencies = [
  "tool-grep",
  "tool-nav",
  "tool-node",
+ "tool-orphans",
  "tool-status",
  "tool-support",
  "tool-suspects",
@@ -290,7 +291,11 @@ dependencies = [
  "server-core",
  "server-host",
  "shared",
+ "store",
+ "tool-blast",
+ "tool-grep",
  "tool-support",
+ "tool-suspects",
 ]
 
 [[package]]
@@ -325,6 +330,7 @@ dependencies = [
  "search",
  "serde",
  "serde_json",
+ "server-host",
  "shared",
  "source-files",
  "store",
@@ -927,6 +933,7 @@ dependencies = [
  "serde_json",
  "shared",
  "store",
+ "strip-comments",
 ]
 
 [[package]]
@@ -2316,6 +2323,7 @@ dependencies = [
 name = "tool-status"
 version = "0.1.0"
 dependencies = [
+ "extract-base",
  "repo-state",
  "rusqlite",
  "serde_json",

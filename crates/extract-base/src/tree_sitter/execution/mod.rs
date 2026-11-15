@@ -22,6 +22,12 @@ mod curried_wrapper_bound_name_tests;
 mod dart_misparsed_generic_call;
 #[cfg(test)]
 mod dart_misparsed_generic_call_tests;
+mod dart_prev_named;
+#[cfg(test)]
+mod dart_prev_named_tests;
+mod dart_receiver_of;
+#[cfg(test)]
+mod dart_receiver_of_tests;
 mod declarator_bound_function;
 #[cfg(test)]
 mod declarator_bound_function_tests;
@@ -185,6 +191,8 @@ pub(crate) use cpp_operator_call_name::cpp_operator_call_name;
 pub(crate) use cpp_stack_constructions::cpp_stack_constructions;
 pub(crate) use curried_wrapper_bound_name::curried_wrapper_bound_name;
 pub(crate) use dart_misparsed_generic_call::dart_misparsed_generic_call;
+pub(crate) use dart_prev_named::dart_prev_named;
+pub(crate) use dart_receiver_of::dart_receiver_of;
 pub(crate) use declarator_bound_function::declarator_bound_function;
 pub(crate) use extends_clause_links::extends_clause_links;
 pub(crate) use function_call_name::function_call_name;

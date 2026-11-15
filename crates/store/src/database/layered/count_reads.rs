@@ -16,10 +16,6 @@ pub trait CountReads {
     fn edge_kind_counts(&self) -> Result<Vec<(EdgeKind, usize)>, StoreError>;
     fn file_language_counts(&self) -> Result<Vec<(Language, usize)>, StoreError>;
     /// `(language, files, parsed)` for each language with at least one file, ordered by the language's text;
-    /// `Store` answers as `Store::parsed_file_counts`. The empty default is S-102's add step, temporary, kept only
-    /// by test fakes (sync's `LayeredTestReader`) until the ordered work order store-layered-store (S3) removes it
-    /// and implements `parsed_file_counts` on `LayeredStore`.
-    fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError> {
-        Ok(Vec::new())
-    }
+    /// `Store` answers as `Store::parsed_file_counts`.
+    fn parsed_file_counts(&self) -> Result<Vec<(Language, usize, usize)>, StoreError>;
 }

@@ -13,6 +13,7 @@ mod clack_symbols;
 mod clack_symbols_for;
 mod colors;
 mod colors_paint;
+mod effective_home;
 mod plain_colors;
 pub mod format_duration;
 mod glyphs;
@@ -36,6 +37,7 @@ pub use clack_outro::clack_outro;
 pub use clack_symbols::ClackSymbols;
 pub use clack_symbols_for::clack_symbols_for;
 pub use colors::Colors;
+pub use effective_home::effective_home;
 pub use plain_colors::PLAIN_COLORS;
 pub use format_duration::format_duration;
 pub use glyphs::Glyphs;
@@ -55,6 +57,8 @@ mod ascii_glyphs_tests;
 mod colors_paint_tests;
 #[cfg(test)]
 mod colors_tests;
+#[cfg(test)]
+mod effective_home_tests;
 #[cfg(test)]
 mod plain_colors_tests;
 #[cfg(test)]

@@ -1,4 +1,8 @@
-//! `rust_trait_in_scope`: project trait impls are callable where their trait is imported.
+//! `rust_trait_in_scope`: project trait impls are callable where their trait is in scope.
+//!
+//! A glob counts by name (the fork's `isRustTraitInScope`, name-matcher.ts:11567-11577; `rustGlobCovers` :10818-10825): a glob over the trait
+//! file's module, or `use super::*`, which brings in every project trait of the name declared in the call file's
+//! directory or its parent directory, whether or not the parent module sees it.
 
 use crate::rust::cargo::rust_project_crates;
 use crate::rust::uses::rust_uses_of;
@@ -40,5 +44,5 @@ pub(crate) fn rust_trait_in_scope(
     }
     traits
         .iter()
-        .any(|t| crate::rust::modules::rust_glob_scope(name, t, &uses, r, cx))
+        .any(|t| crate::rust::modules::rust_glob_covers(&uses, t, r))
 }
