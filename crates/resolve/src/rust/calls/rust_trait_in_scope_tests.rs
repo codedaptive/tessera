@@ -80,36 +80,57 @@ fn a_trait_declared_in_the_call_site_file_is_in_scope() {
     assert!(rust_trait_in_scope("Shape", &r, &target, cx));
 }
 
-fn super_glob_sees(trait_file: &str) -> bool {
+#[test]
+fn zut_super_glob_sees_unimported_sibling_trait() {
+    use ::resolve_base::context::MemoryContext;
+    use ::resolve_base::test_support::node;
+    use ::shared::{Language, NodeKind};
+
     let call = "mod tests {\n    use super::*;\n    fn run() { area(); }\n}\n";
-    let ctx = rust_project(&[("src/a/x.rs", call), (trait_file, SHAPES)]);
+    let mut ctx = MemoryContext::default();
+    ctx.add_file("src/a/x.rs", call);
+    ctx.add_file("src/a/y.rs", "pub trait Shape { fn area(&self); }\n");
+    ctx.add_node(node("shape", NodeKind::Trait, "Shape", "Shape", "src/a/y.rs", Language::Rust, 1));
+    let target = node("area", NodeKind::Method, "area", "Shape::area", "src/a/y.rs", Language::Rust, 1);
+    let r = source_ref(call, "area()", "area", "run", "src/a/x.rs", ReferenceKind::Edge(EdgeKind::Calls));
     let memo = RustMemo::default();
-    let cx = RustCx { ctx: &ctx, memo: &memo };
-    let target = declared(&ctx, trait_file, "area");
-    let from = declared(&ctx, "src/a/x.rs", "run");
-    let r = source_ref(call, "area()", "area", &from.id, "src/a/x.rs", ReferenceKind::Edge(EdgeKind::Calls));
-    rust_trait_in_scope("Shape", &r, &target, cx)
+    assert!(rust_trait_in_scope("Shape", &r, &target, RustCx { ctx: &ctx, memo: &memo }));
 }
 
-#[test]
-fn zit_super_glob_covers_a_trait_in_a_sibling_file() {
-    assert!(super_glob_sees("src/a/y.rs"));
-}
+mod integration {
+    use super::*;
 
-#[test]
-fn zit_super_glob_covers_a_trait_in_the_parent_directory() {
-    assert!(super_glob_sees("src/t.rs"));
-}
+    fn super_glob_sees(trait_file: &str) -> bool {
+        let call = "mod tests {\n    use super::*;\n    fn run() { area(); }\n}\n";
+        let ctx = rust_project(&[("src/a/x.rs", call), (trait_file, SHAPES)]);
+        let memo = RustMemo::default();
+        let cx = RustCx { ctx: &ctx, memo: &memo };
+        let target = declared(&ctx, trait_file, "area");
+        let from = declared(&ctx, "src/a/x.rs", "run");
+        let r = source_ref(call, "area()", "area", &from.id, "src/a/x.rs", ReferenceKind::Edge(EdgeKind::Calls));
+        rust_trait_in_scope("Shape", &r, &target, cx)
+    }
 
-#[test]
-fn zit_super_glob_does_not_cover_an_unrelated_directory() {
-    assert!(!super_glob_sees("src/other/t.rs"));
-}
+    #[test]
+    fn zit_super_glob_covers_a_trait_in_a_sibling_file() {
+        assert!(super_glob_sees("src/a/y.rs"));
+    }
 
-/// Precise module visibility, unlike the fork's file-based glob approximation at
-/// name-matcher.ts:10819 and :11567-11578.
-#[test]
-#[ignore = "fork bug, fix after parity: use-super glob"]
-fn zit_super_glob_leaves_an_unimported_sibling_files_trait_out_of_scope() {
-    assert!(!super_glob_sees("src/a/y.rs"));
+    #[test]
+    fn zit_super_glob_covers_a_trait_in_the_parent_directory() {
+        assert!(super_glob_sees("src/t.rs"));
+    }
+
+    #[test]
+    fn zit_super_glob_does_not_cover_an_unrelated_directory() {
+        assert!(!super_glob_sees("src/other/t.rs"));
+    }
+
+    /// Precise module visibility, unlike the fork's file-based glob approximation at
+    /// name-matcher.ts:10819 and :11567-11578.
+    #[test]
+    #[ignore = "fork bug, fix after parity: use-super glob"]
+    fn zit_super_glob_leaves_an_unimported_sibling_files_trait_out_of_scope() {
+        assert!(!super_glob_sees("src/a/y.rs"));
+    }
 }
