@@ -40,7 +40,7 @@ use ::store::StoreError;
 /// that succeeded stamps its frameworks before the git state is finished (`stamp_indexed_frameworks`). A build
 /// that succeeded with at least one file indexed then stamps `INDEXED_WITH_VERSION_KEY` and
 /// `INDEXED_WITH_EXTRACTION_VERSION_KEY` (`stamp_index_build`) with the same `indexed_at` its rows got. Last,
-/// `INDEX_STATE_KEY` gets how the build ended (`stamp_index_state`); a build that returns an error leaves "indexing".
+/// `INDEX_STATE_KEY` gets how the build ended (`stamp_index_state`); a build that returns an error after that leaves "indexing".
 ///
 /// Errors: a store write during extraction that fails ends the build with that error; a file's own failure never
 /// does. A store error during resolution does not: the extraction's rows stand, the result's `resolution` is

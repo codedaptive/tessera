@@ -57,7 +57,7 @@ pub(crate) fn index_repo_with(
         )),
         None => None,
     };
-    // Marked in flight before any other write, so a run killed mid-way leaves "indexing" behind; advisory, so a
+    // Marked in flight before the extraction writes, so a run killed mid-way leaves "indexing" behind; advisory, so a
     // failed write is dropped (fork `src/index.ts`:709-713).
     let _ = store.set_metadata(INDEX_STATE_KEY, index_state_value(IndexState::Indexing), indexed_at);
     let scan = options.scan.clone().unwrap_or_default();

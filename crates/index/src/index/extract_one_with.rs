@@ -25,7 +25,8 @@ use ::shared::Language;
 /// text hashed, its language detected from the path and the text (`overrides` is the project's extension map), and
 /// `extract_from_source` runs the language step with its walker fallback (Swift, Rust, C, C++, TypeScript, TSX,
 /// JavaScript and JSX), stopped by `cancel`, then appends the given frameworks' nodes, references and failure
-/// warnings (fork `4fdda779`, `src/extraction/index.ts`:2618-2622; `src/extraction/tree-sitter.ts`:10238-10284). An unserved language is
+/// warnings (fork `4fdda779`, `src/extraction/index.ts`:2618-2622;
+/// `src/extraction/tree-sitter.ts`:10238-10284). An unserved language is
 /// recorded with no nodes and a `no_extractor` warning. Every outcome but `Skipped` and `ReadError` carries its
 /// indexed text and a `FileRecord` stamped `indexed_at`, and every node gets `indexed_at` as its `updated_at` (the
 /// decoder's own clock reading is replaced, so a build with a fixed clock is reproducible); every reference without
