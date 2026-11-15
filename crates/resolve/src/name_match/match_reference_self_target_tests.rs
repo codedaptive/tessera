@@ -1,4 +1,4 @@
-//! Self-target calls: fork `name-matcher.ts:4325-4356,4423-4427,32270-32275`.
+//! Self-target calls: fork `name-matcher.ts:4325-4357,4423-4427,32270-32275`.
 
 use crate::name_match::ExactNameMemo;
 use super::match_reference;
@@ -109,42 +109,107 @@ fn zut_rust_typed_written_receiver_answer_is_filtered() {
 
 // Fork :32275 refuses a self-target when :4423-4427 sees a non-self receiver.
 #[test]
-fn swift_chained_call_does_not_bind_to_its_namesake_caller() {
+fn zut_swift_chained_call_does_not_bind_to_its_namesake_caller() {
     let (ctx, r) = fixture("BGTaskScheduler.shared.register()", false);
     assert_eq!(target(&ctx, &r), None);
 }
 
 // Fork :4325-4347 and :4423-4427 retain receiverless recursion.
 #[test]
-fn swift_bare_recursion_keeps_the_caller() {
+fn zut_swift_bare_recursion_keeps_the_caller() {
     let (ctx, r) = fixture("register()", false);
     assert_eq!(target(&ctx, &r).as_deref(), Some(CALLER));
 }
 
 // Fork :4353 and :4423-4427 recognize self as recursion.
 #[test]
-fn swift_self_recursion_keeps_the_caller() {
+fn zut_swift_self_recursion_keeps_the_caller() {
     let (ctx, r) = fixture("self.register()", false);
     assert_eq!(target(&ctx, &r).as_deref(), Some(CALLER));
 }
 
 // Fork :32275 refuses the caller even if another candidate exists.
 #[test]
-fn swift_chained_call_with_another_candidate_never_returns_the_caller() {
+fn zut_swift_chained_call_with_another_candidate_never_returns_the_caller() {
     let (ctx, r) = fixture("BGTaskScheduler.shared.register()", true);
     assert_ne!(target(&ctx, &r).as_deref(), Some(CALLER));
 }
 
-// The fork refuses this case (name-matcher.ts:4429-4445, gate in `isCollapsedNonRecursion` :4426; `isJsGlobalSelf`
-// :4352). Tessera exempts the JS family until the port in work order resolve-js-self-target, so this test pins
-// today's behaviour.
+// Fork name-matcher.ts:4423-4427 refuses the collapsed target at :32275.
 #[test]
-fn zut_typescript_chained_call_self_target_not_yet_ported_resolve_js_self_target() {
+fn zut_typescript_chained_call_does_not_target_its_caller() {
+    let (ctx, r) = js_fixture(Language::Typescript, "", "scheduler.shared.register();");
+    assert_eq!(target(&ctx, &r), None);
+}
+
+fn js_fixture(language: Language, declaration: &str, call: &str) -> (MemoryContext, UnresolvedRef) {
     let file = "service.ts";
-    let src = "class Service {\n    register() {\n        scheduler.shared.register();\n    }\n}\n";
-    let mut ctx = context_of(vec![node(CALLER, NodeKind::Method, "register", "Service::register", file, Language::Typescript, 2)]);
-    ctx.add_file(file, src);
-    let mut r = uref(CALLER, "register", EdgeKind::Calls.into(), file, Language::Typescript, 3);
-    r.column = 8;
+    let source = format!("class Service {{\n    {declaration}\n    register() {{\n        {call}\n    }}\n}}\n");
+    let mut ctx = MemoryContext::default();
+    for (id, kind, name, qualified, start, end) in [
+        ("service", NodeKind::Class, "Service", "Service", 1, 6),
+        (CALLER, NodeKind::Method, "register", "Service::register", 3, 5),
+    ] {
+        ctx.add_node(::shared::Node {
+            id: id.into(), kind, name: name.into(), qualified_name: qualified.into(),
+            file_path: file.into(), language, start_line: start, end_line: end,
+            start_column: 0, end_column: 0, docstring: None, signature: None,
+            visibility: None, is_exported: None, is_async: None, is_static: None,
+            is_abstract: None, decorators: None, type_parameters: None, return_type: None,
+            updated_at: 0,
+        });
+    }
+    ctx.add_file(file, &source);
+    let r = UnresolvedRef {
+        from_node_id: CALLER.into(), reference_name: "register".into(),
+        reference_kind: EdgeKind::Calls.into(), line: 4, column: 8,
+        file_path: file.into(), language, candidates: None, row_id: None, name_tail: None,
+    };
+    (ctx, r)
+}
+
+#[test]
+fn zut_typescript_self_field_typed_owner_keeps_caller() {
+    let (ctx, r) = js_fixture(Language::Typescript, "next: Service;", "this.next.register();");
     assert_eq!(target(&ctx, &r).as_deref(), Some(CALLER));
+}
+
+#[test]
+fn zut_typescript_self_field_typed_other_refuses_caller() {
+    let (ctx, r) = js_fixture(Language::Typescript, "next: Other;", "this.next.register();");
+    assert_eq!(target(&ctx, &r), None);
+}
+
+#[test]
+fn zut_typescript_constructed_self_field_keeps_caller() {
+    let (ctx, r) = js_fixture(Language::Typescript, "this.child = new Service();", "this.child.register();");
+    assert_eq!(target(&ctx, &r).as_deref(), Some(CALLER));
+}
+
+#[test]
+fn zut_typescript_two_field_links_refuse_caller() {
+    let (ctx, r) = js_fixture(Language::Typescript, "a: Service;", "this.a.b.register();");
+    assert_eq!(target(&ctx, &r), None);
+}
+
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_global_self_is_not_the_caller() {
+        let (ctx, r) = js_fixture(Language::Javascript, "", "self.register();");
+        assert_eq!(target(&ctx, &r), None);
+    }
+
+    #[test]
+    fn zit_javascript_bound_self_keeps_caller() {
+        let (ctx, r) = js_fixture(Language::Javascript, "var self = this;", "self.register();");
+        assert_eq!(target(&ctx, &r).as_deref(), Some(CALLER));
+    }
+
+    #[test]
+    fn zit_typed_self_field_is_the_caller() {
+        let (ctx, r) = js_fixture(Language::Typescript, "next: Service;", "this.next.register();");
+        assert_eq!(target(&ctx, &r).as_deref(), Some(CALLER));
+    }
 }

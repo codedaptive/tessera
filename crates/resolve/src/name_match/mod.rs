@@ -26,7 +26,10 @@ mod file_text;
 mod find_best_match;
 mod fuzzy;
 mod gate_language_match;
+mod is_browser_host_global;
+mod is_collapsed_self_recursion;
 mod is_decisive_same_file_match;
+mod is_js_global_self;
 mod is_plain_identifier;
 mod java_scope;
 mod match_by_exact_name;
@@ -42,7 +45,9 @@ mod prefer_call_site_file;
 mod receiver_type;
 mod scala_scope;
 mod shared_dir_depth;
+mod uses_name_only_as_receiver;
 mod visibility;
+mod written_receiver;
 pub(crate) use call_chain::match_scoped_call_chain;
 pub(crate) use dart_scope::gate_dart_local;
 pub(crate) use dart_scope::is_dart_chain_link;
@@ -62,6 +67,14 @@ pub(crate) use exact_name_filters::is_receiver_less_at;
 use is_plain_identifier::is_plain_identifier;
 pub(crate) use visibility::is_lexically_reachable;
 pub(crate) use visibility::is_visible_across_files;
+#[cfg(test)]
+mod is_collapsed_self_recursion_tests;
+#[cfg(test)]
+mod is_js_global_self_tests;
+#[cfg(test)]
+mod is_browser_host_global_tests;
+#[cfg(test)]
+mod uses_name_only_as_receiver_tests;
 #[cfg(test)]
 mod bare_call_receiver_tests;
 #[cfg(test)]
