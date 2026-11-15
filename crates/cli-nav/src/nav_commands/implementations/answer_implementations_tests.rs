@@ -1,4 +1,4 @@
-//! `answer_implementations` on a real store (fork 4fdda779 src/bin/codegraph.ts:2921-3001): the not-found answer
+//! `answer_implementations` on a real store (fork 4fdda779 src/bin/codegraph.ts:2923-2998): the not-found answer
 //! with the top search names (2925-2928), the not-a-type sentence (2929-2933), the `--file` miss note (2936-2939),
 //! and the JSON (2968-2983) and text (2984-2998) answers for an interface with one implementor.
 

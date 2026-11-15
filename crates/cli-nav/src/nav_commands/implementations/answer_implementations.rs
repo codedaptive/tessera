@@ -1,4 +1,4 @@
-//! `answer_implementations`: lookup to output on an open project (fork 4fdda779 src/bin/codegraph.ts:2921-3001).
+//! `answer_implementations`: lookup to output on an open project (fork 4fdda779 src/bin/codegraph.ts:2923-2998).
 
 use super::super::graph::{describe_symbol_node, format_symbol_not_found};
 use super::super::support::NavArgs;
@@ -16,7 +16,7 @@ use std::io::Write;
 use std::path::Path;
 
 /// Resolves the symbol to types, collects their subtypes and prints them. An unknown symbol or one that is not a
-/// type is an info line and status 0 (fork 2924-2934); a store error is `Err`.
+/// type is an info line and status 0 (fork 2924-2933); a store error is `Err`.
 pub(super) fn answer_implementations(
     project: &IndexedProject,
     root: &Path,
