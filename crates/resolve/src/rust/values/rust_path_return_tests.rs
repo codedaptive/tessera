@@ -67,6 +67,29 @@ fn a_path_the_project_does_not_declare_has_no_value() {
     assert_eq!(value_of("nothing", 0), None);
 }
 
+fn unit_path_return(callee: &str) -> Option<String> {
+    let ctx = ::resolve_base::context::MemoryContext::default();
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &ctx, memo: &memo };
+    let r = source_ref("here", "here", "here", "f", "src/lib.rs", ReferenceKind::Edge(EdgeKind::Calls));
+    rust_path_return(callee, 0, 0, &r, cx).map(|w| w.text)
+}
+
+#[test]
+fn zut_outside_nonconstructing_function_has_no_value() {
+    assert_eq!(unit_path_return("Arc::clone"), None);
+}
+
+#[test]
+fn zut_outside_new_returns_owner() {
+    assert_eq!(unit_path_return("Arc::new").as_deref(), Some("Arc"));
+}
+
+#[test]
+fn zut_outside_with_capacity_returns_owner() {
+    assert_eq!(unit_path_return("Vec::with_capacity").as_deref(), Some("Vec"));
+}
+
 mod integration {
     use super::*;
 

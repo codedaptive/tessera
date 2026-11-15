@@ -44,6 +44,49 @@ fn call_text(callee: &str, args: &str, unwraps: usize) -> Option<String> {
     rust_call_value_type((callee, args), (unwraps, 0), at, &scopes, &r, cx, 0).map(|t| t.text)
 }
 
+fn unit_call_text(callee: &str) -> Option<String> {
+    let ctx = ::resolve_base::context::MemoryContext::default();
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &ctx, memo: &memo };
+    let scopes = crate::rust::scopes::read_rust_scopes("here");
+    let r = source_ref("here", "here", "here", "f", "src/lib.rs", ReferenceKind::Edge(EdgeKind::Calls));
+    rust_call_value_type((callee, "x"), (0, 0), 0, &scopes, &r, cx, 0).map(|w| w.text)
+}
+
+#[test]
+fn zut_clone_parenthesized_local_is_not_typed_as_receiver() {
+    let src = "fn f(x: Item) { here(); }";
+    let mut ctx = ::resolve_base::context::MemoryContext::default();
+    ctx.add_disk_file("src/lib.rs", src);
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &ctx, memo: &memo };
+    let scopes = rust_scopes_of("src/lib.rs", cx).unwrap();
+    let at = src.find("here").unwrap();
+    let r = source_ref(src, "here", "clone", "f", "src/lib.rs", ReferenceKind::Edge(EdgeKind::Calls));
+    assert_eq!(super::rust_value_type::rust_value_type("(x)", at, &scopes, &r, cx, 0).map(|w| w.text).as_deref(), Some("Item"));
+    assert_eq!(rust_call_value_type(("(x).clone", ""), (0, 0), at, &scopes, &r, cx, 0).map(|w| w.text), None);
+}
+
+#[test]
+fn zut_callee_some_is_option() {
+    assert_eq!(unit_call_text("Some").as_deref(), Some("Option<_>"));
+}
+
+#[test]
+fn zut_callee_ok_is_result() {
+    assert_eq!(unit_call_text("Ok").as_deref(), Some("Result<_, _>"));
+}
+
+#[test]
+fn zut_callee_err_is_result() {
+    assert_eq!(unit_call_text("Err").as_deref(), Some("Result<_, _>"));
+}
+
+#[test]
+fn zut_callee_screaming_case_has_no_type() {
+    assert_eq!(unit_call_text("FOO"), None);
+}
+
 mod integration {
     use super::*;
 

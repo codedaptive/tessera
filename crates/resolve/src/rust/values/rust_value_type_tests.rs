@@ -111,6 +111,30 @@ fn a_value_past_the_depth_bound_has_no_type() {
     assert_eq!(type_of("x", 4), None);
 }
 
+fn unit_path_value(value: &str) -> Option<String> {
+    let ctx = ::resolve_base::context::MemoryContext::default();
+    let memo = RustMemo::default();
+    let cx = RustCx { ctx: &ctx, memo: &memo };
+    let scopes = crate::rust::scopes::read_rust_scopes("here");
+    let r = source_ref("here", "here", "here", "f", "src/lib.rs", ReferenceKind::Edge(EdgeKind::References));
+    rust_value_type(value, 0, &scopes, &r, cx, 0).map(|w| w.text)
+}
+
+#[test]
+fn zut_path_lowercase_last_segment_has_no_type() {
+    assert_eq!(unit_path_value("foo::bar"), None);
+}
+
+#[test]
+fn zut_path_screaming_last_segment_has_no_type() {
+    assert_eq!(unit_path_value("Foo::ONE"), None);
+}
+
+#[test]
+fn zut_path_bare_none_is_option() {
+    assert_eq!(unit_path_value("None").as_deref(), Some("Option<_>"));
+}
+
 mod integration {
     use super::*;
 
