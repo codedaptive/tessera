@@ -152,8 +152,8 @@ pub trait Vcs {
     /// which must be an object id (Failed otherwise, before anything runs); None when the revision has no file there,
     /// and None without running anything for a path beginning with `-`. Text, not bytes: the caller searches it for
     /// whole words, and the fork decodes it as UTF-8 with invalid bytes replaced, so a binary or non-UTF-8 file is
-    /// answered with U+FFFD in their place. A system that cannot answer keeps this default, Unavailable. No call site
-    /// yet: tools' orphans will ask it (S-121). The fork's pre-image read (orphans/index.ts:103, with its runner
+    /// answered with U+FFFD in their place. A system that cannot answer keeps this default, Unavailable. Tools' orphans
+    /// asks it for each changed file's pre-image (S-121). The fork's pre-image read (orphans/index.ts:103, with its runner
     /// shared/git.ts).
     fn file_at_revision(&self, _dir: &Path, _revision: &Revision, _path: &str) -> Result<Option<String>, VcsError> {
         Err(VcsError::Unavailable)

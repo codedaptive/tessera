@@ -27,6 +27,8 @@ mod layered_catalog_reads;
 mod layered_count_reads;
 mod layered_edge_reads;
 mod layered_edge_writes;
+mod layered_failed_references_from_nodes;
+mod layered_failed_references_named;
 mod layered_file_reads;
 mod layered_file_writes;
 mod layered_hidden_rows;
@@ -34,6 +36,7 @@ mod layered_index_layer;
 mod layered_metadata_writes;
 mod layered_node_reads;
 mod layered_page;
+mod layered_parsed_file_counts;
 mod layered_reference_reads;
 mod layered_reference_writes;
 mod layered_shadowed_reads;
@@ -115,6 +118,12 @@ mod layered_count_reads_tests;
 mod layered_edge_reads_tests;
 #[cfg(test)]
 mod layered_edge_writes_tests;
+#[cfg(test)]
+mod layered_failed_references_named_tests;
+#[cfg(test)]
+mod layered_failed_references_from_nodes_tests;
+#[cfg(test)]
+mod layered_parsed_file_counts_tests;
 #[cfg(test)]
 mod layered_file_reads_tests;
 #[cfg(test)]

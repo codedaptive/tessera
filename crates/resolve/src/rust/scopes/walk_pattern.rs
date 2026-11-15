@@ -2,8 +2,9 @@
 
 use std::collections::HashMap;
 
+use ::strip_comments::is_ident_char;
+
 use super::is_binding_name::is_binding_name;
-use super::is_ident_char::is_ident_char;
 use super::read_path::read_path;
 use super::rust_pattern_site::RustPatternSite;
 use super::simple_binding::simple_binding;

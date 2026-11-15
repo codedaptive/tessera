@@ -131,7 +131,7 @@ impl Vcs for GitVcs {
         git_content_ids(self.policy, dir, paths)
     }
 
-    /// `git_file_at_revision`; no call site yet (S-121).
+    /// `git_file_at_revision`; tools' orphans reads pre-images through it (S-121).
     fn file_at_revision(&self, dir: &Path, revision: &Revision, path: &str) -> Result<Option<String>, VcsError> {
         git_file_at_revision(self.policy, dir, revision, path)
     }
