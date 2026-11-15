@@ -1,3 +1,5 @@
+//! Lead allowance (index-status-writers): a bridge allowed past 150 lines because it only declares and re-exports
+//! this folder's files and their tests (small-files rule 3).
 //! Index: the cold build of one repository root into the store, from the fork's `ExtractionOrchestrator.indexAll`
 //! (`src/extraction/index.ts`). Discovery and extraction are `::source_files`' and `::extract`'s, the writes `::store`'s, the
 //! resolution `::resolve`'s; this module runs them in order on a bounded pool of threads. The pieces the sync
