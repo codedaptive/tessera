@@ -42,7 +42,6 @@ mod packages_named;
 mod parent_dir;
 mod part_parent;
 mod path_dependencies;
-mod posix_normalize;
 mod pub_package;
 mod read_dart_directives;
 mod read_dart_string;
@@ -104,8 +103,6 @@ mod parent_dir_tests;
 mod part_parent_tests;
 #[cfg(test)]
 mod path_dependencies_tests;
-#[cfg(test)]
-mod posix_normalize_tests;
 #[cfg(test)]
 mod read_dart_directives_tests;
 #[cfg(test)]
