@@ -1,5 +1,6 @@
 //! `rust_receiver_text`: receiver evidence is read at the original UTF-16 reference's byte boundary.
 
+use super::rust_field_chain_at::rust_field_chain_at;
 use crate::rust::modules::rust_ref_offset;
 use crate::rust::scope::rust_scoped_key;
 use crate::rust::scope::rust_scopes_of;
@@ -10,7 +11,7 @@ use crate::rust::scopes::RustScopes;
 use crate::rust::RustCx;
 use ::resolve_base::types::UnresolvedRef;
 
-fn args_end(s: &RustScopes, from: usize) -> Option<usize> {
+pub(super) fn args_end(s: &RustScopes, from: usize) -> Option<usize> {
     let mut p = skip_space(s.code.as_bytes(), from);
     if s.code.get(p..)?.starts_with("::") {
         p = skip_space(s.code.as_bytes(), p + 2);
@@ -29,8 +30,8 @@ fn args_end(s: &RustScopes, from: usize) -> Option<usize> {
 
 fn field_root(s: &RustScopes, from: usize) -> Option<(usize, bool)> {
     let b = s.code.as_bytes();
-    if b.get(from) == Some(&b'(') {
-        return Some((s.close.get(&from)? + 1, true));
+    if b.get(from) == Some(&b'(') { // a whole field chain only (name-matcher.ts:29719-29731)
+        return rust_field_chain_at(s, from, s.close.get(&from)? + 1).map(|(e, _, t)| (e, t));
     }
     let mut p = from;
     let mut last = ident_at(&s.code, p)?;
