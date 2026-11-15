@@ -4,8 +4,9 @@
 //! workcrews/resolve/ledger/reports/js-self-target-for-orc.md, "RIT cases for Nagatha". A `rit_` (rule 11, S-155):
 //! extract's JavaScript extractor makes the nodes and references, and resolve binds them.
 //!
-//! Cases 1-4 (TypeScript `this.<field>` receivers) are held (Orc #11321): a real index leaves `this.next.register`
-//! unresolved, so the rule is never reached for them (integration/Nagatha/ledger/reports/js-self-target-rit-blocked.md).
+//! Cases 1 and 4 (TypeScript receivers that are not the caller) are below. Cases 2 and 3 (`this.<field>` kept) are held
+//! (Orc #11321): a real index leaves `this.next.register` unresolved, so the rule is never reached for them
+//! (integration/Nagatha/ledger/reports/js-self-target-rit-blocked.md); they come with resolve-ts-this-field-call.
 
 use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
@@ -33,4 +34,30 @@ fn rit_javascript_self_is_the_caller_only_when_the_file_binds_it_to_this() {
     let bound = "var self = this;\nclass Service {\n    register() {\n        self.register();\n    }\n}\n";
     let g = Graph::index(&[("src/service.js", bound)]);
     assert!(register_calls_itself(&g, "src/service.js"));
+}
+
+/// The references named `name` that nothing resolved.
+fn unresolved_named(g: &Graph, name: &str) -> usize {
+    g.failed().iter().filter(|r| r.reference_name == name).count()
+}
+
+/// Case 1: in TypeScript, `scheduler.shared.register()` is a call on another object; it gives `Service::register` no
+/// self edge. The fork leaves the call unresolved, and so does Tessera.
+#[test]
+fn rit_typescript_call_on_another_objects_member_is_not_a_self_call() {
+    let src = "class Service {\n    register() {\n        scheduler.shared.register();\n    }\n}\n";
+    let g = Graph::index(&[("src/service.ts", src)]);
+    assert!(!register_calls_itself(&g, "src/service.ts"));
+    assert_eq!(g.failed().len(), 1, "the one call stays unresolved: {:?}", g.failed());
+}
+
+/// Case 4: in TypeScript, `this.a.b.register()` with `a: Service` is two links from the caller, which never count as
+/// the caller's own object, so the self edge is refused. The index records the call under the bare name `register`,
+/// which only `Service::register` carries: the reference reaching `failed` is the rule refusing it.
+#[test]
+fn rit_typescript_two_links_from_this_are_not_a_self_call() {
+    let src = "class Service {\n    a: Service;\n    b: Service;\n    register() {\n        this.a.b.register();\n    }\n}\n";
+    let g = Graph::index(&[("src/service.ts", src)]);
+    assert!(!register_calls_itself(&g, "src/service.ts"));
+    assert_eq!(unresolved_named(&g, "register"), 1, "the call is refused, not missing: {:?}", g.failed());
 }
