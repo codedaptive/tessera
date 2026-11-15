@@ -2,9 +2,16 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 use ::resolve::store_driver::StoreResolution;
+use ::resolve::synthesis::synth_passes;
 use ::store::{GraphCounts, StoreError};
 
-use super::{new_index_result, synthesis_step, IndexResult, ResolutionOutcome};
+use super::{new_index_result, synthesis_step, IndexPhase, IndexProgress, IndexResult, ResolutionOutcome};
+
+#[derive(Debug, PartialEq, Eq)]
+enum Event {
+    Progress(IndexProgress),
+    Call(&'static str),
+}
 
 fn resolved_result() -> IndexResult {
     let mut result = new_index_result(4, 1.0);
@@ -20,12 +27,79 @@ fn resolved_result() -> IndexResult {
 }
 
 #[test]
+fn linking_progress_surrounds_successful_synthesis_before_settle() {
+    let mut result = resolved_result();
+    let events = RefCell::new(Vec::new());
+    let total = synth_passes().len();
+    synthesis_step(
+        &mut result,
+        &mut |progress| events.borrow_mut().push(Event::Progress(progress.clone())),
+        || { events.borrow_mut().push(Event::Call("synthesize")); Ok(3) },
+        || { events.borrow_mut().push(Event::Call("settle")); Ok(()) },
+        || { events.borrow_mut().push(Event::Call("edge_count")); Ok(12) },
+    );
+
+    assert_eq!(*events.borrow(), [
+        Event::Progress(IndexProgress { phase: IndexPhase::Linking, current: 0, total, current_file: None }),
+        Event::Call("synthesize"),
+        Event::Progress(IndexProgress { phase: IndexPhase::Linking, current: total, total, current_file: None }),
+        Event::Call("settle"),
+        Event::Call("edge_count"),
+    ]);
+}
+
+#[test]
+fn linking_total_is_the_ported_synthesis_pass_count() {
+    let mut result = resolved_result();
+    let mut reports = Vec::new();
+    synthesis_step(
+        &mut result,
+        &mut |progress| reports.push(progress.clone()),
+        || Ok(3),
+        || Ok(()),
+        || Ok(12),
+    );
+
+    assert_eq!(reports.len(), 2);
+    assert_eq!(reports[0].total, synth_passes().len());
+    assert_eq!(reports[1].total, synth_passes().len());
+}
+
+#[test]
+fn linking_progress_stops_after_synthesis_error() {
+    let mut result = resolved_result();
+    let events = RefCell::new(Vec::new());
+    synthesis_step(
+        &mut result,
+        &mut |progress| events.borrow_mut().push(Event::Progress(progress.clone())),
+        || {
+            events.borrow_mut().push(Event::Call("synthesize"));
+            Err(StoreError::NoIndex { path: "x".into() })
+        },
+        || { events.borrow_mut().push(Event::Call("settle")); Ok(()) },
+        || { events.borrow_mut().push(Event::Call("edge_count")); Ok(12) },
+    );
+
+    assert_eq!(*events.borrow(), [
+        Event::Progress(IndexProgress {
+            phase: IndexPhase::Linking,
+            current: 0,
+            total: synth_passes().len(),
+            current_file: None,
+        }),
+        Event::Call("synthesize"),
+        Event::Call("edge_count"),
+    ]);
+}
+
+#[test]
 fn successful_synthesis_updates_statistics_and_edge_delta_in_order() {
     let mut result = resolved_result();
     result.success = true;
     let calls = RefCell::new(Vec::new());
     synthesis_step(
         &mut result,
+        &mut |_| {},
         || { calls.borrow_mut().push("synthesize"); Ok(3) },
         || { calls.borrow_mut().push("settle"); Ok(()) },
         || { calls.borrow_mut().push("edge_count"); Ok(12) },
@@ -47,7 +121,7 @@ fn successful_synthesis_updates_statistics_and_edge_delta_in_order() {
 #[test]
 fn written_count_is_independent_of_the_edge_delta() {
     let mut result = resolved_result();
-    synthesis_step(&mut result, || Ok(5), || Ok(()), || Ok(12));
+    synthesis_step(&mut result, &mut |_| {}, || Ok(5), || Ok(()), || Ok(12));
 
     assert_eq!(result.edges_created, 9);
     let ResolutionOutcome::Ran(run) = &result.resolution else {
@@ -59,7 +133,7 @@ fn written_count_is_independent_of_the_edge_delta() {
 #[test]
 fn falling_store_edge_count_saturates_the_delta_at_zero() {
     let mut result = resolved_result();
-    synthesis_step(&mut result, || Ok(3), || Ok(()), || Ok(8));
+    synthesis_step(&mut result, &mut |_| {}, || Ok(3), || Ok(()), || Ok(8));
 
     assert_eq!(result.edges_created, 7);
     let ResolutionOutcome::Ran(run) = &result.resolution else {
@@ -76,6 +150,7 @@ fn synthesis_error_still_counts_partial_edges_and_warns() {
     let calls = RefCell::new(Vec::new());
     synthesis_step(
         &mut result,
+        &mut |_| {},
         || { calls.borrow_mut().push("synthesize"); Err(StoreError::NoIndex { path: "x".into() }) },
         || { calls.borrow_mut().push("settle"); Ok(()) },
         || { calls.borrow_mut().push("edge_count"); Ok(12) },
@@ -98,6 +173,7 @@ fn edge_count_error_keeps_synthesis_statistics_and_warns() {
     let calls = RefCell::new(Vec::new());
     synthesis_step(
         &mut result,
+        &mut |_| {},
         || { calls.borrow_mut().push("synthesize"); Ok(3) },
         || { calls.borrow_mut().push("settle"); Ok(()) },
         || { calls.borrow_mut().push("edge_count"); Err(StoreError::NoIndex { path: "y".into() }) },
@@ -124,6 +200,7 @@ fn settle_error_warns_and_still_counts_edges() {
     let calls = RefCell::new(Vec::new());
     synthesis_step(
         &mut result,
+        &mut |_| {},
         || { calls.borrow_mut().push("synthesize"); Ok(3) },
         || { calls.borrow_mut().push("settle"); Err(StoreError::NoIndex { path: "flag".into() }) },
         || { calls.borrow_mut().push("edge_count"); Ok(12) },
@@ -148,6 +225,7 @@ fn settle_warning_precedes_edge_count_warning() {
     let calls = RefCell::new(Vec::new());
     synthesis_step(
         &mut result,
+        &mut |_| {},
         || { calls.borrow_mut().push("synthesize"); Ok(3) },
         || { calls.borrow_mut().push("settle"); Err(StoreError::NoIndex { path: "flag".into() }) },
         || { calls.borrow_mut().push("edge_count"); Err(StoreError::NoIndex { path: "edges".into() }) },
@@ -175,6 +253,7 @@ fn both_errors_produce_separate_warnings() {
     let calls = RefCell::new(Vec::new());
     synthesis_step(
         &mut result,
+        &mut |_| {},
         || { calls.borrow_mut().push("synthesize"); Err(StoreError::NoIndex { path: "x".into() }) },
         || { calls.borrow_mut().push("settle"); Ok(()) },
         || { calls.borrow_mut().push("edge_count"); Err(StoreError::NoIndex { path: "y".into() }) },
@@ -203,6 +282,7 @@ fn not_run_resolution_skips_synthesis_without_changing_result() {
     let before = result.clone();
     synthesis_step(
         &mut result,
+        &mut |_| panic!("progress must not be reported"),
         || panic!("synthesis must not run"),
         || panic!("settle must not run"),
         || panic!("edge count must not run"),
@@ -217,6 +297,7 @@ fn failed_resolution_skips_synthesis_without_changing_result() {
     let before = result.clone();
     synthesis_step(
         &mut result,
+        &mut |_| panic!("progress must not be reported"),
         || panic!("synthesis must not run"),
         || panic!("settle must not run"),
         || panic!("edge count must not run"),
