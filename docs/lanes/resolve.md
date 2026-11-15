@@ -15,8 +15,14 @@ names, and turn each link into an edge. Strategies run in the fork's order, and 
    to its own caller (FO-3). A function used as a value (`function_ref`) has its own matcher; in Swift it reaches
    only a method of the type around it (FO-3).
 
-Every answer then passes the gates of `resolve_one`, in order: the imports target, the Go target kind (FO-10), Swift
-type visibility, generic parameters and Rust scope.
+A Dart chain link (a later link of a chain, `a.withEmail(e).withPassword(p)`, which arrives bare) returns nothing
+before the pre-filter, the function-ref path and the frameworks (`resolve_one_inner`): the fork binds it through its typed `matchDartChainLink`,
+which is not ported (FO-9c; FO-9d ports it).
+
+Every answer then passes the gates of `resolve_one` (`driver/gate_answer.rs`), in order: the imports target, the
+`#define` target (FO-9), the Go target kind (FO-10), Swift type visibility, generic parameters, the Dart local gate
+(`gateDartLocal`, dart-local-scope.ts:50-676, FO-9c) and Rust scope; last, a Dart `references` answer whose target is
+the reference's own source is dropped (index.ts:1632-1636, FO-9c).
 
 Built so far (feature `resolve-core`): the framework, the ES-module family's import resolution (TypeScript, JavaScript,
 TSX, JSX, ArkTS, Svelte, Vue, Astro), tsconfig/jsconfig aliases, workspace packages and exact/qualified-name matching;
@@ -176,7 +182,7 @@ to both products, it brings its guards.
   ceiling and the per-language candidate filters (`exact_name_filters/`, fork name-matcher.ts:14501-14687, FO-9: a
   C/C++ call named like a project `#define` keeps functions and methods, a receiver-less JS-family or Go call and a
   bare R call reach no type member, a bare PHP call a function, a bare Lua/Luau call no table method; Dart and Scala
-  scope in `dart_scope/` and `scala_scope/`; the C# and Dart library filters are NOT YET PORTED, FO-9b), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
+  scope in `dart_scope/` and `scala_scope/`; and the C# and Dart library filters, FO-9b), `find_best_match` scoring (same-file 0.9, uniquely closest copy 0.8, path proximity 0.7, else 0.4), the
   language gate; and the shared instance-method machinery, wired for Swift only (`match_reference`'s
   `has_receiver_strategies`; every other language keeps `match_class_method` until its feature ports its guards).
   `match_reference` refuses a Swift answer that is the caller itself when the call is written on another receiver
@@ -206,7 +212,8 @@ to both products, it brings its guards.
   - `fuzzy/` `match_fuzzy`: after exact name, for Swift, Objective-C and Rust only (`has_fuzzy_match`), the one
     callable of the name that passes the Swift, Objective-C or Rust site filters, at 0.5 (0.3 from another language), when it is visible
     and lexically reachable.
-- `driver/` fork `index.ts` core: the pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
+- `driver/` fork `index.ts` core: the Dart chain-link return (nothing, before everything below; FO-9c), the
+  pre-filter (`has_any_possible_match`), `resolve_one` (import answer from 0.9 returns;
   otherwise the import answer and the name match compete, the name match only when `is_visible_across_files` admits its
   target; then the imports gate: an `imports` answer is dropped when its target is the file's own import
   statement or a kind no language imports, a member such as a property, field, method, enum member or parameter, fork
@@ -377,7 +384,8 @@ language-neutral rules; every other language's branches of `matchMethodCall`, `r
 `resolveMethodOnType`'s `preferredFqn` (import FQNs) says nothing for Swift and is not ported; the fork's per-context memos of
 the receiver readers (`INFER_SCAN_STATES`, `MEMBER_TYPE_MEMO`, `MEMBER_LINES`, `INHERITED_METHODS`, …) change no answer and
 are not kept; Objective-C's typed receivers (`objcMemberReceiverType`, `objcReceiverReaches`) and `matchDottedCallChain`'s
-Objective-C, Go, Dart and Pascal branches are not ported; the Swift and Objective-C site readers keep no per-context memo
+Objective-C, Go, Dart and Pascal branches are not ported; Dart's typed chain reader `matchDartChainLink`
+(name-matcher.ts:5382-6352) and `isDartLocallyBound` (dart-local-scope.ts:85-88) are not ported (FO-9d); the Swift and Objective-C site readers keep no per-context memo
 (the fork's `SWIFT_DECLS`, `SWIFT_HIERARCHIES`, `OBJC_SUPERS`) and re-read per reference; `swiftExtensionOnlyNames` is not
 needed (the trait's `get_unresolved_supertype_names` lists every name). The fork refuses a call written on another
 receiver that matched its own caller in every language (name-matcher.ts:32275); here only Swift does, and
