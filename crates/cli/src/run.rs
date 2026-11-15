@@ -42,7 +42,7 @@ pub fn run(args: Vec<String>) -> i32 {
         eprintln!(
             "Usage: {PROGRAM_NAME} serve --mcp [--focus <dir>]... [-p <path>] | {PROGRAM_NAME} daemon [--stop] | {PROGRAM_NAME} \
 botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} builder | {PROGRAM_NAME} init|uninit|index|sync [path] \
-| {PROGRAM_NAME} node|files|callers|callees|impact|grep|blast|suspects [args]"
+| {PROGRAM_NAME} node|files|callers|callees|impact [args]"
         );
         return 1;
     };
