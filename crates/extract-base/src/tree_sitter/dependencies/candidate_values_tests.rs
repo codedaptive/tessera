@@ -22,3 +22,25 @@ fn parameter_storage_and_destructuring_do_not_capture_aliases() {
         .is_empty());
     });
 }
+
+/// The rhs texts a Lua `assignment_statement` (Rhs mode, no field) captures in `source`.
+fn lua_rhs_texts(source: &str) -> Vec<String> {
+    with_tree("lua", source, |root| {
+        candidate_values(find(root, "assignment_statement"), CaptureMode::Rhs, None, source)
+            .into_iter()
+            .map(|n| source[n.byte_range()].to_string())
+            .collect()
+    })
+}
+
+// A non-ASCII char like `é` separates the tail in the fork and here, so the tail of `t.préfixe` is `fixe`.
+#[test]
+fn zut_rhs_tail_after_multibyte_separator_equal_to_the_rhs_captures_nothing() {
+    assert!(lua_rhs_texts("t.préfixe = fixe").is_empty());
+}
+
+#[test]
+fn zut_rhs_tail_after_multibyte_separator_other_rhs_is_captured() {
+    assert_eq!(lua_rhs_texts("t.préfixe = other"), ["other"]);
+    assert_eq!(lua_rhs_texts("local préfixe = \"café\""), ["\"café\""]);
+}
