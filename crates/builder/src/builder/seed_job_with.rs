@@ -12,8 +12,8 @@ use crate::QueuedJob;
 use ::store::Store;
 use ::watch_sync::WatchSyncError;
 
-/// The job's outcome, then the target leaves `building` and the change is announced.
-/// `seed_job` passes the real seed, registration and common-dir lookup; tests pass fakes.
+/// Runs the `seed` job as `seed_job` describes and returns its outcome; then the target leaves `building` and the
+/// change is announced. `seed_job` passes the real seed, registration and common-dir lookup; tests pass fakes.
 pub(super) fn seed_job_with<S, R, C>(
     shared: &ServiceShared,
     job: &QueuedJob,
