@@ -16,6 +16,8 @@ mod extract_csharp_primary_ctor_param_refs;
 mod extract_csharp_type_refs;
 mod extract_dart_type_refs;
 mod extract_dart_alias_refs;
+mod dart_type_alias_name;
+pub(crate) use dart_type_alias_name::dart_type_alias_name;
 mod extract_field;
 mod extract_go_interface_methods;
 mod extract_go_struct_field_refs;
@@ -46,6 +48,8 @@ mod extract_csharp_primary_ctor_param_refs_tests;
 mod extract_csharp_type_refs_tests;
 #[cfg(test)]
 mod extract_dart_alias_refs_tests;
+#[cfg(test)]
+mod dart_type_alias_name_tests;
 #[cfg(test)]
 mod extract_dart_type_refs_tests;
 #[cfg(test)]

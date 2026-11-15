@@ -1,7 +1,7 @@
 //! Static-member and value reads, `Enum.value`, `Type.CONST`, `Foo::BAR` (f2b04c92 tree-sitter.ts:6737-6845).
 
 use super::super::ExtractorContext;
-use super::{dart_misparsed_generic_call, peel_swift_call_wrappers};
+use super::{dart_misparsed_generic_call, dart_receiver_of, peel_swift_call_wrappers};
 use ::shared::EdgeKind;
 use ::shared::Language;
 use ::tree_sitter::Node;
@@ -168,21 +168,4 @@ impl ExtractorContext<'_> {
 fn is_capitalized_name(text: &str) -> bool {
     text.starts_with(|c: char| c.is_ascii_uppercase())
         && text.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-}
-
-/// The receiver of a Dart member access `selector`: the node in front of it past comments, or the end of an arrow
-/// body when the grammar ended the arrow in front of a generic call (languages/dart.ts:150-178).
-fn dart_receiver_of(selector: Node) -> Option<Node> {
-    let mut prev = selector.prev_named_sibling();
-    while let Some(p) = prev.filter(|p| matches!(p.kind(), "comment" | "documentation_comment")) {
-        prev = p.prev_named_sibling();
-    }
-    let body = prev
-        .filter(|p| p.kind() == "function_expression")
-        .and_then(|p| p.named_child(p.named_child_count().checked_sub(1)?))
-        .filter(|b| b.kind() == "function_expression_body");
-    match body {
-        Some(body) => body.named_child(body.named_child_count().checked_sub(1)?),
-        None => prev,
-    }
 }

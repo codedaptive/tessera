@@ -19,6 +19,17 @@ fn defer_fallback_classify_method_in_delegates_to_legacy_hook() {
     assert_eq!(LegacyMethod.classify_method_in(tree.root_node(), "class A {}"), Some(NodeKind::Function));
 }
 
+#[test]
+fn zut_misparsed_function_and_member_read_default_to_nothing_whatever_the_source() {
+    let source = "class A { f() { a.b; } }";
+    let mut parser = ::tree_sitter::Parser::new();
+    parser.set_language(&tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()).unwrap();
+    let tree = parser.parse(source, None).unwrap();
+    let root = tree.root_node();
+    assert!(!().misparsed_function("f", root, source));
+    assert!(().member_read(root, None, source).is_none());
+}
+
 struct Preparse;
 impl LanguageHooks for Preparse {
     fn pre_parse<'a>(&self, source: &'a str, _path: &str) -> Cow<'a, str> {
