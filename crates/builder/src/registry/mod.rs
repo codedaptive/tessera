@@ -70,3 +70,15 @@ mod register_project_tests;
 mod registered_project_of_tests;
 #[cfg(test)]
 mod with_record_lock_tests;
+#[cfg(test)]
+mod list_registered_projects_tests;
+#[cfg(test)]
+mod pin_project_tests;
+#[cfg(test)]
+mod record_lock_wait_tests;
+#[cfg(test)]
+mod unpin_project_tests;
+#[cfg(test)]
+mod unregister_project_tests;
+#[cfg(test)]
+mod write_record_tests;

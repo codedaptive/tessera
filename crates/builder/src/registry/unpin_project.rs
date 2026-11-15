@@ -16,16 +16,26 @@ pub fn unpin_project(state_dir: &Path, root: &Path) -> io::Result<Option<Registe
     let canonical = canonical_path(root).to_string_lossy().into_owned();
     with_record_lock(state_dir, &canonical, LOCK_WAIT, || {
         let file = record_path(state_dir, &canonical);
-        let Some(mut rec) = std::fs::read_to_string(&file)
+        let Some(existing) = std::fs::read_to_string(&file)
             .ok()
             .and_then(|text| parse_record(&text, &canonical))
         else {
             return Ok(None);
         };
-        if rec.flags & PROJECT_FLAG_PINNED != 0 {
-            rec.flags &= !PROJECT_FLAG_PINNED;
+        let (rec, write) = unpinned_record(existing);
+        if write {
             write_record(&file, &rec)?;
         }
         Ok(Some(rec))
     })
+}
+
+/// `rec` with the pinned bit cleared, and whether it must be written: false when it was not pinned, which leaves it
+/// as it was.
+pub(super) fn unpinned_record(mut rec: RegisteredProject) -> (RegisteredProject, bool) {
+    if rec.flags & PROJECT_FLAG_PINNED == 0 {
+        return (rec, false);
+    }
+    rec.flags &= !PROJECT_FLAG_PINNED;
+    (rec, true)
 }

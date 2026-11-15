@@ -20,12 +20,26 @@ pub fn pin_project(state_dir: &Path, root: &Path) -> io::Result<RegisteredProjec
         let existing = std::fs::read_to_string(&file)
             .ok()
             .and_then(|text| parse_record(&text, &canonical));
-        let pinned = existing.as_ref().is_some_and(|e| e.flags & PROJECT_FLAG_PINNED != 0);
-        let mut rec = merge_record(existing, &canonical, &RegisterOptions::default(), &now_iso());
-        if !pinned {
-            rec.flags |= PROJECT_FLAG_PINNED;
+        let (rec, write) = pinned_record(existing, &canonical, &now_iso());
+        if write {
             write_record(&file, &rec)?;
         }
         Ok(rec)
     })
+}
+
+/// `existing` (or, when None, a new record for `canonical_root` registered at `now_iso`; `merge_record` with no
+/// options) with the pinned bit set, and whether it must be written: false only when `existing` was already pinned,
+/// which leaves it as it was.
+pub(super) fn pinned_record(
+    existing: Option<RegisteredProject>,
+    canonical_root: &str,
+    now_iso: &str,
+) -> (RegisteredProject, bool) {
+    let mut rec = merge_record(existing, canonical_root, &RegisterOptions::default(), now_iso);
+    if rec.flags & PROJECT_FLAG_PINNED != 0 {
+        return (rec, false);
+    }
+    rec.flags |= PROJECT_FLAG_PINNED;
+    (rec, true)
 }

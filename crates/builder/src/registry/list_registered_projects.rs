@@ -11,10 +11,19 @@ pub fn list_registered_projects(state_dir: &Path) -> Vec<RegisteredProject> {
     let Ok(entries) = std::fs::read_dir(registry_dir(state_dir)) else {
         return Vec::new();
     };
-    let mut records: Vec<RegisteredProject> = entries
-        .flatten()
-        .filter(|entry| entry.file_name().to_string_lossy().ends_with(".json"))
-        .filter_map(|entry| std::fs::read_to_string(entry.path()).ok())
+    valid_records_by_root(
+        entries
+            .flatten()
+            .filter(|entry| entry.file_name().to_string_lossy().ends_with(".json"))
+            .filter_map(|entry| std::fs::read_to_string(entry.path()).ok()),
+    )
+}
+
+/// The records among `texts` that `parse_record` accepts against the string `root` each names, sorted by root; a
+/// text that is not JSON, names no string root, or fails `parse_record` is dropped.
+pub(super) fn valid_records_by_root(texts: impl IntoIterator<Item = String>) -> Vec<RegisteredProject> {
+    let mut records: Vec<RegisteredProject> = texts
+        .into_iter()
         .filter_map(|text| {
             let value: Value = serde_json::from_str(&text).ok()?;
             parse_record(&text, value.get("root")?.as_str()?)

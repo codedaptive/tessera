@@ -10,10 +10,16 @@ use std::path::Path;
 pub fn unregister_project(state_dir: &Path, root: &Path) -> io::Result<bool> {
     let canonical = canonical_path(root).to_string_lossy().into_owned();
     with_record_lock(state_dir, &canonical, LOCK_WAIT, || {
-        match std::fs::remove_file(record_path(state_dir, &canonical)) {
-            Ok(()) => Ok(true),
-            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(false),
-            Err(e) => Err(e),
-        }
+        removal_outcome(std::fs::remove_file(record_path(state_dir, &canonical)))
     })
+}
+
+/// What removing a record file reports: true when it was removed, false when there was none (`NotFound`); any other
+/// error is returned as it is.
+pub(super) fn removal_outcome(removal: io::Result<()>) -> io::Result<bool> {
+    match removal {
+        Ok(()) => Ok(true),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(e),
+    }
 }
