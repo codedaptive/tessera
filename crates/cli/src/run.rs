@@ -12,6 +12,7 @@ use ::cli_host::serve_command;
 use ::cli_host::worktree_hook_command;
 use ::server_host::proxy::current_parent_pid;
 use ::shared::PROGRAM_NAME;
+use crate::cwd_route::{cwd_route, CwdCommand};
 use crate::registry::tool_registry;
 use std::io::IsTerminal;
 
@@ -25,8 +26,10 @@ use std::io::IsTerminal;
 /// JSON value. `worktree-hook` runs the hook on stdio. `builder` runs the index builder of the state dir on
 /// stdio until stdin closes (the process the server's `BuilderClient` starts). `init`, `uninit`, `index` and
 /// `sync` maintain a project's index through owner APIs. `node`, `files`, `callers`, `callees`, `impact` and `query`
-/// navigate an existing index; `status` reports an index's statistics and `checkpoint` its freshness; each accepts
-/// `-h` or `--help` for command help. Every exact `--color` or
+/// navigate an existing index; `status` reports an index's statistics, `checkpoint` its freshness and `unlock` repairs
+/// its lock file; each accepts `-h` or `--help` for command help. `version` prints the version; `-v` and `-version`
+/// print it whatever follows them (the fork's intercept, codegraph.ts:170-173), and so do `--version` and `-V`
+/// (commander's `.version()`, codegraph.ts:163-168, :225). Every exact `--color` or
 /// `--no-color` token is removed before dispatch. No command prints usage to stderr; an unknown command or option
 /// prints an error to stderr. Both return 1.
 pub fn run(args: Vec<String>) -> i32 {
@@ -51,6 +54,9 @@ botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} build
 }
 
 fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
+    if let Some((named, args)) = cwd_route(command, args) {
+        return run_in_cwd(named, &args);
+    }
     match command {
         "botlink" => {
             let cwd = std::env::current_dir().ok();
@@ -68,8 +74,6 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         "init" | "uninit" | "index" | "sync" => run_maintenance(command, args, env),
         "serve" => run_serve(args, env),
         "node" | "files" | "callers" | "callees" | "impact" | "query" => run_navigation(command, args),
-        "status" => run_in_cwd(::cli_index::status_command, args),
-        "checkpoint" => run_in_cwd(::cli_nav::checkpoint_command::checkpoint_command, args),
         _ => {
             if command.starts_with('-') {
                 eprintln!("error: unknown option '{command}'");
@@ -95,9 +99,6 @@ fn run_navigation(command: &str, args: &[String]) -> i32 {
         1
     })
 }
-
-/// A command that takes the working directory, the terminal's glyphs, stdout and stderr (`status`, `checkpoint`).
-type CwdCommand = fn(&[String], &std::path::Path, &::cli_support::Glyphs, &mut dyn std::io::Write, &mut dyn std::io::Write) -> i32;
 
 /// Runs `command` from the working directory; one it cannot read is the error line and exit 1, as for navigation.
 fn run_in_cwd(command: CwdCommand, args: &[String]) -> i32 {
