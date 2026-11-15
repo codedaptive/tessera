@@ -33,14 +33,15 @@ The useful seams are deliberately smaller than the list of implementation files:
   `ToolCall` carries guarded arguments, absolute project path, anchor, focus and shared project table.
   `SessionCall` separately carries borrowed opaque session state, trusted builder presence, the session's
   own `ToolAllowlist` and an optional fresh-sync handle.
-- `protocol::{FreshSync, FreshSyncError}`: the handle a tool uses to have a root synced on demand (`sync_now`),
-  and why it did not sync.
+- `protocol::{FreshSync, FreshSyncError}`: the handle a tool uses to have a root synced on demand (`sync_now`,
+  or `sync_within` to return by a bound when the handle can race its sync), and why it did not sync.
 - `engine::Engine`: registry, open projects and optional builder shared by sessions.
 - `projects::{OpenProjects, ProjectOpener, ProjectHandle}`: open-on-demand table and handle contract.
   `ProjectHandle::root` identifies the canonical root; dropping the last reference closes the handle.
 - `builder::{ProjectBuilder, BuilderOnDemand, BuilderFreshSync}`: `ensure`, `freshness`, `run_maintenance`, `sync`, `release`,
-  `stop`; `release` and `stop` return no outcome. `BuilderFreshSync` lends a `ProjectBuilder` to a tool as its
-  `FreshSync`. The adapter starts sync's client lazily, not during MCP initialization.
+  `stop`; `release` and `stop` return no outcome. `BuilderFreshSync` lends a shared `ProjectBuilder` to a tool as its
+  `FreshSync`; its `sync_within` runs the sync on its own thread and answers `Failed` when the builder has not
+  answered by the bound, leaving the sync running on the builder. The adapter starts sync's client lazily, not during MCP initialization.
 - `anchor::{resolve_repo_anchor, session_call_guard}`: launch-root discovery and required-path guard.
 - `anchor::{nearest_index_root, select_index_root_for_call}`: shared schema-aware index discovery and
   builder-aware selection, the only copy: CLI and server selection, tool-grep and tool-support use this public
