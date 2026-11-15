@@ -85,6 +85,8 @@ mod answer_key_tests;
 #[cfg(test)]
 mod check_correct_answers_tests;
 #[cfg(test)]
+mod cli_only_tools_tests;
+#[cfg(test)]
 mod cli_reference_tests;
 #[cfg(test)]
 mod compare_answer_dirs_tests;
