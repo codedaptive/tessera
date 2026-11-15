@@ -12,6 +12,7 @@ use ::cli_host::serve_command;
 use ::cli_host::worktree_hook_command;
 use ::server_host::proxy::current_parent_pid;
 use ::shared::PROGRAM_NAME;
+use crate::cwd_route::{cwd_route, CwdCommand};
 use crate::registry::tool_registry;
 use std::io::IsTerminal;
 
@@ -52,6 +53,9 @@ botlink ping|list|call|rpc | {PROGRAM_NAME} worktree-hook | {PROGRAM_NAME} build
 }
 
 fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
+    if let Some((named, args)) = cwd_route(command, args) {
+        return run_in_cwd(named, &args);
+    }
     match command {
         "botlink" => {
             let cwd = std::env::current_dir().ok();
@@ -69,11 +73,6 @@ fn dispatch_command(command: &str, args: &[String], env: &ServeEnv) -> i32 {
         "init" | "uninit" | "index" | "sync" => run_maintenance(command, args, env),
         "serve" => run_serve(args, env),
         "node" | "files" | "callers" | "callees" | "impact" | "query" => run_navigation(command, args),
-        "status" => run_in_cwd(::cli_index::status_command, args),
-        "checkpoint" => run_in_cwd(::cli_nav::checkpoint_command::checkpoint_command, args),
-        "unlock" => run_in_cwd(::cli_index::unlock_command, args),
-        "version" => run_in_cwd(::cli_index::version_command, args),
-        "-v" | "-version" | "--version" | "-V" => run_in_cwd(::cli_index::version_command, &[]),
         _ => {
             if command.starts_with('-') {
                 eprintln!("error: unknown option '{command}'");
@@ -99,9 +98,6 @@ fn run_navigation(command: &str, args: &[String]) -> i32 {
         1
     })
 }
-
-/// A command that takes the working directory, the terminal's glyphs, stdout and stderr (`status`, `checkpoint`).
-type CwdCommand = fn(&[String], &std::path::Path, &::cli_support::Glyphs, &mut dyn std::io::Write, &mut dyn std::io::Write) -> i32;
 
 /// Runs `command` from the working directory; one it cannot read is the error line and exit 1, as for navigation.
 fn run_in_cwd(command: CwdCommand, args: &[String]) -> i32 {

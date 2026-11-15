@@ -41,37 +41,3 @@ fn status_and_checkpoint_each_reach_their_own_command() {
     assert_eq!(run(vec!["status".to_string(), missing.clone()]), 0);
     assert_eq!(run(vec!["checkpoint".to_string(), missing]), 1);
 }
-
-fn args(words: &[&str]) -> Vec<String> {
-    words.iter().map(|w| w.to_string()).collect()
-}
-
-#[test]
-fn zit_every_version_spelling_reaches_the_version_command() {
-    // Fork 4fdda779 __tests__/cli-version.test.ts: version, -v, -version, --version and -V. Before the arms each was
-    // an unknown command or option (1).
-    for spelling in ["version", "-v", "-version", "--version", "-V"] {
-        assert_eq!(run(args(&[spelling])), 0, "{spelling}");
-    }
-}
-
-#[test]
-fn zit_the_version_flags_ignore_what_follows_but_the_subcommand_does_not() {
-    // The fork intercepts -v and -version as the first argument before parsing (codegraph.ts:170-173); the
-    // `version` subcommand takes no arguments (version_command.rs).
-    assert_eq!(run(args(&["-v", "extra"])), 0);
-    assert_eq!(run(args(&["--version", "extra"])), 0);
-    assert_eq!(run(args(&["version", "extra"])), 1);
-}
-
-#[test]
-fn zit_a_trailing_v_is_the_subcommands_flag_not_the_version() {
-    // Fork cli-version.test.ts: `index -v <dir>` is index's --verbose; with no index under `/` it fails (1).
-    assert_eq!(run(args(&["index", "-v", "/tessera-cli-run-tests-no-index"])), 1);
-}
-
-#[test]
-fn zit_unlock_reaches_the_unlock_command() {
-    // Before the arm, `unlock` was an unknown command (1); its help needs no index and answers 0.
-    assert_eq!(run(args(&["unlock", "--help"])), 0);
-}

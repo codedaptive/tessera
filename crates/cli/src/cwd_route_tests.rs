@@ -1,0 +1,60 @@
+//! Which command a word reaches, read from what that command prints: the routing and the real commands together.
+
+use super::cwd_route::cwd_route;
+
+#[test]
+fn zut_words_that_are_not_cwd_commands_have_no_route() {
+    for word in ["index", "serve", "bogus", "-x", "--help"] {
+        assert!(cwd_route(word, &[]).is_none(), "{word}");
+    }
+}
+
+mod integration {
+    use super::super::cwd_route::cwd_route;
+    use ::cli_support::ASCII_GLYPHS;
+    use std::path::Path;
+
+    /// Runs what `word args` routes to, as `tessera` would, and returns its exit code, stdout and stderr.
+    fn routed(word: &str, args: &[&str]) -> (i32, String, String) {
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        let (named, args) = cwd_route(word, &args).unwrap_or_else(|| panic!("{word} has no route"));
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let code = named(&args, Path::new("/tessera-cli-route-tests-no-index"), &ASCII_GLYPHS, &mut out, &mut err);
+        (code, String::from_utf8(out).unwrap(), String::from_utf8(err).unwrap())
+    }
+
+    #[test]
+    fn zit_every_version_spelling_prints_exactly_the_version() {
+        // Fork 4fdda779 __tests__/cli-version.test.ts: version, -v, -version, --version and -V.
+        let version = format!("{}\n", env!("CARGO_PKG_VERSION"));
+        for spelling in ["version", "-v", "-version", "--version", "-V"] {
+            assert_eq!(routed(spelling, &[]), (0, version.clone(), String::new()), "{spelling}");
+        }
+    }
+
+    #[test]
+    fn zit_the_version_flags_ignore_what_follows_but_the_subcommand_does_not() {
+        // The fork intercepts -v and -version before parsing (codegraph.ts:170-173); `version` takes no arguments.
+        let version = format!("{}\n", env!("CARGO_PKG_VERSION"));
+        assert_eq!(routed("-v", &["extra"]), (0, version.clone(), String::new()));
+        assert_eq!(routed("--version", &["--bogus"]), (0, version, String::new()));
+        let (code, out, err) = routed("version", &["extra"]);
+        assert_eq!((code, out.as_str()), (1, ""));
+        assert!(err.starts_with("error: too many arguments for 'version'"), "{err}");
+    }
+
+    #[test]
+    fn zit_unlock_reaches_the_unlock_command() {
+        let (code, out, err) = routed("unlock", &["--help"]);
+        assert_eq!((code, err.as_str()), (0, ""));
+        assert!(out.starts_with("Usage: tessera unlock [options] [path]\n"), "{out}");
+    }
+
+    #[test]
+    fn zit_status_and_checkpoint_keep_their_own_commands() {
+        let (_, status_help, _) = routed("status", &["--help"]);
+        let (_, checkpoint_help, _) = routed("checkpoint", &["--help"]);
+        assert!(status_help.starts_with("Usage: tessera status"), "{status_help}");
+        assert!(checkpoint_help.starts_with("Usage: tessera checkpoint"), "{checkpoint_help}");
+    }
+}
