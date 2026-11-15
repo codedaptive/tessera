@@ -10,6 +10,7 @@ search = { path = "../search" }
 serde_json.workspace = true
 shared = { path = "../shared" }
 store = { path = "../store" }
+strip-comments = { path = "../strip-comments" }
 
 [dev-dependencies]
 shared = { path = "../shared", features = ["test-support"] }
