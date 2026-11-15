@@ -1,11 +1,12 @@
 //! `resolve_dart_uri`: the project files a Dart directive's URI names.
 
+use ::shared::posix_normalize;
+
 use super::library_cx::LibraryCx;
 use super::package_of_dir::package_of_dir;
 use super::packages_named::packages_named;
 use super::parent_dir::parent_dir;
 use super::path_dependencies::path_dependencies;
-use super::posix_normalize::posix_normalize;
 use super::pub_package::PubPackage;
 
 /// The project files a URI written in `from` names (fork `resolveDartUri`, `dart-libraries.ts:517-542`):

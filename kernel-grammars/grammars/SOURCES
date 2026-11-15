@@ -1,5 +1,5 @@
-# Grammars of languages the kernel lacks, vendored for S-113 (R-8, S-5 (2)). Each file is copied unchanged from the
-# named repository at the named commit. sha256 and size in bytes.
+# Grammars of languages the kernel lacks, vendored for S-113 and S-163 (R-8, S-5 (2)). Each file is copied unchanged
+# from the named repository at the named commit. sha256 and size in bytes.
 
 terraform: github.com/tree-sitter-grammars/tree-sitter-hcl, tag v1.2.0, commit fad991865fee927dd1de5e172fb3f08ac674d914, folder dialects/terraform/src
   parser.c             176fe15a6cf1b395662fa2cb6041b47989f4414f2f7733194425475a976c668e  611101
@@ -13,3 +13,28 @@ solidity: github.com/JoranHonig/tree-sitter-solidity, commit b239a95f94cfcc6e7b3
   parser.c             f247baf0dd98d45efe90220a6d49a0c6b2dcedbf2d642bb4169d44bf91e8ef03 2140109
   tree_sitter/parser.h 8e819abdeba5866bf1aaf6e7b97522241c903d94a18395c6a75ed02984270ee8    5534
   LICENSE              8844f0cc9b76b9c8a9d0251904eb7536b6bb9976e0ec577e8f27ab96d42523ef    1054
+
+objc: github.com/amaanq/tree-sitter-objc, tag v2.1.0, commit 62e61b6f5c0289c376d61a8c91faf6435cde9012, folder src (no scanner); the npm 2.1.0 package (gitHead dea2b2d6a1253c2f0f58b543c10d62edd2f860f2) has the same src tree
+  parser.c             5e49451fb32c3b8668750762ce9a2b5ccc2c09115ebb0a1b1872ab3922a8dfb7 43407441
+  tree_sitter/parser.h 83a7aebb8067b898fa0975e4c627148ec2407617865b42edc91537f6bf651591     5410
+  LICENSE              099c44248f8cf353123211318680e93465587c005a4b3730ce8cb5334de043d6     1101
+
+cfml, cfscript, cfquery: github.com/cfmleditor/tree-sitter-cfml, tag v0.26.29, commit 5279bde9b31d54efa68efb77a4b18ee9508518e4, folders cfml/src, cfscript/src, cfquery/src and common, kept in upstream's layout under grammars/cfml/ (the cfml and cfquery scanners include ../../common/scanner.h)
+  LICENSE                           7e17ba5e26b0438ca04ebf2d9e7931da3080509da6625e117f6feb943ecf767a     1098
+  common/scanner.h                  cf6ed3b2b1f6adce2710f32ca23548a2e04f1b8adf4c3fa6ec7441828b87d69b    63355
+  common/tag.h                      91421857a1e4039c365f42221dd5243990b668c58932a2fe31d0f99b3d547b66    11590
+  cfml/src/parser.c                 e8982b3ca6f8aebf96bbdb7da7cd8ebb864589bdb5848a1b41a179df1bbe300d 11180647
+  cfml/src/scanner.c                d908e93380b7c692fd7e7b972961e582f238cc717330f001c3d4d9b40979853e     1176
+  cfml/src/tree_sitter/alloc.h      b29c1c9fb7cc82f58c84b376df1297d6e2737a1d655fd356db0859e3c29c2fea      985
+  cfml/src/tree_sitter/array.h      31e60a1bff6f715afacce03b5b70efe42b58371b4f9595dd4af52a577ff9608c    13269
+  cfml/src/tree_sitter/parser.h     180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2     7624
+  cfscript/src/parser.c             5b1b2548cdfe4990b56863c5c829797e3b2a5d73e0f0b198d42ef4666d4a1c99 12864142
+  cfscript/src/scanner.c            72cb7798ad9e91d30172aec210cbaf9fa30c9de2bc2f97160722dff1677ac405    13573
+  cfscript/src/tree_sitter/alloc.h  b29c1c9fb7cc82f58c84b376df1297d6e2737a1d655fd356db0859e3c29c2fea      985
+  cfscript/src/tree_sitter/array.h  31e60a1bff6f715afacce03b5b70efe42b58371b4f9595dd4af52a577ff9608c    13269
+  cfscript/src/tree_sitter/parser.h 180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2     7624
+  cfquery/src/parser.c              bb550c3e1df1d9ed6819aa3850d62d748c861d00ed8a8fae122b954568570eb9 10422781
+  cfquery/src/scanner.c             db5f134af3292597d2e4ce3ecfd92c754dcab0358766092bf4e1a7a341467955     1188
+  cfquery/src/tree_sitter/alloc.h   b29c1c9fb7cc82f58c84b376df1297d6e2737a1d655fd356db0859e3c29c2fea      985
+  cfquery/src/tree_sitter/array.h   31e60a1bff6f715afacce03b5b70efe42b58371b4f9595dd4af52a577ff9608c    13269
+  cfquery/src/tree_sitter/parser.h  180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2     7624
