@@ -43,87 +43,91 @@ fn call(session: &crate::protocol::Session, path: &std::path::Path) -> Value {
     reply["result"].clone()
 }
 
-#[test]
-fn zit_only_control_peers_can_issue_index_write() {
-    let peers = ClientPeers {
-        pid: 5,
-        host_pid: None,
-        launch_dir: None,
-        focus: None,
-        tools: None,
-        control: true,
-    };
-    let line = json!({"jsonrpc":"2.0", "id":1, "method":"codegraph/indexWrite", "params":{"op":"bogus", "root":"/r"}}).to_string();
-    for (peers, expected) in [
-        (Some(&peers), json!({"code":-32602, "message":"Unknown op: bogus"})),
-        (Some(&ClientPeers { control: false, ..peers.clone() }), json!({"code":-32600, "message":"codegraph/indexWrite is only for the codegraph CLI"})),
-        (None, json!({"code":-32600, "message":"codegraph/indexWrite is only for the codegraph CLI"})),
-    ] {
-        let session = session_for_peers(peers, engine(), None);
-        let reply: Value = serde_json::from_str(&session.handle_line(&line).unwrap()).unwrap();
-        assert_eq!(reply["error"], expected);
+mod integration {
+    use super::*;
+
+    #[test]
+    fn zit_only_control_peers_can_issue_index_write() {
+        let peers = ClientPeers {
+            pid: 5,
+            host_pid: None,
+            launch_dir: None,
+            focus: None,
+            tools: None,
+            control: true,
+        };
+        let line = json!({"jsonrpc":"2.0", "id":1, "method":"codegraph/indexWrite", "params":{"op":"bogus", "root":"/r"}}).to_string();
+        for (peers, expected) in [
+            (Some(&peers), json!({"code":-32602, "message":"Unknown op: bogus"})),
+            (Some(&ClientPeers { control: false, ..peers.clone() }), json!({"code":-32600, "message":"codegraph/indexWrite is only for the codegraph CLI"})),
+            (None, json!({"code":-32600, "message":"codegraph/indexWrite is only for the codegraph CLI"})),
+        ] {
+            let session = session_for_peers(peers, engine(), None);
+            let reply: Value = serde_json::from_str(&session.handle_line(&line).unwrap()).unwrap();
+            assert_eq!(reply["error"], expected);
+        }
     }
-}
 
-#[test]
-fn zit_the_hello_gives_the_anchor_the_focus_and_the_told_allowlist() {
-    let tmp = TempDir::new("peers-session");
-    let repo = init_repo(&tmp.join("repo"));
-    let peers = ClientPeers {
-        pid: 1,
-        host_pid: None,
-        launch_dir: Some(repo.join("src")),
-        focus: Some(vec!["src/".into()]),
-        tools: Some("explore".into()),
-        control: false,
-    };
-    let session = session_for_peers(Some(&peers), engine(), Some("node"));
-    let answer: Value = serde_json::from_str(
-        call(&session, &repo)["content"][0]["text"]
-            .as_str()
-            .unwrap(),
-    )
-    .unwrap();
-    assert_eq!(answer, json!({"focus": ["src"], "root": repo}));
-    let refused = session_for_peers(
-        Some(&ClientPeers {
-            tools: Some("node".into()),
-            ..peers
-        }),
-        engine(),
-        None,
-    );
-    assert_eq!(
-        call(&refused, &repo)["content"][0]["text"],
-        json!(
-            "Error: Tool codegraph_explore is not enabled for this session (CODEGRAPH_MCP_TOOLS)"
+    #[test]
+    fn zit_the_hello_gives_the_anchor_the_focus_and_the_told_allowlist() {
+        let tmp = TempDir::new("peers-session");
+        let repo = init_repo(&tmp.join("repo"));
+        let peers = ClientPeers {
+            pid: 1,
+            host_pid: None,
+            launch_dir: Some(repo.join("src")),
+            focus: Some(vec!["src/".into()]),
+            tools: Some("explore".into()),
+            control: false,
+        };
+        let session = session_for_peers(Some(&peers), engine(), Some("node"));
+        let answer: Value = serde_json::from_str(
+            call(&session, &repo)["content"][0]["text"]
+                .as_str()
+                .unwrap(),
         )
-    );
-}
+        .unwrap();
+        assert_eq!(answer, json!({"focus": ["src"], "root": repo}));
+        let refused = session_for_peers(
+            Some(&ClientPeers {
+                tools: Some("node".into()),
+                ..peers
+            }),
+            engine(),
+            None,
+        );
+        assert_eq!(
+            call(&refused, &repo)["content"][0]["text"],
+            json!(
+                "Error: Tool codegraph_explore is not enabled for this session (CODEGRAPH_MCP_TOOLS)"
+            )
+        );
+    }
 
-#[test]
-fn zit_without_a_hello_there_is_no_anchor_and_the_process_allowlist_applies() {
-    let session = session_for_peers(None, engine(), Some("node"));
-    let text = call(&session, std::path::Path::new("/x"))["content"][0]["text"].clone();
-    assert!(
-        text.as_str()
-            .unwrap()
-            .contains("did not report the directory"),
-        "{text}"
-    );
-    let tmp = TempDir::new("peers-untold");
-    let repo = init_repo(&tmp.join("repo"));
-    let peers = ClientPeers {
-        pid: 1,
-        host_pid: None,
-        launch_dir: Some(repo.clone()),
-        focus: None,
-        tools: None,
-        control: false,
-    };
-    let untold = session_for_peers(Some(&peers), engine(), Some("node"));
-    assert_eq!(
-        call(&untold, &repo)["content"][0]["text"],
-        json!("Error: Tool codegraph_explore is disabled via CODEGRAPH_MCP_TOOLS")
-    );
+    #[test]
+    fn zit_without_a_hello_there_is_no_anchor_and_the_process_allowlist_applies() {
+        let session = session_for_peers(None, engine(), Some("node"));
+        let text = call(&session, std::path::Path::new("/x"))["content"][0]["text"].clone();
+        assert!(
+            text.as_str()
+                .unwrap()
+                .contains("did not report the directory"),
+            "{text}"
+        );
+        let tmp = TempDir::new("peers-untold");
+        let repo = init_repo(&tmp.join("repo"));
+        let peers = ClientPeers {
+            pid: 1,
+            host_pid: None,
+            launch_dir: Some(repo.clone()),
+            focus: None,
+            tools: None,
+            control: false,
+        };
+        let untold = session_for_peers(Some(&peers), engine(), Some("node"));
+        assert_eq!(
+            call(&untold, &repo)["content"][0]["text"],
+            json!("Error: Tool codegraph_explore is disabled via CODEGRAPH_MCP_TOOLS")
+        );
+    }
 }
