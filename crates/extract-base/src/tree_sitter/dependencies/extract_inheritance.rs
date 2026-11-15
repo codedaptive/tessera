@@ -42,7 +42,7 @@ impl ExtractorContext<'_> {
     }
 
     /// Every type a Dart type subtree names (languages/dart.ts pushDartTypeRefs 22-44).
-    fn link_dart_types(&mut self, node: Node, owner_id: &str) {
+    pub(crate) fn link_dart_types(&mut self, node: Node, owner_id: &str) {
         if node.kind() == "type_identifier" {
             if is_dart_type_name(node, self.source) {
                 self.link_from(
