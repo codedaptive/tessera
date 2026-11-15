@@ -16,8 +16,8 @@ use crate::index::detect_framework_names;
 /// 2184-2215, 2992-3013), against this build's `EXTRACTION_VERSION`. The frameworks detected now are those
 /// detection finds in `root` over the store's file paths, and detection runs only when the store holds the
 /// resolver's frameworks at index as a list of names. Nothing is written; a store error is returned as is. No test
-/// pins that here: a unit test's `Store` is a real temp file whose reads do not fail; only a corrupted file row
-/// (as in the sync `index_build_facts` test) makes `all_files` fail.
+/// pins that here: a unit test's `Store` is a real temp file whose reads do not fail. A failed query fails
+/// `all_files`, and so does a file row that does not decode (as the sync `index_build_facts` test shows).
 pub fn read_index_status_facts(store: &Store, root: &Path) -> Result<IndexStatusFacts, StoreError> {
     let index_state = store.metadata(INDEX_STATE_KEY)?;
     let indexed_with_version = store.metadata(INDEXED_WITH_VERSION_KEY)?;
