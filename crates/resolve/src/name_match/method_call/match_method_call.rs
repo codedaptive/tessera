@@ -20,8 +20,8 @@ use ::shared::Language;
 /// here with no edge unless a same-family node of that name is a type (`keeps_type_receiver_open`; for Rust, C# and
 /// Java only the fork's type kinds count, so an enum member or function named `Uuid` does not; fork :25211-25220);
 /// a Rust `module::function` path with a lowercase first segment (`fs::remove_file`, `task::spawn`) stops here too,
-/// since it names a function in a module, never a type's method (fork :25221-25225); then a receiver named after a class (`capitalized_receiver_strategy`); then a guess by the method's name
-/// (`method_name_strategy`).
+/// since it names a function in a module, never a type's method (fork :25221-25225); then a receiver named after a
+/// class (`capitalized_receiver_strategy`); then a guess by the method's name (`method_name_strategy`).
 ///
 /// Rust-exclusive self, typed-receiver and path decisions run before this strategy; an unread binding's line is
 /// retained for the shared inference. The caller enables this for Swift and Rust only, so the C# and Java arm of the

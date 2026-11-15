@@ -102,34 +102,30 @@ mod integration {
     }
 
     // Fork name-matcher.ts:25221-25225 refuses a lowercase Rust module path before name guessing.
-    // Fork name-matcher.ts:25211-25225.
     #[test]
     fn zit_rust_lowercase_module_path_is_not_a_method() {
         assert_eq!(shard_target(Language::Rust, "fs::remove_file"), None);
     }
 
     // Fork name-matcher.ts:25221-25225 also refuses an underscore-prefixed Rust module path.
-    // Fork name-matcher.ts:25211-25225.
     #[test]
     fn zit_rust_underscore_module_path_is_not_a_method() {
         assert_eq!(shard_target(Language::Rust, "_x::remove_file"), None);
     }
 
     // Fork name-matcher.ts:25221-25225 retains a Rust type-qualified method.
-    // Fork name-matcher.ts:25211-25225.
     #[test]
     fn zit_rust_type_path_keeps_its_method() {
         assert_eq!(shard_target(Language::Rust, "Shard::remove_file").as_deref(), Some("remove"));
     }
 
     // Fork name-matcher.ts:25221-25225 limits the module-path refusal to Rust.
-    // Fork name-matcher.ts:25211-25225.
     #[test]
     fn zit_non_rust_lowercase_path_can_guess_the_method() {
         assert_eq!(shard_target(Language::Swift, "fs::remove_file").as_deref(), Some("remove"));
     }
 
-    // Fork name-matcher.ts:25211-25225.
+    // Fork `matchMethodCall` takes only `receiver.method` and `Class::method` names (see `split_method_ref`).
     #[test]
     fn zit_a_name_that_is_no_member_call() {
         assert_eq!(reached("contains", 2), None);
