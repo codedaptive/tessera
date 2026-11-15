@@ -22,7 +22,7 @@ impl Holder {
 ];
 
 #[test]
-fn zit_field_clone_leaves_the_local_to_the_capitalized_receiver() {
+fn rit_field_clone_leaves_the_local_to_the_capitalized_receiver() {
     let g = Graph::index(FILES);
     let calls = g.out_of(|n| n.file_path == "src/main.rs" && n.name == "run", &[EdgeKind::Calls]);
     let methods: Vec<_> = calls.iter().filter(|(_, target)| target.name == "method").collect();

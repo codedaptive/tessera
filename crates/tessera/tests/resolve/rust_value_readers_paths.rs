@@ -4,7 +4,7 @@ use crate::support::e2e::Graph;
 use ::shared::EdgeKind;
 
 #[test]
-fn zit_path_constant_initializer_leaves_method_to_name_matching() {
+fn rit_path_constant_initializer_leaves_method_to_name_matching() {
     let g = Graph::index(&[
         ("Cargo.toml", "[package]\nname = \"app\"\nversion = \"0.1.0\"\n"),
         (

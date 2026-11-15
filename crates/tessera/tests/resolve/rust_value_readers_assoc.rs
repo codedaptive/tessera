@@ -28,13 +28,13 @@ fn opened(p: &str) {
 )];
 
 #[test]
-fn zit_assoc_arc_clone_leaves_the_receiver_to_the_name_guess() {
+fn rit_assoc_arc_clone_leaves_the_receiver_to_the_name_guess() {
     let g = Graph::index(FILES);
     assert_eq!(g.calls_at("src/lib.rs", "cloned"), ["src/lib.rs@6"]);
 }
 
 #[test]
-fn zit_assoc_outside_open_keeps_the_receiver_outside_the_project() {
+fn rit_assoc_outside_open_keeps_the_receiver_outside_the_project() {
     let g = Graph::index(FILES);
     assert!(g.calls_at("src/lib.rs", "opened").is_empty());
 }
