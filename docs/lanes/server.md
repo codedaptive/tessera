@@ -334,7 +334,8 @@ These are responsibility mappings, not claims that every fork feature is registe
 
 - **No `codegraph.lock` around writes (S-73, known difference 17):** `writer.pid` and `rebuild.pid` are Tessera's
   fence. `codegraph unlock` still repairs `.codegraph/codegraph.lock` exactly as the fork's does; that, with
-  `repairLock`, is server-cli-unlock. The copied-index rule (R-18 C4, server-lock-fork-delta) is ported.
+  `repairLock` (`repair_lock`), is `crates/cli-index/src/small_commands/` (server-cli-small). The copied-index rule
+  (R-18 C4, server-lock-fork-delta) is ported.
 - **No query worker pool (S-66):** tool calls run in the server process, so the fork's pool, its idle
   retirement to one worker and its 5-minute trim (query-pool.ts, query-worker.ts at 4fdda779) have no
   counterpart. The per-project idle close (`project_idle_timeout.rs`, 600 s, `CODEGRAPH_PROJECT_IDLE_TIMEOUT_MS`)
