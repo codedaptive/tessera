@@ -35,6 +35,30 @@ fn collect_answers(root: &Path, dir: &Path, answers: &mut BTreeSet<String>) {
 }
 
 #[test]
+fn zut_done1_has_64_rows_including_index_build() {
+    let parity = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
+    let queries = fs::read_to_string(parity.join("queries.tsv")).unwrap();
+    assert_eq!(row_answers(&queries).len() + 1, 64);
+}
+
+#[test]
+fn zut_done1_appends_the_five_cli_rows_with_exact_arguments() {
+    let parity = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
+    let queries = fs::read_to_string(parity.join("queries.tsv")).unwrap();
+    let rows: Vec<_> = queries.lines().filter(|line| !line.is_empty() && !line.starts_with('#')).collect();
+    assert!(rows.ends_with(&[
+        "checkpoint\tplain\t.",
+        "checkpoint\tfresh\t--fresh\t.",
+        "checkpoint\tjson\t-j\t.",
+        "cli-explore\tcodex-memory-file\tapps/mootx01/Sources/MootInstallerCore/CodexMemory.swift\t--max-files\t1",
+        "context\toutbox-insert\thow does the outbox store insert entries",
+        "affected\toutbox-store-depth1\tpackages/kits/ConvergenceKit/Sources/ConvergenceKit/Outbox/OutboxStore.swift\t-d\t1",
+        "implementations\tembedding-provider\tEmbeddingProvider",
+        "cycles\trepo",
+    ]), "unexpected final rows: {rows:?}");
+}
+
+#[test]
 fn golden_fork_has_exactly_one_answer_per_query_row() {
     let parity = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/parity");
     let fork = parity.join("golden/fork");
