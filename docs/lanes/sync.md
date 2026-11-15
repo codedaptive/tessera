@@ -412,8 +412,9 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
    `builder/seed_or_build.rs`, the fork's `seedOrBuild`, seed.ts:1120-1183): on a worktree with no index and an
    indexed sibling, ensure queues one `Seed` job and waits up to the open wait. It answers `ready` when the copy is
    done (the fork's server reads `seeded` as `ready`), `building` while it is still queued or running, and `none`
-   naming the worktree if the copy failed: never a cold build, and the next call tries the copy again. With no
-   sibling, or with `CODEGRAPH_NO_AUTO_SEED=1` (read per call, seed.ts:161-163), the cold build runs as before. `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
+   if the copy failed, naming the worktree unless another process gave it an index meanwhile (seed.ts:1080, :1091;
+   `seed_or_build.rs`): never a cold build, and the next call tries the copy again. With no sibling, or with
+   `CODEGRAPH_NO_AUTO_SEED=1` (read per call, `seedingDisabled`, seed.ts:150-153), the cold build runs as before. `HousekeepingHook` (`crates/builder/src/builder/housekeeping_hook.rs:1-8`) is kept by
    the service but not called; the timer and pass are not built.
 6. **The S-20 sweep.** The fork's orphan sweep (`src/index.ts:1733-1777` at 4fdda779, #1187) is ported as `sweep_step`
    (`crates/index/src/engine/sweep_step.rs`), but runs only after a first pass that ran: pending-only recovery on an
