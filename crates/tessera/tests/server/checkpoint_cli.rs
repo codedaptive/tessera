@@ -47,7 +47,7 @@ fn json_line(out: &str) -> Value {
 }
 
 #[test]
-fn a_synced_tree_counts_no_file_pending_and_is_fresh() {
+fn rit_a_synced_tree_counts_no_file_pending_and_is_fresh() {
     let tmp = indexed("checkpoint-synced");
     let root = tmp.path.join("repo");
     let (code, out, err) = checkpoint(&["-j"], &root);
@@ -57,7 +57,7 @@ fn a_synced_tree_counts_no_file_pending_and_is_fresh() {
 }
 
 #[test]
-fn one_edited_file_counts_one_pending_and_is_not_fresh() {
+fn rit_one_edited_file_counts_one_pending_and_is_not_fresh() {
     let tmp = indexed("checkpoint-edit");
     let root = tmp.path.join("repo");
     std::fs::write(root.join("src/app/main.ts"), "export const x = 2;\n").unwrap();
@@ -68,7 +68,7 @@ fn one_edited_file_counts_one_pending_and_is_not_fresh() {
 }
 
 #[test]
-fn a_store_the_count_cannot_read_gives_pending_unknown() {
+fn rit_a_store_the_count_cannot_read_gives_pending_unknown() {
     let tmp = indexed("checkpoint-unreadable");
     let root = tmp.path.join("repo");
     let connection = rusqlite::Connection::open(database_path(&root)).unwrap();
@@ -80,7 +80,7 @@ fn a_store_the_count_cannot_read_gives_pending_unknown() {
     assert_eq!((cp["pending"].clone(), cp["fresh"].clone()), (Value::Null, Value::Bool(false)), "{cp}");
 }
 
-/// The child's half: runs only in the child `a_writer_lock_held_by_another_process_is_contention_to_the_bound`
+/// The child's half: runs only in the child `rit_a_writer_lock_held_by_another_process_is_contention_to_the_bound`
 /// spawns (a normal run returns at once), printing the command's exit code and its stdout line.
 #[test]
 #[ignore = "run only as the lock test's child process"]
@@ -93,7 +93,7 @@ fn checkpoint_child() {
 }
 
 #[test]
-fn a_writer_lock_held_by_another_process_is_contention_to_the_bound() {
+fn rit_a_writer_lock_held_by_another_process_is_contention_to_the_bound() {
     let tmp = indexed("checkpoint-held");
     let root = tmp.path.join("repo");
     std::fs::write(root.join("src/app/main.ts"), "export const x = 3;\n").unwrap();
