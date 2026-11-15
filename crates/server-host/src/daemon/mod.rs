@@ -100,7 +100,9 @@ mod client_entry_tests;
 #[cfg(test)]
 mod client_hello_tests;
 #[cfg(test)]
-mod client_lines_tests;
+mod client_lines_buf_read_tests;
+#[cfg(test)]
+mod client_lines_read_tests;
 #[cfg(test)]
 mod client_peers_tests;
 #[cfg(test)]
