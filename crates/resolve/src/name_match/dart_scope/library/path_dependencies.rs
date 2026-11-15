@@ -1,7 +1,8 @@
 //! `path_dependencies`: where a package's `path:` dependency of one name lives.
 
+use ::shared::posix_normalize;
+
 use super::library_cx::LibraryCx;
-use super::posix_normalize::posix_normalize;
 use super::pub_package::PubPackage;
 use super::yaml_path_dependencies::yaml_path_dependencies;
 

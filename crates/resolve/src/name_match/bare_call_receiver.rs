@@ -1,8 +1,10 @@
-//! `bare_call_receiver`: what a call recorded by its bare name is written on (fork `name-matcher.ts:4325-4351`).
+//! `bare_call_receiver`: what a call recorded by its bare name is written on (fork `name-matcher.ts:4325-4357`).
 
 use regex::Regex;
 
+use super::is_js_global_self::is_js_global_self;
 use super::is_plain_identifier;
+use super::written_receiver::WrittenReceiver;
 use crate::rust::rust_byte_column;
 use ::resolve_base::context::ResolutionContext;
 use ::resolve_base::types::UnresolvedRef;
@@ -59,12 +61,28 @@ fn last_forty(head: &str) -> &str {
     &head[start..]
 }
 
-/// The receiver a `calls` reference to a plain identifier is written on: `Some("self")` for `this.`, `self.`,
-/// `Self.`, `super.` or `super(…).`; the receiver's last 40 UTF-16 units otherwise; `None` for a call written bare or
-/// not found within the reference's line and the 7 after it. The fork's JS-only parts are left out: the `links`
-/// between `this` and the method, and the JS global `self` check (`isJsGlobalSelf`). `UnresolvedRef.column` is read
-/// as UTF-16 units, as the fork's string slice does, through `rust_byte_column`.
-pub(crate) fn bare_call_receiver(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<String> {
+/// The members a `this.`/`super.` head names before the method (fork `:4354-4355`): `this?.a.#b` gives `["a", "#b"]`,
+/// with whitespace and `?` dropped; any other head gives none.
+fn this_links(head: &str) -> Option<Vec<String>> {
+    let chain = Regex::new(r"(?:^|[^0-9A-Za-z_$.#])((?:this|super)(?:\s*\??\.\s*#?[0-9A-Za-z_$]+)+)$").ok()?;
+    let Some(found) = chain.captures(head) else {
+        return Some(Vec::new());
+    };
+    Some(
+        found[1]
+            .split('.')
+            .skip(1)
+            .map(|link| link.chars().filter(|c| !c.is_whitespace() && *c != '?').collect())
+            .collect(),
+    )
+}
+
+/// What a `calls` reference to a plain identifier is written on: receiver `"globalThis.self"` for a JS `self` the
+/// file uses only as the browser's global object (`is_js_global_self`); `"self"` for `this.`, `self.`, `Self.`,
+/// `super.` or `super(…).`; otherwise the receiver's last 40 UTF-16 units, with the `this`/`super` field `links`.
+/// `None` for a call written bare or not found within the reference's line and the 7 after it.
+/// `UnresolvedRef.column` is read as UTF-16 units, as the fork's string slice does, through `rust_byte_column`.
+pub(crate) fn bare_call_receiver(r: &UnresolvedRef, ctx: &dyn ResolutionContext) -> Option<WrittenReceiver> {
     if r.reference_kind != ReferenceKind::Edge(EdgeKind::Calls) || !is_plain_identifier(&r.reference_name) {
         return None;
     }
@@ -77,10 +95,14 @@ pub(crate) fn bare_call_receiver(r: &UnresolvedRef, ctx: &dyn ResolutionContext)
     let before = text[..at].trim_end();
     let before = before.strip_suffix('.')?;
     let head = before.strip_suffix('?').unwrap_or(before).trim_end();
+    let written = |receiver: &str, links: Vec<String>| Some(WrittenReceiver { receiver: receiver.to_owned(), links });
+    if is_js_global_self(head, r, ctx) {
+        return written("globalThis.self", Vec::new());
+    }
     let on_self = Regex::new(r"(?:^|[^0-9A-Za-z_$.])(?:this|self|super|Self)$").ok()?;
     let super_call = Regex::new(r"(?:^|[^0-9A-Za-z_$.])super\s*\([^()]*\)$").ok()?;
     if on_self.is_match(head) || super_call.is_match(head) {
-        return Some("self".to_owned());
+        return written("self", Vec::new());
     }
-    Some(last_forty(head).to_owned())
+    written(last_forty(head), this_links(head)?)
 }
