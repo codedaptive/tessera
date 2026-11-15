@@ -57,7 +57,7 @@ fn guessed_uses_report_sorted_full_evidence_and_certain_use_suppresses() {
 }
 
 #[test]
-fn swift_different_proven_type_paths_do_not_join() {
+fn rit_swift_different_proven_type_paths_do_not_join() {
     let mut io = FakeIo::default();
     io.sources.insert("a.swift".into(), "enum A {\n struct Widget {}\n}\n".into());
     io.sources.insert("b.swift".into(), "enum B {\n struct Widget {}\n}\n".into());
@@ -69,7 +69,7 @@ fn swift_different_proven_type_paths_do_not_join() {
 }
 
 #[test]
-fn swift_same_proven_path_joins_uses_but_unproven_and_other_languages_do_not() {
+fn rit_swift_same_proven_path_joins_uses_but_unproven_and_other_languages_do_not() {
     for (language, a_src, b_src, expected) in [
         ("swift", Some("struct Widget {}"), Some("extension Widget {}"), false),
         ("swift", None, None, true),

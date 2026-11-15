@@ -13,7 +13,7 @@ fn names(dir: &TempDir) -> Vec<String> {
 }
 
 #[test]
-fn discarding_its_own_sidecar_deletes_every_file_and_the_writer_starts_again() {
+fn rit_discarding_its_own_sidecar_deletes_every_file_and_the_writer_starts_again() {
     let dir = TempDir::new("writer-discard");
     let db = dir.join("tessera.db");
     std::fs::write(&db, b"the store's").unwrap();
@@ -30,7 +30,7 @@ fn discarding_its_own_sidecar_deletes_every_file_and_the_writer_starts_again() {
 }
 
 #[test]
-fn discarding_a_missing_sidecar_succeeds() {
+fn rit_discarding_a_missing_sidecar_succeeds() {
     let dir = TempDir::new("writer-discard-missing");
     let mut writer = SearchWriter::open(&dir.join("tessera.db")).unwrap();
     let other = TempDir::new("writer-discard-other");
