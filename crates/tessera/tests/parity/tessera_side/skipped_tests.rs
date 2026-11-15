@@ -21,6 +21,15 @@ fn assert_row_skipped(root: &Path, tool: &str, id: &str, reason: &str) {
 }
 
 #[test]
+fn zit_unserved_cli_only_rows_skip_without_a_call() {
+    let dir = side_dir("skip-cli-only");
+    for (tool, id) in [("cli-explore", "codex-memory-file"), ("context", "outbox-insert"),
+        ("affected", "outbox-store-depth1"), ("implementations", "embedding-provider"), ("cycles", "repo")] {
+        assert_row_skipped(&dir.path, tool, id, &format!("not served: {tool}"));
+    }
+}
+
+#[test]
 fn unserved_tools_skip_without_a_call() {
     let dir = side_dir("skip-tools");
     assert_row_skipped(&dir.path, "orphans", "base", "not served: orphans");

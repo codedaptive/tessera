@@ -1,0 +1,41 @@
+
+Implementations of interface EmbeddingProvider (swift) — packages/kits/VectorKit/Sources/VectorKit/EmbeddingProvider.swift:15 — 18 direct:
+
+  struct    BinaryOnlyProvider  implements  packages/kits/VectorKit/Tests/VectorKitTests/FloatLaneStoreTests.swift:99  [test]
+  struct    CorpusTextProvider  implements  packages/kits/CorpusKit/Sources/CorpusKit/CorpusKit.swift:3158
+  struct    EmbeddingGemmaProvider  implements  packages/kits/CorpusKit/Sources/CorpusKitProviders/EmbeddingGemmaProvider.swift:34
+  class     FDCProvider  implements  packages/kits/CorpusKit/Sources/CorpusKitProviders/FdcProvider.swift:242
+  struct    FirstTokenRoutingProvider  implements  packages/kits/CorpusKit/Tests/CorpusKitTests/SubSpanScoringTests.swift:61  [test]
+  struct    FloatSimHashEmbeddingProvider  implements  packages/kits/VectorKit/Sources/VectorKit/FloatSimHashEmbeddingProvider.swift:36
+  class     LsaProvider  implements  packages/kits/CorpusKit/Sources/CorpusKitProviders/LsaProvider.swift:148
+  struct    MiniLMTextProvider  implements  packages/kits/CorpusKit/Sources/CorpusKitProviders/MiniLMTextProvider.swift:42
+  struct    MockEmbeddingProvider  implements  packages/kits/VectorKit/Tests/VectorKitTests/EmbeddingProviderTests.swift:11  [test]
+  struct    MPNetTextProvider  implements  packages/kits/CorpusKit/Sources/CorpusKitProviders/MPNetTextProvider.swift:31
+  struct    NLContextualEmbeddingProvider  implements  packages/kits/CorpusKit/Sources/CorpusKitProviders/NLContextualEmbeddingProvider.swift:121
+  struct    NLEmbeddingProvider  implements  packages/kits/CorpusKit/Sources/CorpusKitProviders/NLEmbeddingProvider.swift:113
+  class     NmfProvider  implements  packages/kits/CorpusKit/Sources/CorpusKitProviders/NmfProvider.swift:159
+  class     PpmiProvider  implements  packages/kits/CorpusKit/Sources/CorpusKitProviders/PpmiProvider.swift:153
+  class     RandomIndexingProvider  implements  packages/kits/CorpusKit/Sources/CorpusKitProviders/RandomIndexingProvider.swift:163
+  struct    ReindexConcurrencyProvider  implements  packages/kits/CorpusKit/Tests/CorpusKitTests/CorpusContentEngineTests.swift:46  [test]
+  struct    ThrowingFloatProvider  implements  packages/kits/CorpusKit/Tests/CorpusKitTests/FloatLaneOutcomeTests.swift:104  [test]
+  struct    ThrowingFloatProvider  implements  packages/kits/CorpusKit/Tests/CorpusKitTests/SubSpanScoringTests.swift:87  [test]
+
+
+Implementations of trait EmbeddingProvider (rust) — packages/kits/VectorKit/rust/src/embedding_provider.rs:21 — 14 direct:
+
+  trait     TrainableEmbeddingBasis  extends  packages/kits/CorpusKit/rust/src/trainable_embedding_basis.rs:57
+  struct    BinaryOnly  implements  packages/kits/VectorKit/rust/tests/float_lane_tests.rs:90  [test]
+  struct    CorpusTextProvider  implements  packages/kits/CorpusKit/rust/src/corpus.rs:3487
+  struct    EmbeddingGemmaProvider  implements  packages/kits/CorpusKit/rust-providers/src/text_providers.rs:340
+  struct    FDCProvider  implements  packages/kits/CorpusKit/rust-providers/src/fdc_provider.rs:225
+  struct    FirstTokenRoutingProvider  implements  packages/kits/CorpusKit/rust/tests/sub_span_scoring_tests.rs:56  [test]
+  struct    FloatSimHashEmbeddingProvider  implements  packages/kits/VectorKit/rust/src/simhash_embedding_provider.rs:43
+  struct    LsaProvider  implements  packages/kits/CorpusKit/rust-providers/src/lsa.rs:92
+  struct    MiniLMTextProvider  implements  packages/kits/CorpusKit/rust-providers/src/text_providers.rs:190
+  struct    MPNetTextProvider  implements  packages/kits/CorpusKit/rust-providers/src/text_providers.rs:266
+  struct    NmfProvider  implements  packages/kits/CorpusKit/rust-providers/src/nmf_provider.rs:116
+  struct    PpmiProvider  implements  packages/kits/CorpusKit/rust-providers/src/ppmi.rs:131
+  struct    RandomIndexingProvider  implements  packages/kits/CorpusKit/rust-providers/src/random_indexing.rs:165
+  struct    ThrowingFloatProvider  implements  packages/kits/CorpusKit/rust/tests/sub_span_scoring_tests.rs:91  [test]
+
+--- exit 0 ---

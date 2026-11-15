@@ -7,6 +7,20 @@ use crate::tally_tools::tally_tools;
 use crate::test_dir::TestDir;
 
 #[test]
+fn zit_compare_answer_dirs_uses_cli_for_unskipped_missing_left_answer() {
+    let left = TestDir::new("compare-cli-unskipped-left");
+    let right = TestDir::new("compare-cli-unskipped-right");
+    let cli = TestDir::new("compare-cli-unskipped-cli");
+    right.write("context/outbox.txt", "same answer\n");
+    cli.write("context/outbox.txt", "same answer\n");
+
+    let outcome = compare_answer_dirs(&left.path, &right.path, &[], "corpus", Some(&cli.path)).unwrap();
+    assert_eq!(outcome.cli, vec![AnswerKey::new("context", "outbox")]);
+    assert!(outcome.differences.is_empty());
+    assert!(outcome.skipped.is_empty());
+}
+
+#[test]
 fn compare_answer_dirs_both_skips_choose_left_reason_and_report_once() {
     let left = TestDir::new("compare-dirs-both-left");
     let right = TestDir::new("compare-dirs-both-right");

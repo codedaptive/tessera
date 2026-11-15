@@ -53,11 +53,11 @@ fn cli_reference_does_not_add_a_key_missing_from_cli() {
 }
 
 #[test]
-fn cli_reference_does_not_add_a_key_absent_from_left_skips() {
+fn zut_cli_reference_fills_unskipped_missing_answers_in_key_order() {
     let mut left = AnswerSet::new();
-    let right = set(&[("q", "right")]);
-    let cli = set(&[("q", "cli")]);
+    let right = set(&[("z", "right z"), ("a", "right a")]);
+    let cli = set(&[("z", "cli z"), ("a", "cli a")]);
 
-    assert!(cli_reference(&mut left, &AnswerSet::new(), &right, &cli).is_empty());
-    assert!(left.is_empty());
+    assert_eq!(cli_reference(&mut left, &AnswerSet::new(), &right, &cli), vec![key("a"), key("z")]);
+    assert_eq!(left, set(&[("a", "cli a"), ("z", "cli z")]));
 }
