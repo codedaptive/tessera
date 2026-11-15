@@ -101,7 +101,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_json_format_has_query_nodes_and_code_blocks() {
+    fn rit_json_format_has_query_nodes_and_code_blocks() {
         let dir = indexed("context-json");
         let value = json(&["--format", "json", TASK[0], TASK[1], TASK[2]], &dir.path);
         assert_eq!(value["query"], "parseToken expiry handling");
@@ -110,7 +110,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_path_flag_answers_for_the_indexed_project_from_another_cwd() {
+    fn rit_path_flag_answers_for_the_indexed_project_from_another_cwd() {
         let dir = indexed("context-path");
         let value = json(&["-p", dir.path.to_str().unwrap(), "--format", "json", TASK[0], TASK[1], TASK[2]], Path::new("/"));
         assert_eq!(value["query"], "parseToken expiry handling");
@@ -118,14 +118,14 @@ mod integration {
     }
 
     #[test]
-    fn zit_max_nodes_one_bounds_the_symbol_set() {
+    fn rit_max_nodes_one_bounds_the_symbol_set() {
         let dir = indexed("context-max-one");
         let value = json(&["--format", "json", "--max-nodes", "1", TASK[0], TASK[1], TASK[2]], &dir.path);
         assert!(value["nodes"].as_array().unwrap().len() <= 1);
     }
 
     #[test]
-    fn zit_no_code_omits_blocks_but_preserves_nodes() {
+    fn rit_no_code_omits_blocks_but_preserves_nodes() {
         let dir = indexed("context-no-code");
         let value = json(&["--format", "json", "--max-nodes", "8", "--no-code", TASK[0], TASK[1], TASK[2]], &dir.path);
         assert_eq!(value["codeBlocks"], serde_json::json!([]));
@@ -133,7 +133,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_default_format_is_markdown() {
+    fn rit_default_format_is_markdown() {
         let dir = indexed("context-markdown");
         let (status, out, err) = run(TASK, &dir.path);
         assert_eq!((status, err.as_str()), (0, ""));
@@ -179,7 +179,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_markdown_composes_formatter_and_call_paths_with_final_newline() {
+    fn rit_markdown_composes_formatter_and_call_paths_with_final_newline() {
         let dir = indexed_source("context-composition", concat!(
             "export function parseToken(t: string){ return parseTokenExpiry(t) + t.trim().length; }\n",
             "export function parseTokenExpiry(t: string){ return parseExpiryValue(t); }\n",
@@ -193,7 +193,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_markdown_includes_low_confidence_note_when_retrieval_is_weak() {
+    fn rit_markdown_includes_low_confidence_note_when_retrieval_is_weak() {
         let dir = indexed("context-low-confidence");
         let project = IndexedProject::open(&dir.path).unwrap();
         let (expected, low, _) = expected_markdown(&project, "expiry banana");

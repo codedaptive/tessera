@@ -106,7 +106,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_indexed_project_prints_the_handler_answer_and_a_newline() {
+    fn rit_indexed_project_prints_the_handler_answer_and_a_newline() {
         let dir = indexed("explore-cli-answer");
         let project = IndexedProject::open(&dir.path).unwrap();
         let args = json!({"query": "alpha Flow", "maxFiles": 2});
@@ -118,14 +118,14 @@ mod integration {
     }
 
     #[test]
-    fn zit_handler_error_is_printed_on_stdout_and_exits_one() {
+    fn rit_handler_error_is_printed_on_stdout_and_exits_one() {
         let dir = indexed("explore-cli-error");
         assert_eq!(run(&[""], &dir.path),
                    (1, "Error: query must be a non-empty string\n".into(), String::new()));
     }
 
     #[test]
-    fn zit_path_flag_answers_for_the_indexed_project_from_another_cwd() {
+    fn rit_path_flag_answers_for_the_indexed_project_from_another_cwd() {
         let dir = indexed("explore-cli-path");
         let project = IndexedProject::open(&dir.path).unwrap();
         let expected = handler_text(&project, json!({"query": "alpha Flow"}));
@@ -135,7 +135,7 @@ mod integration {
     }
 
     #[test]
-    fn zit_max_files_flag_caps_the_file_sections() {
+    fn rit_max_files_flag_caps_the_file_sections() {
         let dir = indexed_files("explore-cli-max-files", &[
             ("ledger_one.ts", "export function ledgerPostOne(amount: number) { return amount + 1; }\n"),
             ("ledger_two.ts", "export function ledgerPostTwo(amount: number) { return amount + 2; }\n"),

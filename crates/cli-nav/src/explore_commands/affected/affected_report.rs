@@ -1,5 +1,5 @@
 //! `affected_report`: the affected command's work once the changed files are known: the no-files notice, the
-//! `--filter` compile, then the walk and the report (`codegraph.ts:3053-3139` at `4fdda779`).
+//! `--filter` compile, then the walk, the report and the close (`codegraph.ts:3053-3145` at `4fdda779`).
 
 use super::affected_filter_matcher::affected_filter_matcher;
 use super::collect_affected_tests::collect_affected_tests;

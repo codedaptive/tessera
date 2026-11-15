@@ -1,5 +1,5 @@
 //! `context_options`: the context command's `--format` and `--max-nodes`, validated before the project is
-//! opened (`codegraph.ts:1639-1651` at `4fdda779`).
+//! opened (`codegraph.ts:1640-1652` at `4fdda779`).
 
 use crate::nav_commands::support::{js_parse_int, NavArgs};
 
