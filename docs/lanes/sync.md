@@ -409,7 +409,7 @@ allowlist: server and tools), S-14 and S-28 (team process), S-33 (catching-up in
 5. **Not ported.** Worktree-cold-build, worktree-teardown and the lifecycle CLI (breakdown items 5-10); `fresh` is
    tools' (tool-support `checkpoint/`, tools-fresh). The worktree registry (`crates/builder/src/registry/`) and
    worktree-seed (`crates/builder/src/seed/`) are ported and wired into ensure (worktree-seed U3,
-   `builder/seed_or_build.rs`, the fork's `seedOrBuild`, seed.ts:1120-1183): on a worktree with no index and an
+   `builder/seed_or_build.rs`, the fork's `seedOrBuild`, seed.ts:1044-1107): on a worktree with no index and an
    indexed sibling, ensure queues one `Seed` job and waits up to the open wait. It answers `ready` when the copy is
    done (the fork's server reads `seeded` as `ready`), `building` while it is still queued or running, and `none`
    if the copy failed, naming the worktree unless another process gave it an index meanwhile (seed.ts:1080, :1091;
