@@ -1,6 +1,6 @@
-//! `rust_trait_in_scope`: project trait impls are callable where their trait is imported.
+//! `rust_trait_in_scope`: project trait impls are callable where their trait is in scope.
 //!
-//! A glob counts by name (the fork's `isRustTraitInScope`, name-matcher.ts:11571-11579): a glob over the trait
+//! A glob counts by name (the fork's `isRustTraitInScope`, name-matcher.ts:11567-11577; `rustGlobCovers` :10818-10825): a glob over the trait
 //! file's module, or `use super::*`, which brings in every project trait of the name declared in the call file's
 //! directory or its parent directory, whether or not the parent module sees it.
 

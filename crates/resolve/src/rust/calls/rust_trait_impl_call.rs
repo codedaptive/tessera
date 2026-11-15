@@ -24,7 +24,7 @@ pub(crate) fn rust_trait_impl_call(
         }
     }
     // Impls of several traits: keep the traits callable here (outside, or a project trait in scope). Two left is
-    // ambiguous, as Rust asks which (fork name-matcher.ts:13575-13577).
+    // ambiguous, as Rust asks which (fork name-matcher.ts:13572-13574).
     if groups.len() > 1 {
         groups.retain(|(t, ms)| is_rust_trait_callable(t, r, &ms[0], cx));
     }

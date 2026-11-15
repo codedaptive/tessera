@@ -86,7 +86,7 @@ fn alias_call(
 
 /// A project type, for the owners its lookup selected under the declared name `real`: its inherent methods, else its
 /// trait impls' methods, whose answer is final even when it is no target (two callable traits: Rust asks which; fork
-/// name-matcher.ts:13566-13592). The fallback stages run when it has no method of the name, or its inherent methods
+/// name-matcher.ts:13563-13591). The fallback stages run when it has no method of the name, or its inherent methods
 /// pick none. Unread cross-file ownership stops here.
 fn owned_call(
     real: &str,
